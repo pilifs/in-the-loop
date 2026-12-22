@@ -271,8 +271,12 @@ tools, and this page, as they were:
   the moment it was finished, an inbox for each, a rolling integration line and helper sessions. Work that should
   go on side by side is now several runs, each in a workspace of its own and each landed when it is done.
 - **The proof loop** ([`retired.md#proof-loop`](retired.md#proof-loop); `watch.py`, `prove-loop.sh`): a watcher
-  that had changes evaluated, set up as examples and proved one example at a time. A list of pull requests is now
-  written into a brief by a generation phase, set up by a setup phase and proved by a domain run.
+  that had changes evaluated, set up as examples and proved one example at a time. A brief now names its pull
+  requests, a setup phase prepares them and a domain run proves them.
+- **Families, rounds and the assembly line** ([`retired.md#families-and-rounds`](retired.md#families-and-rounds),
+  [`retired.md#assembly-line`](retired.md#assembly-line)): briefs grouped so that only one group ran at a time, proof
+  cases handed to separate sessions, and pull requests taken from their link to a review without a brief. One brief
+  now has the turn at a time, and its domain session keeps its own proofs.
 - **Loops by hand** ([`retired.md#loops-by-hand`](retired.md#loops-by-hand)): `feature-loop.sh` run by name or
   with a brief's file.
 - **The verification loop** ([`retired.md#verification-loop`](retired.md#verification-loop);
@@ -377,9 +381,7 @@ acknowledgment can repeat a report. A flush alone says nothing about who read it
   For a specific run, compare it with the actual launch record. For future work inspect
   `python3 llm-dlc/tools/brief_queue.py defaults` without assignments. An entry’s own choices
   override [its kind](loops/brief-kinds.json), which overrides queue defaults.
-  Older entries retain their original resolution rules. A kind may also have a count of
-  agents there (`agents=N`): with N above 1 the queue has N briefs of the kind at work at once, each further one in
-  a jj workspace of its own and a session forked from the kind's own. Raising the count is a person’s decision.
+  Older entries retain their original resolution rules.
   `brief_queue.py report NAME` says which sessions worked a brief, in
   order, and `report --session ID` which briefs a session worked, each run leg by leg
   ([`tools/session_record.py`](tools/session_record.py)). `brief_queue.py set NAME first="..." continue="..."` gives a queued
@@ -456,9 +458,7 @@ For a move, search the relevant tools and skills for the old path and fragment t
 of affected commands such as `--help`. A bare path in a string can still send a reader to the old location.
 Each check also parses both messages of the live templates. If a field is missing or unknown,
 restore the input or output in the named section. A continuation may be the only instruction
-after compaction. Generation uses the [phase outputs](../jobs/assembly_records.py) and the
-[handoff for its role](tools/run_record.py). Keep old handoffs at their admitted paths and
-use a new version for future work. Review links assembled at render time and HTML links at
+after compaction. Keep old handoffs at their admitted paths and use a new version for future work. Review links assembled at render time and HTML links at
 their destination. Keep the generated examples
 index and session table with their writers. A malformed marker pair requires repair before rendering.
 When available, [recorded instruction matches](../engine/cli/README.md#what-would-changing-these-instructions-disturb)
@@ -471,7 +471,7 @@ Stop when the review stops helping. A clean review needs no documentation edits.
 ### Claude Code or Codex
 
 A loop's session can be carried by Codex instead of Claude Code, chosen when the run starts: `single_run.py start
-NAME --client codex` (`setup` and `generate` take it too). Everything else is the same: the texts of a
+NAME --client codex` (`setup` takes it too). Everything else is the same: the texts of a
 cycle, the watcher's verdict, the conductor's questions, the verification queue, the record.
 
 - **One boundary.** [`tools/agent_client.py`](tools/agent_client.py) is the only place that knows Codex. It starts
@@ -597,7 +597,7 @@ Newest first. Each row links to the session summary. The [traces overview](trace
 
 | Role | Started | Session | Prompts | Commits | Status |
 |---|---|---|---|---|---|
-| the brief queue's watcher: runs and lands the queued briefs | 2026-11-15 17:27 UTC | [6c5c7798](traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/summary.md) | 4718 | 7023 | open |
+| the brief queue's watcher: runs and lands the queued briefs | 2026-11-15 17:27 UTC | [6c5c7798](traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/summary.md) | 4722 | 7024 | open |
 | the advisor: monitors the brief queue, relays the user, builds product fixes in its own workspaces | 2026-11-17 12:37 UTC | [e61d882b](traces/e61d882b-5ef7-428e-90df-ffe709ac6962/summary.md) | 1052 | 5527 | open |
 
 **Every other session:**
@@ -611,12 +611,12 @@ Newest first. Each row links to the session summary. The [traces overview](trace
 | 2026-12-22 03:08 UTC | [1fdad778-5390-44fc-ad06-37c6f0a3db69](traces/1fdad778-5390-44fc-ad06-37c6f0a3db69/summary.md) | 8 | 4 | open |
 | 2026-12-22 01:15 UTC | [48fe74fc-51da-4bb8-ad49-791394cfdd40](traces/48fe74fc-51da-4bb8-ad49-791394cfdd40/summary.md) | 5 | 3 | open |
 | 2026-12-21 22:06 UTC | [01a29aa3-1d99-74c3-a09c-1bd86ae8e646](traces/01a29aa3-1d99-74c3-a09c-1bd86ae8e646/summary.md) | 1 | 9 | open |
-| 2026-12-21 21:50 UTC | [ITL documentation north star fixes](traces/7d663278-cddd-41c6-8982-a4bd1f388931/summary.md) | 15 | 33 | open |
-| 2026-12-21 20:39 UTC | [Python orchestration scripts cleanup plan](traces/98159796-01e5-41dc-a107-1230d879f5ec/summary.md) | 20 | 31 | open |
+| 2026-12-21 21:50 UTC | [ITL documentation north star fixes](traces/7d663278-cddd-41c6-8982-a4bd1f388931/summary.md) | 20 | 44 | open |
+| 2026-12-21 20:39 UTC | [Python orchestration scripts cleanup plan](traces/98159796-01e5-41dc-a107-1230d879f5ec/summary.md) | 26 | 32 | open |
 | 2026-12-21 18:15 UTC | [01a299d0-80c4-7242-85d3-e73c0f342578](traces/01a299d0-80c4-7242-85d3-e73c0f342578/summary.md) | 5 | 32 | open |
 | 2026-12-21 16:13 UTC | [01a2995d-f3cc-7890-b85d-45d3b837cbc4](traces/01a2995d-f3cc-7890-b85d-45d3b837cbc4/summary.md) | 1 | 6 | open |
 | 2026-12-20 21:54 UTC | [2774e682-ffde-4472-a4e5-b735f1c59d3b](traces/2774e682-ffde-4472-a4e5-b735f1c59d3b/summary.md) | 29 | 28 | open |
-| 2026-12-20 20:20 UTC | [01a2951c-5404-74d0-a52b-643fba13359f](traces/01a2951c-5404-74d0-a52b-643fba13359f/summary.md) | 62 | 136 | open |
+| 2026-12-20 20:20 UTC | [01a2951c-5404-74d0-a52b-643fba13359f](traces/01a2951c-5404-74d0-a52b-643fba13359f/summary.md) | 63 | 146 | open |
 | 2026-12-20 00:48 UTC | [Events review and itl refactor](traces/4aaf3a48-4aae-4dc9-9431-14df13f213f3/summary.md) | 63 | 1 | open |
 | 2026-12-19 23:28 UTC | [01a290a2-756e-7441-8e2e-e8e2cddf2275](traces/01a290a2-756e-7441-8e2e-e8e2cddf2275/summary.md) | 44 | 113 | open |
 | 2026-12-19 16:16 UTC | [01a28f14-626d-74e2-bfd5-5f18cfccbe5f](traces/01a28f14-626d-74e2-bfd5-5f18cfccbe5f/summary.md) | 6 | 12 | open |

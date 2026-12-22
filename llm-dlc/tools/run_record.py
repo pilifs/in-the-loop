@@ -1,4 +1,4 @@
-"""Run identity, watch records, and the formats of recorded setup and generation phases."""
+"""Run identity, watch records, and the formats of recorded setup and review phases."""
 from __future__ import annotations
 
 import os
@@ -20,23 +20,6 @@ SETUP_RECORD = "## Setup record"        # what a setup run's record holds for th
 SETUP_SECTIONS = ("What was asked", "What is ready, at which level, by which receipt", "What was withheld, and why",
                   "The judgment calls, and by whom", "What a domain agent may and may not rely on")
 SETUP_NOTES = "## Setup Agent Notes"    # the free-form section a setup run wrote until 2026-11-28: found in a brief, to be replaced; no longer handed over
-# A generation phase (`generate`): the brief author's texts, its instructions and output format (the user's handoff,
-# 2026-11-25, kept unchanged), and the agent it runs by default. The thread compacts at 600k tokens, the user's
-# choice: a list of twenty pull requests is researched over several cycles.
-GENERATE_TEMPLATE = "llm-dlc/loops/brief-generation-template.md"
-GENERATE_HANDOFF = "llm-dlc/loops/brief-generation-handoff.md"
-GENERATE_CLIENT, GENERATE_MODEL, GENERATE_EFFORT, GENERATE_COMPACT = "codex", "gpt-6.3-astra", "ultra", "600k"
-# What a generation phase is given to work from (`generate --kind`): each kind is a pair of texts and the instructions
-# they name. `pull-requests`, the first, writes a verification brief from a list of pull requests. `product-planning`
-# (the user, 2026-12-04) turns any other handoff (research notes, a product question, a review of opportunities) into a
-# brief a run can carry out, with texts forked from the first and kept high-level, on the same model. brief_queue.py
-# keeps each kind's sessions apart, so a planner never continues the pull-request author's thread.
-PLANNING_TEMPLATE = "llm-dlc/loops/product-planning-template.md"
-# Admitted briefs and saved continuation messages can still name the original file.
-LEGACY_PLANNING_HANDOFF = "llm-dlc/loops/product-planning-handoff.md"
-PLANNING_HANDOFF = "llm-dlc/loops/product-planning-handoff-v2.md"
-GENERATE_KINDS = {"pull-requests": (GENERATE_TEMPLATE, GENERATE_HANDOFF),
-                  "product-planning": (PLANNING_TEMPLATE, PLANNING_HANDOFF)}
 # A pre-landing review / fixer phase (`review`): reviews a product brief's unlanded commits before landing,
 # applies confident fixes directly, notes uncertainties without blocking the queue, and updates the brief.
 REVIEW_TEMPLATE = "llm-dlc/loops/review-agent-template.md"
@@ -97,26 +80,12 @@ class Problem(Exception):
 
 def single_parent(queue: dict) -> bool:
     """Whether this admitted domain leg owns its case work in the parent session."""
-    return (queue.get("phase") == "domain" and queue.get("kind") != "proof-domain"
-            and (queue.get("settings") or {}).get("proofMode") in ("single-parent", "whole-brief"))
-
-
-def owning_parent(home: Path, submitter: dict | None) -> dict | None:
-    """Use the settings frozen at the enclosing run's launch."""
-    if submitter:
-        run = Run(home, submitter["run"]).read()
-        queued = run.get("queue") or {}
-        if single_parent(queued) or (queued.get("wholeBrief") and queued.get("phase") in ("generate", "setup", "domain")):
-            return run
-    return None
+    return (queue.get("phase") == "domain"
+            and (queue.get("settings") or {}).get("proofMode") == "single-parent")
 
 
 class Run(run_common.Run):
     """A single agent's run: its directory in this checkout, and the watcher's state in it."""
-
-    def continuation(self, data):
-        """One request per leg: an earlier checkpoint can never restart a later leg."""
-        return self.dir / f"continue-case-{len(data.get('legs') or [])}"
 
     def __init__(self, root: Path, name: str):
         if not NAME.fullmatch(name):
@@ -236,7 +205,7 @@ def record_state(text: str) -> tuple[str, list[str]]:
     """Where a setup's record page stands, as `notes` reads it: (`written`, []) when it has its SETUP_RECORD section
     with every one of its parts; (`missing`, []) with no such section or an empty one; (`free-form`, []) with only
     the SETUP_NOTES of setups before 2026-11-28; (`gaps`, the parts it lacks) otherwise. The brief queue asks the
-    same before it lands a setup phase (brief_queue.setup_owes): a setup that ended without its record is continued,
+    same before it lands a setup phase (unfinished_setup): a setup that ended without its record is continued,
     not landed."""
     notes = notes_of(text)
     if notes and notes.startswith(SETUP_NOTES):

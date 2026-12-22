@@ -18,11 +18,6 @@ import pipeline
 import readiness
 import case_task
 import project_environment
-import project_pr
-import brief_queue
-import worker_view
-import queue_state
-import project_evidence
 from test_setup import request, lock
 
 
@@ -33,7 +28,6 @@ class Hardening(unittest.TestCase):
         self.root = Path(context.enter_context(tempfile.TemporaryDirectory()))
         context.enter_context(patch.object(setup, "ROOT", self.root))
         context.enter_context(patch.object(pipeline, "ROOT", self.root))
-        context.enter_context(patch.dict(setup.REUSED, clear=True))
         context.enter_context(contextlib.redirect_stdout(io.StringIO()))
 
     def test_check_and_tasks_validate_effective_specs_before_publishing_any_task(self):
@@ -141,72 +135,16 @@ class Hardening(unittest.TestCase):
         self.assertIsNone(project_environment.exact_task_jdk(need, None, [{"kind":"jdk","id":"tool:j"}], {"tool:j"}))
 
     def test_setup_can_propose_a_checked_profile_without_editing_the_promoted_copy(self):
-        import assembly_records
         asked = request()
-        folder = setup.folder_of(asked)
-        scope = {"case":"verification/projects/mine","setup":folder,"producer":"mine-brief-setup"}
-        setup.write_json(self.root / scope["case"] / "comparison.json", {"entry":"mine"})
-        path = self.root / folder / "request.json"
+        path = self.root / setup.folder_of(asked) / "request.json"
         setup.write_json(path, asked)
         proposal = path.with_name("profile-proposal.json")
         profile = {"schema":setup.template.PROFILE,"repository":"example/app","tool":"maven","settings":[]}
         setup.write_json(proposal, [profile])
         self.assertEqual(setup.load(path)["batch"], asked["batch"])
-        assembly_records.phase_outputs(self.root, scope, lambda _:None, [str(proposal.relative_to(self.root))])
-        with self.assertRaisesRegex(ValueError, "cannot land"):
-            assembly_records.phase_outputs(self.root, scope, lambda _:None, ["jobs/profiles/example/app.json"])
         setup.write_json(proposal, [{**profile, "base":"../escape"}])
         with self.assertRaisesRegex(setup.Problem, "base must be a relative"):
             setup.load(path)
-
-    def test_reassessment_keeps_shared_bytes_and_has_no_setup_leg(self):
-        entry = queue_state.new_entry("again-brief") | {"project":"verification/projects/mine", "copy":"llm-dlc/loops/again-brief.md"}
-        case = self.root / entry["project"]
-        asked = request()
-        asked["cases"][0].update(template="landed-tests", comparison="verification/projects/old/comparison.json")
-        route = "llm-dlc/loops/pr-old-brief.routing.json"
-        (self.root / route).parent.mkdir(parents=True)
-        (self.root / route).write_text("{}")
-        asked["routingIndex"] = {"path":route,"sha256":setup.sha256(b"{}")}
-        folder = Path(setup.folder_of(asked))
-        request_path = self.root / folder / "request.json"
-        setup.write_json(request_path, asked)
-        original = request_path.read_bytes()
-        source = {"case":"S48","created":False,"request":str(folder / "request.json"), "record":str(folder / "setup-record.json")}
-        pair = {"schema":"project-pr-comparison/v1", "url":asked["cases"][0]["pullRequest"], "before":"a"*40, "after":"f"*40,
-                "entry":"again","setup":source}
-        setup.write_json(case / "comparison.json", pair)
-        (self.root / entry["copy"]).write_text("# Plan\n")
-        visible = worker_view.reused_inputs(self.root, entry)
-        self.assertTrue({"verification/batches/made-up.json", "verification/batches/made-up-pin.json", route} <= visible)
-        args = argparse.Namespace(request=request_path, by="review", case="S48", what="reuse", why="verified", rely="may", supersedes=None)
-        with patch.dict(os.environ, ITL_SETUP_COMPARISON=entry["project"] + "/comparison.json"), patch.object(setup.template,"expanded") as expand:
-            setup.cmd_expand(args)
-            expand.assert_not_called()
-            setup.cmd_judge(args)
-        self.assertTrue((case / "setup-judgments.json").exists())
-        self.assertFalse((request_path.parent / "judgments.json").exists())
-        self.assertEqual(original, request_path.read_bytes())
-        record = {"batch":"made-up","request":source["request"],"resolveFrom":[], "lock":{"path":"lock","entries":2,"state":"pinned"}, "asked":[{"case":"S48","task":"t","level":"builds"}],
-                  "ready":[{"case":"S48","task":"t","level":"builds","receipt":"r","lock":[]}],
-                  "withheld":[],"judgments":[],"rely":{"may":["use the fix"],"mayNot":["other builds"]}}
-        setup.write_json(self.root / source["record"], record)
-        with (patch.object(setup,"queue_view",return_value={}), patch.object(brief_queue,"commit"), patch.object(brief_queue,"log"),
-              patch.object(project_evidence, "handoff") as handoff, patch.object(brief_queue,"run_tool") as launch):
-            handoff.side_effect = project_pr.Problem("insufficient")
-            self.assertFalse(brief_queue.reuse_setup(self.root, {}, entry))
-            self.assertFalse(entry["done"])
-            handoff.side_effect = None
-            task = {"task":"t","receiptKey":"a"*64,"jobReceiptSha256":"b"*64}
-            handoff.return_value = {"tasks":[{**task,"jobStatus":"failed"}]}
-            self.assertFalse(brief_queue.reuse_setup(self.root, {}, entry))
-            self.assertFalse(entry["done"])
-            handoff.return_value = {"tasks":[{**task,"jobStatus":"passed"}]}
-            self.assertTrue(brief_queue.reuse_setup(self.root, {}, entry))
-            launch.assert_not_called()
-            self.assertEqual(entry["done"], ["setup-start","setup-land","notes"])
-            self.assertEqual(entry["runs"], {})
-            self.assertIn("## Setup record", (self.root / "llm-dlc/loops/again-brief-setup.md").read_text())
 
     def test_expected_failure_updates_must_match_the_original_outcomes(self):
         asked = request()
@@ -344,20 +282,6 @@ class Hardening(unittest.TestCase):
             self.assertEqual((result["kind"],result["tree"]["sha256"]),("jdk",readiness.read_digest(home)[0]))
             self.assertRaises(setup.Problem,setup.install_distribution,{**entry,"feature":8},self.root/"request",[])
             self.assertRaises(readiness.Withheld,setup.install_distribution,{**entry,"sha256":"a"*64},self.root/"request",[])
-
-    def test_existing_flat_mirror_and_forge_case(self):
-        base = self.root / ".cache/in-the-loop/git-mirrors"
-        pair = {"url":"https://github.com/fasterxml/jackson-core/pull/7", "repository":"FasterXML/jackson-core",
-                "entry":"one", "submittedAt":"now", "title":"Inspect", "before":"a"*40, "after":"b"*40}
-        with patch.object(Path,"home",return_value=self.root):
-            for rel in ("fasterxml/jackson-core.git", "jackson-core.git"):
-                (base / rel / "objects").mkdir(parents=True)
-                (base / rel / "HEAD").touch()
-                pair["entry"] += "a"
-                doc = project_pr.setup_request(self.root,pair)
-                source, = json.loads((self.root / doc["request"]).read_bytes())["sources"]
-                self.assertEqual(source["mirror"], "~/.cache/in-the-loop/git-mirrors/" + rel)
-                self.assertIn("FasterXML", source["url"])
 
     def test_unanswered_sources_remain_proposed_after_a_second_pin(self):
         url = "https://outside.example.invalid/"

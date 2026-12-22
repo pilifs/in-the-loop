@@ -18,7 +18,7 @@ import assembly_capacity
 import brief_queue
 from commit_writer import LINE, WriterError
 from cost_tier import cost  # noqa: E402
-import proof_line
+import machine_budget
 import queue_state
 import run_common
 import single_run
@@ -137,7 +137,7 @@ class WriterUnblock(unittest.TestCase):
         host = Outage(self, baseline_files={"brief.md": "Budget brief\n"})
         root = host.root
         state = root / "verification/.state"
-        assembly_capacity.configure(state, dict(proof_line.DEFAULTS))
+        assembly_capacity.configure(state, dict(machine_budget.LIMITS))
         qfile = root / queue_state.QUEUE
         qfile.parent.mkdir(parents=True, exist_ok=True)
         qfile.write_text(
@@ -145,7 +145,6 @@ class WriterUnblock(unittest.TestCase):
                 {
                     "version": 1,
                     "defaults": {},
-                    "assembly": dict(proof_line.DEFAULTS),
                     "entries": [
                         {
                             "name": "brief-a",
@@ -168,7 +167,9 @@ class WriterUnblock(unittest.TestCase):
             prompt="Run setup",
         )
         cmd = writer_runs.register(host.authority, sync.services(), run, args)
-        self.assertTrue(writer_runs.reserve(host.authority, run, cmd))
+        with mock.patch.object(queue_state, "read", wraps=queue_state.read) as read:
+            self.assertTrue(writer_runs.reserve(host.authority, run, cmd))
+            read.assert_called_once_with(run.root)
         self.assertIn("brief-a-setup", assembly_capacity.read(state)["controllers"])
 
         # Completing the leg immediately releases the host-budget controller slot.
@@ -179,7 +180,7 @@ class WriterUnblock(unittest.TestCase):
         # Spring-02 began on older controller code. Its completion was durable,
         # but its capacity stayed reserved when the watcher began waiting on jobs.
         run.update(launchIntent=cmd["id"], setup={"record": "setup.md"}, workspace="private-setup")
-        self.assertIsNone(proof_line.HostBudget(root).reserve(run.name, "setup", dict(proof_line.DEFAULTS)))
+        self.assertIsNone(machine_budget.HostBudget(root).reserve(run.name, "setup"))
         with (mock.patch.object(single_run.queue_keeping, "queue", return_value={"jobs": []}),
               contextlib.redirect_stdout(io.StringIO()) as out):
             self.assertEqual(single_run.cmd_jobs(run, 0), 0)
@@ -222,7 +223,7 @@ class WriterUnblock(unittest.TestCase):
         self.assertNotIn("brief-a-setup", assembly_capacity.read(state)["controllers"])
 
         # brief_queue.give_back also releases non-project Brief Workflow runs.
-        self.assertIsNone(proof_line.HostBudget(root).reserve("brief-a-setup", "setup", dict(proof_line.DEFAULTS)))
+        self.assertIsNone(machine_budget.HostBudget(root).reserve("brief-a-setup", "setup"))
         self.assertIn("brief-a-setup", assembly_capacity.read(state)["controllers"])
         brief_queue.give_back(root, queue_state.read(root)["entries"][0])
         self.assertNotIn("brief-a-setup", assembly_capacity.read(state)["controllers"])

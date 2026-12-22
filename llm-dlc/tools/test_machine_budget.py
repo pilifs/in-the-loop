@@ -1,0 +1,97 @@
+"""The machine budget agent sessions and verification jobs share (machine_budget.py), on state folders of the test's own."""
+import contextlib
+import io
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest import mock
+
+import brief_queue
+import machine_budget as budget
+
+
+class Limits(unittest.TestCase):
+    def host(self):
+        """A budget whose state is a folder of the test's own. No runner is asked."""
+        host = object.__new__(budget.HostBudget)
+        budget._pipeline()
+        import assembly_capacity
+        host.capacity, host.state, host.root = assembly_capacity, Path(self.enterContext(tempfile.TemporaryDirectory())), Path("/nowhere")
+        return host
+
+    def test_only_whole_known_limits_that_leave_room_for_a_session_are_taken(self):
+        self.assertEqual(budget.configured(None, {}), budget.LIMITS)
+        self.assertEqual(budget.configured({"sessions": 5, "a retired limit": 1}, {"cpus": "12"}), {**budget.LIMITS, "sessions": 5, "cpus": 12})
+        for name, value, why in (("generate", 1, "unknown machine limit generate"), ("cpus", "many", "whole number"), ("cpus", None, "whole number"),
+                                 ("sessions", 0, "at least 1"), ("downloads", -1, "negative")):
+            with self.assertRaisesRegex(ValueError, why):
+                budget.configured(None, {name: value})
+
+    def test_a_session_reserves_once_and_waits_while_the_machine_is_full(self):
+        host = self.host()
+        self.assertEqual((host.limits(), host.reserve("a", "domain")), (None, None), "a host without limits reserves nothing")
+        host.configure(budget.configured(None, {"cpus": 3, "memoryFloorGiB": 0}))
+        self.assertIsNone(host.reserve("a", "domain"))
+        self.assertIsNone(host.reserve("a", "domain"), "asked again for the same run: no second charge")
+        self.assertEqual(host.reserve("b", "domain"), "waiting for shared cpus capacity")
+        host.release("a")
+        self.assertIsNone(host.reserve("b", "domain"))
+        self.assertIn("larger", host.capacity.reserve(host.state, "oversize", host.capacity.demand(90, 2)))
+
+        # Another launch can take the last setup slot after the dispatcher counts the running agents.
+        host.release("b")
+        host.configure(budget.configured(None, {"sessions": 2, "sessionGiB": 1, "memoryFloorGiB": 0, "sessionSpoolGiB": 0}))
+        with mock.patch.object(host.capacity, "reason", return_value=None):
+            for _ in range(2):
+                self.assertIsNone(host.reserve("early", "setup", early=True, leave_for_domain=True))
+            self.assertIn("session", host.reserve("later", "setup", early=True, leave_for_domain=True))
+            self.assertIsNone(host.reserve("foreground", "domain"))
+            self.assertIn("session", host.reserve("later", "setup", early=True))
+            # A lower setup limit cannot block foreground work or cancel an existing reservation.
+            host.configure(budget.configured(host.limits(), {"sessions": 1}))
+            self.assertIsNone(host.reserve("early", "setup", early=True))
+            host.release("foreground")
+            self.assertIsNone(host.reserve("other", "domain"))
+
+    def test_the_command_shows_the_limits_and_changes_them_with_a_line_in_the_log(self):
+        host, commits = self.host(), []
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        (root / "llm-dlc/loop-summaries").mkdir(parents=True)
+
+        def machine(*args, status=0):
+            with contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(io.StringIO()) as err:
+                self.assertEqual(brief_queue.main(["machine", *args], root=root), status, err.getvalue())
+            return json.loads(out.getvalue()) if status == 0 else err.getvalue()
+
+        with mock.patch.object(brief_queue.machine_budget, "HostBudget", lambda root: host), \
+                mock.patch.object(brief_queue, "commit", lambda root, paths, title, body: commits.append(title)):
+            self.assertEqual(machine(), {"limits": None})
+            changed = machine("sessions=2")
+            self.assertEqual((changed["limits"]["sessions"], changed["before"], host.limits()["sessions"]), (2, None, 2))
+            self.assertIn("unknown machine limit", machine("setups=2", status=1))
+            with mock.patch.object(brief_queue.run_common, "nested_run_refusal", return_value="refused: a run's own agent"):
+                self.assertIn("a run's own agent", machine("sessions=8", status=1))
+                self.assertEqual(machine()["limits"]["sessions"], 2, "a run may read them")
+        self.assertEqual((commits, [json.loads(row)["action"] for row in brief_queue.queue_state.journal_lines(root)]),
+                         (["Change what sessions and jobs may use"], ["machine"]))
+
+
+class JobsOfARun(unittest.TestCase):
+    def test_the_view_says_which_are_out_which_returned_since_and_which_will_not_start(self):
+        ended = budget.stamp_epoch("2026-12-04T10:00:00Z")
+        self.assertEqual((budget.stamp_epoch("2026-12-04T10:00:00+00:00"), budget.stamp_epoch("t5")), (ended, None))
+        back = lambda *at: [{"finishedAt": f"2026-12-04T{when}:00Z"} for when in at]
+        mine = [{"id": "queued", "state": "queued"}, {"id": "resolving", "state": "waiting"}, {"id": "at-work", "state": "running"},
+                {"id": "not-collected", "state": "finished"}, {"id": "read-already", "state": "collected", "attempts": back("09:59")},
+                {"id": "returned-since", "state": "collected", "attempts": back("09:00", "10:05")},
+                {"id": "will-not-start", "state": "blocked"}, {"id": "for-the-landed-runner", "state": "held"},
+                {"id": "replaced", "state": "blocked", "supersededBy": "returned-since", "operationalReasons": [{"reason": "job-blocked"}]}]
+        self.assertEqual(budget.jobs_of(mine, ended), {"outstanding": ["queued", "resolving", "at-work", "not-collected"], "returnedSince": ["returned-since"],
+                                                       "stuck": ["will-not-start (blocked)", "for-the-landed-runner (held)"], "all": 9})
+        mine[0]["operationalReasons"] = [{"reason": "job-waiting"}]
+        self.assertEqual(budget.jobs_of(mine, None)["observations"], [{"reason": "job-waiting"}], "a replaced job says nothing")
+
+
+if __name__ == "__main__":
+    unittest.main()

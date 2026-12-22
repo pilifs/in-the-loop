@@ -1,3 +1,5 @@
+> **Retired (2026-12-22, change `workkupu`):** this page names `whole-brief.md`, which is no longer in the repository. See [`llm-dlc/retired.md#whole-brief-mode`](../retired.md#whole-brief-mode) for what replaced it and the last commit that has it.
+
 # 19 · Setup hardening results
 
 On 13 December 2026, Commons Text #770 produced the same four JARs, ordered dependencies and 886 offline tests in two jobs instead of four. Runner wall time fell **49.8%** and CPU time **49.8%** on that comparison. Reusing two previous Commons Text receipts required one shared pin and **no builds**. Jackson Core #1769 could read the two files already built for #1772.

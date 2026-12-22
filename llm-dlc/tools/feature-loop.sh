@@ -22,8 +22,7 @@
 #
 # FEATURE_LOOP_COMPACT_FIRST=1 compacts a continued session once more, before the first cycle's text: for a session
 # handed over near its compaction point, which would otherwise compact itself in the middle of that cycle. With
-# FEATURE_LOOP_FORK it compacts the fork's copy instead, straight after the fork and before the run's first text:
-# a family's proving session starts so, from the whole conversation of the session its cases come from.
+# FEATURE_LOOP_FORK it compacts the fork's copy instead, straight after the fork and before the run's first text.
 #
 # Within a turn the session compacts itself at 600k tokens (FEATURE_LOOP_AUTOCOMPACT, 100k to 1M, or auto for
 # Claude Code's default), and each compaction is logged. A compaction with no commit since the cycle began, or
@@ -1185,13 +1184,7 @@ while :; do
   read -r cycle remaining <"$STATE"
   if [[ "$decision" == stop ]]; then
     log "the run ends after cycle $cycle: $run_reason"
-    if [[ "$run_reason" == "the watcher: await-round: "* && -z "$client_error" && -n "${FEATURE_LOOP_LEG:-}" ]] &&
-       handoff=$(python3 llm-dlc/tools/single_run.py --root "$LOOP_CONDUCTOR/../../.." handoff-summary "${PROMPT#single-}" "$FEATURE_LOOP_LEG" "$START"); then
-      note; note "## Summary"; note; note "$handoff"
-      log "wrote the staged round handoff from its records"
-    else
-      summarize
-    fi
+    summarize
     note; note "Ended $(stamp) after $cycle cycle(s): the run was ended there ($run_reason)."
     log "record of the run: $SUMMARY"
     exit 0

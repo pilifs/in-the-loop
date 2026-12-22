@@ -22,7 +22,7 @@ class Problem(ValueError):
 class Unreachable(Problem):
     """GitHub did not answer, or answered that it will not for now (no connection, a server's error, a rate limit):
     nothing is known about the pull request, and asking again later may well answer. A caller that would otherwise
-    record a refusal for good asks again instead (round_handoff.release)."""
+    record a refusal for good asks again instead."""
 
 
 PULL = re.compile(r"https?://github\.com/([\w.-]+)/([\w.-]+)/pull/(\d+)")
@@ -199,82 +199,6 @@ def folder(record):
     return path
 
 
-# -- what a submission wrote where a publication writes
-#
-# `prove` records a submission on the watcher's line, and the run that does the work publishes its review in a
-# workspace of its own, at `review.md` and `review.json` of the same folder. Until 2026-12-04 `prove` also put a
-# five-line placeholder at `review.md` for every entry it queued, and the landing of every campaign that submitted
-# from inside its run then met its own reviews there and was taken back (three of three on 2026-12-03). A queued
-# entry now gets no such file: its record is the comparison, the routing and the list, which no publication writes.
-# The functions below say, exactly, what else a submission may have put at a review's path, so that a landing can
-# take the run's side there and nowhere else (landing.py, `submission_sides`):
-#   - the placeholder of an entry queued before that date, and of a comparison whose revisions could not be found,
-#     rendered again from the comparison beside it and compared byte for byte;
-#   - a review `prove` itself rendered at submission (a source disposition, reused evidence, a first stop), by the
-#     digests the queue's log recorded as it wrote them (`wrote`, below).
-# The queue's log (queue_state.JOURNAL_DIR, brief_queue.LOG): kept on the watcher's line, written by no run. A line is a
-# file of its own there since 2026-12-07; the lines before that date are in the frozen FROZEN_SUBMISSION_LOG.
-SUBMISSION_LOG = "llm-dlc/loops/queue-journal"
-FROZEN_SUBMISSION_LOG = "llm-dlc/loops/queue.jsonl"
-REVIEW_FILES = ("review.md", "review.json")
-
-
-def queued_placeholder(record):
-    """The review.md `prove` wrote, until 2026-12-04, for a comparison it queued for generation."""
-    return (f"# Proof Workflow review\n\n{record['title']}\n\nQueued for brief generation. "
-            f"[Pinned {record['kind']} comparison]({record['compare']})\n")
-
-
-def open_placeholder(record):
-    """The review.md `prove` writes for a comparison whose revisions it could not find."""
-    return f"# Proof Workflow review\n\n{record['url']}\n\nOpen at revision discovery. {record['blocker']}.\n"
-
-
-def wrote(directory):
-    """The review files in a comparison's folder, each with its digest: what a submission records of its own."""
-    return {name: hashlib.sha256((directory / name).read_bytes()).hexdigest()
-            for name in REVIEW_FILES if (directory / name).is_file()}
-
-
-def submission_wrote(read, path, journal=None):
-    """Why the bytes of PATH that READ returns are exactly what a submission wrote there, or None. READ(path) gives a
-    file's bytes on one line (the watcher's, at a landing), or None where the line has no such file. JOURNAL() gives
-    the queue's log on that line (queue_state.journal_bytes_at); without it, READ is asked for the frozen file and for
-    the folder's path. Only a review file in a comparison's folder is ever one; anything else, and any other content,
-    is somebody's work."""
-    parts = Path(path).parts
-    if parts[:len(PROJECTS.parts)] != PROJECTS.parts or Path(path).name not in REVIEW_FILES:
-        return None
-    content = read(path)
-    if content is None:
-        return None
-    directory = Path(path).parent
-    if Path(path).name == "review.md":
-        try:
-            record = json.loads(read(str(directory / "comparison.json")) or b"null")
-            texts = {"the placeholder `prove` wrote when it queued the entry": queued_placeholder,
-                     "the placeholder `prove` wrote for a comparison without revisions": open_placeholder}
-            for why, render in texts.items():
-                try:
-                    if render(record).encode() == content:
-                        return why
-                except (KeyError, TypeError):
-                    continue
-        except ValueError:
-            pass
-    digest = hashlib.sha256(content).hexdigest()
-    log = journal() if journal else (read(FROZEN_SUBMISSION_LOG) or b"") + b"\n" + (read(SUBMISSION_LOG) or b"")
-    for line in (log or b"").splitlines():
-        try:
-            event = json.loads(line)
-        except ValueError:
-            continue
-        if (isinstance(event, dict) and event.get("action") == "wrote" and event.get("project") == str(directory)
-                and isinstance(event.get("files"), dict) and event["files"].get(Path(path).name) == digest):
-            return f"the review `prove` rendered at submission ({event.get('time') or 'no time recorded'})"
-    return None
-
-
 def assessment_key(value):
     if not isinstance(value, str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,47}", value):
         raise Problem("an assessment key needs 1–48 lowercase letters, digits or hyphens")
@@ -290,88 +214,6 @@ def run_name(record):
     number = number[:8]
     room = min(15, 36 - len(f"pr--{number}-{key}"))
     return f"pr-{re.sub('[^a-z0-9-]', '-', repo)[:room]}-{number}-{key}"
-
-
-def project_source(record):
-    owner, repo, _ = identity(record["url"])
-    full = record.get("repository") or "/".join(URL.fullmatch(record["url"].strip()).groups()[:2])
-    if full.lower() != f"{owner}/{repo}":
-        raise Problem("repository name does not match the registered pull request")
-    base = Path.home() / ".cache/in-the-loop/git-mirrors"
-    paths = [base / f"{repo}.git", base / f"{full.split('/')[1]}.git", base / f"{full}.git", base / owner / f"{repo}.git"]
-    for path in dict.fromkeys(paths):
-        if (path / "HEAD").is_file() and (path / "objects").is_dir():
-            # Ignore a flat mirror of a namesake repository if its origin identifies another owner.
-            import configparser
-            config = configparser.RawConfigParser(strict=False)
-            try:
-                config.read(path / "config")
-                origin = config.get('remote "origin"', 'url', fallback="")
-            except (OSError, configparser.Error):
-                continue
-            remote = re.fullmatch(r"(?:https://github\.com/|git@github\.com:)([\w.-]+/[\w.-]+?)(?:\.git)?/?", origin, re.I)
-            if remote and remote[1].lower() != full.lower():
-                continue
-            if remote and full == full.lower():
-                full = remote[1]
-            return {"name": repo, "url": f"https://github.com/{full}.git", "mirror": "~/" + str(path.relative_to(Path.home()))}
-    return {"name": repo, "url": f"https://github.com/{full}.git", "mirror": f"~/.cache/in-the-loop/git-mirrors/{owner}/{repo}.git"}
-
-
-def setup_request(root, record):
-    """Reuse a prepared case only at the exact pair. Otherwise give setup both immutable revisions.
-
-    Where several setups asked for the pair, one in which the task that was asked is itself ready is taken before
-    one that has only another task of the case ready. Ratis #1617 was asked for twice (2026-12-07): the batch that
-    sorts first held its build withheld beside the parent's released jars, and the second setup held both revisions
-    built. A setup with only such a fallback ready is still reused when no other asked for the pair.
-
-    Among equals, the one whose task was made ready by the later job is taken, and the first by name where the
-    records name no job. A second setup of a pair is made because the first lacked something: RxJava #8405 was set
-    up again (2026-12-08) to hold the exact JDK its plan pins for the observer, and the batch's setup, first by
-    name, would have been reused and refused at the handoff a second time."""
-    revisions = {"parent": record["before"], "fix": record["after"]}
-    setups = root / "verification/setups"
-    found = []
-    for path in sorted(setups.glob("*/setup-record.json")):
-        ready = json.loads(path.read_text())
-        for asked in ready.get("asked", []):
-            if str(asked.get("pullRequest", "")).lower() != record["url"] or asked.get("revisions") != revisions:
-                continue
-            rows = [row for row in ready.get("ready", []) if row["case"] == asked["case"]]
-            if rows:
-                own = [row for row in rows if row.get("task") == asked.get("task")]
-                # a job's id starts with the time it was submitted, to the second
-                jobs = [row["job"].get("id") if isinstance(row.get("job"), dict) else row.get("job") for row in own or rows]
-                found.append((not own, max((str(job)[:15] for job in jobs if job), default=""), path, asked["case"]))
-    if found:
-        found.sort(key=lambda hit: hit[1], reverse=True)         # the later readiness first; the sort keeps names in order
-        _, _, path, case = min(found, key=lambda hit: hit[0])    # the first found among equals
-        return {"request": str(path.with_name("request.json").relative_to(root)), "case": case,
-                "record": str(path.relative_to(root)), "created": False}
-    owner, repo, number = identity(record["url"])
-    name = record["entry"]
-    request = {"schema": "itl-setup-request/v1", "batch": name, "created": record["submittedAt"],
-               "title": record["title"], "askedBy": "Proof Workflow", "pinNetwork": "fetch",
-               "sources": [project_source(record)],
-               "cases": [{"case": f"pr-{number}", "source": repo, "pullRequest": record["url"],
-                          "comparison": str(folder(record) / "comparison.json"), "revisions": revisions, "tasks": []}]}
-    path = setups / name / "request.json"
-    path.parent.mkdir(parents=True, exist_ok=True)
-    if path.exists():
-        existing = json.loads(path.read_text())
-        if not any(case.get("pullRequest") == record["url"] and case.get("revisions") == revisions
-                   for case in existing.get("cases", [])):
-            raise Problem(f"the existing setup at {path.relative_to(root)} belongs to a different comparison")
-    else:
-        atomic_text(path, json.dumps(request, indent=2) + "\n")
-    return {"request": str(path.relative_to(root)), "case": f"pr-{number}", "created": True,
-            "record": str(path.with_name("setup-record.json").relative_to(root))}
-
-
-def project_hints(root, url):
-    owner, repo, _ = identity(url)
-    return [str(p.relative_to(root)) for p in sorted((root / PROJECTS / owner / repo).glob("*/*/hints.md"))]
 
 
 def history(root, url):

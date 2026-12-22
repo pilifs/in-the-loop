@@ -1015,7 +1015,6 @@ class LivePublisher:
         q_doc = self._read_queue_lightweight() or {}
         entries = [e for e in (q_doc.get("entries") or []) if isinstance(e, dict)
                    and not (isinstance(e.get("intake"), dict) and e["intake"].get("pending"))]
-        fam = q_doc.get("families") if isinstance(q_doc.get("families"), dict) else {}
         hold_raw = q_doc.get("hold") if isinstance(q_doc.get("hold"), dict) else None
         hold_out = (
             {"since": str(hold_raw["since"]), "reason": "held"}
@@ -1042,7 +1041,7 @@ class LivePublisher:
             running_out.append(item)
 
         queued_entries = [e for e in entries if e.get("state") == "queued"]
-        active_fam = fam.get("active") if isinstance(fam.get("active"), str) else None
+        active_fam = readers.active_brief({"entries": entries})
         queued_fams = {
             readers._family_of(e)
             for e in entries
@@ -1054,7 +1053,7 @@ class LivePublisher:
             "hold": hold_out,
             "turn": {
                 "family": active_fam,
-                "since": fam.get("since"),
+                "since": None,
             },
             "running": running_out,
             "queued": len(queued_entries),

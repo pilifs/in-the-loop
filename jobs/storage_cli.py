@@ -1,4 +1,4 @@
-"""Operator and worker entry points for the proof-storage journal."""
+"""Entry points for the proof-storage journal."""
 import json
 import sqlite3
 
@@ -46,8 +46,7 @@ def run(args, pipeline):
     if router is None:
         print("Set runner.data_root and runner.storage_journal in machine configuration.")
         return 1
-    worker = pipeline.batch.assembly_records.worker(pipeline.ROOT)
-    access = storage.worker_access(worker)
+    access = storage.ORDINARY
     action = args.action
 
     def eligibility(row):
@@ -78,8 +77,6 @@ def run(args, pipeline):
                 archive.close()
 
     try:
-        if worker and action not in ("scratch", "explain"):
-            raise storage.Held("operator action unavailable in a project worker view")
         if action == "init":
             result = router.initialize()
         elif action == "bind-copy":
@@ -112,7 +109,7 @@ def run(args, pipeline):
                     if hit["local"] in ("live", "quarantined"):
                         row = router.get(db, hit["key"], access)
                         paths.append(router.live(row) if hit["local"] == "live" else router.bin(row))
-            if args.project and not worker:
+            if args.project:
                 mirror = router.mirror(args.project)
                 if mirror.is_dir():
                     paths.append(mirror)

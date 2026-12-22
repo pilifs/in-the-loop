@@ -214,7 +214,8 @@ class Lifecycle(unittest.TestCase):
         epoch = new_epoch()
         prep = dict(state="running", run="small", settings=dict(setup="astra"))
         self.entry.update(state="queued", runs={}, done=[], preparation=prep)
-        data = dict(entries=[self.entry], families=dict(active="other"))
+        other = dict(name="other", state="domain", runs=dict(domain="other"), done=["domain-start"])
+        data = dict(entries=[other, self.entry])
         self.queue.write_text(json.dumps(data))
         with patch("viewer_export.ledger_reader.read_authority_snapshot") as snapshot, LiveStore(
                 self.root / "store", "dev", epoch) as store:
@@ -225,19 +226,21 @@ class Lifecycle(unittest.TestCase):
             self.assertFalse(pub.reconcile_watcher_legs(now=at(5)))
             live = pub.build_live_state(as_of=at(5))
             self.assertEqual((live["turn"]["family"], live["queued"]), ("other", 1))
-            self.assertEqual([r["phase"] for r in live["running"]], ["setup"])
+            # Both legs were observed at restart. Their stream IDs break the tie differently across epochs.
+            self.assertCountEqual([(r["entry"], r["phase"]) for r in live["running"]],
+                                  [("case-a", "setup"), ("other", "domain")])
             data["deadLetter"] = [data["entries"].pop()]
             self.queue.write_text(json.dumps(data))
             self.assertFalse(pub.reconcile_watcher_legs(now=at(5)))
-            self.assertEqual(len(store.active_legs()), 1)
+            self.assertEqual(len(store.active_legs()), 2)
             prep.update(state="cancelled", draining=True)
             self.queue.write_text(json.dumps(data))
             self.assertFalse(pub.reconcile_watcher_legs(now=at(5)))
-            self.assertEqual(len(store.active_legs()), 1)
+            self.assertEqual(len(store.active_legs()), 2)
             prep.update(state="ready", draining=False)
             self.queue.write_text(json.dumps(data))
             self.assertTrue(pub.reconcile_watcher_legs(now=at(6)))
-            self.assertFalse(store.active_legs())
+            self.assertEqual([leg["phase"] for leg in store.active_legs()], ["domain"])
 
     def test_frozen_cut_replays_sanitized_evidence(self):
         # The cut must include a setup before the ordinary runs map points at it.

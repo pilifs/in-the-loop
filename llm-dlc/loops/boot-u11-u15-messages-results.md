@@ -1,3 +1,5 @@
+> **Retired (2026-12-22, changes `lkvtvkxt` and `zqpnmsmw`):** this page names `brief_queue.py prove`, which is no longer in the repository. See [`llm-dlc/retired.md#assembly-line`](../retired.md#assembly-line) for what replaced it and the last commit that has it.
+
 # Spring Boot U11–U15 · Message sources and property files
 
 **All five merges did what the brief predicted, on every row. One predicted difference is not a repair: after #52829 a message source keeps its common messages when the property is cleared and the source is configured again.** The callers ran 32 histories on both original revisions: the brief's 21 rows and eleven that this run added and registered with them, before any measurement. All 64 observations matched the registered predictions, the predicted failures included. Twenty-three histories changed and nine stayed the same, six of them independent controls. Of the brief's 21 rows, fourteen changed and seven stayed the same. Nothing differed unexpectedly.

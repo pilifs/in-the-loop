@@ -477,15 +477,42 @@ def main(argv=None, root: Path = ROOT) -> int:
         return 2
 
 
+def registered_questions(root, directory):
+    """The claims of the plan in DIRECTORY, once its routing, runtime and readback pins agree. A comparison that is
+    blocked or still open is reported with its first blocker, without inventing claims."""
+    import project_routing
+    from project_evidence import check_readback_pins, pinned_runtime, registered_plan
+
+    pair = json.loads((directory / "comparison.json").read_bytes())
+    if pair.get("blocker"):
+        return {"firstBlocker": pair["blocker"], "questions": []}
+    if pair.get("routingSha256"):
+        decision = project_routing.checked(directory, pair)
+        if decision["decision"] == "open":
+            return {"questions": [], "routingSha256": pair["routingSha256"], "firstBlocker": decision["firstBlocker"]}
+    plan = registered_plan(directory, pair)
+    if plan.get("route", {}).get("kind") == "pinned-source":
+        return {"disposition": "pinned-source", "routingSha256": pair["routingSha256"], "questions": []}
+    questions = [{k: r[k] for k in ("id", "role", "statement", "domain", "basis", "subjectId", "method", "control", "falsifier")
+                  if k in r} for r in plan["claims"]]
+    if plan.get("blocker"):
+        return {"firstBlocker": plan["blocker"], "questions": questions}
+    pinned_runtime(root, plan)
+    check_readback_pins(root, plan)
+    roles = {r["role"].lower() for r in questions}
+    if "intent" not in roles or not roles.intersection({"control", "preservation"}):
+        raise ValueError("a plan owes a registered intent and an unchanged control with their input and independent basis")
+    return {"questions": questions}
+
+
 def _execute(root, args, attempt):
     pair = project_pr.lookup(root, args.url, args.revision, args.assessment)
     directory = root / project_pr.folder(pair)
     if args.command == "check":
-        from proof_line import registered_questions
         if not (directory / "plan.json").is_file():
             raise project_pr.Problem(f"missing registered plan at {directory.relative_to(root)}/plan.json")
         pin = digest((directory / "plan.json").read_bytes()) if os.environ.get("ITL_EVENT_CLI") else None
-        result = registered_questions(root, {"project": str(directory.relative_to(root))}, "")
+        result = registered_questions(root, directory)
         if pin and result["questions"]:
             observe_plan(root, directory, pin, "PlanCheckBlocked" if "firstBlocker" in result else "PlanChecked",
                          attempt=attempt)

@@ -175,9 +175,6 @@ class Intake(unittest.TestCase):
     def test_early_setup_is_reviewed_pinned_and_changeable_before_the_foreground_run(self):
         with self.assertRaisesRegex(q.Problem, "enabled setup"):
             self.preview(self.args("--set", "earlySetup=yes"))
-        with self.assertRaisesRegex(q.Problem, "finished brief"):
-            self.preview(self.args("--set", "generateKind=product-planning", "--set", "generate=gpt-6.3-astra",
-                                   "--set", "setup=claude-opus-5-6", "--set", "earlySetup=yes"))
         args = self.args("--set", "setup=claude-opus-5-6", "--set", "earlySetup=yes")
         view = self.preview(args)
         self.assertEqual(view["phases"]["setup"]["earlySetup"], "yes")
@@ -205,7 +202,7 @@ class Intake(unittest.TestCase):
         self.approve(self.args("--set", "setup=claude-opus-5-6", "--set", "earlySetup=yes"))
         with q.locked(self.root) as data:
             entry, = data["entries"]
-            prep = {"run": "sample-early", "state": "ready", "generation": "b" * 32, "family": "sample",
+            prep = {"run": "sample-early", "state": "ready", "generation": "b" * 32,
                     "workspace": "early-setup-" + "b" * 32, "input": intake.early_setup.inputs(self.root, data, entry),
                     "prior": [{"run": "first-preparation", "state": "cancelled", "receipt": {"omitted": True}}]}
             state.update_entry(entry, preparation=prep)
@@ -474,7 +471,7 @@ class Intake(unittest.TestCase):
         self.assertEqual(entry["intake"]["domainRestart"]["domain"], name)
         self.assertEqual(entry["approvedBrief"]["revision"], prior["approvedBrief"]["revision"] + 1)
         self.assertEqual(self.run_record.read()["session"], "sid")
-        self.assertTrue(writer_runs._parked_restart(data, entry, self.run_record, "domain"))
+        self.assertTrue(writer_runs._out_of_turn(data, entry, self.run_record, "domain"))
         self.assertEqual(queue_history.replay(state.journal_rows(self.root), data)["differences"], [])
         plan = q.effective(data, entry)
         with (patch.object(q, "onto_line", return_value="worker"), patch.object(Path, "home", return_value=self.root),
@@ -621,24 +618,6 @@ class Intake(unittest.TestCase):
         entry, = q.read(self.root)["entries"]
         self.assertNotIn("templateSha256", entry["intake"]["reviewAmendment"])
 
-    def test_generated_brief_inherits_locked_plan_and_router(self):
-        self.file.write_text("Plan the next steps.\n")
-        folder = self.file.with_suffix(".artifacts")
-        folder.mkdir()
-        (folder / "guide.md").write_text("Use examples.")
-        self.approve(self.args("--set", "generateKind=product-planning",
-                               "--set", "generate=gpt-6.3-astra", "--artifacts", "yes"))
-        data = q.read(self.root)
-        parent, = data["entries"]
-        (self.root / parent["brief"]).write_text("# Commissioned work\n")
-        q.written_brief(self.root, data, parent)
-        child = data["entries"][1]
-        self.assertEqual(child["settingsBy"], "durable")
-        self.assertEqual(child["settings"]["generate"], "none")
-        self.assertEqual(child["settings"]["earlySetup"], "no")
-        self.assertEqual(child["durableBrief"]["artifacts"], parent["durableBrief"]["artifacts"])
-        self.assertEqual(child["settings"]["model"], parent["settings"]["model"])
-
     def test_explicit_legacy_amendment_leaves_source_untouched(self):
         raw = self.file.read_bytes()
         old = self.root / "legacy.md"
@@ -720,7 +699,7 @@ class Intake(unittest.TestCase):
         with self.assertRaisesRegex(q.Problem, "pending intake"):
             q.cli_remove(self.root, self.parser.parse_args(["remove", "sample"]))
         with self.assertRaisesRegex(q.Problem, "pending intake"):
-            q.cmd_hold_entry(self.root, "sample", None, "wait")
+            q.cmd_hold_entry(self.root, "sample", "wait")
         self.commit.side_effect = None
         delivery.finish(q, self.root, "sample")
         self.assertFalse(delivery.stored(self.root, req).exists())
@@ -758,20 +737,6 @@ class Intake(unittest.TestCase):
         data = q.read(self.root)
         _, origins = q.resolved(data, data["entries"][0])
         self.assertTrue(origins["review"].startswith("opposing family"))
-        # Changing generateKind on a generating brief is a workflow change and must be rejected.
-        gen = self.file.with_name("gen.md")
-        gen.write_text("# Plan\nPlan the next steps.\n")
-        self.approve(self.args("--set", "generateKind=product-planning", "--set", "generate=gpt-6.3-astra", name="gen"))
-        with self.assertRaisesRegex(q.Problem, "workflow"):
-            self.preview(self.args("--set", "generateKind=pull-requests", "--reason", "switch", name="gen", operation="update"))
-        # Generated child preserves opposing-family review raw settings.
-        gdata = q.read(self.root)
-        parent = next(e for e in gdata["entries"] if e["name"] == "gen")
-        (self.root / parent["brief"]).write_text("# Child\n")
-        q.written_brief(self.root, gdata, parent)
-        child = next(e for e in gdata["entries"] if e["name"] == "gen-brief")
-        child_doc = db.read_admitted(self.root / child["copy"], child["durableBrief"]["definitionSha256"])
-        self.assertEqual(child_doc["definition"]["settings"]["phases"]["review"]["raw"]["model"], "auto")
 
 
 if __name__ == "__main__":

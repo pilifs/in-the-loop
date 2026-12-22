@@ -1,10 +1,8 @@
-"""Read the work a phase completed or still owes from its own checkout."""
+"""Read how a phase ended from its own record."""
 from __future__ import annotations
 import contextlib
-import json
 from pathlib import Path
 import run_record
-import run_common
 
 
 def run_end(root: Path, name: str) -> dict:
@@ -23,44 +21,6 @@ def run_end(root: Path, name: str) -> dict:
             asked = asked or any(command.split()[:1] == ["stop"] for command in (run.dir / taken).read_text().splitlines())
     needs = run_record.needs_now(data) or {}  # what the loop left for a person (cmd_loop, sign_in_needed)
     return {"status": loop.get("status"), "ended": loop.get("ended"), "stopAsked": asked, "legs": len(data.get("legs") or []),
-            **({"continueCase": True} if (data.get("queue") or {}).get("openCases") and run.continuation(data).is_file() else {}),
             "signIn": ((needs.get("reason") or "the client's login no longer works") if needs.get("kind") == "sign-in" or loop.get("status") == run_record.SIGN_IN_STATUS else None),
             **({"signInNext": needs["next"]} if needs.get("next") else {})}
 
-
-def without_homes(root: Path, text, *folders) -> str:
-    """A text that goes into a record or a commit's message, with this checkout's folder (and FOLDERS, a run's
-    workspace) taken off the paths it names, and the user's home written `~`."""
-    said = str(text)
-    forms = {form for folder in (root, *folders) for form in (str(Path(folder).resolve()), str(folder))}
-    for form in sorted(forms, key=len, reverse=True):      # a workspace inside the checkout's folder before the folder itself
-        said = said.replace(form + "/", "")
-    return run_common.portable_value(said, root)     # and whatever else of this machine it names, as every record of the queue's
-
-
-def setup_owes(root: Path, entry: dict, run_name: str) -> dict | None:
-    """What a setup phase that ended by itself has not left behind, read from the run's own checkout: {"kind", "why"},
-    or None when nothing is owed. `record`: its page has no `## Setup record` with every part (what `notes` would
-    refuse after the landing, single_run.record_state). `plan`: the record its own setup wrote says its plan is not
-    complete (a task the plan names is neither ready nor mapped, a runtime the plan pins is not the one prepared:
-    jobs/setup.py, `record`). The dispatcher then continues the run instead of landing it (proof_line.OWED_LIMIT).
-    A later assessment that reuses another's request is asked for its page alone: the request's record is not its own."""
-    data = run_record.Run(root, run_name).read()
-    if not (data.get("setup") or {}).get("record"):
-        return None
-    if owed := run_record.setup_record_owed(data, root):
-        return owed
-    folder = Path(data.get("folder") or root)
-    if not entry.get("project"):
-        return None
-    named = json.loads((folder / entry["project"] / "comparison.json").read_bytes()).get("setup") or {}
-    if not named.get("created") or not named.get("request"):
-        return None
-    record = folder / Path(named["request"]).parent / "setup-record.json"
-    plan = (json.loads(record.read_bytes()).get("plan") or {}) if record.is_file() else {}
-    if plan.get("complete") is False:
-        import project_evidence
-        left = [*project_evidence.job_setup.incomplete(plan.get("tasks") or []), *(plan.get("runtime") or [])]
-        why = "; ".join(str(row.get("why")) for row in left if row.get("why")) or "its record says its plan is not complete"
-        return {"kind": "plan", "why": without_homes(root, why, folder)[:900]}
-    return None

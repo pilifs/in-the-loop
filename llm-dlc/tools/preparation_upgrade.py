@@ -1,7 +1,6 @@
 """Bring a stopped private preparation forward without rewriting its controller or job ownership."""
 from __future__ import annotations
 
-from pathlib import Path
 import re
 import subprocess
 
@@ -96,7 +95,7 @@ def stopped(api, root, data, name, *, preview):
     run = run_record.Run(root, p["run"])
     info, folder = run.read(), run.folder.resolve()
     require(api.run_state(root, p["run"]) == "stopped" and info.get("session") and not info.get("landed")
-            and info.get("workspace") == p["workspace"] and info.get("queue", {}).get("earlySetup") == early.permit(p)
+            and info.get("workspace") == p["workspace"] and early.owns(info.get("queue", {}).get("earlySetup"), p)
             and info["queue"].get("entry") == name and info["queue"].get("phase") == "setup"
             and info.get("startRevision") == p["base"] and (info.get("loop") or {}).get("ended")
             and run_common.workspaces(root).get(p["workspace"]) == folder,

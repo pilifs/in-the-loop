@@ -101,8 +101,8 @@ MODELS = {"claude-fable-5-2": "gpt-6.3-astra", "claude-opus-5-6": "gpt-6.2-sol",
 # Antigravity (agy) model equivalences for roles named by their Claude model.
 AGY_MODELS = {"claude-fable-5-2": "gemini-4-carbon", "claude-opus-5-6": "gemini-4-neon", "claude-opus-5-5": "gemini-4-neon"}
 EFFORTS = ("low", "medium", "high", "xhigh", "max", "ultra")
-# Codex's alone: "maximum reasoning with automatic task delegation" (its model catalog, 2026-11-25). The brief author
-# runs at it (single_run.py generate); Claude Code and agy have no such level.
+# Codex's alone: "maximum reasoning with automatic task delegation" (its model catalog, 2026-11-25). Claude Code and
+# agy have no such level.
 CODEX_ONLY_EFFORTS = ("ultra",)
 SESSION = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 INSTRUCTIONS = "CLAUDE.md"
@@ -795,39 +795,6 @@ def _price(view, pricing_file=None):
             return None
         total += usd
     return round(total, 6) if calls else None
-
-
-def priced_turn(path: Path | None, since: str, pricing_file: Path | None = None) -> float | None:
-    """Estimate a time range in an isolated log, as used by the ephemeral fork question reader.
-    Timestamps need not distinguish adjacent turns of a shared log. Use TurnLog for live dispatch."""
-    if path is None:
-        return None
-    try:
-        here = Path(__file__).resolve().parent
-        if str(here) not in sys.path:
-            sys.path.insert(0, str(here))
-        import codex_rollout
-        raw_entries = []
-        with open(path, errors="replace") as f:
-            for line in f:
-                try:
-                    entry = json.loads(line)
-                except ValueError:
-                    continue
-                if isinstance(entry, dict):
-                    raw_entries.append(entry)
-        if codex_rollout.looks_like_rollout(raw_entries):
-            filtered = [e for e in raw_entries if str(e.get("timestamp") or "") >= since
-                        or e.get("type") in ("session_meta", "turn_context")]
-            view = codex_rollout.claude_view(filtered)
-        elif agy_transcript is not None and agy_transcript.looks_like_agy(raw_entries):
-            filtered = [e for e in raw_entries if str(e.get("created_at") or "") >= since]
-            view = agy_transcript.claude_view(filtered)
-        else:
-            return None
-        return _price(view, pricing_file)
-    except Exception:
-        return None
 
 
 class Compactions:

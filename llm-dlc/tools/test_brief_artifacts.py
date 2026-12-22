@@ -1,8 +1,6 @@
-"""Admission, reuse, isolation and delivery of tiny attached inputs."""
+"""Admission, reuse and delivery of tiny attached inputs."""
 import copy
-import hashlib
 import json
-import shutil
 from pathlib import Path
 import tempfile
 from types import SimpleNamespace
@@ -12,7 +10,6 @@ from unittest.mock import patch
 import brief_artifacts as ba
 import durable_brief
 import single_run
-import worker_view
 
 
 class Attachments(unittest.TestCase):
@@ -171,41 +168,6 @@ class Attachments(unittest.TestCase):
         self.assertEqual(ba.install(staging_root, target_root, meta), ["briefs/artifacts/sample/README.md"])
         self.assertTrue((staging_root / meta["router"]).is_file())
         self.assertTrue((target_root / meta["router"]).is_file())
-
-    def test_narrowed_worker_sees_only_explicit_assets(self):
-        entry = {"name": "tiny", "project": "verification/projects/acme/demo/4/aa-bb",
-                 "view": {"mode": "blind", "narrow": True}}
-        hint = "briefs/artifacts/sample/hint.md"
-        secret = "briefs/accepted/sample.md"
-        for name in (hint, secret):
-            path = self.root / name
-            path.parent.mkdir(exist_ok=True, parents=True)
-            path.write_text(name)
-        with patch.object(worker_view, "git", return_value=SimpleNamespace(stdout="a" * 40)), \
-             patch.object(worker_view, "blobs", return_value={}):
-            hidden = worker_view.hidden(self.root, entry)
-            self.assertIn("briefs", hidden["hide"])
-            entry["view"]["assets"] = [{"path": hint, "sha256": hashlib.sha256(hint.encode()).hexdigest()}]
-            view = worker_view.hidden(self.root, entry)
-            visible = worker_view.patterns(self.root, view["hide"], view["keep"])
-            self.assertTrue(any(hint.startswith(path) for path in visible))
-            self.assertFalse(any(secret.startswith(path) for path in visible))
-        # Simulate an earlier leg claiming the hidden file as its own. The
-        # sparse set must still name just the approved file. If even a stale
-        # copy remains on disk this view has not been enforced.
-        with patch.object(worker_view, "adopt", return_value={}), \
-             patch.object(worker_view, "own_changes", return_value=[secret]), \
-             patch.object(worker_view, "search_ignore", return_value=False), \
-             patch.object(worker_view, "_jj", return_value=SimpleNamespace(returncode=0)) as jj:
-            self.assertFalse(worker_view.materialize(self.root, self.root, view)["enforced"])
-            args = jj.call_args_list[0].args
-            self.assertIn(hint, args)
-            self.assertNotIn(secret, args)
-            self.assertNotIn("briefs/artifacts", args)
-            shutil.rmtree(self.root / "briefs/accepted")
-            self.assertTrue(worker_view.materialize(self.root, self.root, view)["enforced"])
-            (self.root / hint).write_text("different")
-            self.assertFalse(worker_view.materialize(self.root, self.root, view)["enforced"])
 
 
 if __name__ == "__main__":

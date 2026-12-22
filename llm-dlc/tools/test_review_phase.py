@@ -126,7 +126,7 @@ class ReviewNotesAndSettingsTest(unittest.TestCase):
         # Empty section returns None.
         self.assertIsNone(run_record.review_notes_of("# Brief\n\n## Review & Fixer Notes\n\n"))
 
-    def test_product_kind_enables_persistent_gemini_neon_xhigh_fixer_and_proof_workflow_disables_it(self):
+    def test_product_kind_enables_persistent_gemini_neon_xhigh_fixer(self):
         kinds = queue_settings.load_kinds(REPO)
         self.assertIn("product", kinds)
         data = {"defaults": {}, "kinds": kinds, "entries": []}
@@ -168,14 +168,6 @@ class ReviewNotesAndSettingsTest(unittest.TestCase):
         self.assertEqual(s_pr["review"], "none")
         self.assertEqual(brief_queue.steps_of(s_pr), brief_queue.STEPS_SETUP + brief_queue.STEPS_DOMAIN)
 
-        # Proof Workflow always forces review=none even if defaults or entry set one.
-        pw = {"name": "pw1", "project": "verification/projects/x/y/1/p", "settings": {"review": "gemini-4-neon"},
-              "kind": "product", queue_settings.SETTINGS_BY: "kind"}
-        s_pw, origin_pw = queue_settings.resolved({"defaults": {"review": "gemini-4-neon"}, "kinds": kinds, "entries": []}, pw)
-        self.assertEqual((s_pw["review"], origin_pw["review"]), ("none", "workflow"))
-        self.assertNotIn("review-start", brief_queue.steps_of(s_pw))
-        self.assertNotIn("final-start", brief_queue.steps_of(s_pw))
-
     def test_review_settings_validation_and_inline_texts(self):
         with self.assertRaisesRegex(queue_settings.Problem, "reviewCycles"):
             queue_settings.checked({"reviewCycles": "many"})
@@ -208,7 +200,7 @@ class ReviewNotesAndSettingsTest(unittest.TestCase):
                 root=REPO,
             )
 
-    def test_queue_state_review_session_isolation_transitions_and_await_round_reset(self):
+    def test_queue_state_review_session_isolation_and_transitions(self):
         data = {"version": 1, "defaults": {}, "entries": []}
         queue_state.remember_domain(data, "claude", "dom-1", "product")
         queue_state.remember_review(data, {"reviewClient": "agy"}, "rev-agy-1")
@@ -218,7 +210,7 @@ class ReviewNotesAndSettingsTest(unittest.TestCase):
         self.assertEqual(queue_state.review_session(data, {"reviewClient": "agy", "reviewSession": "pinned-id"}), "pinned-id")
         self.assertEqual(queue_state.previous_domain(data, "claude", "product"), "dom-1")
 
-        # Domain -> review transition, skip without runs["review"] via reviewNote, and await-round reset.
+        # Domain -> review transition, and a skip without runs["review"] via reviewNote.
         entry = {"name": "b1", "state": "domain", "done": ["domain-start"], "runs": {"domain": "b1"}}
         queue_state.update_entry(entry, reviewNote={"status": "pending"})
         with self.assertRaises(queue_state.Problem):
@@ -230,56 +222,13 @@ class ReviewNotesAndSettingsTest(unittest.TestCase):
         queue_state.transition(entry, "step-finished", "queue", "skipped review", step="review-start")
         self.assertIn("review-start", entry["done"])
 
-        entry2 = {
-            "name": "b2", "state": "domain", "done": ["domain-start"],
-            "runs": {"domain": "b2"},
-            "reviewHandover": {"did": "nothing"},
-            "staged": {"round": "r1", "planSha256": "a" * 64},
-            "rounds": {"r1": {"planSha256": "a" * 64, "membersOnLine": True}},
-        }
-        for phase in ("review", "final"):
-            queue_state.bind_run(entry2, phase, "b2-" + phase)
-            queue_state.transition(entry2, "phase-start", "queue", "private controller", phase=phase)
-            queue_state.transition(entry2, "step-finished", "queue", "launched", step=phase + "-start")
-        queue_state.update_entry(entry2, reviewNote={"status": "ok"}, finalNote={"status": "ok", "head": ["a" * 40]})
-        queue_state.transition(entry2, "step-finished", "queue", "landed together", step="domain-land")
-        queue_state.transition(entry2, "await-round", "queue", "waiting",
-                               record={"round": "r1", "planSha256": "a" * 64, "phase": "domain", "run": "b2", "since": "t"})
-        self.assertEqual(entry2["done"], [])
-        self.assertNotIn("review", entry2["runs"])
-        self.assertNotIn("reviewNote", entry2)
-        self.assertNotIn("reviewHandover", entry2)
-        self.assertNotIn("final", entry2["runs"])
-        self.assertNotIn("finalNote", entry2)
-
-        # Reopen handles skipped review (no review run -> domain) as well as active review and final runs.
-        for done, runs, expected in (
-            (["domain-start", "review-start"], {"domain": "d"}, "domain"),
-            (["domain-start", "review-start"], {"domain": "d", "review": "r"}, "review"),
-            (["domain-start", "review-start", "final-start"], {"domain": "d", "review": "r", "final": "f"}, "final"),
-        ):
-            reopened = {"name": "r1", "state": "removed", "done": list(done), "runs": dict(runs)}
-            queue_state.transition(reopened, "reopen", "person", "reopened", phase=expected)
-            self.assertEqual(reopened["state"], expected)
-
-        # session_holder and round_handoff.ended_unlanded recognize review/final landing under domain-land.
-        import round_handoff
+        # A landed final review no longer holds the domain's session.
         fake_run = mock.MagicMock()
         fake_run.return_value.read.return_value = {"session": "s-dom"}
         landed_entry = {"name": "b3", "state": "final", "done": ["domain-start", "review-start", "final-start", "domain-land"],
                         "runs": {"domain": "b3", "review": "b3-review", "final": "b3-final"}}
         with mock.patch.object(brief_queue.single_run, "Run", fake_run):
             self.assertIsNone(brief_queue.session_holder(REPO, {"entries": [landed_entry]}, "s-dom", {}))
-        running_final = {"name": "b4", "state": "final", "done": ["domain-start", "review-start", "final-start"],
-                         "runs": {"domain": "b4", "review": "b4-review", "final": "b4-final"}}
-        states = {"b4": "stopped", "b4-review": "stopped", "b4-final": "running"}
-        with (mock.patch.object(brief_queue, "run_state", side_effect=lambda _r, n: states[n]),
-              mock.patch.object(brief_queue, "run_end", return_value={"ended": "2026-12-15T00:00:00Z"})):
-            self.assertIsNone(round_handoff.ended_unlanded(brief_queue, REPO, running_final, "domain-land"))
-            states["b4-final"] = "stopped"
-            self.assertEqual(round_handoff.ended_unlanded(brief_queue, REPO, running_final, "domain-land")["run"], "b4-final")
-            self.assertEqual(round_handoff.ended_unlanded(brief_queue, REPO, running_final, "final-start")["run"], "b4-review")
-
         # _launch_final forwards compactAt from the original domain run.
         launched = []
         domain_rec = {"session": "s-dom", "workspace": "ws", "client": "claude", "model": "claude-fable-5-2",
@@ -863,8 +812,7 @@ class BriefQueueReviewFlowTest(unittest.TestCase):
         self.assertEqual(starts[0]["ranWith"]["phase"], "review")
 
     @cost("tool")
-    def test_no_review_flag_and_await_round_skip_review_phase(self):
-        # 1. --no-review skips review completely.
+    def test_no_review_flag_skips_the_review_phase(self):
         b_skip = self.analysis / "skip-me.md"
         b_skip.write_text("# Skip Review\n\nDirect land.\n")
         self.data("add", b_skip, "kind=product", "--no-review")
@@ -878,27 +826,6 @@ class BriefQueueReviewFlowTest(unittest.TestCase):
         self.assertEqual(out["steps"], ["skip-me: domain-land", "skip-me: checkpoint", "skip-me: cleanup"])
         self.assertFalse(self.run_dir("skip-me-review").exists())
         self.assertFalse(self.run_dir("skip-me-final").exists())
-
-        # 2. Intermediate await-round skips review-start on the round-staging landing.
-        b_round = self.analysis / "round-work.md"
-        b_round.write_text("# Round Work\n\nDelegates a round.\n")
-        self.data("add", b_round, "kind=product")
-        self.data("next")
-        self.finish("round-work")
-        ws = self._ws()
-        (ws / "staged.txt").write_text("round declaration\n")
-        subprocess.run(["jj", "--quiet", "commit", "-m", "Stage round"], cwd=ws, check=True, capture_output=True)
-        # Mark entry as having staged a round (as `brief_queue.py delegate` does).
-        with brief_queue.locked(self.root) as qdata:
-            e = next(x for x in qdata["entries"] if x["name"] == "round-work")
-            queue_state.update_entry(e, staged={"round": "r1", "planSha256": "a" * 64, "positions": 1, "members": 1,
-                                                "decision": "staged", "declaration": "staged.txt"})
-        out = self.data("next", "--finished")
-        self.assertIn("round-work: review-start", out["steps"], "review-start completed as skipped")
-        self.assertIn("round-work: domain-land", out["steps"], "proceeded straight to domain-land")
-        self.assertIn("needsHandoff", out, "reached round handoff without launching a review agent")
-        self.assertFalse(self.run_dir("round-work-review").exists())
-        self.assertFalse(self.run_dir("round-work-final").exists())
 
     @cost("tool")
     def test_review_start_failure_waits_for_a_reasoned_waiver(self):

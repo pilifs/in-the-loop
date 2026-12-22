@@ -1,4 +1,4 @@
-"""Bringing a workspace's commits to the default line, and trying a merge without making one.
+"""Bringing a workspace's commits to the default line.
 
 A run whose agent works in a jj workspace of its own commits there, and its commits reach the default workspace's
 line by `land` (single_run.py land NAME; the brief queue's handover):
@@ -7,9 +7,6 @@ line by `land` (single_run.py land NAME; the brief queue's handover):
     files are regenerated (sync.py regenerate) and which sync.py commit records;
   - a merge that conflicts in real work is taken back and reported, and so is a move that meets another session's
     uncommitted files;
-  - a review the line holds only as a submission's own record (the placeholder `prove` wrote, or the review it
-    rendered at submission) is no real work of the line's: where the workspace's line publishes at that path, its
-    side is taken, and the merge says so (`submission_sides`). Any other content there is a conflict as before;
   - trace output left uncommitted in the default working copy is nobody's work: it is dropped, and the next sync.py
     run writes it again;
   - a line that changes what only a person decides (the allow list, the reviewed findings) is not landed at all;
@@ -27,18 +24,16 @@ writer apart, then each stage under it once (the rebase or merge, the checks, ea
 name, the trace input check, the commits), and what no stage accounts for. `land` returns it as `timing`.
 
 `onto_line` is the other direction: an idle workspace moved to the line's last commit, so that the next run there
-starts from everything landed. `trial_merge` says which files two commits would conflict in, beside every working
-copy, and leaves nothing behind.
+starts from everything landed.
 
 Until 2026-11-27 this was part of the streams' controller, which is being retired (llm-dlc/retired.md). It is here
 unchanged but for the words of a merge made without a message of its own.
 
-Nothing in this file is a command. Standard library only, and project_pr.py for what a submission wrote.
+Nothing in this file is a command. Standard library only.
 """
 from __future__ import annotations
 
 import queue_state
-import dead_letter
 import decisions
 
 import contextlib
@@ -48,7 +43,6 @@ import json
 import os
 import subprocess
 import sys
-import uuid
 from pathlib import Path
 
 from queue_lock import writer
@@ -59,7 +53,7 @@ import finding_numbers
 import merge_resolution
 # The conflict rules are merge_resolution's, which a hand merge uses too; these names stay readable here.
 from merge_resolution import (CANDIDATES_PAGE, CONFLICT_LINE, SCRIPT_INVENTORY, TABLE_README, TRACE_FILES, generated,
-                              listed_conflicts, submission_sides)
+                              listed_conflicts)
 
 
 def conflicted(where: Path, revision=None) -> list[str]:
@@ -277,7 +271,7 @@ def land(run: Run, workspace: str, message: tuple[str, str] | None = None, at_wo
         result["timing"] = timing.brief(attempt.record or attempt.summary())
         return result
     sys.path.append(str(Path(__file__).resolve().parents[2] / "jobs"))
-    from assembly_records import collector_lock
+    import immutable
     common_store = store(run.root)
     shared = Path(common_store) if common_store else run.root / "verification/.state"
     # One record of where the attempt's time went, whatever its end (landing_timing.py). The queue's land step
@@ -285,7 +279,7 @@ def land(run: Run, workspace: str, message: tuple[str, str] | None = None, at_wo
     # opened when nobody has (`single_run.py land` by hand).
     with timing.attempt(run.dir, run=getattr(run, "name", None) or run.dir.name, workspace=workspace) as attempt:
         attempt.asks()
-        with writer(run.root), collector_lock(shared / "assembly-writer"):
+        with writer(run.root), immutable.checkout_lock(shared):
             attempt.holds()
             try:
                 if writer_workspace.configured(run.root):
@@ -298,58 +292,6 @@ def land(run: Run, workspace: str, message: tuple[str, str] | None = None, at_wo
                 attempt.released()
     out["timing"] = timing.brief(attempt.record or attempt.summary())
     return out
-
-
-def with_declared_writes(root, scope):
-    """SCOPE with what its case declared it writes beyond its own folder, as the queue has it (the round's
-    declaration, bound to the case's entries when the round was released). The marker in the worker's checkout is not
-    asked for this: the session can write that file, and a scope it widened there would admit whatever it named."""
-    try:
-        data = queue_state.read(queue_state.watcher_root(root))
-    except (OSError, ValueError, Problem):
-        data = {}
-    writes = sorted({w for e in dead_letter.everywhere(data) if e.get("project") == scope.get("case") and e.get("state") != "removed"
-                     for w in (e.get("work") or {}).get("writes") or []})
-    out = {k: v for k, v in scope.items() if k != "writes"}
-    if writes:
-        out["writes"] = writes
-    return out
-
-
-def phase_scope(root, run, folder: Path) -> dict:
-    """What the phase at work in FOLDER, a Proof Workflow workspace, is held to at its landing: the identity its
-    marker gives, checked against the run's own record, with the writes the queue's entry declares. The marker is a
-    file in the session's own checkout. The run's record, which is not, says which case the run was started for: a
-    marker that names another one would be checked against that case's rules. One definition for the landing and
-    for the queue's look at whether a landing would still be refused (brief_queue.land_refusal)."""
-    from assembly_records import worker
-    scope = worker(folder)
-    if not scope:
-        raise Problem("the project workspace lacks its producer identity")
-    started_for = run.read().get("scope") or {}
-    if started_for and any(started_for.get(k) != scope.get(k) for k in ("case", "generation", "producer")):
-        raise Problem(f"the workspace's producer identity names {scope.get('case')} ({scope.get('producer')}), and the run "
-                      f"{run.name} was started for {started_for.get('case')} ({started_for.get('producer')}): nothing is landed")
-    return with_declared_writes(root, scope)
-
-
-def phase_files(root, folder: Path, scope: dict, incoming: str) -> None:
-    """Refuses, as a Problem, a line INCOMING that changes what its phase may not (assembly_records.phase_outputs),
-    read against the line as it is now."""
-    from assembly_records import phase_outputs
-    ours = commit_id(root, "@-")
-    base = subprocess.run(["git", "merge-base", incoming, ours], cwd=root, capture_output=True, text=True, check=True).stdout.strip()
-    # --no-renames: a file moved into the case's folder is a deletion where it was, and is asked as one.
-    changed = subprocess.run(["git", "diff", "--no-renames", "--name-only", base, incoming], cwd=root, capture_output=True,
-                             text=True, check=True).stdout.splitlines()
-
-    def original(path, at=None):
-        raw = subprocess.run(["git", "show", (at or base) + ":" + path], cwd=root, capture_output=True)
-        return None if raw.returncode else raw.stdout
-    try:
-        phase_outputs(folder, scope, original, changed, lambda path: original(path, ours))
-    except ValueError as exc:
-        raise Problem(str(exc)) from None
 
 
 def _preexisting_commit_errors(root: Path, before_rev: str, proc) -> list[str] | None:
@@ -378,14 +320,6 @@ def integrate(run, workspace, message, at_work):
         if blocked.returncode or blocked.stdout.strip():
             details = {p for rev in blocked.stdout.split() for p in conflicted(root, rev)}
             raise Problem(f"the incoming line has an unresolved conflict: {', '.join(sorted(details)) or blocked.stderr.strip()}")
-    if workspace.startswith("proof-line-"):
-        with timing.stage("checks", "phase-outputs"):
-            folder = Path(run.read()["folder"])
-            scope = phase_scope(root, run, folder)
-            timing.identify(**{k: scope.get(k) for k in ("case", "generation", "producer")})
-            phase_files(root, folder, scope, incoming)
-    else:
-        timing.skip("checks", "phase-outputs", "not a Proof Workflow phase's workspace")
     try:
         out = _land(run, workspace, message, at_work)
     except Problem as exc:
@@ -410,31 +344,6 @@ def integrate(run, workspace, message, at_work):
             logs = check_logs(run.root)
         if logs is not None:
             out["logs"] = logs
-        if workspace.startswith("proof-line-") and (run.root / "verification/test-costs/baseline.json.gz").exists():
-            # This is inside the watcher's workspace writer. A retry after integration can rebuild the view alone.
-            tool = run.root / "lib/tools/test_costs.py"
-            with timing.stage("projections", "test-costs"):
-                measured = subprocess.run([sys.executable, str(tool), "estimate"], cwd=run.root, capture_output=True, text=True)
-                if measured.returncode:
-                    raise Problem(f"source landed, cost projection still due: {measured.stderr[-500:]}")
-                inventory = "lib/tests/costs.json"
-                due = jj(run.root, "diff", "--name-only", "--", inventory).stdout.strip()
-            if due:
-                sync = run.root / "llm-dlc/tools/sync.py"
-                with timing.stage("commits", "test-costs"):
-                    wrote = subprocess.run([sys.executable, str(sync), "commit", "--only", inventory, "-m",
-                                            "Project the integrated tests and their immutable timings"], cwd=run.root,
-                                           capture_output=True, text=True)
-                    if wrote.returncode:
-                        committed = (not jj(run.root, "diff", "--name-only", "--", inventory).stdout.strip()
-                                     and bool(jj(run.root, "diff", "-r", "@-", "--name-only", "--", inventory, snapshot=False).stdout.strip()))
-                        if not (committed and _preexisting_commit_errors(run.root, "@--", wrote)):
-                            raise Problem(f"source landed, recording the cost projection needs attention: {wrote.stderr[-500:]}")
-            else:
-                timing.skip("commits", "test-costs", "the cost projection changed nothing")
-        else:
-            timing.skip("projections", "test-costs", "not a Proof Workflow phase's workspace, or no cost baseline here")
-        # After the cost projection: lib/tests/costs.json is a page that names scripts, so a render reads it too.
         inventory_done = True
         if (inventory := script_inventory(run.root, workspace)) is not None:
             out["scriptInventory"] = inventory
@@ -627,16 +536,6 @@ def _land(run: Run, workspace: str, message: tuple[str, str] | None, at_work: bo
         if jj(root, "log", "--no-graph", "-r", f"{before} & empty() & ~@", "-T", "change_id", snapshot=False).stdout.strip():
             jj(root, "abandon", before, snapshot=False)  # left empty, but described (sync.py's "Record session traces")
         merge = jj(root, "log", "--no-graph", "-r", "@", "-T", "change_id").stdout.strip()
-        # Before anything is regenerated: a review the line holds only as a submission's own record gives way to the
-        # review the workspace's line publishes there (submission_sides). What is left in conflict is real work.
-        taken = submission_sides(root, ours, theirs, conflicted(root))
-        # Not a file another session has an uncommitted change in: that is its work, whatever the line holds there.
-        # It stays a conflict, and the merge is taken back with the file as it was.
-        taken = {path: why for path, why in taken.items() if path not in dirty}
-        if taken:
-            took = jj(root, "restore", "--from", theirs, "--", *(f"root-file:{json.dumps(path)}" for path in taken))
-            if took.returncode != 0:
-                taken = {}  # left in conflict, and the merge is taken back below as any other
         # Two renderings of the candidates page: the line's is kept, and the page is rendered at the landing.
         merge_resolution.keep_line_candidates(root, ours, conflicted(root), jj=jj)
     sync = root / "llm-dlc" / "tools" / "sync.py"
@@ -656,7 +555,7 @@ def _land(run: Run, workspace: str, message: tuple[str, str] | None, at_work: bo
                 files = conflicted(root)
     if files or failed:
         with timing.stage("merge", "take-back"), sync_lock(root):
-            taken_back(root, merge, line_under(root, merge, workspace) or ours, {**taken, **settled})
+            taken_back(root, merge, line_under(root, merge, workspace) or ours, settled)
         if failed:
             raise Problem(f"the merge's generated trace files could not be regenerated (sync.py regenerate: {failed}): taken "
                           f"back, and the line is where it was")
@@ -668,14 +567,9 @@ def _land(run: Run, workspace: str, message: tuple[str, str] | None, at_work: bo
                           f"come in by a merge. Nothing but the generated trace files met; they were regenerated from "
                           f"the session files.")
     said = []
-    if taken:
-        # The one thing a landing decides between two lines, so the merge's own words carry it, file by file.
-        said = ["-m", f"{len(taken)} review file(s) met that this line held only as a submission's own record, and the "
-                      f"workspace {workspace}'s line publishes each: its side is taken (landing.py, submission_sides). "
-                      + "; ".join(f"{path}: the line held {why}" for path, why in sorted(taken.items()))]
     if settled:
-        said += ["-m", f"{len(settled)} file(s) that tools write met as well, and each was settled by its rule "
-                       f"(merge_resolution.py): " + "; ".join(f"{path}: {how}" for path, how in sorted(settled.items()))]
+        said = ["-m", f"{len(settled)} file(s) that tools write met as well, and each was settled by its rule "
+                      f"(merge_resolution.py): " + "; ".join(f"{path}: {how}" for path, how in sorted(settled.items()))]
     with timing.stage("commits", "merge"):
         r = subprocess.run([sys.executable, str(sync), "commit", "-m", message[0], "-m", message[1], *said],
                            cwd=root, capture_output=True, text=True, stdin=subprocess.DEVNULL)
@@ -695,7 +589,7 @@ def _land(run: Run, workspace: str, message: tuple[str, str] | None, at_work: bo
         # took the brief out of the advisor's commit as "another session's file" and left it uncommitted. The commit
         # kept its trace manifests alone, and the next landing waited for the file.
         foreign = [f for f in jj(root, "diff", "-r", merge, "--name-only").stdout.splitlines()
-                   if not generated(f) and f not in taken and f not in settled]
+                   if not generated(f) and f not in settled]
         # A file that a commit made on top of the merge since has changed again is what that commit stands on: it
         # stays in the merge, and is said.
         stacked = set(jj(root, "diff", "--from", merge, "--to", "@-", "--name-only", snapshot=False).stdout.splitlines())
@@ -716,16 +610,16 @@ def _land(run: Run, workspace: str, message: tuple[str, str] | None, at_work: bo
             err.landed = True
             raise err
     return {"landed": "merged: the line had moved since the workspace was made", "commit": head_change(root),
-            **({"submissionReviews": sorted(taken)} if taken else {}), **({"settledByRule": settled} if settled else {}),
+            **({"settledByRule": settled} if settled else {}),
             **({"leftUncommitted": foreign} if foreign else {}), **({"leftInMerge": kept} if kept else {}),
             **({"dropped": dropped} if dropped else {}),
             **({"preExistingCheckErrors": pre_existing} if pre_existing else {})}
 
 
-def taken_back(root: Path, merge: str, line: str, taken: dict) -> None:
+def taken_back(root: Path, merge: str, line: str, settled: dict) -> None:
     """Take a merge in progress back, keeping what is not the merge's own. The merge's change is rebased onto the
     line alone, so that it is an ordinary working copy on the line again, and what the merge itself wrote there (the
-    regenerated trace files, a review taken from the workspace's side) is put back as the line has it. Whatever
+    regenerated trace files, a file settled by its rule) is put back as the line has it. Whatever
     another session has in the working copy stays exactly where it is, on disk and uncommitted: what it had before
     the merge, what it wrote while the merge was in progress, and a change `sync.py commit --only` reported as held.
     Until 2026-12-04 the merge was abandoned, and those files left the disk with it. Nothing is abandoned here: when a
@@ -734,7 +628,7 @@ def taken_back(root: Path, merge: str, line: str, taken: dict) -> None:
     if moved.returncode != 0:
         raise Problem(f"the merge could not be taken back ({moved.stderr.strip()[-300:]}): it is still the working copy "
                       f"(change {merge[:12]}), with every uncommitted file in it. Nothing was abandoned")
-    own = [f for f in jj(root, "diff", "-r", merge, "--name-only", snapshot=False).stdout.splitlines() if generated(f) or f in taken]
+    own = [f for f in jj(root, "diff", "-r", merge, "--name-only", snapshot=False).stdout.splitlines() if generated(f) or f in settled]
     # Of llm-dlc/README.md only the session table is generated: a hand edit of the page is another session's work.
     own = [f for f in own if f != TABLE_README or regenerable(root, f)]
     if own:
@@ -751,22 +645,3 @@ def line_under(root: Path, merge: str, workspace: str) -> str | None:
     found = r.stdout.split()
     return found[0] if r.returncode == 0 and len(found) == 1 else None
 
-
-def trial_merge(root: Path, a: str, b: str) -> list[str]:
-    """The files a merge of commits A and B conflicts in. The merge is made beside every working copy (`jj new
-    --no-edit`), read and abandoned: no line and no workspace changes."""
-    mark = f"landing.py trial merge {uuid.uuid4()}"
-    r = jj(root, "new", "--no-edit", a, b, "-m", mark, snapshot=False)
-    if r.returncode != 0:
-        raise Problem(f"the trial merge could not be made: {r.stderr.strip()}")
-    made = jj(root, "log", "--no-graph", "-r", f'description(substring:"{mark}")', "-T", 'commit_id ++ "\n"', snapshot=False).stdout.split()
-    try:
-        if len(made) != 1:
-            raise Problem("the trial merge was not found again")
-        listed = jj(root, "resolve", "--list", "-r", made[0], snapshot=False)
-        if listed.returncode != 0 and "No conflicts" not in listed.stderr:
-            raise Problem(f"jj resolve --list: {listed.stderr.strip()}")
-        return listed_conflicts(listed.stdout) if listed.returncode == 0 else []
-    finally:
-        for commit in made:
-            jj(root, "abandon", commit, snapshot=False)

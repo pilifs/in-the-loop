@@ -1,3 +1,5 @@
+> **Retired (2026-12-22, changes `lkvtvkxt` and `zqpnmsmw`):** this page names `brief_queue.py assembly` and `brief_queue.py reconcile`, which are no longer in the repository. See [`llm-dlc/retired.md#assembly-line`](../retired.md#assembly-line) for what replaced them and the last commit that has them.
+
 # Land PR campaigns cleanly, count what runs cost, and serve the inputs real projects need: results
 
 The brief is [`in-the-loop-proof-campaign-fast-follow-brief.md`](in-the-loop-proof-campaign-fast-follow-brief.md). One agent worked on it on 2026-12-03 and 12-04 in the workspace `in-the-loop-foundation-domain-streams`, from `wmlzyvrn` (the commit that queued the brief), as the queue's entry after `in-the-loop-run-lessons-fast-follow` and in the same session. Sections 1, 2, 5 and 6 were built by four helpers of that session working in the one workspace, each on files of its own; sections 3 and 4 and the replays by the agent itself. Commits are named by jj change id.

@@ -1,3 +1,5 @@
+> **Retired (2026-12-22, changes `lkvtvkxt` and `zqpnmsmw`):** this page names `brief_queue.py families`, `fork_record.py`, `proof_line.py`, `proving.py` and 2 more, which are no longer in the repository. See [`llm-dlc/retired.md#families-and-rounds`](../retired.md#families-and-rounds) and [`llm-dlc/retired.md#assembly-line`](../retired.md#assembly-line) for what replaced them and the last commit that has them.
+
 # Start a family's proving session as a compacted fork of its parent: results
 
 The brief is [`in-the-loop-forked-proving-sessions-brief.md`](in-the-loop-forked-proving-sessions-brief.md). One agent worked on it on 2026-12-06 in the workspace `in-the-loop-foundation-domain-streams`, on `ozwnknqz` ("Ask for the next turn for the family in-the-loop-forked-proving-sessions", the line's tip then), with three workers of its own in side workspaces (the clients' fork and compaction; views that narrow only when asked; the record of past forks) and the queue's part done in the main one. It is the queue's entry `in-the-loop-forked-proving-sessions`; the watcher lands it.

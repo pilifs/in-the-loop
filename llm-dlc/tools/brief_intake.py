@@ -12,6 +12,7 @@ import brief_inbox as inbox
 import durable_brief as db
 import early_setup
 import queue_state as state
+import queue_order
 import queue_settings as settings
 from queue_settings import Problem
 
@@ -64,22 +65,20 @@ def listing(root, data, all_entries):
         plan = settings.effective(data, e)
         out.append({"name": e["name"], "state": "archived" if archive else e["state"],
                     "phase": e["state"], "kind": plan["kind"], "domain": plan["model"],
-                    "family": (e.get("family") or {}).get("key") or e["name"],
                     "added": e.get("added"), "setAside": bool(e.get("deadLetter")),
                     "pendingAdmission": bool(e.get("intake", {}).get("pending")),
                     "earlySetup": plan["earlySetup"], "preparation": early_setup.status(e)})
     return {"inbox": inbox.inventory(root, data), "queue": out, "preparationQueue": early_setup.summary(data),
-            "activeFamily": data.get("families", {}).get("active"), "hold": data.get("hold")}
+            "current": (queue_order.current(data) or {}).get("name"), "hold": data.get("hold")}
 
 
 def summary(api, data, entry):
     plan, origins = settings.resolved(data, entry)
     steps = api.steps_of(plan)
-    follow = api.steps_of({**plan, "generate": "none"}) if plan["generate"] != "none" else ()
     # Show the per-brief permission beside setup during review. Older run
     # records and the ordinary phase settings keep their existing fields.
     review_keys = {**settings.PHASE_KEYS, "setup": (*settings.PHASE_KEYS["setup"], "earlySetup")}
-    phases = {phase: {k: plan[k] for k in keys} if phase + "-start" in (*steps, *follow) else None
+    phases = {phase: {k: plan[k] for k in keys} if phase + "-start" in steps else None
               for phase, keys in review_keys.items()}
     if phases.get("domain") is not None:
         phases["domain"]["ending"] = plan["ending"]
@@ -89,10 +88,9 @@ def summary(api, data, entry):
             "settings": plan, "origins": origins,
             "ending": plan["ending"],
             **({"endingLabel": "Ending: open (runs until held)"} if plan["ending"] == "open" else {}),
-            "afterGeneration": list(follow),
             "phases": phases,
-            "settingsBy": entry.get("settingsBy", "legacy"), "activeFamily": data.get("families", {}).get("active"),
-            "queueHeld": bool(data.get("hold")), "family": (entry.get("family") or {}).get("key") or entry["name"],
+            "settingsBy": entry.get("settingsBy", "legacy"), "current": (queue_order.current(data) or {}).get("name"),
+            "queueHeld": bool(data.get("hold")),
             "artifacts": entry.get("durableBrief", {}).get("artifacts", {"enabled": False})}
 
 
@@ -111,8 +109,8 @@ def show(api, root, data, args):
     rows = state.journal_rows(root)
     obj = summary(api, data, entry)
     obj.update({k: entry[k] for k in ("state", "done", "runs", "ranWith", "reviewNote", "finalNote", "added", "ended",
-                                      "deadLetter", "problem", "jobCheckpoint", "waiting", "attention", "landed",
-                                      "checkpoint", "awaiting", "generatedBy", "queued", "approvedBrief") if k in entry})
+                                      "deadLetter", "problem", "landed", "checkpoint", "generatedBy",
+                                      "approvedBrief") if k in entry})
     obj["preparation"] = early_setup.status(entry)
     obj["priorPreparations"] = [early_setup.status({"preparation": p})
                                 for p in (entry.get("preparation") or {}).get("prior", []) if isinstance(p, dict)]
@@ -154,7 +152,9 @@ def authored(api, text):
             if not line.lstrip().startswith("queue."):
                 kept.append(line)
                 continue
-            key = line.strip().split(":", 1)[0][6:].strip()
+            key, _, value = (part.strip() for part in line.strip()[6:].partition(":"))
+            if (key, value) == settings.NO_GENERATION:
+                continue
             if key not in over or key in keys:
                 raise Problem(f"duplicate or malformed setting {key}")
             keys.append(key)
@@ -176,30 +176,23 @@ def new_document(api, root, data, args, source, name, raw, placement_info, overr
     if args.artifact_note and not enabled:
         raise Problem("artifact guidance needs --artifacts yes")
     artifacts = brief_artifacts.plan(source, name, enabled, text)
-    family = overrides.pop("family", own.pop("family", None))
     own.update(overrides)
-    inferred = api.generation_defaults(body, own)
-    generates = own.get("generate", "none") != "none"
-    planning = generates and own.get("generateKind") == "product-planning"
-    guess = "pull-requests" if not planning and (generates or api.pull_requests(body)) else "product"
+    guess = "pull-requests" if api.pull_requests(body) else "product"
     settings.checked(own, root=root, source=source.name)
-    seed = {"name": name, "kind": guess, "settingsBy": "kind", "settings": own, "auto": inferred}
+    seed = {"name": name, "kind": guess, "settingsBy": "kind", "settings": own}
     flat, origins = settings.resolved(data, seed)
-    if flat["proofMode"] == "whole-brief" or api.batch_rollout.ordinary(api, root, source, own):
-        raise Problem("whole-brief requires its existing roster review and batch admission")
     for key in own:
-        if key not in inferred:
-            label = "review override" if key in overrides else "front matter"
-            if origins.get(key) == "entry":
-                origins[key] = label
-            elif origins.get(key) == "opposing family (entry)":
-                origins[key] = f"opposing family ({label})"
+        label = "review override" if key in overrides else "front matter"
+        if origins.get(key) == "entry":
+            origins[key] = label
+        elif origins.get(key) == "opposing family (entry)":
+            origins[key] = f"opposing family ({label})"
     if own.get("kind", "auto") == "auto":
         origins["kind"] = "inferred from content"
     review = {name: ("auto" if origins[k].startswith("opposing family") else flat[k])
               for name, k in (("model", "review"), ("client", "reviewClient"), ("effort", "reviewEffort"))}
     return db.build(brief_id=name, body=body, flat_settings=flat, origins=origins, root=root,
-                    raw_review=review, family=family, placement=placement_info, artifacts=artifacts,
+                    raw_review=review, placement=placement_info, artifacts=artifacts,
                     actor=api.who(), reason=args.reason or "Interactive intake")
 
 
@@ -218,8 +211,6 @@ def amend(api, root, data, args, entry, position, overrides):
         raise Problem("resume the previous intake before changing it")
     if entry["state"] != "queued" or entry["done"] or entry["runs"]:
         raise Problem("an execution has begun. Its approved input stays pinned. Inspect ranWith and use the phase controls")
-    if entry.get("wholeBrief") or entry.get("project") or entry.get("member") or entry.get("generatedBy"):
-        raise Problem("this entry belongs to a roster, project or generated handoff. Use its existing queue controls")
     if not (overrides or args.body or position or args.artifacts or args.artifact_note is not None):
         raise Problem("supply a setting, a position or replacement instructions")
     if not args.reason.strip():
@@ -239,7 +230,7 @@ def amend(api, root, data, args, entry, position, overrides):
         review = {rk: ("auto" if origins[k].startswith("opposing family") else effective[k])
                   for rk, k in (("model", "review"), ("client", "reviewClient"), ("effort", "reviewEffort"))}
         doc = db.build(brief_id=entry["name"], body=body, flat_settings=effective, origins=origins,
-                       raw_review=review, root=root, family=entry.get("family"),
+                       raw_review=review, root=root,
                        lineage={"kind": "legacy-import", "copyPath": entry["copy"]},
                        actor=api.who(), reason="Record the previous settings before the reviewed update")
     body_path = args.body.expanduser() if args.body else None
@@ -248,8 +239,6 @@ def amend(api, root, data, args, entry, position, overrides):
         replacement, extra = authored(api, replacement)
         if extra:
             raise Problem("change settings with --set, outside replacement instructions")
-    if "family" in overrides:
-        raise Problem("reassign family membership with the family controls")
     meta = doc["definition"]["settings"].get("artifacts", {"enabled": False})
     if args.artifacts == "no":
         meta = {"enabled": False}
@@ -277,10 +266,6 @@ def amend(api, root, data, args, entry, position, overrides):
                        artifacts=meta,
                        body=replacement, settings_updates=overrides, placement_update=position,
                        root=root, check_plan=True)
-    flat = db.extract_flat_settings(amended["definition"])
-    if (flat["proofMode"] == "whole-brief" or (flat["generate"] != "none") != bool(entry.get("brief"))
-            or (bool(entry.get("brief")) and (flat["generateKind"] != "pull-requests") != api.planned(entry))):
-        raise Problem("a change of workflow needs a new submission")
     return amended, raw
 
 
@@ -296,7 +281,7 @@ def review_update(api, root, data, args, entry, changes, *, confirming=False):
     domain = runs.get("domain")
     if (not domain or "domain-start" not in entry["done"] or "domain-land" in entry["done"]
             or any(phase in runs or phase + "-start" in entry["done"] for phase in ("review", "final"))
-            or any(entry.get(k) for k in ("wholeBrief", "member", "project", "staged", "awaiting", "finalNote"))
+            or entry.get("finalNote")
             or (entry.get("reviewNote") or {}).get("status") not in (None, "pending")
             or domain in (entry.get("landed") or {}) or not intake.get("commit") or intake.get("pending")
             or not entry.get("approvedBrief") or entry.get("settingsBy") != "durable"):
@@ -311,7 +296,7 @@ def review_update(api, root, data, args, entry, changes, *, confirming=False):
     path = root / entry["copy"]
     inbox.safe_dir(root, path)
     doc = db.read_admitted(path, approved["definitionSha256"])
-    if (db.queue_metadata(doc, copy_path=entry["copy"]) != entry["durableBrief"]
+    if (not db.admitted_as(doc, entry)
             or db.sha256_bytes(db.render_definition_only(doc).encode()) != approved["digest"]):
         raise Problem("the original admitted definition has changed")
     authority = writer_workspace.configured(root)
@@ -386,8 +371,7 @@ def restart_domain(api, root, data, args, entry, changes, confirming):
     if (not data.get("hold") or entry["state"] != "domain" or entry["done"] != ["domain-start"]
             or set(entry["runs"]) != {"domain"} or not prior.get("commit") or prior.get("pending")
             or prior.get("reviewAmendment") or not entry.get("approvedBrief") or plan["kind"] != "product"
-            or any(entry.get(k) for k in ("agent", "project", "member", "wholeBrief", "preparation", "reviewNote",
-                                          "finalNote", "landed", "staged", "awaiting", "rounds", "generatedBy"))):
+            or any(entry.get(k) for k in ("preparation", "reviewNote", "finalNote", "landed"))):
         raise Problem("restart needs a held queue and an untouched, reviewed product domain")
     if (args.body or args.artifacts or args.artifact_note is not None or api.position(args)[0]
             or set(changes) - {"prompt", "first", "continue", "session"} or changes.get("session", "new") != "new"):
@@ -498,18 +482,11 @@ def prepare(api, root, data, args, *, confirming=False):
         name = args.name or settings.name_for(source, set())
         if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", name):
             raise Problem("use a lowercase queue name with letters, digits and dashes")
-        accepted_target = (root / f"briefs/accepted/{name}.md").resolve()
         source_sha = db.sha256_bytes(raw)
         for existing in state.everywhere(data):
             meta = existing.get("intake") or {}
             if meta.get("sourceSha256") == source_sha:
                 raise Problem(f"this submission already belongs to {existing['name']}")
-            if existing.get("beside"):
-                beside_path = Path(existing["beside"]).expanduser()
-                if not beside_path.is_absolute():
-                    beside_path = root / beside_path
-                if beside_path.resolve() == accepted_target:
-                    raise Problem("that path is reserved by a pending generator")
             if existing["name"] == name:
                 raise Problem(f"{name} already exists. Use intake update for an amendment")
             if meta.get("file") == source.name:
@@ -518,8 +495,6 @@ def prepare(api, root, data, args, *, confirming=False):
         dest, previous, prior = f"briefs/accepted/{name}.md", None, {}
         inbox.safe_dir(root, root / dest)
         entry = api.make_entry(root, data, root / dest, name, where, other, reviewed_text=doc["raw"])
-        if entry.get("brief") and not api.planned(entry):
-            state.update_entry(entry, routingFile=str(Path(entry["brief"]).with_suffix(".routing.json")))
     inbox.safe_dir(root, root / dest)
     if (root / dest) != source and (root / dest).exists():
         raise Problem(f"{dest} already exists")
@@ -528,7 +503,7 @@ def prepare(api, root, data, args, *, confirming=False):
         raise Problem("the admitted record exceeds the checkpoint size limit")
     db.validate_definition(doc["definition"], root=root, check_plan=True)
     view = summary(api, data, entry)
-    settings.validate_early_setup(view["settings"], entry)
+    settings.validate_early_setup(view["settings"])
     # Fixed sessions are prerequisites. Check their availability without
     # resolving a late-bound previous session or drifting to today's defaults.
     rules = doc["definition"]["runtimeRules"]["phases"]
@@ -537,11 +512,6 @@ def prepare(api, root, data, args, *, confirming=False):
         for missing in status["missingPrerequisites"]:
             if missing["kind"] in ("session", "flagged-session"):
                 raise Problem(f"{missing['phase']} session unavailable. {missing['detail']}")
-    if view["settings"]["generate"] != "none" and not api.planned(entry):
-        urls = api.pull_requests(doc["body"])
-        if not urls:
-            raise Problem("PR generation requires pull request URLs")
-        state.update_entry(entry, pullRequests=urls)
     attachments = view["artifacts"]
     if attachments["enabled"]:
         pins = state.digest(attachments["pins"])
@@ -559,8 +529,7 @@ def prepare(api, root, data, args, *, confirming=False):
     body = doc["body"]
     fingerprint = db.sha256_bytes(raw)
     warnings = list(entry.get("warnings", []))
-    if not entry.get("brief") or view["ending"] == "open":
-        warnings.extend(ending_warnings(body, view["ending"]))
+    warnings.extend(ending_warnings(body, view["ending"]))
     if not updating and source.with_suffix(".artifacts").exists() and not view["artifacts"]["enabled"]:
         warnings.append("Files are present but excluded. Select --artifacts yes to include them")
     view.update(mode=mode, revision=doc["header"]["revision"], definitionSha256=doc["definitionSha256"],
@@ -596,25 +565,6 @@ def prepare(api, root, data, args, *, confirming=False):
         intake["received"] = prior.get("received", received)
     state.update_entry(entry, intake=intake)
     return view, entry, doc, attachment_source(root, entry) if updating else source
-
-
-def generated(root, entry, body):
-    """The reviewer commissioned both the planner and the ensuing work."""
-    parent = db.read_admitted(root / entry["copy"], entry["durableBrief"]["definitionSha256"])
-    definition = parent["definition"]
-    flat = db.extract_flat_settings(definition)
-    flat["generate"], flat["earlySetup"] = "none", "no"
-    doc = db.build(brief_id=entry["name"] + "-brief", body=body, flat_settings=flat,
-                   origins={**definition["settings"]["origins"], "generate": "workflow", "earlySetup": "workflow"},
-                   prompts={k: v for k, v in definition["prompts"].items() if k != "generate"},
-                   raw_review=definition["settings"]["phases"]["review"].get("raw"),
-                   family=definition["identity"]["family"], root=root,
-                   artifacts=definition["settings"].get("artifacts"),
-                   defaults_snapshot=definition["settings"]["defaultsSnapshot"],
-                   lineage={"kind": "generated-child", "parentDefinitionSha256": parent["definitionSha256"]},
-                   actor="brief_queue.py", reason="Carry the approved plan through generation",
-                   at=entry["added"], changelog_kind="generated-handoff")
-    return doc["raw"]
 
 
 def cli(api, root, args):

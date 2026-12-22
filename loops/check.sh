@@ -42,8 +42,6 @@ python3 "$pelican/runs/test_pelican_runs.py"
 if [[ $# -eq 1 ]]; then
     python3 "$java/runs/check_history.py"
 fi
-python3 llm-dlc/tools/test_proof_line.py Admission.test_generation_share_follows_the_pinned_repository_across_case_moves \
-    Admission.test_polling_a_held_queue_does_not_move_the_generation_watermark
 python3 jobs/test_formats.py Submission.test_readiness_is_published_only_after_the_entire_submission_is_accepted
 cargo build --locked --offline --manifest-path engine/Cargo.toml --release -p itl
 cargo test --locked --offline --manifest-path engine/Cargo.toml -p itl --test adoption -- --exact \

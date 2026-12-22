@@ -1,3 +1,5 @@
+> **Retired (2026-12-22, changes `lkvtvkxt` and `zqpnmsmw`):** this page names `brief_queue.py prove`, which is no longer in the repository. See [`llm-dlc/retired.md#assembly-line`](../retired.md#assembly-line) for what replaced it and the last commit that has it.
+
 # PR intake classification and evidence routing
 
 On both revisions of Guava #8921, `getRootCause` returns the identical terminal exception for acyclic cause chains of depth 0–8 from cold startup on Temurin 17.0.10+7. The Kafka #24425 protocol model preserves session ownership and partition counts in all 84 reachable states. Four questions about the Java implementation remain open. [Guava proof](../../verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/cold-start-1/review.md) · [Kafka model](../../verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/protocol-1/review.md)

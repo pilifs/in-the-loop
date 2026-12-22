@@ -8,6 +8,7 @@ from unittest import mock
 import unittest
 
 import queue_history
+import queue_merge
 import queue_state as q
 
 
@@ -36,8 +37,6 @@ class Lifecycle(unittest.TestCase):
             refused(aside | {"state": "removed"}, "follow-run", actor, phase="setup", record="replacement")
 
 
-        malformed = {"name": "sample", "state": "domain"}
-        refused(malformed, "await-round", "queue", record={"round": "1"})
         entry.update(state="removed", generation="gen", disposition="withdrawn")
         refused(entry, "reopen", "watcher", phase="queued", generation="gen")
         refused(entry, "reopen", "person", phase="queued", generation="another")
@@ -49,35 +48,16 @@ class Lifecycle(unittest.TestCase):
         self.assertEqual(hold["hold"]["by"], "a person, at their terminal")
         self.assertEqual(hold["hold"]["reason"], "changed")
 
-    def test_return_requires_the_same_round_plan_and_receipt_and_the_seal_is_idempotent(self):
-        entry = self.entry()
-        entry.update(state="domain", done=["domain-start", "domain-land"], runs={"domain": "session-run"})
-        wait = {"round": "2", "planSha256": "b" * 64, "phase": 1, "run": "session-run"}
-        q.transition(entry, "await-round", "queue", "landed", record=wait)
-        key = {"round_id": "2", "plan": wait["planSha256"]}
-        for seal in ["c" * 64] * 2:
-            q.transition(entry, "round-seal", "queue", "settled", record={"sealSha256": seal}, **key)
-        for event, fields in [("round-seal", {"record": {"sealSha256": "d"*64}}), ("resume-round", {"seal": "wrong"}),
-                              ("round-release", {"round_id": "1"}), ("abandon-round", {"plan": "old"})]:
-            with self.assertRaises(q.Problem):
-                q.transition(entry, event, "watcher" if event == "abandon-round" else "queue", "control", **(key | fields))
-        q.transition(entry, "resume-round", "queue", "return", seal=seal, **key)
-        self.assertEqual(entry["state"], "domain")
-        self.assertNotIn("awaiting", entry)
-
     def test_session_migration_preserves_client_and_kind_and_unknown_legacy_owner(self):
         data = q.migrate({"lastSessions": {"claude": "a"}, "lastSession": "a", "lastSessionClient": "claude",
                           "lastSessionKinds": {"claude": "product"}, "lastSessionsByKind": {"product": {"claude": "a"}},
                           "lastGenerateSession": "g"})
+        self.assertNotIn("generate", data["sessionHistory"])
         self.assertEqual(q.previous_domain(data, "claude", "product"), "a")
         self.assertIsNone(q.previous_domain(data, "codex", "product"))
         self.assertIsNone(q.previous_domain(data, "claude", "pull-requests"))
         with self.assertRaises(q.Problem):
             q.previous_domain(q.migrate({"lastSession": "old"}), "codex")
-        s = {"generateSession": "previous", "generateKind": "pull-requests", "generateClient": "claude"}
-        self.assertEqual(q.generation_session(data, s), "g")
-        q.remember_generation(data, s, "new")
-        self.assertIsNone(q.generation_session(data, {**s, "generateClient": "codex"}))
         self.assertEqual(q.migrate(copy.deepcopy(data)), data)
 
     def test_bad_version_fields_and_inconsistent_lifecycle_are_rejected(self):
@@ -98,6 +78,137 @@ class Lifecycle(unittest.TestCase):
             queue.write_text('{"version": 1, "defaults": {}}')
             with self.assertRaisesRegex(q.Problem, "entries"):
                 q.read(root)
+
+
+class WhatFamiliesLeft(unittest.TestCase):
+    """A queue file that families, the assembly line and forked proving sessions still wrote to (llm-dlc/retired.md)."""
+
+    def old(self, **fields):
+        begun = dict(state="domain", done=["setup-start", "setup-land", "notes", "domain-start"], settings={})
+        return {"version": 1, "defaults": {}, "assembly": {"setup": 2}, "assemblyLedger": {"starts": 4}, "deadLetterChecked": 3, "batchPreparation": None,
+                "proving": {"p": {"flags": [{"session": "forked", "entry": "case", "at": "then", "why": "stopped"}]}},
+                "sessions": {"parent": {"worked": [{"run": "stopped-run"}]}},
+                "families": {"active": "one", "parks": {"two": {"at": "2026-12-20T00:00:00Z"}}, "deferredDomains": {"three": {}}},
+                "deadLetter": [{"name": "filtered", "state": "domain", "done": [], "runs": {"domain": "stopped-run"},
+                                "deadLetter": {"since": "then", "blocker": {"kind": "policy", "stage": "domain", "why": "a filter"}}}],
+                "entries": [{"name": "one", "runs": {"domain": "one"}, **begun}, {"name": "two", "runs": {"domain": "two"}, **begun},
+                            {"name": "three", "runs": {"domain": "three"}, **begun}], **fields}
+
+    def test_its_controls_go_its_flagged_sessions_stay_and_the_briefs_it_parked_hold_the_queue(self):
+        data = q.migrate(self.old())
+        self.assertFalse([key for key in q.RETIRED_KEYS if key in data])
+        self.assertEqual({s: f["entry"] for s, f in data["flaggedSessions"].items()}, {"forked": "case", "parent": "filtered"})
+        self.assertEqual(data["hold"]["since"], "2026-12-20T00:00:00Z")
+        self.assertIn("two, three was parked when the queue still worked in families", data["hold"]["reason"])
+        q.validate(data)
+        self.assertEqual(q.migrate(copy.deepcopy(data)), data, "read again, nothing more changes")
+        # Policy holds predate both the flags map and the retired dispatcher controls.
+        old = {k: v for k, v in self.old().items() if k not in q.RETIRED_KEYS}
+        old["sessions"]["other"] = {"worked": [{"run": "unrelated"}]}
+        without_controls = q.migrate(old)
+        q.validate(without_controls)
+        self.assertEqual(q.flag_of(without_controls, "parent"), q.flag_of(data, "parent"))
+        self.assertIsNone(q.flag_of(without_controls, "other"))
+        self.assertEqual(q.migrate(copy.deepcopy(without_controls)), without_controls)
+        held = {"by": "a person, at their terminal", "since": "now", "reason": "mine", "source": "person"}
+        self.assertEqual(q.migrate(self.old(hold=held))["hold"], held, "a hold that stands is kept as it is")
+        self.assertNotIn("hold", q.migrate(self.old(families={"active": "one"})), "nothing waited")
+
+    def test_the_first_write_keeps_the_old_file_once_beside_the_queue(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / q.QUEUE
+            path.parent.mkdir(parents=True)
+            old = self.old()
+            path.write_text(json.dumps(old))
+            kept = path.with_name("queue.with-families.json")
+            with q.locked(root) as data:
+                data["defaults"]["effort"] = "high"
+            self.assertEqual(json.loads(kept.read_bytes()), old)
+            self.assertNotIn("families", json.loads(path.read_bytes()))
+            kept.write_text("untouched")
+            with q.locked(root) as data:
+                data["defaults"]["effort"] = "max"
+            self.assertEqual(kept.read_text(), "untouched")
+
+    def test_an_early_setup_is_stored_with_the_family_older_workspaces_ask_for(self):
+        entry = {**q.new_entry("demo"), "preparation": {"status": "reserved"}}
+        stored = q.storage_record({"entries": [entry], "earlySetup": {"whileHeld": {"name": "demo"}}})
+        self.assertEqual((stored["entries"][0]["preparation"]["family"], stored["earlySetup"]["whileHeld"]["family"]), ("demo", "demo"))
+        self.assertNotIn("family", entry["preparation"], "the queue's own record is not touched")
+
+
+class TwoChangesAtOnce(unittest.TestCase):
+    """What `next` did while it landed, and what a command changed in the file meanwhile (queue_merge.py)."""
+
+    def setUp(self):
+        self.base = {"defaults": {"effort": "max"}, "landings": {"n": 1}, "entries": [
+            {"name": "a", "state": "domain", "done": ["domain-start"], "runs": {"domain": "a"}, "settings": {}},
+            {"name": "b", "state": "queued", "done": [], "runs": {}, "settings": {}},
+            {"name": "c", "state": "queued", "done": [], "runs": {}, "settings": {}}]}
+
+    def both(self, mine, theirs):
+        base, kept = copy.deepcopy(self.base), (copy.deepcopy(mine), copy.deepcopy(theirs))
+        out = queue_merge.merged(base, mine, theirs)
+        self.assertEqual((base, mine, theirs), (self.base, *kept), "it changes none of them")
+        return out
+
+    def test_what_the_handover_did_and_what_a_command_changed_meanwhile_are_both_kept(self):
+        mine, theirs = copy.deepcopy(self.base), copy.deepcopy(self.base)
+        mine["entries"][0].update(state="done", done=["domain-start", "domain-land"], ended="t9")
+        mine["entries"][1].update(state="setup", runs={"setup": "b-setup"}, done=["setup-start"])
+        mine["landings"]["n"] = 2
+        mine["lastSessions"] = {"claude": "s1"}
+        theirs["entries"].append({"name": "added", "state": "queued", "done": [], "runs": {}, "settings": {}})   # add
+        theirs["entries"][2]["settings"]["effort"] = "high"                                                        # set
+        theirs["hold"] = {"since": "t5", "by": "a person", "reason": "a look"}                                     # hold
+        theirs["defaults"]["effort"] = "high"                                                                      # defaults
+        out = self.both(mine, theirs)
+        self.assertEqual([(e["name"], e["state"]) for e in out["entries"]], [("a", "done"), ("b", "setup"), ("c", "queued"), ("added", "queued")])
+        self.assertEqual((out["entries"][0]["done"], out["entries"][2]["settings"], out["hold"]["by"], out["defaults"], out["landings"], out["lastSessions"]),
+                         (["domain-start", "domain-land"], {"effort": "high"}, "a person", {"effort": "high"}, {"n": 2}, {"claude": "s1"}))
+        theirs["entries"] = [theirs["entries"][i] for i in (0, 2, 1, 3)]   # move c --before b
+        self.assertEqual([e["name"] for e in self.both(mine, theirs)["entries"]], ["a", "c", "b", "added"])
+
+    def test_an_entry_set_aside_stays_set_aside_and_a_removal_stays_a_removal(self):
+        mine, theirs = copy.deepcopy(self.base), copy.deepcopy(self.base)
+        aside = mine["entries"].pop(1)
+        aside["deadLetter"] = {"blocker": {"kind": "person", "why": "x"}}
+        mine["deadLetter"] = [aside]
+        mine["entries"][0].update(state="done", done=["domain-start", "domain-land"])
+        theirs["entries"][1]["settings"]["effort"] = "low"      # set on the entry that is being set aside
+        theirs["entries"][0].update(state="removed", disposition="withdrawn")   # remove of the entry that is being landed
+        out = self.both(mine, theirs)
+        self.assertEqual(([e["name"] for e in out["entries"]], [e["name"] for e in out["deadLetter"]]), (["a", "c"], ["b"]))
+        self.assertEqual((out["deadLetter"][0]["settings"], out["deadLetter"][0]["deadLetter"]["blocker"]["kind"]), ({"effort": "low"}, "person"))
+        self.assertEqual((out["entries"][0]["state"], out["entries"][0]["disposition"], out["entries"][0]["done"]),
+                         ("removed", "withdrawn", ["domain-start", "domain-land"]), "the person's removal stands, with what the landing recorded")
+
+    def test_a_release_leaves_no_mark_and_an_entry_removed_while_it_is_set_aside_is_among_the_entries(self):
+        self.base["entries"][1]["deadLetter"] = {"blocker": {"kind": "person", "why": "x"}, "hold": None}
+        self.base["deadLetter"] = [self.base["entries"].pop(1)]
+        mine, theirs = copy.deepcopy(self.base), copy.deepcopy(self.base)
+        mine["deadLetter"][0]["deadLetter"]["archive"] = None
+        freed = theirs["deadLetter"].pop()
+        freed.pop("deadLetter")
+        theirs["entries"].insert(1, freed)
+        out = self.both(mine, theirs)
+        self.assertEqual(([e["name"] for e in out["entries"]], out.get("deadLetter")), (["a", "b", "c"], []))
+        self.assertNotIn("deadLetter", out["entries"][1])
+        mine, theirs = copy.deepcopy(self.base), copy.deepcopy(self.base)
+        aside = mine["entries"].pop()
+        aside["deadLetter"] = {"blocker": {"kind": "person", "why": "y"}, "hold": None}
+        mine["deadLetter"].append(aside)
+        theirs["entries"][-1].update(state="removed", disposition="withdrawn")
+        out = self.both(mine, theirs)
+        self.assertEqual(([(e["name"], e["state"]) for e in out["entries"]], [e["name"] for e in out["deadLetter"]]),
+                         ([("a", "domain"), ("c", "removed")], ["b"]))
+
+    def test_nothing_changed_on_one_side_gives_the_other(self):
+        mine = copy.deepcopy(self.base)
+        mine["entries"][0]["state"] = "done"
+        self.assertEqual(queue_merge.merged(self.base, mine, copy.deepcopy(self.base)), mine)
+        self.assertEqual(queue_merge.merged(self.base, copy.deepcopy(self.base), mine), mine)
 
 
 class DurableQueue(unittest.TestCase):
@@ -191,19 +302,6 @@ class DurableQueue(unittest.TestCase):
             self.assertEqual([r["name"] for r in q.journal_rows(root)], ["old", "e0", "e1", "e2"])
             self.assertEqual([p.read_bytes().count(b"\n") for p in q.journal_files(root)], [1, 1, 1], "a file holds one line")
             self.assertFalse(list((root / q.QUEUE).parent.glob(".journal.*")), "no partial file is left")
-
-    def test_an_await_round_records_the_rounds_plan_so_its_audit_replays(self):
-        plan = "b" * 64
-        entry = {**q.new_entry("brief"), "state": "domain", "done": ["setup-start", "domain-start", "domain-land"],
-                 "runs": {"domain": "brief"}, "rounds": {"1": {"planSha256": plan}}}
-        with q.collecting() as events:
-            q.transition(entry, "await-round", "queue", "landed declaration",
-                         record={"round": "1", "planSha256": plan, "since": "2026-12-07T22:26:02Z", "phase": 0, "run": "brief"})
-        [op] = events
-        self.assertEqual(op["input"]["rounds"], {"1": {"planSha256": plan}})
-        replayed = json.loads(json.dumps(op["input"]))
-        q.transition(replayed, op["event"], op["actor"], op["reason"], **op["args"])
-        self.assertEqual(q.event_subject(replayed, op["event"]), op["result"], "the record replays to its own result")
 
     def test_old_removed_names_cannot_collapse_during_merge(self):
         gone = {**q.new_entry("sample"), "state": "removed"}

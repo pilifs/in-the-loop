@@ -1,3 +1,5 @@
+> **Retired (2026-12-22, changes `lkvtvkxt` and `zqpnmsmw`):** this page names `brief_queue.py prove`, which is no longer in the repository. See [`llm-dlc/retired.md#assembly-line`](../retired.md#assembly-line) for what replaced it and the last commit that has it.
+
 # Spring Boot U06–U10 · JSON values and period conversion
 
 **All five merges did what the brief predicted, on every row. One registered problem is the same before and after its merge.** The callers ran 30 histories on both original revisions: the brief's 21 rows and nine that this run added and registered with them, before any measurement. All 60 observations matched the registered predictions, the predicted failures included. Twenty histories changed and ten stayed the same, six of them independent controls. Of the brief's 21 rows, twelve changed and nine stayed the same. Nothing differed unexpectedly.

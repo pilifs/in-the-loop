@@ -8,8 +8,7 @@ from pathlib import Path
 import re
 
 import durable_brief
-import families
-import queue_settings
+import queue_order
 import queue_state as store
 import run_record
 from queue_settings import Problem, effective
@@ -49,10 +48,6 @@ def status(entry):
                              "draining", "attention", "queueReadRetry", "settings", "attempt", "withheldDecisions") if k in p} or None
 
 
-def head(data):
-    return next(iter(families.scope(data)), None)
-
-
 def occupies_slot(entry):
     """A set-aside brief releases its slot once its controller stops."""
     p = entry.get("preparation") or {}
@@ -62,7 +57,7 @@ def occupies_slot(entry):
 
 
 def summary(data):
-    current = head(data)
+    current = queue_order.current(data)
     active, ahead = [], []
     for e in store.everywhere(data):
         p = e.get("preparation") or {}
@@ -77,72 +72,60 @@ def summary(data):
 
 
 def permit(p):
-    return {k: p[k] for k in ("run", "family", "generation")}
+    return {k: p[k] for k in ("run", "generation")}
 
 
-def hold_boundary(data):
-    """A later hold, turn or stop-after decision requires a new selection."""
-    return store.digest([data.get("hold"), families.active(data),
-                         [e["name"] for e in families.live(data) if effective(data, e).get("holdAfter") == "yes"]])
+def owns(ticket, p):
+    """Whether TICKET, as a run's record or launch keeps it, names this preparation. One written before 2026-12-22
+    also has the brief's family, which was its name."""
+    return bool(p) and isinstance(ticket, dict) and {k: ticket.get(k) for k in ("run", "generation")} == permit(p)
 
 
 def held_selection(data, entry):
     selection = policy(data).get("whileHeld")
     if (not selection or not data.get("hold") or selection["name"] != entry["name"]
-            or not enabled(entry) or selection["family"] != families.key_of(entry)
-            or entry.get("state") != "queued" or entry.get("runs") or entry.get("done")
+            or not enabled(entry) or entry.get("state") != "queued" or entry.get("runs") or entry.get("done")
             or entry.get("deadLetter") or entry.get("intake", {}).get("pending")
-            or not head(data) or head(data) is entry or selection["boundary"] != hold_boundary(data)
+            or queue_order.current(data) in (None, entry) or selection["boundary"] != store.hold_boundary(data)
             or not re.fullmatch("[0-9a-f]{32}", selection["generation"])):
         return None
     p = entry.get("preparation")
     if p and p.get("retry") and p["state"] not in ("cancelled", "stale", "blocked"):
         return None
     if p and not p.get("retry"):
-        if (p["state"] not in BUSY or p["generation"] != selection["generation"]
-                or p["family"] != selection["family"] or p["input"] != selection["input"]):
+        if p["state"] not in BUSY or p["generation"] != selection["generation"] or p["input"] != selection["input"]:
             return None
     return selection
 
 
 def barrier(data, entry):
-    family = families.key_of(entry)
     if entry.get("deadLetter") or entry.get("state") in ("done", "removed"):
         return "entry is set aside or withdrawn"
     if entry.get("intake", {}).get("pending"):
         return "intake is pending"
-    if entry.get("hold") or entry.get("parked") or entry.get("budgetStop"):
-        return "the entry has a hold or stopped budget"
-    if family in families.parks(data) or families.excluded(data, family):
-        return "family is parked or excluded"
+    current = queue_order.current(data)
     selected = held_selection(data, entry)
     if data.get("hold") and not selected:
         return "queue held"
-    if head(data) is entry:
+    if current is entry:
         return None
     if policy(data)["paused"] and not selected:
         return "advance setup paused"
-    if (data.get("assembly") or {}).get("mode", "pipeline") != "pipeline":
-        return "assembly is not in pipeline mode"
     if selected:
         return None
-    if families.keepers(data, queue_settings):
-        return "an active brief holds later work"
-    for earlier in families.live(data):
-        if earlier is entry:
-            return None
-        if effective(data, earlier).get("holdAfter") == "yes":
-            return "behind holdAfter"
-    return "outside the live queue"
+    if not any(e is entry for e in queue_order.live(data)):
+        return "outside the live queue"
+    if any(effective(data, earlier).get("holdAfter") == "yes" for earlier in queue_order.before(data, entry)):
+        return "behind holdAfter"
+    return None
 
 
 def permits(data):
     early, foreground = [], []
-    current = head(data)
+    current = queue_order.current(data)
     for e in data["entries"]:
         p = e.get("preparation") or {}
-        if (p.get("state") not in BUSY or not enabled(e)
-                or p["family"] != families.key_of(e) or barrier(data, e)):
+        if p.get("state") not in BUSY or not enabled(e) or barrier(data, e):
             continue
         (foreground if e is current else early).append(permit(p))
     return early, foreground
@@ -153,14 +136,9 @@ def eligible(data, e):
         return "not enabled"
     if e.get("state") != "queued" or e.get("runs") or e.get("done"):
         return "already started"
-    if e.get("project") or e.get("member") or e.get("wholeBrief") or e.get("agent") or e.get("view"):
-        return "separately owned workflow"
-    if e.get("brief") or e.get("generatorRun") or e.get("awaiting"):
-        return "requires a handoff"
-    settings = effective(data, e)
-    if settings["setup"] == "none" or settings["generate"] != "none":
+    if effective(data, e)["setup"] == "none":
         return "setup is not next"
-    if not head(data) or head(data) is e:
+    if queue_order.current(data) in (None, e):
         return "foreground priority"
     if reason := barrier(data, e):
         return reason
@@ -220,7 +198,8 @@ def inputs(root: Path, data, e):
         if dep.is_symlink() or not dep.resolve().is_relative_to(resolved_root):
             raise Problem(f"unsafe setup dependency path {r}")
         deps[r] = hashlib.sha256(dep.read_bytes()).hexdigest() if dep.is_file() else None
-    return store.digest([e["name"], families.key_of(e), rel, text, params, template, assets, deps])
+    # The name stands twice: the second was the brief's family, and the digests of preparations at work include it.
+    return store.digest([e["name"], e["name"], rel, text, params, template, assets, deps])
 
 
 def change(e, state, **extra):
@@ -242,7 +221,7 @@ def invalidate(e, reason, *, cancel=False):
 
 
 def reconcile(root, data):
-    """Revoke old work in the same queue edit. A park only suspends its permit."""
+    """Revoke old work in the same queue edit."""
     for e in store.everywhere(data):
         p = e.get("preparation") or {}
         if not p or p.get("state") in TERMINAL or "setup-start" in e.get("done", []):
@@ -255,7 +234,6 @@ def reconcile(root, data):
                     invalidate(e, "setup inputs changed")
             except (OSError, ValueError, Problem) as exc:
                 invalidate(e, f"setup inputs unavailable: {exc}")
-
 
     if grant := policy(data).get("whileHeld"):
         entry = next((e for e in data["entries"] if e["name"] == grant["name"]), None)
@@ -277,7 +255,7 @@ def launch_refusal(root, data, entry, name, ticket, workspace=None):
         if is_workspace(workspace) or name == p.get("run"):
             return "missing early setup authorization"
         return None
-    if (not p or p["state"] not in BUSY or p["run"] != name or permit(p) != ticket
+    if (not p or p["state"] not in BUSY or p["run"] != name or not owns(ticket, p)
             or not enabled(entry) or (workspace and p["workspace"] != workspace)):
         return "stale early setup authorization"
     if reason := barrier(data, entry):
@@ -313,7 +291,7 @@ def authorized(root, workspace, run, incoming):
     if _LANDING.get() != (root.resolve(), workspace, run, incoming):
         return False
     data = store.read(root)
-    owner = head(data)
+    owner = queue_order.current(data)
     if not owner or not adopted(owner) or barrier(data, owner):
         return False
     p = owner["preparation"]

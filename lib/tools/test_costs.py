@@ -1890,10 +1890,6 @@ def main(argv=None):
     py.add_argument("file")
     py.add_argument("--out", default=os.devnull, help="append per-test measurements as JSON lines")
     a = p.parse_args(argv)
-    local = ROOT / "verification/.state/assembly-costs.json"
-    if (getattr(a, "path", None) == str(INVENTORY) and (local.parent / "assembly-worker").is_file()
-            and (a.command == "estimate" or local.exists())):
-        a.path = str(local)
     if a.command == "measure":
         return measure(a.out, a.test_threads, a.source)
     if a.command == "inventory":

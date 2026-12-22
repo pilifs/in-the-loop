@@ -90,14 +90,17 @@ history(first:10) { nodes { oid parents(first:3) { totalCount nodes { oid } } } 
 class GitHub:
     """One operation per tape. Replay uses its recorded clock and never opens a connection."""
     def __init__(self, record=None, replay=None):
-        if record and replay:
+        if record and replay is not None:
             raise ValueError("choose capture or replay")
         self.record = Path(record) if record else None
-        self.replay = bool(replay)
+        self.replay = replay is not None
         if self.record and self.record.exists():
             raise ValueError("record each new read to a new tape")
-        self.tape = (json.loads(Path(replay).read_text()) if replay else
-                     {"schema": "github-merge-reads/v1", "startedAt": utc(), "reads": {}})
+        if self.replay:
+            # Round readers pass the bytes whose digest they just checked.
+            self.tape = json.loads(replay if isinstance(replay, bytes) else Path(replay).read_bytes())
+        else:
+            self.tape = {"schema": "github-merge-reads/v1", "startedAt": utc(), "reads": {}}
         if self.tape["schema"] != "github-merge-reads/v1":
             raise ValueError("unknown provider tape")
         self.started = self.tape["startedAt"]

@@ -151,7 +151,7 @@ class CommitOnly(unittest.TestCase):
         def sync_session(*args, **kwargs):
             sync.link_commits(sid, manifest, current=True)
             return redact
-        for name in ("nudge_queue", "note_commit_made", "adopt_outside_view"):
+        for name in ("nudge_queue", "note_commit_made"):
             self.enterContext(mock.patch.object(sync, name))
         self.enterContext(mock.patch.object(sync, "cmd_sync", side_effect=sync_session))
         self.enterContext(mock.patch.object(sync, "cmd_check", return_value=0))

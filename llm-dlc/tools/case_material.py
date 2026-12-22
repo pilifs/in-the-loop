@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """What a case run is given, read against the precautions for a fresh session.
 
-A case of the Proof Workflow is worked by a session that starts with nothing but what it is given: the project
-prompt, the generated brief, and the hints a parent brief wrote for it. On 2026-12-06 two such sessions, each a
-few minutes into one case's domain run, were stopped by the provider's filter (verification/findings.md, VF-061,
-VF-046; the brief in-the-loop-round-workflow-fixes, item 10). Why is not known. Two readings are open, how a case
-is presented and what its code is about, and neither can be tried: the policy allows no retry of the stopped
+Until December 2026 a case could be worked by a session of its own, which started with nothing but what it was given:
+the project prompt, a generated brief, and the hints a parent brief wrote for it. On 2026-12-06 two such sessions,
+each a few minutes into one case's domain run, were stopped by the provider's filter (verification/findings.md,
+VF-061, VF-046; the brief in-the-loop-round-workflow-fixes, item 10). Why is not known. Two readings are open, how a
+case is presented and what its code is about, and neither can be tried: the policy allows no retry of the stopped
 material. What is worth having under either is here.
 
   python3 llm-dlc/tools/case_material.py check FILE [FILE ...] [--json]
@@ -13,8 +13,7 @@ material. What is worth having under either is here.
       the text (bytecode instructions, a hex dump, a diff's hunks), a file, heading or assessment named for the
       looking it does and not for what it establishes, and wording that puts the work as a search for a fault
       where it means a property each revision should have. Exit 1 when it lists any, 0 when none. It is advice
-      for whoever writes the text: nothing refuses a round, a brief or a start on it, and `brief_queue.py
-      delegate` repeats what it says of a round's hints.
+      for whoever writes the text: nothing refuses a brief or a start on it.
 
   python3 llm-dlc/tools/case_material.py keep --to FILE [--summary javap|diff] -- COMMAND [ARG ...]
       Run COMMAND, put what it prints into FILE, and print one line of JSON in its place: the path, the SHA-256,
@@ -148,23 +147,6 @@ def findings(text: str, name: str = "") -> list[dict]:
 def said(path: str, rows: list[dict]) -> list[str]:
     """The findings of one file as lines for a reader."""
     return [f"{path}{':' + str(row['line']) if row['line'] else ''}: {row['what']}: {CHECKS[row['check']]}" for row in rows]
-
-
-def declared(root: Path, declaration: dict) -> list[str]:
-    """What the hints of a round's declaration hold that CHECKS name: each asset a view lists with the role `hint`,
-    read where the parent wrote it (ROOT, its run's checkout). A hint that is not there yet says nothing: the
-    release refuses a view whose asset the line lacks, with the reason."""
-    lines = []
-    for view in (declaration.get("views") or {}).values():
-        for asset in (view or {}).get("assets") or []:
-            if asset.get("role") != "hint":
-                continue
-            try:
-                text = (Path(root) / asset["path"]).read_text(errors="replace")
-            except OSError:
-                continue
-            lines += said(asset["path"], findings(text, asset["path"]))
-    return list(dict.fromkeys(lines))
 
 
 def given(root: Path, paths: list[str]) -> list[dict]:

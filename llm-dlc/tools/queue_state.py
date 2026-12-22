@@ -13,12 +13,12 @@ from datetime import datetime, timezone
 import json
 import os
 import re
-import subprocess
 from pathlib import Path
 import sys
 import time
 
 import queue_lock as locks
+import queue_order
 from queue_settings import Problem, effective, load_kinds
 import run_common
 import run_record
@@ -173,6 +173,9 @@ def write(root: Path, data: dict, *, before=None, events=(), intake=None, record
             # Remember exact journal files for a retry, even after other entries advance.
             intake["journal"] = files
         attempts.write_durably(intent(root), {"before": digest(old), "after": digest(stored), "rows": rows, "files": files})
+    if any(key in old for key in RETIRED_KEYS):
+        # What the retired workflows kept here is dropped with this write. Their last state stays beside the queue.
+        attempts.write_durably(path.with_name("queue.with-families.json"), old)
     attempts.write_durably(path, stored)
     if rows:
         recover_audit(root)
@@ -181,9 +184,8 @@ def write(root: Path, data: dict, *, before=None, events=(), intake=None, record
 @contextlib.contextmanager
 def locked(root: Path, what: str | None = None, *, lock=queue_lock, reader=read):
     """The queue, read and written under its lock: two sessions changing it at once would lose a change. For the
-    queue's own read, change and write alone: nothing that lands, publishes or starts a run belongs in here. One
-    command still commits inside it, `prove` (submit_project), so that an entry is in the queue only once its inputs
-    are committed: a command behind it waits LOCK_WAIT at most and says who holds the lock."""
+    queue's own read, change and write alone: nothing that lands, publishes or starts a run belongs in here. A command
+    behind it waits LOCK_WAIT at most and says who holds the lock."""
     with lock(root, what):
         recover_audit(root)
         data = reader(root)
@@ -270,11 +272,13 @@ def everywhere(data: dict) -> list[dict]:
 # phase so returning a blocked entry can resume the original run. nextStep is derived.
 
 Actor = Literal["person", "watcher", "run", "queue"]
+# A brief's phases in their order. `generate` stands on finished entries and in the log alone: a list of pull requests
+# had a phase of its own until December 2026 (llm-dlc/retired.md).
 PHASES = ("generate", "setup", "domain", "review", "final")
-STEPS = frozenset([*(f"{p}-{edge}" for p in PHASES for edge in ("start", "land")),
-                   "brief", "notes", "checkpoint", "cleanup", "classify", "source-handoff", "reuse-handoff", "publish"])
+STEPS = frozenset([*(f"{p}-{edge}" for p in PHASES[1:] for edge in ("start", "land")), "notes", "checkpoint", "cleanup"])
+RETIRED_STEPS = frozenset(("generate-start", "generate-land", "brief", "classify", "source-handoff", "reuse-handoff", "publish"))
 ACTIVE = frozenset(("queued", *PHASES))
-ALL_STATES = ACTIVE | {"awaiting", "removed", "done"}
+ALL_STATES = ACTIVE | {"removed", "done"}
 OPERATORS = frozenset(("person", "watcher", "run"))
 ENGINE = frozenset(("queue",))
 
@@ -286,26 +290,16 @@ class Rule:
 
 
 RULES = {
-    "bind-run": Rule(ACTIVE | {"awaiting"}, ENGINE),
+    "bind-run": Rule(ACTIVE, ENGINE),
     "follow-run": Rule((ALL_STATES - {"removed"}) | {"dead-letter"}, OPERATORS),
     "phase-start": Rule(ACTIVE, ENGINE),
     "step-finished": Rule(ACTIVE | {"done"}, ENGINE),
-    "reuse-setup": Rule(ACTIVE, ENGINE),
     "retry-land": Rule(ACTIVE, ENGINE),
     "restart-domain": Rule(frozenset({"domain"}), ENGINE),
     "retry-review": Rule(frozenset({"domain"}), ENGINE),
-    "amend-batch-setup": Rule(ACTIVE, ENGINE),
-    "revise-batch": Rule(ACTIVE, OPERATORS | ENGINE),
-    "publish-handoff": Rule(ACTIVE | {"done"}, ENGINE),
-    "await-round": Rule(ACTIVE, ENGINE),
-    "round-release": Rule(frozenset({"awaiting"}), ENGINE),
-    "round-seal": Rule(frozenset({"awaiting"}), ENGINE),
-    "resume-round": Rule(frozenset({"awaiting"}), ENGINE),
-    "abandon-round": Rule(frozenset({"awaiting"}), frozenset({"person", "watcher"})),
     "complete": Rule(ACTIVE, ENGINE),
     "remove": Rule(ALL_STATES | {"dead-letter"}, OPERATORS | ENGINE),
-    "reopen": Rule(frozenset({"removed"}), frozenset({"person"})),
-    "dead-letter": Rule(ACTIVE | {"awaiting"}, OPERATORS | ENGINE),
+    "dead-letter": Rule(ACTIVE, OPERATORS | ENGINE),
     "return": Rule(frozenset({"dead-letter"}), OPERATORS | ENGINE),
     "hold": Rule(frozenset({"queue"}), OPERATORS | ENGINE),
     "resume": Rule(frozenset({"queue"}), OPERATORS),
@@ -314,7 +308,7 @@ RULES = {
 _PENDING = ContextVar("queue_transition_events", default=None)
 
 
-def transition(entry: dict, event: str, actor: Actor, reason: str, *, phase=None, step=None, record=None, generation=None, round_id=None, plan=None, seal=None):
+def transition(entry: dict, event: str, actor: Actor, reason: str, *, phase=None, step=None, record=None, generation=None):
     """Apply a named operation to the entry or queue, and stage its audit event for the same durable write."""
     original = event_subject(entry, event) if _PENDING.get() is not None else None
     rule = RULES.get(event)
@@ -327,14 +321,6 @@ def transition(entry: dict, event: str, actor: Actor, reason: str, *, phase=None
         raise Problem("a withdrawn entry cannot follow another run")
     if event not in ("hold", "resume", "remove") and (not isinstance(entry.get("done"), list) or not isinstance(entry.get("runs"), dict)):
         raise Problem("a queue entry requires its completed steps and runs")
-    wait = entry.get("awaiting") or {}
-    if event in ("round-release", "round-seal", "resume-round", "abandon-round"):
-        if not round_id or round_id != wait.get("round") or not re.fullmatch("[0-9a-f]{64}", plan or "") or plan != wait.get("planSha256"):
-            raise Problem("the named round or plan differs from the one the brief awaits")
-        if event == "resume-round" and (not seal or seal != (wait.get("settled") or {}).get("sealSha256")):
-            raise Problem("the run's return requires the exact settled receipt")
-    if event == "reopen" and (entry.get("disposition") == "superseded" or generation != entry.get("generation")):
-        raise Problem("a reopening requires the current, withdrawn generation")
     if event == "resume" and actor == "run" and hold_source(entry.get("hold") or {}) == "person":
         raise Problem("a run cannot end a hold set by a person")
     if event in ("bind-run", "follow-run"):
@@ -355,19 +341,13 @@ def transition(entry: dict, event: str, actor: Actor, reason: str, *, phase=None
                 and (state, phase) not in (("domain", "review"), ("review", "final"))):
             raise Problem(f"cannot start {phase} before {state} lands")
         entry["state"] = phase
-    elif event == "reuse-setup":
-        if (not entry.get("project") or entry["runs"].get("setup") or entry["runs"].get("domain")
-                or set(entry["done"]) & {"setup-start", "setup-land", "notes"}):
-            raise Problem("only an unstarted project setup can reuse a handoff")
-        entry["done"].extend(("setup-start", "setup-land", "notes"))
     elif event == "step-finished":
-        if step not in STEPS:
+        if step not in STEPS | RETIRED_STEPS:
             raise Problem(f"unknown completed step {step!r}")
         if step in entry["done"]:
             return
         phase_name, _, edge = step.partition("-")
         if (phase_name in PHASES
-                and not (phase_name == "generate" and entry.get("recoveredGeneration"))
                 and not (phase_name == "review" and (entry.get("reviewNote") or {}).get("status") in ("skipped", "waived"))):
             if edge == "land" and phase_name + "-start" not in entry["done"]:
                 raise Problem(f"{step} requires its start")
@@ -391,74 +371,8 @@ def transition(entry: dict, event: str, actor: Actor, reason: str, *, phase=None
         if step not in ("generate-land", "setup-land") or step not in entry["done"]:
             raise Problem(f"cannot retry incomplete landing {step!r}")
         entry["done"].remove(step)
-    elif event == "revise-batch":
-        prior = entry.get("wholeBrief", {})
-        if (prior.get("revision") != record.get("previous") or "domain" in entry["runs"]
-                or any(not c.get("landed") for c in prior.get("claims", {}).values())):
-            raise Problem("the current commission has an open owner or already admitted domain")
-        entry["wholeBrief"] = record["next"]
-        entry["runs"], entry["done"], entry["state"] = {}, [], "queued"
-    elif event == "amend-batch-setup":
-        batch = entry.get("wholeBrief") or {}
-        claim = batch.get("claims", {}).get("setup") or {}
-        if not claim.get("landed") or claim["input"] != record["previous"] or "domain" in entry["runs"]:
-            raise Problem("only a completed setup before the domain turn can receive a generation amendment")
-        batch.setdefault("earlierClaims", []).append(batch["claims"].pop("setup"))
-        entry["runs"].pop("setup", None)
-        entry["done"] = [s for s in entry["done"] if s not in ("setup-start", "setup-land")]
-        entry["state"] = "generate" if "generate" in entry["runs"] else "queued"
-    elif event == "publish-handoff":
-        if step not in ("source-handoff", "reuse-handoff"):
-            raise Problem(f"unknown handoff {step!r}")
-        if entry["done"] == ["classify", step, "publish"]:
-            return
-        if entry["done"] or entry["runs"]:
-            raise Problem("a direct handoff cannot overwrite an existing run or completed step")
-        entry["done"] = ["classify", step, "publish"]
-    elif event == "await-round":
-        if (not isinstance(record, dict) or not record.get("round") or not re.fullmatch("[0-9a-f]{64}", record.get("planSha256") or "")
-                or not record.get("run") or record["run"] != entry["runs"].get("domain")
-                or not {"domain-start", "domain-land"} <= set(entry["done"])):
-            raise Problem("a round handoff requires its round")
-        entry["awaiting"] = record
-        entry["done"] = [s for s in entry["done"] if s not in ("domain-start", "review-start", "final-start", "domain-land")]
-        entry["runs"].pop("final", None)
-        entry.pop("finalNote", None)
-        entry["runs"].pop("review", None)
-        entry.pop("reviewNote", None)
-        entry.pop("reviewHandover", None)
-        entry["state"] = "awaiting"
-    elif event == "round-seal":
-        if (not isinstance(record, dict) or not re.fullmatch("[0-9a-f]{64}", record.get("sealSha256") or "")
-                or seal and seal != record["sealSha256"]):
-            raise Problem("a round seal requires a receipt")
-        prior = wait.get("settled")
-        if prior:
-            if prior.get("sealSha256") != record["sealSha256"]:
-                raise Problem("the same round already has a different seal")
-            return
-        entry["awaiting"]["settled"] = record
-    elif event == "round-release":
-        status = entry.get("rounds", {}).get(round_id)
-        if not isinstance(status, dict) or status.get("planSha256") != plan:
-            raise Problem("a release requires its declared round record")
-        if status.get("membersOnLine"):
-            return
-        status["membersOnLine"] = True
-    elif event in ("resume-round", "abandon-round"):
-        if event == "resume-round" and not (entry.get("awaiting") or {}).get("settled"):
-            raise Problem("a domain run may resume only after its round is settled")
-        entry.pop("awaiting")
-        entry["state"] = "domain" if event == "resume-round" else "done"
     elif event in ("complete", "remove"):
         entry["state"] = "done" if event == "complete" else "removed"
-    elif event == "reopen":
-        expected = next((p for p in reversed(PHASES)
-                         if p + "-start" in entry["done"] and (p not in ("review", "final") or (entry.get("runs") or {}).get(p))),
-                        "queued")
-        if phase != expected:
-            raise Problem(f"completed steps do not permit reopening into {phase!r}")
-        entry["state"] = phase
     elif event == "dead-letter":
         if not isinstance(record, dict) or not record.get("blocker"):
             raise Problem("a dead letter requires a blocker")
@@ -479,13 +393,10 @@ def transition(entry: dict, event: str, actor: Actor, reason: str, *, phase=None
         if not entry.pop("hold", None):
             return
     if (events := _PENDING.get()) is not None:
-        args = {k: v for k, v in {"phase": phase, "step": step, "generation": generation, "round_id": round_id,
-                                  "plan": plan, "seal": seal}.items() if v is not None}
+        args = {k: v for k, v in {"phase": phase, "step": step, "generation": generation}.items() if v is not None}
         if record is not None:
             if event == "dead-letter":
                 args["record"] = {"blocker": {"kind": (record["blocker"].get("kind") if isinstance(record["blocker"], dict) else "recorded")}}
-            elif event == "round-seal":
-                args["record"] = {"sealSha256": record["sealSha256"]}
             else:
                 args["record"] = copy.deepcopy(record)
         events.append({"event": event, "actor": actor, "reason": reason, "name": entry.get("name") if state != "queue" else None,
@@ -493,20 +404,14 @@ def transition(entry: dict, event: str, actor: Actor, reason: str, *, phase=None
 
 
 class QueueRecord(TypedDict, total=False):
-    batchPreparation: dict
     earlySetup: dict
-    assembly: dict
-    assemblyLedger: dict
     deadLetter: list
-    deadLetterChecked: int
     defaults: dict
     entries: list
-    families: dict
     flaggedSessions: dict
     hold: dict
     kinds: dict
     landings: dict | int
-    proving: dict
     sessionHistory: dict
     sessions: dict
     version: int
@@ -514,90 +419,37 @@ class QueueRecord(TypedDict, total=False):
 
 
 class EntryFields(TypedDict, total=False):
-    wholeBrief: dict
     preparation: dict
     ownedCases: list[str]
     intake: dict
     approvedBrief: dict
     durableBrief: dict
-    jobObservations: list
     added: str
-    agent: dict
-    asIs: dict
-    attention: dict
     auto: list
-    beside: str
-    blockedBefore: dict
-    brief: str | None
-    briefSha256: str
-    budgetStop: dict
-    caseRules: dict
     checkpoint: None | str
     cleanup: dict
-    continued: list
     copy: str
-    disposition: str
-    earlierWork: dict
     ended: str
-    family: dict
-    finished: list
-    generatedBy: str
-    generationStop: dict | str
-    generatorRun: dict
     handover: dict
     history: list
-    jobCheckpoint: dict
     kind: str
     landed: dict
     landings: list
-    lastRound: dict
-    member: dict
-    owed: dict
-    ownerReadyLeg: int
     parked: dict
-    phases: list
     problem: str
-    profile: list
-    project: str
-    projectFiles: list
-    pullRequests: list
-    queued: str
-    queuedAt: str
     ranWith: dict
-    readySince: float | int | str
-    reassessedBy: list
-    reassessmentOf: str
-    recoveredGeneration: str
-    reported: dict
-    resumeReady: str
-    retries: int
     reviewHandover: dict
     reviewNote: dict
     finalNote: dict
-    rounds: dict
-    routingFile: str
-    routingSha256: str
     runsWith: dict
-    scopeHeld: dict
     settings: dict
     settingsBy: str
     source: str
-    staged: dict
-    startFailures: dict
-    submission: dict
-    submissionNote: str
-    supersededBy: str
     texts: dict
-    toolRevision: str
-    unblocks: list
-    view: dict
-    waiting: dict
     warnings: list
-    work: dict
 
 
 class EntryRecord(EntryFields, total=False):
-    awaiting: dict
     deadLetter: dict
     done: list
     generation: str
@@ -608,6 +460,8 @@ class EntryRecord(EntryFields, total=False):
 
 SESSION_KEYS = ("lastSession", "lastSessionClient", "lastSessionKinds", "lastSessions", "lastSessionsByKind",
                 "lastGenerateSession", "lastGenerateSessions")
+# What families, the assembly line and forked proving sessions kept in the queue until December 2026 (llm-dlc/retired.md).
+RETIRED_KEYS = ("assembly", "assemblyLedger", "batchPreparation", "deadLetterChecked", "families", "proving")
 
 
 def session_history(data: dict) -> dict:
@@ -627,11 +481,6 @@ def session_history(data: dict) -> dict:
         history["domain"] = domain
     if data.get("lastSession"):
         history["last"] = {"session": data["lastSession"], "client": data.get("lastSessionClient")}
-    generate = dict(data.get("lastGenerateSessions") or {})
-    if data.get("lastGenerateSession"):
-        generate["pull-requests"] = data["lastGenerateSession"]
-    if generate:
-        history["generate"] = {kind: {"legacy": sid} for kind, sid in generate.items()}
     return history
 
 
@@ -651,12 +500,6 @@ def legacy_sessions(data: dict) -> dict:
             out.setdefault("lastSessionKinds", {})[client] = row["kind"]
         for kind, sid in row.get("byKind", {}).items():
             out.setdefault("lastSessionsByKind", {}).setdefault(kind, {})[client] = sid
-    for kind, row in history.get("generate", {}).items():
-        sid = row.get("last", row.get("legacy"))
-        if kind == "pull-requests":
-            out["lastGenerateSession"] = sid
-        else:
-            out.setdefault("lastGenerateSessions", {})[kind] = sid
     return out
 
 
@@ -666,8 +509,11 @@ def storage_record(data):
     The final controller is part of the same private review on disk. Older workspaces
     reject unknown states, runs, completed steps and top-level entry fields on every
     commit. Preserve those four pieces together under the extensible review record.
+    Those readers also require the family of an early setup, which was the brief's name.
     """
     def pack(entry):
+        if "preparation" in entry:
+            entry = dict(entry, preparation={**entry["preparation"], "family": entry["name"]})
         if ("final" not in entry["runs"] and "finalNote" not in entry
                 and entry.get("state") != "final" and "final-start" not in entry["done"]):
             return entry
@@ -686,7 +532,10 @@ def storage_record(data):
         row["reviewNote"] = {**(row.get("reviewNote") or {}), "finalPass": detail}
         return row
 
-    return {**data, **{k: [pack(e) for e in data[k]] for k in ENTRY_LISTS if k in data}}
+    stored = {**data, **{k: [pack(e) for e in data[k]] for k in ENTRY_LISTS if k in data}}
+    if grant := (data.get("earlySetup") or {}).get("whileHeld"):
+        stored["earlySetup"] = {**data["earlySetup"], "whileHeld": {**grant, "family": grant["name"]}}
+    return stored
 
 
 def expand_reviews(data):
@@ -720,6 +569,69 @@ def expand_reviews(data):
     return data
 
 
+def retire(data: dict) -> dict:
+    """Read a queue that families and the assembly line still wrote to. Their controls are dropped. The sessions a
+    provider's filter stopped stay flagged. A brief that a park or an interrupted turn kept waiting has no such mark
+    any more, so the queue is held until someone says where it belongs."""
+    for entry in everywhere(data):
+        if isinstance(entry, dict) and isinstance(entry.get("preparation"), dict):
+            entry["preparation"].pop("family", None)
+    grant = (data.get("earlySetup") or {}).get("whileHeld")
+    if isinstance(grant, dict):
+        grant.pop("family", None)
+    (data.get("sessionHistory") or {}).pop("generate", None)
+    flagged = data.get("flaggedSessions") or {}
+    for record in (data.get("proving") or {}).values():
+        for flag in record.get("flags") or []:
+            if flag.get("session"):
+                flagged.setdefault(flag["session"], {k: flag.get(k) for k in ("entry", "at", "why")})
+    # A policy stop can be the only surviving evidence, even on a queue with no old controls.
+    # Index stopped runs once instead of scanning every session for each entry set aside.
+    stopped = {}
+    for entry in data.get("deadLetter") or []:
+        mark = entry["deadLetter"]
+        blocker = mark.get("blocker")
+        if not isinstance(blocker, dict) or blocker.get("kind") != "policy":
+            continue
+        run = blocker.get("run") or entry["runs"].get(blocker.get("stage"))
+        if run:
+            stopped.setdefault(run, {"entry": entry["name"], "at": mark.get("since"), "why": blocker.get("why")})
+    if stopped:
+        for session, known in (data.get("sessions") or {}).items():
+            if session not in flagged:
+                for row in known.get("worked") or []:
+                    if flag := stopped.get(row.get("run")):
+                        flagged[session] = dict(flag)
+                        break
+    if flagged:
+        data["flaggedSessions"] = flagged
+    if not any(key in data for key in RETIRED_KEYS):
+        return data
+    families = data.get("families") or {}
+    parks, deferred = families.get("parks") or {}, families.get("deferredDomains") or {}
+    waiting = {e["name"]: parks.get(e["name"], {}).get("at") for e in data.get("entries") or []
+               if e.get("state") not in ("done", "removed")
+               and (e["name"] in parks or e["name"] != families.get("active") and (e.get("runs") or {}).get("domain") in deferred)}
+    if grant and grant.get("boundary") == digest([data.get("hold"), families.get("active"), _held_after(data)]):
+        grant["boundary"] = hold_boundary(data)
+    for key in RETIRED_KEYS:
+        data.pop(key, None)
+    if waiting and not data.get("hold"):
+        data["hold"] = {"since": next(filter(None, waiting.values()), None) or audit_time(), "by": "the queue", "source": "operator",
+                        "reason": f"{', '.join(waiting)} was parked when the queue still worked in families: withdraw it, move it or hold it, then resume"}
+    return data
+
+
+def _held_after(data: dict) -> list[str]:
+    return [e["name"] for e in queue_order.live(data) if effective(data, e).get("holdAfter") == "yes"]
+
+
+def hold_boundary(data: dict) -> str:
+    """What a setup allowed under a hold was allowed for. A later hold, turn or stop-after decision needs a new choice."""
+    current = queue_order.current(data)
+    return digest([data.get("hold"), current and current["name"], _held_after(data)])
+
+
 def migrate(data: dict) -> dict:
     version = data.get("version", 0)
     if type(version) is not int or version not in (0, 1):
@@ -751,9 +663,9 @@ def migrate(data: dict) -> dict:
                 entry.setdefault("runs", {})
         data["version"] = 1
     try:
-        return expand_reviews(data)
-    except ValueError as exc:
-        raise Problem(str(exc)) from exc
+        return retire(expand_reviews(data))
+    except (ValueError, KeyError, TypeError, AttributeError) as exc:
+        raise Problem(f"cannot read the queue's entries: {exc}") from exc
 
 
 def hold_source(hold: dict) -> str:
@@ -781,24 +693,6 @@ def remember_domain(data: dict, client: str, sid: str, kind: str | None = None, 
     if forget_kinds:
         row["kind"] = None
         row.pop("byKind", None)
-
-
-def generation_session(data, settings):
-    requested = settings["generateSession"]
-    if requested != "previous":
-        return None if requested == "new" else requested
-    row = session_history(data).get("generate", {}).get(settings.get("generateKind", "pull-requests"), {})
-    return row.get("clients", {}).get(settings.get("generateClient", "codex"), row.get("legacy"))
-
-
-def remember_generation(data, settings, session):
-    kind = settings.get("generateKind", "pull-requests")
-    if not session and kind != "pull-requests":
-        return
-    row = data.setdefault("sessionHistory", session_history(data)).setdefault("generate", {}).setdefault(kind, {})
-    row.pop("legacy", None)
-    row["last"] = session
-    row.setdefault("clients", {})[settings.get("generateClient", "codex")] = session
 
 
 def review_session(data, settings):
@@ -896,6 +790,7 @@ def validate(data: QueueRecord) -> None:
     if policy := data.get("earlySetup"):
         if min(policy.get("maxEarlySetups", 1), policy.get("maxPreparedAhead", 2)) < 1:
             raise Problem("early setup limits must be positive")
+    retired = {k for k, spec in schema()["$defs"]["entry"]["properties"].items() if spec.get("deprecated")}
     owners = set()
     active = set()
     for placement in ("entries", "deadLetter"):
@@ -912,10 +807,12 @@ def validate(data: QueueRecord) -> None:
                 owners.add(p["run"])
             if (placement == "deadLetter") != bool(entry.get("deadLetter")):
                 raise Problem(f"{name}: dead-letter placement and blocker disagree")
-            if entry["state"] == "awaiting" and not (entry.get("awaiting") or {}).get("round"):
-                raise Problem(f"{name}: awaiting requires its round")
-            if set(entry["done"]) - STEPS:
+            if set(entry["done"]) - STEPS - RETIRED_STEPS:
                 raise Problem(f"{name}: unrecognized completed step")
+            if entry["state"] not in ("done", "removed") and not (entry.get("deadLetter") or {}).get("archive"):
+                # A finished or archived entry is a record and keeps what was written. A live one has today's fields only.
+                if old := sorted(retired & entry.keys() | RETIRED_STEPS & set(entry["done"]) | {"generate"} & {entry["state"], *entry["runs"]}):
+                    raise Problem(f"{name}: {', '.join(old)} belongs to a retired workflow (llm-dlc/retired.md)")
             for phase in PHASES:
                 if phase + "-land" in entry["done"] and phase + "-start" not in entry["done"]:
                     raise Problem(f"{name}: {phase}-land lacks its start")
@@ -1015,7 +912,7 @@ def merge_queue(base: dict, mine: dict, theirs: dict) -> dict:
             entry = copy.deepcopy((m or t)[1])
             where[name] = (m or t)[0]
         if entry.get("state") == "removed":
-            where[name] = "entries"  # a removed entry is among the entries, where `reopen` looks for it
+            where[name] = "entries"  # a removed entry is among the entries
         if where[name] == "entries":
             entry.pop("deadLetter", None)  # the mark is the list's: an entry that is in the queue has none
         entries[name] = entry
@@ -1037,7 +934,7 @@ def merge_queue(base: dict, mine: dict, theirs: dict) -> dict:
 # JOURNAL_DIR/DAY/STAMP-DIGEST.json, holding that line alone, so two appends add two different files and every merge
 # of them is clean. The log is the frozen file, then the folder's files in the order of their names: the day, the time
 # to the microsecond (each name after every one the folder has when it is written), then the line's digest. Every
-# reader takes it from here (journal_bytes, journal_rows, journal_bytes_at), and only this module writes it.
+# reader takes it from here (journal_bytes, journal_rows), and only this module writes it.
 JOURNAL = "llm-dlc/loops/queue.jsonl"
 JOURNAL_DIR = "llm-dlc/loops/queue-journal"
 JOURNAL_NAME = re.compile(r"(\d{4}-\d{2}-\d{2})/(\d{8}T\d{6})\.(\d{6})Z-([0-9a-f]{12})\.json")
@@ -1067,22 +964,6 @@ def event_subject(entry, event):
     row = {k: copy.deepcopy(entry[k]) for k in ("name", "state", "done", "runs", "generation") if k in entry}
     if event in ("step-finished", "retry-review") and entry.get("reviewNote"):
         row["reviewNote"] = {"status": entry["reviewNote"].get("status")}
-    if entry.get("disposition") == "superseded":
-        row["disposition"] = "superseded"
-    if event == "await-round" and isinstance(entry.get("rounds"), dict):
-        # What the awaited round's plan was before the handoff, which the result names: without it the record of
-        # the transition could not be replayed (until 2026-12-07 it was left out, and queue_history flagged the first
-        # live await-round as differing from its rule).
-        row["rounds"] = {k: {f: r[f] for f in ("planSha256", "membersOnLine") if f in r}
-                         for k, r in entry["rounds"].items() if isinstance(r, dict)}
-    if event in ("revise-batch", "amend-batch-setup") and isinstance(entry.get("wholeBrief"), dict):
-        row["wholeBrief"] = copy.deepcopy(entry["wholeBrief"])
-    if wait := entry.get("awaiting"):
-        r = (entry.get("rounds") or {}).get(wait["round"]) or {}
-        row["rounds"] = {wait["round"]: {k: r[k] for k in ("planSha256", "membersOnLine") if k in r}}
-        row["awaiting"] = {k: wait[k] for k in ("round", "planSha256", "phase", "run", "since") if k in wait}
-        if wait.get("settled"):
-            row["awaiting"]["settled"] = {"sealSha256": wait["settled"].get("sealSha256")}
     if entry.get("deadLetter"):
         blocker = entry["deadLetter"]["blocker"]
         row["deadLetter"] = {"blocker": {"kind": blocker.get("kind") if isinstance(blocker, dict) else "recorded"}}
@@ -1103,12 +984,6 @@ def audit_view(doc):
         for e in doc.get(place, []):
             row = {k: copy.deepcopy(e[k]) for k in ("state", "done", "runs", "generation") if k in e}
             row["placement"] = place
-            if waiting := e.get("awaiting"):
-                row["awaiting"] = {k: waiting[k] for k in ("round", "planSha256", "phase", "run") if k in waiting}
-                if waiting.get("settled"):
-                    row["awaiting"]["sealSha256"] = waiting["settled"].get("sealSha256")
-                if (e.get("rounds", {}).get(waiting["round"]) or {}).get("membersOnLine"):
-                    row["awaiting"]["membersOnLine"] = True
             view[e["name"]] = row
     return view
 
@@ -1199,19 +1074,6 @@ def parsed_rows(lines) -> list[dict]:
 
 def journal_rows(root: Path) -> list[dict]:
     return parsed_rows(journal_lines(root))
-
-
-def journal_bytes_at(root: Path, revision: str) -> bytes | None:
-    """The log as REVISION holds it, read without a snapshot; None when it holds neither part. `jj file show` gives a
-    folder's files in the order of their paths, which is the log's."""
-    def shown(pattern):
-        r = subprocess.run(["jj", "--ignore-working-copy", "file", "show", "-r", revision, "--", pattern], cwd=root,
-                           capture_output=True)
-        return r.stdout if r.returncode == 0 and r.stdout else None
-    frozen, folder = shown("root-file:" + json.dumps(JOURNAL)), shown("root:" + json.dumps(JOURNAL_DIR))
-    if frozen is None and folder is None:
-        return None
-    return _joined(frozen, folder.splitlines(keepends=True) if folder else [])
 
 
 def row_bytes(row: dict) -> bytes:
@@ -1333,10 +1195,6 @@ def update_entry(entry: EntryRecord, **changes: Unpack[EntryFields]):
     entry.update(changes)
 
 
-def assign_generation(entry: EntryRecord, generation: str):
-    entry["generation"] = generation
-
-
 def run_settings(entry: EntryRecord, phase: str, settings: dict):
     entry.setdefault("ranWith", {})[phase] = settings
 
@@ -1345,58 +1203,19 @@ def settings_of(entry: EntryRecord) -> dict:
     return entry.setdefault("settings", {})
 
 
-def rounds_of(entry: EntryRecord) -> dict:
-    return entry.setdefault("rounds", {})
-
-
 def history_of(entry: EntryRecord) -> list:
     return entry.setdefault("history", [])
-
-
-def assembly_ledger(data: QueueRecord) -> dict:
-    return data.setdefault("assemblyLedger", {})
-
-
-def proving_sessions(data: QueueRecord) -> dict:
-    return data.setdefault("proving", {})
 
 
 def set_preparation_policy(data: QueueRecord, policy: dict):
     data["earlySetup"] = policy
 
 
-def set_queue_fields(data: QueueRecord, *, assembly: dict | None = None, landings: dict | int | None = None,
-                     deadLetterChecked: int | None = None, watchSaid: str | None = None, batchPreparation: dict | None = None):
-    if batchPreparation is not None:
-        data["batchPreparation"] = batchPreparation
-    for key, value in (("assembly", assembly), ("landings", landings), ("deadLetterChecked", deadLetterChecked), ("watchSaid", watchSaid)):
+def set_queue_fields(data: QueueRecord, *, landings: dict | int | None = None, watchSaid: str | None = None):
+    for key, value in (("landings", landings), ("watchSaid", watchSaid)):
         if value is not None:
             data[key] = value
 
-def round_hold(entry: EntryRecord, reason: str | None):
-    if reason:
-        entry["awaiting"]["held"] = reason
-    else:
-        entry["awaiting"].pop("held", None)
-
-
-def round_progress(entry: EntryRecord, progress: dict, *, changed_at: str | None):
-    entry["awaiting"]["progress"] = progress
-    if changed_at is not None:
-        entry["awaiting"]["lastProgress"] = changed_at
-
-
-def round_problem(entry: EntryRecord, step: str, text: str | None) -> bool:
-    waits = entry["awaiting"]
-    known = waits.setdefault("problems", {})
-    changed = text is not None and known.get(step) != text
-    if text is None:
-        known.pop(step, None)
-    else:
-        known[step] = text
-    if not known:
-        waits.pop("problems")
-    return changed
 
 def discard_field(entry: EntryRecord, field: str, *default):
     if field not in EntryFields.__annotations__:
@@ -1404,8 +1223,8 @@ def discard_field(entry: EntryRecord, field: str, *default):
     return entry.pop(field, *default)
 
 
-def phase_log(entry: EntryRecord, field: Literal["continued", "landings", "phases", "reassessedBy"]) -> list:
-    if field not in ("continued", "landings", "phases", "reassessedBy"):
+def phase_log(entry: EntryRecord, field: Literal["landings"]) -> list:
+    if field != "landings":
         raise Problem(f"unknown phase log {field!r}")
     return entry.setdefault(field, [])
 
@@ -1414,35 +1233,15 @@ def remember_landing(entry: EntryRecord, run: str, commit: str | None):
     entry.setdefault("landed", {})[run] = commit
 
 
-def member_setting(entry: EntryRecord, phase: str, field: str, value, source: str):
-    member = entry["member"]
-    member["settings"].setdefault(phase, {})[field] = value
-    member.setdefault("settingsFrom", {}).setdefault(phase, {})[field] = source
+def flag_session(data: QueueRecord, session: str | None, *, entry: str, why: str, at: str) -> None:
+    """A provider's filter stopped SESSION while it worked on ENTRY. It is never continued or copied again."""
+    if session:
+        data.setdefault("flaggedSessions", {}).setdefault(session, {"entry": entry, "at": at, "why": why})
 
 
-@contextlib.contextmanager
-def preserve_session_history(data: QueueRecord):
-    """A project phase may start its own session without becoming a brief's previous session."""
-    keys = (*SESSION_KEYS, "sessionHistory")
-    previous = {key: copy.deepcopy(data[key]) for key in keys if key in data}
-    try:
-        yield
-    finally:
-        for key in keys:
-            if key in previous:
-                data[key] = previous[key]
-            else:
-                data.pop(key, None)
-
-
-def family_state(data: QueueRecord) -> dict:
-    families = data.setdefault("families", {})
-    families.setdefault("epoch", 0)
-    return families
-
-
-def flagged_sessions(data: QueueRecord) -> dict:
-    return data.setdefault("flaggedSessions", {})
+def flag_of(data: QueueRecord, session: str | None) -> dict | None:
+    """Why SESSION is flagged ({"entry", "at", "why"}), or None."""
+    return dict(flag) if (flag := (data.get("flaggedSessions") or {}).get(session)) else None
 
 
 def set_aside(data: QueueRecord, entry: EntryRecord, index: int):
@@ -1453,9 +1252,6 @@ def set_aside(data: QueueRecord, entry: EntryRecord, index: int):
 def take_back(data: QueueRecord, entry: EntryRecord):
     data["deadLetter"] = [other for other in data.get("deadLetter", []) if other is not entry]
 
-
-def forget_blocker_check(data: QueueRecord):
-    data.pop("deadLetterChecked", None)
 
 class BlockerUpdate(TypedDict, total=False):
     archive: dict
@@ -1468,20 +1264,8 @@ def update_blocker(entry: EntryRecord, **changes: Unpack[BlockerUpdate]):
     entry["deadLetter"].update(changes)
 
 
-def staged_mode(entry: EntryRecord, mode: str):
-    entry["staged"]["proofMode"] = mode
-
-
-def release_generator(entry: EntryRecord, release):
-    entry["generatorRun"]["released"] = release
-
-
 def remove_entry(data: QueueRecord, entry: EntryRecord):
     data["entries"].remove(entry)
-
-
-def enqueue(data: QueueRecord, entry: EntryRecord):
-    data["entries"].append(entry)
 
 
 def queue_defaults(data: QueueRecord) -> dict:
@@ -1491,6 +1275,3 @@ def queue_defaults(data: QueueRecord) -> dict:
 def worked_sessions(data: QueueRecord) -> dict:
     return data.setdefault("sessions", {})
 
-
-def mark_ready(entry: EntryRecord, at: str | float):
-    entry.setdefault("readySince", at)

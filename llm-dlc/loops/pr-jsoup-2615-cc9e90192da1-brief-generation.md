@@ -1,3 +1,5 @@
+> **Retired (2026-12-22, change `zqpnmsmw`):** this page names `brief_queue.py rules`, which is no longer in the repository. See [`llm-dlc/retired.md#generation-phase`](../retired.md#generation-phase) for what replaced it and the last commit that has it.
+
 # jsoup #2615 brief generation
 
 | Input | State | Handoff |

@@ -1,3 +1,5 @@
+> **Retired (2026-12-22, changes `lkvtvkxt` and `zqpnmsmw`):** this page names `brief_queue.py assembly`, `brief_queue.py blocked`, `brief_queue.py reassess` and `brief_queue.py reopen`, which are no longer in the repository. See [`llm-dlc/retired.md#assembly-line`](../retired.md#assembly-line) for what replaced them and the last commit that has them.
+
 # Let a Proof Workflow wave run unattended: results
 
 The brief is [`in-the-loop-proof-workflow-operations-brief.md`](in-the-loop-proof-workflow-operations-brief.md). One agent worked on it on 2026-12-04 in the workspace `in-the-loop-foundation-domain-streams`, on `qxxswkwl` (`ffd11422`, `develop` as it stood after the redact-by-default landing). It had no setup phase and queued no job: every test is unit or tool tier, and the replays run on stand-ins or read records that are already on this machine. Nine helpers, each a fork of the agent's own session with one part of the brief and a list of files that were its alone, built the parts that do not touch the dispatcher; the agent built the queue and the dispatcher, joined the parts, and had three reviewers who had seen none of it read the result.

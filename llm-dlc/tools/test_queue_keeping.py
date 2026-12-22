@@ -17,10 +17,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-import queue_dispatch
 import keeper_receipts
 import queue_keeping
-import queue_lock
 import queue_state
 import run_common
 import test_landing
@@ -99,22 +97,6 @@ FAKE_PIPELINE = textwrap.dedent('''\
 class KeepingTheQueue(test_landing.Fixture):
     FILES = {"jobs/pipeline.py": FAKE_PIPELINE}
     JOB, OTHER = "20260101-000000-made-up", "20260101-000001-made-up"
-
-    @cost("tool")
-    def test_standalone_poll_reports_contention_without_touching_queue_state(self):
-        path = self.root / queue_state.QUEUE
-        op_args = ("--ignore-working-copy", "op", "log", "-n", "1", "--no-graph", "-T", "id")
-        before = self.jj(self.root, *op_args)
-        with queue_lock.held(path.with_suffix(".next.lock"), name="queue", by="test watcher", what="landing", wait=0):
-            report = queue_dispatch.poll(self.root)
-        self.assertEqual(report["busy"]["by"], "test watcher")
-        self.assertFalse(path.exists())
-        self.assertEqual(self.jj(self.root, *op_args), before)
-        # A watcher started in another workspace uses the queue checkout's own current dispatcher.
-        tool = self.root / "llm-dlc/tools/brief_queue.py"
-        tool.write_text('import json, sys\nprint(json.dumps({"args": sys.argv[1:]}))\n')
-        self.assertEqual(queue_dispatch.poll(self.root)["args"], ["--root", str(self.root), "next", "--poll"])
-
 
     def setUp(self):
         super().setUp()
@@ -299,65 +281,19 @@ class KeepingTheQueue(test_landing.Fixture):
         self.assertIn("Triage each one in `attention`", thing["note"])
         self.assertIsNone(queue_keeping.tend(self.run))  # a quiet queue is nothing to tell
 
-    def test_a_dispatch_refused_on_a_conflicted_line_is_told_once_and_entries_settled_as_reported_are_said(self):
-        """A Proof Workflow run's look at the queue asks the brief queue to dispatch (brief_queue.cmd_next, a stand-in
-        here): its refusal on a line with an unresolved conflict is for the watcher to hear, once."""
-        import brief_queue
-        self.run.update(workspace="proof-line-made-up")
-        queue = {"assembly": {"mode": "pipeline"}, "entries": [{"name": "pr-made-up", "state": "queued", "project": "verification/projects/p/q/1/pins"}]}
-        refused = {"refused": "the watcher's line has an unresolved conflict in lib.txt: `next` records nothing on it", "conflicted": ["lib.txt"],
-                   "next": "Resolve the conflict, or take the merge back, then run `brief_queue.py next` again"}
-        with mock.patch.object(queue_keeping.queue_state, "read", return_value=queue), mock.patch.object(queue_keeping.queue_dispatch, "poll", return_value=refused):
-            thing = queue_keeping.tend(self.run)
-            self.assertEqual((thing["kind"], thing["conflicted"], thing["note"]), ("attention", ["lib.txt"], refused["next"]))
-            self.assertIn("the Proof Workflow dispatched nothing: the watcher's line has an unresolved conflict in lib.txt", thing["what"])
-            self.assertIsNone(queue_keeping.tend(self.run))  # said once
-        settled = {"startedRuns": [], "reconciled": [{"name": "pr-made-up", "review": "verification/projects/p/q/1/pins/review.json"}]}
-        with mock.patch.object(queue_keeping.queue_state, "read", return_value=queue), mock.patch.object(queue_keeping.queue_dispatch, "poll", return_value=settled):
-            self.assertEqual(queue_keeping.tend(self.run), {"kind": "assembly", "startedRuns": [], "reconciled": settled["reconciled"]})
-        prepared = {"preparations": [{"run": "prep-future", "state": "stopped"}]}
-        with mock.patch.object(queue_keeping.queue_state, "read", return_value=queue), mock.patch.object(
-                queue_keeping.queue_dispatch, "poll", return_value=prepared):
-            self.assertEqual(queue_keeping.tend(self.run), {"kind": "preparation", **prepared})
-        self.assertIsNone(self.run.read()["dispatchRefused"])  # the line is whole again: a later refusal is said again
-
-    def test_what_the_dispatcher_did_once_is_said_at_the_next_look_when_results_came_back_in_the_same_one(self):
-        """A refused landing, a set-aside and an unblock are in the report of the one `next` that made them. A landing
-        often follows a job's return, so that look has results to hand over: until 2026-12-04 the call was dropped."""
-        import brief_queue
-        self.run.update(workspace="proof-line-made-up")
-        queue = {"assembly": {"mode": "pipeline"}, "entries": [{"name": "pr-made-up", "state": "queued", "project": "verification/projects/p/q/1/pins"}]}
-        once = {"refusedLandings": [{"name": "pr-made-up", "run": "pr-made-up-generate", "stage": "generate", "why": "only a person decides"}],
-                "deadLettered": [{"name": "pr-made-up", "blocker": {"kind": "land", "why": "only a person decides"}}]}
-        self.back(self.JOB, "passed")
-        with mock.patch.object(queue_keeping.queue_state, "read", return_value=queue):
-            with mock.patch.object(queue_keeping.queue_dispatch, "poll", return_value=once):
-                self.assertEqual(queue_keeping.tend(self.run)["kind"], "results")
-            with mock.patch.object(queue_keeping.queue_dispatch, "poll", return_value={}):
-                thing = queue_keeping.tend(self.run)
-                self.assertEqual((thing["kind"], thing["refusedLandings"], thing["deadLettered"]), ("attention", once["refusedLandings"], once["deadLettered"]))
-                self.assertIn("the landing of pr-made-up-generate was refused", thing["what"])
-                self.assertIsNone(queue_keeping.tend(self.run))  # said once
-            # A phase that needs the watcher is said once, and again only when what is said of it changes; a look
-            # that found another `next` at work says nothing and forgets nothing.
-            needs = {"attention": {"pr-made-up": "pr-made-up-generate was stopped"}}
-            with mock.patch.object(queue_keeping.queue_dispatch, "poll", return_value=needs):
-                self.assertEqual(queue_keeping.tend(self.run)["attention"], needs["attention"])
-                self.assertIsNone(queue_keeping.tend(self.run))
-            with mock.patch.object(queue_keeping.queue_dispatch, "poll", return_value={"busy": {"by": "another next"}}):
-                self.assertIsNone(queue_keeping.tend(self.run))
-            with mock.patch.object(queue_keeping.queue_dispatch, "poll", return_value=needs):
-                self.assertIsNone(queue_keeping.tend(self.run))
-        # The refused entry was the last one the dispatcher had: it is in the dead-letter list, no Proof Workflow
-        # entry is left ahead of the briefs, and nothing is polled any more. What was kept is said all the same.
-        self.back(self.OTHER, "passed")
-        with mock.patch.object(queue_keeping.queue_state, "read", return_value=queue), mock.patch.object(queue_keeping.queue_dispatch, "poll", return_value=once):
-            self.assertEqual(queue_keeping.tend(self.run)["kind"], "results")
-        emptied = {"assembly": {"mode": "pipeline"}, "entries": [{"name": "a-brief-behind", "state": "queued"}], "deadLetter": queue["entries"]}
-        with mock.patch.object(queue_keeping.queue_state, "read", return_value=emptied), mock.patch.object(queue_keeping.queue_dispatch, "poll", side_effect=AssertionError("not polled")):
-            thing = queue_keeping.tend(self.run)
-            self.assertEqual((thing["kind"], thing["refusedLandings"]), ("attention", once["refusedLandings"]))
+    def test_a_look_at_a_run_attends_to_the_early_setup_of_a_later_brief(self):
+        import early_dispatch
+        import early_setup
+        events = [{"run": "prep-future", "state": "stopped"}]
+        (self.root / queue_state.QUEUE).parent.mkdir(parents=True, exist_ok=True)
+        (self.root / queue_state.QUEUE).write_text("{}")
+        with mock.patch.object(early_dispatch, "poll", return_value=events) as poll:
             self.assertIsNone(queue_keeping.tend(self.run))
+            poll.assert_not_called()  # no brief asked for one
+            with mock.patch.object(early_setup, "relevant", return_value=True):
+                self.assertEqual(queue_keeping.tend(self.run), {"kind": "preparation", "preparations": events})
+                poll.return_value = []
+                self.assertIsNone(queue_keeping.tend(self.run))
 
     def test_results_that_cannot_be_collected_are_told_once_and_tried_again(self):
         self.back(self.JOB, "passed")
@@ -571,7 +507,7 @@ class KeeperDecisions(unittest.TestCase):
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.run = run_record.Run(self.root, "boot")
         self.run.update(verification="on", memberGeneration=2, legs=[{}], setup={"record": "setup.md"})
-        self.row = {"id": "one", "state": "queued", "labels": {"proof-producer": ["boot"], "proof-generation": ["2"]}}
+        self.row = {"id": "one", "state": "queued", "labels": {"proof-producer": ["boot"]}}
         self.status = {"jobs": [self.row], "runner": {"atWork": False}}
         self.enterContext(mock.patch.object(queue_keeping, "queue", return_value=self.status))
         self.enterContext(mock.patch.object(queue_keeping, "nudge", return_value="nudged"))
@@ -642,8 +578,8 @@ class KeeperDecisions(unittest.TestCase):
         self.assertEqual(path.read_bytes(), original)
 
     def test_setup_mail_requires_the_accepted_attempt_roster_and_passed_receipt(self):
-        permit = dict(run="boot", family="family", generation="a"*32)
-        queue_keeping.job_batch.family_gate.attach(self.row, permit)
+        permit = dict(run="boot", generation="a"*32)
+        queue_keeping.job_batch.setup_permits.attach(self.row, permit)
         attempt = dict(id="one.001.abc", number=1, state="finished", status="passed")
         self.row.update(state="collected", batch=dict(id="batch"), attempts=[attempt], result=dict(status="passed"))
         result = dict(id="one", job=dict(spec=self.row), status="passed", collected=dict(conflicts=[]), attempt=attempt)
@@ -715,46 +651,8 @@ class KeeperDecisions(unittest.TestCase):
         self.assertEqual([r["id"] for r in out["collected"]], ["one"])
         self.assertEqual(keeper_receipts.read(self.root)["mail"], {"other": {"two": None}})
 
-    def test_a_watcher_acknowledges_only_the_attempts_in_its_flushed_report(self):
-        import single_run
-
-        inbox = self.root / "verification/assembly/notifications/boot"
-        inbox.mkdir(parents=True)
-
-        def deliver(attempt, status):
-            (inbox / f"{attempt}.json").write_text(json.dumps(dict(
-                job="one", case="sample", generation="2", attempt=attempt, status=status, receiptSha256=attempt)))
-
-        deliver("first", "passed")
-        self.status["jobs"] = []
-        with mock.patch.object(sys, "stdout") as broken, self.assertRaises(BrokenPipeError):
-            broken.flush.side_effect = BrokenPipeError
-            single_run.cmd_collect(self.run)
-        self.assertFalse(self.run.read().get("assemblyDelivered"))
-
-        def between_polls(_):
-            self.assertFalse(self.run.read().get("assemblyDelivered"))
-            deliver("second", "failed")
-
-        def flush():
-            self.assertFalse(self.run.read().get("assemblyDelivered"))
-            deliver("later", "passed")
-
-        with (mock.patch.object(sys, "stdout", io.StringIO()) as output,
-              mock.patch.object(output, "flush", side_effect=flush),
-              mock.patch.object(queue_keeping, "left", side_effect=[1, 0]),
-              mock.patch.object(time, "sleep", side_effect=between_polls)):
-            self.assertEqual(single_run.cmd_jobs(self.run, 60), 0)
-        came = json.loads(output.getvalue())["came"]
-        self.assertEqual([r["attempt"] for item in came for r in item["collected"]], ["first", "second"])
-        self.assertEqual(came[1]["attention"][0]["attempt"], "second")
-        self.assertEqual(self.run.read()["assemblyDelivered"], ["first", "second"])
-        self.assertEqual(queue_keeping.collect(self.run)["collected"][0]["attempt"], "later")
-        self.assertIsNone(queue_keeping.collect(self.run))
-
     def test_service_denies_ambiguous_outdated_stopped_and_unowned_work(self):
-        for fields in ({"verification": "off"}, {"verification": "on", "memberGeneration": 3},
-                       {"memberGeneration": 2, "stopAsked": True}):
+        for fields in ({"verification": "off"}, {"verification": "on", "stopAsked": True}):
             self.run.update(**fields)
             self.assertEqual(self.serve()["outcomes"][0]["state"], "deferred")
         self.run.update(stopAsked=False)
@@ -790,23 +688,23 @@ class KeeperDecisions(unittest.TestCase):
         self.assertEqual(len(queue_keeping.keep(self.root)["keeperIssues"]), 2)
         self.assertNotIn("keeperIssues", queue_keeping.keep(self.root))
 
-    def test_permission_lost_after_selection_and_held_families_cannot_start(self):
+    def test_permission_lost_after_selection_and_a_withdrawn_setup_cannot_start(self):
         self.serve(mock.Mock(side_effect=[True, True, False]))
-        self.row["labels"]["proof-family"] = ["later"]
-        self.status["families"] = {"parked": ["later"]}
+        permits = queue_keeping.job_batch.setup_permits
+        permits.attach(self.row, dict(run="boot", generation="a"*32))
+        self.status["setupPermits"] = dict(schema=permits.SCHEMA, early=[], foreground=[])
         self.assertFalse(queue_keeping.proposals(self.root, self.status))
         self.spawn.assert_not_called()
 
     def test_delegated_collection_rechecks_the_current_preparation_permit(self):
-        permit = {"run": "boot", "generation": "a" * 32, "family": "sample"}
+        permit = {"run": "boot", "generation": "a" * 32}
         self.run.update(queue={"entry": "sample", "phase": "setup", "earlySetup": permit})
         self.row.update(state="finished", purpose="resolve")
-        queue_keeping.job_batch.family_gate.attach(self.row, permit)
+        queue_keeping.job_batch.setup_permits.attach(self.row, permit)
         entry = {**queue_state.new_entry("sample"), "generation": 2}
         with (mock.patch.object(queue_state, "read", return_value={"entries": [entry]}),
               mock.patch.object(queue_keeping, "commit_collection", return_value=({}, ["one"], None)) as take):
-            for change in ({"state": "cancelled"}, {"state": "stale"}, {"generation": "b" * 32},
-                           {"family": "different"}):
+            for change in ({"state": "cancelled"}, {"state": "stale"}, {"generation": "b" * 32}):
                 entry["preparation"] = {**permit, "state": "waiting", **change}
                 self.assertEqual(self.serve()["outcomes"][0]["state"], "deferred")
             entry["preparation"] = {**permit, "state": "waiting"}

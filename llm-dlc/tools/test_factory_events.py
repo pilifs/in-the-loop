@@ -262,7 +262,6 @@ class Integration(unittest.TestCase):
         from unittest.mock import patch
         import brief_intake
         import merge_discovery
-        import rounds
         from sync_commands import writer
 
         intake = argparse.ArgumentParser()
@@ -286,12 +285,11 @@ class Integration(unittest.TestCase):
         self.enterContext(patch.object(events.Events, "read", read))
         self.enterContext(patch.object(events.Events, "pages", read))
         self.enterContext(patch.object(merge_discovery, "Journal", side_effect=AssertionError("live discovery")))
-        self.enterContext(patch.object(rounds, "on_record", side_effect=AssertionError("live rounds")))
         for value in (None, "", "itl", "./my-itl", "/fixture/itl"):
             options = [] if value is None else ["--itl", value]
             saved = ["--history", "copy", *options]
             with self.subTest(value=value), redirect_stderr(StringIO()) as err:
-                for run, args in ((merge_discovery.main, ["status", "1"]), (rounds.main, ["show"])):
+                for run, args in ((merge_discovery.main, ["status", "1"]),):
                     if options:
                         with self.assertRaises(SystemExit) as refused, redirect_stderr(StringIO()) as reason:
                             run([*args, *options])
@@ -2186,12 +2184,10 @@ class Integration(unittest.TestCase):
     def test_retained_wave_links_discovery_admission_launch_and_each_reviewed_side(self):
         from unittest.mock import patch
         import workflow_events
-        import merge_intake
         folder = events.ROOT / "verification/projects/apache/commons-text/770"
         case = events.Java(events.ROOT, next(folder.glob("*/assessments/packaged-caller-qualification")))
         group = events.Group(None)
-        with patch.object(merge_intake, "live_gate", side_effect=AssertionError("live state")), \
-                patch("subprocess.run", side_effect=AssertionError("external command")):
+        with patch("subprocess.run", side_effect=AssertionError("external command")):
             handle = workflow_events.observe(group, case)
         rows = [dict(r, id=events.identity(r["source"], r["key"])) for r in group.rows]
         report, = workflow_events.cases(rows)

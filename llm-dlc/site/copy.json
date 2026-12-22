@@ -142,7 +142,7 @@
       "page": "queue",
       "slot": "intro",
       "format": "text",
-      "text": "Explore the briefs, handoffs and observed progress for each family."
+      "text": "Explore the briefs, their handoffs and the progress observed."
     },
     {
       "page": "live",
@@ -184,19 +184,19 @@
       "page": "prompts",
       "slot": "list",
       "format": "json",
-      "text": "[{\"title\":\"Where the tokens went\",\"text\":\"Clone github.com/pilifs/in-the-loop. From llm-dlc/traces/metrics.json, chart tokens in and out per day by model, and tell me which briefs drove the three busiest days.\"},{\"title\":\"Cost of a verified change\",\"text\":\"Clone github.com/pilifs/in-the-loop. Join the LLM-Trace lines in git log with verification/projects/*/review.json and estimate the tokens spent per verified merged pull request, by project.\"},{\"title\":\"How the agents work\",\"text\":\"Open the trace logs in github.com/pilifs/in-the-loop. Pick one landed brief and walk me through how its generate, setup and domain agents handed work to each other.\"},{\"title\":\"Which model does what\",\"text\":\"In github.com/pilifs/in-the-loop, use llm-dlc/traces/metrics.json to compare what each model was used for, and its tokens per call.\"},{\"title\":\"One refuted claim, explained\",\"text\":\"In github.com/pilifs/in-the-loop, pick one refuted claim from verification/projects/*/review.json. Explain the claim, the input that broke it, and whether it is a real problem for callers.\"},{\"title\":\"One issue end to end\",\"text\":\"In github.com/pilifs/in-the-loop, pick a public assessment in verification/review-candidates.md and walk me through the prediction, the observed behavior and the obligation it tested.\"},{\"title\":\"Synthetic vs open source\",\"text\":\"In github.com/pilifs/in-the-loop, compare examples/ (synthetic changes) with verification/projects/ (merged pull requests). Which kinds of defects does each catch?\"},{\"title\":\"The busiest day\",\"text\":\"Clone github.com/pilifs/in-the-loop. Using the LLM-Trace lines in git log, find the busiest day of commits and summarize what the factory worked on.\"},{\"title\":\"How the queue decides\",\"text\":\"In github.com/pilifs/in-the-loop, explain how brief families and llm-dlc/tools/brief_queue.py decide what runs next.\"},{\"title\":\"Rerun a proof\",\"text\":\"Clone github.com/pilifs/in-the-loop and rerun one example in examples/ with its recorded command. Do you get the same verdict?\"}]"
+      "text": "[{\"title\":\"Where the tokens went\",\"text\":\"Clone github.com/pilifs/in-the-loop. From llm-dlc/traces/metrics.json, chart tokens in and out per day by model, and tell me which briefs drove the three busiest days.\"},{\"title\":\"Cost of a verified change\",\"text\":\"Clone github.com/pilifs/in-the-loop. Join the LLM-Trace lines in git log with verification/projects/*/review.json and estimate the tokens spent per verified merged pull request, by project.\"},{\"title\":\"How the agents work\",\"text\":\"Open the trace logs in github.com/pilifs/in-the-loop. Pick one landed brief and walk me through how its generate, setup and domain agents handed work to each other.\"},{\"title\":\"Which model does what\",\"text\":\"In github.com/pilifs/in-the-loop, use llm-dlc/traces/metrics.json to compare what each model was used for, and its tokens per call.\"},{\"title\":\"One refuted claim, explained\",\"text\":\"In github.com/pilifs/in-the-loop, pick one refuted claim from verification/projects/*/review.json. Explain the claim, the input that broke it, and whether it is a real problem for callers.\"},{\"title\":\"One issue end to end\",\"text\":\"In github.com/pilifs/in-the-loop, pick a public assessment in verification/review-candidates.md and walk me through the prediction, the observed behavior and the obligation it tested.\"},{\"title\":\"Synthetic vs open source\",\"text\":\"In github.com/pilifs/in-the-loop, compare examples/ (synthetic changes) with verification/projects/ (merged pull requests). Which kinds of defects does each catch?\"},{\"title\":\"The busiest day\",\"text\":\"Clone github.com/pilifs/in-the-loop. Using the LLM-Trace lines in git log, find the busiest day of commits and summarize what the factory worked on.\"},{\"title\":\"How the queue decides\",\"text\":\"In github.com/pilifs/in-the-loop, explain how llm-dlc/tools/queue_order.py and llm-dlc/tools/brief_queue.py decide what runs next.\"},{\"title\":\"Rerun a proof\",\"text\":\"Clone github.com/pilifs/in-the-loop and rerun one example in examples/ with its recorded command. Do you get the same verdict?\"}]"
     },
     {
       "page": "factory",
       "slot": "rules.families",
       "format": "text",
-      "text": "Briefs in the same family share a turn in the queue. The watcher can park a family while it waits."
+      "text": "One brief has the turn at a time. The next one starts when its work has landed, or when the watcher changes the order."
     },
     {
       "page": "factory",
       "slot": "rules.dispatcher",
       "format": "text",
-      "text": "The dispatcher coordinates starts and landings. A brief can keep its own session across cycles."
+      "text": "The watcher starts each brief and lands its work, one landing at a time. A brief can keep its own session across cycles."
     },
     {
       "page": "cards",

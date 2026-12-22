@@ -18,6 +18,11 @@ SETTINGS = ("kind client model effort session handover handoverCompactAt "
             "reviewSession reviewCycles reviewHandover reviewCompactAt proofMode memory cycles holdAfter")
 
 
+# Definitions admitted before 2026-12-22 also settle a generation phase, and so do their recorded events.
+GENERATION = dict(generate="model", generateClient="client", generateKind="kind", generateEffort="effort",
+                  generateSession="session", generateCompactAt="compactAt")
+
+
 def plan(settings, origins):
     # Never copy inline instructions, attachment guidance, or a host session binding.
     safe = fields(settings, SETTINGS)
@@ -39,6 +44,10 @@ def reviewed(record, doc):
         raise ValueError("decision needs its exact reviewed definition")
     settings, origins = queue_settings.resolved({"defaults": {}}, {
         "name": meta["queueName"], "settingsBy": "durable", "durableBrief": meta})
+    recorded = doc["definition"]["settings"]
+    for name, field in GENERATION.items():
+        if name in recorded["origins"]:
+            settings[name], origins[name] = recorded["phases"]["generate"][field], recorded["origins"][name]
     return dict(brief=meta["briefId"], **fields(record, "name revision definitionSha256 action mode"),
                 **plan(settings, origins))
 

@@ -1,4 +1,4 @@
-"""Qualify selected parents, controlled launch ambiguity and ordinary-poll authority."""
+"""Qualify selected parents, controlled launch ambiguity and the authority of an ordinary poll."""
 
 import contextlib
 import gzip
@@ -14,6 +14,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 import artifacts
+import brief_queue
 from commit_writer import Authority, LINE
 import queue_state
 import run_common
@@ -21,7 +22,6 @@ import single_run
 import sync
 from sync_commands.writer import submit
 from test_promotion_records import paths
-from test_wave_operations import Wave
 from test_writer_workflows import Outage
 import writer_effects
 import writer_polls
@@ -50,7 +50,8 @@ class Runs(unittest.TestCase):
             "copy": "brief.md",
             "source": "brief.md",
             "generation": "g1",
-            "runs": {"generate": "member"},
+            "state": "setup",
+            "runs": {"setup": "member"},
             "done": [],
         }
         entry["approvedBrief"] = writer_runs.freeze_entry(host.authority, host.root, entry)
@@ -58,7 +59,7 @@ class Runs(unittest.TestCase):
         (host.root / "brief.md").write_text("Changed instructions after enqueue\n")
         args = SimpleNamespace(
             leg_id="first",
-            queue_record=json.dumps({"entry": "case", "phase": "generate"}),
+            queue_record=json.dumps({"entry": "case", "phase": "setup"}),
             brief=None,
             start_revision=None,
             prompt="Exercise the retained instructions",
@@ -74,9 +75,11 @@ class Runs(unittest.TestCase):
                 self.assertRaisesRegex(ValueError, "held"),
             ):
                 writer_runs.reserve(host.authority, run, command)
-            entry["parked"] = {"key": "not-ready"}
-            with self.assertRaisesRegex(ValueError, "prerequisite"):
+            entry["parked"] = {"at": "now", "by": "watcher"}
+            state["entries"].append({"name": "other", "state": "domain", "runs": {"domain": "other"}})
+            with self.assertRaisesRegex(ValueError, "waits behind other"):
                 writer_runs.reserve(host.authority, run, command)
+            state["entries"].pop()
             entry.pop("parked")
             entry["approvedBrief"] = writer_runs.freeze_entry(host.authority, host.root, entry)
             with self.assertRaisesRegex(ValueError, "replaced"):
@@ -87,21 +90,18 @@ class Runs(unittest.TestCase):
             self.assertFalse(writer_runs.reserve(host.authority, run, replacement))
             calls = []
 
-            def finish():
-                calls.append(True)
-                entry["done"].append("generate-land")
-                return {"steps": ["generate-land"]}
+            def finish(selection):
+                calls.append(selection)
+                entry["done"].append("setup-land")
+                return {"steps": ["setup-land"]}
 
-            one = writer_runs.finish(host.authority, host.root, False, ("member", "g1"), finish)
-            two = writer_runs.finish(host.authority, host.root, False, ("member", "g1"), self.fail)
+            one = writer_runs.finish(host.authority, host.root, "member", finish)
+            two = writer_runs.finish(host.authority, host.root, "member", self.fail)
             self.assertEqual(one["receipt"], two["receipt"])
-            self.assertEqual(calls, [True])
-            with self.assertRaisesRegex(run_common.Problem, "does not match"):
-                writer_runs.finish(host.authority, host.root, False, ("member", "old"), self.fail)
-            entry["runs"] = {"domain": "domain-member"}
-            entry["project"] = "verification/projects/fixture/project/1/pins"
-            pending = writer_runs.finish(host.authority, host.root, False, ("domain-member", "g1"), self.fail)
-            self.assertIn("pendingFinish", pending)
+            (selection,) = calls
+            self.assertEqual(selection["memberGeneration"], "g1")
+            with self.assertRaisesRegex(run_common.Problem, "no longer matches"):
+                writer_runs.finish(host.authority, host.root, False, self.fail, carry={**selection, "memberGeneration": "old"})
         self.assertEqual(
             subprocess.check_output(["git", "-C", str(host.root), "rev-parse", LINE], text=True).strip(), host.base
         )
@@ -296,7 +296,7 @@ class Runs(unittest.TestCase):
         entry["runs"]["final"] = final.name
         entry["done"].append("final-start")
         launch("review", review.name, error="already owns")
-        seen = writer_runs.finish(auth, root, review.name, None, self.fail)
+        seen = writer_runs.finish(auth, root, review.name, self.fail)
         self.assertEqual(seen["receipt"]["stage"], "review")
         accepted = commit("adjustment")
         scratch = final.folder / "unfinished"
@@ -317,44 +317,49 @@ class Runs(unittest.TestCase):
             writer_runs.final_completion(auth, final, entry, allow_failure=True)
 
     @cost("tool")
-    def test_jackson_worker_originates_the_ordinary_poll_and_watcher_only_wakes_once(self):
+    def test_a_runs_end_wakes_an_armed_queue_once_and_an_unarmed_one_only_asks_for_the_watcher(self):
         host = Outage(self)
-        wave = Wave(self, generate=1, setup=1, sessions=1)
-        entry = wave.case(0)
-        wave.poll()
-        wave.tick()
-        count = len(wave.starts)
-        generation = entry.get("generation")
+        data = {"entries": [{"name": "case", "state": "domain", "runs": {"domain": "case-domain"}}]}
+        polls = []
+
+        def poll(root, finished, *, wait):
+            polls.append((root, finished, wait))
+            return {"steps": ["domain-land"], "started": "next-domain"}
+
+        self.enterContext(mock.patch.object(brief_queue, "cmd_next", poll))
 
         def deliver():
             return writer_effects.work(
                 host.authority,
                 "poll",
-                lambda event: writer_polls.deliver(host.authority, event, poll=wave.poll, inspect=lambda: wave.data),
+                lambda event: writer_polls.deliver(host.authority, event, inspect=lambda: data),
             )
 
-        writer_polls.trigger(host.authority, "c0-generate", generation, "ended")
+        def due(source, **more):
+            writer_polls.trigger(host.authority, "case-domain", 0, source, **more)
+
+        due("ended")
         self.assertEqual(deliver()[0]["result"]["state"], "watcher-attention")
-        self.assertEqual(len(wave.lands), 0)
-        writer_polls.trigger(host.authority, "c0-generate", generation, "ended")
+        due("ended")
         self.assertEqual(deliver(), [])
+        self.assertEqual(polls, [])
         writer_polls.configure(host.authority, "armed")
-        writer_polls.trigger(host.authority, "c0-generate", generation, "ended")
-        self.assertEqual(deliver()[0]["result"]["state"], "ordinary-poll")
-        self.assertEqual((len(wave.lands), len(wave.starts) - count), (1, 1))
+        due("ended")
+        answer = deliver()[0]["result"]
+        self.assertEqual((answer["state"], answer["landed"], answer["started"]), ("ordinary-poll", ["domain-land"], ["next-domain"]))
         observed = subprocess.check_output(["git", "-C", str(host.root), "rev-parse", LINE], text=True).strip()
         self.assertEqual(observed, host.base)
         self.assertEqual(deliver(), [])
         for outcome in ("permission-denied", "permission-no-verdict", "sign-in", "launch_unknown", "stopped"):
-            writer_polls.trigger(host.authority, "c0-generate", generation, outcome, outcome=outcome)
+            due(outcome, outcome=outcome)
             self.assertEqual(deliver()[0]["result"]["state"], outcome)
-        writer_polls.trigger(host.authority, "c0-generate", generation, "held")
-        with mock.patch.dict(wave.data, {"hold": {"reason": "fixture"}}):
+        due("held")
+        with mock.patch.dict(data, {"hold": {"reason": "fixture"}}):
             self.assertEqual(deliver()[0]["result"]["state"], "queue-held")
-        writer_polls.trigger(host.authority, "c0-generate", generation, "queued-before-stop")
+        due("queued-before-stop")
         writer_polls.configure(host.authority, "stopped")
         self.assertEqual(deliver()[0]["result"]["state"], "stopped-or-superseded")
-        self.assertEqual((len(wave.lands), len(wave.starts) - count), (1, 1))
+        self.assertEqual(polls, [(host.root, False, 0)])
 
 
 if __name__ == "__main__":

@@ -13,6 +13,7 @@ import re
 
 import artifacts
 from commit_writer import LINE, PREFIX, WriterError, full_sha, identifier, key
+import queue_order
 import queue_state
 import run_common
 from run_record import Run
@@ -24,10 +25,10 @@ def release_host_budget(root, run_name):
     """Release any shared host-budget controller slot held by a writer-launched run."""
     if not run_name:
         return
-    import proof_line
+    import machine_budget
 
     with contextlib.suppress(Exception):
-        budget = proof_line.HostBudget(root)
+        budget = machine_budget.HostBudget(root)
         if budget is not None:
             budget.release(run_name)
 
@@ -118,7 +119,7 @@ def freeze_entry(authority, root, entry, source=None):
         "digest": stored.name,
         "copy": entry["copy"],
         "generation": entry.get("generation") or 0,
-        "prerequisite": entry.get("parked") or entry.get("afterParent"),
+        "prerequisite": None,
         **meta,
     }
 
@@ -230,7 +231,7 @@ def brief_at(authority, root, entry, generation):
             "digest": frozen.name,
             "copy": copy,
             "memberGeneration": generation,
-            "prerequisite": entry.get("parked") or entry.get("afterParent"),
+            "prerequisite": None,
             "source": authority.ref(LINE),
             **path_meta,
         }
@@ -428,17 +429,13 @@ def check_review_workspace(authority, folder, selection):
         raise WriterError("review workspace changed since the domain head was selected")
 
 
-def _parked_restart(data, entry, run, phase):
-    """A suspended domain must wait for its family before reusing the shared checkout."""
+def _out_of_turn(data, entry, run, phase):
+    """A brief that was moved back waits for its turn before it reuses the shared checkout."""
     if phase == "domain" and entry and (restart := (entry.get("intake") or {}).get("domainRestart")):
         if run.name != restart["run"]:
             return "this domain was replaced by a fresh queue run"
-    if (phase == "domain" and entry and not entry.get("project")
-            and entry.get("runs", {}).get("domain") == run.name and run.read().get("stopAsked")):
-        import families
-        if families.key_of(entry) in families.parks(data):
-            return f"{run.name} is explicitly parked until its family is released"
-        return families.refusal(data, entry, "continuing the stopped domain")
+    if entry and run.name in (entry.get("runs") or {}).values():
+        return queue_order.waits(data, entry)
 
 
 def register(authority, services, run, args, *, extra=None, generation=None, dependency=None):
@@ -448,7 +445,7 @@ def register(authority, services, run, args, *, extra=None, generation=None, dep
     if (record.get("queue") or {}).get("phase") == "final" and record.get("session") and queue != record["queue"]:
         raise WriterError("the final review must keep its original handover")
     entry = next((row for row in data.get("entries", []) if row.get("name") == queue.get("entry")), {})
-    if why := _parked_restart(data, entry, run, queue.get("phase")):
+    if why := _out_of_turn(data, entry, run, queue.get("phase")):
         raise WriterError(why)
     final = queue.get("phase") == "final"
     if final and not entry:
@@ -456,7 +453,7 @@ def register(authority, services, run, args, *, extra=None, generation=None, dep
     member_generation = (
         generation
         if generation is not None
-        else entry.get("generation") or (record.get("scope") or {}).get("generation") or 0
+        else entry.get("generation") or 0
     )
     aggregate = "run/" + identifier(run.name)
     approved = brief_at(authority, run.root, entry, member_generation) if entry else None
@@ -470,22 +467,20 @@ def register(authority, services, run, args, *, extra=None, generation=None, dep
             raise WriterError(why)
     review = None
     reusable_qual = None
-    import families
-    returning = queue.get("phase") == "domain" and families.deferred_domain(data, entry, record)
+    returning = queue.get("phase") == "domain" and queue_order.suspended(entry, record)
     always_private_continue = (
         not returning and queue.get("phase") not in ("review", "final")
         and bool(record.get("session"))
         and not record.get("landed")
         and bool(record.get("startRevision"))
         and (
-            bool(preparation) or bool(workspace and workspace.startswith("proof-line-"))
+            bool(preparation)
             or (
                 queue.get("phase") == "domain"
                 and (
                     bool(queue.get("watcherLanding"))
                     or (
                         bool(entry)
-                        and not entry.get("project")
                         and queue_state.effective(data, entry).get("review", "none") != "none"
                     )
                 )
@@ -684,10 +679,8 @@ def register(authority, services, run, args, *, extra=None, generation=None, dep
         **({"review": review} if review else {}),
         **({"privateHead": private_head} if private_head else {}),
     }
-    # A second start on a stopped predecessor must not replace its selection during
-    # next --finished. A settled round, in contrast, resumes inside that very handover.
-    restart = (record.get("session") and queue.get("phase") in ("domain", "review") and entry
-               and not entry.get("project") and not entry.get("awaiting"))
+    # A second start on a stopped predecessor must not replace its selection during next --finished.
+    restart = record.get("session") and queue.get("phase") in ("domain", "review") and entry
     guard = _finish_lock(authority, try_only=True) if restart else contextlib.nullcontext()
     with guard, authority.lock(), authority.ledger() as ledger:
         if current := ledger.command(logical):
@@ -733,9 +726,9 @@ def blocked(authority, ledger, run, command):
             return "member generation or selected parent changed"
     data = queue_state.read(run.root)
     entry = next((r for r in data.get("entries", []) if r["name"] == payload.get("entry")), None)
-    if why := _parked_restart(data, entry, run, payload.get("phase")):
+    if why := _out_of_turn(data, entry, run, payload.get("phase")):
         return why
-    if entry and (entry.get("hold") or entry.get("parked") or entry.get("state") in ("removed", "dead-letter")):
+    if entry and entry.get("state") == "removed":
         return "queue held or prerequisite not met"
     # Recheck the exact preparation, generation, hold and workspace at
     # reservation time. A setup-shaped payload alone grants nothing.
@@ -749,26 +742,6 @@ def blocked(authority, ledger, run, command):
         return "queue held or prerequisite not met"
     if entry and entry.get("intake", {}).get("pending"):
         return "brief admission still needs the matching commit receipt"
-    if entry and entry.get("budgetStop"):
-        return "the case budget is stopped"
-    if entry and data.get("assembly") and payload.get("phase") in ("domain", "generate", "setup"):
-        import proof_line
-
-        policy = {**proof_line.DEFAULTS, **data["assembly"]}
-        spend = data.get("assemblyLedger") or {}
-        if intake := (entry.get("member") or {}).get("mergeIntake"):
-            from merge_intake import live_gate
-            if reason := live_gate(run.root, intake):
-                return reason
-        starts, cents = proof_line.scope_usage(spend, policy, entry.get("batch"))
-        charged = run.name in (spend.get("charges") or {})
-        reserve_cost = 0 if charged else proof_line.reservation(policy, payload["phase"])
-        if reason := proof_line.intake_limit((entry.get("member") or {}).get("mergeIntake"), spend, reserve_cost):
-            return reason
-        if (policy["maxSpendCents"] != proof_line.UNLIMITED and cents + reserve_cost > policy["maxSpendCents"]) or (
-            policy["maxStarts"] != proof_line.UNLIMITED and starts + (0 if charged else 1) > policy["maxStarts"]
-        ):
-            return "the current start or spend limit would be exceeded"
     if payload.get("entry") and (not entry or (entry.get("generation") or 0) != payload["memberGeneration"]):
         return "stale member generation"
     if payload.get("entry") and payload.get("phase") in ("review", "final"):
@@ -848,7 +821,6 @@ def reserve(authority, run, command, folder=None):
             elif parents != [expected]:
                 raise WriterError("prepared workspace parent changed at launch authorization")
         payload = current["payload"]
-        data = queue_state.read(run.root)
         if payload.get("entry") and payload.get("brief"):
             selected = ledger.selected("brief/" + payload["entry"])
             approval = ledger.command(selected["command"])
@@ -856,11 +828,10 @@ def reserve(authority, run, command, folder=None):
                     and approval["payload"] == payload["brief"]):
                 # Older imports left the selection recorded. This reservation consumes it.
                 ledger.answer(approval["id"], "completed", {"state": "selected", **selected})
-        if data.get("assembly") and payload.get("entry") and payload.get("phase") in ("domain", "generate", "setup"):
-            import proof_line
+        if payload.get("entry") and payload.get("phase") in ("domain", "setup"):
+            import machine_budget
 
-            budget = proof_line.HostBudget(run.root)
-            if reason := budget.reserve(run.name, payload["phase"], {**proof_line.DEFAULTS, **data["assembly"]}):
+            if reason := machine_budget.HostBudget(run.root).reserve(run.name, payload["phase"]):
                 raise WriterError("capacity unavailable: " + str(reason))
         ledger.answer(
             command["id"], "launching", {"reservation": command["id"], "parent": command["payload"]["parent"]}
@@ -1324,36 +1295,27 @@ def _finish_lock(authority, *, try_only=False):
         yield
 
 
-def finish(authority, root, finished, acknowledge, advance, *, bind=False, carry=None):
+def finish(authority, root, finished, advance, *, carry=None):
     with _finish_lock(authority):
-        return _finish(authority, root, finished, acknowledge, advance, bind, carry)
+        return _finish(authority, root, finished, advance, carry)
 
 
-def _finish(authority, root, finished, acknowledge, advance, bind=False, carry=None):
+def _finish(authority, root, finished, advance, carry=None):
     import brief_queue
 
     repo = authority.baseline()["repository"]
     data = queue_state.read(root)
     if carry:
         run, generation = carry["run"], carry["memberGeneration"]
-    elif acknowledge:
-        run, generation = acknowledge
     else:
         named = finished if isinstance(finished, str) else None
         entries = data.get("entries", [])
         if named:
-            matching = [e for e in entries if named == e["name"] or named in (e.get("runs") or {}).values()
-                        or named == (e.get("waiting") or {}).get("run")]
+            matching = [e for e in entries if named == e["name"] or named in (e.get("runs") or {}).values()]
         else:
-            matching = []
-            for e in brief_queue.lane(data):
-                if e.get("project"):
-                    continue
-                active = (e.get("runs") or {}).get(e.get("state"))
-                if active and brief_queue.run_state(root, active) == "stopped":
-                    matching.append(e)
-            if not matching:
-                matching = [e for e in entries if (e.get("waiting") or {}).get("run")]
+            now = queue_order.current(data) or {}
+            active = (now.get("runs") or {}).get(now.get("state"))
+            matching = [now] if active and brief_queue.run_state(root, active) == "stopped" else []
             if not matching:
                 with authority.ledger() as ledger:
                     pending = ledger.db.execute("""SELECT payload FROM commands
@@ -1368,7 +1330,7 @@ def _finish(authority, root, finished, acknowledge, advance, bind=False, carry=N
             raise run_common.Problem("a finish needs one stopped run. Name it with next --finished RUN")
         member, = matching
         runs = member.get("runs") or {}
-        active = runs.get(member.get("state")) or (member.get("waiting") or {}).get("run")
+        active = runs.get(member.get("state"))
         run = named if named and named != member["name"] else active or runs.get("final") or runs.get("review") or runs.get("domain") or named
         if not run:
             raise run_common.Problem("the entry has no active run to finish")
@@ -1385,28 +1347,13 @@ def _finish(authority, root, finished, acknowledge, advance, bind=False, carry=N
         matches = [
             r
             for r in data.get("entries", [])
-            if (
-                run == r.get("name")
-                or run in (r.get("runs") or {}).values()
-                or run == (r.get("waiting") or {}).get("run")
-            )
+            if (run == r.get("name") or run in (r.get("runs") or {}).values())
             and str(r.get("generation", 0)) == str(generation)
         ]
         if len(matches) != 1:
             raise run_common.Problem("the finish does not match one run and member generation")
         entry = matches[0]
         stage = next((s for s, n in (entry.get("runs") or {}).items() if n == run), None)
-        if stage == "domain" and entry.get("project"):
-            folder = entry["project"]
-            tip = authority.ref(LINE)
-
-            def doc(name):
-                r = authority.command("cat-file", "blob", f"{tip}:{folder}/{name}")
-                return json.loads(r.stdout) if r.returncode == 0 else None
-
-            reported, why = brief_queue.reported_for(doc("comparison.json"), doc("review.json"))
-            if not reported:
-                return {"pendingFinish": run, "generation": generation, "reason": why}
         command = ledger.issue(
             repo,
             identity,
@@ -1418,26 +1365,24 @@ def _finish(authority, root, finished, acknowledge, advance, bind=False, carry=N
         )
         def complete(row):
             done = row.get("done", ())
-            if row.get("state") in ("done", "landed", "reported", "awaiting"):
+            if row.get("state") == "done":
                 return True
             if stage == "domain" and (row.get("runs") or {}).get("review") and "review-start" in done:
                 return True  # the next finish belongs to the review controller
             if stage == "review" and (row.get("runs") or {}).get("final") and "final-start" in done:
                 return True
-            if stage in ("domain", "review", "final") and not row.get("project") and not row.get("wholeBrief"):
+            if stage in ("domain", "review", "final"):
                 return all(name in done for name in ("domain-land", "checkpoint", "cleanup"))
             return bool(stage and stage + "-land" in done)
 
         if complete(entry) and not carry:
             result = {"alreadyFinished": run}
-            if (old and (old.get("answer") or {}).get("journalPending")) or (
-                    not entry.get("project") and not entry.get("wholeBrief")):
-                # The phase and its durable journal are separate submissions. A
-                # crash after saving queue.json can leave the latter uncommitted.
-                brief_queue.commit_log(root, result, "Recover the brief queue's handover",
-                                       f"Record the outstanding journal after {run} finished.")
+            # The phase and its durable journal are separate submissions. A
+            # crash after saving queue.json can leave the latter uncommitted.
+            brief_queue.commit_log(root, result, "Recover the brief queue's handover",
+                                   f"Record the outstanding journal after {run} finished.")
         else:
-            result = advance(selection) if bind else advance()
+            result = advance(selection)
         new = queue_state.read(root)
         later = next((r for r in new.get("entries", []) if r.get("name") == entry["name"]
                       and str(r.get("generation", 0)) == str(generation)), {})

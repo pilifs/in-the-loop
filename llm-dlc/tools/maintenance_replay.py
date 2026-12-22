@@ -34,9 +34,7 @@ def delays():
 
 def reviewed_landing(case, fixture, texts):
     """Use the real scoped landing, race it with a line edit, then lose the answer."""
-    import brief_queue
     import commit_writer
-    import families
     import landing
     import queue_state
     import run_common
@@ -78,7 +76,8 @@ def reviewed_landing(case, fixture, texts):
 
     with (mock.patch.object(queue_state, "read", return_value=data),
           mock.patch.object(run_common, "nested_run_refusal", return_value=None)):
-        case.assertEqual(families.stand(f.root, data, waiting, brief_queue), "person")
+        blocked = ("domain-start", "shared", waiting["problem"])
+        case.assertFalse(landing.start_obstruction_cleared(f.root, *blocked))
         with writer_workspace.queue_landing(f.root, {**owner, "finalNote": {"status": "ok", "head": [common]}}):
             with case.assertRaisesRegex(run_common.Problem, "no longer matches"):
                 land()
@@ -101,7 +100,7 @@ def reviewed_landing(case, fixture, texts):
         case.assertEqual(receipt["parents"], [moved, head])
         case.assertEqual(receipt["predecessor"], seen[0]["attempt"])
         case.assertEqual(f.authority.call("cat-file", "blob", receipt["after"] + ":" + CASE).decode(), comparison)
-        case.assertEqual(families.stand(f.root, data, waiting, brief_queue), "startable")
+        case.assertTrue(landing.start_obstruction_cleared(f.root, *blocked))
         case.assertEqual((waiting["generation"], owner["finalNote"]["head"]), (7, [head]))
         case.assertEqual(run_common.working_parents(folder), [head])
 

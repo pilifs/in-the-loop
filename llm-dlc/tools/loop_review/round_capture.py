@@ -8,8 +8,8 @@ from pathlib import Path
 import re
 
 import queue_state
-import rounds
-from proof_line import digest as event_key
+import round_records
+from queue_state import digest as event_key
 from viewer_snapshot import watcher_history
 from . import ROOT, digest, encode, phases
 from .capture import LocalTree
@@ -100,7 +100,7 @@ def _acknowledged(journal, row, member):
 
 
 def _records(tree):
-    paths = [p for p in tree.list_paths(rounds.FOLDER) if re.fullmatch(
+    paths = [p for p in tree.list_paths(round_records.FOLDER) if re.fullmatch(
         r"llm-dlc/loops/rounds/[^/]+/[^/]+/(?:(?:results|members)/[^/]+|declaration)\.json", p)]
     blobs = tree.read_many(paths)
     for path in paths:
@@ -109,12 +109,12 @@ def _records(tree):
         base = path.split("/results/")[0]
         result = json.loads(blobs[path])
         plan = json.loads(blobs[base + "/declaration.json"])
-        declared = rounds.memberships(plan)
+        declared = round_records.memberships(plan)
         outcomes = {m["slot"]: m["outcome"] for m in result["members"]}
-        if (result["schema"] != rounds.RESULTS or plan["schema"] != rounds.DECLARATION
+        if (result["schema"] != round_records.RESULTS or plan["schema"] != round_records.DECLARATION
                 or result["planSha256"] != plan["planSha256"]
-                or rounds.digest({k: v for k, v in plan.items() if k != "planSha256"}) != plan["planSha256"]
-                or len(outcomes) != len(declared) or rounds.seal_of(plan, outcomes) != result["sealSha256"]
+                or round_records.digest({k: v for k, v in plan.items() if k != "planSha256"}) != plan["planSha256"]
+                or len(outcomes) != len(declared) or round_records.seal_of(plan, outcomes) != result["sealSha256"]
                 or result["sealSha256"] != Path(path).stem):
             raise ValueError(f"round seal differs at {path}")
         # The seal covers verdicts, evidence and reasons only. Pin the entire result including runs and prices.
@@ -125,7 +125,7 @@ def _records(tree):
             source = base + "/members/" + spec["slot"] + ".json"
             raw = blobs[source]
             m = json.loads(raw)
-            if (m["schema"] != rounds.MEMBERSHIP or m["pinned"] != spec["revisions"]
+            if (m["schema"] != round_records.MEMBERSHIP or m["pinned"] != spec["revisions"]
                     or any(m[k] != result[k] for k in ("family", "parent", "round", "planSha256"))
                     or any(m[k] != actual[k] for k in ("entry", "case"))
                     or any(not m[k] == actual[k] == spec[k] for k in

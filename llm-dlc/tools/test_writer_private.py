@@ -54,7 +54,6 @@ class Private(unittest.TestCase):
             self.assertFalse(queue_keeping.collection_due(root, {"jobs": [finished(2000, where="staged-elsewhere")]}))
             with (mock.patch.object(queue_keeping, "queue", return_value=status),
                   mock.patch.object(queue_keeping, "writer", side_effect=lambda _: contextlib.nullcontext()),
-                  mock.patch.object(queue_keeping, "project_deliveries", return_value=None),
                   mock.patch.object(queue_keeping, "commit_collection", return_value=({}, ["1"], None)) as commit):
                 self.assertIsNone(queue_keeping.collect(mock.Mock(root=root), automatic=True))
                 self.assertIsNone(queue_keeping.tend_watch(root))
@@ -79,7 +78,7 @@ class Private(unittest.TestCase):
                   mock.patch.object(queue_keeping, "queue", return_value={"jobs": []}),
                   contextlib.redirect_stdout(io.StringIO())):
                 self.assertEqual(single_run.cmd_jobs(run, 0), 0)
-                collect.assert_called_once_with(run, automatic=False, pending=set())
+                collect.assert_called_once_with(run, automatic=False)
             # A stopped phase's last result should not turn a possible landing into
             # another waiting cycle. A different run can continue independently.
             owner = {"proof-producer": ["short"]}
@@ -101,10 +100,6 @@ class Private(unittest.TestCase):
             status["jobs"] = [finished(1)]
             self.assertTrue(queue_keeping.collection_due(root, {**status, "stagedForRelease": ["1"]}))
             self.assertTrue(queue_keeping.collection_due(root, {**status, "collectedNotCommitted": ["1"]}))
-            marker = root / "verification/.state/assembly-staging/job/attempt/result.json"
-            marker.parent.mkdir(parents=True)
-            marker.touch()
-            self.assertTrue(queue_keeping.collection_due(root, status))
 
     def test_collection_keeps_staged_results_across_a_failed_group_commit(self):
         batch = {"collected": [{"id": "j1"}, {"id": "j2"}], "stagedKept": ["j1", "j2"],

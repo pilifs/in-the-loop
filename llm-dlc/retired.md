@@ -5,7 +5,8 @@ What this repository no longer has, what replaced each thing, and where to read 
 Nothing here was removed from the history of work. Every file an entry names is in the repository's history, and
 the traces, decision records and results of the runs that used it are untouched. The user decided the retirement
 on 2026-11-27: the project converges on one run skill, `/orchestrate-run`, and every other proof workflow is
-outdated.
+outdated. On 2026-12-22 they decided to remove families and rounds, whole-brief mode, the assembly line, the
+merged-PR campaign and the generation phase as well, before several briefs can run at once in a new way.
 
 ## Where to find what was retired
 
@@ -154,3 +155,89 @@ outdated.
 - **Names:** `sync.py promote`, `promote.py`
 - **Files:** `llm-dlc/tools/promote.py`
 - **Removed in:** change `npoznkptymox` (2026-12-07). Its parent holds the earlier writer.
+
+### families-and-rounds
+
+- **Status:** retired
+- **What it was:** an order of the queue that code enforced. Entries belonged to families, and only one family's
+  entries started, went on and landed. A brief could hand proof cases to other sessions in rounds, and each round came
+  back sealed. A case ran in a session of its own, in one proving session shared by the family, or in a fork of the
+  brief's session (`proofMode=two-pr-fork`), and a view said what it could see. In one week it needed 20 corrections
+  by hand, and it started two briefs out of the user's order.
+- **Replaced by:** one brief has the turn at a time (`llm-dlc/tools/queue_order.py`). A person or the watcher changes
+  the order with `move`, `hold NAME` and `release NAME`. A brief's own domain session proves all its cases. The jobs of
+  an early setup are held by its permit (`jobs/setup_permits.py`), where the family gate held them before. The records
+  of finished rounds stay in `llm-dlc/loops/rounds/` and `llm-dlc/loops/forks/`, and
+  `llm-dlc/tools/round_records.py` reads them.
+- **Names:** `families.py`, `tools/rounds.py`, `rounds.py check`, `rounds.py forecast`, `rounds.py show`,
+  `round_handoff.py`, `proving.py`, `fork_record.py`, `worker_view.py`, `family_gate.py`, `brief_queue.py families`, `brief_queue.py rounds`, `brief_queue.py delegate`, `await-round`,
+  `two-pr-fork`
+- **Files:** `llm-dlc/tools/families.py`, `llm-dlc/tools/rounds.py`, `llm-dlc/tools/round_handoff.py`,
+  `llm-dlc/tools/proving.py`, `llm-dlc/tools/fork_record.py`, `llm-dlc/tools/worker_view.py`, `jobs/family_gate.py`,
+  `llm-dlc/fork-record-template.md`, `llm-dlc/tools/test_round_handoff.py`, `llm-dlc/tools/test_forked_proving.py`,
+  `llm-dlc/tools/test_fork_record.py`, `llm-dlc/tools/test_worker_view.py`, `jobs/test_family_gate.py`
+- **Removed in:** change `zqpnmsmwkkkl` (2026-12-22)
+
+### whole-brief-mode
+
+- **Status:** retired
+- **What it was:** a mode for a brief over many pull requests (`proofMode=whole-brief`). One writer, one setup owner
+  and one domain owner shared a roster, jobs were registered by position in it, and later briefs could be prepared
+  ahead. The count `agents=N` of a kind, which let several briefs of one kind run at once, went with it.
+- **Replaced by:** an ordinary brief that names its pull requests, with one setup phase and one domain session. A later
+  brief's setup can run ahead of its turn as an early setup (`llm-dlc/early-setup.md`).
+- **Names:** `brief_batch.py`, `batch_commands.py`, `batch_queue.py`, `batch_evidence.py`, `batch_rollout.py`,
+  `brief_queue.py batch`, `whole-brief.md`, `proofMode=whole-brief`
+- **Files:** `llm-dlc/whole-brief.md`, `llm-dlc/tools/brief_batch.py`, `llm-dlc/tools/batch_commands.py`,
+  `llm-dlc/tools/batch_queue.py`, `llm-dlc/tools/batch_evidence.py`, `llm-dlc/tools/batch_rollout.py`,
+  `llm-dlc/tools/test_brief_batch.py`, `llm-dlc/tools/test_queue_agents.py`
+- **Removed in:** change `workkupumyoz` (2026-12-22)
+
+### assembly-line
+
+- **Status:** retired
+- **What it was:** the way from a pull request's link to its published review without a brief. `prove` pinned the
+  comparison and queued it. A dispatcher then wrote a brief, set it up and proved it in separate runs, several cases at
+  once, under a spending cap, and asked blocked cases again after each landing.
+- **Replaced by:** a brief that names the pull request. Its domain session uses `brief_queue.py project-register`,
+  `project-setup`, `project-job` and `project-publish` ([guide](project-proof.md)). `brief_queue.py machine` shows and
+  sets the limits that sessions and jobs share, which were part of the assembly settings. `jobs/assembly_records.py`
+  still reads the labels of the line's old jobs. Such a job shows as invalid and is never started again.
+- **Names:** `proof_line.py`, `queue_blockers.py`, `project_submission.py`, `brief_queue.py prove`,
+  `brief_queue.py assembly`, `brief_queue.py reconcile`, `brief_queue.py reassess`, `brief_queue.py reopen`,
+  `brief_queue.py blocked`, `brief_queue.py unblocked`
+- **Files:** `llm-dlc/tools/proof_line.py`, `llm-dlc/tools/queue_blockers.py`, `llm-dlc/tools/project_submission.py`,
+  `llm-dlc/tools/test_proof_line.py`, `llm-dlc/tools/test_wave_operations.py`, `llm-dlc/tools/test_phase_outputs.py`,
+  `jobs/test_assembly_publication.py`
+- **Removed in:** changes `zqpnmsmwkkkl` and `lkvtvkxtqzyk` (2026-12-22)
+
+### merged-pr-campaign
+
+- **Status:** retired
+- **What it was:** a campaign that took merged pull requests from the collector, staged them as rounds and chose the
+  effort of each case from a policy file.
+- **Replaced by:** nothing automatic. `llm-dlc/tools/merge_discovery.py` still collects merges
+  ([guide](merge-discovery.md)), and a person writes a brief for the ones worth verifying. Four scripts of the effort
+  study in `verification/experiments/merged-pr-effort/` import the removed policy, so they run only at a commit that
+  still has it.
+- **Names:** `merge_intake.py`, `merge_project.py`, `merge_wave_view.py`, `merge_portfolio.py`, `effort_policy.py`,
+  `effort-policy.json`
+- **Files:** `llm-dlc/tools/merge_intake.py`, `llm-dlc/tools/merge_project.py`, `llm-dlc/tools/merge_wave_view.py`,
+  `llm-dlc/tools/merge_portfolio.py`, `llm-dlc/tools/effort_policy.py`, `llm-dlc/effort-policy.json`,
+  `llm-dlc/tools/test_merge_intake.py`, `llm-dlc/tools/test_merge_wave_view.py`, `llm-dlc/tools/test_effort_policy.py`,
+  `verification/experiments/merged-pr-effort/test_merged_pr_effort.py`
+- **Removed in:** change `zqpnmsmwkkkl` (2026-12-22)
+
+### generation-phase
+
+- **Status:** retired
+- **What it was:** a first phase of a run, in which a model wrote the brief from a list of pull request links or from a
+  planning handoff. The queue then admitted that brief by itself.
+- **Replaced by:** a brief that is written before it is queued. `/intake-brief` reviews it with the user. `add` refuses
+  a bare list of links.
+- **Names:** `single_run.py generate`, `brief_queue.py rules`, `brief-generation-template.md`,
+  `brief-generation-handoff.md`, `product-planning-template.md`, `product-planning-handoff.md`
+- **Files:** `.claude/skills/orchestrate-run/generation.md`, `llm-dlc/loops/brief-generation-template.md`,
+  `llm-dlc/loops/brief-generation-handoff.md`, `llm-dlc/loops/product-planning-template.md`,
+  `llm-dlc/loops/product-planning-handoff.md`
+- **Removed in:** change `zqpnmsmwkkkl` (2026-12-22)

@@ -208,6 +208,16 @@ _CLOCK_SCOPES = {
     "19a47de33dfbb23565f47676d67c19533c3a8e1b18d552d5e29cbf7595f85d7d",
     # 4441df49 rewords the post-step CPU quota warning. Its threshold and the admission clocks are unchanged.
     "d8f49a2b487ee442d6a7a6a65b9ef8191b5b3d20e319356741dc25d7d1ec7cda",
+    # Whole-brief mode is gone, with its two checks before a submission. No admission or clock changes.
+    "c4422b87c72cd383b6339f93c7448e2908324968bc497655dd2fa906bfc85a32",
+    # Permits of early setups replace the family gate, which only said which queued job waits. The same resource
+    # charges and clocks.
+    "a7566973d7d47daedf689faa7537eecbe0eebf70b8712f7735402e86984d31a7",
+    # The assembly line's jobs, with their own staging folder and core limits, are gone. Other jobs keep the same
+    # admission and clocks.
+    "823433e2eda8bc0d99b38da8faf5632ff0d2ed2a1521ba391a1ecab47430220e",
+    # Retired consumers cannot promote a paused setup's resolver. Resource charges and timeout clocks are unchanged.
+    "70375057ccf38fcfb5b6a7b8508791568192faa0b2068ec322498603d5a465a0",
 }
 
 

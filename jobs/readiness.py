@@ -651,11 +651,10 @@ def lists_in(document, wanted: set[str], folder: Path) -> int:
 class Store:
     """Bundles and receipts on a runner, by key. A bundle is published by one rename and never written again."""
 
-    def __init__(self, root: Path, router=None, access="ordinary", legacy_keys=()) -> None:
+    def __init__(self, root: Path, router=None, access="ordinary") -> None:
         self.root = Path(root).expanduser()
         self.router = router
         self.access = access
-        self.legacy_keys = set(legacy_keys)
 
     def published(self, k):
         if not self.router:
@@ -674,7 +673,7 @@ class Store:
             if not storage.HEX.fullmatch(k):
                 raise storage.Held("invalid readiness key")
             path = self.router.confined(f"inputs/{storage.name(self.access)}/readiness/receipts/{k}.json")
-            if path.exists() or self.access != "ordinary" and k not in self.legacy_keys:
+            if path.exists() or self.access != "ordinary":
                 return path
         return self.root / "receipts" / f"{k}.json"
 

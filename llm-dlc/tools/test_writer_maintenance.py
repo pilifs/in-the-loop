@@ -35,7 +35,7 @@ class Maintenance(unittest.TestCase):
         self.run_record.update(verification="on", memberGeneration=2, setup=True, legs=[{}], loop={"ended": True})
         self.jobs.update(runner={"atWork": False}, jobs=[{
             "id": "job-1", "state": "queued", "submitted": {"run": "single-prep"},
-            "labels": {"proof-producer": ["prep"], "proof-generation": ["2"]}}])
+            "labels": {"proof-producer": ["prep"]}}])
         self.enterContext(mock.patch.object(queue_keeping, "queue", return_value=self.jobs))
 
     def configure(self, mode, *actions):

@@ -36,8 +36,8 @@ writer scan. Open the outcome of `consumer-backlog` with
 <summary>Open the individual reports and rebuild writer progress</summary>
 
 Use `--history DIRECTORY` when passing `--itl` to `merge_discovery.py status`,
-`rounds.py show`, `brief_queue.py intake show` or `sync.py writer status`.
-Omit `--itl` to find the reader on `PATH`. All six commands reject an explicitly
+`brief_queue.py intake show` or `sync.py writer status`.
+Omit `--itl` to find the reader on `PATH`. All five commands reject an explicitly
 empty value, including one supplied by an unset shell variable. Writer status
 requires an absolute path for an explicit reader. Both `factory_events.py` and
 `test_costs.py history` can also read a local journal when you omit `--offline`.
@@ -989,6 +989,7 @@ The brief view follows that declaration back to the merge.
 
 ### Follow a whole merge round
 
+Rounds are [retired](retired.md#families-and-rounds). The records of the finished ones stay, and this reads them.
 From the [same demo worktree](#follow-a-retained-merge-through-review), open a round
 that includes work with no review. The only inputs are local copies of the registration,
 discovery export, provider recordings and round records. A synchronous source handoff
@@ -1000,7 +1001,6 @@ in_demo_worktree python3 -I "$factory" --itl "$itl" import-round "$parent" 1
 in_demo_worktree python3 -I "$factory" --itl "$itl" import-round "$parent" 2
 in_demo_worktree python3 -I "$factory" --itl "$itl" import-round in-the-loop-merge-intake-hardening-2 5
 round_copy=$(in_demo_worktree "$itl" snapshot "$(mktemp -d)")
-python3 llm-dlc/tools/rounds.py show --history "$round_copy" --itl "$itl"
 python3 -I "$factory" --itl "$itl" rounds "$parent" --offline "$round_copy"
 python3 -I "$factory" --itl "$itl" rounds in-the-loop-merge-intake-hardening-2 5 --offline "$round_copy"
 ```
@@ -1026,11 +1026,6 @@ the named commit or the matching case files and repeat the import. No part
 of that round is appended on failure. A separate `import-java --workflow`
 always checks the case you supplied. To link its assessment, supply the
 edition the membership selected.
-
-For an independently authorized queue in a trusted worktree, an absolute
-`ITL_EVENT_CLI` enables the same recording after membership and result commits
-for rounds made entirely from merge selections. If recording fails, import
-the saved round. Repeating a release or settlement is unnecessary.
 
 ### Check the runs behind a result
 

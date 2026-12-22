@@ -18,7 +18,7 @@ def readers_digest():
                  "viewer_invalidations.py",
                  "review_findings.py", "finding_confirmation.py", "finding_reports.py", "finding_decisions.py",
                  "viewer_export/finding_records.py",
-                 "brief_lifecycle.py", "brief_artifacts.py", "queue_state.py", "queue_history.py", "review_candidates.py", "landing_timing.py",
+                 "brief_lifecycle.py", "brief_artifacts.py", "queue_state.py", "queue_order.py", "queue_history.py", "review_candidates.py", "landing_timing.py",
                  "trace_publication.py", "promotion.py", "../../jobs/lifecycle.py", "../../verification/layout.py"))]
     return wire.logical_hash({str(p.relative_to(tools)): wire.sha256_hex(p.read_bytes()) for p in paths})
 

@@ -28,30 +28,10 @@ import single_run
 TOOLS = Path(__file__).resolve().parent
 sys.path.append(str(TOOLS.parents[1] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
-sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
-from cost_tier import cost  # noqa: E402
 
 PARENT = "0f0f0f0f-1111-4222-8333-444455556666"
 PROMPT = "Make the made-up thing work, and say when it does."
 CONTINUE = "Go on with the made-up thing."
-# The four rules for each case that a brief author is given (VF-075), each by the words that carry it. Both texts of
-# the generation template hold all four: a later cycle starts after a compaction, with the continue message alone.
-CASE_RULES = {
-    "a second observation that changes one input": ("`Variation`", "exactly one input", "each revision", "the reversal"),
-    "the order, wherever the behaviour defines one": ("produces an order", '"either order"', "as sets"),
-    "the cheapest observation that shows the change": ("cheapest observation", "public call", "database",
-                                                       "child process", "technical notes"),
-    "a prediction for each defect that remains": ("`Remaining defect`", "still looks wrong", "newly wrong where the parent was right",
-                                                  "observation of its own"),
-}
-
-
-def missing_case_rules(text: str) -> dict[str, list[str]]:
-    """The case rules a text handed to a brief author does not carry, each with the words of it that are missing."""
-    flat = " ".join(text.split())
-    lacking = {rule: [words for words in carried if words not in flat] for rule, carried in CASE_RULES.items()}
-    return {rule: words for rule, words in lacking.items() if words}
-
 def a_call(**usage) -> dict:
     """One line of a made-up Claude Code transcript: a model call of the session itself, with its usage and no text."""
     return {"type": "assistant", "timestamp": "2026-12-03T06:27:00.000Z", "message": {"model": "claude-fable-5-2", "content": [], "usage": usage}}
@@ -134,7 +114,7 @@ class LoopEnvironment(unittest.TestCase):
         queue = dict(phase="domain", entry="north", kind="product", settings={"ending": "open"})
         run.update(folder=str(root), brief=str(brief), queue=queue, cycleCosts={"0.1": 0})
         self.enterContext(mock.patch.object(single_run.run_common, "commits", return_value=[]))
-        for key, value in (("uncommitted", []), ("waiting_behind", ["other"]), ("staged_round", None), ("queue_counts", {})):
+        for key, value in (("uncommitted", []), ("waiting_behind", ["other"]), ("queue_counts", {})):
             self.enterContext(mock.patch.object(single_run, key, return_value=value))
         self.assertEqual(single_run.assessment(run, {"cycle": 1})["flags"], [])
         for claim in ("## Stopping point: Reached", "## Stopping point\nReached"):
@@ -157,11 +137,8 @@ class LoopEnvironment(unittest.TestCase):
         self.assertIn("when the stopping point is reached", bounded["hint"])
 
     def test_open_messages_keep_ownership_and_ask_for_the_next_direction(self):
-        import round_handoff
         queue = dict(phase="domain", kind="product", settings={"proofMode": "single-parent"})
         args = single_run.build_parser().parse_args(["start", "north", "--prompt", "Work."])
-        entry = dict(name="north", rounds={"one": {}}, awaiting=dict(round="one", settled=dict(
-            byOutcome={}, summary="summary", results="results", sealSha256="a"*64)))
         for ending in ("open", "bounded"):
             queue["settings"]["ending"] = ending
             opened = single_run.open_domain(queue)
@@ -170,12 +147,10 @@ class LoopEnvironment(unittest.TestCase):
             self.assertIn("first blocker", guidance)
             _, given = single_run.start_texts(None, args, {}, True, open_ended=opened)
             message = given or single_run.DEFAULT_CONTINUE
-            resume = round_handoff.resume_text(None, Path("."), entry, message, open_ended=opened)
-            for text in (guidance, message, resume):
+            for text in (guidance, message):
                 self.assertEqual("next direction" in text, opened)
             self.assertEqual("If the outcome is reached" in message, not opened)
             self.assertEqual("stopping point" in guidance, not opened)
-            self.assertEqual("stopping point" in resume, not opened)
         setattr(args, "continue", "Use this.")
         self.assertEqual(single_run.start_texts(None, args, {}, True, open_ended=True)[1], "Use this.\n")
 
@@ -699,8 +674,7 @@ class SingleRunTest(unittest.TestCase):
 
     @cost("tool")
     def test_a_fork_asked_to_compact_first_compacts_its_copy_before_the_first_text_and_a_later_leg_does_neither_again(self):
-        # The user, 2026-12-06: a family's proving session starts as a fork of the session its cases come from,
-        # compacted before its first case. Until then --compact-first was refused for a fork.
+        # The user, 2026-12-06: a fork can be compacted before its first text. Until then --compact-first was refused.
         parent = self.config / "projects/-somewhere-else" / f"{PARENT}.jsonl"
         parent.write_text(json.dumps(a_call(input_tokens=12, cache_read_input_tokens=580_000, output_tokens=1_679)) + "\n")
         before = (parent.read_bytes(), parent.stat().st_mtime_ns, parent.stat().st_ino)
@@ -758,7 +732,7 @@ class SingleRunTest(unittest.TestCase):
         before = [(p.read_bytes(), p.stat().st_mtime_ns, p.stat().st_ino) for p in theirs]
         compacted = (self.tmp / "codex" / "compacted").read_text().split()
         since = len(self.codex_logged())
-        # The fork: a run in a workspace of its own, as a family's proving session is, whose parent is bound elsewhere.
+        # The fork: a run in a workspace of its own, whose parent is bound elsewhere.
         self.assertEqual(single_run.fork_source(self.root, "codex", parent), self.root)
         started = self.start("--prompt", PROMPT, "--continue", CONTINUE, "--client", "codex", "--fork", parent, "--compact-first",
                              "--workspace", "apart", "--cycles", 1, name="forked", **codex)
@@ -1359,84 +1333,6 @@ class SingleRunTest(unittest.TestCase):
                         self.prompts())
 
     @cost("tool")
-    def test_a_generation_phase_runs_the_brief_author_on_astra_at_ultra_compacting_at_600k(self):
-        (self.root / "llm-dlc/loops").mkdir(parents=True)
-        for name in ("brief-generation-template.md", "brief-generation-handoff.md"):
-            shutil.copy(TOOLS.parent / "loops" / name, self.root / "llm-dlc/loops" / name)
-        (self.root / "notes/prs.md").write_text("- [PR](https://github.com/made/up/pull/1)\n")
-        for args, why in ((("generate", "gen"), "--input FILE --output FILE"),
-                          (("generate", "gen", "--input", "notes/prs.md", "--output", "x.txt"), "a Markdown file in the checkout"),
-                          (("generate", "gen", "--input", "notes/prs.md", "--output", "/elsewhere/b.md"), "written in the checkout"),
-                          (("generate", "gen", "--input", "notes/prs.md", "--output", "b.md", "--prompt", PROMPT),
-                           "texts are llm-dlc/loops/brief-generation-template.md's"),
-                          (("generate", "gen", "--input", "notes/prs.md", "--output", "b.md", "--compact-at", "lots"),
-                           "--compact-at: not a count of tokens")):
-            # The stand-in from the first refusal on: the last one is only reached past the check that Codex would be
-            # given the checkout's instructions, which asks the client (until 2026-12-04 this machine's own Codex).
-            with mock.patch.dict(os.environ, self.codex(CODEX_STANDIN_MODES="commit")):
-                status, _, err = self.tool(*args, ok=False)
-            self.assertEqual(status, 1, args)
-            self.assertIn(why, err, args)
-        with mock.patch.dict(os.environ, self.codex(CODEX_STANDIN_MODES="commit")):
-            started = json.loads(self.tool("generate", "gen", "--input", "notes/prs.md", "--output", "llm-dlc/loops/prs-brief.md",
-                                           "--memory", "none", "--no-verification", "--verdict-wait", 30)[1])
-            self.assertEqual((started["client"], started["model"], started["effort"], started["compactAt"]),
-                             ("codex", "gpt-6.3-astra", "ultra", "600k"))
-            self.assertEqual(started["generate"], {"input": "notes/prs.md", "output": "llm-dlc/loops/prs-brief.md",
-                                                   "record": "llm-dlc/loops/prs-brief-generation.md"})
-            self.assertIsNone(started["brief"], "the brief does not exist yet: the texts name the handoff")
-            self.wait("gen")
-            self.tool("answer", "gen", "stop", "--reason", "The brief is complete.")
-            self.wait("gen", kind="ended")
-        work = [argv for argv in self.codex_argv() if argv[0] == "exec"]
-        self.assertIn('model_reasoning_effort="ultra"', work[0])
-        self.assertIn("model_auto_compact_token_limit=600000", work[0])
-        first = work[0][-1]
-        resume = (self.run_dir("gen") / "continue.md").read_text()
-        outputs = single_run.phase_files("generate", started["generate"]["output"])
-        for text in (first, resume):
-            for path in ("notes/prs.md", single_run.GENERATE_HANDOFF, *outputs.values()):
-                self.assertIn(f"`{path}`", text)
-            self.assertNotIn("{", text)
-            self.assertEqual(missing_case_rules(text), {}, "keep the four case rules after compaction (VF-075)")
-        self.assertIn("BRIEF AUTHOR", first)
-        self.assertIn("The brief is complete", first)
-        status, _, err = self.tool("generate", "gen", "--input", "notes/prs.md", ok=False)  # continued, never re-generated
-        self.assertIn("only continues it", err)
-        status, _, err = self.tool("generate", "thing2", "--input", "notes/prs.md", "--output", "b.md", "--client", "claude", ok=False)
-        self.assertIn("Codex's alone", err, "a Claude Code brief author is given an effort of its own")
-
-    @cost("tool")
-    def test_a_planning_generation_gives_the_planner_its_own_texts_on_the_same_model(self):
-        # The user, 2026-12-04: a handoff that is not a list of pull requests is planned from, with texts forked from
-        # the pull-request author's and the same model.
-        (self.root / "llm-dlc/loops").mkdir(parents=True)
-        for name in (single_run.PLANNING_TEMPLATE, single_run.PLANNING_HANDOFF):
-            shutil.copy(TOOLS.parents[1] / name, self.root / name)
-        (self.root / "notes/handoff.md").write_text("# Where proofs stopped\n\nResearch notes that name no pull request.\n")
-        with mock.patch.dict(os.environ, self.codex(CODEX_STANDIN_MODES="commit")):
-            started = json.loads(self.tool("generate", "plan", "--input", "notes/handoff.md", "--output", "llm-dlc/loops/handoff-brief.md",
-                                           "--kind", "product-planning", "--memory", "none", "--no-verification", "--verdict-wait", 30)[1])
-            self.assertEqual((started["client"], started["model"], started["effort"], started["compactAt"]),
-                             ("codex", "gpt-6.3-astra", "ultra", "600k"))
-            self.assertEqual(started["generate"], {"input": "notes/handoff.md", "output": "llm-dlc/loops/handoff-brief.md",
-                                                   "record": "llm-dlc/loops/handoff-brief-generation.md", "kind": "product-planning"})
-            self.wait("plan")
-            self.tool("answer", "plan", "stop", "--reason", "The brief is complete.")
-            self.wait("plan", kind="ended")
-        first = [argv for argv in self.codex_argv() if argv[0] == "exec"][0][-1]
-        self.assertIn("PLANNER", first)
-        self.assertIn("The brief is complete", first)
-        for text in (first, (self.run_dir("plan") / "continue.md").read_text()):
-            for named in ("notes/handoff.md", single_run.PLANNING_HANDOFF, "llm-dlc/loops/handoff-brief.md",
-                          "llm-dlc/loops/handoff-brief-generation.md"):
-                self.assertIn(f"`{named}`", text)
-            self.assertNotIn("{", text)
-            self.assertNotIn(single_run.GENERATE_HANDOFF, text)
-            self.assertNotIn("handoff-brief.routing.json", text)
-            self.assertNotIn("handoff-brief.earlier-work.json", text)
-
-    @cost("tool")
     def test_with_compact_first_a_continued_session_is_compacted_before_the_first_text_and_without_it_nothing_changes(self):
         # A session of this checkout that an earlier run left near its compaction point (a made-up transcript).
         log = single_run.run_common.transcript(self.root, PARENT)
@@ -1694,62 +1590,8 @@ class TheSetupPhase(unittest.TestCase):
         import setup as job_setup
         self.assertEqual((job_setup.HEADING, tuple(title for _, title in job_setup.SECTIONS)), (single_run.SETUP_RECORD, single_run.SETUP_SECTIONS))
 
-class TheGenerationPhase(unittest.TestCase):
-    TEMPLATE = (TOOLS.parent / "loops/brief-generation-template.md").read_text()
-
-    def test_the_template_gives_two_texts_with_the_input_the_brief_the_record_and_the_handoff_filled_in(self):
-        self.assertEqual(single_run.generation_record("llm-dlc/loops/prs-brief.md"), "llm-dlc/loops/prs-brief-generation.md")
-        fills = {"input": "`in.md`", "output": "`out.md`", "record": "`rec.md`", "routing": "`out.routing.json`",
-                 "lookup": "`out.earlier-work.json`", "handoff": f"`{single_run.GENERATE_HANDOFF}`"}
-        first, cont = single_run.template_texts(self.TEMPLATE, fills, single_run.GENERATE_TEMPLATE)
-        for text in (first, cont):
-            self.assertNotIn("{", text)
-            for value in fills.values():
-                self.assertIn(value, text)
-        self.assertNotIn("# Brief generation template", first, "the template's explanation is not a text")
-        self.assertIn("`Setup record` section", first, "the author leaves the setup record to the setup phase")
-        self.assertTrue((TOOLS.parent / "loops/brief-generation-handoff.md").read_text().startswith(
-            "# Generate a verification brief from a Java pull request"), "the user's handoff, as they wrote it")
-        with self.assertRaisesRegex(single_run.Problem, "brief-generation-template.md needs two sections"):
-            single_run.template_texts("## First text\n\nOnly one.\n", fills, single_run.GENERATE_TEMPLATE)
-        self.assertEqual(single_run.setup_texts("## First text\n\nFor {brief}, {record}.\n\n## Continue message\n\nOn {brief}.\n",
-                                                "b.md", "r.md"), ("For `b.md`, r.md.\n", "On `b.md`.\n"),
-                         "the setup texts are filled as before")
-
-    def test_each_template_section_is_unique_and_nonempty(self):
-        template = "# Guide\n## First text\nBegin.\n## Continue message\nResume.\n"
-        self.assertEqual(single_run.template_texts(template, {}), ("Begin.\n", "Resume.\n"))
-        for heading, body in (("First text", "Begin."), ("Continue message", "Resume.")):
-            with self.subTest(heading=heading), self.assertRaisesRegex(single_run.Problem, "exactly once"):
-                single_run.template_texts(template + f"## {heading}\nReplacement.\n", {})
-            with self.subTest(heading=heading), self.assertRaisesRegex(single_run.Problem, "empty"):
-                single_run.template_texts(template.replace(body, "  "), {})
-
-    def test_both_texts_give_the_brief_author_the_four_rules_for_each_case(self):
-        """VF-075. Six generated briefs misread and missed nothing, but dropped or blurred the second observation
-        that changes one input, accepted "either order" where the code defines one, and reached for heavier
-        observations than needed. The rules are tested in the texts as `generate` renders them, not in the file."""
-        fills = {"input": "`in.md`", "output": "`out.md`", "record": "`rec.md`", "routing": "`out.routing.json`",
-                 "lookup": "`out.earlier-work.json`", "handoff": f"`{single_run.GENERATE_HANDOFF}`"}
-        first, cont = single_run.template_texts(self.TEMPLATE, fills, single_run.GENERATE_TEMPLATE)
-        for name, text in (("first text", first), ("continue message", cont)):
-            self.assertEqual(missing_case_rules(text), {}, f"the {name} lacks a case rule, or the words that carry it")
-            self.assertIn("four rules", text, f"the {name}'s check before the cycle ends covers the rules")
-            for word in ("watcher", "single-agent", "multi-agent"):  # VF-072, item 4: the texts name no run skill
-                self.assertNotIn(word, text.lower(), name)
-        # The control: the helper tells a text without the rules from one with them, rule by rule.
-        self.assertEqual(set(missing_case_rules("Give one case section per distinct pull request, in input order.")), set(CASE_RULES))
-        for text in (first, cont):
-            weak = text.replace("the reversal", "another order").replace("exactly one input", "some inputs")
-            weak = weak.replace("produces an order", "may be ordered")
-            self.assertEqual(missing_case_rules(weak), {
-                "a second observation that changes one input": ["exactly one input", "the reversal"],
-                "the order, wherever the behaviour defines one": ["produces an order"],
-            })
-
-
 class NestedStarts(unittest.TestCase):
-    """VF-045: `start` (and so `setup` and `generate`) refuses inside a running loop, before it touches anything."""
+    """VF-045: `start` (and so `setup`) refuses inside a running loop, before it touches anything."""
 
     def test_start_inside_a_running_loop_is_refused_before_anything_is_written(self):
         root = Path(tempfile.mkdtemp())
@@ -1954,13 +1796,12 @@ class BriefNamed(unittest.TestCase):
             self.assertFalse((base / "repo-early-setup-deadbeef").exists())
             self.assertTrue(any(args[:2] == ("workspace", "forget") for _, args in calls))
 
-    def test_setup_wait_gate_families_stand_and_summary_chatter_suppression(self):
+    def test_setup_wait_gate_and_summary_chatter_suppression(self):
         import argparse
-        import families
         import io
-        # 1. setup-agent-template.md explicitly tells Brief Workflow (pull-requests) setups to omit routingIndex.
+        # 1. setup-agent-template.md explicitly tells the setup of a brief with no routing file to omit routingIndex.
         tpl = (TOOLS.parent / "loops/setup-agent-template.md").read_text()
-        self.assertIn("Hand-written and Brief Workflow (`pull-requests`) briefs do not have a `.routing.json` sibling", tpl)
+        self.assertIn("Most briefs have none: simply omit `routingIndex` without logging a judgment call", tpl)
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -1983,29 +1824,19 @@ class BriefNamed(unittest.TestCase):
                 {"id": "job-2", "state": "collected", "result": {"status": "passed"}},
             ]}
 
-            # 2. families.stand reports `jobs` while setup jobs wait, `watcher` when all held, `landing` once settled.
-            api = mock.Mock()
-            api.effective.return_value = {"kind": "pull-requests"}
-            api.steps_of.return_value = ("setup-start", "setup-land", "notes")
-            api.run_state.return_value = "stopped"
-            entry = {"name": "b-brief", "done": ["setup-start"], "runs": {"setup": "s-setup"}}
+            # 2. setup_wait_gate blocks a premature continue in _start unless --force is given.
             with mock.patch("queue_keeping.queue", return_value=running_status):
-                self.assertEqual(families.stand(root, {}, entry, api), "jobs")
-                # 3. setup_wait_gate blocks premature continue in _start unless --force is given.
                 gate = single_run.setup_wait_gate(run)
                 self.assertIsNotNone(gate)
                 self.assertEqual(gate["left"], 2)
                 args = argparse.Namespace(force=False, workspace=None, brief=None)
                 with self.assertRaisesRegex(single_run.Problem, "still waits on 2 unsettled job\\(s\\) in batch b-tasks"):
                     single_run._start(run, args)
-            with mock.patch("queue_keeping.queue", return_value=held_status):
-                self.assertEqual(families.stand(root, {}, entry, api), "watcher")
-                self.assertIsNone(single_run.setup_wait_gate(run))
-            with mock.patch("queue_keeping.queue", return_value=settled_status):
-                self.assertEqual(families.stand(root, {}, entry, api), "landing")
-                self.assertIsNone(single_run.setup_wait_gate(run))
+            for status in (held_status, settled_status):
+                with mock.patch("queue_keeping.queue", return_value=status):
+                    self.assertIsNone(single_run.setup_wait_gate(run))
 
-            # 4. summary_fingerprint ignores elapsed-time changes and cmd_wait suppresses elapsed-only chatter.
+            # 3. summary_fingerprint ignores elapsed-time changes and cmd_wait suppresses elapsed-only chatter.
             s1 = {"name": "s-setup", "running": True, "elapsed": "10 min",
                   "cycle": {"cycle": 1, "began": "2026-12-15T00:00:00Z", "state": "running", "toolCalls": 5, "lastOutput": "1 min ago"},
                   "question": None, "commits": [], "spent": 1.2, "turnCosts": {"turns": 2, "unknownTurns": 0, "usd": 1.2, "sessions": {}},
@@ -2037,7 +1868,6 @@ class BriefNamed(unittest.TestCase):
     def test_setup_wait_gate_does_not_wait_on_a_job_nothing_will_settle(self):
         """A row whose job the queue cannot find, or that waits for an answer the user owes, never settles by itself:
         the gate that counted it waited for ever, and the setup agent was never continued to withhold the case."""
-        import families
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             run = single_run.Run(root, "s-setup")
@@ -2045,22 +1875,15 @@ class BriefNamed(unittest.TestCase):
             marker = root / "verification/.state/setup-waits/single-s-setup.json"
             marker.parent.mkdir(parents=True)
             marker.write_text(json.dumps({"batch": "b-tasks", "phase": "tasks", "leg": 1, "rows": {"c1": "job-1", "c2": "job-gone", "c3": "job-3"}}))
-            api = mock.Mock()
-            api.effective.return_value = {"kind": "pull-requests"}
-            api.steps_of.return_value = ("setup-start", "setup-land", "notes")
-            api.run_state.return_value = "stopped"
-            entry = {"name": "b-brief", "done": ["setup-start"], "runs": {"setup": "s-setup"}}
             stuck = {"jobs": [{"id": "job-1", "state": "collected", "result": {"status": "passed"}},
                               {"id": "job-3", "state": "waiting", "why": "its readiness waits for a source"}],
                      "readiness": [{"unanswered": True, "wantedBy": ["job-3"]}]}
             with mock.patch("queue_keeping.queue", return_value=stuck):
                 self.assertIsNone(single_run.setup_wait_gate(run))
-                self.assertEqual(families.stand(root, {}, entry, api), "watcher")
             # A job that can still run holds the gate as before.
             moving = {**stuck, "readiness": []}
             with mock.patch("queue_keeping.queue", return_value=moving):
                 self.assertEqual(single_run.setup_wait_gate(run)["left"], 2)
-                self.assertEqual(families.stand(root, {}, entry, api), "jobs")
 
 
 if __name__ == "__main__":

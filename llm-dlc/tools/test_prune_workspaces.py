@@ -246,13 +246,9 @@ class PruneTest(unittest.TestCase):
         self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
 
     @cost("tool")
-    def test_prefix_age_json_audit_and_active_proof_line_queue_ownership(self):
+    def test_prefix_age_json_audit_and_active_queue_ownership(self):
         import json
-        sys.path.insert(0, str(SCRIPT.parent))
-        import proof_line
-        project = "github.com/spring-projects/spring-batch#4768"
-        active_name = "proof-line-" + proof_line.digest(project)[:18]      # the name the queue gives the case's workspace
-        stale_name = "proof-line-deadbeef0011223344"
+        active_name, stale_name = "early-setup-" + "a" * 32, "early-setup-" + "b" * 32
         active_ws = self.root.parent / f"repo-{active_name}"
         stale_ws = self.root.parent / f"repo-{stale_name}"
         sh(self.root, "jj", "workspace", "add", "--name", active_name, "-r", "@-", str(active_ws))
@@ -264,26 +260,27 @@ class PruneTest(unittest.TestCase):
                 os.utime(p, (old, old))
         queue = self.root / "llm-dlc/loop-summaries/queue.json"
         queue.parent.mkdir(parents=True, exist_ok=True)
-        queue.write_text(json.dumps({"entries": [{"name": "batch-j01", "state": "running", "project": project}]}))
-        code, out = self.prune("--prefix", "proof-line-", "--json")
+        entry = {"name": "batch-j01", "state": "queued", "preparation": {"state": "running", "workspace": active_name}}
+        queue.write_text(json.dumps({"entries": [entry]}))
+        code, out = self.prune("--prefix", "early-setup-", "--json")
         self.assertEqual(code, 1, out)
         report = json.loads(out)
         by_name = {w["name"]: w for w in report["workspaces"]}
         self.assertEqual(set(by_name), {active_name, stale_name})
         self.assertFalse(by_name[active_name]["safe"])
-        self.assertTrue(any("active queue entry batch-j01" in p for p in by_name[active_name]["problems"]))
+        self.assertTrue(any("active early setup batch-j01" in p for p in by_name[active_name]["problems"]))
         self.assertTrue(by_name[stale_name]["safe"])
         self.assertGreater(report["reclaimableBytes"], 0)
         self.assertIn(stale_name, report["deleteCommand"])
         self.assertNotIn(active_name, report["deleteCommand"])
         # --older-than selects only the aged stale workspace and exits 0.
-        code, out = self.prune("--prefix", "proof-line-", "--older-than", "1", "--json")
+        code, out = self.prune("--prefix", "early-setup-", "--older-than", "1", "--json")
         self.assertEqual(code, 0, out)
         aged = json.loads(out)
         self.assertEqual([w["name"] for w in aged["workspaces"]], [stale_name])
-        # Once the queue entry is done, the previously active proof-line workspace becomes safe.
-        queue.write_text(json.dumps({"entries": [{"name": "batch-j01", "state": "done", "project": project}]}))
-        code, out = self.prune("--prefix", "proof-line-", "--json")
+        # Once the queue entry is done, the workspace of its early setup becomes safe.
+        queue.write_text(json.dumps({"entries": [{**entry, "state": "done"}]}))
+        code, out = self.prune("--prefix", "early-setup-", "--json")
         self.assertEqual(code, 0, out)
         self.assertEqual(json.loads(out)["safeCount"], 2)
         # --json cannot be combined with --delete.
@@ -295,29 +292,25 @@ class QueueOwners(unittest.TestCase):
 
     def test_queue_owners_are_named_as_the_queue_names_its_workspaces(self):
         import json
-        sys.path.insert(0, str(SCRIPT.parent))
-        import proof_line
-        import proving
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             queue = root / "llm-dlc/loop-summaries/queue.json"
             queue.parent.mkdir(parents=True)
-            aside = {"name": "aside", "state": "setup", "project": "github.com/o/r#2", "deadLetter": {"blocker": {}}}
-            archived = {"name": "archived", "state": "domain", "project": "github.com/o/r#3",
-                        "deadLetter": {"blocker": {}, "archive": {"outcome": "superseded", "reason": "r"}}}
+            def entry(name, state, **more):
+                run = queue.parent / f"single-{name}/watch.json"
+                run.parent.mkdir()
+                run.write_text(json.dumps({"workspace": "of-" + name}))
+                return {"name": name, "state": state, "runs": {"domain": name}, **more}
+            archived = {"blocker": {}, "archive": {"outcome": "superseded", "reason": "r"}}
             queue.write_text(json.dumps({
-                "entries": [{"name": "live", "state": "domain", "project": "github.com/o/r#1"},
-                            {"name": "finished", "state": "done", "project": "github.com/o/r#4"}],
-                "deadLetter": [aside, archived],
-                "proving": {"k": {"generation": 2, "workspace": proving.workspace("k", 2)}, "c": {"closed": {"session": "s"}}}}))
+                "entries": [entry("live", "domain"), entry("finished", "done"),
+                            {"name": "chosen", "state": "queued", "settings": {"workspace": "a-lane"}},
+                            {"name": "ahead", "state": "queued", "preparation": {"workspace": "early-setup-x"}}],
+                "deadLetter": [entry("aside", "setup", deadLetter={"blocker": {}}), entry("archived", "domain", deadLetter=archived)]}))
             owners = prune_workspaces.active_queue_owners(root)
-        named = lambda project: "proof-line-" + proof_line.digest(project)[:18]
-        self.assertIn(named("github.com/o/r#1"), owners)
-        self.assertIn("set-aside queue entry aside", owners[named("github.com/o/r#2")])     # a release resumes it there
-        self.assertNotIn(named("github.com/o/r#3"), owners)                                 # archived: nobody resumes it
-        self.assertNotIn(named("github.com/o/r#4"), owners)
-        self.assertIn(proving.workspace("k", 2), owners)
-        self.assertNotIn(proving.workspace("c"), owners)
+        # A brief set aside keeps its workspace, where a release resumes it. Nobody resumes an archived one.
+        self.assertEqual(owners, {"of-live": "active queue entry live (domain)", "a-lane": "active queue entry chosen (queued)",
+                                  "early-setup-x": "active early setup ahead", "of-aside": "set-aside queue entry aside (setup)"})
 
 
 if __name__ == "__main__":

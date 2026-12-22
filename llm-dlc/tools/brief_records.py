@@ -16,19 +16,15 @@ import argparse
 import contextlib
 import hashlib
 import json
-import os
 import re
 import subprocess
 import sys
 from pathlib import Path
 
 import agent_client
-import brief_batch
 import durable_brief
-import families
 import queue_settings
 import queue_state
-import rounds
 import run_common
 import run_record
 import session_costs
@@ -214,7 +210,6 @@ def _collect_run_records(home: Path, root: Path, entry: dict) -> tuple[list[dict
     runs_map = entry.get("runs") or {}
     ran_with = entry.get("ranWith") or {}
     landed_map = entry.get("landed") or {}
-    wb = entry.get("wholeBrief") or {}
 
     for phase in queue_state.PHASES:
         run_name = runs_map.get(phase)
@@ -376,49 +371,10 @@ def _collect_run_records(home: Path, root: Path, entry: dict) -> tuple[list[dict
                 "receipts": receipts,
             })
 
-    # Include Brief 17 external-generation receipts if present
-    if wb.get("path"):
-        folder = root / wb["path"]
-        if folder.is_dir():
-            with contextlib.suppress(Exception):
-                gen = brief_batch.generation(folder)
-                if gen and gen.get("origin") == "external":
-                    bindings_out.append({
-                        "phase": "generate",
-                        "attempt": gen.get("sequence", 1),
-                        "state": "external",
-                        "selectionRule": "external-import",
-                        "bindingPoint": "external-import",
-                        "author": gen.get("author"),
-                        "importer": gen.get("importer"),
-                        "launchReceipt": {
-                            "path": f"{wb['path']}/generate/{gen['sequence']:08}.json",
-                            "seal": gen.get("seal"),
-                            "submissionSha256": gen.get("submissionSha256"),
-                        },
-                    })
-                    runs_out.append({
-                        "runId": f"external-gen-{gen.get('sequence', 1)}",
-                        "phase": "generate",
-                        "attempt": gen.get("sequence", 1),
-                        "attemptKind": "external",
-                        "status": "established",
-                        "author": gen.get("author"),
-                        "importer": gen.get("importer"),
-                        "startedAt": gen.get("at"),
-                        "endedAt": gen.get("at"),
-                        "usage": {
-                            "externalCostUsd": gen.get("externalCostUsd"),
-                            "landingCostUsd": gen.get("landingCostUsd"),
-                            "source": f"{wb['path']}/generate/{gen['sequence']:08}.json",
-                        },
-                        "receipts": [f"{wb['path']}/generate/{gen['sequence']:08}.json"],
-                    })
-
     return runs_out, bindings_out
 
 
-def _journal_events_for(root: Path, home: Path, entry_name: str, family_key: str | None, parent_name: str | None = None) -> list[dict]:
+def _journal_events_for(root: Path, home: Path, entry_name: str, parent_name: str | None = None) -> list[dict]:
     """Read queue.jsonl and queue-journal/ (merging home's uncommitted journal rows if distinct) for this brief."""
     rows: list[dict] = []
     seen = set()
@@ -428,19 +384,8 @@ def _journal_events_for(root: Path, home: Path, entry_name: str, family_key: str
             key = (r.get("time"), r.get("action"), r.get("name"), r.get("id"), json.dumps(r.get("settings"), sort_keys=True) if r.get("settings") else None)
             if key in seen:
                 continue
-            r_name = r.get("name")
-            r_fam = r.get("family")
-            if isinstance(r_fam, dict):
-                r_fam = r_fam.get("key")
-            matches = (
-                r_name == entry_name
-                or (parent_name and r_name == parent_name)
-                or (family_key and r_fam == family_key)
-                or (family_key and r_name == family_key)
-                or (r.get("generatedBy") == entry_name)
-                or (parent_name and r.get("generatedBy") == parent_name)
-            )
-            if matches:
+            names = {entry_name, parent_name} - {None}
+            if r.get("name") in names or r.get("generatedBy") in names:
                 seen.add(key)
                 rows.append(r)
 
@@ -449,78 +394,6 @@ def _journal_events_for(root: Path, home: Path, entry_name: str, family_key: str
         _add_from(home)
     rows.sort(key=lambda r: str(r.get("time") or ""))
     return rows
-
-
-def _collect_rounds_info(root: Path, home: Path, entry_name: str, entry: dict | None, journal: list[dict]) -> dict:
-    """Gather family member defaults, declared/sealed/withdrawn rounds, views, and forecast info."""
-    members: dict = {}
-    qdata = _read_queue_safe(home)
-    fam_key = families.key_of(entry) if entry else entry_name
-    fam_cfg = ((qdata.get("families") or {}).get("settings") or {}).get(fam_key) or {}
-    if fam_cfg.get("members"):
-        members["defaults"] = fam_cfg["members"]
-    if entry and isinstance((entry.get("member") or {}).get("settings"), dict):
-        members["frozenMemberSettings"] = entry["member"]["settings"]
-        members["frozenMemberOrigins"] = entry["member"].get("settingsFrom") or {}
-
-    rounds_dir = root / "llm-dlc" / "loops" / "rounds" / entry_name
-    declared_rounds = []
-    views_out = []
-    withdrawn_by_round = {}
-    for ev in journal:
-        if ev.get("action") == "delegate-withdrawn" and ev.get("round") is not None:
-            withdrawn_by_round[str(ev["round"])] = {
-                "at": ev.get("time"),
-                "by": ev.get("by"),
-                "reason": ev.get("reason"),
-            }
-    if rounds_dir.is_dir():
-        for sub in sorted(rounds_dir.iterdir()):
-            if not sub.is_dir():
-                continue
-            decl_path = sub / "declaration.json"
-            if not decl_path.is_file():
-                continue
-            try:
-                decl = json.loads(decl_path.read_text())
-            except (OSError, ValueError):
-                continue
-            r_id = str(decl.get("round") or sub.name)
-            seal_files = sorted((sub / "results").glob("*.json")) if (sub / "results").is_dir() else []
-            seal_info = None
-            if seal_files:
-                with contextlib.suppress(OSError, ValueError):
-                    sdoc = json.loads(seal_files[-1].read_text())
-                    seal_info = {
-                        "path": str(seal_files[-1].relative_to(root)),
-                        "sealSha256": sdoc.get("sealSha256") or seal_files[-1].stem,
-                        "sealedAt": sdoc.get("sealedAt") or sdoc.get("at"),
-                        "byOutcome": sdoc.get("byOutcome"),
-                    }
-            r_entry = {
-                "round": r_id,
-                "phase": decl.get("phase"),
-                "planSha256": decl.get("planSha256"),
-                "declarationPath": str(decl_path.relative_to(root)),
-                "requires": decl.get("requires") or [],
-                "policy": decl.get("policy") or {},
-                "settings": decl.get("settings") or {},
-                "positions": decl.get("positions") or [],
-                **({"sealed": seal_info} if seal_info else {}),
-                **({"withdrawn": withdrawn_by_round[r_id]} if r_id in withdrawn_by_round else {}),
-            }
-            declared_rounds.append(r_entry)
-            for vname, vdoc in (decl.get("views") or {}).items():
-                views_out.append({"round": r_id, "name": vname, **vdoc})
-        forecast_path = rounds_dir / "forecast.json"
-        if forecast_path.is_file():
-            with contextlib.suppress(OSError, ValueError):
-                members["forecast"] = json.loads(forecast_path.read_text())
-    if declared_rounds:
-        members["rounds"] = declared_rounds
-    if views_out:
-        members["views"] = views_out
-    return members
 
 
 def _collect_results_evidence(root: Path, copy_path: str | None, entry: dict | None, runs: list[dict]) -> dict:
@@ -745,8 +618,6 @@ def reconstruct(
     body = parsed["body"]
     fm = parsed["header"] if parsed["kind"] == "legacy" else {}
     brief_id = (entry or {}).get("name") or queue_settings.name_for(Path(rel_str or target_path.name), set())
-    fam_obj = (entry or {}).get("family") or ({"key": fm["family"]} if fm.get("family") else {"key": brief_id})
-    fam_key = fam_obj["key"] if isinstance(fam_obj, dict) else str(fam_obj)
 
     # Resolve effective settings + origins faithfully (preserving entry settings over frontmatter, or frontmatter alone if not queued)
     if entry and not at_git_rev:
@@ -760,19 +631,16 @@ def reconstruct(
             "effort": own_rev.get("reviewEffort") or (kind_rev.get("reviewEffort") or (queue_settings.DEFAULTS["reviewEffort"],))[0],
         }
     else:
-        from brief_queue import generation_defaults, pull_requests
-        sim_own = {k: v for k, v in fm.items() if k != "family"}
-        auto = generation_defaults(body, sim_own)
+        from brief_queue import pull_requests
+        sim_own = dict(fm)
         queue_settings.checked(sim_own, source=str(target_path))
         sim_kind = sim_own.get("kind")
         if sim_kind in (None, "auto"):
-            planning = sim_own.get("generate", "none") != "none" and sim_own.get("generateKind", "pull-requests") != "pull-requests"
-            sim_kind = "pull-requests" if not planning and pull_requests(body) else "product"
+            sim_kind = "pull-requests" if pull_requests(body) else "product"
         sim_entry = {
             "name": brief_id,
             "kind": sim_kind,
             "settings": sim_own,
-            "auto": auto,
             **({queue_settings.SETTINGS_BY: "kind"} if qdata.get("kinds") else {}),
         }
         flat, origins = queue_settings.resolved(qdata, sim_entry)
@@ -787,7 +655,7 @@ def reconstruct(
     lineage_kind = "legacy-import"
     if parent_name:
         lineage_kind = "generated-child"
-    elif "handoff" in (rel_str or "").lower() and entry is None and flat["generate"] == "none":
+    elif "handoff" in (rel_str or "").lower() and entry is None:
         lineage_kind = "handoff-only"
     lineage: dict = {
         "kind": lineage_kind,
@@ -799,10 +667,6 @@ def reconstruct(
     if parent_name:
         lineage["parentBriefId"] = parent_name
         lineage["parentQueueName"] = parent_name
-        parent_entry = _find_entry(qdata, parent_name)
-        if parent_entry:
-            lineage["generationRun"] = (parent_entry.get("runs") or {}).get("generate")
-            lineage["generationKind"] = (parent_entry.get("settings") or {}).get("generateKind", "pull-requests")
     if (entry or {}).get("pullRequests"):
         lineage["pullRequests"] = entry["pullRequests"]
     if (entry or {}).get("project"):
@@ -810,53 +674,7 @@ def reconstruct(
     if (entry or {}).get("reassessmentOf"):
         lineage["reassessmentOf"] = entry["reassessmentOf"]
 
-    # Journal, rounds, dependencies, wholeBrief
-    journal = _journal_events_for(root, home, brief_id, fam_key, parent_name=parent_name) if not at_git_rev else []
-    members = _collect_rounds_info(root, home, brief_id, entry, journal) if not at_git_rev else {}
-    # For historical git snapshots (e.g. Kafka 38bd739b89 / 5af6253766), read forecast.json at that git rev!
-    if at_git_rev and rel_str:
-        fc_path = f"llm-dlc/loops/rounds/{brief_id}/forecast.json"
-        fc_raw = _git_show(root, at_git_rev, fc_path)
-        if fc_raw:
-            with contextlib.suppress(ValueError):
-                members["forecast"] = json.loads(fc_raw)
-
-    dependencies: dict = {}
-    parks = (qdata.get("families") or {}).get("parks") or {}
-    if fam_key in parks and not at_git_rev:
-        dependencies["familyParks"] = [{"family": fam_key, **parks[fam_key]}]
-    else:
-        # Recover historical family-parked records from journal (e.g. old 08 parked on 07!)
-        hist_parks = [
-            {"family": ev.get("family") or fam_key, "until": ev.get("until"), "reason": ev.get("reason"), "at": ev.get("time"), "historical": True}
-            for ev in journal if ev.get("action") == "family-parked"
-        ]
-        if hist_parks:
-            dependencies["familyParks"] = hist_parks
-
-    wb_def: dict = {}
-    if entry and entry.get("wholeBrief"):
-        wb_ref = entry["wholeBrief"]
-        wb_folder = root / wb_ref["path"]
-        if (wb_folder / "roster.json").is_file():
-            with contextlib.suppress(OSError, ValueError):
-                roster = json.loads((wb_folder / "roster.json").read_text())
-                wb_def = {
-                    "executionPolicy": roster.get("executionPolicy", "whole-brief"),
-                    "rosterPath": wb_ref["path"],
-                    "revision": wb_ref["revision"],
-                    "briefSha256": roster.get("briefSha256"),
-                    "rosterSha256": roster.get("rosterSha256"),
-                    "sourceRevision": roster.get("sourceRevision"),
-                    "allReady": roster.get("allReady"),
-                    "view": roster.get("view"),
-                    "after": roster.get("after") or {},
-                    "positions": roster.get("positions") or [],
-                    **({"supersedes": roster["supersedes"]} if roster.get("supersedes") else {}),
-                    "preparationPolicy": ((qdata.get("batchPreparation") or {}).get("entries") or {}).get(brief_id),
-                }
-                if wb_def.get("after"):
-                    dependencies["phaseAfter"] = wb_def["after"]
+    journal = _journal_events_for(root, home, brief_id, parent_name=parent_name) if not at_git_rev else []
 
     git_commits = _git_log_for_file(root, rel_str) if (include_git_history and rel_str and not at_git_rev) else []
     rev_num = max(1, len(git_commits)) if git_commits else 1
@@ -872,12 +690,8 @@ def reconstruct(
         revision=rev_num,
         predecessor=None,
         queue_name=brief_id,
-        family=fam_obj,
         intent=flat["kind"],
         lineage=lineage,
-        members=members or None,
-        whole_brief=wb_def or None,
-        dependencies=dependencies or None,
         raw_review=raw_review,
         actor="brief_records.py reconstruct",
         reason=f"Reconstructed durable record from {'git ' + at_git_rev if at_git_rev else 'repository and queue history'}",
@@ -926,8 +740,6 @@ def reconstruct(
             "brief": "generated-handoff",
             "notes": "setup-handoff",
             "review-notes-mirrored": "review-notes",
-            "family-settings": "child-policy-change",
-            "family-parked": "round-policy-change",
             "delegate": "round-policy-change",
             "delegate-withdrawn": "round-policy-change",
             "start": "result-recorded",
@@ -1019,7 +831,7 @@ def reconstruct(
 # ---------------------------------------------------------------------------
 
 def record_launch_on_file(root: Path, entry: dict, phase: str, run_name: str, ran: dict, out: dict, *,
-                          handed: dict | None = None, forked: dict | None = None, at: str | None = None) -> bool:
+                          handed: dict | None = None, at: str | None = None) -> bool:
     """Append a runtime binding + run start record directly into an admitted durable brief file."""
     copy_rel = entry.get("copy")
     if not copy_rel:
@@ -1044,8 +856,6 @@ def record_launch_on_file(root: Path, entry: dict, phase: str, run_name: str, ra
     session_id = out.get("session") or wdata.get("session")
     folder = Path(wdata["folder"]) if wdata.get("folder") else None
     binding_info = _session_binding_info(root, folder, client, session_id)
-    if forked and isinstance(binding_info, dict):
-        binding_info["forkOf"] = forked
     closed = False
     if _attempt_kind(entry, phase, run_name, attempt) == "restart":
         # The run this one replaces never lands, and a landing is what closes a row. Until 2026-12-21 a restarted
@@ -1293,7 +1103,6 @@ def parser(sub) -> None:
     rb.add_argument("file", type=Path)
     rb.add_argument("--session")
     rb.add_argument("--review-session")
-    rb.add_argument("--generate-session")
     rb.add_argument("--workspace")
     rb.add_argument("--client")
     rb.add_argument("--model")
@@ -1347,12 +1156,11 @@ def _format_inspect_text(doc: dict) -> str:
         f"format:           {h['format']} ({h['recordKind']})",
         f"revision:         {h['revision']} (predecessor: {h.get('predecessor') or 'none'})",
         f"definitionSha256: {h['definitionSha256']}",
-        f"family:           {(ident.get('family') or {}).get('key') or 'none'}",
         f"lineage:          {(ident.get('lineage') or {}).get('kind')}",
         f"workspace:        {ex.get('workspace')} · memory: {ex.get('memory')} · cycles: {ex.get('cycles')} · holdAfter: {ex.get('holdAfter')}",
         f"earlySetup:       {ex.get('earlySetup', 'no')}",
     ]
-    for pname in ("generate", "setup", "domain", "review"):
+    for pname in ("setup", "domain", "review"):
         pdoc = phases[pname]
         if pdoc.get("enabled"):
             lines.append(f"  {pname:8s}  {pdoc.get('client')} / {pdoc.get('model')} ({pdoc.get('effort')}) · session={pdoc.get('session')}")
@@ -1562,7 +1370,6 @@ def execute(root: Path, args: argparse.Namespace) -> dict:
         for attr, key in (
             ("session", "session"),
             ("review_session", "reviewSession"),
-            ("generate_session", "generateSession"),
             ("workspace", "workspace"),
             ("client", "client"),
             ("model", "model"),

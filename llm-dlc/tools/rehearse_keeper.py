@@ -31,7 +31,7 @@ job = "20261215-000000-resolve-fixture"
 spec = "verification/jobs/" + job + ".json"
 operation = "verification/readiness/" + key + ".json"
 receipt = "verification/results/" + job + "/result.json"
-owner = {"proof-producer": ["prep"], "proof-generation": ["2"]}
+owner = {"proof-producer": ["prep"]}
 line = "refs/itl/writer/v1/line"
 
 def record(action):

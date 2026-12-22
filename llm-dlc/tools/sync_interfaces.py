@@ -246,7 +246,6 @@ class Operations:
     checked_files: Callable
     journal_update: Callable
     adopt_logs: Callable
-    adopt_outside_view: Callable
     beside: Callable
     check_global_files: Callable
     check_sessions: Callable

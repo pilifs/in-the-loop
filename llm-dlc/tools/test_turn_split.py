@@ -56,7 +56,7 @@ class WhatACallIs(unittest.TestCase):
             "python3 lib/tools/test_costs.py run --changed": "tests",
             "env -u CODEX_THREAD_ID python3 lib/tools/test_costs.py run --changed": "tests",
             "cd llm-dlc/tools && python3 test_brief_queue.py": "tests",
-            "python3 -m unittest test_proof_line": "tests",
+            "python3 -m unittest test_landing": "tests",
             "cargo +nightly test -p lib": "tests",
             "python3 examples/tools/validate_example.py 290 --replay": "tests",
             "python3 jobs/pipeline.py wait --batch b --timeout 55 --json": "jobs",
@@ -230,44 +230,6 @@ class AfterTheFactFromALog(unittest.TestCase):
         only_the_wait = tool_time.turn_split(self.log(), "2026-12-04T10:11:30Z", "2026-12-04T10:13:30Z")
         self.assertEqual((only_the_wait["testsSeconds"], only_the_wait["jobWaitSeconds"]), (0.0, 100.0))
         self.assertIsNone(tool_time.turn_split(self.log(), "2026-12-04T11:00:00Z", "2026-12-04T11:10:00Z"))   # no call there: not measured
-
-
-class APhaseThatCostTooMuch(unittest.TestCase):
-    def batch(self, *cents, stage="domain", batch="b1"):
-        return [{"case": f"case-{i}", "batch": batch, "stage": stage, "run": f"run-{stage}-{i}", "cents": c, "open": False}
-                for i, c in enumerate(cents)]
-
-    def test_more_than_twice_the_median_of_the_batchs_other_completed_phases_is_flagged(self):
-        # jsoup #2615's domain phase against the batch's four other completed ones (median $14.06), with made-up neighbours.
-        phases = self.batch(4514, 1100, 1300, 1512, 2000)
-        flagged = costs.costly_phases(phases)
-        self.assertEqual([(f["case"], f["ratio"], f["medianCents"], f["others"]) for f in flagged], [("case-0", 3.2, 1406.0, 4)])
-        self.assertEqual(flagged[0]["said"], "case-0: its domain phase has cost $45.14, 3.2 times the $14.06 median of its batch's 4 other "
-                                             "completed domain phases")
-        self.assertEqual(costs.costly_phases(self.batch(2800, 1100, 1300, 1512, 2000)), [])     # 2.0 times and under: not flagged
-
-    def test_a_phase_is_held_against_its_own_stage_and_its_own_batch_alone(self):
-        phases = self.batch(4514, 1100, 1300, 1512) + self.batch(500, 520, 480, stage="setup") + self.batch(9000, batch="b2")
-        self.assertEqual([f["case"] for f in costs.costly_phases(phases)], ["case-0"])
-        self.assertEqual(costs.costly_phases(phases)[0]["stage"], "domain")
-        # Phases whose batch is not known are not one batch: none of them is anyone's median.
-        self.assertEqual(costs.costly_phases(self.batch(4514, 1100, 1300, 1512, batch=None)), [])
-
-    def test_with_fewer_than_three_other_completed_phases_nothing_is_flagged(self):
-        self.assertEqual(costs.costly_phases(self.batch(9000, 1000, 1100)), [])                 # two others: no median worth the name
-        self.assertEqual(len(costs.costly_phases(self.batch(9000, 1000, 1100, 1200))), 1)       # three: there is one
-
-    def test_a_phase_still_running_is_flagged_on_what_it_has_cost_so_far_and_is_nobodys_median(self):
-        phases = self.batch(1000, 1100, 1200)
-        phases.append({"case": "running", "batch": "b1", "stage": "domain", "run": "r", "cents": 5000, "open": True})
-        phases.append({"case": "silent", "batch": "b1", "stage": "domain", "run": "s", "cents": None, "open": True})   # nothing reported yet
-        flagged = costs.costly_phases(phases)
-        self.assertEqual([(f["case"], f["open"]) for f in flagged], [("running", True)])
-        self.assertIn("has cost $50.00 so far, 4.5 times the $11.00 median", flagged[0]["said"])
-        # An open phase's cost so far is not a completed phase's: it moves no one else's median. With it counted, the
-        # completed $23.00 phase would have three others (1000, 1100, 5000: median $11.00) and be flagged at 2.1 times;
-        # it has two, which is no median, and only the running phase is flagged.
-        self.assertEqual([f["case"] for f in costs.costly_phases(self.batch(2300, 1000, 1100) + phases[3:4])], ["running"])
 
 
 class TheDisplayMeasuresATurn(unittest.TestCase):

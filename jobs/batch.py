@@ -51,8 +51,8 @@ if TYPE_CHECKING:
 if str(Path(__file__).resolve().parent) not in sys.path:
     sys.path.append(str(Path(__file__).resolve().parent))
 import assembly_records
-import family_gate
 import immutable
+import setup_permits
 
 MANIFEST_SCHEMA = "itl-job-batch/v1"
 MAP_SCHEMA = "itl-job-batch-map/v1"
@@ -135,11 +135,13 @@ def fill(value, variables: dict, where: str, problems: list[str]):
 
 def work_identity(job: dict) -> str:
     work = {k: job[k] for k in WORK_KEYS if k in job}
-    if family_gate.tagged(job):
-        permit = family_gate.owner(job)
+    if setup_permits.tagged(job):
+        permit = setup_permits.owner(job)
         if not permit:
-            raise Problem(["an early setup job needs one valid family, producer and generation"])
-        work["earlySetup"] = permit
+            raise Problem(["an early setup job needs one valid producer and generation"])
+        # A job written before 2026-12-22 also names its brief's family, and its registered identity includes it.
+        family = job["labels"].get("proof-family")
+        work["earlySetup"] = {**permit, **({"family": family[0]} if family else {})}
     if scope := assembly_records.identity(job):
         work["assembly"] = scope
     return hashlib.sha256(json.dumps(work, sort_keys=True).encode()).hexdigest()
@@ -164,8 +166,6 @@ def expand(manifest: dict, p) -> list[dict]:
     batch = manifest.get("batch")
     if not isinstance(batch, str) or not NAME.match(batch):
         problems.append(f"batch {batch!r} is not a name of lower-case letters, digits and hyphens")
-    elif (scope := assembly_records.worker(p.ROOT)) and (bad := assembly_records.allowed_batch_name(p.ROOT, scope, batch)):
-        problems.append(bad)
     created = manifest.get("created")
     if not isinstance(created, str) or not re.fullmatch(r"\d{8}-\d{6}", stamp(created)):
         problems.append("no `created` time (such as 2026-11-28T09:00:00+00:00): the jobs' ids begin with it, and it is "
@@ -225,8 +225,6 @@ def expand(manifest: dict, p) -> list[dict]:
                 needs.append(need)
         if needs or "needs" in job:
             job["needs"] = needs
-        if scope := assembly_records.worker(p.ROOT):
-            assembly_records.attach(job, scope)
         work = work_identity(job)
         if parent and (not job.get("projectWork") or job.get("labels", {}).get("proof-producer", [parent]) != [parent]):
             problems.append(f"row {row}: job does not belong to the registered project parent")
@@ -351,7 +349,7 @@ def submit(manifest: dict, p, dry_run: bool = False, *, observation: Observation
         observation = None
     root = p.ROOT
     try:
-        manifest = family_gate.bind_manifest(manifest)
+        manifest = setup_permits.bind_manifest(manifest)
     except (KeyError, ValueError, TypeError, AttributeError) as exc:
         raise Problem([f"invalid setup manifest: {exc}"]) from None
     jobs = expand(manifest, p)          # the whole batch, before anything is written
@@ -419,9 +417,8 @@ def submit(manifest: dict, p, dry_run: bool = False, *, observation: Observation
                         p.write_json(path, p.ordered({"$schema": p.schema_ref(path, "job.schema.json", True), **job}))
                     resolved({"row": row, "job": job["id"], "did": "written"}, "repair", path)
                     continue
-                missing = not current and assembly_records.identity(job)
-                if missing or (current and work_identity(json.loads(current.read_bytes())) != work):
-                    raise Problem([f"row {row}: its current job {had['current']} is missing or its immutable work has changed"])
+                if current and work_identity(json.loads(current.read_bytes())) != work:
+                    raise Problem([f"row {row}: the immutable work of its current job {had['current']} has changed"])
                 resolved({"row": row, "job": had["current"], "did": "there"},
                          "reuse" if current else "map-only", current)
                 continue
@@ -480,8 +477,6 @@ def submit(manifest: dict, p, dry_run: bool = False, *, observation: Observation
 
 def check_retry(root: Path, old: dict, job: dict):
     """A retry may re-estimate work, never change the definition behind a row."""
-    if scope := assembly_records.worker(root):
-        assembly_records.attach(job, scope)
     of = old["batch"]
     if not NAME.fullmatch(of["id"]) or old["id"] != job["supersedes"]:
         raise Problem(["invalid batch or job identity"])

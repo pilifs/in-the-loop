@@ -10,36 +10,49 @@
   "additionalProperties": false,
   "properties": {
     "earlySetup": {
-      "type": "object", "additionalProperties": false,
+      "type": "object",
+      "additionalProperties": false,
       "properties": {
-        "maxEarlySetups": {"type": "integer"},
-        "maxPreparedAhead": {"type": "integer"},
-        "paused": {"type": "boolean"},
+        "maxEarlySetups": {
+          "type": "integer"
+        },
+        "maxPreparedAhead": {
+          "type": "integer"
+        },
+        "paused": {
+          "type": "boolean"
+        },
         "whileHeld": {
-          "type": "object", "additionalProperties": false,
-          "required": ["name", "generation", "input", "boundary", "family"],
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "generation",
+            "input",
+            "boundary"
+          ],
           "properties": {
-            "name": {"type":"string"}, "generation": {"type":"string"},
-            "input": {"type":"string"}, "boundary": {"type":"string"}, "family": {"type":"string"}
+            "name": {
+              "type": "string"
+            },
+            "generation": {
+              "type": "string"
+            },
+            "input": {
+              "type": "string"
+            },
+            "boundary": {
+              "type": "string"
+            }
           }
         }
       }
-    },
-    "batchPreparation": {"type": "object"},
-    "assembly": {
-      "type": "object"
-    },
-    "assemblyLedger": {
-      "type": "object"
     },
     "deadLetter": {
       "type": "array",
       "items": {
         "$ref": "#/$defs/entry"
       }
-    },
-    "deadLetterChecked": {
-      "type": "integer"
     },
     "defaults": {
       "type": "object"
@@ -49,9 +62,6 @@
       "items": {
         "$ref": "#/$defs/entry"
       }
-    },
-    "families": {
-      "type": "object"
     },
     "hold": {
       "type": "object",
@@ -88,9 +98,6 @@
         "integer",
         "object"
       ]
-    },
-    "proving": {
-      "type": "object"
     },
     "sessionHistory": {
       "type": "object",
@@ -131,36 +138,6 @@
                   "string",
                   "null"
                 ]
-              }
-            }
-          }
-        },
-        "generate": {
-          "type": "object",
-          "additionalProperties": {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "legacy": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "last": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "clients": {
-                "type": "object",
-                "additionalProperties": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                }
               }
             }
           }
@@ -210,45 +187,53 @@
         "added": {
           "type": "string"
         },
-        "agent": {
-          "type": "object"
-        },
         "asIs": {
-          "type": "object"
+          "type": "object",
+          "deprecated": true
         },
         "attention": {
-          "type": "object"
+          "type": "object",
+          "deprecated": true
         },
         "auto": {
           "type": "array"
         },
         "awaiting": {
-          "type": "object"
+          "type": "object",
+          "deprecated": true
         },
         "beside": {
-          "type": "string"
+          "type": "string",
+          "deprecated": true
         },
         "blockedBefore": {
-          "type": "object"
+          "type": "object",
+          "deprecated": true
         },
         "brief": {
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "deprecated": true
         },
         "briefSha256": {
-          "type": "string"
+          "type": "string",
+          "deprecated": true
         },
         "budgetStop": {
-          "type": "object"
+          "type": "object",
+          "deprecated": true
         },
         "ownedCases": {
           "type": "array",
-          "items": {"type": "string"}
+          "items": {
+            "type": "string"
+          }
         },
         "caseRules": {
-          "type": "object"
+          "type": "object",
+          "deprecated": true
         },
         "checkpoint": {
           "type": [
@@ -260,18 +245,37 @@
           "type": "object"
         },
         "continued": {
-          "type": "array"
+          "type": "array",
+          "deprecated": true
         },
-        "intake": {"type": "object"},
+        "intake": {
+          "type": "object"
+        },
         "approvedBrief": {
           "type": "object",
-          "required": ["digest", "copy", "generation"],
+          "required": [
+            "digest",
+            "copy",
+            "generation"
+          ],
           "properties": {
-            "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
-            "copy": {"type": "string"},
-            "definitionSha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
-            "briefId": {"type": "string"},
-            "revision": {"type": "integer"}
+            "digest": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "copy": {
+              "type": "string"
+            },
+            "definitionSha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "briefId": {
+              "type": "string"
+            },
+            "revision": {
+              "type": "integer"
+            }
           }
         },
         "durableBrief": {
@@ -285,28 +289,78 @@
           "properties": {
             "archive": {
               "type": "object",
-              "required": ["at", "by", "reason", "outcome"],
+              "required": [
+                "at",
+                "by",
+                "reason",
+                "outcome"
+              ],
               "properties": {
-                "at": {"type": "string"},
-                "by": {"type": "string"},
-                "reason": {"type": "string"},
-                "outcome": {"enum": ["recovered", "superseded", "policy-held", "successor-planned"]}
+                "at": {
+                  "type": "string"
+                },
+                "by": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                },
+                "outcome": {
+                  "enum": [
+                    "recovered",
+                    "superseded",
+                    "policy-held",
+                    "successor-planned"
+                  ]
+                }
               }
             }
           }
         },
         "disposition": {
-          "type": "string"
+          "type": "string",
+          "deprecated": true
         },
         "preparation": {
-          "type": "object", "required": ["state", "run", "workspace", "generation", "family", "input"],
+          "type": "object",
+          "required": [
+            "state",
+            "run",
+            "workspace",
+            "generation",
+            "input"
+          ],
           "properties": {
-            "state": {"enum": ["reserved", "running", "stopped", "waiting", "ready", "consumed", "stale", "cancelled", "blocked"]},
-            "run": {"type": "string"}, "workspace": {"type": "string"}, "generation": {"type": "string"},
-            "family": {"type": "string"}, "input": {"type": "string"}, "prior": {"type": "array"}
+            "state": {
+              "enum": [
+                "reserved",
+                "running",
+                "stopped",
+                "waiting",
+                "ready",
+                "consumed",
+                "stale",
+                "cancelled",
+                "blocked"
+              ]
+            },
+            "run": {
+              "type": "string"
+            },
+            "workspace": {
+              "type": "string"
+            },
+            "generation": {
+              "type": "string"
+            },
+            "input": {
+              "type": "string"
+            },
+            "prior": {
+              "type": "array"
+            }
           }
         },
-        "wholeBrief": {"type": "object"},
         "done": {
           "type": "array",
           "items": {
@@ -315,19 +369,23 @@
           "uniqueItems": true
         },
         "earlierWork": {
-          "type": "object"
+          "type": "object",
+          "deprecated": true
         },
         "ended": {
           "type": "string"
         },
         "family": {
-          "type": "object"
+          "type": "object",
+          "deprecated": true
         },
         "finished": {
-          "type": "array"
+          "type": "array",
+          "deprecated": true
         },
         "generatedBy": {
-          "type": "string"
+          "type": "string",
+          "deprecated": true
         },
         "generation": {
           "type": "string"
@@ -336,10 +394,12 @@
           "type": [
             "object",
             "string"
-          ]
+          ],
+          "deprecated": true
         },
         "generatorRun": {
-          "type": "object"
+          "type": "object",
+          "deprecated": true
         },
         "handover": {
           "type": "object"
@@ -348,26 +408,66 @@
           "type": "array"
         },
         "jobCheckpoint": {
-          "type": "object"
+          "type": "object",
+          "deprecated": true
         },
         "jobObservations": {
           "type": "array",
           "items": {
             "type": "object",
-            "required": ["job", "reason", "level", "source", "observedAt"],
+            "required": [
+              "job",
+              "reason",
+              "level",
+              "source",
+              "observedAt"
+            ],
             "properties": {
-              "job": {"type": "string"},
-              "reason": {"type": "string"},
-              "level": {"enum": ["action", "cleared", "info", "wait"]},
-              "source": {"type": "string"},
-              "observedAt": {"type": ["string", "null"]},
-              "commit": {"type": ["string", "null"]},
-              "successor": {"type": "string"},
-              "hook": {"type": "string"},
-              "occurrence": {"type": ["string", "null"]}
+              "job": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "level": {
+                "enum": [
+                  "action",
+                  "cleared",
+                  "info",
+                  "wait"
+                ]
+              },
+              "source": {
+                "type": "string"
+              },
+              "observedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "commit": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "successor": {
+                "type": "string"
+              },
+              "hook": {
+                "type": "string"
+              },
+              "occurrence": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
             },
             "additionalProperties": false
-          }
+          },
+          "deprecated": true
         },
         "kind": {
           "type": "string"
@@ -379,46 +479,57 @@
           "type": "array"
         },
         "lastRound": {
-          "type": "object"
+          "type": "object",
+          "deprecated": true
         },
         "member": {
-          "type": "object"
+          "type": "object",
+          "deprecated": true
         },
         "name": {
           "type": "string"
         },
         "owed": {
-          "type": "object"
+          "type": "object",
+          "deprecated": true
         },
         "ownerReadyLeg": {
-          "type": "integer"
+          "type": "integer",
+          "deprecated": true
         },
         "parked": {
           "type": "object"
         },
         "phases": {
-          "type": "array"
+          "type": "array",
+          "deprecated": true
         },
         "problem": {
           "type": "string"
         },
         "profile": {
-          "type": "array"
+          "type": "array",
+          "deprecated": true
         },
         "project": {
-          "type": "string"
+          "type": "string",
+          "deprecated": true
         },
         "projectFiles": {
-          "type": "array"
+          "type": "array",
+          "deprecated": true
         },
         "pullRequests": {
-          "type": "array"
+          "type": "array",
+          "deprecated": true
         },
         "queued": {
-          "type": "string"
+          "type": "string",
+          "deprecated": true
         },
         "queuedAt": {
-          "type": "string"
+          "type": "string",
+          "deprecated": true
         },
         "ranWith": {
           "type": "object"
@@ -428,25 +539,32 @@
             "integer",
             "number",
             "string"
-          ]
+          ],
+          "deprecated": true
         },
         "reassessedBy": {
-          "type": "array"
+          "type": "array",
+          "deprecated": true
         },
         "reassessmentOf": {
-          "type": "string"
+          "type": "string",
+          "deprecated": true
         },
         "recoveredGeneration": {
-          "type": "string"
+          "type": "string",
+          "deprecated": true
         },
         "reported": {
-          "type": "object"
+          "type": "object",
+          "deprecated": true
         },
         "resumeReady": {
-          "type": "string"
+          "type": "string",
+          "deprecated": true
         },
         "retries": {
-          "type": "integer"
+          "type": "integer",
+          "deprecated": true
         },
         "reviewHandover": {
           "type": "object"
@@ -458,13 +576,16 @@
           "type": "object"
         },
         "rounds": {
-          "type": "object"
+          "type": "object",
+          "deprecated": true
         },
         "routingFile": {
-          "type": "string"
+          "type": "string",
+          "deprecated": true
         },
         "routingSha256": {
-          "type": "string"
+          "type": "string",
+          "deprecated": true
         },
         "runs": {
           "type": "object",
@@ -491,7 +612,8 @@
           "type": "object"
         },
         "scopeHeld": {
-          "type": "object"
+          "type": "object",
+          "deprecated": true
         },
         "settings": {
           "type": "object"
@@ -503,10 +625,12 @@
           "type": "string"
         },
         "staged": {
-          "type": "object"
+          "type": "object",
+          "deprecated": true
         },
         "startFailures": {
-          "type": "object"
+          "type": "object",
+          "deprecated": true
         },
         "state": {
           "type": "string",
@@ -517,42 +641,50 @@
             "domain",
             "review",
             "final",
-            "awaiting",
             "done",
             "removed"
           ]
         },
         "submission": {
-          "type": "object"
+          "type": "object",
+          "deprecated": true
         },
         "submissionNote": {
-          "type": "string"
+          "type": "string",
+          "deprecated": true
         },
         "supersededBy": {
-          "type": "string"
+          "type": "string",
+          "deprecated": true
         },
         "texts": {
           "type": "object"
         },
         "toolRevision": {
-          "type": "string"
+          "type": "string",
+          "deprecated": true
         },
         "unblocks": {
-          "type": "array"
+          "type": "array",
+          "deprecated": true
         },
         "view": {
-          "type": "object"
+          "type": "object",
+          "deprecated": true
         },
         "waiting": {
-          "type": "object"
+          "type": "object",
+          "deprecated": true
         },
         "warnings": {
           "type": "array"
         },
         "work": {
-          "type": "object"
+          "type": "object",
+          "deprecated": true
         }
-      }
+      },
+      "description": "A field marked deprecated stands on finished and archived entries only. No live entry has one."
     }
   }
 }

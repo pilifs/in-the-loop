@@ -10,8 +10,8 @@ from unittest import mock
 
 import brief_queue
 import commit_writer
-import families
 import landing
+import queue_order
 import queue_state
 import run_common
 import single_run
@@ -76,7 +76,7 @@ class Gates(unittest.TestCase):
         state = {"entries": [entry]}
         calls = []
 
-        def advance():
+        def advance(_):
             if "domain-land" not in entry["done"]:
                 calls.append("land")
                 entry["done"].append("domain-land")
@@ -89,29 +89,15 @@ class Gates(unittest.TestCase):
         with (mock.patch.object(queue_state, "read", return_value=state),
               mock.patch.object(brief_queue, "run_state", return_value="stopped"),
               mock.patch.object(brief_queue, "commit_log") as journal):
-            self.assertEqual(brief_queue.finished_entry(f.root, state, [entry], "product"), "product")
-            one = writer_runs.finish(f.authority, f.root, True, None, advance)
+            one = writer_runs.finish(f.authority, f.root, True, advance)
             self.assertEqual(one["failedAt"], "checkpoint")
-            two = writer_runs.finish(f.authority, f.root, "product", None, advance)
+            two = writer_runs.finish(f.authority, f.root, "product", advance)
             self.assertEqual(two["logNotCommitted"], "stale")
-            three = writer_runs.finish(f.authority, f.root, True, None, self.fail)
+            three = writer_runs.finish(f.authority, f.root, True, self.fail)
             self.assertEqual(three["receipt"]["run"], "fixer")
-            self.assertEqual(writer_runs.finish(f.authority, f.root, "fixer", None, self.fail), three)
+            self.assertEqual(writer_runs.finish(f.authority, f.root, "fixer", self.fail), three)
             journal.assert_called_once()
             self.assertEqual(calls, ["land", "checkpoint", "cleanup"])
-            whole = {"name": "whole", "wholeBrief": True, "state": "domain", "runs": {"domain": "whole-run"},
-                     "generation": 1, "done": ["domain-start"]}
-            state["entries"].append(whole)
-
-            def finish_whole():
-                whole["state"] = "done"
-                return {"done": ["whole"], "logNotCommitted": "stale"}
-
-            first_whole = writer_runs.finish(f.authority, f.root, "whole-run", None, finish_whole)
-            self.assertEqual(first_whole["logNotCommitted"], "stale")
-            done_whole = writer_runs.finish(f.authority, f.root, True, None, self.fail)
-            self.assertEqual(done_whole["receipt"]["run"], "whole-run")
-            self.assertEqual(journal.call_count, 2)
 
     @cost("tool")
     def test_exact_review_head_lands_once_and_clears_only_the_workspace_obstruction(self):
@@ -129,17 +115,14 @@ class Gates(unittest.TestCase):
         maintenance_replay.reviewed_landing(self, self.f, [doc["raw"] for doc in (base, launch, reviewed, expected)])
 
     @cost("tool")
-    def test_parked_empty_interruption_yields_to_a_previously_blocked_start(self):
+    def test_an_interrupted_domain_gives_up_its_turn_only_with_nothing_of_it_left(self):
         f = self.f
         folder = f.root.parent / "shared"
         f.jj("workspace", "add", "--name", "shared", "-r", f.base, str(folder))
         run = single_run.Run(f.root, "domain")
         active = {"name": "later", "state": "domain", "done": ["domain-start"], "runs": {"domain": run.name}}
-        waiting = {**queue_state.new_entry("first"), "problem": "domain-start: " + landing.unlanded_workspace("shared")}
-        data = {"entries": [waiting, active], "families": {"active": "later"},
+        data = {"entries": [queue_state.new_entry("first"), active],
                 "defaults": {"setup": "none", "review": "none", "workspace": "shared"}}
-        families.park(data, "later", {"landed": "first"}, by="watcher", at="now")
-        families.ask_next(data, "first")
         payload = {"run": run.name, "leg": "1", "phase": "domain", "entry": "later",
                    "memberGeneration": 0, "parent": f.base}
         with f.authority.ledger() as ledger:
@@ -149,38 +132,34 @@ class Gates(unittest.TestCase):
                    launchIntent="intent", memberGeneration=0, legs=[{}], stopAsked={"now": True, "leg": 1},
                    loop={"ended": "now", "status": 130, "launchIntent": "intent"})
 
-        def select():
-            return families.select(f.root, data, brief_queue, now="now")
+        def mark():
+            return brief_queue.parkable(f.root, active)
 
-        self.assertIsNone(select())  # no terminal receipt
+        self.assertIsNone(mark())  # no terminal receipt
         with mock.patch.object(writer_runs, "release_host_budget"):
             writer_runs.ended(f.authority, run, "intent", 130)
         self.assertFalse(writer_runs.confirmed_stop(f.authority, run, {**active, "generation": 1}))
         with mock.patch.object(writer_runs, "_live_controller_pid", return_value=1234):
-            self.assertIsNone(select())
+            self.assertIsNone(mark())
         with mock.patch.object(writer_runs, "_loop_lock_held", return_value=True):
-            self.assertIsNone(select())
+            self.assertIsNone(mark())
         (folder / "lib/a.txt").write_text("unfinished")
-        self.assertIsNone(select())
+        self.assertIsNone(mark())
         (folder / "lib/a.txt").write_text("one\n")
         with mock.patch.object(landing, "merged_in", return_value=False):
-            self.assertIsNone(select())
-            self.assertEqual(families.stand(f.root, data, waiting, brief_queue), "person")
-        self.assertEqual(families.stand(f.root, data, waiting, brief_queue), "startable")
-        other = {**waiting, "problem": "domain-start: invalid settings"}
-        self.assertEqual(families.stand(f.root, data, other, brief_queue), "person")
-        self.assertEqual(select()["to"], "first")
-        self.assertEqual(brief_queue.lane(data), [waiting])
+            self.assertIsNone(mark())
+        self.assertEqual(queue_order.current(data)["name"], "later", "it began, so it keeps its turn until it is moved back")
+        active["parked"] = mark()
+        self.assertEqual(queue_order.current(data)["name"], "first")
         self.assertEqual(active["done"], ["domain-start"])
-        self.assertIn("parked", writer_runs._parked_restart(data, active, run, "domain"))
-        families.unpark(data, "later")
-        self.assertIn("parked", writer_runs._parked_restart(data, active, run, "domain"))
-        data["families"]["active"] = "later"
-        self.assertIsNone(writer_runs._parked_restart(data, active, run, "domain"))
-        self.assertEqual(families.stand(f.root, data, active, brief_queue), "landing")
+        self.assertIn("waits behind first", writer_runs._out_of_turn(data, active, run, "domain"))
+        data["entries"][0]["state"] = "done"
+        self.assertIsNone(writer_runs._out_of_turn(data, active, run, "domain"))
+        self.assertEqual(brief_queue.taken_up(f.root, data), "domain", "the mark stays until the run is continued")
+        self.assertIn("parked", active)
 
     @cost("tool")
-    def test_unused_reviewed_domain_can_yield_after_another_tenant_advanced_the_line(self):
+    def test_an_unused_reviewed_domain_gives_up_its_workspace_after_another_brief_advanced_the_line(self):
         from types import SimpleNamespace
         import writer_workspace
 
@@ -193,9 +172,8 @@ class Gates(unittest.TestCase):
         f.jj("new", later)
         f.jj("workspace", "add", "--name", "shared", "-r", later, str(folder))
         entry = {"name": "paused", "state": "domain", "done": ["domain-start"], "runs": {"domain": run.name}}
-        data = {"entries": [entry, queue_state.new_entry("next")], "families": {"active": "paused"},
+        data = {"entries": [queue_state.new_entry("next"), entry],
                 "defaults": {"setup": "none", "workspace": "shared", "review": "auto"}}
-        families.park(data, "paused", {"landed": "next"}, by="watcher", at="now")
         queue = {"entry": "paused", "phase": "domain", "watcherLanding": True}
         payload = {**queue, "run": run.name, "leg": "1", "memberGeneration": 0, "parent": f.base}
         with f.authority.ledger() as ledger:
@@ -207,20 +185,19 @@ class Gates(unittest.TestCase):
         with mock.patch.object(writer_runs, "release_host_budget"):
             writer_runs.ended(f.authority, run, "intent", 130)
         with mock.patch.object(brief_queue, "review_launch_state", return_value="launching"):
-            self.assertIsNone(families.select(f.root, data, brief_queue, now="now"))
+            self.assertIsNone(brief_queue.parkable(f.root, entry))
         # A private commit by this session still counts after another checkout took its place.
         pin = commit_writer.PREFIX + "prepared/fixture"
         f.authority.call("update-ref", pin, private)
-        self.assertIsNone(families.select(f.root, data, brief_queue, now="now"))
+        self.assertIsNone(brief_queue.parkable(f.root, entry))
         f.authority.call("update-ref", "-d", pin, private)
         with mock.patch.object(queue_state, "read", return_value=data):
             self.assertEqual(writer_workspace.review_owner(f.root, "shared")["domain"], run.name)
-            self.assertEqual(families.select(f.root, data, brief_queue, now="now")["to"], "next")
+            entry["parked"] = brief_queue.parkable(f.root, entry)
             self.assertIsNone(writer_workspace.review_owner(f.root, "shared"))
             self.assertEqual(entry["done"], ["domain-start"])
-            families.unpark(data, "paused")
-            data["families"]["active"] = "paused"
-            self.assertEqual(brief_queue.step(f.root, data, entry, {}, "review-start", True)["stopped"], run.name)
+            data["entries"][0]["state"] = "done"
+            self.assertEqual(brief_queue.taken_up(f.root, data), run.name)
             self.assertEqual(writer_workspace.review_owner(f.root, "shared")["domain"], run.name)
             ticket = writer_runs.register(f.authority, sync.services(), run, SimpleNamespace())
             self.assertEqual(ticket["payload"]["parent"], later)
@@ -260,7 +237,7 @@ class Gates(unittest.TestCase):
             self.assertEqual(ledger.command("intent")["answer"]["id"], run.read()["endedLegReceipt"])
 
     @cost("tool")
-    def test_handover_finishes_only_its_selected_leg_and_next_round_has_its_own_receipt(self):
+    def test_handover_finishes_only_its_selected_leg_and_a_later_leg_has_its_own_receipt(self):
         f = self.f
         entry = {"name": "product", "state": "domain", "runs": {"domain": "worker"},
                  "generation": 1, "done": ["domain-start"]}
@@ -276,20 +253,20 @@ class Gates(unittest.TestCase):
             entry["done"].append("domain-land")
             raise InterruptedError
 
-        def advance():
-            entry["state"] = "awaiting"
-            return {"awaiting": "round"}
+        def advance(_):
+            entry.update(state="done", done=["domain-start", "domain-land", "checkpoint", "cleanup"])
+            return {"done": ["product"]}
 
         with mock.patch.object(queue_state, "read", return_value=state):
             select("first")
             with self.assertRaises(InterruptedError):
-                writer_runs.finish(f.authority, f.root, "product", None, interrupted, bind=True)
-            first = writer_runs.finish(f.authority, f.root, False, None, advance, carry=carried)
+                writer_runs.finish(f.authority, f.root, "product", interrupted)
+            first = writer_runs.finish(f.authority, f.root, False, advance, carry=carried)
             entry.update(state="domain", done=["domain-start"])
             select("second")
             with self.assertRaisesRegex(run_common.Problem, "handover"):
-                writer_runs.finish(f.authority, f.root, False, None, self.fail, carry=carried)
-            second = writer_runs.finish(f.authority, f.root, "worker", None, advance)
+                writer_runs.finish(f.authority, f.root, False, self.fail, carry=carried)
+            second = writer_runs.finish(f.authority, f.root, "worker", advance)
             self.assertNotEqual(first["receipt"]["id"], second["receipt"]["id"])
 
     @cost("tool")

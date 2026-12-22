@@ -63,7 +63,6 @@ def run(services: Services, args: list[str]) -> int:
                 print("jj describe failed", file=sys.stderr)
                 return 1
             redact = services.operations.cmd_sync([], render=False)  # the manifest alone: the rest is rendered when it is published
-            services.operations.adopt_outside_view()
             at = services.repo.jj_commits("@")[0]
             services.operations.note_commit_made(at["change_id"], services.state.running_session())
             if services.repo.jj("new").returncode:

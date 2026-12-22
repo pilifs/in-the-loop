@@ -1,0 +1,406 @@
+#!/usr/bin/env python3
+"""Whose turn it is on the brief queue (queue_order.py), and the commands that change it: `move`, `hold NAME`,
+`release`, `archive`, `remove`. The queue files are made up, a commit is recorded and not made, and no run starts.
+One test replays the queue's recorded log.
+Run: python3 llm-dlc/tools/test_queue_order.py"""
+from __future__ import annotations
+
+import contextlib
+import io
+import itertools
+import json
+import os
+import tempfile
+import threading
+import time
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest import mock
+
+import brief_queue as queue
+import dead_letter
+import queue_lock
+import queue_order
+
+
+def brief(name, state="queued", **fields):
+    return {"name": name, "state": state, "source": f"{name}.md", "done": [], "runs": {}, "settings": {}, **fields}
+
+
+SET_UP = dict(state="setup", done=["setup-start", "setup-land", "notes"], runs={"setup": "first-setup"})
+
+
+class Turns(unittest.TestCase):
+    def test_a_brief_that_began_keeps_its_turn_until_it_is_done_moved_back_or_set_aside(self):
+        began, second, third = brief("first", **SET_UP), brief("second"), brief("third")
+        named = lambda *rows: {"entries": list(rows)}
+        self.assertIsNone(queue_order.current(named(brief("old", "done"), brief("gone", "removed"))))
+        self.assertIs(queue_order.current(named(second, third)), second)
+        ahead = named(second, began, third)
+        self.assertIs(queue_order.current(ahead), began, "a brief put before the one at work waits for it")
+        self.assertEqual([e["name"] for e in queue_order.before(ahead, third)], ["first", "second"])
+        self.assertEqual((queue_order.before(ahead, began), queue_order.waits(ahead, began)), ([], None))
+        began["parked"] = {"at": "then", "by": "a test"}
+        self.assertIs(queue_order.current(ahead), second, "moved back: its place decides, as for one that has not begun")
+        self.assertIn("first was moved back in the queue and waits behind second", queue_order.waits(ahead, began))
+        second["state"] = "done"
+        self.assertIs(queue_order.current(ahead), began)
+        self.assertIsNone(queue_order.waits(ahead, began), "it has the turn again")
+
+    def test_an_interrupted_run_is_suspended_only_while_nothing_touched_it(self):
+        entry = brief("first", "domain", generation=2, runs={"domain": "first"}, parked={"run": "first", "receipt": "r"})
+        run = {"endedLegReceipt": "r", "stopAsked": {"at": "then"}, "memberGeneration": 2}
+        self.assertTrue(queue_order.suspended(entry, run))
+        for changed in ({"name": "other"}, {"endedLegReceipt": "later"}, {"stopAsked": None}, {"memberGeneration": 3}):
+            self.assertFalse(queue_order.suspended(entry, {**run, **changed}), changed)
+        for changed in ({"parked": {"at": "then"}}, {"runs": {"domain": "other"}}, {"done": ["review-start"]}, {"runs": {"review": "r"}}, {"state": "review"}):
+            self.assertFalse(queue_order.suspended({**entry, **changed}, run), changed)
+
+
+class TheRecordedStarts(unittest.TestCase):
+    """The queue's own log from the last case of the old assembly line (2026-12-12) to 2026-12-22, replayed against the
+    order of today. The queue still worked in families then (llm-dlc/retired.md). A family's park counts as `hold NAME`
+    of its briefs, and its end as `release NAME`."""
+
+    SINCE, UNTIL = "2026-12-12T01", "2026-12-22T17"
+    # One waited for the user's word all that time. The other was a blocked case of the old line, archived on 12-14.
+    OUT_OF_TURN = {"apache-kafka-30-pr-project-affinity", "pr-json-java-1078-88baa33522f2-brief"}
+
+    def rows(self):
+        loops = queue.REPO / "llm-dlc/loops"
+        rows = [json.loads(line) for line in (loops / "queue.jsonl").read_text().splitlines()]
+        rows += [json.loads(path.read_text()) for path in sorted((loops / "queue-journal").rglob("*.json"))]
+        # One save writes a row for each brief it changed: what ended counts before what started.
+        saves = itertools.groupby((row for row in rows if row["time"] < self.UNTIL), key=lambda row: str(row.get("id") or id(row)).split("/")[0])
+        return [row for _, save in saves for row in sorted(save, key=lambda row: self.started(row) is not None)]
+
+    @staticmethod
+    def started(row):
+        """The phase a row starts, or None. A brief of that time could also start by being written, which is gone."""
+        steps = row["operations"] if row["action"] == "transition" and row["name"] else ()
+        return next((step["args"]["phase"] for step in steps if step["event"] == "phase-start"), None)
+
+    def test_the_order_of_today_picks_every_brief_that_was_started_but_in_one_episode(self):
+        rows = self.rows()
+        # The log of the first weeks does not say how every brief ended. One that nothing touched in this time had.
+        acted = {row.get("name") for row in rows if row["time"] >= self.SINCE and row["action"] in ("add", "move", "start", "transition")}
+        acted -= self.OUT_OF_TURN
+        family = {row["name"]: row["family"] for row in rows if row["action"] == "start" and row.get("family")}
+        entries, by, parks, same, other = [], {}, {}, 0, []
+
+        def place(entry, position, beside):
+            if entry in entries:
+                entries.remove(entry)
+            # Use the same placement as add and move. A missing neighbor lies outside this replay.
+            if position in ("before", "after") and by.get(beside) not in entries:
+                position = None
+            queue.placed(entries, entry, position, beside)
+
+        for row in rows:
+            action, name, after = row["action"], row.get("name"), row.get("after")
+            if action == "add" and name in acted:
+                by[name] = brief(name)
+                place(by[name], row.get("position"), row.get("other"))
+            elif action == "family-parked":
+                parks[row["family"]] = (row.get("until") or {}).get("landed")
+            elif action == "family-unparked":
+                parks.pop(row["family"], None)
+            if not (entry := by.get(name)):
+                continue
+            if action == "move":
+                place(entry, row["position"], row.get("other"))
+            elif action in ("done", "remove", "dead-letter", "archive-dead-letter"):
+                entry.update(state="done", aside=action == "dead-letter")
+            elif action == "release" and entry.pop("aside", None):
+                entry["state"] = "queued"
+            elif action == "transition":
+                if row["time"] >= self.SINCE and (phase := self.started(row)) not in (None, "generate"):
+                    parks = {key: until for key, until in parks.items() if by.get(until, {}).get("state") != "done"}
+                    now = queue_order.current({"entries": [e for e in entries if family.get(e["name"], e["name"]) not in parks]})
+                    same += now is entry
+                    other += [] if now is entry else [(row["time"][:16], name, phase, now["name"])]
+                entry.update({key: after[key] for key in ("done", "runs") if key in after})
+                if "state" in after and not entry.get("aside"):
+                    entry["state"] = after["state"]
+        # One episode of 2026-12-15: families passed over briefs that carried stale start problems and started two others
+        # out of the user's order, until the watcher put it right by hand. Today the brief whose turn it is keeps it.
+        self.assertEqual(other, [("2026-12-15T17:28", "boot-u06-u10-json-conversion", "setup", "proof-backlog-stages-2-3"),
+                                 ("2026-12-15T17:31", "boot-u11-u15-messages", "setup", "boot-u06-u10-json-conversion"),
+                                 ("2026-12-15T17:32", "boot-u11-u15-messages", "domain", "boot-u06-u10-json-conversion"),
+                                 ("2026-12-15T18:03", "maintenance-operations", "domain", "boot-u06-u10-json-conversion")])
+        self.assertEqual(same, 84)
+
+
+class QueueFile(unittest.TestCase):
+    """A queue file of the test's own, and the commands as a person or a session gives them."""
+
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        for folder in ("loop-summaries", "loops"):
+            (self.root / "llm-dlc" / folder).mkdir(parents=True)
+        self.commits, self.running, self.person, self.released = [], set(), False, []
+        self.write([brief("first", **SET_UP), brief("second"), brief("third")])
+        for p in (mock.patch.object(queue, "commit", lambda root, paths, title, body: self.commits.append((title, list(paths)))),
+                  mock.patch.object(queue, "line", lambda root: "line-1"), mock.patch.object(queue, "take_inbox", lambda root: []),
+                  mock.patch.object(queue, "run_state", lambda root, run: "running" if run in self.running else "stopped"),
+                  mock.patch.object(queue.single_run, "person_at_terminal", lambda: self.person),
+                  mock.patch.object(queue.machine_budget, "HostBudget", lambda root: SimpleNamespace(release=self.released.append)),
+                  mock.patch.dict(os.environ, {"BRIEF_QUEUE_INBOX": str(self.root / "no-inbox")})):
+            self.enterContext(p)
+
+    def write(self, entries, **fields):
+        (self.root / queue.QUEUE).write_text(json.dumps({"defaults": {}, "entries": entries, **fields}))
+
+    def data(self):
+        return json.loads((self.root / queue.QUEUE).read_text())
+
+    def order(self):
+        return [e["name"] for e in self.data()["entries"]]
+
+    def logged(self):
+        return [row for row in map(json.loads, queue.queue_state.journal_lines(self.root)) if row["action"] != "transition"]
+
+    def run_queue(self, *args, status=0):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            self.assertEqual(queue.main(list(args), root=self.root), status, err.getvalue())
+        return json.loads(out.getvalue()) if out.getvalue().lstrip().startswith(("{", "[")) else out.getvalue() + err.getvalue()
+
+
+class Commands(QueueFile):
+    def test_a_begun_brief_moves_back_with_all_it_has_and_takes_its_turn_again_in_order(self):
+        self.running = {"first-setup"}
+        self.assertIn("its run first-setup is under way", self.run_queue("move", "first", "--after", "second", status=1))
+        self.running = set()
+        self.run_queue("move", "first", "--after", "second")
+        moved = self.data()["entries"][1]
+        self.assertEqual((self.order(), {k: moved[k] for k in SET_UP}), (["second", "first", "third"], SET_UP))
+        self.assertEqual(queue_order.current(self.data())["name"], "second")
+        self.assertEqual([(row["action"], row["state"]) for row in self.logged()], [("move", "setup")])
+        self.assertEqual(self.commits, [("Move first on the brief queue", [queue.LOG])], "a move that is refused commits nothing")
+        self.assertIn("moved back", self.run_queue("list"))
+        data = self.data()
+        data["entries"][0]["state"] = "done"
+        self.write(data["entries"])
+        self.run_queue("move", "third", "--before", "first")
+        self.assertEqual((self.order(), "parked" in self.data()["entries"][2]), (["second", "third", "first"], False))
+        self.assertEqual(queue_order.current(self.data())["name"], "first", "its turn came, and it keeps it")
+
+    def test_a_brief_with_work_that_is_not_landed_does_not_move(self):
+        for state, done, runs in (("setup", ["setup-start"], {"setup": "first-setup"}),
+                                  ("domain", [*SET_UP["done"], "domain-start"], {"setup": "first-setup", "domain": "first"})):
+            self.write([brief("first", state, done=done, runs=runs), brief("second")])
+            self.assertIn("work of it is not landed", self.run_queue("move", "first", "--after", "second", status=1))
+        self.assertEqual((self.order(), self.commits), (["first", "second"], []))
+
+    def test_an_interrupted_run_is_continued_when_its_brief_has_the_turn_and_the_turn_is_kept_from_then_on(self):
+        mark = {"at": "then", "by": "a test", "run": "first", "receipt": "r"}
+        entry = brief("first", "domain", done=[*SET_UP["done"], "domain-start"], runs={"setup": "first-setup", "domain": "first"}, parked=mark)
+        self.write([entry, brief("second")])
+        run = queue.single_run.Run(self.root, "first")
+        run.dir.mkdir(parents=True)
+        run.update(session="s", endedLegReceipt="r", stopAsked={"at": "then"}, memberGeneration=0)
+        self.assertEqual(self.run_queue("next")["next"], "continue the interrupted run with `single_run.py start first`")
+        self.assertEqual(self.data()["entries"][0]["parked"], mark, "the start still has to find it")
+        run.update(stopAsked=None)
+        self.run_queue("move", "second", "--before", "first")
+        self.assertEqual((self.order(), queue_order.current(self.data())["name"]), (["second", "first"], "first"), "no brief slips in before it")
+
+    def test_a_brief_set_aside_by_name_keeps_what_it_has_and_is_released_to_its_place(self):
+        report = self.run_queue("hold", "first", "--reason", "its plan and its setup disagree")
+        self.assertEqual((report["from"], "queueHeld" in report), ("the queue", False))
+        data = self.data()
+        mark = data["deadLetter"][0]["deadLetter"]
+        self.assertEqual((self.order(), mark["blocker"]["kind"], mark["commit"], mark["position"]["before"]), (["second", "third"], "person", "line-1", "second"))
+        self.assertIn("first [setup] set aside at setup since", self.run_queue("list"))
+        self.assertIn("on the queue already, as first (set aside)", self.taken(data))
+        self.assertIn("it is set aside", self.run_queue("move", "first", "--first", status=1))
+        self.assertEqual(self.run_queue("set", "first", "effort=high")["name"], "first", "`set` reaches it")
+        self.assertEqual(self.run_queue("release", "first")["returned"], "the queue")
+        back = self.data()["entries"][0]
+        self.assertEqual((self.order(), {k: back[k] for k in SET_UP}), (["first", "second", "third"], SET_UP))
+        self.assertEqual([h["action"] for h in back["history"]], ["dead-lettered", "unblocked"])
+        self.assertEqual([row["action"] for row in self.logged()], ["dead-letter", "set", "release"])
+
+    def taken(self, data):
+        source = self.root / "x.md"
+        source.write_text("# A brief\n")
+        data["deadLetter"][0]["source"] = str(source)
+        with self.assertRaises(queue.Problem) as refused:
+            queue.make_entry(self.root, data, source)
+        return str(refused.exception)
+
+    def test_a_begun_brief_released_while_another_is_at_work_waits_behind_it(self):
+        self.run_queue("hold", "first", "--reason", "a look")
+        data = self.data()
+        data["entries"][0].update(state="domain", done=["setup-start", "setup-land", "notes", "domain-start"], runs={"setup": "x", "domain": "second"})
+        self.write(data["entries"], deadLetter=data["deadLetter"])
+        self.assertEqual(self.run_queue("release", "first")["next"], "it waits behind second")
+        self.assertEqual((self.order(), queue_order.current(self.data())["name"]), (["first", "second", "third"], "second"))
+
+    def test_a_persons_hold_is_a_persons_to_end_and_a_stopped_phase_gives_its_reservation_back(self):
+        self.write([brief("first", "setup", done=["setup-start"], runs={"setup": "first-setup"}), brief("second")])
+        self.person = True
+        self.run_queue("hold", "first", "--reason", "I am looking at it")
+        self.assertEqual(self.released, ["first-setup"])
+        self.person = False
+        self.assertIn("a person's call", self.run_queue("release", "first", status=1))
+        self.assertIn("a person's call", self.run_queue("hold", "first", "--reason", "mine now", status=1), "nor does a session's hold take its place")
+        self.assertTrue(self.data()["deadLetter"][0]["deadLetter"]["hold"]["by"].startswith("a person"))
+        self.person = True
+        self.run_queue("release", "first")
+        self.assertEqual(self.order(), ["first", "second"])
+
+    def test_a_begun_brief_that_was_to_be_looked_at_holds_the_queue_when_it_is_set_aside(self):
+        self.write([brief("first", **SET_UP, settings={"holdAfter": "yes"}), brief("second", settings={"holdAfter": "yes"})])
+        self.assertIn("first was to be looked at", self.run_queue("hold", "first")["queueHeld"]["reason"])
+        self.assertIn("holdAfter=yes", self.data()["hold"]["by"])
+        self.run_queue("resume")
+        self.assertNotIn("queueHeld", self.run_queue("hold", "second"), "one that has not begun leaves nothing to look at")
+
+    def test_a_filter_stop_flags_its_session_and_is_archived_never_released(self):
+        run = queue.single_run.Run(self.root, "first-setup")
+        run.dir.mkdir(parents=True)
+        run.update(session="0a0a0a0a-1111-4222-8333-444455556666")
+        self.run_queue("hold", "first", "--policy", "provider-filter-stop", "--reason", "the provider stopped it")
+        self.assertIn("neither retried nor rerouted", self.run_queue("release", "first", status=1))
+        self.assertIn("flagged by a provider policy stop", self.run_queue("set", "second", f"session={run.read()['session']}", status=1))
+        self.run_queue("hold", "third", "--reason", "pause")
+        self.assertIn("still actionable", self.run_queue("archive", "--entry", "third", "recovered", "temporary", status=1))
+        args = ("archive", "--entry", "first", "policy-held", "retire the stop")
+        before = self.data()
+        self.assertEqual((self.run_queue(*args, "--dry-run")["wouldArchive"], self.data()), (["first"], before))
+        self.assertEqual(self.run_queue(*args)["archived"], ["first"])
+        self.assertEqual(self.run_queue(*args)["archived"], [], "said once")
+        self.assertEqual([row["name"] for row in dead_letter.rows(self.data())], ["third"])
+        row, = self.run_queue("status", "--archived", "--json")
+        self.assertEqual((row["name"], row["archive"]["outcome"], row["blocker"]["policy"]), ("first", "policy-held", "provider-filter-stop"))
+        self.assertIn("not released", self.run_queue("release", "first", status=1))
+
+    def test_a_flagged_session_is_never_continued_by_previous_or_by_name(self):
+        data = {"entries": [], "flaggedSessions": {"bad": {"entry": "stopped", "at": "then", "why": "filter stop"}},
+                "sessionHistory": {"domain": {"codex": {"last": "bad", "kind": "product", "byKind": {"product": "bad"}}}, "review": {"agy": {"last": "bad"}}}}
+        review = lambda session: queue.review_session(data, {"reviewClient": "agy", "reviewSession": session})
+        self.assertEqual((queue.previous_session(data, "codex", "product"), review("previous"), review("clean")), (None, None, "clean"))
+        with self.assertRaisesRegex(queue.Problem, "flagged by a provider policy stop"):
+            review("bad")
+        with self.assertRaisesRegex(queue.Problem, "flagged by a provider policy stop"):
+            queue._check_unflagged_session(data, "bad", "next-brief")
+        for given in ("previous", "new", "clean"):
+            queue._check_unflagged_session(data, given, "next-brief")
+
+    def test_a_brief_removed_while_it_is_set_aside_keeps_its_place_in_the_record(self):
+        self.run_queue("hold", "first", "--reason", "blocked")
+        self.run_queue("remove", "first")
+        data = self.data()
+        self.assertEqual(([(e["name"], e["state"]) for e in data["entries"]], data["deadLetter"]),
+                         ([("first", "removed"), ("second", "queued"), ("third", "queued")], []))
+
+
+class NoCommandWaitsBehindALanding(QueueFile):
+    def setUp(self):
+        self.real_commit = queue.commit   # before the stand-in takes its place
+        super().setUp()
+        self.write([brief("ended", "domain", done=["setup-start", "setup-land", "notes", "domain-start"]), brief("waiting")])
+        self.landing, self.go = threading.Event(), threading.Event()
+
+        def step(root, data, entry, s, name, finished):
+            if name == "domain-land":
+                queue.doing(f"landing {entry['name']}")
+                self.landing.set()
+                self.go.wait(20)  # the landing: merge, checks, projections, publication
+            if name in queue.START_STEPS:
+                entry["state"] = name.split("-")[0]
+                entry["runs"][entry["state"]] = entry["name"]
+                return {"started": entry["name"]}
+            return None
+
+        self.enterContext(mock.patch.object(queue, "step", step))
+
+    def test_a_queue_command_during_a_landing_finishes_at_once_and_a_second_next_says_who_is_at_work(self):
+        """On 2026-12-04 an `add` waited 7.5 minutes behind a landing, without a word: the landing was made inside the
+        queue's lock."""
+        result = {}
+        worker = threading.Thread(target=lambda: result.update(report=queue.cmd_next(self.root, True)))
+        worker.start()
+        try:
+            self.assertTrue(self.landing.wait(20))
+            began = time.monotonic()
+            with queue.locked(self.root, "a change made during the landing") as data:   # what `add`, `set`, `move` and `remove` take
+                data["entries"].append(brief("added-meanwhile"))
+                data["entries"][1]["settings"]["effort"] = "high"
+            self.assertLess(time.monotonic() - began, 2, "it did not wait for the landing")
+            busy = queue.cmd_next(self.root, False, wait=0)
+            self.assertEqual((busy["busy"]["for"], busy["busy"]["pid"]), ("next: landing ended", os.getpid()))
+            self.assertIn("another `next` is at work", busy["next"])
+            self.assertRegex(busy["busy"]["since"], r"^\d{4}-\d\d-\d\dT")
+        finally:
+            self.go.set()
+            worker.join(20)
+        self.assertEqual([(e["name"], e["state"]) for e in self.data()["entries"]], [("ended", "done"), ("waiting", "setup"), ("added-meanwhile", "queued")],
+                         "the landing's own changes and the command's are both in the queue")
+        self.assertEqual(self.data()["entries"][1]["settings"], {"effort": "high"})
+        self.assertIn("ended", result["report"]["done"])
+        self.assertIsNone(queue_lock.holder_of((self.root / queue.QUEUE).with_suffix(".next.lock")), "the note of who held it is gone")
+
+    def test_the_handovers_own_save_waits_for_the_lock_and_loses_nothing_it_did(self):
+        """Every other command gives up after a minute. The handover is the one caller with work that is in no file
+        yet: giving up there dropped the record of a landing it had made ("Nothing was changed" was false)."""
+        work = queue.Working(self.root)
+        work.data["entries"][0].update(state="done", done=[*work.data["entries"][0]["done"], "domain-land"])
+        taken, release, said = threading.Event(), threading.Event(), []
+
+        def hold():
+            with queue.locked(self.root, "another command, still writing"):
+                taken.set()
+                release.wait(20)
+        holder = threading.Thread(target=hold)
+        with mock.patch.object(queue, "LOCK_WAIT", 0.1), mock.patch.object(queue, "_said", said.append):
+            holder.start()
+            self.assertTrue(taken.wait(20))
+            with self.assertRaisesRegex(queue.Problem, "Nothing was changed"):
+                with queue.locked(self.root, "set"):
+                    pass
+            threading.Timer(1.3, release.set).start()
+            work.save()
+        holder.join(20)
+        self.assertEqual(self.data()["entries"][0]["state"], "done")
+        self.assertTrue(any("it waits until the lock is free" in text and "another command, still writing" in text for text in said), said)
+
+    def test_the_queues_commit_reads_each_path_s_own_line_and_says_when_it_waits_behind_another_command(self):
+        tools = self.root / "llm-dlc/tools"
+        tools.mkdir(parents=True)
+        (tools / "sync.py").write_text("import sys\nprint('waiting for a landing (pid 7) to finish with this repository', file=sys.stderr, flush=True)\n"
+                                       f"print('NOT in the commit: {queue.LOG}: it is held by the merge in progress')\nsys.exit(1)\n")
+        said = []
+        with mock.patch.object(queue, "changed", lambda root, paths: list(paths)), mock.patch.object(queue, "_said", said.append):
+            with self.assertRaisesRegex(queue.Problem, f"could not commit {queue.LOG}"):
+                self.real_commit(self.root, [queue.LOG], "A line of the log", "")
+            # Each form sync.py gives the line: plain, a folder's count, and a file another command appended to since.
+            for tail in ("", " (3 file(s))", f"; changed again since, and that later change is uncommitted: {queue.LOG}"):
+                (tools / "sync.py").write_text(f"print({(f'in the commit: {queue.LOG}' + tail)!r})\n")
+                self.real_commit(self.root, [queue.LOG], "A line of the log", "")
+        self.assertEqual(len(said), 1)
+        self.assertIn("waiting for a landing (pid 7)", said[0])
+
+    def test_a_command_that_must_wait_says_who_holds_the_lock_since_when_and_for_what_and_gives_up(self):
+        path, said, now = self.root / "x.lock", [], [0.0]
+        with queue_lock.held(path, name="the brief queue's lock", by="a person, at their terminal", what="add", wait=0):
+            with self.assertRaises(queue_lock.Busy) as refused:
+                with queue_lock.held(path, name="the brief queue's lock", by="another session", what="set", wait=30, say=said.append,
+                                     clock=lambda: now[0], sleep=lambda s: now.__setitem__(0, now[0] + 5)):
+                    self.fail("the lock was held")
+        self.assertEqual(len(said), 1)
+        for part in ("held by a person, at their terminal", f"pid {os.getpid()}", "since 20", "for add", "giving up after 30 s"):
+            self.assertIn(part, said[0])
+        self.assertIn("gave up after 30 s", str(refused.exception))
+        self.assertEqual(refused.exception.holder["for"], "add")
+        with mock.patch.object(queue, "LOCK_WAIT", 0), queue_lock.held((self.root / queue.QUEUE).with_suffix(".lock"), name="x", by="y", what="z", wait=0):
+            with self.assertRaisesRegex(queue.Problem, "held by y .* for z.*Nothing was changed"):
+                with queue.locked(self.root):
+                    pass
+
+
+if __name__ == "__main__":
+    unittest.main()

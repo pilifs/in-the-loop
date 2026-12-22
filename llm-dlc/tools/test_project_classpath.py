@@ -292,7 +292,7 @@ class ACallersRuntime(unittest.TestCase):
                 project_worker.scoped(runtime, {**task, "workerReceipt": {}}, self.jars)
             with self.assertRaisesRegex(project_worker.Problem, "refresh"):
                 project_worker.scoped(runtime, {**task, "workerReceipt": {**facts, "receiptDigest": sha(b"stale")}}, self.jars)
-        with unittest.mock.patch("storage.configured") as configured, unittest.mock.patch("assembly_records.worker", return_value=None):
+        with unittest.mock.patch("storage.configured") as configured:
             configured.return_value.confined.return_value = self.root
             self.assertEqual(classpath.receipt_at(str(path)), full)
             project_environment.served(self.root, plan, handoff, "route", "caller")

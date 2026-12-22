@@ -239,7 +239,7 @@ class Attempts(Batches):
         self.row("R01")["override"] = {"labels": {"kind": ["sample"]}}
         raw = json.dumps(self.manifest).encode()
         seen = Observation(Invocation("one", "A", "launcher", raw_manifest_sha256=hashlib.sha256(raw).hexdigest()))
-        permit = {"family": "group", "run": "owner", "generation": "a" * 32}
+        permit = {"run": "owner", "generation": "a" * 32}
         with mock.patch.dict(os.environ, ITL_EARLY_SETUP=json.dumps(permit)):
             batch.submit(self.manifest, pipeline, dry_run=True, observation=seen)
             self.assertIsNone(seen.batch)
@@ -250,7 +250,7 @@ class Attempts(Batches):
         self.assertNotEqual(hashlib.sha256(json.dumps(self.manifest, sort_keys=True).encode()).hexdigest(), seen.manifest)
         self.assertEqual(seen.manifest, batch.read_map(self.root, seen.batch)["manifest"])
         spec = json.loads(pipeline.layout.find_job(self.root, seen.outcomes[0].returned.job).read_bytes())
-        self.assertEqual(batch.family_gate.owner(spec), permit)
+        self.assertEqual(batch.setup_permits.owner(spec), permit)
 
 
 if __name__ == "__main__":

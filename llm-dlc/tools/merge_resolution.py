@@ -25,7 +25,7 @@ changed it.
   python3 llm-dlc/tools/merge_resolution.py resolve [--dry-run] [--workspace PATH] [--json]
 
 `--dry-run` says what each conflicted file is and what would be done, and changes nothing. A landing takes its steps
-from here too: submission_sides, the candidates page, the regeneration, and since 2026-12-07 the frozen queue log,
+from here too: the candidates page, the regeneration, and since 2026-12-07 the frozen queue log,
 the findings page and the test inventory (settle, LANDING_KINDS), which until then took a landing's merge back for a
 person to resolve by hand. The script inventory and the review candidates a landing renders after its commit.
 """
@@ -40,7 +40,6 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-import project_pr
 import queue_state
 import run_common
 import trace_publication
@@ -125,48 +124,6 @@ RESOLUTIONS = {
 
 
 # ---------------------------------------------------------------------------------------------- the landing's steps
-
-def submission_sides(root: Path, ours: str, theirs: str, files: list[str]) -> dict[str, str]:
-    """Of the conflicted FILES of a merge of the line (OURS) and a workspace's line (THEIRS): those where the line's
-    side is exactly what a submission wrote there and the workspace's line has a file of its own, each with the
-    reason. The landing takes the workspace's side for these.
-
-    A `prove` from inside a run records the submission on the watcher's line while the run works in its own
-    workspace, and the run then publishes its review at the path the submission wrote a first text at. Neither line
-    has the other's commit, so the two meet as a conflict, though only one of them is anybody's work: had the run
-    begun after the submission, its review would have been a plain change to that text. Three of three campaign
-    landings on 2026-12-03 were taken back for this and resolved by hand, each time by taking the run's side.
-
-    The rule is exact, and project_pr.submission_wrote owns it: a review file in a comparison's folder whose bytes
-    on the line are the placeholder rendered again from the comparison beside it, or have the digest the queue's log
-    recorded when `prove` wrote them. One byte else, another file, or a line that deleted the file: a conflict."""
-    def at(revision):
-        def read(path):
-            shown = subprocess.run(["jj", "--ignore-working-copy", "file", "show", "-r", revision, "--", "root-file:" + json.dumps(path)],
-                                   cwd=root, capture_output=True)
-            return shown.stdout if shown.returncode == 0 else None
-        return read
-
-    line, cache, journal = at(ours), {}, {}
-
-    def cached(path):
-        if path not in cache:
-            cache[path] = line(path)
-        return cache[path]
-
-    def logged():
-        if "log" not in journal:
-            journal["log"] = queue_state.journal_bytes_at(root, ours)
-        return journal["log"]
-
-    theirs_has = at(theirs)
-    found = {}
-    for path in files:
-        why = project_pr.submission_wrote(cached, path, logged)
-        if why and theirs_has(path) is not None:
-            found[path] = why
-    return found
-
 
 def keep_line_candidates(root: Path, ours: str, files: list[str], *, jj=run_common.jj) -> None:
     """A run that classified a candidate committed the page it rendered, and the line has rendered its own since:

@@ -19,8 +19,7 @@ its turn. The future brief stays queued, with its original domain session and re
    `python3 llm-dlc/tools/brief_queue.py intake update NAME --set earlySetup=yes --reason "Independent setup"`.
    For a legacy entry use `python3 llm-dlc/tools/brief_queue.py set NAME earlySetup=yes`.
    New [intake](../briefs/README.md) supports the same choice. The default is **no** for
-   each brief, including existing entries and generated children. Only apply a rolling
-   selection when the user has authorized the criteria.
+   each brief. Only apply a rolling selection when the user has authorized the criteria.
 4. Leave the watcher on its normal `next`, `watch` or `single_run.py wait` cycle. Each look
    can start one eligible preparation in queue order. Review the separate run shown in
    `preparation` or `intake show NAME`. The watcher follows the usual
@@ -60,9 +59,13 @@ it alone.
 A reservation, a running setup, a setup waiting for jobs and a stopped setup waiting for
 the watcher's decision each count as one active future brief. A ready handoff occupies
 only the ahead limit. The foreground has its own turn and leaves this window. Reducing
-a limit lets existing work finish. The assembly limits on sessions, setup, cases in flight,
-host capacity and spend still apply. Raising concurrency to two also needs space for
-two setups under those limits.
+a limit lets existing work finish. The [machine's limits](operating-notes.md#the-machines-budget-that-sessions-and-jobs-share)
+on sessions, CPUs, memory and spool still apply, with one session kept for the brief whose turn it is. Raising
+concurrency to two also needs space for two setups under those limits.
+
+Check `python3 llm-dlc/tools/brief_queue.py machine` before relying on advance work. If it shows
+`"limits": null`, the setup agent can start, but the runner defers its background jobs until a budget
+is configured or the brief takes its turn. The job view reports `early setup awaits the shared machine budget`.
 
 Each brief has one setup owner. Its jobs can run together within the
 [runner's reserves](../jobs/README.md). Foreground jobs get first access to free capacity.
@@ -70,10 +73,9 @@ Already running jobs finish normally. A shared readiness resolution needed by fo
 work can still run for that consumer. An existing active job can therefore affect latency.
 The job view's `earlySetup` counts and deferral reasons help distinguish these cases.
 
-Early setup skips pending intake, generation, parked and excluded families, later work
-behind a hold, and workflows with a separate owner or worker view. Project entries and
-round members retain their own admission rules. [Whole-brief rosters](whole-brief.md)
-keep their separate `batch prepare` procedure. A global queue hold applies unless the operator authorizes one preparation below.
+Early setup skips a brief whose intake is pending, one that is set aside, one whose setup is disabled or already
+done, and every brief behind one with `holdAfter=yes`. A global queue hold applies unless the operator authorizes one
+preparation below.
 
 ## One preparation under a hold
 
@@ -90,9 +92,8 @@ hold, preparation pause and earlier `holdAfter` boundaries. The third withdraws
 it. Configuration never launches an agent, but the permit can immediately
 make that owner's queued jobs runnable. A normal watcher poll can reserve
 a fresh setup. An existing stopped worker still needs an explicit continuation.
-A changed hold or family turn, replacement, withdrawal, pause, resume or
-handoff invalidates the exception. Parked and excluded families, other
-owners, capacity limits and budget checks remain in force. Running jobs
+A changed hold, replacement, withdrawal, pause, resume or
+handoff invalidates the exception. Capacity limits and budget checks remain in force. Running jobs
 can finish. The foreground hold and ordinary landing rules stay intact.
 
 ## Control and recovery
@@ -114,7 +115,7 @@ controller requires inspection. Reconcile an ambiguous launch with the writer be
 Never launch a replacement by hand. A blocked handoff waits for the watcher when it reaches
 the front. A stale or cancelled handoff falls back to ordinary setup once drained.
 
-The queue checks the brief body, setup settings and prompt, family, attachments, routing
+The queue checks the brief body, setup settings and prompt, attachments, routing
 and referenced profile files. Queue moves and domain-only edits can reuse the handoff.
 Acceptance and reuse check the controller, clean private head, completed setup page,
 job attempts and readiness bundles in contributed setup records. A changed receipt blocks

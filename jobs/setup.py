@@ -25,8 +25,7 @@ runs it: only the `--run` forms do work, and those are the steps of jobs.
     python3 jobs/setup.py pin REQUEST --run --out FILE                the pin job's step
     python3 jobs/setup.py released REQUEST --case C --run --out FILE  a released-input job's step
 
-Use `python3 jobs/pipeline.py submit --manifest FILE` for an ordinary setup. In a whole-brief setup
-register both manifests with `python3 llm-dlc/tools/brief_queue.py batch submit ENTRY setup all FILE`.
+Submit both manifests with `python3 jobs/pipeline.py submit --manifest FILE`.
 Commit the jobs, then use `setup.py wait REQUEST --phase pin` or `--phase tasks`.
 
 A **request** (`itl-setup-request/v1`) says, once, what both callers say (a queue's setup phase for a batch, a
@@ -100,17 +99,6 @@ with its evidence. A candidate's file fetched from a repository is held to the `
 what it stages: one with none is `unverifiable` and never read, and one that is not what it says blocks the lock
 (`digest-mismatch`), as a signature that fails does. That is a released-input setup, not a build of the revision, and the record says which claims
 it can support.
-
-A request that **another assessment of the same comparison reuses** (its comparison record names the request and
-the case, `setup.created: false`) is read for that assessment: the case's `comparison` is then the assessment's own,
-so its plan is the plan beside it, and the routing index is the one its run was given, whatever name the same bytes
-were first filed under (`for_this_assessment`). Which assessment a command is run for is the worker's own case (the
-marker of its checkout), or `ITL_SETUP_COMPARISON` where the queue runs the command itself. The request on file is
-never rewritten with what it was read as: a command that edits it writes the comparison it names on file, `expand`
-writes nothing of the later assessment's plan into it (neither its pins nor its tasks: it says them), and `record`
-writes the page it is given (`--into`) and leaves the request's own `setup-record.json` as its setup wrote it. A
-later assessment's phase may not land that folder. A run that was given no routing index reads the later
-assessment's own copy only where it holds the bytes the request pins.
 
 The **setup record** (`itl-setup-record/v1`, and the section `## Setup record` of a page) has five sections,
 always: what was asked; what is ready, at which level, by which receipt; what was withheld, and why; the judgment
@@ -201,7 +189,6 @@ def load(path) -> dict:
                        for source in request["sources"]]}
         except (ValueError, TypeError) as exc:
             raise Problem(f"invalid project source: {exc}") from exc
-    request = for_this_assessment(request, path)
     wrong = problems(request)
     proposal = judgment_path(request).with_name("profile-proposal.json") if not wrong else None
     if proposal and proposal.is_file():
@@ -214,88 +201,6 @@ def load(path) -> dict:
     if wrong:
         raise Problem(f"{path}: not a setup request:\n  " + "\n  ".join(wrong))
     return request
-
-
-# A request that a later assessment of its comparison reuses, by the request's path: {case: {"filed": the comparison
-# the request names, "for": the assessment's own}}. What `load` read the request as, and what is never written back.
-REUSED: dict[str, dict] = {}
-
-
-def invoking_comparison() -> str | None:
-    """The comparison a command is run for, as a path in the checkout: `ITL_SETUP_COMPARISON` where the queue runs
-    the command itself for one entry, else the case of the worker whose checkout this is (the marker a phase's start
-    writes, jobs/assembly_records.py). None for a session that is neither."""
-    named = os.environ.get("ITL_SETUP_COMPARISON")
-    if named:
-        return named if inside(named) else None
-    try:
-        import assembly_records
-        scope = assembly_records.worker(ROOT)
-    except (OSError, ValueError):
-        return None
-    case = scope.get("case") if isinstance(scope, dict) else None
-    return f"{case}/comparison.json" if isinstance(case, str) and inside(case) else None
-
-
-def for_this_assessment(request, path):
-    """REQUEST as the assessment this command is run for reads it. A later assessment of a comparison reuses the
-    first one's setup request (its comparison record names the request and the case, `setup.created: false`), and
-    the request's case names the first assessment's comparison, which a later assessment's narrowed checkout does not
-    hold (llm-dlc/tools/worker_view.py) and whose plan is not the later assessment's. Where the invoking comparison
-    names this request and one of its cases, that case's `comparison` is the invoking one: its plan is the plan in
-    force, and `problems` holds it to the same pull request and revisions as any comparison. Jackson Core #1825's
-    third assessment could not run `check`, `record` or `judge` on 2026-12-06 for want of this."""
-    own = invoking_comparison()
-    if not own or not isinstance(request, dict) or not isinstance(request.get("cases"), list):
-        return request
-    try:
-        named = json.loads((ROOT / own).read_text()).get("setup")
-    except (OSError, ValueError, AttributeError):
-        return request
-    if not isinstance(named, dict) or named.get("request") != rel(path):
-        return request
-    cases, read_as = [], {}
-    for case in request["cases"]:
-        if (isinstance(case, dict) and case.get("case") == named.get("case") and case.get("comparison") != own
-                and (case.get("comparison") or named.get("created") is False)):
-            read_as[case["case"]] = {"filed": case.get("comparison"), "for": own}
-            case = {**case, "comparison": own}
-        cases.append(case)
-    if not read_as:
-        return request
-    REUSED[rel(path)] = read_as
-    return {**request, "cases": cases}
-
-
-def reused(request: dict, path=None) -> dict:
-    """The cases of REQUEST that were read for another assessment than the one the request names: {case: {"filed",
-    "for"}}, empty for a request read as it is filed."""
-    found = {}
-    for where, cases in REUSED.items():
-        if path is not None and where != rel(path):
-            continue
-        for case in request.get("cases") or []:
-            if isinstance(case, dict) and case.get("case") in cases and case.get("comparison") == cases[case["case"]]["for"]:
-                found[case["case"]] = cases[case["case"]]
-    return found
-
-
-def as_filed(request: dict, path) -> dict:
-    """REQUEST as it is written to PATH: each case that was read for another assessment names the comparison the
-    request on file names. A command that edits a reused request changes what it was asked to, and nothing else."""
-    was = reused(request, path)
-    if not was:
-        return request
-    cases = []
-    for case in request["cases"]:
-        if isinstance(case, dict) and case.get("case") in was:
-            case = dict(case)
-            if filed := was[case["case"]]["filed"]:
-                case["comparison"] = filed
-            else:
-                case.pop("comparison", None)
-        cases.append(case)
-    return {**request, "cases":cases}
 
 
 def problems(request) -> list[str]:
@@ -390,7 +295,7 @@ def problems(request) -> list[str]:
             if "/pull/" in link and re.match(r"https?://", url) and link.split("/pull/")[0].rstrip("/").lower() != ours:
                 found.append(f"case {name}: its pull request is {link}, and its source is {url}: another repository's")
         revisions = case.get("revisions")
-        if (comparison := case.get("comparison")) and (not (members := reused(request)) or name in members):
+        if comparison := case.get("comparison"):
             if not isinstance(comparison, str) or not inside(comparison) or not comparison.startswith("verification/projects/"):
                 found.append(f"case {name}: comparison must name a project comparison in this checkout")
             else:
@@ -1657,7 +1562,7 @@ def pin_manifest(request: dict, request_path: str) -> dict:
                                   f"--out {shlex.quote(folder + '/released-' + case['case'] + '.json')} {asked}"}],
                 "outputs": [f"{folder}/released-{case['case']}.json"],
                 "expected": "a candidate release whose sources artifacts hold every changed file of the revision, by git blob id, with a JAR of it to pin"}})
-    return batch.family_gate.bind_manifest({"schema": batch.MANIFEST_SCHEMA, "batch": f"{name}-pin", "title": f"Pin the inputs of the setup {name}", "created": request["created"],
+    return batch.setup_permits.bind_manifest({"schema": batch.MANIFEST_SCHEMA, "batch": f"{name}-pin", "title": f"Pin the inputs of the setup {name}", "created": request["created"],
             "submitted": {"by": request.get("askedBy") or "a setup request"},
             "template": {"purpose": "resolve", "labels": {"setup": [name]}, "requires": ["git"],
                          "resources": request.get("pinResources") or defaults},
@@ -1721,8 +1626,7 @@ def entry_store() -> "readiness.Store":
             named = runner.load_config()["runner"]["readiness_dir"]
         except Exception:  # noqa: BLE001  (a checkout with no runner settings has the default store)
             named = "~/.cache/in-the-loop/readiness"
-    return readiness.Store(Path(named), storage.configured() if not os.environ.get("ITL_READINESS_STORE") else None,
-                           storage.worker_access(batch.assembly_records.worker(ROOT)))
+    return readiness.Store(Path(named), storage.configured() if not os.environ.get("ITL_READINESS_STORE") else None)
 
 
 def _apply_unified_diff(base: bytes, diff_lines: list[bytes], start: int) -> bytes | None:
@@ -2454,9 +2358,8 @@ def operation_of(request: dict, case: dict, task: dict, lock: dict) -> dict:
                  "outputs": task.get("outputs") or [],
                  **({"resources": task["resources"]} if task.get("resources") else {})}
     if source["mirror"].startswith(storage.VIRTUAL):
-        scope = batch.assembly_records.worker(ROOT)
         operation["storage"] = {"version": 1, "project": source["mirror"][len(storage.VIRTUAL):].removesuffix("/mirror.git"),
-                                "access": storage.worker_access(scope)}
+                                "access": storage.ORDINARY}
     asked = {k: task[k] for k in ("missing", "askedBy") if task.get(k)}
     if asked:
         operation["requestedBy"] = asked                      # who asked mid-proof and for want of what: not part of what is asked
@@ -2523,47 +2426,17 @@ def waiting_tasks(request: dict, lock: dict) -> list[dict]:
     return out
 
 
-def assessment_index(request: dict, decision: dict) -> dict:
-    """The routing index a request read for a later assessment (`reused`) is held to, where its run was given none:
-    that assessment's own copy of the frozen classification, which its generation kept beside its brief under
-    llm-dlc/loops/ (ENTRY-brief.routing.json, by the entry its comparison names), when it holds the very bytes the
-    request pins (`routingIndex.sha256`). The index the request names is the first brief's, which a later
-    assessment's checkout does not hold; Jackson Core #1825's third brief had the same bytes under its own name.
-    A copy with other bytes is no index of this request: nothing but the name says it is one, and a file a run can
-    write would then decide which of its tasks are admitted. With no such file the request's own index stands, and
-    where that is not in the checkout either, the refusal says which copy was read and that it differs."""
-    for was in reused(request).values():
-        try:
-            entry = json.loads((ROOT / was["for"]).read_text()).get("entry")
-        except (OSError, ValueError, AttributeError):
-            continue
-        own = f"llm-dlc/loops/{entry}-brief.routing.json" if isinstance(entry, str) and re.fullmatch(r"[A-Za-z0-9._-]+", entry) else None
-        if not own or not (ROOT / own).is_file():
-            continue
-        if sha256((ROOT / own).read_bytes()) == decision.get("sha256"):
-            return {"path": own, "sha256": decision["sha256"]}
-        if not (isinstance(decision.get("path"), str) and inside(decision["path"]) and (ROOT / decision["path"]).is_file()):
-            raise Problem(f"the setup request's routing index {decision.get('path')} is not in this checkout, and the copy beside this assessment's brief "
-                          f"({own}) holds other bytes than the request pins: a request that another assessment reuses is read under the index it was "
-                          "set up under, or the one its run was given")
-    return decision
-
-
 def routed_tasks(request):
     """A frozen aggregate disposition governs each case independently, including a mixed request."""
     decision = request.get("routingIndex")
     if context := os.environ.get("ITL_SETUP_ROUTING_INDEX"):
         bound = json.loads(context)
         # The index a run was given is the one that counts. A request may name it by another path where the bytes
-        # are the same (a later assessment's brief has its own copy of the frozen classification), and a request
-        # read for a later assessment (`reused`) is not that assessment's to have written: only a request of the
-        # run's own that names other bytes is an attempt to replace the index.
+        # are the same.
         same = isinstance(decision, dict) and isinstance(bound, dict) and decision.get("sha256") and decision.get("sha256") == bound.get("sha256")
-        if decision and decision != bound and not same and not reused(request):
+        if decision and decision != bound and not same:
             raise Problem("the setup request attempts to replace its watcher's frozen routing index")
         decision = bound
-    elif decision and reused(request):
-        decision = assessment_index(request, decision)
     if not decision:
         return {}
     if not inside(decision["path"]):
@@ -2797,7 +2670,7 @@ def tasks_manifest(request: dict, request_path: str, plan: list[dict]) -> dict:
             # A case's own job may have steps that are expected to go on after one failed (a transplant after the two pins).
             **({"stopOnFailure": consumer["stopOnFailure"]} if "stopOnFailure" in consumer else {}),
             "expected": consumer.get("expected") or f"the task runs through with no network on the prepared inputs, at the level {item['level']}"}})
-    return batch.family_gate.bind_manifest({"schema": batch.MANIFEST_SCHEMA, "batch": request["batch"], "title": request.get("title") or f"The tasks of the setup {request['batch']}",
+    return batch.setup_permits.bind_manifest({"schema": batch.MANIFEST_SCHEMA, "batch": request["batch"], "title": request.get("title") or f"The tasks of the setup {request['batch']}",
             "created": request["created"], "submitted": {"by": request.get("askedBy") or "a setup request"},
             "template": {"labels": {"setup": [request["batch"]]}}, "rows": rows})
 
@@ -3103,7 +2976,7 @@ def receipt_of(key: str, entry: dict | None, view: dict) -> dict | None:
         if not doc.get("metadata"):
             return doc
         import replay_storage
-        return replay_storage.full_readiness(doc, storage.configured(), storage.worker_access(batch.assembly_records.worker(ROOT)))
+        return replay_storage.full_readiness(doc, storage.configured(), storage.ORDINARY)
 
     jobs = {job["id"]: job for job in view["jobs"]}
     for resolver in reversed((entry or {}).get("resolvers") or []):
@@ -3118,8 +2991,7 @@ def receipt_of(key: str, entry: dict | None, view: dict) -> dict | None:
     try:
         import pipeline as runner
         config = runner.load_config()["runner"]
-        return readiness.Store(os.environ.get("ITL_READINESS_STORE") or config["readiness_dir"], storage.Router.from_runner(config),
-                               storage.worker_access(batch.assembly_records.worker(ROOT))).receipt(key)
+        return readiness.Store(os.environ.get("ITL_READINESS_STORE") or config["readiness_dir"], storage.Router.from_runner(config)).receipt(key)
     except Exception:  # noqa: BLE001  (a machine with no store has no receipt there)
         return None
 
@@ -3598,10 +3470,6 @@ def record(request: dict, request_path: str, lock: dict | None, view: dict, judg
     """The setup record: the five sections, from the request, the lock, the queue's view and the receipts.
     `unpinned`: why there is no lock to read, where the one on file cannot be used."""
     folder = folder_of(request)
-    if members := reused(request, ROOT / request_path):
-        # The family lock has already been reconstituted from its complete original request.
-        # Only this member's task and role receipts answer its assessment.
-        request = {**request, "cases":[case for case in request["cases"] if case["case"] in members]}
     asked, ready, withheld, may, may_not, accounted, unmet = [], [], [], [], [], [], []
     routes = routed_tasks(request)
     for case in request["cases"]:
@@ -4105,20 +3973,7 @@ def retain_sources(pins, previous):
 
 
 def submission_hint(target: Path) -> str:
-    """Suggest the owning command. The queue and runner still check every submission."""
-    phase = os.environ.get("ITL_BRIEF_PHASE")
-    if not phase:
-        return f"python3 jobs/pipeline.py submit --manifest {shlex.quote(rel(target))}"
-    try:
-        owner = json.loads(phase)
-    except ValueError:
-        owner = None
-    if isinstance(owner, dict) and owner.get("phase") == "setup":
-        entry = owner.get("entry")
-        if isinstance(entry, str) and entry:
-            return shlex.join(["python3", "llm-dlc/tools/brief_queue.py", "batch", "submit", entry,
-                               "setup", "all", rel(target)])
-    return "Check the whole-brief setup owner before submitting. See llm-dlc/whole-brief.md#set-up-and-prove."
+    return f"python3 jobs/pipeline.py submit --manifest {shlex.quote(rel(target))}"
 
 
 def cmd_pin(args) -> int:
@@ -4200,8 +4055,8 @@ def cmd_tasks(args) -> int:
                       "next": [submission_hint(target), f"commit {readiness.FOLDER}, the manifest, the jobs and the batch's map, "
                                "with (verification pending): whoever keeps the queue admits a resolution job for each operation",
                                f"python3 jobs/setup.py wait {rel(args.request)} --phase tasks", f"python3 jobs/setup.py record {rel(args.request)}",
-                               "Ordinary consumers take --needs-readiness OPERATION. For a whole-brief domain job "
-                               "declare readiness by key in the position manifest (jobs/README.md#setup-a-running-case-asks-for)."]}, indent=1))
+                               "a job that reads one of them takes --needs-readiness OPERATION. In a manifest name the "
+                               "operation by key (jobs/README.md#setup-a-running-case-asks-for)."]}, indent=1))
     return 0
 
 
@@ -4266,34 +4121,16 @@ def _expand(args) -> int:
     request = load(path)
     folder, judgments = folder_of(request), read_judgments(request)
     tools = {t["id"]: t for t in request.get("tools") or []}
-    cases, wrote, added, waiting, plan_written, plan_kept, plan_left, plan_pinned, refused, filed = [], [], [], [], [], [], [], [], [], []
-    later = reused(request, path)
+    cases, wrote, added, waiting, plan_written, plan_kept, plan_left, plan_pinned, refused = [], [], [], [], [], [], [], [], []
     said_pins = lambda pins: [{k: pin[k] for k in ("role", "task", "match", "version", "vendor") if pin.get(k)} for pin in pins]      # noqa: E731
     for case in request["cases"]:
         as_it_was = case
-        if case["case"] in later:
-            # A case read for a later assessment (for_this_assessment): the plan beside it is that assessment's, and
-            # nothing of it is written into a request that another assessment's setup filed, which a later one's
-            # phase may not land. The case keeps the pins and the plan's tasks it has; what the later plan asks for
-            # beyond them is said, and `record` holds the setup to it.
-            plan, mine = None, plan_of(case)
-            have = {t.get("name") for t in case.get("tasks") or []} | {m.get("planTask") for m in case.get("serves") or []}
-            filed.append({"case": case["case"], "readFor": later[case["case"]]["for"], "requestNames": later[case["case"]]["filed"],
-                          "planPins": said_pins(plan_pins(mine)),
-                          "planTasksItLacks": [{"task": name, "roles": roles} for name, roles in (plan_tasks(mine) if mine else {}).items() if name not in have]})
-            cases.append(case)
-            continue
-        elif later:
-            # The rest of this shared batch belongs to the original assessment too.
-            cases.append(case)
-            continue
-        else:
-            # What the case's plan pins of its roles' runtimes is an input of the setup: the case carries it
-            # (with_plan_pins), and the template is given each exact release as one of its own (for_template).
-            plan = plan_of(case)
-            case = with_plan_pins(case, plan)
-            if case.get("planPins"):
-                plan_pinned.append({"case": case["case"], "pins": said_pins(case["planPins"])})
+        # What the case's plan pins of its roles' runtimes is an input of the setup: the case carries it
+        # (with_plan_pins), and the template is given each exact release as one of its own (for_template).
+        plan = plan_of(case)
+        case = with_plan_pins(case, plan)
+        if case.get("planPins"):
+            plan_pinned.append({"case": case["case"], "pins": said_pins(case["planPins"])})
         try:
             if template.options_of(case) is None:
                 # A case with tasks of its own: the template writes nothing for it, so what its plan names and it
@@ -4356,12 +4193,12 @@ def _expand(args) -> int:
             if not spec.is_file() or json.loads(spec.read_text()) != document:
                 write_json(spec, document)
                 wrote.append(spec_path)
-    changed = request if later else {**request, "tools": list(tools.values()), "cases": cases}
+    changed = {**request, "tools": list(tools.values()), "cases": cases}
     wrong = problems(changed)
     if wrong:
         raise Problem("expanded, the request is not one:\n  " + "\n  ".join(wrong))
     if changed != request:
-        write_json(path, as_filed(changed, path))
+        write_json(path, changed)
     print(json.dumps({"request": rel(path), "changed": changed != request, "specs": wrote,
                       "sourceRepositories": repository_map(request), "toolsAdded": added, "waiting": waiting,
                       # The plan's tasks: those written as the template's step under the plan's name, those the case has
@@ -4369,8 +4206,6 @@ def _expand(args) -> int:
                       **({"planTasks": {"written": plan_written, "kept": plan_kept, "notWritten": plan_left}} if plan_written or plan_kept or plan_left else {}),
                       # The runtimes each case's plan pins, which the case now carries (`planPins`; an exact one in its tools).
                       **({"planPins": plan_pinned} if plan_pinned else {}),
-                      # A case read for a later assessment: what that assessment's plan asks for, none of it written.
-                      **({"leftAsFiled": filed} if filed else {}),
                       # A case the template could not be asked for (two releases of one feature version): left as it was.
                       **({"refused": refused} if refused else {}),
                       "cases": [{"case": c["case"], "jdk": c.get("jdk"), "tools": c.get("tools"),
@@ -4543,7 +4378,7 @@ def _fallback_rebuild(args, path: Path, request: dict, folder: str) -> int:
     wrong = problems(changed)
     if wrong:
         raise Problem("with the rebuild entry the request is not valid:\n  " + "\n  ".join(wrong))
-    write_json(path, as_filed(changed, path))
+    write_json(path, changed)
     numbers = []
     for call in calls:
         said = argparse.Namespace(request=str(path), by="python3 jobs/setup.py fallback --rebuild",
@@ -4619,7 +4454,7 @@ def _fallback(args) -> int:
     if wrong:
         raise Problem("with the ladder's step the request is not one:\n  " + "\n  ".join(wrong))
     if changed != request:
-        write_json(path, as_filed(changed, path))
+        write_json(path, changed)
     numbers = []
     for call in calls:
         said = argparse.Namespace(request=str(path), by="python3 jobs/setup.py fallback (the built-in ladder for a SNAPSHOT parent that has gone)",
@@ -4637,9 +4472,9 @@ def _fallback(args) -> int:
 
 
 def edit_request(args, edit):
-    import assembly_records
+    import immutable
     path = Path(args.request).resolve()
-    with assembly_records.collector_lock(ROOT / "verification/.state/setup-edits" / sha256(str(path).encode())):
+    with immutable.publication_lock(ROOT / "verification/.state/setup-edits" / sha256(str(path).encode())):
         return edit(args)
 
 
@@ -4672,7 +4507,7 @@ def _add(args) -> int:
     addition = {"case": args.case, "task": task, "previous": next((t for t in case.get("tasks", []) if t["name"] == task["name"]), None)}
     event = immutable.encoded(addition)
     immutable.publish(path.parent / "task-additions" / (immutable.digest(event) + ".json"), event)
-    write_json(path, as_filed(changed, path))
+    write_json(path, changed)
     print(json.dumps({"request": rel(path), "case": args.case, "task": task["name"], "next": [f"python3 jobs/setup.py tasks {rel(path)}"]}, indent=1))
     return 0
 
@@ -4716,7 +4551,7 @@ def _map(args) -> int:
         raise Problem("with that mapping the request is not one:\n  " + "\n  ".join(wrong))  # before anything is kept
     saved = path.parent / "task-mappings" / (mapping["event"] + ".json")
     immutable.publish(saved, event)
-    write_json(path, as_filed(changed, path))
+    write_json(path, changed)
     print(json.dumps({"request": rel(path), "case": args.case, "planTask": args.plan_task, "task": args.task, "roles": named[args.plan_task],
                       "event": rel(saved), "next": [f"python3 jobs/setup.py record {rel(path)}   (it reads the mapped task's receipt against the plan's role)"]}, indent=1))
     return 0
@@ -4741,26 +4576,19 @@ def _staged(args) -> int:
     if wrong:
         raise Problem("with that place the request is not one:\n  " + "\n  ".join(wrong))
     if changed != request:
-        write_json(path, as_filed(changed, path))
+        write_json(path, changed)
     print(json.dumps({"request": rel(path), "case": args.case, "task": args.task, "staged": place, "changed": changed != request,
                       "next": [f"python3 jobs/setup.py record {rel(path)}"]}, indent=1))
     return 0
 
 
 def judgment_path(request):
-    member = next(iter(reused(request).values()), None)
-    if member:
-        return (ROOT / member["for"]).parent / "setup-judgments.json"
     return ROOT / folder_of(request) / "judgments.json"
 
 
 def read_judgments(request: dict) -> list[dict]:
-    shared = ROOT / folder_of(request) / "judgments.json"
-    calls = []
-    for path in dict.fromkeys([shared, judgment_path(request)]):
-        if path.is_file():
-            calls.extend(json.loads(path.read_text()))
-    return calls
+    path = judgment_path(request)
+    return json.loads(path.read_text()) if path.is_file() else []
 
 
 def cmd_judge(args) -> int:
@@ -4771,7 +4599,6 @@ def _judge(args) -> int:
     request = load(args.request)
     target = judgment_path(request)
     calls = read_judgments(request)
-    own = json.loads(target.read_text()) if target.is_file() else []
     import immutable
     fields = {"by": one_line(args.by), "what": one_line(args.what), "why": one_line(args.why),
               **({"case": args.case} if args.case else {}), **({"rely": args.rely} if args.rely else {}),
@@ -4795,7 +4622,7 @@ def _judge(args) -> int:
     # Until 2026-12-06 it was read with the request's own loader, which refused it as "not a setup request".
     call = json.loads(event.read_text()) if event.is_file() else {**fields, "at": now()}
     immutable.publish(event, immutable.encoded(call))
-    write_json(target, [*own, call])
+    write_json(target, [*calls, call])
     print(json.dumps({"judgments": rel(target), "number": f"J{len(calls) + 1}", "recorded": call}, indent=1))
     return 0
 
@@ -4819,47 +4646,25 @@ def cmd_record(args) -> int:
             pass
     document = record(request, rel(args.request), lock, view, read_judgments(request), unpinned)
     folder = ROOT / folder_of(request)
-    # A request read for a later assessment (`for_this_assessment`): the record in the request's folder is its own
-    # setup's, written for the plan that setup answered to, and outside what a later assessment's phase may land.
-    # It is left as it is. What this assessment's plan is owed is in the page it asked for, and in what is printed.
-    later = reused(request, args.request)
     all_cases = {c["case"] for c in request.get("cases") or [] if isinstance(c, dict) and c.get("case")}
     requested_cases = set(getattr(args, "case", None) or ())
     if requested_cases:
         if unknown := sorted(requested_cases - all_cases):
             raise Problem(f"no case {', '.join(unknown)} in {rel(args.request)}")
-        scoped_cases = requested_cases
-    elif later and not getattr(args, "all_cases", False) and len(all_cases) > len(later):
-        scoped_cases = set(later)
-    else:
-        scoped_cases = None
-    view_doc = filter_record(document, scoped_cases, all_cases) if scoped_cases else document
+    view_doc = filter_record(document, requested_cases, all_cases) if requested_cases else document
     section = render(view_doc)
     wrote = []
-    member_files = []
-    if later:
-        member = (ROOT / next(iter(later.values()))["for"]).parent
-        write_json(member / "member-setup.json", document)
-        (member / "member-setup.md").write_text(f"# Setup for {next(iter(later))}\n\n{section}")
-        member_files = [rel(member / "member-setup.json"), rel(member / "member-setup.md")]
-        if not args.into:
-            wrote.extend(member_files)
-    if not later and not requested_cases:
+    if not requested_cases:
         write_json(folder / "setup-record.json", document)
         (folder / "setup-record.md").write_text(f"# Setup record of {request['batch']}\n\n{render(document)}")
         wrote = [rel(folder / "setup-record.json"), rel(folder / "setup-record.md")]
     if args.into:
         page = Path(args.into)
-        if later and page.resolve() in {(folder/"setup-record.md").resolve(), (folder/"setup-record.json").resolve()}:
-            raise Problem("the shared setup record belongs to its family; select the member's page")
         page.write_text(into_page(page.read_text() if page.is_file() else f"# Setup of {request['batch']}\n", section))
         wrote.append(rel(page))
-    print(json.dumps({"record": wrote, **({"memberRecord":member_files} if member_files else {}),
-                      "asked": len(view_doc["asked"]), "ready": len(view_doc["ready"]), "withheld": len(view_doc["withheld"]),
+    print(json.dumps({"record": wrote, "asked": len(view_doc["asked"]), "ready": len(view_doc["ready"]), "withheld": len(view_doc["withheld"]),
                       "judgments": len(view_doc["judgments"]),
                       **({"scopedTo": view_doc["scopedTo"]} if view_doc.get("scopedTo") else {}),
-                      **({"readFor": {case: {"comparison": was["for"], "requestNames": was["filed"]} for case, was in later.items()},
-                          "leftAsFiled": [rel(folder / "setup-record.json"), rel(folder / "setup-record.md")]} if later else {}),
                       **({"plan": {"complete": view_doc["plan"]["complete"],
                                    "tasks": [{k: r[k] for k in ("case", "planTask", "roles", "state", "task") if k in r} for r in view_doc["plan"]["tasks"]],
                                    **({"runtime": [{k: r[k] for k in ("case", "role", "task", "needs")} for r in view_doc["plan"]["runtime"]]}
@@ -4881,8 +4686,7 @@ def cmd_record(args) -> int:
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0],
-                                     epilog="See jobs/README.md#setup-as-a-tool for submission and recovery. "
-                                            "Whole-brief setups register both manifests with brief_queue.py batch submit ENTRY setup all FILE.")
+                                     epilog="See jobs/README.md#setup-as-a-tool for submission and recovery.")
     sub = parser.add_subparsers(dest="command", required=True)
     for name, func, about in (("check", cmd_check, "what the request asks for, and what is wrong with it"),
                               ("pin", cmd_pin, "write the manifest of the pin job; with --run, the pin job's own step"),
@@ -4940,7 +4744,6 @@ def main(argv=None) -> int:
         if name == "record":
             p.add_argument("--into", help="a page whose `## Setup record` section is written (or replaced) as well")
             p.add_argument("--case", action="append", help="repeatable: scope the rendered record to the named case(s) without overwriting the batch record")
-            p.add_argument("--all-cases", action="store_true", help="keep every case of a reused batch request instead of scoping to the reused case(s)")
     args = parser.parse_args(argv)
     try:
         return args.func(args)

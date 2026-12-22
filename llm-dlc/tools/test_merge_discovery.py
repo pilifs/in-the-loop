@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 from urllib.parse import quote
 
 import merge_discovery as collector
@@ -175,7 +176,27 @@ class MergeDiscovery(unittest.TestCase):
             bundle=root/"export"
             m=collector.export(events,collector.view(events,START,END,AT),bundle,"a"*40,None,{})
             other=collector.Journal(root/"b.sqlite",True); self.addCleanup(other.close)
-            self.assertEqual(collector.restore(other,bundle,m["snapshotDigest"])["restored"],1)
+            # Replace the file after the verified read. This restore must use exactly the bytes it checked.
+            raw = (bundle/"journal.json").read_bytes()
+            changed = json.loads(raw)
+            changed["operations"][0]["config"]["cadenceSeconds"] = 123
+            read = Path.read_bytes
+
+            def replaced(path):
+                content = read(path)
+                if path.name == "journal.json":
+                    path.write_text(json.dumps(changed))
+                return content
+
+            with patch.object(Path, "read_bytes", replaced):
+                self.assertEqual(collector.restore(other,bundle,m["snapshotDigest"])["restored"],1)
+            self.assertEqual(other.events(4), events)
+            with self.assertRaisesRegex(ValueError, "digest"):
+                collector.restore(other,bundle,m["snapshotDigest"])
+            (bundle/"journal.json").write_bytes(raw)
+            (bundle/"catalog.json").write_text("{}")
+            _, catalog = collector.restore_with_catalog(other, bundle, m["snapshotDigest"])
+            self.assertIsNone(catalog, "a catalog outside the manifest is not part of this snapshot")
             self.assertEqual(collector.restore(other,bundle,m["snapshotDigest"])["restored"],0)
             self.assertEqual(other.events(4),events)
             (bundle/"roster.json").write_text("{}\n")
@@ -192,6 +213,20 @@ class MergeDiscovery(unittest.TestCase):
             changes(compact_files([{**src,"additions":2}]))
         with self.assertRaisesRegex(ValueError,"duplicate"):
             changes(disk+disk)
+
+    def test_every_recorded_enrollment_can_be_repeated(self):
+        records = sorted((collector.ROOT / "verification/experiments").glob("merge*/*/journal.json"))
+        self.assertGreaterEqual(len(records), 5)
+        for record in records:
+            first = next(e for e in json.loads(record.read_text())["operations"] if e["kind"] == "MergeEnrollment")
+            c, p = first["config"], packet()
+            put(p, f"/repos/{c['originalName'].lower()}", {"id": c["numericId"], "name": c["originalName"]})
+            put(p, f"/repositories/{c['numericId']}", {"id": c["numericId"], "name": c["originalName"]})
+            journal = collector.Journal(Path(":memory:"), True)
+            self.addCleanup(journal.close)
+            again = [collector.enroll(journal, p, c["originalName"], c["start"], c["mode"], c["cadenceSeconds"], c["overlapSeconds"])
+                     for _ in range(2)]
+            self.assertEqual([e["config"] for e in again], [c, c], record.parent.name)
 
     def test_an_older_capture_and_a_conflicting_enrollment_cannot_replace_current_state(self):
         with tempfile.TemporaryDirectory() as tmp:

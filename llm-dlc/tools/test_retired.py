@@ -155,7 +155,7 @@ class HistoricalPages(Fixture):
         super().setUp()
         self.put("llm-dlc/loops/old-brief.md", "# Brief: an old one\n\nRun it with old_run.py.\n")
         self.put("llm-dlc/loops/quiet.md", "# Brief: one that names nothing retired\n")
-        self.put("llm-dlc/loops/brief-generation-template.md", "As old_run.py did (llm-dlc/retired.md).\n")  # live: the other rule
+        self.put("llm-dlc/loops/setup-agent-template.md", "As old_run.py did (llm-dlc/retired.md).\n")  # live: the other rule
         self.put("llm-dlc/loops/the-users-brief.md", "# The user's\n\nThey wrote old_run.py here.\n")
         self.put("llm-dlc/loops/queue.jsonl", '{"copy": "llm-dlc/loops/the-users-brief.md"}\n')  # the queue's copy: a record
         self.put("verification/findings.md",
@@ -164,9 +164,8 @@ class HistoricalPages(Fixture):
         self.found = retired.register(self.root)
 
     def test_a_historical_page_and_a_finding_that_name_something_retired_lack_one_dated_line(self):
-        # Neither a pinned handoff nor today's replacement may acquire a historical banner.
-        for name in ("product-planning-handoff", "product-planning-handoff-v2", "brief-generation-handoff"):
-            self.put(f"llm-dlc/loops/{name}.md", "A pinned mention of old_run.py.\n")
+        # A page that live code reads may not acquire a historical banner.
+        self.put("llm-dlc/loops/product-planning-handoff-v2.md", "A pinned mention of old_run.py.\n")
         rows = retired.scan_historical(self.root, self.found)
         self.assertEqual([(r["file"], r.get("entry"), r["names"]) for r in rows],
                          [("llm-dlc/loops/old-brief.md", None, ["old_run.py"]),
@@ -198,7 +197,7 @@ class HistoricalPages(Fixture):
         self.assertEqual(findings.count("**Retired"), 1)  # VF-001 names nothing, and the notes are no entry
         for name, text in (("the-users-brief.md", "# The user's\n\nThey wrote old_run.py here.\n"),
                            ("quiet.md", "# Brief: one that names nothing retired\n"),
-                           ("brief-generation-template.md", "As old_run.py did (llm-dlc/retired.md).\n")):
+                           ("setup-agent-template.md", "As old_run.py did (llm-dlc/retired.md).\n")):
             self.assertEqual((self.root / "llm-dlc/loops" / name).read_text(), text)
 
     def test_a_line_names_every_change_that_removed_what_the_page_names(self):

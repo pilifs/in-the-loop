@@ -34,8 +34,7 @@ is feature-loop.sh's `single-agent`, with this run's directory as its conductor.
         before its first text (refused for a new session that is no fork): the brief queue gives it at a handover,
         when the session a domain run is to continue is near its compaction point (brief_queue.py: handover). With
         --fork it compacts the fork's copy, straight after the fork and before the run's first text, and never the
-        session the copy was made from: a family's proving session starts so (proving.py). What such a run's copy
-        is still owed, its compaction and the run's first text, is kept in the run's record (`forkOwes`) until a
+        session the copy was made from. What such a run's copy is still owed, its compaction and the run's first text, is kept in the run's record (`forkOwes`) until a
         first cycle has ended with a result: a leg that ended before that (a login that ran out, an interrupt)
         is followed by one that compacts the copy and gives it the first text, not the continue message.
     single_run.py wait NAME [--interval SECONDS] [--timeout SECONDS]
@@ -43,14 +42,9 @@ is feature-loop.sh's `single-agent`, with this run's directory as its conductor.
         or the session compacted with no commit), `results` and `verification` (the queue, kept as the watcher
         of a brief's run keeps it), a summary (every 30 minutes, or `interval`), or `ended`. Exit 3 with nothing
         after the timeout: wait again.
-    single_run.py answer NAME continue|stop|await-round --reason TEXT [--confidence medium]
+    single_run.py answer NAME continue|stop --reason TEXT [--confidence medium]
         answer the question that is open. The answer is recorded as a decision
-        (llm-dlc/decisions/single-NAME.jsonl). `await-round` is for a run whose brief declared a round of proofs for
-        the line (`brief_queue.py delegate`): the run ends as with `stop`, its brief stays open, and when the run has
-        landed the queue releases the round and later starts the brief again with the round's results.
-    single_run.py handoff NAME await-round|stop --reason TEXT
-        the same word for a run that has ended with no question open: whether its brief waits for the round it
-        declared, or closes.
+        (llm-dlc/decisions/single-NAME.jsonl).
     single_run.py message NAME [TEXT | --file FILE]
         the continue message: print it, with every one before it, or set it. Setting it is for a person at
         their own terminal, as sync.py's approvals are: from a Claude Code session, the watcher's included, it
@@ -87,17 +81,6 @@ is feature-loop.sh's `single-agent`, with this run's directory as its conductor.
         section headed SETUP_RECORD for the domain agent, in five fixed sections, which `jobs/setup.py record`
         writes from the input lock and the receipts. Run again on a setup run that has stopped (to wait on its
         jobs, say), it continues it, as `start` does.
-    single_run.py generate NAME --input FILE --output FILE [--record FILE] [start's options, but the texts]
-        Start generation as NAME. See run_record.py for standalone defaults and `brief_queue.py defaults`
-        for queue defaults. The author writes one verification brief from a list of pull requests
-        according to GENERATE_HANDOFF. The brief goes into --output (a path
-        in the checkout, committed in the folder it works in). Its two texts are GENERATE_TEMPLATE's. With --kind
-        product-planning the input is any other handoff, and a planner writes the brief a run will carry out, with
-        PLANNING_TEMPLATE's texts and the handoff pinned at admission or the current PLANNING_HANDOFF.
-        The record
-        (--record; by default llm-dlc/loops/OUTPUT-generation.md) says which pull requests are written and what is
-        open. Run again on a generation run that has stopped, it continues it, as `start` does. The brief it
-        writes then goes through a setup phase and a domain run like any other (brief_queue.py does all three).
     single_run.py review NAME --brief FILE [--workspace WS] [--base REV] [--head REV] [--domain-run RUN]
                         [start's options, but the texts]
         Start a pre-landing review as NAME. See run_record.resolve_review for opposing-family defaults
@@ -145,21 +128,15 @@ import agent_client
 import conductor
 import doctor
 import landing
-import loop_stats
 import queue_keeping
 import managed_recording
 import run_common
-from run_record import (single_parent, unfinished_setup, record_gaps, GENERATE_CLIENT, GENERATE_COMPACT, GENERATE_EFFORT, GENERATE_HANDOFF, GENERATE_KINDS,
-                        GENERATE_MODEL, GENERATE_TEMPLATE, LEGACY_PLANNING_HANDOFF, NAME, PLANNING_HANDOFF, PLANNING_TEMPLATE, Problem,
-                        REVIEW_AUTO, REVIEW_CLIENT, REVIEW_COMPACT, REVIEW_CYCLES, REVIEW_EFFORT, REVIEW_MODEL, REVIEW_SECTION,
-                        REVIEW_TEMPLATE, Run, SETUP_CLIENT, SETUP_EFFORT, SETUP_MODEL, SETUP_NOTES, SETUP_RECORD,
-                        SETUP_SECTIONS, SETUP_TEMPLATE, SIGN_IN_STATUS, needs_now, notes_of,
+from run_record import (single_parent, unfinished_setup, record_gaps, NAME, Problem,
+                        REVIEW_CLIENT, REVIEW_CYCLES, REVIEW_SECTION, REVIEW_TEMPLATE, Run, SETUP_CLIENT, SETUP_EFFORT,
+                        SETUP_MODEL, SETUP_NOTES, SETUP_RECORD, SETUP_SECTIONS, SETUP_TEMPLATE, SIGN_IN_STATUS, needs_now, notes_of,
                         person_at_terminal, record_state, resolve_review, review_notes_of, template_texts, text_of, thread_named,
                         with_review_notes, write)
 import session_costs
-import proving
-import rounds
-import worker_view
 import brief_artifacts
 
 REPO = Path(__file__).resolve().parents[2]
@@ -303,25 +280,6 @@ def brief_named(run: Run, file: str, workspace: str | None) -> str:
     return str(rel)
 
 
-def claim_workspace(folder: Path, workspace: str, marker: Path, scope: str, claim: dict) -> None:
-    """Write the marker of the case a Proof Workflow workspace is at work for. A case's own workspace belongs to that
-    case for good: a start for another one is refused. A proving session's workspace (proving.py) takes one case a
-    turn, so its marker is replaced by the next turn's: until 2026-12-06 it was refused as any other, and the second
-    case of a proving session could not start. It is replaced only while no loop is at work in the folder, since the
-    marker is what a turn's landing is held to (landing.phase_scope)."""
-    if marker.is_file() and marker.stat().st_size and json.loads(marker.read_bytes())["case"] != claim["case"]:
-        if not proving.is_workspace(workspace):
-            raise Problem("this workspace belongs to a different project comparison")
-        at_work = run_common.loops_in(folder)
-        if at_work:
-            raise Problem(f"the proving session's workspace {workspace} is at work for another case (pid {at_work[0]}): a "
-                          f"proving session has one turn at a time")
-        changed = run_common.jj(folder, "diff", "-r", "@", "--name-only")
-        if changed.returncode or any(not landing.regenerable(folder, f) for f in changed.stdout.splitlines() if f.strip()):
-            raise Problem(f"cannot hand {workspace} to another PR: its previous turn's work is not known to be clean")
-    marker.write_text(scope)
-
-
 def has_session(folder: Path, client: str, session: str) -> bool:
     """Whether SESSION exists for CLIENT in FOLDER: Claude Code's transcript of it there, or a binding to a Codex thread or Agy conversation."""
     if client in ("codex", "agy"):
@@ -336,8 +294,7 @@ def fork_source(root: Path, client: str, session: str) -> Path | None:
     a Codex thread (codex) or Agy conversation (agy). None when none has. A fork is made on the client of the session
     it copies, so a session found for another client alone is no source. For Codex and agy the folder is what the fork
     needs (agent_client.py fork --of-cwd); Claude Code finds a transcript wherever on the machine it is, and the
-    folder only says whose it is. Nothing is written, and only the binding is read. The brief queue asks the same
-    before it starts a family's proving session as a fork of the session its cases come from."""
+    folder only says whose it is. Nothing is written, and only the binding is read."""
     folders = [root, *(f for f in run_common.workspaces(root).values() if f and f != root)]
     for folder in folders:
         if folder.is_dir() and has_session(folder, client, session) \
@@ -378,64 +335,6 @@ def start_texts(run, a, data, new, *, verbatim=False, open_ended=False):
     return prompt, given
 
 
-def claim_start_scope(run, folder, workspace, data, new, extra, prompt, given):
-    """Bind a project workspace to the producer and include the declared outputs in the messages."""
-    narrowed = None   # for a delegated case under a declared view: whether its checkout holds only the view
-    claimed = None    # for a case of the proof line: the case it was started for, kept where its session's checkout is not
-    if workspace and workspace.startswith("proof-line-"):
-        marker = folder / "verification/.state/assembly-worker"
-        marker.parent.mkdir(parents=True, exist_ok=True)
-        scope = os.environ.get("ITL_PROOF_SCOPE")
-        if not new and (data.get("queue") or {}).get("openCases"):
-            if data.get("landed") and not scope:
-                raise Problem("this PR checkpoint has landed; the dispatcher reacquires its proving session")
-            original = data["scope"]
-            actual = json.loads(scope) if scope else None
-            if actual is None and marker.is_file():
-                actual = json.loads(marker.read_bytes())
-            actual = actual or {}
-            if any(actual.get(k) != original.get(k) for k in ("case", "generation", "producer")):
-                raise Problem("another case owns this checkout; the dispatcher resumes the PR with its own scope")
-        if scope:
-            sys.path.append(str(Path(__file__).resolve().parents[2] / "jobs"))
-            from assembly_records import identity
-            claim = json.loads(scope)
-            identity({"labels": {"proof-line": [claim["case"]], "proof-generation": [claim["generation"]],
-                                 "proof-producer": [claim["producer"]]}})
-            claim_workspace(folder, workspace, marker, scope, claim)
-            claimed = {k: claim.get(k) for k in ("case", "generation", "producer")}
-            # Taken out of the environment here: the loop this command starts, and the session the loop starts,
-            # inherit what is left, and the list of what a worker is not shown is not for the worker to read.
-            given_view = os.environ.pop("ITL_PROOF_VIEW", None)
-            if given_view:
-                # Before anything is generated: the checkout is made to hold only the view the round declared for
-                # this case (worker_view.py). When that cannot be done the run starts all the same, in a whole
-                # checkout, and its record says so. Keep any other brief's
-                # accepted instructions and attached inputs out even then.
-                tree = json.loads(given_view)
-                narrowed = ({"enforced": False, "why": tree["unresolved"], "view": tree.get("view")} if tree.get("unresolved")
-                            else worker_view.materialize(run.root, folder, tree))
-                if not narrowed["enforced"] and any((folder / "briefs" / kind).exists() or (folder / "briefs" / kind).is_symlink()
-                                                    for kind in ("accepted", "artifacts")):
-                    raise Problem("cannot isolate brief inputs in this worker's narrowed checkout")
-            if new:
-                # The phase is told what it may put on the line, from the declaration its landing is checked
-                # against (jobs/assembly_records.py, PHASE_RULES): in its first text, and in its continue message,
-                # which is all a cycle after a compaction is given.
-                from assembly_records import outputs_text
-                stage = next((s for s in ("generate", "setup") if (extra or {}).get(s)), "domain")
-                try:
-                    told = outputs_text(run.root, claim, stage)
-                except (OSError, ValueError, KeyError) as e:
-                    raise Problem(f"the {stage} phase of {claim['case']} cannot be told its outputs: {e}")
-                if prompt is not None:
-                    prompt = prompt.rstrip() + "\n\n" + told + "\n"
-                given = (given if given is not None else DEFAULT_CONTINUE).rstrip() + "\n\n" + told + "\n"
-        else:
-            marker.touch()
-    return claimed, narrowed, prompt, given
-
-
 def ready_start_workspace(run, folder, workspace, new, made, pinned=False):
     """Bring a continued workspace onto the line when possible and check that its loop can start."""
     # A run restarted in its own workspace starts from the line when it can (VF-070, item 7): what the watcher
@@ -474,8 +373,7 @@ def start_client(run, a, data, new, folder):
         resolved = agent_client.plan(client, a.model or data.get("model") or MODEL, a.effort or data.get("effort") or EFFORT)
     except agent_client.Problem as e:
         raise Problem(str(e))
-    # A fork is made on the client of the session it copies (the user, 2026-12-06: a family's cases follow their
-    # parent's client). Codex and agy fork the thread or conversation a session is bound to, so the binding has to be
+    # A fork is made on the client of the session it copies. Codex and agy fork the thread or conversation a session is bound to, so the binding has to be
     # found, in this checkout or a workspace of its repository; a session that only Claude Code has is refused, and
     # so is the reverse.
     projects = run_common.transcript(folder, "x").parents[1]
@@ -678,7 +576,6 @@ def _start(run: Run, a: argparse.Namespace, extra: dict | None = None, ticket=No
                     if workspace else (run.root, False))
     managed_recording.select(run.root, queued_as, folder=folder).require()
     workspace_seconds = time.time() - workspace_began
-    claimed, narrowed, prompt, given = claim_start_scope(run, folder, workspace, data, new, extra, prompt, given)
     onto = (ready_start_workspace(run, folder, workspace, new, made, pinned=True) if ticket else
             ready_start_workspace(run, folder, workspace, new, made, pinned=is_review))
     if ticket:
@@ -800,15 +697,6 @@ def _start(run: Run, a: argparse.Namespace, extra: dict | None = None, ticket=No
         if queued_as and queued_as.get("briefRevision") is not None:
             leg_entry["briefRevision"] = queued_as["briefRevision"]
         legs = prior_legs + [leg_entry]
-        if claimed is not None:
-            run.update(scope=claimed)   # the landing reads the case from here, and refuses a marker that names another (landing.integrate)
-        if narrowed is not None:
-            # One record a leg, and the run's own says what held for all of them: a leg that started in a whole checkout
-            # is not made good by a later one that was narrowed.
-            views = [*(data.get("views") or ([data["view"]] if data.get("view") else [])), {**narrowed, "leg": len(legs)}]
-            run.update(views=views, view={**{k: v for k, v in narrowed.items() if k not in ("hide", "watch")}, "enforced": all(v.get("enforced") for v in views),
-                                          **({"why": next(v["why"] for v in views if not v.get("enforced") and v.get("why"))}
-                                             if any(not v.get("enforced") and v.get("why") for v in views) else {})})
         run.update(name=run.name, session=session, fork=fork_of, continued=bool(a.session) or data.get("continued", False),
                    # For a fork: where the session it copies is bound to its Codex thread (the loop's fork needs the
                    # folder), and whether the copy is compacted before the first text, whichever leg makes the fork.
@@ -987,7 +875,7 @@ def proof_guidance(queued: dict) -> str:
 
 
 def ownership(queued):
-    if queued.get("phase") != "domain" or queued.get("kind") == "proof-domain":
+    if queued.get("phase") != "domain":
         return ""
     mode = (queued.get("settings") or {}).get("proofMode")
     if single_parent(queued):
@@ -1000,14 +888,9 @@ def ownership(queued):
                 "Leave that proof for a later attempt.")
     if mode == "as-briefed" and queued.get("kind") == "pull-requests":
         return ("For a pinned comparison index, use python3 llm-dlc/tools/brief_queue.py project-register REQUEST "
-                "in this workspace to register the setup cases. Here prove can queue separate PRs. "
+                "in this workspace to register the setup cases. "
                 "See llm-dlc/project-proof.md for registration and waiting. Use one bounded batch wait. "
                 "Do independent work or tell the watcher which jobs remain. Avoid sleep loops and runner workdirs.")
-    if mode == "two-pr-fork":
-        return ("Own the product decisions and evaluate the sealed results. Delegate the full registered proof backlog "
-                "for each PR to the brief-lived fork. Group eligible PRs in one round with their controls, allowed "
-                "shared writes and stopping conditions. The fork can take a second PR while the first awaits jobs. "
-                "Keep blind assessments independent. Follow llm-dlc/project-proof.md.")
     return ""
 
 
@@ -1107,14 +990,10 @@ def _locked_loop(run: Run, observation=None, *, launch_env=None, refused=False) 
             if folder_name := launch_env.get("ITL_EVENT_ATTEMPT_ROSTER"):
                 env["FEATURE_LOOP_EVENT_ROSTER"] = folder_name
     env.pop("ITL_SETUP_ROUTING_INDEX",None)
-    env.pop("ITL_BRIEF_PHASE", None)
     env.pop("ITL_EARLY_SETUP", None)
     phase_owner = data.get("queue") or {}
     if phase_owner.get("phase") == "setup" and phase_owner.get("earlySetup"):
         env["ITL_EARLY_SETUP"] = json.dumps(phase_owner["earlySetup"], sort_keys=True)
-    if phase_owner.get("wholeBrief") and phase_owner.get("phase") in ("setup", "domain"):
-        env["ITL_BRIEF_PHASE"] = json.dumps({"commission": phase_owner["wholeBrief"], "input": phase_owner["input"],
-                                            "phase": phase_owner["phase"], "entry": phase_owner["entry"], "run": run.name})
     if routing_index := (data.get("setup") or {}).get("routingIndex"):
         env["ITL_SETUP_ROUTING_INDEX"] = json.dumps(routing_index)
     if phase_owner.get("phase") == "final":
@@ -1129,9 +1008,6 @@ def _locked_loop(run: Run, observation=None, *, launch_env=None, refused=False) 
         env["FEATURE_LOOP_PROOF_GUIDANCE"] = guidance
     if single_parent(phase_owner):
         env["FEATURE_LOOP_SINGLE_PARENT"] = "1"
-    env.pop("ITL_CASE_CONTINUE", None)
-    if (data.get("queue") or {}).get("openCases"):
-        env["ITL_CASE_CONTINUE"] = str(run.continuation(data))
     env["FEATURE_LOOP_LEG"] = str(len(data.get("legs") or []))
     env["FEATURE_LOOP_MEMBER_GENERATION"] = str(data.get("memberGeneration") or 0)
     if env.get("ITL_VIEWER_LIVE_SOCKET") or env.get("ITL_VIEWER_LIVE_SPOOL"):
@@ -1486,16 +1362,8 @@ def assessment(run: Run, event: dict) -> dict:
             hint += (f" {len(behind)} brief(s) wait behind this run ({', '.join(behind[:6])}{', ...' if len(behind) > 6 else ''}). "
                      "Weigh what another cycle here would find against starting them: findings past the stopping point go "
                      "into the results page or a finding for a later brief, not into another cycle.")
-    staged = staged_round(run.root, run.name)
-    if staged:
-        hint += (f" The run staged round {staged['round']} for the line ({staged['members']} membership(s); it expects to decide: "
-                 f"{staged['decision']}). If the cycle committed its work and the declaration and says the round now waits, "
-                 f"the answer is `await-round`: the run ends, `brief_queue.py next --finished` lands it and releases the "
-                 f"round, and the brief is started again with the results. `stop` there needs a word on the round "
-                 f"(`brief_queue.py delegate --withdraw`), and `continue` gives the agent another cycle first.")
     return {"cycle": event.get("cycle"), "turn": {k: result.get(k) for k in ("subtype", "num_turns", "duration_ms")},
             "cost": costs.get(key), "commits": committed, "uncommitted": left[:20],
-            **({"stagedRound": staged} if staged else {}),
             **({"clientError": client_error} if client_error else {}),
             **target, **({"waitingBehind": behind} if behind is not None else {}),
             **watched_plan(folder, data),
@@ -1699,8 +1567,6 @@ def next_thing(run: Run, interval: float) -> dict | None:
                          f"--reason TEXT [--confidence medium]"}
         if event.get("type") == "run":
             out["cycle"] = assessment(run, event)
-            if out["cycle"].get("stagedRound"):   # the run declared a round: a third answer ends the run and keeps its brief open
-                out["answer"] = out["answer"].replace("continue|stop", "continue|stop|await-round")
         return out
     loop = data.get("loop") or {}
     if not loop.get("started"):
@@ -1743,23 +1609,15 @@ def reconcile_capacity(run: Run):
             writer_runs.reconcile_finished_capacity(authority, run)
 
 
-def print_and_acknowledge(run: Run, report: dict, pending: set[str], *, indent=1):
-    """An exit after flushing can repeat a report. A flush gives no evidence that anyone read it."""
-    print(json.dumps(report, indent=indent), flush=True)
-    if pending:
-        queue_keeping.acknowledge_deliveries(run, pending)
-
-
 def cmd_wait(run: Run, interval: float | None, timeout: float) -> int:
     interval = interval if interval is not None else run.read().get("interval", INTERVAL)
     until, looked = time.monotonic() + timeout, None
-    pending = set()
     while True:
         thing = next_thing(run, interval)
         if thing is None and (looked is None or time.monotonic() - looked >= queue_keeping.QUEUE_LOOK):
             looked = time.monotonic()
             if keeps_queue(run):
-                thing = queue_keeping.tend(run, pending=pending)
+                thing = queue_keeping.tend(run)
                 if thing is None:
                     import brief_inbox
                     thing = brief_inbox.notice(run.root)
@@ -1777,7 +1635,7 @@ def cmd_wait(run: Run, interval: float | None, timeout: float) -> int:
                     print(summary(current))
                     return 0
             else:
-                print_and_acknowledge(run, thing, pending)
+                print(json.dumps(thing, indent=1))
                 return 0
         if time.monotonic() >= until:
             print(json.dumps({"kind": "nothing", "note": "nothing yet: wait again"}))
@@ -1787,116 +1645,10 @@ def cmd_wait(run: Run, interval: float | None, timeout: float) -> int:
 
 # -- what the watcher does
 
-HANDOFFS = ("await-round", "stop")
-
-
-def record_handoff(run: Run, verdict: str, reason: str, staged: dict | None = None) -> dict:
-    """The watcher's structured word on how the run's leg ends, beside `continue` and `stop`: `await-round`. The
-    physical run ends as with `stop`, and the brief stays open: when it has landed, the queue releases the round the
-    run declared (`brief_queue.py delegate`), and starts the brief again with the round's results. Recorded with the
-    leg it speaks for, so that a later leg needs a word of its own."""
-    data = run.read()
-    if not data:
-        raise Problem(f"no run {run.name} here ({run.dir})")
-    said = {"verdict": verdict, "leg": len(data.get("legs") or []), "reason": reason, "at": conductor.now()}
-    if staged:
-        said["planSha256"] = staged["planSha256"]
-    run.update(handoff=said)
-    return said
-
-
-def cmd_handoff(run: Run, verdict: str, reason: str) -> int:
-    """`handoff NAME await-round|stop`: for a run that has ended with no question open (its cycles ran out, its
-    watcher answered `stop` before the round was thought of). It changes nothing of a run under way."""
-    if run.running():
-        raise Problem(f"the run {run.name} is under way: answer its question (`single_run.py answer {run.name} {verdict}`), "
-                      f"or stop it first")
-    print(json.dumps({"handoff": record_handoff(run, verdict, reason),
-                      "next": "`brief_queue.py next --finished` lands the run" + (", releases its round and keeps the brief open for the results"
-                                                                                 if verdict == "await-round" else " and closes its brief")}, indent=1))
-    return 0
-
-
-def staged_round(root: Path, name: str) -> dict | None:
-    """The round a run's brief has staged for the line, when it has: what `await-round` would release."""
-    try:
-        for e in queue_state.read(queue_state.watcher_root(root))["entries"]:
-            if name in (e.get("runs") or {}).values() and e.get("staged"):
-                return {k: e["staged"].get(k) for k in ("round", "planSha256", "positions", "members", "decision", "declaration")}
-    except Exception:
-        return None
-    return None
-
-
-def handoff_summary(run: Run, leg: int, start: str) -> str | None:
-    """Render a successful parent handoff using the decision for this leg and the declaration at its committed tip."""
-    from urllib.parse import quote
-
-    data = run.read()
-    said = data.get("handoff") or {}
-    queued = data.get("queue") or {}
-    if (leg < 1 or len(data.get("legs") or []) != leg or said.get("leg") != leg or said.get("verdict") != "await-round"
-            or queued.get("phase") != "domain" or queued.get("kind") == "proof-domain"):
-        return None
-    staged = staged_round(run.root, run.name)
-    parent = queued.get("entry") or ""
-    if not staged or not rounds.KEY.fullmatch(parent) or not rounds.ROUND.fullmatch(staged.get("round") or ""):
-        return None
-    path = rounds.folder(parent, staged["round"]) / "declaration.json"
-    if staged.get("declaration") != str(path) or staged.get("planSha256") != said.get("planSha256"):
-        return None
-
-    folder = Path(data["folder"])
-    def jj(*args):
-        result = run_common.jj(folder, *args, snapshot=False)
-        if result.returncode:
-            raise Problem("could not read the committed handoff evidence")
-        return result.stdout
-
-    tip = jj("log", "--no-graph", "-r", "@-", "-T", "commit_id").strip()
-    if not re.fullmatch(r"[0-9a-f]{40}", tip) or not re.fullmatch(r"[k-z]{32}", start):
-        return None
-    declaration = rounds.normalized(json.loads(jj("file", "show", "-r", tip, str(path))))
-    if (declaration["parent"], declaration["round"], declaration["planSha256"]) != (parent, staged["round"], said.get("planSha256")):
-        return None
-    commits = jj("log", "--no-graph", "--reversed", "-r", f"{start}..{tip}", "-T",
-                 r'"- `" ++ change_id.short(12) ++ "` " ++ description.first_line() ++ "\n"').strip()
-    def link(target):
-        return f"[{target.as_posix()}](/{quote(target.as_posix())})"
-
-    lines = [f"Round **{declaration['round']}** of **{parent}** is staged. Its proof results are pending.",
-             "", f"**Decision pending.** {declaration['decision']}", "", f"**Watcher’s reason.** {said['reason']}",
-             "", "**PR assessments**", ""]
-    for member in rounds.memberships(declaration):
-        lines.append(f"- {member['url']} · `{member['slot']}` ({member['operation']})")
-    links = [link(path)]
-    if data.get("brief"):
-        brief = Path(data["brief"])
-        if not brief.is_absolute() and ".." not in brief.parts:
-            results = Path("llm-dlc/loops") / f"{brief.stem}-results.md"
-            files = jj("file", "list", "-r", tip, "--", str(brief), str(results)).splitlines()
-            links.extend(link(p) for p in (brief, results) if str(p) in files)
-    lines += ["", f"**Commits in this leg** (`{start[:12]}..{tip[:12]}`)", "",
-              commits or "No new commits in this range.", "", " · ".join(links)]
-    return "\n".join(lines)
-
-
 def cmd_answer(run: Run, verdict: str, reason: str, confidence: str) -> int:
     event = conductor.pending(run.dir)
     if event is None or not event.get("needsVerdict"):
         raise Problem(f"no question of the run {run.name} is open (one that was is past its deadline: the loop went on without an answer)")
-    if verdict == "await-round":
-        # A third outcome of a cycle: the loop is told `stop`, and the run's record says why, for the queue.
-        if event.get("type") != "run":
-            raise Problem(f"`await-round` answers a cycle's end, and the open question is a {event.get('type')}")
-        staged = staged_round(run.root, run.name)
-        if not staged:
-            raise Problem(f"the run {run.name} has staged no round (`brief_queue.py delegate FILE`, from inside the run): "
-                          f"there is nothing to wait for, and the answer is `continue` or `stop`")
-        record_handoff(run, "await-round", reason, staged)
-        return conductor.cmd_decide(run.dir, event["n"], "stop", f"await-round: {reason}", confidence)
-    if verdict == "stop" and event.get("type") == "run":
-        record_handoff(run, "stop", reason)
     if verdict not in conductor.answers(event):
         raise Problem(f"the open question ({event.get('type')}) takes {' or '.join(conductor.answers(event))}, not {verdict}")
     return conductor.cmd_decide(run.dir, event["n"], verdict, reason, confidence)
@@ -2177,8 +1929,7 @@ def cmd_land(run: Run) -> int:
         raise Problem(f"the run {run.name} worked in this checkout: its commits are on this line already")
     if run.running():
         raise Problem(f"the run {run.name} is under way: stop it first, or wait for its end")
-    # Proof Workflow entries have their own bounded continuation and explicit as-is landing.
-    if not workspace.startswith("proof-line-") and (owed := unfinished_setup(run)):
+    if owed := unfinished_setup(run):
         print(json.dumps(owed, indent=1))
         return 0
     left = uncommitted(Path(data["folder"]))
@@ -2211,12 +1962,11 @@ def cmd_land(run: Run) -> int:
 
 
 def cmd_collect(run: Run) -> int:
-    pending = set()
     try:
-        got = queue_keeping.collect(run, pending=pending)
+        got = queue_keeping.collect(run)
     except run_common.Problem as e:
         raise Problem(str(e))
-    print_and_acknowledge(run, got or {"collected": [], "note": "nothing is back"}, pending)
+    print(json.dumps(got or {"collected": [], "note": "nothing is back"}, indent=1))
     return 0
 
 
@@ -2241,7 +1991,7 @@ def jobs_next(run: Run, batch, came, flagged) -> str:
         from writer_workspace import configured
         if configured(run.root):
             note += ". A later job can read a collected result with `jobs/pipeline.py submit --use-result JOB`."
-        elif not (queue.get("watcherLanding") or workspace.startswith("proof-line-")):
+        elif not queue.get("watcherLanding"):
             note += (f". Its results are committed on this line, outside {workspace}. "
                      f"Use `single_run.py land {run.name}` first so start can bring the workspace up to date.")
     return note
@@ -2253,9 +2003,8 @@ def cmd_jobs(run: Run, timeout: float) -> int:
         raise Problem(f"no run {run.name} here ({run.dir})")
     reconcile_capacity(run)
     until, came = time.monotonic() + timeout, []
-    pending = set()
     while True:
-        thing = queue_keeping.tend(run, drain=True, pending=pending) if keeps_queue(run) else None
+        thing = queue_keeping.tend(run, drain=True) if keeps_queue(run) else None
         if thing is not None and thing["kind"] in ("results", "attention"):
             came.append({k: v for k, v in thing.items() if k != "note"})
         status = queue_keeping.queue(run.root)
@@ -2265,16 +2014,16 @@ def cmd_jobs(run: Run, timeout: float) -> int:
         if batch and batch["held"]:
             report = {"kind": "jobs-held", "setupBatch": batch, "came": came,
                       "note": "All remaining setup jobs are held. Read their reasons before continuing."}
-            print_and_acknowledge(run, report, pending)
+            print(json.dumps(report, indent=1))
             return 5
         if left == 0 or (flagged and not batch):
             report = {"kind": "jobs", "left": left, "came": came, **({"setupBatch": batch} if batch else {}),
                       "note": jobs_next(run, batch, came, flagged)}
-            print_and_acknowledge(run, report, pending)
+            print(json.dumps(report, indent=1))
             return 0
         if time.monotonic() >= until:
             report = {"kind": "nothing", "left": left, "came": came, "note": "jobs are still out: wait again"}
-            print_and_acknowledge(run, report, pending, indent=None)
+            print(json.dumps(report))
             return 3
         time.sleep(min(queue_keeping.QUEUE_LOOK, max(1, until - time.monotonic())))
 
@@ -2284,19 +2033,9 @@ def setup_texts(template: str, brief: str, record: str) -> tuple[str, str]:
     return template_texts(template, {"brief": f"`{brief}`", "record": record})
 
 
-def phase_files(stage: str, brief: str) -> dict[str, str]:
-    """The files a phase keeps for a brief, by the name its template calls each. They are declared once, in
-    jobs/assembly_records.py (PHASE_FILES), where the landing of a Proof Workflow phase reads its allow-list: a
-    template that names a file the landing does not know cannot be written."""
-    sys.path.append(str(Path(__file__).resolve().parents[2] / "jobs"))
-    import assembly_records
-    path = brief if brief.endswith(".md") else brief + ".md"  # a brief named without its suffix keeps its name
-    return assembly_records.siblings(stage, path)
-
-
 def setup_record(brief: str) -> str:
     """Where a brief's setup is written down by default: beside the briefs, named for this one."""
-    return phase_files("setup", f"llm-dlc/loops/{Path(brief).stem}.md")["record"]
+    return f"llm-dlc/loops/{Path(brief).stem}-setup.md"
 
 
 def with_notes(text: str, notes: str) -> str:
@@ -2308,22 +2047,14 @@ def with_notes(text: str, notes: str) -> str:
 
 
 def phase_template(run: Run, args: argparse.Namespace, phase: str, path: str) -> str:
-    """Setup and review need only the two sections, generation also consumes a handoff."""
-    return phase_inputs(run, args, phase, path)[0]
-
-
-def phase_inputs(run: Run, args: argparse.Namespace, phase: str, path: str) -> tuple[str, str | None]:
-    """Read the template and select the same generation handoff for verification and expansion."""
-    kind = getattr(args, "kind", None) or "pull-requests"
-    handoff = GENERATE_KINDS[kind][1] if phase == "generate" else None
+    """A setup's or a review's two texts: the ones the brief was admitted with, else the checkout's template at PATH."""
     queued = start_queue_record(args, {}) or {}
     if not queued.get("definitionSha256"):
-        return (run.root / path).read_text(), handoff
+        return (run.root / path).read_text()
     import durable_brief
     import queue_settings
-    source = args.input if phase == "generate" else args.brief
     try:
-        doc = durable_brief.read_admitted(run.root / source, queued["definitionSha256"])
+        doc = durable_brief.read_admitted(run.root / args.brief, queued["definitionSha256"])
         attached = doc["definition"]["settings"].get("artifacts")
         if ((attached or {}).get("enabled") or (queued.get("artifacts") or {}).get("enabled")) and queued.get("artifacts") != attached:
             raise Problem("brief artifacts do not match the admitted launch record")
@@ -2342,24 +2073,14 @@ def phase_inputs(run: Run, args: argparse.Namespace, phase: str, path: str) -> t
                     or approval.get("domain") != args.domain_run):
                 raise Problem("the reviewed settings no longer select this review template")
             try:
-                return writer_runs.retained_input(authority, approval.get("templateSha256")).read_text(), None
+                return writer_runs.retained_input(authority, approval.get("templateSha256")).read_text()
             except ValueError as exc:
                 raise Problem(str(exc)) from None
         if not texts.get("first") or not texts.get("continue"):
             raise Problem(f"prompts.{phase}: the admitted brief is missing its first or continue text")
-        if phase == "generate":
-            # An admitted path can select a known instruction version, never an arbitrary file.
-            selected = texts.get("handoffPath", handoff)
-            pin = texts.get("handoffSha256")
-            if selected != handoff:
-                if kind != "product-planning" or selected != LEGACY_PLANNING_HANDOFF or not pin:
-                    raise Problem(f"prompts.generate.handoffPath: unknown or unpinned instructions for {kind}")
-                handoff = selected
-            if pin and durable_brief.sha256_bytes((run.root / handoff).read_bytes()) != pin:
-                raise Problem(f"prompts.generate.handoffSha256: {handoff} differs from the admitted handoff")
     except (OSError, queue_settings.Problem) as exc:
         raise Problem(str(exc)) from None
-    return f"## First text\n\n{texts['first']}\n\n## Continue message\n\n{texts['continue']}\n", handoff
+    return f"## First text\n\n{texts['first']}\n\n## Continue message\n\n{texts['continue']}\n"
 
 
 def cmd_setup(run: Run, a: argparse.Namespace) -> int:
@@ -2401,67 +2122,6 @@ def cmd_setup(run: Run, a: argparse.Namespace) -> int:
     return cmd_start(run, a, extra={"setup": setup,
                                     "afterSetup": f"land the run if it has a workspace, then `single_run.py notes {run.name}` "
                                                   f"(--to FILE for each other copy of the brief), commit, and start the domain run"})
-
-
-def generation_record(output: str) -> str:
-    """Where a brief's generation is written down by default: beside the briefs, named for the brief it writes."""
-    return phase_files("generate", f"llm-dlc/loops/{Path(output).stem}.md")["record"]
-
-
-def output_named(run: Run, output: str) -> str:
-    """The brief a generation run writes: a Markdown file in the checkout (the agent commits it where it works),
-    which does not exist yet or is the one an earlier leg of this run began."""
-    path = Path(output)
-    if path.is_absolute():
-        try:
-            path = path.resolve().relative_to(run.root.resolve())
-        except ValueError:
-            raise Problem(f"--output {output}: the brief is written in the checkout (llm-dlc/loops/NAME.md), where it "
-                          f"is committed and the setup phase finds it")
-    if path.suffix != ".md" or ".." in path.parts:
-        raise Problem(f"--output {output}: a Markdown file in the checkout, such as llm-dlc/loops/NAME.md")
-    return path.as_posix()
-
-
-def cmd_generate(run: Run, a: argparse.Namespace) -> int:
-    data = run.read()
-    texts = a.prompt or a.prompt_file or getattr(a, "continue") or a.continue_file
-    if data.get("session"):  # a generation run that has stopped: continued as `start` continues any run
-        if not data.get("generate"):
-            raise Problem(f"the run {run.name} is not a generation run: `single_run.py start {run.name}` continues it")
-        if texts or a.record or a.input or a.output:
-            raise Problem(f"the generation run {run.name} has its texts, its input and its brief: `generate` only continues it")
-        return cmd_start(run, a)
-    if not a.input or not a.output:
-        raise Problem("a generation phase writes a brief from its input (a list of pull requests, or with --kind "
-                      "product-planning any other handoff): --input FILE --output FILE")
-    kind = getattr(a, "kind", None) or "pull-requests"
-    template_name, _ = GENERATE_KINDS[kind]
-    if texts:
-        raise Problem(f"a generation run's texts are {template_name}'s: change the template, or `start` a run with "
-                      f"texts of your own")
-    try:
-        template, handoff = phase_inputs(run, a, "generate", template_name)
-    except OSError:
-        raise Problem(f"no {template_name} in {run.root}: this checkout is on a line from before generation phases of kind {kind}")
-    if not (run.root / handoff).is_file():
-        raise Problem(f"no {handoff} in {run.root}: the brief author's instructions")
-    source = brief_named(run, a.input, a.workspace)
-    output = output_named(run, a.output)
-    record = a.record or generation_record(output)
-    # The files the author saves beside the brief, by the declaration the landing reads (phase_files).
-    beside = phase_files("generate", output)
-    a.prompt, cont = template_texts(template, {"input": f"`{source}`", "output": f"`{output}`", "record": f"`{record}`",
-                                               "routing": f"`{beside['routing']}`", "lookup": f"`{beside['lookup']}`",
-                                               "handoff": f"`{handoff}`"}, template_name)
-    setattr(a, "continue", cont)
-    a.brief = None  # the brief does not exist yet: the agent's instructions are the handoff, named in its texts
-    a.client, a.model = a.client or GENERATE_CLIENT, a.model or GENERATE_MODEL
-    a.effort, a.compact_at = a.effort or GENERATE_EFFORT, a.compact_at or GENERATE_COMPACT
-    return cmd_start(run, a, extra={"generate": {"input": source, "output": output, "record": record,
-                                                 **({"kind": kind} if kind != "pull-requests" else {})},
-                                    "afterGenerate": f"land the run if it has a workspace; the brief {output} then has a "
-                                                     f"setup phase (`single_run.py setup`) and a domain run, as any brief"})
 
 
 def review_range(root: Path, folder: Path, base: str | None = None, head: str | None = None) -> tuple[str, str, str]:
@@ -2644,17 +2304,11 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--force", action="store_true", help="continue a setup run even while its submitted batch still has unsettled jobs")
     u = named("setup", "start a brief's setup phase: a setup agent that only prepares what the brief needs, through jobs (/run-setup)")
     u.add_argument("--record", help="the setup's record, in the checkout (default llm-dlc/loops/BRIEF-setup.md)")
-    g = named("generate", "start a brief's generation phase: a brief author that writes a brief from pull requests, or a planner from another handoff")
-    g.add_argument("--input", help="the list of pull requests (a file of URLs)")
-    g.add_argument("--output", help="the brief to write, in the checkout (llm-dlc/loops/NAME.md)")
-    g.add_argument("--record", help="the generation's record (default llm-dlc/loops/OUTPUT-generation.md)")
-    g.add_argument("--kind", choices=tuple(GENERATE_KINDS), default="pull-requests",
-                   help="what the input is: a list of pull requests (the default), or any other handoff to plan from")
     r = named("review", "start a brief's pre-landing review / fixer phase on the domain run's unlanded commits")
     r.add_argument("--base", help="base revision of the unlanded diff to review (default: fork_point(default@- | @-))")
     r.add_argument("--head", help="head revision of the unlanded diff to review (default: @-)")
     r.add_argument("--domain-run", help="name of the domain run whose commits are being reviewed")
-    for p in (s, u, g, r):  # setup, generate and review take start's options
+    for p in (s, u, r):  # setup and review take start's options
         p.add_argument("--prompt")
         p.add_argument("--prompt-file")
         p.add_argument("--continue")
@@ -2692,12 +2346,9 @@ def build_parser() -> argparse.ArgumentParser:
     w.add_argument("--interval", type=float)
     w.add_argument("--timeout", type=float, default=3300, help="seconds (default 3300, under an hour)")
     a = named("answer", "answer the open question")
-    a.add_argument("verdict", choices=("continue", "stop", "await-round"))
+    a.add_argument("verdict", choices=("continue", "stop"))
     a.add_argument("--reason", required=True)
     a.add_argument("--confidence", choices=("high", "medium"), default="high")
-    h = named("handoff", "for a run that has ended: whether its brief waits for the round it declared, or closes")
-    h.add_argument("verdict", choices=HANDOFFS)
-    h.add_argument("--reason", required=True)
     m = named("message", "print the continue message, or, for a person at their own terminal, set it")
     m.add_argument("text", nargs="?")
     m.add_argument("--file")
@@ -2720,9 +2371,6 @@ def build_parser() -> argparse.ArgumentParser:
     h.add_argument("--dry-run", action="store_true")
     n = named("notes", "put a setup run's notes into the brief, and into each other copy of it")
     n.add_argument("--to", action="append", default=[], metavar="FILE")
-    h = named("handoff-summary", "render the current leg’s staged round for the ending loop")
-    h.add_argument("leg", type=int)
-    h.add_argument("start")
     loop = sub.add_parser("loop")  # detached by start
     loop.add_argument("name")
     loop.add_argument("--launch-intent", help=argparse.SUPPRESS)
@@ -2745,40 +2393,22 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
             if args.cycles is not None and args.cycles < 0:
                 raise Problem("--cycles takes a count of 1 or more, or 0 for no limit")
             return cmd_setup(run, args)
-        if args.command == "generate":
-            if args.cycles is not None and args.cycles < 0:
-                raise Problem("--cycles takes a count of 1 or more, or 0 for no limit")
-            return cmd_generate(run, args)
         if args.command == "review":
             if args.cycles is not None and args.cycles < 0:
                 raise Problem("--cycles takes a count of 1 or more, or 0 for no limit")
             return cmd_review(run, args)
         if args.command == "notes":
             return cmd_notes(run, args.to)
-        if args.command == "handoff-summary":
-            try:
-                text = handoff_summary(run, args.leg, args.start)
-            except (KeyError, TypeError, ValueError, OSError, Problem):
-                text = None
-            if not text:
-                return 1
-            print(text)
-            return 0
         if args.command == "loop":
             return cmd_loop(run, args.launch_intent)
         if args.command == "wait":
             return cmd_wait(run, args.interval, args.timeout)
         if args.command == "answer":
             return cmd_answer(run, args.verdict, args.reason, args.confidence)
-        if args.command == "handoff":
-            return cmd_handoff(run, args.verdict, args.reason)
         if args.command == "message":
             return cmd_message(run, text_of(args.text, args.file, "the message"))
         if args.command == "status":
-            status = state(run)
-            if notices := queue_keeping.project_deliveries(run, history=True):
-                status["projectNotifications"] = notices
-            print(json.dumps(status, indent=1))
+            print(json.dumps(state(run), indent=1))
             return 0
         if args.command == "summary":
             if args.change_plan:

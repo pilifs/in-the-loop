@@ -31,19 +31,18 @@ def options(*args):
 
 
 class Projection(unittest.TestCase):
-    def test_queue_policy_families_holds_preparations_capacity_and_dead_letters(self):
+    def test_turns_holds_preparations_capacity_and_briefs_set_aside(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             one, two, three = [queue_state.new_entry(k) for k in ("first", "prepare", "third")]
             two["settings"] = {"earlySetup": "yes", "setup": "claude-opus-5-6"}
-            data = {"entries": [one, two, three], "defaults": {}, "families": {"active": "first"},
+            data = {"entries": [one, two, three], "defaults": {},
                     "deadLetter": [{"name": "archive", "deadLetter": {"archive": True}},
                                    {"name": "active", "deadLetter": {"blocker": {"kind": "test"}}}]}
             def observe():
                 return {j["brief"]: j for j in work.queue_rows(root, data, None, 0)[0]}
             with mock.patch.object(brief_queue, "cmd_next", side_effect=AssertionError("dispatch")):
                 rows = observe()
-                self.assertEqual(brief_queue.lane(data)[0]["name"], rows["first"]["brief"])
                 self.assertTrue(rows["first"]["eligible"])
                 self.assertEqual(rows["prepare"]["reason"], "advance setup")
                 self.assertEqual(rows["third"]["dependency"], "first")
@@ -54,7 +53,7 @@ class Projection(unittest.TestCase):
                 del data["hold"]
                 data["earlySetup"] = {"maxEarlySetups": 0}
                 self.assertEqual(observe()["prepare"]["setupGate"], "concurrency limit")
-                data["families"]["active"] = "third"
+                data["entries"] = [three, one, two]
                 self.assertTrue(observe()["third"]["eligible"])
                 three["intake"] = {"pending": True}
                 self.assertEqual(observe()["third"]["reason"], "admission incomplete")
@@ -121,7 +120,7 @@ class Projection(unittest.TestCase):
         folder, base = "verification/results/pin-job", "verification/setups/sample"
         mutable = base + "/pins.json"
         applied = f"{base}/pin-snapshots/{inputs}/pins-pin-job.json"
-        labels = {"early-setup": [generation], "proof-producer": ["prep"], "proof-family": ["sample"], "setup": ["sample"]}
+        labels = {"early-setup": [generation], "proof-producer": ["prep"], "setup": ["sample"]}
         spec = dict(id="pin-job", labels=labels, batch={"id": "sample-pin", "row": "pin"})
         source = "d" * 40
         pin = dict(schema="itl-input-pins/v1", batch="sample", inputs=inputs, job="pin-job", state="pinned",
@@ -162,7 +161,7 @@ class Projection(unittest.TestCase):
             for target, change in [(entry, {"done": ["setup-start"]}), (entry, {"landed": {}}),
                                    (entry["preparation"], {"state": "ready"}), (labels, {"early-setup": ["e" * 32]}),
                                    (job["result"], {"status": "failed"}), (job["result"], {"where": "other-head"}),
-                                   (spec["batch"], {"row": "other"}), (labels, {"proof-family": ["other"]}),
+                                   (spec["batch"], {"row": "other"}),
                                    (job, {"operationalReasons": job["operationalReasons"] +
                                           [dict(level="action", reason="collection-hook")]})]:
                 with mock.patch.dict(target, change):
@@ -190,18 +189,6 @@ class Projection(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     queue_events.landed_documents(root, *args)
 
-    def test_project_choice_respects_controller_limit_and_budget_before_host_capacity(self):
-        with tempfile.TemporaryDirectory() as directory:
-            entry = queue_state.new_entry("generation")
-            entry.update(project="verification/projects/o/r/1", settings={"generate": "claude-opus-5-6"})
-            data = {"entries": [entry], "defaults": {}, "assembly": {"maxStarts": 0}}
-            rows = work.queue_rows(Path(directory), data, None, 0)[0]
-            self.assertEqual(rows[0]["reason"], "budget limit")
-            data["assembly"]["maxStarts"] = 10
-            cap = {"domain": "available", "setup": "cpu"}
-            with mock.patch.object(work, "_capacity", return_value=cap):
-                self.assertEqual(work.queue_rows(Path(directory), data, None, 0)[0][0]["reason"], "host cpu")
-
     def test_deadlines_remote_and_missing_claims_source_decisions_and_generation(self):
         with tempfile.TemporaryDirectory() as folder:
             here = {"id": "here", "state": "finished",
@@ -212,7 +199,7 @@ class Projection(unittest.TestCase):
                              {"id": "running", "state": "running"}, {"id": "queued", "state": "waiting"},
                              {"id": "superseded", "state": "queued", "supersededBy": ["here"]},
                              {"id": "moved", "state": "queued",
-                              "labels": {"proof-producer": ["prep"], "proof-generation": ["stale"]}}]}
+                              "labels": {"proof-producer": ["prep"], "early-setup": ["stale"]}}]}
             def observe():
                 rows, meta = work.job_rows(Path(folder), view, 80, {"prep": {"generation": "new"}}, {}, {})
                 self.assertEqual(meta["runner"], "other workspace")

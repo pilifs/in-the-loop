@@ -24,9 +24,8 @@ and checks the selected head again before launch. Finish or recover uncommitted 
 - **Choosing a reviewer.** Inspect `python3 llm-dlc/tools/brief_queue.py defaults` for future settings.
   With `review=auto`, [opposing_review](../../../llm-dlc/tools/run_record.py) selects a different model
   family from the domain session. Compare the admitted settings with the recorded launch for a specific brief.
-  `reviewSession=previous` continues the reviewer's session for that client, separate from generation and domain.
+  `reviewSession=previous` continues the reviewer's session for that client, separate from the domain's.
   Check `reviewHandover` and `reviewCompactAt` before reuse. `reviewCycles=0` removes the cycle limit.
-  Proof Workflow phases never run a review phase.
 - **Configuration and skipping.** Every review setting can be overridden per kind
   (`brief_queue.py defaults --kind product review=... reviewClient=... reviewEffort=... reviewCycles=...`), per entry
   (`brief_queue.py add BRIEF --no-review`, `brief_queue.py add BRIEF review=none`, or `brief_queue.py set NAME ...`), or
@@ -38,9 +37,8 @@ and checks the selected head again before launch. Finish or recover uncommitted 
   [`llm-dlc/loops/review-agent-template.md`](../../../llm-dlc/loops/review-agent-template.md), filled with `{brief}`,
   `{base}`, `{head}`, `{commits}`, `{domain_run}`, and `{section}` (`## Review & Fixer Notes`). The agent works directly
   in the domain run's unlanded workspace without resetting it onto `default`.
-- **Skipped on intermediate round pauses.** When a product brief stages a delegated round (`await-round`), `review-start`
-  skips the intermediate landing and runs only before the brief's final landing once its rounds have settled. It also
-  skips cleanly if the workspace has zero unlanded commits or already landed.
+- **Skipped when there is nothing to review.** `review-start` is skipped if the workspace has no unlanded commits or
+  has already landed.
 - **Watch it for one bounded pass.** Watch with `single_run.py wait NAME-review` as usual. Because `reviewCycles=1` by
   default, the fixer runs a single cycle and exits; if a question is asked after a cycle, answer `stop` unless a
   concrete broken fix needs one cleanup pass — never let review spiral into repeated polish cycles.

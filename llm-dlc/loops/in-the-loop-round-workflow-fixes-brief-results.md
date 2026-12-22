@@ -1,3 +1,5 @@
+> **Retired (2026-12-22, changes `lkvtvkxt` and `zqpnmsmw`):** this page names `brief_queue.py families`, `families.py`, `proof_line.py` and `proving.py`, which are no longer in the repository. See [`llm-dlc/retired.md#families-and-rounds`](../retired.md#families-and-rounds) and [`llm-dlc/retired.md#assembly-line`](../retired.md#assembly-line) for what replaced them and the last commit that has them.
+
 # Fix what the first live delegated rounds broke: results
 
 The brief is [`in-the-loop-round-workflow-fixes-brief.md`](in-the-loop-round-workflow-fixes-brief.md). One agent worked on it on 2026-12-06 in the workspace `in-the-loop-foundation-domain-streams`, on `tutzkqwr` ("Seal round 3 of in-the-loop-concurrency-proof-library", the line's tip then), with two workers of its own in side workspaces for items 1, 2 and 8, 10. It is the queue's entry `in-the-loop-round-workflow-fixes`; the watcher lands it.

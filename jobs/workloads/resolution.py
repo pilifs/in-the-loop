@@ -26,7 +26,7 @@ def step_env(runner, job, result, work, env) -> None:
     env["ITL_READINESS_STORE"] = str(runner.runner["readiness_dir"])
     if runner.runner.get("data_root"):
         env["ITL_RESOLUTION_WORK"] = str(work.parent / "resolution")
-        env["ITL_STORAGE_ACCESS"] = core.storage.worker_access(core.batch.assembly_records.identity(job))
+        env["ITL_STORAGE_ACCESS"] = core.storage.ORDINARY
     claim_path = runner.state / "claims" / job["id"]
     if claim_path.is_file():
         claim = json.loads(claim_path.read_bytes())
@@ -68,7 +68,7 @@ def also_wrote(job, work) -> list:
         if held.is_dir() and any(held.iterdir()) else []
     for key in keys(job):
         path = f"verification/storage/references/ordinary/{key}.json"
-        if (work / path).is_file() and not core.batch.assembly_records.identity(job):
+        if (work / path).is_file():
             outputs.append({"path": path, "required": True, "consumer": "fresh-host archive lookup"})
     return outputs
 

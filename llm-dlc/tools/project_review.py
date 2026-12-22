@@ -1045,19 +1045,8 @@ def render(review, directory=Path(".")):
 
 
 def publication_lock(root, pair):
-    from assembly_records import collector_lock
-    return collector_lock(root / "verification/.state/project-reviews" / digest(str(folder(pair)).encode()))
-
-
-def published_scope(directory, pair):
-    """A finished source review can be delivered again using its local registration and handoff."""
-    if not all((directory / name).is_file() for name in ("review.json", "review.md", "admission.json", "handoff.json", "plan.json")):
-        return False
-    review = load(directory / "review.json")
-    admission = load(directory / "admission.json")
-    handoff = load(directory / "handoff.json")
-    plan = registered_plan(directory, pair)
-    return matches_source_handoff(pair, review, admission, handoff, plan, digest((directory / "plan.json").read_bytes()))
+    import immutable
+    return immutable.publication_lock(root / "verification/.state/project-reviews" / digest(str(folder(pair)).encode()))
 
 
 def matches_source_handoff(pair, review, admission, handoff, plan, plan_sha256):
@@ -1069,38 +1058,6 @@ def matches_source_handoff(pair, review, admission, handoff, plan, plan_sha256):
             and admission["planSha256"] == project_routing.digest(plan)
             and review.get("planSha256") == plan_sha256
             and admission["handoffSha256"] == project_routing.digest(handoff))
-
-
-def record_publication_stop(root, pair, reason):
-    """Publish a first blocker, or keep an already published review if another delivery failed."""
-    directory = root / folder(pair)
-    with publication_lock(root, pair):
-        path = directory / "review.json"
-        prior = load(path) if path.is_file() else {}
-        if prior.get("state") in ("reported", "waiting for jobs"):
-            if (prior.get("url") != pair["url"] or prior.get("assessment") != pair.get("assessment")
-                    or prior.get("revisions") != {"parent": pair.get("before"), "fix": pair.get("after")}
-                    or (pair.get("routingSha256") or prior.get("planSha256"))
-                    and prior.get("planSha256") != digest((directory / "plan.json").read_bytes())):
-                raise Problem("the published review belongs to another assessment")
-            return False
-        why = public_reason(reason)
-        prior_stop = prior.get("firstBlocker") or why
-        record = {"schema": "project-pr-review/v1", "state": "blocked", "url": pair["url"],
-                  "assessment": pair.get("assessment"), "firstBlocker": prior_stop, "currentBlocker": why,
-                  "routingSha256": pair.get("routingSha256"), "reuseFrom": pair.get("reuseFrom")}
-        if "before" in pair:
-            record["revisions"] = {"parent": pair["before"], "fix": pair["after"]}
-        elif pair.get("requestedRevisions"):
-            record["requestedRevisions"] = pair["requestedRevisions"]
-        write(path, record)
-        first = directory / "first-publication-stop.json"
-        if not first.is_file():
-            import immutable
-            immutable.publish(first, immutable.encoded(record))
-        details = f"\n\nThe first delivery stopped here. {prior_stop}" if why != prior_stop else ""
-        atomic_text(directory / "review.md", f"# Proof Workflow review\n\n{pair['url']}\n\n{why}{details}\n")
-        return True
 
 
 def publish(root, pair, view):

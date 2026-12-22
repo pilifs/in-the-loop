@@ -72,14 +72,6 @@ HOST_AUTHORITY = ("capacity", "sourceGrants", "credentials", "liveBudgets", "que
 
 # Completeness contract: every key in queue_settings.DEFAULTS has a canonical location in definition.
 SETTING_PATHS: dict[str, tuple[str, ...]] = {
-    # Generate phase (7)
-    "generate": ("settings", "phases", "generate", "model"),
-    "generateClient": ("settings", "phases", "generate", "client"),
-    "generateEffort": ("settings", "phases", "generate", "effort"),
-    "generateSession": ("settings", "phases", "generate", "session"),
-    "generateCompactAt": ("settings", "phases", "generate", "compactAt"),
-    "generateKind": ("settings", "phases", "generate", "kind"),
-    "generatedBrief": ("settings", "phases", "generate", "generatedBrief"),
     # Setup phase (5)
     "setupClient": ("settings", "phases", "setup", "client"),
     "setup": ("settings", "phases", "setup", "model"),
@@ -97,12 +89,11 @@ SETTING_PATHS: dict[str, tuple[str, ...]] = {
     "proofMode": ("settings", "phases", "domain", "proofMode"),
     "first": ("prompts", "domain", "inlineFirst"),
     "continue": ("prompts", "domain", "inlineContinue"),
-    # Execution / placement / post-run (8)
+    # Execution / placement / post-run (7)
     "ending": ("settings", "execution", "ending"),
     "earlySetup": ("settings", "execution", "earlySetup"),
     "workspace": ("settings", "execution", "workspace"),
     "holdAfter": ("settings", "execution", "holdAfter"),
-    "aimsToUnblock": ("settings", "execution", "aimsToUnblock"),
     "memory": ("settings", "execution", "memory"),
     "cycles": ("settings", "execution", "cycles"),
     "kind": ("settings", "execution", "kind"),
@@ -118,7 +109,7 @@ SETTING_PATHS: dict[str, tuple[str, ...]] = {
     "reviewContinue": ("prompts", "review", "inlineContinue"),
 }
 
-# Completeness contract: every launch argument in single_run.py (start, setup, generate, review)
+# Completeness contract: every launch argument in single_run.py (start, setup, review)
 # is either mapped into definition/delivery or explicitly classified as controller-ephemeral.
 LAUNCH_FLAG_REPRESENTATION: dict[str, str] = {
     "client": "settings.phases.<phase>.client",
@@ -143,9 +134,6 @@ LAUNCH_FLAG_REPRESENTATION: dict[str, str] = {
     "summary_interval": "settings.launchArgs.summaryInterval",
     "change_plan": "settings.launchArgs.changePlan",
     "record": "settings.phases.<phase>.recordPath",
-    "input": "identity.lineage.sourcePath",
-    "output": "identity.lineage.generatedOutputPath",
-    "kind": "settings.phases.generate.kind",
     "base": "runtimeBindings.reviewRange.base",
     "head": "runtimeBindings.reviewRange.head",
     "domain_run": "runtimeBindings.domainRun",
@@ -159,20 +147,13 @@ LAUNCH_FLAG_REPRESENTATION: dict[str, str] = {
     "root": "controller-ephemeral:checkout-root",
 }
 
-# Completeness contract: every member phase field in rounds.PHASE_FIELDS.
-MEMBER_FIELD_REPRESENTATION: dict[tuple[str, str], tuple[str, ...]] = {
-    ("generate", "client"): ("members", "defaults", "generate", "client"),
-    ("generate", "model"): ("members", "defaults", "generate", "model"),
-    ("generate", "effort"): ("members", "defaults", "generate", "effort"),
-    ("setup", "model"): ("members", "defaults", "setup", "model"),
-    ("setup", "effort"): ("members", "defaults", "setup", "effort"),
-    ("domain", "client"): ("members", "defaults", "domain", "client"),
-    ("domain", "model"): ("members", "defaults", "domain", "model"),
-    ("domain", "effort"): ("members", "defaults", "domain", "effort"),
-    ("domain", "session"): ("members", "defaults", "domain", "session"),
-    ("domain", "forkLife"): ("members", "defaults", "domain", "forkLife"),
-    ("domain", "openCases"): ("members", "defaults", "domain", "openCases"),
-}
+# Parts of v1 that nothing uses since 2026-12-22 (llm-dlc/retired.md). Every reader of the format still asks for them:
+# a new definition carries these values, `members: {}` and `wholeBrief: {}`, and an older one keeps its own.
+NO_GENERATION = {"enabled": False, "client": "codex", "model": "none", "effort": "ultra", "session": "previous",
+                 "compactAt": "600k", "kind": "pull-requests", "generatedBrief": "next"}
+NO_GENERATION_RULE = {"enabled": False, "session": {
+    "rule": "previous", "value": "previous", "bindingPoint": "phase-start",
+    "scope": {"generateKind": "pull-requests", "generateClient": "codex"}}}
 
 WHOLE_BRIEF_FIELDS = (
     "executionPolicy",
@@ -310,17 +291,6 @@ def _get_nested(obj: dict, path: tuple[str, ...], default=None):
     return cur
 
 
-def _set_nested(obj: dict, path: tuple[str, ...], value) -> None:
-    cur = obj
-    for part in path[:-1]:
-        nxt = cur.get(part)
-        if not isinstance(nxt, dict):
-            nxt = {}
-            cur[part] = nxt
-        cur = nxt
-    cur[path[-1]] = value
-
-
 def _extract_marked_json(text: str, start_marker: str, end_marker: str, label: str) -> tuple[dict | None, tuple[int, int] | None]:
     start = text.find(start_marker)
     end = text.find(end_marker)
@@ -353,7 +323,8 @@ def _parse_frontmatter_scalars(raw_header: str) -> tuple[dict[str, str], bool]:
         if not stripped or stripped.startswith("#"):
             continue
         if m := LEGACY_KEY_RE.match(line):
-            legacy[m.group(1)] = m.group(2)
+            if m.groups() != queue_settings.NO_GENERATION:
+                legacy[m.group(1)] = m.group(2)
             continue
         k, sep, v = line.partition(":")
         if not sep:
@@ -407,15 +378,6 @@ def extract_flat_settings(definition: dict) -> dict[str, str]:
     execution = (definition.get("settings") or {}).get("execution") or {}
     prompts = definition.get("prompts") or {}
 
-    gen = phases.get("generate") or {}
-    out["generate"] = "none" if not gen.get("enabled") else str(gen.get("model") or run_record.GENERATE_MODEL)
-    out["generateClient"] = str(gen.get("client") or queue_settings.DEFAULTS["generateClient"])
-    out["generateEffort"] = str(gen.get("effort") or queue_settings.DEFAULTS["generateEffort"])
-    out["generateSession"] = str(gen.get("session") or queue_settings.DEFAULTS["generateSession"])
-    out["generateCompactAt"] = str(gen.get("compactAt") or queue_settings.DEFAULTS["generateCompactAt"])
-    out["generateKind"] = str(gen.get("kind") or queue_settings.DEFAULTS["generateKind"])
-    out["generatedBrief"] = str(gen.get("generatedBrief") or queue_settings.DEFAULTS["generatedBrief"])
-
     setup = phases.get("setup") or {}
     out["setup"] = "none" if not setup.get("enabled") else str(setup.get("model") or queue_settings.DEFAULTS["setup"])
     out["setupClient"] = str(setup.get("client") or queue_settings.DEFAULTS["setupClient"])
@@ -435,11 +397,6 @@ def extract_flat_settings(definition: dict) -> dict[str, str]:
     out["holdAfter"] = str(execution.get("holdAfter") or queue_settings.DEFAULTS["holdAfter"])
     out["ending"] = execution.get("ending", "bounded")
     out["earlySetup"] = execution.get("earlySetup", "no")
-    aims = execution.get("aimsToUnblock")
-    if isinstance(aims, list):
-        out["aimsToUnblock"] = ", ".join(str(x) for x in aims if str(x).strip())
-    else:
-        out["aimsToUnblock"] = str(aims or "")
     out["memory"] = str(execution.get("memory") or queue_settings.DEFAULTS["memory"])
     out["cycles"] = str(execution.get("cycles") if execution.get("cycles") is not None else queue_settings.DEFAULTS["cycles"])
     out["kind"] = str(execution.get("kind") or queue_settings.DEFAULTS["kind"])
@@ -566,23 +523,8 @@ def validate_definition(definition: dict, *, root: Path | None = None, check_pla
         if bad_pk:
             raise Problem(f"prompts.{pname}: unknown field(s) {', '.join(bad_pk)}")
 
-    # Validate members defaults if present
-    members = definition.get("members") or {}
-    if members:
-        if not isinstance(members, dict):
-            raise Problem("members: must be an object")
-        mdef = members.get("defaults") or {}
-        if not isinstance(mdef, dict):
-            raise Problem("members.defaults: must be an object")
-        import rounds as rounds_mod
-        for mphase, fields in mdef.items():
-            if mphase not in rounds_mod.PHASE_FIELDS:
-                raise Problem(f"members.defaults.{mphase}: unknown phase")
-            if not isinstance(fields, dict):
-                raise Problem(f"members.defaults.{mphase}: must be an object")
-            bad_mf = sorted(set(fields) - set(rounds_mod.PHASE_FIELDS[mphase]))
-            if bad_mf:
-                raise Problem(f"members.defaults.{mphase}: unknown field(s) {', '.join(bad_mf)}")
+    if not isinstance(definition.get("members") or {}, dict):
+        raise Problem("members: must be an object")
 
     # Validate every executable setting using queue_settings.checked (skipping template file check on
     # shareable copies or clean checkouts where prompts are already embedded in the file).
@@ -593,7 +535,7 @@ def validate_definition(definition: dict, *, root: Path | None = None, check_pla
         check_root = None if domain_embedded else root
         source_hint = (lineage.get("copyPath") or lineage.get("sourcePath"))
         queue_settings.checked(flat, root=check_root, source=source_hint)
-        queue_settings.validate_early_setup(flat, definition)
+        queue_settings.validate_early_setup(flat)
         queue_settings.validate_verbatim(flat)
         if flat["prompt"] == "verbatim" and any(prompts["domain"].get(k) != flat[k] for k in ("first", "continue")):
             raise Problem("verbatim domain prompts differ from the approved inline texts")
@@ -603,11 +545,6 @@ def validate_definition(definition: dict, *, root: Path | None = None, check_pla
                     agent_client.plan(flat["client"], flat["model"], flat["effort"])
                 except agent_client.Problem as exc:
                     raise Problem(f"settings.phases.domain: {exc}") from None
-            if phases["generate"].get("enabled") and flat["generate"] != "none":
-                try:
-                    agent_client.plan(flat["generateClient"], flat["generate"], flat["generateEffort"])
-                except agent_client.Problem as exc:
-                    raise Problem(f"settings.phases.generate: {exc}") from None
             if phases["setup"].get("enabled") and flat["setup"] != "none":
                 try:
                     agent_client.plan(flat["setupClient"], flat["setup"], flat["setupEffort"])
@@ -658,8 +595,7 @@ def parse(text: str, *, strict: bool = True, root: Path | None = None, check_pla
             raise Problem("durable-brief structured markers present without a `format: durable-brief/v1` frontmatter header")
         # Legacy flat frontmatter or headerless file
         if strict and scalars:
-            legacy_check = {k: v for k, v in scalars.items() if k != "family"}
-            queue_settings.checked(legacy_check, root=root)
+            queue_settings.checked(scalars, root=root)
         return {
             "kind": "legacy",
             "format": "legacy-flat" if scalars else "legacy-headerless",
@@ -848,24 +784,6 @@ def build_prompts(root: Path | None, flat: dict[str, str], *, embed_templates: b
             "placeholders": list(queue_settings.TEXT_KEYS["setupFirst"]),
         }
 
-    if flat.get("generate", "none") != "none":
-        g_kind = flat.get("generateKind") or "pull-requests"
-        g_tpl, g_handoff = run_record.GENERATE_KINDS.get(g_kind, (run_record.GENERATE_TEMPLATE, run_record.GENERATE_HANDOFF))
-        g_first, g_cont, g_sha = _load_template(root, g_tpl) if embed_templates else (None, None, None)
-        h_sha = sha256_bytes((root / g_handoff).read_bytes()) if (root and (root / g_handoff).is_file()) else None
-        prompts["generate"] = {
-            "kind": g_kind,
-            "templatePath": g_tpl,
-            "templateSha256": g_sha,
-            "handoffPath": g_handoff,
-            "handoffSha256": h_sha,
-            "first": g_first or "",
-            "continue": g_cont or "",
-            "firstInline": False,
-            "continueInline": False,
-            "placeholders": ["input", "output", "record", "routing", "lookup", "handoff"],
-        }
-
     if flat.get("review", "none") != "none" or flat.get("reviewFirst") or flat.get("reviewContinue"):
         r_first, r_cont, r_sha = _load_template(root, run_record.REVIEW_TEMPLATE) if embed_templates else (None, None, None)
         r_in_f, r_in_c = flat.get("reviewFirst") or "", flat.get("reviewContinue") or ""
@@ -884,8 +802,10 @@ def build_prompts(root: Path | None, flat: dict[str, str], *, embed_templates: b
     return prompts
 
 
-def build_runtime_rules(flat: dict[str, str], *, members: dict | None = None) -> dict:
-    """Explicit selection rules and binding points for values resolved only at execution."""
+def build_runtime_rules(flat: dict[str, str], *, before: dict | None = None) -> dict:
+    """Explicit selection rules and binding points for values resolved only at execution. BEFORE: the rules of the
+    revision this one follows, whose parts for removed modes are kept as they are."""
+    before = copy.deepcopy(before or {})
     def _session_rule(val: str, scope: dict) -> dict:
         if val == "previous":
             return {"rule": "previous", "value": "previous", "bindingPoint": "phase-start", "scope": scope}
@@ -896,13 +816,7 @@ def build_runtime_rules(flat: dict[str, str], *, members: dict | None = None) ->
     rules: dict = {
         "hostAuthority": list(HOST_AUTHORITY),
         "phases": {
-            "generate": {
-                "enabled": flat.get("generate", "none") != "none",
-                "session": _session_rule(
-                    flat.get("generateSession", "previous"),
-                    {"generateKind": flat.get("generateKind", "pull-requests"), "generateClient": flat.get("generateClient", "codex")},
-                ),
-            },
+            "generate": (before.get("phases") or {}).get("generate") or copy.deepcopy(NO_GENERATION_RULE),
             "setup": {
                 "enabled": flat.get("setup", "none") != "none",
                 "session": {"rule": "new", "value": "new", "bindingPoint": "phase-start", "scope": {"client": flat.get("setupClient", run_record.SETUP_CLIENT)}},
@@ -938,16 +852,8 @@ def build_runtime_rules(flat: dict[str, str], *, members: dict | None = None) ->
             },
         },
     }
-    if members and (members.get("defaults") or {}).get("domain"):
-        dom_m = members["defaults"]["domain"]
-        rules["members"] = {
-            "domainSession": {
-                "rule": dom_m.get("session", "fresh"),
-                "forkLife": dom_m.get("forkLife"),
-                "openCases": dom_m.get("openCases"),
-                "bindingPoint": "round-release",
-            }
-        }
+    if before.get("members"):
+        rules["members"] = before["members"]
     return rules
 
 
@@ -991,13 +897,9 @@ def build(
     revision: int = 1,
     predecessor: str | None = None,
     queue_name: str | None = None,
-    family: dict | str | None = None,
     intent: str | None = None,
     lineage: dict | None = None,
     placement: dict | None = None,
-    members: dict | None = None,
-    whole_brief: dict | None = None,
-    dependencies: dict | None = None,
     launch_args: dict | None = None,
     requested_envelope: dict | None = None,
     defaults_snapshot: dict | None = None,
@@ -1034,12 +936,8 @@ def build(
     else:
         r_client, r_model, r_effort = flat["reviewClient"], "none", flat["reviewEffort"]
 
-    fam_obj = {"key": family} if isinstance(family, str) else (copy.deepcopy(family) if isinstance(family, dict) else None)
     lin = copy.deepcopy(lineage) if isinstance(lineage, dict) else {"kind": "commissioned"}
     lin.setdefault("kind", "commissioned")
-
-    aims_raw = flat.get("aimsToUnblock") or ""
-    aims_list = [x.strip() for x in aims_raw.split(",") if x.strip()] if isinstance(aims_raw, str) else list(aims_raw)
 
     embedded_prompts = copy.deepcopy(prompts) if prompts is not None else build_prompts(root, flat, embed_templates=embed_templates)
 
@@ -1062,7 +960,7 @@ def build(
         "identity": {
             "briefId": brief_id,
             "queueName": queue_name or brief_id,
-            "family": fam_obj,
+            "family": None,
             "revision": revision,
             "predecessor": predecessor,
             "intent": intent or flat.get("kind") or "product",
@@ -1070,16 +968,7 @@ def build(
         },
         "settings": {
             "phases": {
-                "generate": {
-                    "enabled": flat["generate"] != "none",
-                    "client": flat["generateClient"],
-                    "model": flat["generate"],
-                    "effort": flat["generateEffort"],
-                    "session": flat["generateSession"],
-                    "compactAt": flat["generateCompactAt"],
-                    "kind": flat["generateKind"],
-                    "generatedBrief": flat["generatedBrief"],
-                },
+                "generate": dict(NO_GENERATION),
                 "setup": {
                     "enabled": flat["setup"] != "none",
                     "client": flat["setupClient"],
@@ -1117,7 +1006,7 @@ def build(
                 "holdAfter": flat["holdAfter"],
                 "ending": flat["ending"],
                 "earlySetup": flat["earlySetup"],
-                "aimsToUnblock": aims_list,
+                "aimsToUnblock": [],
                 "placement": placement or {"position": "end", "other": None},
             },
             "origins": orig,
@@ -1126,10 +1015,10 @@ def build(
             "defaultsSnapshot": copy.deepcopy(defaults_snapshot or {}),
         },
         "prompts": embedded_prompts,
-        "members": copy.deepcopy(members or {}),
-        "wholeBrief": copy.deepcopy(whole_brief or {}),
-        "dependencies": copy.deepcopy(dependencies or {}),
-        "runtimeRules": build_runtime_rules(flat, members=members),
+        "members": {},
+        "wholeBrief": {},
+        "dependencies": {},
+        "runtimeRules": build_runtime_rules(flat),
         "withheld": [],
     }
     if artifacts is not None:
@@ -1541,32 +1430,16 @@ def _apply_settings_updates(definition: dict, updates: dict[str, str], *, origin
     new_def = copy.deepcopy(definition)
     flat = extract_flat_settings(new_def)
     origins = dict((new_def.get("settings") or {}).get("origins") or {})
-    unknown = sorted(set(updates) - set(queue_settings.DEFAULTS) - {"family"})
+    unknown = sorted(set(updates) - set(queue_settings.DEFAULTS))
     if unknown:
         raise Problem(f"unknown setting(s) {', '.join(unknown)}")
 
-    if "family" in updates:
-        fam = updates["family"]
-        new_def["identity"]["family"] = {"key": fam} if fam else None
-        origins["family"] = origin_label
-
-    clean_updates = {k: v for k, v in updates.items() if k != "family"}
-    for k, v in clean_updates.items():
+    for k, v in updates.items():
         flat[k] = v
         origins[k] = origin_label
 
     # Rebuild settings & prompts consistently
     phases = new_def["settings"]["phases"]
-    phases["generate"].update({
-        "enabled": flat["generate"] != "none",
-        "client": flat["generateClient"],
-        "model": flat["generate"],
-        "effort": flat["generateEffort"],
-        "session": flat["generateSession"],
-        "compactAt": flat["generateCompactAt"],
-        "kind": flat["generateKind"],
-        "generatedBrief": flat["generatedBrief"],
-    })
     phases["setup"].update({
         "enabled": flat["setup"] != "none",
         "client": flat["setupClient"],
@@ -1587,10 +1460,10 @@ def _apply_settings_updates(definition: dict, updates: dict[str, str], *, origin
 
     rev_raw = dict(phases["review"].get("raw") or {})
     for rk, fk in (("client", "reviewClient"), ("model", "review"), ("effort", "reviewEffort")):
-        if fk in clean_updates:
-            rev_raw[rk] = clean_updates[fk]
+        if fk in updates:
+            rev_raw[rk] = updates[fk]
     rev_enabled = flat["review"] != "none"
-    if rev_enabled and clean_updates.keys() & {"review", "reviewClient", "reviewEffort", "client", "model"}:
+    if rev_enabled and updates.keys() & {"review", "reviewClient", "reviewEffort", "client", "model"}:
         rc, rm, reff = run_record.resolve_review(
             rev_raw.get("client", flat["reviewClient"]),
             rev_raw.get("model", flat["review"]),
@@ -1615,7 +1488,6 @@ def _apply_settings_updates(definition: dict, updates: dict[str, str], *, origin
         "raw": rev_raw,
     })
 
-    aims_list = [x.strip() for x in (flat.get("aimsToUnblock") or "").split(",") if x.strip()]
     new_def["settings"]["execution"].update({
         "kind": flat["kind"],
         "workspace": flat["workspace"],
@@ -1624,7 +1496,6 @@ def _apply_settings_updates(definition: dict, updates: dict[str, str], *, origin
         "holdAfter": flat["holdAfter"],
         "ending": flat["ending"],
         "earlySetup": flat["earlySetup"],
-        "aimsToUnblock": aims_list,
     })
     new_def["settings"]["origins"] = origins
     new_def["settings"]["requestedEnvelope"] = {
@@ -1637,7 +1508,7 @@ def _apply_settings_updates(definition: dict, updates: dict[str, str], *, origin
     # Rebinding or changing an unrelated setting must not adopt the receiving checkout's templates.
     prompts = copy.deepcopy(new_def.get("prompts") or {})
     rebuilt = build_prompts(root, flat, embed_templates=embed_templates)
-    for phase_name in ("domain", "setup", "generate", "review"):
+    for phase_name in ("domain", "setup", "review"):
         if phase_name not in rebuilt:
             prompts.pop(phase_name, None)
             continue
@@ -1664,7 +1535,7 @@ def _apply_settings_updates(definition: dict, updates: dict[str, str], *, origin
                 nxt_p["handoffSha256"] = prev_p["handoffSha256"]
         prompts[phase_name] = nxt_p
     new_def["prompts"] = prompts
-    new_def["runtimeRules"] = build_runtime_rules(flat, members=new_def.get("members"))
+    new_def["runtimeRules"] = build_runtime_rules(flat, before=new_def.get("runtimeRules"))
     return new_def
 
 
@@ -1688,9 +1559,6 @@ def amend(
     body: str | None = None,
     settings_updates: dict[str, str] | None = None,
     prompt_updates: dict[str, dict] | None = None,
-    member_updates: dict | None = None,
-    whole_brief_update: dict | None = None,
-    dependency_updates: dict | None = None,
     lineage_updates: dict | None = None,
     placement_update: dict | None = None,
     artifacts: dict | None = None,
@@ -1725,20 +1593,6 @@ def amend(
                     cur_p["continueInline"] = bool(pfields["inlineContinue"])
                     if pfields["inlineContinue"]:
                         cur_p["continue"] = pfields["inlineContinue"]
-        if member_updates:
-            m = next_def.setdefault("members", {})
-            for k, v in member_updates.items():
-                if k == "defaults" and isinstance(v, dict):
-                    md = m.setdefault("defaults", {})
-                    for mp, mf in v.items():
-                        md.setdefault(mp, {}).update(mf)
-                else:
-                    m[k] = copy.deepcopy(v)
-            next_def["runtimeRules"] = build_runtime_rules(extract_flat_settings(next_def), members=m)
-        if whole_brief_update is not None:
-            next_def["wholeBrief"] = copy.deepcopy(whole_brief_update)
-        if dependency_updates:
-            next_def.setdefault("dependencies", {}).update(copy.deepcopy(dependency_updates))
         if lineage_updates:
             next_def["identity"].setdefault("lineage", {}).update(copy.deepcopy(lineage_updates))
         if artifacts is not None:
@@ -1870,9 +1724,6 @@ def adopt_defaults(
         "settings": {k: v for k, v in cur_flat.items() if (not include_explicit and cur_origins.get(k) in EXPLICIT_ORIGINS)},
         **({queue_settings.SETTINGS_BY: "kind"} if queue_data.get("kinds") else {}),
     }
-    # Preserve whether generation was enabled so kind settings don't flip generate on/off unexpectedly
-    if cur_flat["generate"] == "none":
-        entry_sim["settings"]["generate"] = "none"
     ambient, ambient_origins = queue_settings.resolved(queue_data, entry_sim)
 
     updates: dict[str, str] = {}
@@ -2202,7 +2053,7 @@ def deliver_event(doc: dict, event: dict) -> tuple[dict, bool]:
 def portability_check(doc: dict, root: Path, *, queue_data: dict | None = None) -> dict:
     """Preview a durable brief on a receiving checkout with ZERO launch, release, or spend side effects."""
     import single_run
-    import proving
+    import queue_state
 
     flat = extract_flat_settings(doc["definition"])
     phases = doc["definition"]["settings"]["phases"]
@@ -2211,7 +2062,7 @@ def portability_check(doc: dict, root: Path, *, queue_data: dict | None = None) 
     phase_checks: dict[str, dict] = {}
     qdata = queue_data or {}
 
-    for phase in ("generate", "setup", "domain", "review"):
+    for phase in ("setup", "domain", "review"):
         pdoc = phases[phase]
         if not pdoc.get("enabled"):
             phase_checks[phase] = {"state": "inactive", "enabled": False}
@@ -2251,7 +2102,7 @@ def portability_check(doc: dict, root: Path, *, queue_data: dict | None = None) 
             entry_info["state"] = "deferred"
             entry_info["sessionStatus"] = f"withheld ({doc['header']['recordKind']})"
         elif srule == "fixed":
-            flagged = proving.flag_of(qdata, sval) if qdata else None
+            flagged = queue_state.flag_of(qdata, sval) if qdata else None
             if flagged:
                 entry_info["state"] = "unavailable-prerequisite"
                 entry_info["sessionStatus"] = "flagged-policy-stop"
@@ -2299,41 +2150,9 @@ def portability_check(doc: dict, root: Path, *, queue_data: dict | None = None) 
             entry_info["sessionStatus"] = f"late-bound ({srule})"
         phase_checks[phase] = entry_info
 
-    # Check referenced workspace, roster, view assets, and evidence links
+    # Check the referenced workspace and evidence links
     ws = flat.get("workspace")
     ws_exists = bool(ws and (root / ".jj").exists() and ws in run_common.workspaces(root))
-    wb = doc["definition"].get("wholeBrief") or {}
-    if wb.get("rosterPath"):
-        rpath = root / wb["rosterPath"] / "roster.json"
-        if not rpath.is_file():
-            missing.append({
-                "kind": "whole-brief-roster",
-                "phase": "generate",
-                "target": str(Path(wb["rosterPath"]) / "roster.json"),
-                "detail": "frozen whole-brief roster directory is absent from this checkout",
-                "rebindHint": "fetch or restore the committed roster revision before dispatch",
-            })
-
-    for view in (doc["definition"].get("members") or {}).get("views") or []:
-        for asset in view.get("assets") or []:
-            ap = root / asset["path"]
-            if not ap.is_file():
-                missing.append({
-                    "kind": "view-asset",
-                    "phase": "domain",
-                    "target": asset["path"],
-                    "detail": f"declared view asset {asset['path']} is missing",
-                    "rebindHint": "restore the asset at its pinned SHA-256",
-                })
-            elif asset.get("sha256") and sha256_bytes(ap.read_bytes()) != asset["sha256"]:
-                missing.append({
-                    "kind": "view-asset-digest",
-                    "phase": "domain",
-                    "target": asset["path"],
-                    "detail": f"declared view asset {asset['path']} digest differs from pinned {asset['sha256'][:12]}",
-                    "rebindHint": "checkout the pinned revision or record an amendment",
-                })
-
     evidence_checks = []
     for link in (doc["delivery"].get("results") or {}).get("evidenceLinks") or []:
         p = link.get("path")
@@ -2397,32 +2216,12 @@ def portability_check(doc: dict, root: Path, *, queue_data: dict | None = None) 
 
 
 # ---------------------------------------------------------------------------
-# Shareable results export & privacy / worker-view / embargo enforcement
+# Shareable results export & privacy / embargo enforcement
 # ---------------------------------------------------------------------------
 
 HOME_PATH_RE = re.compile(r"(?:/(?:home|Users)/[A-Za-z0-9._-]+(?:/[^\s`\"'<>)]*)?|~/[^\s`\"'<>)]+)")
 LOCAL_TRACE_RE = re.compile(r"(?:llm-dlc/loop-summaries/agent-sessions/[^\s`\"'<>)]+|\.claude/projects/[^\s`\"'<>)]+)")
 SESSION_UUID_RE = re.compile(r"\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b", re.IGNORECASE)
-
-
-def _collect_embargoed_terms(root: Path | None, brief_id: str, extra_embargoed: list[str] | None = None) -> list[str]:
-    terms: list[str] = [t for t in (extra_embargoed or []) if t]
-    if root is None:
-        return terms
-    import worker_view
-    # Only the public index and a verified publication can say which notes have been released.
-    if worker_view.PARENT.fullmatch(brief_id):
-        try:
-            notes = worker_view.sealed_index(root, brief_id)["notes"]
-        except worker_view.Problem as exc:
-            raise Problem(str(exc)) from None
-        for name, note in notes.items():
-            if (not worker_view.NAME.fullmatch(name) or not isinstance(note, dict)
-                    or not HEX64.fullmatch(str(note.get("sha256")))):
-                raise Problem(f"invalid sealed note in {worker_view.ROUNDS}/{brief_id}/sealed.json")
-            if worker_view.published(root, brief_id, name, note["sha256"]) is None:
-                terms.extend((name, note["sha256"]))
-    return list(dict.fromkeys(terms))
 
 
 def _session_ids(value):
@@ -2494,7 +2293,7 @@ def to_shareable(
     withhold_traces: bool = True,
     embargoed_terms: list[str] | None = None,
 ) -> dict:
-    """Produce a `recordKind: shareable-result` copy enforcing privacy, worker-view, and embargo boundaries.
+    """Produce a `recordKind: shareable-result` copy enforcing privacy and embargo boundaries.
 
     Preserves source revision/digest, result grades, caveats, withheld-field labels, and approved evidence links.
     Scrubs private prompts, local paths/traces, and embargoed evaluator material including older changelog values.
@@ -2506,8 +2305,7 @@ def to_shareable(
         lineage = doc["definition"]["identity"]["lineage"]
         source_sha = lineage.get("sourceDefinitionSha256", source_sha)
         source_rev = lineage.get("sourceRevision", source_rev)
-    brief_id = doc["header"]["briefId"]
-    embargoed = _collect_embargoed_terms(root, brief_id, embargoed_terms)
+    embargoed = [term for term in embargoed_terms or [] if term]
     withheld: list[dict] = list(out["definition"].get("withheld") or [])
 
     # Attached guidance and file names are execution inputs. Drop them from
@@ -2676,6 +2474,13 @@ def to_shareable(
     out["delivery"]["definitionSha256"] = new_sha
     out["raw"] = render(out)
     return out
+
+
+def admitted_as(doc: dict, entry: dict) -> bool:
+    """Whether the queue's ENTRY pins this definition. One from before 2026-12-22 also pins settings of removed modes."""
+    pinned = dict(entry["durableBrief"])
+    pinned["pinnedSettings"] = {k: v for k, v in pinned["pinnedSettings"].items() if k in queue_settings.DEFAULTS}
+    return queue_metadata(doc, copy_path=entry["copy"]) == pinned
 
 
 def queue_metadata(doc: dict, *, copy_path: str | None = None) -> dict:

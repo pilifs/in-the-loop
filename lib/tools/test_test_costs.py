@@ -236,7 +236,7 @@ class RunningATier(unittest.TestCase):
     @cost("tool")
     def test_every_test_is_started_off_this_machines_sessions_state_and_clients(self):
         # 2026-12-03: a test of cmd_sync rewrote real sessions' manifests in the working copy, so the next commit
-        # synced them again, and a test of `single_run.py generate` started this machine's own Codex.
+        # synced them again, and a test of a command that is gone now started this machine's own Codex.
         with tempfile.TemporaryDirectory() as own:
             given = tc.tests_own(own, {"PATH": "/usr/bin"})
             self.assertEqual(given, {"ITL_UNDER_TEST": "1", "XDG_STATE_HOME": os.path.join(own, "state"),

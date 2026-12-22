@@ -650,6 +650,86 @@
       "log_sha256": "3bbde7f714ac944a5a55115261d84a1fba083293e3e9cac3bf89b0749ef12bf2"
     },
     {
+      "change_id": "nmsktrzltukxlwzwzzxuplorpuvmvyyp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move the machine budget and the flag rule out of the assembly line",
+      "body": "The queue's cleanup removes the assembly line, families, delegated rounds, forked sessions and whole-brief mode, none of which the briefs of the last weeks used. Two things in that code are still needed, so they move first, with no change in behavior.\n\nThe limits of this machine and the reservations against them are now in llm-dlc/tools/machine_budget.py. A run's launch and an early setup reserve from there. The runner's file keeps its name and its content. proof_line.py keeps a subclass with the spend ledger until it is deleted.\n\nThe rule that a session stopped by a provider's filter is never continued is now in queue_state.py (flag_session and flag_of). It reads the old records too.\n\nVerified with the 48 test files that use the changed modules directly: 46 passed at once. test_durable_brief failed on a missing import and test_early_setup replaced the budget under its old name. Both are fixed and pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f1a58754df736b985e1c1bc0ee8ea76cec9c11147385b906b44d6d8446f409a8"
+    },
+    {
+      "change_id": "workkupumyozuqlvkotkyyylnwxzltzv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Remove whole-brief mode and several agents of one kind",
+      "body": "Neither ever ran in the live queue. No entry has a wholeBrief or an agent field, no kind has a count of agents, and the policy file that would have switched whole-brief mode on was never written.\n\nWhole-brief mode goes with batch_queue, batch_commands, batch_rollout, batch_evidence, brief_batch, the queue's batch command, prove --whole-brief, add --roster and the submission guard of the job pipeline. A durable brief keeps the empty wholeBrief field, which is part of its format. Several agents of one kind goes with the agents=N setting, the lane that held more than one brief and the fork that a further agent started from. The two transitions of whole-brief mode never occurred in the recorded history, so the replay does not need them.\n\nThe two tests of the session record move to test_session_record.py. The runner's code changed only where whole-brief submissions were checked, so its new fingerprint joins the reviewed ones with the same admission and clocks.\n\nVerified with the 83 test files that use the changed modules directly. 80 passed at once. test_round_handoff and test_worker_view took their made-up queue from a deleted test and pass with their own. test_loop_inventory passes with the reviewed fingerprint.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "a572fbac2c918c05f62cd5a81c6841d249c3b9f0b5888c3689d6599105a8009e"
+    },
+    {
+      "change_id": "krsqxoutmyvxurmwuoqxnoyztnokmmmv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read old proof rounds and merge registrations through one module",
+      "body": "The event history and the loop review check the rounds that briefs delegated until December 2026, and the registrations a campaign made from merged pull requests. They did so through the code that also declares, releases and settles rounds, which is about to go.\n\nround_records.py now holds what those readers need and writes nothing: a declaration checked against its own digest, its memberships, the seal and the results receipt, a registration with its frozen observations, and the check of a recorded phase start. import-round, import-java --workflow, rounds and cases work as before. The test of the hook that recorded a round while it was settled goes, since the hook does.\n\nVerified by comparing the new module with the old code on every round in the repository: 23 declarations and 21 sealed results, all equal. The 11 test files that use the changed modules pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "27547f932af932c0aced3693b7f78e0903fa524be25ac148bb4d679995c709b6"
+    },
+    {
+      "change_id": "zqpnmsmwkkklxqqmmyvuvoxtqxqvlzts",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Remove families, rounds, the assembly line and brief generation",
+      "body": "Recent briefs all run the same way: admission, setup, domain work, review, landing, one brief at a time, with only the next brief's setup allowed to start early. The older ways of running several things at once no longer matched that and got in the way, so they go before support for several briefs at once is built anew.\n\nRemoved: families and their gate at the job runner; delegated proof rounds, forked sessions and their narrowed views; the assembly line with the commands prove, assembly, reconcile, reassess, reopen, blocked and unblocked; the merged-PR campaign and its effort policy; the phase that wrote briefs from lists of pull requests. Records of finished work stay readable: round_records.py reads old rounds, and old imports still work through it.\n\nqueue_order.py now decides whose turn it is: the first unfinished brief that has begun and is not parked, else the first unfinished one. jobs/setup_permits.py keeps the runner's rule that an early setup needs a permit for its brief, run and generation. The queue file drops the retired fields the first time new code writes it, after saving the old file once as queue.with-families.json. Older workspaces can still read the new file, and new code reads the old one.\n\nBehavior that changes: a brief keeps its turn until it is moved or held. move also works on a started brief with nothing unlanded, or whose domain run was interrupted. hold NAME on a started holdAfter brief holds the queue, and release puts a started brief behind the one at work. A blocked entry is no longer set aside or asked about again by itself. brief_queue.py machine shows and sets the machine's limits. add refuses a list of pull requests with a message that says why. Status views say current and setupPermits instead of naming a family.\n\nChecked: replaying the whole queue log gives the same 1,045 transitions with old and new code. All 23 admitted durable briefs resolve identically, and committed early setups keep their work identity. Of the 140 test files that use the change directly, 139 passed. The last, verification/test_pipeline.py, passed all but one test, which patched a removed method. It is fixed and passes on its own.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "b93e318a764a520e212d0f7d3e93e02a540faabbf37fd7e8baabe6d963c5e516"
+    },
+    {
+      "change_id": "lkvtvkxtqzykwxuuqmluwksxruzqmxpx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Take the assembly line out of the job runner and the setup tool",
+      "body": "The assembly line ran each proof case as a chain of separate worker runs. The job runner still kept a staging folder, sealed manifests, notices and storage access for those workers, and the setup tool could hand one assessment's request to a later one. No live run used any of it: all 213 recorded attempts of the line are acknowledged and nothing is left over.\n\nGone are the worker scopes in jobs/pipeline.py, jobs/storage.py and jobs/batch.py, the reuse of a setup request by a later assessment in jobs/setup.py, the delivery inbox in queue_keeping.py, and the checks in the writer and landing tools that only the line needed. The checkout lock keeps its old folder name, so a process started before this change still waits for the same lock.\n\nOld records stay readable. jobs/assembly_records.py is now a small reader for the labels of an old job, and the reviews of finished runs still use it. An old job of the line shows as invalid with the reason, and starting or resubmitting it is refused, because nothing would take its result.\n\nThe registered identity of all 2,281 committed jobs is the same under the old and the new code. A replay of a real committed job of the line is now a test. The direct tests passed: 101 of 101 files. The runner's fingerprint is recorded as a version that changes no admission or clock.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "9cee2dced3a92b2889d7d1a622ef6eab5d8eb57cb949184acacfd9bbd3898cb2"
+    },
+    {
+      "change_id": "xwopqztnrryzvqslvonznxuusvzvyrou",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Retire the old brief workflows in the guides and the replay",
+      "body": "The guides, skills and CLAUDE.md now describe one brief with the turn at a time. Families, rounds, whole-brief mode, the assembly line, the merged-PR campaign and the generation phase have entries in the register of retired workflows, which says what replaced each and which change removed it. The register's tool added its dated line to 16 old results pages and 11 findings. The pages for whole-brief mode, fork records and generation are gone.\n\nThe workflow replay in verification/replay had broken when the assembly line went, because it loaded a deleted stand-in. It runs again on 24 cases. A staged round, an admission wave and its refused landing left the corpus with the code they exercised. The other cases keep every status, state, journal event and session. Entries and starts lose their family fields, and three messages have new wording, all reviewed one by one.\n\nSmall leftovers in live code went too: a removed command in the setup tool's help, a check in loops/check.sh that ran a deleted test, an ignore rule for a file nothing writes any more, and two website texts about families and the dispatcher.\n\nVerified with the 73 test files that use the changed files directly, the replay with its recovery cases and its pinned sources, the check of retired names, the links of all 216 guides, the test-cost lint and the runner's fingerprint, which is unchanged. In a replay of the recorded queue log, the new order picks the same brief in 102 of 103 starts since 2026-12-10. The other one is a start that families had put out of order.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "8bf37a212a0c6eb5f0b9c04f6a4813efe39c9d6cec09aaa80477e79905e4e01d"
+    },
+    {
+      "change_id": "vsrnxlxlwqkznypytzxpvtkwvymnwkqn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep the recorded policy of merge enrollments",
+      "body": "Enrolling a repository again compares the policy text its enrollment has kept. The previous commit had replaced one entry of that text, the name of a removed command, so none of the five recorded enrollments could have been repeated. The old text is back, with a comment that says why it stays. An independent review of this series found it.\n\nA new test repeats all five recorded enrollments. It fails with the replaced text and passes with the recorded one. The direct tests of the changed files pass. The whole series before this commit passed all 339 test targets that its changes can reach.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d345cc70fbf465fe3b68a73434ae4b12c43ad7e9458c8b7de862614bcf0386a1"
+    },
+    {
+      "change_id": "rvrwxotvtxnwvqllkuzssyyorswsystk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Replay the queue's recorded starts against its new order",
+      "body": "A new test replays the queue's own log from 2026-12-12 to 2026-12-22 and asks, at each recorded start of a phase, whose turn it would be today. It is the same brief for 84 of 88 starts. The other four belong to one episode of 2026-12-15, in which families passed over briefs with stale start problems and started two others out of the user's order. The test takes a tenth of a second.\n\nIt corrects a figure. The message of the commit that retired the old workflows in the guides speaks of 102 of 103 starts. That count asked after each brief had already begun, so it showed little. This one asks at the moment of the decision, and it fails with an order that ignores which brief has begun.\n\nThe change note records the retirement and names this test as its evidence.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "351eaf3ac571e7a90746ac71b9bd92eb50b683698312c6a1f94a936ae01942c6"
+    },
+    {
+      "change_id": "vwznozywsyvozovylzukvwytlylnxmxr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the last removed queue command in the register",
+      "body": "`brief_queue.py rules` counted what a written brief shows of the four case rules. It went with the generation phase, but the register of retired workflows did not name it, so nothing pointed a reader of the old pages to its entry. The register names it now, and its tool added the dated line to the three generation pages that mention the command. A comparison of every subcommand before and after the cleanup found no other missing name.\n\nVerified with the three test files that use the changed files, the check of retired names and the links of all 216 guides. Before this change, every test that the whole series can reach passed on the reviewed merge `c5a9f54fb43e`: 339 targets with 4,328 tests, no second attempts.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "7049e2597135f7731d78a2c9bd48f0ed1d6548fc132abbbefe0caadc0a654a60"
+    },
+    {
+      "change_id": "rzklnoqqppoktmkvxwzlrvxkvtrmupuy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the landed schedule checks into the queue cleanup",
+      "body": "The line now holds registered-schedule-checks. Merging it here leaves the watcher nothing to resolve by hand when the cleanup lands. The only conflict that needed a decision was the end of `llm-dlc/project-proof.md`. The brief's new text about two Java deployments that share a mathematical model is kept word for word. The section on whole-brief mode right after it is left out, because this series removes that mode. The merge tool joined the session manifests and rendered the generated pages.\n\nVerified with every test that either side can reach. 407 targets passed with 5,251 tests. One failed while the merge was not committed, `jobs/test_script_inventory.py`: the script list still has the row of a test file that this series deletes, and the integration writer removes that row when the series lands. The links of all 216 guides, the check of retired names, the test-cost lint and the runner's fingerprint are fine.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "b8865439fa1a2b48d0d7ab3fb475390c3b7a6acafb933eb87e30fd4d44ea8a80"
+    },
+    {
       "change_id": "tuwnrzlqosllyknxzqmuzqtluksqwtzn",
       "commit_id": null,
       "immutable": false,
@@ -668,6 +748,15 @@
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     },
+    "27547f932af932c0aced3693b7f78e0903fa524be25ac148bb4d679995c709b6": {
+      "bytes": 7856429,
+      "lines": 4769,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "fb11ef0a5c5a6296209adc144f7c819b38cef2279c6d3975611a279f8f1b8445",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
     "2d5a2908f610a67a996a75d1ca4c1b22d39052deacae013f0070abb80542051f": {
       "bytes": 1466801,
       "lines": 804,
@@ -677,6 +766,24 @@
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931/agent-aa7e33f23747d4b8d",
       "generation": 1
     },
+    "351eaf3ac571e7a90746ac71b9bd92eb50b683698312c6a1f94a936ae01942c6": {
+      "bytes": 16391702,
+      "lines": 8981,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "1e78cf16439730819b9df943f60c564394099ab029b9d60a72ce37770b0fb7f9",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "3bbde7f714ac944a5a55115261d84a1fba083293e3e9cac3bf89b0749ef12bf2": {
+      "bytes": 16844498,
+      "lines": 9396,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "7f1982f861433f33dafdf52528ba8cc1c0329db5f45429d4a347e8f75654311c",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
     "46c371e45fa7cf71b744c012fbe7ac26aff19594e45657cdcead13f8b3259acb": {
       "bytes": 1788099,
       "lines": 819,
@@ -684,6 +791,15 @@
       "url": null,
       "cutId": "0eb6e21e22ad2b4cc8283cd05ef85053efdb36eb7039cee751e1c5b8b163595e",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931/agent-a32f0e016c1bb55cd",
+      "generation": 1
+    },
+    "5bae8ce1094e5058f218f577abe9d93e1ef99af476dcad44f4a41cbbc71f589c": {
+      "bytes": 3260938,
+      "lines": 2529,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "32dd027059f281238fda35d270538863802676f81ed533df1b32b7fb20f85c72",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     },
     "639f98dcb1535b8c5a3f6000688d323fbd795ace251e43e2845d118b8923e25e": {
@@ -701,6 +817,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "d901f958ea24c2c9e084b75d1eaec8c97612c1127761abeac59fd9f7027968e6",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "7049e2597135f7731d78a2c9bd48f0ed1d6548fc132abbbefe0caadc0a654a60": {
+      "bytes": 17082721,
+      "lines": 9640,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "852afe38d2f6f4f308e90ac02f91bf228ff796ff07e6da4f06448037dd11abe7",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     },
@@ -722,6 +847,24 @@
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     },
+    "8bf37a212a0c6eb5f0b9c04f6a4813efe39c9d6cec09aaa80477e79905e4e01d": {
+      "bytes": 15751938,
+      "lines": 8507,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "371e34b8da6000e449be51af975ae196087482c26906a56fbf7b7dba7616efe1",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "9cee2dced3a92b2889d7d1a622ef6eab5d8eb57cb949184acacfd9bbd3898cb2": {
+      "bytes": 14792584,
+      "lines": 7952,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "2d6d6af7d62718e8119b96723758a749f417351ab5ff9eae2b527fb1feb5b5be",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
     "9e26a1ce5ab9777373e048489502e8141bbfc16814b3042b39a431cd081172d8": {
       "bytes": 1448003,
       "lines": 978,
@@ -737,6 +880,42 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "21eea58472e5f870af5270d0cca121ecd50483c694bb313a80a0df54538da602",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "a572fbac2c918c05f62cd5a81c6841d249c3b9f0b5888c3689d6599105a8009e": {
+      "bytes": 7419666,
+      "lines": 4551,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "5c0421de51bf46946fdffa985ae154172fc4db532d8dec7cfe8bd9ad4f9d93d4",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "b65285bd47665260a4bc1b56382a99749d1441c700c26da5850c6930f470cdf4": {
+      "bytes": 4273627,
+      "lines": 3146,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "7c71f3375f3cc9ac45c219df24ca1622a016ed1d2a15e2b155a7fa6c6a335e3b",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "b8865439fa1a2b48d0d7ab3fb475390c3b7a6acafb933eb87e30fd4d44ea8a80": {
+      "bytes": 17383728,
+      "lines": 9941,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "e822dc626174ac059b853c0d67c7c3a79ed0c256ffd6f5035a9b9183126bbadc",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "b93e318a764a520e212d0f7d3e93e02a540faabbf37fd7e8baabe6d963c5e516": {
+      "bytes": 13773243,
+      "lines": 7377,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "acd931ed16cd3c60d6f9995364cf569cf0fc23a517b2949fe25597d7e8326470",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     },
@@ -758,6 +937,24 @@
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     },
+    "d345cc70fbf465fe3b68a73434ae4b12c43ad7e9458c8b7de862614bcf0386a1": {
+      "bytes": 16185458,
+      "lines": 8830,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "de49d5070685c3dd39a279712afc1fe9da01467a913495468641fe25f7bbc9a6",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "d699b1a0d3e5e57c0d8a283ce2920dd81db5cea21b40166049d7ead6a0c9bcfb": {
+      "bytes": 3238369,
+      "lines": 2495,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "e2ec5b0cf980fa07e5348db9d07505dc9e565716ac03c3ddf86ba0b33afbabc4",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
     "d715c533d120110f4b2842f1648ebb7c1d3a6c6a98f71321c3f624c9d498b807": {
       "bytes": 1397572,
       "lines": 940,
@@ -776,47 +973,20 @@
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     },
-    "d699b1a0d3e5e57c0d8a283ce2920dd81db5cea21b40166049d7ead6a0c9bcfb": {
-      "url": null,
-      "bytes": 3238369,
-      "lines": 2495,
+    "f1a58754df736b985e1c1bc0ee8ea76cec9c11147385b906b44d6d8446f409a8": {
+      "bytes": 6647485,
+      "lines": 4126,
       "gzip_bytes": null,
-      "cutId": "e2ec5b0cf980fa07e5348db9d07505dc9e565716ac03c3ddf86ba0b33afbabc4",
-      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
-      "generation": 1
-    },
-    "5bae8ce1094e5058f218f577abe9d93e1ef99af476dcad44f4a41cbbc71f589c": {
       "url": null,
-      "bytes": 3260938,
-      "lines": 2529,
-      "gzip_bytes": null,
-      "cutId": "32dd027059f281238fda35d270538863802676f81ed533df1b32b7fb20f85c72",
-      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
-      "generation": 1
-    },
-    "b65285bd47665260a4bc1b56382a99749d1441c700c26da5850c6930f470cdf4": {
-      "url": null,
-      "bytes": 4273627,
-      "lines": 3146,
-      "gzip_bytes": null,
-      "cutId": "7c71f3375f3cc9ac45c219df24ca1622a016ed1d2a15e2b155a7fa6c6a335e3b",
-      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
-      "generation": 1
-    },
-    "3bbde7f714ac944a5a55115261d84a1fba083293e3e9cac3bf89b0749ef12bf2": {
-      "url": null,
-      "bytes": 16844498,
-      "lines": 9396,
-      "gzip_bytes": null,
-      "cutId": "7f1982f861433f33dafdf52528ba8cc1c0329db5f45429d4a347e8f75654311c",
+      "cutId": "d7c3c6f4416ed28abe07f6c5b649027f197885f938a8d3949d1c96f448b7131f",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     },
     "f67ae923a46a55bb08222e247cff6b51515b27960525bb4db87e5f8356dd0246": {
-      "url": null,
       "bytes": 17432053,
       "lines": 10001,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "b73274561f2a92c01dd3050aa64898ad1a95d87d9cfd622f54952ebddfeb8699",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1

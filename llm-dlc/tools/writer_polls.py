@@ -122,13 +122,13 @@ def deliver(authority, event, *, poll=None, inspect=None):
                 )
         token = ACTIVE_POLL.set(selected["generation"])
         try:
-            outcome = (poll or (lambda: brief_queue.nonblocking_next(root)))()
+            outcome = (poll or (lambda: brief_queue.cmd_next(root, False, wait=0)))()
         except (TimeoutError, run_common.Problem) as exc:
-            raise WriterError("ordinary poll awaits the existing handover: " + str(exc)) from exc
+            raise WriterError("ordinary poll is waiting for the existing handover. " + str(exc)) from exc
         finally:
             ACTIVE_POLL.reset(token)
-        if outcome.get("busy") or outcome.get("handoverBusy"):
-            raise WriterError("ordinary handover is busy. This wake remains eligible")
+        if outcome.get("busy") is not None or outcome.get("handoverBusy"):
+            raise WriterError("ordinary poll is waiting for the handover lock. This wake remains eligible")
 
         def identifiers(value):
             if isinstance(value, dict):

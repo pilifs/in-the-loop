@@ -64,18 +64,34 @@ class Cutover(unittest.TestCase):
         self.assertEqual(host.fixture.run_checkpoint("--rev", first["after"])[0], 0)
         self.assertEqual(host.fixture.remote_ref("develop"), first["after"])
 
+        # An armed wake uses the ordinary queue entry point without waiting for the handover lock.
+        writer_polls.configure(host.authority, "armed")
+        writer_polls.trigger(host.authority, None, None, "after-restart")
+        queue = SimpleNamespace(read=lambda root: {}, cmd_next=mock.Mock(return_value={"started": "next-leg"}))
+        with mock.patch.dict(sys.modules, brief_queue=queue):
+            work = writer_effects.work(host.authority, "poll", lambda e: writer_polls.deliver(host.authority, e))
+        queue.cmd_next.assert_called_once_with(host.root, False, wait=0)
+        self.assertEqual(work[0]["result"]["started"], ["next-leg"])
+
+        # A contended handover can lack a holder note. Its empty mapping is still a busy result.
+        pending = writer_polls.trigger(host.authority, None, None, "busy")
+        queue.cmd_next.return_value = {"busy": {}}
+        with mock.patch.dict(sys.modules, brief_queue=queue):
+            work = writer_effects.work(host.authority, "poll", lambda e: writer_polls.deliver(host.authority, e))
+        self.assertEqual(work[0]["state"], "retry")
+        self.assertNotIn("consecutiveFailures", work[0]["result"])
+        with host.authority.ledger() as ledger:
+            self.assertNotEqual(ledger.command(pending["id"])["state"], "completed")
+
     @cost("tool")
     def test_watcher_wait_and_blocker_events_have_the_same_occurrence_keys_after_reopening(self):
         from test_run_operations import Operations
 
         host = Outage(self)
-        example = Operations("test_action_edges_survive_reopen_and_leave_ordinary_waits_quiet")
+        example = Operations("test_a_watch_says_each_standing_thing_once_and_again_when_it_returns")
         try:
             with mock.patch.object(writer_workspace, "configured", return_value=host.authority):
-                example.test_action_edges_survive_reopen_and_leave_ordinary_waits_quiet()
-            self.assertEqual(example.observed["falseWaitAlerts"], 0)
-            self.assertEqual(example.observed["alertsAfterReopen"], 0)
-            self.assertEqual(example.observed["firstBlockerAlerts"], 1)
+                example.test_a_watch_says_each_standing_thing_once_and_again_when_it_returns()
             with host.authority.ledger() as ledger:
                 old = [(f["kind"], f["blocker"]) for f in ledger.lookup() if "blocker" in f]
                 self.assertEqual(len([r for r in old if r[0] == "JobActionObserved"]), 3)

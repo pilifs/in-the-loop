@@ -9,8 +9,6 @@ from __future__ import annotations
 import argparse
 import copy
 import json
-import os
-import subprocess
 import sys
 import tempfile
 import unittest
@@ -25,14 +23,11 @@ if str(TOOLS) not in sys.path:
 sys.path.append(str(REPO / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
-import brief_batch  # noqa: E402
 import brief_queue  # noqa: E402
 import brief_records  # noqa: E402
 import durable_brief  # noqa: E402
-import proof_line  # noqa: E402
 import queue_settings  # noqa: E402
 import queue_state  # noqa: E402
-import rounds  # noqa: E402
 import run_record  # noqa: E402
 import single_run  # noqa: E402
 import sync  # noqa: E402
@@ -96,13 +91,6 @@ class CompletenessContract(unittest.TestCase):
         multiline_rev_first = "Review {brief} ({base}..{head}) for {domain_run}:\n{commits}\nUpdate {section}.\n"
         multiline_rev_cont = "Continue review of {brief}.\n"
         custom = {
-            "generate": "gpt-6.3-astra",
-            "generateClient": "codex",
-            "generateEffort": "ultra",
-            "generateSession": "new",
-            "generateCompactAt": "500k",
-            "generateKind": "product-planning",
-            "generatedBrief": "end",
             "setupClient": "codex",
             "setup": "gpt-6.3-astra",
             "setupEffort": "high",
@@ -116,8 +104,7 @@ class CompletenessContract(unittest.TestCase):
             "handoverCompactAt": "400k",
             "workspace": "custom-ws",
             "holdAfter": "yes",
-            "proofMode": "two-pr-fork",
-            "aimsToUnblock": "entry-a, entry-b",
+            "proofMode": "single-parent",
             "memory": "16G",
             "cycles": "3",
             "prompt": "aspirational-product",
@@ -158,12 +145,8 @@ class CompletenessContract(unittest.TestCase):
             self.assertEqual((plan["earlySetup"], origins["earlySetup"]), ("no", "built-in"))
         opted = queue_settings.effective(ambient, {**legacy, "settings": {"earlySetup": "yes"}})
         self.assertEqual(opted["earlySetup"], "yes")
-        for incompatible in ({"member": {"slot": "x"}}, {"view": {"narrow": True}},
-                             {"view": {"mode": "ordinary"}}, {"agent": {"beside": "other"}},
-                             {"generatorRun": {"run": "prior"}}, {"brief": "awaiting.md"}, {"awaiting": {"round": 1}},
-                             {"project": "sample"}, {"wholeBrief": {"revision": "1"}}):
-            with self.assertRaisesRegex(queue_settings.Problem, "earlySetup"):
-                queue_settings.validate_early_setup(opted, incompatible)
+        with self.assertRaisesRegex(queue_settings.Problem, "earlySetup"):
+            queue_settings.validate_early_setup({**opted, "setup": "none"})
         for value in ("maybe", True, 1, ""):
             with self.assertRaisesRegex(queue_settings.Problem, "earlySetup"):
                 queue_settings.checked({"earlySetup": value})
@@ -200,20 +183,13 @@ class CompletenessContract(unittest.TestCase):
         self.assertEqual(updated["header"]["predecessor"], sha)
         self.assertEqual(durable_brief.extract_flat_settings(updated["definition"])["earlySetup"], "yes")
 
-    def test_every_single_run_launch_flag_member_field_and_whole_brief_field_is_represented(self):
+    def test_every_launch_flag_and_phase_setting_is_represented(self):
         parser = single_run.build_parser()
         commands = next(action.choices for action in parser._actions if isinstance(action, argparse._SubParsersAction))
-        launch_parsers = [parser, *(commands[phase] for phase in ("start", "setup", "generate", "review"))]
+        launch_parsers = [parser, *(commands[phase] for phase in ("start", "setup", "review"))]
         launch_flags = {action.dest for p in launch_parsers for action in p._actions if action.dest != "help"}
         self.assertEqual(launch_flags, set(durable_brief.LAUNCH_FLAG_REPRESENTATION))
 
-        # Member phase fields from rounds.PHASE_FIELDS
-        expected_member_pairs = {(p, f) for p, fields in rounds.PHASE_FIELDS.items() for f in fields}
-        self.assertEqual(
-            expected_member_pairs,
-            set(durable_brief.MEMBER_FIELD_REPRESENTATION),
-            "New rounds.PHASE_FIELDS entry must be represented in durable_brief.MEMBER_FIELD_REPRESENTATION",
-        )
         # Every PHASE_KEYS item is covered by SETTING_PATHS
         phase_keys = {k for keys in queue_settings.PHASE_KEYS.values() for k in keys}
         self.assertTrue(phase_keys <= set(durable_brief.SETTING_PATHS))
@@ -432,8 +408,6 @@ class QueueAndWatcherIntegration(unittest.TestCase):
             "llm-dlc/loops/domain-prompt-aspirational-product.md",
             "llm-dlc/loops/setup-agent-template.md",
             "llm-dlc/loops/review-agent-template.md",
-            run_record.GENERATE_TEMPLATE,
-            run_record.GENERATE_HANDOFF,
         ):
             src = REPO / rel
             dst = self.root / rel
@@ -449,11 +423,10 @@ class QueueAndWatcherIntegration(unittest.TestCase):
             root=self.root,
             brief_id="durable-alpha",
             queue_name="durable-alpha",
-            family="alpha-fam",
             flat_settings={"client": "codex", "model": "gpt-6.2-astra", "effort": "high", "session": "new", "first": multiline},
             origins={"client": "kind product", "model": "kind product", "effort": "kind product", "session": "entry", "first": "entry"},
         )
-        # Rename file completely: queueName and family MUST survive renaming/moving
+        # Rename file completely: queueName MUST survive renaming/moving
         renamed = self.root / "external" / "99-renamed-copy.md"
         renamed.parent.mkdir(parents=True)
         renamed.write_text(doc["raw"])
@@ -461,7 +434,6 @@ class QueueAndWatcherIntegration(unittest.TestCase):
         with mock.patch.object(brief_queue, "commit"):
             entry = brief_queue.add(self.root, renamed)
         self.assertEqual(entry["name"], "durable-alpha")
-        self.assertEqual(entry["family"]["key"], "alpha-fam")
         self.assertEqual(entry[queue_settings.SETTINGS_BY], "durable")
         self.assertEqual(entry["durableBrief"]["definitionSha256"], doc["definitionSha256"])
 
@@ -538,15 +510,13 @@ class QueueAndWatcherIntegration(unittest.TestCase):
             brief_queue.add(self.root, sh_path)
 
     def test_queued_phase_texts_survive_template_drift_and_require_the_admitted_revision(self):
-        doc = _sample_doc(root=self.root, flat_settings={"setup": run_record.SETUP_MODEL,
-                                                        "generate": run_record.GENERATE_MODEL})
+        doc = _sample_doc(root=self.root, flat_settings={"setup": run_record.SETUP_MODEL})
         path = self.root / "admitted.md"
         path.write_text(doc["raw"])
-        for phase in ("setup", "generate", "review"):
+        for phase in ("setup", "review"):
             prompts = doc["definition"]["prompts"][phase]
             (self.root / prompts["templatePath"]).write_text("## First text\nchanged\n## Continue message\nchanged\n")
-            files = ["--input", str(path), "--output", "out.md"] if phase == "generate" else ["--brief", str(path)]
-            argv = [phase, f"test-{phase}", *files, "--queue-record", json.dumps({
+            argv = [phase, f"test-{phase}", "--brief", str(path), "--queue-record", json.dumps({
                 "phase": phase, "definitionSha256": doc["definitionSha256"], "briefRevision": 1,
             })]
             with self.subTest(phase=phase), mock.patch.object(single_run, "cmd_start", return_value=0) as start, \
@@ -569,127 +539,33 @@ class QueueAndWatcherIntegration(unittest.TestCase):
                 brief_queue.step(self.root, data, entry, queue_settings.effective(data, entry), "domain-start", False)
             start.assert_not_called()
 
-    def test_planning_admission_and_restart_keep_the_verified_handoff(self):
-        kind = "product-planning"
-        template = run_record.PLANNING_TEMPLATE
-        old, new = run_record.LEGACY_PLANNING_HANDOFF, run_record.PLANNING_HANDOFF
-        for rel in (template, old, new):
-            (self.root / rel).write_bytes((REPO / rel).read_bytes())
-        self.assertEqual(durable_brief.sha256_bytes((self.root / old).read_bytes()),
-                         "48ea2d7f11b262da4debca3af5554af9441365482b93c8b4b66ac9236bbcfc7b")
-        self.assertNotIn("ARCHITECTURE.md", (self.root / new).read_text())
-
-        def admission(handoff):
-            # Issue the previous definition through the same writer with its old selection.
-            with mock.patch.dict(run_record.GENERATE_KINDS, {kind: (template, handoff)}):
-                return _sample_doc(root=self.root, flat_settings={"generate": run_record.GENERATE_MODEL,
-                                                                  "generateKind": kind})
-
-        def launch(doc, name):
-            path = self.root / "proposal.md"
-            path.write_text(doc["raw"])
-            args = single_run.build_parser().parse_args([
-                "generate", name, "--input", str(path), "--output", "out.md", "--kind", kind,
-                "--queue-record", json.dumps({"phase": "generate", "definitionSha256": doc["definitionSha256"]})])
-            run = single_run.Run(self.root, name)
-            with mock.patch.object(single_run, "cmd_start", return_value=0):
-                self.assertEqual(single_run.cmd_generate(run, args), 0)
-            single_run.prepare_leg_files(run, True, args.prompt, getattr(args, "continue"), {})
-            first = run.first.read_text()
-            single_run.prepare_leg_files(run, False, None, None, {})
-            return first, run.first.read_text()
-
-        frozen = admission(old)
-        current = _sample_doc(root=self.root, flat_settings={"generate": run_record.GENERATE_MODEL,
-                                                            "generateKind": kind})
-        for doc, name, selected in ((frozen, "old", old), (current, "new", new)):
-            for text in launch(doc, name):
-                for rel in (selected, "proposal.md", "out.md", single_run.generation_record("out.md")):
-                    self.assertIn(f"`{rel}`", text)
-                self.assertNotIn("ARCHITECTURE.md", text)
-        (self.root / old).write_text("Changed after admission")
-        with self.assertRaisesRegex(single_run.Problem, "handoffSha256"):
-            launch(frozen, "changed")
-        with self.assertRaisesRegex(single_run.Problem, "handoffPath"):
-            launch(admission(run_record.GENERATE_HANDOFF), "wrong-role")
-
-    def test_generated_brief_handoff_h1_validation_setup_notes_and_idempotent_landing(self):
-        # Set up a parent PR-list entry whose generator wrote a durable-brief/v1 child
-        pr_url = "https://github.com/FasterXML/jackson-core/pull/1847"
-        list_file = self.root / "external" / "pr-list.md"
-        list_file.parent.mkdir(parents=True, exist_ok=True)
-        list_file.write_text(f"---\nqueue.generate: none\n---\n{pr_url}\n")
-        disabled = brief_records.reconstruct(self.root, str(list_file), include_git_history=False)
-        self.assertFalse(disabled["definition"]["settings"]["phases"]["generate"]["enabled"])
-        list_file.write_text(f"{pr_url}\n")
-        migrated = brief_records.reconstruct(self.root, str(list_file), include_git_history=False)
-        self.assertTrue(migrated["definition"]["settings"]["phases"]["generate"]["enabled"])
-
-        with mock.patch.object(brief_queue, "commit"):
-            parent = brief_queue.add(self.root, list_file, name="gen-list")
-        self.assertEqual(durable_brief.extract_flat_settings(migrated["definition"]),
-                         queue_settings.effective(queue_state.read(self.root), parent))
-
-        # 1. Missing H1 inside durable brief body -> rejected!
-        bad_child = _sample_doc(
-            root=self.root,
-            brief_id="gen-list-brief",
-            body=f"No heading here, only {pr_url}\n",
-            flat_settings={"setup": "claude-opus-5-6", "generate": "none"},
-        )
-        gen_path = self.root / parent["brief"]
-        gen_path.write_text(bad_child["raw"])
-        qdata = queue_state.read(self.root)
-        p_entry = next(e for e in qdata["entries"] if e["name"] == "gen-list")
-        # Clear routingFile for focused H1 + PR test
-        queue_state.discard_field(p_entry, "routingFile", None)
-        with self.assertRaisesRegex(queue_settings.Problem, "does not start with a title"):
-            brief_queue.written_brief(self.root, qdata, p_entry)
-        missing_pr = _sample_doc(root=self.root, brief_id="gen-list-brief", body="# Title only",
-                                 lineage={"kind": "generated-child", "sourcePath": pr_url})
-        gen_path.write_text(missing_pr["raw"])
-        with self.assertRaisesRegex(queue_settings.Problem, "does not name 1"):
-            brief_queue.written_brief(self.root, qdata, p_entry)
-
-        # 2. Valid H1 + PR URL inside durable brief body (even with leading durable frontmatter!) -> accepted!
-        good_child = _sample_doc(
-            root=self.root,
-            brief_id="gen-list-brief",
-            body=f"# Generated verification brief\n\nVerify {pr_url} on its pinned revisions.\n",
-            flat_settings={"setup": "claude-opus-5-6", "generate": "none", "kind": "pull-requests"},
-            lineage={"kind": "generated-child", "parentBriefId": "gen-list"},
-        )
-        gen_path.write_text(good_child["raw"])
-        with mock.patch.object(brief_queue, "commit"):
-            brief_queue.written_brief(self.root, qdata, p_entry)
-        self.assertEqual(p_entry["queued"], "gen-list-brief")
-        children = [e for e in qdata["entries"] if e.get("generatedBy") == "gen-list"]
-        self.assertEqual(len(children), 1)
-
-        # 3. Repeated landing of written_brief is idempotent: one logical child, zero duplicates!
-        with mock.patch.object(brief_queue, "commit") as mocked_commit:
-            brief_queue.written_brief(self.root, qdata, p_entry)
-        self.assertEqual(len([e for e in qdata["entries"] if e.get("generatedBy") == "gen-list"]), 1)
-        mocked_commit.assert_not_called()
-
-        # 4. Setup notes routed through single_run.cmd_notes amend the durable brief cleanly
-        child_copy = self.root / children[0]["copy"]
-        setup_rec = self.root / "llm-dlc/loops/gen-list-brief-setup.md"
-        setup_rec.write_text(
+    def test_setup_notes_amend_the_admitted_brief_and_name_what_it_was_before(self):
+        doc = _sample_doc(root=self.root, brief_id="noted", flat_settings={"setup": run_record.SETUP_MODEL})
+        path, record = "llm-dlc/loops/noted.md", "llm-dlc/loops/noted-setup.md"
+        (self.root / path).write_text(doc["raw"])
+        (self.root / record).write_text(
             "## Setup record\n\n"
             + "\n\n".join(f"### {sec}\n\nVerified item for {sec}." for sec in run_record.SETUP_SECTIONS)
             + "\n"
         )
-        setup_run = single_run.Run(self.root, "gen-list-brief-setup")
-        setup_run.update(name="gen-list-brief-setup", setup={"brief": children[0]["copy"], "record": "llm-dlc/loops/gen-list-brief-setup.md"})
+        run = single_run.Run(self.root, "noted-setup")
+        run.update(name="noted-setup", setup={"brief": path, "record": record})
         with mock.patch("sys.stdout"):
-            self.assertEqual(single_run.cmd_notes(setup_run, []), 0)
-        amended = durable_brief.parse(child_copy.read_text(), strict=True, root=self.root)
-        self.assertEqual(amended["header"]["revision"], 2)
-        self.assertEqual(amended["header"]["predecessor"], good_child["definitionSha256"])
-        self.assertEqual(amended["definition"]["identity"]["lineage"]["preSetupSha256"], good_child["definitionSha256"])
+            self.assertEqual(single_run.cmd_notes(run, []), 0)
+        amended = durable_brief.parse((self.root / path).read_text(), strict=True, root=self.root)
+        self.assertEqual((amended["header"]["revision"], amended["header"]["predecessor"]), (2, doc["definitionSha256"]))
+        self.assertEqual(amended["definition"]["identity"]["lineage"]["preSetupSha256"], doc["definitionSha256"])
         self.assertIn("## Setup record", amended["body"])
         self.assertEqual(amended["delivery"]["changelog"][-1]["kind"], "setup-handoff")
+
+    def test_a_brief_admitted_with_settings_of_the_removed_modes_still_pins_its_definition(self):
+        doc = _sample_doc(root=self.root)
+        entry = {"copy": "sample.md", "durableBrief": durable_brief.queue_metadata(doc, copy_path="sample.md")}
+        pinned = entry["durableBrief"]["pinnedSettings"]
+        pinned.update(generate="none", generatedBrief="next", aimsToUnblock="")
+        self.assertTrue(durable_brief.admitted_as(doc, entry))
+        pinned["effort"] = "max"
+        self.assertFalse(durable_brief.admitted_as(doc, entry))
 
     def test_portability_rebind_and_shareable_privacy_embargo_scrubbing(self):
         secret_note = "round4-hint.md"
@@ -714,17 +590,8 @@ class QueueAndWatcherIntegration(unittest.TestCase):
             reason=f"Removed {secret_note} from prompt",
             kind="prompt-change",
             settings_updates={"first": "Updated prompt for {brief} still mentioning /home/alice/path.\n"},
-            member_updates={"views": [{"name": secret_note, "description": "see ~/private/view"}]},
             root=self.root,
         )
-        # Simulate worker_view sealed.json holding an unsealed embargoed round
-        sealed_dir = self.root / "llm-dlc/loops/rounds/privacy-case"
-        sealed_dir.mkdir(parents=True)
-        (sealed_dir / "sealed.json").write_text(json.dumps({
-            "schema": "round-sealed/v1", "parent": "privacy-case",
-            "notes": {secret_note: {"sha256": "a" * 64, "until": "4"}},
-        }))
-
         # Clean-checkout portability preview reports missing fixed agy session with ZERO side effects
         qdata = {"version": 1, "defaults": {}, "entries": [], "kinds": queue_settings.load_kinds(self.root)}
         port = durable_brief.portability_check(doc2, self.root, queue_data=qdata)
@@ -756,7 +623,7 @@ class QueueAndWatcherIntegration(unittest.TestCase):
                 {"path": "report.md", "approved": True, "sha256": "b" * 64},
             ]},
         })
-        shared = durable_brief.to_shareable(doc2, root=self.root)
+        shared = durable_brief.to_shareable(doc2, root=self.root, embargoed_terms=[secret_note])
         self.assertEqual(shared["header"]["recordKind"], "shareable-result")
         self.assertEqual(shared["delivery"]["results"]["sourceDefinitionSha256"], doc2["definitionSha256"])
         self.assertEqual(shared["delivery"]["results"]["sourceRevision"], doc2["header"]["revision"])
@@ -764,7 +631,6 @@ class QueueAndWatcherIntegration(unittest.TestCase):
         self.assertNotIn("/home/alice/", shared["raw"])
         self.assertNotIn("/home/secretuser/", shared["raw"])
         self.assertNotIn("11111111-2222-3333-4444-555555555555", shared["raw"])
-        self.assertNotIn("~/private/view", shared["raw"])
         self.assertNotIn("unapproved.md", shared["raw"])
         self.assertNotIn("undecided.md", shared["raw"])
         self.assertNotIn("Private reviewer prompt", shared["raw"])
@@ -1170,17 +1036,12 @@ class RealWorkAcceptanceCases(unittest.TestCase):
                     reconcile_base=read_back,
                 )
 
-    def test_case2_briefs_04_07_and_old_08_fixed_vs_previous_and_multiline_prompt(self):
-        # Verify committed journal captures 04 (previous + xhigh), 07 (fixed Fable 2dca147d), and old 08 parked on 07
-        j04 = brief_records._journal_events_for(REPO, REPO, "pr-first-attempt-evidence", "pr-first-attempt-evidence")
-        j07 = brief_records._journal_events_for(REPO, REPO, "in-the-loop-continuous-merged-pr-verific", "in-the-loop-continuous-merged-pr-verific")
-        j08 = brief_records._journal_events_for(REPO, REPO, "in-the-loop-merge-intake-hardening", "in-the-loop-merge-intake-hardening")
+    def test_case2_briefs_04_07_fixed_vs_previous_and_multiline_prompt(self):
+        # Verify committed journal captures 04 (previous + xhigh) and 07 (fixed Fable 2dca147d)
+        j04 = brief_records._journal_events_for(REPO, REPO, "pr-first-attempt-evidence")
+        j07 = brief_records._journal_events_for(REPO, REPO, "in-the-loop-continuous-merged-pr-verific")
         self.assertTrue(any((e.get("settings") or {}).get("effort") == "xhigh" for e in j04))
         self.assertTrue(any((e.get("settings") or {}).get("session") == "2dca147d-9441-4ae8-ae79-418de6a68614" for e in j07))
-        self.assertTrue(any(
-            e.get("action") == "family-parked" and (e.get("until") or {}).get("landed") == "in-the-loop-continuous-merged-pr-verific"
-            for e in j08
-        ))
 
         # Build durable records representing 04 (previous) vs 07 (fixed Fable) with multiline inline prompt
         ml_prompt = "Verify {brief} with strict controls.\nKeep multiline formatting:\n  - check fixed vs previous\n  - check dependency on 07\n"
@@ -1197,8 +1058,6 @@ class RealWorkAcceptanceCases(unittest.TestCase):
                 "review": "none",
                 "first": ml_prompt,
             },
-            members={"defaults": {"domain": {"session": "parent-fork", "forkLife": "round"}}},
-            dependencies={"familyParks": [{"family": "in-the-loop-merge-intake-hardening", "until": {"landed": "in-the-loop-continuous-merged-pr-verific"}}]},
         )
         # Isolated checkout with altered defaults & queue order MUST retain admitted settings and flag fixed session unavailable
         with tempfile.TemporaryDirectory() as tmp:
@@ -1252,52 +1111,9 @@ class RealWorkAcceptanceCases(unittest.TestCase):
                              [(1, "gpt-6.3-astra", "failed"), (2, "gpt-6.2-astra", "completed")])
             self.assertEqual([(b["attempt"], b["model"]) for b in bindings_out], [(1, "gpt-6.3-astra"), (2, "gpt-6.2-astra")])
 
-    def test_case4_transfer_10_and_kafka_git_snapshots(self):
-        # Transfer-10: rounds 1, 2 (sealed), round 3 (3 schedule-cover-2 reassessments, withdrawn), and Brief 14 handoff
-        t10_journal = brief_records._journal_events_for(REPO, REPO, "in-the-loop-concurrency-transfer-10", "in-the-loop-concurrency-transfer-10")
-        t10_members = brief_records._collect_rounds_info(REPO, REPO, "in-the-loop-concurrency-transfer-10", None, t10_journal)
-        by_round = {r["round"]: r for r in t10_members.get("rounds", [])}
-        self.assertIn("1", by_round)
-        self.assertIn("2", by_round)
-        self.assertIn("3", by_round)
-        self.assertTrue(by_round["1"].get("sealed"))
-        self.assertTrue(by_round["2"].get("sealed"))
-        self.assertTrue(by_round["3"].get("withdrawn"))
-        r3_reassessments = [
-            m["assessment"]
-            for pos in by_round["3"]["positions"]
-            for m in pos.get("members", [])
-            if m.get("assessment") == "schedule-cover-2"
-        ]
-        self.assertEqual(len(r3_reassessments), 3)
-
-        # Brief 14 standalone-family handoff round-trips twice with zero side effects
+    def test_case4_transfer_10_handoff_round_trips_without_side_effects(self):
         doc14 = brief_records.reconstruct(REPO, "llm-dlc/loops/14-transfer-10-round-3-handoff.md", queue_root=REPO, include_git_history=False)
         self.assertEqual(durable_brief.parse(doc14["raw"], strict=True)["definitionSha256"], doc14["definitionSha256"])
-
-        # Kafka: pre-decision snapshots (38bd739b89 / 5af6253766) vs resolved assisted-only (3adf934445)
-        k_path = "llm-dlc/loops/apache-kafka-30-pr-project-affinity-brief.md"
-        k_pre = brief_records.reconstruct(REPO, k_path, queue_root=REPO, include_git_history=False, at_git_rev="5af6253766")
-        k_res = brief_records.reconstruct(REPO, k_path, queue_root=REPO, include_git_history=False, at_git_rev="3adf934445")
-        pre_arms = [
-            p.get("arms")
-            for r in (k_pre["definition"]["members"].get("forecast") or {}).get("rounds", [])
-            for p in r.get("positions", [])
-            if p.get("arms")
-        ]
-        res_arms = [
-            p.get("arms")
-            for r in (k_res["definition"]["members"].get("forecast") or {}).get("rounds", [])
-            for p in r.get("positions", [])
-            if p.get("arms")
-        ]
-        self.assertTrue(pre_arms and all(a == ["baseline", "assisted"] for a in pre_arms))
-        self.assertTrue(res_arms and all(a == ["assisted"] for a in res_arms))
-        # Export/import preserves both snapshots without mutating study arms
-        self.assertEqual(durable_brief.parse(k_pre["raw"], strict=True)["definition"]["members"]["forecast"],
-                         k_pre["definition"]["members"]["forecast"])
-        self.assertEqual(durable_brief.parse(k_res["raw"], strict=True)["definition"]["members"]["forecast"],
-                         k_res["definition"]["members"]["forecast"])
 
     def test_case5_spring_boot_51505_two_drive_shareable_result_and_redelivery(self):
         doc = brief_records.reconstruct(

@@ -64,22 +64,6 @@ def primary(data: dict, session: str | None, client: str, kind: str | None) -> N
             row["primary"] = name == session
 
 
-def fork_point(root: Path, parent: str, at: str, line: str | None, projects: Path | None = None) -> dict:
-    """The point a fork is taken at: the time, the landed line's commit, and the length of the parent's transcript
-    as it stands (the newest file of that session under the client's projects; only its size is read)."""
-    import os
-    projects = projects or Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude") / "projects"
-    size = None
-    try:
-        found = sorted(projects.glob(f"*/{parent}.jsonl"), key=lambda p: p.stat().st_mtime)
-        if found:
-            raw = found[-1].read_bytes()
-            size = {"bytes": len(raw), "lines": raw.count(b"\n")}
-    except OSError:
-        size = None
-    return {"time": at, "line": line, "parentTranscript": size}
-
-
 # -- what is read
 
 def _entries(data: dict) -> list[dict]:

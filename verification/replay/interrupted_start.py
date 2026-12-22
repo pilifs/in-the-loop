@@ -100,7 +100,7 @@ def replay(queue, added, started, invoke, outcome):
             seen[label] = {"status": obs["status"], "stderr": obs["stderr"],
                            "report": {k: report[k] for k in ("steps", "started", "recovered", "underWay", "stopped", "failedAt", "problem") if k in report},
                            "disk": snapshot()}
-        # The ordinary queue keeps the order of a brief whose setup started, even after its loop has stopped.
+        # A brief whose setup has started and not landed keeps its place, even after its loop has stopped.
         loop_alive = False
         args = ["move", entry["name"], "--after", waiting["name"]]
         obs = invoke("brief_queue.py", args, lambda: queue.main(args, root=root))
@@ -131,7 +131,7 @@ def expected_cases(baseline):
     past = dict(client=settings["setupClient"], first=event["time"], kind=request["kind"],
                 forkedAt=None, parent=None, primary=False, worked=[work])
     disk = {**pinned, "request": request, "ranWith": {"setup": request},
-            "starts": [dict(event, family=entry, turn=1, ranWith=request)], "sessions": {session: past}}
+            "starts": [dict(event, ranWith=request)], "sessions": {session: past}}
     saved = {**disk, "starts": [], "journal": []}
     queued = {**saved, "entryState": "queued", "done": [], "runs": {}, "ranWith": {},
               "sessions": {}, "queueSessions": [], "settingsRecordedFor": []}

@@ -132,7 +132,7 @@ commands by hand to see: the runner is how they run, under limits.
    ```
 
    `commit-paths` names what a commit of results holds: the places under `verification/` that the job tools
-   write (`results`, `jobs` with any job you resubmitted, `priorities.json`, `assembly`, `batches`, `readiness`,
+   write (`results`, `jobs` with any job you resubmitted, `priorities.json`, `batches`, `readiness`,
    `test-costs`), the regenerated `examples/README.md` and `examples/index.json`, and the outputs `collect`
    applied, wherever they are. It does not name `verification/` whole: what a session writes there by hand (a
    README, a case's files, a script) is that session's, and a file of that kind you changed yourself goes after

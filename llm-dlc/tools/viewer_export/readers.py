@@ -1268,7 +1268,7 @@ def read_commit_days(
     return [(d, days[d]) for d in selected]
 
 
-# ---- Domain 4: Queue, families, cases, and briefs ---------------------------
+# ---- Domain 4: Queue, turns, cases, and briefs ------------------------------
 
 
 def _flatten_settings(settings: Any, prefix: str = "") -> dict[str, str]:
@@ -1295,6 +1295,13 @@ def _family_of(entry: dict[str, Any]) -> str:
 
 def _is_unfinished(entry: dict[str, Any]) -> bool:
     return entry.get("state") not in ("done", "removed")
+
+
+def active_brief(queue: dict[str, Any]) -> str | None:
+    """The brief at work. The format calls a turn's owner its `family`: until December 2026 briefs could share one."""
+    import queue_order
+    current = queue_order.current(queue)
+    return str(current["name"]) if current and queue_order.begun(current) else None
 
 
 def _read_rounds_pinned(git: GitPinned, *, include_dev_only: bool = False) -> dict[str, list[dict[str, Any]]]:
@@ -1434,9 +1441,7 @@ def read_queue_bundle(
 
     entries: list[dict[str, Any]] = [e for e in (q.get("entries") or []) if isinstance(e, dict)]
     dead: list[dict[str, Any]] = [e for e in (q.get("deadLetter") or []) if isinstance(e, dict)]
-    fam = q.get("families") if isinstance(q.get("families"), dict) else {}
-    parks = fam.get("parks") if isinstance(fam.get("parks"), dict) else {}
-    active = fam.get("active") if isinstance(fam.get("active"), str) else None
+    active = active_brief(q)
 
     order: list[str] = []
     if active:
@@ -1451,26 +1456,15 @@ def read_queue_bundle(
     families_out: list[tuple[str, dict[str, Any]]] = []
     for idx, fname in enumerate(order, start=1):
         members = [e for e in entries if _family_of(e) == fname]
-        unfinished = [e for e in members if _is_unfinished(e)]
-        park = parks.get(fname) if isinstance(parks.get(fname), dict) else None
+        park = next((e["parked"] for e in members if isinstance(e.get("parked"), dict)), None)
         if fname == active:
-            state = "active"
-            why = "active"
-            since = fam.get("since")
+            state = why = "active"
+            since = None
         elif park is not None:
-            state = "parked"
-            until_obj = park.get("until") if isinstance(park.get("until"), dict) else {}
-            until = until_obj.get("landed") or until_obj.get("done")
-            why = f"parked until {until} is done" if until else "parked"
+            state = why = "parked"
             since = park.get("at")
-        elif unfinished:
-            state = "ready"
-            why = "waits for the family with the turn"
-            since = None
         else:
-            state = "done"
-            why = "waits for the family with the turn"
-            since = None
+            state, why, since = "ready", "waits for its turn", None
         f_item: dict[str, Any] = {
             "name": fname,
             "order": idx,
@@ -1580,11 +1574,11 @@ def read_queue_bundle(
     landings_raw = q.get("landings") if isinstance(q.get("landings"), dict) else {}
     turn_obj: dict[str, Any] = {
         "family": active,
-        "since": fam.get("since"),
+        "since": None,
         "why": "active" if active else None,
     }
     if include_dev_only:
-        turn_obj["epoch"] = _opt_int(fam.get("epoch"))
+        turn_obj["epoch"] = None
 
     landings_obj: dict[str, Any] = {
         "n": int(landings_raw.get("n") or 0),

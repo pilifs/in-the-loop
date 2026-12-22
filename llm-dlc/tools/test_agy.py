@@ -6,7 +6,7 @@
   - agent_client.py --client agy (run, resume, compact, fork, instructions, pricing) over agy_standin.py
   - single_run.session_context for agy
   - feature-loop.sh single-agent with FEATURE_LOOP_CLIENT=agy over agy_standin.py
-  - queue/round/delegation/worker_view/fork_record parity for agy
+  - delegation, session costs and tool time for agy
 
 Run: python3 -B llm-dlc/tools/test_agy.py
 """
@@ -36,20 +36,15 @@ import agent_client  # noqa: E402
 import agy_guard  # noqa: E402
 import agy_transcript  # noqa: E402
 import artifacts  # noqa: E402
-import brief_queue  # noqa: E402
 import decisions_store  # noqa: E402
 import delegation  # noqa: E402
-import fork_record  # noqa: E402
 import metrics  # noqa: E402
 import redaction_rules  # noqa: E402
-import round_handoff  # noqa: E402
-import rounds  # noqa: E402
 import run_record  # noqa: E402
 import session_costs  # noqa: E402
 import single_run  # noqa: E402
 import sync  # noqa: E402
 import tool_time  # noqa: E402
-import worker_view  # noqa: E402
 from cost_tier import cost  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
@@ -806,71 +801,15 @@ print(json.dumps(dict(added=[])))
         self.assertTrue(any("pre-tool hook" in r for r in reports2), reports2)
 
 
-class AgyQueueAndRoundParityTests(unittest.TestCase):
-    def test_delegation_rounds_costs_and_tool_time_accept_agy(self):
+class AgyCostAndDelegationTests(unittest.TestCase):
+    def test_delegation_costs_and_tool_time_accept_agy(self):
         self.assertIn("agy", delegation.CLIENTS)
-        self.assertIn("agy", rounds.CLIENTS)
-        self.assertIsNotNone(rounds.SESSION_KEY.fullmatch("my-family/agy"))
         row = session_costs.reckon({"session_id": CONV_ID, "client": "agy", "total_cost_usd": 1.25}, [])
         self.assertEqual((row["reportedMeans"], row["turnUsd"], row["sessionUsd"]), ("turn", 1.25, 1.25))
         self.assertEqual(session_costs.call_kind("run_command", "pytest -q"), "tests")
         self.assertEqual(session_costs.read_line("turn done: success, 2 steps, 1.0 min, $2.50", client="agy")["meaning"], "turn")
         line = f"Agy conversation {CONV_ID} carries session {SUB_ID}."
         self.assertEqual(tool_time.THREAD.findall(line), [(CONV_ID, SUB_ID)])
-
-    def test_round_handoff_worker_view_brief_queue_and_fork_record_resolve_agy_bindings(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp) / "repo"
-            root.mkdir()
-            sessions = root / "llm-dlc" / "loop-summaries" / "agent-sessions"
-            sessions.mkdir(parents=True)
-            agy_home = Path(tmp) / "agy-home"
-            for cid in (CONV_ID, SUB_ID):
-                logs = agy_home / "brain" / cid / ".system_generated" / "logs"
-                logs.mkdir(parents=True)
-                (logs / "transcript_full.jsonl").write_text(json.dumps(sample_agy_entries()[0]) + "\n")
-            make_summary_db(agy_home, [
-                (CONV_ID, "Main", [f"file://{root}"], "", "2026-12-08T01:00:00Z"),
-                (SUB_ID, "Sub", [f"file://{root}"], CONV_ID, "2026-12-08T01:00:05Z"),
-            ])
-            loop_sid = str(uuid.uuid4())
-            (sessions / f"{loop_sid}.json").write_text(json.dumps({
-                "client": "agy", "thread": CONV_ID, "session": loop_sid, "folder": str(root),
-            }))
-
-            with mock.patch.dict(os.environ, {"AGENT_CLIENT_STATE": str(sessions), "AGY_HOME": str(agy_home)}):
-                q = SimpleNamespace(single_run=single_run, run_common=single_run.run_common)
-                self.assertIsNone(round_handoff.session_there(q, root, {"client": "agy", "session": loop_sid, "folder": str(root)}))
-                missing = round_handoff.session_there(q, root, {"client": "agy", "session": str(uuid.uuid4()), "folder": str(root)})
-                self.assertIn("Agy conversation", missing)
-
-                run_dir = root / "llm-dlc" / "loop-summaries" / "single-agy-case"
-                run_dir.mkdir(parents=True)
-                (run_dir / "watch.json").write_text(json.dumps({"client": "agy", "session": loop_sid, "folder": str(root)}))
-                found_logs, err = worker_view.logs_of(q, root, "agy-case")
-                self.assertIsNone(err)
-                self.assertEqual([p.parents[2].name for p in found_logs], [CONV_ID, SUB_ID])
-
-                data = {
-                    "defaults": {"client": "agy", "model": "gemini-4-carbon", "effort": "high"},
-                    "families": {"fam": {"members": {"domain": {"session": "parent-fork"}}}},
-                    "entries": [{"name": "fam", "state": "domain", "source": "llm-dlc/loops/fam.md",
-                                 "family": "fam", "client": "agy", "model": "gemini-4-carbon", "effort": "high",
-                                 "runs": {"domain": "agy-case"}, "done": ["domain-start"]}],
-                }
-                rows = brief_queue.fork_view(root, data, family="fam")
-                self.assertEqual(rows[0]["parent"]["agyConversation"]["thread"], CONV_ID)
-                self.assertIn(f"Agy conversation {CONV_ID}", brief_queue.fork_view_text(rows))
-
-            with mock.patch.dict(os.environ, {"ANTIGRAVITY_CONVERSATION_ID": CONV_ID}, clear=True):
-                self.assertEqual(fork_record.who(), f"Agy conversation {CONV_ID}")
-            rec = fork_record._Records(root, root, {}, "fam")
-            lines, state = fork_record._queue_facts(rec, {
-                "session": loop_sid, "client": "agy", "model": "gemini-4-carbon", "effort": "high",
-                "key": "fam/agy", "start": "fresh", "turns": [],
-            }, {"thread": CONV_ID}, [])
-            self.assertIn(f"Agy conversation `{CONV_ID}`", lines[0])
-            self.assertEqual(state["client"], "agy")
 
 
 class AgyFeatureLoopTests(unittest.TestCase):

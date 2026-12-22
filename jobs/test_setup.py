@@ -76,7 +76,7 @@ def lock(**over) -> dict:
 
 
 class TheRequestAndTheRecord(unittest.TestCase):
-    def test_manifest_instructions_follow_the_setup_owner_without_changing_the_jobs(self):
+    def test_manifest_instructions_name_the_command_that_submits_them(self):
         import shlex
         from unittest.mock import patch
 
@@ -85,28 +85,18 @@ class TheRequestAndTheRecord(unittest.TestCase):
             path = Path(folder) / "request.json"
             setup.write_json(path, request())
             for phase in ("pin", "tasks"):
-                manifests = []
-                for owner, command in [
-                    ("", ["python3", "jobs/pipeline.py", "submit", "--manifest"]),
-                    (json.dumps({"phase": "setup", "entry": "study"}),
-                     ["python3", "llm-dlc/tools/brief_queue.py", "batch", "submit", "study", "setup", "all"]),
-                ]:
-                    with patch.dict(os.environ, ITL_BRIEF_PHASE=owner), contextlib.redirect_stdout(io.StringIO()) as out:
-                        self.assertEqual(setup.main([phase, str(path)]), 0)
-                    result = json.loads(out.getvalue())
-                    self.assertEqual(shlex.split(result["next"][0]), [*command, result["manifest"]])
-                    self.assertEqual(shlex.split(result["next"][2])[-2:], ["--phase", phase])
-                    manifests.append((Path(folder) / result["manifest"]).read_bytes())
-                    if phase == "tasks":
-                        task, = result["tasks"]
-                        operation = json.loads((Path(folder) / task["operation"]).read_text())
-                        self.assertEqual(readiness.key(operation), task["key"])
-                        row, = json.loads(manifests[-1])["rows"]
-                        self.assertEqual(row["override"]["needs"], [{"readiness": task["key"]}])
-                self.assertEqual(*manifests)
-            for owner in ("?", "{}", json.dumps({"phase": "domain", "entry": "study"})):
-                with patch.dict(os.environ, ITL_BRIEF_PHASE=owner):
-                    self.assertNotIn("python3", setup.submission_hint(path))
+                with contextlib.redirect_stdout(io.StringIO()) as out:
+                    self.assertEqual(setup.main([phase, str(path)]), 0)
+                result = json.loads(out.getvalue())
+                self.assertEqual(shlex.split(result["next"][0]),
+                                 ["python3", "jobs/pipeline.py", "submit", "--manifest", result["manifest"]])
+                self.assertEqual(shlex.split(result["next"][2])[-2:], ["--phase", phase])
+                if phase == "tasks":
+                    task, = result["tasks"]
+                    operation = json.loads((Path(folder) / task["operation"]).read_text())
+                    self.assertEqual(readiness.key(operation), task["key"])
+                    row, = json.loads((Path(folder) / result["manifest"]).read_bytes())["rows"]
+                    self.assertEqual(row["override"]["needs"], [{"readiness": task["key"]}])
 
     def test_repin_reads_superseded_source_evidence_after_collection(self):
         path = "verification/setups/made-up/pins.json"

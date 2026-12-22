@@ -13,10 +13,7 @@ import review_history
 import sync
 from test_checkpoint import Sandbox
 import writer_commit
-import writer_workspace
 
-sys.path.append(str(Path(__file__).resolve().parents[2] / "jobs"))
-import assembly_records
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
@@ -170,7 +167,6 @@ class History(Sandbox):
         notes.validate(authority.call, base, parent)
         self.assertEqual(len(notes.tree(authority.call, parent)), 3)
         self.assertNotIn(REVIEW, authority.changes(first, parent))
-        writer_workspace.phase_checks(authority, {"case": CASE, "producer": "sample"}, parent, first)
         name, data = notes.render(authored("wrong"), "2027/01")
         bad = self.commit("Wrong evidence", {"lib/a.txt": "new", name: data})
         with self.assertRaisesRegex(ValueError, "evidence differs"):
@@ -198,29 +194,7 @@ class History(Sandbox):
         self.assertEqual(set(authority.changes(base, candidate)), {REVIEW, comparison, added[0]})
         notes.validate(authority.call, base, candidate)
         self.assertEqual(writer_commit.companions(authority, source, [base], [REVIEW], None, [REVIEW]), [])
-        dest = self.root / added[0]
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        dest.write_bytes(notes.blob(authority.call, candidate, added[0]))
-        scope = {"case": CASE, "producer": "sample", "generation": "a" * 64}
-        assembly_records.phase_outputs(self.root, scope, lambda _: None, [*added, REVIEW])
-        for changes in ([*added], [*added, "lib/other"]):
-            with self.assertRaisesRegex(ValueError, "own changed"):
-                assembly_records.phase_outputs(self.root, scope, lambda _: None, changes)
-        with self.assertRaisesRegex(ValueError, "cannot replace"):
-            assembly_records.phase_outputs(self.root, scope, lambda _: None, [*added, REVIEW], lambda _: b"claimed")
-        (self.root / comparison).write_text(json.dumps(dict(pair, after="f" * 40)))
-        with self.assertRaisesRegex(ValueError, "own changed"):
-            assembly_records.phase_outputs(self.root, scope, lambda _: None, [*added, REVIEW])
-        # Direct phase_outputs checks filename digest and evidence bytes; malformed authored notes become WriterError.
-        (self.root / comparison).write_text(json.dumps(pair))
-        (self.root / REVIEW).write_bytes(b'{"tampered": true}')
-        with self.assertRaisesRegex(ValueError, "own changed"):
-            assembly_records.phase_outputs(self.root, scope, lambda _: None, [*added, REVIEW])
-        (self.root / REVIEW).write_bytes(raw)
         bad_note = "itl/changes/2026/12/bad-note-0000000000000000.md"
-        (self.root / bad_note).write_bytes(b"not valid markdown")
-        with self.assertRaisesRegex(ValueError, "digest differs"):
-            assembly_records.phase_outputs(self.root, scope, lambda _: None, [bad_note, REVIEW])
         bad_snap = self.commit("Bad note", {bad_note: b"not valid markdown"})
         with self.assertRaisesRegex(WriterError, "invalid change record"):
             writer_commit.companions(authority, bad_snap, [source], [bad_note], None, None)

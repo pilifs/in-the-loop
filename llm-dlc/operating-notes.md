@@ -255,7 +255,7 @@ a break in an indirect consumer shows at the landing, not at the commit that cau
   2026-12-04 two generation runs did, as the rule then asked, and their landings were refused for the allow-list
   change (VF-109). Propose one only when a log reads worse without the value and you can say what it is
   (`sync.py allow propose ID --reason "why"`, with the id in the marker; `sync.py review` lists them), and never
-  from inside a Proof Workflow phase unless its brief asks for it. Approving is a person's, as before. An approval
+  from inside a run unless its brief asks for it. Approving is a person's, as before. An approval
   keeps the value in logs made afterwards and puts it back in a log that is not uploaded yet; a published log
   stays as it is. What no pattern detects is still published as typed: marking is no reason to put a name, a
   host or a customer's detail into a prompt or a command.
@@ -538,12 +538,12 @@ and on the S batch 41 of 49 first jobs failed for setup reasons (VF-070, VF-072 
 
 ## A plan's tasks are served by name, by a recorded mapping, or by a revision: never in prose
 
-- **The rule.** A Proof Workflow plan looks its tasks up by name (`route.setupTask`, `environments.ROLE.task`).
+- **The rule.** A proof plan looks its tasks up by name (`route.setupTask`, `environments.ROLE.task`).
   A setup prepares each under that name (`setup.py expand` writes them). A judgment call that says "the plan's
   task X is served by Y" is read by no tool: record it with `python3 jobs/setup.py map`, which counts only where
   Y's receipt meets what the plan's role needs, or revise the plan to name Y (`python3
   llm-dlc/tools/project_plan.py revise ... --rename-task X=Y`). `setup.py record` exits 1 while a name is neither
-  ready nor mapped, and the setup's landing then writes a stop in place of the handoff.
+  ready nor mapped, and `brief_queue.py project-setup` then refuses to write the handoff.
 - **A plan's runtime pins are served the same way** (since 2026-12-06). Where a plan pins the JDK a role runs on
   (`environments.ROLE`: `match`, `version`), `setup.py expand` reads the pin into the request and makes an exact
   release one of the case's tools, and `setup.py record` exits 1, in the gate's words, while the JDK the role
@@ -554,9 +554,9 @@ and on the S batch 41 of 49 first jobs failed for setup reasons (VF-070, VF-072 
   `caller-runtime` (and `micrometer-timer`) as the template's `landed-tests`, said so in a judgment call, and
   landed as complete; the proof stage matched exact names and refused each with no word of either name
   (VF-108). A fourth setup added a separate task and went through.
-- **An entry blocked this way needs a short setup cycle, not a new setup.** Add the task, record the mapping or
-  revise the plan, write the record again, and the handoff is written again from the record as it stands
-  (`project_evidence.write_handoff`, which the re-check of a waiting entry calls).
+- **A case blocked this way needs a short setup cycle, not a new setup.** Add the task, record the mapping or
+  revise the plan, write the record again, and run `brief_queue.py project-setup` again: it reads the record as it
+  stands.
 - **A plan that was revised is changed only by another revision.** `plan.json` is the plan in force, and the
   frozen plan and each revision are beside it (`plan-revisions/`). Once a revision is on record, an edit of
   `plan.json` in place is refused wherever the plan is read. A change to a prediction, a control, the question
@@ -608,7 +608,6 @@ A missing binding requires the producer’s landing or merge.
 
 The [cost inventory](../lib/README.md#tests) uses the committed baseline and measured observations.
 After registering tests, check the diff and run `python3 lib/tools/test_costs.py lint`.
-An assembly worker uses its own ignored inventory.
 
 ## Workspace lookup and trace performance
 
@@ -703,7 +702,7 @@ that does not yet hold are named in the bullets below, each as an exception.
   landing's merge is the exception: it regenerates the page, and a hand edit that was uncommitted there goes into
   the merge's commit. Commit a hand edit of that page before anything lands.
 - **A commit of results names what the job tools write, never the folder.** `pipeline.py commit-paths` names
-  `verification/results`, `jobs`, `priorities.json`, `assembly`, `batches`, `readiness` and `test-costs`, the
+  `verification/results`, `jobs`, `priorities.json`, `batches`, `readiness` and `test-costs`, the
   examples table, and each output a collect applied, wherever it is. It does not name `verification/` whole: a
   README, a case's or a setup's files, a run's scripts and the findings page are written by sessions, and stay
   theirs. The findings page is named with `--findings`, which the session that wrote the note passes; the queue
@@ -778,24 +777,7 @@ message (as a commit of results had done on 2026-11-16). The tests are in `llm-d
 **Why:** the four conflicts silenced every integration check after the streams' first commits in four runs, and
 in one that hid a real bug until the merge.
 
-## Proving a pull request from inside a run
-
-- `brief_queue.py prove` called from a run's workspace queues its entries on the watcher's queue and records your
-  run on each (`generatorRun`). The queue then starts nothing for them while your run is under way or not yet
-  landed: you produce those reviews. An entry whose review you publish (`review.json` in state `reported`, for the
-  same pull request, both revisions and the same assessment key) is settled as reported when your line lands, and
-  no generation run repeats it. One you leave unreported becomes an ordinary entry at your landing, and the queue
-  generates it. Run 44's `prove` calls left three entries for reviews it had already published; until 2026-12-03
-  each would have started a generation run.
-- A review counts only once it is on the watcher's landed line. One that is only in your workspace is awaiting
-  landing, whatever its state says.
-- "Reported" is not "proved": a reported review may still hold open proof obligations. Say which in your results
-  page; the queue's note says only that the review is published.
-- `python3 llm-dlc/tools/brief_queue.py reconcile --dry-run` is the list to report from at a handoff: every Proof
-  Workflow entry by name, pull request and assessment, with its landed report or its next step or blocker. It
-  reads the watcher's queue from any workspace, takes no lock and writes nothing. Don't run `reconcile` without
-  `--dry-run`, `next`, `set`, `remove`, `hold` or `resume` from a run: the queue is the watcher's, and removal and
-  resumption are the user's.
+## A case's scripts load helpers by path, and a repair measures nothing again
 
 - A case's own script (an adapter that a review job runs as a step) loads a helper by its path:
   `case_helpers.load(ROOT / "verification/experiments/NAME/measure.py")`, after `import case_helpers` from
@@ -809,8 +791,7 @@ in one that hid a real bug until the merge.
   earlier job's result has to be collected and on the line the new job is submitted from. Set
   `ITL_FRESH_OBSERVATIONS=1` in the job's step only when you want the histories run again.
 
-**Why:** runs 44 and 47 finished work the queue still held as waiting (VF-097); the watcher would have started
-fifteen generation runs for reviews already on its line. jsoup #2615's second review job (2026-12-04) imported
+**Why:** jsoup #2615's second review job (2026-12-04) imported
 `measure` by name, got another file of that name and failed after its measurements; its third ran all 24 JVM
 readbacks again for a change to the adapter alone.
 
@@ -862,23 +843,6 @@ Proof work, reviewed domains and advance setup must retain their original scope,
 Use that workflow's recovery procedure for an unresolved conflict and report the outstanding decision.
 Do not submit a side merge of scoped work through the ad hoc command.
 A checkout without an installed writer uses the legacy landing in `landing.py`, which takes back a conflicted merge and reports the files.
-
-A review that the line holds only as a submission's own record is not such a conflict any more either (since
-2026-12-04). A run that calls `prove` from inside itself has the submission recorded on the watcher's line while it
-publishes the review in its own workspace, at the same path, and all three campaign landings of 2026-12-03 were
-taken back for it (03:10Z, 14:36Z, 21:16Z) and resolved by hand, each time by taking the run's side. Now:
-
-- `prove` writes no `review.md` for an entry it queues. The submission's record is `comparison.json`,
-  `routing.json` and the list, which no publication writes. `brief_queue.py report URL` says how the entry stands
-  and where the review will be.
-- Where the line still holds a placeholder from before that date, or a review `prove` itself rendered at
-  submission (a source disposition, reused evidence, a first stop), the landing takes the run's side for that file
-  and names it in the merge's message and in its result (`submissionReviews`). It decides by content alone: the
-  placeholder rendered again from the `comparison.json` beside it, byte for byte, or the digest the queue's log
-  recorded when `prove` wrote the file (a `wrote` line of the queue's log).
-- Anything else at a review's path is somebody's work, and the merge is taken back as before: a text one byte off,
-  a review the watcher published on the line (`project-publish`), a plan, a file the line deleted. Don't make a
-  review "match" to get a landing through; settle it as above.
 
 **After any merge or rebase you make by hand, run `merge_resolution.py resolve` before touching a conflict**, in
 whatever workspace it is (`--workspace PATH`). Editing a generated file, a session's manifest, `costs.json` or a
@@ -1149,8 +1113,8 @@ session files there in one test run (seen in `jj st` before the commit, and put 
 written into this page, and the test went on writing: on 2026-12-03 it marked `ended` two sessions whose
 manifests said `open` (`end_idle_elsewhere`, for every session that was not among its three made-up ones), so
 the next `sync.py commit` synced them again, a Codex session with a 190 MB log among them. The same run of
-the tests started this machine's own Codex once (`single_run.py generate` asks the client to render its
-prompt before it reads `--compact-at`, and the test gave it no stand-in), which wrote into `~/.codex` and
+the tests started this machine's own Codex once (a command that is gone now asked the client to render its
+prompt, and the test gave it no stand-in), which wrote into `~/.codex` and
 fetched from the network.
 
 ## A test's made-up credential is built at run time
@@ -1203,7 +1167,7 @@ Published session logs automatically show `~` for the home and `-home-user` in c
 
 ## What a case's session is given, and where its raw output goes
 
-- **A case's domain run starts with little: the project prompt, its generated brief, and any hint a parent wrote.** Two such sessions were stopped by the provider's filter on 2026-12-06, two and six minutes in (Kafka #24425, Reactor Core #3707; [VF-061](../verification/findings.md)). Why is not known. The brief `in-the-loop-round-workflow-fixes` kept two readings open (how a case is presented; what its code is about), and neither can be tried, since the policy allows no retry of the stopped material.
+- **A session that starts with little can be stopped by the provider's filter.** Until December 2026 each case of a round had a session of its own, which started with a project prompt, a generated brief and any hint a parent wrote. Two such sessions were stopped by the provider's filter on 2026-12-06, two and six minutes in (Kafka #24425, Reactor Core #3707; [VF-061](../verification/findings.md)). Why is not known. The brief `in-the-loop-round-workflow-fixes` kept two readings open (how a case is presented; what its code is about), and neither can be tried, since the policy allows no retry of the stopped material.
 - **Keep raw listings out of the conversation, in any proof work.** A disassembly, a class file's bytes, a whole diff or a hex dump goes into a file, and the conversation gets its path, its SHA-256 and a line on what it shows: `python3 llm-dlc/tools/case_material.py keep --to FILE [--summary javap|diff] -- COMMAND` runs a command that way and passes its exit status on.
   - FILE is written only when the command has ended by itself. A command that cannot start (a mistyped name) leaves a file kept earlier under that name as it was.
   - An exit status other than 0 is the command's own word and is in the printed line as `exit` (`diff` says 1 for files that differ): read it before you rely on the file.
@@ -1215,7 +1179,7 @@ Published session logs automatically show `~` for the home and `-home-user` in c
   - It prints nothing. What it finds, instruction rows included, goes to `ASSESSMENT-FOLDER/inspections/JOB/result.json`.
   - For one line of what it wrote: `case_material.py named ASSESSMENT-FOLDER/inspections/JOB/result.json --summary observation` gives the status and how many methods, instruction rows or sides the result holds.
   - Don't edit the helper, not even its comments. Two questions of Guava #8921 register it by its SHA-256, and the steps that answer them refuse to run when it differs (`startup_target.py`, `cold_target.py`). A test holds every registered input to its digest (`test_case_material.py`). A usage note belongs here, and a new behaviour in a new helper that a new question registers.
-- **Word a case, a hint and a claim by the property each revision should have**, and name files, steps and assessments for what they establish. `python3 llm-dlc/tools/case_material.py check FILE` reads a prompt, a brief or a hint for a pasted listing, a name for the looking it does, and the work put as a search for a fault. It is advice: it marks a project's own words now and then (a class called `InspectedContent`), and nothing is refused on it. `brief_queue.py delegate` repeats what it says of a round's hints (`wording`).
+- **Word a case, a hint and a claim by the property each revision should have**, and name files, steps and assessments for what they establish. `python3 llm-dlc/tools/case_material.py check FILE` reads a prompt, a brief or a hint for a pasted listing, a name for the looking it does, and the work put as a search for a fault. It is advice: it marks a project's own words now and then (a class called `InspectedContent`), and nothing is refused on it.
 - **What it did not find.** The briefs and hints the two stopped sessions were given hold nothing the check names, and neither do those of Jackson Core #1825, whose two sessions the same day were not stopped. So the check does not tell a case that will be stopped from one that will not, and a clean answer is no forecast. What a session itself printed is not on the line.
 - **Don't route by subject on this account.** Nothing here chooses a model, a client or a session by what a case's code is about: that reading is unproven, and routing is the user's. A stop is still recorded and the case left, with no retry and no other model (VF-061).
 
@@ -1326,13 +1290,6 @@ cycle of a continued session and every turn that was not a cycle, and a Codex ru
   105 minutes: 31.8 of them were four runs of `test_costs.py run --changed` (630, 360, 409 and 507 seconds) and
   40.4 were waits on the job queue, 16.8 of those in the 24 minutes its first review job waited for a runner
   that nobody had started.
-- `session_costs.costly_phases` names a phase that has cost more than twice the median of its batch's other
-  completed phases of the same stage, a running phase on what it has cost so far. With fewer than three such
-  phases nothing is flagged: two phases are always one above and one below.
-- The Proof Workflow's spend cap is held against those records ([jobs/README.md](../jobs/README.md#concurrent-proof-workflow-jobs)).
-  At the costs of 2026-12-03 one case's three phases come to about $80, so the default cap of $500
-  (`maxSpendCents=50000`) is reached after about six cases: before a wave larger than that, read
-  `brief_queue.py assembly` and set the cap for the wave. Changing it is a person's decision.
 
 ## Verification jobs
 
@@ -1368,15 +1325,32 @@ terminals. If the machine is resized, the table is redone.
 **Why:** memory more than doubled while the CPUs barely grew, so CPUs are what runs out, and a run keeps the
 budget it started with.
 
-### Disk: drain a wave, read the floor's report, dry-run a prune
+### The machine's budget that sessions and jobs share
 
-- To stop a wave of jobs, run `python3 jobs/pipeline.py drain --reason "..."`, not `single_run.py stop`: the
+A launch of an agent reserves a share before it starts, and the runner counts its jobs against the same limits. A host
+with no limits on file reserves nothing. `python3 llm-dlc/tools/brief_queue.py machine` shows them, and
+`machine LIMIT=N ...` changes them. Raising one is the user's decision.
+
+| Limit | Default | What it bounds |
+|---|---|---|
+| `sessions` | 3 | Agents at work at once. Only the start of an early setup is held to it, with one place kept for the brief whose turn it is |
+| `cpus`, `memoryGiB`, `downloads`, `spoolGiB` | 8, 48, 5, 24 | What all sessions and jobs may use together |
+| `memoryFloorGiB` | 8 | Physical memory that always stays free |
+| `sessionCPUs`, `sessionGiB`, `sessionSpoolGiB` | 2, 8, 1 | What one session is charged, whatever it uses |
+| `proofReserveCPUs`, `proofReserveGiB` | 1, 2 | What a setup's session leaves free for jobs |
+
+The limits and the reservations are kept in `assembly-budget.json` in the runner's state folder. The file keeps its old
+name so that a runner started before this change reads the same one.
+
+### Disk: drain a batch of jobs, read the floor's report, dry-run a prune
+
+- To stop a large batch of jobs, run `python3 jobs/pipeline.py drain --reason "..."`, not `single_run.py stop`: the
   drain stops the admission of new jobs for the whole repository and lets the running ones finish, and
   `python3 jobs/pipeline.py admit` resumes it. Stopping an agent stops the agent and leaves every job it
   committed in the queue. Any agent may drain or admit; the mark records who and why, and `status` shows it.
 - The runner's free-disk floor (`disk_floor` 64G, `disk_recover` 96G) only reports: it starts a job all the same
   and logs the admission it would have deferred, on its output and in `.state/disk-admissions.jsonl`. It defers
-  nothing until the user sets `disk_mode = "enforce"` in the machine's settings. Until then a wave that takes
+  nothing until the user sets `disk_mode = "enforce"` in the machine's settings. Until then a batch that takes
   the disk is still stopped by hand, with `drain`. Read the log and each result's `disk` (reservation, peak,
   retained) before proposing other figures or a job's `--disk`.
 - While your line changes a job's format, a job that uses the change does not start: the runner at work is the
@@ -1450,56 +1424,6 @@ session, watcher or agent. Verification jobs go first, and the agents then decid
 loop's 20G cap killed a process beside its Codex agent. Every process had `oom_score_adj` 0, so the kernel took the
 biggest, whoever's it was.
 
-## A Proof Workflow wave: what the dispatcher does by itself, and what it leaves
-
-The first live parallel wave (2026-12-04, twelve first attempts and JUnit #6307's original) reached its results, but a person or the watcher stepped in again and again. Since then the dispatcher does what takes no judgment, and says what does.
-
-- **Don't acknowledge a phase that ended by itself.** The dispatcher lands it at the next poll (`single_run.py wait` polls). `next --finish RUN GENERATION` is for a phase the dispatcher handed to you (`attention`: an error, a stop, a run whose record or jobs could not be read, a run that ended with a job of its own that never ran), when you judge that it should land as it is. A phase that stopped for a sign-in is not yours to continue or to land: it waits for the person. *Why a stop is in the run's state:* the loop deletes its command file once it has taken a stop and then ends with status 0, as a run that ended by itself does, so `single_run.py stop` records the request (`stopAsked`) where the dispatcher reads it. *Why a job that never ran counts:* "none of its jobs outstanding" is also what a job looks like whose readiness was withheld before the first poll, and landing the phase would publish a stage whose own proof job did not run. A view of the job queue that says it is unavailable, or lacks the line the run's workspace is on, is not an empty queue either.
-- **Don't continue, or write the record of, a setup that ended without it.** Before the dispatcher lands a setup it asks what the setup owes: a record page without its `## Setup record`, a record that says its plan incomplete. Such a setup is continued in its session instead of landed, and so is one whose handoff, written at its landing, the proof stage would refuse (`setup-continued` in the queue's log, `owed` on the entry; once for each kind, twice in all). A return is counted where it is made, so `next --finish RUN GENERATION` on a setup that stands as `attention` lands it as it is: the notes step sends no setup back whose landing you asked for, nor one under `autoLand=0`, and one it did send back is sent back once whoever lands it next. If you did continue such a setup by hand, that leg is the continuation, and the dispatcher makes no second one. Where a setup landed without its record all the same, the notes step has `jobs/setup.py record` write it from the receipts. A brief that delegated the case does none of this: it reads the round's result. *Why:* Jackson Core #1825's setup was landed a minute before its rebuild job's result was collected, was set aside at its notes step five times (the queue's log, 2026-12-05 16:19Z to 12-06 04:14Z), and its parent rebuilt the record by hand; Reactor Core #3707's parent rewrote a handoff.
-- **A later assessment's setup uses the first one's request as it is.** `setup.py check`, `record` and `judge` read a reused request for the assessment whose worker runs them, so they work from its checkout also when a view narrowed it; `record --into PAGE` writes that page and leaves the request's own record alone. Don't run them from the default checkout for it.
-- **A phase's agent that has only jobs left ends its turn.** It is then *waiting*: it holds no running slot and no session, and it is continued in its session when its jobs are back and its stage has a slot. An agent that waits inside its turn (`pipeline.py wait` in a long turn) holds its stage's slot and a session for the whole wait, as jsoup #2615's domain turn did for 40 minutes of its 105. *Why:* at 10:00Z two setups waiting on resolutions held generation paused while three domain slots sat idle.
-- **Don't withdraw a blocked entry to let the queue past it.** An entry with a named blocker is set aside in the dead-letter list by the dispatcher, and returns when the line unblocks it. Spring #37234, jsoup #2595 and Resilience4j #2510 were withdrawn on 2026-12-04 because nothing else let the queue reach the briefs behind them. `brief_queue.py hold NAME` sets a started entry aside by hand when its phases are not running.
-- **A fix that aims to unblock entries says which.** Its brief names them (`queue.aimsToUnblock: NAME, NAME` in its front matter), and its results page reports `brief_queue.py unblocked BRIEF`: for each, whether the line unblocked it and by which commit. That is how product or operational work shows that it did what it was for.
-- **A held batch stays where it is.** The blocked entries of batch `ad6115c77bb86fd11ec80cfede8f40e28d18c2b85136911bbda5c0925ae451c4` (the twelve first attempts of `java-pr-proof-transfer-20`) are held in the list until that study has frozen its ledger (`llm-dlc/loops/dead-letter-holds.json`): no fix restarts one of its first attempts. Ending the hold, and reopening one of its withdrawn generations, are the user's; a reopened generation of a held batch returns to the list, held, whether or not anything blocks it that day, and reassessing one of its cases is the user's too.
-- **A refused landing is a decision that waits, not a slot that is held.** Its phase is closed at its real cost and its entry is set aside. When the decision is made (the rule changed on the line, the agent's stray file was moved to `proposals/`), `brief_queue.py release NAME` asks again. A refusal the queue can ask again without landing (uncommitted files in the run's workspace, a decision no person is recorded as having taken, a conflict with the line, a file the phase may not land: `brief_queue.land_refusal`) is asked after each landing and returns by itself when it is gone; any other stands until the release. *Why:* a refused landing that came back by itself was attempted and refused again at every poll, with two commits each time.
-- **"After each landing" means a landing the queue made.** The queue counts them (`landings` in its file), and the dead-letter list is asked again when the count has moved. The queue's own commits (a set-aside, a line of its log) and a session's commit on the line move `@-` and are no landing: until 2026-12-04's review they burned both retries of a failed step within three polls. After a fix that reached the line some other way, `brief_queue.py release NAME` asks for the entry it was for.
-- **The limits are per wave, and may be unlimited.** `maxSpendCents` and `maxStarts` no longer add up across waves, so a new wave needs nobody to raise them. A wave ends when nothing of it is open; the cases of a serial wave that have not had their turn are still the wave's. The user manages spend on their subscription for now and asked for `unlimited` on this machine (2026-12-04): `brief_queue.py assembly maxSpendCents=unlimited maxStarts=unlimited`. The ledger counts every phase's real cost and every start whatever the limits say.
-- **A queue command that seems to hang is saying why.** After a second it prints who holds the lock, since when and for what, and it gives up after 60 s (120 s for a second `next`). Nothing waits behind a whole landing any more: a command's own commit can wait for the one `sync.py` step a landing is in, and says so. If a command waits, read what it printed before you end it. The handover's own save is the one wait that does not give up: what it did is in no file until it is saved.
-
-## A brief's rounds and the one-family queue: what the watcher says and does
-
-Since 2026-12-05 a brief can delegate its proofs in rounds and the queue works for one family at a time ([families and rounds](specification.md#families-and-rounds)). Until then Kafka's brief asked the watcher to requeue it by hand after each of five rounds and to pin its sessions.
-
-- **A run that ends with a round staged gets the word `await-round`, not `continue`.** The run's assessment says so (`stagedRound`), and `single_run.py answer NAME await-round` ends the cycle as `stop` does; `single_run.py handoff NAME await-round --reason TEXT` records the word for a run with no conductor. Then `brief_queue.py next --finished`, as at any handover: it lands the run, releases the round and starts its cases in the same call. Read the declaration first (`brief_queue.py rounds NAME`): its `decision` says what the brief expects to learn, and you judge the round as you judge a continue. *Why a word and not the staged file alone:* a run may stage a round and still have work of its own to finish; only the watcher knows that the turn is over.
-- **Don't requeue, move or restart a brief that waits for its round.** It is one open entry in the state `awaiting`, holds no session and no slot, and is started again by `next`, once, when every member has a landed report or a recorded disposition. `brief_queue.py rounds` says what is still out and what each position waits for. A member that is blocked is returned to the brief with its blocker once its siblings have finished; you do not withdraw it to let the round through.
-- **`stop` with a round staged is refused.** Withdraw the round first (`brief_queue.py delegate --withdraw PARENT ROUND --reason TEXT`) when the brief has reached its stopping point after all, or give the word `await-round`.
-- **A round that should not come back** (the campaign was called off) is closed with `brief_queue.py rounds abandon PARENT --reason TEXT`: its members that have not begun leave the queue, those at work finish as ordinary cases, and the brief is done.
-- **The queue chooses the family; you choose only by the queue's order.** `brief_queue.py families` says who is active and why each other family waits. `move`, `--after` and `--before` decide who gets the next turn, and `families next KEY` asks for it once. Since 2026-12-06 a brief keeps the turn through its rounds: the seal of a round returns the turn to the brief, and no `families next` before a sealing `next` is needed to keep the user's order. A family that only stands behind others is not passed over, so `familyPassLimit` needs no raising to keep the order either. Don't finish, continue or land a run of a parked family: `next` refuses the word as stale, and its results are kept until its family is active. A family that waits for a person shows that under `waitsFor`, and gives its turn up by itself. *To give a parked family the word it waits for* (a run's `--finish`, a release): `families next KEY`, then `next` until `families` shows KEY active with `holds`, then the word. A turn that was asked for is kept for that word, where one that is merely next in order is given up again at once; nothing but a change of the family's own entries ends that wait (a changed limit does not), so `families next OTHER` gives it on if the word will not come. A word for a run of the family that is active needs none of this: it is taken in the same call, also when that call would otherwise have given the family's turn up. A round that stays out with nothing of it in the queue (ten minutes with neither a release nor a seal) gives its family's turn up too, and `families` names the reason: read `roundProblems` in the report of `next` and the round's `held` in `rounds`.
-- **To change who goes next, park a family; the dead-letter list is for blocked work.** `brief_queue.py families park KEY --until landed:NAME --reason TEXT` keeps KEY out of turn until the entry NAME is done, and `--until word` until `families unpark KEY`. Its entries stay in the queue and move with `move`. On 2026-12-06 two briefs that had started out of turn were held in the dead-letter list to keep them from the turn; an entry there cannot be moved, and reads as blocked. A brief that is in the list for that reason alone is parked first and released after (`families park` knows a family by its dead-lettered entry too).
-- **A hold holds everything, and `holdAfter=yes` keeps the turn.** `brief_queue.py hold` starts nothing new in any family until `resume`; what is under way finishes and lands. A brief with `holdAfter=yes` keeps the turn from when it has begun until it is done, when the queue holds itself: `families` shows `keeps` and what would otherwise have moved the turn. *Why:* on 2026-12-06 the user set `holdAfter` on the concurrency library before a drive was installed, the library's round was judged stuck, and the next brief's setup was started in the `next` that sealed the round.
-- **While a round is out, wait on the queue.** `python3 llm-dlc/tools/brief_queue.py watch` (a background task, as `single_run.py wait` is) looks every 30 seconds, polls the dispatcher, and returns when something was landed, started, sealed, set aside or returned, or when a phase has ended and is not landed (once for each: it waits on its own jobs, it stopped in a way that takes judgment, or it is a brief's own run, which you hand over). Exit 3 means nothing happened in its time: watch again. `single_run.py wait` of a case's run polls the same way since 2026-12-06; before, no look polled the dispatcher while a brief that waited for its round stood first in the queue, and two phases sat for over an hour. `brief_queue.py rounds` says `ended ..., not landed for N min` for such a phase.
-- **A park stops its family at once, and the queue refuses the ones that cannot end.** Parking the family that has the turn starts nothing more of it: what is at work lands, and the turn moves. A park `--until landed:NAME` for a case ends when the case's brief has landed, not when its list is done; it is refused for an entry that is removed, done, held by policy or closed with a sealed round, and for two families that would wait for each other. If `next` says "no family has a turn", read the parks it lists.
-- **A brief with `holdAfter=yes` is not got round.** Setting it aside, abandoning its round, or asking for another family does not start anything past it: release it, or take its `holdAfter` back (yours or a person's, never a run's own). A hold a person set is ended by a person or by you, not from inside a run, and your policy hold does not replace a person's hold on an entry.
-- **`brief_queue.py watch` seals rounds too.** A look polls while a round is out, so you do not run `next` by hand to seal a round or to return to its brief. If a round stays `released` with every member done, that is a defect: say so, and then run `next`.
-- **A run a provider's filter stopped is held by policy, in those words.** `brief_queue.py hold NAME --policy provider-filter-stop --reason "what it was doing, when, after how many steps"` (also for an entry that is set aside already). Its round is sealed with the member `held-by-policy`, and the brief is told that the case is neither retried nor rerouted and that it replaces the position or works without it. Don't release such an entry and don't declare the same material again. When the run was a turn of a proving session the command closes the session and says so; the cases that wait for it start a new one by themselves. The hold also records what the session was given, by digest and by what the wording checks count in it (`given`, in the round's seal): compare stopped and unstopped cases there, never by trying the material.
-- **A member of a sealed round stays where its round left it.** No landing returns it, `release` refuses it, and `list` shows it held with the round. A case is reassessed through a new round of its brief (a member with `attempt: reassessment` that names the slot), which has a folder and a handoff of its own. *Why:* on 2026-12-06 a re-check after a landing rewrote the handoff of a member of a sealed round, returned it and started its domain run, and the rewritten file was the one the next round's view had pinned.
-- **Who works a round's members is the family's or the round's to say, not a hand step.** `brief_queue.py families set KEY members.domain.client=claude members.domain.model=MODEL members.domain.effort=xhigh` (and `members.generate.…`, `members.setup.model`, `members.setup.effort`) before the round is released; a declaration's `settings` and a position's override it. `rounds` shows what each member resolved to. Don't change the pull-requests kind's defaults for one family's sake. Give a phase's client, model and effort together: `families set` refuses three that do not go together, and a member whose phase resolves to such three (a client you named, with its kind's model) is refused when its round is released, before anything is submitted for it. `members.domain.session=family` gives the family's cases one proving session a client, one turn at a time ([proving sessions](specification.md#families-and-rounds)); a member under a view that narrows its checkout works in a session of its own all the same, and `set NAME client=...` on a member of a proving session is refused when the session is another client's.
-- **A case set aside with its proving turn not landed keeps the session.** When a case of a proving session leaves for the dead-letter list with its domain phase started and not landed (a refused landing, your own `hold`), the cases behind it wait: `rounds` says `waits in the inbox ... the turn of NAME has not landed, and NAME is set aside`, and the family gives its turn up. Its work is in the session's workspace, so nothing is started over it. Three words end the wait: `release NAME` when its blocker is gone (it lands, and the session goes on); `remove NAME --generation G --run RUN` when it is given up; `hold NAME --policy provider-filter-stop --reason TEXT` when a filter stopped it. After the last two, and for a case that was sealed with its round while set aside, the next case starts a new session in a fresh workspace by itself. Don't clean a proving session's workspace by hand to free it. *Why:* a review on 2026-12-06 found that only the queue's own entries were asked who had the turn, so the next case was started over a set-aside case's unlanded work, and after a plain hold it continued a session that was then closed as flagged.
-- **After a policy hold, the proving session's next case starts apart, and the slot is not declared again.** `hold NAME --policy provider-filter-stop` on a case that had its turn in a proving session closes the session with its workspace: the next case starts a new session in a fresh workspace (`proof-line-proving-HASH-g1`), and what the stopped turn left stays in the old one. A filter that stopped a member's generation or setup closes no proving session: those are sessions of the case's own. `delegate` refuses a reassessment of a slot that was sealed `held-by-policy`, on whatever client; the receipt lists such a member under `heldByPolicy`, apart from its `blockers`.
-- **A family's cases start as forks of their brief's session when you say so.** `brief_queue.py families set KEY members.domain.session=parent-fork` (and `members.domain.forkLife=round|brief`; `round` is the default). Read `brief_queue.py families forks KEY` first: it says which session the first case would fork, on which client, and what the cases' model and effort would be, and it starts nothing. The cases follow the brief's client; don't name another for the members (`families set` refuses it), and don't change a brief's client while a round of it is out. A brief that has had no domain leg yet has nothing to fork: its first round's first case would start fresh, and the record says so. *Why:* most proof successes came from long sessions, and both filter stops of 2026-12-06 were sessions a few minutes old that held nothing but one case (VF-122).
-- **The brief's session is never a case's.** A fork is a copy: the brief's transcript or thread is not written, and the fork is closed at the end of its life (`proving-session-ended` in the queue's log: its round sealed, or its brief ended). Don't continue a fork by hand for another brief, and don't fork a session a filter stopped: the queue starts the case fresh and says why (VF-046).
-- **Read the first live fork closely.** No forked session has run live. For Codex the fork is the app server's `thread/fork` and the compaction follows in the same connection; its shape was read from the client's schema (CLI 0.174), not called. For Claude Code the fork is one turn without tools and the compaction is the loop's. The run's `loop.log` says `starting session S as a fork of P`, then the compaction, then `cycle 1: ... the run's first text`, in that order. If the compaction did not end well the first cycle starts on the uncompacted copy and the record says so; if the fork itself failed, the leg ends with status 1 before any text and the next start of the run makes the fork again. Check the first cycle's cost line: a copy's history must not be priced as the fork's own turn.
-- **The record of a family's forks is the queue's to write and the brief's to curate.** `llm-dlc/loops/forks/FAMILY.md` gets each fork's facts when a turn lands and when a round seals, and each case's story from `CASE/fork-story.md`. When a round is back the brief is told to curate it. Don't edit the facts by hand: `python3 llm-dlc/tools/fork_record.py check FAMILY` says what differs from the records or waits for curation. A fork that asks a past session a question (`fork_record.py ask`) spends a turn of its own case; a flagged session is refused there. An answer can take minutes (up to 540 seconds), so ask as a background task, one question at a time in a checkout.
-- **A fork case ignores a view's `narrow`, and a blind member ignores the fork.** Under `parent-fork` a member whose view asks to narrow works in the fork's whole checkout, and its receipt says the view was not applied (`viewNotApplied`). A `blind` member keeps a session of its own, narrowed if its view asks. So a round that pairs a blind arm with an assisted one still has its blind arm in a fresh session; whether such arms should become forks is the user's to say, not a setting to try.
-- **A round that is `not released yet` waits for GitHub, not for you.** When a member's pull request could not be looked up at release (no connection, a rate limit, a server's error), no member is refused and no case of the round starts: `next` asks again at each call, the report's `roundProblems` and one `round-problem` line in the queue's log say which member, and after ten minutes the family gives its turn up and comes back when the release goes through. Don't withdraw the member or declare the round again. An unauthenticated address gets 60 lookups an hour from GitHub, and a round of twelve can use most of them.
-- **A parked family's jobs wait at the runner** ([the family gate](../jobs/README.md#the-family-gate)); a job you or a person submits carries no family and is never held. If every labelled job waits with `the family gate cannot be read`, run `brief_queue.py next` once: it rewrites the gate.
-- **A view narrows a worker's checkout only when it asks to (`"narrow": true`), since 2026-12-06.** A view still says what its case is given: any view, the line as it stands included, may name hint files and a previous report as `assets`, and the case's comparison names them. A named asset is held to its digest on the landed line under every view, so a member whose asset changed since the round was declared is refused at release, with the reason, and returns to its brief. A member under a view that does not narrow works in the whole checkout, may share a proving session, and has `checkout: whole` and no exposures in its round's receipt: it was shown the line by its own view. *Why:* until then every declared view narrowed. Only the concurrency library had used views (six `assisted-assets` cases, no `blind` arm), and the narrowing failed in four ways: a reused setup's record could not be written from the narrowed checkout; files that landed after the sparse checkout was made were missing from disk, and `pipeline.py status` misreported their jobs; a case was refused by its view's pinned digest; and asset lists grew to 69 files, most of them setup records. No result depended on what was hidden. The narrowing code stays, for a view that asks and for an assembly line later, and the three bullets below are about such a view. Whether a campaign's arms are kept apart is its brief's design and the user's: on 2026-12-09 the user resolved Kafka's rounds 4 and 5 to 30 assisted-only first attempts (no paired blind arms), and confirmed on 2026-12-12 that Rounds 4 and 5 run in the whole checkout without `narrow: true`. The view mode `fork` is refused in a new declaration (it was never built): a forked proving session is the member setting `members.domain.session=parent-fork`.
-- **An exposure is the receipt's finding, not a question for you.** A round's receipt lists what each worker under a view that narrows was shown beyond it, and marks the pair. Don't open a worker's log to overrule it, and don't rerun the member to get a clean pair: a repeat is a reassessment the brief declares. A row of the kind `single line` or `quoted lines` is the evaluator's to judge and is not held against the pair.
-- **Other sessions' trace folders stay in a worker's narrowed checkout, on purpose.** `sync.py commit` checks every commit of the line against its session's manifest and stored log; without them each of the worker's own commits fails its check, and an agent told to fix check errors goes looking for the hidden files. They are on the leg's `watch` list instead, and a read of one is an exposure in the receipt. Don't remove them from a worker's workspace to make its view stricter. The `.rgignore` at the root of such a workspace is `worker_view`'s too: it keeps an ordinary search (ripgrep) out of those folders, so that a search for an upstream class does not print a sibling's session summary and cost the pair. It is in no commit; leave it.
-- **In a workspace that holds only a view, read the commit's last lines.** `sync.py commit` there takes what the session wrote outside the view into the commit by itself. `NOT in the commit: PATH is not part of this run's view` means the session wrote over a file it was not shown: nothing of it lands, and the file is taken off its disk at the run's next start. A seal's report that names `sealedNotesNotPublished` means the notes' text is on another machine: `worker_view.py list PARENT` on the machine that sealed them, and the brief decides. A member refused because its view could not be given (an asset that is not on the line as named, under any view that names one) returns to the brief with that reason.
-- **History is read, not migrated.** `brief_queue.py rounds project --batch ID` or `rounds project PARENT` shows an older batch or brief as a family would hold it and writes nothing. The held batch of `java-pr-proof-transfer-20` stays held: the projection is the way to read it.
-- **A budget stop is not yours to work around.** A round declared `{"budget": "seal"}` returns with what it has; any other waits. Raising `maxSpendCents` or `maxStarts` is the operator's, as before. Once the limit allows, the brief whose return the budget kept back is ready at the next turn that is given: nothing needs to be said for it.
-
 ## Decisions of the user that are written nowhere else
 
 - **Refactoring** (2026-12-08). Refactor when the work needs it. The user removed fixed import-layer,
@@ -1519,5 +1443,9 @@ Since 2026-12-05 a brief can delegate its proofs in rounds and the queue works f
   commit that has it.
 - **Folders** (2026-11-15): the user plans to reorganize the folder structure; until then, move no folders.
 - **Workspaces at the end of work**: forgetting a workspace or removing its folder is done at the user's word.
+- **Several briefs at once** (2026-12-22, not built yet): each stream of briefs keeps one workspace, with one brief at
+  work in it at a time. Before the next brief starts, the watcher brings that workspace to the latest develop. Landings
+  stay one at a time. Which session works a brief is for the user or the watcher to judge. Code may suggest that related
+  briefs stay in one stream, but it never forces an order, as [families](retired.md#families-and-rounds) did.
 
 Managed Codex and Antigravity workers with workspace write access may write under `/srv/in-the-loop`, including Cargo build directories. Interactive Codex sessions on the proof host also grant this root through the user configuration. Linux ownership and ACLs still govern individual directories.

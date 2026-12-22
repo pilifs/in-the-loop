@@ -20,7 +20,7 @@ CALIBRATION_ADDS = ('752f96d8994c5468fea8fb8999f72408517e3a84d8d361be97890dbd3e9
 INFORMATION = frozenset(("add-source", "defaults", "notes", "set", "failed", "brief", "held", "move", "handover", "wrote",
                          "delegate", "member", "hold-entry", "hold-batch", "family", "family-asked", "family-settings",
                          "family-parked", "family-unparked", "reassess", "proving-session-ended", "round-problem",
-                         "whole-brief", "batch-preparation", "archive-dead-letter", "preparation", "preparation-policy"))
+                         "archive-dead-letter", "preparation", "preparation-policy", "machine"))
 
 
 # Observations carry evidence, never permission to transition.
@@ -48,6 +48,97 @@ OBSERVATIONS = {
 }
 EVIDENCE = json.loads(Path(__file__).with_name("viewer-queue-regressions.json").read_bytes())
 PAIRS = {p["transition"]["id"]: p for p in EVIDENCE["reviewPairs"]}
+
+
+# The log records steps the queue no longer takes (llm-dlc/retired.md): delegated rounds, handoffs published without a
+# run, and reopened withdrawals. Their rules are kept here, to check those lines and for nothing else.
+ROUND_STEPS = frozenset(("round-release", "round-seal", "resume-round", "abandon-round"))
+RETIRED = ROUND_STEPS | {"await-round", "reuse-setup", "publish-handoff", "reopen"}
+RECORDED_STATES = state.ALL_STATES | {"awaiting"}
+RECORDED_STEPS = state.STEPS | state.RETIRED_STEPS
+
+
+def _pin(value):
+    return bool(re.fullmatch("[0-9a-f]{64}", value or ""))
+
+
+def _retired(entry, event, *, phase=None, step=None, record=None, generation=None, round_id=None, plan=None, seal=None):
+    """One recorded step that the queue no longer takes (llm-dlc/retired.md), held to the rule it was taken under."""
+    at, done, runs, wait = entry.get("state"), entry["done"], entry["runs"], entry.get("awaiting") or {}
+    def need(condition, why):
+        if not condition:
+            raise ValueError(f"{entry.get('name')}: {why}")
+    need(not entry.get("deadLetter"), f"cannot {event} an entry that is set aside")
+    if event in ROUND_STEPS:
+        need(at == "awaiting" and round_id == wait.get("round") and _pin(plan) and plan == wait.get("planSha256"), "another round or plan is awaited")
+    if event == "await-round":
+        need(at in state.ACTIVE and _pin(record.get("planSha256")) and record.get("round") and record["run"] == runs.get("domain")
+             and {"domain-start", "domain-land"} <= set(done), "a round handoff requires its landed domain run")
+        entry.update(awaiting=record, state="awaiting",
+                     done=[s for s in done if s not in ("domain-start", "review-start", "final-start", "domain-land")])
+        for name in ("review", "final"):
+            runs.pop(name, None)
+        for name in ("reviewNote", "reviewHandover", "finalNote"):
+            entry.pop(name, None)
+    elif event == "round-release":
+        status = (entry.get("rounds") or {}).get(round_id) or {}
+        need(status.get("planSha256") == plan, "a release requires its declared round")
+        status["membersOnLine"] = True
+    elif event == "round-seal":
+        need(_pin(record.get("sealSha256")) and (wait.get("settled") or record)["sealSha256"] == record["sealSha256"], "a round has one seal")
+        wait.setdefault("settled", record)
+    elif event in ("resume-round", "abandon-round"):
+        resumed = event == "resume-round"
+        need(not resumed or seal and seal == (wait.get("settled") or {}).get("sealSha256"), "a return requires the exact settled receipt")
+        del entry["awaiting"]
+        entry["state"] = "domain" if resumed else "done"
+    elif event == "reuse-setup":
+        need(entry.get("project") and not runs.get("setup") and not runs.get("domain")
+             and not set(done) & {"setup-start", "setup-land", "notes"}, "only an unstarted setup reused a handoff")
+        done.extend(("setup-start", "setup-land", "notes"))
+    elif event == "publish-handoff":
+        need(step in ("source-handoff", "reuse-handoff") and (done == ["classify", step, "publish"] or not done and not runs),
+             "a direct handoff overwrote no run")
+        entry["done"] = ["classify", step, "publish"]
+    else:   # reopen
+        reached = next((p for p in reversed(state.PHASES) if p + "-start" in done and (p not in ("review", "final") or runs.get(p))), "queued")
+        need(at == "removed" and entry.get("disposition") != "superseded" and generation == entry.get("generation") and phase == reached,
+             "a reopening requires the withdrawn generation at the phase it had reached")
+        entry["state"] = phase
+
+
+def apply(entry, event, actor, reason, **args):
+    """Take one recorded step, under the rule it was taken by."""
+    if event in RETIRED:
+        _retired(entry, event, **args)
+    elif entry.get("state") == "awaiting" and event in ("bind-run", "dead-letter", "remove"):
+        # A brief that waited for its round could be withdrawn or set aside like one in its domain phase.
+        entry["state"] = "domain"
+        state.transition(entry, event, actor, reason, **args)
+        if entry["state"] == "domain":
+            entry["state"] = "awaiting"
+    else:
+        state.transition(entry, event, actor, reason, **args)
+
+
+def subject(entry, event):
+    """What the log says of an entry before and after a step, with the parts that only retired steps changed
+    (llm-dlc/retired.md)."""
+    row = state.event_subject(entry, event)
+    if event in ("hold", "resume"):
+        return row
+    if entry.get("disposition") == "superseded":
+        row["disposition"] = "superseded"
+    known = {k: {f: r[f] for f in ("planSha256", "membersOnLine") if f in r}
+             for k, r in (entry.get("rounds") or {}).items() if isinstance(r, dict)}
+    if event == "await-round" and isinstance(entry.get("rounds"), dict):
+        row["rounds"] = known
+    if wait := entry.get("awaiting"):
+        row["rounds"] = {wait["round"]: known.get(wait["round"], {})}
+        row["awaiting"] = {k: wait[k] for k in ("round", "planSha256", "phase", "run", "since") if k in wait}
+        if wait.get("settled"):
+            row["awaiting"]["settled"] = {"sealSha256": wait["settled"].get("sealSha256")}
+    return row
 
 
 def observation(row):
@@ -138,7 +229,7 @@ def replay(rows, snapshot=None, *, root=None):
                         differences.append({"line": line, "why": "resume lacks its prior hold time"})
                 elif row.get("heldSince") != queue["hold"]["since"]:
                     differences.append({"line": line, "why": "resumed a different hold"})
-            state.transition(queue, action, "watcher", "historical " + action,
+            apply(queue, action, "watcher", "historical " + action,
                              record={"since": row["time"], "by": row["by"], "reason": row.get("reason")})
             compared[action] += 1
             continue
@@ -158,19 +249,20 @@ def replay(rows, snapshot=None, *, root=None):
                         continue
                     item = copy.deepcopy(operation["input"])
                     if operation["event"] == "await-round" and "rounds" not in item and "rounds" in operation["result"]:
-                        # Recorded before the input carried the awaited round's plan (2026-12-07): the plan the
-                        # result names is the one the entry held, since the handoff changes no round.
+                        # A retired step (llm-dlc/retired.md), recorded before the input carried the awaited round's
+                        # plan (2026-12-07): the plan the result names is the one the entry held, since the handoff
+                        # changes no round.
                         item["rounds"] = copy.deepcopy(operation["result"]["rounds"])
                         exceptions.append({"line": line, "name": name, "why": "an await-round recorded without its round's plan in its input (before 2026-12-07)"})
-                    state.transition(item, operation["event"], operation["actor"], operation["reason"], **operation["args"])
-                    if state.event_subject(item, operation["event"]) != operation["result"]:
+                    apply(item, operation["event"], operation["actor"], operation["reason"], **operation["args"])
+                    if subject(item, operation["event"]) != operation["result"]:
                         raise ValueError("transition result differs from the declared rule")
                 if before == after:
                     raise ValueError("unchanged transition in journal")
                 if name is not None:
                     initial = {"state": "queued", "done": [], "runs": {}, "placement": "entries"}
                     predicted = copy.deepcopy(before if before is not None else initial)
-                    if after is None or after.get("state") not in state.ALL_STATES:
+                    if after is None or after.get("state") not in RECORDED_STATES:
                         raise ValueError("invalid durable destination")
                     # Reapply each committed field change, leaving concurrent changes it did not touch intact.
                     for op in row["operations"]:
@@ -239,52 +331,52 @@ def replay(rows, snapshot=None, *, root=None):
                 phase = (row.get("ranWith") or {}).get("phase") or next((p for p in ("setup", "generate") if run.endswith("-" + p)), "domain")
                 if old == "awaiting":
                     wait = e["awaiting"]
-                    state.transition(e, "resume-round", "queue", "historical return", round_id=row["round"]["returns"],
+                    apply(e, "resume-round", "queue", "historical return", round_id=row["round"]["returns"],
                                      plan=wait["planSha256"], seal=row["round"]["sealSha256"])
                 else:
                     if old in state.PHASES and old != phase and old + "-land" not in e["done"]:
                         # This journal starts the next phase after the previous one landed; it did not log each landing.
-                        state.transition(e, "step-finished", "queue", "implied by the next start", step=old + "-land")
+                        apply(e, "step-finished", "queue", "implied by the next start", step=old + "-land")
                         implied["prior landing"] += 1
-                    state.transition(e, "phase-start", "queue", "historical start", phase=phase)
+                    apply(e, "phase-start", "queue", "historical start", phase=phase)
                 e["runs"][phase] = run
-                state.transition(e, "step-finished", "queue", "historical start", step=phase + "-start")
+                apply(e, "step-finished", "queue", "historical start", step=phase + "-start")
                 expected[name] = phase
             elif action == "await-round":
                 if "domain-land" not in e["done"]:
-                    state.transition(e, "step-finished", "queue", "landed declaration", step="domain-land")
+                    apply(e, "step-finished", "queue", "landed declaration", step="domain-land")
                     implied["parent landing"] += 1
                 wait = {k: row[k] for k in ("round", "planSha256", "run", "phase")}
-                state.transition(e, "await-round", "queue", "landed declaration", record=wait)
+                apply(e, "await-round", "queue", "landed declaration", record=wait)
                 expected[name] = "awaiting"
             elif action == "settled":
-                state.transition(e, "round-seal", "queue", "sealed receipt", round_id=row["round"],
+                apply(e, "round-seal", "queue", "sealed receipt", round_id=row["round"],
                                  plan=e["awaiting"]["planSha256"], record={"sealSha256": row["sealSha256"]})
             elif action in ("reuse-handoff", "source-handoff", "reported", "done"):
                 if action.endswith("-handoff"):
-                    state.transition(e, "publish-handoff", "queue", "direct publication", step=action)
+                    apply(e, "publish-handoff", "queue", "direct publication", step=action)
                 if old != "done":
-                    state.transition(e, "complete", "queue", "historical " + action)
+                    apply(e, "complete", "queue", "historical " + action)
                 expected[name] = "done"
             elif action == "dead-letter":
-                state.transition(e, "dead-letter", "queue", "recorded blocker", record={"blocker": row["blocker"]})
+                apply(e, "dead-letter", "queue", "recorded blocker", record={"blocker": row["blocker"]})
                 placements.add(name)
             elif action in ("release", "unblocked"):
                 if row.get("returned") == "the queue" or action == "unblocked":
-                    state.transition(e, "return", "watcher", "released blocker")
+                    apply(e, "return", "watcher", "released blocker")
                     placements.discard(name)
             elif action == "reopen":
-                state.transition(e, "reopen", "person", "recorded reopening", phase=row["state"], generation=row.get("generation"))
+                apply(e, "reopen", "person", "recorded reopening", phase=row["state"], generation=row.get("generation"))
                 expected[name] = row["state"]
             elif action == "round-abandoned":
                 wait = e["awaiting"]
-                state.transition(e, "abandon-round", "watcher", "abandoned", round_id=row["round"], plan=wait["planSha256"])
+                apply(e, "abandon-round", "watcher", "abandoned", round_id=row["round"], plan=wait["planSha256"])
                 expected[name] = "done"
             elif action == "remove":
                 if name in placements:
-                    state.transition(e, "return", "watcher", "withdrawn from dead letters")
+                    apply(e, "return", "watcher", "withdrawn from dead letters")
                     placements.discard(name)
-                state.transition(e, "remove", "watcher", "historical withdrawal")
+                apply(e, "remove", "watcher", "historical withdrawal")
                 expected[name] = "removed"
             else:
                 raise ValueError("unclassified journal action")

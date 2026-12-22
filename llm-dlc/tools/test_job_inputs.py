@@ -192,7 +192,7 @@ class JobInputs(unittest.TestCase):
         with (patch.object(pipeline, "ROOT", root), patch.object(pipeline, "repo_store", return_value=None),
               patch.object(pipeline, "load_config", return_value=dict(runner=dict(state_dir=root))),
               patch.object(pipeline, "collect_locked", side_effect=locked),
-              patch.object(pipeline.batch.assembly_records, "collector_lock", side_effect=lock),
+              patch.object(pipeline.batch.immutable, "publication_lock", side_effect=lock),
               patch.object(job_events, "destination", return_value=Mock()),
               patch.object(job_events, "append_collection", side_effect=append),
               patch.object(job_events, "receipt_events", side_effect=verify),

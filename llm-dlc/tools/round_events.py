@@ -7,10 +7,9 @@ import tempfile
 
 from factory_events import Events, Group, Java, digest, fields, key, merge
 import factory_launch
-import merge_intake
 import project_pr
 import round_plans
-import rounds
+import round_records
 import round_work
 
 PAIR_FIELDS = "url kind before after method submittedHead targetTip"
@@ -51,7 +50,7 @@ class SourceUnavailable(ValueError):
 def publication_files(root, directory, commit):
     """Read just the regular files used by the source and plan readers at one local pin."""
     from loop_review.pinned import LocalTree
-    if not rounds.SHA.fullmatch(commit) or directory.is_absolute() or ".." in directory.parts:
+    if not round_records.SHA.fullmatch(commit) or directory.is_absolute() or ".." in directory.parts:
         raise ValueError("invalid source publication")
     tree = LocalTree(root, commit)
     if tree.sha != commit:
@@ -70,17 +69,17 @@ def publication_files(root, directory, commit):
 
 
 class Wave:
-    """Use the settings on the saved declaration. Today's effort policy may differ."""
+    """Use the settings on the saved declaration."""
 
     def __init__(self, root, parent, wave):
-        if not rounds.KEY.fullmatch(parent) or not rounds.ROUND.fullmatch(wave):
+        if not round_records.KEY.fullmatch(parent) or not round_records.ROUND.fullmatch(wave):
             raise ValueError("invalid merge wave")
         self.root = root
-        self.folder = rounds.folder(parent, wave)
-        self.plan = rounds.read_declaration(root, parent, wave)
+        self.folder = round_records.folder(parent, wave)
+        self.plan = round_records.read_declaration(root, parent, wave)
         if not self.plan or (self.plan["parent"], self.plan["round"]) != (parent, wave):
             raise ValueError("missing matching round declaration")
-        self.members = rounds.memberships(self.plan)
+        self.members = round_records.memberships(self.plan)
         self.pairs = {}
         self.requests = {}
         self.rosters = {}
@@ -104,10 +103,10 @@ class Wave:
         return self, member
 
     def select(self, group, position):
-        link = merge_intake.checked_link(position.get("mergeIntake"))
+        link = round_records.checked_link(position.get("mergeIntake"))
         registration = (link["path"], link["sha256"])
         if registration not in self.requests:
-            request = merge_intake.registration(self.root, link)
+            request = round_records.registration(self.root, link)
             if (request["parent"], str(request["round"])) != (self.plan["parent"], self.plan["round"]):
                 raise ValueError("wrong wave registration")
             self.requests[registration] = request, {p["position"]: p for p in request["positions"]}
@@ -116,10 +115,10 @@ class Wave:
         repo = chosen["repository"]
         source = request["sources"][repo]
         if (registration, repo) not in self.rosters:
-            self.rosters[registration, repo] = merge_intake.frozen_snapshot(self.root, source, request["at"])
+            self.rosters[registration, repo] = round_records.frozen_snapshot(self.root, source, request["at"])
         events, roster = self.rosters[registration, repo]
-        # select reads only verified provider tapes. reopen would also consult the live gate.
-        origin, pair = merge_intake.select(self.root, request, chosen, {repo: roster})
+        # select reads only verified provider tapes.
+        origin, pair = round_records.select(self.root, request, chosen, roster)
         if (any(link[k] != v for k, v in origin.items()) or position["url"] != pair["url"]
                 or position["revisions"] != dict(parent=pair["before"], fix=pair["after"])):
             raise ValueError("registration selects a different discovery or revision pair")
@@ -140,7 +139,7 @@ class Wave:
                          dict(**link, position=position["position"], snapshot=source["digest"]), observed, at=request["at"])
 
     def membership(self, member, case=None):
-        path = merge_intake.local(self.root, self.folder / "members" / (member["slot"] + ".json"))
+        path = round_records.local(self.root, self.folder / "members" / (member["slot"] + ".json"))
         if not case and not path.is_file():
             return None, None
         raw = path.read_bytes()
@@ -166,7 +165,7 @@ class Wave:
                 if linked.get("publication"):
                     publication(linked["publication"], linked["case"] + "/review.json")
                 entry = None
-        expected = rounds.membership_record(self.plan, member, entry, family=record["family"],
+        expected = round_records.membership_record(self.plan, member, entry, family=record["family"],
                                             admitted=record["admitted"], outcome=refused)
         if (any(record[k] != v for k, v in expected.items()) or record.get("settings") != expected.get("settings")
                 or (case and (refused or record["entry"] != case.pair["entry"] or record["case"] != case.path))):
@@ -253,13 +252,13 @@ class Wave:
             if record:
                 records[member["slot"]] = record
                 refs.append(self.release(group, selections[member["position"]], record, pin))
-        results = merge_intake.local(self.root, self.folder / "results")
+        results = round_records.local(self.root, self.folder / "results")
         paths = list(results.glob("*.json"))
         if paths:
             if len(paths) != 1 or len(records) != len(self.members):
                 raise ValueError("one complete set of memberships required for a round seal")
             path = paths[0]
-            raw = merge_intake.local(self.root, self.folder / "results" / path.name).read_bytes()
+            raw = round_records.local(self.root, self.folder / "results" / path.name).read_bytes()
             seal = json.loads(raw)
             outcomes = self.verify_seal(records, seal, path.stem)
             receipt = digest(raw)
@@ -275,7 +274,7 @@ class Wave:
     def verify_seal(self, records, seal, pin):
         outcomes = {m["slot"]: m["outcome"] for m in seal["members"]}
         exposures = {m["slot"]: m["exposures"] for m in seal["members"] if m.get("exposures")}
-        expected = rounds.results(self.plan, records, outcomes, family=seal["family"],
+        expected = round_records.results(self.plan, records, outcomes, family=seal["family"],
                                   at=seal["sealedAt"], line=seal["line"], exposures=exposures)
         if (pin != expected["sealSha256"] or any(v != seal.get(k) for k, v in expected.items())
                 or any(r["family"] != seal["family"] for r in records.values())):
@@ -284,8 +283,8 @@ class Wave:
 
 
 def publication(evidence, path):
-    if (evidence["review"] != path or not rounds.SHA.fullmatch(evidence["commit"])
-            or not rounds.SHA256.fullmatch(evidence["reviewSha256"])):
+    if (evidence["review"] != path or not round_records.SHA.fullmatch(evidence["commit"])
+            or not round_records.SHA256.fullmatch(evidence["reviewSha256"])):
         raise ValueError("result cites a different review")
     return fields(evidence, "review reviewSha256 commit")
 
@@ -429,15 +428,6 @@ def reports(rows, *, on_gap=None):
                                   **fields(seal["data"], "sealSha256 resultsSha256 family line"))
         result.append(report)
     return sorted(result, key=lambda r: (r["parent"], r["round"]))
-
-
-def on_record(rows, parent=None, *, on_gap=None):
-    for r in reports(rows, on_gap=on_gap):
-        if not parent or r["parent"] == parent:
-            yield dict(**fields(r, "parent round planSha256 positions"), members=len(r["members"]),
-                       declaration=str(rounds.folder(r["parent"], r["round"]) / "declaration.json"),
-                       released=sorted(m["slot"] for m in r["members"] if m["membership"]),
-                       sealed=[r["seal"]["sealSha256"]] if r["seal"] else [])
 
 
 def describe(reports):

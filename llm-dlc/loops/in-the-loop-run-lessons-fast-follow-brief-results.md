@@ -1,3 +1,5 @@
+> **Retired (2026-12-22, changes `lkvtvkxt` and `zqpnmsmw`):** this page names `brief_queue.py reconcile`, which is no longer in the repository. See [`llm-dlc/retired.md#assembly-line`](../retired.md#assembly-line) for what replaced it and the last commit that has it.
+
 # Make setup remember, build callers from what setup resolved, and keep held work from holding a run: results
 
 The brief is [`in-the-loop-run-lessons-fast-follow-brief.md`](in-the-loop-run-lessons-fast-follow-brief.md). One agent worked on it on 2026-12-03 in the workspace `in-the-loop-foundation-domain-streams`, from `develop` at `df91ac0f` (after entry 47, `verification-intake-fast-follow-10`, had landed), as queue entry 48 in the session the queue had carried across the three briefs before it. Commits are named by jj change id.
