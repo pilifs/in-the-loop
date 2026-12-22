@@ -1,0 +1,60 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261222-050633-resolve-82e568016a8f-u32-build-the-jars",
+  "title": "Resolve readiness 82e568016a8f: U32: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "description": "Makes the operation in verification/readiness/82e568016a8f73d3428df118457e62b13ee9b1edd91ed64dc2eb5565423cc008.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261222-045808-boot-u31-u35-actuato-u32-landed-tests-78392a16.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "82e568016a8f73d3428df118457e62b13ee9b1edd91ed64dc2eb5565423cc008"
+    ],
+    "download-admission": [
+      "on-miss"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261222-045808-boot-u31-u35-actuato-u32-landed-tests-78392a16"
+    ],
+    "paths": [
+      "verification/readiness/82e568016a8f73d3428df118457e62b13ee9b1edd91ed64dc2eb5565423cc008.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "U32",
+  "submitted": {
+    "at": "2026-12-22T05:06:33+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the boot-u31-u35-actuator-setup run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "a5c81d00fcb58c1a0cd6ed4c8c4103024fd63073"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "20m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/82e568016a8f73d3428df118457e62b13ee9b1edd91ed64dc2eb5565423cc008.json --receipt verification/readiness/receipts/82e568016a8f73d3428df118457e62b13ee9b1edd91ed64dc2eb5565423cc008.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/82e568016a8f73d3428df118457e62b13ee9b1edd91ed64dc2eb5565423cc008.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
