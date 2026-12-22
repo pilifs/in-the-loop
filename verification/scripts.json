@@ -4187,8 +4187,8 @@
   },
   {
    "script": "verification/experiments/merged-pr-discovery/catalog.py",
-   "class": "supported campaign replay",
-   "why": "other code or a live page names it",
+   "class": "historical-only tool",
+   "why": "a run's record names it, and only historical tools or orphan candidates call it: it stays for that record's reader",
    "owner": "experiments",
    "jobs": 0,
    "lastJob": null,
@@ -4234,27 +4234,23 @@
   },
   {
    "script": "verification/experiments/merged-pr-effort/calibration.py",
-   "class": "supported campaign replay",
-   "why": "a test names it, and the default test run runs that test",
+   "class": "historical-only tool",
+   "why": "a run's record names it, and only historical tools or orphan candidates call it: it stays for that record's reader",
    "owner": "experiments",
    "jobs": 0,
    "lastJob": null,
    "lastJobStatus": null,
    "lastWorkedAt": null,
    "replayCheck": {
-    "kind": "test",
-    "by": "verification/experiments/merged-pr-effort/test_merged_pr_effort.py"
+    "kind": "none",
+    "by": null
    },
-   "tests": [
-    "verification/experiments/merged-pr-effort/test_merged_pr_effort.py"
-   ],
+   "tests": [],
    "code": [
     "verification/experiments/merged-pr-effort/evaluate.py"
    ],
-   "pages": [
-    "llm-dlc/merge-discovery.md"
-   ],
-   "pagesCount": 1,
+   "pages": [],
+   "pagesCount": 0,
    "records": [
     "llm-dlc/loops/09-merged-pr-effort-and-live-evaluation.md"
    ],
@@ -4262,29 +4258,25 @@
   },
   {
    "script": "verification/experiments/merged-pr-effort/cohort.py",
-   "class": "supported campaign replay",
-   "why": "a test names it, and the default test run runs that test",
+   "class": "historical-only tool",
+   "why": "a run's record names it, and only historical tools or orphan candidates call it: it stays for that record's reader",
    "owner": "experiments",
    "jobs": 0,
    "lastJob": null,
    "lastJobStatus": null,
    "lastWorkedAt": null,
    "replayCheck": {
-    "kind": "test",
-    "by": "verification/experiments/merged-pr-effort/test_merged_pr_effort.py"
+    "kind": "none",
+    "by": null
    },
-   "tests": [
-    "verification/experiments/merged-pr-effort/test_merged_pr_effort.py"
-   ],
+   "tests": [],
    "code": [
     "verification/experiments/merged-pr-effort/calibration.py",
     "verification/experiments/merged-pr-effort/evaluate.py",
     "verification/experiments/merged-pr-effort/spend.py"
    ],
-   "pages": [
-    "llm-dlc/merge-discovery.md"
-   ],
-   "pagesCount": 1,
+   "pages": [],
+   "pagesCount": 0,
    "records": [
     "llm-dlc/loops/09-merged-pr-effort-and-live-evaluation.md"
    ],
@@ -4292,25 +4284,21 @@
   },
   {
    "script": "verification/experiments/merged-pr-effort/evaluate.py",
-   "class": "supported campaign replay",
-   "why": "a test names it, and the default test run runs that test",
+   "class": "historical-only tool",
+   "why": "a run's record names it, and no job, test, code or live page does: it stays for that record's reader",
    "owner": "experiments",
    "jobs": 0,
    "lastJob": null,
    "lastJobStatus": null,
    "lastWorkedAt": null,
    "replayCheck": {
-    "kind": "test",
-    "by": "verification/experiments/merged-pr-effort/test_merged_pr_effort.py"
+    "kind": "none",
+    "by": null
    },
-   "tests": [
-    "verification/experiments/merged-pr-effort/test_merged_pr_effort.py"
-   ],
+   "tests": [],
    "code": [],
-   "pages": [
-    "llm-dlc/merge-discovery.md"
-   ],
-   "pagesCount": 1,
+   "pages": [],
+   "pagesCount": 0,
    "records": [
     "llm-dlc/loops/09-merged-pr-effort-and-live-evaluation.md"
    ],
@@ -4318,53 +4306,25 @@
   },
   {
    "script": "verification/experiments/merged-pr-effort/spend.py",
-   "class": "supported campaign replay",
-   "why": "a test names it, and the default test run runs that test",
+   "class": "historical-only tool",
+   "why": "nothing but historical tools call it: it stays with them",
    "owner": "experiments",
    "jobs": 0,
    "lastJob": null,
    "lastJobStatus": null,
    "lastWorkedAt": null,
    "replayCheck": {
-    "kind": "test",
-    "by": "verification/experiments/merged-pr-effort/test_merged_pr_effort.py"
+    "kind": "none",
+    "by": null
    },
-   "tests": [
-    "verification/experiments/merged-pr-effort/test_merged_pr_effort.py"
-   ],
+   "tests": [],
    "code": [
     "verification/experiments/merged-pr-effort/evaluate.py"
    ],
-   "pages": [
-    "llm-dlc/merge-discovery.md"
-   ],
-   "pagesCount": 1,
+   "pages": [],
+   "pagesCount": 0,
    "records": [],
    "recordsCount": 0
-  },
-  {
-   "script": "verification/experiments/merged-pr-effort/test_merged_pr_effort.py",
-   "class": "test",
-   "why": "run by the default test run",
-   "owner": "experiments",
-   "jobs": 0,
-   "lastJob": null,
-   "lastJobStatus": null,
-   "lastWorkedAt": null,
-   "replayCheck": {
-    "kind": "test",
-    "by": "verification/experiments/merged-pr-effort/test_merged_pr_effort.py"
-   },
-   "tests": [],
-   "code": [],
-   "pages": [
-    "lib/tests/costs.json"
-   ],
-   "pagesCount": 1,
-   "records": [
-    "llm-dlc/loops/09-merged-pr-effort-and-live-evaluation.md"
-   ],
-   "recordsCount": 1
   },
   {
    "script": "verification/experiments/pr-consumer-evidence/account.py",
@@ -4876,20 +4836,18 @@
   },
   {
    "script": "verification/experiments/proof-assembly-line/replay.py",
-   "class": "supported campaign replay",
-   "why": "a test names it, and the default test run runs that test",
+   "class": "historical-only tool",
+   "why": "a run's record names it, and only historical tools or orphan candidates call it: it stays for that record's reader",
    "owner": "experiments",
    "jobs": 0,
    "lastJob": null,
    "lastJobStatus": null,
    "lastWorkedAt": null,
    "replayCheck": {
-    "kind": "test",
-    "by": "llm-dlc/tools/test_proof_line.py"
+    "kind": "none",
+    "by": null
    },
-   "tests": [
-    "llm-dlc/tools/test_proof_line.py"
-   ],
+   "tests": [],
    "code": [
     "verification/experiments/proof-assembly-line/mixed.py"
    ],
@@ -7357,7 +7315,6 @@
     "jobs/test_coexistence.py",
     "jobs/test_delayed_setup.py",
     "jobs/test_disk_admission.py",
-    "jobs/test_family_gate.py",
     "jobs/test_fanout.py",
     "jobs/test_formats.py",
     "jobs/test_job_times.py",
@@ -7365,12 +7322,12 @@
     "jobs/test_script_inventory.py",
     "jobs/test_setup.py",
     "jobs/test_setup_hardening.py",
+    "jobs/test_setup_permits.py",
     "jobs/test_view.py",
     "jobs/test_workloads.py",
     "lib/tools/test_changed_selection.py",
     "lib/tools/test_costs.py",
     "llm-dlc/tools/test_agy.py",
-    "llm-dlc/tools/test_brief_batch.py",
     "llm-dlc/tools/test_commit_only.py",
     "llm-dlc/tools/test_early_setup.py",
     "llm-dlc/tools/test_job_inputs.py",
@@ -7410,7 +7367,6 @@
     "lib/benchmark/external-upgrades/operator/isolation.py",
     "lib/benchmark/external-upgrades/pin.py",
     "lib/benchmark/run.py",
-    "llm-dlc/tools/batch_commands.py",
     "llm-dlc/tools/benchmark_upcoming.py",
     "llm-dlc/tools/brief_queue.py",
     "llm-dlc/tools/event_demo.py",
@@ -7419,8 +7375,8 @@
     "llm-dlc/tools/loop_review/project_branch.py",
     "llm-dlc/tools/loop_review/runner_inventory.py",
     "llm-dlc/tools/loop_review/scope_branch.py",
+    "llm-dlc/tools/machine_budget.py",
     "llm-dlc/tools/managed_recording.py",
-    "llm-dlc/tools/proof_line.py",
     "llm-dlc/tools/queue_keeping.py",
     "llm-dlc/tools/rehearse_keeper.py",
     "llm-dlc/tools/run_common.py",
@@ -7428,7 +7384,6 @@
     "llm-dlc/tools/sync.py",
     "llm-dlc/tools/sync_commands/check.py",
     "llm-dlc/tools/upcoming_work.py",
-    "llm-dlc/tools/worker_view.py",
     "llm-dlc/tools/writer_service.py",
     "llm-dlc/tools/writer_upcoming.py",
     "verification/blind-caller/collector.py",
@@ -11564,7 +11519,6 @@
     "by": "verification/test_pipeline.py"
    },
    "tests": [
-    "jobs/test_assembly_publication.py",
     "jobs/test_formats.py",
     "jobs/test_release_rehearsal.py",
     "lib/tools/test_test_costs.py",
@@ -11745,13 +11699,13 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 429,
+  "of": 428,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
-   "test": 11,
-   "supported campaign replay": 287,
-   "historical-only tool": 97,
+   "test": 10,
+   "supported campaign replay": 281,
+   "historical-only tool": 103,
    "orphan candidate": 31
   }
  }
