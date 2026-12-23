@@ -1677,7 +1677,7 @@ fn catalog_replays_picks_at_their_own_cutoffs_and_never_reuses_a_late_finish() {
         .env("PATH", format!("{}:/usr/bin:/bin", tmp.path().display())).output().unwrap();
     assert_eq!(early("23").status.code(), Some(23));
     let incomplete = early("0");
-    assert!(!incomplete.status.success(), "{incomplete:?}");
+    assert!(!incomplete.status.success() && String::from_utf8_lossy(&incomplete.stderr).contains("python3 ended"), "{incomplete:?}");
     assert!(!repo.join(".itl/questions").exists());
     let (reader, writer) = std::io::pipe().unwrap();
     drop(reader);

@@ -2,13 +2,20 @@
 use crate::Result;
 use itl_adapters::git;
 use itl_local::Store;
-use std::{env, ffi::OsString, io::{self, IsTerminal, Write}, path::Path, process::{Command, Output, Stdio}};
+use std::{env, ffi::OsString, io::Write, path::Path, process::{Child, Command, Stdio}};
 
 const LAUNCHER: &str = r#"
 import sys
 if sys.version_info < (3, 11):
     sys.exit("itl questions needs Python 3.11 or newer")
-import hashlib, json, types
+import atexit, hashlib, json, os, types
+# Whoever reads this may have enough by now, like head. Python would take that for a failure as it ends.
+@atexit.register
+def finish():
+    try:
+        sys.stdout and sys.stdout.flush()
+    except BrokenPipeError:
+        os.dup2(os.open(os.devnull, os.O_WRONLY), 1)
 # Two lines say what follows them: the sources, then the code the build made of them.
 raw = sys.stdin.buffer.read()
 data = memoryview(raw)
@@ -61,8 +68,7 @@ pub(crate) fn run(args: &[OsString]) -> Result<i32> {
         a.as_encoded_bytes().strip_prefix(flag.as_bytes())
             .is_some_and(|rest| rest.is_empty() || rest.starts_with(b"="))
     });
-    let help = args.iter().any(|a| a == "--help" || a == "-h");
-    let standalone = help
+    let standalone = args.iter().any(|a| a == "--help" || a == "-h")
         || (args[0] == "questions" && match args.get(1).and_then(|a| a.to_str()) {
             Some("challenge" | "fields") => has("--file") && !has("--draft"),
             Some("verify" | "recovery" | "impact" | "where") => has("--file"),
@@ -78,14 +84,11 @@ pub(crate) fn run(args: &[OsString]) -> Result<i32> {
         (root, state)
     };
     let mut command = launcher(&root, &state)?;
-    // Help and the setup checklist have bounded output. Keep reading them even if the
-    // caller leaves early, so a failed Python flush cannot replace the command's status.
-    if (args[0] == "init" || help) && !io::stdout().is_terminal() { command.stdout(Stdio::piped()); }
-    let (output, written) = execute(command.args(args), COMPILED)?;
+    let (mut child, written) = start(command.args(args), COMPILED)?;
+    let status = child.wait()?;
     // An interpreter that is too old exits before it reads. Its message stands.
-    if output.status.success() { written?; }
-    if !output.stdout.is_empty() { crate::inference::stdout().write_all(&output.stdout)?; }
-    Ok(output.status.code().unwrap_or(2))
+    if status.success() { written.map_err(|_| "python3 ended before it had read the questions program")?; }
+    Ok(status.code().unwrap_or(2))
 }
 
 fn launcher(root: &Path, state: &Path) -> Result<Command> {
@@ -100,7 +103,7 @@ fn launcher(root: &Path, state: &Path) -> Result<Command> {
     Ok(command)
 }
 
-fn execute(command: &mut Command, compiled: &[u8]) -> Result<(Output, io::Result<()>)> {
+fn start(command: &mut Command, compiled: &[u8]) -> Result<(Child, std::io::Result<()>)> {
     let mut child = command.spawn()
         .map_err(|e| format!("cannot start Python 3.11+ for project questions ({e})"))?;
     // Only the above constants cross this pipe. Questions and evidence are data.
@@ -111,19 +114,8 @@ fn execute(command: &mut Command, compiled: &[u8]) -> Result<(Output, io::Result
         input.extend_from_slice(source.as_bytes());
     }
     input.extend_from_slice(compiled);
-    let mut stdin = child.stdin.take().unwrap();
-    if child.stdout.is_none() {
-        let written = stdin.write_all(&input);
-        drop(stdin);
-        return Ok((child.wait_with_output()?, written));
-    }
-    // A Python wrapper can print before reading the sources. Drain its output concurrently
-    // so neither side has to fit in a pipe buffer.
-    std::thread::scope(|scope| {
-        let sender = std::thread::Builder::new().spawn_scoped(scope, move || stdin.write_all(&input))?;
-        let output = child.wait_with_output()?;
-        Ok((output, sender.join().expect("source writer")))
-    })
+    let written = child.stdin.take().unwrap().write_all(&input);
+    Ok((child, written))
 }
 
 #[cfg(test)]
@@ -135,9 +127,9 @@ mod tests {
         let cwd = env::current_dir().unwrap();
         let mut command = launcher(&cwd, Path::new("")).unwrap();
         command.args(["questions", "--help"]).stdout(Stdio::piped()).stderr(Stdio::piped());
-        let (output, written) = execute(&mut command, compiled).unwrap();
+        let (child, written) = start(&mut command, compiled).unwrap();
         written.unwrap();
-        output
+        child.wait_with_output().unwrap()
     }
 
     #[test]
