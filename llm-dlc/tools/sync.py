@@ -2663,10 +2663,9 @@ def show_finding(prefix: str, limit: int = 4) -> int:
 def cmd_stamp(args: list[str]) -> int:
     """After a change to the rules: apply them to everything, then record that, so that the files
     of this moment aren't scanned again. Findings in those files stop being reported at that point.
-    An open error refuses the stamp, since it must be fixed or settled first. An open warning does
-    not: it goes on the allow list as a proposal, unless it is there already, and `check` warns
-    about the proposal until a person approves or drops it. With --equivalent, the rules keep the
-    date of their last stamp instead, if they give the same results as the stamped ones."""
+    An open error refuses the stamp, since it must be fixed or settled first. A value of a review
+    kind does not: it is redacted, and nothing waits for a person. With --equivalent, the rules keep
+    the date of their last stamp instead, if they give the same results as the stamped ones."""
     from sync_commands.stamp import run as command
     return command(services(), args)
 
@@ -3381,6 +3380,9 @@ def tests_gate(skipped: str | None) -> bool:
     if not tool.exists():
         return True
     if skipped is not None:
+        if not person_at_terminal():
+            print("refused: only a person, at their own terminal, can push without a passed default test run", file=sys.stderr)
+            return False
         print(f"pushing without a passed default test run, as asked: {skipped}", file=sys.stderr)
         return True
     # Not captured: when the gate runs the default run, its output is what a failure is read from.
@@ -4671,8 +4673,26 @@ def runtime_made(desc: str) -> bool:
     return bool(RUNTIME_TRAILER_RE.search(desc))
 
 
+def help_of(cmd: str) -> str:
+    """What this module's own text says of one command: its lines under `Commands:`."""
+    said, taken = [], False
+    for line in __doc__.partition("\nCommands:\n")[2].splitlines():
+        if not line.startswith("  "):
+            break
+        if line.startswith("  sync.py "):
+            taken = line.split()[1] == cmd
+        if taken:
+            said.append(line[2:])
+    return "\n".join(said)
+
+
 def main(argv: list[str]) -> int:
     cmd = argv[0] if argv else ""
+    # `writer` and `push` explain themselves. The others would take the word for an argument, or not
+    # look at it at all: `init --help` changed the clone's settings, and `upload --help` uploaded.
+    if argv[1:2] in (["-h"], ["--help"]) and cmd not in ("writer", "push") and (said := help_of(cmd)):
+        print(said)
+        return 0
     if cmd == "push":
         from sync_commands.push import usage
         if (answer := usage(argv[1:])) is not None:

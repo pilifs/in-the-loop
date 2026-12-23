@@ -28,6 +28,28 @@ from cost_tier import cost  # noqa: E402
 del test_formats   # its tests are its own: only the helper is used here
 
 
+class TheRunnersOwnCode(unittest.TestCase):
+    @cost("tool")
+    def test_an_edit_under_way_in_any_file_of_it_is_not_a_landing(self):
+        import pipeline
+        with tempfile.TemporaryDirectory() as tmp:
+            def git(*args):
+                subprocess.run(["git", "-C", tmp, "-c", "user.name=t", "-c", "user.email=t@example.invalid", *args], check=True, capture_output=True)
+            mine = ["jobs/pipeline.py", *(f"llm-dlc/tools/{name}" for name in pipeline.RUNNER_TOOLS)]
+            for rel in (*mine, "llm-dlc/tools/another.py"):
+                (Path(tmp) / rel).parent.mkdir(parents=True, exist_ok=True)
+                (Path(tmp) / rel).write_text("1\n")
+            git("init", "-q")
+            git("add", ".")
+            git("commit", "-qm", "The code")
+            (Path(tmp) / "llm-dlc/tools/another.py").write_text("2\n")
+            self.assertIs(pipeline.code_committed(tmp), True)
+            for rel in mine:
+                (Path(tmp) / rel).write_text("2\n")
+                self.assertIs(pipeline.code_committed(tmp), False, rel)
+                (Path(tmp) / rel).write_text("1\n")
+
+
 class CollectorAncestry(unittest.TestCase):
     def test_released_claim_does_not_hide_a_finished_job_or_mask_a_broken_state_directory(self):
         import pipeline

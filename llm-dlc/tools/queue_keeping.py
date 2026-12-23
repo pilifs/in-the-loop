@@ -966,7 +966,7 @@ def completed_work(run: Run, got: dict | None, early: dict | None, first: dict |
                         "step 4 says, and record what needs a person in verification/findings.md (its step 5): a "
                         "job out of time or memory "
                         "is resubmitted (`pipeline.py resubmit ID ...`). Commit what you changed with `sync.py commit "
-                        "--only $(python3 verification/pipeline.py commit-paths)`"
+                        "--only $(python3 jobs/pipeline.py commit-paths)`"
                         if got["attention"] else "say what came back in a line: every job passed"}
     batch, mover = setup_wait(run, first)
     if batch and mover != "jobs" and run.read().get("setupBatchSaid") != batch:

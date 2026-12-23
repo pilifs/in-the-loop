@@ -246,7 +246,9 @@ class PushGate(unittest.TestCase):
             tool.write_text("import sys\nassert sys.argv[1:] == ['gate', '--rev', '@-', '--run'], sys.argv\n"
                             "sys.exit(1)\n")
             self.assertFalse(sync.tests_gate(None))
-            self.assertTrue(sync.tests_gate("the user's call"))
+            for person in (False, True):  # an agent has no such word
+                with mock.patch.object(sync, "person_at_terminal", return_value=person):
+                    self.assertIs(sync.tests_gate("the user's call"), person)
             tool.write_text("import sys\nassert sys.argv[1:] == ['gate', '--rev', '@-', '--run'], sys.argv\n")
             self.assertTrue(sync.tests_gate(None))
         self.assertIn("for the user alone", err.getvalue())

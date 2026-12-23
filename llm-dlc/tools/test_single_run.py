@@ -1270,6 +1270,14 @@ class NestedStarts(unittest.TestCase):
         self.assertFalse((root / "llm-dlc" / "loop-summaries" / "single-made-up").exists())
 
 
+class Refusals(unittest.TestCase):
+    def test_a_shared_helper_refuses_in_words_too(self):
+        with tempfile.TemporaryDirectory() as root, contextlib.redirect_stderr(io.StringIO()) as err, \
+                mock.patch.object(single_run, "cmd_stop", side_effect=single_run.run_common.Problem("the queue is held")):
+            self.assertEqual(single_run.main(["--root", root, "stop", "made-up"]), 1)
+        self.assertEqual(err.getvalue(), "single_run.py: the queue is held\n")
+
+
 class HungWaits(unittest.TestCase):
     """`unhang` ends a run's wait loop whose pgrep pattern matches only itself (VF-069), and nothing else."""
 

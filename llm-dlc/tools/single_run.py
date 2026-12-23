@@ -1408,7 +1408,7 @@ def summary(s: dict) -> str:
 RESULTS_NOTE = ("say what came back in a line. Triage each one in `attention` as the run-verification skill's step 4 says, "
                 "and record what needs a person in verification/findings.md (its step 5); a job out of time or memory is "
                 "resubmitted (`pipeline.py resubmit ID ...`). Commit what you changed with `sync.py commit --only "
-                "$(python3 verification/pipeline.py commit-paths)`. The agent reads the results itself, in its next cycle")
+                "$(python3 jobs/pipeline.py commit-paths)`. The agent reads the results itself, in its next cycle")
 
 
 def keeps_queue(run: Run) -> bool:
@@ -2327,7 +2327,7 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
         if args.command == "unhang":
             return cmd_unhang(run, args.min_age, args.dry_run)
         return cmd_land(run)
-    except Problem as e:
+    except (Problem, run_common.Problem) as e:
         # Relative to the checkout, or with `~`: the queue copies these words into blockers, its log and commit
         # messages, which are published (run_common.portable).
         print(f"single_run.py: {run_common.portable(str(e), root)}", file=sys.stderr)

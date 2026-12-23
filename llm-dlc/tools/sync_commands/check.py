@@ -10,7 +10,7 @@ from pathlib import Path
 import json
 import subprocess
 
-ALLOWED_ROOT_DIRS = frozenset({"briefs", "docs", "engine", "examples", "itl", "jobs", "lib", "llm-dlc", "loops", "verification"})
+ALLOWED_ROOT_DIRS = frozenset({"briefs", "docs", "engine", "examples", "itl", "jobs", "lib", "llm-dlc", "loops", "replays", "verification"})
 
 
 def stray_root_folders(repo: Path) -> list[str]:

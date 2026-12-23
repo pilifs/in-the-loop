@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-23T09:46:20.382Z",
-  "duration_seconds": 33839,
+  "ended": "2026-12-23T09:54:56.955Z",
+  "duration_seconds": 34356,
   "stats": {
     "turns": 15,
-    "api_calls": 588,
-    "tool_calls": 1221,
-    "tool_errors": 19,
+    "api_calls": 599,
+    "tool_calls": 1235,
+    "tool_errors": 20,
     "compactions": 10,
     "peak_context_tokens": 565625,
     "usage": {
-      "input_tokens": 1206,
-      "output_tokens": 1306927,
-      "cache_read_input_tokens": 196897664,
-      "cache_creation_input_tokens": 5233191
+      "input_tokens": 1228,
+      "output_tokens": 1325304,
+      "cache_read_input_tokens": 202660975,
+      "cache_creation_input_tokens": 5289416
     }
   },
   "tools": {
-    "Bash": 1163,
+    "Bash": 1177,
     "Read": 17,
     "Agent": 11,
     "Write": 9,
@@ -191,24 +191,24 @@
     {
       "index": 10,
       "started": "2026-12-23T09:16:29.960Z",
-      "ended": "2026-12-23T09:46:20.382Z",
+      "ended": "2026-12-23T09:54:56.955Z",
       "turns": 0,
-      "api_calls": 53,
+      "api_calls": 64,
       "usage": {
-        "input_tokens": 108,
-        "output_tokens": 103295,
-        "cache_read_input_tokens": 17877116,
-        "cache_creation_input_tokens": 467103
+        "input_tokens": 130,
+        "output_tokens": 121672,
+        "cache_read_input_tokens": 23640427,
+        "cache_creation_input_tokens": 523328
       },
-      "peak_context_tokens": 488654
+      "peak_context_tokens": 544879
     }
   ],
   "log": {
-    "sha256": "77db8156e19f2a79df8793072ac33c2520a5cc8358bd41734733cd2f1500587d",
-    "bytes": 12160985,
-    "lines": 8227,
+    "sha256": "c7a510995837a3a9cff042815edd3231f49b4a54e81b12316f82d637d36c3193",
+    "bytes": 12332073,
+    "lines": 8325,
     "gzip_bytes": null,
-    "cutId": "49274f6abb0413583fae437860302d427b9d7acc24b564e1dcd4793ca33604ec",
+    "cutId": "10dfe98685dbe74a071cedf91d46cb0b73fde61d4a700495d485055d0abac2fd",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -741,6 +741,14 @@
       "summary": "Remove names that nothing calls",
       "body": "Small leftovers in the job runner, the setup tool, the trace tool, the capture store and the viewer's export. Tests that still used the old names of the runner now ask the verification workload directly. The setup record's reader moved into the test that needs it.\n\nThree old forms are no longer written or converted. Every metrics file was rewritten without its per-call tables by 21 November, and none of today's 1,320 has them, so a sync no longer opens each file to look. Such a file is now reported as an unknown form. The capture store no longer writes the form of before 13 December. It still reads it, and a test builds such a store by hand. The cursor over the traced commits is shared since early December and no longer looks for one per checkout.\n\nImports that nothing uses went in 22 files. Files whose bytes are pinned by published reviews, by prepared inputs or by redaction keep theirs.\n\nVerified with the quick tests that the change reaches, 162 of 163 files, and the one that failed after its repair. The complete test files of the job runner, setup, landing, checkpoint, artifacts, the trace tool, the capture store, publication and the viewer's export pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "77db8156e19f2a79df8793072ac33c2520a5cc8358bd41734733cd2f1500587d"
+    },
+    {
+      "change_id": "uokvulvuqszkzunpvwkpzvnuqoxlpnun",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Fix six small defects in the shared tools",
+      "body": "Asking sync.py init or upload for help did the work instead. Every command without a parser of its own now answers with its lines from the tool's own text, before it takes a lock.\n\nLeaving out the default test run is a person's word, but only text rules for two of the three clients held an agent back. The push and the promotion on a line without a writer now ask for a person at a terminal, except in a rehearsal. A push on a line with a writer says at once that it needs a promotion request. Before, it could run the tests and rename the change first.\n\nThe job runner counts four files of the tools folder as its own code, and did not look at them when it checked that its code is committed. An edit under way in one of them could have been taken for a landing. A refusal by a shared helper of the runs ended in a traceback and now ends in words. Every full check warned about the folder of saved cases, which is tracked on purpose. Five hints named the pipeline's old path.\n\nVerified with the quick tests that the change reaches, 161 of 161 files, 63 saved cases, and the complete test files of the trace tool, promotion, the rehearsal, the runs, the queue's keeper, publication, the job runner and its views.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c7a510995837a3a9cff042815edd3231f49b4a54e81b12316f82d637d36c3193"
     }
   ],
   "logs": {
@@ -1038,6 +1046,15 @@
       "lines": 8227,
       "gzip_bytes": null,
       "cutId": "49274f6abb0413583fae437860302d427b9d7acc24b564e1dcd4793ca33604ec",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "c7a510995837a3a9cff042815edd3231f49b4a54e81b12316f82d637d36c3193": {
+      "url": null,
+      "bytes": 12332073,
+      "lines": 8325,
+      "gzip_bytes": null,
+      "cutId": "10dfe98685dbe74a071cedf91d46cb0b73fde61d4a700495d485055d0abac2fd",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     }

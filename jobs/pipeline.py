@@ -385,14 +385,17 @@ def stamp_format(job, keep=True):
     return job
 
 
+# The export reader also requalifies private model selections before exposing them to a job.
+RUNNER_TOOLS = ("writer_staging.py", "writer_reviews.py", "review_preparation.py", "project_lean.py")
+
+
 def code_files(root=None):
     """The files a runner's behaviour is made of: the pipeline's own modules, its workloads and the schemas."""
     root = Path(root or CODE)
     found = [p for folder, pattern in (("jobs", "*.py"), ("jobs/workloads", "*.py"), ("jobs/schema", "*.json"), ("verification", "pipeline.py"),
                                        ("verification", "layout.py"), ("verification", "capture.py"), ("verification/schema", "*.json"))
              for p in sorted((root / folder).glob(pattern)) if not p.name.startswith("test_")]
-    # The export reader also requalifies private model selections before exposing them to a job.
-    for name in ("writer_staging.py", "writer_reviews.py", "review_preparation.py", "project_lean.py"):
+    for name in RUNNER_TOOLS:
         path = root / "llm-dlc/tools" / name
         if path.is_file():
             found.append(path)
@@ -3781,7 +3784,8 @@ def code_committed(root=None):
     copy. None where git cannot say (no repository of git's there)."""
     root = Path(root or CODE)
     proc = run_quiet(["git", "-C", str(root), "status", "--porcelain", "--untracked-files=all", "--", "jobs", "verification/pipeline.py",
-                      "verification/layout.py", "verification/capture.py", "verification/schema"], cwd=root)
+                      "verification/layout.py", "verification/capture.py", "verification/schema",
+                      *(f"llm-dlc/tools/{name}" for name in RUNNER_TOOLS)], cwd=root)
     if proc.returncode != 0:
         return None
     return not [line for line in proc.stdout.splitlines() if line.strip() and "/test_" not in line and "__pycache__" not in line]
@@ -4110,7 +4114,7 @@ def cmd_run(args):
     (runner.state / "runner.json").unlink(missing_ok=True)
     finished = runner.finished
     print(f"finished {len(finished)} job(s)" + (f": {', '.join(finished)}" if finished else "") +
-          ("; collect them with: python3 verification/pipeline.py collect" if finished else ""))
+          ("; collect them with: python3 jobs/pipeline.py collect" if finished else ""))
     if selected and not runner.release_passed:
         print(f"No passing rehearsal from this invocation. Inspect python3 jobs/pipeline.py status {selected['id']}", file=sys.stderr)
         return 1
@@ -5046,7 +5050,7 @@ def cmd_prioritize(args):
             jobs[job_id] = {"priority": args.priority, "reason": args.reason, "at": iso(now())}
     document["jobs"] = dict(sorted(jobs.items()))
     write_json(path, {"description": "The verification queue's priorities, by job id; higher runs first, and a "
-                      "priority here overrides the job's own. Set with: python3 verification/pipeline.py prioritize",
+                      "priority here overrides the job's own. Set with: python3 jobs/pipeline.py prioritize",
                       "jobs": document["jobs"]})
     print(f"{'cleared' if args.clear else 'set'} {len(args.ids)} job(s) in {PRIORITIES}; commit it so the runner sees it")
     return 0

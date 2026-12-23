@@ -2292,6 +2292,7 @@ class PublicationGate(unittest.TestCase):
             self.assertEqual(subprocess.check_output(["git", "status", "--porcelain"]), b"")
             calls = []
             svc = mock.Mock()
+            svc.repo.REPO = Path(folder)
             svc.repo.uncommitted_work.return_value = []
             svc.operations.without_skip_tests.side_effect = sync.without_skip_tests
             svc.operations.tests_gate.side_effect = lambda _: calls.append("tests") or True
@@ -2310,6 +2311,17 @@ class PublicationGate(unittest.TestCase):
                 lock.assert_not_called()
                 self.assertEqual(sync.main(["push", *flags]), 0)
                 self.assertEqual(calls, ["tests", "journal", "upload", ("remote", flags)])
+                with mock.patch("writer_workspace.configured", return_value=object()):  # refused before a test or a new name
+                    self.assertEqual((sync.main(["push", *flags]), len(calls)), (1, 4))
+
+    @cost("tool")
+    def test_a_question_for_help_does_nothing_else(self):
+        with mock.patch.object(sync, "run", side_effect=AssertionError("ran")), mock.patch.object(sync, "Operation", side_effect=AssertionError("locked")):
+            for cmd in ("init", "upload", "sync", "commit", "regenerate", "check", "scan", "review", "allow", "release", "checkpoint"):
+                with contextlib.redirect_stdout(io.StringIO()) as out:
+                    self.assertEqual(sync.main([cmd, "--help"]), 0)
+                self.assertTrue(out.getvalue().startswith(f"sync.py {cmd}"), cmd)
+                self.assertTrue(all(line.startswith((f"sync.py {cmd}", "      ")) for line in out.getvalue().splitlines()), cmd)
 
     """push's last step before `jj git push`: the revision it publishes holds, byte for byte, the
     trace files that `check` read on disk, and every log its new commits point at is uploaded."""

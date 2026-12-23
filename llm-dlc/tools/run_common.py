@@ -315,7 +315,7 @@ def nested_run_refusal(what: str, cgroup: str = "/proc/self/cgroup") -> str | No
     return (f"{what} refused: this process runs inside the loop {loop}, and a loop's agent does not start runs, which "
             f"are new paid sessions (VF-045). Say in your report what the work needs (an independent producer, more "
             f"parallel work) and the watcher puts it to the user. Parallel deterministic work goes to verification "
-            f"jobs: python3 verification/pipeline.py submit.")
+            f"jobs: python3 jobs/pipeline.py submit.")
 
 
 def since_revset(since: str) -> str:
