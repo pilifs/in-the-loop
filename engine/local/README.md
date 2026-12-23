@@ -81,6 +81,7 @@ An agent waits while a [hook](../cli/README.md#record-the-agents-in-a-project) r
 a sync, about 1.5 ms with the shell that starts it. A crash can leave such a file behind, unused.
 The events enter the journal when a session starts, after each turn, after 200 of them and before a live view.
 A view with `--at` or `--offline` leaves them alone.
+Each file has a format number, so an older `itl` leaves alone what it would misread.
 Each file is removed once its event is committed. A repeated event adds nothing, so a write can break off at any point.
 A power loss can take the last events. If a file is unreadable or the history cannot be written, the events stay in
 the queue, up to 10,000 of them, and `itl agents` says why.

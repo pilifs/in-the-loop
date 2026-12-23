@@ -1,6 +1,6 @@
 //! What agy tells its hooks. It has none for a prompt, a compaction, the interruption of a turn or the end
 //! of a session, so the history does not have them either.
-use super::{Call, Client, Report};
+use super::{Call, Client, Report, Start};
 use crate::events::agy::{ended, tool_kind};
 use std::path::PathBuf;
 
@@ -13,12 +13,11 @@ pub const CLIENT: Client = Client {
     // Its messages have named the root conversation and the result of a call since then.
     oldest: [1, 5, 22],
     // The hook runs in the folder of the settings.
-    start: |json| Call::of(json)?.text("cwd").map(PathBuf::from),
+    start: Start::Message(|call| call.text("cwd").map(PathBuf::from)),
     read,
 };
 
-fn read(json: &[u8]) -> Option<Report> {
-    let call = Call::of(json)?;
+fn read(call: &Call) -> Option<Report> {
     let own = call.text("conversationId")?;
     // A subagent has a conversation of its own, and names the one it works for.
     let root = call.text("rootConversationId").unwrap_or_else(|| own.clone());
@@ -40,7 +39,7 @@ fn read(json: &[u8]) -> Option<Report> {
     if !matches!(kind, "ToolStarted" | "ToolFinished") { return Some(report); }
     let tool = call.inside("toolCall");
     let category = category(&tool.text("name")?);
-    Some(report.tool(tool.text("id"), category, status(&call, category)))
+    Some(report.tool(tool.text("id"), category, status(call, category)))
 }
 
 fn category(name: &str) -> &'static str {
@@ -73,7 +72,7 @@ mod tests {
             let mut call = json!({"hookEventName": hook, "conversationId": "mark-root", "rootConversationId": "mark-root",
                                   "cwd": "/mark", "lastUserInput": "mark", "modelName": "mark", "transcriptPath": "/mark"});
             call.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
-            let report = read(call.to_string().as_bytes())?;
+            let report = read(&Call::of(call.to_string().as_bytes())?)?;
             let kept = format!("{} {} {:?} {}", report.session, report.kind, report.key, Value::from(report.data.clone()));
             assert!(!kept.contains("mark"), "{kept}");
             Some(report)
@@ -110,8 +109,5 @@ mod tests {
         for (reason, kind) in [("NO_TOOL_CALL", "TurnStopped"), ("ERROR", "TurnFailed"), ("USER_CANCELED", "TurnInterrupted")] {
             assert_eq!(call("Stop", json!({"terminationReason": reason})).unwrap().kind, kind);
         }
-        assert_eq!((CLIENT.start)(br#"{"cwd": "/work"}"#), Some("/work".into()));
-        // A conversation without a project.
-        assert_eq!((CLIENT.start)(br#"{"cwd": ""}"#), None);
     }
 }

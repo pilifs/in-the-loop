@@ -18,6 +18,8 @@ pub fn missing(codex: &Path, root: &Path, line: &str) -> Option<&'static str> {
 
 /// The hooks that Codex knows for a folder. It starts no conversation and no hook for this.
 fn list(codex: &Path, root: &Path) -> Option<Vec<Value>> {
+    // JSON has no way to name any other path.
+    let root = root.to_str()?;
     let mut child = Command::new(codex).arg("app-server").current_dir(root)
         .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn().ok()?;
     let (mut input, output) = (child.stdin.take()?, child.stdout.take()?);
@@ -29,7 +31,7 @@ fn list(codex: &Path, root: &Path) -> Option<Vec<Value>> {
     });
     // Codex can hang, but not itl.
     let until = Instant::now() + Duration::from_secs(10);
-    let next = || answers.recv_timeout(until.saturating_duration_since(Instant::now())).ok();
+    let next = || answers.recv_timeout(until.checked_duration_since(Instant::now())?).ok();
     let answer = |id: u32| iter::from_fn(next).find(|answer| answer["id"] == id);
     let mut ask = |message: Value| writeln!(input, "{message}").ok();
     let hooks = (|| {

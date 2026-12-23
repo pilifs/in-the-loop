@@ -59,7 +59,9 @@ itl agents on
 itl agents
 ```
 
-It covers this repository and its other worktrees, for this user only. `itl agents` shows what arrives from each agent.
+It covers this repository and its other worktrees, for this user only. `itl agents` shows what arrives: the last event of
+each running Claude Code session, and for Codex and agy the last one in this worktree. If something keeps a hook from
+running, it says what.
 Start them as usual. A conversation is one session, also after you resume it. Each start that the client reports is an invocation in it.
 `itl sessions` shows each conversation in numbers, and `itl show --tools` its turns and tool calls.
 `itl agents off` ends it. What was recorded stays, and the hook goes once no repository uses it.
@@ -525,6 +527,9 @@ the category, line, status and links. It drops conversation and step IDs,
 paths, arguments, output and messages. To agy a shell command that ran is done,
 even if it failed. So its status comes from the exit status in agy's own first
 line of the result. Without that line it reads `finished, result not reported`.
+
+An `itl` from before 2026-12-23 recorded such a failed command as completed. Its
+records stay as they are, and importing the same stream again can be refused as a conflict.
 
 For a saved stream, use `itl events import-agy INVOCATION < authorized-turn.jsonl`.
 Start with `init` or the first `step_update`. If the init is absent or lacks

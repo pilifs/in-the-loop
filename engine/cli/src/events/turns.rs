@@ -125,7 +125,8 @@ pub struct Turns {
     turns: HashMap<Id, Vec<Turn>>,
     unavailable: HashMap<Id, Id>,
     owners: HashMap<Id, (Id, usize, Stage)>,
-    hooked: HashMap<(Id, String), usize>,
+    hooked: HashMap<(Id, String, String), usize>,
+    hook_calls: HashMap<(Id, Id), usize>,
 }
 
 #[derive(Serialize)]
@@ -159,7 +160,7 @@ impl Turns {
         let source = match event.source.as_str() {
             codex::IMPORT => codex::IMPORT, agy::IMPORT => agy::IMPORT, claude::IMPORT => claude::IMPORT,
             CODEX => CODEX, AGY => AGY,
-            source => return if let Some(client) = hooks::client(source) { self.hook(store, selected, row, client) },
+            _ => return if let Some(client) = row.hook(store) { self.hook(store, selected, row, client) },
         };
         let Some(&parent) = event.inputs.first() else { return };
         let kind = event.kind.as_str();
@@ -296,16 +297,19 @@ impl Turns {
             _ => return,
         };
         let Some(&launch) = event.inputs.first() else { return };
-        // Any program can append an event under this source. Only our hook files it under the session.
-        let view = store.view();
-        let Some(step) = view.invocation(launch) else { return };
-        if !selected(step) || !matches!(view.record(row.id).map(|r| &r.fact),
-            Some(itl_standard::Fact::Extension { cause, .. }) if *cause == step.session)
-        { return; }
+        if !store.view().invocation(launch).is_some_and(selected) { return; }
         let turns = self.turns.entry(launch).or_default();
+        // A command can end long after the turn that left it running. That is no turn of its own.
+        if event.kind == "ToolFinished" {
+            if let Some(index) = event.inputs.get(1).and_then(|start| self.hook_calls.remove(&(launch, *start))) {
+                turns[index].item(row, false);
+                return;
+            }
+        }
         // agy names no turn. It says when an agent starts one, and that lasts until the same agent starts another.
-        let handle = event.data.get("turn").or_else(|| event.data.get("agent")).and_then(Value::as_str).unwrap_or_default();
-        let key = (launch, handle.to_owned());
+        let handle = |key| event.data.get(key).and_then(Value::as_str).unwrap_or_default().to_owned();
+        let agent = if subagent { handle("agent") } else { String::new() };
+        let key = (launch, agent, handle("turn"));
         let known = self.hooked.get(&key).copied().filter(|_| event.kind != "TurnStarted");
         let current = known.unwrap_or_else(|| {
             turns.push(Turn { source: client.source, basis: "hooks", subagent, ..Turn::default() });
@@ -313,9 +317,9 @@ impl Turns {
             turns.len() - 1
         });
         if event.kind.starts_with("Tool") {
-            // A command can end long after the turn that left it running.
-            let started = event.inputs.get(1).and_then(|start| turns.iter().rposition(|turn| turn.open.contains_key(start)));
-            turns[started.unwrap_or(current)].item(row, event.kind == "ToolStarted");
+            let opening = event.kind == "ToolStarted";
+            if opening { self.hook_calls.insert((launch, row.id), current); }
+            turns[current].item(row, opening);
         }
         if outcome.is_some() { (turns[current].outcome, turns[current].result) = (outcome, Some(row.id)); }
     }

@@ -1,6 +1,6 @@
 //! What Claude Code tells its hooks, and the little that itl keeps of it. No prompt, answer, command,
 //! path, name or output gets past a reader. IDs leave it only as private handles.
-use super::{Call, Client, Report};
+use super::{Call, Client, Report, Start};
 use crate::events::claude::category;
 use std::{env, path::PathBuf};
 
@@ -18,16 +18,15 @@ pub const CLIENT: Client = Client {
     // permission rules with it.
     oldest: [2, 1, 335],
     // The agent can move, but the conversation stays with its project.
-    start: |_| env::var_os("CLAUDE_PROJECT_DIR").map(PathBuf::from).or_else(|| env::current_dir().ok()),
-    read: |json| read(&CLIENT, json, "prompt_id", tool),
+    start: Start::Process(|| env::var_os("CLAUDE_PROJECT_DIR").map(PathBuf::from).or_else(|| env::current_dir().ok())),
+    read: |call| read(&CLIENT, call, "prompt_id", tool),
 };
 
 /// Which call this is, the kind of its tool, and how it ended.
 pub(super) type Tool = (Option<String>, &'static str, &'static str);
 
 /// Codex took this format over. The two name a turn differently, and say in other ways how a call ended.
-pub(super) fn read(client: &Client, json: &[u8], turn: &str, tool: fn(&Call, &str) -> Option<Tool>) -> Option<Report> {
-    let call = Call::of(json)?;
+pub(super) fn read(client: &Client, call: &Call, turn: &str, tool: fn(&Call, &str) -> Option<Tool>) -> Option<Report> {
     let hook = call.text("hook_event_name")?;
     let mut report = Report::new(client, &call.text("session_id")?, client.kind(&hook)?);
     for (field, name) in [("turn", turn), ("agent", "agent_id")] {
@@ -50,7 +49,7 @@ pub(super) fn read(client: &Client, json: &[u8], turn: &str, tool: fn(&Call, &st
         }
         "CompactionStarted" | "CompactionFinished" => report.set("trigger", call.word("trigger", &["auto", "manual"])),
         "ToolStarted" | "ToolFinished" => {
-            let (id, category, status) = tool(&call, &hook)?;
+            let (id, category, status) = tool(call, &hook)?;
             return Some(report.tool(id, category, status));
         }
         _ => {}
@@ -84,7 +83,7 @@ mod tests {
                 "hook_event_name": hook, "permission_mode": "mark", "last_assistant_message": "mark", "prompt": "mark",
             });
             call.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
-            let report = (CLIENT.read)(call.to_string().as_bytes())?;
+            let report = (CLIENT.read)(&Call::of(call.to_string().as_bytes())?)?;
             let kept = format!("{} {} {:?} {}", report.session, report.kind, report.key, Value::from(report.data.clone()));
             assert!(!kept.contains("mark"), "{kept}");
             Some(report)
@@ -116,7 +115,7 @@ mod tests {
         assert!(one.data["turn"] != two.data["turn"] && one.data["agent"] != one.data["turn"]);
 
         for unusable in ["", "[]", "{}", r#"{"hook_event_name": "Stop"}"#, r#"{"hook_event_name": "New", "session_id": "a"}"#] {
-            assert!((CLIENT.read)(unusable.as_bytes()).is_none(), "{unusable}");
+            assert!(Call::of(unusable.as_bytes()).and_then(|call| (CLIENT.read)(&call)).is_none(), "{unusable}");
         }
     }
 }

@@ -1,6 +1,6 @@
 //! What Codex tells its hooks. It took the format over from Claude Code, but it does not say how a shell
 //! command ended, and it leaves the end of any other call out if that call failed.
-use super::{claude::{self, Tool}, Call, Client};
+use super::{claude::{self, Tool}, Call, Client, Start};
 use std::env;
 
 pub const CLIENT: Client = Client {
@@ -15,13 +15,13 @@ pub const CLIENT: Client = Client {
     ],
     oldest: [0, 150, 0],
     // The hook runs in the folder of the session. The message can name the one that a command ran in.
-    start: |_| env::current_dir().ok(),
-    read: |json| claude::read(&CLIENT, json, "turn_id", tool),
+    start: Start::Process(|| env::current_dir().ok()),
+    read: |call| claude::read(&CLIENT, call, "turn_id", tool),
 };
 
 fn tool(call: &Call, hook: &str) -> Option<Tool> {
-    // A patch that a shell command makes has hooks of its own, and then the command has no end. It ends
-    // with its patch, which is reported only if it worked.
+    // Codex names a parent when it takes over a shell command itself, so far only for a patch. The command
+    // then has no end of its own, and this one is reported only if it worked.
     if let Some(command) = call.text("parent_tool_use_id") {
         return (hook == "PostToolUse").then_some((Some(command), "command_execution", "completed"));
     }
@@ -52,7 +52,7 @@ mod tests {
             let mut call = json!({"session_id": "mark-session", "turn_id": "mark-turn", "cwd": "/mark", "hook_event_name": hook,
                                   "model": "mark", "prompt": "mark", "last_assistant_message": "mark"});
             call.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
-            let report = (CLIENT.read)(call.to_string().as_bytes())?;
+            let report = (CLIENT.read)(&Call::of(call.to_string().as_bytes())?)?;
             let kept = format!("{} {} {:?} {}", report.session, report.kind, report.key, Value::from(report.data.clone()));
             assert!(!kept.contains("mark"), "{kept}");
             Some(report)

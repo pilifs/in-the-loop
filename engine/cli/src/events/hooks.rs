@@ -17,7 +17,8 @@ use itl_standard::{Agent, Fact, Id, Record, Source};
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
 use serde_json::{value::RawValue, Map, Value};
 use std::{
-    collections::{HashMap, HashSet}, env, fs, io::{self, Read}, path::{Path, PathBuf}, time::{SystemTime, UNIX_EPOCH},
+    collections::{HashMap, HashSet}, env, fs, hash::Hash, io::{self, Read}, path::{Path, PathBuf},
+    time::{SystemTime, UNIX_EPOCH},
 };
 
 /// A program whose hooks itl reads. What differs between them is in here and in the file of each.
@@ -31,9 +32,15 @@ pub(crate) struct Client {
     /// The first version that has all of them.
     pub oldest: [u32; 3],
     kind: itl_standard::Client,
-    /// The folder that a conversation belongs to.
-    start: fn(&[u8]) -> Option<PathBuf>,
-    read: fn(&[u8]) -> Option<Report>,
+    start: Start,
+    read: fn(&Call) -> Option<Report>,
+}
+
+/// Who knows the folder that a conversation belongs to.
+enum Start {
+    /// The process that the client starts. So the message of a project that is off stays unread.
+    Process(fn() -> Option<PathBuf>),
+    Message(fn(&Call) -> Option<PathBuf>),
 }
 
 pub(crate) static CLIENTS: [Client; 3] = [claude::CLIENT, codex::CLIENT, agy::CLIENT];
@@ -49,7 +56,8 @@ impl Client {
     fn reports(&self, kind: &str) -> bool { self.hooks.iter().any(|(_, one)| *one == kind) }
 }
 
-const FORMAT: u32 = 1;
+/// The first readers of a queue took every session in it for one of Claude Code. They leave this format alone.
+const FORMAT: u32 = 2;
 /// So many waiting events are written even in the middle of a turn.
 const FULL: usize = 200;
 /// If they cannot be written, the queue ends here.
@@ -147,24 +155,33 @@ impl Queued {
 
 /// Take one call from a client. It must never stop, delay or change the agent's work, so it says
 /// nothing and always succeeds. `itl agents` shows what has arrived.
-pub(crate) fn receive(client: &str) { let _ = observe(client); }
+pub(crate) fn receive(name: &str) {
+    let mut input = io::stdin().lock();
+    let _ = observe(name, &mut input);
+    // Let the client finish its write, whatever became of it.
+    let _ = io::copy(&mut input, &mut io::sink());
+}
 
-fn observe(name: &str) -> Result<()> {
+/// The project that a call belongs to and what it reports, if recording is on there.
+fn accept(client: &Client, input: impl Read) -> Option<(PathBuf, Report)> {
+    let on = |start: PathBuf| {
+        let (root, git) = checkout(start.is_absolute().then_some(&start)?).ok()?;
+        Switch::of(&root, &git).ok()?.is_on().then_some(root)
+    };
+    let known = match client.start { Start::Process(start) => Some(on(start()?)?), Start::Message(_) => None };
+    let mut json = Vec::new();
+    if input.take(LIMIT + 1).read_to_end(&mut json).ok()? as u64 > LIMIT { return None; }
+    let call = Call::of(&json)?;
+    let root = match client.start { Start::Message(start) => on(start(&call)?)?, Start::Process(_) => known? };
+    Some((root, (client.read)(&call)?))
+}
+
+fn observe(name: &str, input: impl Read) -> Result<()> {
     // The user can leave one session out. A run with a recorder of its own is recorded once, not twice.
     let quiet = env::var_os("ITL_HOOKS").is_some_and(|value| value == "off")
         || ["ITL_EVENT_NATIVE", "ITL_EVENT_INPUT"].iter().any(|name| env::var_os(name).is_some());
-    let client = CLIENTS.iter().find(|client| client.name == name && !quiet);
-    let mut input = io::stdin().lock();
-    let mut json = Vec::new();
-    if client.is_some() { input.by_ref().take(LIMIT + 1).read_to_end(&mut json)?; }
-    // Let the client finish its write, whatever becomes of it.
-    if io::copy(&mut input, &mut io::sink())? > 0 || json.len() as u64 > LIMIT { return Ok(()); }
-    let Some(client) = client else { return Ok(()) };
-    let project = (client.start)(&json).and_then(|start| checkout(&start).ok())
-        .filter(|(root, git)| Switch::of(root, git).is_ok_and(|switch| switch.is_on()));
-    let Some((root, _)) = project else { return Ok(()) };
-    let Some(report) = (client.read)(&json) else { return Ok(()) };
-    drop(json);
+    let Some(client) = CLIENTS.iter().find(|client| client.name == name && !quiet) else { return Ok(()) };
+    let Some((root, report)) = accept(client, input) else { return Ok(()) };
     let at_ms = SystemTime::now().duration_since(UNIX_EPOCH)?.as_millis().try_into()?;
     let starts = report.kind == "SessionStarted";
     // Others still wait for a subagent that stops.
@@ -182,7 +199,7 @@ fn observe(name: &str) -> Result<()> {
 /// A waiting event, if this version can read it. The others stay where they are.
 fn waiting(file: &Path) -> Option<Queued> {
     let queued: Queued = serde_json::from_slice(&crate::capture::read_file(file).ok()?).ok()?;
-    (queued.format == FORMAT && client(&queued.event.source).is_some()).then_some(queued)
+    (matches!(queued.format, 1 | FORMAT) && client(&queued.event.source).is_some()).then_some(queued)
 }
 
 /// Let a view of this checkout include what still waits. If that cannot be written now, the view shows
@@ -246,15 +263,20 @@ fn launches(history: History) -> HashMap<Id, Id> {
 /// A tool result can arrive after its conversation was resumed. It belongs to the launch that started
 /// the call. Returns that launch for each earlier start that one of these results names.
 fn owners(store: &Store, queued: &[Queued]) -> HashMap<Id, Id> {
-    let (mut packs, mut owners) = (HashMap::new(), HashMap::new());
+    // The results of one batch can reach hundreds of packs. Go through them one at a time.
+    let mut packs = HashMap::<_, Vec<_>>::new();
     for Queued { session, event, .. } in queued {
         let Some(call) = event.key.strip_suffix("/finish") else { continue };
         let start = identity(&event.source, &format!("{call}/start"));
-        let Some(Fact::Extension { cause, sha256, .. }) = store.view().record(start).map(|row| &row.fact) else { continue };
-        if cause != session { continue; }
-        // If its pack is missing, the result stays without a start. It must not hold up the rest.
-        let pack = packs.entry(*sha256).or_insert_with(|| unpack(store, *sha256).unwrap_or_default());
-        owners.extend(pack.get(&start).and_then(|entry| entry.event.inputs.first()).map(|launch| (start, *launch)));
+        if let Some(Fact::Extension { cause, sha256, .. }) = store.view().record(start).map(|row| &row.fact) {
+            if cause == session { packs.entry(*sha256).or_default().push(start); }
+        }
+    }
+    let mut owners = HashMap::new();
+    for (sha256, starts) in packs {
+        // If a pack is missing, its results stay without a start. They must not hold up the rest.
+        let Ok(pack) = unpack(store, sha256) else { continue };
+        owners.extend(starts.into_iter().filter_map(|start| Some((start, *pack.get(&start)?.event.inputs.first()?))));
     }
     owners
 }
@@ -358,22 +380,35 @@ impl std::fmt::Display for Activity {
     }
 }
 
-/// The sessions a worktree knows from hooks, with those that still wait in its queue.
-pub(crate) fn reported(root: &Path) -> Result<HashSet<Id>> {
-    let store = Store::read(root)?;
-    let mut known: HashSet<_> = packs(&store).map(|(_, _, session, _)| session).collect();
-    known.extend(Queue::of(root)?.files()?.iter().filter_map(|file| waiting(file).map(|q| q.session)));
-    Ok(known)
+/// When the last event for each key arrived. A long history has thousands of packs, and this opens only
+/// the ones with these events.
+fn latest<K: Eq + Hash>(store: &Store, key: impl Fn(Id, itl_standard::Client) -> Option<K>) -> Result<HashMap<K, String>> {
+    let mut last = HashMap::new();
+    for (_, id, session, sha256) in packs(store) {
+        let agent = store.view().session(session).expect("the session of a pack");
+        if let Some(key) = key(session, agent.client) { last.insert(key, (id, sha256)); }
+    }
+    last.into_iter().map(|(key, (id, sha256))| {
+        Ok((key, unpack(store, sha256)?.remove(&id).and_then(|entry| entry.event.occurred).ok_or("an event without a time")?))
+    }).collect()
+}
+
+/// When each of these sessions last reported something to this worktree.
+pub(crate) fn reported(root: &Path, sessions: &HashSet<Id>) -> Result<HashMap<Id, String>> {
+    let mut last = latest(&Store::read(root)?, |session, _| sessions.contains(&session).then_some(session))?;
+    // Its queue can hold later ones.
+    for queued in Queue::of(root)?.files()?.iter().filter_map(|file| waiting(file)) {
+        let at = crate::sessions::timestamp(queued.at_ms);
+        if sessions.contains(&queued.session) && last.get(&queued.session).is_none_or(|known| *known < at) {
+            last.insert(queued.session, at);
+        }
+    }
+    Ok(last)
 }
 
 /// When each client last reported something to this worktree.
 pub(crate) fn heard(root: &Path) -> Result<HashMap<&'static str, String>> {
-    let mut heard = HashMap::<_, String>::new();
-    for seen in activity(&Store::read(root)?)?.into_values() {
-        let last = heard.entry(seen.client).or_default();
-        if seen.last > *last { *last = seen.last; }
-    }
-    Ok(heard)
+    latest(&Store::read(root)?, |_, kind| CLIENTS.iter().find(|client| client.kind == kind).map(|client| client.name))
 }
 
 /// The events of a session name it as their cause. Those of a command name one launch.

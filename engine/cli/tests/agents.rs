@@ -148,15 +148,17 @@ fn a_plain_claude_session_is_recorded_once_and_found_again_after_a_resume() {
     assert_eq!(machine.json(&repo, &["sessions", "--json", "--at", pinned["head"].as_str().unwrap()]), pinned);
     assert_eq!(waiting(), queued);
     assert_eq!((&sessions()[0]["invocations"][0]["agent"]["tools"], waiting().len()), (&json!(2), 0));
-    // A write that broke off before it emptied the queue adds nothing twice.
+    // A write that broke off before it emptied the queue adds nothing twice. The first itl with a queue
+    // used format 1, and that is still read.
     for (path, bytes) in &queued {
-        fs::write(path, bytes).unwrap();
+        fs::write(path, std::str::from_utf8(bytes).unwrap().replacen("\"format\":2", "\"format\":1", 1)).unwrap();
         fs::set_permissions(path, fs::Permissions::from_mode(0o600)).unwrap();
     }
     // A second delivery from the client gets its own queue file, too.
     hook("UserPromptSubmit", json!({"prompt_id": "p1"}));
     hook("Stop", json!({"prompt_id": "p1"}));
     hook("SessionEnd", json!({"prompt_id": "p1", "reason": "prompt_input_exit"}));
+    assert_eq!(waiting(), []);
     let once = sessions();
     assert_eq!(once.as_array().unwrap().len(), 1);
     let agent = &once[0]["invocations"][0]["agent"];
@@ -181,6 +183,7 @@ fn a_plain_claude_session_is_recorded_once_and_found_again_after_a_resume() {
     assert!(append.wait().unwrap().success());
     assert_eq!(machine.json(&repo, &["show", "--tools", "--json"])["invocations"], tools["invocations"]);
     let shown = machine.read(&repo, &["show"]);
+    assert!(shown.contains("application references 1") && shown.contains("TurnStopped"), "{shown}");
     // The commit is the one from the start, whatever the agent has committed since.
     assert!(shown.contains(&format!("on commit {head}")) && shown.contains("Claude  1 prompt, 2 tool calls (1 failed), ended"), "{shown}");
 
@@ -199,21 +202,27 @@ fn a_plain_claude_session_is_recorded_once_and_found_again_after_a_resume() {
     // A late result stays with the call across both a resume and a manual
     // command in the same conversation. Subsequent prompts use the new launch.
     tool("PreToolUse", "late");
+    tool("PreToolUse", "same-pack");
+    assert_eq!(sessions()[0]["invocations"][1]["agent"]["tools"], 2);
+    tool("PreToolUse", "next-pack");
     hook("SessionStart", json!({"source": "resume"}));
     let session = once[0]["id"].as_str().unwrap();
     machine.read(&repo, &["run", "--session", session, "--", "claude", "--version"]);
+    tool("PostToolUse", "same-pack");
+    tool("PostToolUse", "next-pack");
     tool("PostToolUseFailure", "late");
     hook("UserPromptSubmit", json!({"prompt_id": "p3"}));
     hook("Stop", json!({"prompt_id": "p3"}));
     let steps = &sessions()[0]["invocations"];
-    assert_eq!((&steps[1]["agent"]["tools"], &steps[1]["agent"]["failed"]), (&json!(1), &json!(1)));
+    assert_eq!((&steps[1]["agent"]["tools"], &steps[1]["agent"]["failed"]), (&json!(3), &json!(1)));
     assert_eq!((&steps[2]["agent"]["tools"], &steps[2]["agent"]["prompts"]), (&json!(0), &json!(1)));
     assert!(steps[3]["agent"].is_null());
     let calls = machine.json(&repo, &["show", steps[1]["id"].as_str().unwrap(), "--tools", "--json"]);
     let reported = calls["invocations"][0]["turns"].as_array().unwrap().iter()
         .flat_map(|t| t["tools"].as_array().unwrap()).collect::<Vec<_>>();
-    assert_eq!(reported.len(), 1);
-    assert!(reported[0]["start"].is_string() && reported[0]["status"] == "failed");
+    assert!(reported.iter().all(|call| call["start"].is_string() && call["finish"].is_string()));
+    assert_eq!(reported.iter().map(|call| call["status"].as_str().unwrap()).collect::<Vec<_>>(),
+               ["failed", "completed", "completed"]);
     // Recording can begin in the middle of a conversation, and says so. An end alone is not worth a session.
     machine.hook(&line, &repo, "conversation-2", "SessionEnd", json!({}));
     assert_eq!(sessions().as_array().unwrap().len(), 1);
@@ -277,7 +286,7 @@ fn a_project_that_is_off_and_an_itl_that_fails_cost_the_agent_nothing() {
     fs::write(machine.path("running"), json!([{"cwd": linked, "sessionId": "conversation", "startedAt": 1}]).to_string()).unwrap();
     let shown = machine.read(&linked, &["agents"]);
     assert!(shown.contains(&format!("Events still wait to be written: 2 in {} (", history.join("queue").display())), "{shown}");
-    assert!(shown.contains("1 running, 1 not recorded so far"), "{shown}");
+    assert!(shown.contains("1 running\n") && shown.contains("cannot read what has arrived ("), "{shown}");
 }
 
 #[test]
@@ -325,14 +334,29 @@ fn the_switch_changes_only_its_own_lines_and_shows_which_sessions_it_misses() {
     assert!(!machine.read(&one, &["init"]).contains(offer));
 
     machine.hook(&machine.line(), &one, "seen", "SessionStart", json!({"source": "startup"}));
-    let row = |id: &str, dir: &Path| json!({"cwd": dir, "sessionId": id, "startedAt": 1796562515128u64, "kind": "interactive"});
-    fs::write(machine.path("running"), json!([row("seen", &one), row("seen", &one), row("elsewhere", &two)]).to_string()).unwrap();
-    assert!(machine.read(&one, &["agents"]).contains("1 running, all recorded"));
-    fs::write(machine.path("running"), json!([row("seen", &one), row("missed", &one.join("src"))]).to_string()).unwrap();
-    let shown = machine.read(&one, &["agents"]);
-    assert!(shown.contains("2 running, 1 not recorded so far") && shown.contains("one/src"), "{shown}");
-    fs::write(machine.path("running"), "unavailable").unwrap();
-    assert!(machine.read(&one, &["agents"]).contains("cannot list its running sessions"));
+    // That a session was heard from once does not mean that it still is. So the status names the time, and
+    // counts those that have been silent since they started, here in 2026 or 2100.
+    let linked = machine.path("linked");
+    machine.git(&one, &["worktree", "add", "-q", linked.to_str().unwrap()]);
+    let row = |id: &str, dir: &Path, start: u64| json!({"cwd": dir, "sessionId": id, "startedAt": start, "kind": "interactive"});
+    let (early, late) = (1796562515128, 4102444800000);
+    let status = |rows: Value| {
+        fs::write(machine.path("running"), rows.to_string()).unwrap();
+        machine.read(&one, &["agents"])
+    };
+    let shown = status(json!([row("seen", &one, early), row("seen", &one, early), row("elsewhere", &two, early)]));
+    assert!(shown.contains("1 running\n") && shown.contains("last event 2"), "{shown}");
+    let shown = status(json!([row("seen", &one, early), row("seen", &linked, early), row("missed", &one.join("src"), late)]));
+    assert!(shown.contains("3 running, 2 without an event since the start\n") && shown.contains("one/src"), "{shown}");
+    assert_eq!((shown.matches("no event yet").count(), shown.matches("last event 2").count()), (2, 1), "{shown}");
+    let shown = status(json!([row("seen", &one, late)]));
+    assert!(shown.contains("1 running, 1 without an event since the start\n") && shown.contains("one, no event since, the last one 2"), "{shown}");
+    assert!(status(json!("unavailable")).contains("cannot list its running sessions"));
+    let hooks = added.replacen('{', "{\"disableAllHooks\": true,", 1);
+    fs::write(machine.path("dotfiles.json"), &hooks).unwrap();
+    let shown = status(json!([row("seen", &one, early)]));
+    assert!(shown.contains("switches all hooks off (disableAllHooks), so nothing is recorded") && !shown.contains("running"), "{shown}");
+    fs::write(machine.path("dotfiles.json"), &added).unwrap();
 
     let left = machine.read(&one, &["agents", "off"]);
     assert!(left.contains(&format!("  {}\n", two.display())), "{left}");
@@ -378,6 +402,13 @@ fn codex_and_agy_are_recorded_the_same_way_and_a_failed_command_never_looks_fine
     assert!(on.contains(&format!("cannot change {}", settings[1].display())), "{on}");
     assert_eq!(fs::read_to_string(&settings[1]).unwrap(), "");
     writable(0o700);
+    // A group that the user switched off stays off if it has commands of their own.
+    let disabled = r#"{"itl":{"enabled":false,"Stop":[{"command":"mine"}]}}"#;
+    fs::write(&settings[1], disabled).unwrap();
+    let partial = machine.read(&repo, &["agents", "on"]);
+    assert!(partial.contains("disabled itl group"), "{partial}");
+    assert_eq!(fs::read_to_string(&settings[1]).unwrap(), disabled);
+    fs::write(&settings[1], "").unwrap();
     machine.read(&repo, &["agents", "on"]);
     let codex = read(&settings[0])["hooks"]["Stop"][0]["hooks"][0]["command"].as_str().unwrap().to_owned();
     let agy = read(&settings[1])["itl"]["Stop"][0]["command"].as_str().unwrap().to_owned();
@@ -393,16 +424,20 @@ fn codex_and_agy_are_recorded_the_same_way_and_a_failed_command_never_looks_fine
     let hook = |hook: &str, more: Value| machine.call(&mut machine.command(&repo.join("src"), "sh"), &codex, message(hook), more);
     let bash = |agent: Option<&str>, id: &str| for end in ["PreToolUse", "PostToolUse"] {
         let mut more = json!({"tool_name": "Bash", "tool_use_id": id, "tool_input": {"command": "a private word"}, "tool_response": ""});
-        if let Some(agent) = agent { more["agent_id"] = json!(agent); more["turn_id"] = json!("private-3"); }
+        if let Some(agent) = agent { more["agent_id"] = json!(agent); }
         hook(end, more);
     };
     hook("SessionStart", json!({"source": "startup"}));
     hook("UserPromptSubmit", json!({}));
     bash(None, "private-4");
-    let sub = json!({"agent_id": "private-5", "turn_id": "private-3"});
+    // The stop of a subagent does not end the turn of its parent, even under the same turn ID.
+    let sub = json!({"agent_id": "private-5"});
     for name in ["SubagentStart", "UserPromptSubmit"] { hook(name, sub.clone()); }
     bash(Some("private-5"), "private-6");
     hook("SubagentStop", sub);
+    let partial = machine.json(&repo, &["show", "--tools", "--json"]);
+    let turns = &partial["invocations"][0]["turns"];
+    assert!(turns[0]["outcome"].is_null() && turns[1]["outcome"] == "completed", "{turns}");
     hook("Stop", json!({}));
     hook("SessionStart", json!({"source": "resume"}));
     let sessions = || machine.json(&repo, &["sessions", "--json"])["sessions"].clone();
@@ -416,6 +451,14 @@ fn codex_and_agy_are_recorded_the_same_way_and_a_failed_command_never_looks_fine
         assert!(shown.contains(part), "{shown}");
     }
     assert_eq!(shown.matches("command_execution  finished, result not reported").count(), 2, "{shown}");
+
+    // A result can arrive under another turn, and is none by itself.
+    hook("PreToolUse", json!({"tool_name":"Bash","tool_use_id":"later"}));
+    hook("PostToolUse", json!({"tool_name":"Bash","tool_use_id":"later","turn_id":"delivery"}));
+    let late = machine.json(&repo, &["show", steps[1]["id"].as_str().unwrap(), "--tools", "--json"]);
+    let turns = late["invocations"][0]["turns"].as_array().unwrap();
+    assert_eq!(turns.len(), 1);
+    assert!(turns[0]["tools"][0]["finish"].is_string());
 
     // agy starts it elsewhere, names the folder in its message, and only says when a turn starts. Its
     // command goes on in the background, and ends during the next turn.
@@ -452,4 +495,13 @@ fn codex_and_agy_are_recorded_the_same_way_and_a_failed_command_never_looks_fine
     machine.read(&repo, &["agents", "off"]);
     for file in &settings { assert_eq!(read(file), json!({})); }
     assert_eq!(machine.settings(), OWN);
+
+    // JSON cannot name every path, and then Codex cannot be asked about it.
+    use std::os::unix::ffi::OsStrExt;
+    let raw = machine.path("").join(std::ffi::OsStr::from_bytes(b"project-\xff"));
+    fs::create_dir(&raw).unwrap();
+    machine.git(&raw, &["init", "-q"]);
+    let on = machine.read(&raw, &["agents", "on"]);
+    assert!(on.contains("did not say whether you approved"), "{on}");
+    machine.read(&raw, &["agents", "off"]);
 }

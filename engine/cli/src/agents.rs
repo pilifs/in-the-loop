@@ -8,7 +8,8 @@ use itl_local::agents::{checkout, Switch};
 use serde::Deserialize;
 use settings::{line, Settings};
 use std::{
-    collections::{BTreeMap, HashMap}, env, fs, os::unix::fs::MetadataExt, path::{Path, PathBuf}, process::{Command, Stdio},
+    cell::LazyCell, cmp::Reverse, collections::{BTreeMap, HashMap, HashSet}, env, fs, os::unix::fs::MetadataExt,
+    path::{Path, PathBuf}, process::{Command, Stdio},
 };
 
 const HELP: &str = "usage: itl agents [on | off]
@@ -25,11 +26,12 @@ share one process, so there it takes ITL_HOOKS=off codex --no-daemon.
 It keeps the times of sessions, turns, subagents and tool calls, and the kind and result of each call.
 It never keeps prompts, answers, commands, file names or output.";
 
+fn runs(file: &Path) -> bool { fs::metadata(file).is_ok_and(|meta| meta.is_file() && meta.mode() & 0o111 != 0) }
+
 /// The first program of this name on the PATH, outside the given folder.
 pub fn on_path(name: &str, except: Option<&Path>) -> Option<PathBuf> {
-    let runs = |file: &PathBuf| fs::metadata(file).is_ok_and(|meta| meta.is_file() && meta.mode() & 0o111 != 0);
     env::split_paths(&env::var_os("PATH")?).filter(|dir| dir.is_absolute() && !except.is_some_and(|root| dir.starts_with(root)))
-        .map(|dir| dir.join(name)).find(runs)
+        .map(|dir| dir.join(name)).find(|file| runs(file))
 }
 
 const NONE: &str = "itl can record Claude Code, Codex and agy, and none of them is on your PATH";
@@ -167,7 +169,7 @@ fn installed(root: &Path) -> Result<PathBuf> {
 fn show(root: &Path, git: &Path, problems: &BTreeMap<&str, String>) -> Result<()> {
     println!("On in this repository and its other worktrees, for this user.");
     if let Some(events) = hooks::unwritten(root)? { println!("  {events}"); }
-    let heard = hooks::heard(root);
+    let heard = LazyCell::new(|| hooks::heard(root));
     let found = found();
     if found.is_empty() { println!("  {NONE}."); }
     for (client, program) in found {
@@ -198,7 +200,7 @@ fn hook(client: &'static Client, program: &Path) -> Result<String> {
         recent(client, program)?;
         return Err(format!("the hook is missing from {}, {repair}", settings.path().display()).into());
     };
-    if fs::metadata(&own).is_err() { return Err(format!("the hook calls {}, which is not there, {repair}", own.display()).into()); }
+    if !runs(&own) { return Err(format!("the hook cannot run {}, {repair}", own.display()).into()); }
     line(client, &own)
 }
 
@@ -216,29 +218,39 @@ fn running() -> Option<Vec<Running>> {
     (empty || !rows.is_empty()).then_some(rows)
 }
 
-/// The running sessions of Claude Code, and which of them are not recorded.
+/// When each running session of Claude Code was last heard from. That it was once does not mean that it
+/// still is, so this leaves the judgment to the reader.
 fn sessions(git: &Path) -> Vec<String> {
     let Some(list) = running() else { return vec!["cannot list its running sessions (claude agents --json)".into()] };
     // A conversation stays with the worktree it started in, and that is the folder Claude Code lists.
     let mut here: Vec<_> = list.into_iter().filter_map(|row| {
         let (root, shared) = checkout(&row.cwd).ok()?;
-        (shared == git).then_some((root, row))
+        (shared == git).then(|| ((root, hooks::session("claude", &row.session_id)), row))
     }).collect();
-    // One conversation can be open twice.
-    here.sort_by(|(_, a), (_, b)| a.session_id.cmp(&b.session_id).then(a.started_at.cmp(&b.started_at)));
-    here.dedup_by(|(_, a), (_, b)| a.session_id == b.session_id);
-    let mut known = HashMap::new();
-    let missing: Vec<_> = here.iter().filter(|(root, row)| {
-        // Nothing arrives in a history that cannot be read.
-        let known = known.entry(root).or_insert_with(|| hooks::reported(root).unwrap_or_default());
-        !known.contains(&hooks::session("claude", &row.session_id))
+    if here.is_empty() { return vec!["no session is running here".into()]; }
+    here.sort_by_key(|(_, row)| Reverse(row.started_at));
+    // One conversation can be open twice. In another worktree it has another history.
+    let mut seen = HashSet::new();
+    here.retain(|(session, _)| seen.insert(session.clone()));
+    let ids = seen.iter().map(|(_, id)| *id).collect();
+    let (mut heard, mut silent) = (HashMap::new(), 0);
+    let mut lines: Vec<_> = here.iter().map(|((root, id), row)| {
+        let start = timestamp(row.started_at);
+        let last = match heard.entry(root).or_insert_with(|| hooks::reported(root, &ids)).as_ref().map(|heard| heard.get(id)) {
+            Ok(Some(at)) if *at >= start => format!("last event {at}"),
+            Ok(at) => {
+                silent += 1;
+                at.map_or("no event yet".into(), |at| format!("no event since, the last one {at}"))
+            }
+            Err(error) => format!("cannot read what has arrived ({error})"),
+        };
+        format!("  started {start} in {}, {last}", row.cwd.display())
     }).collect();
-    let mut lines = vec![match (here.len(), missing.len()) {
-        (0, _) => "no session is running here".into(),
-        (all, 0) => format!("{all} running, all recorded"),
-        (all, not) => format!("{all} running, {not} not recorded so far"),
-    }];
-    lines.extend(missing.iter().map(|(_, row)| format!("  started {} in {}", timestamp(row.started_at), row.cwd.display())));
-    if !missing.is_empty() { lines.push("Such a session joins when it next does something. If it doesn't, restart it.".into()); }
+    let mut summary = format!("{} running", here.len());
+    if silent > 0 {
+        summary += &format!(", {silent} without an event since the start");
+        lines.push("Such a session joins when it next does something. If it doesn't, restart it.".into());
+    }
+    lines.insert(0, summary);
     lines
 }

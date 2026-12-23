@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-23T01:44:17.186Z",
-  "duration_seconds": 104674,
+  "ended": "2026-12-23T02:11:29.907Z",
+  "duration_seconds": 106306,
   "stats": {
-    "turns": 36,
-    "api_calls": 642,
-    "tool_calls": 1189,
+    "turns": 38,
+    "api_calls": 669,
+    "tool_calls": 1231,
     "tool_errors": 23,
     "compactions": 13,
     "peak_context_tokens": 565225,
     "usage": {
-      "input_tokens": 1334,
-      "output_tokens": 2012624,
-      "cache_read_input_tokens": 186360766,
-      "cache_creation_input_tokens": 5616261
+      "input_tokens": 1392,
+      "output_tokens": 2091589,
+      "cache_read_input_tokens": 196415086,
+      "cache_creation_input_tokens": 5789768
     }
   },
   "tools": {
-    "Bash": 1139,
+    "Bash": 1181,
     "Write": 17,
     "Read": 14,
     "Agent": 8,
@@ -242,24 +242,24 @@
     {
       "index": 13,
       "started": "2026-12-23T01:32:03.179Z",
-      "ended": "2026-12-23T01:44:17.186Z",
-      "turns": 0,
-      "api_calls": 35,
+      "ended": "2026-12-23T02:11:29.907Z",
+      "turns": 2,
+      "api_calls": 62,
       "usage": {
-        "input_tokens": 72,
-        "output_tokens": 64866,
-        "cache_read_input_tokens": 7399766,
-        "cache_creation_input_tokens": 257786
+        "input_tokens": 130,
+        "output_tokens": 143831,
+        "cache_read_input_tokens": 17454086,
+        "cache_creation_input_tokens": 431293
       },
-      "peak_context_tokens": 279337
+      "peak_context_tokens": 452844
     }
   ],
   "log": {
-    "sha256": "976d4da975fb622bd5d63148f5d4fefd8d35992aee90696041f622fcedfd70b1",
-    "bytes": 11663501,
-    "lines": 8480,
+    "sha256": "239dd303a9ce3c00f69e6a78a115707de9f5510575793877222bf095112b5462",
+    "bytes": 12089677,
+    "lines": 8788,
     "gzip_bytes": null,
-    "cutId": "f011886d13ec375d71298a6ae614920d1b6ad3b643924c8c03eff7fed2b2371c",
+    "cutId": "9ecd46b113260b7827d664b5a46671390ffc64fc726cc0281a0c33e93047d346",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -961,6 +961,14 @@
       "summary": "Say why two cargo runs at once break tests",
       "body": "Cargo's build folder is on another drive than the finished program, so every run copies the program into place again. Tests that start it at that moment fail with Text file busy, which looks like a flaky test. Reproduced with three cargo runs on one target folder. The same test programs passed side by side when started directly.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "976d4da975fb622bd5d63148f5d4fefd8d35992aee90696041f622fcedfd70b1"
+    },
+    {
+      "change_id": "yvroukqwvknmzvkqtkzkrqwvowxospts",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show when each running session was last heard from",
+      "body": "This merges the independent review of the Codex and agy recording (59754e051f84) and adapts it. From the review: itl agents shows the last event of each running Claude Code session instead of calling it recorded, and names disableAllHooks. The queue has a new format number, because the first itl with agent recording would file Codex and agy sessions under Claude Code. Commands of the user in a switched-off agy group stay off. A project path that is not UTF-8 no longer crashes the setup. The message of a project that is off stays unread. Late results load one earlier payload at a time, and the status opens only the payloads that it needs.\n\nChanged on the way: the status counts the sessions without an event since their start, so that a silent one stands out, and a hook that cannot run is named instead of the list. One format number holds for all clients. The lookups are shorter.\n\nNot kept: separate handles for the calls of subagents, because both clients give each call a random ID. Also a rule that only a patch can stand for a shell command. Codex names a parent only for a call that it ran in place of the command, and only if it worked (0.179.0, unified_exec.rs and registry.rs). The size limit for Codex's answer is gone too, because it turned a right answer into an unknown one.\n\nThe 476 direct tests passed, and each of six deliberate mistakes was caught. The review's own reproductions gave the expected results. Peak memory with 40 late results from ten payloads fell from 24 to 18 MB, and a hook call takes as long as before. This settles the first point of the finding on what agent recording can miss. Lost events still leave no mark.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "239dd303a9ce3c00f69e6a78a115707de9f5510575793877222bf095112b5462"
     }
   ],
   "logs": {
@@ -1303,6 +1311,15 @@
       "lines": 8480,
       "gzip_bytes": null,
       "cutId": "f011886d13ec375d71298a6ae614920d1b6ad3b643924c8c03eff7fed2b2371c",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "239dd303a9ce3c00f69e6a78a115707de9f5510575793877222bf095112b5462": {
+      "url": null,
+      "bytes": 12089677,
+      "lines": 8788,
+      "gzip_bytes": null,
+      "cutId": "9ecd46b113260b7827d664b5a46671390ffc64fc726cc0281a0c33e93047d346",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

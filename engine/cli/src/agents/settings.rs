@@ -132,7 +132,8 @@ fn edit(client: &Client, text: &str, line: Option<&str>) -> Result<String> {
     let mut section_fields = fields(hooks)?;
     let before = section_fields.len();
     if line.is_some() { section_fields.retain(|(field, value)| !off(client, field, value)); }
-    if lines == wanted && section_fields.len() == before { return Ok(text.to_owned()); }
+    let enabling = section_fields.len() != before;
+    if lines == wanted && !enabling { return Ok(text.to_owned()); }
     let mut kept = Vec::new();
     for (event, mut groups) in section_fields {
         if lines.iter().any(|(name, _)| *name == event) {
@@ -152,6 +153,10 @@ fn edit(client: &Client, text: &str, line: Option<&str>) -> Result<String> {
             groups = block(['[', ']'], &others, 2);
         }
         kept.push((event, groups));
+    }
+    // Re-enabling a shared agy group would also turn on the user's own commands.
+    if enabling && kept.iter().any(|(_, entries)| items(entries).is_ok_and(|items| !items.is_empty())) {
+        return Err("the disabled itl group contains other commands".into());
     }
     if let Some(line) = line {
         for (event, _) in client.hooks {
@@ -207,6 +212,10 @@ impl Settings {
     pub fn program(&self) -> Result<Option<PathBuf>> {
         let old = self.read()?;
         let text = text(&old);
+        let top = fields(text).map_err(|e| self.unclear(&*e))?;
+        if self.client.name == "claude" && top.iter().any(|(name, value)| name == "disableAllHooks" && value == "true") {
+            return Err(format!("{} switches all hooks off (disableAllHooks), so nothing is recorded", self.path.display()).into());
+        }
         let lines = present(self.client, text).map_err(|e| self.unclear(&*e))?;
         let Some((_, line)) = lines.first() else { return Ok(None) };
         let complete = edit(self.client, text, Some(line)).map_err(|e| self.unclear(&*e))? == text;
@@ -214,7 +223,7 @@ impl Settings {
     }
 
     fn unclear(&self, why: &dyn std::error::Error) -> String {
-        format!("{} is not the JSON that itl expects ({why}), so nothing was changed", self.path.display())
+        format!("cannot use {} ({why}). The file is unchanged", self.path.display())
     }
 
     /// Returns whether the file had to change.
@@ -337,5 +346,11 @@ mod tests {
         let off = alone.replacen("\"itl\": {", "\"itl\": {\"enabled\": false,", 1);
         same(&edit(agy, &off, Some(&line)).unwrap(), &alone);
         same(&edit(agy, &off, None).unwrap(), "{}");
+        // Re-enabling itl alone must never activate a different command.
+        let mixed = added.replacen("\"itl\": {", "\"itl\": {\"enabled\": false,", 1);
+        assert!(edit(agy, &mixed, Some(&line)).is_err());
+        let disabled = own.replacen("\"itl\": {", "\"itl\": {\"enabled\": false,", 1);
+        assert!(edit(agy, &disabled, Some(&line)).is_err());
+        same(&edit(agy, &mixed, None).unwrap(), &disabled);
     }
 }
