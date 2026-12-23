@@ -1,0 +1,72 @@
+{
+ "id": "made-up/ready-with-a-job",
+ "why": "Comparison and plan are there, so a review can be requested with this job's result.",
+ "input": {
+  "event": {
+   "case": "verification/projects/fixture/project/1/1111111111111111111111111111111111111111-2222222222222222222222222222222222222222",
+   "job": "20261220-120001-a-job",
+   "receipt": "3333333333333333333333333333333333333333333333333333333333333333"
+  },
+  "revision": "660cef7355327005e32f4df31862f50ba0050153",
+  "read": {
+   "trees": {
+    "660cef7355327005e32f4df31862f50ba0050153": {
+     "verification/projects/fixture/project/1/1111111111111111111111111111111111111111-2222222222222222222222222222222222222222/comparison.json": "100644 blob 21d21bd4a555b8880de57eaa0909f416176eedef",
+     "verification/projects/fixture/project/1/1111111111111111111111111111111111111111-2222222222222222222222222222222222222222/plan.json": "100644 blob 9e26dfeeb6e641a33dae4961196235bdb965b21b"
+    }
+   },
+   "blobs": {
+    "21d21bd4a555b8880de57eaa0909f416176eedef": {
+     "schema": "project-pr-comparison/v1",
+     "url": "https://github.com/fixture/project/pull/1",
+     "entry": "fixture-1",
+     "kind": "landed",
+     "before": "1111111111111111111111111111111111111111",
+     "after": "2222222222222222222222222222222222222222"
+    }
+   }
+  }
+ },
+ "answer": {
+  "waitsFor": null,
+  "member": null,
+  "jobs": [
+   "20261220-120001-a-job"
+  ],
+  "folders": [
+   {
+    "kind": "case",
+    "case": "verification/projects/fixture/project/1/1111111111111111111111111111111111111111-2222222222222222222222222222222222222222",
+    "pair": {
+     "schema": "project-pr-comparison/v1",
+     "url": "https://github.com/fixture/project/pull/1",
+     "entry": "fixture-1",
+     "kind": "landed",
+     "before": "1111111111111111111111111111111111111111",
+     "after": "2222222222222222222222222222222222222222"
+    }
+   }
+  ],
+  "said": {
+   "pair": {
+    "schema": "project-pr-comparison/v1",
+    "url": "https://github.com/fixture/project/pull/1",
+    "entry": "fixture-1",
+    "kind": "landed",
+    "before": "1111111111111111111111111111111111111111",
+    "after": "2222222222222222222222222222222222222222"
+   },
+   "jobs": [
+    {
+     "id": "20261220-120001-a-job",
+     "case": "fixture-1",
+     "state": "collected",
+     "result": {
+      "where": "collected",
+      "receiptSha256": "3333333333333333333333333333333333333333333333333333333333333333"
+     }
+    }
+   ]
+  }
+ }
+}

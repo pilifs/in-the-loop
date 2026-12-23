@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import shutil
 import socket
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -18,8 +19,9 @@ from factory.base.problem import Problem  # noqa: E402
 from factory.base.refs import PREFIX  # noqa: E402
 from factory.commands import dark  # noqa: E402
 from factory.landing import commit_writer  # noqa: E402
+from factory.rules import findings  # noqa: E402
 from factory.rules.files import Files  # noqa: E402
-from factory.services import dark_run  # noqa: E402
+from factory.services import dark_box, dark_run  # noqa: E402
 sys.path.append(str(ROOT / "engine/python"))
 sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
@@ -49,18 +51,18 @@ tries("network", lambda: socket.create_connection(("127.0.0.1", int(port)), 1))
 FULL = """
 import sys
 from pathlib import Path
-from factory.services import dark_run
-at = Path(sys.argv[1]); dark_run.REPO = Path(sys.argv[2])
-dark_run.prepare(at)
-dark_run.prepare = lambda at: None    # or Git would stop first
+from factory.services import dark_box
+at = Path(sys.argv[1]); dark_box.REPO = Path(sys.argv[2])
+dark_box.prepare(at)
+dark_box.prepare = lambda at: None    # or Git would stop first
 with (at / "filler").open("wb", buffering=0) as filler:
     try:
         while filler.write(b"0" * 65536): pass
     except OSError: pass
-try: dark_run.in_the_box(at)
+try: dark_box.in_the_box(at)
 except Exception as error: print(type(error).__name__, "No space left" in str(error))
 (at / "filler").unlink()
-inside = dark_run.in_the_box(at)
+inside = dark_box.in_the_box(at)
 print(inside["fed"], inside["decided"])
 """
 
@@ -111,7 +113,7 @@ class Repository:
         return self.commit("record", json.dumps({"schema": schema, "version": 1, "kind": kind, "actor": {"kind": "unknown"}, "inputs": list(inputs),
                                                  "occurred": f"{datetime.now(timezone.utc):%Y-%m-%dT%H:%M:%S.000Z}", "data": data}))
 
-    def land(self, files: dict, *because) -> None:
+    def land(self, files: dict, *because, logs=()) -> None:
         self.landed += 1
         before, request = self.tips["line"], {"submission": f"land/brief-{self.landed}/1", "attempt": f"attempt-{self.landed}"}
         for name, text in files.items():
@@ -120,7 +122,7 @@ class Repository:
         self.git("add", "-A")
         after = self.commit("line", f"Landing {self.landed}")
         asked = self.record("LandingRequested", *because, **request, candidate=after, before=before) if self.recording else None
-        landing = self.describe("CommitLanded", **request, candidate=after, before=before, after=after, evidence={"changedPaths": sorted(files)})
+        landing = self.describe("CommitLanded", **request, candidate=after, before=before, after=after, evidence={"changedPaths": sorted(files), "bindings": [{"session": session, "sha256": log} for session, log in logs]})
         if asked:
             self.record("CommitLanded", asked, **request, landing=landing, line=after)
 
@@ -131,8 +133,8 @@ class Passes(unittest.TestCase):
         self.tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
         git(self.tmp, "init", "-q", "repo")
         self.repo = Repository(self.tmp / "repo")
-        self.enterContext(mock.patch.dict(os.environ, {"XDG_STATE_HOME": str(self.tmp / "state")}))
-        self.enterContext(mock.patch.object(dark_run, "REPO", self.repo.root))
+        self.enterContext(mock.patch.dict(os.environ, {"XDG_STATE_HOME": str(self.tmp / "state"), "ITL_ORIGINALS_HOME": str(self.tmp)}))
+        self.enterContext(mock.patch.object(dark_box, "REPO", self.repo.root))
         self.at, self.writer, self.followed = dark_run.folder() / "journal", commit_writer.Authority(self.repo.root), set()
         with self.writer.ledger():
             pass    # makes an empty one
@@ -140,16 +142,16 @@ class Passes(unittest.TestCase):
     def run_pass(self) -> dict:
         """One pass as the timer starts it."""
         with mock.patch("sys.stderr"):
-            dark_run.main([])
+            dark_run.main()
         return dark_run.known()
 
     def inside(self) -> list[str]:
         self.at.mkdir(parents=True, exist_ok=True)
-        return dark_run.box(self.at, sys.executable, "-m", "factory.services.dark_run", "--in-the-box", str(self.at), str(self.repo.root))
+        return dark_run.box(self.at, sys.executable, "-m", "factory.services.dark_box", str(self.at), str(self.repo.root))
 
     def events(self) -> list:
         """What the journal holds, without when and by which code it was recorded."""
-        return [row["event"] for row in dark_run.open_journal(self.at, "test").events()]
+        return [row["event"] for row in dark_box.open_journal(self.at, "test").events()]
 
     @cost("tool")
     def test_a_pass_copies_what_is_new_and_records_what_follows(self):
@@ -157,11 +159,11 @@ class Passes(unittest.TestCase):
             self.assertEqual(self.run_pass()["problem"], "OSError: no bwrap")
         self.assertNotIn("problem", self.run_pass())    # it tried again, though nothing was new
         kinds = Counter(event["kind"] for event in self.events())
-        self.assertEqual(kinds, {"LandingRequested": 5, "LandingRefused": 1, "CommitLanded": 4, "LandingRecordStarted": 1, "ProjectionRequested": 3, "JobReceiptObserved": 1,
-                                 "ReviewEvidenceAvailable": 1, "ReviewWaiting": 1, "FollowUpDecided": 4})
+        self.assertEqual(kinds, {"LandingRequested": 5, "LandingRefused": 1, "CommitLanded": 4, "LandingRecordStarted": 1, "ProjectionRequested": 3, "FindingsNumbered": 1,
+                                 "JobReceiptObserved": 1, "ReviewEvidenceAvailable": 1, "ReviewWaiting": 1, "FollowUpDecided": 4})
         self.repo.land({"verification/findings.md": "c"}, self.repo.tips["record"])
         self.run_pass()
-        self.assertEqual(Counter(event["kind"] for event in self.events()) - kinds, {"LandingRequested": 1, "CommitLanded": 1, "ProjectionRequested": 2, "FollowUpDecided": 1})
+        self.assertEqual(Counter(event["kind"] for event in self.events()) - kinds, {"LandingRequested": 1, "CommitLanded": 1, "ProjectionRequested": 2, "FindingsNumbered": 1, "FollowUpDecided": 1})
 
     @cost("tool")
     def test_the_feed_stops_before_what_nobody_declared(self):
@@ -184,11 +186,12 @@ class Passes(unittest.TestCase):
     @cost("tool")
     def test_a_kind_that_changed_without_a_new_version_is_a_clear_problem(self):
         self.at.mkdir(parents=True)
-        dark_run.prepare(self.at)
-        changed = self.tmp / dark_run.OWN.name
-        changed.write_text(dark_run.OWN.read_text().replace('follows = "number"', 'follows = "name"'))
-        with mock.patch.object(dark_run, "OWN", changed), self.assertRaisesRegex(Problem, "work kinds update` says: .*FollowUpDecided 1 is in the journal with other facts"):
-            dark_run.prepare(self.at)
+        dark_box.prepare(self.at)
+        shared, own = dark_box.KINDS
+        changed = self.tmp / own.name
+        changed.write_text(own.read_text().replace('follows = "number"', 'follows = "name"'))
+        with mock.patch.object(dark_box, "KINDS", (shared, changed)), self.assertRaisesRegex(Problem, "work kinds update` says: .*FollowUpDecided 1 is in the journal with other facts"):
+            dark_box.prepare(self.at)
 
     @cost("tool")
     def test_the_box_lets_a_rule_read_and_do_nothing_else(self):
@@ -214,14 +217,30 @@ class Passes(unittest.TestCase):
             self.followed.add(oid)
             event = {**said, "id": commit_writer.key(["r", oid]), "descriptor": oid}
             with writer.ledger() as ledger:
-                ledger.insert_event(event, ["projections", "notify"])
+                ledger.insert_event(event, ["projections", "notify", "private-transfer"])
+            self.settle(event["id"], "private-transfer", {"occurrences": [self.upload(**cut) for cut in said["evidence"]["bindings"]]})
             for worker, act in (("projections", writer_projections.schedule), ("notify", writer_attention.landing)):
                 self.settle(event["id"], worker, act(writer, event))
-        with writer.ledger() as ledger:
-            due = ledger.db.execute("SELECT id, payload FROM events JOIN deliveries ON event = id WHERE consumer = 'review-intake' AND state = 'pending'").fetchall()
-        for id_, evidence in due:
+        for id_, asked in self.pending("finding-numbers"):    # the only finding so far gets the first number, in a commit of its own
+            revision = json.loads(asked)["revision"]
+            new = "VF-NEW-" in self.repo.git("show", revision + ":verification/findings.md")
+            if new:
+                self.repo.land({findings.MAP: json.dumps({"numbered": {"VF-NEW-slow-start": "VF-001"}}), "verification/findings.md": "## VF-001: Slow start\n"})
+            self.settle(id_, "finding-numbers", {"files": {findings.MAP: "x"} if new else {}, "revision": self.repo.tips["line"] if new else revision})
+        for id_, evidence in self.pending("review-intake"):
             with mock.patch("writer_reviews.register", return_value={"id": "x", "payload": {"source": writer.ref(PREFIX + "line")}, "generation": 1}):
                 self.settle(id_, "review-intake", writer_reviews.intake(writer, json.loads(evidence)))
+
+    def pending(self, worker: str) -> list:
+        with self.writer.ledger() as ledger:
+            return ledger.db.execute("SELECT id, payload FROM events JOIN deliveries ON event = id WHERE consumer = ? AND state = 'pending'", (worker,)).fetchall()
+
+    def upload(self, session: str, sha256: str, verified="2026-12-23T12:00:00Z") -> str:
+        """What the private archive writes down about a log."""
+        with sqlite3.connect(self.tmp / "journal.sqlite") as db:
+            db.execute("CREATE TABLE IF NOT EXISTS occurrences (id PRIMARY KEY, session, logical, verified_at)")
+            db.execute("INSERT OR REPLACE INTO occurrences VALUES (?, ?, ?, ?)", (session + sha256[:4], session, f"traces/{session}/{sha256}.jsonl", verified))
+        return session + sha256[:4]
 
     def settle(self, event: str, worker: str, answer: dict) -> None:
         with self.writer.ledger() as ledger:
@@ -230,7 +249,10 @@ class Passes(unittest.TestCase):
 
     def counts(self, status: dict) -> list[tuple]:
         """Of landings and of evidence: all, the same, explained, unexplained, not finished on the older side."""
-        return [(found["all"], found["same"], sum(found["explained"].values()), len(found["unexplained"]), found["waiting"]) for found in status["compared"].values()]
+        return [self.count(status["compared"][name]) for name in ("landings", "reviews")]
+
+    def count(self, found: dict) -> tuple:
+        return found["all"], found["same"], sum(found["explained"].values()), len(found["unexplained"]), found["waiting"]
 
     @cost("tool")
     def test_its_answers_are_compared_with_those_of_the_older_side(self):
@@ -278,7 +300,7 @@ class Passes(unittest.TestCase):
         line = self.repo.tips["line"]
         key = dark_run.of_evidence(line, CASE, {"job": "absent"})
         older["reviews"][1][key] = "extra", line, {"waitsFor": None, "member": None}
-        changed = dark_run.compare(dark_run.open_journal(self.at, "test"), older)
+        changed = dark_run.compare(dark_box.open_journal(self.at, "test"), older)
         self.assertEqual(self.counts(changed)[1], (6, 3, 2, 1, 0))
 
     @cost("tool")
@@ -303,10 +325,36 @@ class Passes(unittest.TestCase):
         self.older_side()
         self.assertEqual(self.counts(self.run_pass())[1], (5, 5, 0, 0, 0))
 
+    @cost("tool")
+    def test_other_rules_start_a_journal_of_their_own(self):
+        """Otherwise the answers of older rules would stay in it, and every one would differ."""
+        self.run_pass()
+        (self.at / "older").touch()
+        self.run_pass()
+        self.assertTrue((self.at / "older").exists())
+        with mock.patch.object(dark_box, "maker", return_value="other rules"):
+            self.assertNotIn("problem", self.run_pass())
+            self.assertEqual(((self.at / "older").exists(), len(self.events()) > 0), (False, True))
+
+    @cost("tool")
+    def test_the_effects_of_a_landing_are_compared_too(self):
+        """Which logs went to the private archive, and which number a new finding got."""
+        self.repo.land({"notes.md": "e", "verification/findings.md": "## VF-NEW-slow-start: Slow start\n"}, logs=[("one", "a" * 64), ("two", "b" * 64)])
+        self.older_side()
+        self.older_side()    # and once more for the landing that wrote the number
+        status = self.run_pass()
+        self.assertEqual(([self.count(status["compared"][name]) for name in ("uploads", "numbers")], status.get("problem")), ([(6, 6, 0, 0, 0), (3, 3, 0, 0, 0)], None))
+        self.assertEqual([e["data"]["numbers"] for e in self.events() if e["kind"] == "FindingsNumbered"], [{}, {"VF-NEW-slow-start": "VF-001"}, {}])
+        self.assertEqual([len(e["data"]["logs"]) for e in self.events() if e["kind"] == "LogsNeeded"], [2])
+        self.upload("two", "b" * 64, verified=None)    # as if the archive had never confirmed one of them
+        self.repo.land({"notes.md": "f"})
+        found = self.run_pass()["compared"]["uploads"]
+        self.assertEqual(["not confirmed" in str(row["what"]) for row in found["unexplained"]], [True])
+
     def instead_of_itl(self, does: str) -> None:
         """Put a program in front of the real itl in the box. It counts its calls in $n, and `real` is what it was asked to do."""
         self.at.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(dark_run.program(), self.at / "itl")    # the box sees nothing else that isn't bound
+        shutil.copy2(dark_box.program(), self.at / "itl")    # the box sees nothing else that isn't bound
         shim = self.tmp / "bin/itl"
         shim.parent.mkdir(exist_ok=True)
         shim.write_text(f'#!/bin/sh\nat={self.at}\n[ -n "$ITL" ] || exec "$at/itl" "$@"\nn=$(($(cat $at/calls 2>/dev/null || echo 0) + 1)); echo $n > $at/calls\n'
@@ -338,30 +386,32 @@ class Passes(unittest.TestCase):
     def test_the_slower_of_two_feeds_is_refused(self):
         from itl_work import Refused
         self.at.mkdir(parents=True)
-        dark_run.prepare(self.at)
-        slow, fast = (dark_run.open_journal(self.at, name) for name in ("slow", "fast"))
-        happened = dark_run.happened
+        dark_box.prepare(self.at)
+        slow, fast = (dark_box.open_journal(self.at, name) for name in ("slow", "fast"))
+        happened = dark_box.happened
 
         def overtaken(after):
             rows = list(happened(after))
             self.repo.land({"notes.md": "in between"})
-            with mock.patch.object(dark_run, "happened", happened):
-                dark_run.feed(fast)
+            with mock.patch.object(dark_box, "happened", happened):
+                dark_box.feed(fast)
             return rows
-        with mock.patch.object(dark_run, "happened", overtaken), self.assertRaises(Refused) as no:
-            dark_run.feed(slow)
+        with mock.patch.object(dark_box, "happened", overtaken), self.assertRaises(Refused) as no:
+            dark_box.feed(slow)
         self.assertEqual(no.exception.reason, "generationMoved")
-        self.assertEqual((dark_run.feed(slow), len(self.events())), (0, 13))
+        self.assertEqual((dark_box.feed(slow), len(self.events())), (0, 13))
 
     @cost("tool")
     def test_a_lost_reply_is_asked_for_again(self):
         self.older_side()
+        self.run_pass()
+        shutil.rmtree(self.at)
         # Of every two requests to write, this itl carries out the first and dies before it answers.
         self.instead_of_itl('if [ $verb = apply ]; then if [ -e $at/lost ]; then rm $at/lost; else real "$@" > $at/lost; echo x >> $at/losses; exit 9; fi; fi')
         status = self.run_pass()
         self.assertGreaterEqual(len((self.at / "losses").read_text().split()), 3)
         self.assertEqual((self.counts(status), status.get("problem")), ([(4, 4, 0, 0, 0), (1, 1, 0, 0, 0)], None))
-        self.assertEqual(len(self.events()), 21)
+        self.assertEqual(len(self.events()), 22)
 
     @cost("tool")
     def test_after_a_full_disk_it_goes_on_from_its_place(self):
@@ -377,9 +427,9 @@ class Passes(unittest.TestCase):
         self.run_pass()
         self.repo.land({"verification/findings.md": "c"})
         from itl_work import claim
-        work = dark_run.open_journal(self.at, "test")
-        dark_run.feed(work)
-        self.assertEqual(len(work.one(claim(dark_run.WORKER, 86400))["work"]), 1)
+        work = dark_box.open_journal(self.at, "test")
+        dark_box.feed(work)
+        self.assertEqual(len(work.one(claim(dark_box.WORKER, 86400))["work"]), 1)
         with self.assertRaisesRegex(Problem, "1 landing"):
             dark_run.answers(work)
         status = self.run_pass()
@@ -390,19 +440,19 @@ class Passes(unittest.TestCase):
         self.run_pass()
         for name in "bcd":
             self.repo.land({"verification/findings.md": name})
-        work = dark_run.open_journal(self.at, "test", "here")
-        dark_run.feed(work)
-        follows, asked = dark_run.follows, []
+        work = dark_box.open_journal(self.at, "test", "here")
+        dark_box.feed(work)
+        follows, asked = dark_box.follows, []
 
         def fails(files, landing):
             asked.append(landing["data"]["line"])
             if len(asked) == 2:
                 raise KeyError("a rule's mistake")
             return follows(files, landing)
-        with mock.patch.object(dark_run, "follows", fails), self.assertRaises(Problem) as no:
-            dark_run.decide(work, Files(self.repo.root))
+        with mock.patch.object(dark_box, "follows", fails), self.assertRaises(Problem) as no:
+            dark_box.decide(work, Files(self.repo.root))
         self.assertIn(f"{asked[1][:12]}. KeyError: \"a rule's mistake\"", str(no.exception))
-        self.assertEqual([len(asked), dark_run.decide(work, Files(self.repo.root))], [2, 2])
+        self.assertEqual([len(asked), dark_box.decide(work, Files(self.repo.root))], [2, 2])
         landing = next(work.events(kind="CommitLanded"))["event"]
         for field in ("line", "submission", "attempt"):
             wrong = {**landing, "data": {**landing["data"], field: "0" * 40}}
@@ -426,12 +476,13 @@ class Words(unittest.TestCase):
     """What people see, without a journal."""
     STATUS = {"at": NOW.isoformat(), "last": NOW.isoformat(), "live": 3, "briefs": 1, "broughtIn": 2, "compared": {
         "landings": {"all": 1500, "same": 1490, "explained": {"Old code.": 10}, "unexplained": [], "waiting": 0},
-        "reviews": {"all": 300, "same": 298, "explained": {}, "unexplained": [], "waiting": 2}}}
+        "reviews": {"all": 300, "same": 298, "explained": {}, "unexplained": [], "waiting": 2},
+        **{name: {"all": 9, "same": 9, "explained": {}, "unexplained": [], "waiting": 0} for name in ("uploads", "numbers")}}}
 
     def test_it_asks_for_a_person_only_if_something_is_wrong(self):
         cases = [({}, "1,500 landings decided beside the older side, no unexplained difference"),
                  ({"problem": "a new kind"}, "needs a person: the dark run stopped: a new kind."),
-                 ({"compared": {"reviews": {**self.STATUS["compared"]["reviews"], "unexplained": [{"line": "a" * 40, "what": ["x"]}]}}},
+                 ({"compared": {**self.STATUS["compared"], "reviews": {**self.STATUS["compared"]["reviews"], "unexplained": [{"line": "a" * 40, "what": ["x"]}]}}},
                   "needs a person: the dark run gives 1 answer(s) that differ"),
                  ({"at": (NOW - timedelta(minutes=11)).isoformat()}, "needs a person: no dark run since 11:49Z."),
                  ({"at": (NOW + timedelta(days=1)).isoformat()}, "1,500 landings decided")]    # the clock was set back since

@@ -15,6 +15,8 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import replay
 from cost_tier import cost  # noqa: E402
+sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
+from cost_tier import cost  # noqa: E402
 
 SHOP = '''
 def price(order):
@@ -147,6 +149,11 @@ class Replays(unittest.TestCase):
         replay.save(self.shop)
         count, missed = replay.unnoticed(self.shop)
         self.assertEqual((count, [(c.line, c.what) for c in missed]), (15, [(6, "100 changed")]))  # no order comes to 101
+        said = replay.save_made_up(self.shop, "a-little-over", "the discount starts above 100", {"count": 1, "each": 101})
+        self.assertEqual(said, 'replays/shop/made-up-a-little-over.json: is this answer right? {"total": 91}')
+        self.assertEqual(replay.unnoticed(self.shop)[1], [])
+        replay.save(self.shop, again=True)
+        self.assertEqual(self.saved()["made-up/a-little-over"]["why"], "the discount starts above 100", "no record could bring it back")
 
     def test_kept_tests_must_be_distinct_and_cover_the_remaining_changes(self):
         replay.save(self.shop)

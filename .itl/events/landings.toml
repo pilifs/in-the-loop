@@ -118,6 +118,20 @@ receipt = "digest"
 # The outcomes of jobs are an open list, so a reason is a name and no choice.
 reasons = { list = { facts = { reason = "name", level = ["info", "action"] } } }
 
+[LogsNeeded]
+version = 1
+role = "decision"
+says = "A landing rests on these states of session logs, so the private archive has to have them"
+keys = { commit = "line" }
+facts = { line = "git", logs = { list = { facts = { session = "name", log = "digest" } } } }
+
+[FindingsNumbered]
+version = 1
+role = "decision"
+says = "The new findings on the main line get these numbers"
+keys = { commit = "line" }
+facts = { line = "git", numbers = { map = ["name", "name"] } }
+
 [ReviewEvidenceAvailable]
 version = 1
 role = "decision"

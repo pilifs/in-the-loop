@@ -49,7 +49,10 @@ def history():
 
 def decide(files, given):
     found = ready(files, given["revision"], given["event"])
-    return {"waitsFor": found.get("reason"), "member": found.get("member"), "jobs": [job["id"] for job in found.get("jobs", ())]}
+    # The ledger has only the first three. The rest is what the rule says of each folder, and all of its answer.
+    folders = [given["event"]["case"], *([given["event"]["caller"] + "/public"] if "caller" in given["event"] else [])]
+    return {"waitsFor": found.get("reason"), "member": found.get("member"), "jobs": [job["id"] for job in found.get("jobs", ())],
+            "folders": [reviews.classify(files, given["revision"], folder) for folder in folders], "said": found}
 
 
 def answer(given):

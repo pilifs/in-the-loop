@@ -12,31 +12,31 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-23T23:20:32.502Z",
-  "duration_seconds": 82691,
+  "ended": "2026-12-23T23:58:42.971Z",
+  "duration_seconds": 84982,
   "stats": {
     "turns": 46,
-    "api_calls": 1590,
-    "tool_calls": 2655,
-    "tool_errors": 41,
+    "api_calls": 1663,
+    "tool_calls": 2788,
+    "tool_errors": 43,
     "compactions": 21,
     "peak_context_tokens": 566790,
     "usage": {
-      "input_tokens": 3278,
-      "output_tokens": 2856805,
-      "cache_read_input_tokens": 541320497,
-      "cache_creation_input_tokens": 10736934
+      "input_tokens": 3428,
+      "output_tokens": 2963042,
+      "cache_read_input_tokens": 563674506,
+      "cache_creation_input_tokens": 11007341
     }
   },
   "tools": {
-    "Bash": 2561,
+    "Bash": 2689,
     "Read": 21,
     "Write": 18,
     "ToolSearch": 14,
     "Agent": 12,
+    "SendMessage": 9,
     "TaskStop": 9,
-    "ListAgents": 5,
-    "SendMessage": 5,
+    "ListAgents": 6,
     "AskUserQuestion": 4,
     "Monitor": 3,
     "mcp__easel__chart": 3
@@ -353,24 +353,24 @@
     {
       "index": 21,
       "started": "2026-12-23T23:12:07.081Z",
-      "ended": "2026-12-23T23:20:32.502Z",
+      "ended": "2026-12-23T23:58:42.971Z",
       "turns": 0,
-      "api_calls": 13,
+      "api_calls": 86,
       "usage": {
-        "input_tokens": 28,
-        "output_tokens": 12861,
-        "cache_read_input_tokens": 1855541,
-        "cache_creation_input_tokens": 148363
+        "input_tokens": 178,
+        "output_tokens": 119098,
+        "cache_read_input_tokens": 24209550,
+        "cache_creation_input_tokens": 418770
       },
-      "peak_context_tokens": 169914
+      "peak_context_tokens": 440321
     }
   ],
   "log": {
-    "sha256": "d82ef6bb7d32087223fff3fa2b45503805b1329ca1c55a3846753ae2dd3f2d3c",
-    "bytes": 25050915,
-    "lines": 18146,
+    "sha256": "d47e944fcea7eb4e79bde9d41fccae1ae45805076fb1daaf6ec988301c2e2a4c",
+    "bytes": 25931510,
+    "lines": 18932,
     "gzip_bytes": null,
-    "cutId": "95a699f2ca649f1bf79ac4716e76a0cc917e93dfa01061adabc3ae70a0e3c3f7",
+    "cutId": "100ba186e5369844d983972c36e5d9e180c3d564df506efa0f82101486f9488f",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -1348,6 +1348,14 @@
       "summary": "Merge the review of the saved decisions",
       "body": "AXE-R reviewed the code that saves what a decision looks at. This brings its fixes and mine together: saving a record can no longer change an answer, hold up a launch, a job or a landing, or hide the next question of a run. What only the record needs is now read behind one guard, decided.recording, and a failure there is counted as a gap.\n\nIt also takes in AXE-R's follow-up. A program that has been running since before the landing can load the new modules, because the lookup of who asks waits until it is needed. A second reservation of the same controller gets its old answer even without a policy, and a failed save leaves a finished step of the queue alone.\n\nNames of processes that aren't text, closed streams and refusals with odd file names no longer raise an error. The list of actions now points at the code that decides about a job, not at its replay.\n\nVerified: 157 quick test files and all 70 replays on this state. AXE-R ran all 181 affected test files with their slow tests on the same code before the follow-up: 2,726 tests, one failure in a test that depended on the machine's speed, which is fixed here. A running job runner and a running loop finished and handed over in a throwaway repository.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "d82ef6bb7d32087223fff3fa2b45503805b1329ca1c55a3846753ae2dd3f2d3c"
+    },
+    {
+      "change_id": "nypzswolkpxvknwktkuxmqqkkrvovkll",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compare what follows from a landing, not only the decisions",
+      "body": "The dark run now also says which session logs the private archive has to have because of a landing, and which number each new finding gets. Both are compared: the logs with those that the archive confirmed at least once, and the numbers with those that the findings have on the main line. On the whole history that is 1,546 and 59 landings without a difference, and 4 that a person settled by hand. Generated pages stay out until it is decided whether they stay in Git.\n\nWhat runs in the box is now a file of its own, dark_box.py. A change to it, to the rules or to the kinds of events starts a new journal with the next pass. Before, the answers of older rules would have stayed in it, and each would have looked like a difference.\n\nCases for the replays can be made up for paths that no real run has taken, with the reason why their answer is right. 35 of them and fuller answers for the real ones cover every path through the rules for landings, reviews, uploads and finding numbers. What still goes unnoticed can't change an answer for a landing.\n\nVerified: 151 quick test files, 107 saved cases, all tests of the dark run, the replays, the finding numbers and the landing, and one pass over the whole real history in a throwaway folder.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d47e944fcea7eb4e79bde9d41fccae1ae45805076fb1daaf6ec988301c2e2a4c"
     }
   ],
   "logs": {
@@ -2230,6 +2238,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "d6a95dffa90efca50a89ce092e3698940e2d9485dc9f40710aabfbf3299da3dc",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "d47e944fcea7eb4e79bde9d41fccae1ae45805076fb1daaf6ec988301c2e2a4c": {
+      "url": null,
+      "bytes": 25931510,
+      "lines": 18932,
+      "gzip_bytes": null,
+      "cutId": "100ba186e5369844d983972c36e5d9e180c3d564df506efa0f82101486f9488f",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     }

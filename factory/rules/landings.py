@@ -150,6 +150,11 @@ class Receipt:
     fields: Attention
 
 
+def logs(event) -> list[dict]:
+    """The states of session logs that a landing rests on. The private archive has to have each of them."""
+    return [{"session": cut["session"], "log": cut["sha256"]} for cut in event["evidence"].get("bindings") or []]
+
+
 def project_receipt(path: str, job: str, blob: bytes) -> Receipt:
     raw = json.loads(blob)
     if raw.get("id") != job:

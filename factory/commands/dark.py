@@ -20,7 +20,8 @@ def line(status: dict | None, now: datetime) -> list[str]:
 def said(status: dict, now: datetime) -> list[str]:
     compared, trouble = status.get("compared", {}), load("factory.services.dark_run").trouble(status, now)
     lines = [f"needs a person: {trouble}"] if trouble else []
-    for name, called in (("landings", "landings"), ("reviews", "pieces of evidence for reviews")):
+    for name, called in (("landings", "landings"), ("uploads", "landings with the logs that they need in the private archive"),
+                         ("numbers", "landings that changed the findings, with the numbers of new ones"), ("reviews", "pieces of evidence for reviews")):
         if found := compared.get(name):
             lines.append(f"{found['all']:,} {called}: {found['same']:,} as on the older side, {sum(found['explained'].values()):,} differences explained, "
                          f"{len(found['unexplained']):,} not" + (f", {found['waiting']:,} not finished there yet" if found["waiting"] else ""))
@@ -36,9 +37,10 @@ def said(status: dict, now: datetime) -> list[str]:
     lines += ["before itl may take this over",
               "  1 history: " + ("agrees or is explained" if complete else "not yet"),
               f"  2 live: {status.get('live', 0)} of {LANDINGS} landings and {status.get('briefs', 0)} of {BRIEFS} briefs since the rules last changed{changed}",
-              "  3 every path seen: not yet. `python3 lib/tools/replay.py break landings` lists what no saved case notices",
-              "  4 made-up trouble: tried by factory/test_dark_run.py",
-              "  5 effects: not compared yet, only decisions",
+              "  3 every path seen: yes, in real and made-up cases. factory/README.md says what no case notices, and why that's fine",
+              "  4 made-up trouble: kills, two feeds at once, a full disk, lost replies and a wrong clock, all tried by factory/test_dark_run.py",
+              "  5 effects: " + ("uploads and the numbers of findings agree too. Generated pages stay out until it's decided whether they stay in Git"
+                                 if complete else "not yet"),
               "  6 switching over, back and restoring: not practised yet",
               "  7 the user's approval of the explained differences: at the end"]
     lines += [f"explained, {n:,} times: {why}" for found in compared.values() for why, n in found["explained"].items()]

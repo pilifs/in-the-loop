@@ -21,6 +21,7 @@ with their recorded and accepted values. A different change needs its own explan
     replay.py run --history                    and every record on this machine
     replay.py save COMPONENT                   add the records that the saved cases don't stand for yet
     replay.py save COMPONENT ID --why TEXT     keep the record that showed a defect (--answer FILE: the right answer)
+    replay.py save COMPONENT NAME --why TEXT --made-up FILE     add a case that no real run has shown yet. Read its answer: nobody else has
     replay.py accept COMPONENT --why TEXT      today's answers are right: keep them beside the recorded ones
     replay.py break COMPONENT                  change the code on purpose and list the changes that nobody notices
     replay.py break COMPONENT --tests OLD --kept NEW [--also FUNCTION]     what only the tests OLD notice
@@ -526,7 +527,7 @@ def all_of(name, code):
 def save(component, again=False):
     """Add small records for the branches that no saved case takes, trimmed to what the code uses."""
     saved = cases(component)
-    kept = {path: case for path, case in saved.items() if not again or "now" in case}
+    kept = {path: case for path, case in saved.items() if not again or "now" in case or "why" in case}
     retained = {case["id"] for case in kept.values()}
     smallest, held = {}, {}  # a branch's smallest record so far, and those records
     with Branches(component) as branches:
@@ -592,6 +593,12 @@ def save_one(component, key, why, answer=_TODAY):
             given = branches.trimmed(case, lambda trial: same(trial["answer"], answer))["input"]
     path = write(component, {"id": key, "input": given, "answer": recorded, "now": {"answer": answer, "why": why}})
     return str(path.relative_to(ROOT)) + ("" if done else ": today's code answers otherwise. Save it again after the fix, to trim it")
+
+
+def save_made_up(component, name, why, given, answer=_TODAY):
+    """A case for a path that no real run has taken. No record confirms its answer, so it says why the answer is right."""
+    case = {"id": "made-up/" + name, "why": why, "input": given, "answer": ask(component, given) if answer is _TODAY else answer}
+    return f"{write(component, case, 'made-up-' + name).relative_to(ROOT)}: is this answer right? {json.dumps(case['answer'], ensure_ascii=False)}"
 
 
 def accept(component, why, only=()):
@@ -734,6 +741,8 @@ def review(base):
                 for why in sorted(set(case) | set(prior)):
                     if case.get(why) != prior.get(why):
                         lines.append(f"history exceptions changed, {file} ({len(case.get(why, ()))} records now): {why}")
+            elif "why" in case and (prior.get("why"), prior.get("answer")) != (case["why"], case["answer"]):
+                lines.append(f"made up, no record confirms the answer, {file}: {case['why']}")
             elif not same(prior.get("now"), case.get("now")):
                 if "now" in case:
                     lines += [f"another answer is right, {file}: {'; '.join(difference(case['answer'], right(case))[:3])}", f"  why: {case['now']['why']}"]
@@ -789,6 +798,7 @@ def main(argv=None):
     p.add_argument("id", nargs="?")
     p.add_argument("--why", help="with ID: what went wrong, or why another answer is right")
     p.add_argument("--answer", type=Path, metavar="FILE", help="with ID: the right answer as JSON (default: today's)")
+    p.add_argument("--made-up", type=Path, metavar="FILE", help="ID is a new name for this input, which no real run has shown")
     p.add_argument("--again", action="store_true", help="choose all cases afresh, but for those with a reason")
     p = sub.add_parser("accept", help="keep today's answers beside the recorded ones")
     p.add_argument("component")
@@ -827,7 +837,9 @@ def main(argv=None):
     elif a.command == "save" and a.id:
         if not (a.why or "").strip():
             parser.error("save ID needs --why")
-        print(save_one(component, a.id, a.why, json.loads(a.answer.read_bytes()) if a.answer else _TODAY))
+        answer = json.loads(a.answer.read_bytes()) if a.answer else _TODAY
+        print(save_made_up(component, a.id, a.why, json.loads(a.made_up.read_bytes()), answer) if a.made_up else
+              save_one(component, a.id, a.why, answer))
     elif a.command == "save":
         print(save(component, a.again))
     else:

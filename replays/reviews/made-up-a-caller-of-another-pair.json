@@ -1,0 +1,75 @@
+{
+ "id": "made-up/a-caller-of-another-pair",
+ "why": "The caller was made for other revisions.",
+ "input": {
+  "event": {
+   "case": "verification/projects/fixture/project/1/1111111111111111111111111111111111111111-2222222222222222222222222222222222222222/assessments/a",
+   "caller": "verification/projects/fixture/project/1/1111111111111111111111111111111111111111-2222222222222222222222222222222222222222/assessments/a/callers/b",
+   "callerEntry": "fixture-1",
+   "job": "20261220-120001-a-job",
+   "receipt": "3333333333333333333333333333333333333333333333333333333333333333"
+  },
+  "revision": "44b7cae39cb760f42c9589c0ed2ffd2ec23623fd",
+  "read": {
+   "trees": {
+    "44b7cae39cb760f42c9589c0ed2ffd2ec23623fd": {
+     "verification/projects/fixture/project/1/1111111111111111111111111111111111111111-2222222222222222222222222222222222222222/assessments/a/comparison.json": "100644 blob 94b490f517790a86f76d98f4903811b2197e6fd0",
+     "verification/projects/fixture/project/1/1111111111111111111111111111111111111111-2222222222222222222222222222222222222222/assessments/a/plan.json": "100644 blob 9e26dfeeb6e641a33dae4961196235bdb965b21b",
+     "verification/projects/fixture/project/1/1111111111111111111111111111111111111111-2222222222222222222222222222222222222222/assessments/a/callers/b/comparison.json": null,
+     "verification/projects/fixture/project/1/1111111111111111111111111111111111111111-2222222222222222222222222222222222222222/assessments/a/callers/b/plan.json": null,
+     "verification/projects/fixture/project/1/1111111111111111111111111111111111111111-2222222222222222222222222222222222222222/assessments/a/callers/b/public/comparison.json": "100644 blob 451d354c5fc38880c6a42e1db08d14ae39c5d979",
+     "verification/projects/fixture/project/1/1111111111111111111111111111111111111111-2222222222222222222222222222222222222222/assessments/a/callers/b/public/plan.json": null
+    }
+   },
+   "blobs": {
+    "94b490f517790a86f76d98f4903811b2197e6fd0": {
+     "schema": "project-pr-comparison/v1",
+     "url": "https://github.com/fixture/project/pull/1",
+     "entry": "fixture-1",
+     "kind": "landed",
+     "before": "1111111111111111111111111111111111111111",
+     "after": "2222222222222222222222222222222222222222",
+     "assessment": "a"
+    },
+    "451d354c5fc38880c6a42e1db08d14ae39c5d979": {
+     "schema": "public-comparison/v1",
+     "source": "https://github.com/fixture/project/pull/1",
+     "revisions": {
+      "parent": "2222222222222222222222222222222222222222",
+      "fix": "1111111111111111111111111111111111111111"
+     }
+    }
+   }
+  }
+ },
+ "answer": {
+  "waitsFor": "caller disagrees with its registered parent",
+  "member": "comparison.json",
+  "jobs": [],
+  "folders": [
+   {
+    "kind": "case",
+    "case": "verification/projects/fixture/project/1/1111111111111111111111111111111111111111-2222222222222222222222222222222222222222/assessments/a",
+    "pair": {
+     "schema": "project-pr-comparison/v1",
+     "url": "https://github.com/fixture/project/pull/1",
+     "entry": "fixture-1",
+     "kind": "landed",
+     "before": "1111111111111111111111111111111111111111",
+     "after": "2222222222222222222222222222222222222222",
+     "assessment": "a"
+    }
+   },
+   {
+    "kind": "ambiguous",
+    "reason": "caller disagrees with its registered parent"
+   }
+  ],
+  "said": {
+   "state": "waiting",
+   "reason": "caller disagrees with its registered parent",
+   "member": "comparison.json",
+   "revision": "44b7cae39cb760f42c9589c0ed2ffd2ec23623fd"
+  }
+ }
+}
