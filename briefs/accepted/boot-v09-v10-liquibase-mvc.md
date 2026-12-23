@@ -401,14 +401,14 @@ Account for both cases and all 10 rows. For each, state what was expected to cha
 
 ### Runs and Results
 
-**Status:** `open` · **Publication:** `pending-publication`
+**Status:** `completed` · **Publication:** `pending-publication` · **Result revision:** `02a19f630699c9190153401d426d23ee452504e2`
 
-Not yet executed.
+Domain run boot-v09-v10-liquibase-mvc landed at 02a19f630699c9190153401d426d23ee452504e2.
 
 | Phase | Attempt | Kind | Status | Model / Effort | Session | Usage | Revision |
 |---|---|---|---|---|---|---|---|
-| domain | 1 | original | running | claude / claude-opus-5-6 (xhigh) | `687ba446-410` | unknown | `wzqyrzvyywny` |
-| review | 1 | original | running | agy / gemini-4-neon (high) | `5b46835f-4a4` | unknown | `snzumzsmqzsm` |
+| domain | 1 | original | established | claude / claude-opus-5-6 (xhigh) | `687ba446-410` | $14.01 | `02a19f630699` |
+| review | 1 | original | established | agy / gemini-4-neon (high) | `5b46835f-4a4` | $2.48 | `02a19f630699` |
 
 ### Runtime Bindings
 
@@ -416,8 +416,8 @@ Not yet executed.
 |---|---|---|---|---|---|
 | generate | inactive | disabled | admission | `—` | — |
 | setup | inactive | disabled | admission | `—` | — |
-| domain | running | new | phase-start | `687ba446-4104-4482-a49f-c54f24079417` | — |
-| review | running | new | phase-start | `5b46835f-4a4f-4a56-8160-d918a4854cb3` | — |
+| domain | completed | new | phase-start | `687ba446-4104-4482-a49f-c54f24079417` | — |
+| review | completed | new | phase-start | `5b46835f-4a4f-4a56-8160-d918a4854cb3` | — |
 
 ### Durable Changelog
 
@@ -427,6 +427,7 @@ Not yet executed.
 | 2026-12-23T07:29:46Z | 1 → 2 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | identity.lineage.kind, settings.execution.workspace, settings.origins.workspace | run beside the other four |
 | 2026-12-23T07:39:48Z | 2 → 3 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | settings.execution.memory, settings.origins.memory, settings.requestedEnvelope.memory | five runs side by side share the memory |
 | 2026-12-23T09:16:22Z | 3 → 3 | review-notes | boot-v09-v10-liquibase-mvc-review | annotations.reviewNotes | Recorded pre-landing review & fixer notes from boot-v09-v10-liquibase-mvc-review |
+| 2026-12-23T09:27:10Z | 3 → 3 | result-recorded | brief_queue.py | result-recorded | Landed boot-v09-v10-liquibase-mvc at 02a19f630699c9190153401d426d23ee452504e2 |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
@@ -459,6 +460,50 @@ Not yet executed.
     "ev-e44ca324a391015f": {
       "at": "2026-12-23T07:39:48Z",
       "kind": "settings-change"
+    },
+    "land-bind-81d302b8cdb465": {
+      "at": "2026-12-23T09:27:10Z",
+      "causalOrder": [
+        "2026-12-23T09:27:10Z",
+        "1-land",
+        "81d302b8cdb465"
+      ],
+      "kind": "runtime-binding"
+    },
+    "land-bind-e0bbe1b68ee517": {
+      "at": "2026-12-23T09:27:10Z",
+      "causalOrder": [
+        "2026-12-23T09:27:10Z",
+        "1-land",
+        "e0bbe1b68ee517"
+      ],
+      "kind": "runtime-binding"
+    },
+    "land-res-e0bbe1b68ee517": {
+      "at": "2026-12-23T09:27:10Z",
+      "causalOrder": [
+        "2026-12-23T09:27:10Z",
+        "land-res-e0bbe1b68ee517"
+      ],
+      "kind": "result-recorded"
+    },
+    "land-run-81d302b8cdb465": {
+      "at": "2026-12-23T09:27:10Z",
+      "causalOrder": [
+        "2026-12-23T09:27:10Z",
+        "1-land",
+        "81d302b8cdb465"
+      ],
+      "kind": "run-recorded"
+    },
+    "land-run-e0bbe1b68ee517": {
+      "at": "2026-12-23T09:27:10Z",
+      "causalOrder": [
+        "2026-12-23T09:27:10Z",
+        "1-land",
+        "e0bbe1b68ee517"
+      ],
+      "kind": "run-recorded"
     },
     "launch-bind-bbff4e51d179e8": {
       "at": "2026-12-23T07:41:08Z",
@@ -611,67 +656,127 @@ Not yet executed.
       "priorDefinitionSha256": "492f32ad836b56544955a3c3cf3aa689768ef88418d126db8c88c7e497c431e5",
       "priorRevision": 3,
       "reason": "Recorded pre-landing review & fixer notes from boot-v09-v10-liquibase-mvc-review"
+    },
+    {
+      "actor": "brief_queue.py",
+      "affected": [
+        "result-recorded"
+      ],
+      "at": "2026-12-23T09:27:10Z",
+      "causalOrder": [
+        "2026-12-23T09:27:10Z",
+        "land-res-e0bbe1b68ee517"
+      ],
+      "changes": [],
+      "eventId": "land-res-e0bbe1b68ee517",
+      "eventRef": "land-res-e0bbe1b68ee517",
+      "kind": "result-recorded",
+      "newDefinitionSha256": "492f32ad836b56544955a3c3cf3aa689768ef88418d126db8c88c7e497c431e5",
+      "newRevision": 3,
+      "priorDefinitionSha256": "492f32ad836b56544955a3c3cf3aa689768ef88418d126db8c88c7e497c431e5",
+      "priorRevision": 3,
+      "reason": "Landed boot-v09-v10-liquibase-mvc at 02a19f630699c9190153401d426d23ee452504e2"
     }
   ],
   "definitionSha256": "492f32ad836b56544955a3c3cf3aa689768ef88418d126db8c88c7e497c431e5",
   "results": {
+    "_fieldCausalOrder": {
+      "consumedDefinitionSha256": [
+        "2026-12-23T09:27:10Z",
+        "land-res-e0bbe1b68ee517"
+      ],
+      "consumedRevision": [
+        "2026-12-23T09:27:10Z",
+        "land-res-e0bbe1b68ee517"
+      ],
+      "publicationState": [
+        "2026-12-23T09:27:10Z",
+        "land-res-e0bbe1b68ee517"
+      ],
+      "resultRevision": [
+        "2026-12-23T09:27:10Z",
+        "land-res-e0bbe1b68ee517"
+      ],
+      "status": [
+        "2026-12-23T09:27:10Z",
+        "land-res-e0bbe1b68ee517"
+      ],
+      "summary": [
+        "2026-12-23T09:27:10Z",
+        "land-res-e0bbe1b68ee517"
+      ]
+    },
     "bootstrapRecovered": false,
     "caveats": [],
-    "consumedDefinitionSha256": null,
-    "consumedRevision": null,
+    "consumedDefinitionSha256": "492f32ad836b56544955a3c3cf3aa689768ef88418d126db8c88c7e497c431e5",
+    "consumedRevision": 3,
     "evidenceLinks": [],
     "items": [],
     "publicationState": "pending-publication",
-    "resultRevision": null,
+    "resultRevision": "02a19f630699c9190153401d426d23ee452504e2",
     "scope": null,
-    "status": "open",
-    "summary": "Not yet executed."
+    "status": "completed",
+    "summary": "Domain run boot-v09-v10-liquibase-mvc landed at 02a19f630699c9190153401d426d23ee452504e2."
   },
   "runs": [
     {
-      "at": "2026-12-23T07:41:08Z",
+      "at": "2026-12-23T09:27:10Z",
       "attempt": 1,
       "attemptKind": "original",
       "baseRevision": "wzqyrzvyywnyxlppuuqyvmvxsrwwkqyw",
       "briefRevision": 3,
       "causalOrder": [
-        "2026-12-23T07:41:08Z",
-        "0-launch",
-        "bbff4e51d179e8"
+        "2026-12-23T09:27:10Z",
+        "1-land",
+        "e0bbe1b68ee517"
       ],
       "client": "claude",
       "definitionSha256": "492f32ad836b56544955a3c3cf3aa689768ef88418d126db8c88c7e497c431e5",
       "effort": "xhigh",
-      "eventId": "launch-run-bbff4e51d179e8",
+      "endedAt": "2026-12-23T08:47:49Z",
+      "eventId": "land-run-e0bbe1b68ee517",
+      "landedRevision": "02a19f630699c9190153401d426d23ee452504e2",
       "model": "claude-opus-5-6",
       "phase": "domain",
       "runId": "boot-v09-v10-liquibase-mvc",
       "session": "687ba446-4104-4482-a49f-c54f24079417",
       "startedAt": "2026-12-23T07:41:08Z",
-      "status": "running",
+      "status": "established",
+      "usage": {
+        "source": "single-boot-v09-v10-liquibase-mvc/turns.jsonl",
+        "unknownTurns": 0,
+        "usd": 14.0099
+      },
       "workspace": "stream-5"
     },
     {
-      "at": "2026-12-23T09:09:29Z",
+      "at": "2026-12-23T09:27:10Z",
       "attempt": 1,
       "attemptKind": "original",
       "baseRevision": "snzumzsmqzsmzwqnmpwlspyvlwquytps",
       "briefRevision": 3,
       "causalOrder": [
-        "2026-12-23T09:09:29Z",
-        "0-launch",
-        "e143cabd6ca41c"
+        "2026-12-23T09:27:10Z",
+        "1-land",
+        "81d302b8cdb465"
       ],
       "client": "agy",
       "definitionSha256": "492f32ad836b56544955a3c3cf3aa689768ef88418d126db8c88c7e497c431e5",
       "effort": "high",
-      "eventId": "launch-run-e143cabd6ca41c",
+      "endedAt": "2026-12-23T09:20:04Z",
+      "eventId": "land-run-81d302b8cdb465",
+      "landedRevision": "02a19f630699c9190153401d426d23ee452504e2",
       "model": "gemini-4-neon",
       "phase": "review",
       "runId": "boot-v09-v10-liquibase-mvc-review",
       "session": "5b46835f-4a4f-4a56-8160-d918a4854cb3",
       "startedAt": "2026-12-23T09:09:29Z",
-      "status": "running",
+      "status": "established",
+      "usage": {
+        "source": "single-boot-v09-v10-liquibase-mvc-review/turns.jsonl",
+        "unknownTurns": 0,
+        "usd": 2.4828
+      },
       "workspace": "stream-5"
     }
   ],
@@ -689,19 +794,19 @@ Not yet executed.
       "state": "inactive"
     },
     {
-      "at": "2026-12-23T07:41:08Z",
+      "at": "2026-12-23T09:27:10Z",
       "attempt": 1,
       "baseRevision": "wzqyrzvyywnyxlppuuqyvmvxsrwwkqyw",
       "bindingPoint": "phase-start",
       "causalOrder": [
-        "2026-12-23T07:41:08Z",
-        "0-launch",
-        "bbff4e51d179e8"
+        "2026-12-23T09:27:10Z",
+        "1-land",
+        "e0bbe1b68ee517"
       ],
       "client": "claude",
       "definitionSha256": "492f32ad836b56544955a3c3cf3aa689768ef88418d126db8c88c7e497c431e5",
       "effort": "xhigh",
-      "eventId": "launch-bind-bbff4e51d179e8",
+      "eventId": "land-bind-e0bbe1b68ee517",
       "hostAdmission": {
         "admitted": {
           "cycles": null,
@@ -713,6 +818,7 @@ Not yet executed.
           "memory": "12G"
         }
       },
+      "landedRevision": "02a19f630699c9190153401d426d23ee452504e2",
       "model": "claude-opus-5-6",
       "phase": "domain",
       "requestedSession": "new",
@@ -724,23 +830,23 @@ Not yet executed.
       "revision": 3,
       "run": "boot-v09-v10-liquibase-mvc",
       "selectionRule": "new",
-      "state": "running",
+      "state": "completed",
       "workspace": "stream-5"
     },
     {
-      "at": "2026-12-23T09:09:29Z",
+      "at": "2026-12-23T09:27:10Z",
       "attempt": 1,
       "baseRevision": "snzumzsmqzsmzwqnmpwlspyvlwquytps",
       "bindingPoint": "phase-start",
       "causalOrder": [
-        "2026-12-23T09:09:29Z",
-        "0-launch",
-        "e143cabd6ca41c"
+        "2026-12-23T09:27:10Z",
+        "1-land",
+        "81d302b8cdb465"
       ],
       "client": "agy",
       "definitionSha256": "492f32ad836b56544955a3c3cf3aa689768ef88418d126db8c88c7e497c431e5",
       "effort": "high",
-      "eventId": "launch-bind-e143cabd6ca41c",
+      "eventId": "land-bind-81d302b8cdb465",
       "hostAdmission": {
         "admitted": {
           "cycles": 1,
@@ -752,6 +858,7 @@ Not yet executed.
           "memory": "12G"
         }
       },
+      "landedRevision": "02a19f630699c9190153401d426d23ee452504e2",
       "model": "gemini-4-neon",
       "phase": "review",
       "requestedSession": "new",
@@ -763,7 +870,7 @@ Not yet executed.
       "revision": 3,
       "run": "boot-v09-v10-liquibase-mvc-review",
       "selectionRule": "new",
-      "state": "running",
+      "state": "completed",
       "workspace": "stream-5"
     }
   ],
