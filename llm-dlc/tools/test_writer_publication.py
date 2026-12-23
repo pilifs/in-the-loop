@@ -380,6 +380,16 @@ class Transfers(unittest.TestCase):
         self.assertEqual(promotion.publications(sync.services())[SESSION, promotion.qualified(LOG)]["disposition"], "withdrawn")
         self.assertEqual(self.remote_main(run), head)
 
+    def test_without_a_terminal_nobody_promotes_whether_or_not_an_agent_is_marked(self):
+        for marked in (True, False):  # False: a timer or a service, which no client marks
+            services = mock.Mock()
+            services.state.person_at_terminal.return_value, services.state.in_agent_session.return_value = False, marked
+            services.traces.rehearsal_state.return_value = None
+            with (self.subTest(marked=marked), mock.patch.object(promotion, "_release") as release,
+                  self.assertRaisesRegex(writer_publication.WriterError, "at their own terminal")):
+                writer_publication.release(services, None, "develop", None, False)
+            release.assert_not_called()
+
     @cost("tool")
     def test_recovery_after_git_accepts_uses_the_original_request_even_when_preflight_would_fail(self):
         run, receipt, _, event = self.prepare()

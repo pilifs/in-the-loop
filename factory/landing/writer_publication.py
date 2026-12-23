@@ -480,8 +480,9 @@ def _drain(s, authority, cmd):
 
 
 def release(s, authority, revision, skipped, queue_only):
-    if not s.state.person_at_terminal() and s.state.in_agent_session() and not s.traces.rehearsal_state():
-        raise WriterError("a promotion request needs the operator's selection")
+    # Whoever has no terminal is no person either: a timer or a service has no agent's mark, and may not promote.
+    if not s.state.person_at_terminal() and not s.traces.rehearsal_state():
+        raise WriterError("a promotion request needs the operator's selection, at their own terminal")
     made = []
     code = promotion._release(
         s, revision, False, skipped,

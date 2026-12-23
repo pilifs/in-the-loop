@@ -724,6 +724,14 @@
       "summary": "Commit every recorded decision through the ordinary commit",
       "body": "`allow approve` and `allow propose` committed the allow list with a `jj commit` of their own whenever another file in the checkout had a change. That went past the commit writer: in the default checkout the working copy then stood on a commit the line doesn't know, and later refreshes there refuse. They now use `sync.py commit --only`, as they already used `sync.py commit` in a clean checkout. `review accept` left its decision uncommitted and told the person to commit it. It commits it the same way now, naming findings by id and kind only (VF-121, cases 2 and its list of commands).\n\nThe path was found by reading. No allow-list commit has been made since the writer went live, so nothing was damaged. Tests with stand-ins hold that no `jj commit` is called and that only the decision's file is named.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "e56160dada827a8b5e78f57bbb918fb9c37dc031d2976e020eb72a04c4761875"
+    },
+    {
+      "change_id": "uqnysrykmrwvsmpltqllvtzrsoqvuvyq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let only a person promote, and say which logs a mask could not read",
+      "body": "A promotion on the writer's path refused an agent, and let any other process pass that had no terminal, such as a timer or a service, even with --skip-tests. It now needs a person at a terminal, or a rehearsal.\n\nMasking a value looks for it in the stored logs and skipped every log that is not in this checkout without a word. It now says how many there are, how many of them are public, and how to fetch them.\n\nBoth were found while the findings were checked. No entry covered them. Each has a test that fails on the code before.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e56160dada827a8b5e78f57bbb918fb9c37dc031d2976e020eb72a04c4761875"
     }
   ],
   "logs": {

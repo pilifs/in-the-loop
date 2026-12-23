@@ -366,6 +366,12 @@ class Contain(Case):
         with terminal, answer:
             self.assertEqual(sync.cmd_review(["close", ident, "--reason", "left as it is"]), 0)
         self.assertEqual(delegation.open_escalations(sync.services()), [])
+        # A log that another workspace made is not here to be read: the command says so, and which of them are public.
+        self.assertNotIn("not looked at", self.said())
+        sync.log_path(SESSION, out).unlink()
+        self.assertEqual(sync.run("delegate", args), 0, self.err.getvalue())
+        self.assertIn("not looked at: 1 log(s) of these sessions are not in this checkout, 1 of them public", self.said())
+        self.assertIn(f"adopt-logs --session {SESSION}", self.said())
 
     def test_anyone_escalates_with_masked_ids_only(self):
         self.me = WORKER
