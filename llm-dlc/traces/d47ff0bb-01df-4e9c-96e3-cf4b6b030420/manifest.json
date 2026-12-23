@@ -12,35 +12,37 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-23T22:03:18.899Z",
-  "duration_seconds": 50854,
+  "ended": "2026-12-23T22:12:58.548Z",
+  "duration_seconds": 51433,
   "stats": {
-    "turns": 19,
-    "api_calls": 601,
-    "tool_calls": 874,
+    "turns": 20,
+    "api_calls": 612,
+    "tool_calls": 894,
     "tool_errors": 10,
     "compactions": 6,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 1248,
-      "output_tokens": 1324785,
-      "cache_read_input_tokens": 206005482,
-      "cache_creation_input_tokens": 3438455
+      "input_tokens": 1274,
+      "output_tokens": 1346617,
+      "cache_read_input_tokens": 209999902,
+      "cache_creation_input_tokens": 3503202
     }
   },
   "tools": {
-    "Bash": 834,
+    "Bash": 849,
     "Agent": 12,
-    "SendMessage": 9,
-    "Write": 8,
-    "ToolSearch": 5,
+    "SendMessage": 10,
+    "Write": 10,
+    "ToolSearch": 6,
     "AskUserQuestion": 4,
-    "ListAgents": 2
+    "ListAgents": 3
   },
   "files_touched": [
     "engine/work/src/facts.rs",
     "engine/work/src/model.rs",
     "~/.cache/in-the-loop/findings-cleanup/BRIEF.md",
+    "~/.cache/in-the-loop/findings-cleanup/close.py",
+    "~/.cache/in-the-loop/findings-cleanup/update.py",
     "~/.cache/in-the-loop/reports/findings-cleanup-plan-2026-12-23.md",
     "~/.cache/in-the-loop/reports/itl-why-question-2026-12-23.md",
     "~/.cache/in-the-loop/reports/itl-work-format-2026-12-23.md",
@@ -135,24 +137,24 @@
     {
       "index": 6,
       "started": "2026-12-23T18:43:20.837Z",
-      "ended": "2026-12-23T22:03:18.899Z",
-      "turns": 4,
-      "api_calls": 43,
+      "ended": "2026-12-23T22:12:58.548Z",
+      "turns": 5,
+      "api_calls": 54,
       "usage": {
-        "input_tokens": 88,
-        "output_tokens": 61343,
-        "cache_read_input_tokens": 9335134,
-        "cache_creation_input_tokens": 308161
+        "input_tokens": 114,
+        "output_tokens": 83175,
+        "cache_read_input_tokens": 13329554,
+        "cache_creation_input_tokens": 372908
       },
-      "peak_context_tokens": 331690
+      "peak_context_tokens": 396567
     }
   ],
   "log": {
-    "sha256": "68020866a928d6c2ca3b1a04b17efa441dca2e215f3b3315ee405862e4c892a9",
-    "bytes": 7970624,
-    "lines": 6243,
+    "sha256": "609ca65a8f15995ce235d2a62300f336f841c7442066170adf39c73e0276d6e6",
+    "bytes": 8159497,
+    "lines": 6366,
     "gzip_bytes": null,
-    "cutId": "3f977b87ae534e4e17d1ca5785697f88e2a0b2c9af2cb71af7543f938bad29ca",
+    "cutId": "5aa26c759a493011227e99e16c52bc85b389f0fce7dc25ce098023113f36b5f5",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -690,6 +692,14 @@
       "summary": "Say when the deferred measurement job can still start",
       "body": "Corrects the previous entry of VF-149. The queue also reads jobs from the commits that other workspaces stand on, so three of them still bring the deferred job in until they take in the line. And a job can be kept waiting after all: a runner started with a minimum priority skips everything below it.\n\nChecked against the queue's own answer and the runner's code. Guide links, the affected tests and the saved replays pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "68020866a928d6c2ca3b1a04b17efa441dca2e215f3b3315ee405862e4c892a9"
+    },
+    {
+      "change_id": "vnqzknnxysxtrrtltnxqrkkwsuuumxtp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "List the open findings by importance",
+      "body": "`python3 factory finding list` prints the open entries of verification/findings.md, the most important first. It reads the page itself, so there is no second list to keep. An entry that doesn't say how important it is comes first, because somebody has to look at it.\n\nChecked: one unit test on a made-up page, and all tests the change reaches pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "609ca65a8f15995ce235d2a62300f336f841c7442066170adf39c73e0276d6e6"
     }
   ],
   "logs": {
@@ -1033,6 +1043,15 @@
       "gzip_bytes": null,
       "cutId": "3df79aa50384440316855e536be30e6eba605fbdb2606d2d3beea258ffb63ed8",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-afbce9e12cea92406",
+      "generation": 1
+    },
+    "609ca65a8f15995ce235d2a62300f336f841c7442066170adf39c73e0276d6e6": {
+      "url": null,
+      "bytes": 8159497,
+      "lines": 6366,
+      "gzip_bytes": null,
+      "cutId": "5aa26c759a493011227e99e16c52bc85b389f0fce7dc25ce098023113f36b5f5",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }
   },

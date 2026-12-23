@@ -10,7 +10,7 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from factory import commands, words  # noqa: E402,F401
 from factory.areas import Said  # noqa: E402
-from factory.commands import changes, jobs, now, queue, runs, tests  # noqa: E402
+from factory.commands import changes, findings, jobs, now, queue, runs, tests  # noqa: E402
 from factory.run import Refused  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
@@ -54,6 +54,16 @@ class Queue(unittest.TestCase):
                                finalNote={"status": "skipped", "at": LONG, "reason": "nothing changed"}))
         self.assertEqual(said, ["a  done", "  agent: claude a-model high, session new", "  domain run: a (stopped)  $1.50",
                                 "  last changes: skipped 2 Jan 2020: nothing changed", "  text: ~/b.md"])
+
+
+class Findings(unittest.TestCase):
+    def test_open_ones_are_listed_by_importance_and_one_that_does_not_say_comes_first(self):
+        page = ("# Findings\n\n- **Importance**: 1\n\n## Open\n\n### VF-9: slow\n\n- **Importance**: 3\n- **Status**: open\n\n"
+                "### VF-8: loses data\n\n- **Importance**: 1\n\n### VF-NEW-a-b: nobody judged it\n\n- **Status**: open\n\n"
+                "### VF-7: slow too\n\n- **Importance**: 3\n\n## Decided and closed\n\n### VF-6: done\n\n- **Importance**: 1\n")
+        self.assertEqual([(one["id"], one["importance"]) for one in findings.opened(page)],
+                         [("VF-NEW-a-b", None), ("VF-8", 1), ("VF-9", 3), ("VF-7", 3)])
+        self.assertEqual(findings.opened("# Findings\n"), [])
 
 
 class Runs(unittest.TestCase):
