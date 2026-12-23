@@ -10,6 +10,7 @@ import json
 import os
 from pathlib import Path
 import re
+import stat
 import subprocess
 import sys
 import threading
@@ -40,7 +41,7 @@ def saved_changes(step):
     """Validate the entire instruction list before touching even the first lock file."""
     try:
         saved = json.loads(step.read_bytes())
-        lines, absent = saved["lines"], saved.get("absent", [])
+        lines, absent, held = saved["lines"], saved.get("absent", []), saved.get("held", {})
         if not isinstance(lines, list) or not lines or not all(isinstance(s, str) and CHANGE.fullmatch(s) for s in lines):
             raise ValueError
         if not isinstance(absent, list) or not all(isinstance(s, str) and re.fullmatch(WRITER_REF, s) for s in absent):
@@ -51,9 +52,30 @@ def saved_changes(step):
         if (len(set(names)) != len(names) or len({len(oid) for oid in ids}) != 1
                 or any(not oid.strip("0") for oid in ids)):  # a null new ID would delete a ref
             raise ValueError
-        return lines, changes, absent
+        if not isinstance(held, dict) or not held.keys() <= set(names):
+            raise ValueError
+        if not all(isinstance(at, list) and len(at) == 4 and all(type(n) is int for n in at)
+                   and at[0] >= 0 and at[1] >= 0 for at in held.values()):
+            raise ValueError
+        return lines, changes, absent, held
     except (KeyError, TypeError, ValueError) as exc:
         raise WriterError(f"invalid writer step in {step}") from exc
+
+
+def lock_identity(lock):
+    """What tells this lock file from any other one that has had its name."""
+    at = lock.lstat()
+    return [at.st_ino, at.st_size, at.st_mtime_ns, at.st_ctime_ns]
+
+
+def possible_lock(lock, new):
+    """Whether a step that gives a ref this value can have left the file. Git leaves it empty, or writes the object ID and a
+    newline, and can be killed in between. Never follow a link or wait for a pipe while others wait for the writer."""
+    if not stat.S_ISREG(lock.lstat().st_mode):
+        return False
+    with open(os.open(lock, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb") as file:
+        found = file.read(len(new) + 2)
+    return (new and new + "\n").encode().startswith(found)
 
 
 def patience(lines):
@@ -253,9 +275,13 @@ class Authority:
         self.record.clear(line.split()[1] for line in lines)
         # Older writers reject zero IDs in "lines". Keep absence checks separately for repair.
         absent = {line: line.split()[1] for line in lines if line.startswith("verify ") and not line.split()[-1].strip("0")}
+        held = {}  # what is locked now is another process's
+        for name in (line.split()[1] for line in lines):
+            with contextlib.suppress(FileNotFoundError):
+                held[name] = lock_identity(self.lock_file(name))
         step = self.directory / STEP
         write_durably(step, encoded({"at": time.time(), "pid": os.getpid(), "lines": [s for s in lines if s not in absent],
-                                     "absent": list(absent.values())}).encode())
+                                     "absent": list(absent.values()), "held": held}).encode())
         try:
             # Git inherits the lock. If only this process is killed, nobody else gets in before Git has ended as well.
             result = self.command("update-ref", "--stdin", data=change, pass_fds=(lock,), timeout=patience(lines))
@@ -274,32 +300,44 @@ class Authority:
         if self.settle_step() not in ("complete", "finished"):
             raise error
 
-    def clear_lock(self, name, *, absent=False):
-        """Remove a stable lock left by an interrupted step. A missing-ref check never writes an object ID."""
-        lock = self.directory.parent / (name + ".lock")
-        with contextlib.suppress(FileNotFoundError):
-            original = lock.lstat()
-            if absent and (original.st_size or self.ref(name)):
+    def lock_file(self, name):
+        return self.directory.parent / (name + ".lock")
+
+    def clear_lock(self, name, new="", *, held=None, absent=False):
+        """Remove the lock file that an interrupted step has left on this ref. `new` is the value that the step gives it.
+
+        Preserve a lock that still matches the pre-step snapshot (`held`) or names another value.
+        Git leaves the file empty if the ref keeps its value.
+        A later lock can be empty or contain the same ID. Both can look like the step's own lock.
+        Other clients must coordinate access to these refs with the writer."""
+        lock = self.lock_file(name)
+        try:
+            original = lock_identity(lock)
+            if original == held or not possible_lock(lock, new) or absent and self.ref(name):
                 return
-            until = time.monotonic() + LEFT_OVER - max(0, time.time() - original.st_mtime)
-            while time.monotonic() < until and lock.lstat() == original:
+            until = time.monotonic() + LEFT_OVER - max(0, time.time() - lock.lstat().st_mtime)
+            while time.monotonic() < until and lock_identity(lock) == original:
                 time.sleep(0.02)
             # The pathname can have been reused while we waited.
-            if lock.lstat() == original:
+            if lock_identity(lock) == original:
                 lock.unlink()
+        except FileNotFoundError:
+            pass
+        except OSError as exc:  # proves nothing about the owner. If we took it for another's, our own would stay for good
+            raise WriterError(f"cannot check the lock file {lock}: {exc.strerror}") from exc
 
     def settle_step(self):
         """Finish a step that was cut off, or drop it if nothing had moved. Only for the holder of the lock."""
         step = self.directory / STEP
         try:
-            lines, changes, absent = saved_changes(step)
+            lines, changes, absent, held = saved_changes(step)
         except FileNotFoundError:
             return None
         # The step's own Git process has ended, because it held our lock too.
-        for _, name, *_ in changes:
-            self.clear_lock(name)
+        for verb, name, new, *_ in changes:
+            self.clear_lock(name, "" if verb == "verify" else new, held=held.get(name))
         for name in absent:
-            self.clear_lock(name, absent=True)
+            self.clear_lock(name, held=held.get(name), absent=True)
         found = self.call("cat-file", "--batch-check=%(objectname)", data="".join(c[1] + "\n" for c in changes).encode())
         rows = found.decode().splitlines()
         if len(rows) != len(changes):

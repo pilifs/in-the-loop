@@ -2,7 +2,7 @@
 //! only truth and gets the only sync of a request. The tip, the tables and the
 //! log of recent rows follow from it. A writer that stops at any point leaves
 //! at most those behind, and the next one catches up.
-use super::{directory_lock, folder, fresh, payload, private};
+use super::{directory_lock, folder, fresh, payload, private, PATIENT};
 use itl_engine::{digest_hex, journal::{segments::{self, Group, Part, Pin}, Head}, sha256, Event};
 use itl_work::{Draft, Entries, Entry, Failed, Fault, Memory, Reply, Request, Row, Rows};
 use serde::{Deserialize, Serialize};
@@ -10,7 +10,7 @@ use serde_json::value::to_raw_value;
 use std::{
     cell::RefCell, collections::{BTreeMap, HashMap}, fs::{self, DirBuilder, File, TryLockError},
     io::{self, Seek, Write}, ops::Bound, os::unix::fs::{DirBuilderExt, OpenOptionsExt},
-    path::{Path, PathBuf}, rc::Rc, time::Duration,
+    path::{Path, PathBuf}, rc::Rc,
 };
 
 mod copies;
@@ -402,7 +402,7 @@ impl Shared {
     pub fn id(&self) -> &str { &self.id }
     pub fn path(&self) -> &Path { &self.dir }
 
-    fn lock(&self, write: bool) -> Result<File> { Ok(directory_lock(&self.dir, write, Duration::from_secs(30))?) }
+    fn lock(&self, write: bool) -> Result<File> { Ok(directory_lock(&self.dir, write, PATIENT)?) }
 
     // Make damaged rows again and repeat. The journal is never repaired.
     fn mended<T>(&self, act: impl Fn() -> Answer<T>) -> Answer<(T, Option<String>)> {

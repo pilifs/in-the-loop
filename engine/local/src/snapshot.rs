@@ -160,6 +160,12 @@ fn snapshot_keeps_the_captured_prefix_while_a_writer_adds_payloads() {
     let saved = Store::offline(copy).unwrap();
     assert_eq!(saved.history().unwrap().head(), &head);
     assert!(saved.view().record(Id(6)).is_none());
+    // Reading backwards respects the same half-open offset range and topic.
+    let ids = |range| saved.attachments_in(payload::APPLICATION, range).rev().map(|(_, id, ..)| id).collect::<Vec<_>>();
+    assert_eq!(ids(1..4), [Id(5), Id(4)]);
+    assert_eq!(ids(2..3), [Id(4)]);
+    assert_eq!(ids(3..u64::MAX), [Id(5)]);
+    assert!(ids(3..3).is_empty());
     for bytes in [b"label".as_slice(), b"shared"] {
         assert_eq!(saved.payload(itl_engine::sha256(bytes)).unwrap(), bytes);
     }
