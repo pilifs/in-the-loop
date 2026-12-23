@@ -363,10 +363,10 @@ impl Part {
                 }
                 file.sync_data()
             }
-            // Another sync alone can succeed after the first one lost
-            // the write. Do not confirm it or let a reader cache its rows.
-            Err(e) if matches!(e.kind(), io::ErrorKind::PermissionDenied | io::ErrorKind::ReadOnlyFilesystem) =>
-                Err(io::Error::new(e.kind(), format!("recovering unconfirmed journal entries needs write access ({e})"))),
+            // Only another sync could still say yes to a write that is lost.
+            Err(e) if matches!(e.kind(), io::ErrorKind::PermissionDenied | io::ErrorKind::ReadOnlyFilesystem) => Err(io::Error::new(
+                e.kind(), format!("the last entries may not be on the disk yet, and only somebody with write access can save them ({e})"),
+            )),
             Err(e) => Err(e),
         }
     }

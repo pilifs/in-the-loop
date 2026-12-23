@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-23T13:07:56.662Z",
-  "duration_seconds": 18731,
+  "ended": "2026-12-23T14:01:08.769Z",
+  "duration_seconds": 21923,
   "stats": {
-    "turns": 9,
-    "api_calls": 449,
-    "tool_calls": 623,
+    "turns": 10,
+    "api_calls": 486,
+    "tool_calls": 673,
     "tool_errors": 6,
-    "compactions": 4,
-    "peak_context_tokens": 565992,
+    "compactions": 5,
+    "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 930,
-      "output_tokens": 1048587,
-      "cache_read_input_tokens": 157991813,
-      "cache_creation_input_tokens": 2582340
+      "input_tokens": 1006,
+      "output_tokens": 1109789,
+      "cache_read_input_tokens": 174387385,
+      "cache_creation_input_tokens": 2832572
     }
   },
   "tools": {
-    "Bash": 595,
+    "Bash": 645,
     "SendMessage": 9,
     "ToolSearch": 5,
     "Agent": 4,
@@ -103,24 +103,38 @@
     {
       "index": 4,
       "started": "2026-12-23T11:36:36.069Z",
-      "ended": "2026-12-23T13:07:56.662Z",
-      "turns": 2,
-      "api_calls": 111,
+      "ended": "2026-12-23T13:57:12.022Z",
+      "turns": 3,
+      "api_calls": 142,
       "usage": {
-        "input_tokens": 228,
-        "output_tokens": 181456,
-        "cache_read_input_tokens": 32595444,
-        "cache_creation_input_tokens": 418372
+        "input_tokens": 292,
+        "output_tokens": 232967,
+        "cache_read_input_tokens": 48311668,
+        "cache_creation_input_tokens": 544961
       },
-      "peak_context_tokens": 439923
+      "peak_context_tokens": 566512
+    },
+    {
+      "index": 5,
+      "started": "2026-12-23T13:57:31.545Z",
+      "ended": "2026-12-23T14:01:08.769Z",
+      "turns": 0,
+      "api_calls": 6,
+      "usage": {
+        "input_tokens": 12,
+        "output_tokens": 9691,
+        "cache_read_input_tokens": 679348,
+        "cache_creation_input_tokens": 123643
+      },
+      "peak_context_tokens": 145194
     }
   ],
   "log": {
-    "sha256": "e2dcda62d6186371ffc01ad9f9638165f30fd8972894d38eaa2979f4fd5d994f",
-    "bytes": 5894693,
-    "lines": 4390,
+    "sha256": "d2a31cc10b3e3bad086e8df2dd535a1f08ed42d6289ccde29c459ec98680f2c8",
+    "bytes": 6340586,
+    "lines": 4779,
     "gzip_bytes": null,
-    "cutId": "4b331c08873b3570f525355900551f076f067d08c77a4b3f9dffa62d3664b8e7",
+    "cutId": "daa7654d3271f75f8a01e786476274980cccaed67520f2adbb7767e7d525fdd3",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -354,6 +368,14 @@
       "summary": "Let a question leave the rows that it had to make",
       "body": "Two versions of `itl` on one shared journal have rows of their own. If one writes and the other only reads, each question of the second made the same rows again. Since two commits ago it would also have written the entries behind them again, up to 512 KiB for every question, because it can't know whether their writer had synced them. A monitor that asks every few seconds would have worn on the disk for nothing.\n\nThe first question leaves its rows now, unless somebody is using the journal at that moment. After three events of another version, the next question wrote 5,730 bytes, and the ones after it nothing.\n\nRows are only left behind once their entries are saved. The whole power-cut run was repeated with this program: 73,823 disks after 370 kills and 104 failed syncs, and nothing lost or refused. With 100,000 events a write takes 9 ms at a load of 25, and an audit 4.8 seconds. The 382 changed checks passed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "e2dcda62d6186371ffc01ad9f9638165f30fd8972894d38eaa2979f4fd5d994f"
+    },
+    {
+      "change_id": "vrpkkynvxpxlrswwqkqltunnntswlunu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Save the entries of another itl once, and drop what no journal needs",
+      "body": "These are my adjustments after the review of this series by a second session, whose nine fixes are the commits before this one. I tried each of them. Five of its new tests fail on the program from before it, and all earlier trials still give the same answers.\n\nIf one version of itl writes to a shared journal and another only reads it, the first question of the second saved the new entries twice. It now saves them once, and the next question writes nothing.\n\nTwo things are gone again: recognizing a repeated request of the first draft of this format, and a test for the rows of that draft. No journal was ever made with it. If itl cannot read whose a journal is, finds several for one repository, or may only read while the last entries are not confirmed, the message now says what to do.\n\nA correction: the messages of 9a50fd75df9b and ccb15e7b2a8e speak of 104 failed syncs. Some of these were syncs of new folders, which had not failed at all. The tool now counts a sync only if it saw it fail, and that leaves 69.\n\nThe complete power-cut run was repeated with this program: 70,984 disks after 370 kills and those 69 failed syncs, and nothing lost or refused. Each of the 19,584 bits of a small journal was flipped, with its rows and without, and every flip was refused. A copy of the real ledger loads without a difference (14,244 events and 8,881 landing records), and 737 questions about session journals get the same answers. The 524 changed checks passed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d2a31cc10b3e3bad086e8df2dd535a1f08ed42d6289ccde29c459ec98680f2c8"
     }
   ],
   "logs": {
@@ -552,6 +574,15 @@
       "lines": 4390,
       "gzip_bytes": null,
       "cutId": "4b331c08873b3570f525355900551f076f067d08c77a4b3f9dffa62d3664b8e7",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "d2a31cc10b3e3bad086e8df2dd535a1f08ed42d6289ccde29c459ec98680f2c8": {
+      "url": null,
+      "bytes": 6340586,
+      "lines": 4779,
+      "gzip_bytes": null,
+      "cutId": "daa7654d3271f75f8a01e786476274980cccaed67520f2adbb7767e7d525fdd3",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }

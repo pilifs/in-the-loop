@@ -134,8 +134,7 @@ keys = { run = "run" }
 **No type takes free text.** What is recorded here can never be removed. Keep an error message or an answer where it can still be redacted, and say where with `elsewhere`.
 Only a `path` can have letters of any language, so a sentence in one that uses no spaces would pass as a file name.
 
-Keep the declaration files and their parent folders inside the checkout without symbolic links.
-The table name gives the kind. An explicit `kind` field must agree with that name.
+Neither these files nor their folders can be symbolic links, since what they name is not reviewed with the checkout.
 The journal keeps a copy of each version, and the copy counts. Checkouts can have different files.
 
 ```sh
@@ -156,7 +155,6 @@ There is no other way to declare a kind. `check` also names those that the journ
   A claim or a renewal that holds nothing any more then has an empty list. So look at `work` or `events` before you go on.
 - A repeat needs the same ID and the same changes. Somebody else can send it, from a newer program and with another time or actor in its events.
   Whoever repeats a step reads again first, so what it expects or checks can differ too.
-  For a request saved by an early format 2 writer, send the original head and checks unchanged. Those writers included both in the request identity.
 - A request that changed nothing leaves no entry, so a repeat is decided anew. A claim can then find work.
 - A refused request records nothing. A message says what is wrong and where, but not what a caller passed by mistake, since that could be anything.
 - A worker whose time ran out cannot finish the work without a new claim. The CLI checks the time after waiting for the lock and loading the journal.
@@ -177,12 +175,11 @@ The journal is in `$XDG_STATE_HOME/itl/repositories/ID`, or the same path under 
 
 Nobody is told of an entry before it is synced. If a writer was killed before its sync, or the sync failed, whoever comes next writes the entry again and syncs it. Linux reports a failed sync only once, and then takes the data for saved.
 Folders that a killed `init` or `restore` left are synced in the same way.
-If the log does not confirm the last entry, even a read needs write access to save it. Restore write access and retry. A confirmed journal stays readable with read-only access to its events.
+So while the last entries may not be saved, somebody who may only read gets an error. It is gone once anybody with write access has asked something. All else can be read without write access.
 Damage to `journal/` is never repaired, and `itl` stops instead of leaving out what it cannot read. Restore a backup, which starts paused.
 `itl work init` finds the journal again if the ID gets lost. If a new repository took the place of the one that had it, a person or an agent has to say whether it goes on with the same journal.
+It also asks after a move if the file system did not say when the Git folder was made. `init --separate` changes nothing if it cannot tell whose the present journal is, or if several belong to this repository.
 With another state folder, as in a sandbox, `itl` says which one it looked in. Never start an empty journal there, since every checkout would then lose the real one.
-If the repository moved and an older journal has no creation time for its Git folder, `init` can ask you to confirm the move with `init --take-over`.
-For a copy, `init --separate` leaves the current ID alone if it cannot read the owner or if several journals match the copy.
 The ID is not secret. Events can be, so keep the journal and its backups private.
 
 ## Change it
@@ -215,7 +212,7 @@ python3 engine/work/ledger_load.py engine/target/release/itl .git/itl-writer-v1/
 ```
 
 The fifth takes ten to fifteen minutes, and without the two options some seconds. Run it after a change to what is written or synced.
-With `--fails`, the recorder fails each regular file sync in turn. The tool checks that it observed each failure before counting it. Directory syncs are outside this test.
+`--fails` lets each sync of a file fail in turn, but none of a folder.
 Run the last in the main checkout. It loads a copy of the real ledger and compares the events, commands, deliveries, selections and consumer progress.
 Landings go in with the kinds of [their area](../../.itl/events/landings.toml), and the ledger's own records are made from them again.
 For lookups by run, commit or command it checks the first 60 distinct values and the 60 most frequent, counting each value once. It reports counts without printing event content.
@@ -225,7 +222,7 @@ For lookups by run, commit or command it checks the first 60 distinct values and
 - Nothing is ever deleted.
 - One machine and one user. The folder must support file locks, atomic renames and syncs.
 - Killed processes are tested. A power cut is only simulated, with a command killed after each of its changes, or each regular file sync failing once, and any part of what was not synced gone.
-  An earlier run checked 74,000 simulated disks without losing a confirmed entry. Its count included extra trials where a directory sync succeeded. This relies on the disk keeping what it has synced.
+  The last full run killed commands 370 times and let 69 syncs fail. No confirmed entry was missing on any of the 70,984 disks. This relies on the disk keeping what it has synced.
   After a cut, the last write can be cut short or have zeros in place of what was not saved, on ext4 too. `itl` removes such a write, and its request can be sent again. Anything else that does not fit counts as damage, and a backup has to be restored.
 - A request holds at most 8 MiB and 4,096 changes, and makes at most 15 MiB to record.
 - Moving the canonical line and recording that move are still two steps.

@@ -200,11 +200,14 @@ pub struct View {
 
 impl View {
     /// Call with a lock on the folder.
-    fn load(dir: &Path) -> Result<Self> {
-        Self::from_tip(dir, Tip::load(dir)?, false)
+    fn load(dir: &Path) -> Result<Self> { Self::load_after(dir, None) }
+
+    /// The same after this process has saved everything up to a head.
+    fn load_after(dir: &Path, saved: Option<&Head>) -> Result<Self> {
+        Self::from_tip(dir, Tip::load(dir)?, false, saved)
     }
 
-    fn from_tip(dir: &Path, tip: Tip, rebuild: bool) -> Result<Self> {
+    fn from_tip(dir: &Path, tip: Tip, rebuild: bool, saved: Option<&Head>) -> Result<Self> {
         let rows = made(dir);
         if !private(&rows, true)? { return Err(Trouble::Rows("missing rows folder".into())); }
         let tables = tip.tables.iter().map(|listing| Table::open(&rows, listing)).collect::<Result<_>>()?;
@@ -246,15 +249,14 @@ impl View {
             view.absorb(line);
         }
         if view.end < end { return Err(Trouble::Journal("entries that were recorded are missing".into())); }
-        // Writers sync before logging. Even if an earlier row is missing,
-        // an intact last line with this exact head proves the whole prefix
-        // was saved. Otherwise recover every unconfirmed byte before a
-        // reader can see the entry or add its rows to the log.
-        if view.end > end {
+        // Every writer syncs before it adds to the log. So a last line with
+        // this head shows that all of it is saved, even if another line is
+        // damaged. Otherwise the last writer may have been killed before that,
+        // or its sync failed. Nobody may rely on an entry, or hear that it is
+        // recorded, while a power cut can still take it away.
+        if view.end > end && saved != Some(&view.head) {
             let last = log.split_inclusive(|b| *b == b'\n').next_back().and_then(Line::read);
-            if !last.is_some_and(|line| line.end == view.end && line.head == view.head) {
-                part.save(end, view.end)?;
-            }
+            if last.is_none_or(|line| line.head != view.head) { part.save(end, view.end)?; }
         }
         Ok(view)
     }
@@ -485,7 +487,7 @@ impl Shared {
             let lock = self.lock(false).map_err(Fault::Storage)?;
             let view = View::load(&self.dir).map_err(Fault::Storage)?;
             drop(lock);
-            if !view.late.is_empty() { self.catch_up(); }
+            if !view.late.is_empty() { self.catch_up(&view.head); }
             Ok(ask(&Draft::new(&view), &view)?)
         })
     }
@@ -493,9 +495,9 @@ impl Shared {
     /// Leave the rows that a question had to make for the next one. Otherwise
     /// each would save the same entries again, if this version of itl only
     /// reads and another one writes. Never wait for this.
-    fn catch_up(&self) {
+    fn catch_up(&self, saved: &Head) {
         let Ok(_lock) = directory_lock(&self.dir, true, Duration::ZERO) else { return };
-        let _ = View::load(&self.dir).and_then(|mut view| view.log());
+        let _ = View::load_after(&self.dir, Some(saved)).and_then(|mut view| view.log());
     }
 
     /// Carry out a request at a supplied time, for tests and imports.
@@ -576,7 +578,7 @@ impl Shared {
         let table = table::write(&rows, format!("{}.table", fresh()?), present(&draft).map(Ok))?;
         let staged = table.as_ref().map(|table| rows.join(&table.name));
         let tip = Tip { segments, head, tables: table.into_iter().collect(), next: None };
-        let mut view = View::from_tip(&self.dir, tip, true).inspect_err(|_| {
+        let mut view = View::from_tip(&self.dir, tip, true, None).inspect_err(|_| {
             if let Some(path) = staged { let _ = fs::remove_file(path); }
         })?;
         match fs::remove_file(rows.join(view.tip.log())) {

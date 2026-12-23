@@ -64,37 +64,17 @@ macro_rules! refused { ($answer:expr, $reason:ident) => {
     assert!(matches!($answer, Err(Fault::Refused(Reason::$reason, _))), "expected {}", stringify!($reason))
 } }
 
+/// Another version of itl may write the same types in another form.
 #[test]
-fn earlier_format_two_requests_and_choices_still_match() {
-    // This writer included the head and every check in the request, and
-    // kept an empty place in the journal for each successful check.
-    let text = r#"{"id":"older","expect":"base","changes":[{"check":{"item":"i","generation":0}},{"pause":{}}]}"#;
-    let mut prior = entry("older", 0, json!([null, {"paused":{"generation":1}}]));
-    prior.asked = itl_engine::journal::sha256_hex(text.as_bytes())[..32].to_owned();
+fn a_declaration_in_another_form_is_the_same() {
     let mut draft = Draft::new(Memory);
-    draft.enter(0, &prior).unwrap();
-    draft.keep(0, Rc::new(prior));
-    let ask = |text: &str| {
-        let mut request: Request = serde_json::from_str(text).unwrap();
-        request.by = Some(serde_json::from_value(SOMEBODY()).unwrap());
-        draft.decide(&request, "later", 1)
-    };
-    let again = ask(text).unwrap();
-    assert!(again.entry.is_none() && again.repeated == Some(0));
-    assert_eq!(serde_json::to_value(again.replies).unwrap(), json!([
-        {"changed":false}, {"changed":true,"paused":true,"generation":1}
-    ]));
-    assert!(matches!(ask(&text.replace("pause", "activate")), Err(Failed { fault: Fault::Conflict(_), .. })));
-
-    let old = entry("choices", 1, json!([
-        {"declared":{"kind":"Status","version":1,"role":"input","facts":{"status":["y","n"]}}}
-    ]));
-    draft.enter(1, &old).unwrap();
-    draft.keep(1, Rc::new(old));
-    let mut j = Journal(draft, 2);
-    let choices = |words| json!([declare("Status", 1, "input", json!({"facts":{"status":words}}))]);
-    assert_eq!(j.send("same", 1, choices(json!(["n","y"]))).unwrap()["changed"], false);
-    assert!(matches!(j.send("other", 1, choices(json!(["n","x"]))), Err(Fault::Conflict(_))));
+    let old = entry("choices", 0, json!([{"declared": {"kind": "Status", "version": 1, "role": "input", "facts": {"status": ["y", "n"]}}}]));
+    draft.enter(0, &old).unwrap();
+    draft.keep(0, Rc::new(old));
+    let mut j = Journal(draft, 1);
+    let choices = |words| json!([declare("Status", 1, "input", json!({"facts": {"status": words}}))]);
+    assert_eq!(j.send("same", 1, choices(json!(["n", "y"]))).unwrap()["changed"], false);
+    assert!(matches!(j.send("other", 1, choices(json!(["n", "x"]))), Err(Fault::Conflict(_))));
 }
 
 #[test]

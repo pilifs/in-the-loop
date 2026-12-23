@@ -237,15 +237,13 @@ impl<S: Rows> Draft<S> {
         let now = settled(self.meta()?.at, now);
         let at = |i| move |fault| Failed { change: Some(i), fault };
         if let Some(past) = self.find::<Asked>(&keys::asked(&request.id))? {
-            let earlier = past.digest != asked;
-            if earlier && past.digest != request.earlier_digest() {
+            if past.digest != asked {
                 return Err(Fault::Conflict(format!("request {} already asked for something else", request.id)).into());
             }
             let entry = self.entry(past.entry).map_err(Fault::Storage)?;
             let mut changes = entry.changes.iter();
             let replies = request.changes.iter().enumerate().map(|(i, ask)| {
-                // Earlier writers stored a placeholder for each check.
-                let change = if !earlier && matches!(ask, Ask::Check(_)) { None } else { changes.next().and_then(Option::as_ref) };
+                let change = if let Ask::Check(_) = ask { None } else { changes.next().and_then(Option::as_ref) };
                 self.reply(ask, change, &request.id, now).map_err(at(i))
             }).collect::<Result<_, _>>()?;
             return Ok(Decision { entry: None, replies, repeated: Some(past.entry) });

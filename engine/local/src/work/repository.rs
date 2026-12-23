@@ -72,7 +72,7 @@ impl Home {
 
     fn read(dir: &Path) -> Result<Self> {
         text(&dir.join("home"))?.and_then(|text| serde_json::from_str(&text).ok())
-            .ok_or_else(|| setup(format!("cannot read whose journal {} is", dir.display())))
+            .ok_or_else(|| setup(format!("cannot read whose journal {} is. If it is this repository's, run `itl work init --take-over`", dir.display())))
     }
 
     /// Whether both have the same path, and whether both are the same folder.
@@ -252,13 +252,17 @@ impl Shared {
                 if Home::read(&dir)?.belongs_to(&site.git)? { return own(&dir); }
                 // It had one before, but the other repository was copied over it again.
                 let named = site.named()?;
-                let mut matching = named.iter().filter(|(.., same)| *same);
-                if let Some((id, ..)) = matching.next() {
-                    if matching.next().is_some() {
-                        return Err(setup("several journals belong to this copy. Choose the right one before changing its ID"));
+                match named.iter().filter(|(.., same)| *same).map(|(id, ..)| id).collect::<Vec<_>>().as_slice() {
+                    [] => {}
+                    [id] => {
+                        site.point(id, true)?;
+                        return Ok((Self::find(start)?, false));
                     }
-                    site.point(id, true)?;
-                    return Ok((Self::find(start)?, false));
+                    ids => return Err(setup(format!(
+                        "several journals belong to this repository, {}. Write the ID of the right one, the name of its folder, to {}",
+                        ids.iter().map(|id| site.journals.join(id).display().to_string()).collect::<Vec<_>>().join(" and "),
+                        site.pointer().display(),
+                    ))),
                 }
             }
             // The ID can get lost, or a restore can stop just before it writes it.
