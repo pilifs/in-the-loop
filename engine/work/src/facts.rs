@@ -270,6 +270,20 @@ impl Kind {
         Ok(())
     }
 
+    /// Whether an event can have this value of a key, or none if it has no such key.
+    pub(crate) fn finds(&self, key: &str, value: &str) -> Option<Result<(), String>> {
+        let fact = self.keys.get(key)?;
+        let kind = self.facts.get(fact).or_else(|| self.optional.get(fact)).map(|kind| Type::read(&kind.value(), 1));
+        // A type that this itl does not know could have any value.
+        let Some(Ok(kind)) = kind else { return Some(Ok(())) };
+        let good = match kind {
+            // The one way to write a number.
+            Type::Number => value.parse::<i64>().is_ok_and(|number| number.to_string() == value).then_some(()).ok_or("a whole number".to_owned()),
+            kind => kind.check(&Value::String(value.to_owned()), "", &mut Vec::new()).map_err(|why| why.trim_start_matches(" is not ").to_owned()),
+        };
+        Some(good.map_err(|what| format!("{key} of {} is {what}, and nothing else can be found", self.kind)))
+    }
+
     /// The names to find an event by, with the values that its facts have.
     pub(crate) fn found_by(&self, data: &Json) -> Result<Vec<(&str, String)>, String> {
         if self.keys.is_empty() { return Ok(vec![]); }

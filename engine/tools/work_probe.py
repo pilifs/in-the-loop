@@ -28,9 +28,15 @@ import time
 import uuid
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
-from itl_work import Refused, Unrecorded, Work, check, claim, declare, record, service, settle  # noqa: E402
+from itl_work import Refused, Unrecorded, Work, check, claim, record, service, settle  # noqa: E402
 
 ME = service("probe")
+KINDS = """
+schema = "itl-events/v1"
+Piece = { version = 1, role = "input" }
+Made = { version = 1, role = "input" }
+Decided = { version = 1, role = "decision" }
+"""
 
 
 def repository(base, name="repository"):
@@ -40,6 +46,16 @@ def repository(base, name="repository"):
 
 def itl(program, where, *args):
     return json.loads(subprocess.run([program, "work", *args], cwd=where, capture_output=True, check=True).stdout)
+
+
+def start(program, base):
+    """A repository whose journal knows the kinds above."""
+    root = repository(base)
+    itl(program, root, "init")
+    (root / ".itl/events").mkdir(parents=True)
+    (root / ".itl/events/probe.toml").write_text(KINDS)
+    subprocess.run([program, "work", "kinds", "update", "--by", "service:probe"], cwd=root, capture_output=True, check=True)
+    return root
 
 
 class Killer:
@@ -75,11 +91,9 @@ class Killer:
 
 
 def race(program, base, workers, pieces, share):
-    root = repository(base)
-    itl(program, root, "init")
+    root = start(program, base)
     plain = Work(root, program=program, by=ME)
     names = [f"piece-{n}" for n in range(pieces)]
-    plain.apply(declare("Piece", 1, "input"))
     for start in range(0, pieces, 500):
         plain.apply(*(record(name, "Piece", 1, "race", actor=ME, inputs=[], consumers=["worker"]) for name in names[start:start + 500]))
     begin = time.perf_counter()
@@ -117,10 +131,9 @@ def race(program, base, workers, pieces, share):
 
 
 def decide(program, base, writers, seconds):
-    root = repository(base)
-    itl(program, root, "init")
+    root = start(program, base)
     plain, found = Work(root, program=program, by=ME), {}
-    plain.apply(declare("Made", 1, "input"), declare("Decided", 1, "decision"), record("seed", "Made", 1, "seed", actor=ME, inputs=[]))
+    plain.apply(record("seed", "Made", 1, "seed", actor=ME, inputs=[]))
     for how in ("expect", "check"):
         end, wrote, tries, took = time.monotonic() + seconds, [0] * writers, [], []
 

@@ -120,13 +120,13 @@ pub(super) fn run(command: Option<&str>, by: impl FnOnce() -> Result<Actor>) -> 
     if !matches!(command, "check" | "update") { return usage("kinds takes check, update or nothing"); }
     let (root, _) = checkout(&env::current_dir()?)?;
     let (files, journal) = (declared(&root)?, journal()?);
-    let (mut news, mut changed) = (Vec::new(), Vec::new());
+    let (mut news, mut changed, mut lacks) = (Vec::new(), Vec::new(), false);
     for (kind, (file, ask)) in &files {
         let version = ask.version;
         match compare(ask, &journal) {
             Compared::Same => {}
-            Compared::New => news.push((ask, format!("{file}: {kind} {version} is new"))),
-            Compared::Reworded => news.push((ask, format!("{file}: {kind} {version} is described in other words"))),
+            Compared::New => { lacks = true; news.push((ask, format!("{file}: {kind} {version} is new"))); }
+            Compared::Reworded => news.push((ask, format!("{file}: {kind} {version} is described in other words in the journal"))),
             Compared::Changed { free } => changed.push(format!(
                 "{file}: {kind} {version} is in the journal with other facts. A version never changes, so make this one version {free}")),
         }
@@ -138,8 +138,12 @@ pub(super) fn run(command: Option<&str>, by: impl FnOnce() -> Result<Actor>) -> 
     }
     for (_, line) in &news { println!("{line}"); }
     if command == "check" {
-        if !news.is_empty() { return fail(1, "the journal lacks this. Once the change has landed, run `itl work kinds update`"); }
-        println!("The journal has the same {}.", count(files.len(), "kind"));
+        // Another checkout may declare them. Or somebody copied a file that never landed.
+        let others: Vec<_> = journal.iter().filter(|known| !files.contains_key(&known.kind)).map(|known| format!("{} {}", known.kind, known.version)).collect();
+        if !others.is_empty() { println!("No file here declares {}, which the journal has.", others.join(", ")); }
+        if lacks { return fail(1, "the journal lacks this. Once the change has landed, run `itl work kinds update`"); }
+        if !news.is_empty() { return fail(1, "only words differ. If those here are the newer ones, run `itl work kinds update` once they have landed"); }
+        println!("The journal has the {} that the files here declare.", count(files.len(), "kind"));
         // An older checkout goes on with the version that it knows.
         for known in &journal {
             if files.get(&known.kind).is_some_and(|(_, ask)| ask.version < known.version) {

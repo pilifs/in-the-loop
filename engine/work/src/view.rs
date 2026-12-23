@@ -1,6 +1,8 @@
 //! Questions about the present. All read the same rows the rules do.
 use crate::{
+    facts::BUILT_IN,
     model::{Actor, Call, Event, Kind, Plain},
+    request::name,
     rows::{keys, Command, Declared, Delivery, Draft, Known, Latest, Meta, Named, Row, Rows, Selection, State, Tally},
     rules::{Fault, Reason},
     Json,
@@ -304,16 +306,23 @@ impl<S: Rows> Draft<S> {
         Ok(kinds)
     }
 
-    /// Nothing is ever found by a misspelled name. Say so, before somebody takes that for an answer.
-    fn findable(&self, name: &str, value: &str) -> Checked<(), S> {
-        let known = match name {
-            "item" | "input" | "actor" => true,
-            "kind" => { let versions = keys::versions(value); self.after(&versions, &versions)?.is_some() }
-            _ => self.kinds()?.iter().any(|kind| kind.keys.contains_key(name)),
-        };
-        if known { return Ok(()); }
-        let what = if name == "kind" { format!("a kind {value}") } else { format!("a key {name}") };
-        Err(Fault::Refused(Reason::Undeclared, format!("nobody declared {what} in this journal")))
+    /// Nothing is ever found by a misspelled name, or by a value that no event
+    /// can have. Say so, before somebody takes that for an answer.
+    fn findable(&self, keys: &BTreeMap<String, String>) -> Checked<(), S> {
+        for (key, value) in keys {
+            name("a key", key).and_then(|()| name("the value of a key", value)).map_err(Fault::Invalid)?;
+        }
+        if keys.keys().all(|key| BUILT_IN.contains(&key.as_str()) && key != "kind") { return Ok(()); }
+        let undeclared = |what: String| Err(Fault::Refused(Reason::Undeclared, format!("nobody declared {what} in this journal")));
+        let (mut kinds, only) = (self.kinds()?, keys.get("kind"));
+        kinds.retain(|kind| only.is_none_or(|only| kind.kind == *only));
+        if let (Some(only), []) = (only, kinds.as_slice()) { return undeclared(format!("a kind {only}")); }
+        for (key, value) in keys.iter().filter(|(key, _)| !BUILT_IN.contains(&key.as_str())) {
+            let found: Vec<_> = kinds.iter().filter_map(|kind| kind.finds(key, value)).collect();
+            if found.is_empty() { return undeclared(only.map_or(format!("a key {key}"), |only| format!("a key {key} for {only}"))); }
+            if !found.iter().any(Result::is_ok) { found.into_iter().next().unwrap_or(Ok(())).map_err(Fault::Invalid)?; }
+        }
+        Ok(())
     }
 
     pub fn list(&self, filter: &Filter) -> Checked<Vec<Shown>, S> {
@@ -333,7 +342,11 @@ impl<S: Rows> Draft<S> {
     /// Visit the events that a filter's keys and consumer find, for as long as `visit` wants more.
     /// It reads only rows, so it also finds an event of the request being decided.
     pub(crate) fn scan(&self, filter: &Filter, mut visit: impl FnMut(&str) -> Checked<bool, S>) -> Checked<(), S> {
-        filter.keys.iter().try_for_each(|(name, value)| self.findable(name, value))?;
+        self.findable(&filter.keys)?;
+        let last = self.count()?;
+        if filter.after > last {
+            return Err(Fault::Refused(Reason::Unknown, format!("no event has the number {}, and the last one has {last}", filter.after)));
+        }
         // Walk the narrowest index that applies and test the rest by lookup.
         let mut keys = filter.keys.iter();
         let open = filter.open || (!filter.state.is_empty() && !filter.state.contains(&State::Done));

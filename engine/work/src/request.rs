@@ -240,7 +240,7 @@ pub struct Settle {
 #[serde(deny_unknown_fields)]
 pub struct Release { pub consumer: String, pub event: String, pub claim: String }
 
-/// Make retried, blocked or waiting work due now.
+/// Make work due now that is waiting, blocked or to be tried later.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Retry {
@@ -359,7 +359,10 @@ impl Ask {
                 name("claim", &a.claim)?;
                 a.events.iter().try_for_each(|event| name("event", event))
             }
-            Ask::Settle(a) => held(&a.consumer, &a.event, &a.claim).and_then(|()| wait("after", a.after)).and_then(|()| note(&a.note)),
+            Ask::Settle(a) => {
+                if a.after > 0.0 && a.outcome != Outcome::Retry { return Err("after is when to retry, so it needs the outcome retry".into()); }
+                held(&a.consumer, &a.event, &a.claim).and_then(|()| wait("after", a.after)).and_then(|()| note(&a.note))
+            }
             Ask::Release(a) => held(&a.consumer, &a.event, &a.claim),
             Ask::Retry(a) => name("consumer", &a.consumer).and_then(|()| name("event", &a.event)).and_then(|()| note(&a.note)),
             Ask::Cover(a) => name("consumer", &a.consumer).and_then(|()| name("event", &a.event)).and_then(|()| note(&a.note)),

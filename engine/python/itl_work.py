@@ -77,14 +77,9 @@ def utc(moment):
     return f"{moment:%Y-%m-%dT%H:%M:%S}.{moment.microsecond // 1000:03}Z"
 
 
-def declare(kind, version, role, *, says=None, facts=None, optional=None, keys=None, latest=None):
-    """Say what events of a kind may hold. For kinds of a repository, `itl work kinds update` does it from files."""
-    return _change("declare", dict(kind=kind, version=version, role=role),
-                   says=says, facts=facts, optional=optional, keys=keys, latest=latest)
-
-
 def record(id, kind, version, item, data=None, *, actor, inputs, occurred=None, generation=None, consumers=None):
-    """Save an event and hand it to its consumers. Name one as {"name": N, "after": SECONDS} to delay it.
+    """Save an event and hand it to its consumers. Name one as {"name": N, "after": SECONDS} to delay it. Files in
+    .itl/events say which kinds there are, and `itl work kinds update` copies them into the journal.
 
     `inputs` are the IDs of the events it is based on, or [] for one from outside. Leave out `occurred` if the
     source does not say when it happened."""
@@ -116,8 +111,8 @@ def renew(consumer, claim, seconds, events=None):
 
 
 def settle(consumer, event, claim, outcome, note=None, *, after=None):
-    """Leave claimed work as done, retry, blocked or waiting. `note` is the event that says more, and the next
-    worker gets it as `previous`."""
+    """Leave claimed work as done, retry, blocked or waiting. `after` is when to retry, in seconds. `note` is the event
+    that says more, and the next worker gets it as `previous`."""
     return _change("settle", dict(consumer=consumer, event=event, claim=claim, outcome=outcome), note=note, after=after)
 
 
@@ -127,7 +122,7 @@ def release(consumer, event, claim):
 
 
 def retry(consumer, event, *, note=None, leased=None):
-    """Make unfinished work due now."""
+    """Make unfinished work due now, unless somebody holds it. `leased` takes it from its worker."""
     return _change("retry", dict(consumer=consumer, event=event), note=note, leased=leased)
 
 
@@ -272,7 +267,7 @@ class Work:
     def show(self, event):
         """An event with its answer and consumers, or None."""
         try:
-            return self._call("show", event)
+            return self._call("show", "--", event)
         except Refused as error:
             if error.reason != "unknown":
                 raise

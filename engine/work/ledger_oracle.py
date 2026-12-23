@@ -129,9 +129,17 @@ class Case:
         if not former or self.ledger.command(name):
             return self.issue()
         payload, consumers = {"run": "a", "n": self.some(*VALUES)}, self.consumers()
-        act = self.issuing(name, former["kind"], item, payload, consumers, expected=old["generation"], supersede=former["id"])
+        issue = self.issuing(name, former["kind"], item, payload, consumers, expected=old["generation"], supersede=former["id"])
         cancelled, answer = remark({"state": "cancelled", "run": former["payload"]["run"], "supersededBy": name})
-        superseded, note = remark({"state": "superseded", "successor": name})
+        covered = {"state": "superseded", "successor": name}
+        superseded, note = remark(covered)
+
+        def act():
+            answer = issue()
+            self.free(former["id"], "launch")
+            self.ledger.cover_command(former["id"], "launch", covered)
+            return answer
+
         return [cancelled, superseded,
                 {"answer": {"command": former["id"], "state": "cancelled", "answer": answer, "from": ["recorded", "preparing"]}},
                 {"cover": {"consumer": "launch", "event": former["id"], "note": note}},
@@ -198,7 +206,8 @@ class Case:
     def settle(self):
         if not (lease := self.lease()):
             return self.claim()
-        outcome, after = self.some("done", "done", "retry", "retry", "blocked", "waiting"), self.some(0, 0.125, 2)
+        outcome = self.some("done", "done", "retry", "retry", "blocked", "waiting")
+        after = self.some(0, 0.125, 2) if outcome == "retry" else 0  # The ledger ignores it otherwise, and itl refuses it.
         detail = {"n": self.some(1, 1.0, "é"), "consecutiveFailures": self.random.randrange(3)}
 
         def act():
@@ -231,6 +240,13 @@ class Case:
             return self.leases[-1]["name"], self.leases[-1]["consumer"]
         return self.some("event-9", *self.docs, *self.commands), self.some(*CONSUMERS)
 
+    def free(self, name, consumer):
+        """A wanted difference. Nobody holds work whose lease ran out, and a retry makes work due that was put off.
+        The ledger leaves both as they are, so work that is covered already gets done once more."""
+        self.ledger.db.execute(
+            "UPDATE deliveries SET state='retry' WHERE event=? AND consumer=? AND (state='leased' AND expiry<=? OR state='pending' AND due>?)",
+            (self.commands.get(name, name), consumer, self.now, self.now))
+
     def retry(self):
         name, consumer = self.target()
         if not self.alone and consumer == "public-transfer":
@@ -243,6 +259,7 @@ class Case:
             said = [change]
 
         def act():
+            self.free(name, consumer)
             retried = self.ledger.retry(self.commands.get(name, name), consumer, include_leased=leased)
             if retried:
                 self.holder.pop((name, consumer), None)
@@ -254,8 +271,12 @@ class Case:
         name, consumer = self.target()
         detail = {"receipt": self.some(*VALUES)}
         said, note = remark(detail)
-        return ([said, {"cover": {"consumer": consumer, "event": name, "note": note}}],
-                lambda: {"changed": self.ledger.cover(self.commands.get(name, name), consumer, detail)})
+
+        def act():
+            self.free(name, consumer)
+            return {"changed": self.ledger.cover(self.commands.get(name, name), consumer, detail)}
+
+        return [said, {"cover": {"consumer": consumer, "event": name, "note": note}}], act
 
     def step(self):
         self.steps += 1

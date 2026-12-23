@@ -66,7 +66,8 @@ work.apply(check(item="run/7", generation=run["generation"]), record("d-1", "Run
 ```
 
 A check records nothing and leaves everybody else free to go on. Put it before the changes that rely on it, since each change sees the ones before it.
-A key or a kind that nobody declared is refused with `undeclared`, because such a check would always hold.
+What no event could ever match is refused, since such a check would always hold: a key that nobody declared for that kind, a value that its type does not allow, such as a short commit ID, or a number that no event has yet.
+The same goes for lists, where it would look like an answer.
 
 For a decision that rests on everything, pass `head` as `expect`. Any other write then stops it.
 While three programs wrote without a break, such a decision never got through in ten seconds. With a check it did at the first try.
@@ -114,7 +115,7 @@ keys = { run = "run" }
 | `says` | One sentence for a reader. It can be reworded |
 | `facts`, `optional` | The facts an event must have, and those it may have, each with its type |
 | `keys` | Names for lookups, and the fact each one is. `--key run=run-7` finds the event above |
-| `latest = true` | The newest event of this kind is the state of its item, as in `itl work show --item` |
+| `latest = true` | An event of this kind becomes the latest of its item, as in `itl work show --item`, unless an earlier one has a higher `generation`. All such kinds count together |
 
 | Type | A value |
 |---|---|
@@ -139,7 +140,8 @@ itl work kinds check     # Compare this checkout's files with the journal. Exits
 itl work kinds update    # Copy what is new into the journal
 ```
 
-Run `update` once a change has landed. A version in the journal never changes. For other facts, raise `version`, and older events keep theirs.
+Run `update` once a change has landed, and only there, since an older checkout would put older words back. A version in the journal never changes. For other facts, raise `version`, and older events keep theirs.
+There is no other way to declare a kind. `check` also names those that the journal has and no file here does.
 
 ## What a caller can rely on
 
@@ -152,8 +154,9 @@ Run `update` once a change has landed. A version in the journal never changes. F
 - A repeat needs the same ID and the same changes. Somebody else can send it, from a newer program and with another time or actor in its events.
   Whoever repeats a step reads again first, so what it expects or checks can differ too.
 - A request that changed nothing leaves no entry, so a repeat is decided anew. A claim can then find work.
-- A refused request records nothing.
+- A refused request records nothing. A message says what is wrong and where, but not what a caller passed by mistake, since that could be anything.
 - A worker whose time ran out cannot finish the work without a new claim. The CLI checks the time after waiting for the lock and loading the journal.
+  Anybody can then claim the work, `cover` it or make it due with `retry`. It is still shown as `leased` until somebody does, and `until` says how long the lease ran.
 - Work claimed before a pause can be given back or retried, but not finished as done.
 - A clock that steps back by up to five minutes is held. One further behind is believed.
 
@@ -188,7 +191,7 @@ cargo test --manifest-path engine/Cargo.toml --locked -p itl-work -p itl-local
 cargo test --manifest-path engine/Cargo.toml --locked -p itl --test work
 ```
 
-The first compares random requests with the [writer's ledger](ledger_oracle.py) and stops the store at every write.
+The first compares random requests with the [writer's ledger](ledger_oracle.py) and stops the store at every write. The one wanted difference is work whose lease ran out, which the ledger leaves to its last worker.
 Set `LEDGER_CASES` for more of them. Four longer checks run on their own with a release build.
 
 ```sh

@@ -116,9 +116,11 @@ fn mine(row: &Delivery, claim: &str) -> bool { row.state == State::Leased && row
 
 fn held(row: &Delivery, claim: &str, now: u64) -> bool { mine(row, claim) && row.until > now }
 
-fn coverable(row: &Delivery) -> bool { !matches!(row.state, State::Leased | State::Done) }
+/// Nobody works on it.
+fn coverable(row: &Delivery, now: u64) -> bool { row.state != State::Done && !(row.state == State::Leased && row.until > now) }
 
-fn requeueable(row: &Delivery) -> bool { !matches!(row.state, State::Pending | State::Done) }
+/// It is not done, and nobody could take it already.
+fn requeueable(row: &Delivery, now: u64) -> bool { row.state != State::Done && !(row.state == State::Pending && row.due <= now) }
 
 impl From<Outcome> for State {
     fn from(outcome: Outcome) -> Self {
@@ -299,14 +301,14 @@ impl<S: Rows> Draft<S> {
             }
             Ask::Retry(ask) => {
                 let row = self.delivery(&ask.event, &ask.consumer)?;
-                let allowed = row.is_some_and(|row| requeueable(&row) && (ask.leased || row.state != State::Leased));
+                let allowed = row.is_some_and(|row| requeueable(&row, now) && (ask.leased || coverable(&row, now)));
                 if allowed { self.exists(ask.note.as_deref())?; }
                 Ok(allowed.then(|| Change::Requeued {
                     consumer: ask.consumer.clone(), event: ask.event.clone(), note: ask.note.clone(),
                 }))
             }
             Ask::Cover(ask) => {
-                let allowed = self.delivery(&ask.event, &ask.consumer)?.is_some_and(|row| coverable(&row));
+                let allowed = self.delivery(&ask.event, &ask.consumer)?.is_some_and(|row| coverable(&row, now));
                 if allowed { self.exists(ask.note.as_deref())?; }
                 Ok(allowed.then(|| Change::Covered {
                     consumer: ask.consumer.clone(), event: ask.event.clone(), note: ask.note.clone(),
@@ -420,6 +422,11 @@ impl<S: Rows> Draft<S> {
 
     fn claim(&self, ask: &ask::Claim, now: u64) -> Checked<Option<Change>, S> {
         if self.meta()?.paused { return Err(Fault::Refused(Reason::Paused, "no new work until activated".into())); }
+        if let Some(key) = ask.group.as_ref().filter(|key| !matches!(key.as_str(), "kind" | "item")) {
+            if !self.kinds()?.iter().any(|kind| kind.keys.contains_key(key)) {
+                return Err(Fault::Refused(Reason::Undeclared, format!("work is grouped by kind, by item or by a declared key, and nobody declared {key}")));
+            }
+        }
         let ready = |id: &str| -> Checked<bool, S> {
             Ok(self.delivery(id, &ask.consumer)?.is_some_and(|row| claimable(&row, now)))
         };
@@ -693,13 +700,13 @@ impl<S: Rows> Draft<S> {
             }
             Change::Requeued { consumer, event, note } => {
                 let new = self.number(note)?;
-                self.move_to(event, consumer, requeueable, |row| Delivery {
+                self.move_to(event, consumer, |row| requeueable(row, at), |row| Delivery {
                     state: State::Pending, due: 0, claim: None, note: if new > 0 { new } else { row.note }, ..row
                 })
             }
             Change::Covered { consumer, event, note } => {
                 let note = self.number(note)?;
-                self.move_to(event, consumer, coverable, |row| Delivery { state: State::Done, due: 0, note, ..row })
+                self.move_to(event, consumer, |row| coverable(row, at), |row| Delivery { state: State::Done, due: 0, note, ..row })
             }
             Change::Put { name, generation, .. } => {
                 let row = self.find::<Named>(&keys::named(name))?;

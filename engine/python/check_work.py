@@ -121,6 +121,17 @@ def run(program, base):
         code, _, message = kinds(bad, "check")
         assert code == 3 and says in message, (bad, message)
     assert [(kind["kind"], kind["version"]) for kind in one._call("kinds")["kinds"]] == [("Note", 1), ("Note", 2), ("Run", 1)]
+    # There is no way around the files, and it shows if the journal has something that they do not.
+    raises(Invalid, lambda: one.apply({"declare": {"kind": "Mine", "version": 1, "role": "input"}}), "declare a kind in .itl/events")
+    assert "No file here declares Run 1" in kinds(KINDS.split("[Run]")[0], "check")[1]
+    # What somebody passes by mistake can be anything, so a message only shows where, what belongs there and misspelled options.
+    secret = "The password is hunter2, expected on Monday"
+    wrong = record("x", "Note", 1, "i", secret, actor=me, inputs=[])
+    for change, says in ((wrong, "expected a map"), (record("x", "Note", 1, "i", actor=me, inputs=[secret]), "ASCII characters without spaces"),
+                         (settle("c", "x", "k", secret), "expected one of `done`"), ({secret: {}}, "expected one of"), ({"pause": {secret: 1}}, "no fields"),
+                         ({"claim": {"consumer": "c", "seconds": 1, "limt": 2}}, "unknown field `limt`"), (check(keys={secret: "x"}, after=0), "a key needs")):
+        error = str(raises(Invalid, lambda: one.apply(change), says))
+        assert "hunter2" not in error and "Monday" not in error, error
 
     # Every change, seen from the other checkout. Text and numbers survive as they are.
     data = {"counts": {"~/{b}": 2**63 - 1, "a": -(2**63)}, "run": "a", "text": {"in": "nowhere"}}
@@ -227,6 +238,12 @@ def run(program, base):
     assert itl(base / "copy/two", "init")[0] == 2
     assert itl(base / "copy/two", "init", "--separate")[0] == 0
     assert copy.status()["events"] == 0 and one.status()["head"] == head
+    # An ID can look like an option.
+    (base / "copy/two/.itl/events").mkdir(parents=True, exist_ok=True)
+    (base / "copy/two/.itl/events/test.toml").write_text(KINDS)
+    assert itl(base / "copy/two", "kinds", "update", "--by", "person")[0] == 0
+    copy.apply(record("--odd", "Note", 1, "i", actor=me, inputs=[]))
+    assert copy.show("--odd")["event"]["id"] == "--odd" and copy.show("--none") is None
 
     # Nobody is led away from the journal there is. Its ID can get lost, and somebody can look in another state folder.
     pointer = main / "one/.git/itl/repository"

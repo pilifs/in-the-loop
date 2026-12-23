@@ -12,11 +12,11 @@ const HELP: &str = r#"itl work  ·  events, work and commands shared by every ch
 
   Start
     itl work init                       Create this repository's journal, or find it
-        --take-over                     Use the journal of the repository this one was copied from
-        --separate                      Start an empty journal for this copy instead
+        --take-over                     Use the journal of the repository that this one replaces
+        --separate                      Start an empty journal for a copy of another repository
 
   What events may hold   Files in .itl/events say it. The journal keeps a copy of each version, and the copy counts
-    itl work kinds check                Compare the files with the journal. Exits with 1 if it lacks something
+    itl work kinds check                Compare the files with the journal. Exits with 1 if it lacks something of them
     itl work kinds update               Copy what is new into the journal. Run it once the change has landed
     itl work kinds                      Print the journal's copy
 
@@ -25,15 +25,18 @@ const HELP: &str = r#"itl work  ·  events, work and commands shared by every ch
                                         itl work apply --help lists the changes
     itl work claim CONSUMER --seconds N [--limit N | --event ID | --group KEY]
                                         Take the oldest due work. "work" is empty if there is none. --group also
-                                        takes all due work with the same kind, item or value of KEY
+                                        takes all due work with the same kind, item or value of the declared KEY
     itl work renew CONSUMER [EVENT...] --claim ID --seconds N
-                                        Keep claimed work for longer. All of it if no event is given
+                                        Keep claimed work for longer. All of it if no event is given. "events" is
+                                        what you still hold, which can be nothing if you repeat this later
     itl work settle CONSUMER EVENT --claim ID --outcome done|retry|blocked|waiting [--after SECONDS] [--note EVENT]
-                                        --note names an event that says more. The next worker gets it
+                                        --after is for a retry. --note names an event that says more. The next
+                                        worker gets it
     itl work release CONSUMER EVENT --claim ID
                                         Give back work without counting a try
     itl work retry CONSUMER EVENT [--leased] [--note EVENT]
-                                        Make unfinished work due now. --leased also takes it from its worker
+                                        Make unfinished work due now, unless somebody holds it. --leased takes it
+                                        from its worker
     itl work pause | activate           Stop or allow new claims. Work claimed before a pause cannot finish as done
         --id ID                         Repeat a change after exit 7 with the same ID, and it happens once
         --by service:NAME|person|unknown
@@ -47,9 +50,10 @@ const HELP: &str = r#"itl work  ·  events, work and commands shared by every ch
     itl work list [--consumer NAME [--open | --state STATE,...]] [--kind K] [--item I] [--key NAME=VALUE] [--command-state STATE,...]
                                         Events in recorded order. All conditions must hold. Use one value per key.
                                         --open is what the consumer has not done. --key input=EVENT finds what is based
-                                        on an event, and --key actor=ID what an agent or a service did
+                                        on an event, and --key actor=ID what an agent or a service did. Work stays
+                                        leased until somebody else takes it. "until" says how long the lease runs
         [--newest] [--no-data]          The last one first. Without what the events say
-    itl work list --items [PREFIX]      Items by name, with their selected command and latest event
+    itl work list --items [PREFIX]      Items with a selected command or a latest event, by name
         [--after SEQ_OR_ITEM] [--limit N]
                                         Continue from "after" in the last page. 50 at a time without --limit
     itl work status                     The head, whether work is paused, and how far each consumer is
@@ -71,6 +75,7 @@ const REQUEST: &str = r#"itl work apply  ·  make all changes of one request or 
   {"id", "by": ACTOR, "code": VERSION, "expect": HEAD, "changes": [CHANGE, ...]}
 
   Repeat a request with the same ID after exit 7, and it happens once. "expect" refuses it if anything was recorded since.
+  A kind of event is declared in a file, not here. See itl work kinds in itl work --help.
   Only "id" and "changes" are needed if itl knows the agent that runs the command.
 
   Changes
@@ -80,10 +85,10 @@ const REQUEST: &str = r#"itl work apply  ·  make all changes of one request or 
     {"answer": {"command", "state", "answer": EVENT, "from": [STATE, ...]}}     The state "completed" is final
     {"claim": {"consumer", "seconds", "limit", "event", "group"}}        The request's ID names the claim
     {"renew": {"consumer", "events": [], "claim", "seconds"}}            {"release": {"consumer", "event", "claim"}}
-    {"settle": {"consumer", "event", "claim", "outcome", "after", "note": EVENT}}
+    {"settle": {"consumer", "event", "claim", "outcome", "after", "note": EVENT}}      "after" only with the outcome retry
     {"retry": {"consumer", "event", "leased", "note": EVENT}}            {"cover": {"consumer", "event", "note": EVENT}}
     {"put": {"name", "value", "expect": GENERATION}}                     A value is null, a flag, a whole number or a name
-    {"declare": {"kind", "version", "role", "says", "facts", "optional", "keys", "latest"}}      {"pause": {}}  {"activate": {}}
+    {"pause": {}}  {"activate": {}}
 
   Checks   Refuse the request if one thing has moved since you read it. Put them before the changes that rely on them.
     {"check": {"item", "generation"}}                                    Another command was selected
@@ -133,6 +138,21 @@ impl std::error::Error for Failure {}
 
 fn fail<T>(code: i32, text: impl Into<String>) -> Result<T> { Err(Failure { code, text: text.into() }.into()) }
 
+/// Why JSON cannot be read as a request, without what was there instead. That
+/// can be anything, and this message may be kept in a log.
+fn unreadable(e: &serde_json::Error) -> Failure {
+    let text = e.to_string();
+    let quoted = |found: &str| ["unknown field `", "unknown variant `"].iter().find_map(|what| found.strip_prefix(what)?.strip_suffix('`'))
+        .is_some_and(|name| name.len() <= 20 && name.bytes().all(|b| b.is_ascii_alphabetic()));
+    // What belongs there comes last, whatever was found.
+    let text = match [", expected ", ", there are no "].iter().filter_map(|part| text.rfind(part)).max() {
+        // A misspelled word is worth showing.
+        Some(at) if !quoted(&text[..at]) => text[at + 2..].to_owned(),
+        _ => text,
+    };
+    Failure { code: 3, text }
+}
+
 fn usage<T>(text: impl std::fmt::Display) -> Result<T> { fail(2, format!("{text}. See itl work --help")) }
 
 fn trouble(trouble: Trouble) -> Failure {
@@ -162,6 +182,8 @@ impl<'a> Args<'a> {
         let (mut words, mut options) = (vec![], vec![]);
         let mut args = args.iter();
         while let Some(&arg) = args.next() {
+            // What follows is no option, whatever it looks like.
+            if arg == "--" { words.extend(args); break; }
             if !arg.starts_with("--") { words.push(arg); continue; }
             let value = if switches.contains(&arg) { "" }
                 else if !valued.contains(&arg) { return usage(format!("unexpected {arg}")); }
@@ -276,7 +298,7 @@ fn change(name: &str, args: &Args, body: Value) -> Result<()> {
     change.insert(name.into(), body);
     match serde_json::from_value(json!({"id": id, "by": by(args.get("--by"))?, "changes": [change]})) {
         Ok(request) => apply(request),
-        Err(e) => fail(3, e.to_string()),
+        Err(e) => Err(unreadable(&e).into()),
     }
 }
 
@@ -355,7 +377,7 @@ fn stdin<T: serde::de::DeserializeOwned>() -> Result<T> {
     let mut bytes = Vec::new();
     io::stdin().take(MAX + 1).read_to_end(&mut bytes)?;
     if bytes.len() as u64 > MAX { return fail(3, "a request holds at most 8 MiB"); }
-    let request = serde_json::from_slice(&bytes).map_err(|e| Failure { code: 3, text: e.to_string() })?;
+    let request = serde_json::from_slice(&bytes).map_err(|e| unreadable(&e))?;
     check_integers(&bytes).map_err(|e| Failure { code: 3, text: e.to_string() })?;
     Ok(request)
 }
@@ -382,6 +404,10 @@ pub fn run(args: &[&str]) -> Result<()> {
         "apply" => {
             if !rest.is_empty() { return usage("apply reads its request from stdin"); }
             let mut request: Request = stdin()?;
+            // The files are reviewed like code, so there is no way around them.
+            if request.changes.iter().any(|ask| matches!(ask, itl_work::Ask::Declare(_))) {
+                return fail(3, "declare a kind in .itl/events, and copy it into the journal with `itl work kinds update`");
+            }
             // A program can leave out who asks if it runs for an agent that itl knows.
             if request.by.is_none() { request.by = found(); }
             apply(request)
