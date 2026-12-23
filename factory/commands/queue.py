@@ -6,7 +6,7 @@ from ..words import cut, home, when
 
 def view() -> dict:
     """The one queue of this machine, which lies in the watcher's checkout."""
-    queue = load("brief_queue")
+    queue = load("factory.briefs.brief_queue")
     try:
         return queue.describe(ROOT if (ROOT / queue.QUEUE).is_file() else queue.watcher_root(ROOT))
     except ValueError as no:

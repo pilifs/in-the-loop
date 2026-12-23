@@ -69,6 +69,7 @@ def show(job, *more):
 - **Say what kind it is.** `ASK` changes nothing and is the default. `CHANGE`, `START` and `PERSON` are the others (`run.py`).
 - **Refuse in words** with `Refused("why", next="job list")`. The next command is named without `python3 factory`, which `run.py` adds.
 - **Load an area only inside the function,** so that `python3 factory --help` stays quick.
+  For code in a package use its full name, as in `areas.load("factory.briefs.brief_queue")`.
 
 ## The areas behind the commands
 

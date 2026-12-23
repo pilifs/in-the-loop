@@ -33,8 +33,8 @@ def commit(revision: str) -> dict | None:
 
 def line() -> dict:
     """The last landing, and the service that does what follows from one."""
-    writer = load("commit_writer").Authority(ROOT)
-    service = load("writer_maintenance").health(writer) if git("rev-parse", "--verify", "--quiet", LINE) else {}
+    writer = load("factory.landing.commit_writer").Authority(ROOT)
+    service = load("factory.landing.writer_maintenance").health(writer) if git("rev-parse", "--verify", "--quiet", LINE) else {}
     return {"last": commit(LINE) or commit("HEAD"), "maintenance": {k: service.get(k) for k in ("state", "operation", "restart")}}
 
 
@@ -68,9 +68,9 @@ def show(revision="HEAD"):
     data["followUp"] = []
     if data["on"].get("the line"):
         import sqlite3
-        writer = load("commit_writer").Authority(ROOT)
+        writer = load("factory.landing.commit_writer").Authority(ROOT)
         try:
-            with load("writer_ledger").Ledger(writer.directory / "events.sqlite", readonly=True) as ledger:
+            with load("factory.landing.writer_ledger").Ledger(writer.directory / "events.sqlite", readonly=True) as ledger:
                 data["followUp"] = ledger.lookup(commit=data["commit"], deliveries=True)
         except (sqlite3.Error, ValueError) as exc:
             raise Refused(f"cannot read follow-up work for {data['commit'][:12]} on the line: {exc}", LATER) from None
@@ -202,7 +202,7 @@ def preview(revision):
     """What landing a prepared revision would do. Nothing is landed.
 
     It names conflicts and integrity errors. The checkout that lands is asked, also from a private workspace."""
-    return landing(revision, "--dry-run", root=load("queue_state").watcher_root(ROOT))
+    return landing(revision, "--dry-run", root=load("factory.briefs.queue_state").watcher_root(ROOT))
 
 
 @command("change land", START, replaces=["sync.py writer land-candidate"])

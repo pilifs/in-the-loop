@@ -156,6 +156,10 @@ class Changes(unittest.TestCase):
             git("replace", empty, other)
             self.assertEqual(changes.show().data["summary"], "")
             git("update-ref", changes.LINE, empty)
+            # A checkout with a writer line also asks for maintenance health, even before a heartbeat.
+            with mock.patch.dict(sys.modules, writer_maintenance=None):
+                line = changes.line()
+            self.assertEqual((line["last"]["commit"], line["maintenance"]["state"]), (empty, "unknown"))
             database = Path(tmp) / ".git/itl-writer-v1/events.sqlite"
             with self.assertRaises(Refused) as missing:
                 changes.show()

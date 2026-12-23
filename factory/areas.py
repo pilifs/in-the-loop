@@ -1,5 +1,5 @@
-"""Where the code behind the commands lies today. A command loads a module when it runs, so asking for help loads none of
-them. Once the files have moved into folders of their own, only this page changes."""
+"""A command loads its area when it runs, so asking for help loads none of them.
+Use the full module name for a package. Older tools still need their folders on the import path."""
 from __future__ import annotations
 
 import dataclasses
