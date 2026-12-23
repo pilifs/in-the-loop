@@ -2,7 +2,7 @@
 use crate::{
     model::{Actor, Call, Event, Kind, Plain},
     rows::{keys, Command, Declared, Delivery, Draft, Known, Latest, Named, Row, Rows, Selection, State, Tally},
-    rules::Fault,
+    rules::{Fault, Reason},
 };
 use serde::Serialize;
 use std::collections::BTreeMap;
@@ -220,7 +220,33 @@ impl<S: Rows> Draft<S> {
         Ok(kinds)
     }
 
+    /// Nothing is ever found by a misspelled name. Say so, before somebody takes that for an answer.
+    fn findable(&self, name: &str, value: &str) -> Checked<(), S> {
+        let known = match name {
+            "item" | "input" => true,
+            "kind" => { let versions = keys::versions(value); self.after(&versions, &versions)?.is_some() }
+            _ => name.starts_with("input ") || self.kinds()?.iter().any(|kind| kind.keys.contains_key(name)),
+        };
+        if known { return Ok(()); }
+        let what = if name == "kind" { format!("a kind {value}") } else { format!("a key {name}") };
+        Err(Fault::Refused(Reason::Undeclared, format!("nobody declared {what} in this journal")))
+    }
+
     pub fn list(&self, filter: &Filter) -> Checked<Vec<Shown>, S> {
+        let mut found = Vec::new();
+        if filter.limit > 0 {
+            self.scan(filter, |id| {
+                found.extend(self.shown(id, filter)?);
+                Ok(found.len() < filter.limit)
+            })?;
+        }
+        Ok(found)
+    }
+
+    /// Visit the events that a filter's keys and consumer find, for as long as `visit` wants more.
+    /// It reads only rows, so it also finds an event of the request being decided.
+    pub(crate) fn scan(&self, filter: &Filter, mut visit: impl FnMut(&str) -> Checked<bool, S>) -> Checked<(), S> {
+        filter.keys.iter().try_for_each(|(name, value)| self.findable(name, value))?;
         // Walk the narrowest index that applies and test the rest by lookup.
         let mut keys = filter.keys.iter();
         let prefix = match (&filter.consumer, filter.state) {
@@ -232,9 +258,8 @@ impl<S: Rows> Draft<S> {
             },
         };
         let mut from = format!("{prefix}{}", keys::number(filter.after));
-        let mut found = Vec::new();
-        'scan: while found.len() < filter.limit {
-            let Some((key, row)) = self.after(&prefix, &from)? else { break };
+        'scan: loop {
+            let Some((key, row)) = self.after(&prefix, &from)? else { return Ok(()) };
             from = key;
             // Secondary indexes all end in the same event number. The range
             // scan already matched its own key, if it started from one.
@@ -247,8 +272,7 @@ impl<S: Rows> Draft<S> {
                 Row::Mark => self.indexed(&from)?,
                 _ => return Err(Fault::Damaged(format!("unexpected row at {from:?}"))),
             };
-            found.extend(self.shown(&id, filter)?);
+            if !visit(&id)? { return Ok(()); }
         }
-        Ok(found)
     }
 }

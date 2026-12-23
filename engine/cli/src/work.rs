@@ -21,7 +21,8 @@ const HELP: &str = r#"itl work  ·  events, work and commands shared by every ch
     itl work kinds                      Print the journal's copy
 
   Change   Prints {"request", "head", "repeated", "replies"}. A reply's "changed" is false if it was already so.
-    itl work apply                      Read one JSON request from stdin. Make all its changes or none
+    itl work apply                      Read one JSON request from stdin. Make all its changes or none.
+                                        itl work apply --help lists the changes
     itl work claim CONSUMER --seconds N [--limit N | --event ID | --group KEY]
                                         Take the oldest due work. "work" is empty if there is none. --group also
                                         takes all due work with the same kind, item or value of KEY
@@ -56,7 +57,20 @@ const HELP: &str = r#"itl work  ·  events, work and commands shared by every ch
     itl work verify BACKUP              Check a backup. Compare its head with one you kept
     itl work restore BACKUP [--by WHO]  Bring a backup back where no journal exists. It starts paused
 
-  A request   {"id", "by": ACTOR, "code": VERSION, "expect": HEAD, "changes": [CHANGE, ...]}
+  Exit codes
+    0  Done     1  Only for kinds check         5  This ID already means something else. Never retry
+    2  Wrong usage, or storage for a person     6  Refused, with the reason first. Read the present again
+    3  Invalid input                            7  Not recorded, or unknown. Repeat with the same ID"#;
+
+/// `itl work apply --help`
+const REQUEST: &str = r#"itl work apply  ·  make all changes of one request or none
+
+  {"id", "by": ACTOR, "code": VERSION, "expect": HEAD, "changes": [CHANGE, ...]}
+
+  Repeat a request with the same ID after exit 7, and it happens once. "expect" refuses it if anything was recorded since.
+  Only "id" and "changes" are needed if itl knows the agent that runs the command.
+
+  Changes
     {"record": {"id", "kind", "version", "item", "occurred": TIME, "actor": ACTOR, "inputs": [EVENT or {"in": JOURNAL, "id"}, ...],
                 "data": {FACT: VALUE}, "generation", "consumers": [NAME, {"name", "after"}]}}
     {"issue": {the same, but "expect": GENERATION and "select": true instead of "generation"}}
@@ -67,14 +81,17 @@ const HELP: &str = r#"itl work  ·  events, work and commands shared by every ch
     {"retry": {"consumer", "event", "leased", "note": EVENT}}            {"cover": {"consumer", "event", "note": EVENT}}
     {"put": {"name", "value", "expect": GENERATION}}                     A value is null, a flag, a whole number or a name
     {"declare": {"kind", "version", "role", "says", "facts", "optional", "keys", "latest"}}      {"pause": {}}  {"activate": {}}
-    ACTOR   {"kind": "agent", "client": "claude", "id": SESSION, "known": "session"}, {"kind": "service", "id", "known": "process"},
-            {"kind": "person", "known": "terminal"} or {"kind": "unknown"}
-    TIME    2026-12-23T03:33:20.125Z. Leave "occurred" out if the source does not say when it happened
 
-  Exit codes
-    0  Done     1  Only for kinds check         5  This ID already means something else. Never retry
-    2  Wrong usage, or storage for a person     6  Refused, with the reason first. Read the present again
-    3  Invalid input                            7  Not recorded, or unknown. Repeat with the same ID"#;
+  Checks   Refuse the request if one thing has moved since you read it. Put them before the changes that rely on them.
+    {"check": {"item", "generation"}}                                    Another command was selected
+    {"check": {"name", "generation"}}                                    The value was set again
+    {"check": {"command", "state": [STATE, ...]}}                        The command is in another state
+    {"check": {"event", "consumer", "state": [STATE, ...], "try"}}       The consumer's work is in another state or at another try
+    {"check": {"keys": {NAME: VALUE}, "after": SEQ}}                     An event with all these keys came after number SEQ
+
+  ACTOR   {"kind": "agent", "client": "claude", "id": SESSION, "known": "session"}, {"kind": "service", "id", "known": "process"},
+          {"kind": "person", "known": "terminal"} or {"kind": "unknown"}
+  TIME    2026-12-23T03:33:20.125Z. Leave "occurred" out if the source does not say when it happened"#;
 
 /// What went wrong, as the exit code tells it.
 #[derive(Debug)]
@@ -304,7 +321,7 @@ fn stdin() -> Result<Request> {
 pub fn run(args: &[&str]) -> Result<()> {
     let (command, rest) = match args { [] | ["--help" | "-h" | "help", ..] => ("", &[][..]), [command, rest @ ..] => (*command, rest) };
     if command.is_empty() || rest.contains(&"--help") || rest.first() == Some(&"-h") {
-        return Ok(writeln!(io::stdout(), "{HELP}")?);
+        return Ok(writeln!(io::stdout(), "{}", if command == "apply" { REQUEST } else { HELP })?);
     }
     let parse = |valued: &[&str], switches: &[&str]| Args::parse(rest, valued, switches);
     let here = || -> Result<_> { Ok(env::current_dir()?) };

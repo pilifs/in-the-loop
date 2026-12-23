@@ -4,7 +4,9 @@
 //! The encoding of a request is what a repeat has to match. It leaves out who
 //! asks, from where and when something happened, since somebody else may have
 //! to repeat an unfinished step.
-use crate::{facts::{in_order, time}, json::digest, model::{Actor, Basis, Call, Input, Kind, Outcome, Plain, Role, Who}, Json};
+use crate::{
+    facts::{in_order, time}, json::digest, model::{Actor, Basis, Call, Input, Kind, Outcome, Plain, Role, Who}, rows::State, Json,
+};
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::{Map, Value};
 use std::collections::BTreeMap;
@@ -61,6 +63,7 @@ pub enum Ask {
     Retry(Retry),
     Cover(Cover),
     Put(Put),
+    Check(Check),
     Pause {},
     Activate {},
 }
@@ -247,6 +250,24 @@ pub struct Cover {
 #[serde(deny_unknown_fields)]
 pub struct Put { pub name: String, pub value: Value, pub expect: u64 }
 
+/// Go on only if something is still as the caller read it. Nothing is recorded
+/// for it. `expect` stops at anything new, and this only at what it names.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(untagged, deny_unknown_fields, expecting = "a check is {item, generation}, {name, generation}, {command, state}, \
+    {event, consumer, state, try} or {keys, after}")]
+pub enum Check {
+    /// No other command was selected for the item. Zero if none was.
+    Item { item: String, generation: u64 },
+    /// The named value was not set again. Zero if it never was.
+    Name { name: String, generation: u64 },
+    /// The command is in one of these states.
+    Command { command: String, state: Vec<String> },
+    /// The consumer's work on an event is in one of these states, and at this try if one is given.
+    Work { event: String, consumer: String, state: Vec<State>, #[serde(default, rename = "try", skip_serializing_if = "Option::is_none")] tries: Option<u64> },
+    /// No event that has all these keys came after the one with this number.
+    Newer { keys: BTreeMap<String, String>, after: u64 },
+}
+
 /// Longest name, and longest wait in seconds (ten years).
 const NAME: usize = 1024;
 const WAIT: f64 = 315_360_000.0;
@@ -322,7 +343,22 @@ impl Ask {
             Ask::Retry(a) => name("consumer", &a.consumer).and_then(|()| name("event", &a.event)).and_then(|()| note(&a.note)),
             Ask::Cover(a) => name("consumer", &a.consumer).and_then(|()| name("event", &a.event)).and_then(|()| note(&a.note)),
             Ask::Put(a) => name("name", &a.name).and_then(|()| Plain::read(&a.value).map(|_| ())),
+            Ask::Check(a) => a.check(),
             Ask::Pause {} | Ask::Activate {} => Ok(()),
+        }
+    }
+}
+
+impl Check {
+    fn check(&self) -> Result<(), String> {
+        let some = |empty: bool, what: &str| if empty { Err(format!("a check needs at least one {what}")) } else { Ok(()) };
+        match self {
+            Self::Item { item, .. } => name("item", item),
+            Self::Name { name: value, .. } => name("name", value),
+            Self::Command { command, state } => name("command", command).and_then(|()| some(state.is_empty(), "state")),
+            Self::Work { event, consumer, state, .. } =>
+                name("event", event).and_then(|()| name("consumer", consumer)).and_then(|()| some(state.is_empty(), "state")),
+            Self::Newer { keys, .. } => some(keys.is_empty(), "key"),
         }
     }
 }

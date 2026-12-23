@@ -31,6 +31,10 @@ class Client(unittest.TestCase):
         self.assertEqual(itl_work.record("e", "Note", 2, "i", actor=itl_work.UNKNOWN, inputs=("a", itl_work.there("j", "b"))),
                          {"record": {"id": "e", "kind": "Note", "version": 2, "item": "i", "actor": {"kind": "unknown"},
                                      "inputs": ["a", {"in": "j", "id": "b"}]}})
+        for still in ({"item": "i", "generation": 0}, {"name": "n", "generation": 1}, {"command": "x", "state": ["recorded"]},
+                      {"keys": {"run": "r"}, "after": 0}):
+            self.assertEqual(itl_work.check(**still)["check"], still)
+        self.assertEqual(itl_work.check(event="e", consumer="c", state=["retry"], tries=2)["check"], {"event": "e", "consumer": "c", "state": ["retry"], "try": 2})
         with self.assertRaises(TypeError):
             itl_work.record("e", "Note", 1, "i")  # Who did it and what it is based on are never left out by accident.
 

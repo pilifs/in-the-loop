@@ -36,6 +36,29 @@ for item in held["work"]:
 
 How long to wait before a retry, which errors are temporary and who may activate work are decisions for the caller.
 
+## Decide on what you read
+
+Others can write between your reading and your request. Say what your decision rests on, and it is refused if that moved.
+Then read again and decide anew.
+
+| Check | Refused with | If |
+|---|---|---|
+| `{"item": "run/7", "generation": 3}` | `generationMoved` | another command was selected for the item. 0 says that there was none |
+| `{"name": "polling", "generation": 2}` | `generationMoved` | the value was set again |
+| `{"command": "c-1", "state": ["recorded"]}` | `stateMoved` | the command is in another state |
+| `{"event": "e-1", "consumer": "upload", "state": ["retry"], "try": 2}` | `stateMoved` | the consumer's work is in another state, or at another try if you give one |
+| `{"keys": {"commit": "4c1d…"}, "after": 120}` | `newerEvent` | an event with all these keys came after number 120, such as `events` in `itl work status` |
+
+```python
+work.apply(check(item="run/7", generation=3), record("d-1", "RunEnded", 1, "run/7", actor=me, inputs=["e-1"]))
+```
+
+A check records nothing and leaves everybody else free to go on. Put it before the changes that rely on it, since each change sees the ones before it.
+A key or a kind that nobody declared is refused with `undeclared`, because such a check would always hold.
+
+For a decision that rests on everything, pass the head from `itl work status` as `expect`. Any other write then stops it.
+While three programs wrote without a break, such a decision never got through in ten seconds. With a check it did at the first try.
+
 ## What every event says
 
 | Part | Meaning |
@@ -147,12 +170,13 @@ cargo test --manifest-path engine/Cargo.toml --locked -p itl --test work
 ```
 
 The first compares random requests with the [writer's ledger](ledger_oracle.py) and stops the store at every write.
-Set `LEDGER_CASES` for more of them. Three longer checks run on their own with a release build.
+Set `LEDGER_CASES` for more of them. Four longer checks run on their own with a release build.
 
 ```sh
 cargo build --release --locked --manifest-path engine/Cargo.toml -p itl
 cargo build --release --locked --manifest-path engine/Cargo.toml -p itl-local --example work_load
 python3 engine/tools/work_probe.py race engine/target/release/itl
+python3 engine/tools/work_probe.py decide engine/target/release/itl
 python3 engine/tools/work_probe.py time engine/target/release/itl engine/target/release/examples/work_load
 python3 engine/work/ledger_load.py engine/target/release/itl .git/itl-writer-v1/events.sqlite
 ```

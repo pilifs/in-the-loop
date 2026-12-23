@@ -173,6 +173,61 @@ fn a_request_can_depend_on_what_its_caller_read() {
 }
 
 #[test]
+fn a_check_holds_until_the_one_thing_it_names_moves() {
+    let mut journal = Journal::new();
+    let run = json!({"data": {"run": "r"}});
+    journal.send("a", 0, json!([record("e", run.clone()), {"issue": event("c", json!({"consumers": []}))}, {"put": {"name": "n", "value": 1, "expect": 0}}])).unwrap();
+    let checks = [
+        json!({"item": "i", "generation": 1}), json!({"name": "n", "generation": 1}), json!({"command": "c", "state": ["recorded", "asked"]}),
+        json!({"event": "e", "consumer": "c", "state": ["pending"]}), json!({"event": "e", "consumer": "c", "state": ["pending", "retry"], "try": 0}),
+        json!({"keys": {"run": "r", "kind": "K"}, "after": 1}), json!({"item": "never", "generation": 0}), json!({"keys": {"run": "never"}, "after": 0}),
+    ];
+    let all: Vec<_> = checks.iter().map(|check| json!({"check": check})).collect();
+    let entries = journal.1;
+    assert_eq!(journal.send("checked", 0, json!(all)).unwrap(), json!({"changed": false}));
+    assert_eq!(journal.1, entries, "a check alone records nothing");
+    // Work for others does not stop a decision. What it rests on does.
+    for (id, change) in [("o1", record("other", json!({"item": "j", "data": {"run": "s"}}))), ("o2", json!({"put": {"name": "m", "value": 1, "expect": 0}})),
+                         ("o3", json!({"claim": {"consumer": "c", "seconds": 9, "event": "other"}}))] {
+        journal.send(id, 0, json!([change])).unwrap();
+        journal.send(&format!("after {id}").replace(' ', "-"), 0, json!([all.clone(), vec![record(id, json!({"item": "k", "consumers": []}))]].concat())).unwrap();
+    }
+    let moves = [
+        json!({"issue": event("d", json!({"consumers": []}))}), json!({"put": {"name": "n", "value": 1, "expect": 1}}),
+        json!({"answer": {"command": "c", "state": "completed"}}), json!({"claim": {"consumer": "c", "seconds": 9, "event": "e"}}),
+        json!({"claim": {"consumer": "c", "seconds": 9, "event": "e"}}), record("new", run),
+    ];
+    for (i, moved) in moves.iter().enumerate() {
+        // Seen within one request, which then changes nothing at all.
+        let entries = journal.1;
+        let answer = journal.send(&format!("m{i}"), 0, json!([moved, {"check": checks[i]}]));
+        match i {
+            0 | 1 => refused!(answer, GenerationMoved),
+            5 => refused!(answer, NewerEvent),
+            _ => refused!(answer, StateMoved),
+        }
+        assert_eq!(journal.1, entries);
+    }
+    // The state alone cannot tell that somebody tried in between.
+    journal.send("k", 0, json!([{"claim": {"consumer": "c", "seconds": 9, "event": "e"}}])).unwrap();
+    journal.send("s", 0, settle("k", "retry")).unwrap();
+    refused!(journal.send("x", 0, json!([{"check": checks[4]}])), StateMoved);
+    journal.send("y", 0, json!([{"check": {"event": "e", "consumer": "c", "state": ["retry"], "try": 1}}])).unwrap();
+    // Done once, a request is not checked again.
+    let last = json!([{"check": checks[1]}, record("z", json!({}))]);
+    journal.send("last", 0, last.clone()).unwrap();
+    journal.send("moved", 0, json!([moves[1]])).unwrap();
+    assert_eq!(journal.send("last", 0, last).unwrap(), json!({"changed": false}));
+    // A misspelled name would hold for ever.
+    for keys in [json!({"rum": "r"}), json!({"kind": "k", "run": "r"})] {
+        refused!(journal.send("typo", 0, json!([{"check": {"keys": keys, "after": 0}}])), Undeclared);
+    }
+    for (check, reason) in [(json!({"command": "e", "state": ["recorded"]}), "c"), (json!({"event": "e", "consumer": "d", "state": ["done"]}), "d")] {
+        assert!(matches!(journal.send("none", 0, json!([{"check": check}])), Err(Fault::Refused(Reason::Unknown, _))), "{reason}");
+    }
+}
+
+#[test]
 fn delayed_work_waits_and_items_are_listed_by_name() {
     let mut j = Journal::new();
     let later = json!({"consumers": ["d", {"name": "c", "after": 1.5}]});

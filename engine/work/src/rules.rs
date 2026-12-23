@@ -3,8 +3,9 @@
 use crate::{
     facts::here,
     model::{Change, Entry, Event, Kind, Outcome, Plain, Role, Target},
-    request::{self as ask, millis, Ask, Consumer, Request},
+    request::{self as ask, millis, Ask, Check, Consumer, Request},
     rows::{keys, Asked, Command, Declared, Delivery, Draft, Known, Latest, Meta, Named, Place, Row, Rows, Selection, State, Tally, HERE},
+    view::Filter,
     Json,
 };
 use serde::Serialize;
@@ -35,9 +36,11 @@ pub enum Reason {
     LeaseLost,
     /// No work can start, or this work was claimed before a pause.
     Paused,
+    /// An event that the caller has not seen was recorded for what it checks.
+    NewerEvent,
     /// Nothing by that name was recorded.
     Unknown,
-    /// The journal does not know this version of the kind, or this itl cannot check it.
+    /// The journal does not know this kind, version or key, or this itl cannot check it.
     Undeclared,
 }
 
@@ -305,6 +308,7 @@ impl<S: Rows> Draft<S> {
                 }))
             }
             Ask::Put(ask) => self.set(ask),
+            Ask::Check(ask) => self.check(ask).map(|()| None),
             Ask::Pause {} | Ask::Activate {} => {
                 let Meta { paused, generation, .. } = self.meta()?;
                 let pause = matches!(ask, Ask::Pause {});
@@ -477,7 +481,7 @@ impl<S: Rows> Draft<S> {
 
     fn settle(&self, ask: &ask::Settle, now: u64) -> Checked<Option<Change>, S> {
         let Some(row) = self.delivery(&ask.event, &ask.consumer)? else {
-            return Err(Fault::Refused(Reason::Unknown, format!("{} was never handed to {}", ask.event, ask.consumer)));
+            return Err(never(&ask.event, &ask.consumer));
         };
         if !held(&row, &ask.claim, now) {
             // The same words again, after a lost reply.
@@ -495,6 +499,37 @@ impl<S: Rows> Draft<S> {
             consumer: ask.consumer.clone(), event: ask.event.clone(), claim: ask.claim.clone(),
             outcome: ask.outcome, due, note: ask.note.clone(),
         }))
+    }
+
+    fn check(&self, ask: &Check) -> Checked<(), S> {
+        let (moved, why) = match ask {
+            Check::Item { item, generation } => {
+                let current = self.generation(item)?;
+                ((current != *generation).then_some(Reason::GenerationMoved), format!("{item} is at generation {current}"))
+            }
+            Check::Name { name, generation } => {
+                let current = self.named(name)?.0;
+                ((current != *generation).then_some(Reason::GenerationMoved), format!("{name} is at generation {current}"))
+            }
+            Check::Command { command, state } => {
+                let row = self.command(command)?;
+                ((!state.contains(&row.state)).then_some(Reason::StateMoved), format!("command {command} is {}", row.state))
+            }
+            Check::Work { event, consumer, state, tries } => {
+                let row = self.delivery(event, consumer)?.ok_or_else(|| never(event, consumer))?;
+                let same = state.contains(&row.state) && tries.is_none_or(|tries| tries == row.tries);
+                ((!same).then_some(Reason::StateMoved), format!("{event} is {:?} for {consumer} at try {}", row.state, row.tries).to_lowercase())
+            }
+            Check::Newer { keys, after } => {
+                let mut newer = None;
+                self.scan(&Filter { keys: keys.clone(), after: *after, ..Filter::default() }, |id| {
+                    newer = Some(format!("event {id} was recorded since"));
+                    Ok(false)
+                })?;
+                (newer.is_some().then_some(Reason::NewerEvent), newer.unwrap_or_default())
+            }
+        };
+        moved.map_or(Ok(()), |reason| Err(Fault::Refused(reason, why)))
     }
 
     fn set(&self, ask: &ask::Put) -> Checked<Option<Change>, S> {
@@ -561,6 +596,10 @@ fn same<E>(past: &Event, event: &Event) -> Result<(), Fault<E>> {
         [] => Ok(()),
         parts => Err(Fault::Conflict(format!("{} was recorded already, with another {}", past.id, parts.join(" and ")))),
     }
+}
+
+fn never<E>(event: &str, consumer: &str) -> Fault<E> {
+    Fault::Refused(Reason::Unknown, format!("{event} was never handed to {consumer}"))
 }
 
 fn lost<E>(claim: &str) -> Fault<E> {

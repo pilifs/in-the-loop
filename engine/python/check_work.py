@@ -13,7 +13,7 @@ import tempfile
 from unittest.mock import patch
 
 from itl_work import (ACTIVATE, PAUSE, UNKNOWN, Conflict, Invalid, Refused, Unavailable, Unrecorded, Work, agent,
-                      answer, claim, cover, issue, put, record, release, renew, retry, service, settle, there)
+                      answer, check, claim, cover, issue, put, record, release, renew, retry, service, settle, there)
 
 KINDS = """
 schema = "itl-events/v1"
@@ -70,7 +70,7 @@ def compare_with_ledger(checkout, itl, work):
         raises(SystemExit, lambda: ledger_load.load(ledger, work), "RunFinishObserved has fields that nobody declared: cause, more")
 
 
-def check(program, base):
+def run(program, base):
     os.environ["XDG_STATE_HOME"] = str(base / "state")
     # An agent may run this. Without its names, nobody is known to ask.
     for name in [name for name in os.environ if name.startswith(("CLAUDE_", "CODEX_", "ANTIGRAVITY_", "ITL_"))]:
@@ -146,6 +146,16 @@ def check(program, base):
     assert one.value("cursor") == ("a/b", 1) and one.value("none") == (None, 0)
     assert [e["event"]["id"] for e in one.events(run="a")] == ["e"] == [e["event"]["id"] for e in one.events(consumer="c", state="pending")]
     assert [e["event"]["id"] for e in one.events(command_state="started")] == ["x"] == [e["event"]["id"] for e in one.events(input="e")]
+    # A check names what a decision rests on. If that moved, the request is refused with one word for it.
+    seen = one.status()
+    holds = [check(item="run/a", generation=1), check(name="mark", generation=2), check(command="x", state=["started"]),
+             check(event="e", consumer="c", state=["pending"], tries=1), check(keys={"run": "a"}, after=seen["events"])]
+    assert [reply["changed"] for reply in one.apply(*holds)["replies"]] == [False] * 5 and one.status() == seen
+    for moved, reason in [(check(item="run/a", generation=0), "generationMoved"), (check(command="x", state=["recorded"]), "stateMoved"),
+                          (check(keys={"run": "a"}, after=0), "newerEvent"), (check(keys={"rum": "a"}, after=0), "undeclared")]:
+        raises(Refused, lambda: one.apply(moved, put("never", 1, 0)), reason)
+    raises(Invalid, lambda: one.apply({"check": {"item": "run/a"}}), "a check is")
+    assert one.value("never") == (None, 0)
     # One filter must never silently displace another, including aliases.
     assert itl(main / "one", "list", "--key", "run=b", "--key", "run=a")[0] == 2
     assert itl(main / "one", "list", "--kind", "Note", "--key", "kind=Run")[0] == 2
@@ -242,4 +252,4 @@ def check(program, base):
 if __name__ == "__main__":
     memory = Path("/dev/shm")
     with tempfile.TemporaryDirectory(dir=memory if memory.is_dir() else None) as folder:
-        check(sys.argv[1], Path(folder))
+        run(sys.argv[1], Path(folder))

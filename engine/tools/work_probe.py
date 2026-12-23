@@ -3,11 +3,14 @@
     cargo build --release --manifest-path engine/Cargo.toml -p itl
     cargo build --release --manifest-path engine/Cargo.toml -p itl-local --example work_load
     python3 engine/tools/work_probe.py race engine/target/release/itl
+    python3 engine/tools/work_probe.py decide engine/target/release/itl
     python3 engine/tools/work_probe.py time engine/target/release/itl engine/target/release/examples/work_load
 
 `race` lets workers finish a list of work while their commands are killed at
-random moments. `time` measures single commands on histories of several sizes.
-Both use throwaway folders on the disk of TMPDIR and print one JSON object.
+random moments. `decide` makes decisions while others write without a break,
+once stopping at anything new and once only at what the decision rests on.
+`time` measures single commands on histories of several sizes. All use
+throwaway folders on the disk of TMPDIR and print one JSON object.
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -25,7 +28,7 @@ import time
 import uuid
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
-from itl_work import Unrecorded, Work, claim, declare, record, service, settle  # noqa: E402
+from itl_work import Refused, Unrecorded, Work, check, claim, declare, record, service, settle  # noqa: E402
 
 ME = service("probe")
 
@@ -113,6 +116,51 @@ def race(program, base, workers, pieces, share):
             "secondsPerPiece": round(seconds / pieces, 4), "slowestPieceSeconds": round(slowest, 2), "audit": audit}
 
 
+def decide(program, base, writers, seconds):
+    root = repository(base)
+    itl(program, root, "init")
+    plain, found = Work(root, program=program, by=ME), {}
+    plain.apply(declare("Made", 1, "input"), declare("Decided", 1, "decision"), record("seed", "Made", 1, "seed", actor=ME, inputs=[]))
+    for how in ("expect", "check"):
+        end, wrote, tries, took = time.monotonic() + seconds, [0] * writers, [], []
+
+        def write(number):
+            work = Work(root, program=program, by=ME)
+            while time.monotonic() < end:
+                work.apply(record(f"{how}-{number}-{wrote[number]}", "Made", 1, f"other/{number}", actor=ME, inputs=[]))
+                wrote[number] += 1
+
+        def attempt(name):
+            seen = plain.status()
+            assert plain.show("seed")
+            time.sleep(0.02)  # Reading from Git and applying the rules.
+            made = record(name, "Decided", 1, "seed/decision", actor=ME, inputs=["seed"])
+            try:
+                if how == "expect":
+                    plain.apply(made, expect=seen["head"])
+                else:
+                    plain.apply(check(keys={"item": "seed"}, after=seen["events"]), check(item="seed", generation=0), made)
+                return True
+            except Refused as refused:
+                assert refused.reason == "headMoved", refused
+                return False
+
+        with ThreadPoolExecutor(writers) as pool:
+            running = [pool.submit(write, number) for number in range(writers)]
+            while time.monotonic() < end:
+                began, count = time.monotonic(), 1
+                while not (made := attempt(f"{how}-decision-{len(tries)}")) and time.monotonic() < end:
+                    count += 1
+                if made:
+                    tries.append(count)
+                    took.append(1000 * (time.monotonic() - began))
+            for thread in running:
+                thread.result()
+        found[how] = {"decisions": len(tries), "mostTries": max(tries, default=None), "triesOfTheLast": count,
+                      "medianMs": round(statistics.median(took)) if took else None, "otherWritesPerSecond": round(sum(wrote) / seconds)}
+    return {**found, "audit": itl(program, root, "audit")}
+
+
 def times(program, load, base, sizes, rounds):
     os.environ["XDG_STATE_HOME"] = str(base / "state")
     journals, works = base / "state/itl/repositories", {}
@@ -170,6 +218,10 @@ def main():
     one.add_argument("--workers", type=int, default=10)
     one.add_argument("--pieces", type=int, default=600)
     one.add_argument("--killed", type=float, default=0.4, help="share of commands to kill")
+    three = commands.add_parser("decide")
+    three.add_argument("program", type=Path)
+    three.add_argument("--writers", type=int, default=3)
+    three.add_argument("--seconds", type=float, default=10, help="for each of the two ways")
     two = commands.add_parser("time")
     two.add_argument("program", type=Path)
     two.add_argument("load", type=Path)
@@ -182,6 +234,8 @@ def main():
         os.environ["XDG_STATE_HOME"] = str(base / "state")
         if args.command == "race":
             result = race(program, base, args.workers, args.pieces, args.killed)
+        elif args.command == "decide":
+            result = decide(program, base, args.writers, args.seconds)
         else:
             result = times(program, str(args.load.resolve()), base, args.sizes, args.rounds)
     print(json.dumps(result, indent=1))

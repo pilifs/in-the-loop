@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-23T09:37:23.852Z",
-  "duration_seconds": 6098,
+  "ended": "2026-12-23T09:44:33.453Z",
+  "duration_seconds": 6528,
   "stats": {
     "turns": 6,
-    "api_calls": 173,
-    "tool_calls": 282,
-    "tool_errors": 2,
+    "api_calls": 183,
+    "tool_calls": 293,
+    "tool_errors": 3,
     "compactions": 2,
     "peak_context_tokens": 565210,
     "usage": {
-      "input_tokens": 364,
-      "output_tokens": 498101,
-      "cache_read_input_tokens": 57859561,
-      "cache_creation_input_tokens": 1399534
+      "input_tokens": 384,
+      "output_tokens": 527550,
+      "cache_read_input_tokens": 61520900,
+      "cache_creation_input_tokens": 1439413
     }
   },
   "tools": {
-    "Bash": 262,
+    "Bash": 273,
     "SendMessage": 6,
     "AskUserQuestion": 4,
     "Write": 4,
@@ -75,24 +75,24 @@
     {
       "index": 2,
       "started": "2026-12-23T09:18:03.713Z",
-      "ended": "2026-12-23T09:37:23.852Z",
+      "ended": "2026-12-23T09:44:33.453Z",
       "turns": 0,
-      "api_calls": 59,
+      "api_calls": 69,
       "usage": {
-        "input_tokens": 118,
-        "output_tokens": 75706,
-        "cache_read_input_tokens": 13767225,
-        "cache_creation_input_tokens": 322592
+        "input_tokens": 138,
+        "output_tokens": 105155,
+        "cache_read_input_tokens": 17428564,
+        "cache_creation_input_tokens": 362471
       },
-      "peak_context_tokens": 344143
+      "peak_context_tokens": 384022
     }
   ],
   "log": {
-    "sha256": "5dc52dfb6a14ebb30c7178595bd45b7a58b0944ec99cdb30e1bba68186a329d7",
-    "bytes": 3099961,
-    "lines": 2006,
+    "sha256": "21ac78ebf5f59fc66e41aa99044d325794682fc54eee37b43bda3093e5b387f2",
+    "bytes": 3192085,
+    "lines": 2079,
     "gzip_bytes": null,
-    "cutId": "28354d98f2da716406184aabac089a4ec9b51389f91b653b387e5e836fa2545e",
+    "cutId": "6e151426406b6efaffde5c2c4461de3e2fc8c27cc544b7fa9e65d35e10ee3e63",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -193,6 +193,14 @@
       "summary": "Let shared events hold only declared facts, with who, when and why",
       "body": "`itl work` took any field in an event, even a made-up `prompt`. It had no place for who did something, when it happened or what it was based on. No real journal exists yet, so the format can change without converting one.\n\nEach kind of event is now declared with its version, its role and the type of every fact. An event of another kind or with another fact is refused, and so is the rest of its request. No type takes free text. What is left out can say where it is kept. Declarations live in `.itl/events/AREA.toml`. `itl work kinds check` compares them with the journal and `itl work kinds update` copies what is new. The journal keeps every version, and its copy counts. The first area is landings and what follows from them.\n\nAn event names its actor and its inputs, and says when it occurred if its source does. A repeat with other inputs is refused, while another time or actor does not matter. Worker notes and command answers are IDs of events now. A request records who asked, and which tool call or `itl run` it came from if the client says so.\n\nThe store's format number is 2, and journals of trial versions are refused. An older `itl` skips types and fields that it does not know, so they can be added later. The tip has a digest, so a lost table can no longer hide recorded work. A renewal without events covers all that a claim holds.\n\nVerified on a copy of the writer's real ledger. All 13,891 events of its 31 kinds load, and events, deliveries, commands, selections, progress and lookups agree. 8,556 landing records were made again exactly from the events and Git. 737 questions about 36 session journals get the same answers as before the change. 400 pieces of work survived 360 killed commands without a loss or a repeat. At 100,000 events a write takes 36 ms on a busy disk. An audit takes 4.4 to 6.4 seconds depending on load, where the previous build took 6.9 beside it. All 380 changed checks passed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "5dc52dfb6a14ebb30c7178595bd45b7a58b0944ec99cdb30e1bba68186a329d7"
+    },
+    {
+      "change_id": "xlyoqvypxorznntxstppqlwzqvmxxtpu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Decide on what was read while others keep writing to shared work",
+      "body": "A decision reads the shared journal, applies its rules and records something. Until now only the head could protect it, so any other write in between sent it back to read again. In a test with three programs that write without a break, not one decision got through in ten seconds.\n\nA request can now hold checks. Each names one thing the decision rests on: an item's or a value's generation, the state of a command or of a consumer's work, or that no event with certain keys came after a given number. If that moved, the request is refused with one word for it, and nothing of it is recorded. Nothing is recorded for the check itself, and others can go on. In the same test all 29 decisions got through at the first try.\n\nA misspelled key or kind would never be found, so such a check would always hold. The journal refuses a key or a kind that nobody declared, in a check as well as in a list. `itl work apply --help` now describes requests on a page of its own.\n\nAll 381 changed checks passed and 63 replays agreed. `engine/tools/work_probe.py decide` repeats the test under constant writing.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "21ac78ebf5f59fc66e41aa99044d325794682fc54eee37b43bda3093e5b387f2"
     }
   ],
   "logs": {
@@ -230,6 +238,15 @@
       "gzip_bytes": null,
       "cutId": "73a6559b1c4406666b3b693045ae093ef67d1870b9749fb9d907fa86db0c7bbf",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-a9f0092bdabcd75e3",
+      "generation": 1
+    },
+    "21ac78ebf5f59fc66e41aa99044d325794682fc54eee37b43bda3093e5b387f2": {
+      "url": null,
+      "bytes": 3192085,
+      "lines": 2079,
+      "gzip_bytes": null,
+      "cutId": "6e151426406b6efaffde5c2c4461de3e2fc8c27cc544b7fa9e65d35e10ee3e63",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }
   },

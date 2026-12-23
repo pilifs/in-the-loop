@@ -31,7 +31,7 @@ class Conflict(WorkError):
 
 class Refused(WorkError):
     """The present does not allow it. Read again before deciding. `reason` says why:
-    headMoved, generationMoved, stateMoved, leaseLost, paused, unknown or undeclared."""
+    headMoved, generationMoved, stateMoved, newerEvent, leaseLost, paused, unknown or undeclared."""
 
     def __init__(self, reason, message):
         super().__init__(f"{reason}: {message}")
@@ -46,7 +46,7 @@ class Unrecorded(WorkError):
         self.request = request
 
 
-def _change(name, body, **options):
+def _change(name, body, /, **options):
     """Leave out what was not given, so the program's own defaults apply."""
     return {name: {**body, **{key: value for key, value in options.items() if value is not None}}}
 
@@ -138,6 +138,17 @@ def cover(consumer, event, note=None):
 def put(name, value, expect):
     """Set a named value to None, a bool, an int or a name. `expect` is the generation the caller saw, or 0."""
     return _change("put", dict(name=name, value=value, expect=expect))
+
+
+def check(*, item=None, name=None, generation=None, command=None, event=None, consumer=None, state=None, tries=None,
+          keys=None, after=None):
+    """Go on only if something is still as the caller read it. Put it before the changes that rely on it.
+
+    check(item=, generation=) and check(name=, generation=) hold until the next one, check(command=, state=[...]) and
+    check(event=, consumer=, state=[...], tries=) while the state is one of these, and check(keys={NAME: VALUE}, after=)
+    until another event with all these keys is recorded."""
+    return _change("check", {}, item=item, name=name, generation=generation, command=command, event=event, consumer=consumer,
+                   state=state, keys=keys, after=after, **{"try": tries})
 
 
 PAUSE, ACTIVATE = {"pause": {}}, {"activate": {}}

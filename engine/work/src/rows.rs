@@ -108,6 +108,7 @@ pub mod keys {
     /// Numbers of one width sort as numbers.
     pub fn number(n: u64) -> String { format!("{n:016x}") }
     pub fn known(id: &str) -> String { format!("e\t{id}") }
+    pub fn versions(kind: &str) -> String { format!("t\t{kind}\t") }
     pub fn declared(kind: &str, version: u32) -> String { format!("t\t{kind}\t{version:08x}") }
     pub fn seq(n: u64) -> String { format!("s\t{n:016x}") }
     pub fn index(name: &str, value: &str) -> String { format!("k\t{name}\t{value}\t") }
