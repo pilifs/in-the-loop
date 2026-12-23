@@ -270,6 +270,21 @@ session and an empty list. An unknown explicit selection fails.
 The report omits labels, paths, provider conversation IDs and payloads.
 Keep it private. A client or declared event still depends on its producer.
 
+### Let a commit name its session
+
+`itl why COMMIT` shows every [recorded conversation](#record-the-agents-in-a-project) whose ID is in the commit's message.
+This can be the client's own ID or the one that `itl agents session` prints. It can stand anywhere, for example in a
+last line like `Session: ID`. Other than a link, it is still there when a rebase gives the commit a new ID.
+A merge also shows the sessions that the commits it brings in name.
+
+The commit's time leads to the turn: the one whose tool call was running then, and how many calls it had made by then.
+What the session does later changes nothing in this answer. If the commit is older than the recording, it says so.
+`itl` finds the session in the journal of any checkout on this machine, and prints what opens it there.
+
+This is what the author of the message says. `itl` reads it from Git each time and records nothing of it. A rebase also
+changes the commit's time, so the turn can be missing then, or be a later one. With `--at` or `--offline` all of this is
+left out, since a saved history does without Git.
+
 ### Find the sessions behind a change
 
 After committing, try `itl why HEAD --changed` if you recorded outputs.
@@ -311,7 +326,7 @@ Linking that step again creates a fresh assertion. You can select up to 4,095
 distinct invocations. An unknown step or missing detail for any selected step
 stops the entire request.
 
-`itl log` lists each contributing session once per commit. `itl why HEAD` shows each
+`itl log` lists each session once per commit, also those that the message names. `itl why HEAD` shows each
 linked step once in start order, even if you linked both the step and its whole
 session. Each assertion has its own ID. Withdrawing one leaves the other in
 effect. Later uses of those steps stay in the session view.
@@ -371,6 +386,9 @@ journal `head`. In an empty history the head is null.
   base commits and recorded fingerprints. The `context` and `files` arrays
   identify declared dependencies and matching file producers, including picks.
   A dependency alone creates no contribution.
+* `named` lists the recorded sessions that the [message names](#let-a-commit-name-its-session), if there are any. Each has
+  the `client`, the `commits` whose messages name it, and `recorded_since`. For the first of these commits, `turn` has
+  when the turn began and its `tool_calls` until then, or null. `journal` is null if this checkout recorded the session.
 * With `--tools --json`, each invocation also includes `turns` and
   `capture_failure` from the [tool report](#read-recorded-tools-in-a-program).
   This still includes private labels and file fingerprints. A missing
@@ -3215,7 +3233,7 @@ itl log
 itl withdraw ASSERTION
 ```
 
-Use a full commit ID, `HEAD~N`, `HEAD^N` or a saved colocated revision like `jj:@-`.
+Use a commit ID, `HEAD~N`, `HEAD^N` or a saved colocated revision like `jj:@-`. The first seven digits of an ID are enough.
 The link covers the session. The report includes later invocations in it as context.
 Repeat the same link safely or add other sessions. Withdrawal by assertion ID keeps the original evidence.
 A concurrent commit, the state of HEAD and a successful command alone never establish a contribution.

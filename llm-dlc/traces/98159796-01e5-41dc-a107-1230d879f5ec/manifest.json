@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-23T19:22:15.349Z",
-  "duration_seconds": 168152,
+  "ended": "2026-12-23T19:41:16.491Z",
+  "duration_seconds": 169293,
   "stats": {
     "turns": 72,
-    "api_calls": 1244,
-    "tool_calls": 2162,
-    "tool_errors": 35,
+    "api_calls": 1290,
+    "tool_calls": 2222,
+    "tool_errors": 36,
     "compactions": 21,
     "peak_context_tokens": 566434,
     "usage": {
-      "input_tokens": 2598,
-      "output_tokens": 3368512,
-      "cache_read_input_tokens": 390002961,
-      "cache_creation_input_tokens": 9889655
+      "input_tokens": 2690,
+      "output_tokens": 3472715,
+      "cache_read_input_tokens": 410397827,
+      "cache_creation_input_tokens": 10083364
     }
   },
   "tools": {
-    "Bash": 2088,
+    "Bash": 2148,
     "Read": 22,
     "Write": 20,
     "Agent": 18,
@@ -358,24 +358,24 @@
     {
       "index": 21,
       "started": "2026-12-23T19:00:42.695Z",
-      "ended": "2026-12-23T19:22:15.349Z",
+      "ended": "2026-12-23T19:41:16.491Z",
       "turns": 3,
-      "api_calls": 40,
+      "api_calls": 86,
       "usage": {
-        "input_tokens": 80,
-        "output_tokens": 117835,
-        "cache_read_input_tokens": 9139744,
-        "cache_creation_input_tokens": 309709
+        "input_tokens": 172,
+        "output_tokens": 222038,
+        "cache_read_input_tokens": 29534610,
+        "cache_creation_input_tokens": 503418
       },
-      "peak_context_tokens": 331260
+      "peak_context_tokens": 524969
     }
   ],
   "log": {
-    "sha256": "dccbb3231a73820f87c11716b4b766dfa9b7ed3f5d7c078476e381f875a72e49",
-    "bytes": 20530000,
-    "lines": 15432,
+    "sha256": "d94ed17890f751e27f96a7ec06f014b199c4deaadb79211c86ccabde2d89ad27",
+    "bytes": 21014830,
+    "lines": 15817,
     "gzip_bytes": null,
-    "cutId": "ce43c4ee1f7e295c293f4bb935a87eea355a28df3e20a7a76098e1e91ddbb1a6",
+    "cutId": "a9c9c8d9ebead3a06ff685b567b908f1d02f48031491500597d30fec60208394",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -1599,6 +1599,14 @@
       "summary": "Back up itl's journals every day",
       "body": "No itl journal had a backup, and the old writer's store was last saved on 12 December. A small script now makes one private file a day with everything in itl's state folder, the writer's ledger and its Git refs. The file goes to both disks of this machine, 31 MB today.\n\nEach copy is tried at once: it is unpacked, itl reads every journal in it, and no journal may have lost anything since the last good copy. If something is wrong, the copy is kept with .problem in its name, no older copy is deleted, and factory now says so. Two weeks of daily copies and the first of each month stay.\n\nCopying needs a journal's lock only for the moment in which it looks where the journal ends, 0.04 ms in the longest case. In a trial, 40 copies were made while six programs wrote to an everyday and a shared journal. All copies were whole and no write was refused.\n\nTwo copies of the live journals were made with the memory limit of the daily service. They took 14 and 17 seconds and less than 0.5 GB. A restore into a throwaway folder gave the same answers as the live journal at the same head. The restore steps in the guide were followed with a damaged journal. The eight tests notice 19 of 19 deliberate mistakes. Three points come from the parallel review: an empty ledger is a problem, journals are compared in blocks, and the script only cleans up in a folder of its own.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "dccbb3231a73820f87c11716b4b766dfa9b7ed3f5d7c078476e381f875a72e49"
+    },
+    {
+      "change_id": "lvrqmpmtvsoxxpzmoklszmtqzqrukwkt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let itl why show the session behind a commit",
+      "body": "itl why only knew links that somebody had made by hand, so it named a session for none of 786 commits in 48 hours. Most commits here name their session in the message, and itl has recorded these sessions since the hooks were switched on. It now looks for such an ID in the message, in any trailer or sentence. No setup is needed, because only a recorded conversation has such an ID. The ID that itl agents session prints works too.\n\nThe answer gives the session, what opens it in whichever checkout recorded it, and the turn in which the commit was made. That is the turn whose tool call was running in the second of the commit. A merge leads to the sessions of the commits it brings in. itl log and the JSON report say the same. Seven digits of a commit ID are now enough. Nothing new is recorded.\n\nAll 846 commits of two days were compared with a separate calculation, and no answer differs. Of the 60 commits since the hooks were switched on that hold work or a landing, each leads to its session and 57 to the turn. The other 3 were made before the recording of their session began. An answer takes about 50 ms longer in the main checkout. All 105 tests of the program and its libraries pass, and they notice 22 of 22 deliberate mistakes. The parallel review found that a turn can also end with a failure or a resume.\n\nVF-143 said that a lost event leaves a mark whatever the cause. The audit showed that some causes leave none, and the finding now says which.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d94ed17890f751e27f96a7ec06f014b199c4deaadb79211c86ccabde2d89ad27"
     }
   ],
   "logs": {
@@ -2248,6 +2256,15 @@
       "gzip_bytes": null,
       "cutId": "ca76625e0b12185e8f6b61bcda857ebc04398eaefb85701d78a59c71ce13c3c1",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-af170a104718a7782",
+      "generation": 1
+    },
+    "d94ed17890f751e27f96a7ec06f014b199c4deaadb79211c86ccabde2d89ad27": {
+      "url": null,
+      "bytes": 21014830,
+      "lines": 15817,
+      "gzip_bytes": null,
+      "cutId": "a9c9c8d9ebead3a06ff685b567b908f1d02f48031491500597d30fec60208394",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }
   },
