@@ -113,7 +113,6 @@ from __future__ import annotations
 
 import argparse
 import contextlib
-import contextvars
 import copy
 import io
 import json
@@ -228,8 +227,7 @@ def queue_lock(root: Path, what: str | None = None, wait: float | None = None):
 
 @contextlib.contextmanager
 def locked(root: Path, what: str | None = None):
-    """The queue for one change. A row that is logged in here is saved in one step with the change (`log`)."""
-    with queue_lock(root, what), _rows_of_this_save() as rows:
+    with queue_lock(root, what), queue_state.rows_of_this_save() as rows:
         queue_state.recover_audit(root)
         data = read(root)
         before = copy.deepcopy(data)
@@ -292,26 +290,9 @@ def recordable(root: Path, value):
     return run_common.portable_value(value, root)
 
 
-_ROWS = contextvars.ContextVar("rows for the save under way", default=None)
-
-
-@contextlib.contextmanager
-def _rows_of_this_save():
-    rows = []
-    token = _ROWS.set(rows)
-    try:
-        yield rows
-    finally:
-        _ROWS.reset(token)
-
-
 def log(root: Path, action: str, name: str | None, **fields) -> None:
-    """A row of the queue's log. Under `locked` it is saved with the change, so that neither can be there alone."""
-    row = {"time": now(), "action": action, **({"name": name} if name else {}), "by": who(), **recordable(root, fields)}
-    if (rows := _ROWS.get()) is not None:
-        rows.append(row)
-    else:
-        queue_state.append_command(root, row)
+    queue_state.append_command(root, {"time": now(), "action": action, **({"name": name} if name else {}),
+                                      "by": who(), **recordable(root, fields)})
 
 
 

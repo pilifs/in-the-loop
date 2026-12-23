@@ -677,8 +677,9 @@ class TheHold(HeldQueue):
             brief_queue.log(self.root, "hold", None)
             raise KeyboardInterrupt
         self.assertEqual((brief_queue.read(self.root).get("hold"), rows()), (None, []))
-        with mock.patch.object(brief_queue.queue_state, "append_command", side_effect=AssertionError("a row written by itself")):
+        with mock.patch.object(brief_queue.queue_state, "_put", wraps=brief_queue.queue_state._put) as put:
             self.queue("hold")
+        self.assertEqual(put.call_count, 2, "both rows come from the intent of the one save")
         self.assertEqual((bool(brief_queue.read(self.root)["hold"]), rows()), (True, ["transition", "hold"]))
         self.assertTrue(all(json.loads(line)["by"] for line in brief_queue.queue_state.journal_lines(self.root)))
 

@@ -170,13 +170,13 @@ def locked(root: Path, what: str | None = None, *, lock=queue_lock, reader=read)
     """The queue, read and written under its lock: two sessions changing it at once would lose a change. For the
     queue's own read, change and write alone: nothing that lands, publishes or starts a run belongs in here. A command
     behind it waits LOCK_WAIT at most and says who holds the lock."""
-    with lock(root, what):
+    with lock(root, what), rows_of_this_save() as rows:
         recover_audit(root)
         data = reader(root)
         before = copy.deepcopy(data)
         with collecting() as events:
             yield data
-            write(root, data, before=before, events=events)
+            write(root, data, before=before, events=events, records=rows)
 
 
 class Working:
@@ -290,6 +290,7 @@ RULES = {
 }
 
 _PENDING = ContextVar("queue_transition_events", default=None)
+_ROWS = ContextVar("queue_log_rows", default=None)
 
 
 def transition(entry: dict, event: str, actor: Actor, reason: str, *, phase=None, step=None, record=None, generation=None):
@@ -933,6 +934,17 @@ def collecting():
         _PENDING.reset(token)
 
 
+@contextlib.contextmanager
+def rows_of_this_save():
+    """The rows that `append_command` leaves to the save under way."""
+    rows = []
+    token = _ROWS.set(rows)
+    try:
+        yield rows
+    finally:
+        _ROWS.reset(token)
+
+
 def digest(doc):
     return hashlib.sha256(json.dumps(doc, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
@@ -1125,6 +1137,11 @@ def _put(root: Path, name: str, raw: bytes) -> None:
 
 
 def append_command(root, record):
+    """A row of the queue's log. While the queue is being changed, the row is saved in one step with the change, so that
+    neither can be there alone."""
+    if (rows := _ROWS.get()) is not None:
+        rows.append(record)
+        return
     raw = (json.dumps(record) + "\n").encode()
     with journal_lock(root):
         [name] = planned(root, [raw])

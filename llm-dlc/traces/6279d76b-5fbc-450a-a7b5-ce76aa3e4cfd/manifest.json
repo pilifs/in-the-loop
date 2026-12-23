@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-23T21:33:59.517Z",
-  "duration_seconds": 76298,
+  "ended": "2026-12-23T21:35:43.464Z",
+  "duration_seconds": 76402,
   "stats": {
     "turns": 41,
-    "api_calls": 1371,
-    "tool_calls": 2343,
+    "api_calls": 1379,
+    "tool_calls": 2353,
     "tool_errors": 39,
     "compactions": 18,
     "peak_context_tokens": 566617,
     "usage": {
-      "input_tokens": 2824,
-      "output_tokens": 2536367,
-      "cache_read_input_tokens": 460219798,
-      "cache_creation_input_tokens": 9458527
+      "input_tokens": 2840,
+      "output_tokens": 2545182,
+      "cache_read_input_tokens": 464544984,
+      "cache_creation_input_tokens": 9496589
     }
   },
   "tools": {
-    "Bash": 2258,
+    "Bash": 2268,
     "Read": 21,
     "Write": 18,
     "Agent": 12,
@@ -310,24 +310,24 @@
     {
       "index": 18,
       "started": "2026-12-23T21:04:43.221Z",
-      "ended": "2026-12-23T21:33:59.517Z",
+      "ended": "2026-12-23T21:35:43.464Z",
       "turns": 0,
-      "api_calls": 93,
+      "api_calls": 101,
       "usage": {
-        "input_tokens": 186,
-        "output_tokens": 133440,
-        "cache_read_input_tokens": 31987176,
-        "cache_creation_input_tokens": 500843
+        "input_tokens": 202,
+        "output_tokens": 142255,
+        "cache_read_input_tokens": 36312362,
+        "cache_creation_input_tokens": 538905
       },
-      "peak_context_tokens": 522394
+      "peak_context_tokens": 560456
     }
   ],
   "log": {
-    "sha256": "fd8bc852d7ba30f1111d77a687f09fbc41cdb8077b879e995512193d47548fe5",
-    "bytes": 22203158,
-    "lines": 15924,
+    "sha256": "6f0764a209fa28231abd917a518c01b611c1f6e0ed212b6a9762df664c999d3a",
+    "bytes": 22318424,
+    "lines": 15988,
     "gzip_bytes": null,
-    "cutId": "8cec515f4ddca8a8d71634404f458fb22b3a7a24aa0dd17fa77e1b4aca071ae2",
+    "cutId": "05e8e542e129b99cd190df879c83e8675217fbf07e8b64572a25843b05868dee",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -600,24 +600,24 @@
       ],
       "stats": {
         "turns": 0,
-        "api_calls": 92,
-        "tool_calls": 111,
+        "api_calls": 94,
+        "tool_calls": 113,
         "tool_errors": 2,
         "compactions": 1,
         "peak_context_tokens": 558609,
         "usage": {
-          "input_tokens": 186,
-          "output_tokens": 233563,
-          "cache_read_input_tokens": 29227239,
-          "cache_creation_input_tokens": 528738
+          "input_tokens": 190,
+          "output_tokens": 244850,
+          "cache_read_input_tokens": 29870743,
+          "cache_creation_input_tokens": 543166
         }
       },
       "log": {
-        "sha256": "86aeeefe9354f64829b5d7f4026cf0d449ffd97d8182124258a6a4b25df1fd25",
-        "bytes": 1116339,
-        "lines": 596,
+        "sha256": "3df9e013e6c6b7c94e3028ca85b6f4fd4cd6e4c03e86b7a1931453d259e8197e",
+        "bytes": 1148326,
+        "lines": 607,
         "gzip_bytes": null,
-        "cutId": "e2bd2d0fc0d082f21f80d893ee04a3efd48123687a84c78a41c2870e0a7ec744",
+        "cutId": "5c15effb00a941cc1082095b27eb126ededb0a2e83b77927caa8502d4e4c24b6",
         "generation": 1,
         "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-ad965c27b563f701a"
       }
@@ -1105,6 +1105,14 @@
       "summary": "Record refused landings, their words and what led to a request",
       "body": "The landing record in Git had five holes, and a dark run of ITL would have inherited them.\n\nA landing that was refused before its request existed left nothing, for example a conflict with the line or work that is reserved for its watcher. Both ways to land now record who asked, for which commit, and one word for the refusal, with 'conflict' as a new word. A preview asks for nothing and records nothing, and neither does a commit that doesn't exist.\n\nThe words of a refusal were only in the writer's ledger, where the next try replaced them. They now go into a private file named by its digest, which the record names. Both backups include these files. A page or a review that the maintenance service lands names the landing that led to it. On today's record that works for 59 of 61 requests for pages. The other two follow from a landing before the record began. A pause of the writer says who paused it and when.\n\nA quick test compares the record's kinds with those that ITL declares, since the two lists have to stay the same.\n\nOne hole from the list needs no code any more. Private commits made in checkouts with older code were missing, 57 in total. The last one is from 14:00 UTC today, and none has come since.\n\nVerified with all tests of the landing record, both ways to land, conflicts, reviews, maintenance, recovery and the daily backup.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "fd8bc852d7ba30f1111d77a687f09fbc41cdb8077b879e995512193d47548fe5"
+    },
+    {
+      "change_id": "twtnwtpqsowmywxnmuyskvzlmrwukzql",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Save every row of the queue's log with its change",
+      "body": "The waiver of a review changes the queue through the queue module's own lock, so its row was still written before the change was saved. The rule now lives in that module: a row that is logged while the queue is being changed goes into the same save, whoever holds the lock.\n\nVerified with the tests of the queue, its order and kinds, reviews and early setup.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "6f0764a209fa28231abd917a518c01b611c1f6e0ed212b6a9762df664c999d3a"
     }
   ],
   "logs": {
@@ -1663,6 +1671,24 @@
       "lines": 596,
       "gzip_bytes": null,
       "cutId": "e2bd2d0fc0d082f21f80d893ee04a3efd48123687a84c78a41c2870e0a7ec744",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-ad965c27b563f701a",
+      "generation": 1
+    },
+    "6f0764a209fa28231abd917a518c01b611c1f6e0ed212b6a9762df664c999d3a": {
+      "url": null,
+      "bytes": 22318424,
+      "lines": 15988,
+      "gzip_bytes": null,
+      "cutId": "05e8e542e129b99cd190df879c83e8675217fbf07e8b64572a25843b05868dee",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "3df9e013e6c6b7c94e3028ca85b6f4fd4cd6e4c03e86b7a1931453d259e8197e": {
+      "url": null,
+      "bytes": 1148326,
+      "lines": 607,
+      "gzip_bytes": null,
+      "cutId": "5c15effb00a941cc1082095b27eb126ededb0a2e83b77927caa8502d4e4c24b6",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-ad965c27b563f701a",
       "generation": 1
     }
