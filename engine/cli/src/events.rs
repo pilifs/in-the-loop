@@ -11,8 +11,8 @@ pub use turns::{tools, ToolDetails, Turns};
 
 use crate::Result;
 use itl_adapters::git;
-use itl_engine::{journal::History, sha256};
-use itl_local::{Store, APPLICATION, PAYLOAD_LIMIT};
+use itl_engine::{journal::{Head, History}, sha256};
+use itl_local::{Known, Lookup, Store, APPLICATION, PAYLOAD_LIMIT};
 use itl_standard::{workflow::{Pick, Workflow}, Archive, Fact, Id, Oid, Record, Source};
 use serde::{Deserialize, Serialize};
 use serde::de::{self, Deserializer, MapAccess, SeqAccess, Visitor};
@@ -151,9 +151,9 @@ fn identity(source: &str, key: &str) -> Id {
 
 // V1 requires a standard cause. General append and declared imports share
 // this anchor. The foreground relay can bind directly to its own start.
-fn anchor(store: &Store, root: &Path, rows: &mut Vec<Record>) -> Result<Id> {
+fn anchor(store: &impl Known, root: &Path, rows: &mut Vec<Record>) -> Result<Id> {
     let id = Id(u128::from_be_bytes(*b"itl-app-scope-v1"));
-    match store.view().record(id).map(|r| &r.fact) {
+    match store.record(id)?.map(|r| r.fact) {
         Some(Fact::Observed { .. }) => (),
         Some(_) => return Err("application anchor ID in use".into()),
         None => {
@@ -168,7 +168,7 @@ fn anchor(store: &Store, root: &Path, rows: &mut Vec<Record>) -> Result<Id> {
 
 // A pack is a JSON array of entries. Single objects written before packing
 // remain valid. Index once per file, including on out-of-order retries.
-fn unpack(store: &Store, pin: [u8; 32]) -> Result<HashMap<Id, Entry>> {
+fn unpack(store: &impl Known, pin: [u8; 32]) -> Result<HashMap<Id, Entry>> {
     let data = store.payload(pin)?;
     // Decode each entry at its own root. The pack adds a container beyond
     // the append protocol's depth limit. Older packs can already reach it.
@@ -187,7 +187,7 @@ fn unpack(store: &Store, pin: [u8; 32]) -> Result<HashMap<Id, Entry>> {
     Ok(index)
 }
 
-fn pack(store: &Store, scope: Id, rows: &mut Vec<Record>, ids: &[Id], bytes: &mut Vec<u8>) -> Result<()> {
+fn pack(store: &impl Known, scope: Id, rows: &mut Vec<Record>, ids: &[Id], bytes: &mut Vec<u8>) -> Result<()> {
     bytes.push(b']');
     let record = store.stage_attachment(APPLICATION, bytes)?;
     rows.extend(ids.iter().map(|&id| record(id, scope)));
@@ -241,7 +241,7 @@ fn append(root: &Path, launch: Option<(Id, &str)>) -> Result<()> {
         return Err("at most 4095 application events per group".into());
     }
     let store = match launch {
-        None => Store::writer(root)?,
+        None => Lookup::writer(root)?,
         Some((id, at)) => launch_writer(root, id, at)?,
     };
     let caller = hooks::caller(root).ok();
@@ -250,28 +250,25 @@ fn append(root: &Path, launch: Option<(Id, &str)>) -> Result<()> {
     Ok(())
 }
 
-fn launch_writer(root: &Path, id: Id, at: &str) -> Result<Store> {
+fn launch_writer(root: &Path, id: Id, at: &str) -> Result<Lookup> {
     // An ID supplied with --once can occur in several worktrees.
     // Check its particular start under the same lock as the append.
-    let (store, history) = Store::writer_with_history(root)?;
-    if !history.is_some_and(|h| h.groups().any(|(rows, group)|
-        group.head().sha256 == at && rows.iter().any(|r|
-            r.input.id == id && matches!(r.input.fact, Fact::Started { .. })
-        )
-    )) {
+    let store = Lookup::writer(root)?;
+    if store.position(id)?.is_none_or(|(_, head)| head.sha256 != at)
+        || !store.record(id)?.is_some_and(|row| matches!(row.fact, Fact::Started { .. })) {
         return Err(LaunchUnavailable.into());
     }
     Ok(store)
 }
 
-fn commit(root: &Path, store: Store, mut events: Vec<Event>, import: Option<(Id, &str)>,
+fn commit(root: &Path, store: impl Known, mut events: Vec<Event>, import: Option<(Id, &str)>,
           caller: Option<&hooks::Caller>) -> Result<Vec<Id>> {
     if let Some((id, source)) = import {
         stream::check(&store, id, source)?;
         // An identical later declaration can verify an observed stream,
         // never extend it or change its basis.
-        if matches!(store.view().record(events[0].id()?).map(|r| &r.fact),
-                    Some(Fact::Extension { topic: APPLICATION, cause, .. }) if *cause == id) {
+        if matches!(store.record(events[0].id()?)?.map(|r| r.fact),
+                    Some(Fact::Extension { topic: APPLICATION, cause, .. }) if cause == id) {
             events[0].kind = "TurnObserved".into();
             events[0].data.insert("basis".into(), "stdout".into());
             let added = stage(&store, id, caller, events, &mut Vec::new())?;
@@ -289,21 +286,21 @@ fn commit(root: &Path, store: Store, mut events: Vec<Event>, import: Option<(Id,
     // The hooks write to the worktree that the agent started in, so this one may not know the session yet.
     // After a batch that leaves no room, the next one can bring it.
     let room = rows.len() < itl_local::MAX_RECORDS;
-    rows.extend(caller.filter(|_| room).and_then(|caller| caller.introduced(store.view())));
-    store.append(rows)?;
+    if let Some(caller) = caller.filter(|_| room) { rows.extend(caller.introduced(&store)?); }
+    store.append_with_head(rows)?;
     Ok(added)
 }
 
 // Stage complete packs under the caller's lock. A foreground observation
 // joins the same atomic group as the process outcome and optional output.
-fn stage(store: &Store, scope: Id, caller: Option<&hooks::Caller>, events: Vec<Event>, rows: &mut Vec<Record>) -> Result<Vec<Id>> {
+fn stage(store: &impl Known, scope: Id, caller: Option<&hooks::Caller>, events: Vec<Event>, rows: &mut Vec<Record>) -> Result<Vec<Id>> {
     let recorded_ms = SystemTime::now().duration_since(UNIX_EPOCH)?.as_millis().try_into()?;
     let mut pending = HashMap::new();
     let mut added = vec![];
     let mut retries = HashMap::new();
     for event in events {
         let id = event.id()?;
-        if let Some(record) = store.view().record(id) {
+        if let Some(record) = store.record(id)? {
             if let Fact::Extension { topic: APPLICATION, sha256, cause } = record.fact {
                 if cause == scope {
                     retries.entry(sha256).or_insert_with(Vec::new).push((id, event));
@@ -317,8 +314,7 @@ fn stage(store: &Store, scope: Id, caller: Option<&hooks::Caller>, events: Vec<E
             continue;
         }
         for input in &event.inputs {
-            if !pending.contains_key(input) && store.view().record(*input).is_none()
-                && !rows.iter().any(|row| row.id == *input) {
+            if !pending.contains_key(input) && !rows.iter().any(|row| row.id == *input) && !store.knows(*input)? {
                 return Err(format!("unknown earlier input {input}").into());
             }
         }
@@ -407,7 +403,7 @@ impl Export {
 }
 
 // Keep at most one decoded pack, so ask for the events of a pack one after the other. Check each identity.
-fn entries(store: &Store) -> impl FnMut(Id, [u8; 32]) -> Result<Entry> + '_ {
+fn entries(store: &impl Known) -> impl FnMut(Id, [u8; 32]) -> Result<Entry> + '_ {
     let mut previous = None;
     let mut index = HashMap::new();
     move |id, pin| {
@@ -419,12 +415,18 @@ fn entries(store: &Store) -> impl FnMut(Id, [u8; 32]) -> Result<Entry> + '_ {
     }
 }
 
-fn visit(store: &Store, attachments: impl Iterator<Item = (u64, Id, Id, [u8; 32])>,
+fn visit(store: &impl Known, attachments: impl Iterator<Item = (u64, Id, Id, [u8; 32])>,
          mut accept: impl FnMut(Export) -> Result<()>) -> Result<()> {
     let mut read = entries(store);
+    // Most events have the cause of the one before.
+    let mut last = None;
     for (offset, id, cause, pin) in attachments {
         let entry = read(id, pin)?;
-        let stdout = store.view().invocation(cause).map(|step| step.id);
+        let stdout = match last {
+            Some((known, stdout)) if known == cause => stdout,
+            _ => store.invocation(cause)?.map(|step| step.id),
+        };
+        last = Some((cause, stdout));
         let Entry { recorded_ms, session, call, event } = entry;
         accept(Export { stdout, offset, id, recorded_ms, session, call, event })?;
     }
@@ -810,27 +812,50 @@ fn lookup(args: &[&str]) -> Result<()> {
     let ids: Vec<Id> = serde_json::from_slice(&bytes)?;
     if ids.len() > itl_local::MAX_RECORDS { return Err("expected at most 4096 event IDs".into()); }
     let wanted: HashSet<_> = ids.into_iter().collect();
+    let observation = |id: Id| format!("expected an application event ID, found observation {id}");
+    if !selection.historical() {
+        // Only what the current history says about these IDs has to be read.
+        let mut output = Vec::new();
+        match Lookup::reader(&crate::report::live(true)?)? {
+            None => output.extend_from_slice(b"[]\n"),
+            Some(store) => {
+                let mut selected = Vec::new();
+                for &id in &wanted {
+                    match store.record(id)?.map(|row| row.fact) {
+                        None => continue,
+                        Some(Fact::Extension { topic: APPLICATION, .. }) => {}
+                        Some(_) => return Err(observation(id).into()),
+                    }
+                    selected.extend(store.attachment(id)?.map(|row| (row.offset, row.id, row.cause, row.sha256)));
+                }
+                selected.sort_unstable();
+                found(&store, selected.into_iter(), &mut output)?;
+            }
+        }
+        return Ok(crate::inference::stdout().write_all(&output)?);
+    }
     selection.print(|store, _, _, output| {
         for &id in &wanted {
             if let Some(record) = store.view().record(id) {
-                if !matches!(record.fact, Fact::Extension { topic: APPLICATION, .. }) {
-                    return Err(format!("expected an application event ID, found observation {id}").into());
-                }
+                if !matches!(record.fact, Fact::Extension { topic: APPLICATION, .. }) { return Err(observation(id).into()); }
             }
         }
-        let selected = store.attachments(APPLICATION).filter(|(_, id, ..)| wanted.contains(id));
-        output.push(b'[');
-        visit(store, selected, |row| {
-            if output.len() > 1 { output.push(b','); }
-            serde_json::to_writer(&mut *output, &row)?;
-            if output.len() + 2 > 16 * 1024 * 1024 {
-                return Err("lookup result exceeds 16 MiB, request fewer IDs".into());
-            }
-            Ok(())
-        })?;
-        output.extend_from_slice(b"]\n");
-        Ok(())
+        found(store, store.attachments(APPLICATION).filter(|(_, id, ..)| wanted.contains(id)), output)
     })
+}
+
+fn found(store: &impl Known, selected: impl Iterator<Item = (u64, Id, Id, [u8; 32])>, output: &mut Vec<u8>) -> Result<()> {
+    output.push(b'[');
+    visit(store, selected, |row| {
+        if output.len() > 1 { output.push(b','); }
+        serde_json::to_writer(&mut *output, &row)?;
+        if output.len() + 2 > 16 * 1024 * 1024 {
+            return Err("lookup result exceeds 16 MiB, request fewer IDs".into());
+        }
+        Ok(())
+    })?;
+    output.extend_from_slice(b"]\n");
+    Ok(())
 }
 
 // Resume only from a verified group boundary. An event ID can occur
@@ -853,47 +878,40 @@ fn changes(mut args: &[&str]) -> Result<()> {
             _ => return Err("expected events changes [--stream] [--source NAME] [--source-prefix TEXT] [--kind NAME] [--after HEAD] [--at HEAD] [--groups N] [--offline DIRECTORY]".into()),
         };
     }
-    let (store, history) = match offline {
-        Some(path) => Store::offline_with_history(path.into())?,
-        None => Store::read_with_history(&crate::report::live(at.is_none())?)?,
+    let store = match offline {
+        Some(path) => Some(Lookup::offline(path.into())?),
+        None => Lookup::reader(&crate::report::live(at.is_none())?)?,
     };
-    let Some(history) = history else {
+    let Some((store, last)) = store.and_then(|store| { let last = store.head()?.clone(); Some((store, last)) }) else {
         if after.is_some() || at.is_some() { return Err("unknown revision in empty history".into()); }
-        drop(store);
         writeln!(std::io::stdout().lock(), "{}", json!({"events": [], "through": null, "head": null}))?;
         return Ok(());
     };
-    let boundary = |pin: &str| history.groups().map(|(_, group)| group.head())
-        .find(|head| head.sha256 == pin).ok_or("unknown journal revision");
-    let start = after.map(boundary).transpose()?.map_or(0, |head| head.next);
-    let target = at.map(boundary).transpose()?.unwrap_or_else(|| history.head());
-    if start > target.next { return Err("cursor is later than the selected revision".into()); }
-    // The archive and index already agree on a complete, verified history.
-    // Close the journal file before streaming pages from that index.
-    let store = store.detach()?;
-    // Keep just the page boundaries and index while loading payloads.
-    let mut pages = Vec::new();
-    {
-        let mut heads = history.groups().map(|(_, group)| group.head())
-            .skip_while(|h| h.next <= start).take_while(|h| h.next <= target.next);
-        loop {
-            // Count standard-only groups too. Even an exhausted cursor gets
-            // one page, whose through and head are equal.
-            let through = heads.by_ref().take(groups.unwrap_or(32)).last().unwrap_or(target);
-            pages.push(through.clone());
-            if !stream || through.next == target.next { break; }
-        }
+    let boundary = |pin: &str| -> Result<Head> { Ok(store.revision(pin)?.ok_or("unknown journal revision")?) };
+    let start: Option<Head> = after.map(boundary).transpose()?;
+    let target = at.map(boundary).transpose()?.unwrap_or(last);
+    if start.as_ref().is_some_and(|start| start.next > target.next) {
+        return Err("cursor is later than the selected revision".into());
     }
     let head = json!(target.sha256);
-    drop(history);
-    let mut offset = start;
+    let mut added = store.groups(start.as_ref())?;
+    let mut through = start.unwrap_or(Head { next: 0, sha256: String::new() });
     let mut output = Vec::new();
     let mut stdout = std::io::stdout().lock();
-    for through in pages {
+    loop {
+        // Count standard-only groups too. Even an exhausted cursor gets
+        // one page, whose through and head are equal.
+        let mut page = Vec::new();
+        for _ in 0..groups.unwrap_or(32) {
+            if through.next >= target.next { break; }
+            let group = added.next().ok_or("the history ends before the selected revision")??;
+            through = group.head;
+            page.extend(group.attachments.into_iter().filter(|row| row.topic == APPLICATION));
+        }
         output.clear();
         write!(output, "{{\"head\":{head},\"through\":{},\"events\":[", json!(through.sha256))?;
         let base = output.len();
-        visit(&store, store.attachments_in(APPLICATION, offset..through.next), |row| {
+        visit(&store, page.into_iter().map(|row| (row.offset, row.id, row.cause, row.sha256)), |row| {
             // Selection affects output only. A skipped event still has to
             // match its committed pack before this cursor can advance.
             if filters.matches(&row.event) {
@@ -906,9 +924,8 @@ fn changes(mut args: &[&str]) -> Result<()> {
         // cursor usable and no bytes of the failed page on stdout.
         output.extend_from_slice(b"]}\n");
         stdout.write_all(&output)?;
-        offset = through.next;
+        if !stream || through.next == target.next { return Ok(()); }
     }
-    Ok(())
 }
 
 pub fn run(mut args: &[&str]) -> Result<()> {

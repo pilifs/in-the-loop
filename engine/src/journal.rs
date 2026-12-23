@@ -23,6 +23,7 @@ pub mod segments;
 pub mod sequence;
 pub mod simulation;
 mod snapshot;
+pub mod tail;
 pub use snapshot::{history_from_snapshot, history_from_tail, recover_from_snapshot, Replica, SnapshotPin};
 
 use super::digest;

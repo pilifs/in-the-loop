@@ -1,11 +1,11 @@
-"""Cut the power at every moment of some writes, and see whether `itl work` still has all that it confirmed.
+"""Cut the power at every moment of some writes, and see whether `itl` still has all that it confirmed.
 
     cargo build --release --manifest-path engine/Cargo.toml -p itl
     python3 engine/tools/power_cut.py engine/target/release/itl [SCENARIO ...] [--tries N]
 
 Nothing is really switched off. A small library, power_cut.c, writes down each change that the program makes to files.
 After each of them this builds disks as a cut could leave them, with everything that was synced and any part of the
-rest. On every one, what was confirmed by then must still be there, and `itl work` must go on from it.
+rest. On every one, what was confirmed by then must still be there, and `itl` must go on from it without help.
 With `--kills` it does all this once more for every change, after which it kills the command and runs it again. What a
 killed command leaves is there for the next one to see, but not synced. With `--fails` each sync of a file fails once
 instead. Linux then takes the data for saved, so that only writing it again and another sync can save it.
@@ -20,9 +20,10 @@ What was not synced can be left in four ways:
 
 After a kill or a failed sync a question comes first, and what it says has to be true after the cut as well.
 
-Prints one JSON object per scenario. Exits with 1 if anything confirmed was `lost`, or if a journal was `refused`, which
-means that `itl` calls it damaged. `--ignore-syncs` is the control: it acts as if no sync had done anything, so it has to
-find losses.
+Scenarios with a slash are about the journal of one checkout, all others about the one that checkouts share, which is
+`itl work`. Prints one JSON object per scenario. Exits with 1 if anything confirmed was `lost`, or if a journal was
+`refused`, which means that somebody would have to repair it. `--ignore-syncs` is the control: it acts as if no sync had
+done anything, so it has to find losses.
 """
 import argparse
 import collections
@@ -70,16 +71,43 @@ class Place:
         shutil.rmtree(home / "local")
         shutil.rmtree(self.tops[0] / "itl")
 
+    group = ["work"]
+
     def itl(self, *args, text="", **environment):
-        done = subprocess.run([self.program, "work", *args], cwd=self.repository, input=text, capture_output=True, text=True,
+        done = subprocess.run([self.program, *self.group, *args], cwd=self.repository, input=text, capture_output=True, text=True,
                               env={**self.environment, **environment})
         if done.returncode:
             raise Stopped(done.stderr.strip())
         return done.stdout
 
-    def events(self):
+    def events(self, **environment):
         """How many there are. Unlike `init`, a question finds no journal that lost its name."""
-        return json.loads(self.itl("status"))["events"]
+        return json.loads(self.itl("status", **environment))["events"]
+
+    def check(self):
+        self.itl("audit")
+
+
+class Checkout(Place):
+    """A checkout with a journal of its own. That takes its name from the place, so its disks can be tried only here."""
+    group = []
+
+    def __init__(self, base, program):
+        self.repository, home, self.program = base / "repository", base / "home", program
+        self.repository.mkdir(parents=True)
+        home.mkdir(mode=0o700)
+        self.tops, self.own = [home], b"never"
+        self.environment = {"PATH": os.defpath, "HOME": str(base), "XDG_STATE_HOME": str(home / "local/state"),
+                            "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}
+        for words in ("init", "-q"), ("-c", "user.name=a", "-c", "user.email=a@example.com", "commit", "-q", "--allow-empty", "-m", "x"):
+            subprocess.run(["git", *words], cwd=self.repository, env=self.environment, check=True)
+
+    def events(self, **environment):
+        pages = self.itl("events", "changes", "--stream", **environment).splitlines()
+        return sum(len(json.loads(page)["events"]) for page in pages)
+
+    def check(self):
+        self.itl("replay")
 
 
 class Step:
@@ -146,6 +174,22 @@ def restoring(place):
     return [Step("restore", backup, "--by", "person", proof=named, again=again), request("on", ACTIVATE), request("after", event("a"))]
 
 
+def noted(*keys, size=0):
+    """Some events in the journal of a checkout, confirmed once all of them can be looked up."""
+    text = json.dumps([{"source": "cut", "key": key, "kind": "Noted", "version": 1, "inputs": [], "data": {"names": ["x" * 40] * size}} for key in keys])
+    ids = json.dumps([hashlib.sha256(f"itl-event/v1\0cut\0{key}".encode()).hexdigest()[:32] for key in keys])
+    return Step("events", "append", text=text, proof=lambda place: len(json.loads(place.itl("events", "lookup", text=ids))) == len(keys))
+
+
+def notes(place, *steps):
+    for step in steps:
+        place.itl(*step.args, text=step.text)
+
+
+def many(name, count):
+    return noted(*(f"{name}/{n}" for n in range(count)))
+
+
 # What happens before, which returns the steps to cut unless they follow here.
 SCENARIOS = {
     "write": (lambda place: started(place, 2), lambda: [request("r", event("e")), request("s", event("f"))]),
@@ -155,6 +199,10 @@ SCENARIOS = {
     "rotate": (lambda place: started(place, 500), lambda: list(writes())),
     "rebuild": (without_rows, lambda: [request("after", event("a"))]),
     "restore": (restoring, None),
+    "checkout/first": (lambda place: None, lambda: [noted("a"), noted("b")]),
+    "checkout/append": (lambda place: notes(place, noted("x"), noted("y")), lambda: [noted("a"), noted("b", "c", size=60)]),
+    # The rows of so many events go to a table.
+    "checkout/rotate": (lambda place: notes(place, many("x", 1200)), lambda: [many("y", 1200), noted("b")]),
 }
 
 
@@ -328,15 +376,15 @@ def judge(place, steps, done, told):
             return "lost", f"somebody was told of {told} events"
         for step in steps[done:done + 2]:
             step.again(place)
-        place.itl("audit")
+        place.check()
         return "fine", ""
     except Stopped as stopped:
-        return "refused" if "damaged journal" in str(stopped) else "lost", str(stopped)
+        return "refused" if isinstance(place, Checkout) or "damaged journal" in str(stopped) else "lost", str(stopped)
 
 
-def cut(name, program, recorder, base, tries, threads, ways=(), ignored=lambda what, rest: False):
+def cut(name, program, recorder, base, tries, threads, ways=(), ignored=lambda what, rest: False, part=(0, 1)):
     before, steps = SCENARIOS[name]
-    origin = Place(base / "origin", program)
+    origin = (Checkout if "/" in name else Place)(base / "origin", program)
     made = before(origin)
     steps, start = steps() if steps else made, Disk(origin.tops).tree()
     local, places = threading.local(), iter(range(10**9))
@@ -344,7 +392,7 @@ def cut(name, program, recorder, base, tries, threads, ways=(), ignored=lambda w
     def fresh(tree):
         """A place of this thread's own with these files, which belongs to the repository there."""
         if not hasattr(local, "place"):
-            local.place = Place(base / f"place-{next(places)}", program)
+            local.place = origin if "/" in name else Place(base / f"place-{next(places)}", program)
         for top, folder in zip(tree.values(), local.place.tops, strict=True):
             lay(moved(top, (origin.own, local.place.own)), folder)
         return local.place
@@ -363,7 +411,7 @@ def cut(name, program, recorder, base, tries, threads, ways=(), ignored=lambda w
                 if not left:
                     raise
                 with contextlib.suppress(Stopped):
-                    events = json.loads(place.itl("status", **recording))["events"]
+                    events = place.events(**recording)
                     told = sum(1 for _ in changes(log)), events
                 step.again(place, **recording)
             counts.append(sum(1 for _ in changes(log)))
@@ -408,30 +456,46 @@ def cut(name, program, recorder, base, tries, threads, ways=(), ignored=lambda w
         for way in ways or ("KILL",):
             # The first run is without trouble, and shows where there can be some.
             todo = [0]
-            for at in todo:
+            for turn, at in enumerate(todo):
+                mine = turn % part[1] == part[0]
+                if at and not mine:
+                    continue
                 disks, hit = after(way, at)
                 if not at and ways:
                     todo += hit
+                if not mine:
+                    continue
                 runs[way] += at > 0
                 count += len(disks)
                 for where, result, why in pool.map(check, disks):
                     results[result] += 1
                     if result != "fine" and len(shown) < 5:
                         shown.append({"result": result, "after": f"{way} {at}" if at else "", "cut": where, "why": why[-300:]})
-    print(json.dumps({"scenario": name, "steps": len(steps), "kills": runs["KILL"], "fails": runs["FAIL"], "disks": count,
-                      **{result: results[result] for result in ("fine", "refused", "lost")}, "examples": shown}), flush=True)
-    return results["fine"] == count
+    return {"scenario": name, "steps": len(steps), "kills": runs["KILL"], "fails": runs["FAIL"], "disks": count,
+            **{result: results[result] for result in ("fine", "refused", "lost")}, "examples": shown}
+
+
+def shared_out(name, count):
+    """Cut a checkout's journal in several processes, each in a place of its own. Return one result for all."""
+    words = [sys.executable, "-B", *sys.argv, "--only", name]
+    parts = [subprocess.Popen([*words, "--part", f"{n}/{count}"], stdout=subprocess.PIPE, text=True) for n in range(count)]
+    rows = [json.loads(part.communicate()[0]) for part in parts]
+    return {**rows[0], **{key: sum(row[key] for row in rows) for key in ("kills", "fails", "disks", "fine", "refused", "lost")},
+            "examples": [example for row in rows for example in row["examples"]][:5]}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("program", type=Path)
-    parser.add_argument("scenario", nargs="*", help="write, init, writes, rotate, rebuild and restore. All without a name")
+    parser.add_argument("scenario", nargs="*", help=", ".join(SCENARIOS) + ". All without a name")
     parser.add_argument("--tries", type=int, default=2, help="disks for each way of losing a part")
     parser.add_argument("--threads", type=int, default=min(12, os.cpu_count() or 1))
     parser.add_argument("--kills", action="store_true", help="also kill the command after each change in turn, and run it again")
     parser.add_argument("--fails", action="store_true", help="also let each sync of a file fail in turn, and run the command again")
     parser.add_argument("--ignore-syncs", action="store_true", help="as a control, which has to lose something")
+    # How the work on one checkout's journal is shared out.
+    parser.add_argument("--only", help=argparse.SUPPRESS)
+    parser.add_argument("--part", default="0/1", help=argparse.SUPPRESS)
     args = parser.parse_args()
     if unknown := set(args.scenario) - set(SCENARIOS):
         parser.error(f"no scenario {', '.join(sorted(unknown))}")
@@ -440,9 +504,20 @@ def main():
     with tempfile.TemporaryDirectory(dir=memory if memory.is_dir() else None) as folder:
         recorder = Path(folder) / "power_cut.so"
         subprocess.run(["cc", "-O1", "-shared", "-fPIC", "-o", str(recorder), str(Path(__file__).with_suffix(".c")), "-ldl"], check=True)
-        kept = [cut(name, str(args.program.resolve()), recorder, Path(folder) / name, args.tries, args.threads, ways,
-                    lambda what, rest: args.ignore_syncs and what == "sync") for name in args.scenario or SCENARIOS]
-    sys.exit(0 if all(kept) else 1)
+        def run(name, part=(0, 1)):
+            return cut(name, str(args.program.resolve()), recorder, Path(folder) / name, args.tries, args.threads, ways,
+                       lambda what, rest: args.ignore_syncs and what == "sync", part)
+
+        if args.only:
+            args.threads = 1
+            print(json.dumps(run(args.only, tuple(map(int, args.part.split("/"))))))
+            return
+        good = True
+        for name in args.scenario or SCENARIOS:
+            result = shared_out(name, args.threads) if "/" in name else run(name)
+            print(json.dumps(result), flush=True)
+            good &= result["fine"] == result["disks"]
+    sys.exit(0 if good else 1)
 
 
 if __name__ == "__main__":

@@ -2,7 +2,7 @@
 //! The commitment, bounds, matching and append rules are common to all formats.
 use super::{agy, claude, codex, commit, Event, Literal};
 use crate::Result;
-use itl_local::{Store, MAX_RECORDS};
+use itl_local::{Known, Lookup, MAX_RECORDS};
 use itl_standard::{Id, Outcome, Record};
 use serde_json::{Map, Value};
 use std::{collections::HashMap, io::{self, Read, Write}};
@@ -49,12 +49,14 @@ fn event(source: &str, key: String, kind: &str, parent: Id) -> Event {
 pub(crate) const MAX_BYTES: usize = 32 * 1024 * 1024;
 pub(super) const IMPORTS: [&str; 3] = [codex::IMPORT, agy::IMPORT, claude::IMPORT];
 
-pub(super) fn check(store: &Store, id: Id, source: &str) -> Result<()> {
+pub(super) fn check(store: &impl Known, id: Id, source: &str) -> Result<()> {
     let key = id.to_string();
-    if IMPORTS.iter().any(|&other| other != source && store.view().record(super::identity(other, &key)).is_some()) {
-        return Err("another provider stream is already associated with this invocation".into());
+    for other in IMPORTS {
+        if other != source && store.knows(super::identity(other, &key))? {
+            return Err("another provider stream is already associated with this invocation".into());
+        }
     }
-    let step = store.view().invocation(id)
+    let step = store.invocation(id)?
         .ok_or("expected a recorded invocation in this worktree, see itl show")?;
     // EOF can arrive before the harness records the child's exit.
     if step.outcome == Some(Outcome::LaunchFailed) {
@@ -70,7 +72,7 @@ pub(crate) struct Observation {
 }
 
 impl Observation {
-    pub(crate) fn stage(self, store: &Store, rows: &mut Vec<Record>) -> Option<String> {
+    pub(crate) fn stage(self, store: &impl Known, rows: &mut Vec<Record>) -> Option<String> {
         let Self { invocation, source, parsed } = self;
         let mut staged = Vec::new();
         let reason = if parsed.is_err() { "invalid or incomplete stream" } else { "could not record this edition" };
@@ -144,7 +146,7 @@ impl Format {
         drop(bytes);
         let id = rows[0].id()?;
         let root = itl_adapters::git::root(&std::env::current_dir()?)?;
-        let added = commit(&root, Store::writer(&root)?, rows, Some((invocation, source)), None)?;
+        let added = commit(&root, Lookup::writer(&root)?, rows, Some((invocation, source)), None)?;
         let action = if added.is_empty() { "matched" } else { "declared" };
         writeln!(io::stdout().lock(), "{} new events  ·  {action} {name} turn {id}  → itl show {invocation}", added.len())?;
         Ok(())

@@ -16,7 +16,7 @@ mod work;
 use itl_adapters::{git, Commit};
 use itl_standard::{Fact, Id, Oid, Record, Source};
 use std::{env, ffi::OsString, io::Write, path::{Path, PathBuf}};
-use itl_local::{fresh, Store};
+use itl_local::{fresh, Known, Store};
 
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
@@ -185,10 +185,10 @@ fn help(command: &[&str]) -> String {
     entries
 }
 
-fn observed(store: &Store, rows: &mut Vec<Record>, value: Commit, source: Source) -> Result<Oid> {
+fn observed(store: &impl Known, rows: &mut Vec<Record>, value: Commit, source: Source) -> Result<Oid> {
     let commit = Oid::try_from(value.id)?;
     let parents = value.parents.into_iter().map(Oid::try_from).collect::<std::result::Result<Vec<_>, _>>()?;
-    match store.view().parents(&commit) {
+    match store.parents(&commit)? {
         Some(previous) if previous != parents => return Err("conflicting commit ancestry".into()),
         None => rows.push(Record::new(fresh()?, source, Fact::Observed { commit: commit.clone(), parents })),
         _ => {}

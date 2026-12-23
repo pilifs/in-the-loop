@@ -12,32 +12,40 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:06.840Z",
-  "ended": "2026-12-23T12:42:24.384Z",
-  "duration_seconds": 17238,
+  "ended": "2026-12-23T22:54:46.751Z",
+  "duration_seconds": 53980,
   "stats": {
-    "turns": 14,
-    "api_calls": 168,
-    "tool_calls": 257,
-    "tool_errors": 2,
-    "compactions": 2,
+    "turns": 24,
+    "api_calls": 333,
+    "tool_calls": 587,
+    "tool_errors": 10,
+    "compactions": 5,
     "peak_context_tokens": 567191,
     "usage": {
-      "input_tokens": 374,
-      "output_tokens": 365852,
-      "cache_read_input_tokens": 50237664,
-      "cache_creation_input_tokens": 1054158
+      "input_tokens": 712,
+      "output_tokens": 797518,
+      "cache_read_input_tokens": 105452666,
+      "cache_creation_input_tokens": 2644376
     }
   },
   "tools": {
-    "Bash": 243,
+    "Bash": 561,
     "SendMessage": 8,
-    "ToolSearch": 3,
+    "Write": 7,
+    "Read": 4,
+    "ToolSearch": 4,
     "Agent": 1,
-    "TaskStop": 1,
-    "Write": 1
+    "ListAgents": 1,
+    "TaskStop": 1
   },
   "files_touched": [
-    "llm-dlc/tools/landing_record.py"
+    "llm-dlc/tools/landing_record.py",
+    "~/.cache/in-the-loop/itl-write-perf-2026-12-23/scripts/anatomy.py",
+    "~/.cache/in-the-loop/itl-write-perf-2026-12-23/scripts/append.py",
+    "~/.cache/in-the-loop/itl-write-perf-2026-12-23/scripts/calls.c",
+    "~/.cache/in-the-loop/itl-write-perf-2026-12-23/scripts/crowd.py",
+    "~/.cache/in-the-loop/itl-write-perf-2026-12-23/scripts/disk.c",
+    "~/.cache/in-the-loop/itl-write-perf-2026-12-23/scripts/grow.py"
   ],
   "context_windows": [
     {
@@ -71,24 +79,66 @@
     {
       "index": 2,
       "started": "2026-12-23T12:04:59.661Z",
-      "ended": "2026-12-23T12:42:24.384Z",
-      "turns": 3,
-      "api_calls": 20,
+      "ended": "2026-12-23T13:24:26.960Z",
+      "turns": 5,
+      "api_calls": 33,
       "usage": {
-        "input_tokens": 42,
-        "output_tokens": 39625,
-        "cache_read_input_tokens": 2851275,
-        "cache_creation_input_tokens": 162308
+        "input_tokens": 72,
+        "output_tokens": 49638,
+        "cache_read_input_tokens": 5547194,
+        "cache_creation_input_tokens": 179145
       },
-      "peak_context_tokens": 199758
+      "peak_context_tokens": 216595
+    },
+    {
+      "index": 3,
+      "started": "2026-12-23T14:18:55.186Z",
+      "ended": "2026-12-23T16:46:41.994Z",
+      "turns": 5,
+      "api_calls": 53,
+      "usage": {
+        "input_tokens": 106,
+        "output_tokens": 102075,
+        "cache_read_input_tokens": 18278220,
+        "cache_creation_input_tokens": 540372
+      },
+      "peak_context_tokens": 565784
+    },
+    {
+      "index": 4,
+      "started": "2026-12-23T17:41:09.837Z",
+      "ended": "2026-12-23T22:20:57.054Z",
+      "turns": 3,
+      "api_calls": 43,
+      "usage": {
+        "input_tokens": 90,
+        "output_tokens": 133339,
+        "cache_read_input_tokens": 13316077,
+        "cache_creation_input_tokens": 539597
+      },
+      "peak_context_tokens": 561148
+    },
+    {
+      "index": 5,
+      "started": "2026-12-23T22:20:57.999Z",
+      "ended": "2026-12-23T22:54:46.751Z",
+      "turns": 0,
+      "api_calls": 56,
+      "usage": {
+        "input_tokens": 112,
+        "output_tokens": 186239,
+        "cache_read_input_tokens": 20924786,
+        "cache_creation_input_tokens": 493412
+      },
+      "peak_context_tokens": 514963
     }
   ],
   "log": {
-    "sha256": "56b69c97c204ed45e55b25906c8ab38d99d078219733c33d82ff026b0dd6493a",
-    "bytes": 2560047,
-    "lines": 1899,
+    "sha256": "2121763d18deac8a9b98cf6361a14064a0f5838302e99e112f7c78c3f761050f",
+    "bytes": 6348200,
+    "lines": 4050,
     "gzip_bytes": null,
-    "cutId": "fc0742a8768514fbaf00b082dc30ad00bdc26de7a060a1cca3ffb753d5ab8346",
+    "cutId": "123ca185e27bf9e81e4a2987131f1a2f171708e035049f20709c9db54314ede7",
     "generation": 1,
     "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8"
   },
@@ -117,7 +167,7 @@
         "bytes": 1005490,
         "lines": 466,
         "gzip_bytes": null,
-        "cutId": "b3bbfb33c93b9137374dd09f7a9f33e3880857bf42b70be80e03ce46895eb505",
+        "cutId": "1d4a863d3a21f2999293712c41453ed0d4d655a2f274f1f7674cd3014837b311",
         "generation": 1,
         "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8/agent-a03ec90d279b73948"
       }
@@ -171,6 +221,14 @@
       "summary": "Move the public line only with the writer lock",
       "body": "The publication guard changed refs/itl/writer/v1/public and checked the line in one Git step, without the writer lock. Only steps under that lock are saved first and repaired later. In a reproduction, a hard kill of Git at that point left the lock files of both refs behind, and every later landing failed, just like the problem that VF-144 describes. The review of the lock recovery had noticed the missing lock.\n\nBoth places take the lock now, for this one step only. The next holder of the lock repairs an interrupted step. The guard already holds its release lock at that point. In the 68 test files that touch the writer, nothing takes the two the other way round, so they can't block each other. The guard has only run in rehearsals so far, so nothing changes for landings today.\n\nThe new test kills Git in this step, then lands a commit and moves the public line again. The quick tests that the change reaches and all 63 saved replays pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "56b69c97c204ed45e55b25906c8ab38d99d078219733c33d82ff026b0dd6493a"
+    },
+    {
+      "change_id": "osktoynrxvmvunnoonupktlytysusqxv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Write to itl's history without reading all of it",
+      "body": "Each itl events append, each end of an agent's turn and each itl run read the whole history twice before adding to it. On the busiest checkout, with 65,000 records, one event took 130 to 200 ms, and with 32 programs writing half of the events were refused. itl events changes read everything too, although two services ask it all the time.\n\nThese commands now look up the few records they need. Rows beside the journal say in which group each record is and what became of it. They are the sorted tables that the shared journal already uses, moved to rows.rs so that both stores share them. Each block has to have the digest that leads to it, so a missing row is noticed and never taken for 'not recorded'. Then the command replays the journal and makes the rows again. The last known group is read back in full, and so is everything after it, also what an older itl wrote.\n\nA write no longer finds damage in an old part of the journal unless it reads that part. Full reads, itl replay, snapshots and the daily backup still check everything. Whatever decides if something may run (--once, --request, declared inputs, pick, link) still replays the history first.\n\nThe next command finishes an append that was interrupted, whether it reads or writes. It writes the group again even if it looks complete, because Linux reports a failed sync only once. Before a journal's first group, the names of its folders are synced as well. A review by a second agent reproduced four ways to lose or block a write around a power cut, and its patches for recovery, for the readers in the engine and for files with a second name are included.\n\nThe files and digests of the journal stay the same. Older versions of itl can go on reading and writing it, and ignore the folder rows-1, which can be deleted at any time.\n\nVerified on private copies of all 92 journals of this machine: 4,137 comparisons with the installed itl, including conflicts, retries, unknown inputs, wrong launches and turns between both versions, without a difference. power_cut.py now knows a checkout's journal: 5,923 simulated disks with kills and failed syncs, all fine. The installed version gets stuck on 30 of 93. One event takes about 8 ms on the busy machine at 1,000, 65,000 and 1 million records.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "2121763d18deac8a9b98cf6361a14064a0f5838302e99e112f7c78c3f761050f"
     }
   ],
   "logs": {
@@ -243,6 +301,15 @@
       "lines": 1899,
       "gzip_bytes": null,
       "cutId": "fc0742a8768514fbaf00b082dc30ad00bdc26de7a060a1cca3ffb753d5ab8346",
+      "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8",
+      "generation": 1
+    },
+    "2121763d18deac8a9b98cf6361a14064a0f5838302e99e112f7c78c3f761050f": {
+      "url": null,
+      "bytes": 6348200,
+      "lines": 4050,
+      "gzip_bytes": null,
+      "cutId": "123ca185e27bf9e81e4a2987131f1a2f171708e035049f20709c9db54314ede7",
       "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8",
       "generation": 1
     }

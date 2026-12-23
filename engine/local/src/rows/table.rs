@@ -11,8 +11,8 @@ use std::{
 };
 
 /// A row's JSON, or none to hide the same row of an older table.
-pub(super) type Cell = Option<Box<RawValue>>;
-pub(super) type Pair = (String, Cell);
+pub(crate) type Cell = Option<Box<RawValue>>;
+pub(crate) type Pair = (String, Cell);
 
 /// Bytes of rows in a block, and links in one above it.
 const BLOCK: usize = 8192;
@@ -25,7 +25,7 @@ struct Link(String, u64, usize, String);
 /// What a table's owner keeps to find and check it.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(super) struct Listing { pub name: String, pub rows: u64, depth: u8, top: Link }
+pub(crate) struct Listing { pub name: String, pub rows: u64, depth: u8, top: Link }
 
 fn put<T: Serialize>(file: &mut impl Write, offset: &mut u64, first: String, items: &[T]) -> Result<Link> {
     let bytes = serde_json::to_vec(items).map_err(std::io::Error::from)?;
@@ -63,15 +63,17 @@ pub(super) fn write(dir: &Path, name: String, rows: impl Iterator<Item = Result<
 
 type Kept<T> = RefCell<HashMap<u64, Rc<Vec<T>>>>;
 
-pub(super) struct Table { file: File, listing: Listing, rows: Kept<Pair>, links: Kept<Link> }
+pub(crate) struct Table { file: File, listing: Listing, rows: Kept<Pair>, links: Kept<Link> }
 
 impl Table {
     /// Later removal of the file does not affect an open table.
     pub fn open(dir: &Path, listing: &Listing) -> Result<Self> {
-        let file = File::open(dir.join(&listing.name))
+        let file = super::open(&dir.join(&listing.name), false)
             .map_err(|e| Trouble::Rows(format!("cannot open table {}: {e}", listing.name)))?;
         Ok(Self { file, listing: listing.clone(), rows: Kept::default(), links: Kept::default() })
     }
+
+    pub fn listing(&self) -> &Listing { &self.listing }
 
     pub fn len(&self) -> u64 { self.listing.rows }
 

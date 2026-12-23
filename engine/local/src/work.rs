@@ -2,15 +2,15 @@
 //! only truth and gets the only sync of a request. The tip, the tables and the
 //! log of recent rows follow from it. A writer that stops at any point leaves
 //! at most those behind, and the next one catches up.
-use super::{directory_lock, folder, fresh, payload, private, PATIENT};
-use itl_engine::{digest_hex, journal::{segments::{self, Group, Part, Pin}, Head}, sha256, Event};
+use super::{directory_lock, folder, private, reached, rows::{self, Layers, Line, Listing, Pair}, PATIENT};
+pub use super::rows::{Result, Trouble};
+use itl_engine::{journal::{segments::{self, Group, Part, Pin}, Head}, Event};
 use itl_work::{Draft, Entries, Entry, Failed, Fault, Json, Memory, Reply, Request, Row, Rows};
 use serde::{Deserialize, Serialize};
 use serde_json::value::{to_raw_value, RawValue};
 use std::{
-    cell::RefCell, collections::{BTreeMap, HashMap, VecDeque}, fs::{self, DirBuilder, File, TryLockError},
-    io::{self, Seek, Write}, ops::Bound, os::unix::fs::{DirBuilderExt, OpenOptionsExt},
-    path::{Path, PathBuf}, rc::Rc,
+    cell::RefCell, collections::{HashMap, VecDeque}, fs::{self, DirBuilder, File}, io,
+    os::unix::fs::DirBuilderExt, path::{Path, PathBuf}, rc::Rc,
 };
 
 mod copies;
@@ -18,59 +18,6 @@ pub use copies::{verify, Copied};
 mod repository;
 pub(crate) use repository::locate;
 pub use repository::Start;
-mod table;
-use table::{Cell, Listing, Pair, Table};
-
-/// Why the journal could not be used.
-#[derive(Debug)]
-pub enum Trouble {
-    /// A person has to set something up or make a choice.
-    Setup(String),
-    /// Other processes held the lock for too long.
-    Busy,
-    /// Something that follows from the journal is damaged. It can be made again.
-    Rows(String),
-    /// The history itself is damaged or incomplete.
-    Journal(String),
-    Io(io::Error),
-}
-
-pub type Result<T> = std::result::Result<T, Trouble>;
-
-impl std::fmt::Display for Trouble {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            Self::Setup(why) => f.write_str(why),
-            Self::Busy => f.write_str("other processes kept the journal busy"),
-            Self::Rows(why) => write!(f, "damaged rows: {why}"),
-            Self::Journal(why) => write!(f, "damaged journal: {why}"),
-            Self::Io(e) => e.fmt(f),
-        }
-    }
-}
-
-impl std::error::Error for Trouble {}
-
-impl From<io::Error> for Trouble {
-    // The engine reports a digest, link or format that does not fit this way.
-    // Files of the journal are never removed, so a missing one is damage too.
-    fn from(e: io::Error) -> Self {
-        match e.kind() {
-            io::ErrorKind::InvalidData | io::ErrorKind::UnexpectedEof | io::ErrorKind::NotFound => Self::Journal(e.to_string()),
-            _ => Self::Io(e),
-        }
-    }
-}
-
-impl From<Box<dyn std::error::Error>> for Trouble {
-    fn from(e: Box<dyn std::error::Error>) -> Self {
-        match e.downcast::<TryLockError>().map(|e| *e) {
-            Ok(TryLockError::WouldBlock) => Self::Busy,
-            Ok(TryLockError::Error(e)) => Self::Io(e),
-            Err(e) => match e.downcast::<io::Error>() { Ok(e) => (*e).into(), Err(e) => Self::Setup(e.to_string()) },
-        }
-    }
-}
 
 impl From<Fault<Trouble>> for Trouble {
     // Only for entries already in the journal, where nothing else can happen.
@@ -82,14 +29,6 @@ impl From<Fault<Trouble>> for Trouble {
     }
 }
 
-/// Tests look at the files or fail a writer at each of these points. In use
-/// they do nothing.
-fn reached(_point: &str) -> Result<()> {
-    #[cfg(test)]
-    tests::STOP.with_borrow_mut(|stop| stop.as_mut().map_or(Ok(()), |stop| stop(_point)))?;
-    Ok(())
-}
-
 /// Raise it when the rows, the tables or the tip are made in another way. Each
 /// version of itl keeps those of its own number, so none stands in the way of
 /// another. What entries hold has a number of its own, [itl_work::FORMAT].
@@ -97,19 +36,6 @@ const ROWS: u32 = 2;
 
 /// Everything that this version made from the journal.
 fn made(dir: &Path) -> PathBuf { dir.join(format!("rows-{ROWS}")) }
-
-/// A tip in its file.
-#[derive(Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Sealed {
-    /// Covers the tip. A part that got lost would hide recorded work.
-    sha256: String,
-    tip: Box<RawValue>,
-}
-
-impl Sealed {
-    fn digest(&self) -> String { digest_hex(sha256(self.tip.get().as_bytes())) }
-}
 
 /// Everything about the past that the active segment does not hold.
 #[derive(Clone, Serialize, Deserialize)]
@@ -128,11 +54,7 @@ struct Tip {
 
 impl Tip {
     fn load(dir: &Path) -> Result<Self> {
-        let bad = |why: String| Trouble::Rows(format!("cannot read the tip: {why}"));
-        let text = fs::read(made(dir).join("tip")).map_err(|e| bad(e.to_string()))?;
-        let sealed: Sealed = serde_json::from_slice(&text).map_err(|e| bad(e.to_string()))?;
-        if sealed.digest() != sealed.sha256 { return Err(bad("wrong digest".into())); }
-        let tip: Self = serde_json::from_str(sealed.tip.get()).map_err(|e| bad(e.to_string()))?;
+        let tip: Self = rows::load(&made(dir).join("tip"))?;
         let active = segments::active(dir.join("journal"))?;
         let fits = |tip: &Self| tip.segments.last().is_some_and(|(_, pin)| *pin == active);
         let tip = if fits(&tip) { tip } else {
@@ -151,33 +73,11 @@ impl Tip {
         Ok(tip)
     }
 
-    fn save(&self, dir: &Path) -> Result<()> {
-        let mut sealed = Sealed { sha256: String::new(), tip: to_raw_value(self).map_err(io::Error::from)? };
-        sealed.sha256 = sealed.digest();
-        let (text, rows) = (serde_json::to_vec(&sealed).map_err(io::Error::from)?, made(dir));
-        payload::install(&rows.join(format!("new-{}", fresh()?)), &rows.join("tip"), |file| file.write_all(&text))?;
-        Ok(File::open(rows)?.sync_all()?)
-    }
+    fn save(&self, dir: &Path) -> Result<()> { rows::save(&made(dir), self) }
 
     fn active(&self) -> &(u64, Pin) { self.segments.last().expect("a tip lists its active segment") }
 
     fn log(&self) -> String { format!("{:016x}.log", self.active().0) }
-}
-
-/// The rows one entry changed, as the log keeps them.
-#[derive(Clone, Serialize, Deserialize)]
-struct Line { from: u64, end: u64, head: Head, rows: Vec<Pair> }
-
-impl Line {
-    fn text(&self) -> String {
-        let body = serde_json::to_string(self).expect("rows always encode");
-        format!("{} {body}\n", digest_hex(sha256(body.as_bytes())))
-    }
-
-    fn read(text: &[u8]) -> Option<Self> {
-        let (digest, body) = text.strip_suffix(b"\n")?.split_at_checked(65)?;
-        (digest.strip_suffix(b" ")? == digest_hex(sha256(body)).as_bytes()).then(|| serde_json::from_slice(body).ok())?
-    }
 }
 
 /// The present of a journal, as of one head. It stays readable while writers
@@ -185,9 +85,8 @@ impl Line {
 pub struct View {
     dir: PathBuf,
     tip: Tip,
-    tables: Vec<Table>,
-    /// Rows changed in the active segment.
-    recent: BTreeMap<String, Cell>,
+    /// Those of the tables, and what changed in the active segment.
+    layers: Layers,
     entries: usize,
     head: Head,
     end: u64,
@@ -210,26 +109,25 @@ impl View {
     fn from_tip(dir: &Path, tip: Tip, rebuild: bool, saved: Option<&Head>) -> Result<Self> {
         let rows = made(dir);
         if !private(&rows, true)? { return Err(Trouble::Rows("missing rows folder".into())); }
-        let tables = tip.tables.iter().map(|listing| Table::open(&rows, listing)).collect::<Result<_>>()?;
-        let log = match fs::read(rows.join(tip.log())) {
+        let layers = Layers::open(&rows, &tip.tables)?;
+        let log = match rows::read_file(rows.join(tip.log())) {
             Err(e) if e.kind() == io::ErrorKind::NotFound => vec![],
             log => log?,
         };
         let mut view = Self {
-            dir: dir.to_owned(), head: tip.head.clone(), end: tip.active().0, tip, tables, recent: BTreeMap::new(),
+            dir: dir.to_owned(), head: tip.head.clone(), end: tip.active().0, tip, layers,
             entries: 0, logged: 0, late: vec![], parts: RefCell::default(), read: RefCell::default(),
         };
         // Even when rebuilding all rows from the journal, the last intact
         // log line is evidence of how far the journal once reached.
         let (mut end, mut logged_head) = (view.end, None);
-        for text in log.split_inclusive(|b| *b == b'\n') {
-            let Some(line) = Line::read(text).filter(|line| line.from == end) else { break };
+        for (line, length) in Line::follow(&log, end) {
             end = line.end;
             if rebuild {
                 logged_head = Some(line.head);
             } else {
                 view.absorb(line);
-                view.logged += text.len() as u64;
+                view.logged += length;
             }
         }
         let active = view.tip.segments.len() - 1;
@@ -269,7 +167,7 @@ impl View {
     }
 
     fn absorb(&mut self, line: Line) {
-        self.recent.extend(line.rows);
+        self.layers.add(line.rows);
         self.entries += 1;
         (self.head, self.end) = (line.head, line.end);
     }
@@ -277,13 +175,7 @@ impl View {
     /// Write down the rows the log lacks. Never synced, since the journal can
     /// give them again.
     fn log(&mut self) -> Result<()> {
-        let path = made(&self.dir).join(self.tip.log());
-        let mut file = File::options().write(true).create(true).truncate(false).mode(0o600).open(path)?;
-        file.set_len(self.logged)?;
-        file.seek(io::SeekFrom::End(0))?;
-        let text: String = self.late.iter().map(Line::text).collect();
-        file.write_all(text.as_bytes())?;
-        self.logged += text.len() as u64;
+        self.logged = Line::write(&made(&self.dir).join(self.tip.log()), self.logged, &self.late)?;
         self.late.clear();
         Ok(())
     }
@@ -308,41 +200,6 @@ impl View {
     /// How many entries were recorded.
     pub fn count(&self) -> u64 { self.head.next }
 
-    /// All rows in order, the newest version of each.
-    fn rows(&self) -> Result<impl Iterator<Item = Result<Pair>> + '_> {
-        Ok(table::merge(self.sources(0)?).filter(|row| !matches!(row, Ok((_, None)))))
-    }
-
-    /// The recent rows and those of the tables from `first`, newest first.
-    fn sources(&self, first: usize) -> Result<Vec<Box<dyn Iterator<Item = Result<Pair>> + '_>>> {
-        let recent = self.recent.iter().map(|(key, cell)| Ok((key.clone(), cell.clone())));
-        let mut sources: Vec<Box<dyn Iterator<Item = _>>> = vec![Box::new(recent)];
-        for table in self.tables[first..].iter().rev() { sources.push(Box::new(table.scan()?)); }
-        Ok(sources)
-    }
-
-    /// Move the recent rows to a new table, with each older table that is not
-    /// much larger. The number of tables grows with the logarithm of the rows.
-    fn compact(&self) -> Result<Vec<Listing>> {
-        let (mut kept, mut size) = (self.tables.len(), self.recent.len() as u64);
-        while kept > 0 && self.tables[kept - 1].len() <= 3 * size {
-            kept -= 1;
-            size += self.tables[kept].len();
-        }
-        // An empty cell matters only while an older table has the row.
-        let hides = |key: &str| -> Result<bool> {
-            for table in self.tables[..kept].iter().rev() {
-                if let Some(cell) = table.get(key)? { return Ok(cell.is_some()); }
-            }
-            Ok(false)
-        };
-        let rows = table::merge(self.sources(kept)?).filter_map(|row| match row {
-            Ok((key, None)) => hides(&key).map(|hides| hides.then_some((key, None))).transpose(),
-            row => Some(row),
-        });
-        let new = table::write(&made(&self.dir), format!("{}.table", fresh()?), rows)?;
-        Ok(self.tip.tables[..kept].iter().cloned().chain(new).collect())
-    }
 }
 
 fn cell(row: &Row) -> Box<RawValue> { to_raw_value(row).expect("a row always encodes") }
@@ -365,39 +222,14 @@ fn only(at: u64, events: Vec<Event<Json>>) -> Result<Entry> {
 
 impl View {
     fn nearest(&self, prefix: &str, from: &str, forward: bool) -> Result<Option<(String, Row)>> {
-        let mut from = from.to_owned();
-        loop {
-            let recent = if forward {
-                self.recent.range::<str, _>((Bound::Excluded(from.as_str()), Bound::Unbounded)).next()
-            } else {
-                self.recent.range::<str, _>((Bound::Unbounded, Bound::Excluded(from.as_str()))).next_back()
-            };
-            let mut found = recent.map(|(key, cell)| (key.clone(), cell.clone()));
-            for table in self.tables.iter().rev() {
-                let Some(other) = table.next(&from, forward)? else { continue };
-                // On equal keys the newer source, found first, stays.
-                if found.as_ref().is_none_or(|(key, _)| if forward { other.0 < *key } else { other.0 > *key }) { found = Some(other); }
-            }
-            match found.filter(|(key, _)| key.starts_with(prefix)) {
-                None => return Ok(None),
-                Some((key, Some(cell))) => return Ok(Some((key, parse(&cell)?))),
-                Some((key, None)) => from = key,
-            }
-        }
+        self.layers.nearest(prefix, from, forward)?.map(|(key, cell)| Ok((key, parse(&cell)?))).transpose()
     }
 }
 
 impl Rows for View {
     type Error = Trouble;
 
-    fn row(&self, key: &str) -> Result<Option<Row>> {
-        let mut found = self.recent.get(key).cloned();
-        for table in self.tables.iter().rev() {
-            if found.is_some() { break; }
-            found = table.get(key)?;
-        }
-        found.flatten().map(|cell| parse(&cell)).transpose()
-    }
+    fn row(&self, key: &str) -> Result<Option<Row>> { self.layers.get(key)?.map(|cell| parse(&cell)).transpose() }
 
     fn after(&self, prefix: &str, from: &str) -> Result<Option<(String, Row)>> { self.nearest(prefix, from, true) }
 
@@ -526,7 +358,7 @@ impl Shared {
     /// Seal the active segment and move its rows to a table.
     fn rotate(&self, view: &View, writer: segments::Writer<Entries>) -> Result<segments::Writer<Entries>> {
         // The larger file first. If the disk is full, nothing is staged yet.
-        let tables = view.compact()?;
+        let tables = view.layers.compact()?;
         reached("compacted")?;
         let stage = writer.stage()?;
         reached("staged")?;
@@ -546,20 +378,8 @@ impl Shared {
     /// Remove what this version made from the journal and no longer uses. Only
     /// names that this module makes, so nothing a person left here is lost.
     fn sweep(&self, tip: &Tip) -> Result<()> {
-        let hex = |part: Option<&str>, size| part.is_some_and(|part| {
-            part.len() == size && part.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
-        });
-        let log = tip.log();
-        for (dir, rows) in [(made(&self.dir), true), (self.dir.clone(), false)] {
-            for file in fs::read_dir(dir)? {
-                let file = file?;
-                let name = file.file_name().to_string_lossy().into_owned();
-                let used = name == log || tip.tables.iter().any(|listing| listing.name == name);
-                let ours = hex(name.strip_prefix("new-"), 32) || rows && (hex(name.strip_suffix(".log"), 16) || hex(name.strip_suffix(".table"), 32));
-                if ours && !used { fs::remove_file(file.path())?; }
-            }
-        }
-        Ok(())
+        rows::sweep(&made(&self.dir), Some((&tip.log(), &tip.tables)))?;
+        rows::sweep(&self.dir, None)
     }
 
     /// Make everything but the journal again, from the journal alone.
@@ -575,7 +395,7 @@ impl Shared {
         let head = walk(&journal, &segments, segments[segments.len() - 1].0, |at, entry| draft.enter(at, entry).map_err(certain))?;
         let rows = made(&self.dir);
         folder(&rows)?;
-        let table = table::write(&rows, format!("{}.table", fresh()?), present(&draft).map(Ok))?;
+        let table = rows::table(&rows, present(&draft).map(Ok))?;
         let staged = table.as_ref().map(|table| rows.join(&table.name));
         let tip = Tip { segments, head, tables: table.into_iter().collect(), next: None };
         let mut view = View::from_tip(&self.dir, tip, true, None).inspect_err(|_| {
@@ -601,7 +421,7 @@ impl Shared {
         let head = walk(&journal, segments, view.end, |at, entry| draft.enter(at, entry).map_err(certain))?;
         if head != view.head { return Err(Trouble::Journal("it does not end at the recorded head".into())); }
         let (mut expected, mut rows) = (present(&draft), 0);
-        for row in view.rows()? {
+        for row in view.layers.all()? {
             let ((key, cell), other) = (row?, expected.next());
             let same = other.as_ref().is_some_and(|(k, c)| *k == key && c.as_ref().map(|c| c.get()) == cell.as_ref().map(|c| c.get()));
             if !same { return Err(Trouble::Rows(format!("{key:?} differs from a replay"))); }

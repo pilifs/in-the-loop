@@ -2,7 +2,7 @@
 //! an explicit continuation requires a committed start before launch.
 use crate::events::{hooks::{self, Caller}, stream::{Format, Observation, MAX_BYTES}};
 use crate::{impact::request::Experiment, observed, sessions::{Detail, InputNames}, Result};
-use itl_local::{fresh, Store};
+use itl_local::{fresh, Known, Lookup, Store};
 use itl_adapters::{git, harness};
 use itl_engine::sha256;
 use itl_standard::{workflow, Agent, Client, Fact, Id, Outcome, Record, Source};
@@ -62,18 +62,33 @@ struct Capture {
     output: Option<PathBuf>,
 }
 
+type Past = Option<itl_engine::journal::History<itl_standard::Archive>>;
+
 impl Capture {
     fn start(client: Client, options: Options, caller: Option<Caller>) -> Result<Self> {
         let root = git::root(&env::current_dir()?)?;
-        let at_ms = SystemTime::now().duration_since(UNIX_EPOCH)?.as_millis().try_into()?;
         let head = git::resolve(&root, "HEAD").ok();
+        // What decides whether something may run, or which result it may use, gets a full check of the history.
+        let decides = options.once.is_some() || options.request.is_some() || options.context_from.is_some()
+            || !options.dependencies.is_empty();
+        if decides {
+            let (store, archive) = Store::patient_writer(&root)?;
+            Self::record(root, store, archive, head, client, options, caller)
+        } else {
+            let store = Lookup::patient_writer(&root)?;
+            Self::record(root, store, None, head, client, options, caller)
+        }
+    }
+
+    fn record(root: PathBuf, store: impl Known, archive: Past, head: Option<itl_adapters::Commit>, client: Client,
+              options: Options, caller: Option<Caller>) -> Result<Self> {
+        let at_ms = SystemTime::now().duration_since(UNIX_EPOCH)?.as_millis().try_into()?;
         let declared = !options.dependencies.is_empty() || options.context_from.is_some() || options.request.is_some();
-        let (store, archive) = Store::patient_writer(&root)?;
         // The same exclusive writer checks the ID and appends the start.
         // Never replay a prior exit as the result of a newly supplied command.
         let invocation = options.once.map(Ok).unwrap_or_else(fresh)?;
-        if store.view().record(invocation).is_some() {
-            let previous = store.view().invocation(invocation)
+        if store.knows(invocation)? {
+            let previous = store.invocation(invocation)?
                 .ok_or("ID already used by a different kind of observation")?;
             let outcome = previous.outcome.map_or_else(|| "launch and completion unknown".to_string(), |x| format!("{x:?}"));
             let gap = if previous.gap { " with a capture gap" } else { "" };
@@ -93,13 +108,13 @@ impl Capture {
         };
         let mut rows = vec![];
         let (session, agent) = if let Some(session) = options.session {
-            let agent = store.view().session(session).ok_or("unknown session")?;
+            let agent = store.session(session)?.ok_or("unknown session")?;
             if agent.client != client && !(client == Client::Other && hooks::conversation(session, agent).is_some()) {
                 return Err("session belongs to another client".into());
             }
             (session, agent)
         } else if let Some(caller) = caller {
-            rows.extend(caller.introduced(store.view()));
+            rows.extend(caller.introduced(&store)?);
             (caller.session, caller.agent)
         } else {
             let session = fresh()?;
@@ -112,7 +127,7 @@ impl Capture {
         rows.push(start);
         if let Some(label) = options.label {
             let data = serde_json::to_vec(&Detail::Label(label))?;
-            rows.push(store.attachment(itl_local::DETAIL, fresh()?, invocation, &data)?);
+            rows.push(store.stage_attachment(itl_local::DETAIL, &data)?(fresh()?, invocation));
         }
         let mut input_names = vec![];
         let guarded = options.request.is_some();
@@ -161,7 +176,7 @@ impl Capture {
             if selected.is_some() || input_names.iter().any(Option::is_some) {
                 let names = InputNames { instructions: selected, files: input_names };
                 let data = serde_json::to_vec(&Detail::InputNames(names))?;
-                rows.push(store.attachment(itl_local::DETAIL, fresh()?, invocation, &data)?);
+                rows.push(store.stage_attachment(itl_local::DETAIL, &data)?(fresh()?, invocation));
             }
         }
         if gap && guarded { return Err("required experiment observation unavailable".into()); }
@@ -192,19 +207,17 @@ impl Capture {
         }
         // A restored stream can repeat the start row with different input
         // declarations. Accept intervening appends only on our own prefix.
-        let (store, history) = Store::patient_writer(&self.root)?;
-        if store.path() != self.stream || !history.is_some_and(|h|
-            h.groups().any(|(_, group)| group.head() == &self.started))
-        {
+        let store = Lookup::patient_writer(&self.root)?;
+        if store.path() != self.stream || store.revision(&self.started.sha256)?.as_ref() != Some(&self.started) {
             return Err("the original start is unavailable in this history".into());
         }
         if let Some(name) = output_name {
             let data = serde_json::to_vec(&Detail::OutputName(name))?;
-            rows.push(store.attachment(itl_local::DETAIL, fresh()?, invocation, &data)?);
+            rows.push(store.stage_attachment(itl_local::DETAIL, &data)?(fresh()?, invocation));
         }
         let warning = tools.and_then(|turn| turn.stage(&store, &mut rows));
         // Even a blocked diagnostic must leave the completion readable.
-        let result = store.append(rows);
+        let result = store.append_with_head(rows).map(drop);
         if let Some(error) = warning {
             let _ = writeln!(std::io::stderr(), "itl: tool capture unavailable ({error})");
         }

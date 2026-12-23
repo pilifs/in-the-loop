@@ -125,8 +125,8 @@ A session that leaves out your user settings, for example with `claude --setting
 any session of this worktree. `itl sessions` shows which one it was. [What leaves such a mark](../local/README.md#the-queue-for-agents).
 
 **It never stops an agent.** The hook prints nothing and always succeeds, also with a missing, broken or older `itl`.
-A tool call waits about 1.5 ms for it. The end of a turn, and every 200th event within one, waits
-[longer as the history grows](../local/README.md#the-queue-for-agents).
+A tool call waits about 1.5 ms for it. The end of a turn, and every 200th event within one, also waits
+[until its events are in the history](../local/README.md#the-queue-for-agents).
 
 For a program, `itl events --source hook/claude --json` has the same facts as events, and so have `hook/codex` and `hook/agy`.
 `turn` and `agent` are hashes that tell the turns and subagents of a session apart. `build` is the `itl` that took the call.
@@ -702,7 +702,8 @@ To see a result such as a word count, copy its event ID from `itl events --from 
 and run `itl events inspect EVENT_ID`. It shows the data, the source's time when supplied,
 the recording time and links to direct inputs. Add `--json` to return exactly one event
 object. With `--offline DIRECTORY` the links stay in that snapshot. Inspection checks
-the journal and the pack containing this event. Use `itl replay` to check every payload.
+the journal and the pack containing this event. `itl events lookup` and `itl events changes`
+check [only what they read](../local/README.md#what-a-write-checks). Use `itl replay` to check every payload.
 
 `itl events append` exits 5 for a [conflicting occurrence](../python/events.md#check-a-conflicting-import).
 It writes no events from that group and ends its diagnostic on stderr with
@@ -776,7 +777,7 @@ To [resume a projection](../python/events.md#resume-a-projection), start with
 `itl events changes`. Save the returned `through` revision with your view.
 Use `itl events changes --after REVISION` to read the next complete groups.
 Add `--stream` to read all remaining pages, one JSON object per line.
-The command checks the journal once and pins the same `head` on every page.
+The command pins the same `head` on every page.
 Use `--groups 1` for one append at a time, including groups with no application events.
 Check for a successful exit and a final `through` equal to `head`.
 

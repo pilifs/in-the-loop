@@ -6,7 +6,7 @@ mod view;
 pub mod workflow;
 
 pub use model::{Agent, Client, Fact, Id, Oid, Outcome, Record, Source};
-pub use view::{Claim, Decision, Index, Invocation, View};
+pub use view::{apply, Claim, Decision, Index, Invocation, Present, View};
 
 use itl_engine::{journal::{History, Identity}, At, Owner, ReplayError, Rule};
 use serde::Serialize;

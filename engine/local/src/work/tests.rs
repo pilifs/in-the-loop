@@ -1,11 +1,7 @@
 use super::*;
+use crate::{fresh, STOP};
 use itl_work::{Filter, Reason, State};
 use serde_json::{json, Value};
-
-thread_local! {
-    #[allow(clippy::type_complexity)]
-    pub(super) static STOP: RefCell<Option<Box<dyn FnMut(&str) -> Result<()>>>> = const { RefCell::new(None) };
-}
 
 // Syncs cost nothing in memory. No test here can show what a power cut does.
 struct Temp(PathBuf);
@@ -402,13 +398,13 @@ fn upkeep_keeps_few_files_and_hidden_rows_disappear() {
     assert_eq!(shared.audit().unwrap().segments, 61);
     for path in &keep { assert_eq!(fs::read(path).unwrap(), b"keep"); }
     assert!(!unfinished.iter().any(|path| path.exists()));
-    let view = shared.read(|_, view| Ok((view.tables.len(), view.recent.len()))).unwrap().0;
+    let view = shared.read(|_, view| Ok((view.layers.tables.len(), view.layers.recent.len()))).unwrap().0;
     assert!(view.0 <= 4 && view.1 == 0, "{view:?}");
     // The tables, the tip and the notes. A new segment has no log yet.
     assert_eq!(fs::read_dir(made(shared.path())).unwrap().count(), view.0 + 2);
     // Work opened and finished in one segment never reaches a table as open.
     let open = shared.read(|_, view| {
-        let rows = view.tables.iter().map(|table| table.scan().map(|rows| rows.filter(|r| r.as_ref().unwrap().0.starts_with("o\t")).count()));
+        let rows = view.layers.tables.iter().map(|table| table.scan().map(|rows| rows.filter(|r| r.as_ref().unwrap().0.starts_with("o\t")).count()));
         Ok(rows.sum::<Result<usize>>()?)
     }).unwrap().0;
     assert_eq!(open, 0);
@@ -535,7 +531,7 @@ fn a_lease_can_expire_while_the_writer_waits_or_rebuilds() {
     fs::write(table, b"damaged").unwrap();
     let reads = std::cell::Cell::new(0);
     let finish = shared.apply_with_clock(&script[3], || {
-        assert!(matches!(File::open(shared.path()).unwrap().try_lock(), Err(TryLockError::WouldBlock)));
+        assert!(matches!(File::open(shared.path()).unwrap().try_lock(), Err(fs::TryLockError::WouldBlock)));
         let at = reads.get() * 5000;
         reads.set(reads.get() + 1);
         at

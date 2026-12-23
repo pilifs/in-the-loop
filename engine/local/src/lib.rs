@@ -1,7 +1,7 @@
 //! Cooperating local processes lock the directory to capture a read boundary or append.
 //! The child command never inherits the lock. An intent survives a lost reply.
-use itl_engine::{journal::{self, Head, History, Journal, Local, LocalResume}, Event, Owner};
-use itl_standard::{project, Archive, Decision, Id, Index, Record, View};
+use itl_engine::{journal::{self, tail::{self, Groups}, Head, History, LocalResume}, Event, Owner};
+use itl_standard::{project, Agent, Archive, Decision, Fact, Id, Index, Invocation, Oid, Record, View};
 use serde::{Deserialize, Serialize};
 use std::{
     collections::HashSet, env, ffi::CString, fs::{self, DirBuilder, File}, io::{self, BufReader, Read, Write},
@@ -12,6 +12,9 @@ use std::{
 pub mod agents;
 #[cfg(all(feature = "inbox-lab", target_os = "linux"))]
 pub mod inbox;
+mod lookup;
+pub use lookup::{hook_launches, Lookup};
+mod rows;
 mod snapshot;
 pub mod work;
 mod payload;
@@ -29,11 +32,186 @@ pub fn fresh() -> Result<Id> {
     Ok(Id(u128::from_be_bytes(bytes)))
 }
 
+/// How far the journal is known to reach. While a group is being written, also
+/// what is in it.
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Tip {
     head: Head,
     pending: Vec<Event<Record>>,
+}
+
+impl Tip {
+    /// None if nothing was recorded yet.
+    fn load(dir: &Path, stream: &str) -> Result<Option<Self>> {
+        let (journal, tip) = (private(&dir.join("events"), false)?, private(&dir.join("tip"), false)?);
+        match (journal, tip) {
+            (true, true) => Ok(Some(serde_json::from_slice(&fs::read(dir.join("tip"))?)?)),
+            (false, false) => Ok(None),
+            (false, true) => Err("missing journal".into()),
+            (true, false) => {
+                // The first writer can stop between the two. It has written at most the header by then.
+                let (header, _) = tail::beginning(Archive::identity(stream), &Archive)?;
+                let mut bytes = Vec::new();
+                File::open(dir.join("events"))?.take(header.len() as u64 + 1).read_to_end(&mut bytes)?;
+                if !torn(&bytes, &header) { return Err("missing journal head".into()); }
+                Ok(None)
+            }
+        }
+    }
+
+    /// Its content is synced, its name is not.
+    fn save(&self, dir: &Path) -> Result<()> {
+        let text = serde_json::to_vec(self)?;
+        Ok(payload::install(&dir.join(format!("tip-{}", fresh()?)), &dir.join("tip"), |file| file.write_all(&text))?)
+    }
+}
+
+/// Whether a write of these bytes could have left this, if it was interrupted anywhere. After a power cut, a
+/// file system can give zeros for blocks that it lost.
+fn torn(left: &[u8], sent: &[u8]) -> bool {
+    left.len() <= sent.len() && left.iter().zip(sent).all(|(left, sent)| left == sent || *left == 0)
+}
+
+/// An intent is there, and nobody holds the lock.
+#[derive(Debug)]
+struct Unfinished;
+
+impl std::fmt::Display for Unfinished {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.write_str("unfinished append, run this in the original worktree to reconcile it\n  echo '[]' | itl events append")
+    }
+}
+
+impl std::error::Error for Unfinished {}
+
+/// Tests look at the files or fail a writer at each of these points. In use they do nothing.
+fn reached(_point: &str) -> rows::Result<()> {
+    #[cfg(test)]
+    STOP.with_borrow_mut(|stop| stop.as_mut().map_or(Ok(()), |stop| stop(_point)))?;
+    Ok(())
+}
+
+#[cfg(test)]
+thread_local! {
+    #[allow(clippy::type_complexity)]
+    static STOP: std::cell::RefCell<Option<Box<dyn FnMut(&str) -> rows::Result<()>>>> = const { std::cell::RefCell::new(None) };
+}
+
+/// Begin a journal. Returns the head before its first group, and the byte where that goes.
+fn begin(dir: &Path, stream: &str) -> Result<(Head, u64)> {
+    let (header, head) = tail::beginning(Archive::identity(stream), &Archive)?;
+    let path = dir.join("events");
+    // One that never got any further holds nothing, see [Tip::load].
+    let mut file = File::options().write(true).create(true).truncate(true).mode(0o600).custom_flags(libc::O_NOFOLLOW).open(path)?;
+    file.write_all(&header)?;
+    file.sync_all()?;
+    File::open(dir)?.sync_all()?;
+    // The folders above can be as new, or come from a process that was killed before it got here.
+    for folder in dir.ancestors().skip(1) {
+        // SAFETY: geteuid has no arguments or preconditions.
+        if folder.metadata()?.uid() != unsafe { libc::geteuid() } { break; }
+        File::open(folder)?.sync_all()?;
+    }
+    reached("begun")?;
+    Ok((head, header.len() as u64))
+}
+
+/// Record the group that these bytes add at byte `end`. The intent goes first, with the names of all payloads.
+/// A writer that stops after that leaves everything it takes to finish.
+fn commit(dir: &Path, lock: &File, intent: &Tip, end: u64, frame: &[u8], head: &Head) -> Result<()> {
+    intent.save(dir)?;
+    lock.sync_all()?;
+    reached("announced")?;
+    write_group(dir, end, frame)?;
+    reached("written")?;
+    // A power cut can take this name back. Then the intent is there again, and all of its group.
+    Tip { head: head.clone(), pending: vec![] }.save(dir)?;
+    Ok(reached("confirmed")?)
+}
+
+fn write_group(dir: &Path, end: u64, frame: &[u8]) -> Result<()> {
+    let file = File::options().write(true).custom_flags(libc::O_NOFOLLOW).open(dir.join("events"))?;
+    file.write_all_at(frame, end)?;
+    Ok(file.sync_data()?)
+}
+
+/// Finish the write that an intent announces, now that its writer is gone. Nobody can have heard that it
+/// succeeded unless all of the group is there. This checks the whole history before it.
+fn reconcile(dir: &Path, stream: &str, lock: &File, tip: &mut Tip) -> Result<()> {
+    let journal = Captured::open(&dir.join("events"), tip.head.clone())?;
+    let id = Archive::identity(stream);
+    let mut groups = Groups::all(id, Archive, BufReader::new(journal.reader_at(0)))?;
+    while groups.reached().0 != &tip.head {
+        groups.next().ok_or("the history does not reach the head before its unfinished append")??;
+    }
+    let end = groups.reached().1;
+    let (frame, head) = tail::frame(id, Archive, &tip.head, &tip.pending)?;
+    let mut left = Vec::new();
+    journal.reader_at(end).take(frame.len() as u64 + 1).read_to_end(&mut left)?;
+    if !torn(&left, &frame) { return Err("the journal changed after its unfinished append".into()); }
+    let mut checked = HashSet::new();
+    let lost = tip.pending.iter().find_map(|event| match event.input.fact {
+        Fact::Extension { topic: DETAIL | APPLICATION, sha256, .. } if checked.insert(sha256) => payload::load(dir, sha256).err(),
+        _ => None,
+    });
+    if let Some(error) = lost {
+        // A group is written after its payloads have their names. If all of it is there, one was lost later.
+        if left == frame || !error.is::<MissingPayload>() { return Err(error); }
+        // So this never reached the disk. Keep what is known about it, and go on from the last group.
+        let (temp, path) = (dir.join(format!("new-{}", fresh()?)), dir.join(format!("unfinished-{}", &head.sha256[..16])));
+        let text = serde_json::to_vec(tip)?;
+        payload::install(&temp, &path, |file| file.write_all(&text))?;
+        let file = File::options().write(true).custom_flags(libc::O_NOFOLLOW).open(dir.join("events"))?;
+        file.set_len(end)?;
+        file.sync_all()?;
+    } else {
+        // A killed writer or a failed directory sync can leave the intent
+        // and payload names visible only in cache. Make them durable before
+        // a second crash can leave the new group under the old clean tip.
+        lock.sync_all()?;
+        // Write it again even if it is complete. If its sync failed, Linux has told only the first writer, takes
+        // the data for saved, and would do nothing now.
+        write_group(dir, end, &frame)?;
+        tip.head = head;
+    }
+    tip.pending.clear();
+    tip.save(dir)?;
+    Ok(lock.sync_all()?)
+}
+
+/// What a command has to know about the history before it adds to it.
+pub trait Known {
+    fn path(&self) -> &Path;
+    fn writable(&self) -> bool;
+    /// Whether a record with this ID was delivered.
+    fn knows(&self, id: Id) -> Result<bool>;
+    fn record(&self, id: Id) -> Result<Option<Record>>;
+    fn session(&self, id: Id) -> Result<Option<Agent>>;
+    fn parents(&self, commit: &Oid) -> Result<Option<Vec<Oid>>>;
+    fn invocation(&self, id: Id) -> Result<Option<Invocation>>;
+    /// Return the committed head. A speculative view never escapes, so this consumes the handle even on error.
+    fn append_with_head(self, rows: Vec<Record>) -> Result<Head> where Self: Sized;
+
+    fn payload(&self, digest: [u8; 32]) -> Result<Vec<u8>> { payload::load(self.path(), digest) }
+
+    /// Stage shared bytes once. Each record in this group has its own ID
+    /// and cause, even when it shares the payload with another record.
+    fn stage_attachment(&self, topic: u32, bytes: &[u8]) -> Result<impl Fn(Id, Id) -> Record + use<Self>> {
+        if !self.writable() { return Err("read-only store".into()); }
+        payload::stage(self.path(), topic, bytes)
+    }
+}
+
+/// Every group has to fit in a frame. Check the product limit before persisting any intent. Half a v1
+/// frame leaves ample room for offsets and up to 4096 unit receipts.
+fn group_of(rows: Vec<Record>) -> Result<Vec<Event<Record>>> {
+    if rows.is_empty() { return Err("no observations to append".into()); }
+    let events: Vec<_> = rows.into_iter().map(|input| Event { run: 0, input }).collect();
+    if events.len() > MAX_RECORDS || serde_json::to_vec(&events)?.len() > 8 * 1024 * 1024 {
+        return Err("batch exceeds 4096 observations or 8 MiB".into());
+    }
+    Ok(events)
 }
 
 // Only a writer can hold the directory lock beyond capture. A reader
@@ -92,7 +270,9 @@ impl Captured {
         Ok(Self { head, file, length: meta.len() })
     }
 
-    fn reader(&self) -> Prefix<'_> { Prefix { source: self, offset: 0 } }
+    fn reader(&self) -> Prefix<'_> { self.reader_at(0) }
+
+    fn reader_at(&self, offset: u64) -> Prefix<'_> { Prefix { source: self, offset: offset.min(self.length) } }
 }
 
 // File::try_clone shares the seek position. Independent rechecks instead
@@ -280,6 +460,14 @@ fn directory_lock(dir: &Path, write: bool, timeout: Duration) -> Result<File> {
     Ok(directory)
 }
 
+fn busy_lock(dir: &Path, write: bool, wait: Duration) -> Result<File> {
+    directory_lock(dir, write, wait).map_err(|error| match error.downcast_ref() {
+        Some(fs::TryLockError::WouldBlock) =>
+            format!("other commands kept the history busy for {} seconds", wait.as_secs()).into(),
+        _ => error,
+    })
+}
+
 impl Store {
     /// Locate a stream without opening its files, even if replay fails.
     pub fn location(root: &Path) -> Result<PathBuf> { location(root, false) }
@@ -309,13 +497,13 @@ impl Store {
     /// Verify the complete worktree journal, then project through a selected
     /// group. None selects the current head. This handle is always read-only.
     pub fn read_at(root: &Path, revision: Option<&str>) -> Result<(Self, Option<History<Archive>>)> {
-        Self::lock(location(root, false)?, false)?.indexed_at(revision)
+        Self::lock_live(location(root, false)?)?.indexed_at(revision)
     }
 
     /// Release the shared lock after capture, then verify the archive
     /// for a custom projection without building the default view.
     pub fn read_history(root: &Path) -> Result<History<Archive>> {
-        Self::lock(location(root, false)?, false)?.history()
+        Self::lock_live(location(root, false)?)?.history()
     }
 
     /// Acquire exclusive access and reconcile any interrupted append.
@@ -388,37 +576,29 @@ impl Store {
         Ok(Self { dir, stream, access, resume: None, revision: None, index: Owner::new(Index, 1) })
     }
 
+    /// Read a checkout's own history. If its last write was interrupted, finish that first. A copy stays as it
+    /// is, and so does a history that this command may not write to.
+    fn lock_live(dir: PathBuf) -> Result<Self> {
+        match Self::lock(dir.clone(), false) {
+            Err(error) if error.is::<Unfinished>() => {
+                if Self::lock(dir.clone(), true).is_err() { return Err(error); }
+                Self::lock(dir, false)
+            }
+            store => store,
+        }
+    }
+
     fn access(dir: &Path, stream: &str, write: bool, wait: Duration) -> Result<Access> {
         if !private(dir, true)? { return Ok(Access::Empty); }
-        let lock = directory_lock(dir, write, wait).map_err(|error| match error.downcast_ref() {
-            Some(fs::TryLockError::WouldBlock) =>
-                format!("other commands kept the history busy for {} seconds", wait.as_secs()).into(),
-            _ => error,
-        })?;
-        let path = dir.join("events");
-        let pin = dir.join("tip");
-        if !private(&path, false)? {
-            if private(&pin, false)? { return Err("missing journal".into()); }
+        let lock = busy_lock(dir, write, wait)?;
+        let Some(mut tip) = Tip::load(dir, stream)? else {
             return Ok(if write { Access::Writer { lock, head: None } } else { Access::Empty });
-        }
-        if !private(&pin, false)? { return Err("missing journal head".into()); }
-        let mut tip: Tip = serde_json::from_reader(File::open(pin)?)?;
+        };
         if !write {
-            if !tip.pending.is_empty() {
-                return Err("unfinished append, run this in the original worktree to reconcile it\n  echo '[]' | itl events append".into());
-            }
-            return Ok(Access::Reader(Captured::open(&path, tip.head)?));
+            if !tip.pending.is_empty() { return Err(Unfinished.into()); }
+            return Ok(Access::Reader(Captured::open(&dir.join("events"), tip.head)?));
         }
-        if !tip.pending.is_empty() {
-            let (writer, committed) = Journal::resolve(&path, Archive::identity(stream), Archive, &tip.head, &tip.pending)?;
-            let writer = match committed {
-                Some(_) => writer,
-                None => writer.commit(tip.head.next, &tip.pending)?.0,
-            };
-            tip.head = writer.head().clone();
-            tip.pending.clear();
-            Self::save(dir, &lock, &tip)?;
-        }
+        if !tip.pending.is_empty() { reconcile(dir, stream, &lock, &mut tip)?; }
         Ok(Access::Writer { lock, head: Some(tip.head) })
     }
 
@@ -470,16 +650,6 @@ impl Store {
         }
     }
 
-    fn save(dir: &Path, lock: &File, tip: &Tip) -> Result<()> {
-        let temp = dir.join(format!("tip-{}", crate::fresh()?));
-        let mut file = File::options().create_new(true).write(true).mode(0o600).open(&temp)?;
-        file.write_all(&serde_json::to_vec(tip)?)?;
-        file.sync_all()?;
-        fs::rename(temp, dir.join("tip"))?;
-        lock.sync_all()?;
-        Ok(())
-    }
-
     /// Consume the handle even on error. A speculative view never escapes.
     pub fn append(self, rows: Vec<Record>) -> Result<()> {
         self.append_with_head(rows).map(drop)
@@ -489,31 +659,36 @@ impl Store {
     /// Keep it across external work to check the full prefix on return.
     pub fn append_with_head(mut self, rows: Vec<Record>) -> Result<Head> {
         let Access::Writer { lock, head } = &self.access else { return Err("read-only store".into()); };
-        if rows.is_empty() { return Err("no observations to append".into()); }
-        let events: Vec<_> = rows.into_iter().map(|input| Event { run: 0, input }).collect();
-        // Check the product limit before persisting any intent. Half a v1
-        // frame leaves ample room for offsets and up to 4096 unit receipts.
-        if events.len() > MAX_RECORDS || serde_json::to_vec(&events)?.len() > 8 * 1024 * 1024 {
-            return Err("batch exceeds 4096 observations or 8 MiB".into());
-        }
+        let pending = group_of(rows)?;
         let first = self.count();
         let mut valid = true;
-        self.index.replay(first, &events, |_, decision, _| {
-            valid &= matches!(decision, Decision::Applied | Decision::Duplicate | Decision::Opaque);
-        })?;
+        self.index.replay(first, &pending, |_, decision, _| valid &= sound(decision))?;
         if !valid { return Err("conflicting or unsupported observation".into()); }
-        let path = self.dir.join("events");
-        let writer = match head {
-            None => Journal::create(Local::create(&path)?, Archive::identity(&self.stream), Archive)?,
-            Some(_) => self.resume.take().ok_or("missing verified writer")?.resume(&path)?,
+        let (before, end) = match head {
+            None => begin(&self.dir, &self.stream)?,
+            Some(_) => {
+                let writer = self.resume.take().ok_or("missing verified writer")?.resume(self.dir.join("events"))?;
+                (writer.head().clone(), writer.committed_bytes())
+            }
         };
-        let intent = Tip { head: writer.head().clone(), pending: events };
-        Self::save(&self.dir, lock, &intent)?;
-        let (writer, _) = writer.commit(first, &intent.pending)?;
-        let clean = Tip { head: writer.head().clone(), pending: vec![] };
-        Self::save(&self.dir, lock, &clean)?;
-        Ok(clean.head)
+        let (frame, after) = tail::frame(Archive::identity(&self.stream), Archive, &before, &pending)?;
+        commit(&self.dir, lock, &Tip { head: before, pending }, end, &frame, &after)?;
+        Ok(after)
     }
+}
+
+/// What a new record may be. Everything else would only be evidence of a mistake.
+fn sound(decision: Decision) -> bool { matches!(decision, Decision::Applied | Decision::Duplicate | Decision::Opaque) }
+
+impl Known for Store {
+    fn path(&self) -> &Path { &self.dir }
+    fn writable(&self) -> bool { Store::writable(self) }
+    fn knows(&self, id: Id) -> Result<bool> { Ok(self.view().record(id).is_some()) }
+    fn record(&self, id: Id) -> Result<Option<Record>> { Ok(self.view().record(id).cloned()) }
+    fn session(&self, id: Id) -> Result<Option<Agent>> { Ok(self.view().session(id)) }
+    fn parents(&self, commit: &Oid) -> Result<Option<Vec<Oid>>> { Ok(self.view().parents(commit).map(<[Oid]>::to_vec)) }
+    fn invocation(&self, id: Id) -> Result<Option<Invocation>> { Ok(self.view().invocation(id).cloned()) }
+    fn append_with_head(self, rows: Vec<Record>) -> Result<Head> { Store::append_with_head(self, rows) }
 }
 
 #[test]

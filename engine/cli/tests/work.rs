@@ -15,7 +15,10 @@ fn checkouts_share_work_and_every_failure_stops_the_caller() {
 #[cfg(target_os = "linux")]
 fn a_power_cut_takes_nothing_that_was_confirmed() {
     if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
-    for (args, kept) in [(["write", "--kills", "--fails"].as_slice(), true), (&["init", "rebuild", "restore"], true), (&["write", "--ignore-syncs"], false)] {
+    for (args, kept) in [
+        (["write", "--kills", "--fails"].as_slice(), true), (&["init", "rebuild", "restore"], true), (&["write", "--ignore-syncs"], false),
+        (&["checkout/first", "checkout/append"], true), (&["checkout/append", "--ignore-syncs"], false),
+    ] {
         let done = Command::new("python3").args(["-E", "-s", "-B", "../tools/power_cut.py", env!("CARGO_BIN_EXE_itl"), "--tries", "1"]).args(args)
             .output().expect("run power_cut.py");
         let said = String::from_utf8_lossy(&done.stdout);

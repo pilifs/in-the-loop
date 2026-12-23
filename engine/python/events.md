@@ -557,13 +557,13 @@ ran, its external effect may be complete even when the outcome is missing.
 Check the destination before taking further action. Reading history and
 reimporting the same observations leave handlers idle.
 
-If a read reports **unfinished append**, call `history.append([])` in the
-original worktree, or run `echo '[]' | itl events append` there. This takes
-the writer lock and completes the exact pending group if needed, even on
+The next command finishes an append that was interrupted, whether it reads or writes. Where it
+may not write, a read reports **unfinished append**. Then call `history.append([])` in the
+original worktree, or run `echo '[]' | itl events append` there. This works even on
 a branch with no commit. The empty result counts only new submissions.
 Read the occurrence again to see what committed. Recovery runs no handlers.
-An empty `append_batches` skips the writer entirely. A torn or conflicting
-journal still needs [inspection](../local/README.md#storage-contract).
+An empty `append_batches` skips the writer entirely. A journal with an unexplained
+end still needs [inspection](../local/README.md#an-interrupted-append).
 
 ## Contract
 

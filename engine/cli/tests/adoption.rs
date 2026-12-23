@@ -249,15 +249,28 @@ fn recording_reconciles_an_identical_lost_reply_before_accepting_more_work() {
     let pending = saved.groups().last().unwrap().0;
     let intent = serde_json::json!({"head": before["head"], "pending": pending});
     fs::write(&tip, serde_json::to_vec(&intent).unwrap()).unwrap();
-    let blocked = itl(&repo, &["replay"]).output().unwrap();
-    assert!(!blocked.status.success());
-    assert!(String::from_utf8(blocked.stderr).unwrap().contains("itl events append"));
-    assert!(!itl(&repo, &["impact", "--head"]).output().unwrap().status.success());
     let destination = repo.parent().unwrap().join("private copy");
     fs::DirBuilder::new().mode(0o700).create(&destination).unwrap();
-    assert!(!itl(&repo, &["snapshot"]).arg(&destination).output().unwrap().status.success());
+    // A command that may not write there refuses and says what to do.
+    let allow = |mode| fs::set_permissions(&dir, fs::Permissions::from_mode(mode)).unwrap();
+    allow(0o500);
+    for args in [&["replay"][..], &["impact", "--head"], &["events", "changes"], &["snapshot", destination.to_str().unwrap()]] {
+        let blocked = itl(&repo, args).output().unwrap();
+        assert!(!blocked.status.success(), "{args:?}");
+        assert!(String::from_utf8(blocked.stderr).unwrap().contains("itl events append"), "{args:?}");
+    }
+    allow(0o700);
     assert_eq!(fs::read_dir(&destination).unwrap().count(), 0);
     assert_eq!(serde_json::from_slice::<serde_json::Value>(&fs::read(&tip).unwrap()).unwrap(), intent);
+    // Any other one finishes the write before it answers.
+    for (args, bytes) in [(&["impact", "--head"][..], &committed), (&["events", "changes"], &prefix), (&["snapshot", destination.to_str().unwrap()], &prefix)] {
+        fs::write(&journal, bytes).unwrap();
+        fs::write(&tip, serde_json::to_vec(&intent).unwrap()).unwrap();
+        let shown = read(&repo, args);
+        if args[0] == "snapshot" { fs::remove_dir_all(shown.trim()).unwrap(); } else { assert!(shown.contains(&pin.sha256), "{args:?}"); }
+        assert_eq!(fs::read(&journal).unwrap(), committed);
+        assert_eq!(serde_json::from_slice::<serde_json::Value>(&fs::read(&tip).unwrap()).unwrap(), after);
+    }
     // Reconcile both an already written group and an intent that never
     // reached the journal. Neither needs an application anchor or Git HEAD.
     git(&repo, &["symbolic-ref", "HEAD", "refs/heads/unborn"]);
