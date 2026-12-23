@@ -351,6 +351,7 @@ so `itl` searches the journals of all checkouts in your state folder. One of ano
 even if that checkout is gone. A journal with the agent's own hooks takes precedence over one that only recorded
 its commands. Older records can name a session without its client. `itl show` labels these as possible matches
 because two clients can use the same ID.
+If no journal has the session, the agent was not recorded, or it is still in its first turn.
 
 With `--at` or `--offline` this part is left out, since the shared journal has no state that goes with them.
 If the shared journal cannot be read, the rest of the answer stays and one line says why.

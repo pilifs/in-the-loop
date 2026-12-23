@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-23T15:04:13.359Z",
-  "duration_seconds": 152670,
+  "ended": "2026-12-23T15:24:16.389Z",
+  "duration_seconds": 153873,
   "stats": {
-    "turns": 61,
-    "api_calls": 1128,
-    "tool_calls": 1969,
+    "turns": 62,
+    "api_calls": 1134,
+    "tool_calls": 1978,
     "tool_errors": 30,
     "compactions": 19,
     "peak_context_tokens": 566233,
     "usage": {
-      "input_tokens": 2354,
-      "output_tokens": 3140438,
-      "cache_read_input_tokens": 352322786,
-      "cache_creation_input_tokens": 8831175
+      "input_tokens": 2368,
+      "output_tokens": 3149190,
+      "cache_read_input_tokens": 355518604,
+      "cache_creation_input_tokens": 8868177
     }
   },
   "tools": {
-    "Bash": 1908,
+    "Bash": 1917,
     "Read": 21,
     "Write": 19,
     "Agent": 9,
@@ -328,24 +328,24 @@
     {
       "index": 19,
       "started": "2026-12-23T12:50:07.645Z",
-      "ended": "2026-12-23T15:04:13.359Z",
-      "turns": 5,
-      "api_calls": 81,
+      "ended": "2026-12-23T15:24:16.389Z",
+      "turns": 6,
+      "api_calls": 87,
       "usage": {
-        "input_tokens": 170,
-        "output_tokens": 159351,
-        "cache_read_input_tokens": 23100011,
-        "cache_creation_input_tokens": 494686
+        "input_tokens": 184,
+        "output_tokens": 168103,
+        "cache_read_input_tokens": 26295829,
+        "cache_creation_input_tokens": 531688
       },
-      "peak_context_tokens": 521412
+      "peak_context_tokens": 559016
     }
   ],
   "log": {
-    "sha256": "edea69fc64aae6477513ef23bb327e50f5f56aa982aa4b83ecee92600e305587",
-    "bytes": 18535831,
-    "lines": 14013,
+    "sha256": "9412d943d334453babeaa3f889a3879d9777ae86a0f3a432dccb967a6eeeb98b",
+    "bytes": 18641140,
+    "lines": 14078,
     "gzip_bytes": null,
-    "cutId": "3df208b3dfab041a2d05354ff6177c862aff20fe1ec099a9bbb1581a8a865f87",
+    "cutId": "3d4159a2cf1feab02f168833a74c44ab60796fc68e089b7d57c77b08cbbd2cfc",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -1284,6 +1284,14 @@
       "summary": "Let the test of the shared journal say who asks",
       "body": "A follow-up to the format of itl work, 880ccf359f14, refuses a request that does not say who asks while ITL_HOOKS=off is set. The new test for itl why relied on the old behaviour in one place. It now says who asks in every request, so it holds before and after that change.\n\nThe two merge without a conflict, but only this makes the tests pass together. I ran the 123 tests of the program and its two libraries on the merge of both, and the 372 changed checks here.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "edea69fc64aae6477513ef23bb327e50f5f56aa982aa4b83ecee92600e305587"
+    },
+    {
+      "change_id": "vxxlwlysvumnwrqkuoprpkrkuxwusllm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say what it means if no journal has a session",
+      "body": "The review of the shared part of itl why and itl show is taken over as it is. Its guide text no longer said what the reader should make of a session that no journal has, and the program prints exactly that. The sentence is back.\n\nChecked on the reviewed version: the tests notice 20 of 21 deliberate mistakes, among them the six that the review is about. The last one only opens more journals than needed. The 125 tests of the program and its two libraries also pass on a merge with the newest fix to the format of itl work, f22faa1e4eed. On a private copy of the real ledger the stories and times are as before.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "9412d943d334453babeaa3f889a3879d9777ae86a0f3a432dccb967a6eeeb98b"
     }
   ],
   "logs": {
@@ -1824,6 +1832,15 @@
       "lines": 14013,
       "gzip_bytes": null,
       "cutId": "3df208b3dfab041a2d05354ff6177c862aff20fe1ec099a9bbb1581a8a865f87",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "9412d943d334453babeaa3f889a3879d9777ae86a0f3a432dccb967a6eeeb98b": {
+      "url": null,
+      "bytes": 18641140,
+      "lines": 14078,
+      "gzip_bytes": null,
+      "cutId": "3d4159a2cf1feab02f168833a74c44ab60796fc68e089b7d57c77b08cbbd2cfc",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }
