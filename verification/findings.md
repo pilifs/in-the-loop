@@ -18,7 +18,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
-### VF-NEW-codex-helper-logs: the logs of Codex helper agents are not saved to the private archive
+### VF-147: the logs of Codex helper agents are not saved to the private archive
 
 - **Status**: open, not urgent. The user wants to look into it later. A one-time copy of the missing logs is a separate step that the user asks main:6's session for. This finding is about every save after that.
 - **Raised**: 2026-12-23 on `claude-vm` by the queue advisor (session `e61d882b…`), at the user's request. Found by the session that worked on the slow log save (main:6).
