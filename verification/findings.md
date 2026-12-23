@@ -18,7 +18,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
-### VF-NEW-ledger-copy-drops-locks: copying the commit ledger inside the maintenance service can destroy it
+### VF-142: copying the commit ledger inside the maintenance service can destroy it
 
 - **Status**: open, until the maintenance service runs the fix. For the watcher.
 - **Raised**: 2026-12-23 on `claude-vm`, from the damage to the live ledger on 21 December (22:52 to 22:55Z) and 22 December (16:04Z).
@@ -2722,7 +2722,7 @@ that did not execute can also cause refusal.
 
 ## Decided and closed
 
-### VF-NEW-run-records-not-archived: commits through the writer had stopped archiving the private run records
+### VF-141: commits through the writer had stopped archiving the private run records
 
 - **Status**: closed 2026-12-23 by the commit that adds this entry.
 - **Raised**: 2026-12-23 on `claude-vm`, by the inventory for moving every action to ITL.
