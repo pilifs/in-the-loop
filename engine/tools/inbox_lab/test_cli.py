@@ -4,6 +4,7 @@ Run python3 -B -m unittest discover -s engine/tools/inbox_lab. All Git, hook
 and recorder state lives in temporary directories. No hooks are installed.
 """
 
+from contextlib import contextmanager
 from hashlib import sha256
 from io import BytesIO
 import json
@@ -232,25 +233,56 @@ class InboxCLI(unittest.TestCase):
         self.assertEqual(self.capture(tool()), "Ignored")
         self.assertEqual(snapshot(self.lanes), original)
 
-    @cost("tool")
-    def test_warm_recorder_and_explicit_strict(self):
+    @contextmanager
+    def warm_recorder(self):
+        live, = self.state.rglob("live")
+        prior = live.stat().st_mtime_ns
         with subprocess.Popen([*self.cli, "record"], cwd=self.tree, env=self.env,
                               stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                               stderr=subprocess.PIPE) as proc:
             try:
                 deadline = time.monotonic() + 4
-                while self.capture(tool()) != "Queued":
+                while live.stat().st_mtime_ns == prior:
                     if proc.poll() is not None or time.monotonic() > deadline:
                         self.fail("recorder did not become healthy")
-                    time.sleep(0.025)
-                self.assertEqual(self.capture(tool("PostToolUse"), "--strict"), "Staged")
-                out, err = proc.communicate(timeout=12)
-                self.assertEqual(proc.returncode, 0, (out, err))
+                    time.sleep(0.01)
+                yield proc, live
             finally:
                 if proc.poll() is None:
                     proc.kill()
                     proc.wait()
+
+    @cost("tool")
+    def test_warm_recorder_and_explicit_strict(self):
+        with self.warm_recorder() as (proc, _):
+            self.assertEqual(self.capture(tool()), "Queued")
+            self.assertEqual(self.capture(tool("PostToolUse"), "--strict"), "Staged")
+            out, err = proc.communicate(timeout=12)
+            self.assertEqual(proc.returncode, 0, (out, err))
         self.assertEqual([row["kind"] for row in self.export()[1]], ["ToolStarted", "ToolFinished"])
+
+    @cost("tool")
+    def test_warm_recorder_reports_renamed_lanes_and_inbox(self):
+        lane = self.active_lane()
+        with self.warm_recorder() as (proc, _):
+            other = next(p for p in self.lanes.glob("*.lane") if p != lane)
+            other.rename(self.base / "moved")
+            other.touch(mode=0o600)
+            out, err = proc.communicate(timeout=4)
+            self.assertGreater(proc.returncode, 0)
+            self.assertEqual(out, b"")
+            self.assertIn(f"lane {int(other.stem)} moved or replaced".encode(), err)
+            self.assertEqual(self.capture(tool()), "Staged")
+        self.assertEqual(len(self.export()[1]), 1)
+
+        other.unlink()
+        (self.base / "moved").rename(other)
+        with self.warm_recorder() as (proc, _):
+            self.lanes.rename(self.base / "moved-inbox")
+            out, err = proc.communicate(timeout=4)
+            self.assertGreater(proc.returncode, 0)
+            self.assertEqual(out, b"")
+        self.assertEqual(len(self.export()[1]), 1)
 
     @cost("tool")
     def test_stale_health_cannot_downgrade_strict_staging(self):
@@ -455,29 +487,40 @@ class InboxCLI(unittest.TestCase):
     @cost("tool")
     def test_warm_recorder_drains_lane_busy_at_idle_boundary(self):
         import fcntl
-        with subprocess.Popen([*self.cli, "record"], cwd=self.tree, env=self.env,
-                              stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                              stderr=subprocess.PIPE) as proc:
-            try:
-                deadline = time.monotonic() + 4
-                while self.capture(tool()) != "Queued":
-                    if proc.poll() is not None or time.monotonic() > deadline:
-                        self.fail("recorder did not become healthy")
-                    time.sleep(0.025)
-                settled = time.monotonic()
-                lane, = [p for p in self.lanes.glob("*.lane") if p.stat().st_size]
-                time.sleep(max(0.0, 4.6 - (time.monotonic() - settled)))
-                with lane.open("rb") as busy:
-                    fcntl.flock(busy, fcntl.LOCK_EX)
-                    time.sleep(0.65)
-                    self.assertIsNone(proc.poll(), "recorder exited while lane was momentarily busy")
-                out, err = proc.communicate(timeout=4)
+        # Leave a real frame pending until the recorder withdraws health.
+        # Releasing this lock inside the grace period must drain that frame.
+        with self.active_lane().open("rb") as busy:
+            fcntl.flock(busy, fcntl.LOCK_EX)
+            with self.warm_recorder() as (proc, live), live.open("rb") as lease:
+                deadline = time.monotonic() + 7
+                while True:
+                    try:
+                        fcntl.flock(lease, fcntl.LOCK_SH | fcntl.LOCK_NB)
+                        break
+                    except BlockingIOError:
+                        if time.monotonic() >= deadline:
+                            self.fail("recorder did not withdraw health")
+                        time.sleep(0.01)
+                self.assertIsNone(proc.poll(), "recorder exited with a locked lane")
+                fcntl.flock(busy, fcntl.LOCK_UN)
+                out, err = proc.communicate(timeout=3)
                 self.assertEqual(proc.returncode, 0, (out, err))
-            finally:
-                if proc.poll() is None:
-                    proc.kill()
-                    proc.wait()
+                self.assertEqual(json.loads(out)["next"], 1)
         self.assertEqual([row["kind"] for row in self.export()[1]], ["ToolStarted"])
+
+    @cost("tool")
+    def test_strict_lane_timeout_is_distinct_and_writes_nothing(self):
+        import fcntl
+        lane = self.active_lane()
+        before = lane.read_bytes()
+        with lane.open("rb") as busy:
+            fcntl.flock(busy, fcntl.LOCK_EX)
+            proc = subprocess.run([*self.cli, "capture", "claude", "--strict"], cwd=self.tree,
+                                  env=self.env, input=tool("PostToolUse"), capture_output=True, timeout=3)
+        self.assertGreater(proc.returncode, 0)
+        self.assertEqual(proc.stdout, b"")
+        self.assertEqual(proc.stderr.strip(), b"itl: inbox lane lock timed out")
+        self.assertEqual(lane.read_bytes(), before)
 
     @cost("tool")
     def test_bulk_stream_bypasses_inbox(self):

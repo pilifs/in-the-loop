@@ -108,7 +108,7 @@ pub(super) fn create(dir: &File) -> Result<Vec<Pin>> {
     Ok(pins)
 }
 
-fn registered_path(dir: &File, reg: &Registration, n: usize) -> Result<File> {
+pub(super) fn registered_path(dir: &File, reg: &Registration, n: usize) -> Result<File> {
     if Pin::of(dir)? != reg.directory {
         return Err("inbox replaced".into());
     }
@@ -163,20 +163,35 @@ fn encode(body: &Body) -> Result<Vec<u8>> {
     Ok(out)
 }
 
-fn parse_frame(raw: &[u8], reg: &Registration, n: usize, start: u64) -> Result<(Body, Position)> {
-    if raw.len() < OVERHEAD {
-        return Err("short or oversized lane".into());
+// Both lengths come from project bytes. Bound them before adding the
+// framing overhead, including on hosts with a 32-bit usize.
+fn frame_len(bytes: &[u8]) -> Result<usize> {
+    let size = u32::from_le_bytes(bytes.try_into()?) as usize;
+    if size > MAX_BODY {
+        return Err("oversized frame".into());
     }
-    let size = u32::from_le_bytes(raw[4..8].try_into()?) as usize;
-    let total = size + OVERHEAD;
-    if &raw[..4] != b"ITI1" || size > MAX_BODY || total > raw.len() {
+    Ok(size + OVERHEAD)
+}
+
+fn checked_frame(raw: &[u8]) -> Result<(usize, [u8; 32])> {
+    if raw.len() < OVERHEAD || &raw[..4] != b"ITI1" {
         return Err("invalid frame prefix".into());
     }
-    let end = 8 + size;
+    let total = frame_len(&raw[4..8])?;
+    if total > raw.len() {
+        return Err("short lane frame".into());
+    }
+    let end = total - 36;
     let digest = sha256(&raw[..end]);
     if digest != raw[end..end + 32] || raw[4..8] != raw[end + 32..total] {
         return Err("damaged inbox frame".into());
     }
+    Ok((total, digest))
+}
+
+fn parse_frame(raw: &[u8], reg: &Registration, n: usize, start: u64) -> Result<(Body, Position)> {
+    let (total, digest) = checked_frame(raw)?;
+    let end = total - 36;
     let body: Body = serde_json::from_slice(&raw[8..end])?;
     if body.epoch != reg.stream
         || body.lane != n
@@ -196,36 +211,36 @@ fn frame(file: &File, reg: &Registration, n: usize, start: u64, limit: u64) -> R
     }
     let mut buf = [0u8; MAX_BODY + OVERHEAD];
     file.read_exact_at(&mut buf[..8], start)?;
-    let size = u32::from_le_bytes(buf[4..8].try_into()?) as usize;
-    let total = size + OVERHEAD;
-    if &buf[..4] != b"ITI1" || size > MAX_BODY || total as u64 > limit - start {
+    let total = frame_len(&buf[4..8])?;
+    if total as u64 > limit - start {
         return Err("invalid frame prefix".into());
     }
     file.read_exact_at(&mut buf[8..total], start + 8)?;
     parse_frame(&buf[..total], reg, n, start)
 }
 
-fn last(file: &File, reg: &Registration, n: usize, end: u64) -> Result<Position> {
-    if end == 0 {
-        return Ok((0, [0; 32]));
-    }
-    if end < OVERHEAD as u64 || end > CAP {
+fn tail<'a>(file: &File, end: u64, buf: &'a mut [u8; MAX_BODY + OVERHEAD]) -> Result<&'a [u8]> {
+    if !(OVERHEAD as u64..=CAP).contains(&end) {
         return Err("invalid lane tail".into());
     }
     let mut size = [0; 4];
     file.read_exact_at(&mut size, end - 4)?;
-    let body_len = u32::from_le_bytes(size) as usize;
-    if body_len > MAX_BODY {
-        return Err("invalid frame prefix".into());
-    }
-    let total = body_len + OVERHEAD;
+    let total = frame_len(&size)?;
     let start = end.checked_sub(total as u64).ok_or("truncated lane")?;
-    let mut buf = [0u8; MAX_BODY + OVERHEAD];
     file.read_exact_at(&mut buf[..total], start)?;
-    let (_, pos) = parse_frame(&buf[..total], reg, n, start)?;
-    if pos.0 != end {
+    if buf[4..8] != size {
         return Err("torn lane tail".into());
     }
+    Ok(&buf[..total])
+}
+
+fn last(file: &File, reg: &Registration, n: usize, end: u64) -> Result<Position> {
+    if end == 0 {
+        return Ok((0, [0; 32]));
+    }
+    let mut buf = [0u8; MAX_BODY + OVERHEAD];
+    let raw = tail(file, end, &mut buf)?;
+    let (_, pos) = parse_frame(raw, reg, n, end - raw.len() as u64)?;
     Ok(pos)
 }
 
@@ -276,15 +291,8 @@ pub(super) fn verify_prefix(file: &File, reg: &Registration, n: usize, pos: Posi
             let keep = valid - offset;
             buf.copy_within(offset..valid, 0);
             base = cursor.0;
-            valid = keep;
-            let want = ((pos.0 - base) as usize).min(buf.len());
-            while valid < want {
-                let got = file.read_at(&mut buf[valid..want], base + valid as u64)?;
-                if got == 0 {
-                    return Err("short or oversized lane".into());
-                }
-                valid += got;
-            }
+            valid = ((pos.0 - base) as usize).min(buf.len());
+            file.read_exact_at(&mut buf[keep..valid], base + keep as u64)?;
         }
         let slice_start = (cursor.0 - base) as usize;
         let avail = (valid - slice_start).min((pos.0 - cursor.0) as usize);
@@ -314,35 +322,20 @@ pub(super) fn check(file: &File, pos: Position, end: u64) -> Result<()> {
             Err("lane regressed or changed, isolate generation".into())
         };
     }
-    if pos.0 < OVERHEAD as u64 || pos.0 > CAP {
-        return Err("lane regressed or changed, isolate generation".into());
-    }
-    let mut size = [0; 4];
-    file.read_exact_at(&mut size, pos.0 - 4)?;
-    let body_len = u32::from_le_bytes(size) as usize;
-    if body_len > MAX_BODY {
-        return Err("lane regressed or changed, isolate generation".into());
-    }
-    let total = body_len + OVERHEAD;
-    let start = pos
-        .0
-        .checked_sub(total as u64)
-        .ok_or("lane regressed or changed, isolate generation")?;
     let mut buf = [0u8; MAX_BODY + OVERHEAD];
-    file.read_exact_at(&mut buf[..total], start)?;
-    let body_end = 8 + body_len;
-    if &buf[..4] != b"ITI1"
-        || buf[4..8] != size
-        || buf[body_end + 32..total] != size
-        || buf[body_end..body_end + 32] != pos.1
-        || sha256(&buf[..body_end]) != pos.1
-    {
+    let (_, digest) = checked_frame(tail(file, pos.0, &mut buf)?)?;
+    if digest != pos.1 {
         return Err("lane regressed or changed, isolate generation".into());
     }
     Ok(())
 }
 
-pub(super) fn append(root: &Path, reg: &Registration, row: Observation, strict: bool) -> Result<()> {
+pub(super) fn append(
+    root: &Path,
+    reg: &Registration,
+    row: Observation,
+    needs_sync: impl FnOnce() -> bool,
+) -> Result<bool> {
     row.validate()?;
     let n = row.lane();
     let mut file = open(&dir(root, false)?, reg, n, true)?;
@@ -353,6 +346,7 @@ pub(super) fn append(root: &Path, reg: &Registration, row: Observation, strict: 
             Err(std::fs::TryLockError::WouldBlock) if Instant::now() < deadline => {
                 std::thread::sleep(Duration::from_micros(100))
             }
+            Err(std::fs::TryLockError::WouldBlock) => return Err("inbox lane lock timed out".into()),
             Err(e) => return Err(e.into()),
         }
     }
@@ -372,17 +366,20 @@ pub(super) fn append(root: &Path, reg: &Registration, row: Observation, strict: 
         return Err("lane full".into());
     }
     file.write_all(&buf)?;
-    if strict {
+    // Health can expire while we wait. Sample it after the write under
+    // the same lock the recorder uses to take its final snapshot.
+    let staged = needs_sync();
+    if staged {
         file.sync_data()?
     }
-    Ok(())
+    Ok(staged)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use itl_standard::Id;
-    use std::{env, fs};
+    use std::{env, fs, os::unix::fs::DirBuilderExt};
 
     #[test]
     fn buffered_prefix_and_fast_boundary_check_reject_tampering() -> Result<()> {
@@ -458,8 +455,54 @@ mod tests {
         file.read_exact_at(&mut first_body, 16)?;
         file.write_all_at(&[first_body[0] ^ 1], 16)?;
         assert!(verify_prefix(&file, &reg, 0, pos).is_err());
+        file.write_all_at(&first_body, 16)?;
+
+        file.write_all_at(&u32::MAX.to_le_bytes(), 4)?;
+        assert!(next(&file, &reg, 0, (0, [0; 32]), pos.0).is_err());
+        assert!(verify_prefix(&file, &reg, 0, pos).is_err());
+        file.write_all_at(&u32::MAX.to_le_bytes(), pos.0 - 4)?;
+        assert!(check(&file, pos, pos.0).is_err());
 
         fs::remove_dir_all(dir)?;
+        Ok(())
+    }
+
+    #[test]
+    fn staging_policy_sees_the_complete_frame_under_the_lane_lock() -> Result<()> {
+        let root = env::temp_dir().join(format!("itl-stage-{}", crate::fresh()?));
+        crate::folder(&root)?;
+        let row = Observation {
+            id: "a".repeat(64),
+            session: Id(1),
+            client: "claude".into(),
+            kind: "ToolStarted".into(),
+            at_ms: 1,
+        };
+        let n = row.lane();
+        let folder = root.join(".itl/runtime/inbox-v1");
+        fs::DirBuilder::new().recursive(true).mode(0o700).create(&folder)?;
+        let inbox = dir(&root, false)?;
+        let mut files: Vec<_> = (0..LANES).map(|_| Pin(0, 0, None)).collect();
+        files[n] = Pin::of(&super::super::create(&folder.join(name(n)))?)?;
+        let reg = Registration {
+            stream: "shadow-stage-test".into(),
+            boot: [0; 32],
+            root: Pin::of(&File::open(&root)?)?,
+            git: Pin(0, 0, None),
+            directory: Pin::of(&inbox)?,
+            files,
+        };
+        let observer = open(&inbox, &reg, n, false)?;
+        let staged = append(&root, &reg, row.clone(), || {
+            assert!(matches!(observer.try_lock_shared(), Err(std::fs::TryLockError::WouldBlock)));
+            let end = extent(&observer).unwrap();
+            let (seen, after) = next(&observer, &reg, n, (0, [0; 32]), end).unwrap();
+            assert_eq!((seen, after.0), (row, end));
+            true
+        })?;
+        assert!(staged);
+        observer.try_lock_shared()?;
+        fs::remove_dir_all(root)?;
         Ok(())
     }
 }

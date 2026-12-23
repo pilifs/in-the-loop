@@ -106,12 +106,13 @@ def once(key):
     start = perf_counter()
     try:
         result = subprocess.run(command, cwd=directory, env=env, input=payload,
-                                stdout=subprocess.PIPE, timeout=6)
+                                capture_output=True, timeout=6)
     except subprocess.TimeoutExpired:
         return "Timeout", None, perf_counter() - start
     elapsed = perf_counter() - start
     if result.returncode:
-        return "Error", None, elapsed
+        busy = result.stderr.strip() == b"itl: inbox lane lock timed out"
+        return "Busy" if busy else "Error", None, elapsed
     reply = json.loads(result.stdout)
     return reply["status"], reply.get("id"), elapsed
 
@@ -135,14 +136,27 @@ def captures(case, width, strict, launcher, hot=False, control=False):
             results = list(pool.map(once, keys))
     counts = Counter(status for status, _, _ in results)
     if control:
-        check(counts["Ignored"] == len(results), "opt-out control wrote events")
-        return dict(clients=width, statuses=counts, **metrics([r[2] for r in results]))
-    ids = [key for status, key, _ in results if status in ("Queued", "Staged")]
-    check(all(key == wanted for (_, key, _), wanted in zip(results, roster) if key is not None),
-          "receipt differs from generated occurrence")
-    check(all(re.fullmatch("[0-9a-f]{64}", key) for key in ids), "invalid delivery id")
-    return roster, dict(clients=width, strict=strict, statuses=counts, refusals=len(results)-len(ids),
-                     **metrics([elapsed for _, _, elapsed in results]))
+        return dict(clients=width, statuses=counts, ok=counts["Ignored"] == len(results),
+                    **metrics([r[2] for r in results]))
+    mismatches = sum(key != wanted for (status, key, _), wanted in zip(results, roster, strict=True)
+                     if status in ("Queued", "Staged") or key is not None)
+    refusals = len(results) - counts["Queued"] - counts["Staged"]
+    return roster, dict(clients=width, strict=strict, statuses=counts, refusals=refusals,
+                        receipt_mismatches=mismatches, **metrics([r[2] for r in results]))
+
+
+def reconcile(ids, header, rows):
+    """Compare every intended occurrence, including calls without a receipt."""
+    expected = Counter(ids)
+    actual = Counter(row["id"] for row in rows)
+    missing = (expected - actual).total()
+    duplicates = len(rows) - len(actual)
+    unexpected = sum(n for key, n in actual.items() if key not in expected)
+    header_ok = (header["format"] == "itl-shadow/v1" and header["next"] == len(rows)
+                 and bool(re.fullmatch("[0-9a-f]{64}", header["sha256"])))
+    return dict(roster_ok=header_ok and expected == actual and not duplicates,
+                expected=len(ids), verified_distinct=len(actual), missing=missing,
+                duplicates=duplicates, unexpected=unexpected, header_ok=header_ok)
 
 
 def sizes(directory):
@@ -156,6 +170,7 @@ def trial(depth, launcher, hot=False):
         cleanup.callback(case.doCleanups)
         case.setUp()
         ids, bulk = prefill(case, depth) if depth else ([], None)
+        controls = [captures(case, w, False, launcher, hot, control=True) for w in (1, 32)]
         live, = case.state.rglob("live")
         prior = live.stat().st_mtime_ns
         hooks = []
@@ -166,11 +181,10 @@ def trial(depth, launcher, hot=False):
                 check(proc.poll() is None and perf_counter() < deadline, "recorder failed to warm")
                 sleep(.01)
             ready = perf_counter()-cold
-            controls = [captures(case, w, False, launcher, hot, control=True) for w in (1, 32)]
             for strict in (False, True):
                 for width in (1, 32):
-                    accepted, stats = captures(case, width, strict, launcher, hot)
-                    ids.extend(accepted)
+                    intended, stats = captures(case, width, strict, launcher, hot)
+                    ids.extend(intended)
                     hooks.append(stats)
                     check(proc.poll() is None, "recorder exited mid-trial")
 
@@ -178,15 +192,15 @@ def trial(depth, launcher, hot=False):
         raw = case.invoke("export")
         export_s = perf_counter()-start
         header, *rows = map(json.loads, raw.splitlines())
-        exported = {row["id"] for row in rows}
-        check(header["format"] == "itl-shadow/v1" and re.fullmatch("[0-9a-f]{64}", header["sha256"])
-              and header["next"] == len(rows) == len(exported) == len(ids)
-              and exported == set(ids), "delivery loss, duplication or unexpected export")
-        ok = all(not h["refusals"] and h["statuses"]["Staged" if h["strict"] else "Queued"] == h["n"]
-                 for h in hooks)
+        roster = reconcile(ids, header, rows)
+        refusals = sum(h["refusals"] for h in hooks)
+        ok = (roster["roster_ok"] and not refusals and all(c["ok"] for c in controls)
+              and all(not h["receipt_mismatches"]
+                      and h["statuses"]["Staged" if h["strict"] else "Queued"] == h["n"]
+                      for h in hooks))
         return dict(ok=ok, initial_events=depth, opt_out_controls=controls, bulk=bulk, captures=hooks,
                     hot_session=hot, cold_to_healthy_s=ready, verified_export_s=export_s,
-                    verified_distinct=len(rows),
+                    refusals=refusals, **roster,
                     bytes=dict(inbox=sizes(case.lanes), private=sizes(live.parent),
                                journal=(live.parent/"observations-v1").stat().st_size))
 

@@ -37,7 +37,7 @@ Capture needs read access to consent, registration and their ancestors, and writ
 | `init` | Require Git to ignore the untracked inbox and each lane. Create a fresh private registration and 32 owner-only files in `.itl/runtime/inbox-v1/`. Refuse existing files. |
 | `capture CLIENT [--strict]` | Parse one hook through the existing adapter. Report Ignored, Queued or Staged. Consent, environment opt-out and managed capture suppression apply. A nonzero exit leaves the outcome unknown. |
 | `hook CLIENT` | Use the same default policy, drain stdin and return silently even on capture failure. A successful exit only tells the client it can continue. |
-| `record` | Hold the private owner, poll with a 2–32 ms backoff and exit after five idle seconds. Refresh health every half second while healthy. |
+| `record` | Poll with a 2–32 ms backoff. After five idle seconds withdraw health and drain once more. Allow a busy lane up to one second to clear before reporting an error. |
 | `drain` | Drain once. Report a busy or damaged lane and exit nonzero after letting the other lanes progress. |
 | `bulk` | Hold the owner and read one LF-terminated JSON array per request on trusted stdin, up to 1 MiB and 1,024 rows. Emit the current head after each successful batch. Retry with the same IDs. |
 | `export` | Verify, detach and emit the covered head and one observation per logical offset. Cold opens can reconcile private writes and refresh the witness. Exports never drain lanes. |
@@ -59,9 +59,14 @@ Both transports carry untrusted observations in this pilot. Keep privileged requ
    Queued means a complete buffered write. Staged requires a successful lane data sync. Explicit strict capture,
    turn or session endings and missing, unlocked, stale or future health select staging. A machine failure can lose
    buffered bytes. Health is advisory and the two-second threshold gives no loss bound.
+   The producer samples health after writing the frame, while holding the lane lock. A retiring recorder
+   either sees the frame, encounters the lock and retries, or has already withdrawn health and the producer stages.
+   Strict writes retain the lock through sync. An I/O error leaves that submission uncertain. A later Staged
+   receipt covers only its own submission and cannot settle an earlier failed sync.
 2. [The recorder](../../local/src/inbox/recorder.rs) verifies each consumed lane prefix on startup, takes a short lock
    for an upper bound and validates private copies of subsequent frames. It processes at most 32 per lane per pass.
-   A shorter, changed or torn lane stops at the gap. A changed Linux boot blocks new captures while allowing inspection
+   Before refreshing health every half second and on retirement it rechecks the registered names.
+   Open descriptors alone would keep pointing at moved files. A shorter, changed or torn lane stops at the gap. A changed Linux boot blocks new captures while allowing inspection
    and drain. Keep every lane for reconciliation. There is no automatic repair or recycling.
 3. The owner checks both private boundaries even on a duplicate. One new observation gives one canonical v1 group.
    After validating the whole batch the engine supplies the exact proposed final head and byte end.
@@ -123,7 +128,11 @@ The storage probe also needs the Zstandard CLI.
 - [bench.py](bench.py) computes the expected occurrence roster before launch, tests one and 32 parents with fresh
   and 56k histories, and compares receipts and replay. Use `--hot-session` for a single busy lane,
   `--launcher thread` for a single Python parent or `--depth 100000` to change the history size.
-  Capture percentiles include process start through exit. Cold readiness and verified export are separate.
+  Capture percentiles include process start through exit. Opt-out controls run before recorder startup so they
+  cannot consume its idle budget. Cold readiness and verified export are separate. The JSON report distinguishes
+  lane lock deadlines (`Busy`) from process timeouts and other errors. Check refusals alongside missing, duplicate,
+  unexpected and mismatched receipts. A failed comparison writes the report and exits nonzero.
+  Before changing strict lock scope, check 32-parent same-session results and repeat the power-cut tests.
 - [pipeline.py](pipeline.py) measures the trusted pipe through the last SQLite transaction with eight batches of
   backpressure. Only this unique-ID fixture can infer new rows from the submitted request and reply count.
   It checks every offset against replay and a fresh rebuild. Whole-file compression checks exact decompression.

@@ -220,8 +220,7 @@ pub fn submit(root: &Path, row: Observation, strict: bool) -> Result<&'static st
         || matches!(
             row.kind.as_str(),
             "TurnStopped" | "TurnFailed" | "TurnInterrupted" | "SessionEnded"
-        )
-        || !live(&dir).unwrap_or(false);
-    lanes::append(root, &reg, row, strict)?;
-    Ok(if strict { "Staged" } else { "Queued" })
+        );
+    let staged = lanes::append(root, &reg, row, || strict || !live(&dir).unwrap_or(false))?;
+    Ok(if staged { "Staged" } else { "Queued" })
 }

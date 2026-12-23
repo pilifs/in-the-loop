@@ -262,6 +262,21 @@ fn pull(
     Ok(true)
 }
 
+// An open descriptor stays valid across a rename. Check the current
+// project names before renewing health and when taking the final cut.
+fn check_names(root: &Path, reg: &Registration, files: &mut [Option<File>]) -> Result<bool> {
+    let dir = lanes::dir(root, false)?;
+    let mut intact = true;
+    for (n, slot) in files.iter_mut().enumerate() {
+        if slot.is_some() && lanes::registered_path(&dir, reg, n).is_err() {
+            eprintln!("lane {n} moved or replaced");
+            *slot = None;
+            intact = false;
+        }
+    }
+    Ok(intact)
+}
+
 /// Drain a finite backlog or stay warm until idle. Bad lanes keep their
 /// bytes, stop at the first gap and are reported after other lanes drain.
 pub fn record(root: &Path, warm: bool) -> Result<Head> {
@@ -282,7 +297,18 @@ pub fn record(root: &Path, warm: bool) -> Result<Head> {
     }
     let mut live = if warm && !damaged {
         let live = read(&owner.dir.join(LEASE))?;
-        live.try_lock()?;
+        // A capture checking for a previous owner can briefly hold a
+        // shared lock. The stream itself is already exclusively owned.
+        let deadline = Instant::now() + Duration::from_millis(100);
+        loop {
+            match live.try_lock() {
+                Ok(()) => break,
+                Err(TryLockError::WouldBlock) if Instant::now() < deadline => {
+                    std::thread::sleep(Duration::from_millis(1));
+                }
+                Err(e) => return Err(e.into()),
+            }
+        }
         Some(live)
     } else {
         None
@@ -292,8 +318,19 @@ pub fn record(root: &Path, warm: bool) -> Result<Head> {
     let mut retiring: Option<Instant> = None;
     let mut delay = 2;
     loop {
+        if live.is_some() && last.elapsed() >= Duration::from_secs(5) {
+            // A capture that saw health already wrote its frame while
+            // holding the lane lock. Later captures must stage their data.
+            live = None;
+            retiring = Some(Instant::now());
+            heartbeat = None;
+        }
         if heartbeat.is_none_or(|at: Instant| at.elapsed() >= Duration::from_millis(500)) {
             on(root)?;
+            if warm && !check_names(root, &owner.reg, &mut files)? {
+                live = None;
+                damaged = true;
+            }
             if let Some(live) = &live {
                 live.set_modified(SystemTime::now())?
             }
@@ -325,37 +362,17 @@ pub fn record(root: &Path, warm: bool) -> Result<Head> {
         if damaged {
             return Err("inbox needs attention".into());
         }
-        if !warm {
-            if busy {
+        if !warm || retiring.is_some() {
+            if !busy {
+                owner.check_boundary()?;
+                return Ok(owner.pin.head);
+            }
+            if retiring.is_none_or(|at| at.elapsed() >= Duration::from_secs(1)) {
                 return Err("lane active, retry drain".into());
             }
-            owner.check_boundary()?;
-            return Ok(owner.pin.head);
         }
-        if busy
-            && retiring.map_or(
-                last.elapsed() < Duration::from_secs(6),
-                |at| at.elapsed() < Duration::from_secs(1),
-            )
-        {
+        if busy {
             delay = 2;
-            std::thread::sleep(Duration::from_millis(delay));
-            continue;
-        }
-        if retiring.is_some() || last.elapsed() >= Duration::from_secs(5) {
-            if live.take().is_some() {
-                // Drop health before one final drain pass so new captures
-                // upgrade to Staged and any frame written right before exit
-                // is drained.
-                retiring = Some(Instant::now());
-                delay = 2;
-                continue;
-            }
-            if busy {
-                return Err("lane active, retry drain".into());
-            }
-            owner.check_boundary()?;
-            return Ok(owner.pin.head);
         }
         std::thread::sleep(Duration::from_millis(delay));
         delay = (delay * 2).min(32);
