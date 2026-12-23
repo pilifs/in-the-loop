@@ -87,6 +87,10 @@ mod tests {
             ("Command exited with code 1.\n\nNo output from the command.", "failed"),
             ("Duration: 6s\nCommand exited with code 0.\n\nmark", "completed"),
             ("Duration: 6s\nCommand exited with code 137.\n", "failed"),
+            ("The tool's output was truncated due to being too long. You can find it in mark\n\n\
+              Here is a preview with the middle of the output truncated:\nDuration: 6s\nCommand exited with code 2.\n\nmark", "failed"),
+            ("Command was terminated by signal or canceled.\n\nCommand output:\nmark", "cancelled"),
+            ("Command failed to run: EOF.\n\nNo output from the command.", "failed"),
             // Only agy's own words count, and only as long as it uses these.
             ("mark\nCommand exited with code 0.\n", "unknown"), ("The command is done.", "unknown"), ("", "unknown"),
         ] {

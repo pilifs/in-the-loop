@@ -1,0 +1,307 @@
+{
+ "id": "e8f44f09 005-20261213T055713Z-3334508",
+ "input": {
+  "client": "agy",
+  "events": [
+   {
+    "event": "init",
+    "conversation_id": "text 1",
+    "init": {}
+   },
+   {
+    "event": "step_update",
+    "step_update": {
+     "state": "DONE"
+    }
+   },
+   {
+    "event": "step_update",
+    "step_update": {
+     "step_type": "tool",
+     "tool_info": {
+      "name": "read_file",
+      "parameters": {
+       "Path": "text 68"
+      }
+     }
+    }
+   },
+   {
+    "event": "step_update",
+    "step_update": {
+     "state": "DONE",
+     "step_type": "tool",
+     "tool_info": {
+      "name": "run_command",
+      "parameters": {
+       "CommandLine": "text 70"
+      },
+      "output": "Command exited with code 1.\ntext 71"
+     }
+    }
+   },
+   {
+    "step_update": {
+     "state": "DONE",
+     "step_type": "tool",
+     "tool_info": {
+      "name": "run_command",
+      "output": "Command was terminated by signal or canceled.\ntext 73"
+     }
+    }
+   },
+   {
+    "step_update": {
+     "state": "DONE",
+     "step_type": "tool",
+     "tool_info": {
+      "name": "run_command",
+      "output": "Duration: \nCommand exited with code 0.\ntext 94"
+     }
+    }
+   },
+   {
+    "event": "step_update",
+    "step_update": {
+     "state": "DONE",
+     "step_type": "agent_response"
+    }
+   },
+   {
+    "event": "step_update",
+    "step_update": {
+     "state": "DONE",
+     "step_type": "tool",
+     "tool_name": "text 95"
+    }
+   },
+   {
+    "event": "step_update",
+    "step_update": {
+     "step_index": 903,
+     "state": "ACTIVE",
+     "step_type": "tool",
+     "tool_info": {
+      "name": "edit_file",
+      "parameters": {
+       "Path": "text 108"
+      }
+     }
+    }
+   },
+   {
+    "event": "step_update",
+    "step_update": {
+     "step_index": 903,
+     "state": "DONE",
+     "step_type": "tool",
+     "tool_name": "edit_file"
+    }
+   },
+   {
+    "event": "step_update",
+    "step_update": {
+     "step_type": "tool",
+     "tool_info": {
+      "name": "write_file",
+      "parameters": {
+       "Path": "text 133"
+      }
+     }
+    }
+   },
+   {
+    "event": "step_update",
+    "step_update": {
+     "step_index": 961,
+     "step_type": "agent_response",
+     "text_delta": "text 396"
+    }
+   },
+   {
+    "event": "step_update",
+    "step_update": {
+     "step_index": 961,
+     "state": "DONE",
+     "step_type": "agent_response"
+    }
+   },
+   {
+    "event": "result",
+    "result": {
+     "conversation_id": "text 1",
+     "status": "SUCCESS",
+     "response": "text 397",
+     "usage": {
+      "input_tokens": 2706879,
+      "output_tokens": 533028,
+      "thinking_tokens": 202428,
+      "cache_read_tokens": 91525418
+     }
+    }
+   }
+  ],
+  "stderr": "text 398"
+ },
+ "answer": {
+  "subtype": "success",
+  "steps": 5,
+  "text": "0655fff14e3e",
+  "usage": {
+   "input_tokens": 2706879,
+   "cache_read_input_tokens": 91525418,
+   "cache_creation_input_tokens": 0,
+   "output_tokens": 533028,
+   "reasoning_output_tokens": 202428
+  },
+  "totals": {
+   "input_tokens": 2706879,
+   "cache_read_tokens": 91525418,
+   "output_tokens": 533028,
+   "thinking_tokens": 202428
+  },
+  "commits": [],
+  "said": [
+   {
+    "type": "system",
+    "subtype": "init",
+    "session_id": "session",
+    "client": "agy",
+    "thread_id": "text 1",
+    "model": "model",
+    "cwd": "/work"
+   },
+   {
+    "type": "assistant",
+    "session_id": "session",
+    "message": {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "tool_use",
+       "id": "agy-step-None",
+       "name": "Bash",
+       "input": {
+        "CommandLine": "text 70",
+        "command": "text 70"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "type": "user",
+    "session_id": "session",
+    "message": {
+     "role": "user",
+     "content": [
+      {
+       "type": "tool_result",
+       "tool_use_id": "agy-step-None",
+       "content": "Command exited with code 1.\ntext 71",
+       "is_error": false
+      }
+     ]
+    }
+   },
+   {
+    "type": "assistant",
+    "session_id": "session",
+    "message": {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "tool_use",
+       "id": "agy-step-None",
+       "name": "text 95",
+       "input": {}
+      }
+     ]
+    }
+   },
+   {
+    "type": "user",
+    "session_id": "session",
+    "message": {
+     "role": "user",
+     "content": [
+      {
+       "type": "tool_result",
+       "tool_use_id": "agy-step-None",
+       "content": "",
+       "is_error": false
+      }
+     ]
+    }
+   },
+   {
+    "type": "assistant",
+    "session_id": "session",
+    "message": {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "tool_use",
+       "id": "agy-step-903",
+       "name": "Edit",
+       "input": {
+        "Path": "text 108",
+        "file_path": "text 108"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "type": "user",
+    "session_id": "session",
+    "message": {
+     "role": "user",
+     "content": [
+      {
+       "type": "tool_result",
+       "tool_use_id": "agy-step-903",
+       "content": "",
+       "is_error": false
+      }
+     ]
+    }
+   },
+   {
+    "type": "assistant",
+    "session_id": "session",
+    "message": {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "text",
+       "text": "text 396"
+      }
+     ]
+    }
+   }
+  ],
+  "tools": [
+   [
+    "run_command",
+    "DONE",
+    "failed"
+   ],
+   [
+    "run_command",
+    "DONE",
+    "cancelled"
+   ],
+   [
+    "run_command",
+    "DONE",
+    "completed"
+   ],
+   [
+    "edit_file",
+    "DONE",
+    "completed"
+   ]
+  ]
+ }
+}

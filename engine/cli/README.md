@@ -525,8 +525,8 @@ step alone has no recorded start. The importer pairs command, file read and
 file change steps by the original operation and integer step index. It keeps
 the category, line, status and links. It drops conversation and step IDs,
 paths, arguments, output and messages. To agy a shell command that ran is done,
-even if it failed. So its status comes from the exit status in agy's own first
-line of the result. Without that line it reads `finished, result not reported`.
+even if it failed. So its status comes from what agy says above the output, such as
+`Command exited with code 1.` Without such a sentence it reads `finished, result not reported`.
 
 An `itl` from before 2026-12-23 recorded such a failed command as completed. Its
 records stay as they are, and importing the same stream again can be refused as a conflict.

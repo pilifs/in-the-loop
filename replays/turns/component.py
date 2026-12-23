@@ -1,4 +1,5 @@
 """How a turn of Codex or Antigravity ended and what it passed on, read from the events that the client printed.
+For Antigravity also how each tool call ended, as the recording keeps it.
 
 The events lie in the worktree that ran the turn and stay there. The run recorded the kind of result and its number of
 steps, and Codex wrote its closing message to a file of its own."""
@@ -12,8 +13,9 @@ from types import SimpleNamespace
 
 import agent_client
 import agy_client
+import client_events
 
-WATCH = [agent_client, agy_client]
+WATCH = [agent_client, agy_client, client_events]
 KEEP = ("subtype",)  # a shortened turn still ends in the same way
 OUTSIDE_GIT = True
 
@@ -71,13 +73,16 @@ def answer(given):
         for event in given["events"]:
             turn.hear(event)
             said += agent_client.translate(event, "session")
-        final = ""
+        final, tools = "", {}
     else:
         client = SimpleNamespace(**{**vars(agent_client), "emit": said.append, "bind": lambda *_, **__: None, "root_of": lambda cwd: cwd})
         _, final = agy_client._read_agy_stream(client, given["events"], turn.attempt, "session", folder, "model", "high", 1, None, None, turn,
                                                lambda *_: None)
+        steps = (client_events.agy_step(event.get("step_update") or {}) for event in given["events"])
+        tools = [step for step in steps if step and step[1] != "ACTIVE"]
+        tools = {"tools": tools} if tools else {}
     subtype, text = turn.ending(1, final or (turn.last_text or "").strip(), given["stderr"])
-    return {"subtype": subtype, "steps": turn.items, "text": digest(text), "usage": turn.usage, "totals": turn.totals, "commits": turn.commits, "said": said}
+    return {"subtype": subtype, "steps": turn.items, "text": digest(text), "usage": turn.usage, "totals": turn.totals, "commits": turn.commits, "said": said, **tools}
 
 
 # Only protocol words used by the readers are public. A tool can use any string as a parameter name,
@@ -104,6 +109,16 @@ FIELDS = set(KINDS) | NUMBERS | {
 PARAMETERS = {"StartLine", "CommandLine", "command", "TargetFile", "Path", "file_path", "AbsolutePath"}
 
 
+def agy_words(output):
+    """What agy itself says above a command's output, without the file that it names."""
+    said, known = [], (*client_events.AGY_PREFACE, client_events.AGY_NOT_RUN)
+    for line in output.splitlines() if client_events.agy_ended(output) else ():
+        said.append(next((own for own in known if line.startswith(own)), line))
+        if client_events.agy_ended(line):
+            break
+    return said
+
+
 def public(given):
     """Keep protocol structure and replace both user text and user-supplied field names with stand-ins."""
     names, keys = {}, {}
@@ -125,5 +140,6 @@ def public(given):
             return " "
         if not private and value in KINDS.get(key, ()):
             return value
-        return " ".join([names.setdefault(value, f"text {len(names) + 1}"), *(words for words, pattern in traits.items() if pattern.search(value))])
+        text = " ".join([names.setdefault(value, f"text {len(names) + 1}"), *(words for words, pattern in traits.items() if pattern.search(value))])
+        return "\n".join([*(agy_words(value) if key == "output" and not private else ()), text])
     return stand_in("", given)

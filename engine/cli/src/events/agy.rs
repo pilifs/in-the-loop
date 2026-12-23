@@ -22,13 +22,16 @@ pub(super) fn category(raw: &str) -> Option<&'static str> {
 /// The category of one of agy's own tools.
 pub(super) fn tool_kind(raw: &str) -> Option<&'static str> { TOOLS.into_iter().find(|(tool, _)| *tool == raw).map(|(_, kind)| kind) }
 
-/// How a shell command ended. To agy one that ran is no error, whatever its exit status was. The status
+/// How a shell command ended. To agy one that ran is no error, whatever its exit status was. How it ended
 /// stands in agy's own words above everything that the command printed.
 pub(super) fn ended(result: Option<&str>) -> Option<&'static str> {
-    let mut lines = result?.lines();
-    let mut line = lines.next()?;
-    // Only a command that went on in the background has this.
-    if line.starts_with("Duration: ") { line = lines.next()?; }
+    // Before that, two lines say that the output is long, and one that the command went on in the background.
+    const PREFACE: [&str; 3] = ["The tool's output was truncated due to being too long.",
+                                "Here is a preview with the middle of the output truncated:", "Duration: "];
+    let line = result?.lines().find(|line| !line.is_empty() && !PREFACE.iter().any(|own| line.starts_with(own)))?;
+    // agy stopped it. A command that dies by a signal has an exit status.
+    if line == "Command was terminated by signal or canceled." { return Some("cancelled"); }
+    if line.starts_with("Command failed to run: ") { return Some("failed"); }
     let code: i64 = line.strip_prefix("Command exited with code ")?.strip_suffix('.')?.parse().ok()?;
     Some(if code == 0 { "completed" } else { "failed" })
 }

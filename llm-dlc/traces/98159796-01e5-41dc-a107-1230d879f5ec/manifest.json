@@ -12,30 +12,30 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-23T02:11:29.907Z",
-  "duration_seconds": 106306,
+  "ended": "2026-12-23T02:40:52.234Z",
+  "duration_seconds": 108069,
   "stats": {
-    "turns": 38,
-    "api_calls": 669,
-    "tool_calls": 1231,
+    "turns": 41,
+    "api_calls": 709,
+    "tool_calls": 1292,
     "tool_errors": 23,
-    "compactions": 13,
-    "peak_context_tokens": 565225,
+    "compactions": 14,
+    "peak_context_tokens": 565607,
     "usage": {
-      "input_tokens": 1392,
-      "output_tokens": 2091589,
-      "cache_read_input_tokens": 196415086,
-      "cache_creation_input_tokens": 5789768
+      "input_tokens": 1478,
+      "output_tokens": 2175011,
+      "cache_read_input_tokens": 211381329,
+      "cache_creation_input_tokens": 6067046
     }
   },
   "tools": {
-    "Bash": 1181,
+    "Bash": 1241,
     "Write": 17,
     "Read": 14,
     "Agent": 8,
     "ToolSearch": 5,
+    "TaskStop": 3,
     "SendMessage": 2,
-    "TaskStop": 2,
     "WebSearch": 2
   },
   "files_touched": [
@@ -242,24 +242,38 @@
     {
       "index": 13,
       "started": "2026-12-23T01:32:03.179Z",
-      "ended": "2026-12-23T02:11:29.907Z",
-      "turns": 2,
-      "api_calls": 62,
+      "ended": "2026-12-23T02:34:10.709Z",
+      "turns": 5,
+      "api_calls": 88,
       "usage": {
-        "input_tokens": 130,
-        "output_tokens": 143831,
-        "cache_read_input_tokens": 17454086,
-        "cache_creation_input_tokens": 431293
+        "input_tokens": 188,
+        "output_tokens": 192251,
+        "cache_read_input_tokens": 30335886,
+        "cache_creation_input_tokens": 544056
       },
-      "peak_context_tokens": 452844
+      "peak_context_tokens": 565607
+    },
+    {
+      "index": 14,
+      "started": "2026-12-23T02:34:11.983Z",
+      "ended": "2026-12-23T02:40:52.234Z",
+      "turns": 0,
+      "api_calls": 14,
+      "usage": {
+        "input_tokens": 28,
+        "output_tokens": 35002,
+        "cache_read_input_tokens": 2084443,
+        "cache_creation_input_tokens": 164515
+      },
+      "peak_context_tokens": 186066
     }
   ],
   "log": {
-    "sha256": "239dd303a9ce3c00f69e6a78a115707de9f5510575793877222bf095112b5462",
-    "bytes": 12089677,
-    "lines": 8788,
+    "sha256": "44c3708e09aa2fd660b8adaa28b5de9463522006ce3dcd5b11e6ee60fa328c9d",
+    "bytes": 12600616,
+    "lines": 9250,
     "gzip_bytes": null,
-    "cutId": "9ecd46b113260b7827d664b5a46671390ffc64fc726cc0281a0c33e93047d346",
+    "cutId": "0e8f00b941b1d67f137ca7e0f0039bbf8eb078aff8746589c6da56190ff1e01d",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -969,6 +983,14 @@
       "summary": "Show when each running session was last heard from",
       "body": "This merges the independent review of the Codex and agy recording (59754e051f84) and adapts it. From the review: itl agents shows the last event of each running Claude Code session instead of calling it recorded, and names disableAllHooks. The queue has a new format number, because the first itl with agent recording would file Codex and agy sessions under Claude Code. Commands of the user in a switched-off agy group stay off. A project path that is not UTF-8 no longer crashes the setup. The message of a project that is off stays unread. Late results load one earlier payload at a time, and the status opens only the payloads that it needs.\n\nChanged on the way: the status counts the sessions without an event since their start, so that a silent one stands out, and a hook that cannot run is named instead of the list. One format number holds for all clients. The lookups are shorter.\n\nNot kept: separate handles for the calls of subagents, because both clients give each call a random ID. Also a rule that only a patch can stand for a shell command. Codex names a parent only for a call that it ran in place of the command, and only if it worked (0.179.0, unified_exec.rs and registry.rs). The size limit for Codex's answer is gone too, because it turned a right answer into an unknown one.\n\nThe 476 direct tests passed, and each of six deliberate mistakes was caught. The review's own reproductions gave the expected results. Peak memory with 40 late results from ten payloads fell from 24 to 18 MB, and a hook call takes as long as before. This settles the first point of the finding on what agent recording can miss. Lost events still leave no mark.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "239dd303a9ce3c00f69e6a78a115707de9f5510575793877222bf095112b5462"
+    },
+    {
+      "change_id": "splvtutqzzpoqwmrvyoxwlzzvsokxmmr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Count a failed agy command as failed",
+      "body": "To Antigravity (agy) every shell command that ran is done, whatever its exit status was. The recorder of queued turns took that for success. Of 1,735 commands in 66 recorded turns 262 had failed, and 260 of them were stored as completed.\n\nHow a command ended stands in agy's own words above its output, so the status now comes from there. A command that agy stopped counts as cancelled. Without such a sentence the record has no status, as for any client that doesn't say. Nothing of the output is stored. Records written before this stay as they are.\n\nThe reader in itl had the same rule since this morning, but knew only two of agy's sentences. A failed command with a long output read as unknown there. It now knows them all.\n\nThe step that decides is a function of its own, and the replays of recorded turns ask it. Two real turns are saved, without what was said or printed in them. Seven deliberate mistakes were each noticed by a replay or a test. The sentences were checked against agy 1.6.2. All 180 quick test files passed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "44c3708e09aa2fd660b8adaa28b5de9463522006ce3dcd5b11e6ee60fa328c9d"
     }
   ],
   "logs": {
@@ -1320,6 +1342,15 @@
       "lines": 8788,
       "gzip_bytes": null,
       "cutId": "9ecd46b113260b7827d664b5a46671390ffc64fc726cc0281a0c33e93047d346",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "44c3708e09aa2fd660b8adaa28b5de9463522006ce3dcd5b11e6ee60fa328c9d": {
+      "url": null,
+      "bytes": 12600616,
+      "lines": 9250,
+      "gzip_bytes": null,
+      "cutId": "0e8f00b941b1d67f137ca7e0f0039bbf8eb078aff8746589c6da56190ff1e01d",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }
