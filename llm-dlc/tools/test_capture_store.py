@@ -663,6 +663,30 @@ class Cuts(unittest.TestCase):
         self.assertEqual(CaptureStore._prefix_boundaries(old, new, set(heads)),
                          {("old", heads[0]): (1, True), ("old", heads[1]): (2, False), ("old", heads[2]): (3, False)})
 
+    def test_a_shared_head_cannot_vouch_for_damaged_earlier_cuts(self):
+        raw = row({"type": "user", "message": {"role": "user", "content": "first"}})
+        changed = self.rules(literals=[("first", "changed", 0, "hostname")])
+        for loose in (True, False):
+            with self.subTest(loose=loose):
+                self.store = CaptureStore(self.source.parent / str(loose), legacy=loose)
+                first, state, _ = self.capture(raw)
+                self.store = CaptureStore(self.store.root)
+                both, _, _ = self.capture(raw * 2)
+                self.assertEqual(first["head"], both["segments"][1]["predecessor"])
+                path = self.store.stream("fixture/child") / "cuts" / state["cutId"]
+                old = capture_store.load(path)
+                if loose:
+                    old["segments"][0]["sourceStart"] += 1
+                    capture_store.save(path, old)
+                    self.capture(raw * 2, policy=changed, return_plain=False)
+                    self.assertIsNone(self.store.rendition("fixture", first["sha256"], changed))
+                    self.assertIsNotNone(self.store.rendition("fixture", both["sha256"], changed))
+                else:
+                    old["segmentCount"] = True
+                    capture_store.save(path, old)
+                    with self.assertRaisesRegex(WriterError, "segment count"):
+                        self.capture(raw * 2, policy=changed)
+
     def test_private_channels_are_excluded_before_provider_normalization(self):
         private = "synthetic withheld text"
         for docs in ([{"type": "assistant", "message": {"role": "assistant", "channel": "analysis", "content": private}}],

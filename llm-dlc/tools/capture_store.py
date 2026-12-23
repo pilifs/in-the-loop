@@ -351,39 +351,59 @@ class CaptureStore:
         earlier cuts, and every hand-over, commit and landing that needed the log waited."""
         policy = [new["scanner"], new["policySelection"]]
         earlier = []
-        for path in list((directory / "cuts").iterdir()):
+        for path in (directory / "cuts").iterdir():
             old = load(path)
             if (
                 old["generation"] != new["generation"]
                 or old["normalizer"] != new["normalizer"]
                 or old["session"] != new["session"]
+                or old["stream"] != new["stream"]
                 or old["sourceEnd"] > new["sourceEnd"]
                 or [old["scanner"], old["policySelection"]] == policy
             ):
                 continue
             count = len(old["segments"]) if "segments" in old else old["segmentCount"]
+            # A cached prefix skips CaptureIndex.expand, including its type check.
+            if type(count) is not int or count < 0:
+                raise WriterError("invalid capture segment count")
+            if not count or count > len(new["segments"]):
+                continue
+            # A loose v1 cut carries its own boundaries. A matching head in the
+            # index cannot verify those copies. Release each list as we go.
+            if "segments" in old:
+                if any((part["sourceStart"], part["sourceEnd"]) != (fresh["sourceStart"], fresh["sourceEnd"])
+                       for part, fresh in zip(old["segments"], new["segments"])):
+                    continue
+                del old["segments"]
             earlier.append((count, path.name, old))
+        if not earlier:
+            return
         wanted = {count for count, _, _ in earlier}
         prefixes, running, size, lines = {}, hashlib.sha256(), 0, 0
-        for count, data in enumerate([b"", *chunks]):
+        for count, data in enumerate(chunks, 1):
             running.update(data)
             size += len(data)
             lines += data.count(b"\n")
             if count in wanted:
                 prefixes[count] = {"sha256": running.hexdigest(), "bytes": size, "lines": lines}
+                if len(prefixes) == len(wanted):
+                    break
         # A cut whose digest stays the same needs no successor.
         changed = [row for row in earlier if row[0] in prefixes and row[2]["sha256"] != prefixes[row[0]]["sha256"]]
+        heads = {old["head"] for _, _, old in changed if "segmentCount" in old}
         chains, saved = {}, {}
         for count, name, old in sorted(changed, key=lambda row: row[0], reverse=True):
-            if chains.get((old["scanner"], old["head"]), (None,))[0] != count:
-                # The longest cut of a policy comes first, and its verified chain holds the shorter ones.
-                chains.update(self._prefix_boundaries(store.expand(old), new, {o["head"] for _, _, o in changed}))
-            if not chains[old["scanner"], old["head"]][1]:
-                continue
+            if "segmentCount" in old:
+                # The longest packed cut of a policy comes first. Its verified chain holds the shorter ones.
+                identity = old["scanner"], old["head"]
+                if chains.get(identity, (None,))[0] != count:
+                    chains.update(self._prefix_boundaries(store.expand(old), new, heads))
+                if not chains[identity][1]:
+                    continue
             if (count, old["sourceEnd"]) not in saved:
                 parts = new["segments"][:count]
                 corrected = {**new, **prefixes[count], "segments": parts, "sourceEnd": old["sourceEnd"],
-                             "head": key(parts[-1]) if parts else None}
+                             "head": key(parts[-1])}
                 cut_id = self.save_cut(directory, corrected)
                 ref = {"stream": new["stream"], "cutId": cut_id}
                 binding = self.root / "bindings" / key([new["session"], corrected["sha256"]]) / cut_id
