@@ -299,11 +299,11 @@ def _run_python_file(path, out):
 
 def python_test_files(root=ROOT):
     files = []
+    examples = os.path.join(root, "examples")
     for dirpath, dirnames, filenames in os.walk(root):
-        dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS and not d.startswith("."))
-        rel = Path(dirpath).relative_to(root)
-        if rel.parts[:1] == ("examples",) and len(rel.parts) > 1 and rel.parts[1][:1].isdigit():
-            continue
+        # Prune numbered examples before walking their source trees. The tools beside them have tests.
+        dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS and not d.startswith(".")
+                             and not (dirpath == examples and d[:1].isdigit()))
         files += [Path(dirpath) / f for f in sorted(filenames) if re.fullmatch(r"test_\w+\.py", f)]
     return files
 
