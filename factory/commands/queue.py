@@ -64,9 +64,9 @@ def show(name):
     row = next((r for r in rows if r["name"] == name), None)
     if row is None:
         near = [r["name"] for r in rows if name in r["name"]]
-        raise Refused(f"no brief is called {name}" + (f". Close: {', '.join(near[:6])}" if near else ""), next="factory queue list")
+        raise Refused(f"no brief is called {name}" + (f". Close: {', '.join(near[:6])}" if near else ""), next="queue list")
     runs = [run.split(" ")[0] for run in row["runs"].values()]
-    return Answer(one(row), row, next=f"factory run show {runs[-1]}" if runs else "")
+    return Answer(one(row), row, next=f"run show {runs[-1]}" if runs else "")
 
 
 QUEUE = "llm-dlc/tools/brief_queue.py"

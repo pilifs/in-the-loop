@@ -61,4 +61,4 @@ def add(*files: "FILE"):
     if tagged.code:
         why = "the estimate failed" if estimated.code else "the register was updated but tagging failed. Check the files before retrying"
         return Answer([why, *tagged.end()], {"exit": tagged.code, "log": str(tagged.log)}, code=NO)
-    return Answer([f"registered: {', '.join(files)}", *(f"  {row}" for row in tagged.text.splitlines()[:10])], {"files": files}, next="factory change check")
+    return Answer([f"registered: {', '.join(files)}", *(f"  {row}" for row in tagged.text.splitlines()[:10])], {"files": files}, next="change check")

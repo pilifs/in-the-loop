@@ -1,8 +1,8 @@
 # Instructions for Claude Code
 
 Claude Code, Codex and Antigravity share this procedure. Sessions are traced and redacted logs can become public.
-Ask and act with [`factory`](factory/README.md). It lists the commands, answers in a few lines and names the next one.
-Where it isn't installed, use `python3 factory` from the checkout's root. The older commands below keep working.
+Ask and act with [`python3 factory`](factory/README.md) from the checkout's root. It lists the commands,
+answers in a few lines and names the next one. The older commands below keep working.
 Start with the component you are changing. [Choose the relevant operating note](llm-dlc/operating-notes.md)
 before a fresh workspace, merge, default test run, separate build or external fetch.
 To open one section, run `python3 llm-dlc/tools/doc_links.py --read llm-dlc/operating-notes.md#a-fresh-jj-workspace`.
@@ -79,7 +79,7 @@ A marker or reviewed log in a `note` needs no action. Scans can miss sensitive m
 
 ## What's running next
 
-Use `factory now`. For the private work list use `python3 llm-dlc/tools/sync.py writer upcoming` in a private workspace. An unavailable snapshot says nothing about idleness.
+Use `python3 factory now`. For the private work list use `python3 llm-dlc/tools/sync.py writer upcoming` in a private workspace. An unavailable snapshot says nothing about idleness.
 Check stale or changed rows against [the owning record](llm-dlc/specification.md#a-private-view-of-upcoming-work).
 Leave refresh, ownership and settings with the integration service and operator.
 

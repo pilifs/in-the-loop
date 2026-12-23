@@ -81,7 +81,7 @@ def show(job, *more: "JOB"):
     found, missing = [rows[i] for i in wanted if i in rows], [i for i in wanted if i not in rows]
     if not found:
         near = [i for i in rows if job in i]
-        raise Refused(f"no job {', '.join(missing)}" + (f". Close: {', '.join(near[-4:])}" if near else ""), next="factory job list")
+        raise Refused(f"no job {', '.join(missing)}" + (f". Close: {', '.join(near[-4:])}" if near else ""), next="job list")
     if len(wanted) == 1:
         steps = found[0].get("steps") or []
         return Answer(one(found[0], steps), {**found[0], "steps": steps})
@@ -94,7 +94,7 @@ def listing(state=None):
     """The jobs that are not finished, grouped by state and reason."""
     data = view()
     rows = [r for r in open_jobs(data) if state in (None, r["state"])]
-    return Answer(said(data, state), rows, next="factory job show ID" if rows else "")
+    return Answer(said(data, state), rows, next="job show ID" if rows else "")
 
 
 @command("job submit", START, replaces=["pipeline.py submit --manifest"])

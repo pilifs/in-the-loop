@@ -3,21 +3,21 @@
 The one command for agents in this repository. It answers questions about briefs, runs, jobs and commits, and does the everyday work.
 
 ```sh
-factory                    # every command, by what it does
-factory now                # what is running, what waits, and what needs somebody
-factory job show ID        # one job
-factory change check       # what would stop a commit
-factory change commit -m "Summary line" -m "What changed, why, and how it was verified."
-factory job show --help    # one command explained
+python3 factory                    # every command, by what it does
+python3 factory now                # what is running, what waits, and what needs somebody
+python3 factory job show ID        # one job
+python3 factory change check       # what would stop a commit
+python3 factory change commit -m "Summary line" -m "What changed, why, and how it was verified."
+python3 factory job show --help    # one command explained
 ```
 
-Where the starter isn't installed yet, `python3 factory now` does the same from the top of a checkout.
+Type it from the top of a checkout. Every workspace runs its own version, and there is nothing to install.
 
-`factory now --json` includes the queue, runs, open jobs, runner, drain, source requests and latest change.
+`python3 factory now --json` includes the queue, runs, open jobs, runner, drain, source requests and latest change.
 A stopped run that also appears in the queue asks for help once in the text answer.
 Use `python3 llm-dlc/tools/sync.py writer upcoming` for the integration service's private forecast and its freshness.
 
-`factory change show REVISION` reads the same Git history as the writer. For a commit on the writer line,
+`python3 factory change show REVISION` reads the same Git history as the writer. For a commit on the writer line,
 an unreadable or missing follow-up ledger returns 3. Only a successful lookup can report no follow-up work.
 
 ## What every command keeps to
@@ -37,33 +37,23 @@ an unreadable or missing follow-up ledger returns 3. Only a successful lookup ca
 - **What only a person may do is listed, with the line to type, and never run from here.** The tools behind those lines check for a person themselves.
 - **The call log** in `~/.local/state/in-the-loop/factory/` records the command name, client, duration, exit code and answer length. It omits arguments and answers. Help and unknown commands skip this log.
 
-The older commands keep working. `factory COMMAND --help` says which ones a command answers for.
+The older commands keep working. `python3 factory COMMAND --help` says which ones a command answers for.
 When a command runs an older tool, its full output goes to a separate local file under `~/.cache/in-the-loop/factory/`.
 This output can include arguments and answers. The cache keeps the latest 200 logs before each call and protects active logs until they are read.
 The two directories follow `XDG_STATE_HOME` and `XDG_CACHE_HOME` when set.
 
-Keep the receipt from `factory change commit --json`. A prepared revision still awaits admission.
+Keep the receipt from `python3 factory change commit --json`. A prepared revision still awaits admission.
 If the workspace cannot refresh or list the remaining edits, the receipt includes `left: null` and a
 `leftProblem` explanation. Inspect the workspace before continuing. If a command ends without a
 readable receipt, check the writer's history before retrying.
 
-`factory test add FILE ...` accepts repository-relative paths to Python test files and Rust files containing
-tests in `lib` or `engine`. Check the diff after tagging. `factory change check` includes the test register
+`python3 factory test add FILE ...` accepts repository-relative paths to Python test files and Rust files containing
+tests in `lib` or `engine`. Check the diff after tagging. `python3 factory change check` includes the test register
 for these Rust sources because tests can live directly in a module.
 
-`factory job wait ID ...` waits for admitted receipts for the exact jobs named.
-`factory job wait --batch NAME` waits for the batch to settle. Exit 0 can include blocked, invalid or
+`python3 factory job wait ID ...` waits for admitted receipts for the exact jobs named.
+`python3 factory job wait --batch NAME` waits for the batch to settle. Exit 0 can include blocked, invalid or
 superseded rows and local results still awaiting collection. Check each job's status before using its outputs.
-
-## Install the starter
-
-A person does this once for each machine:
-
-```sh
-sh factory/install.sh
-```
-
-It puts a small script into `~/.local/bin`. The script runs the code of the checkout you stand in, so every workspace uses its own version. It refuses folders that belong to another repository.
 
 ## Add a command
 
@@ -77,8 +67,8 @@ def show(job, *more):
 
 - **Decide nothing here.** Load the area with `areas.load("pipeline")`, ask one function of it, and turn its data into lines with a function that tests can call. A tool that only prints is asked with `areas.tool`. Add its words to `test_older_tools.py`, which checks that the tool knows them.
 - **Say what kind it is.** `ASK` changes nothing and is the default. `CHANGE`, `START` and `PERSON` are the others (`run.py`).
-- **Refuse in words** with `Refused("why", next="factory job list")`.
-- **Load an area only inside the function,** so that `factory --help` stays quick.
+- **Refuse in words** with `Refused("why", next="job list")`. The next command is named without `python3 factory`, which `run.py` adds.
+- **Load an area only inside the function,** so that `python3 factory --help` stays quick.
 
 ## The areas behind the commands
 

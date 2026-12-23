@@ -407,3 +407,12 @@ merged-PR campaign and the generation phase as well, before several briefs can r
   `llm-dlc/loops/brief-generation-handoff.md`, `llm-dlc/loops/product-planning-template.md`,
   `llm-dlc/loops/product-planning-handoff.md`
 - **Removed in:** change `zqpnmsmwkkkl` (2026-12-22)
+
+### factory-installer
+
+- **Status:** retired
+- **What it was:** a shell installer for a launcher in `~/.local/bin` that found the current checkout.
+- **Replaced by:** run [`python3 factory`](../factory/README.md) from the checkout root. Each workspace uses its own code.
+- **Names:** `factory/install.sh`, `factory/test_install.py`, `~/.local/bin/factory`
+- **Files:** `factory/install.sh`, `factory/test_install.py`
+- **Removed in:** change `wpqmsvlrzptx` (2026-12-23)
