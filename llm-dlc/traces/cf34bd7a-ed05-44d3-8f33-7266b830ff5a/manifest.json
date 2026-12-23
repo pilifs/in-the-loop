@@ -12,57 +12,99 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-23T11:44:44Z",
-  "ended": "2026-12-23T12:20:58Z",
-  "duration_seconds": 2174,
+  "ended": "2026-12-23T21:22:33Z",
+  "duration_seconds": 34669,
   "stats": {
-    "turns": 1,
-    "api_calls": 53,
-    "tool_calls": 85,
-    "tool_errors": 4,
-    "compactions": 0,
-    "peak_context_tokens": 339829,
+    "turns": 5,
+    "api_calls": 170,
+    "tool_calls": 295,
+    "tool_errors": 15,
+    "compactions": 2,
+    "peak_context_tokens": 367186,
     "usage": {
-      "input_tokens": 456818,
-      "output_tokens": 98454,
-      "cache_read_input_tokens": 12393328,
+      "input_tokens": 1466236,
+      "output_tokens": 339942,
+      "cache_read_input_tokens": 38922961,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 38,
-    "Read": 31,
-    "manage_task": 7,
-    "update_steps": 5,
-    "Edit": 4
+    "Bash": 151,
+    "Read": 91,
+    "Edit": 19,
+    "update_steps": 17,
+    "manage_task": 15,
+    "Write": 2
   },
   "files_touched": [
     "llm-dlc/tools/commit_writer.py",
     "llm-dlc/tools/landing_record.py",
     "llm-dlc/tools/test_writer_recovery.py",
-    "verification/findings.md"
+    "verification/findings.md",
+    "~/.gemini/antigravity-cli/brain/cf34bd7a-ed05-44d3-8f33-7266b830ff5a/main10-lock-recovery-review.md",
+    "~/.gemini/antigravity-cli/brain/cf34bd7a-ed05-44d3-8f33-7266b830ff5a/main6-review.md",
+    "~/code/in-the-loop-main2-storage-review/engine/local/src/inbox.rs",
+    "~/code/in-the-loop-main2-storage-review/engine/local/src/inbox/lanes.rs",
+    "~/code/in-the-loop-main2-storage-review/engine/local/src/inbox/recorder.rs",
+    "~/code/in-the-loop-main2-storage-review/engine/local/src/inbox/recovery.rs",
+    "~/code/in-the-loop-main2-storage-review/engine/local/src/inbox/witness.rs",
+    "~/code/in-the-loop-main2-storage-review/engine/tools/inbox_lab/test_cli.py",
+    "~/code/in-the-loop-main2-storage-review/engine/tools/inbox_lab/test_sync.py",
+    "~/code/in-the-loop-main6-capture-review/llm-dlc/tools/capture_store.py",
+    "~/code/in-the-loop-main6-capture-review/llm-dlc/tools/test_capture_store.py",
+    "~/code/in-the-loop-main6-raw-sweep-review/llm-dlc/tools/raw_logs_until_itl.py",
+    "~/code/in-the-loop-main6-raw-sweep-review/llm-dlc/tools/test_raw_logs_until_itl.py"
   ],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-23T11:44:44Z",
-      "ended": "2026-12-23T12:20:58Z",
-      "turns": 1,
-      "api_calls": 53,
+      "ended": "2026-12-23T12:30:01Z",
+      "turns": 2,
+      "api_calls": 59,
       "usage": {
-        "input_tokens": 456818,
-        "output_tokens": 98454,
-        "cache_read_input_tokens": 12393328,
+        "input_tokens": 475750,
+        "output_tokens": 107283,
+        "cache_read_input_tokens": 14440292,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 339829
+      "peak_context_tokens": 350075
+    },
+    {
+      "index": 1,
+      "started": "2026-12-23T12:30:01Z",
+      "ended": "2026-12-23T14:16:12Z",
+      "turns": 2,
+      "api_calls": 61,
+      "usage": {
+        "input_tokens": 518367,
+        "output_tokens": 124450,
+        "cache_read_input_tokens": 12528983,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 327704
+    },
+    {
+      "index": 2,
+      "started": "2026-12-23T14:16:12Z",
+      "ended": "2026-12-23T21:22:33Z",
+      "turns": 1,
+      "api_calls": 50,
+      "usage": {
+        "input_tokens": 472119,
+        "output_tokens": 108209,
+        "cache_read_input_tokens": 11953686,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 367186
     }
   ],
   "log": {
-    "sha256": "49d33caea95548c3519ece642d0d3f414826a17e9e77eaa060e141ecb0428357",
-    "bytes": 873111,
-    "lines": 148,
+    "sha256": "0eb9a0bdf502c9c64ffa4ae5f4828ff422555e06324aa7add340109afa24753c",
+    "bytes": 2515443,
+    "lines": 503,
     "gzip_bytes": null,
-    "cutId": "64a71c62e15ddac8a99deb82fdc55e3603c00b538b04aed6fd2b01ba7a39d4c5",
+    "cutId": "14a1b2045df9d5b28eaa8f700168accdcd6342b310f837889b92eb8f5ec0c842",
     "generation": 1,
     "stream": "cf34bd7a-ed05-44d3-8f33-7266b830ff5a"
   },
@@ -75,6 +117,14 @@
       "summary": "Harden lock inspection and ended-lock sweeps during writer recovery",
       "body": "Review of d8578d80c46a found two defects in lock recovery:\n\n1. possible_lock() dropped the post-open fstat regular-file and size checks and switched to a buffered O_NONBLOCK read. Replacing a lock path with a FIFO with an open writer between lstat() and os.open() caused BufferedReader.read() to return None and raise TypeError (escaping both clear_lock() and Authority.lock()), a FIFO without a writer returned True, and directory or symlink swaps raised WriterError instead of returning False. Restore os.fstat(fd) regular-file, identity and size validation with bounded os.read(), treat ELOOP/ENXIO swaps as non-regular, and reuse the initial lstat mtime in clear_lock().\n\n2. settle_step() ran self.record.clear() without held before step.unlink(). That deleted pre-existing empty ended/<hash>.lock files that settle_step() had just preserved via held, and any unreadable unrelated ended/<hash>.lock prevented step.unlink() after a completed repair, wedging later ref changes. Unlink step.json once the step's own locks and repair succeed, pass held into the opportunistic ended-lock sweep, enforce the 64-hex filter for explicit names too, and let record.clear()/tend() finish other readable leftovers and landing-record work before surfacing trouble. Also tighten VF-144's Not covered notes to include same-OID post-step locks and publication_guard/projection.py's LINE verification.\n\nVerified with new regression tests in test_writer_recovery.py; 241/241 tests pass across test_writer_*.py, test_landing*.py, test_commit_writer.py and test_publication_guard.py; 176/177 changed quick targets (1,963 tests) and 63/63 saved replays passed in test_costs.py run --changed plus 4/4 in verification/test_workflow_replay.py (run outside the nested bwrap restriction); test_costs.py lint and doc_links.py --changed passed.",
       "log_sha256": "49d33caea95548c3519ece642d0d3f414826a17e9e77eaa060e141ecb0428357"
+    },
+    {
+      "change_id": "kpxxytppotqoqmuttwsluqtvxskrqtwy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Harden shadow inbox shutdown, cleanup, and lane verification",
+      "body": "Release the live lease before one final drain pass on warm recorder idle exit and grant a short busy-lane grace window instead of exiting nonzero on an in-flight hook. Remove failed repin temp files before rename in Witness::republish and empty private directories on failed lane setup in enroll. Use explicit offset reads in Slot::reconcile, check journal.committed_bytes against pin.end on open, and open the worktree root with O_DIRECTORY and O_NOFOLLOW.\n\nBuffer verified exports with a 64 KiB BufWriter, stream cold lane prefix verification in 64 KiB read_at chunks, verify warm lane boundaries directly against the pinned SHA-256 digest without reparsing JSON, and avoid re-reading registration when acquiring the warm lease. Verified with cargo test --workspace (default and itl/inbox-lab, 364 tests), all 44 inbox-lab Python tests, test_costs.py lint and run --changed (64 replays, 7/7 targets), and doc_links.py --changed.",
+      "log_sha256": "0eb9a0bdf502c9c64ffa4ae5f4828ff422555e06324aa7add340109afa24753c"
     }
   ],
   "logs": {
@@ -84,6 +134,15 @@
       "lines": 148,
       "gzip_bytes": null,
       "cutId": "64a71c62e15ddac8a99deb82fdc55e3603c00b538b04aed6fd2b01ba7a39d4c5",
+      "stream": "cf34bd7a-ed05-44d3-8f33-7266b830ff5a",
+      "generation": 1
+    },
+    "0eb9a0bdf502c9c64ffa4ae5f4828ff422555e06324aa7add340109afa24753c": {
+      "url": null,
+      "bytes": 2515443,
+      "lines": 503,
+      "gzip_bytes": null,
+      "cutId": "14a1b2045df9d5b28eaa8f700168accdcd6342b310f837889b92eb8f5ec0c842",
       "stream": "cf34bd7a-ed05-44d3-8f33-7266b830ff5a",
       "generation": 1
     }

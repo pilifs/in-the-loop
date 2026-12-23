@@ -200,6 +200,10 @@ class Disk:
             folders[folder][name] = inode
 
     def apply(self, step, what, rest, data):
+        if what == "full":
+            # Injected ENOSPC precedes the write. In particular a failed
+            # overwrite at byte zero leaves the previous proposal intact.
+            return
         if what in ("rename", "link"):
             (old, before), (new, after) = map(self._find, rest.split("\t"))
             if old is not None and new is not None:

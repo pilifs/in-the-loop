@@ -5,6 +5,8 @@
 //! serious release that write has to get much cheaper, see "The queue for agents" in
 //! engine/local/README.md.
 mod agy;
+#[cfg(all(feature = "inbox-lab", target_os = "linux"))]
+pub(crate) mod lab;
 mod caller;
 mod claude;
 mod codex;
