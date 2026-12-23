@@ -18,7 +18,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
-### VF-NEW-claude-log-entry-types: two kinds of Claude Code log entries are left out of the session logs
+### VF-146: two kinds of Claude Code log entries are left out of the session logs
 
 - **Status**: open, not urgent. Nobody is working on it (checked 2026-12-23: no unlanded commit changes the filter). For whoever next changes the session logs' redaction.
 - **Raised**: 2026-12-23 on `claude-vm` by the queue advisor (session `e61d882b…`), at the user's request. Known since 20 December from the warning that every commit prints: `trace_cut: skipped unreviewed claude record type(s): call-started, continued-in`.
