@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T07:59:06.723Z",
-  "ended": "2026-12-23T13:00:42.874Z",
-  "duration_seconds": 18096,
+  "ended": "2026-12-23T13:01:45.080Z",
+  "duration_seconds": 18158,
   "stats": {
     "turns": 2,
-    "api_calls": 661,
-    "tool_calls": 1248,
+    "api_calls": 669,
+    "tool_calls": 1260,
     "tool_errors": 16,
     "compactions": 1,
     "peak_context_tokens": 549832,
     "usage": {
-      "input_tokens": 698492,
-      "output_tokens": 152905,
-      "cache_read_input_tokens": 193557489,
+      "input_tokens": 702065,
+      "output_tokens": 153972,
+      "cache_read_input_tokens": 194835983,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 614,
-    "Bash": 521,
+    "exec": 622,
+    "Bash": 525,
     "apply_patch": 68,
     "sleep": 31,
     "wait": 14
@@ -109,24 +109,24 @@
     {
       "index": 1,
       "started": "2026-12-23T12:16:04.528Z",
-      "ended": "2026-12-23T13:00:42.874Z",
+      "ended": "2026-12-23T13:01:45.080Z",
       "turns": 0,
-      "api_calls": 126,
+      "api_calls": 134,
       "usage": {
-        "input_tokens": 154058,
-        "output_tokens": 24685,
-        "cache_read_input_tokens": 12782986,
+        "input_tokens": 157631,
+        "output_tokens": 25752,
+        "cache_read_input_tokens": 14061480,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 158297
+      "peak_context_tokens": 161759
     }
   ],
   "log": {
-    "sha256": "20a9311f32c0d7c4d5fcada1b1f63ad6dd66a477f249606aa86077ec235676ad",
-    "bytes": 6173902,
-    "lines": 5131,
+    "sha256": "8733a3b6d8632a018376382c8e11d58a33367ecebfc087c2975b5fed620dfe76",
+    "bytes": 6212461,
+    "lines": 5192,
     "gzip_bytes": null,
-    "cutId": "6cf0ee8253c0c9dce470ba27baccd4e266a9f7f3e4b169e8ab17c9c195e9b5cb",
+    "cutId": "226c6cbbc724fc18668a85cd9dc529d42931daeed3bb1e2014fe7eec795f0404",
     "generation": 1,
     "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4"
   },
@@ -219,6 +219,14 @@
       "summary": "Merge journal recovery checks with failed sync handling",
       "body": "Combine the recovery, lookup and compatibility corrections with the newer shared work journal. Retain the limit on unfinished frames and the stricter check for damage, the retry tests with failed syncs and the check that the control loses work. The changed tests against both parents passed 560 tests on 32 targets. The longer replay had only the 65 previously accepted differences.",
       "log_sha256": "20a9311f32c0d7c4d5fcada1b1f63ad6dd66a477f249606aa86077ec235676ad"
+    },
+    {
+      "change_id": "ukoqttwnrvmyzposxpuplutrstzvokop",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Find earlier shared journals after a repository move",
+      "body": "An earlier journal knew the Git folder by device and inode without a creation time. If that folder moved and lost its pointer, init created an empty journal silently. Consider this match a reason to ask about takeover while retaining the checks on automatic recovery. Verified the same ID and paused state after takeover between two CLI versions. All 385 selected tests and 63 replays passed.",
+      "log_sha256": "8733a3b6d8632a018376382c8e11d58a33367ecebfc087c2975b5fed620dfe76"
     }
   ],
   "logs": {
@@ -318,6 +326,15 @@
       "lines": 5131,
       "gzip_bytes": null,
       "cutId": "6cf0ee8253c0c9dce470ba27baccd4e266a9f7f3e4b169e8ab17c9c195e9b5cb",
+      "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4",
+      "generation": 1
+    },
+    "8733a3b6d8632a018376382c8e11d58a33367ecebfc087c2975b5fed620dfe76": {
+      "url": null,
+      "bytes": 6212461,
+      "lines": 5192,
+      "gzip_bytes": null,
+      "cutId": "226c6cbbc724fc18668a85cd9dc529d42931daeed3bb1e2014fe7eec795f0404",
       "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4",
       "generation": 1
     }

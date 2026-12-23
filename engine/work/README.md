@@ -180,6 +180,7 @@ Folders that a killed `init` or `restore` left are synced in the same way.
 Damage to `journal/` is never repaired, and `itl` stops instead of leaving out what it cannot read. Restore a backup, which starts paused.
 `itl work init` finds the journal again if the ID gets lost. If a new repository took the place of the one that had it, a person or an agent has to say whether it goes on with the same journal.
 With another state folder, as in a sandbox, `itl` says which one it looked in. Never start an empty journal there, since every checkout would then lose the real one.
+If the repository moved and an older journal has no creation time for its Git folder, `init` can ask you to confirm the move with `init --take-over`.
 For a copy, `init --separate` leaves the current ID alone if it cannot read the owner or if several journals match the copy.
 The ID is not secret. Events can be, so keep the journal and its backups private.
 

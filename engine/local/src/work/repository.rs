@@ -162,7 +162,12 @@ impl Site {
             let home = if valid_id(&id) { Home::read(&self.journals.join(&id)).ok() } else { None };
             let Some(home) = home else { continue };
             let how = own.matches(&home);
-            if how != (false, false) { found.push((id, home, how == (true, true) && own.born.is_some())); }
+            // An earlier owner record lacks a creation time. A matching
+            // inode still calls for a choice when the repository has moved.
+            let possible = (own.born.is_none() || home.born.is_none()) && (own.device, own.inode) == (home.device, home.inode);
+            if how != (false, false) || possible {
+                found.push((id, home, how == (true, true) && own.born.is_some()));
+            }
         }
         Ok(found)
     }

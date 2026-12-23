@@ -321,6 +321,12 @@ def run(program, base):
         assert "--take-over" in itl(main / "one", "init")[2]
         assert '"new":false' in itl(main / "one", "init", "--take-over")[1]
         assert pointer.read_text() == named and one.status()["head"] == head
+    earlier = json.loads(home.read_text())
+    asks()
+    # The old journal still knows the moved folder's device and inode.
+    # Losing its pointer must not silently give it an empty journal.
+    earlier.pop("born", None)
+    home.write_text(json.dumps(earlier))
     asks()
     (main / "one/.git").rename(base / "aside")
     shutil.copytree(base / "aside", main / "one/.git")
