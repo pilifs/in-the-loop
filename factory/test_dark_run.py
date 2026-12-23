@@ -159,7 +159,10 @@ class Passes(unittest.TestCase):
 
     @cost("tool")
     def test_the_feed_stops_before_what_nobody_declared(self):
-        self.run_pass()
+        # A local replacement must not change the record the writer committed.
+        substitute = self.repo.git("commit-tree", self.repo.git("write-tree"), data='{"schema":"wrong-version"}')
+        self.repo.git("update-ref", "refs/replace/" + self.repo.tips["record"], substitute)
+        self.assertIsNone(self.run_pass().get("problem"))
         before = len(self.events())
         self.repo.record("LandingGivenUp", schema="itl-landing-record/v2", submission="x", attempt="y", evidence="z")
         self.assertIn("has the format itl-landing-record/v2, which the feed can't read", self.run_pass()["problem"])
@@ -208,16 +211,27 @@ class Passes(unittest.TestCase):
         self.assertEqual((status["landings"], status["same"], status["unexplained"], status["waiting"], status.get("problem")), (3, 3, [], 0, None))
         with mock.patch.object(dark_run, "box", side_effect=OSError("nothing is new, so nobody needs it")):
             self.assertEqual({**self.run_pass(), "at": status["at"]}, status)
+        shutil.rmtree(self.at)
+        self.at.mkdir()  # the previous pass died before it could repopulate the journal
+        self.assertEqual(self.run_pass()["same"], 3)
+        self.assertTrue(self.events())
         # A landing that the older side works on later, and one that the two answer differently.
         self.repo.land({"verification/findings.md": "c"})
         self.assertEqual({k: self.run_pass()[k] for k in ("landings", "same", "waiting")}, {"landings": 4, "same": 3, "waiting": 1})
         self.older_side()
         self.assertEqual({k: self.run_pass()[k] for k in ("landings", "same", "waiting")}, {"landings": 4, "same": 4, "waiting": 0})
+        # Both layouts can land together. Keep both facts and use the last receipt as the writer did.
+        self.repo.land({"verification/results/a/result.json": '{"id":"a","status":"failed"}',
+                        "verification/results/undated/a/result.json": '{"id":"a","status":"passed"}'})
+        self.older_side()
+        status = self.run_pass()
+        self.assertEqual((status["same"], status.get("problem")), (5, None))
+        self.assertEqual(sum(e["kind"] == "JobReceiptObserved" and e["item"] == "job/a" for e in self.events()), 2)
         with mock.patch("writer_projections.wanted", return_value=([], {"metrics"}, [])):
             self.repo.land({"notes.md": "d"})
             self.older_side()
         status = self.run_pass()
-        self.assertEqual((status["same"], status["waiting"]), (4, 0))
+        self.assertEqual((status["same"], status["waiting"]), (5, 0))
         self.assertEqual([row["what"] for row in status["unexplained"]], [["projections: - metrics"]])
         self.assertIn("answers 1 landing(s) differently", dark.line(status, datetime.now(timezone.utc))[0])
 
@@ -335,6 +349,15 @@ class Words(unittest.TestCase):
             with self.subTest(said):
                 self.assertTrue(dark.line({**self.STATUS, **change}, NOW)[0].startswith(said))
         self.assertEqual(dark.line(None, NOW), [])
+        for change in ({"waiting": 1}, {"problem": "not available"}):
+            self.assertIn("  1 history: not yet", dark.said({**self.STATUS, **change}, NOW))
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(dark_run, "folder", return_value=Path(folder)):
+            self.assertIsNone(dark_run.known())
+            for data in ("{", "[]", "{}", '{"at":"2026-12-23","landings":1}', json.dumps({**self.STATUS, "unexplained": [None]})):
+                (Path(folder) / "status.json").write_text(data)
+                status = dark_run.known()
+                self.assertIn("cannot read", dark.line(status, NOW)[0])
+                self.assertIn("  1 history: not yet", dark.said(status, NOW))
         self.assertLessEqual(len([line for line in dark.said(self.STATUS, NOW) if not line.startswith("explained")]), 15)
 
     def test_a_landing_counts_as_live_only_if_landed_rules_of_today_decided_it_soon(self):
@@ -342,9 +365,24 @@ class Words(unittest.TestCase):
         row = {"occurred": NOW.isoformat(), "at": at + 5, "code": "b" * 12}
         git = {"log": "b" * 40, "rev-list": "d" * 40 + "\n" + "c" * 40}    # b changed a rule after a, then came c and d
         with mock.patch.object(dark_run, "git", side_effect=lambda verb, *_: git[verb]):
-            counts = [bool(dark_run.live([row | change], [dark_run])) for change in (
+            self.assertFalse(dark_run.live([row], [dark_run], at + 1))  # imported when the journal was rebuilt
+            self.assertFalse(dark_run.live([row | {"at": at - 1}], [dark_run], at - 2))
+            counts = [bool(dark_run.live([row | change], [dark_run], at - 1)) for change in (
                 {}, {"code": "d" * 12}, {"code": "a" * 12}, {"code": "b" * 12 + "-changed"}, {"at": at + 7200}, {"at": None}, {"occurred": None})]
         self.assertEqual(counts, [True, True, False, False, False, False, False])
+
+        import replay
+        import sqlite3
+        component = next(replay.components(["landings"]))
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.execute("CREATE TABLE commands(kind, state, payload)")
+        for run, leg, entry in (("a", "1", "a"), ("a-setup", "1", "a"), ("a-setup", "2", "b")):
+            db.execute("INSERT INTO commands VALUES ('ContinueRun','completed',?)", (json.dumps(dict(run=run, leg=leg, entry=entry)),))
+        with mock.patch.object(component, "_ledger", return_value=db):
+            names = ["land/a-setup/1/change", "land/a/1/change", "land/unbound/1/change", "commit/other"]
+            self.assertEqual(component.brief_count(None, names), 1)
+            self.assertEqual(component.brief_count(None, [*names, "land/a-setup/2/change"]), 2)
 
 
 if __name__ == "__main__":

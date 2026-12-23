@@ -29,7 +29,8 @@ def said(status: dict, now: datetime) -> list[str]:
         lines += [f"  {row['line'][:12]} {cut('; '.join(row['what']), 120)}" for row in unexplained[:5]]
         lines.append("  `python3 lib/tools/replay.py accept landings ID --why TEXT` explains one. `--json` has the IDs")
     lines += ["before itl may take this over",
-              "  1 history: " + ("agrees or is explained" if status.get("landings") and not unexplained else "not yet"),
+              "  1 history: " + ("agrees or is explained"
+                               if status.get("landings") and not (trouble or status.get("waiting")) else "not yet"),
               f"  2 live: {status.get('live', 0)} of {LANDINGS} landings and {status.get('briefs', 0)} of {BRIEFS} briefs since the rules last changed",
               "  3 every path seen: not yet. `python3 lib/tools/replay.py break landings` lists what no saved case notices",
               "  4 made-up trouble: tried by factory/test_dark_run.py",

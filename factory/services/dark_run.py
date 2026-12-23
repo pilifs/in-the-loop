@@ -49,10 +49,23 @@ def folder() -> Path:
 def known() -> dict | None:
     """What the last pass found, or None where nobody has set this up."""
     try:
-        return json.loads((folder() / "status.json").read_bytes())
+        status = json.loads((folder() / "status.json").read_bytes())
+        if not isinstance(status, dict) or not datetime.fromisoformat(status["at"]).tzinfo:
+            raise ValueError("invalid timestamp")
+        if not status.get("problem") and "landings" not in status:
+            raise ValueError("missing landing count")
+        counts = ("landings", "same", "live", "briefs", "waiting", "broughtIn")
+        explained, unexplained = status.get("explained", {}), status.get("unexplained", [])
+        if (any(type(status.get(name, 0)) is not int for name in counts)
+                or not isinstance(explained, dict) or any(type(n) is not int for n in explained.values())
+                or not isinstance(unexplained, list)
+                or any(not isinstance(row["line"], str) or not isinstance(row["what"], list)
+                       or not all(isinstance(s, str) for s in row["what"]) for row in unexplained)):
+            raise ValueError("invalid comparison")
+        return status
     except FileNotFoundError:
         return None
-    except (OSError, ValueError) as no:
+    except (OSError, ValueError, KeyError, TypeError, RecursionError) as no:
         return {"at": datetime.now(timezone.utc).isoformat(), "problem": f"cannot read what it found last: {no}"}
 
 
@@ -73,7 +86,7 @@ def told(error: Exception) -> str:
 
 def git(*args, data=None) -> str:
     import git_objects
-    done = git_objects.git(REPO, *args, data=data)
+    done = git_objects.git(REPO, "--no-replace-objects", *args, data=data)
     if done.returncode:
         raise Problem(f"git {args[0]}: {done.stderr.decode(errors='replace').strip()[:200]}")
     return done.stdout.decode().strip()
@@ -144,7 +157,8 @@ def chain(name: str) -> list[str]:
 
 def entries(oids: list[str], schema: str):
     import git_objects
-    for oid, _, text in git_objects.commit_objects(functools.partial(git_objects.git, REPO), oids, 1000):
+    read = functools.partial(git_objects.git, REPO, "--no-replace-objects")
+    for oid, _, text in git_objects.commit_objects(read, oids, 1000):
         said = json.loads(text)
         if said["schema"] != schema:
             raise Problem(f"the entry {oid[:12]} has the format {said['schema']}, which the feed can't read")
@@ -266,11 +280,13 @@ def box(at: Path, *words: str) -> list[str]:
             *(word for name, value in env.items() for word in ("--setenv", name, value)), "--chdir", str(ROOT), *words]
 
 
-def answers(work) -> tuple[dict, set]:
-    """What the journal says followed from each landing, in the form of the replays, by the landing's entry in Git. And the
-    requests of private commits that are over."""
+def answers(work) -> tuple[dict, set, float | None]:
+    """The follow-up to each landing, the private requests that are over, and when this journal began."""
     found, private, over = {}, set(), set()
+    began = None
     for row in work.events():
+        if began is None:
+            began = row["recorded"]["at"] / 1000
         event, data = row["event"], row["event"]["data"]
         kind, item, cause = event["kind"], event["item"].partition("/")[2], next((i for i in event["inputs"] if isinstance(i, str)), None)
         if kind == "CommitLanded":
@@ -290,7 +306,7 @@ def answers(work) -> tuple[dict, set]:
             found[cause]["answer"]["ambiguousInputs"].append({"directory": item, "reason": next(text for text, word in UNCLEAR.items() if word == data["reason"])})
         elif kind == "JobReceiptObserved":
             found[cause]["answer"]["jobs"][item] = [[r["reason"], r["level"]] for r in data["reasons"]]
-    return {row["landing"]: row for row in found.values()}, private & over
+    return {row["landing"]: row for row in found.values()}, private & over, began
 
 
 def compare(work) -> dict:
@@ -298,7 +314,7 @@ def compare(work) -> dict:
     import replay
     component = next(replay.components(["landings"]))
     explained = {(name, pin): why for why, group in replay.known(component).items() for name, pin in group.items()}
-    mine, brought_in = answers(work)
+    mine, brought_in, began = answers(work)
     left, same, reasons, unexplained = dict(mine), 0, Counter(), []
     for event, old in component.recorded(REPO):
         new = left.pop(event["descriptor"], None)
@@ -314,20 +330,24 @@ def compare(work) -> dict:
         else:
             what = replay.difference(old, new["answer"]) if new and new["at"] else ["only the older side has an answer"]
             unexplained.append({"id": event["id"], "line": event["after"], "what": what})
-    fresh = live(mine.values(), component.WATCH)
+    fresh = live(mine.values(), component.WATCH, began)
     return {"landings": sum(1 for row in mine.values() if row["at"]), "same": same, "explained": dict(reasons.most_common()), "unexplained": unexplained,
             "waiting": len(left), "broughtIn": component.still_open(REPO, brought_in),
             "last": max((row["occurred"] for row in mine.values() if row["occurred"]), default=None),
-            "live": len(fresh), "briefs": len({row["submission"].split("/")[1] for row in fresh if row["submission"].startswith("land/")})}
+            "live": len(fresh), "briefs": component.brief_count(REPO, [row["submission"] for row in fresh])}
 
 
-def live(rows, rules) -> list[dict]:
+def live(rows, rules, began: float | None) -> list[dict]:
     """The landings that were decided soon after they happened, by landed code no older than the last change to these RULES."""
+    if began is None:
+        return []
     line, paths = PREFIX + "line", [Path(module.__file__).relative_to(ROOT).as_posix() for module in rules]
     since = git("log", "-1", "--first-parent", "--format=%H", line, "--", *paths)
     current = {oid[:12] for oid in (since, *git("rev-list", "--first-parent", f"{since}..{line}").split())} if since else set()
+    # A new journal imports recent history too. Only later landings can count as live.
     return [row for row in rows if row["at"] and row["occurred"] and row["code"] in current
-            and row["at"] - datetime.fromisoformat(row["occurred"]).timestamp() < LIVE.total_seconds()]
+            and (occurred := datetime.fromisoformat(row["occurred"]).timestamp()) > began
+            and 0 <= row["at"] - occurred < LIVE.total_seconds()]
 
 
 def one_pass(here: Path, before: dict) -> dict:
@@ -335,7 +355,9 @@ def one_pass(here: Path, before: dict) -> dict:
     at = here / "journal"
     refs = git("for-each-ref", "--format=%(objectname)", *(PREFIX + name for name in ("line", "journal", "record"))).split()
     status = {**before, "at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "refs": refs}
-    if at.exists() and before.get("refs") == refs and not any(before.get(open_) for open_ in ("problem", "waiting", "unexplained")):
+    # A pass rebuilding a deleted journal can stop after creating its directory but before saving a new status.
+    if (at.is_dir() and before.get("journalModified") == at.stat().st_mtime_ns and before.get("refs") == refs
+            and not any(before.get(open_) for open_ in ("problem", "waiting", "unexplained"))):
         return status
     status.pop("problem", None)
     at.mkdir(exist_ok=True)
@@ -345,6 +367,7 @@ def one_pass(here: Path, before: dict) -> dict:
         if done.returncode:
             raise Problem((done.stderr.strip().splitlines() or [f"the box ended with {done.returncode}"])[-1][:400])
         status |= {"code": json.loads(done.stdout)["code"], **compare(open_journal(at, "dark-run-comparison"))}
+        status["journalModified"] = at.stat().st_mtime_ns
     except Problem as no:
         status["problem"] = str(no)
     except Exception as no:

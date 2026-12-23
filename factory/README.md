@@ -118,6 +118,9 @@ which reviews have new evidence and which job results somebody has to look at. *
   of its own, asks the rules in `rules/` about each landing and compares their answers with the ledger.
 - **The rules run in a box** made by `bwrap`: no network, no other process, no home folder, no ledger. They can write to the journal and nowhere else.
 - **It stops at what it doesn't know,** such as a new kind of entry or a rule that fails, and tries again with the next pass.
+- **A live landing** happened after this journal started and got its decision within an hour, from landed code that includes
+  the latest change to the rules. To count briefs, the comparison looks up the run and leg in the completed controller
+  commands. Setup and domain work for one brief count once. A leg without a unique match adds no brief.
 - **Its journal can go at any time.** Delete `~/.local/state/in-the-loop/dark-run/journal`, and the next pass fills a new one from Git in about 20 seconds.
   The live landings of condition 2 then count from zero again.
 - **Switch it on** from the default checkout, and off with `systemctl --user disable --now itl-dark-run.timer`.
