@@ -18,7 +18,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
-### VF-NEW-restored-job-folders-stay-whole: two restored job folders keep their repository copy for good
+### VF-148: two restored job folders keep their repository copy for good
 
 - **Status**: open, not urgent. It costs 6.4 GB of the proof drive.
 - **Raised**: 2026-12-23 on `claude-vm` by the queue advisor (session `e61d882b…`), at the user's request.
