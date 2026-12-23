@@ -1019,7 +1019,7 @@ fn a_commit_leads_to_the_recorded_session_that_its_message_names() {
     let machine = machine();
     let repo = machine.repository("payments");
     machine.read(&repo, &["agents", "on"]);
-    let conversation = "98159796-01e5-41dc-a107-1230d879f5ec";
+    let conversation = "90000000-0000-4000-8000-000000000001";
     let hook = |name: &str, more: Value| machine.hook(&machine.line(), &repo, conversation, name, more);
     let call = |name: &str, id: &str| hook(name, json!({"prompt_id": "p", "tool_name": "Bash", "tool_use_id": id}));
     let git = |made: &str, args: &[&str]| {
@@ -1054,7 +1054,7 @@ fn a_commit_leads_to_the_recorded_session_that_its_message_names() {
     assert_eq!(why(&made), first);
     assert_eq!(why(&late), format!("commit {late}\n  its message names Claude Code session {session}  → itl show {session}\n"));
     // Several agents can have a part in a commit.
-    let codex = "01a29aa3-1d99-74c3-a09c-1bd86ae8e646";
+    let codex = "20000000-0000-4000-8000-000000000002";
     for name in ["UserPromptSubmit", "Stop"] {
         let message = json!({"session_id": codex, "turn_id": "t", "hook_event_name": name});
         machine.call(&mut machine.command(&repo, "sh"), "itl hook codex", message, json!({}));
@@ -1091,4 +1091,32 @@ fn a_commit_leads_to_the_recorded_session_that_its_message_names() {
     assert!(good(machine.command(&clone, "sh").args(["-c", open]).output().unwrap()).contains("3 tool calls"));
     let head = machine.read(&repo, &["impact", "--head"]);
     assert!(!machine.read(&repo, &["why", &made, "--at", head.trim()]).contains("names"));
+}
+
+#[test]
+fn a_non_utf8_journal_path_does_not_hide_a_named_session() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    use std::{ffi::OsStr, os::unix::ffi::OsStrExt};
+    let machine = machine();
+    let repo = machine.repository("test");
+    let name = "recorded-conversation";
+    let id = machine.git(&repo, &["-c", "user.name=A", "-c", "user.email=a@example.invalid",
+        "commit-tree", "HEAD^{tree}", "-p", "HEAD", "-m", name]);
+    let args = ["why", id.trim(), "--json"];
+    assert!(machine.json(&repo, &args).get("named").is_none());
+    assert!(!machine.path(".local/state/itl").exists());
+
+    machine.read(&repo, &["agents", "on"]);
+    machine.hook(&machine.line(), &repo, name, "SessionStart", json!({}));
+    let here = machine.json(&repo, &args);
+    assert!(here["named"][0].get("journal").unwrap().is_null());
+    let other = machine.path("other");
+    machine.git(&repo, &["worktree", "add", "-q", "--detach", other.to_str().unwrap(), "HEAD"]);
+    let state = machine.path("").join(OsStr::from_bytes(b"state-\xff"));
+    good(machine.command(&repo, "cp").arg("-a").arg(machine.path(".local/state")).arg(&state).output().unwrap());
+    let output = good(machine.command(&other, "itl").env("XDG_STATE_HOME", state).args(args).output().unwrap());
+    let report: Value = serde_json::from_str(&output).unwrap();
+    assert_eq!(report["commit"], id.trim());
+    assert_eq!(report["named"][0]["session"], here["named"][0]["session"]);
+    assert!(report["named"][0].get("journal").is_none());
 }

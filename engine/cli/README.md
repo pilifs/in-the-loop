@@ -277,8 +277,8 @@ This can be the client's own ID or the one that `itl agents session` prints. It 
 last line like `Session: ID`. Other than a link, it is still there when a rebase gives the commit a new ID.
 A merge also shows the sessions that the commits it brings in name.
 
-The commit's time leads to the turn: the one whose tool call was running then, and how many calls it had made by then.
-What the session does later changes nothing in this answer. If the commit is older than the recording, it says so.
+Git dates a commit to the second. If several turns had calls running in that second, `itl` shows the first such turn.
+Its count includes calls that started through the end of that second. If the commit is older than the recording, it says so.
 `itl` finds the session in the journal of any checkout on this machine, and prints what opens it there.
 
 This is what the author of the message says. `itl` reads it from Git each time and records nothing of it. A rebase also
@@ -389,6 +389,7 @@ journal `head`. In an empty history the head is null.
 * `named` lists the recorded sessions that the [message names](#let-a-commit-name-its-session), if there are any. Each has
   the `client`, the `commits` whose messages name it, and `recorded_since`. For the first of these commits, `turn` has
   when the turn began and its `tool_calls` until then, or null. `journal` is null if this checkout recorded the session.
+  If a different checkout's journal path contains bytes outside UTF-8, the report omits `journal` and keeps the session.
 * With `--tools --json`, each invocation also includes `turns` and
   `capture_failure` from the [tool report](#read-recorded-tools-in-a-program).
   This still includes private labels and file fingerprints. A missing
@@ -3233,7 +3234,7 @@ itl log
 itl withdraw ASSERTION
 ```
 
-Use a commit ID, `HEAD~N`, `HEAD^N` or a saved colocated revision like `jj:@-`. The first seven digits of an ID are enough.
+Use a commit ID, `HEAD~N`, `HEAD^N` or a saved colocated revision like `jj:@-`. A unique prefix of at least seven hexadecimal digits works too.
 The link covers the session. The report includes later invocations in it as context.
 Repeat the same link safely or add other sessions. Withdrawal by assertion ID keeps the original evidence.
 A concurrent commit, the state of HEAD and a successful command alone never establish a contribution.

@@ -966,22 +966,30 @@ removed, which is what the test fails on.
 
 Every night `itl-backup.timer` makes one private file of everything in `~/.local/state/itl`, the old writer's ledger and its
 Git refs ([`backup.py`](../factory/services/backup.py)). It lies on both disks, in `~/.local/state/itl-backups` and in
-`/srv/in-the-loop/itl-backups`. Each copy is tried at once: `itl` reads every journal in it, and none may have lost anything
-since the last good copy. If something is wrong, the name has `.problem`, no older copy is deleted, and `python3 factory now` says so.
+`/srv/in-the-loop/itl-backups`. Before a copy counts, `itl` reads each journal and checks that each checkout's history still
+starts with the same bytes as in the last good copy. When the primary disk has no good copy left, the latest good copy
+on the other disk supplies that comparison. A failed check leaves a `.problem` archive and all older copies in place.
+`python3 factory now` reports a problem with the latest copy or a delay of two days. Each disk keeps the last good copy of
+the latest 14 days with backups and the first good copy of every month.
 
 - **Look into a copy** from the checkout whose journal you want:
 
   ```sh
   mkdir -m 700 ~/.cache/in-the-loop/restored && tar -xf FILE -C ~/.cache/in-the-loop/restored
-  XDG_STATE_HOME=~/.cache/in-the-loop/restored itl sessions
+  itl sessions --offline ~/.cache/in-the-loop/restored/itl/ID
   ```
 
-- **Bring a journal back** only at the user's word. In the checkout, `itl path` names the live folder. The last command swaps the two,
-  so agents can go on. The damaged journal stays as `ID.back`, and only it has what came after the copy.
+- **Bring a journal back** only at the user's word. In the checkout, `itl path` names the live folder. Substitute its last
+  component for `ID` above and below. Pause writers and hooks for this checkout before the swap and until replay succeeds.
+  Otherwise a writer can keep writing into the old folder. The damaged journal stays as `ID.back`, and only it has what came
+  after the copy. Later backups keep that folder without trying to replay it. If `ID.back` exists, preserve it separately first.
 
   ```sh
-  cp -a ~/.cache/in-the-loop/restored/itl/ID ~/.local/state/itl/ID.back
-  mv --exchange -T ~/.local/state/itl/ID.back ~/.local/state/itl/ID && itl replay > /dev/null && echo whole
+  itl replay ~/.cache/in-the-loop/restored/itl/ID > /dev/null &&
+    mkdir -m 700 ~/.local/state/itl/ID.back &&
+    cp -aT ~/.cache/in-the-loop/restored/itl/ID ~/.local/state/itl/ID.back &&
+    mv --exchange -T ~/.local/state/itl/ID.back ~/.local/state/itl/ID &&
+    itl replay > /dev/null && echo whole
   ```
 
 - **If a journal is gone on purpose,** a person takes `.problem` out of the newest copy's name. The next copy is compared with that one.

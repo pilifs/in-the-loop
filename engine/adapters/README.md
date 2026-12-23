@@ -14,7 +14,7 @@ enables all three by default.
 ## Local history
 
 Pass a working directory and an explicit revision. Git accepts `HEAD`,
-`HEAD~N`, `HEAD^N` or a commit ID, of which seven digits are enough. The log returns 1 to
+`HEAD~N`, `HEAD^N` or a commit ID. A unique prefix of at least seven hexadecimal digits works too. The log returns 1 to
 100,000 reachable commits in Git's default traversal order, starting at
 the tip and stopping at the requested limit. Each record contains only
 the full object ID and its ordered parent IDs. A shallow clone stops at

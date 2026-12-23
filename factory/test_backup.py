@@ -62,6 +62,30 @@ class Copies(unittest.TestCase):
     def save(self, day: int) -> list[str]:
         return backup.save(self.tmp, self.itl, self.places, NOON + timedelta(days=day))[1]
 
+    def test_cleanup_keeps_unrelated_hidden_files_and_only_removes_interrupted_work(self):
+        place = self.tmp / "itl-backups"
+        place.mkdir(mode=0o700)
+        left = place / ".itl-backup-abcd1234"
+        left.mkdir()
+        (left / ".unfinished").touch()
+        keep = [place / ".keep", place / ".git" / "config", place / ".itl-backup-abcdefgh" / "notes"]
+        for path in keep:
+            path.parent.mkdir(exist_ok=True)
+            path.write_text("unrelated")
+        (place / ".itl-backup-12345678").symlink_to(keep[1].parent)
+        with (mock.patch.object(backup, "state", return_value=self.tmp), mock.patch.object(os, "umask"),
+              mock.patch.object(backup, "save", side_effect=OSError("stopped")), self.assertRaisesRegex(OSError, "stopped")):
+            backup.main([])
+        self.assertFalse(left.exists())
+        self.assertTrue(all(path.read_text() == "unrelated" for path in keep))
+
+    def test_a_repeat_at_the_same_second_does_not_replace_the_first_copy(self):
+        self.assertEqual(self.save(0), [])
+        before = [(place / named(0)).read_bytes() for place in self.places]
+        record(self.itl / TWO, "other.later.")
+        self.assertTrue(self.save(0))
+        self.assertEqual(before, [(place / named(0)).read_bytes() for place in self.places])
+
     def test_each_journal_is_copied_as_it_was_at_one_moment(self):
         journal, held = self.itl / ONE, backup.held
         (journal / "queue").mkdir()
@@ -80,6 +104,17 @@ class Copies(unittest.TestCase):
             self.assertEqual(self.save(0), [])
         with tarfile.open(self.places[1] / named(0)) as tar:
             self.assertEqual([tar.extractfile(f"itl/{ONE}/{name}").read() for name in ("events", "queue/event")], [b"first.", b"second."])
+
+    def test_after_a_restore_the_damaged_folder_is_saved_but_no_longer_live(self):
+        self.assertEqual(self.save(0), [])
+        old = self.itl / (ONE + ".back")
+        record(old, "damaged")
+        (old / "tip").write_bytes(b"?")
+        self.assertEqual(self.save(1), [])
+        with tarfile.open(self.places[0] / named(1)) as tar:
+            self.assertEqual(tar.extractfile(f"itl/{ONE}.back/events").read(), b"damaged")
+        old.rename(self.tmp / "kept")
+        self.assertEqual(self.save(2), [])
 
     def test_a_journal_that_is_just_being_made_is_no_problem(self):
         new, held = self.itl / ("3" * 64), backup.held
@@ -112,6 +147,18 @@ class Copies(unittest.TestCase):
         (self.tmp / "away").rename(self.itl / TWO)
         self.assertEqual(self.save(3), [])
 
+    def test_the_other_disk_catches_a_lost_journal_after_losing_the_first_disk(self):
+        self.assertEqual(self.save(0), [])
+        self.places[0].rename(self.tmp / "lost")
+        self.places[0].mkdir()
+        (self.itl / ONE).rename(self.tmp / "away")
+        for day in (1, 2):
+            self.assertIn("gone since the last good copy", self.save(day)[0])
+        self.assertTrue((self.places[1] / named(0)).is_file())
+        self.assertTrue((self.places[0] / named(2, ".problem")).is_file())
+        (self.tmp / "away").rename(self.itl / ONE)
+        self.assertEqual(self.save(3), [])
+
     def test_the_journals_are_copied_whatever_happens_to_the_rest(self):
         self.assertEqual(self.save(0), [])
         (self.places[0] / named(0)).write_bytes(b"damaged since")
@@ -134,12 +181,22 @@ class Copies(unittest.TestCase):
 
 
 class Names(unittest.TestCase):
+    def test_an_invalid_date_or_a_folder_cannot_count_as_the_latest_copy(self):
+        with tempfile.TemporaryDirectory() as place:
+            folder = Path(place)
+            (folder / named(-1)).touch()
+            (folder / named(0)).mkdir()
+            (folder / "itl-20260229T120000Z.tar.zst").touch()
+            self.assertEqual(backup.copies_in(folder), [named(-1)])
+
     def test_two_weeks_and_the_first_copy_of_each_month_stay(self):
         early, others = named(59).replace("T12", "T11"), ["notes.txt", named(1, ".problem")]
         names = [*map(named, range(60)), early]
         stay = {*names} - backup.spare([*names, *others])
         self.assertEqual(sorted(stay), sorted(map(named, (0, 9, 40, *range(46, 60)))))
         self.assertFalse(backup.spare(others))
+        first = named(0).replace("T12", "T11")
+        self.assertFalse(backup.spare([first, named(0)]))
 
     def test_somebody_is_told_when_the_last_good_copy_is_old_or_a_newer_one_has_a_problem(self):
         self.assertEqual([backup.overdue(names, NOON) for names in ([], ["notes.txt"], [named(-1)], [named(-9, ".problem"), named(-1)])], [""] * 4)

@@ -6,7 +6,7 @@ use itl_adapters::{git::{self, Message}, Commit};
 use itl_local::{mentions, Store};
 use itl_standard::{Id, Oid};
 use serde::Serialize;
-use std::{collections::{HashMap, HashSet}, env, io::{self, Write}, path::PathBuf, rc::Rc};
+use std::{collections::{HashMap, HashSet}, env, io::{self, Write}, path::Path, rc::Rc};
 
 /// A merge can bring in a whole history.
 const COMMITS: usize = 1000;
@@ -28,11 +28,15 @@ pub struct Report<'a> {
     session: Id,
     client: &'a str,
     commits: &'a [String],
-    journal: Option<PathBuf>,
+    #[serde(skip_serializing_if = "unprintable")]
+    journal: Option<&'a Path>,
     /// What the session did when the first of these commits was made.
     #[serde(flatten)]
     during: Option<During>,
 }
+
+// Null means this checkout. Omit a path that JSON cannot represent and keep the session.
+fn unprintable(path: &Option<&Path>) -> bool { path.is_some_and(|path| path.to_str().is_none()) }
 
 /// The sessions that a commit names, and if it merges others, those that these name.
 pub fn behind(store: &Store, commit: &Oid) -> Result<Vec<Named>> {
@@ -97,7 +101,7 @@ impl Named {
     pub fn report(&self, store: &Store) -> Report<'_> {
         Report {
             session: self.session, client: self.client.name, commits: &self.commits,
-            journal: self.other.as_ref().map(|other| other.path().to_owned()), during: self.during(store),
+            journal: self.other.as_ref().map(|other| other.path()), during: self.during(store),
         }
     }
 
