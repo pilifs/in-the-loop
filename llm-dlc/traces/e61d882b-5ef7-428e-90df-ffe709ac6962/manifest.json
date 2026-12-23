@@ -13,30 +13,30 @@
     "claude-opus-5-6"
   ],
   "started": "2026-11-17T12:37:43.318Z",
-  "ended": "2026-12-23T15:28:35.983Z",
-  "duration_seconds": 3120653,
+  "ended": "2026-12-23T16:44:27.335Z",
+  "duration_seconds": 3125204,
   "stats": {
-    "turns": 1122,
-    "api_calls": 13167,
-    "tool_calls": 11877,
+    "turns": 1126,
+    "api_calls": 13185,
+    "tool_calls": 11899,
     "tool_errors": 119,
     "compactions": 58,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 131219,
-      "output_tokens": 9832415,
-      "cache_read_input_tokens": 4091209637,
-      "cache_creation_input_tokens": 29026621
+      "input_tokens": 131265,
+      "output_tokens": 9848040,
+      "cache_read_input_tokens": 4095529154,
+      "cache_creation_input_tokens": 29090152
     }
   },
   "tools": {
-    "Bash": 10853,
+    "Bash": 10873,
     "SendMessage": 290,
     "Edit": 139,
     "Write": 127,
     "Read": 125,
-    "ToolSearch": 84,
-    "CronCreate": 39,
+    "ToolSearch": 85,
+    "CronCreate": 40,
     "CronDelete": 37,
     "AskUserQuestion": 35,
     "TaskStop": 26,
@@ -1029,24 +1029,24 @@
     {
       "index": 58,
       "started": "2026-12-23T14:19:46.258Z",
-      "ended": "2026-12-23T15:28:35.983Z",
-      "turns": 12,
-      "api_calls": 39,
+      "ended": "2026-12-23T16:44:27.335Z",
+      "turns": 16,
+      "api_calls": 57,
       "usage": {
-        "input_tokens": 104,
-        "output_tokens": 34437,
-        "cache_read_input_tokens": 6009361,
-        "cache_creation_input_tokens": 175609
+        "input_tokens": 150,
+        "output_tokens": 50062,
+        "cache_read_input_tokens": 10328878,
+        "cache_creation_input_tokens": 239140
       },
-      "peak_context_tokens": 203206
+      "peak_context_tokens": 269837
     }
   ],
   "log": {
-    "sha256": "76311833def58b43e61ac975930dd727c92471e77cd3bdfc5b3e5b581d44028a",
-    "bytes": 69788363,
-    "lines": 66968,
+    "sha256": "0e486ea27eb9babc62fd4e2fb8d50da2d55f334a1613f3039f06422534dc2843",
+    "bytes": 69951076,
+    "lines": 67130,
     "gzip_bytes": null,
-    "cutId": "8b97f8ecb5c4aefe76e60ce66c37ee55c403ae74c111df48e39a6e0f53de0006",
+    "cutId": "7706eafa40beac92223d6226573c3ed749a55d296e4a7fcdc2240d50dd49757c",
     "generation": 1,
     "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962"
   },
@@ -46268,6 +46268,14 @@
       "summary": "Keep two tests independent of the session and the built checker",
       "body": "Two tests depended on where they ran. The one that tells a person at a terminal from an agent's shell cleared a fixed list of session marks. Phase 0 added CLAUDE_CODE_SESSION_ID to the marks, so inside a Claude Code session the test took the session itself for the case it was checking. It now starts from an empty environment and checks the new mark too.\n\nThe tests of a setup's staged JARs replace subprocess.run to stand in for a build. A jvmcontract built since the archive reader moved into it is called the same way and got the stand-in's empty answer. These tests now name a checker that does not exist, so Python reads the archives on every machine. The product code is unchanged.\n\nBoth pass with the build of 24 November and with today's. The first also passes in a clean environment, and fails if the new mark is taken out of the code. The 63 changed checks passed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "76311833def58b43e61ac975930dd727c92471e77cd3bdfc5b3e5b581d44028a"
+    },
+    {
+      "change_id": "nwllwxptkqytxxuxktyluktttmwpoqpv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep three tests independent of the run and machine they run on",
+      "body": "An agent inside a run may not change the machine's limits or archive queue entries. One test each of the machine budget and the queue order does so as the watcher, but did not say that, so both failed whenever a brief's agent ran them. Two of the five parallel Boot runs met this on 23 December. They now stand outside any run, as the other tests of the queue do.\n\nThe test that the gate for a default run only gives advice looked into this machine's real records of test runs. Where these hold open investigations, the gate makes one call more and the test failed. It now has a folder of its own. The product code is unchanged.\n\nAll 64 test files that use these tools were run inside a scope named like a run's, and all pass there now. The two files also pass outside one. The 59 changed checks passed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "0e486ea27eb9babc62fd4e2fb8d50da2d55f334a1613f3039f06422534dc2843"
     }
   ],
   "logs": {
@@ -58262,6 +58270,15 @@
       "lines": 66968,
       "gzip_bytes": null,
       "cutId": "8b97f8ecb5c4aefe76e60ce66c37ee55c403ae74c111df48e39a6e0f53de0006",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "0e486ea27eb9babc62fd4e2fb8d50da2d55f334a1613f3039f06422534dc2843": {
+      "url": null,
+      "bytes": 69951076,
+      "lines": 67130,
+      "gzip_bytes": null,
+      "cutId": "7706eafa40beac92223d6226573c3ed749a55d296e4a7fcdc2240d50dd49757c",
       "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
       "generation": 1
     }

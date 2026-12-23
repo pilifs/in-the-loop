@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-23T15:24:16.389Z",
-  "duration_seconds": 153873,
+  "ended": "2026-12-23T16:37:45.748Z",
+  "duration_seconds": 158282,
   "stats": {
-    "turns": 62,
-    "api_calls": 1134,
-    "tool_calls": 1978,
-    "tool_errors": 30,
-    "compactions": 19,
-    "peak_context_tokens": 566233,
+    "turns": 64,
+    "api_calls": 1148,
+    "tool_calls": 1996,
+    "tool_errors": 32,
+    "compactions": 20,
+    "peak_context_tokens": 566434,
     "usage": {
-      "input_tokens": 2368,
-      "output_tokens": 3149190,
-      "cache_read_input_tokens": 355518604,
-      "cache_creation_input_tokens": 8868177
+      "input_tokens": 2396,
+      "output_tokens": 3166994,
+      "cache_read_input_tokens": 359112096,
+      "cache_creation_input_tokens": 9037228
     }
   },
   "tools": {
-    "Bash": 1917,
+    "Bash": 1935,
     "Read": 21,
     "Write": 19,
     "Agent": 9,
@@ -328,24 +328,38 @@
     {
       "index": 19,
       "started": "2026-12-23T12:50:07.645Z",
-      "ended": "2026-12-23T15:24:16.389Z",
-      "turns": 6,
-      "api_calls": 87,
+      "ended": "2026-12-23T15:44:07.497Z",
+      "turns": 7,
+      "api_calls": 91,
       "usage": {
-        "input_tokens": 184,
-        "output_tokens": 168103,
-        "cache_read_input_tokens": 26295829,
-        "cache_creation_input_tokens": 531688
+        "input_tokens": 194,
+        "output_tokens": 172331,
+        "cache_read_input_tokens": 28541333,
+        "cache_creation_input_tokens": 538432
       },
-      "peak_context_tokens": 559016
+      "peak_context_tokens": 566434
+    },
+    {
+      "index": 20,
+      "started": "2026-12-23T15:44:09.808Z",
+      "ended": "2026-12-23T16:37:45.748Z",
+      "turns": 1,
+      "api_calls": 10,
+      "usage": {
+        "input_tokens": 18,
+        "output_tokens": 13576,
+        "cache_read_input_tokens": 1347988,
+        "cache_creation_input_tokens": 162307
+      },
+      "peak_context_tokens": 183858
     }
   ],
   "log": {
-    "sha256": "9412d943d334453babeaa3f889a3879d9777ae86a0f3a432dccb967a6eeeb98b",
-    "bytes": 18641140,
-    "lines": 14078,
+    "sha256": "1abe058ccdd68c977d35e53709d419ff7de80d791c9d52d49c8171925de764fd",
+    "bytes": 18780686,
+    "lines": 14254,
     "gzip_bytes": null,
-    "cutId": "3d4159a2cf1feab02f168833a74c44ab60796fc68e089b7d57c77b08cbbd2cfc",
+    "cutId": "c03fcbdf11b40cfe4fd487e75a6b71eb3d327747a7176f1fecaabc6e2973c46f",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -1292,6 +1306,14 @@
       "summary": "Say what it means if no journal has a session",
       "body": "The review of the shared part of itl why and itl show is taken over as it is. Its guide text no longer said what the reader should make of a session that no journal has, and the program prints exactly that. The sentence is back.\n\nChecked on the reviewed version: the tests notice 20 of 21 deliberate mistakes, among them the six that the review is about. The last one only opens more journals than needed. The 125 tests of the program and its two libraries also pass on a merge with the newest fix to the format of itl work, f22faa1e4eed. On a private copy of the real ledger the stories and times are as before.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "9412d943d334453babeaa3f889a3879d9777ae86a0f3a432dccb967a6eeeb98b"
+    },
+    {
+      "change_id": "nwllwxptkqytxxuxktyluktttmwpoqpv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep three tests independent of the run and machine they run on",
+      "body": "An agent inside a run may not change the machine's limits or archive queue entries. One test each of the machine budget and the queue order does so as the watcher, but did not say that, so both failed whenever a brief's agent ran them. Two of the five parallel Boot runs met this on 23 December. They now stand outside any run, as the other tests of the queue do.\n\nThe test that the gate for a default run only gives advice looked into this machine's real records of test runs. Where these hold open investigations, the gate makes one call more and the test failed. It now has a folder of its own. The product code is unchanged.\n\nAll 64 test files that use these tools were run inside a scope named like a run's, and all pass there now. The two files also pass outside one. The 59 changed checks passed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "1abe058ccdd68c977d35e53709d419ff7de80d791c9d52d49c8171925de764fd"
     }
   ],
   "logs": {
@@ -1841,6 +1863,15 @@
       "lines": 14078,
       "gzip_bytes": null,
       "cutId": "3d4159a2cf1feab02f168833a74c44ab60796fc68e089b7d57c77b08cbbd2cfc",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "1abe058ccdd68c977d35e53709d419ff7de80d791c9d52d49c8171925de764fd": {
+      "url": null,
+      "bytes": 18780686,
+      "lines": 14254,
+      "gzip_bytes": null,
+      "cutId": "c03fcbdf11b40cfe4fd487e75a6b71eb3d327747a7176f1fecaabc6e2973c46f",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

@@ -1,0 +1,148 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+  "status": "open",
+  "title": "Faster tests plan",
+  "first_prompt": "Execute work as defined here: ~/.cache/in-the-loop/reports/plan-faster-tests-2026-12-23.md",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.357"
+  },
+  "models": [
+    "claude-opus-5-6"
+  ],
+  "started": "2026-12-23T07:56:46.293Z",
+  "ended": "2026-12-23T16:45:05.162Z",
+  "duration_seconds": 31699,
+  "stats": {
+    "turns": 12,
+    "api_calls": 551,
+    "tool_calls": 719,
+    "tool_errors": 11,
+    "compactions": 4,
+    "peak_context_tokens": 566351,
+    "usage": {
+      "input_tokens": 1116,
+      "output_tokens": 1016184,
+      "cache_read_input_tokens": 187060313,
+      "cache_creation_input_tokens": 2408649
+    }
+  },
+  "tools": {
+    "Bash": 710,
+    "TaskStop": 4,
+    "ToolSearch": 2,
+    "ListAgents": 1,
+    "Read": 1,
+    "Write": 1
+  },
+  "files_touched": [
+    "~/code/in-the-loop-faster-tests/lib/tools/code_units.py"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-23T07:56:46.293Z",
+      "ended": "2026-12-23T08:46:11.234Z",
+      "turns": 5,
+      "api_calls": 67,
+      "usage": {
+        "input_tokens": 136,
+        "output_tokens": 210024,
+        "cache_read_input_tokens": 23403407,
+        "cache_creation_input_tokens": 540945
+      },
+      "peak_context_tokens": 562496
+    },
+    {
+      "index": 1,
+      "started": "2026-12-23T08:46:13.041Z",
+      "ended": "2026-12-23T10:43:40.496Z",
+      "turns": 0,
+      "api_calls": 159,
+      "usage": {
+        "input_tokens": 320,
+        "output_tokens": 259165,
+        "cache_read_input_tokens": 59354542,
+        "cache_creation_input_tokens": 544033
+      },
+      "peak_context_tokens": 565584
+    },
+    {
+      "index": 2,
+      "started": "2026-12-23T10:43:46.535Z",
+      "ended": "2026-12-23T13:01:59.132Z",
+      "turns": 1,
+      "api_calls": 121,
+      "usage": {
+        "input_tokens": 246,
+        "output_tokens": 245463,
+        "cache_read_input_tokens": 39657745,
+        "cache_creation_input_tokens": 544049
+      },
+      "peak_context_tokens": 566351
+    },
+    {
+      "index": 3,
+      "started": "2026-12-23T13:02:00.733Z",
+      "ended": "2026-12-23T15:31:30.500Z",
+      "turns": 2,
+      "api_calls": 160,
+      "usage": {
+        "input_tokens": 324,
+        "output_tokens": 235700,
+        "cache_read_input_tokens": 55860756,
+        "cache_creation_input_tokens": 536858
+      },
+      "peak_context_tokens": 558409
+    },
+    {
+      "index": 4,
+      "started": "2026-12-23T15:31:32.600Z",
+      "ended": "2026-12-23T16:45:05.162Z",
+      "turns": 4,
+      "api_calls": 44,
+      "usage": {
+        "input_tokens": 90,
+        "output_tokens": 65832,
+        "cache_read_input_tokens": 8783863,
+        "cache_creation_input_tokens": 242764
+      },
+      "peak_context_tokens": 271635
+    }
+  ],
+  "log": {
+    "sha256": "9356c522b7f0524b105d0bbd60f04f53e1ec46f347c6f1976774671937a1b545",
+    "bytes": 5681896,
+    "lines": 5073,
+    "gzip_bytes": null,
+    "cutId": "28a3592575bc19c9171dafbe9bbddd440960c0f608508169d2e288f578f1b5fe",
+    "generation": 1,
+    "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "nwllwxptkqytxxuxktyluktttmwpoqpv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep three tests independent of the run and machine they run on",
+      "body": "An agent inside a run may not change the machine's limits or archive queue entries. One test each of the machine budget and the queue order does so as the watcher, but did not say that, so both failed whenever a brief's agent ran them. Two of the five parallel Boot runs met this on 23 December. They now stand outside any run, as the other tests of the queue do.\n\nThe test that the gate for a default run only gives advice looked into this machine's real records of test runs. Where these hold open investigations, the gate makes one call more and the test failed. It now has a folder of its own. The product code is unchanged.\n\nAll 64 test files that use these tools were run inside a scope named like a run's, and all pass there now. The two files also pass outside one. The 59 changed checks passed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "9356c522b7f0524b105d0bbd60f04f53e1ec46f347c6f1976774671937a1b545"
+    }
+  ],
+  "logs": {
+    "9356c522b7f0524b105d0bbd60f04f53e1ec46f347c6f1976774671937a1b545": {
+      "url": null,
+      "bytes": 5681896,
+      "lines": 5073,
+      "gzip_bytes": null,
+      "cutId": "28a3592575bc19c9171dafbe9bbddd440960c0f608508169d2e288f578f1b5fe",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop"
+}

@@ -112,7 +112,8 @@ class Records(unittest.TestCase):
         self.assertEqual(run.call_args.args[0][-1], "run")
 
     def test_the_gate_without_run_only_says_what_to_do(self):
-        with mock.patch.object(dr, "last", return_value=None), mock.patch.object(dr.subprocess, "run") as run:
+        with mock.patch.object(dr, "last", return_value=None), mock.patch.object(dr.subprocess, "run") as run, \
+                mock.patch.object(dr.run_evidence, "home", return_value=self.root / "no-test-runs"):  # not this machine's
             ok, said = dr.gate("@-", run=False, root=self.root)
         self.assertFalse(ok)
         self.assertIn("test_costs.py run", said)
