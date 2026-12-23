@@ -620,7 +620,7 @@ An event must match both the source selection and the kind selection
 when you supply both. Omit all three scope options to search across the journal.
 Add `--json` for the full matching events, including their private data.
 
-For an application that must run even if its journal is busy, use
+For an application that must run even if its journal stays busy, use
 `itl run --events-if-available -- PROGRAM`. A successful start supplies the
 same environment as `--events`. The child receives `ITL_EVENT_SESSION` for the
 owning session and a distinct `ITL_EVENT_INVOCATION` per launch. To continue
@@ -3253,6 +3253,7 @@ Selected file names stay out of history unless you opt in with `--file-names`. T
 Every optional file fingerprint is a plain SHA-256. Someone with candidate files can test for a match. Use it only for shareable inputs and outputs.
 A missing or unreadable selected file, symlink, non-regular file or file over 1 MiB leaves a gap.
 By default a recorder outage prints a warning and lets the child proceed. With `--once`, `--events` or `--context-from`, a new start is required before launch. The same applies to `--tools` unless combined with [`--events-if-available`](#record-a-domain-event). A missing completion stays unknown.
+While others write to the same history, `itl run` waits up to 30 seconds for its start and again for its end.
 The [adapter contract](../adapters/README.md) describes supported Git versions, jj registration and signal delivery.
 
 Remove the installed command with `cargo uninstall itl` or remove a separately copied binary.

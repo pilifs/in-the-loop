@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-23T09:38:53.979Z",
-  "duration_seconds": 133151,
+  "ended": "2026-12-23T10:27:26.219Z",
+  "duration_seconds": 136063,
   "stats": {
-    "turns": 51,
-    "api_calls": 991,
-    "tool_calls": 1743,
+    "turns": 54,
+    "api_calls": 1018,
+    "tool_calls": 1787,
     "tool_errors": 28,
     "compactions": 18,
     "peak_context_tokens": 566233,
     "usage": {
-      "input_tokens": 2062,
-      "output_tokens": 2852531,
-      "cache_read_input_tokens": 306673037,
-      "cache_creation_input_tokens": 8084842
+      "input_tokens": 2122,
+      "output_tokens": 2923388,
+      "cache_read_input_tokens": 315763245,
+      "cache_creation_input_tokens": 8226069
     }
   },
   "tools": {
-    "Bash": 1683,
+    "Bash": 1727,
     "Read": 21,
     "Write": 18,
     "Agent": 9,
@@ -313,24 +313,24 @@
     {
       "index": 18,
       "started": "2026-12-23T08:23:34.102Z",
-      "ended": "2026-12-23T09:38:53.979Z",
-      "turns": 1,
-      "api_calls": 26,
+      "ended": "2026-12-23T10:27:26.219Z",
+      "turns": 4,
+      "api_calls": 53,
       "usage": {
-        "input_tokens": 54,
-        "output_tokens": 67203,
-        "cache_read_input_tokens": 5031832,
-        "cache_creation_input_tokens": 353755
+        "input_tokens": 114,
+        "output_tokens": 138060,
+        "cache_read_input_tokens": 14122040,
+        "cache_creation_input_tokens": 494982
       },
-      "peak_context_tokens": 268703
+      "peak_context_tokens": 409930
     }
   ],
   "log": {
-    "sha256": "16aa2a5cbe0ce82bf0cb7808ffa37fa24f16de02faea1c5774af803e127f8e98",
-    "bytes": 16563581,
-    "lines": 12432,
+    "sha256": "4f933eb66522fb32e18134b5c98e7d8a1f88e8d4064e16cffb6cd493c4844a0b",
+    "bytes": 16917856,
+    "lines": 12745,
     "gzip_bytes": null,
-    "cutId": "a69bdf53b09ad57a943a175b3852c3bb01a97078b24a436a03bda88d3cce9479",
+    "cutId": "40c3547173b5e7291f9c53d9375205d5f84bb2af39a627155afcde16f4f509bd",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -1229,6 +1229,14 @@
       "summary": "Link the V briefs' pages and correct two statements on V09",
       "body": "The five parallel Boot briefs have landed, so the user's list in VF-065 now links their results pages.\n\nThe review of the Liquibase brief found two imprecise statements. V09.8 fills 29 replacements for 30 old keys, because two Actuator keys share one and got the same value there. And in the first plan V09.6 already named Spring Boot's metadata reader beside the JSON parser, so only V09.7 named the parser alone. Both were checked against the frozen plan and its first revision. No measurement or prediction changes.\n\nChecked with doc_links.py --changed, finding_numbers.py check and test_costs.py run --changed (3 of 3 passed).\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "16aa2a5cbe0ce82bf0cb7808ffa37fa24f16de02faea1c5774af803e127f8e98"
+    },
+    {
+      "change_id": "wzstqutlqnrwmszturvzlpnltvqsvrkn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record commands while many agents write",
+      "body": "itl run now waits up to 30 seconds for others that write to the same history, as itl work does. It used to give up after two, both at its start and at its end. When many agents ended a turn at the same moment, a command with --events was refused. One that had already run could stay without a result for good.\n\nHooks and views keep their two seconds, because someone is waiting for them. So does itl events append. Many of its callers have a limit of their own, and with a longer wait they would no longer know whether the event was written. If a wait is too short, the message now says that other commands kept the history busy.\n\nitl agents and itl init now finish everything before they print. If a reader stopped early, as head does, itl agents off used to leave the hooks in the clients' settings, and itl init left out its second file. Both ended with an error from Rust.\n\nWith the history locked for 2.3 seconds, the installed version refused one command and lost the result of another. Both are recorded now. On a copy of this repository's history with 16 turns ending at once, it refused 2 of 4 commands, and the new version none. A command and the end of a turn take as long as before. The tests noticed all six mistakes that were put into the code for a check.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "4f933eb66522fb32e18134b5c98e7d8a1f88e8d4064e16cffb6cd493c4844a0b"
     }
   ],
   "logs": {
@@ -1724,6 +1732,15 @@
       "lines": 12432,
       "gzip_bytes": null,
       "cutId": "a69bdf53b09ad57a943a175b3852c3bb01a97078b24a436a03bda88d3cce9479",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "4f933eb66522fb32e18134b5c98e7d8a1f88e8d4064e16cffb6cd493c4844a0b": {
+      "url": null,
+      "bytes": 16917856,
+      "lines": 12745,
+      "gzip_bytes": null,
+      "cutId": "40c3547173b5e7291f9c53d9375205d5f84bb2af39a627155afcde16f4f509bd",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

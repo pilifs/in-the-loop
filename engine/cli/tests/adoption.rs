@@ -1,6 +1,6 @@
 //! An ordinary project outside this checkout. No live agents or user Git config.
 use std::{
-    collections::{BTreeMap, BTreeSet}, fs, io::{BufRead, BufReader, Write},
+    collections::{BTreeMap, BTreeSet}, fs, io::{BufRead, BufReader, Read, Write},
     os::unix::{fs::{symlink, DirBuilderExt, PermissionsExt}, process::ExitStatusExt},
     path::{Path, PathBuf}, process::{Command, Output, Stdio},
 };
@@ -204,6 +204,28 @@ fn concurrent_sessions_preserve_incomplete_evidence_and_direct_signals() {
     let after = read(&repo, &["replay"]);
     assert!(after.contains("Signal(15)") && !after.contains("completion unknown"));
     assert_eq!(after.matches(&id).count(), 2);
+}
+
+#[test]
+fn a_command_starts_and_ends_on_record_although_another_writer_takes_its_time() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (_tmp, repo) = dirty();
+    let run = |args: &[&str]| itl(&repo, &["run"]).args(args)
+        .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+    let mut first = run(&["--", "cat"]);
+    first.stdin.as_mut().unwrap().write_all(b"x").unwrap();
+    first.stdout.as_mut().unwrap().read_exact(&mut [0]).unwrap();
+    // The other writer needs longer than a view or a hook would wait. Meanwhile the first command ends,
+    // and the second one must not start without its record.
+    let history = fs::File::open(read(&repo, &["path"]).trim()).unwrap();
+    history.lock().unwrap();
+    drop(first.stdin.take());
+    let second = run(&["--events", "--", "true"]);
+    std::thread::sleep(std::time::Duration::from_millis(2300));
+    drop(history);
+    for command in [first, second] { good(command.wait_with_output().unwrap()); }
+    let shown = read(&repo, &["sessions"]);
+    assert_eq!(shown.matches("  Exit(0)").count(), 2, "{shown}");
 }
 
 #[test]
@@ -1642,7 +1664,20 @@ fn catalog_replays_picks_at_their_own_cutoffs_and_never_reuses_a_late_finish() {
     if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
     let (tmp, repo) = dirty();
     let json = |args: &[&str]| serde_json::from_str::<serde_json::Value>(&read(&repo, args)).unwrap();
-    read(&repo, &["init", "--history"]);
+    // Python can close its input before it gets the program. That is a setup failure
+    // even when it returns zero. Only a closed output reader is harmless.
+    script(&tmp.path().join("python3"), "exit \"$CODE\"");
+    let early = |code: &str| itl(&repo, &["init", "--history"]).env("CODE", code)
+        .env("PATH", format!("{}:/usr/bin:/bin", tmp.path().display())).output().unwrap();
+    assert_eq!(early("23").status.code(), Some(23));
+    let incomplete = early("0");
+    assert!(!incomplete.status.success(), "{incomplete:?}");
+    assert!(!repo.join(".itl/questions").exists());
+    let (reader, writer) = std::io::pipe().unwrap();
+    drop(reader);
+    let setup = itl(&repo, &["init", "--history"]).stdout(writer).output().unwrap();
+    assert!(setup.status.success() && setup.stderr.is_empty(), "{setup:?}");
+    assert!(repo.join(".itl/questions/outcomes.json").is_file());
     let questions = snapshot(&repo.join(".itl"));
     assert!(read(&repo, &["questions", "list"]).contains("global/picks"));
     assert!(!tmp.path().join("state").exists());

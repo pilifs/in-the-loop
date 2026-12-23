@@ -13,7 +13,7 @@ mod work;
 
 use itl_adapters::{git, Commit};
 use itl_standard::{Fact, Id, Oid, Record, Source};
-use std::{env, ffi::OsString, path::{Path, PathBuf}};
+use std::{env, ffi::OsString, io::Write, path::{Path, PathBuf}};
 use itl_local::{fresh, Store};
 
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
@@ -269,7 +269,7 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
         return catalog::run(args);
     }
     if args.first().is_some_and(|a| a == "python") {
-        use std::io::{ErrorKind, Write};
+        use std::io::ErrorKind;
         let (directory, name, bytes): (_, _, &[u8]) = match args {
             [_, dir] => (dir, "itl.py", include_bytes!("../../python/itl.py")),
             [_, flag, dir] if flag == "--events" => (dir, "itl_events.py", include_bytes!("../../python/itl_events.py")),
@@ -314,12 +314,12 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
     let words = args.iter().map(|s| s.to_str().ok_or("expected a UTF-8 command or identifier"))
         .collect::<std::result::Result<Vec<_>, _>>()?;
     match words.as_slice() {
-        ["version" | "--version" | "-V"] => println!("itl {} ({})", env!("CARGO_PKG_VERSION"), env!("ITL_SOURCE")),
+        ["version" | "--version" | "-V"] => writeln!(inference::stdout(), "itl {} ({})", env!("CARGO_PKG_VERSION"), env!("ITL_SOURCE"))?,
         #[cfg(feature = "swarm")]
         ["swarm", params @ ..] if params.len() <= 2 => {
             let agents = params.first().map(|s| s.parse()).transpose()?.unwrap_or(itl_swarm::DEFAULT_AGENTS);
             let parts = params.get(1).map(|s| s.parse()).transpose()?.unwrap_or(itl_swarm::DEFAULT_PARTITIONS.min(agents));
-            println!("local simulation  {}", itl_swarm::demo(agents, parts)?);
+            writeln!(inference::stdout(), "local simulation  {}", itl_swarm::demo(agents, parts)?)?;
         }
         ["replay" | "compare" | "path" | "snapshot", ..] => {
             let cwd = env::current_dir()?;
@@ -333,7 +333,7 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
                     let (store, history) = Store::read_with_history(root)?;
                     report::print(store, false, |s, suffix, out| report::replay(s, history, suffix, out))?;
                 }
-                ["path"] => println!("{}", Store::location(root)?.display()),
+                ["path"] => writeln!(inference::stdout(), "{}", Store::location(root)?.display())?,
                 ["snapshot", directory] | ["snapshot", directory, "--at", _] => {
                     let (path, head) = Store::snapshot(root, Path::new(directory), words.get(3).copied())?;
                     eprintln!("Full private history · keep this head separately · {}", head.sha256);
@@ -345,7 +345,7 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
         ["events", rest @ ..] => events::run(rest)?,
         ["work", rest @ ..] => work::run(rest)?,
         ["agents", rest @ ..] => agents::run(rest)?,
-        ["id"] => println!("{}", fresh()?),
+        ["id"] => writeln!(inference::stdout(), "{}", fresh()?)?,
         ["pick", rest @ ..] => return pick::run(rest),
         ["impact", rest @ ..] => impact::run(rest)?,
         ["inference", rest @ ..] => inference::run(rest)?,
@@ -373,7 +373,6 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
             let store = Store::read(&root)?;
             report::print(store, false, |store, _, out| {
                 let details = sessions::Details::display(store, out)?;
-                use std::io::Write;
                 for value in commits {
                     let oid = Oid::try_from(value.id)?;
                     let mut seen = std::collections::HashSet::new();
