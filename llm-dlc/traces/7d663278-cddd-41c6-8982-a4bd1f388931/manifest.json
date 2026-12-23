@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T21:50:29.434Z",
-  "ended": "2026-12-23T13:27:49.687Z",
-  "duration_seconds": 142640,
+  "ended": "2026-12-23T13:36:36.706Z",
+  "duration_seconds": 143167,
   "stats": {
-    "turns": 38,
-    "api_calls": 1513,
-    "tool_calls": 2499,
+    "turns": 39,
+    "api_calls": 1524,
+    "tool_calls": 2514,
     "tool_errors": 30,
     "compactions": 25,
     "peak_context_tokens": 566517,
     "usage": {
-      "input_tokens": 3106,
-      "output_tokens": 2867477,
-      "cache_read_input_tokens": 461605808,
-      "cache_creation_input_tokens": 11598198
+      "input_tokens": 3130,
+      "output_tokens": 2896209,
+      "cache_read_input_tokens": 464262433,
+      "cache_creation_input_tokens": 11653881
     }
   },
   "tools": {
-    "Bash": 2428,
+    "Bash": 2443,
     "Read": 26,
     "Write": 14,
     "ToolSearch": 7,
@@ -410,24 +410,24 @@
     {
       "index": 25,
       "started": "2026-12-23T12:37:42.765Z",
-      "ended": "2026-12-23T13:27:49.687Z",
-      "turns": 1,
-      "api_calls": 18,
+      "ended": "2026-12-23T13:36:36.706Z",
+      "turns": 2,
+      "api_calls": 29,
       "usage": {
-        "input_tokens": 36,
-        "output_tokens": 56787,
-        "cache_read_input_tokens": 2785889,
-        "cache_creation_input_tokens": 199835
+        "input_tokens": 60,
+        "output_tokens": 85519,
+        "cache_read_input_tokens": 5442514,
+        "cache_creation_input_tokens": 255518
       },
-      "peak_context_tokens": 221386
+      "peak_context_tokens": 277069
     }
   ],
   "log": {
-    "sha256": "bc1abcbe4b67a1c9aaf261fe4cb3ab95e77450c40f4638f40cc2d0442f270acb",
-    "bytes": 26938069,
-    "lines": 17396,
+    "sha256": "2b4cef2e5f9c35428152d89e09e87385f1a8900242ef0a3040ea93705893b90e",
+    "bytes": 27070412,
+    "lines": 17508,
     "gzip_bytes": null,
-    "cutId": "de58c7ffa5173f7914b9933ffb4371fdb051435126dc58c0317d8f238563afa6",
+    "cutId": "4b2057740f06044bc06a4286692a2e0076cd9f78f91ffaddb3257db325355081",
     "generation": 1,
     "stream": "7d663278-cddd-41c6-8982-a4bd1f388931"
   },
@@ -1042,6 +1042,14 @@
       "summary": "Let the temporary raw log tool name damage and go on after a failure",
       "body": "Two reviews of raw_logs_until_itl.py named cases that it got wrong. None of them has happened so far: all 14,923 saved parts were read back whole. A damaged part of a saved log counted as waiting for the upload, with exit 0. It is now named and the check fails. A part that somebody withdrew no longer counts as saved. An unreadable Antigravity database ends the run instead of hiding its logs. A Codex log whose first entry is cut off is saved instead of left out. One log that can't be saved no longer keeps the others from it.\n\nThis replaces the reviews' own versions, 9dfef1f57bc5 and 01e1d78710fc, which should not land. They leave out logs from a folder beside the checkout that is no registered workspace. in-the-loop-vf088-rewrite is such a folder and belongs to this project, so its logs would go missing without a word. Their check for a file rewritten at the same length is left out too: clients only add to these files, and none of the 2,939 saved so far was ever rewritten.\n\nVerified with the tool's one test, which takes 0.2 s and notices when any of 13 rules is undone. On the real logs the tool finds the same 2,805 files as before, under the same names and sessions, and a check takes 0.6 s.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "bc1abcbe4b67a1c9aaf261fe4cb3ab95e77450c40f4638f40cc2d0442f270acb"
+    },
+    {
+      "change_id": "ynoqoxmpkxvtrsupvkyylpnwqutxlmku",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Save Codex logs whose first entry says nothing",
+      "body": "main:9's review of raw_logs_until_itl.py had one more case. A first entry that can be read but is empty stopped the whole run, and one that names no folder left its log out without a word. Such a log is now saved like one whose first entry is cut off. A log that got shorter no longer shows a negative size.\n\nVerified with the tool's one test, which notices when any of 16 rules is undone. On the real logs the tool finds the same 2,807 files as the version on the line, under the same names and sessions. No real log has such a first entry so far.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "2b4cef2e5f9c35428152d89e09e87385f1a8900242ef0a3040ea93705893b90e"
     }
   ],
   "logs": {
@@ -1438,6 +1446,15 @@
       "lines": 17396,
       "gzip_bytes": null,
       "cutId": "de58c7ffa5173f7914b9933ffb4371fdb051435126dc58c0317d8f238563afa6",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "2b4cef2e5f9c35428152d89e09e87385f1a8900242ef0a3040ea93705893b90e": {
+      "url": null,
+      "bytes": 27070412,
+      "lines": 17508,
+      "gzip_bytes": null,
+      "cutId": "4b2057740f06044bc06a4286692a2e0076cd9f78f91ffaddb3257db325355081",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     }

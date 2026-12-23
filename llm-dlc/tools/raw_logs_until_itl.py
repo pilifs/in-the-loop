@@ -74,10 +74,10 @@ def raw_logs() -> dict[str, tuple]:
         try:
             with path.open("rb") as f:
                 meta = json.loads(f.readline())["payload"]
-        except (ValueError, KeyError):
-            meta = {"cwd": root}  # its first entry is cut off: better one log too many than one that nobody misses
-        if ours(meta.get("cwd")):  # a helper's first entry names its main session
-            session = str(meta.get("session_id"))
+            folder, session = meta["cwd"], str(meta.get("session_id"))  # a helper's first entry names its main session
+        except (ValueError, KeyError, TypeError):
+            folder, session = root, ""  # its first entry says nothing: better one log too many than one that nobody misses
+        if ours(folder):
             log(path, session if codex_rollout.SESSION_ID.fullmatch(session) else codex_rollout.session_id(path))
     for sid, parent, folders in rows(agy_transcript.agy_home() / "conversation_summaries.db",
                                      "SELECT conversation_id, parent_conversation_id, workspace_uris FROM conversation_summaries"):
@@ -108,7 +108,7 @@ def check() -> int:
         else:
             state = "withdrawn" if "withdrawn" in states else "waits for the upload" if states else "saved"
         count[state, kind] += 1
-        size[state, kind] += now.st_size if have == now.st_size else now.st_size - have
+        size[state, kind] += now.st_size - have if now.st_size > have else now.st_size  # one that got shorter is saved whole
     for (state, kind), n in sorted(count.items()):
         print(f"{state:25}{n:6} {'tool outputs' if kind == OUTPUT else 'logs':13}{size[state, kind] / 1e6:9.1f} MB")
     states = {state for state, _ in count}

@@ -21,7 +21,7 @@ class RawLogs(unittest.TestCase):
     def test_what_no_commit_saves_is_saved_once_and_only_this_projects(self):
         with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(out):
             home, root = Path(tmp), "/home/made-up/code/project"
-            main, helper, other, scratch, claude, cut, talk, child = (f"{n:08x}-0000-0000-0000-000000000000" for n in range(8))
+            main, helper, other, scratch, claude, talk, child, *vague = (f"{n:08x}-0000-0000-0000-000000000000" for n in range(10))
             projects, talks = home / ".claude/projects", home / "conversation_summaries.db"
 
             def write(path, *rows):
@@ -36,7 +36,8 @@ class RawLogs(unittest.TestCase):
 
             codex(main, root, "../no-session"), codex(other, root + "ile"), codex(scratch, "/tmp/made-up")
             grows = codex(helper, root + "-removed-workspace", main)
-            codex(cut, None).write_text('{"payload": ')  # its first entry says nothing: saved all the same
+            for sid, entry in zip(vague, ('{"payload": ', '{"payload": null}', '{"payload": {}}')):
+                codex(sid, None).write_text(entry)  # its first entry says nothing: saved all the same
             ours, second = projects / "-home-made-up-code-project", projects / "-home-made-up-code-project-b"
             write(ours / f"{claude}.jsonl", {"n": 1})
             agent = write(ours / claude / "subagents/agent-a.jsonl", {"n": 2})
@@ -68,16 +69,16 @@ class RawLogs(unittest.TestCase):
                 folder = f"claude/{ours.name}/{claude}"
                 self.assertEqual({tuple(r)[:4] for r in rows()}, {
                     ("session-transcript", "restricted", main, name(main)), ("session-transcript", "restricted", main, name(helper)),
-                    ("session-transcript", "restricted", cut, name(cut)),
+                    *(("session-transcript", "restricted", sid, name(sid)) for sid in vague),
                     *(("session-transcript", "restricted", talk, f"transcripts/agy/{sid}/.system_generated/logs/transcript_full.jsonl") for sid in (talk, child)),
                     ("session-transcript", "restricted", claude, f"transcripts/{folder}.jsonl"),
                     ("session-transcript", "restricted", claude, f"transcripts/{folder}/subagents/agent-a.jsonl"),
                     ("tool-output", "restricted", claude, f"tool-outputs/{folder}/tool-results/long.txt")})
-                self.assertEqual((raw.check(), raw.save(), len(rows())), (0, 0, 8))      # nothing lacks a copy, nothing is saved twice
+                self.assertEqual((raw.check(), raw.save(), len(rows())), (0, 0, 10))     # nothing lacks a copy, nothing is saved twice
                 with grows.open("a") as f:
                     f.write("more\n")
                 raw.save()
-                self.assertEqual((len(rows()), rows()[-1]["raw_bytes"]), (9, len("more\n")))  # only what it gained
+                self.assertEqual((len(rows()), rows()[-1]["raw_bytes"]), (11, len("more\n")))  # only what it gained
                 spot = home / raw.SPOT
                 self.assertEqual({p.relative_to(spot).as_posix() for p in spot.rglob("*") if p.is_file()}, {"README.md", f"{main}/{grows.name}"})
 
@@ -101,7 +102,7 @@ class RawLogs(unittest.TestCase):
                 for path in (grows, agent):
                     write(path, {"n": "a longer entry than the last one was, in both of these files"})
                 with mock.patch.object(artifacts.Archive, "capture_stream", fails_once):
-                    self.assertEqual((raw.save(), len(tried), len(rows())), (1, 2, 10))
+                    self.assertEqual((raw.save(), len(tried), len(rows())), (1, 2, 12))
 
                 # Antigravity's logs don't drop out in silence when its list of them can't be read.
                 talks.write_text("no database")
