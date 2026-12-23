@@ -46,6 +46,10 @@ its backtick-quoted `Decision SHA-256` in the last. Include each distinct PR onc
 A case that setup prepared with several tasks on the same pins is still registered once.
 Setup may add a case of its own on the exact pins of an indexed one, such as the same landed tests on another JVM.
 It stays test evidence in the setup record and is not registered. On any other pins it stops registration.
+If several briefs share one finished setup, each indexes its own cases, in setup order, and adds `--part`.
+The command registers those and names the setup's other cases, which it leaves alone. Without the option they stop registration,
+since a case missing from the index may have been forgotten. Leave the shared setup folder unchanged and ask for a further task in a
+[request of your own](../jobs/README.md#add-a-task-mid-proof).
 The command reopens the input lock, checks the parent and landing on the local first-parent chain
 and reproduces each executable routing decision from both pinned trees. A mismatched case, digest,
 workspace or owner stops registration. A missing object goes back to setup.

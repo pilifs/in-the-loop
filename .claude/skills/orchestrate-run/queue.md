@@ -148,6 +148,8 @@ watcher's place reads `brief_queue.py status` and carries on.
   `brief_queue.py resume` and then `next`, which starts what is due from develop as it is then. To pause after a
   later brief instead, set it `brief_queue.py set NAME holdAfter=yes`: the briefs before it run on, and the queue
   holds itself once that brief is done.
+  To land a brief's prepared setup without its domain run, as when other briefs use that setup, run
+  `brief_queue.py next --hold-before-domain` at the brief's turn. The queue holds itself where the domain run would start.
 - **"Finished" is your judgment, as `stop` is.** A setup run that stopped to wait on its jobs is not finished:
   `single_run.py jobs`, then `start`, as [`setup.md`](setup.md) says. The setup run is watched by that page's rules,
   and the domain run by [`SKILL.md`](SKILL.md).
