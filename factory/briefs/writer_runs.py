@@ -441,19 +441,20 @@ def _out_of_turn(data, entry, run, phase):
 
 def register(authority, services, run, args, *, extra=None, generation=None, dependency=None):
     """The command that starts the next leg of RUN, or the refusal."""
-    given = {k: getattr(args, k, None) for k in ("workspace", "leg_id", "start_revision", "session")}
+    record = run.read()
     data = queue_state.read(run.root)
-    looked = launch_look.look(authority, None, run, data, queue=json.loads(getattr(args, "queue_record", None) or "null"),
+    supplied = getattr(args, "queue_record", None)
+    queue = json.loads(supplied) if supplied else record.get("queue") or {}
+    given = {k: getattr(args, k, None) for k in ("workspace", "leg_id", "start_revision", "session")}
+    looked = launch_look.look(authority, None, run, data, record=record, queue=queue if supplied else None,
                               step="select", generation=generation, dependency=dependency, **given)
     with launch_look.kept(run, looked) as answer:
-        command = _register(authority, services, run, args, data, extra=extra, generation=generation, dependency=dependency)
+        command = _register(authority, services, run, args, record, data, queue, extra=extra, generation=generation, dependency=dependency)
         answer.update(command=command["id"], state=command["state"])
     return command
 
 
-def _register(authority, services, run, args, data, *, extra, generation, dependency):
-    record = run.read()
-    queue = json.loads(args.queue_record) if getattr(args, "queue_record", None) else record.get("queue") or {}
+def _register(authority, services, run, args, record, data, queue, *, extra, generation, dependency):
     if (record.get("queue") or {}).get("phase") == "final" and record.get("session") and queue != record["queue"]:
         raise WriterError("the final review must keep its original handover")
     entry = next((row for row in data.get("entries", []) if row.get("name") == queue.get("entry")), {})
@@ -725,8 +726,8 @@ def _register(authority, services, run, args, data, *, extra, generation, depend
         )
 
 
-def blocked(authority, ledger, run, command, data=None):
-    """Why this launch may not go on, or None. DATA is the queue, if the caller has read it."""
+def blocked(authority, ledger, run, command, *, seen=None):
+    """Why this launch may not go on. Share the queue only if the rule reached it."""
     payload = command["payload"]
     if authority.mode()["mode"] != "active" or ledger.selected(command["aggregate"])["command"] != command["id"]:
         return "run or writer generation superseded"
@@ -737,7 +738,9 @@ def blocked(authority, ledger, run, command, data=None):
         pin = ledger.command(selected["command"])["payload"]
         if (pin["parent"], str(pin["memberGeneration"])) != (payload["parent"], str(payload["memberGeneration"])):
             return "member generation or selected parent changed"
-    data = data or queue_state.read(run.root)
+    data = queue_state.read(run.root)
+    if seen is not None:
+        seen["queue"] = data
     entry = next((r for r in data.get("entries", []) if r["name"] == payload.get("entry")), None)
     if why := _out_of_turn(data, entry, run, payload.get("phase")):
         return why
@@ -808,19 +811,23 @@ def blocked(authority, ledger, run, command, data=None):
 def reserve(authority, run, command, folder=None):
     """The last check before the agent starts, and its place on the machine. Under the writer's lock."""
     with authority.lock(), authority.ledger() as ledger, ledger.transaction():
-        data = launch_look.queue_of(run)
-        looked = launch_look.look(authority, ledger, run, data, folder=folder, step="reserve", command=command["id"])
+        current = ledger.command(command["id"])
+        if current["state"] not in ("recorded", "preparing"):
+            looked = {"asked": {"step": "reserve", "command": command["id"]}, "state": current["state"]}
+            with launch_look.kept(run, looked) as answer:
+                answer["reserved"] = False
+            return False
+        seen = {}
+        reason = blocked(authority, ledger, run, current, seen=seen)
+        looked = launch_look.look(authority, ledger, run, seen.get("queue"), folder=folder, step="reserve", command=command["id"])
         with launch_look.kept(run, looked) as answer:
-            answer["reserved"] = _reserve(authority, ledger, run, command, folder, data, looked)
+            if reason:
+                raise WriterError(reason)
+            answer["reserved"] = _reserve(authority, ledger, run, command, folder, current, looked)
         return answer["reserved"]
 
 
-def _reserve(authority, ledger, run, command, folder, data, looked):
-    current = ledger.command(command["id"])
-    if current["state"] not in ("recorded", "preparing"):
-        return False
-    if reason := blocked(authority, ledger, run, current, data):
-        raise WriterError(reason)
+def _reserve(authority, ledger, run, command, folder, current, looked):
     if review := current["payload"].get("review"):
         if current["payload"]["phase"] == "final":
             _check_final_turn(ledger, current["payload"]["entry"],
@@ -1270,9 +1277,11 @@ def _drive(services, authority, command):
             answer = {"run": run.name, "state": "launch_unknown", "reservation": command["id"]}
             ledger.answer(command["id"], "launch_unknown", answer)
             return answer
-        data = launch_look.queue_of(run)
-        with launch_look.kept(run, launch_look.look(authority, ledger, run, data, step="drive", command=command["id"])) as answer:
-            if reason := blocked(authority, ledger, run, current, data):
+        seen = {}
+        reason = blocked(authority, ledger, run, current, seen=seen)
+        looked = launch_look.look(authority, ledger, run, seen.get("queue"), step="drive", command=command["id"])
+        with launch_look.kept(run, looked) as answer:
+            if reason:
                 raise WriterError(reason)
             answer["allowed"] = True
     path = authority.directory / "run-inputs" / command["payload"]["envelope"]
