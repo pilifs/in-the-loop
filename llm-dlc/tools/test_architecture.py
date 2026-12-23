@@ -455,11 +455,15 @@ class TheCheck(unittest.TestCase):
 
     def test_a_finding_opens_by_its_number_and_a_page_without_headings_opens_whole(self):
         self.put("verification/findings.md", "# Findings\n## Open\n### VF-138: a longer number\nNot this.\n"
-                 "### VF-13: the short one\nThis.\n#### Later\nOmitted\n")
+                 "### VF-13: the short one\nThis.\n#### Later\nOmitted\n"
+                 "## Decided and closed\n### VF-092: closed\nFound it.\n")
         for number in ("vf-13", "VF-13", "vf-13-the-short-one"):
             self.assertEqual(read_guide(self.root, "verification/findings.md#" + number),
                              "verification/findings.md:5\n### VF-13: the short one\nThis.\n"
                              "Subsections (open separately)\n   7  #later")
+        for number in ("vf-92", "VF-092", "vf-092-closed"):
+            self.assertEqual(read_guide(self.root, "verification/findings.md#" + number),
+                             "verification/findings.md:10\n### VF-092: closed\nFound it.")
         with self.assertRaisesRegex(ValueError, "no such Markdown heading"):
             read_guide(self.root, "verification/findings.md#vf-1")
         self.put("docs/short.md", "No headings.\n")

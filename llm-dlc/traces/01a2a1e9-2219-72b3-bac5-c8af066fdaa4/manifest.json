@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T07:59:06.723Z",
-  "ended": "2026-12-23T14:59:35.839Z",
-  "duration_seconds": 25229,
+  "ended": "2026-12-23T22:15:28.084Z",
+  "duration_seconds": 51381,
   "stats": {
-    "turns": 4,
-    "api_calls": 785,
-    "tool_calls": 1478,
-    "tool_errors": 19,
+    "turns": 5,
+    "api_calls": 833,
+    "tool_calls": 1576,
+    "tool_errors": 20,
     "compactions": 1,
     "peak_context_tokens": 549832,
     "usage": {
-      "input_tokens": 794153,
-      "output_tokens": 186141,
-      "cache_read_input_tokens": 218317788,
+      "input_tokens": 1097378,
+      "output_tokens": 200063,
+      "cache_read_input_tokens": 231561067,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 732,
-    "Bash": 627,
-    "apply_patch": 70,
+    "exec": 779,
+    "Bash": 675,
+    "apply_patch": 73,
     "sleep": 31,
     "wait": 18
   },
@@ -72,6 +72,9 @@
     "~/.cache/in-the-loop/tmp/itl-work-format-check.wsOVWrLI/engine/work/tests/rules.rs",
     "~/.cache/in-the-loop/tmp/itl-work-format-check.wsOVWrLI/src/facts.rs",
     "~/.cache/in-the-loop/tmp/itl-work-format-check.wsOVWrLI/src/view.rs",
+    "~/code/in-the-loop-ink-findings-review/factory/README.md",
+    "~/code/in-the-loop-ink-findings-review/factory/older/doc_links.py",
+    "~/code/in-the-loop-ink-findings-review/llm-dlc/tools/test_architecture.py",
     "~/code/in-the-loop-itl-work-format-review/engine/cli/src/work.rs",
     "~/code/in-the-loop-itl-work-format-review/engine/cli/src/work/kinds.rs",
     "~/code/in-the-loop-itl-work-format-review/engine/cli/tests/work.rs",
@@ -109,24 +112,24 @@
     {
       "index": 1,
       "started": "2026-12-23T12:16:04.528Z",
-      "ended": "2026-12-23T14:59:35.839Z",
-      "turns": 2,
-      "api_calls": 250,
+      "ended": "2026-12-23T22:15:28.084Z",
+      "turns": 3,
+      "api_calls": 298,
       "usage": {
-        "input_tokens": 249719,
-        "output_tokens": 57921,
-        "cache_read_input_tokens": 37543285,
+        "input_tokens": 552944,
+        "output_tokens": 71843,
+        "cache_read_input_tokens": 50786564,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 253154
+      "peak_context_tokens": 306426
     }
   ],
   "log": {
-    "sha256": "1f467674b9af0a8898981643affa4be6ff20b1247eecc020daeb5963821ad0ba",
-    "bytes": 7072110,
-    "lines": 6120,
+    "sha256": "b135d184b7512a141c1de4e5f218ae6a9ed63af6bfe73e6f49b2ffb8f44197df",
+    "bytes": 7535963,
+    "lines": 6503,
     "gzip_bytes": null,
-    "cutId": "be0897479fc913b405fb6d13a2b77657301fe8f5fc018d5080212b24b3401ed4",
+    "cutId": "48b0496b4af8aa332c312f5a46fc1eabfabfaeac7d54556b6b5aba33250e7b1f",
     "generation": 1,
     "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4"
   },
@@ -267,6 +270,14 @@
       "summary": "Require the exact shortcut to record the current agent",
       "body": "With ITL_HOOKS off, a positional array or an agent with a null ID could record the session of a parent process. Check the original by field before assigning that session. Preserve explicit actors and reject duplicate fields. Reproduced this on the earlier binary and checked simulated clients on the new binary. All 371 selected tests and 63 saved cases passed.",
       "log_sha256": "1f467674b9af0a8898981643affa4be6ff20b1247eecc020daeb5963821ad0ba"
+    },
+    {
+      "change_id": "ywkrwqvrrppouwrmpxwootlqzurkppyt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Open numbered findings with or without leading zeros",
+      "body": "The factory command passes VF-092 to the guide reader as vf-92. Match the whole numeric ID with optional leading zeros so the open list can lead to every finding. The regression failed first and then passed. Checked all 149 headings against the reordered register, 31 selected tests, 64 saved cases and 187 guides.",
+      "log_sha256": "b135d184b7512a141c1de4e5f218ae6a9ed63af6bfe73e6f49b2ffb8f44197df"
     }
   ],
   "logs": {
@@ -420,6 +431,15 @@
       "lines": 6120,
       "gzip_bytes": null,
       "cutId": "be0897479fc913b405fb6d13a2b77657301fe8f5fc018d5080212b24b3401ed4",
+      "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4",
+      "generation": 1
+    },
+    "b135d184b7512a141c1de4e5f218ae6a9ed63af6bfe73e6f49b2ffb8f44197df": {
+      "url": null,
+      "bytes": 7535963,
+      "lines": 6503,
+      "gzip_bytes": null,
+      "cutId": "48b0496b4af8aa332c312f5a46fc1eabfabfaeac7d54556b6b5aba33250e7b1f",
       "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4",
       "generation": 1
     }

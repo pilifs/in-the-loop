@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-23T22:30:45.352Z",
-  "duration_seconds": 52500,
+  "ended": "2026-12-23T22:31:09.438Z",
+  "duration_seconds": 52524,
   "stats": {
     "turns": 20,
-    "api_calls": 653,
-    "tool_calls": 944,
+    "api_calls": 654,
+    "tool_calls": 946,
     "tool_errors": 10,
     "compactions": 6,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 1358,
-      "output_tokens": 1397909,
-      "cache_read_input_tokens": 229658854,
-      "cache_creation_input_tokens": 3641014
+      "input_tokens": 1360,
+      "output_tokens": 1398811,
+      "cache_read_input_tokens": 230193231,
+      "cache_creation_input_tokens": 3642824
     }
   },
   "tools": {
-    "Bash": 898,
+    "Bash": 900,
     "Agent": 12,
     "SendMessage": 11,
     "Write": 10,
@@ -137,24 +137,24 @@
     {
       "index": 6,
       "started": "2026-12-23T18:43:20.837Z",
-      "ended": "2026-12-23T22:30:45.352Z",
+      "ended": "2026-12-23T22:31:09.438Z",
       "turns": 5,
-      "api_calls": 95,
+      "api_calls": 96,
       "usage": {
-        "input_tokens": 198,
-        "output_tokens": 134467,
-        "cache_read_input_tokens": 32988506,
-        "cache_creation_input_tokens": 510720
+        "input_tokens": 200,
+        "output_tokens": 135369,
+        "cache_read_input_tokens": 33522883,
+        "cache_creation_input_tokens": 512530
       },
-      "peak_context_tokens": 534379
+      "peak_context_tokens": 536189
     }
   ],
   "log": {
-    "sha256": "e56160dada827a8b5e78f57bbb918fb9c37dc031d2976e020eb72a04c4761875",
-    "bytes": 8635656,
-    "lines": 7376,
+    "sha256": "7d33e34bc767497713b0d05278ddef28b9cb87d9240bfcd15d9d0837d69005ba",
+    "bytes": 8643725,
+    "lines": 7386,
     "gzip_bytes": null,
-    "cutId": "0b0e1a1d81598b69095ce1a945f19910fe308e2347bd5a992dd967052d09fb60",
+    "cutId": "0936f0deeb702ccd468ec69cb51e6cf0522f2059a1d41a2926fe3bd5d66c839c",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -732,6 +732,14 @@
       "summary": "Let only a person promote, and say which logs a mask could not read",
       "body": "A promotion on the writer's path refused an agent, and let any other process pass that had no terminal, such as a timer or a service, even with --skip-tests. It now needs a person at a terminal, or a rehearsal.\n\nMasking a value looks for it in the stored logs and skipped every log that is not in this checkout without a word. It now says how many there are, how many of them are public, and how to fetch them.\n\nBoth were found while the findings were checked. No entry covered them. Each has a test that fails on the code before.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "e56160dada827a8b5e78f57bbb918fb9c37dc031d2976e020eb72a04c4761875"
+    },
+    {
+      "change_id": "rsyxnpltpnkotnuzompnzpswwtnrskxs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge INK-R's review of the findings list",
+      "body": "`factory finding show 92` opens VF-092 again: the command passes the bare number, and the register pads it. The other commit of the review, on the setup permit test, is left out, because the work on brief setup has the same fix.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "7d33e34bc767497713b0d05278ddef28b9cb87d9240bfcd15d9d0837d69005ba"
     }
   ],
   "logs": {
@@ -1119,6 +1127,15 @@
       "lines": 7376,
       "gzip_bytes": null,
       "cutId": "0b0e1a1d81598b69095ce1a945f19910fe308e2347bd5a992dd967052d09fb60",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "7d33e34bc767497713b0d05278ddef28b9cb87d9240bfcd15d9d0837d69005ba": {
+      "url": null,
+      "bytes": 8643725,
+      "lines": 7386,
+      "gzip_bytes": null,
+      "cutId": "0936f0deeb702ccd468ec69cb51e6cf0522f2059a1d41a2926fe3bd5d66c839c",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }
