@@ -42,11 +42,13 @@ def run(services: Services, args: list[str]) -> int:
         return services.decisions.show_finding(args[1])
     if (status := services.decisions.delegated_review(args)) is not None:
         return status
-    show = "--show-values" in head  # a real value belongs in a terminal that no agent reads (VF-077)
-    args = [a for i, a in enumerate(args) if a != "--show-values" or i >= len(head)]
-    ids = args[1:args.index("--reason")] if "--reason" in args else []
-    reason = " ".join(args[args.index("--reason") + 1:]).strip() if "--reason" in args else ""
-    if args[0] != "accept" or not ids or not reason:
+    # Split again after removing --checkpoint. A flag in the reason is
+    # literal text and cannot authorize printing a value (VF-077).
+    options, reason = services.decisions.split_reason(args)
+    show = "--show-values" in options
+    words = [a for a in options if a != "--show-values"]
+    ids = words[1:]
+    if words[:1] != ["accept"] or not ids or not reason:
         print("usage: sync.py review [show ID | accept ID... [--checkpoint REV] [--show-values] --reason TEXT | --checkpoint REV | "
               "withhold SESSION SHA256 --reason TEXT | mask ID... --reason TEXT | escalate ID... --reason TEXT | "
               "close ESCALATION --reason TEXT]", file=sys.stderr)
