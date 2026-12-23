@@ -12,32 +12,32 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-23T09:56:22.575Z",
-  "duration_seconds": 34441,
+  "ended": "2026-12-23T10:07:02.583Z",
+  "duration_seconds": 35081,
   "stats": {
     "turns": 15,
-    "api_calls": 603,
-    "tool_calls": 1240,
-    "tool_errors": 20,
-    "compactions": 10,
+    "api_calls": 633,
+    "tool_calls": 1285,
+    "tool_errors": 21,
+    "compactions": 11,
     "peak_context_tokens": 565625,
     "usage": {
-      "input_tokens": 1236,
-      "output_tokens": 1329514,
-      "cache_read_input_tokens": 204852379,
-      "cache_creation_input_tokens": 5296544
+      "input_tokens": 1296,
+      "output_tokens": 1377298,
+      "cache_read_input_tokens": 212464765,
+      "cache_creation_input_tokens": 5569948
     }
   },
   "tools": {
-    "Bash": 1182,
+    "Bash": 1226,
     "Read": 17,
     "Agent": 11,
     "Write": 9,
     "ToolSearch": 6,
     "AskUserQuestion": 4,
     "TaskStop": 4,
+    "ListAgents": 3,
     "SendMessage": 3,
-    "ListAgents": 2,
     "mcp__easel__chart": 2
   },
   "files_touched": [
@@ -191,24 +191,38 @@
     {
       "index": 10,
       "started": "2026-12-23T09:16:29.960Z",
-      "ended": "2026-12-23T09:56:22.575Z",
+      "ended": "2026-12-23T09:57:31.336Z",
       "turns": 0,
-      "api_calls": 68,
+      "api_calls": 72,
       "usage": {
-        "input_tokens": 138,
-        "output_tokens": 125882,
-        "cache_read_input_tokens": 25831831,
-        "cache_creation_input_tokens": 530456
+        "input_tokens": 146,
+        "output_tokens": 129403,
+        "cache_read_input_tokens": 28051049,
+        "cache_creation_input_tokens": 540695
       },
-      "peak_context_tokens": 552007
+      "peak_context_tokens": 562246
+    },
+    {
+      "index": 11,
+      "started": "2026-12-23T09:57:32.554Z",
+      "ended": "2026-12-23T10:07:02.583Z",
+      "turns": 0,
+      "api_calls": 26,
+      "usage": {
+        "input_tokens": 52,
+        "output_tokens": 44263,
+        "cache_read_input_tokens": 5393168,
+        "cache_creation_input_tokens": 263165
+      },
+      "peak_context_tokens": 284716
     }
   ],
   "log": {
-    "sha256": "5935412a4defe9b272679beacececc9fda578f234675f4ca32511026ab3c89dd",
-    "bytes": 12356172,
-    "lines": 8351,
+    "sha256": "f12ea7e655d64bb4d977ed8f488d5ec788dbb2082e01e61f86722cb2393dedbc",
+    "bytes": 12839517,
+    "lines": 8685,
     "gzip_bytes": null,
-    "cutId": "6e128b071a4b3d24d252f42776383b13710c8be8f23c1f59574a424810238654",
+    "cutId": "17ec03290d686a1ee1a2dd990bf9c0fd6d2a278defd1cb6ef693468f52a6ee50",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -757,6 +771,14 @@
       "summary": "Name the changes that removed the leftovers",
       "body": "The register of retired workflows, one results page and one finding now name the exact changes. A change note sums up the third part of the deletions.\n\nChecked with the register's own check, the guide links and the quick tests that the change reaches.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "5935412a4defe9b272679beacececc9fda578f234675f4ca32511026ab3c89dd"
+    },
+    {
+      "change_id": "mpryszxmqoyzkvptmzlokytzxmpnkxsm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Write a test's metrics file in today's form",
+      "body": "The tests of several workspaces built a session's metrics file with its per-call tables, the form that every real session left by 21 November. The check now reports that form as unknown, so the shared helper writes the file as a sync does.\n\nFound by the full slow run of the finished series, where 270 of 271 test files passed and this was the one that did not. Its complete file passes now, with those of the metrics and the trace tool.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f12ea7e655d64bb4d977ed8f488d5ec788dbb2082e01e61f86722cb2393dedbc"
     }
   ],
   "logs": {
@@ -1072,6 +1094,15 @@
       "lines": 8351,
       "gzip_bytes": null,
       "cutId": "6e128b071a4b3d24d252f42776383b13710c8be8f23c1f59574a424810238654",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "f12ea7e655d64bb4d977ed8f488d5ec788dbb2082e01e61f86722cb2393dedbc": {
+      "url": null,
+      "bytes": 12839517,
+      "lines": 8685,
+      "gzip_bytes": null,
+      "cutId": "17ec03290d686a1ee1a2dd990bf9c0fd6d2a278defd1cb6ef693468f52a6ee50",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     }
