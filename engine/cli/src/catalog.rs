@@ -8,7 +8,14 @@ const LAUNCHER: &str = r#"
 import sys
 if sys.version_info < (3, 11):
     sys.exit("itl questions needs Python 3.11 or newer")
-import hashlib, json, types
+import atexit, hashlib, json, os, types
+# Whoever reads this may have enough by now, like head. Python would take that for a failure as it ends.
+@atexit.register
+def finish():
+    try:
+        sys.stdout and sys.stdout.flush()
+    except BrokenPipeError:
+        os.dup2(os.open(os.devnull, os.O_WRONLY), 1)
 # Two lines say what follows them: the sources, then the code the build made of them.
 raw = sys.stdin.buffer.read()
 data = memoryview(raw)
@@ -80,7 +87,7 @@ pub(crate) fn run(args: &[OsString]) -> Result<i32> {
     let (mut child, written) = start(command.args(args), COMPILED)?;
     let status = child.wait()?;
     // An interpreter that is too old exits before it reads. Its message stands.
-    if status.success() { written?; }
+    if status.success() { written.map_err(|_| "python3 ended before it had read the questions program")?; }
     Ok(status.code().unwrap_or(2))
 }
 

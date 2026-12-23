@@ -520,7 +520,7 @@ fn latest<K: Eq + Hash>(store: &Store, key: impl Fn(Id, itl_standard::Client) ->
     let gaps: HashSet<_> = store.view().invocations().filter(|row| row.gap).map(|row| row.session).collect();
     let mut rows = HashMap::<K, Result<[Option<String>; 2]>>::new();
     let mut read = super::entries(store);
-    for (_, id, session, sha256) in packs(store).collect::<Vec<_>>().into_iter().rev() {
+    for (_, id, session, sha256) in packs(store).rev() {
         let agent = store.view().session(session).expect("the session of a pack");
         let Some(key) = key(session, agent.client) else { continue };
         let row = rows.entry(key).or_insert_with(|| Ok([None, None]));
@@ -562,7 +562,7 @@ pub(crate) fn heard(store: &Store) -> HashMap<&'static str, Result<Heard>> {
 }
 
 /// The events of a session name it as their cause. Those of a command name one launch.
-fn packs(store: &Store) -> impl Iterator<Item = (u64, Id, Id, [u8; 32])> + '_ {
+fn packs(store: &Store) -> impl DoubleEndedIterator<Item = (u64, Id, Id, [u8; 32])> + '_ {
     store.attachments(APPLICATION).filter(|(_, _, cause, _)| store.view().session(*cause).is_some())
 }
 

@@ -68,11 +68,7 @@ impl Capture {
         let at_ms = SystemTime::now().duration_since(UNIX_EPOCH)?.as_millis().try_into()?;
         let head = git::resolve(&root, "HEAD").ok();
         let declared = !options.dependencies.is_empty() || options.context_from.is_some() || options.request.is_some();
-        let (store, archive) = if !declared {
-            (Store::writer(&root)?, None)
-        } else {
-            Store::writer_with_history(&root)?
-        };
+        let (store, archive) = Store::patient_writer(&root)?;
         // The same exclusive writer checks the ID and appends the start.
         // Never replay a prior exit as the result of a newly supplied command.
         let invocation = options.once.map(Ok).unwrap_or_else(fresh)?;
@@ -196,7 +192,7 @@ impl Capture {
         }
         // A restored stream can repeat the start row with different input
         // declarations. Accept intervening appends only on our own prefix.
-        let (store, history) = Store::writer_with_history(&self.root)?;
+        let (store, history) = Store::patient_writer(&self.root)?;
         if store.path() != self.stream || !history.is_some_and(|h|
             h.groups().any(|(_, group)| group.head() == &self.started))
         {

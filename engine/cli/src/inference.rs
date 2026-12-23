@@ -307,8 +307,11 @@ impl<W: Write> Write for StdoutWriter<W> {
     }
 }
 
+/// Only a closed output reader is harmless. Errors on another pipe still count.
+pub(crate) fn stdout() -> impl Write { StdoutWriter::Open(io::stdout().lock()) }
+
 pub(crate) fn to_reader(report: impl FnOnce(&mut dyn Write) -> Result<()>) -> Result<()> {
-    let mut out = io::BufWriter::with_capacity(1 << 16, StdoutWriter::Open(io::stdout().lock()));
+    let mut out = io::BufWriter::with_capacity(1 << 16, stdout());
     report(&mut out)?;
     Ok(out.flush()?)
 }

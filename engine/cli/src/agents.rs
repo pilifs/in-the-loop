@@ -3,12 +3,12 @@
 mod approval;
 mod settings;
 
-use crate::{events::hooks::{self, Client, CLIENTS}, sessions::timestamp, Result};
+use crate::{events::hooks::{self, Client, CLIENTS}, inference::to_reader, sessions::timestamp, Result};
 use itl_local::{agents::{checkout, Switch}, Store};
 use serde::Deserialize;
 use settings::{line, Settings};
 use std::{
-    cell::{LazyCell, OnceCell}, cmp::Reverse, collections::{BTreeMap, HashMap, HashSet}, env, fs, os::unix::fs::MetadataExt,
+    cell::{LazyCell, OnceCell}, cmp::Reverse, collections::{BTreeMap, HashMap, HashSet}, env, fs, io::Write, os::unix::fs::MetadataExt,
     path::{Path, PathBuf}, process::{Command, Stdio},
 };
 
@@ -62,28 +62,32 @@ fn note(client: &Client) -> Option<&'static str> {
     }
 }
 
-fn row(client: &Client, lines: &[&str]) {
-    for (i, line) in lines.iter().enumerate() { println!("  {:<11}  {line}", if i == 0 { client.title } else { "" }); }
+fn row(out: &mut dyn Write, client: &Client, lines: &[&str]) -> Result<()> {
+    for (i, line) in lines.iter().enumerate() { writeln!(out, "  {:<11}  {line}", if i == 0 { client.title } else { "" })?; }
+    Ok(())
 }
 
-pub fn run(args: &[&str]) -> Result<()> {
-    if let ["--help" | "-h"] = args { println!("{HELP}"); return Ok(()); }
+/// The text comes once everything is done. A reader that stops early, such as head, cannot cut that short.
+pub fn run(args: &[&str]) -> Result<()> { to_reader(|out| act(args, out)) }
+
+fn act(args: &[&str], out: &mut dyn Write) -> Result<()> {
+    if let ["--help" | "-h"] = args { writeln!(out, "{HELP}")?; return Ok(()); }
     let (root, git) = checkout(&env::current_dir()?)?;
     let switch = Switch::of(&root, &git)?;
     match args {
-        [] if switch.is_on() => show(&root, &git, &BTreeMap::new()),
-        [] if found().is_empty() => { println!("Off in this repository. {NONE}."); Ok(()) }
+        [] if switch.is_on() => show(out, &root, &git, &BTreeMap::new()),
+        [] if found().is_empty() => { writeln!(out, "Off in this repository. {NONE}.")?; Ok(()) }
         [] => {
-            println!("Off in this repository. To record the agents that work here, ask the user first. Then run\n  \
-                      itl agents on\n");
-            println!("It adds itl's hook to the user's own settings of each agent on the PATH:");
+            writeln!(out, "Off in this repository. To record the agents that work here, ask the user first. Then run\n  \
+                      itl agents on\n")?;
+            writeln!(out, "It adds itl's hook to the user's own settings of each agent on the PATH:")?;
             for (client, _) in found() {
                 let path = Settings::of(client)?.path().display().to_string();
-                row(client, &[&*path].into_iter().chain(note(client)).collect::<Vec<_>>());
+                row(out, client, &[&*path].into_iter().chain(note(client)).collect::<Vec<_>>())?;
             }
-            println!("\nThey then call itl in every project, but itl keeps something only where this is on: here and in\n\
-                      this repository's other worktrees, for this user only.\n");
-            println!("{}", HELP.rsplit("\n\n").next().expect("the last part"));
+            writeln!(out, "\nThey then call itl in every project, but itl keeps something only where this is on: here and in\n\
+                      this repository's other worktrees, for this user only.\n")?;
+            writeln!(out, "{}", HELP.rsplit("\n\n").next().expect("the last part"))?;
             Ok(())
         }
         ["on"] => {
@@ -101,28 +105,28 @@ pub fn run(args: &[&str]) -> Result<()> {
             }
             // One that does not work holds up neither the others nor the switch.
             switch.turn_on()?;
-            for text in added { println!("{text}"); }
-            show(&root, &git, &problems)?;
-            println!("Start them as usual. An open session joins when it next does something, in Codex once you reopen it.");
+            for text in added { writeln!(out, "{text}")?; }
+            show(out, &root, &git, &problems)?;
+            writeln!(out, "Start them as usual. An open session joins when it next does something, in Codex once you reopen it.")?;
             Ok(())
         }
         ["off"] => {
             // What waits was reported while it was on.
             let waiting = hooks::write(&root);
             switch.turn_off()?;
-            println!("Off in this repository. What was recorded stays.");
-            if let Err(error) = waiting { println!("The last events could not be written ({error})."); }
+            writeln!(out, "Off in this repository. What was recorded stays.")?;
+            if let Err(error) = waiting { writeln!(out, "The last events could not be written ({error}).")?; }
             let others = switch.others()?;
             if !others.is_empty() {
-                println!("The hook stays in the agents' settings, because this is still on in");
-                for git in others { println!("  {}", if git.ends_with(".git") { git.parent().unwrap_or(&git) } else { &git }.display()); }
+                writeln!(out, "The hook stays in the agents' settings, because this is still on in")?;
+                for git in others { writeln!(out, "  {}", if git.ends_with(".git") { git.parent().unwrap_or(&git) } else { &git }.display())?; }
                 return Ok(());
             }
             let mut problems = Vec::new();
             for client in &CLIENTS {
                 let settings = Settings::of(client)?;
                 match settings.change(None) {
-                    Ok(true) => println!("Took itl's hook out of {}.", settings.path().display()),
+                    Ok(true) => writeln!(out, "Took itl's hook out of {}.", settings.path().display())?,
                     Ok(false) => {}
                     Err(error) => problems.push(error.to_string()),
                 }
@@ -132,7 +136,7 @@ pub fn run(args: &[&str]) -> Result<()> {
         ["session"] => {
             let caller = hooks::caller(&root)?;
             Store::may_write(&root)?;
-            println!("{}", caller.session);
+            writeln!(out, "{}", caller.session)?;
             Ok(())
         }
         _ => Err("expected itl agents [on | off | session]".into()),
@@ -193,13 +197,13 @@ impl<'a> Worktree<'a> {
 }
 
 /// What arrives from each agent. The problems are those of setting one up just now.
-fn show(root: &Path, git: &Path, problems: &BTreeMap<&str, String>) -> Result<()> {
-    println!("On in this repository and its other worktrees, for this user.");
-    if let Some(events) = hooks::unwritten(root)? { println!("  {events}"); }
+fn show(out: &mut dyn Write, root: &Path, git: &Path, problems: &BTreeMap<&str, String>) -> Result<()> {
+    writeln!(out, "On in this repository and its other worktrees, for this user.")?;
+    if let Some(events) = hooks::unwritten(root)? { writeln!(out, "  {events}")?; }
     let current = Worktree::new(root);
     let heard = LazyCell::new(|| current.read().map(hooks::heard));
     let found = found();
-    if found.is_empty() { println!("  {NONE}."); }
+    if found.is_empty() { writeln!(out, "  {NONE}.")?; }
     for (client, program) in found {
         let last = || vec![match heard.as_ref().and_then(|times| times.get(client.name).map(Result::as_ref).transpose()) {
             Ok(Some(heard)) => format!("last event in this worktree {heard}"),
@@ -215,7 +219,7 @@ fn show(root: &Path, git: &Path, problems: &BTreeMap<&str, String>) -> Result<()
                 _ => last(),
             },
         };
-        row(client, &lines.iter().map(String::as_str).collect::<Vec<_>>());
+        row(out, client, &lines.iter().map(String::as_str).collect::<Vec<_>>())?;
     }
     Ok(())
 }
