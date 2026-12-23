@@ -1,0 +1,989 @@
+--- /dev/null
++++ b/verification/projects/spring-projects/spring-boot/53003/e27cc0d10a1d2ae929429e8c0b690a74c4229078-aaae5bb09c4f38c0038c9390c1f51727cbd9ee04/runs/20261223-074150-boot-v03-v04-mongodb-v03-dfc1655d/execution.json
+@@ -0,0 +1,638 @@
++{
++  "schema": "project-execution/v1",
++  "url": "https://github.com/spring-projects/spring-boot/pull/53003",
++  "revisions": {
++    "parent": "e27cc0d10a1d2ae929429e8c0b690a74c4229078",
++    "fix": "aaae5bb09c4f38c0038c9390c1f51727cbd9ee04"
++  },
++  "job": "20261223-074150-boot-v03-v04-mongodb-v03-dfc1655d",
++  "planSha256": "7f46cc610b004bbfa0d4abdd12bf182853d63e7f6cd8cc29d5e3bac7897a5d5c",
++  "handoffSha256": "94d9a7ebadff8b5a6fa825b44e330ecb73e08cf8d85d7581ade76a825ac72a1b",
++  "rows": [
++    {
++      "claim": "V03.1",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "text String(28)=mongodb://db.example/orders?; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null"
++      }
++    },
++    {
++      "claim": "V03.2",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "text String(28)=mongodb://db.example/orders?; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null"
++      }
++    },
++    {
++      "claim": "V03.3",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "text String(42)=mongodb://db.example/orders?replicaSet=rs0; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set String(3)=rs0"
++      }
++    },
++    {
++      "claim": "V03.4",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "A: text String(42)=mongodb://db.example/orders?replicaSet=rs0; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set String(3)=rs0 | B after setReplicaSetName(null): text String(28)=mongodb://db.example/orders?; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null | A read again is unchanged: true | raw query of A String(14)=replicaSet=rs0, of B String(0)="
++      }
++    },
++    {
++      "claim": "V03.5",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "text String(52)=mongodb://user:@db.example/orders?&authSource=authdb; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null; credential of String(4)=user from String(6)=authdb; raw query String(18)=&authSource=authdb"
++      }
++    },
++    {
++      "claim": "V03.6",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "text String(66)=mongodb://user:@db.example/orders?replicaSet=rs0&authSource=authdb; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set String(3)=rs0; credential of String(4)=user from String(6)=authdb; raw query String(32)=replicaSet=rs0&authSource=authdb"
++      }
++    },
++    {
++      "claim": "V03.7",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "text String(28)=mongodb://db.example/orders?; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null"
++      }
++    },
++    {
++      "claim": "V03.8",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "without a replica set, against the text without a query: same text false, equal driver objects true, equal client settings true | with rs0, against the same: same text false, equal driver objects false, equal client settings false"
++      }
++    },
++    {
++      "claim": "V03.9",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "20 inputs; text as assembled from them 4, a question mark and nothing after it 12, an empty option before the first 4, anything else []; database, host and replica set parsed as given 20"
++      }
++    },
++    {
++      "claim": "V03.1",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "text String(27)=mongodb://db.example/orders; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null"
++      }
++    },
++    {
++      "claim": "V03.2",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "text String(27)=mongodb://db.example/orders; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null"
++      }
++    },
++    {
++      "claim": "V03.3",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "text String(42)=mongodb://db.example/orders?replicaSet=rs0; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set String(3)=rs0"
++      }
++    },
++    {
++      "claim": "V03.4",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "A: text String(42)=mongodb://db.example/orders?replicaSet=rs0; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set String(3)=rs0 | B after setReplicaSetName(null): text String(27)=mongodb://db.example/orders; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null | A read again is unchanged: true | raw query of A String(14)=replicaSet=rs0, of B null"
++      }
++    },
++    {
++      "claim": "V03.5",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "text String(51)=mongodb://user:@db.example/orders?authSource=authdb; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null; credential of String(4)=user from String(6)=authdb; raw query String(17)=authSource=authdb"
++      }
++    },
++    {
++      "claim": "V03.6",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "text String(66)=mongodb://user:@db.example/orders?replicaSet=rs0&authSource=authdb; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set String(3)=rs0; credential of String(4)=user from String(6)=authdb; raw query String(32)=replicaSet=rs0&authSource=authdb"
++      }
++    },
++    {
++      "claim": "V03.7",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "text String(28)=mongodb://db.example/orders?; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null"
++      }
++    },
++    {
++      "claim": "V03.8",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "without a replica set, against the text without a query: same text true, equal driver objects true, equal client settings true | with rs0, against the same: same text false, equal driver objects false, equal client settings false"
++      }
++    },
++    {
++      "claim": "V03.9",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "20 inputs; text as assembled from them 20, a question mark and nothing after it 0, an empty option before the first 0, anything else []; database, host and replica set parsed as given 20"
++      }
++    }
++  ],
++  "roleAdmission": {
++    "eligible": [
++      "V03.1",
++      "V03.2",
++      "V03.3",
++      "V03.4",
++      "V03.5",
++      "V03.6",
++      "V03.7",
++      "V03.8",
++      "V03.9"
++    ],
++    "blocked": {},
++    "prepared": {
++      "compile": {
++        "requested": {
++          "task": "landed-tests",
++          "match": "exact",
++          "version": "25.0.5+8-LTS",
++          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
++          "vendor": "Eclipse Adoptium"
++        },
++        "resolved": {
++          "version": "25.0.5+8-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
++        },
++        "receiptKey": "f3942e6c58a6a97c62a5dda724b260c91e9aae5c3c8fe9202b27a431fb2403ff",
++        "jobReceiptSha256": "14eda371c44a01ff447427d3965fb4f67cc9bde834b4070a96af57b846db26a8",
++        "revisions": {
++          "parent": "e27cc0d10a1d2ae929429e8c0b690a74c4229078",
++          "fix": "aaae5bb09c4f38c0038c9390c1f51727cbd9ee04"
++        }
++      },
++      "observation": {
++        "requested": {
++          "task": "landed-tests",
++          "match": "exact",
++          "version": "25.0.5+8-LTS",
++          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
++          "vendor": "Eclipse Adoptium"
++        },
++        "resolved": {
++          "version": "25.0.5+8-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
++        },
++        "receiptKey": "f3942e6c58a6a97c62a5dda724b260c91e9aae5c3c8fe9202b27a431fb2403ff",
++        "jobReceiptSha256": "14eda371c44a01ff447427d3965fb4f67cc9bde834b4070a96af57b846db26a8",
++        "revisions": {
++          "parent": "e27cc0d10a1d2ae929429e8c0b690a74c4229078",
++          "fix": "aaae5bb09c4f38c0038c9390c1f51727cbd9ee04"
++        }
++      }
++    },
++    "roleStops": {}
++  },
++  "classpathFrom": {
++    "runtime": {
++      "receipt": "f3942e6c58a6a97c62a5dda724b260c91e9aae5c3c8fe9202b27a431fb2403ff",
++      "module": "module/spring-boot-mongodb",
++      "exceptions": []
++    }
++  },
++  "retainedArtifacts": {
++    "reused": true,
++    "digest": "82a48acf82ab984c7fe6f40af0042661665a212dad5eb98db0ed1826523fe862"
++  },
++  "measurement": {
++    "schema": "project-measurement/v1",
++    "key": "79b359dbc40887e25fc7cdafe870ec672335a62e7c955e7dc43f5b2ab3142c50",
++    "fields": {
++      "plan": "9773002a6d44ef2cdcae69cea4c911f9059d81a829d7dfd9546f51aaff77c661",
++      "handoff": "01aee9a7524d58db4729bcbc8d97be511bd27b160b8990a5f5b94f978ae27c11",
++      "jdk": "01388e3c529b7c7315e1337653b56a338777a87bea8b420c83ddef0489d740b1",
++      "orderedClasspaths": "6510d2cf198c38ce9b0c268102b3574705ce42edddbbaebc7859c99fd0695061",
++      "caller": "63e2c1abed6188c2245e19edff5167d3599593b5e5a567cb561f2e8efdf8ea91",
++      "inputs": "1d179ce8e736c8006c9fd4123a727b6dd58df4fc65c4786b4a96defa90cc5279",
++      "runtime": "c3b9b92b97fe4bb6dfd79098b0c570b0b531b993ace750948cb3226bbe312f81",
++      "classOrigins": "55fee01d5ac041e5eab49f40f93f36bc4bd610cce699d12baf4fc95fa2121fb0",
++      "measurement": "db6bd1c0b685ccb583434092dc835bbcb1b4c5b113d2da48fa9ceb7a7f9cbd72"
++    },
++    "records": {
++      "observations.json": "b11bd5d368b1cbd6dec2edfefc9475d4208449708b9fdee08f6d82234e122477",
++      "runtime.json": "80ae5fbb86dd48a75a61b1df884277abc906ab9d357da8e5b0eafda99e674b8e"
++    }
++  },
++  "classpath": {
++    "runtime": {
++      "fix": [
++        {
++          "file": "fix/spring-boot-mongodb-4.0.11-SNAPSHOT.jar",
++          "sha256": "a6819f2cd8ab5cead055362084c19f1496557c4c9330d5017bcad8915a17af65"
++        },
++        {
++          "file": "fix/spring-boot-docker-compose-4.0.11-SNAPSHOT.jar",
++          "sha256": "054812b7f6de9e2e8f6ee4e89dc417924cbb500dca159fe71b398e7fbfbcbc75"
++        },
++        {
++          "file": "fix/spring-boot-testcontainers-4.0.11-SNAPSHOT.jar",
++          "sha256": "9e7d4d7132ae301932433b05c0e51306c260028292b90baa1bb23eb9d21685a5"
++        },
++        {
++          "file": "fix/spring-boot-autoconfigure-4.0.11-SNAPSHOT.jar",
++          "sha256": "f022235e110a9ee52a9482e25f6a1ebcf7c44247c70f339c484dc310e642a03b"
++        },
++        {
++          "file": "fix/spring-boot-health-4.0.11-SNAPSHOT.jar",
++          "sha256": "57d2cad41c36461582ac116245b0128d77e0e72e1461635fc4f3f916dbf932be"
++        },
++        {
++          "file": "fix/spring-boot-micrometer-metrics-4.0.11-SNAPSHOT.jar",
++          "sha256": "5bace361db0a9f4a2eaa69545bf2992ff241182fb0f507ae66c138d686e38f12"
++        },
++        {
++          "file": "fix/spring-boot-reactor-4.0.11-SNAPSHOT.jar",
++          "sha256": "38a15117e28da0e1827f342faab135d9f1418e823cb488e9de16164141cde3e9"
++        },
++        {
++          "file": "fix/spring-boot-micrometer-observation-4.0.11-SNAPSHOT.jar",
++          "sha256": "2246b4f5235a17e36d599ed0f3b0c00b26fb9071746a28eb216578bbf2f0b40f"
++        },
++        {
++          "file": "fix/spring-boot-4.0.11-SNAPSHOT.jar",
++          "sha256": "b5822118fc2741910a1a385a1ec3afb8312c848dc8fb8390fa5264782f71b5fb"
++        },
++        {
++          "file": "dependencies/netty-transport-4.2.21.Final.jar",
++          "sha256": "3bfe0b8feba613aba673b97a865073d57b07fd15aef1380800180ea02cf41ce4"
++        },
++        {
++          "file": "dependencies/mongodb-driver-reactivestreams-5.6.5.jar",
++          "sha256": "68613c84fdbbb8276e5d9b6bf7fe44e0b3592e7a75fd127124b61265f04d9331"
++        },
++        {
++          "file": "dependencies/mongodb-driver-sync-5.6.5.jar",
++          "sha256": "0081f88d2d1b293719e1fa65608e69e117380e17b346b304f835509f8a20c12e"
++        },
++        {
++          "file": "dependencies/testcontainers-mongodb-2.0.5.jar",
++          "sha256": "f47872c03f72b3e70fd277b31f6ce4535ff2ee04c62bdc9cb4ffeb61153a8552"
++        },
++        {
++          "file": "dependencies/spring-context-7.0.11.jar",
++          "sha256": "23a1e8889b4e17acdac8b56011abe6bb760e5450fe6e2e6954cbeca7d1a2a09d"
++        },
++        {
++          "file": "dependencies/spring-aop-7.0.11.jar",
++          "sha256": "28d59e3ae4a1ee80732afec263e5d8f491e7afd3e4a99afeadba01ff912dc211"
++        },
++        {
++          "file": "dependencies/spring-beans-7.0.11.jar",
++          "sha256": "3e9e2d03bae9f4b728e776ce08e5a17dcdf88cf6b1dcd0ce2a9ecd98f36bac68"
++        },
++        {
++          "file": "dependencies/spring-expression-7.0.11.jar",
++          "sha256": "a01dcd8612b8312bcc11eddfa55c0ef8f099b3e85604797d426cfd1d226eb9bc"
++        },
++        {
++          "file": "dependencies/spring-core-7.0.11.jar",
++          "sha256": "0a062b6d1a31b75edb016f79ddb0c70387aa3b5331de0a3b768a70ed3e3aaf26"
++        },
++        {
++          "file": "dependencies/testcontainers-2.0.5.jar",
++          "sha256": "0466f481343d5f350a91274cd7bf984308cbaf90d706247fd1cf4b1a8010c2e1"
++        },
++        {
++          "file": "dependencies/commons-compress-1.27.1.jar",
++          "sha256": "293d80f54b536b74095dcd7ea3cf0a29bbfc3402519281332495f4420d370d16"
++        },
++        {
++          "file": "dependencies/jackson-core-3.1.9.jar",
++          "sha256": "dc6e0d853415795ada57874748af9bbe48ac20d402f8d327368569fa1732ddb6"
++        },
++        {
++          "file": "dependencies/jackson-databind-3.1.9.jar",
++          "sha256": "925583a256e5be730f9b58b86c76f63ab25f26e1a43ff52544de60418653a229"
++        },
++        {
++          "file": "dependencies/micrometer-core-1.16.9.jar",
++          "sha256": "dd7d53584c4621750abda338f6b1fa09c8d0787724bb8cb414f9647d98991fd2"
++        },
++        {
++          "file": "dependencies/reactor-core-3.8.9.jar",
++          "sha256": "e5b376048e4458a19bac9d67e976ef235370100aa008a01b93d7a957e71af0f9"
++        },
++        {
++          "file": "dependencies/commons-codec-1.19.0.jar",
++          "sha256": "5c3881e4f556855e9c532927ee0c9dfde94cc66760d5805c031a59887070af5f"
++        },
++        {
++          "file": "dependencies/commons-lang3-3.19.0.jar",
++          "sha256": "32733ab4bc90b45b63eb72677d886961003fd4ed113e07b1028f9877cb2ac735"
++        },
++        {
++          "file": "dependencies/commons-logging-1.3.6.jar",
++          "sha256": "f8ead8943401081dea0aa824b5b1ba40a0e4ed297a572a0f02258150a0b62357"
++        },
++        {
++          "file": "dependencies/micrometer-observation-1.16.9.jar",
++          "sha256": "68f23f0b3f0b1504dbe0f38e0b0a9490a482c529898ba7b9a0af571d4ef77982"
++        },
++        {
++          "file": "dependencies/micrometer-commons-1.16.9.jar",
++          "sha256": "3ea89e8df962ff2d87dd831558df6fc58fb084c8ef9e1230928033772eb623c5"
++        },
++        {
++          "file": "dependencies/jspecify-1.0.1.jar",
++          "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66"
++        },
++        {
++          "file": "dependencies/reactive-streams-1.0.4.jar",
++          "sha256": "f75ca597789b3dac58f61857b9ac2e1034a68fa672db35055a8fb4509e325f28"
++        },
++        {
++          "file": "dependencies/docker-java-api-3.7.1.jar",
++          "sha256": "dad153d484b1f4ef009e2fdbad27e07aeb3191122da52b8985507ac504300081"
++        },
++        {
++          "file": "dependencies/docker-java-transport-zerodep-3.7.1.jar",
++          "sha256": "b89bdb1754160323597f9ea32a7fe7a4a3aa8f5b3b43b88e8d71fff3b267ab21"
++        },
++        {
++          "file": "dependencies/slf4j-api-2.0.20.jar",
++          "sha256": "7e1446499b359675d8aabe6af2de86b85e72ae8a2a932c0b40d0e5ba57097439"
++        },
++        {
++          "file": "dependencies/jackson-annotations-2.21.jar",
++          "sha256": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b"
++        },
++        {
++          "file": "dependencies/mongodb-driver-core-5.6.5.jar",
++          "sha256": "125489cc9cef8b510c3ebd46f1c5bfc75d864630eff9ffb40a239ed7732633fc"
++        },
++        {
++          "file": "dependencies/bson-record-codec-5.6.5.jar",
++          "sha256": "ce82f524f8395481f596aa9579939f051c78b5c48204c48d69c05a9da7e79478"
++        },
++        {
++          "file": "dependencies/bson-5.6.5.jar",
++          "sha256": "3608e3573b4d6bb2ab5af65e1494f98600b117c93e2e17d2466aa513d4cb7743"
++        },
++        {
++          "file": "dependencies/netty-buffer-4.2.21.Final.jar",
++          "sha256": "4b3420b8a0e3928838895749af250fac3454b61ec48a95434345f815e7205b09"
++        },
++        {
++          "file": "dependencies/netty-resolver-4.2.21.Final.jar",
++          "sha256": "3ba53c71a41248f10cd49e27d3d969903f327353c8bf218e378ca902b89c6abd"
++        },
++        {
++          "file": "dependencies/netty-common-4.2.21.Final.jar",
++          "sha256": "7c501587b9496b79cc65822a4cf53b07b5067ebac9533b8484524b94ab182c74"
++        },
++        {
++          "file": "dependencies/HdrHistogram-2.2.2.jar",
++          "sha256": "22d1d4316c4ec13a68b559e98c8256d69071593731da96136640f864fa14fad8"
++        },
++        {
++          "file": "dependencies/LatencyUtils-2.0.3.jar",
++          "sha256": "a32a9ffa06b2f4e01c5360f8f9df7bc5d9454a5d373cd8f361347fa5a57165ec"
++        },
++        {
++          "file": "dependencies/duct-tape-1.0.8.jar",
++          "sha256": "31cef12ddec979d1f86d7cf708c41a17da523d05c685fd6642e9d0b2addb7240"
++        },
++        {
++          "file": "dependencies/annotations-17.0.0.jar",
++          "sha256": "195fb0da046d55bb042e91543484cf1da68b02bb7afbfe031f229e45ac84b3f2"
++        },
++        {
++          "file": "dependencies/docker-java-transport-3.7.1.jar",
++          "sha256": "d15eec8034bf0f92c2a48ca9172691804048115c96dc853272f9486fa2695c3c"
++        },
++        {
++          "file": "dependencies/jna-5.18.1.jar",
++          "sha256": "260c4b1e22b1db9e110ee441c4f13ce115f841fa48c41d78750986214b395557"
++        },
++        {
++          "file": "dependencies/commons-io-2.16.1.jar",
++          "sha256": "f41f7baacd716896447ace9758621f62c1c6b0a91d89acee488da26fc477c84f"
++        }
++      ],
++      "parent": [
++        {
++          "file": "parent/spring-boot-mongodb-4.0.11-SNAPSHOT.jar",
++          "sha256": "cd66998f5b6c1c397316b7112aeb5c9e12a2e029d8777a9398eae9f4e53edb33"
++        },
++        {
++          "file": "parent/spring-boot-docker-compose-4.0.11-SNAPSHOT.jar",
++          "sha256": "054812b7f6de9e2e8f6ee4e89dc417924cbb500dca159fe71b398e7fbfbcbc75"
++        },
++        {
++          "file": "parent/spring-boot-testcontainers-4.0.11-SNAPSHOT.jar",
++          "sha256": "9e7d4d7132ae301932433b05c0e51306c260028292b90baa1bb23eb9d21685a5"
++        },
++        {
++          "file": "parent/spring-boot-autoconfigure-4.0.11-SNAPSHOT.jar",
++          "sha256": "f022235e110a9ee52a9482e25f6a1ebcf7c44247c70f339c484dc310e642a03b"
++        },
++        {
++          "file": "parent/spring-boot-health-4.0.11-SNAPSHOT.jar",
++          "sha256": "57d2cad41c36461582ac116245b0128d77e0e72e1461635fc4f3f916dbf932be"
++        },
++        {
++          "file": "parent/spring-boot-micrometer-metrics-4.0.11-SNAPSHOT.jar",
++          "sha256": "5bace361db0a9f4a2eaa69545bf2992ff241182fb0f507ae66c138d686e38f12"
++        },
++        {
++          "file": "parent/spring-boot-reactor-4.0.11-SNAPSHOT.jar",
++          "sha256": "38a15117e28da0e1827f342faab135d9f1418e823cb488e9de16164141cde3e9"
++        },
++        {
++          "file": "parent/spring-boot-micrometer-observation-4.0.11-SNAPSHOT.jar",
++          "sha256": "2246b4f5235a17e36d599ed0f3b0c00b26fb9071746a28eb216578bbf2f0b40f"
++        },
++        {
++          "file": "parent/spring-boot-4.0.11-SNAPSHOT.jar",
++          "sha256": "b5822118fc2741910a1a385a1ec3afb8312c848dc8fb8390fa5264782f71b5fb"
++        },
++        {
++          "file": "dependencies/netty-transport-4.2.21.Final.jar",
++          "sha256": "3bfe0b8feba613aba673b97a865073d57b07fd15aef1380800180ea02cf41ce4"
++        },
++        {
++          "file": "dependencies/mongodb-driver-reactivestreams-5.6.5.jar",
++          "sha256": "68613c84fdbbb8276e5d9b6bf7fe44e0b3592e7a75fd127124b61265f04d9331"
++        },
++        {
++          "file": "dependencies/mongodb-driver-sync-5.6.5.jar",
++          "sha256": "0081f88d2d1b293719e1fa65608e69e117380e17b346b304f835509f8a20c12e"
++        },
++        {
++          "file": "dependencies/testcontainers-mongodb-2.0.5.jar",
++          "sha256": "f47872c03f72b3e70fd277b31f6ce4535ff2ee04c62bdc9cb4ffeb61153a8552"
++        },
++        {
++          "file": "dependencies/spring-context-7.0.11.jar",
++          "sha256": "23a1e8889b4e17acdac8b56011abe6bb760e5450fe6e2e6954cbeca7d1a2a09d"
++        },
++        {
++          "file": "dependencies/spring-aop-7.0.11.jar",
++          "sha256": "28d59e3ae4a1ee80732afec263e5d8f491e7afd3e4a99afeadba01ff912dc211"
++        },
++        {
++          "file": "dependencies/spring-beans-7.0.11.jar",
++          "sha256": "3e9e2d03bae9f4b728e776ce08e5a17dcdf88cf6b1dcd0ce2a9ecd98f36bac68"
++        },
++        {
++          "file": "dependencies/spring-expression-7.0.11.jar",
++          "sha256": "a01dcd8612b8312bcc11eddfa55c0ef8f099b3e85604797d426cfd1d226eb9bc"
++        },
++        {
++          "file": "dependencies/spring-core-7.0.11.jar",
++          "sha256": "0a062b6d1a31b75edb016f79ddb0c70387aa3b5331de0a3b768a70ed3e3aaf26"
++        },
++        {
++          "file": "dependencies/testcontainers-2.0.5.jar",
++          "sha256": "0466f481343d5f350a91274cd7bf984308cbaf90d706247fd1cf4b1a8010c2e1"
++        },
++        {
++          "file": "dependencies/commons-compress-1.27.1.jar",
++          "sha256": "293d80f54b536b74095dcd7ea3cf0a29bbfc3402519281332495f4420d370d16"
++        },
++        {
++          "file": "dependencies/jackson-core-3.1.9.jar",
++          "sha256": "dc6e0d853415795ada57874748af9bbe48ac20d402f8d327368569fa1732ddb6"
++        },
++        {
++          "file": "dependencies/jackson-databind-3.1.9.jar",
++          "sha256": "925583a256e5be730f9b58b86c76f63ab25f26e1a43ff52544de60418653a229"
++        },
++        {
++          "file": "dependencies/micrometer-core-1.16.9.jar",
++          "sha256": "dd7d53584c4621750abda338f6b1fa09c8d0787724bb8cb414f9647d98991fd2"
++        },
++        {
++          "file": "dependencies/reactor-core-3.8.9.jar",
++          "sha256": "e5b376048e4458a19bac9d67e976ef235370100aa008a01b93d7a957e71af0f9"
++        },
++        {
++          "file": "dependencies/commons-codec-1.19.0.jar",
++          "sha256": "5c3881e4f556855e9c532927ee0c9dfde94cc66760d5805c031a59887070af5f"
++        },
++        {
++          "file": "dependencies/commons-lang3-3.19.0.jar",
++          "sha256": "32733ab4bc90b45b63eb72677d886961003fd4ed113e07b1028f9877cb2ac735"
++        },
++        {
++          "file": "dependencies/commons-logging-1.3.6.jar",
++          "sha256": "f8ead8943401081dea0aa824b5b1ba40a0e4ed297a572a0f02258150a0b62357"
++        },
++        {
++          "file": "dependencies/micrometer-observation-1.16.9.jar",
++          "sha256": "68f23f0b3f0b1504dbe0f38e0b0a9490a482c529898ba7b9a0af571d4ef77982"
++        },
++        {
++          "file": "dependencies/micrometer-commons-1.16.9.jar",
++          "sha256": "3ea89e8df962ff2d87dd831558df6fc58fb084c8ef9e1230928033772eb623c5"
++        },
++        {
++          "file": "dependencies/jspecify-1.0.1.jar",
++          "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66"
++        },
++        {
++          "file": "dependencies/reactive-streams-1.0.4.jar",
++          "sha256": "f75ca597789b3dac58f61857b9ac2e1034a68fa672db35055a8fb4509e325f28"
++        },
++        {
++          "file": "dependencies/docker-java-api-3.7.1.jar",
++          "sha256": "dad153d484b1f4ef009e2fdbad27e07aeb3191122da52b8985507ac504300081"
++        },
++        {
++          "file": "dependencies/docker-java-transport-zerodep-3.7.1.jar",
++          "sha256": "b89bdb1754160323597f9ea32a7fe7a4a3aa8f5b3b43b88e8d71fff3b267ab21"
++        },
++        {
++          "file": "dependencies/slf4j-api-2.0.20.jar",
++          "sha256": "7e1446499b359675d8aabe6af2de86b85e72ae8a2a932c0b40d0e5ba57097439"
++        },
++        {
++          "file": "dependencies/jackson-annotations-2.21.jar",
++          "sha256": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b"
++        },
++        {
++          "file": "dependencies/mongodb-driver-core-5.6.5.jar",
++          "sha256": "125489cc9cef8b510c3ebd46f1c5bfc75d864630eff9ffb40a239ed7732633fc"
++        },
++        {
++          "file": "dependencies/bson-record-codec-5.6.5.jar",
++          "sha256": "ce82f524f8395481f596aa9579939f051c78b5c48204c48d69c05a9da7e79478"
++        },
++        {
++          "file": "dependencies/bson-5.6.5.jar",
++          "sha256": "3608e3573b4d6bb2ab5af65e1494f98600b117c93e2e17d2466aa513d4cb7743"
++        },
++        {
++          "file": "dependencies/netty-buffer-4.2.21.Final.jar",
++          "sha256": "4b3420b8a0e3928838895749af250fac3454b61ec48a95434345f815e7205b09"
++        },
++        {
++          "file": "dependencies/netty-resolver-4.2.21.Final.jar",
++          "sha256": "3ba53c71a41248f10cd49e27d3d969903f327353c8bf218e378ca902b89c6abd"
++        },
++        {
++          "file": "dependencies/netty-common-4.2.21.Final.jar",
++          "sha256": "7c501587b9496b79cc65822a4cf53b07b5067ebac9533b8484524b94ab182c74"
++        },
++        {
++          "file": "dependencies/HdrHistogram-2.2.2.jar",
++          "sha256": "22d1d4316c4ec13a68b559e98c8256d69071593731da96136640f864fa14fad8"
++        },
++        {
++          "file": "dependencies/LatencyUtils-2.0.3.jar",
++          "sha256": "a32a9ffa06b2f4e01c5360f8f9df7bc5d9454a5d373cd8f361347fa5a57165ec"
++        },
++        {
++          "file": "dependencies/duct-tape-1.0.8.jar",
++          "sha256": "31cef12ddec979d1f86d7cf708c41a17da523d05c685fd6642e9d0b2addb7240"
++        },
++        {
++          "file": "dependencies/annotations-17.0.0.jar",
++          "sha256": "195fb0da046d55bb042e91543484cf1da68b02bb7afbfe031f229e45ac84b3f2"
++        },
++        {
++          "file": "dependencies/docker-java-transport-3.7.1.jar",
++          "sha256": "d15eec8034bf0f92c2a48ca9172691804048115c96dc853272f9486fa2695c3c"
++        },
++        {
++          "file": "dependencies/jna-5.18.1.jar",
++          "sha256": "260c4b1e22b1db9e110ee441c4f13ce115f841fa48c41d78750986214b395557"
++        },
++        {
++          "file": "dependencies/commons-io-2.16.1.jar",
++          "sha256": "f41f7baacd716896447ace9758621f62c1c6b0a91d89acee488da26fc477c84f"
++        }
++      ]
++    }
++  },
++  "observations": "observations.json",
++  "jdk": "25.0.5"
++}
+--- /dev/null
++++ b/verification/projects/spring-projects/spring-boot/53003/e27cc0d10a1d2ae929429e8c0b690a74c4229078-aaae5bb09c4f38c0038c9390c1f51727cbd9ee04/runs/20261223-074150-boot-v03-v04-mongodb-v03-dfc1655d/observations.json
+@@ -0,0 +1,165 @@
++{
++  "schema": "public-observations/v1",
++  "comparisonSha256": "51cc55e34df853a9b4190713934c4a637864c956502bcfaae76bcd72fab5a894",
++  "runtimeSha256": "80ae5fbb86dd48a75a61b1df884277abc906ab9d357da8e5b0eafda99e674b8e",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "inputs": {
++    "caller/PublicCaller.java": "abce419cebb664917e087071472e316178d8cbc3e37d6ac7a06e1977394799b8",
++    "caller/Recorder.java": "b68e670b1c1563240fccf7fde9e5402230259c2cc694ba4f34523ef4fb4b50da"
++  },
++  "deployments": {
++    "runtime": {
++      "callerClasses": {
++        "PublicCaller.class": "d4c9184f7f75dfeb120a2fcca1c3db2deb55c0835f7459803599a7c3796cb6e2",
++        "Recorder.class": "6490dc4381095863ea7154e2a7b4181e9ba284dee1818c1eeccb26cf1b02f469",
++        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
++      },
++      "observations": [
++        {
++          "side": "parent",
++          "id": "V03.1",
++          "outcome": {
++            "return": "text String(28)=mongodb://db.example/orders?; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "V03.2",
++          "outcome": {
++            "return": "text String(28)=mongodb://db.example/orders?; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "V03.3",
++          "outcome": {
++            "return": "text String(42)=mongodb://db.example/orders?replicaSet=rs0; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set String(3)=rs0"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "V03.4",
++          "outcome": {
++            "return": "A: text String(42)=mongodb://db.example/orders?replicaSet=rs0; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set String(3)=rs0 | B after setReplicaSetName(null): text String(28)=mongodb://db.example/orders?; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null | A read again is unchanged: true | raw query of A String(14)=replicaSet=rs0, of B String(0)="
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "V03.5",
++          "outcome": {
++            "return": "text String(52)=mongodb://user:@db.example/orders?&authSource=authdb; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null; credential of String(4)=user from String(6)=authdb; raw query String(18)=&authSource=authdb"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "V03.6",
++          "outcome": {
++            "return": "text String(66)=mongodb://user:@db.example/orders?replicaSet=rs0&authSource=authdb; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set String(3)=rs0; credential of String(4)=user from String(6)=authdb; raw query String(32)=replicaSet=rs0&authSource=authdb"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "V03.7",
++          "outcome": {
++            "return": "text String(28)=mongodb://db.example/orders?; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "V03.8",
++          "outcome": {
++            "return": "without a replica set, against the text without a query: same text false, equal driver objects true, equal client settings true | with rs0, against the same: same text false, equal driver objects false, equal client settings false"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "V03.9",
++          "outcome": {
++            "return": "20 inputs; text as assembled from them 4, a question mark and nothing after it 12, an empty option before the first 4, anything else []; database, host and replica set parsed as given 20"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "V03.1",
++          "outcome": {
++            "return": "text String(27)=mongodb://db.example/orders; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "V03.2",
++          "outcome": {
++            "return": "text String(27)=mongodb://db.example/orders; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "V03.3",
++          "outcome": {
++            "return": "text String(42)=mongodb://db.example/orders?replicaSet=rs0; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set String(3)=rs0"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "V03.4",
++          "outcome": {
++            "return": "A: text String(42)=mongodb://db.example/orders?replicaSet=rs0; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set String(3)=rs0 | B after setReplicaSetName(null): text String(27)=mongodb://db.example/orders; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null | A read again is unchanged: true | raw query of A String(14)=replicaSet=rs0, of B null"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "V03.5",
++          "outcome": {
++            "return": "text String(51)=mongodb://user:@db.example/orders?authSource=authdb; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null; credential of String(4)=user from String(6)=authdb; raw query String(17)=authSource=authdb"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "V03.6",
++          "outcome": {
++            "return": "text String(66)=mongodb://user:@db.example/orders?replicaSet=rs0&authSource=authdb; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set String(3)=rs0; credential of String(4)=user from String(6)=authdb; raw query String(32)=replicaSet=rs0&authSource=authdb"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "V03.7",
++          "outcome": {
++            "return": "text String(28)=mongodb://db.example/orders?; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "V03.8",
++          "outcome": {
++            "return": "without a replica set, against the text without a query: same text true, equal driver objects true, equal client settings true | with rs0, against the same: same text false, equal driver objects false, equal client settings false"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "V03.9",
++          "outcome": {
++            "return": "20 inputs; text as assembled from them 20, a question mark and nothing after it 0, an empty option before the first 0, anything else []; database, host and replica set parsed as given 20"
++          },
++          "prediction": "matched"
++        }
++      ]
++    }
++  }
++}
+--- /dev/null
++++ b/verification/projects/spring-projects/spring-boot/53003/e27cc0d10a1d2ae929429e8c0b690a74c4229078-aaae5bb09c4f38c0038c9390c1f51727cbd9ee04/runs/20261223-074150-boot-v03-v04-mongodb-v03-dfc1655d/runtime.json
+@@ -0,0 +1,177 @@
++{
++  "cache": "prepared",
++  "jdk": "25.0.5.0+8-tem",
++  "jdkReleaseSha256": "8545053a54a73969a65db2c8157f40f89bcdcf7526ae90a7ce9b3061c01bc34a",
++  "sha256": {
++    "fix/spring-boot-mongodb-4.0.11-SNAPSHOT.jar": "a6819f2cd8ab5cead055362084c19f1496557c4c9330d5017bcad8915a17af65",
++    "fix/spring-boot-docker-compose-4.0.11-SNAPSHOT.jar": "054812b7f6de9e2e8f6ee4e89dc417924cbb500dca159fe71b398e7fbfbcbc75",
++    "fix/spring-boot-testcontainers-4.0.11-SNAPSHOT.jar": "9e7d4d7132ae301932433b05c0e51306c260028292b90baa1bb23eb9d21685a5",
++    "fix/spring-boot-autoconfigure-4.0.11-SNAPSHOT.jar": "f022235e110a9ee52a9482e25f6a1ebcf7c44247c70f339c484dc310e642a03b",
++    "fix/spring-boot-health-4.0.11-SNAPSHOT.jar": "57d2cad41c36461582ac116245b0128d77e0e72e1461635fc4f3f916dbf932be",
++    "fix/spring-boot-micrometer-metrics-4.0.11-SNAPSHOT.jar": "5bace361db0a9f4a2eaa69545bf2992ff241182fb0f507ae66c138d686e38f12",
++    "fix/spring-boot-reactor-4.0.11-SNAPSHOT.jar": "38a15117e28da0e1827f342faab135d9f1418e823cb488e9de16164141cde3e9",
++    "fix/spring-boot-micrometer-observation-4.0.11-SNAPSHOT.jar": "2246b4f5235a17e36d599ed0f3b0c00b26fb9071746a28eb216578bbf2f0b40f",
++    "fix/spring-boot-4.0.11-SNAPSHOT.jar": "b5822118fc2741910a1a385a1ec3afb8312c848dc8fb8390fa5264782f71b5fb",
++    "dependencies/netty-transport-4.2.21.Final.jar": "3bfe0b8feba613aba673b97a865073d57b07fd15aef1380800180ea02cf41ce4",
++    "dependencies/mongodb-driver-reactivestreams-5.6.5.jar": "68613c84fdbbb8276e5d9b6bf7fe44e0b3592e7a75fd127124b61265f04d9331",
++    "dependencies/mongodb-driver-sync-5.6.5.jar": "0081f88d2d1b293719e1fa65608e69e117380e17b346b304f835509f8a20c12e",
++    "dependencies/testcontainers-mongodb-2.0.5.jar": "f47872c03f72b3e70fd277b31f6ce4535ff2ee04c62bdc9cb4ffeb61153a8552",
++    "dependencies/spring-context-7.0.11.jar": "23a1e8889b4e17acdac8b56011abe6bb760e5450fe6e2e6954cbeca7d1a2a09d",
++    "dependencies/spring-aop-7.0.11.jar": "28d59e3ae4a1ee80732afec263e5d8f491e7afd3e4a99afeadba01ff912dc211",
++    "dependencies/spring-beans-7.0.11.jar": "3e9e2d03bae9f4b728e776ce08e5a17dcdf88cf6b1dcd0ce2a9ecd98f36bac68",
++    "dependencies/spring-expression-7.0.11.jar": "a01dcd8612b8312bcc11eddfa55c0ef8f099b3e85604797d426cfd1d226eb9bc",
++    "dependencies/spring-core-7.0.11.jar": "0a062b6d1a31b75edb016f79ddb0c70387aa3b5331de0a3b768a70ed3e3aaf26",
++    "dependencies/testcontainers-2.0.5.jar": "0466f481343d5f350a91274cd7bf984308cbaf90d706247fd1cf4b1a8010c2e1",
++    "dependencies/commons-compress-1.27.1.jar": "293d80f54b536b74095dcd7ea3cf0a29bbfc3402519281332495f4420d370d16",
++    "dependencies/jackson-core-3.1.9.jar": "dc6e0d853415795ada57874748af9bbe48ac20d402f8d327368569fa1732ddb6",
++    "dependencies/jackson-databind-3.1.9.jar": "925583a256e5be730f9b58b86c76f63ab25f26e1a43ff52544de60418653a229",
++    "dependencies/micrometer-core-1.16.9.jar": "dd7d53584c4621750abda338f6b1fa09c8d0787724bb8cb414f9647d98991fd2",
++    "dependencies/reactor-core-3.8.9.jar": "e5b376048e4458a19bac9d67e976ef235370100aa008a01b93d7a957e71af0f9",
++    "dependencies/commons-codec-1.19.0.jar": "5c3881e4f556855e9c532927ee0c9dfde94cc66760d5805c031a59887070af5f",
++    "dependencies/commons-lang3-3.19.0.jar": "32733ab4bc90b45b63eb72677d886961003fd4ed113e07b1028f9877cb2ac735",
++    "dependencies/commons-logging-1.3.6.jar": "f8ead8943401081dea0aa824b5b1ba40a0e4ed297a572a0f02258150a0b62357",
++    "dependencies/micrometer-observation-1.16.9.jar": "68f23f0b3f0b1504dbe0f38e0b0a9490a482c529898ba7b9a0af571d4ef77982",
++    "dependencies/micrometer-commons-1.16.9.jar": "3ea89e8df962ff2d87dd831558df6fc58fb084c8ef9e1230928033772eb623c5",
++    "dependencies/jspecify-1.0.1.jar": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66",
++    "dependencies/reactive-streams-1.0.4.jar": "f75ca597789b3dac58f61857b9ac2e1034a68fa672db35055a8fb4509e325f28",
++    "dependencies/docker-java-api-3.7.1.jar": "dad153d484b1f4ef009e2fdbad27e07aeb3191122da52b8985507ac504300081",
++    "dependencies/docker-java-transport-zerodep-3.7.1.jar": "b89bdb1754160323597f9ea32a7fe7a4a3aa8f5b3b43b88e8d71fff3b267ab21",
++    "dependencies/slf4j-api-2.0.20.jar": "7e1446499b359675d8aabe6af2de86b85e72ae8a2a932c0b40d0e5ba57097439",
++    "dependencies/jackson-annotations-2.21.jar": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b",
++    "dependencies/mongodb-driver-core-5.6.5.jar": "125489cc9cef8b510c3ebd46f1c5bfc75d864630eff9ffb40a239ed7732633fc",
++    "dependencies/bson-record-codec-5.6.5.jar": "ce82f524f8395481f596aa9579939f051c78b5c48204c48d69c05a9da7e79478",
++    "dependencies/bson-5.6.5.jar": "3608e3573b4d6bb2ab5af65e1494f98600b117c93e2e17d2466aa513d4cb7743",
++    "dependencies/netty-buffer-4.2.21.Final.jar": "4b3420b8a0e3928838895749af250fac3454b61ec48a95434345f815e7205b09",
++    "dependencies/netty-resolver-4.2.21.Final.jar": "3ba53c71a41248f10cd49e27d3d969903f327353c8bf218e378ca902b89c6abd",
++    "dependencies/netty-common-4.2.21.Final.jar": "7c501587b9496b79cc65822a4cf53b07b5067ebac9533b8484524b94ab182c74",
++    "dependencies/HdrHistogram-2.2.2.jar": "22d1d4316c4ec13a68b559e98c8256d69071593731da96136640f864fa14fad8",
++    "dependencies/LatencyUtils-2.0.3.jar": "a32a9ffa06b2f4e01c5360f8f9df7bc5d9454a5d373cd8f361347fa5a57165ec",
++    "dependencies/duct-tape-1.0.8.jar": "31cef12ddec979d1f86d7cf708c41a17da523d05c685fd6642e9d0b2addb7240",
++    "dependencies/annotations-17.0.0.jar": "195fb0da046d55bb042e91543484cf1da68b02bb7afbfe031f229e45ac84b3f2",
++    "dependencies/docker-java-transport-3.7.1.jar": "d15eec8034bf0f92c2a48ca9172691804048115c96dc853272f9486fa2695c3c",
++    "dependencies/jna-5.18.1.jar": "260c4b1e22b1db9e110ee441c4f13ce115f841fa48c41d78750986214b395557",
++    "dependencies/commons-io-2.16.1.jar": "f41f7baacd716896447ace9758621f62c1c6b0a91d89acee488da26fc477c84f",
++    "parent/spring-boot-mongodb-4.0.11-SNAPSHOT.jar": "cd66998f5b6c1c397316b7112aeb5c9e12a2e029d8777a9398eae9f4e53edb33",
++    "parent/spring-boot-docker-compose-4.0.11-SNAPSHOT.jar": "054812b7f6de9e2e8f6ee4e89dc417924cbb500dca159fe71b398e7fbfbcbc75",
++    "parent/spring-boot-testcontainers-4.0.11-SNAPSHOT.jar": "9e7d4d7132ae301932433b05c0e51306c260028292b90baa1bb23eb9d21685a5",
++    "parent/spring-boot-autoconfigure-4.0.11-SNAPSHOT.jar": "f022235e110a9ee52a9482e25f6a1ebcf7c44247c70f339c484dc310e642a03b",
++    "parent/spring-boot-health-4.0.11-SNAPSHOT.jar": "57d2cad41c36461582ac116245b0128d77e0e72e1461635fc4f3f916dbf932be",
++    "parent/spring-boot-micrometer-metrics-4.0.11-SNAPSHOT.jar": "5bace361db0a9f4a2eaa69545bf2992ff241182fb0f507ae66c138d686e38f12",
++    "parent/spring-boot-reactor-4.0.11-SNAPSHOT.jar": "38a15117e28da0e1827f342faab135d9f1418e823cb488e9de16164141cde3e9",
++    "parent/spring-boot-micrometer-observation-4.0.11-SNAPSHOT.jar": "2246b4f5235a17e36d599ed0f3b0c00b26fb9071746a28eb216578bbf2f0b40f",
++    "parent/spring-boot-4.0.11-SNAPSHOT.jar": "b5822118fc2741910a1a385a1ec3afb8312c848dc8fb8390fa5264782f71b5fb"
++  },
++  "deployments": {
++    "runtime": {
++      "classpath": {
++        "fix": [
++          "fix/spring-boot-mongodb-4.0.11-SNAPSHOT.jar",
++          "fix/spring-boot-docker-compose-4.0.11-SNAPSHOT.jar",
++          "fix/spring-boot-testcontainers-4.0.11-SNAPSHOT.jar",
++          "fix/spring-boot-autoconfigure-4.0.11-SNAPSHOT.jar",
++          "fix/spring-boot-health-4.0.11-SNAPSHOT.jar",
++          "fix/spring-boot-micrometer-metrics-4.0.11-SNAPSHOT.jar",
++          "fix/spring-boot-reactor-4.0.11-SNAPSHOT.jar",
++          "fix/spring-boot-micrometer-observation-4.0.11-SNAPSHOT.jar",
++          "fix/spring-boot-4.0.11-SNAPSHOT.jar",
++          "dependencies/netty-transport-4.2.21.Final.jar",
++          "dependencies/mongodb-driver-reactivestreams-5.6.5.jar",
++          "dependencies/mongodb-driver-sync-5.6.5.jar",
++          "dependencies/testcontainers-mongodb-2.0.5.jar",
++          "dependencies/spring-context-7.0.11.jar",
++          "dependencies/spring-aop-7.0.11.jar",
++          "dependencies/spring-beans-7.0.11.jar",
++          "dependencies/spring-expression-7.0.11.jar",
++          "dependencies/spring-core-7.0.11.jar",
++          "dependencies/testcontainers-2.0.5.jar",
++          "dependencies/commons-compress-1.27.1.jar",
++          "dependencies/jackson-core-3.1.9.jar",
++          "dependencies/jackson-databind-3.1.9.jar",
++          "dependencies/micrometer-core-1.16.9.jar",
++          "dependencies/reactor-core-3.8.9.jar",
++          "dependencies/commons-codec-1.19.0.jar",
++          "dependencies/commons-lang3-3.19.0.jar",
++          "dependencies/commons-logging-1.3.6.jar",
++          "dependencies/micrometer-observation-1.16.9.jar",
++          "dependencies/micrometer-commons-1.16.9.jar",
++          "dependencies/jspecify-1.0.1.jar",
++          "dependencies/reactive-streams-1.0.4.jar",
++          "dependencies/docker-java-api-3.7.1.jar",
++          "dependencies/docker-java-transport-zerodep-3.7.1.jar",
++          "dependencies/slf4j-api-2.0.20.jar",
++          "dependencies/jackson-annotations-2.21.jar",
++          "dependencies/mongodb-driver-core-5.6.5.jar",
++          "dependencies/bson-record-codec-5.6.5.jar",
++          "dependencies/bson-5.6.5.jar",
++          "dependencies/netty-buffer-4.2.21.Final.jar",
++          "dependencies/netty-resolver-4.2.21.Final.jar",
++          "dependencies/netty-common-4.2.21.Final.jar",
++          "dependencies/HdrHistogram-2.2.2.jar",
++          "dependencies/LatencyUtils-2.0.3.jar",
++          "dependencies/duct-tape-1.0.8.jar",
++          "dependencies/annotations-17.0.0.jar",
++          "dependencies/docker-java-transport-3.7.1.jar",
++          "dependencies/jna-5.18.1.jar",
++          "dependencies/commons-io-2.16.1.jar"
++        ],
++        "parent": [
++          "parent/spring-boot-mongodb-4.0.11-SNAPSHOT.jar",
++          "parent/spring-boot-docker-compose-4.0.11-SNAPSHOT.jar",
++          "parent/spring-boot-testcontainers-4.0.11-SNAPSHOT.jar",
++          "parent/spring-boot-autoconfigure-4.0.11-SNAPSHOT.jar",
++          "parent/spring-boot-health-4.0.11-SNAPSHOT.jar",
++          "parent/spring-boot-micrometer-metrics-4.0.11-SNAPSHOT.jar",
++          "parent/spring-boot-reactor-4.0.11-SNAPSHOT.jar",
++          "parent/spring-boot-micrometer-observation-4.0.11-SNAPSHOT.jar",
++          "parent/spring-boot-4.0.11-SNAPSHOT.jar",
++          "dependencies/netty-transport-4.2.21.Final.jar",
++          "dependencies/mongodb-driver-reactivestreams-5.6.5.jar",
++          "dependencies/mongodb-driver-sync-5.6.5.jar",
++          "dependencies/testcontainers-mongodb-2.0.5.jar",
++          "dependencies/spring-context-7.0.11.jar",
++          "dependencies/spring-aop-7.0.11.jar",
++          "dependencies/spring-beans-7.0.11.jar",
++          "dependencies/spring-expression-7.0.11.jar",
++          "dependencies/spring-core-7.0.11.jar",
++          "dependencies/testcontainers-2.0.5.jar",
++          "dependencies/commons-compress-1.27.1.jar",
++          "dependencies/jackson-core-3.1.9.jar",
++          "dependencies/jackson-databind-3.1.9.jar",
++          "dependencies/micrometer-core-1.16.9.jar",
++          "dependencies/reactor-core-3.8.9.jar",
++          "dependencies/commons-codec-1.19.0.jar",
++          "dependencies/commons-lang3-3.19.0.jar",
++          "dependencies/commons-logging-1.3.6.jar",
++          "dependencies/micrometer-observation-1.16.9.jar",
++          "dependencies/micrometer-commons-1.16.9.jar",
++          "dependencies/jspecify-1.0.1.jar",
++          "dependencies/reactive-streams-1.0.4.jar",
++          "dependencies/docker-java-api-3.7.1.jar",
++          "dependencies/docker-java-transport-zerodep-3.7.1.jar",
++          "dependencies/slf4j-api-2.0.20.jar",
++          "dependencies/jackson-annotations-2.21.jar",
++          "dependencies/mongodb-driver-core-5.6.5.jar",
++          "dependencies/bson-record-codec-5.6.5.jar",
++          "dependencies/bson-5.6.5.jar",
++          "dependencies/netty-buffer-4.2.21.Final.jar",
++          "dependencies/netty-resolver-4.2.21.Final.jar",
++          "dependencies/netty-common-4.2.21.Final.jar",
++          "dependencies/HdrHistogram-2.2.2.jar",
++          "dependencies/LatencyUtils-2.0.3.jar",
++          "dependencies/duct-tape-1.0.8.jar",
++          "dependencies/annotations-17.0.0.jar",
++          "dependencies/docker-java-transport-3.7.1.jar",
++          "dependencies/jna-5.18.1.jar",
++          "dependencies/commons-io-2.16.1.jar"
++        ]
++      },
++      "providers": {
++        "org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetails": 0,
++        "org.springframework.boot.mongodb.autoconfigure.MongoProperties": 0,
++        "com.mongodb.ConnectionString": 35,
++        "com.mongodb.MongoClientSettings": 35
++      },
++      "compileAgainst": "fix"
++    }
++  }
++}
