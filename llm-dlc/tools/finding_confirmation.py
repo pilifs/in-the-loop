@@ -343,4 +343,5 @@ def handoff(review):
             continue
         kind = review_findings.REMAINING if review_findings.role(claim) == "remaining defect" else review_findings.UNPREDICTED
         triggers.append({"id": review_findings.candidate_id(review, kind, claim["id"]), "trigger": reason})
-    return {"investigations": triggers, "first": held_results.ASK} if triggers else {}
+    return {"investigations": triggers, "first": held_results.ASK,
+            "then": "Does it still happen in the newest release? python3 factory result check CASE"} if triggers else {}

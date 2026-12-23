@@ -1,6 +1,10 @@
 """What a proof found, on its way to the people who can repair it."""
-from ..areas import ROOT, load
-from ..run import CHANGE, Answer, command
+import json
+import tempfile
+from pathlib import Path
+
+from ..areas import ROOT, cache, load, tool
+from ..run import CHANGE, NO, START, Answer, Refused, command
 
 
 @command("result hold", CHANGE)
@@ -30,3 +34,22 @@ def held():
     """The cases that wait for a person because they might be a security problem."""
     rows = waiting()
     return Answer(said(rows) or ["none"], rows)
+
+
+@command("result check", START)
+def check(case, *more: "CASE", dry_run=False):
+    """Run a case's program on the newest release, to see whether what it found still happens there.
+
+    One job for all the cases named, after their own jobs have returned. It starts once you have committed it.
+    Each case then has runs/JOB/release.json."""
+    release = load("release_check")
+    spec, inputs = release.job(ROOT, [case, *more])
+    with tempfile.TemporaryDirectory(dir=cache("factory")) as folder:
+        file = Path(folder) / "job.json"
+        file.write_text(json.dumps(spec))
+        uses = [word for job in inputs for word in ("--use-result", job)]
+        said = tool("jobs/pipeline.py", "submit", "--from-file", str(file), *uses, *(["--dry-run"] if dry_run else []))
+    if said.code:
+        raise Refused("the job was not written. " + "\n".join(said.end()), NO)
+    return Answer(said.text.strip().splitlines(), {"job": spec, "useResults": inputs, "text": said.text},
+                  next="" if dry_run else "change commit -m SUMMARY")

@@ -118,8 +118,13 @@ def _named(rows) -> str:
     return " and ".join(row["id"] for row in rows)
 
 
-def _inside(path: str, case: str) -> bool:
-    return path == case or path.startswith(case + "/") and path.rpartition("/")[2] not in PINS
+def _inside(path: str, case: str, values: bool = False) -> bool:
+    """Whether PATH belongs to the held CASE. What a job measured (`runs/`) counts only when VALUES do: the collector puts
+    it on the line for every case, and refusing it there would keep other results waiting too."""
+    if path != case and not path.startswith(case + "/"):
+        return False
+    parts = path[len(case) + 1:].split("/")
+    return parts[-1] not in PINS and (values or "runs" not in parts[:-1])
 
 
 def reasons(check):
@@ -144,11 +149,13 @@ def before_landing(root, paths) -> list[str]:
 def before_a_push(root, blobs, contents, leaving, public) -> list[str]:
     """Why what would leave may not. BLOBS are (id, size, path), CONTENTS gives the bytes of some of them in order, and
     LEAVING and PUBLIC read a file as in `unanswered`."""
-    problems = before_landing(root, [path for *_, path in blobs])
+    paths = [path for *_, path in blobs]
+    problems = before_landing(root, paths)
     if rows := waiting(root):
-        results = [data for data in contents([blob for blob in blobs if RESULT.fullmatch(blob[2])])]
-        if named := [row for row in rows if any(row["case"].encode() in data for data in results)]:
-            problems.append(f"a job's result belongs to a case that waits for a person ({_named(named)})")
+        results = list(contents([blob for blob in blobs if RESULT.fullmatch(blob[2])]))
+        if named := [row for row in rows if any(row["case"].encode() in data for data in results)
+                     or any("runs" in path.split("/") and _inside(path, row["case"], values=True) for path in paths)]:
+            problems.append(f"it holds what a job measured for a case that waits for a person ({_named(named)})")
     reviews = [blob for blob in blobs if REVIEW.fullmatch(blob[2])]
     missing = unanswered(zip((path for *_, path in reviews), contents(reviews)), leaving, public)
     return problems + [f"{path}: nobody has answered for {', '.join(claims)}. Record a judgment with its answer first "
@@ -268,7 +275,7 @@ def main(argv=None) -> int:
             print(f"{row['id']} stays private: its case can't land or be pushed, and these sessions' logs are never uploaded:")
             print("\n".join(f"  {name}" for name in row["sessions"]) or "  none")
             print("Name the others that saw it with --session: the reviewer's and the watcher's, for example.")
-            print("What its jobs measured may be on the line already. It holds values without the program or the claim, and goes out with the next push.")
+            print("What its jobs measured may be on the line already. It holds values, not the program or what was claimed, and goes out with the next push.")
     except Problem as error:
         print(error, file=sys.stderr)
         return 1

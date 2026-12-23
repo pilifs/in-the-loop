@@ -60,6 +60,9 @@ class Holds(Store):
             self.assertNotIn("header", why[0])
         # Its registration only says which change is compared, so the rest of the brief can land.
         self.assertEqual(held.before_landing(self.root, [CASE + "/comparison.json", CASE + "-2/plan.json"]), [])
+        # The collector puts what a job measured on the line for every case at once. It only may not leave yet.
+        values = CASE + "/assessments/second/runs/a-job/observations.json"
+        self.assertEqual((held.before_landing(self.root, [values]), len(self.push({values: "{}"}))), ([], 1))
         self.assertEqual(self.push({JOB: "{}"}), [])
 
     def test_only_a_person_decides_and_what_stays_private_keeps_its_sessions_logs(self):
@@ -70,7 +73,7 @@ class Holds(Store):
             held.decide(self.root, "h1", held.KEPT, "reported privately", ["reviewer"])
             self.assertEqual([bool(held.before_an_upload(self.root, s)) for s in ("s1", "reviewer", "other")], [True, True, False])
             self.assertTrue(held.before_landing(self.root, [CASE + "/plan.json"]))
-            self.assertEqual(self.push({JOB: CASE}), [], "the values alone may go: the person was told")
+            self.assertEqual(self.push({JOB: CASE, CASE + "/runs/a-job/observations.json": ""}), [], "the values alone may go: the person was told")
             held.decide(self.root, "H1", held.CLEARED, "no input from outside")
         self.assertEqual((held.before_landing(self.root, [CASE + "/plan.json"]), held.before_an_upload(self.root, "s1")), ([], []))
 

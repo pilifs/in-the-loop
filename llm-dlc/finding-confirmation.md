@@ -20,7 +20,26 @@ answers with a number such as `H1`. Say no more than that in commits, notes and 
 machine. Only the user reads it and decides, at their own terminal, with [`held_results.py`](tools/held_results.py).
 
 A push asks the same question. It stops at a new finding without an answer. The values a job measured can reach the
-public repository before anyone has judged them. They name neither the program nor the claim.
+public repository before anyone has judged them. They name the compared change and the number of the claim, and hold
+neither the program nor what was claimed.
+
+## Then ask the newest release
+
+A maintainer first wants to know whether it still happens. Run the case's own program on the newest published JARs:
+
+```sh
+python3 factory result check "$case"          # one job. Several cases can share it
+```
+
+Ask once the case's own job has returned. Commit the job like any other. It leaves `runs/JOB/release.json` in the case:
+which release, how its class path was put together, what the program said there and what that means for each claim.
+
+- **The controls decide whether it can be compared.** They have to behave there as they did in the case.
+- **The pull request's own claim says whether the release has the change yet.** A defect the change brings in can still be
+  stopped before it is released.
+- **Dependencies stay as they were tested,** except snapshots, which become the newest release of their line. If the
+  newest release can't be compared, the newest one of the tested line is tried.
+- A project whose build doesn't name its Maven group has it in [`upstream-projects.json`](../verification/upstream-projects.json).
 
 ## In the domain session
 

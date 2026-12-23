@@ -101,6 +101,7 @@ Ask [setup](../jobs/README.md#setup-as-a-tool) for missing inputs. A successful 
 3. Use `python3 llm-dlc/tools/review_candidates.py worklist --case CASE --prepare --json`. For a new
    [assessment](finding-confirmation.md#preview-and-record), preview with
    `python3 llm-dlc/tools/review_candidates.py preview PROPOSAL --prepare CASE --output NEW_PRIVATE_FOLDER`.
+   For a case with such claims first [ask the newest release](finding-confirmation.md#then-ask-the-newest-release).
    Give the watcher the path to `request.json` and leave publication to them.
 4. On the results page link to the accepted brief at the queue entry’s `copy` path. Label requested step time,
    preparation and total attempt time separately using the receipt's `timing.requestedSteps`,

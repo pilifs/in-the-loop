@@ -12,26 +12,26 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-23T22:49:59.616Z",
-  "duration_seconds": 180616,
+  "ended": "2026-12-23T23:12:36.791Z",
+  "duration_seconds": 181973,
   "stats": {
     "turns": 79,
-    "api_calls": 1406,
-    "tool_calls": 2485,
-    "tool_errors": 38,
+    "api_calls": 1436,
+    "tool_calls": 2532,
+    "tool_errors": 40,
     "compactions": 24,
     "peak_context_tokens": 566434,
     "usage": {
-      "input_tokens": 2934,
-      "output_tokens": 3717570,
-      "cache_read_input_tokens": 449395066,
-      "cache_creation_input_tokens": 11168333
+      "input_tokens": 2994,
+      "output_tokens": 3802008,
+      "cache_read_input_tokens": 463342011,
+      "cache_creation_input_tokens": 11342054
     }
   },
   "tools": {
-    "Bash": 2398,
+    "Bash": 2444,
+    "Write": 23,
     "Read": 22,
-    "Write": 22,
     "Agent": 19,
     "ToolSearch": 9,
     "WebSearch": 6,
@@ -60,7 +60,8 @@
     "~/code/in-the-loop-itl-init/engine/release-test/run.py",
     "~/code/in-the-loop-itl-init/engine/release-test/test_run.py",
     "~/code/in-the-loop-itl-init/factory/services/backup.py",
-    "~/code/in-the-loop-itl-init/llm-dlc/tools/held_results.py"
+    "~/code/in-the-loop-itl-init/llm-dlc/tools/held_results.py",
+    "~/code/in-the-loop-itl-init/llm-dlc/tools/release_check.py"
   ],
   "context_windows": [
     {
@@ -402,24 +403,24 @@
     {
       "index": 24,
       "started": "2026-12-23T22:35:22.680Z",
-      "ended": "2026-12-23T22:49:59.616Z",
+      "ended": "2026-12-23T23:12:36.791Z",
       "turns": 0,
-      "api_calls": 25,
+      "api_calls": 55,
       "usage": {
-        "input_tokens": 50,
-        "output_tokens": 76671,
-        "cache_read_input_tokens": 6916995,
-        "cache_creation_input_tokens": 347813
+        "input_tokens": 110,
+        "output_tokens": 161109,
+        "cache_read_input_tokens": 20863940,
+        "cache_creation_input_tokens": 521534
       },
-      "peak_context_tokens": 369364
+      "peak_context_tokens": 543085
     }
   ],
   "log": {
-    "sha256": "93e12e82c98b845e710c2c263ad490c581e341f159cea0e4a500ffdfeac5b033",
-    "bytes": 23433096,
-    "lines": 17526,
+    "sha256": "a11b4448c66fa6c2b30bc4dde6dc853a345ef6dd54b3c680c114f2340567ef5b",
+    "bytes": 23889449,
+    "lines": 17837,
     "gzip_bytes": null,
-    "cutId": "d08e396eb10341c5c0f63e547c91225aa9f953dc95a4ac5ce4bdc282314ca932",
+    "cutId": "e9b69f7a45b7c28755382af4d07b54f94ad205d4c5dd973e5e1e20f32c61dac4",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -1696,6 +1697,14 @@
       "summary": "Hold a result that might be a security problem for a person",
       "body": "The repository is public, and nobody asked whether a proof result is a security problem before it left this machine. Now an agent has to answer that question, and it can stop a case at once.\n\nThe question: could somebody use this to harm people who use the project? A predicted defect needs \"attack\": \"no: REASON\" in plan.json before a job runs. A new judgment needs it in its proposal. A push stops at a new finding that has no answer. Findings that are public already are not asked again.\n\nThe stop: python3 factory result hold CASE --why TEXT. While a case waits it cannot land, what its jobs measured is not pushed, and no session log is uploaded. The reason and a copy of the case stay in ~/.local/state/in-the-loop/held. Refusals name only a number such as H1, because an agent's log can become public. Only a person at their own terminal reads the reason and decides, with llm-dlc/tools/held_results.py. factory now shows what waits.\n\nLimit: the values a job measured can still be pushed before anyone has judged them. They name neither the program nor the claim.\n\nVerified by 10 new tests, one with a real push and the check before landing in a throwaway repository, the 156 quick tests this change reaches, a dry run of the push of the real line, and a replay over the 181 reviews published since 13 December: the check would have asked about 27 findings, one or two per brief.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "93e12e82c98b845e710c2c263ad490c581e341f159cea0e4a500ffdfeac5b033"
+    },
+    {
+      "change_id": "rmurtzppnmtnlkytkzswrzzzptvzupxo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Run a case's own program on the newest release",
+      "body": "A maintainer first wants to know whether a defect still happens in a version people can use. Until now one of our cases was ever run on a release, by hand. python3 factory result check CASE ... submits one job that runs each case's saved program, with all its controls, on the newest published JARs and leaves runs/JOB/release.json in the case.\n\nThe published JARs take the place of what the setup built. Other JARs stay as they were tested, except snapshots, which become the newest release of their line. The controls decide whether the release can be compared at all. The pull request's own claim says whether the release has the change yet, so a defect that a change brings in can still be reported before it is released. If the newest release can't be compared, the newest one of the tested line is tried.\n\nDownloads go through the machine's one fetch queue, with its checksums and its pool, and only to Maven Central. The programs then run without a network. verification/upstream-projects.json names the Maven group of the projects whose build doesn't say it.\n\nA held case no longer stops the collector: what a job measured may reach the line, and is only kept from leaving this machine.\n\nVerified by 6 new tests, one with a real JDK, the 140 quick tests this change reaches, and an offline trial with the JARs already on this machine: of 46 open cases that could run at all, 37 were comparable, and the ones that had been checked by hand gave the same answers.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "a11b4448c66fa6c2b30bc4dde6dc853a345ef6dd54b3c680c114f2340567ef5b"
     }
   ],
   "logs": {
@@ -2381,6 +2390,15 @@
       "gzip_bytes": null,
       "cutId": "9d2f865970972f70ae51b2b719d52eb569fbcf31257ec0379d311c069ff6bf2e",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a00d8ba0317fc9055",
+      "generation": 1
+    },
+    "a11b4448c66fa6c2b30bc4dde6dc853a345ef6dd54b3c680c114f2340567ef5b": {
+      "url": null,
+      "bytes": 23889449,
+      "lines": 17837,
+      "gzip_bytes": null,
+      "cutId": "e9b69f7a45b7c28755382af4d07b54f94ad205d4c5dd973e5e1e20f32c61dac4",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }
   },
