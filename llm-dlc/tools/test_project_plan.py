@@ -829,6 +829,12 @@ class ASetupLanding(Checkout):
 class StagedArtifacts(Checkout):
     """The worker finds the JAR a setup's build left through the setup's record, not at a fixed place (VF-110)."""
 
+    def setUp(self):
+        super().setUp()
+        # These tests replace subprocess.run to stand in for a build. A built jvmcontract, which reads archives
+        # through the same call, would get that stand-in's answer. Without one, Python reads them.
+        self.enterContext(unittest.mock.patch.dict(os.environ, {"JVMCONTRACT": str(self.root / "no-checker")}))
+
     def rebuild(self, staged, where, also=()):
         """Run the worker's rebuild with the build's steps stood in: each side's JAR is left at WHERE under its folder."""
         work = Path(tempfile.mkdtemp(prefix="work-", dir=self.root))
