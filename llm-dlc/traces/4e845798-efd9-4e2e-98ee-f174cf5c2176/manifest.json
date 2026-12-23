@@ -12,27 +12,27 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-09T22:57:09Z",
-  "ended": "2026-12-23T08:25:35Z",
-  "duration_seconds": 1157306,
+  "ended": "2026-12-23T09:06:02Z",
+  "duration_seconds": 1159733,
   "stats": {
     "turns": 67,
-    "api_calls": 2854,
-    "tool_calls": 5111,
-    "tool_errors": 172,
+    "api_calls": 2874,
+    "tool_calls": 5141,
+    "tool_errors": 173,
     "compactions": 33,
     "peak_context_tokens": 513739,
     "usage": {
-      "input_tokens": 29864843,
-      "output_tokens": 5055026,
-      "cache_read_input_tokens": 785553156,
+      "input_tokens": 29996355,
+      "output_tokens": 5137150,
+      "cache_read_input_tokens": 790537786,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2750,
-    "Read": 1550,
-    "Edit": 592,
-    "manage_task": 79,
+    "Bash": 2771,
+    "Read": 1552,
+    "Edit": 597,
+    "manage_task": 81,
     "update_steps": 74,
     "Write": 37,
     "schedule": 19,
@@ -704,24 +704,24 @@
     {
       "index": 33,
       "started": "2026-12-23T07:45:52Z",
-      "ended": "2026-12-23T08:25:35Z",
+      "ended": "2026-12-23T09:06:02Z",
       "turns": 0,
-      "api_calls": 24,
+      "api_calls": 44,
       "usage": {
-        "input_tokens": 197207,
-        "output_tokens": 65625,
-        "cache_read_input_tokens": 2414244,
+        "input_tokens": 328719,
+        "output_tokens": 147749,
+        "cache_read_input_tokens": 7398874,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 188203
+      "peak_context_tokens": 309452
     }
   ],
   "log": {
-    "sha256": "22476091cdb02a493dc3429d196f811e923999cfb13e338b2342deac68a4788b",
-    "bytes": 44650947,
-    "lines": 8570,
+    "sha256": "e318ca0f4b199ff1d6df7f2be45b9c167c119153d477f0bf263ea92b342ceebd",
+    "bytes": 44933090,
+    "lines": 8626,
     "gzip_bytes": null,
-    "cutId": "4c06a8d1094b1238312f1c0f5a70540966198a0040c4a740708146a725a64b6c",
+    "cutId": "8353a37eb9c691487b7ea800289af03de278355b3dac4d9531f1f7fa8221917e",
     "generation": 1,
     "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176"
   },
@@ -3117,6 +3117,14 @@
       "summary": "List what the maintainers could be asked, for the user",
       "body": "Proof briefs turn up questions and possible reports for the maintainers of other projects. Confirmed bugs have entries in VF-065, but questions of intent and leads that were only read stayed on the results pages of their briefs. The user asked on 2026-12-23 for all of them in one finding, to go through later, and for this with every proof brief from now on.\n\nVF-065 now begins with that list: fifteen items from the Spring Boot briefs U06 to U50 and V01 to V10, each with its kind, what has to come before a report, and its evidence. The standing rule is with the user's decisions in the operating notes. Only the user contacts maintainers.\n\nChecked with doc_links.py --changed, finding_numbers.py check and test_costs.py run --changed (7 of 7 passed).\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "22476091cdb02a493dc3429d196f811e923999cfb13e338b2342deac68a4788b"
+    },
+    {
+      "change_id": "myzproulmzsrsoqwvmxvqyktooulnuop",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started and the briefs it finished.",
+      "log_sha256": "e318ca0f4b199ff1d6df7f2be45b9c167c119153d477f0bf263ea92b342ceebd"
     }
   ],
   "logs": {
@@ -4482,6 +4490,15 @@
       "lines": 8570,
       "gzip_bytes": null,
       "cutId": "4c06a8d1094b1238312f1c0f5a70540966198a0040c4a740708146a725a64b6c",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
+      "generation": 1
+    },
+    "e318ca0f4b199ff1d6df7f2be45b9c167c119153d477f0bf263ea92b342ceebd": {
+      "url": null,
+      "bytes": 44933090,
+      "lines": 8626,
+      "gzip_bytes": null,
+      "cutId": "8353a37eb9c691487b7ea800289af03de278355b3dac4d9531f1f7fa8221917e",
       "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
       "generation": 1
     }
