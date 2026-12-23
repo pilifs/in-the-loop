@@ -10,8 +10,8 @@ A brief, a results page or a finding that names a script is a *record*: it shows
 
 | Script | Owner | Committed jobs that run it | Tests | Other callers |
 |---|---|---|---|---|
-| `capture.py` | the pipeline | none | `test_coexistence.py`, `test_brief_queue.py`, `test_vm_inventory.py` | `jobs/pipeline.py`; `jobs/script_inventory.py`; `lib/benchmark/trusted-kernel/verdict_qualification.py`; 5 page(s), such as `jobs/schema/result.schema.json`; 3 run record(s), such as `llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md` |
-| `layout.py` | the pipeline | none | `test_coexistence.py`, `test_script_inventory.py`, `test_run.py` | `examples/tools/accept.py`; `jobs/pipeline.py`; `jobs/records.py`; 5 page(s), such as `jobs/README.md`; 5 run record(s), such as `llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md` |
+| `capture.py` | the pipeline | none | `test_vm_inventory.py`, `test_capture.py`, `test_pipeline.py` | `jobs/pipeline.py`; `jobs/script_inventory.py`; `lib/benchmark/trusted-kernel/verdict_qualification.py`; 5 page(s), such as `jobs/schema/result.schema.json`; 3 run record(s), such as `llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md` |
+| `layout.py` | the pipeline | none | `test_base.py`, `test_script_inventory.py`, `test_run.py` | `examples/tools/accept.py`; `jobs/pipeline.py`; `jobs/records.py`; 5 page(s), such as `jobs/README.md`; 5 run record(s), such as `llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md` |
 
 ## Compatibility entry point (1)
 
@@ -31,7 +31,7 @@ A brief, a results page or a finding that names a script is a *record*: it shows
 | `test_capture.py` | the pipeline | none | `test_attempts.py`, `test_brief_queue.py`, `test_pipeline.py` | 5 page(s), such as `jobs/README.md`; 2 run record(s), such as `llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md` |
 | `test_layout.py` | the pipeline | none | none | 4 page(s), such as `lib/tests/costs.json` |
 | `test_merged_pr_qualification.py` | the pipeline | none | `test_script_inventory.py` | `jobs/script_inventory.py`; 3 page(s), such as `lib/tests/costs.json`; 3 run record(s), such as `llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md` |
-| `test_pipeline.py` | the pipeline | 2, the last `20261203-080659-vf-097-items-1-and-2-replayed-the-free-d` (passed) | `test_formats.py`, `test_release_rehearsal.py`, `test_test_costs.py` | `engine/timeout_oracle.py`; `jobs/pipeline.py`; `verification/storage/current-drive/exercise.py`; 12 page(s), such as `itl/changes/2026/12/parallel-brief-handover-b11cf454a0f5f3fb.md`; 11 run record(s), such as `llm-dlc/loops/build-orchestration.md` |
+| `test_pipeline.py` | the pipeline | 2, the last `20261203-080659-vf-097-items-1-and-2-replayed-the-free-d` (passed) | `test_formats.py`, `test_release_rehearsal.py`, `test_view.py` | `engine/timeout_oracle.py`; `jobs/pipeline.py`; `verification/storage/current-drive/exercise.py`; 13 page(s), such as `itl/changes/2026/12/parallel-brief-handover-b11cf454a0f5f3fb.md`; 11 run record(s), such as `llm-dlc/loops/build-orchestration.md` |
 | `test_workflow_replay.py` | the pipeline | none | none | `lib/tools/quick_tests.py`; 4 page(s), such as `briefs/accepted/boot-u16-u20-logging.md`; 1 run record(s), such as `llm-dlc/loops/16-durable-brief-records-results.md` |
 
 ## Supported campaign replay (282)
