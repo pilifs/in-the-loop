@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:40:19.211Z",
-  "ended": "2026-12-23T08:02:22.661Z",
-  "duration_seconds": 1323,
+  "ended": "2026-12-23T08:21:16.680Z",
+  "duration_seconds": 2457,
   "stats": {
     "turns": 1,
-    "api_calls": 33,
-    "tool_calls": 74,
+    "api_calls": 60,
+    "tool_calls": 110,
     "tool_errors": 0,
     "compactions": 0,
-    "peak_context_tokens": 389817,
+    "peak_context_tokens": 467926,
     "usage": {
-      "input_tokens": 66,
-      "output_tokens": 106535,
-      "cache_read_input_tokens": 6912376,
-      "cache_creation_input_tokens": 378031
+      "input_tokens": 120,
+      "output_tokens": 145324,
+      "cache_read_input_tokens": 18558011,
+      "cache_creation_input_tokens": 456140
     }
   },
   "tools": {
-    "Bash": 73,
+    "Bash": 109,
     "Read": 1
   },
   "files_touched": [],
@@ -37,24 +37,24 @@
     {
       "index": 0,
       "started": "2026-12-23T07:40:19.211Z",
-      "ended": "2026-12-23T08:02:22.661Z",
+      "ended": "2026-12-23T08:21:16.680Z",
       "turns": 1,
-      "api_calls": 33,
+      "api_calls": 60,
       "usage": {
-        "input_tokens": 66,
-        "output_tokens": 106535,
-        "cache_read_input_tokens": 6912376,
-        "cache_creation_input_tokens": 378031
+        "input_tokens": 120,
+        "output_tokens": 145324,
+        "cache_read_input_tokens": 18558011,
+        "cache_creation_input_tokens": 456140
       },
-      "peak_context_tokens": 389817
+      "peak_context_tokens": 467926
     }
   ],
   "log": {
-    "sha256": "a0c986b590c937a5857a3744b5e020d03cae23918ea8b7a7ed87bc55d756dfec",
-    "bytes": 918356,
-    "lines": 426,
+    "sha256": "ef8324e1d3103b6c1edc80fa871002e779246fed59a1577f2a89c1e28e393632",
+    "bytes": 1190941,
+    "lines": 656,
     "gzip_bytes": null,
-    "cutId": "18929e1ccb19b97136f41e7252163402b1ec9286aa768c3c32ba19603869a2e1",
+    "cutId": "7f24757db0105685bd04d6a71afab780dda9f482af1257b7084b2e1f4e901bbb",
     "generation": 1,
     "stream": "e589c618-1e7e-4b6d-9896-5ced6fa2c60e"
   },
@@ -75,6 +75,14 @@
       "summary": "Register 22 predictions on two Spring Boot gRPC comparisons (verification pending)",
       "body": "The domain run of boot-v01-v02-grpc freezes its plans before any measurement: for V01 #52984 and V02 #52802 a public caller, the deployment it runs on, and an exact predicted outcome for each side of 22 rows. Nine rows are the brief's and 13 were added by this run.\n\nV01 asks which transport a logical channel name reaches. Added rows make one call to a named in-process server, because an open channel and the right callback also occur for a channel to the wrong server. In V01.4 this run does not share the brief's prediction for the last step. By the pinned class files, creating a channel for a name that only an application's mapping knows fails on both sides, since Boot sets a load-balancing policy that gRPC's in-process builder refuses. The plan states both predictions. V01.9 registers that as a remaining defect in a context without the second transport, and V01.10 adds the one property that should avoid it.\n\nV02 asks what the two inbound limits are when they reach the server builder. Added rows start a server with a limit of 4GB and with the brief's overflowing count, compare 373 counts around every power of two with the documented rule on both paths, and cover zero, the other negative and the in-process server.\n\nNothing has been measured on a Boot archive. Both callers compile against both sides without a warning, both plans pass the admission gate, and the library behaviour behind the predictions was checked with the JDK, gRPC, Spring gRPC and Mockito alone, with no Boot class on the class path. test_costs.py run --changed passes 14 of 14 files.\n\nJobs:\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "a0c986b590c937a5857a3744b5e020d03cae23918ea8b7a7ed87bc55d756dfec"
+    },
+    {
+      "change_id": "pwkrwkuxrlpuopsztovypmyylmovwkmt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Report two Spring Boot gRPC comparisons, 22 rows as registered",
+      "body": "Adds the results page of the brief boot-v01-v02-grpc and an outcome note on its one finding. The two observation jobs passed on their first attempt: 20261223-074130-boot-v01-v02-grpc-ob-v01-7eaadaea and 20261223-074130-boot-v01-v02-grpc-ob-v02-3eedad35. These are the IDs that the message of b97f288caba5 leaves empty.\n\nAll 44 observations equal the registered predictions. Fourteen histories changed as the two merges intend and eight stayed the same. One prediction of the brief did not hold on either side: in V01.4 a name that only an application maps to an in-process target is supported, and creating its channel throws. The plan had registered that outcome beside the brief's. V01.9 records it as a remaining defect, and an assessment of the candidate RC-4f6b74999f is prepared for the watcher and not recorded.\n\nVerified by a script that compared the collected observations, the execution rows and the staged reviews with the plans (44 of 44 equal, 510 launch entries with the digests of setup). Both reviews were staged twice with equal digests. The page's links resolve except the reviews and run records, which arrive with collection and publication. The slow tier from the brief's base passed 198 of 200 files and all 63 replays. The two failures, test_machine_budget.py and test_queue_order.py, are commands that refuse to run inside a loop, and both tests pass with that check stubbed out. The results page was edited while that run was under way, so the run calls itself incomplete. The quick tests ran again on the final page.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ef8324e1d3103b6c1edc80fa871002e779246fed59a1577f2a89c1e28e393632"
     }
   ],
   "logs": {
@@ -93,6 +101,15 @@
       "lines": 426,
       "gzip_bytes": null,
       "cutId": "18929e1ccb19b97136f41e7252163402b1ec9286aa768c3c32ba19603869a2e1",
+      "stream": "e589c618-1e7e-4b6d-9896-5ced6fa2c60e",
+      "generation": 1
+    },
+    "ef8324e1d3103b6c1edc80fa871002e779246fed59a1577f2a89c1e28e393632": {
+      "url": null,
+      "bytes": 1190941,
+      "lines": 656,
+      "gzip_bytes": null,
+      "cutId": "7f24757db0105685bd04d6a71afab780dda9f482af1257b7084b2e1f4e901bbb",
       "stream": "e589c618-1e7e-4b6d-9896-5ced6fa2c60e",
       "generation": 1
     }
