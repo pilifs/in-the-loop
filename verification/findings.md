@@ -18,6 +18,31 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
+### VF-NEW-itl-agent-recording-status-and-loss: `itl agents` can report a recording that has stopped, and lost events leave no mark
+
+- **Status**: open. For the owner of the `itl` command line ([`engine/`](../engine/README.md)). The user asked for these four points to be recorded together (2026-12-23). Nothing is recorded through these hooks until someone runs `itl agents on`, so they affect no history yet.
+- **Raised**: 2026-12-23 on `claude-vm` by the queue advisor (session `e61d882b…`), from reading the Claude Code integration that landed as `aa3b502e79c0` (series tip `25ae08536e53`) and its independent review. No test was run. Points 1 and 2 come from the code and have not been reproduced. Points 3 and 4 are measured.
+- **Found**:
+  1. **The status can say "all recorded" when nothing arrives any more.**
+     - `show` in [`agents.rs`](../engine/cli/src/agents.rs) counts a running session as recorded once any event of it was ever stored (`reported` in [`hooks.rs`](../engine/cli/src/events/hooks.rs)). If hooks are switched off later, or later events are lost, the session still counts.
+     - It checks that the settings contain the hook. It does not check whether they also switch all hooks off (`disableAllHooks`). A session that never sent anything gets the advice to restart, which cannot help then.
+  2. **A lost event leaves no mark.**
+     - Once 10,000 events wait, `observe` drops each new one without a count. A full disk, input above 64 MiB and a hook that the client stops after its 5-second limit are just as silent.
+     - After the queue has drained, neither `itl agents` nor the history shows that something is missing. The history does get a gap when a session's start is missing, but not for this.
+     - It needs a history that stays unwritable for long. One busy session made 715 tool calls in 24 hours, roughly 1,500 events. Four like it would fill the queue in under two days (an estimate).
+  3. **The Python hooks in use until then do not know what succeeded.**
+     - In the default checkout's journal, 632 of 639 finished tool calls from `native/claude` have the status `unknown`, and none of the 1,525 events has a turn (exported 2026-12-22).
+     - [`native_events.py`](../llm-dlc/tools/native_events.py) reads `turn_id` and an `exit_code`. Claude Code sends `prompt_id`, and reports a failure through a hook of its own. The Rust reader handles both.
+     - Until the old hooks are retired, these events cannot support a statement about whether a command passed, for example in a dark run.
+  4. **All sessions of one checkout share one history, and each write reads it whole.**
+     - A conversation belongs to the folder it started in. Here most sessions start in the default checkout, even if they work in another workspace. That journal also holds the mirror of the writer's ledger.
+     - A full read takes 0.07 to 0.10 s at 47,808 events, against the hook's 5-second limit. The implementer estimates about 20 ms more per day at the current rate. So this is a trend, not a fault today. At the limit it would turn into the loss of point 2.
+- **Needs**:
+  - Points 1 and 2 before `itl agents on` is used in this repository. They do not depend on faster writes. The status shows when each running session was last heard from, and says so if the user's settings disable hooks. One marker covers every cause of loss. `itl agents` shows it, and the history gets a gap once it can be written again.
+  - Point 3: a note in the guide that these statuses are unknown, or the retirement of the old hooks.
+  - Point 4: the cheaper write that [`engine/local/README.md`](../engine/local/README.md#the-queue-for-agents) already asks for, before this repository moves to the new hooks.
+- **Closes when**: a test shows that a session whose hooks were disabled after its first event is no longer reported as fully recorded. Another drops events for two different causes and finds the marker in `itl agents` and a gap in the history. The old hooks are retired or their guide carries the note, and the cost of a write no longer grows with the whole history.
+
 ### VF-140: setup agents work around tests that need the network, where stopping early and asking would be simpler
 
 - **Status**: open. For the owner of the setup instructions ([`/run-setup`](../.claude/skills/run-setup/SKILL.md), the watcher's [`setup.md`](../.claude/skills/orchestrate-run/setup.md)). The user asked for it to be recorded (2026-12-22). No instruction has been changed yet.
