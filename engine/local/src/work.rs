@@ -496,7 +496,7 @@ impl Shared {
     /// each would save the same entries again, if this version of itl only
     /// reads and another one writes. Never wait for this.
     fn catch_up(&self, saved: &Head) {
-        let Ok(_lock) = directory_lock(&self.dir, true, Duration::ZERO) else { return };
+        let Ok(_lock) = directory_lock(&self.dir, true, std::time::Duration::ZERO) else { return };
         let _ = View::load_after(&self.dir, Some(saved)).and_then(|mut view| view.log());
     }
 
