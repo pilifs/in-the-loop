@@ -23,7 +23,7 @@ Each recorded command is an *invocation*. A *session* groups the ones that belon
 
 ## Record the agents that work here
 
-After `itl agents on`, Claude Code is recorded in this repository when you start it as usual. This adds a hook to the user's own Claude Code settings, so ask the user first. `itl agents` shows which running sessions are recorded, and `itl agents off` undoes it.
+After `itl agents on`, Claude Code is recorded in this repository when you start it as usual. This adds a hook to the user's own Claude Code settings, so ask the user first. `itl agents` shows when each running session last sent an event, and `itl agents off` undoes the setup.
 
 `itl sessions` then has one line per conversation. `itl show --tools` lists its turns and tool calls.
 

@@ -25,7 +25,7 @@ const HELP: &str = "itl  ·  local agent history
   itl demo DIRECTORY                Try an offline review in a new folder, no project needed
   itl init                         Set up this Git project and list what is left to do
   itl init --history               Add shared questions about your recorded runs and picks
-  itl agents [on | off]            Record the agents that work in this repository, and see which are
+  itl agents [on | off]            Switch agent recording on or off and check for recent hook events
   itl hook claude                  Take one event from Claude Code on standard input, see itl agents
   itl ask global/outcomes --local  Count unexpected results in this worktree's journal
   itl questions list [--json]      Discover shared and project questions

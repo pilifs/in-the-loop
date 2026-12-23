@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-21T22:06:12.973Z",
-  "ended": "2026-12-23T01:07:30.520Z",
-  "duration_seconds": 97278,
+  "ended": "2026-12-23T01:19:47.236Z",
+  "duration_seconds": 98014,
   "stats": {
     "turns": 5,
-    "api_calls": 777,
-    "tool_calls": 1562,
-    "tool_errors": 25,
+    "api_calls": 823,
+    "tool_calls": 1663,
+    "tool_errors": 26,
     "compactions": 2,
     "peak_context_tokens": 399896,
     "usage": {
-      "input_tokens": 1387462,
-      "output_tokens": 251732,
-      "cache_read_input_tokens": 165851965,
+      "input_tokens": 1431319,
+      "output_tokens": 269112,
+      "cache_read_input_tokens": 182990510,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 762,
-    "Bash": 716,
-    "apply_patch": 75,
+    "exec": 808,
+    "Bash": 768,
+    "apply_patch": 78,
     "sleep": 8,
     "send_message_to_user_async": 1
   },
@@ -96,8 +96,12 @@
     "~/code/in-the-loop-itl-prealpha-review/engine/python/itl_catalog.py",
     "~/code/in-the-loop-itl-prealpha-review/engine/python/test_catalog.py",
     "~/code/in-the-loop-main4-cli-review/engine/cli/README.md",
+    "~/code/in-the-loop-main4-cli-review/engine/cli/src/agents.rs",
+    "~/code/in-the-loop-main4-cli-review/engine/cli/src/agents/settings.rs",
     "~/code/in-the-loop-main4-cli-review/engine/cli/src/events/hooks.rs",
     "~/code/in-the-loop-main4-cli-review/engine/cli/src/init.rs",
+    "~/code/in-the-loop-main4-cli-review/engine/cli/src/init/guide.md",
+    "~/code/in-the-loop-main4-cli-review/engine/cli/src/main.rs",
     "~/code/in-the-loop-main4-cli-review/engine/cli/tests/adoption.rs",
     "~/code/in-the-loop-main4-cli-review/engine/cli/tests/agents.rs",
     "~/code/in-the-loop-main4-writer-review/llm-dlc/specification.md",
@@ -144,24 +148,24 @@
     {
       "index": 2,
       "started": "2026-12-22T23:45:40.328Z",
-      "ended": "2026-12-23T01:07:30.520Z",
+      "ended": "2026-12-23T01:19:47.236Z",
       "turns": 2,
-      "api_calls": 222,
+      "api_calls": 268,
       "usage": {
-        "input_tokens": 343435,
-        "output_tokens": 73717,
-        "cache_read_input_tokens": 47293263,
+        "input_tokens": 387292,
+        "output_tokens": 91097,
+        "cache_read_input_tokens": 64431808,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 352289
+      "peak_context_tokens": 395803
     }
   ],
   "log": {
-    "sha256": "915bb4c190271b585aaad4bee70a45118e882a57dc34d3f230027961ccd9ed40",
-    "bytes": 8904228,
-    "lines": 6410,
+    "sha256": "25077b2f0fa15c0b5c2f69bceabfac0079462b5133ce3643f18f89e4996ca59a",
+    "bytes": 9277432,
+    "lines": 6792,
     "gzip_bytes": null,
-    "cutId": "8595ceef00dfe87405c110bdedf34c27314ef5f2352b452cee1f9bd5d7e60dd4",
+    "cutId": "f711802117d97ba5743847324de55cd742d57cac941a0a37e3e47639633af927",
     "generation": 1,
     "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646"
   },
@@ -302,6 +306,14 @@
       "summary": "Read one earlier payload at a time for delayed hook results",
       "body": "Grouping the requested starts by payload keeps decoded data bounded while still sharing reads. Check the attachment, session and launch before matching a result. Cover out-of-order finishes spanning several packs after a resume.\n\nAll 321 selected tests passed. For 40 results over 8,000 synthetic starts, peak memory was 17,736 KiB in two trials versus 23,064 and 23,224 KiB with the earlier build. Both retained all call pairings.",
       "log_sha256": "915bb4c190271b585aaad4bee70a45118e882a57dc34d3f230027961ccd9ed40"
+    },
+    {
+      "change_id": "oxzvyuusrmtoxtptwtontvtzkopssyvm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Report the last agent hook event per running conversation",
+      "body": "A session may resume after its last recorded event, or hooks may be disabled while it runs. Show the start and last report for each worktree instead of inferring current coverage. Check the user's disableAllHooks setting and the configured program. Keep missing evidence separate from a session with no events.\n\nTwo regression cases failed before the change. All 368 selected tests passed, including a missing payload next to a healthy session. Test inventory lint and links across 218 guides passed.",
+      "log_sha256": "25077b2f0fa15c0b5c2f69bceabfac0079462b5133ce3643f18f89e4996ca59a"
     }
   ],
   "logs": {
@@ -455,6 +467,15 @@
       "lines": 6410,
       "gzip_bytes": null,
       "cutId": "8595ceef00dfe87405c110bdedf34c27314ef5f2352b452cee1f9bd5d7e60dd4",
+      "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646",
+      "generation": 1
+    },
+    "25077b2f0fa15c0b5c2f69bceabfac0079462b5133ce3643f18f89e4996ca59a": {
+      "url": null,
+      "bytes": 9277432,
+      "lines": 6792,
+      "gzip_bytes": null,
+      "cutId": "f711802117d97ba5743847324de55cd742d57cac941a0a37e3e47639633af927",
       "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646",
       "generation": 1
     }

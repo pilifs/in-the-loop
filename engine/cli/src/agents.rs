@@ -5,14 +5,14 @@ mod settings;
 use crate::{events::hooks::{self, claude::{HOOKS, OLDEST}}, sessions::timestamp, Result};
 use itl_local::agents::{checkout, Switch};
 use serde::Deserialize;
-use settings::{line, Settings};
-use std::{collections::HashMap, env, fs, os::unix::fs::MetadataExt, path::{Path, PathBuf}, process::{Command, Stdio}};
+use settings::{line, Registration, Settings};
+use std::{env, fs, os::unix::fs::MetadataExt, path::{Path, PathBuf}, process::{Command, Stdio}};
 
 const HELP: &str = "usage: itl agents [on | off]
 
 Record the agents that work in this repository. They start the usual way, for now Claude Code only.
 
-  itl agents       Show whether it is on, and which running sessions are recorded
+  itl agents       Show the switch and the last hook event for each running session
   itl agents on    Add itl's hook to your Claude Code settings and switch it on here
   itl agents off   Switch it off here. After the last repository the hook goes too
 
@@ -60,7 +60,7 @@ pub fn run(args: &[&str]) -> Result<()> {
             println!("On in this repository and its other worktrees, for this user.");
             println!("{} {}.", if added { "Added itl's hook to" } else { "itl's hook is already in" }, settings.path().display());
             println!("Start Claude Code as usual. A session that is already open joins when it next does something.");
-            println!("See which sessions are recorded with itl agents.");
+            println!("Check for recent hook events with itl agents.");
             Ok(())
         }
         ["off"] => {
@@ -121,39 +121,47 @@ fn running() -> Option<Vec<Running>> {
 }
 
 fn show(root: &Path, git: &Path, settings: &Settings) -> Result<()> {
-    println!("On in this repository and its other worktrees, for this user.");
+    println!("The itl switch is on for this repository and its other worktrees.");
     let repair = "Run itl agents on to repair this.";
-    match settings.program(&events())? {
-        None => println!("But the hook is missing from {}, so nothing is recorded. {repair}", settings.path().display()),
-        Some(program) if fs::metadata(&program).is_err() =>
-            println!("But the hook calls {}, which is not there, so nothing is recorded. {repair}", program.display()),
-        Some(_) => {}
+    match settings.registration(&events())? {
+        Registration::Disabled =>
+            println!("  {} sets disableAllHooks to true. Check the settings in effect for this session.", settings.path().display()),
+        Registration::Missing => println!("But the hook is missing from {}. {repair}", settings.path().display()),
+        Registration::Installed(program) if !fs::metadata(&program).is_ok_and(|m| m.is_file() && m.mode() & 0o111 != 0) =>
+            println!("  The hook cannot run {}. {repair}", program.display()),
+        Registration::Installed(_) => {}
     }
     if let Some(events) = hooks::unwritten(root)? { println!("  {events}"); }
     // A conversation stays with the worktree it started in, and that is the folder Claude Code lists.
-    let mut known = HashMap::new();
-    let list = running();
-    let listed = list.is_some();
-    let mut here: Vec<_> = list.unwrap_or_default().into_iter().filter_map(|row| {
+    let Some(list) = running() else {
+        println!("  Claude Code  cannot list its running sessions (claude agents --json)");
+        return Ok(());
+    };
+    let mut here: Vec<_> = list.into_iter().filter_map(|row| {
         let (root, shared) = checkout(&row.cwd).ok()?;
         (shared == git).then_some((root, row))
     }).collect();
-    // One conversation can be open twice.
-    here.sort_by(|(_, a), (_, b)| a.session_id.cmp(&b.session_id).then(a.started_at.cmp(&b.started_at)));
-    here.dedup_by(|(_, a), (_, b)| a.session_id == b.session_id);
-    let mut missing = Vec::new();
-    for (root, row) in &here {
-        // Nothing arrives in a history that cannot be read.
-        if !known.contains_key(root) { known.insert(root.clone(), hooks::reported(root).unwrap_or_default()); }
-        if !known[root].contains(&hooks::session("claude", &row.session_id)) { missing.push(row); }
+    // One conversation can be open in several worktrees, each with its own history.
+    here.sort_by(|(a, x), (b, y)| a.cmp(b).then(x.session_id.cmp(&y.session_id)).then(y.started_at.cmp(&x.started_at)));
+    here.dedup_by(|(a, x), (b, y)| a == b && x.session_id == y.session_id);
+    if here.is_empty() {
+        println!("  Claude Code  no session is running here");
+        return Ok(());
     }
-    match (here.len(), missing.len()) {
-        _ if !listed => println!("  Claude Code  cannot list its running sessions (claude agents --json)"),
-        (0, _) => println!("  Claude Code  no session is running here"),
-        (all, 0) => println!("  Claude Code  {all} running, all recorded"),
-        (all, not) => println!("  Claude Code  {all} running, {not} not recorded so far"),
+    println!("  Claude Code  {} running", here.len());
+    for group in here.chunk_by(|(a, _), (b, _)| a == b) {
+        let ids: Vec<_> = group.iter().map(|(_, row)| hooks::session("claude", &row.session_id)).collect();
+        let last = hooks::reported(&group[0].0, ids.iter().copied());
+        for ((_, row), id) in group.iter().zip(ids) {
+            let start = timestamp(row.started_at);
+            let detail = match last.as_ref().map(|times| times.get(&id)) {
+                Ok(Some(Some(at))) if at < &start => format!("last hook event {at}, before this start"),
+                Ok(Some(Some(at))) => format!("last hook event {at}"),
+                Ok(None) => "no hook event yet".into(),
+                _ => "history unavailable".into(),
+            };
+            println!("    started {start} in {}  ·  {detail}", row.cwd.display());
+        }
     }
-    for row in &missing { println!("    started {} in {}", timestamp(row.started_at), row.cwd.display()); }
-    if !missing.is_empty() { println!("  Such a session joins when it next does something. If it doesn't, restart it."); }
     Ok(())
 }

@@ -285,12 +285,27 @@ impl std::fmt::Display for Activity {
     }
 }
 
-/// The sessions a worktree knows from hooks, with those that still wait in its queue.
-pub(crate) fn reported(root: &Path) -> Result<HashSet<Id>> {
+/// The last event reported for each running conversation. Only open the
+/// last pack of each selected session. A missing pack leaves that session
+/// in the map with no time, distinct from a session with no reports.
+pub(crate) fn reported(root: &Path, sessions: impl Iterator<Item = Id>) -> Result<HashMap<Id, Option<String>>> {
     let store = Store::read(root)?;
-    let mut known: HashSet<_> = packs(&store).map(|(_, _, session, _)| session).collect();
-    known.extend(Queue::of(root)?.files()?.iter().filter_map(|file| waiting(file).map(|q| q.session)));
-    Ok(known)
+    let selected: HashSet<_> = sessions.collect();
+    let latest: HashMap<_, _> = packs(&store).filter(|(_, _, session, _)| selected.contains(session))
+        .map(|(_, id, session, pin)| (session, (id, pin))).collect();
+    let mut times = HashMap::new();
+    for (session, (id, pin)) in latest {
+        let at = unpack(&store, pin).ok().and_then(|mut pack| pack.remove(&id)).and_then(|entry| entry.event.occurred);
+        times.insert(session, at);
+    }
+    for queued in Queue::of(root)?.files()?.iter().filter_map(|file| waiting(file)) {
+        if selected.contains(&queued.session) {
+            let at = crate::sessions::timestamp(queued.at_ms);
+            let last = times.entry(queued.session).or_default();
+            if last.as_ref().is_none_or(|previous| at > *previous) { *last = Some(at); }
+        }
+    }
+    Ok(times)
 }
 
 /// The events of a session name it as their cause. Those of a command name one launch.

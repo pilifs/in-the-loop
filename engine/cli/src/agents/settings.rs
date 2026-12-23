@@ -146,6 +146,12 @@ fn edit(text: &str, events: &[&str], line: Option<&str>) -> Result<String> {
 
 pub struct Settings(PathBuf);
 
+pub enum Registration {
+    Disabled,
+    Missing,
+    Installed(PathBuf),
+}
+
 impl Settings {
     /// The user's own settings file, which applies in every project.
     pub fn user() -> Result<Self> {
@@ -172,11 +178,17 @@ impl Settings {
         Ok(Some(text))
     }
 
-    /// The program that the hooks call, if every one of these events has its hook.
-    pub fn program(&self, events: &[&str]) -> Result<Option<PathBuf>> {
-        let lines = present(&self.read()?.unwrap_or("{}".into())).map_err(|e| self.unclear(&*e))?;
-        let complete = events.iter().all(|event| lines.iter().any(|(name, _)| name == event));
-        Ok(lines.first().filter(|_| complete).and_then(|(_, line)| program(line)))
+    /// Inspect only the user's file. Other settings may override it for a particular client.
+    pub fn registration(&self, events: &[&str]) -> Result<Registration> {
+        let text = self.read()?.unwrap_or("{}".into());
+        let top = fields(&text).map_err(|e| self.unclear(&*e))?;
+        if top.iter().any(|(name, value)| name == "disableAllHooks" && value == "true") {
+            return Ok(Registration::Disabled);
+        }
+        let lines = present(&text).map_err(|e| self.unclear(&*e))?;
+        let Some((_, command)) = lines.first() else { return Ok(Registration::Missing) };
+        let complete = events.iter().all(|event| lines.iter().any(|(name, line)| name == event && line == command));
+        Ok(program(command).filter(|_| complete).map_or(Registration::Missing, Registration::Installed))
     }
 
     fn unclear(&self, why: &dyn std::error::Error) -> String {

@@ -276,7 +276,7 @@ fn a_project_that_is_off_and_an_itl_that_fails_cost_the_agent_nothing() {
     fs::write(machine.path("running"), json!([{"cwd": linked, "sessionId": "conversation", "startedAt": 1}]).to_string()).unwrap();
     let shown = machine.read(&linked, &["agents"]);
     assert!(shown.contains(&format!("Events still wait to be written: 2 in {} (", history.join("queue").display())), "{shown}");
-    assert!(shown.contains("1 running, 1 not recorded so far"), "{shown}");
+    assert!(shown.contains("1 running") && shown.contains("history unavailable"), "{shown}");
 }
 
 #[test]
@@ -326,10 +326,36 @@ fn the_switch_changes_only_its_own_lines_and_shows_which_sessions_it_misses() {
     machine.hook(&machine.line(), &one, "seen", "SessionStart", json!({"source": "startup"}));
     let row = |id: &str, dir: &Path| json!({"cwd": dir, "sessionId": id, "startedAt": 1796562515128u64, "kind": "interactive"});
     fs::write(machine.path("running"), json!([row("seen", &one), row("seen", &one), row("elsewhere", &two)]).to_string()).unwrap();
-    assert!(machine.read(&one, &["agents"]).contains("1 running, all recorded"));
+    let seen = machine.read(&one, &["agents"]);
+    assert!(seen.contains("1 running") && seen.contains("last hook event") && !seen.contains("all recorded"), "{seen}");
+    let mut disabled: Value = serde_json::from_str(&added).unwrap();
+    disabled["disableAllHooks"] = json!(true);
+    fs::write(machine.path("dotfiles.json"), disabled.to_string()).unwrap();
+    let warning = machine.read(&one, &["agents"]);
+    assert!(warning.contains("disableAllHooks") && warning.contains("last hook event"), "{warning}");
+    assert!(!warning.contains("all recorded") && !warning.contains("restart"), "{warning}");
+    assert_eq!(machine.settings(), disabled.to_string());
+    fs::write(machine.path("dotfiles.json"), &added).unwrap();
+
+    // A conversation can also be open in a different worktree with no event there.
+    let linked = machine.path("linked");
+    machine.git(&one, &["worktree", "add", "-q", linked.to_str().unwrap()]);
+    fs::write(machine.path("running"), json!([row("seen", &one), row("seen", &linked)]).to_string()).unwrap();
+    let linked_view = machine.read(&one, &["agents"]);
+    assert!(linked_view.contains("2 running") && linked_view.contains("last hook event")
+        && linked_view.contains("no hook event") && linked_view.contains("linked"), "{linked_view}");
     fs::write(machine.path("running"), json!([row("seen", &one), row("missed", &one.join("src"))]).to_string()).unwrap();
     let shown = machine.read(&one, &["agents"]);
-    assert!(shown.contains("2 running, 1 not recorded so far") && shown.contains("one/src"), "{shown}");
+    assert!(shown.contains("2 running") && shown.contains("no hook event") && shown.contains("one/src"), "{shown}");
+    // Losing one session's last payload does not hide another's report.
+    let before = machine.state();
+    machine.hook(&machine.line(), &one, "missed", "SessionStart", json!({"source": "startup"}));
+    let lost = machine.state().into_keys().find(|p|
+        p.file_name().unwrap().as_encoded_bytes().starts_with(b"data-") && !before.contains_key(p)).unwrap();
+    fs::rename(&lost, machine.path("missing-pack")).unwrap();
+    let damaged = machine.read(&one, &["agents"]);
+    assert!(damaged.contains("history unavailable") && damaged.contains("last hook event"), "{damaged}");
+    fs::rename(machine.path("missing-pack"), lost).unwrap();
     fs::write(machine.path("running"), "unavailable").unwrap();
     assert!(machine.read(&one, &["agents"]).contains("cannot list its running sessions"));
 

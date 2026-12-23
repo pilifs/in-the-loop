@@ -59,7 +59,10 @@ itl agents on
 itl agents
 ```
 
-It covers this repository and its other worktrees, for this user only. `itl agents` shows which running sessions are recorded.
+It covers this repository and its other worktrees, for this user only. `itl agents` shows the start and last
+hook event of each running conversation in each worktree. The last event can predate a resume.
+It tells you when you last heard from the session. Later events can still be missing.
+If your user settings disable hooks with `disableAllHooks`, the command reports that setting and leaves it in place.
 Start `claude` as usual. A conversation is one session, also after you resume it. Each start of the client is an invocation in it.
 `itl sessions` shows each conversation in numbers, and `itl show --tools` its turns and tool calls.
 `itl agents off` ends it. What was recorded stays, and the hook goes once no repository uses it.
