@@ -7,9 +7,11 @@ import io
 import json
 import os
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import threading
+from types import SimpleNamespace
 import unittest
 from unittest import mock
 
@@ -20,7 +22,7 @@ sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 from test_checkpoint import Sandbox
 from sync_commands import writer
-from writer_ledger import Ledger
+from writer_ledger import Ledger, snapshot
 
 
 class Writer(Sandbox):
@@ -199,6 +201,21 @@ class Deliveries(unittest.TestCase):
             self.assertEqual((progress["nextOutstanding"], progress["observedThrough"], progress["settledThrough"]), ("one", "two", None))
             self.assertIsNotNone(ledger.claim("projection", now=3))
             self.assertIsNotNone(ledger.claim("transfer", now=3))
+
+    @cost("tool")
+    def test_a_copy_of_the_ledger_leaves_it_in_use_here(self):
+        """The live ledger was damaged on 21 and 22 December 2026: a copy dropped this process's locks, and the next
+        process to close the ledger deleted the log that this one was still writing to."""
+        with tempfile.TemporaryDirectory() as tmp, Ledger(Path(tmp) / "events.sqlite") as ledger:
+            ledger.advance(None, "cursor", {"kind": "CommitLanded", "id": "one"}, [])
+            log = Path(tmp) / "events.sqlite-wal"
+            in_use = log.stat().st_ino
+            with snapshot(SimpleNamespace(directory=Path(tmp))) as copy:
+                self.assertEqual(copy.cursor(), "cursor")
+            another = "import sqlite3, sys; db = sqlite3.connect(sys.argv[1]); db.execute('SELECT * FROM events').fetchall(); db.close()"
+            subprocess.run([sys.executable, "-c", another, str(ledger.path)], check=True)
+            self.assertTrue(log.exists(), "the other process deleted the write-ahead log")
+            self.assertEqual(log.stat().st_ino, in_use)
 
 
 if __name__ == "__main__":
