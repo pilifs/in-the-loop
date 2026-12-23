@@ -21,7 +21,7 @@ FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef)
 VALUES = {"class", "const", "import"}  # what no record of running code shows
 LOAD, IMPORTS, SCRIPT = "<load>", "<imports>", "<script>"  # other top-level statements, import lines, `if __name__ == ...`
 DOCS = "<docs>"  # the docstrings of functions and classes, for the few places that show them
-FORMAT = 18  # Older records can miss that a test asked Git for objects or ignored files of this repository.
+FORMAT = 19  # Older records can miss local clones, changing tags or an interpreter isolated by a wrapper.
 DOTTED = re.compile(r"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*")
 BY_NAME = {"object", "multiple", "getattr", "setattr", "hasattr", "delattr"}  # patch.object(x, "name"), getattr(x, "name")
 

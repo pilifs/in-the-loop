@@ -232,6 +232,12 @@ class Recording(unittest.TestCase):
         (folder / "notes").write_text(
             "C\tT.data\nR\t/repo/future.json\nS\t1\t/repo\tcat\x1fcode.py\n"
             "C\tT.module\nS\t0\t/repo\tpython3\x1f-m\x1fcode\n"
+            "C\tT.normal\nS\t1\t/repo\tenv\x1fpython3\x1fcode.py\n"
+            "C\tT.wrapped\nS\t0\t/repo\tenv\x1fpython3\x1f-m\x1fcode\n"
+            "C\tT.clean\nS\t1\t/repo\tenv\x1f-i\x1fpython3\x1fcode.py\n"
+            "C\tT.no_path\nS\t1\t/repo\tenv\x1f-u\x1fPYTHONPATH\x1fpython3\x1fcode.py\n"
+            "C\tT.sandbox\nS\t1\t/repo\tbwrap\x1f--clearenv\x1f--\x1fpython3\x1fcode.py\n"
+            "C\tT.isolated\nS\t1\t/repo\tenv\x1fpython3\x1f-I\x1fcode.py\n"
             "C\tT.list\nS\t1\t/elsewhere\tjj\x1f--repository\x1f/repo\x1fstatus\n"
             "C\tT.own\nS\t1\t/repo\tgit\x1f-C\x1f/elsewhere\x1flog\n"
             "C\tT.chain\nS\t1\t/elsewhere\tgit\x1f-C\x1f..\x1f-C\x1frepo\x1flog\n"
@@ -258,6 +264,10 @@ class Recording(unittest.TestCase):
             "C\tT.clone_other\nS\t1\t/repo\tgit\x1fclone\x1f/elsewhere/a.git\x1f/elsewhere/b\n"
             "C\tT.clone_far\nS\t1\t/repo\tgit\x1fclone\x1fhttp://127.0.0.1/a.git\x1f/elsewhere/b\n"
             f"C\tT.verified\nS\t1\t/repo\tgit\x1frev-parse\x1f--verify\x1f{'a' * 40}^{{commit}}\n"
+            "C\tT.relative\nS\t1\t/\tgit\x1fclone\x1frepo\x1fcopy\n"
+            "C\tT.from_parent\nS\t1\t/elsewhere\tgit\x1f-C\x1f..\x1fclone\x1frepo\x1fcopy\n"
+            f"C\tT.describe\nS\t1\t/repo\tgit\x1fdescribe\x1f{'a' * 40}\n"
+            f"C\tT.branch\nS\t1\t/repo\tgit\x1frev-list\x1f{'a' * 40}\x1ftree\n"
             "C\tT.long\nS\t1\t/elsewhere\tjj\x1f--repository=/repo\x1flog\n"
             "C\tT.short\nS\t1\t/elsewhere\tjj\x1f-R/repo\x1flog\n"
             "C\tT.copy\nR\t/repo-sibling/tools/shop.py\n")
@@ -265,7 +275,9 @@ class Recording(unittest.TestCase):
         uses, unsure = reader.uses(folder)
         self.assertEqual(uses["T.data"], {("reads", "code.py"), ("reads", "future.json")})
         self.assertEqual(uses["T.copy"], {("reads", "tools/shop.py")})
-        self.assertEqual(unsure, {"T.module", "T.files_here", "T.objects", "T.ignored", "T.clone", "T.diff", "T.since", "T.list", "T.chain", "T.metadata", "T.work", "T.tree",
+        self.assertEqual(unsure, {"T.module", "T.files_here", "T.objects", "T.ignored", "T.clone", "T.diff", "T.since",
+                                  "T.wrapped", "T.clean", "T.no_path", "T.sandbox", "T.isolated",
+                                  "T.list", "T.chain", "T.metadata", "T.work", "T.tree", "T.relative", "T.from_parent", "T.describe", "T.branch",
                                   "T.head", "T.blob", "T.long", "T.short", "T.open", "T.refs", "T.tags"})
         (folder / "short.incomplete").touch()
         self.assertIn("", reader.uses(folder)[1])

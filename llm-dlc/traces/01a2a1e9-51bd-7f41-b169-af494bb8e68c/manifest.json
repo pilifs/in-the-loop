@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T07:59:27.000Z",
-  "ended": "2026-12-23T11:04:44.348Z",
-  "duration_seconds": 11117,
+  "ended": "2026-12-23T11:34:37.650Z",
+  "duration_seconds": 12911,
   "stats": {
     "turns": 2,
-    "api_calls": 672,
-    "tool_calls": 1363,
-    "tool_errors": 6,
+    "api_calls": 745,
+    "tool_calls": 1509,
+    "tool_errors": 7,
     "compactions": 1,
     "peak_context_tokens": 548769,
     "usage": {
-      "input_tokens": 873710,
-      "output_tokens": 235309,
-      "cache_read_input_tokens": 168332777,
+      "input_tokens": 931860,
+      "output_tokens": 262814,
+      "cache_read_input_tokens": 191637155,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 670,
-    "Bash": 663,
-    "apply_patch": 30
+    "exec": 743,
+    "Bash": 731,
+    "apply_patch": 35
   },
   "files_touched": [
     "examples/tools/targets/test_runtime.py",
@@ -42,6 +42,8 @@
     "lib/tools/test_code_units.py",
     "lib/tools/test_uses/sitecustomize.py",
     "llm-dlc/tools/test_performance.py",
+    "~/.cache/in-the-loop/main13-review/continuation/clone-fix/lib/tools/case_selection.py",
+    "~/.cache/in-the-loop/main13-review/continuation/clone-fix/lib/tools/test_case_selection.py",
     "~/.cache/in-the-loop/main13-review/continuation/copies-trial/lib/tools/case_selection.py",
     "~/.cache/in-the-loop/main13-review/continuation/copies-trial/lib/tools/code_units.py",
     "~/.cache/in-the-loop/main13-review/continuation/copies-trial/lib/tools/test_case_selection.py",
@@ -50,6 +52,9 @@
     "~/.cache/in-the-loop/main13-review/continuation/folder-trial/lib/tools/code_units.py",
     "~/.cache/in-the-loop/main13-review/continuation/folder-trial/lib/tools/test_case_selection.py",
     "~/.cache/in-the-loop/main13-review/continuation/folder-trial/lib/tools/test_uses/sitecustomize.py",
+    "~/.cache/in-the-loop/main13-review/continuation/git-env-trial/lib/tools/case_selection.py",
+    "~/.cache/in-the-loop/main13-review/continuation/git-env-trial/lib/tools/code_units.py",
+    "~/.cache/in-the-loop/main13-review/continuation/git-env-trial/lib/tools/test_case_selection.py",
     "~/.cache/in-the-loop/main13-review/continuation/inputs-trial/lib/tools/test_case_selection.py",
     "~/.cache/in-the-loop/main13-review/continuation/inputs-trial/lib/tools/test_uses/sitecustomize.py",
     "~/.cache/in-the-loop/main13-review/continuation/nested-trial/lib/tools/run_evidence.py",
@@ -88,24 +93,24 @@
     {
       "index": 1,
       "started": "2026-12-23T09:40:31.315Z",
-      "ended": "2026-12-23T11:04:44.348Z",
+      "ended": "2026-12-23T11:34:37.650Z",
       "turns": 0,
-      "api_calls": 323,
+      "api_calls": 396,
       "usage": {
-        "input_tokens": 290624,
-        "output_tokens": 102535,
-        "cache_read_input_tokens": 55052814,
+        "input_tokens": 348774,
+        "output_tokens": 130040,
+        "cache_read_input_tokens": 78357192,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 291382
+      "peak_context_tokens": 348784
     }
   ],
   "log": {
-    "sha256": "4f9b4db5a10e03559156ae1401a1ed196f984106d0ea865e3968b5470c010931",
-    "bytes": 6735290,
-    "lines": 5648,
+    "sha256": "afb7de30bcf0375dda4ba9e819f9cbd9d365152334a9d87b05a20326f90feda9",
+    "bytes": 7212427,
+    "lines": 6265,
     "gzip_bytes": null,
-    "cutId": "d250d9ce02e194fd33cd0aba25929b1cdcb00dbfac1a21d9a02c55b7c801d9e7",
+    "cutId": "e11d064f1d749fd8f6b3b254ea52dcf9503b39cdac1d8a58e49754b3a69d3bb8",
     "generation": 1,
     "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c"
   },
@@ -214,6 +219,14 @@
       "summary": "Start simulated tool delays when the display sees each call",
       "body": "A busy interpreter can spend the start of the feed loading the display. That shortens the measured tool call even when the display clock is right. Wait for the displayed call before sleeping, keeping the existing assertions and a bounded wait.\n\nA 350 ms startup delay reproduced the failure both with and without recording. Both modes passed with the handshake, followed by four ordinary repeats, all 13 turn split tests, 50 quick cases and 63 saved replays.",
       "log_sha256": "4f9b4db5a10e03559156ae1401a1ed196f984106d0ea865e3968b5470c010931"
+    },
+    {
+      "change_id": "kulkuklwuntuvzxvqxuzkovqpquwlsuu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Track moving Git answers and Python wrappers that drop recording",
+      "body": "Resolve local clone sources from the effective directory. Tags can move even when describe names a fixed commit, and a branch called tree is still a revision outside cat-file. An env or bwrap command can also discard recording after it inherits the correct environment. Keep these cases from reusing incomplete evidence.\n\nFour real wrapper probes and eight local Git examples reproduced the gaps and passed with the correction. Nine earlier path checks, 24 selector tests, 66 quick cases and 63 saved replays passed.",
+      "log_sha256": "afb7de30bcf0375dda4ba9e819f9cbd9d365152334a9d87b05a20326f90feda9"
     }
   ],
   "logs": {
@@ -331,6 +344,15 @@
       "lines": 5648,
       "gzip_bytes": null,
       "cutId": "d250d9ce02e194fd33cd0aba25929b1cdcb00dbfac1a21d9a02c55b7c801d9e7",
+      "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
+      "generation": 1
+    },
+    "afb7de30bcf0375dda4ba9e819f9cbd9d365152334a9d87b05a20326f90feda9": {
+      "url": null,
+      "bytes": 7212427,
+      "lines": 6265,
+      "gzip_bytes": null,
+      "cutId": "e11d064f1d749fd8f6b3b254ea52dcf9503b39cdac1d8a58e49754b3a69d3bb8",
       "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
       "generation": 1
     }

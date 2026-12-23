@@ -52,6 +52,27 @@ ABOUT_HISTORY = {"log", "rev-list", "rev-parse", "show", "ls-tree", "for-each-re
 TAKES_ALL = {"clone", "fetch", "ls-remote", "pull", "remote", "bundle"}  # from a repository that an argument names
 FIXED = re.compile(r"[0-9a-f]{40}(?:\^\{\w*\}|:.+|\.\.\.?[0-9a-f]{40})?")
 MAIN = "main"  # the test process itself, among what loads a file
+RECORDING_ENV = {"ITL_TEST_USES", "ITL_TEST_CASE", "PYTHONPATH"}
+
+
+def unobserved_python(program, arguments, seen, named):
+    """A wrapper can undo the environment it received or start an isolated interpreter."""
+    if not MAY_RUN_PYTHON.search(program):
+        return False
+    interpreter = next((i for i, a in enumerate(arguments) if "=" not in a and "python" in os.path.basename(a)), None)
+    if not seen and (named or interpreter is not None):
+        return True
+    if interpreter is not None and any(re.fullmatch(r"-\w*[IES]\w*", a) for a in arguments[interpreter + 1:interpreter + 3]):
+        return True
+    if program not in ("env", "bwrap"):
+        return False
+    options = arguments[1:interpreter]
+    for arg in options:
+        if arg in ("-i", "--ignore-environment", "--clearenv") or program == "env" and arg == "-":
+            return True
+        if arg.removeprefix("--unset=").removeprefix("-u").partition("=")[0] in RECORDING_ENV:
+            return True  # assignment, --unsetenv NAME, -u NAME or -uNAME
+    return False
 
 
 def git(root, *args, data=None):
@@ -200,26 +221,26 @@ class Reader:
                 for file in named:
                     found[case].update(("reads", f) for f in ([file] if file.endswith(".sh") else ()))
                     found[case].update(("reads", f) for f in self.sourced(file) if f.endswith(".sh"))
-                isolated = "python" in program and any(re.fullmatch(r"-\w*[IES]\w*", a) for a in arguments[1:3])
-                if (not seen or isolated) and MAY_RUN_PYTHON.search(program) and (named or isolated or "python" in program):
+                if unobserved_python(program, arguments, seen, named):
                     unsure.add(case)
         return found, unsure
 
     def asks_checkout(self, program, where, arguments):
         """Most tests query a temporary repository. Git can name its metadata and work tree separately."""
+        command, options = None, ()
         if not ABOUT_FILES.intersection(arguments):
-            index = next((i for i, arg in enumerate(arguments) if arg in ABOUT_HISTORY), None)
+            index = next((i for i, arg in enumerate(arguments) if arg in ABOUT_HISTORY or arg in TAKES_ALL), None)
             if index is None:
-                return bool(TAKES_ALL.intersection(arguments)) and any(
-                    self.inside(os.path.normpath(os.path.join(where, arg.removeprefix("file://")))) is not None
-                    for arg in arguments[1:] if arg == "." or "/" in arg and not re.match(r"(?!file:)\w+://", arg))
+                return False
             # A second ref, an open range (SHA..) or decorations can change even with a full id.
-            options = arguments[index + 1:]
-            if program == "git" and arguments[index] != "for-each-ref":
+            command, options = arguments[index], arguments[index + 1:]
+            if program == "git" and command in ABOUT_HISTORY - {"for-each-ref", "show-ref", "describe"}:
                 if "--" in options:
                     options = options[:options.index("--")]  # remaining arguments name paths
+                if command == "cat-file" and options and options[0] in ("blob", "commit", "tree", "tag"):
+                    options = options[1:]
                 refs = [arg for arg in options if arg not in ("--count", "--parents", "--format=%H", "--name-only", "-r", "-z", "-rz",
-                                                              "-e", "-p", "-t", "-l", "blob", "commit", "tree", "--is-ancestor", "--verify")]
+                                                              "-e", "-p", "-t", "-l", "--is-ancestor", "--verify")]
                 if refs and all(FIXED.fullmatch(arg) for arg in refs):
                     return False
             if (program == "jj" and arguments[index - 1:index + 1] == ["file", "show"]
@@ -232,7 +253,7 @@ class Reader:
             if arg == "--":
                 break
             if program == "git":
-                if arg in ABOUT_FILES | ABOUT_HISTORY:
+                if arg in ABOUT_FILES | ABOUT_HISTORY | TAKES_ALL:
                     break  # after the command, -C can mean copy detection or context lines
                 if arg == "-C":
                     where = os.path.join(where, next(args, ""))
@@ -245,6 +266,16 @@ class Reader:
                 where = os.path.join(where, arg[2:].removeprefix("="))
             elif arg.startswith("--repository="):
                 where = os.path.join(where, arg.partition("=")[2])
+        if command in TAKES_ALL:
+            # Resolve even a single component (git -C .. clone repo copy) from the effective directory.
+            for arg in options:
+                if re.match(r"(?!file:)\w+://", arg):
+                    continue
+                path = self.inside(os.path.normpath(os.path.join(where, arg.removeprefix("file://"))))
+                if path is not None and (path in ("", ".git", ".jj") or "/" in arg or arg == "."):
+                    return True
+            if command == "clone":
+                return False
         # The history comes from that repository alone, files also from the folder that Git runs in.
         places = extra if apart and not ABOUT_FILES.intersection(arguments) else ["", *extra]
         return any(self.inside(os.path.normpath(os.path.join(where, path))) is not None for path in places)
