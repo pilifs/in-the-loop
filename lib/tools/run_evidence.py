@@ -230,6 +230,7 @@ class Run:
                     (slot / "uses").mkdir()
                     path = filter(None, (str(TEST_USES), child.get("PYTHONPATH")))
                     child.update(ITL_TEST_USES=str(slot / "uses"), PYTHONPATH=os.pathsep.join(path))
+                    child.pop("ITL_TEST_CASE", None)  # of a run around this one, which keeps records of its own
                 p = subprocess.run(argv, env=child, cwd=cwd, stdout=out, stderr=subprocess.STDOUT)
                 row["exit"] = p.returncode
             except OSError as e:
