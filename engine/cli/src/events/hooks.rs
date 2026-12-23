@@ -380,35 +380,38 @@ impl std::fmt::Display for Activity {
     }
 }
 
-/// When the last event for each key arrived. A long history has thousands of packs, and this opens only
-/// the ones with these events.
-fn latest<K: Eq + Hash>(store: &Store, key: impl Fn(Id, itl_standard::Client) -> Option<K>) -> Result<HashMap<K, String>> {
+/// Read just the last payload for each row in the status. A damaged payload
+/// belongs to that row alone. A damaged journal still fails the whole worktree.
+fn latest<K: Eq + Hash>(store: &Store, key: impl Fn(Id, itl_standard::Client) -> Option<K>) -> HashMap<K, Result<String>> {
     let mut last = HashMap::new();
     for (_, id, session, sha256) in packs(store) {
         let agent = store.view().session(session).expect("the session of a pack");
         if let Some(key) = key(session, agent.client) { last.insert(key, (id, sha256)); }
     }
     last.into_iter().map(|(key, (id, sha256))| {
-        Ok((key, unpack(store, sha256)?.remove(&id).and_then(|entry| entry.event.occurred).ok_or("an event without a time")?))
+        let time = unpack(store, sha256).and_then(|mut pack|
+            pack.remove(&id).and_then(|entry| entry.event.occurred).ok_or_else(|| "an event without a time".into()));
+        (key, time)
     }).collect()
 }
 
 /// When each of these sessions last reported something to this worktree.
-pub(crate) fn reported(root: &Path, sessions: &HashSet<Id>) -> Result<HashMap<Id, String>> {
-    let mut last = latest(&Store::read(root)?, |session, _| sessions.contains(&session).then_some(session))?;
-    // Its queue can hold later ones.
+pub(crate) fn reported(root: &Path, store: &Store, sessions: &HashSet<Id>) -> Result<HashMap<Id, Result<String>>> {
+    let mut last = latest(store, |session, _| sessions.contains(&session).then_some(session));
+    // Its queue can hold later ones. A pending event cannot repair a broken payload.
     for queued in Queue::of(root)?.files()?.iter().filter_map(|file| waiting(file)) {
+        if !sessions.contains(&queued.session) { continue; }
         let at = crate::sessions::timestamp(queued.at_ms);
-        if sessions.contains(&queued.session) && last.get(&queued.session).is_none_or(|known| *known < at) {
-            last.insert(queued.session, at);
+        if last.get(&queued.session).is_none_or(|known| known.as_ref().is_ok_and(|time| *time < at)) {
+            last.insert(queued.session, Ok(at));
         }
     }
     Ok(last)
 }
 
-/// When each client last reported something to this worktree.
-pub(crate) fn heard(root: &Path) -> Result<HashMap<&'static str, String>> {
-    latest(&Store::read(root)?, |_, kind| CLIENTS.iter().find(|client| client.kind == kind).map(|client| client.name))
+/// The clients whose status is per worktree. Claude Code reports per running session.
+pub(crate) fn heard(store: &Store) -> HashMap<&'static str, Result<String>> {
+    latest(store, |_, kind| CLIENTS.iter().find(|client| client.kind == kind && client.name != "claude").map(|client| client.name))
 }
 
 /// The events of a session name it as their cause. Those of a command name one launch.

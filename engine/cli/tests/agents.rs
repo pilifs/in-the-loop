@@ -487,6 +487,22 @@ fn codex_and_agy_are_recorded_the_same_way_and_a_failed_command_never_looks_fine
 
     let shown = machine.read(&repo, &["agents"]);
     assert_eq!(shown.matches("last event in this worktree 2").count(), 2, "{shown}");
+    // Each row in the status uses its own last event. A missing payload in
+    // one session leaves the other session and the other clients readable.
+    let directory = PathBuf::from(machine.read(&repo, &["path"]).trim());
+    let claude = machine.line();
+    machine.hook(&claude, &repo, "healthy", "SessionStart", json!({}));
+    let before = machine.state();
+    machine.hook(&claude, &repo, "missing", "SessionStart", json!({}));
+    let added = machine.state();
+    let payload = added.keys().find(|path| path.parent() == Some(directory.as_path())
+        && path.file_name().unwrap().to_string_lossy().starts_with("data-") && !before.contains_key(*path)).unwrap();
+    fs::remove_file(payload).unwrap();
+    let running = ["healthy", "missing"].map(|session| json!({"cwd":repo, "sessionId":session, "startedAt":1}));
+    fs::write(machine.path("running"), json!(running).to_string()).unwrap();
+    let shown = machine.read(&repo, &["agents"]);
+    assert_eq!(shown.matches("cannot read what has arrived").count(), 1, "{shown}");
+    assert_eq!(shown.matches("last event ").count(), 3, "{shown}");
     for (path, bytes) in machine.state() {
         for secret in ["private", "payments/src"] {
             assert!(!bytes.windows(secret.len()).any(|part| part == secret.as_bytes()), "{secret} in {path:?}");
