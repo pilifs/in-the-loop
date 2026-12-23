@@ -227,7 +227,7 @@ def queue_lock(root: Path, what: str | None = None, wait: float | None = None):
 
 @contextlib.contextmanager
 def locked(root: Path, what: str | None = None):
-    with queue_lock(root, what), queue_state.rows_of_this_save() as rows:
+    with queue_lock(root, what), queue_state.rows_of_this_save(root) as rows:
         queue_state.recover_audit(root)
         data = read(root)
         before = copy.deepcopy(data)

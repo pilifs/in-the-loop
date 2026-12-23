@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-23T22:38:45.140Z",
-  "duration_seconds": 48025,
+  "ended": "2026-12-23T22:45:43.374Z",
+  "duration_seconds": 48443,
   "stats": {
     "turns": 8,
-    "api_calls": 1505,
-    "tool_calls": 3168,
-    "tool_errors": 42,
+    "api_calls": 1556,
+    "tool_calls": 3280,
+    "tool_errors": 44,
     "compactions": 4,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 2080972,
-      "output_tokens": 513295,
-      "cache_read_input_tokens": 433033432,
+      "input_tokens": 2152432,
+      "output_tokens": 528525,
+      "cache_read_input_tokens": 439413535,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1514,
-    "exec": 1482,
-    "apply_patch": 160,
+    "Bash": 1569,
+    "exec": 1532,
+    "apply_patch": 166,
     "sleep": 11,
-    "send_message_to_user_async": 1
+    "send_message_to_user_async": 2
   },
   "files_touched": [
     "factory/README.md",
@@ -125,6 +125,13 @@
     "~/code/in-the-loop-axe-domains-review/verification/experiments/event-driven-commits/rehearse.py",
     "~/code/in-the-loop-axe-parity-review/factory/base/decided.py",
     "~/code/in-the-loop-axe-parity-review/factory/base/person.py",
+    "~/code/in-the-loop-axe-parity-review/factory/briefs/brief_queue.py",
+    "~/code/in-the-loop-axe-parity-review/factory/briefs/early_dispatch.py",
+    "~/code/in-the-loop-axe-parity-review/factory/briefs/launch_look.py",
+    "~/code/in-the-loop-axe-parity-review/factory/briefs/queue_keeping.py",
+    "~/code/in-the-loop-axe-parity-review/factory/briefs/queue_state.py",
+    "~/code/in-the-loop-axe-parity-review/factory/briefs/writer_polls.py",
+    "~/code/in-the-loop-axe-parity-review/factory/briefs/writer_runs.py",
     "~/code/in-the-loop-axe-parity-review/factory/landing/landing_record.py",
     "~/code/in-the-loop-axe-parity-review/factory/landing/writer_workspace.py",
     "~/code/in-the-loop-axe-parity-review/factory/test_base.py",
@@ -134,8 +141,11 @@
     "~/code/in-the-loop-axe-parity-review/jobs/storage.py",
     "~/code/in-the-loop-axe-parity-review/jobs/test_setup_permits.py",
     "~/code/in-the-loop-axe-parity-review/jobs/test_storage.py",
+    "~/code/in-the-loop-axe-parity-review/llm-dlc/tools/test_brief_queue.py",
     "~/code/in-the-loop-axe-parity-review/llm-dlc/tools/test_landing_record.py",
+    "~/code/in-the-loop-axe-parity-review/llm-dlc/tools/test_queue_keeping.py",
     "~/code/in-the-loop-axe-parity-review/llm-dlc/tools/test_writer_merges.py",
+    "~/code/in-the-loop-axe-parity-review/llm-dlc/tools/test_writer_runs.py",
     "~/code/in-the-loop-main8-factory-review/factory/README.md",
     "~/code/in-the-loop-main8-factory-review/factory/commands/changes.py",
     "~/code/in-the-loop-main8-factory-review/factory/commands/now.py",
@@ -232,24 +242,24 @@
     {
       "index": 4,
       "started": "2026-12-23T22:33:40.585Z",
-      "ended": "2026-12-23T22:38:45.140Z",
+      "ended": "2026-12-23T22:45:43.374Z",
       "turns": 0,
-      "api_calls": 34,
+      "api_calls": 85,
       "usage": {
-        "input_tokens": 82823,
-        "output_tokens": 9984,
-        "cache_read_input_tokens": 1759678,
+        "input_tokens": 154283,
+        "output_tokens": 25214,
+        "cache_read_input_tokens": 8139781,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 85811
+      "peak_context_tokens": 156883
     }
   ],
   "log": {
-    "sha256": "1159a692beee59a46ee7d61b3e108074c304586a08f491ec5f91c1728a782f40",
-    "bytes": 18044707,
-    "lines": 12502,
+    "sha256": "3b95991cf23e243775daf2600aa713d4a175144e3f6b55af971e94f5731e5987",
+    "bytes": 18691696,
+    "lines": 12908,
     "gzip_bytes": null,
-    "cutId": "a7eb772df100eafa2ad2e6dd33e098b41e841b20e15b1fcb0baa3bf9d624ee71",
+    "cutId": "5bdf5ed401a58fda5a66a8da0da0d352af5a239dc06a2b37d39000837f75c07f",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -598,6 +608,14 @@
       "summary": "Protect decisions from failures in the private record",
       "body": "Guard optional preparation and writes, count missed rows even when stderr is broken and ignore unusable diagnostic rows. Refuse links and pipes before reading or appending a private journal under a lock.\n\nInjected an invalid pointer, a broken stream, a link, a FIFO, malformed gap rows and failed writes on both success and refusal. All 1,511 affected quick tests and 70 replays passed.",
       "log_sha256": "1159a692beee59a46ee7d61b3e108074c304586a08f491ec5f91c1728a782f40"
+    },
+    {
+      "change_id": "nxvvpqumvpprwvnqzkyosvxpplkqqyuu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Scope queue command records and preserve wake and keeper decisions",
+      "body": "Bind buffered command rows to their checkout. Use fresh owner checks and the members the poll actually read. Keep optional recording failures from changing a keeper or poll result. Match the producer's small disk thresholds in the disposable setup test, which depended on 64 GiB being free on this host.\n\nReproduced the misplaced row with two checkouts and injected failures in both decision writers. The targeted tests, 1,480 affected quick tests and all 70 replays passed.",
+      "log_sha256": "3b95991cf23e243775daf2600aa713d4a175144e3f6b55af971e94f5731e5987"
     }
   ],
   "logs": {
@@ -985,6 +1003,15 @@
       "lines": 12502,
       "gzip_bytes": null,
       "cutId": "a7eb772df100eafa2ad2e6dd33e098b41e841b20e15b1fcb0baa3bf9d624ee71",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "3b95991cf23e243775daf2600aa713d4a175144e3f6b55af971e94f5731e5987": {
+      "url": null,
+      "bytes": 18691696,
+      "lines": 12908,
+      "gzip_bytes": null,
+      "cutId": "5bdf5ed401a58fda5a66a8da0da0d352af5a239dc06a2b37d39000837f75c07f",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }

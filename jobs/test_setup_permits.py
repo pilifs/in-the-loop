@@ -344,7 +344,7 @@ with cap.on_miss(state, "work", claim["generation"]):
 @cost("tool", "two trivial jobs through a runner in a throwaway repository, ~3 s")
 class WhatARunnerDoesAboutIt(unittest.TestCase):
     def test_a_job_of_a_withdrawn_setup_waits_with_the_reason_and_starts_once_it_is_permitted(self):
-        repo = Repo(poll_seconds=1)
+        repo = Repo(poll_seconds=1, disk_floor="1M", disk_recover="1M")    # whatever is free on this machine
         self.addCleanup(repo.close)
         owner = {"run": "later-setup", "generation": "a" * 32}
         submit = lambda title, *labels: repo.submit2(title, "build", "--run", "true", "--memory", "64M", *labels)

@@ -170,7 +170,7 @@ def locked(root: Path, what: str | None = None, *, lock=queue_lock, reader=read)
     """The queue, read and written under its lock: two sessions changing it at once would lose a change. For the
     queue's own read, change and write alone: nothing that lands, publishes or starts a run belongs in here. A command
     behind it waits LOCK_WAIT at most and says who holds the lock."""
-    with lock(root, what), rows_of_this_save() as rows:
+    with lock(root, what), rows_of_this_save(root) as rows:
         recover_audit(root)
         data = reader(root)
         before = copy.deepcopy(data)
@@ -935,10 +935,10 @@ def collecting():
 
 
 @contextlib.contextmanager
-def rows_of_this_save():
-    """The rows that `append_command` leaves to the save under way."""
+def rows_of_this_save(root):
+    """Buffer only commands for the queue being saved, including in nested calls."""
     rows = []
-    token = _ROWS.set(rows)
+    token = _ROWS.set({**(_ROWS.get() or {}), root.resolve(): rows})
     try:
         yield rows
     finally:
@@ -1139,7 +1139,7 @@ def _put(root: Path, name: str, raw: bytes) -> None:
 def append_command(root, record):
     """A row of the queue's log. While the queue is being changed, the row is saved in one step with the change, so that
     neither can be there alone."""
-    if (rows := _ROWS.get()) is not None:
+    if (pending := _ROWS.get()) and (rows := pending.get(root.resolve())) is not None:
         rows.append(record)
         return
     raw = (json.dumps(record) + "\n").encode()

@@ -682,6 +682,12 @@ class TheHold(HeldQueue):
         self.assertEqual(put.call_count, 2, "both rows come from the intent of the one save")
         self.assertEqual((bool(brief_queue.read(self.root)["hold"]), rows()), (True, ["transition", "hold"]))
         self.assertTrue(all(json.loads(line)["by"] for line in brief_queue.queue_state.journal_lines(self.root)))
+        other = self.root / "another"
+        (other / "llm-dlc/loop-summaries").mkdir(parents=True)
+        with brief_queue.locked(self.root):
+            brief_queue.log(other, "hold", None)
+        self.assertEqual(rows(), ["transition", "hold"])
+        self.assertEqual([json.loads(line)["action"] for line in brief_queue.queue_state.journal_lines(other)], ["hold"])
 
 
 class TheHoldAfter(HeldQueue):
