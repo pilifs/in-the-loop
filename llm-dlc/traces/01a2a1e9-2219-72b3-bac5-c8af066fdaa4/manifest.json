@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T07:59:06.723Z",
-  "ended": "2026-12-23T08:08:12.299Z",
-  "duration_seconds": 546,
+  "ended": "2026-12-23T08:14:17.603Z",
+  "duration_seconds": 911,
   "stats": {
     "turns": 1,
-    "api_calls": 63,
-    "tool_calls": 111,
-    "tool_errors": 3,
+    "api_calls": 91,
+    "tool_calls": 161,
+    "tool_errors": 4,
     "compactions": 0,
-    "peak_context_tokens": 142070,
+    "peak_context_tokens": 166501,
     "usage": {
-      "input_tokens": 133143,
-      "output_tokens": 14287,
-      "cache_read_input_tokens": 6334032,
+      "input_tokens": 157843,
+      "output_tokens": 27092,
+      "cache_read_input_tokens": 10681770,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 63,
-    "Bash": 44,
-    "apply_patch": 4
+    "exec": 91,
+    "Bash": 62,
+    "apply_patch": 8
   },
   "files_touched": [
     "engine/cli/src/work.rs",
@@ -45,24 +45,24 @@
     {
       "index": 0,
       "started": "2026-12-23T07:59:06.723Z",
-      "ended": "2026-12-23T08:08:12.299Z",
+      "ended": "2026-12-23T08:14:17.603Z",
       "turns": 1,
-      "api_calls": 63,
+      "api_calls": 91,
       "usage": {
-        "input_tokens": 133143,
-        "output_tokens": 14287,
-        "cache_read_input_tokens": 6334032,
+        "input_tokens": 157843,
+        "output_tokens": 27092,
+        "cache_read_input_tokens": 10681770,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 142070
+      "peak_context_tokens": 166501
     }
   ],
   "log": {
-    "sha256": "607f116c3a50fe1a1e1cbd68b7313ef70e7aba29d19b06bf07e30c852424dfcf",
-    "bytes": 1105091,
-    "lines": 498,
+    "sha256": "5c0c46a7196def596267b9ca02fc62c4dda9f8f60eabbfb0c407dcda4934d316",
+    "bytes": 1284195,
+    "lines": 744,
     "gzip_bytes": null,
-    "cutId": "369a9e804cd72b3b88ab93e70ed5f4d7b26a1baea3070d9a841be19dd589dcdd",
+    "cutId": "c54213f10efd51a847c18d4b4eab72630ef6af75ea38ba063dcf0b1feeceaafe",
     "generation": 1,
     "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4"
   },
@@ -75,6 +75,14 @@
       "summary": "Check work leases under lock and group by all indexed keys",
       "body": "A caller waiting for the journal could finish a lease that had expired while it waited. Sample the clock after loading the locked view on each attempt. Resolve kind and item from the first due event, skip earlier entries in the group scan, and renew each event only once even for an immediate expiry. Reproduced the race with a blocked CLI process and verified the refusal after the fix. The changed tests passed with 366 checks and 63 replays. The test inventory and guide links passed their checks.",
       "log_sha256": "607f116c3a50fe1a1e1cbd68b7313ef70e7aba29d19b06bf07e30c852424dfcf"
+    },
+    {
+      "change_id": "kzruozswsrxqznssoyvmorlwqtzumxtq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Preserve evidence of lost work when rebuilding journal rows",
+      "body": "Recheck the last intact row log entry before replacing a damaged index. Recover a missing rows directory and refuse to trust tips missing their sealed history. Decode the tip once on normal opens and restrict cleanup to generated names in their own folders. Checked the loss and recovery cases, a journal and backup made before the change, and the changed suite with 366 checks and 63 matching replays.",
+      "log_sha256": "5c0c46a7196def596267b9ca02fc62c4dda9f8f60eabbfb0c407dcda4934d316"
     }
   ],
   "logs": {
@@ -84,6 +92,15 @@
       "lines": 498,
       "gzip_bytes": null,
       "cutId": "369a9e804cd72b3b88ab93e70ed5f4d7b26a1baea3070d9a841be19dd589dcdd",
+      "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4",
+      "generation": 1
+    },
+    "5c0c46a7196def596267b9ca02fc62c4dda9f8f60eabbfb0c407dcda4934d316": {
+      "url": null,
+      "bytes": 1284195,
+      "lines": 744,
+      "gzip_bytes": null,
+      "cutId": "c54213f10efd51a847c18d4b4eab72630ef6af75ea38ba063dcf0b1feeceaafe",
       "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4",
       "generation": 1
     }

@@ -159,15 +159,52 @@ fn unfinished_writes_are_redone_and_lost_entries_are_noticed() {
     let lost = shared.apply(&script[5], 0).unwrap_err();
     assert!(matches!(lost.fault, Fault::Storage(Trouble::Journal(_))), "{lost:?}");
     assert!(shared.read(|draft, _| draft.consumers()).is_err());
+    // A rebuild must not discard the log that proves the journal was cut.
+    fs::remove_file(shared.path().join("tip")).unwrap();
+    let lost = shared.apply(&script[5], 0).unwrap_err();
+    assert!(matches!(lost.fault, Fault::Storage(Trouble::Journal(_))), "{lost:?}");
+    assert_eq!(fs::read(&log).unwrap(), after.1);
 }
 
 #[test]
 fn damaged_rows_are_made_again_and_a_damaged_journal_is_refused() {
     let temp = Temp::new();
     let shared = temp.journal();
-    for request in script() { shared.apply(&request, 0).unwrap(); }
-    let good = shared.audit().unwrap();
     let rows = shared.path().join("rows");
+    let script = script();
+    shared.apply(&script[0], 0).unwrap();
+    // Before the first rotation no table points into the missing folder.
+    fs::remove_dir_all(&rows).unwrap();
+    assert!(shared.apply(&script[1], 0).unwrap().warning.is_some());
+    assert_eq!(named(&rows, ".log").len(), 1);
+    for request in &script[2..] { shared.apply(request, 0).unwrap(); }
+    let good = shared.audit().unwrap();
+    // A readable tip that lost its table list must not let a duplicate
+    // request into the journal.
+    let mut incomplete = Tip::load(shared.path()).unwrap();
+    incomplete.tables.clear();
+    incomplete.save(shared.path()).unwrap();
+    assert!(shared.apply(&script[0], 0).unwrap().repeated);
+    assert_eq!(shared.audit().unwrap(), good);
+    let mut incomplete = Tip::load(shared.path()).unwrap();
+    incomplete.segments.remove(incomplete.segments.len() - 2);
+    incomplete.save(shared.path()).unwrap();
+    assert!(shared.apply(&script[0], 0).unwrap().repeated);
+    assert_eq!(shared.audit().unwrap(), good);
+    // Never rebuild a newer format, even one with fields we cannot decode.
+    let tip = shared.path().join("tip");
+    let original = fs::read(&tip).unwrap();
+    let mut newer: Value = serde_json::from_slice(&original).unwrap();
+    newer["format"] = json!(FORMAT + 1);
+    for extra in [false, true] {
+        if extra { newer["extra"] = json!(true); }
+        let bytes = serde_json::to_vec(&newer).unwrap();
+        fs::write(&tip, &bytes).unwrap();
+        let error = shared.apply(&script[0], 0).unwrap_err();
+        assert!(matches!(error.fault, Fault::Storage(Trouble::Setup(_))));
+        assert_eq!(fs::read(&tip).unwrap(), bytes);
+    }
+    fs::write(tip, original).unwrap();
     let flip = |path: &Path, at: usize| {
         let bytes = fs::read(path).unwrap();
         let mut other = bytes.clone();
@@ -248,7 +285,11 @@ fn a_write_that_fails_at_any_point_changes_nothing_in_the_end() {
 fn upkeep_keeps_few_files_and_hidden_rows_disappear() {
     let temp = Temp::new();
     let shared = temp.journal();
-    let keep = [shared.path().join("operator.log"), shared.path().join("new-notes")];
+    let keep = [
+        shared.path().join("operator.log"), shared.path().join("new-notes"),
+        shared.path().join("1234567890abcdef.log"), shared.path().join(format!("{}.table", fresh().unwrap())),
+        shared.path().join(format!("rows/new-{}", fresh().unwrap())),
+    ];
     let unfinished = shared.path().join(format!("new-{}", fresh().unwrap()));
     for path in keep.iter().chain([&unfinished]) { fs::write(path, b"keep").unwrap(); }
     for i in 0..60 {
@@ -262,7 +303,7 @@ fn upkeep_keeps_few_files_and_hidden_rows_disappear() {
     assert!(!unfinished.exists());
     let view = shared.read(|_, view| Ok((view.tables.len(), view.recent.len()))).unwrap().0;
     assert!(view.0 <= 4 && view.1 == 0, "{view:?}");
-    assert_eq!(fs::read_dir(shared.path().join("rows")).unwrap().count(), view.0);
+    assert_eq!(fs::read_dir(shared.path().join("rows")).unwrap().count(), view.0 + 1);
     // Work opened and finished in one segment never reaches a table as open.
     let open = shared.read(|_, view| {
         let rows = view.tables.iter().map(|table| table.scan().map(|rows| rows.filter(|r| r.as_ref().unwrap().0.starts_with("o\t")).count()));

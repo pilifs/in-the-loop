@@ -111,15 +111,29 @@ struct Tip {
 impl Tip {
     fn load(dir: &Path) -> Result<Self> {
         let text = fs::read(dir.join("tip")).map_err(|e| Trouble::Rows(format!("cannot read the tip: {e}")))?;
-        let format = serde_json::from_slice::<serde_json::Value>(&text).ok().and_then(|tip| tip["format"].as_u64());
+        // A newer tip may have fields we cannot decode. Inspect the version
+        // separately only on that path, before trying to rebuild anything.
+        let tip = serde_json::from_slice::<Self>(&text);
+        let format = match &tip {
+            Ok(tip) => Some(u64::from(tip.format)),
+            Err(_) => serde_json::from_slice::<serde_json::Value>(&text).ok().and_then(|tip| tip["format"].as_u64()),
+        };
         if format.is_some_and(|format| format > FORMAT.into()) {
             return Err(Trouble::Setup("a newer itl wrote this journal. Use that version".into()));
         }
-        let tip: Self = serde_json::from_slice(&text).map_err(|e| Trouble::Rows(format!("cannot read the tip: {e}")))?;
+        let tip = tip.map_err(|e| Trouble::Rows(format!("cannot read the tip: {e}")))?;
         let active = segments::active(dir.join("journal"))?;
         let fits = |tip: &Self| tip.format == FORMAT && tip.segments.last().is_some_and(|(_, pin)| *pin == active);
-        if fits(&tip) { return Ok(tip); }
-        tip.next.map(|next| *next).filter(fits).ok_or_else(|| Trouble::Rows("the tip is for another segment".into()))
+        let tip = if fits(&tip) { tip } else {
+            tip.next.map(|next| *next).filter(fits).ok_or_else(|| Trouble::Rows("the tip is for another segment".into()))?
+        };
+        // Rotation seals at least one request. Its ID must remain in a
+        // table forever, even if all the work it created is finished.
+        let initial = tip.segments.len() == 1;
+        if tip.tables.is_empty() != initial || (tip.head.next == 0) != initial {
+            return Err(Trouble::Rows("the tables do not match the sealed history".into()));
+        }
+        Ok(tip)
     }
 
     fn save(&self, dir: &Path) -> Result<()> {
@@ -170,8 +184,12 @@ pub struct View {
 impl View {
     /// Call with a lock on the folder.
     fn load(dir: &Path) -> Result<Self> {
-        let tip = Tip::load(dir)?;
+        Self::from_tip(dir, Tip::load(dir)?, false)
+    }
+
+    fn from_tip(dir: &Path, tip: Tip, rebuild: bool) -> Result<Self> {
         let rows = dir.join("rows");
+        if !private(&rows, true)? { return Err(Trouble::Rows("missing rows folder".into())); }
         let tables = tip.tables.iter().map(|listing| Table::open(&rows, listing)).collect::<Result<_>>()?;
         let log = match fs::read(rows.join(tip.log())) {
             Err(e) if e.kind() == io::ErrorKind::NotFound => vec![],
@@ -181,14 +199,25 @@ impl View {
             dir: dir.to_owned(), head: tip.head.clone(), end: tip.active().0, tip, tables, recent: BTreeMap::new(),
             entries: 0, logged: 0, late: vec![], parts: RefCell::default(), read: RefCell::default(),
         };
-        // Anything but the next line ends the log. The journal has the rest.
+        // Even when rebuilding all rows from the journal, the last intact
+        // log line is evidence of how far the journal once reached.
+        let (mut end, mut logged_head) = (view.end, None);
         for text in log.split_inclusive(|b| *b == b'\n') {
-            let Some(line) = Line::read(text).filter(|line| line.from == view.end) else { break };
-            view.absorb(line);
-            view.logged += text.len() as u64;
+            let Some(line) = Line::read(text).filter(|line| line.from == end) else { break };
+            end = line.end;
+            if rebuild {
+                logged_head = Some(line.head);
+            } else {
+                view.absorb(line);
+                view.logged += text.len() as u64;
+            }
         }
-        let part = view.part(view.tip.segments.len() - 1)?;
-        if !part.ends(&view.head, view.end)? {
+        let active = view.tip.segments.len() - 1;
+        let part = view.part(active)?;
+        if part.previous() != active.checked_sub(1).map(|i| &view.tip.segments[i].1) {
+            return Err(Trouble::Rows("the tip skips a segment".into()));
+        }
+        if !part.ends(logged_head.as_ref().unwrap_or(&view.head), end)? {
             return Err(Trouble::Journal("entries that were recorded are missing at its end".into()));
         }
         while let Some(group) = part.group::<Entry>(view.end)? {
@@ -471,13 +500,20 @@ impl Shared {
     /// Remove what follows from the journal and is no longer in use. Only names
     /// that this module makes, so nothing a person left here is lost.
     fn sweep(&self, tip: &Tip) -> Result<()> {
-        let made = |part: Option<&str>, size| part.is_some_and(|part| part.len() == size && part.bytes().all(|b| b.is_ascii_hexdigit()));
-        for file in fs::read_dir(self.dir.join("rows"))?.chain(fs::read_dir(&self.dir)?) {
+        let made = |part: Option<&str>, size| part.is_some_and(|part| {
+            part.len() == size && part.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
+        });
+        let log = tip.log();
+        for file in fs::read_dir(self.dir.join("rows"))? {
             let file = file?;
             let name = file.file_name().to_string_lossy().into_owned();
-            let used = name == tip.log() || tip.tables.iter().any(|listing| listing.name == name);
-            let ours = made(name.strip_suffix(".log"), 16) || made(name.strip_suffix(".table"), 32) || made(name.strip_prefix("new-"), 32);
+            let used = name == log || tip.tables.iter().any(|listing| listing.name == name);
+            let ours = made(name.strip_suffix(".log"), 16) || made(name.strip_suffix(".table"), 32);
             if ours && !used { fs::remove_file(file.path())?; }
+        }
+        for file in fs::read_dir(&self.dir)? {
+            let file = file?;
+            if made(file.file_name().to_string_lossy().strip_prefix("new-"), 32) { fs::remove_file(file.path())?; }
         }
         Ok(())
     }
@@ -493,14 +529,18 @@ impl Shared {
         let rows = self.dir.join("rows");
         folder(&rows)?;
         let made = table::write(&rows, format!("{}.table", fresh()?), present(&draft).map(Ok))?;
+        let staged = made.as_ref().map(|table| rows.join(&table.name));
         let tip = Tip { format: FORMAT, segments, head, tables: made.into_iter().collect(), next: None };
-        match fs::remove_file(rows.join(tip.log())) {
+        let mut view = View::from_tip(&self.dir, tip, true).inspect_err(|_| {
+            if let Some(path) = staged { let _ = fs::remove_file(path); }
+        })?;
+        match fs::remove_file(rows.join(view.tip.log())) {
             Err(e) if e.kind() != io::ErrorKind::NotFound => return Err(e.into()),
             _ => {}
         }
-        tip.save(&self.dir)?;
-        self.sweep(&tip)?;
-        View::load(&self.dir)?.log()
+        view.tip.save(&self.dir)?;
+        self.sweep(&view.tip)?;
+        view.log()
     }
 
     /// Read the whole history, check it and compare the rows with a replay.
