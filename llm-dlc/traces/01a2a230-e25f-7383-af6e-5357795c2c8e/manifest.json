@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-23T17:41:08.433Z",
-  "duration_seconds": 30168,
+  "ended": "2026-12-23T20:50:26.086Z",
+  "duration_seconds": 41526,
   "stats": {
-    "turns": 5,
-    "api_calls": 1092,
-    "tool_calls": 2253,
-    "tool_errors": 26,
-    "compactions": 2,
+    "turns": 6,
+    "api_calls": 1129,
+    "tool_calls": 2334,
+    "tool_errors": 30,
+    "compactions": 3,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 1446305,
-      "output_tokens": 371280,
-      "cache_read_input_tokens": 312134044,
+      "input_tokens": 1542559,
+      "output_tokens": 384816,
+      "cache_read_input_tokens": 317939467,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1082,
-    "Bash": 1060,
-    "apply_patch": 107,
-    "sleep": 3,
+    "exec": 1116,
+    "Bash": 1104,
+    "apply_patch": 109,
+    "sleep": 4,
     "send_message_to_user_async": 1
   },
   "files_touched": [
@@ -83,6 +83,9 @@
     "~/.cache/in-the-loop/codex-main8/followup/merged-tests/llm-dlc/tools/session_costs.py",
     "~/.cache/in-the-loop/codex-main8/followup/merged-tests/llm-dlc/tools/test_turn_split.py",
     "~/.cache/in-the-loop/codex-main8/followup/report.md",
+    "~/code/in-the-loop-axe-dark-review/factory/briefs/preparation_upgrade.py",
+    "~/code/in-the-loop-axe-dark-review/llm-dlc/tools/managed_recording.py",
+    "~/code/in-the-loop-axe-dark-review/llm-dlc/tools/test_preparation_upgrade.py",
     "~/code/in-the-loop-axe-domains-review/factory/README.md",
     "~/code/in-the-loop-axe-domains-review/factory/areas.py",
     "~/code/in-the-loop-axe-domains-review/factory/borders.py",
@@ -170,24 +173,38 @@
     {
       "index": 2,
       "started": "2026-12-23T15:19:17.430Z",
-      "ended": "2026-12-23T17:41:08.433Z",
+      "ended": "2026-12-23T18:43:44.956Z",
       "turns": 1,
-      "api_calls": 261,
+      "api_calls": 272,
       "usage": {
-        "input_tokens": 373509,
-        "output_tokens": 84110,
-        "cache_read_input_tokens": 62482004,
+        "input_tokens": 381976,
+        "output_tokens": 91458,
+        "cache_read_input_tokens": 66715431,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 381077
+      "peak_context_tokens": 389536
+    },
+    {
+      "index": 3,
+      "started": "2026-12-23T18:43:44.963Z",
+      "ended": "2026-12-23T20:50:26.086Z",
+      "turns": 1,
+      "api_calls": 26,
+      "usage": {
+        "input_tokens": 87787,
+        "output_tokens": 6188,
+        "cache_read_input_tokens": 1571996,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 97081
     }
   ],
   "log": {
-    "sha256": "5658e1131d5fafc91c677df5e0619903318548a61418427f6aa38562d36b47bd",
-    "bytes": 12445459,
-    "lines": 9019,
+    "sha256": "1cab7b3a8c9a284d7ec308d5a7b1b23057cfe2e4fdb3a8a1635c85b13f45a2b1",
+    "bytes": 13274784,
+    "lines": 9321,
     "gzip_bytes": null,
-    "cutId": "ca4753e0a08a9886e5f0396c6dde5365089c6e429740819d08ed39e31cbe4149",
+    "cutId": "afb18cf4592bfc1aee9f2500e33aefe62589277996cf23c982f05cd69ea1b4a2",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -440,6 +457,14 @@
       "summary": "Keep a replay for metrics triggered by a shared tool",
       "body": "The earlier landing case still requested metrics through its session manifest after sync.py moved, but no longer covered the shared-tool branch. Replay history found six matching records on that branch. Save the smallest selected record with the replay tool to recover that coverage.\n\nThe nine previous landing cases are unchanged. All 64 saved cases agreed and all 26 quick tests passed.",
       "log_sha256": "5658e1131d5fafc91c677df5e0619903318548a61418427f6aa38562d36b47bd"
+    },
+    {
+      "change_id": "omyvqnlmqqnoyxxyrmyunqyppmsyuvks",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check the moved recording client before a worker upgrade",
+      "body": "The upgrade preview searched for observed_launch inside the old launcher. It rejected a working integration revision after the client moved. Read regular blobs from the proposed revision and use the same protocol checks as the controller, including the original worker layout.\n\nReproduced the refusal on 61bfa4b848a5. The revised check accepted that revision and bd6ca7279024. The disposable upgrade and rollback test also rejected a symlink at the implementation path. All 1,562 quick tests and 64 saved replays passed.",
+      "log_sha256": "1cab7b3a8c9a284d7ec308d5a7b1b23057cfe2e4fdb3a8a1635c85b13f45a2b1"
     }
   ],
   "logs": {
@@ -719,6 +744,15 @@
       "lines": 9019,
       "gzip_bytes": null,
       "cutId": "ca4753e0a08a9886e5f0396c6dde5365089c6e429740819d08ed39e31cbe4149",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "1cab7b3a8c9a284d7ec308d5a7b1b23057cfe2e4fdb3a8a1635c85b13f45a2b1": {
+      "url": null,
+      "bytes": 13274784,
+      "lines": 9321,
+      "gzip_bytes": null,
+      "cutId": "afb18cf4592bfc1aee9f2500e33aefe62589277996cf23c982f05cd69ea1b4a2",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }
