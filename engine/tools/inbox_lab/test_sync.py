@@ -127,6 +127,7 @@ class InboxSync(unittest.TestCase):
             self.assertLess(refresh, start)
             self.trace("export", fault="FAIL", step=refresh)
             self.assertEqual(self.pin.stat().st_ino, old)
+            self.assertEqual(list(self.pin.parent.glob("repin-*")), [])
             out, recovery = self.trace("export")
             fresh = self.pin.stat().st_ino
             self.assertNotEqual(fresh, old)

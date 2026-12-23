@@ -11,9 +11,9 @@ use itl_engine::{
 use std::{
     collections::HashMap,
     fs::{File, TryLockError},
-    io::{BufRead, Read, Write},
+    io::{BufRead, BufWriter, Read, Write},
     os::unix::fs::FileExt,
-    path::Path,
+    path::{Path, PathBuf},
     time::{Duration, Instant, SystemTime},
 };
 
@@ -25,6 +25,7 @@ const PER_LANE: usize = MAX_BATCH / LANES;
 type Identities = HashMap<String, (itl_standard::Id, String, String)>;
 
 struct Owner {
+    dir: PathBuf,
     _lock: File,
     body: File,
     reg: Registration,
@@ -71,9 +72,13 @@ impl Owner {
         let (history, resume) = LocalResume::prepare(&path, reg.identity(), Observe, &pin.head)?;
         let seen = identities(&history)?;
         let journal = resume.resume(&path)?;
+        if journal.committed_bytes() != pin.end {
+            return Err("journal and witness length disagree, preserve both".into());
+        }
         pin.republish(&dir)?;
         Ok((
             Self {
+                dir,
                 _lock: lock,
                 body,
                 reg,
@@ -156,7 +161,7 @@ fn line(out: &mut impl Write, value: &impl serde::Serialize) -> Result<()> {
 /// A page advances a disposable view from an exact verified ancestor.
 /// This bounds the transfer and transaction. Opening still audits the whole
 /// history. Detach before any output, including an empty page at the tip.
-pub fn export(root: &Path, after: Option<Head>, mut out: impl Write) -> Result<()> {
+pub fn export(root: &Path, after: Option<Head>, out: impl Write) -> Result<()> {
     const PAGE: u64 = 4096;
     let (owner, history) = Owner::open(root)?;
     let mut header = serde_json::json!({"format":"itl-shadow/v1","stream":owner.reg.stream});
@@ -189,10 +194,12 @@ pub fn export(root: &Path, after: Option<Head>, mut out: impl Write) -> Result<(
     drop(owner);
     header["next"] = end.next.into();
     header["sha256"] = end.sha256.into();
+    let mut out = BufWriter::with_capacity(64 * 1024, out);
     line(&mut out, &header)?;
     for (events, _) in history.groups().skip(first as usize).take((end.next - first) as usize) {
         line(&mut out, &events[0].input)?
     }
+    out.flush()?;
     Ok(())
 }
 
@@ -243,7 +250,7 @@ fn pull(
     };
     // The snapshot end is only an upper bound. Copy each complete frame
     // into private memory and verify before interpreting any field.
-    lanes::check(file, &owner.reg, n, *pos, end)?;
+    lanes::check(file, *pos, end)?;
     for _ in 0..PER_LANE {
         if pos.0 == end {
             break;
@@ -274,7 +281,7 @@ pub fn record(root: &Path, warm: bool) -> Result<Head> {
         files.push(file.ok());
     }
     let mut live = if warm && !damaged {
-        let live = read(&registered(root)?.0.join(LEASE))?;
+        let live = read(&owner.dir.join(LEASE))?;
         live.try_lock()?;
         Some(live)
     } else {
@@ -282,6 +289,7 @@ pub fn record(root: &Path, warm: bool) -> Result<Head> {
     };
     let mut heartbeat = None;
     let mut last = Instant::now();
+    let mut retiring: Option<Instant> = None;
     let mut delay = 2;
     loop {
         if heartbeat.is_none_or(|at: Instant| at.elapsed() >= Duration::from_millis(500)) {
@@ -314,9 +322,34 @@ pub fn record(root: &Path, warm: bool) -> Result<Head> {
             delay = 2;
             continue;
         }
-        if !warm || damaged || last.elapsed() >= Duration::from_secs(5) {
-            if damaged {
-                return Err("inbox needs attention".into());
+        if damaged {
+            return Err("inbox needs attention".into());
+        }
+        if !warm {
+            if busy {
+                return Err("lane active, retry drain".into());
+            }
+            owner.check_boundary()?;
+            return Ok(owner.pin.head);
+        }
+        if busy
+            && retiring.map_or(
+                last.elapsed() < Duration::from_secs(6),
+                |at| at.elapsed() < Duration::from_secs(1),
+            )
+        {
+            delay = 2;
+            std::thread::sleep(Duration::from_millis(delay));
+            continue;
+        }
+        if retiring.is_some() || last.elapsed() >= Duration::from_secs(5) {
+            if live.take().is_some() {
+                // Drop health before one final drain pass so new captures
+                // upgrade to Staged and any frame written right before exit
+                // is drained.
+                retiring = Some(Instant::now());
+                delay = 2;
+                continue;
             }
             if busy {
                 return Err("lane active, retry drain".into());

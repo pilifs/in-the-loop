@@ -440,6 +440,46 @@ class InboxCLI(unittest.TestCase):
         self.assertEqual(self.invoke("export", "--after", "4096", head.sha256, fail=True), b"")
 
     @cost("tool")
+    def test_failed_enroll_on_existing_inbox_leaves_no_private_dir(self):
+        self.project("existing-inbox")
+        self.lanes.mkdir(parents=True, mode=0o700)
+        self.lanes.parent.chmod(0o700)
+        before = {p.relative_to(self.state) for p in self.state.rglob("inbox-shadow-v1")}
+        self.invoke("init", fail=True)
+        after = {p.relative_to(self.state) for p in self.state.rglob("inbox-shadow-v1")}
+        self.assertEqual(after, before)
+        self.lanes.rmdir()
+        self.invoke("init")
+        self.assertEqual(self.capture(tool()), "Staged")
+
+    @cost("tool")
+    def test_warm_recorder_drains_lane_busy_at_idle_boundary(self):
+        import fcntl
+        with subprocess.Popen([*self.cli, "record"], cwd=self.tree, env=self.env,
+                              stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                              stderr=subprocess.PIPE) as proc:
+            try:
+                deadline = time.monotonic() + 4
+                while self.capture(tool()) != "Queued":
+                    if proc.poll() is not None or time.monotonic() > deadline:
+                        self.fail("recorder did not become healthy")
+                    time.sleep(0.025)
+                settled = time.monotonic()
+                lane, = [p for p in self.lanes.glob("*.lane") if p.stat().st_size]
+                time.sleep(max(0.0, 4.6 - (time.monotonic() - settled)))
+                with lane.open("rb") as busy:
+                    fcntl.flock(busy, fcntl.LOCK_EX)
+                    time.sleep(0.65)
+                    self.assertIsNone(proc.poll(), "recorder exited while lane was momentarily busy")
+                out, err = proc.communicate(timeout=4)
+                self.assertEqual(proc.returncode, 0, (out, err))
+            finally:
+                if proc.poll() is None:
+                    proc.kill()
+                    proc.wait()
+        self.assertEqual([row["kind"] for row in self.export()[1]], ["ToolStarted"])
+
+    @cost("tool")
     def test_bulk_stream_bypasses_inbox(self):
         before = snapshot(self.lanes)
         rows = [dict(id=f"{i:064x}", session="a"*32, client="claude", at_ms=i,

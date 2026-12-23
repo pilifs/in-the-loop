@@ -10,7 +10,7 @@ use std::{
     io::{self, Write},
     os::{
         fd::{AsRawFd, FromRawFd},
-        unix::fs::{FileExt, MetadataExt},
+        unix::fs::{FileExt, MetadataExt, OpenOptionsExt},
     },
     path::Path,
     time::{Duration, Instant, UNIX_EPOCH},
@@ -79,7 +79,10 @@ fn directory(parent: &File, name: &str, create: bool) -> Result<File> {
 }
 
 pub(super) fn dir(root: &Path, create: bool) -> Result<File> {
-    let top = File::open(root)?;
+    let top = File::options()
+        .read(true)
+        .custom_flags(libc::O_DIRECTORY | libc::O_NOFOLLOW | libc::O_NONBLOCK)
+        .open(root)?;
     let itl = directory(&top, ".itl", create)?;
     let runtime = directory(&itl, "runtime", create)?;
     directory(&runtime, "inbox-v1", create)
@@ -160,6 +163,33 @@ fn encode(body: &Body) -> Result<Vec<u8>> {
     Ok(out)
 }
 
+fn parse_frame(raw: &[u8], reg: &Registration, n: usize, start: u64) -> Result<(Body, Position)> {
+    if raw.len() < OVERHEAD {
+        return Err("short or oversized lane".into());
+    }
+    let size = u32::from_le_bytes(raw[4..8].try_into()?) as usize;
+    let total = size + OVERHEAD;
+    if &raw[..4] != b"ITI1" || size > MAX_BODY || total > raw.len() {
+        return Err("invalid frame prefix".into());
+    }
+    let end = 8 + size;
+    let digest = sha256(&raw[..end]);
+    if digest != raw[end..end + 32] || raw[4..8] != raw[end + 32..total] {
+        return Err("damaged inbox frame".into());
+    }
+    let body: Body = serde_json::from_slice(&raw[8..end])?;
+    if body.epoch != reg.stream
+        || body.lane != n
+        || body.start != start
+        || body.row.lane() != n
+        || serde_json::to_vec(&body)? != raw[8..end]
+    {
+        return Err("inbox frame outside registration".into());
+    }
+    body.row.validate()?;
+    Ok((body, (start + total as u64, digest)))
+}
+
 fn frame(file: &File, reg: &Registration, n: usize, start: u64, limit: u64) -> Result<(Body, Position)> {
     if start > limit || limit > CAP || limit - start < OVERHEAD as u64 {
         return Err("short or oversized lane".into());
@@ -167,26 +197,12 @@ fn frame(file: &File, reg: &Registration, n: usize, start: u64, limit: u64) -> R
     let mut buf = [0u8; MAX_BODY + OVERHEAD];
     file.read_exact_at(&mut buf[..8], start)?;
     let size = u32::from_le_bytes(buf[4..8].try_into()?) as usize;
-    if &buf[..4] != b"ITI1" || size > MAX_BODY || (size + OVERHEAD) as u64 > limit - start {
+    let total = size + OVERHEAD;
+    if &buf[..4] != b"ITI1" || size > MAX_BODY || total as u64 > limit - start {
         return Err("invalid frame prefix".into());
     }
-    let end = 8 + size;
-    file.read_exact_at(&mut buf[8..end + 36], start + 8)?;
-    let digest = sha256(&buf[..end]);
-    if digest != buf[end..end + 32] || buf[4..8] != buf[end + 32..end + 36] {
-        return Err("damaged inbox frame".into());
-    }
-    let body: Body = serde_json::from_slice(&buf[8..end])?;
-    if body.epoch != reg.stream
-        || body.lane != n
-        || body.start != start
-        || body.row.lane() != n
-        || serde_json::to_vec(&body)? != buf[8..end]
-    {
-        return Err("inbox frame outside registration".into());
-    }
-    body.row.validate()?;
-    Ok((body, (start + (size + OVERHEAD) as u64, digest)))
+    file.read_exact_at(&mut buf[8..total], start + 8)?;
+    parse_frame(&buf[..total], reg, n, start)
 }
 
 fn last(file: &File, reg: &Registration, n: usize, end: u64) -> Result<Position> {
@@ -198,10 +214,15 @@ fn last(file: &File, reg: &Registration, n: usize, end: u64) -> Result<Position>
     }
     let mut size = [0; 4];
     file.read_exact_at(&mut size, end - 4)?;
-    let start = end
-        .checked_sub(OVERHEAD as u64 + u32::from_le_bytes(size) as u64)
-        .ok_or("truncated lane")?;
-    let (_, pos) = frame(file, reg, n, start, end)?;
+    let body_len = u32::from_le_bytes(size) as usize;
+    if body_len > MAX_BODY {
+        return Err("invalid frame prefix".into());
+    }
+    let total = body_len + OVERHEAD;
+    let start = end.checked_sub(total as u64).ok_or("truncated lane")?;
+    let mut buf = [0u8; MAX_BODY + OVERHEAD];
+    file.read_exact_at(&mut buf[..total], start)?;
+    let (_, pos) = parse_frame(&buf[..total], reg, n, start)?;
     if pos.0 != end {
         return Err("torn lane tail".into());
     }
@@ -234,9 +255,44 @@ pub(super) fn next(
 // On cold open, prove the complete retained prefix up to its private
 // receipt. A matching final frame alone cannot detect earlier damage.
 pub(super) fn verify_prefix(file: &File, reg: &Registration, n: usize, pos: Position) -> Result<()> {
-    let mut cursor = (0, [0; 32]);
+    if pos.0 > CAP {
+        return Err("lane exceeds cap".into());
+    }
+    if pos.0 == 0 {
+        return if pos.1 == [0; 32] {
+            Ok(())
+        } else {
+            Err("lane prefix differs from its receipt".into())
+        };
+    }
+    let mut cursor = (0u64, [0u8; 32]);
+    let mut buf = vec![0u8; 64 * 1024];
+    let mut base = 0u64;
+    let mut valid = 0usize;
     while cursor.0 < pos.0 {
-        cursor = next(file, reg, n, cursor, pos.0)?.1;
+        let offset = (cursor.0 - base) as usize;
+        let need = ((pos.0 - cursor.0) as usize).min(MAX_BODY + OVERHEAD);
+        if valid - offset < need {
+            let keep = valid - offset;
+            buf.copy_within(offset..valid, 0);
+            base = cursor.0;
+            valid = keep;
+            let want = ((pos.0 - base) as usize).min(buf.len());
+            while valid < want {
+                let got = file.read_at(&mut buf[valid..want], base + valid as u64)?;
+                if got == 0 {
+                    return Err("short or oversized lane".into());
+                }
+                valid += got;
+            }
+        }
+        let slice_start = (cursor.0 - base) as usize;
+        let avail = (valid - slice_start).min((pos.0 - cursor.0) as usize);
+        let (body, after) = parse_frame(&buf[slice_start..slice_start + avail], reg, n, cursor.0)?;
+        if body.previous != itl_engine::digest_hex(cursor.1) {
+            return Err("lane discontinuity".into());
+        }
+        cursor = after;
     }
     if cursor != pos {
         return Err("lane prefix differs from its receipt".into());
@@ -245,9 +301,42 @@ pub(super) fn verify_prefix(file: &File, reg: &Registration, n: usize, pos: Posi
 }
 
 // On a warm pass, verify the boundary again. Never skip a reused offset
-// just because the file grew again.
-pub(super) fn check(file: &File, reg: &Registration, n: usize, pos: Position, end: u64) -> Result<()> {
-    if end < pos.0 || last(file, reg, n, pos.0)? != pos {
+// just because the file grew again. Matching the private SHA-256 digest
+// proves the boundary frame bytes are unchanged without reparsing JSON.
+pub(super) fn check(file: &File, pos: Position, end: u64) -> Result<()> {
+    if end < pos.0 {
+        return Err("lane regressed or changed, isolate generation".into());
+    }
+    if pos.0 == 0 {
+        return if pos.1 == [0; 32] {
+            Ok(())
+        } else {
+            Err("lane regressed or changed, isolate generation".into())
+        };
+    }
+    if pos.0 < OVERHEAD as u64 || pos.0 > CAP {
+        return Err("lane regressed or changed, isolate generation".into());
+    }
+    let mut size = [0; 4];
+    file.read_exact_at(&mut size, pos.0 - 4)?;
+    let body_len = u32::from_le_bytes(size) as usize;
+    if body_len > MAX_BODY {
+        return Err("lane regressed or changed, isolate generation".into());
+    }
+    let total = body_len + OVERHEAD;
+    let start = pos
+        .0
+        .checked_sub(total as u64)
+        .ok_or("lane regressed or changed, isolate generation")?;
+    let mut buf = [0u8; MAX_BODY + OVERHEAD];
+    file.read_exact_at(&mut buf[..total], start)?;
+    let body_end = 8 + body_len;
+    if &buf[..4] != b"ITI1"
+        || buf[4..8] != size
+        || buf[body_end + 32..total] != size
+        || buf[body_end..body_end + 32] != pos.1
+        || sha256(&buf[..body_end]) != pos.1
+    {
         return Err("lane regressed or changed, isolate generation".into());
     }
     Ok(())
@@ -287,4 +376,90 @@ pub(super) fn append(root: &Path, reg: &Registration, row: Observation, strict: 
         file.sync_data()?
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use itl_standard::Id;
+    use std::{env, fs};
+
+    #[test]
+    fn buffered_prefix_and_fast_boundary_check_reject_tampering() -> Result<()> {
+        let dir = env::temp_dir().join(format!("itl-lanes-{}", crate::fresh()?));
+        crate::folder(&dir)?;
+        let path = dir.join("00.lane");
+        let mut file = File::options()
+            .read(true)
+            .write(true)
+            .create_new(true)
+            .mode(0o600)
+            .open(&path)?;
+        let mut session = Id(1);
+        while sha256(&session.0.to_be_bytes())[0] as usize % LANES != 0 {
+            session = Id(session.0 + 1);
+        }
+        let reg = Registration {
+            stream: "shadow-lanes-test".into(),
+            boot: [0; 32],
+            root: Pin(0, 0, None),
+            git: Pin(0, 0, None),
+            directory: Pin(0, 0, None),
+            files: (0..LANES).map(|_| Pin(0, 0, None)).collect(),
+        };
+        // Write > 64 KiB so verify_prefix exercises multiple chunk refills across frame boundaries.
+        let mut pos = (0u64, [0u8; 32]);
+        let mut checkpoints = Vec::new();
+        for i in 0u64..260 {
+            let row = Observation {
+                id: format!("{i:064x}"),
+                session,
+                client: "claude".into(),
+                kind: "ToolStarted".into(),
+                at_ms: i + 1,
+            };
+            let bytes = encode(&Body {
+                epoch: reg.stream.clone(),
+                lane: 0,
+                start: pos.0,
+                previous: itl_engine::digest_hex(pos.1),
+                row,
+            })?;
+            file.write_all(&bytes)?;
+            let digest = sha256(&bytes[..bytes.len() - 36]);
+            pos = (pos.0 + bytes.len() as u64, digest);
+            checkpoints.push(pos);
+        }
+        assert!(pos.0 > 70 * 1024);
+
+        // Verify full prefix, intermediate buffer-crossing prefix, and fast boundary check.
+        verify_prefix(&file, &reg, 0, (0, [0; 32]))?;
+        assert!(verify_prefix(&file, &reg, 0, (0, [1; 32])).is_err());
+        verify_prefix(&file, &reg, 0, checkpoints[200])?;
+        verify_prefix(&file, &reg, 0, pos)?;
+        assert_eq!(last(&file, &reg, 0, pos.0)?, pos);
+        check(&file, pos, pos.0)?;
+        assert!(check(&file, pos, pos.0 - 1).is_err());
+        assert!(check(&file, (0, [1; 32]), pos.0).is_err());
+
+        // Single-byte flip in magic, body, digest, or trailing size of boundary frame must fail check().
+        let prev_end = checkpoints[258].0;
+        for target in [prev_end, prev_end + 12, pos.0 - 10, pos.0 - 1] {
+            let mut byte = [0u8; 1];
+            file.read_exact_at(&mut byte, target)?;
+            file.write_all_at(&[byte[0] ^ 1], target)?;
+            assert!(check(&file, pos, pos.0).is_err(), "accepted tamper at {target}");
+            file.write_all_at(&byte, target)?;
+        }
+        check(&file, pos, pos.0)?;
+
+        // Earlier corruption before buffer refill must still fail verify_prefix().
+        let mut first_body = [0u8; 1];
+        file.read_exact_at(&mut first_body, 16)?;
+        file.write_all_at(&[first_body[0] ^ 1], 16)?;
+        assert!(verify_prefix(&file, &reg, 0, pos).is_err());
+
+        fs::remove_dir_all(dir)?;
+        Ok(())
+    }
 }

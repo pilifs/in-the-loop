@@ -5,7 +5,11 @@
 //! the body but deliberately buffered: a process crash can leave it usable,
 //! a machine crash can lose it. It is never a durability receipt. Missing or
 //! ambiguous evidence with an unwitnessed tail stops the stream.
-use super::{create, recorder, witness::Proposal, Observe, Registration, Result, Witness, LOG};
+use super::{
+    create, recorder,
+    witness::{self, Proposal},
+    Observe, Registration, Result, Witness, LOG,
+};
 use itl_engine::journal;
 use std::{
     fs::File,
@@ -49,9 +53,15 @@ impl Slot {
         let mut body = private_write(&dir.join(LOG))?;
         body.try_lock()?;
         let size = body.metadata()?.len();
-        let proposal = pin.decode(&mut &self.0)?;
+        let slot_len = self.0.metadata()?.len();
+        if slot_len < 36 || slot_len > (witness::MAX_DELTA + 36) as u64 {
+            return Err("unexplained shadow suffix, preserve stream".into());
+        }
+        let mut raw_proposal = vec![0; slot_len as usize];
+        self.0.read_exact_at(&mut raw_proposal, 0)?;
+        let proposal = pin.decode(&mut raw_proposal.as_slice())?;
         let (head, end) = proposal.boundary();
-        if self.0.metadata()?.len() != proposal.frame.len() as u64
+        if raw_proposal.len() != proposal.frame.len()
             || end != size
             || end <= pin.end
             || end - pin.end > journal::grouped::MAX_ENCODED as u64
@@ -66,7 +76,7 @@ impl Slot {
         let prefix = BufReader::new((&mut body).take(pin.end));
         let mut history = journal::history(prefix, reg.identity(), Observe, &pin.head)?;
         let mut suffix = vec![0; (end - pin.end) as usize];
-        body.read_exact(&mut suffix)?;
+        body.read_exact_at(&mut suffix, pin.end)?;
         history.extend(&suffix[..], head)?;
         recorder::identities(&history)?;
         drop(history);

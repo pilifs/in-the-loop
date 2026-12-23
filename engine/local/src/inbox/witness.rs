@@ -16,7 +16,7 @@ use std::{
 };
 
 const NAME: &str = "witness-v1";
-const MAX_DELTA: usize = 8192;
+pub(super) const MAX_DELTA: usize = 8192;
 type Digest = [u8; 32];
 type Positions = [Position; LANES];
 const EMPTY: Positions = [(0, [0; 32]); LANES];
@@ -153,20 +153,26 @@ impl Witness {
             .create_new(true)
             .mode(0o600)
             .open(&path)?;
-        self.file.rewind()?;
-        let mut buf = [0; 16384];
-        loop {
-            let n = self.file.read(&mut buf)?;
-            if n == 0 {
-                break;
+        (|| -> crate::Result<()> {
+            self.file.rewind()?;
+            let mut buf = [0; 16384];
+            loop {
+                let n = self.file.read(&mut buf)?;
+                if n == 0 {
+                    break;
+                }
+                copy.write_all(&buf[..n])?;
             }
-            copy.write_all(&buf[..n])?;
-        }
-        if copy.metadata()?.len() != self.file.metadata()?.len() {
-            return Err(bad().into());
-        }
-        copy.sync_all()?;
-        std::fs::rename(&path, dir.join(NAME))?;
+            if copy.metadata()?.len() != self.file.metadata()?.len() {
+                return Err(bad().into());
+            }
+            copy.sync_all()?;
+            std::fs::rename(&path, dir.join(NAME))?;
+            Ok(())
+        })()
+        .inspect_err(|_| {
+            let _ = std::fs::remove_file(&path);
+        })?;
         File::open(dir)?.sync_all()?;
         self.file = copy;
         Ok(())

@@ -152,7 +152,13 @@ pub fn enroll(root: &Path) -> Result<()> {
     DirBuilder::new().mode(0o700).create(&dir)?;
     File::open(base.parent().ok_or("missing state root")?)?.sync_all()?;
     File::open(&base)?.sync_all()?;
-    let inbox = lanes::dir(root, true)?;
+    let inbox = match lanes::dir(root, true) {
+        Ok(inbox) => inbox,
+        Err(err) => {
+            let _ = std::fs::remove_dir(&dir);
+            return Err(err);
+        }
+    };
     let reg = Registration {
         stream: format!("shadow-{}", fresh()?),
         boot,
