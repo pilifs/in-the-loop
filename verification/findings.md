@@ -18,6 +18,21 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
+### VF-NEW-old-recording-hooks-retirement: the old recording hooks stay until this repository has fully moved to `itl agents`
+
+- **Status**: open, deferred on purpose. The user decided on 2026-12-23 to keep the old hooks until the migration is complete. For the owner of the `itl` command line ([`engine/`](../engine/README.md)).
+- **Raised**: 2026-12-23 on `claude-vm` by the queue advisor (session `e61d882b…`), at the user's request. The plan for moving this repository to `itl agents` removed these hooks right after switching the new recording on. Read from the code at `ae8fc2104b8e`. No test was run.
+- **Found**:
+  - **What is meant.** The entries that call [`native_session.py`](../llm-dlc/tools/native_session.py): 13 in `.claude/settings.json`, 13 in `.codex/hooks.json` and the `itl-native` block with 6 in `.agents/hooks.json`. They act only in a session started through [the launcher](../llm-dlc/native-sessions.md), the only place that sets `ITL_EVENT_NATIVE`.
+  - **Both can stay side by side.** The new hook does nothing when `ITL_EVENT_NATIVE` or `ITL_EVENT_INPUT` is set (`left_out` in [`hooks.rs`](../engine/cli/src/events/hooks.rs)). So a session from the launcher is recorded by the old hooks only, and one opened by its plain name by the new hook only.
+  - **Codex is the exception to watch.** Its windows share one background process with the variables of the window that started it. If that was the launcher, the new hook also stays silent in windows opened later by the plain name.
+  - **The launcher needs them.** Without these entries it still records that a client started and ended, but no prompts or tool calls.
+- **Needs**:
+  - Until then: leave the entries and the launcher in place. As the old hooks stay longer, their guide should say that they store most Claude Code results as `unknown` (point 3 of [VF-143](#vf-143-itl-agents-can-report-a-recording-that-has-stopped-and-lost-events-leave-no-mark)).
+  - Before the removal: the new recording is on here, and a check shows every session, command and job recorded exactly once, for Claude Code, Codex and agy. Nobody starts sessions through the launcher any more. The user confirms that the migration is complete.
+  - The removal: take out the entries in all three files, together with the launcher and the test that requires them (`test_hook_matrix_is_guarded_and_does_not_bypass_existing_hooks`). Keep the hooks for commit and turn traces (`sync.py hook` and `hook-commit`) and agy's safety hook (`agy_guard.py`). [`evidence_coverage.py`](../llm-dlc/tools/evidence_coverage.py) and [`evidence_match.py`](../llm-dlc/tools/evidence_match.py) read the events already recorded through the same module, so that reader stays or gets a replacement.
+- **Closes when**: the user has confirmed the migration, no hook file calls `native_session.py` any more, the trace and safety hooks still run, and a new session of each client is recorded exactly once.
+
 ### VF-143: `itl agents` can report a recording that has stopped, and lost events leave no mark
 
 - **Status**: open. For the owner of the `itl` command line ([`engine/`](../engine/README.md)). The user asked for these four points to be recorded together (2026-12-23). Nothing is recorded through these hooks until someone runs `itl agents on`, so they affect no history yet.
