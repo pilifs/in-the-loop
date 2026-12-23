@@ -44,6 +44,8 @@ JUDGMENTS, CANDIDATES = "verification/review-candidates.json", "verification/rev
 REVIEW = re.compile(r"verification/projects/.+/review\.json")
 RESULT = re.compile(r"verification/results/.+/result\.json")
 MEASURED = re.compile(r"(?:assessments/[^/]+/)?(?:callers/[^/]+/)?runs/[^/]+/.+")
+# Judged as our own doing, so there is nothing in the project that somebody could use.
+OURS = {"wrong-prediction": "no: our own claim was wrong, not the program", "own-setup": "no: our own setup caused it, not the program"}
 QUESTION = "Could somebody use this to harm people who use the project?"
 ASK = (f'{QUESTION} Think of input from outside that skips a check, reads or writes what it should not, mixes up users, or '
        f'makes the program hang or run out of memory. If not, add "attack": "no: REASON" to it. If you cannot rule it '
@@ -78,10 +80,12 @@ def unanswered(reviews, leaving, public) -> dict[str, list[str]]:
         new = [row for row in review.get("findings") or [] if row.get("kind") != "question" and row["id"] not in answered_ids]
         if not new:
             continue
-        plan = json.loads(leaving(path.removesuffix("review.json") + "plan.json") or b"{}")
-        said = {claim.get("id") for claim in plan.get("claims") or [] if answered(claim.get("attack"))}
-        # The plan answered for the behaviour it predicted. Another one needs an answer of its own.
-        new = [row for row in new if row["claim"] not in said or row["kind"] != "remaining-defect" or row["shape"] == "not-as-predicted"]
+        beside = lambda name: json.loads(leaving(path.removesuffix("review.json") + name) or b"{}")
+        said = {claim.get("id") for claim in beside("plan.json").get("claims") or [] if answered(claim.get("attack"))}
+        after = {j.get("claim") for j in beside("judgments.json").get("results") or [] if answered(j.get("attack")) or j.get("outcome") in OURS}
+        # The plan answered for the behaviour it predicted. Another one needs an answer that was given after the proof.
+        new = [row for row in new if row["claim"] not in after and (
+            row["claim"] not in said or row["kind"] != "remaining-defect" or row["shape"] == "not-as-predicted")]
         if new:
             found.setdefault(path, []).extend(row["claim"] for row in new if row["claim"] not in found.get(path, []))
     return found

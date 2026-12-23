@@ -98,11 +98,8 @@ Ask [setup](../jobs/README.md#setup-as-a-tool) for missing inputs. A successful 
 2. For public comparisons match each claim and side in `runs/JOB/observations.json` to the registered
    `plan.json` prediction and the staged verdict. Preserve disagreements. Check the ordered file names
    and digests in `runs/JOB/runtime.json` against `original-deployment.json` on each side.
-3. Use `python3 llm-dlc/tools/review_candidates.py worklist --case CASE --prepare --json`. For a new
-   [assessment](finding-confirmation.md#preview-and-record), preview with
-   `python3 llm-dlc/tools/review_candidates.py preview PROPOSAL --prepare CASE --output NEW_PRIVATE_FOLDER`.
-   For a case with such claims first [ask the newest release](finding-confirmation.md#then-ask-the-newest-release).
-   Give the watcher the path to `request.json` and leave publication to them.
+3. [Judge each result](finding-confirmation.md), that is each refuted claim and each predicted defect that did happen.
+   `python3 factory result judge CASE` says what is missing. Commit `judgments.json` with the case.
 4. On the results page link to the accepted brief at the queue entry’s `copy` path. Label requested step time,
    preparation and total attempt time separately using the receipt's `timing.requestedSteps`,
    `timing.preparation` and `timing.elapsed`. State when a measure is partial, derived or unknown.
@@ -297,11 +294,11 @@ Then the pull request's own question, worded as the comparison it is: "the bug r
 
 **What a candidate is, once someone has decided:** `python3 llm-dlc/tools/review_candidates.py classify ID --as KIND --why TEXT [--evidence LINK] [--entry N]`, with KIND one of `regression` (introduced by the change), `left-in-place`, `artefact` (the harness or a fixture), `intended`, `question` (for the maintainers). The decision is kept in `verification/review-candidates.json`, which no publication writes, with who made it and the observations it was made for; a candidate whose observations have changed since is asked again. An unclassified candidate stays on the page until someone has decided, and a regression candidate on a merged revision is listed above the rest. The historical register of upstream investigations is VF-065 in [`verification/findings.md`](../verification/findings.md): `--entry N` says which of its entries holds a candidate, an entry that cites a candidate's id is recognised without the command, and a candidate the register holds is listed with its entry and not again. An agent prepares a report and its reproduction; the user files it or decides not to.
 
-[Confirm a finding](finding-confirmation.md) in the existing domain session for each new Refuted claim on the compared revision. A correctly predicted remaining defect also triggers this check. A question or a parent-only failure alone does not. The worklist preserves registration and review status independently. The same v1 decision document supports append-only assessment revisions and separate human filing choices. An explicit, fresh breach with a legal supported witness and control is required to count demonstrated external impact. A narrower successor omitting a case leaves the older observation at its original scope. See the [pilot](../verification/experiments/finding-confirmation/README.md).
+Since 2026-12-23 the session that ran the proof [judges each result](finding-confirmation.md) in the case itself. The older classification above remains for what was decided with it.
 
 The page is generated, so two renderings of it are nobody's work: a run that classified in its own workspace lands though the line has rendered the page since, a copy a workspace rendered and did not commit does not stop its landing, and the landing renders the page from the merged records. The decisions file is somebody's work, and two lines that classified at once meet in it as any two edits of one file do.
 
-A planner registers a `Remaining defect` claim where the code gives it reason to predict one, saying what each revision should do, and none where it does not: a plan that invents defects is worse than one that misses them. The Proof Workflow's prompt says so too ([`domain-prompt-project.md`](loops/domain-prompt-project.md)).
+A planner registers a `Remaining defect` claim where the code gives it reason to predict one, saying what each revision should do, and none where it does not: a plan that invents defects is worse than one that misses them.
 
 A review published before 2026-12-04 was given the same first lines in place, with nothing else of its page changed (`review_candidates.py rerender`, which puts them into the published page and refuses a page that does not begin as its record says, or that words its question another way). The comparisons of a batch that is held (`loops/dead-letter-holds.json`) keep their pages as published for as long as the hold stands, whoever runs the command, and a hold whose record cannot be read stops the command before it rewrites anything; `--scratch DIR`, a folder outside the checkout, renders them for a reader.
 

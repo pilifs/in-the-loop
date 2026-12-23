@@ -78,8 +78,9 @@ class Judgments(unittest.TestCase):
 
 
 class Records(unittest.TestCase):
-    def record(self, short, row=ROW, found=release("same")):
-        facts = {"by": "a session", "on": "2026-12-23", "jdk": "25", "tested": "2026-12-22", "files": [CASE + "/plan.json"], "releaseFile": CASE + "/runs/check/release.json"}
+    def record(self, short, row=ROW, found=release("same"), held=True):
+        facts = {"by": "a session", "on": "2026-12-23", "jdk": "25", "tested": "2026-12-22", "files": [CASE + "/plan.json"],
+                 "releaseFile": CASE + "/runs/check/release.json", "controlHeld": held}
         full = judged.record(CASE, row, {}, CONTROL, short, found, facts)
         finding_reports.validate(full)
         return full
@@ -92,6 +93,9 @@ class Records(unittest.TestCase):
         self.assertEqual([full[k] for k in ("interpretation", "impact", "origin", "upstream", "action")], ["breach", "demonstrated", "introduced", "no-match", "draft-issue"])
         self.assertIn("still happens in 7.1.0", full["limits"])
         self.assertNotIn("/home/", json.dumps(full["checks"]), "what a program returns may name a path of this machine")
+        failed = self.record(judgment("own-setup"), held=False)
+        self.assertEqual((failed["checks"][2]["result"], failed["interpretation"]), ("inconclusive", "artefact"))
+        self.assertIn("did not behave as predicted", failed["control"])
 
     def test_what_a_search_found_and_where_the_change_is_say_what_happens_next(self):
         tracked = {**FULL, "upstream": {**FOUND, "issues": ["https://example.org/issues/1"]}}

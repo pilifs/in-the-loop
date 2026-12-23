@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-23T23:33:36.639Z",
-  "duration_seconds": 183233,
+  "ended": "2026-12-23T23:39:59.508Z",
+  "duration_seconds": 183616,
   "stats": {
     "turns": 79,
-    "api_calls": 1474,
-    "tool_calls": 2607,
+    "api_calls": 1486,
+    "tool_calls": 2626,
     "tool_errors": 42,
     "compactions": 25,
     "peak_context_tokens": 566434,
     "usage": {
-      "input_tokens": 3070,
-      "output_tokens": 3918377,
-      "cache_read_input_tokens": 474756474,
-      "cache_creation_input_tokens": 11756332
+      "input_tokens": 3094,
+      "output_tokens": 3944981,
+      "cache_read_input_tokens": 480177945,
+      "cache_creation_input_tokens": 11816965
     }
   },
   "tools": {
-    "Bash": 2518,
+    "Bash": 2537,
     "Write": 24,
     "Read": 22,
     "Agent": 19,
@@ -418,24 +418,24 @@
     {
       "index": 25,
       "started": "2026-12-23T23:14:33.613Z",
-      "ended": "2026-12-23T23:33:36.639Z",
+      "ended": "2026-12-23T23:39:59.508Z",
       "turns": 0,
-      "api_calls": 35,
+      "api_calls": 47,
       "usage": {
-        "input_tokens": 70,
-        "output_tokens": 106538,
-        "cache_read_input_tokens": 9776408,
-        "cache_creation_input_tokens": 398329
+        "input_tokens": 94,
+        "output_tokens": 133142,
+        "cache_read_input_tokens": 15197879,
+        "cache_creation_input_tokens": 458962
       },
-      "peak_context_tokens": 419880
+      "peak_context_tokens": 480513
     }
   ],
   "log": {
-    "sha256": "bf8e3591354b14af3ef281246bf402b73bd2ebe801909e950463d14bf71ec966",
-    "bytes": 24732104,
-    "lines": 18327,
+    "sha256": "d6177d747f21d861157139c0985743f39e674e99849e315ff3078a8399ac05a1",
+    "bytes": 24915707,
+    "lines": 18448,
     "gzip_bytes": null,
-    "cutId": "6a1e8b2ca980f6cd6ae2fb70ea7519211647463847d4f36f3461ea28f8217bbb",
+    "cutId": "4607392c08f30ed75fb2af19907bd0033654a7036c0680d97d27b9bfedc68830",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -1736,6 +1736,14 @@
       "summary": "Judge a proof's results in a few answers instead of 27 fields",
       "body": "Agents wrote every judgment as one long record: 13 texts, 7 choices and a list of checks, most of which only repeated what the case already says. 103 results have none, and one brief skipped the step altogether.\n\nNow a predicted defect answers three questions in plan.json before its job runs: who promised otherwise, who would notice what, and could somebody use it to harm people. After the proof the agent writes judgments.json in the case: an outcome, a title, why, the strongest reason against it and what a search upstream found. python3 factory result judge CASE says what is missing and fills in the rest from the case: revisions, observations, controls, the newest release, files and dates. The stored record keeps its format, so the viewer and the page need no change.\n\nAn outcome has to agree with its evidence. A report needs a promise with a link, a search and the newest release. If that release no longer does it, the outcome is repaired. A judgment is marked with what the program had said, so it can't be recorded for something else later.\n\nVerified by 9 new tests, 149 quick tests and a replay of all 36 judgments recorded so far: shortened to these answers, each comes back with the same status, origin and reading. The short form is stricter for six of them, which had never been searched for upstream.\n\nIncludes the review fixes of the hold and the release check that this builds on.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "bf8e3591354b14af3ef281246bf402b73bd2ebe801909e950463d14bf71ec966"
+    },
+    {
+      "change_id": "olstyspqyzloozqmpyowopmnpmpvlutq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record a case's judgments when the case lands",
+      "body": "Until now an agent handed a frozen request to the watcher, who recorded it with a command of its own, so a judgment could get lost on the way. Now judgments.json lands with its case. The step that rebuilds the page of findings after a landing fills in the records and writes them in the same commit. The same files always give the same records, so asking again adds nothing. If a newer release or a later job says something else, the record gets a new revision or the judgment is asked for again. A person's word on a report stands.\n\nThe push check now also takes the security answer from judgments.json. Without that a judged case could not have left before it was recorded.\n\nThe guide is one path of three commands instead of 2,100 words, and four other pages point at it instead of repeating it. Every domain run is told one sentence about it, and staging a review names the next command. The rehearsal's disclosure question moved to the page on publication. The project prompt is retired: no waiting brief uses it, and the last ones that did are finished.\n\nVerified by a new test that lands a judgment through the real writer in a throwaway repository, repeats it and declines the report as a person, by 149 quick tests and 71 replays.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d6177d747f21d861157139c0985743f39e674e99849e315ff3078a8399ac05a1"
     }
   ],
   "logs": {
@@ -2447,6 +2455,15 @@
       "lines": 18327,
       "gzip_bytes": null,
       "cutId": "6a1e8b2ca980f6cd6ae2fb70ea7519211647463847d4f36f3461ea28f8217bbb",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "d6177d747f21d861157139c0985743f39e674e99849e315ff3078a8399ac05a1": {
+      "url": null,
+      "bytes": 24915707,
+      "lines": 18448,
+      "gzip_bytes": null,
+      "cutId": "4607392c08f30ed75fb2af19907bd0033654a7036c0680d97d27b9bfedc68830",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

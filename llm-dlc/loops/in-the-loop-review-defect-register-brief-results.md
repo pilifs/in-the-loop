@@ -1,3 +1,5 @@
+> **Retired (2026-12-23, change `szvmzwqz`):** this page names `domain-prompt-project.md`, which is no longer in the repository. See [`llm-dlc/retired.md#project-prompt`](../retired.md#project-prompt) for what replaced it and the last commit that has it.
+
 # Bring what a review finds wrong to the front: results
 
 The brief is [`in-the-loop-review-defect-register-brief.md`](in-the-loop-review-defect-register-brief.md). One agent worked on it on 2026-12-04 in the workspace `in-the-loop-foundation-domain-streams`, on `nzytnpqw` (`16835189`, `develop` after the operations brief landed). It had no setup phase and queued no job: its tests are unit tier but for three landings in a throwaway jj repository, and the replays read records that are already on this machine. Two readers who had seen none of the work reviewed it before it was committed, and a third reran their probes on the fixed code.

@@ -417,18 +417,5 @@ class APageThatIsAlreadyPublished(unittest.TestCase):
         self.assertEqual(found.with_first_lines("a source review\n", {**subject, "sourceEvidence": {"schema": "made-up"}}), "a source review\n")
 
 
-class ThePlanAsksForIt(unittest.TestCase):
-    """The texts a planner is started with lead it to register a defect it has reason to predict, on each revision,
-    and to register none it has no reason for. Lightly: a plan that invents defects is worse than one that misses them."""
-
-    def test_the_proof_workflows_two_texts_say_so(self):
-        first, _, later = (HERE.parent / "loops/domain-prompt-project.md").read_text().partition("## Continue message")
-        for words in ("`Remaining defect`", "what each revision should do", "register none you have no reason for", "as a question in the plan",
-                      "reaches the register's candidates by itself"):
-            self.assertIn(words, first)
-        self.assertIn("each `Remaining defect` claim and maintainer question", later)
-        self.assertIn("Register a further `Remaining defect` claim only where the code gives you reason to predict one", later)
-
-
 if __name__ == "__main__":
     unittest.main()

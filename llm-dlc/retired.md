@@ -416,3 +416,13 @@ merged-PR campaign and the generation phase as well, before several briefs can r
 - **Names:** `factory/install.sh`, `factory/test_install.py`, `~/.local/bin/factory`
 - **Files:** `factory/install.sh`, `factory/test_install.py`
 - **Removed in:** change `wpqmsvlrzptx` (2026-12-23)
+
+### project-prompt
+
+- **Status:** retired
+- **What it was:** the two texts of a run that proved one pull request, with their own instructions about findings.
+- **Replaced by:** the ordinary texts of a brief. The commands say what a plan and a result need, and
+  [one page](finding-confirmation.md) says how to judge a result.
+- **Names:** `domain-prompt-project.md`
+- **Files:** `llm-dlc/loops/domain-prompt-project.md`
+- **Removed in:** change `szvmzwqzqwlv` (2026-12-23)

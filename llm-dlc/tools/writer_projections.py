@@ -102,7 +102,7 @@ def wanted(authority, event):
         if path.startswith(("verification/test-costs/", "lib/tests/")) or ENGINE_COST_INPUT.fullmatch(path):
             consumers.add("test-costs")
         if (path in ("verification/review-candidates.json", "verification/findings.md")
-                or path.startswith("verification/projects/") and path.endswith(("/review.json", "/comparison.json", "/plan.json"))):
+                or path.startswith("verification/projects/") and path.endswith(("/review.json", "/comparison.json", "/plan.json", "/judgments.json", "/release.json"))):
             consumers.add("candidate-page")
         if path == "verification/findings.md":
             consumers.add("finding-numbers")
@@ -169,6 +169,7 @@ def schedule(authority, event):
 
 
 def _materialize_candidates(authority, revision, directory):
+    import judged_results
     import review_candidates
     from factory.landing import writer_outputs
 
@@ -177,18 +178,30 @@ def _materialize_candidates(authority, revision, directory):
         .decode()
         .split("\0")
     )
+    judged = [p for p in listing if p.endswith("/" + judged_results.FILE)]
     paths = [p for p in listing if p.endswith(("/comparison.json", "/review.json", "/handoff.json", "/plan.json"))]
     writer_outputs.materialize(
-        authority, revision, [*paths, review_candidates.DECISIONS, review_candidates.REGISTER_PAGE], directory
+        authority, revision, [*paths, *judged, review_candidates.DECISIONS, review_candidates.REGISTER_PAGE], directory
+    )
+    cases = [case for path in judged if (directory / (case := path.rpartition("/")[0]) / "review.json").is_file()]
+    writer_outputs.materialize(
+        authority, revision, set().union(*(judged_results.material(directory, case, listing) for case in cases)), directory
     )
     writer_outputs.materialize(authority, revision, review_candidates.confirmation.references(directory), directory)
 
 
 def candidate_outputs(authority, revision, directory):
+    """The page of findings, and first the judgments that landed with their cases."""
+    import judged_results
     import review_candidates
 
     _materialize_candidates(authority, revision, directory)
-    return {review_candidates.PAGE: review_candidates.render(directory).encode()}
+    decisions = directory / review_candidates.DECISIONS
+    before = decisions.read_bytes() if decisions.is_file() else None
+    for case, lacking in judged_results.recorded(directory).items():
+        print(f"writer: {case} is judged and not recorded: {'; '.join(lacking)[:400]}", file=sys.stderr)
+    after = decisions.read_bytes() if decisions.is_file() else None
+    return {review_candidates.PAGE: review_candidates.render(directory).encode(), **({review_candidates.DECISIONS: after} if after != before else {})}
 
 
 def finding_outputs(authority, revision, folder):

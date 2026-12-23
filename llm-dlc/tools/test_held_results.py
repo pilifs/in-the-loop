@@ -159,6 +159,8 @@ class Answers(Store):
         files = {CASE + "/plan.json": json.dumps(plan).encode(), held.JUDGMENTS: json.dumps(judged).encode()}
         why, = self.push({CASE + "/review.json": json.dumps(review)}, files)
         self.assertIn("nobody has answered for q3, q4.", why, "a plan answers for what it predicted, not for what happened instead")
+        beside = {**files, CASE + "/judgments.json": json.dumps({"results": [{"claim": "q3", "attack": NO}, {"claim": "q4", "outcome": "own-setup"}]}).encode()}
+        self.assertEqual(self.push({CASE + "/review.json": json.dumps(review)}, beside), [], "a judgment answers for what did happen")
         public = {held.CANDIDATES: b"RC-0000000003 RC-0000000004"}
         self.assertEqual(self.push({CASE + "/review.json": json.dumps(review)}, files, public), [])
         self.assertTrue(self.push({CASE + "/review.json": "{"}))

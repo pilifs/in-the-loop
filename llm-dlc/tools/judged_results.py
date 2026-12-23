@@ -61,7 +61,7 @@ OUTCOMES = {
 CHOOSE = '"outcome": ' + "; ".join(f"{name} ({outcome.means})" for name, outcome in OUTCOMES.items())
 ASKED = ("promise", "notice", "attack")
 KEYS = {"claim", "outcome", "title", "why", "against", "cause", "sameAs", "upstream", "release", "next", "origin", "surface", "seen", *ASKED}
-OURS = {"wrong-prediction": "no: our own claim was wrong, not the program", "own-setup": "no: our own setup caused it, not the program"}
+OURS = held_results.OURS
 
 
 NOT_PUBLIC = re.compile(r"file:|/home/|/tmp/|~/|/srv/|://|<[^>]*>")
@@ -210,8 +210,10 @@ def shown(text: str, limit: int = 300) -> str:
 
 
 def record(case: str, row: dict, claim: dict, control: dict | None, judgment: dict, release: dict | None, facts: dict) -> dict:
-    """The full record of one judged result. FACTS: `by`, `on`, `jdk`, `tested`, `files` and the `releaseFile`."""
-    answers, held = own_answers(row, claim, judgment), "Control " + control["id"] if control else None
+    """The full record of one judged result. FACTS: `by`, `on`, `jdk`, `tested`, `files`, the `releaseFile` and whether its
+    control held."""
+    answers = own_answers(row, claim, judgment)
+    controlled = "It behaved as predicted." if facts["controlHeld"] else "It did not behave as predicted, so the claim shows nothing by itself."
     names = {"parent": f"Parent {row['revisions']['parent'][:12]}",
              "fix": ("Merge" if row["pullRequest"] == "landed" else "Submitted revision") + f" {row['revisions']['fix'][:12]}"}
     fields, (state, newest_says) = decided(row, answers), newest(row, release)
@@ -224,7 +226,8 @@ def record(case: str, row: dict, claim: dict, control: dict | None, judgment: di
                "detail": shown(review_findings.value(seen[side])) if side in seen else "Not observed.", "evidence": receipts[side] or case + "/plan.json"}
               for side in review_findings.SIDES]
     if control:
-        checks.append({"target": held, "result": "absent", "detail": shown(control["statement"]), "evidence": receipts["fix"] or case + "/plan.json"})
+        checks.append({"target": f"Control {control['id']}", "result": "absent" if facts["controlHeld"] else "inconclusive",
+                       "detail": shown(f"{control['statement']} {controlled}"), "evidence": receipts["fix"] or case + "/plan.json"})
     if row["pullRequest"] == "landed":
         checks.append({"target": f"Release {release['release']}" if release and "release" in release else "Newest release",
                        "result": {"not-yet": "absent"}.get(state, state), "detail": shown(newest_says),
@@ -246,7 +249,7 @@ def record(case: str, row: dict, claim: dict, control: dict | None, judgment: di
             "Both revisions did as predicted." if set(row["standing"].values()) == {"held"} else "Not everything went as predicted."),
         "basis": (f"{says} ({promise['from']}, {promise['url']})" if says else promise if words(promise) else answers["why"]) + against,
         "reach": f"{notice['who'].rstrip('.')}. {EFFECTS[notice['effect']]}, with {notice['input']} input." if notice else "Not asked, because the outcome does not depend on it.",
-        "control": shown(f"{control['id']}: {control['statement']}") if control else "The claim names no control.",
+        "control": shown(f"{control['id']}: {control['statement']} {controlled}") if control else "The claim names no control.",
         "limits": " ".join(filter(None, [ran, newest_says if row["pullRequest"] == "landed" else None, answers.get("release")])),
         "search": f"Searched on {search['on']} for {search['for']}. " + (f"Found {', '.join(found)}." if found else "Nothing found.") if search else "Not searched.",
         "rationale": OUTCOMES[answers["outcome"]].because + (f" It has the same cause as {answers['sameAs']}." if answers.get("sameAs") else ""),
@@ -294,10 +297,13 @@ def facts_of(root: Path, case: str, row: dict, plan: dict, judged: dict) -> tupl
     if row.get("supersededBy"):
         material.append(row["supersededBy"]["review"])
     day = re.match(r"(\d{4})(\d\d)(\d\d)-", run.name) if run else None
+    observed = {c["id"]: c for c in load(root / row["review"])["claims"] if isinstance(c, dict) and "id" in c}
+    control = observed.get(observed.get(row["claim"], {}).get("control"), {}).get("sides") or {}
     return release, {"by": judged["by"], "on": judged["on"], "files": sorted(set(material)),
                      "jdk": load(run / "runtime.json").get("jdk") if run and (run / "runtime.json").is_file() else None,
                      "tested": release["at"] if release and release.get("release") else "-".join(day.groups()) if day else judged["on"],
-                     "releaseFile": found[-1].relative_to(root).as_posix() if found else None}
+                     "releaseFile": found[-1].relative_to(root).as_posix() if found else None,
+                     "controlHeld": bool(control) and all(review_findings.standing(side) == "held" for side in control.values() if isinstance(side, dict))}
 
 
 def proposals(root: Path, case: str, rows: list[dict], judged: dict) -> tuple[list[dict], dict[str, list[str]]]:
@@ -323,6 +329,49 @@ def proposals(root: Path, case: str, rows: list[dict], judged: dict) -> tuple[li
     needs.update(without_first(records, judgments))
     records = {claim: full for claim, full in records.items() if not needs[claim]}
     return list(grouped(records, judgments).values()), {claim: lacking for claim, lacking in needs.items() if lacking}
+
+
+def material(root: Path, case: str, listing: list[str]) -> set[str]:
+    """What the records of CASE are made from: its program, what its jobs measured and which receipts its review names. ROOT
+    has its plan and its review, LISTING every file there is."""
+    import review_candidates
+    asset = (load(root / case / "plan.json").get("route") or {}).get("asset") or case + "/public"
+    receipts = {path for row in review_candidates.candidates(root, folder=case) for path in confirmation.resolved_receipts(row).values() if path}
+    ran = re.compile(re.escape(case) + r"/(runs/[^/]+/(observations|runtime|release)\.json|[^/]+)")
+    return {path for path in listing if path in receipts or path.startswith(asset + "/") or ran.fullmatch(path)}
+
+
+def recorded(root: Path) -> dict[str, list[str]]:
+    """Take the judgments of every case below ROOT, a scratch copy, into its decisions, and say what keeps others out.
+    The same files give the same decisions, so a landing can ask again. A person's word on a report stands."""
+    import finding_decisions
+    import review_candidates
+    out, cases = {}, {}
+    for row in review_candidates.joined(root)["candidates"]:
+        cases.setdefault(posixpath.dirname(row["review"]), []).append(row)
+    for file in sorted((root / review_candidates.PROJECTS).rglob(FILE)):
+        case = file.parent.relative_to(root).as_posix()
+        try:
+            judged = load(file)
+            if not {"by", "on"} <= judged.keys():
+                raise ValueError(f"nobody has checked them: python3 factory result judge {case}")
+            named = {j["claim"] for j in judged["results"]}
+            rows = {r["id"]: r for r in cases.get(case, []) if r["claim"] in named and r["triggered"] and r.get("choice", "pending") == "pending"}
+            settled = {r["claim"] for r in cases.get(case, [])} - {r["claim"] for r in rows.values()}
+            judged = {**judged, "results": [j for j in judged["results"] if j["claim"] not in settled]}
+            records, needs = proposals(root, case, list(rows.values()), judged)
+            before = review_candidates.decisions(root)
+            new = {d["id"] for d in records if d != finding_decisions.latest(before.get(d["id"], {})).get("proposal")}
+            due = [d for d in records if d["id"] in new or new.intersection(d.get("members", ()))]
+            if due:
+                _, after = finding_decisions.prepare(root, due, rows=rows, actor=judged["by"], timestamp=judged["on"] + "T00:00:00+00:00")
+                (root / review_candidates.DECISIONS).write_text(review_candidates.encoded(root, after))
+            lacking = [f"{claim}: {ask}" for claim, asks in needs.items() for ask in asks]
+        except (ValueError, KeyError, TypeError, AttributeError, OSError) as error:
+            lacking = [str(error)]
+        if lacking:
+            out[case] = lacking
+    return out
 
 
 def results_of(root: Path, case: str) -> list[dict]:

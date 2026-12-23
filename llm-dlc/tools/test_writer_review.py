@@ -9,7 +9,7 @@ from types import SimpleNamespace
 import unittest
 from unittest import mock
 
-from factory.landing.commit_writer import LINE
+from factory.landing.commit_writer import LINE, key
 import project_pr
 import project_review
 from factory.landing import review_history
@@ -376,6 +376,40 @@ class PublishedReviews(unittest.TestCase):
         renumber = dict(event, id="register", submission="projection/number",
                         evidence={"changedPaths": ["verification/findings.md"]})
         self.assertEqual(writer_projections.schedule(authority, renumber)["projections"], ["candidate-page"])
+
+    @cost("tool")
+    def test_judgments_that_land_with_their_case_are_recorded_once_and_a_persons_word_stands(self):
+        import judged_results
+        import review_candidates
+        import test_judged_results as sample
+
+        case = sample.ACase()
+        case.setUp()
+        self.addCleanup(case.doCleanups)
+        case.write(judged_results.FILE, {"schema": judged_results.SCHEMA, "results": [
+            sample.judgment("report", **sample.FULL, release="It was not asked."), {"claim": "q99", "outcome": "open"}]})
+        case.judge()
+        files = {str(p.relative_to(case.root)): p.read_bytes() for p in case.root.rglob("*") if p.is_file()}
+        run = Outage(self, baseline_files=files)
+        authority, name = run.authority, sample.CASE + "/" + judged_results.FILE
+
+        def landed():
+            event = {"repository": "example", "id": key([authority.ref(LINE)]), "after": authority.ref(LINE), "evidence": {"changedPaths": [name]}}
+            self.assertEqual(writer_projections.schedule(authority, event)["projections"], ["candidate-page"])
+            with mock.patch("sys.stderr", io.StringIO()) as said:
+                receipt, = writer_effects.consume(sync.services(), authority, "candidate-page", 1)
+            self.assertIn("is judged and not recorded: q99: no result of this case has this claim", said.getvalue())
+            shown = lambda path: subprocess.check_output(["git", "-C", str(run.root), "show", f"{authority.ref(LINE)}:{path}"])
+            return json.loads(shown(review_candidates.DECISIONS))["decisions"], shown(review_candidates.PAGE).decode()
+
+        decisions, page = landed()
+        (ident, decision), = decisions.items()
+        self.assertEqual((len(decision["assessments"]), decision["assessments"][0]["actor"]), (1, "a session"))
+        self.assertIn("**external** · 2026-12-23", page)
+        self.assertEqual(landed()[0], decisions, "asked again, the same judgment adds nothing")
+        with mock.patch("decisions_store.person_at_terminal", return_value=True):
+            writer_projections.choose(sync.services(), authority, ident, "declined", "Not worth their time")
+        self.assertEqual(landed()[0][ident]["choices"][-1]["choice"], "declined")
 
     @cost("tool")
     def test_same_receipt_retries_on_both_sides_of_visibility(self):

@@ -900,7 +900,8 @@ private archive.
 
 ## What a review found reaches the register's candidates by itself
 
-Use the [confirmation procedure](finding-confirmation.md) for a Refuted claim, including a matched prediction of a remaining defect. On initial and resumed domain turns inspect the visible case with `review_candidates.py worklist --case FOLDER --prepare --json`. A narrower follow-up may omit an earlier observation. Registration, a matched prediction and a completed investigation each answer a different question. A failed control needs diagnosis before attributing a defect. Preserve the proof, use a local preview, and include its path in the handoff. Late evidence appears on the worklist. Check every field in the frozen request for public Git before using `record`. Filing choices remain the user's.
+Judge each result in the session that ran its proof. [One page](finding-confirmation.md) says how. This section is about
+the list the results reach.
 
 Nobody carries a review's finding to the register by hand. Publication writes what a review found into its record, a
 landing renders [`verification/review-candidates.md`](../verification/review-candidates.md) from every published
@@ -908,12 +909,8 @@ review and commits it alone when it changed ("Bring the review candidates up to 
 result says `reviewCandidates`, with the ids new to the page), and the page lists every candidate until someone has
 decided what it is.
 
-- **Don't edit the page.** It is generated. What you decide about a candidate goes through
-  `python3 llm-dlc/tools/review_candidates.py classify ID --as KIND --why TEXT [--evidence LINK]`, which records who
-  decided and commits the decisions and the page (`--no-commit` when the files go into your own commit).
-- **A candidate is not a confirmed defect.** A `Remaining defect` claim whose revisions differ is a candidate
-  regression: the plan predicted it as a defect, and whether the pull request intended the change is a
-  classification. Classify from evidence a reader can open, and give the link. VF-113 is the triage.
+- **Don't edit the page.** It is generated. What you decide about a result goes into the case's `judgments.json`.
+- **A candidate is not a confirmed defect.** Whether the pull request intended the change is a judgment. VF-113 is the triage.
 - **The register stays VF-065, and the user's.** When a candidate is confirmed, write its entry there as before,
   with a minimal public-API reproduction, and cite the candidate's id in it (or run `classify ID --entry N`): the
   page then lists it with its entry. An agent prepares the report; the user files it or decides not to. Nothing
