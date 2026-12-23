@@ -126,6 +126,24 @@ sys.exit(0 if result.wasSuccessful() else 1)
             if fixture=="missing":
                 self.assertIn("Change.absent",str(fix["unmet"]))
 
+    @unittest.skipUnless(test_pipeline.SYSTEMD, "systemd-run --user --scope is not available here")
+    def test_a_report_counts_although_what_the_step_left_running_ends_late(self):
+        """Whatever a step leaves running is stopped before its report is read, which can take longer than the step."""
+        repo = Repo(isolation="systemd")
+        self.addCleanup(repo.close)
+        write = """import pathlib; pathlib.Path('results.xml').write_text('<testsuite><testcase classname="Change" name="test_value"/></testsuite>')"""
+        (repo.dir / "example-test.py").write_text(write)
+        ident = repo.submit2(repo.dir.name + " leaves something running",  # this machine's tests share one systemd
+                             "test", "--run", "true")
+        job = repo.job(ident)
+        job["steps"] = [{"name": "test", "phase": "test", "run": "python3 example-test.py; (trap '' TERM; sleep 1.5) &",
+                         "promises": {"tests": {"population": ["Change.test_value"], "changed": ["Change.test_value"], "reports": ["results.xml"]}}}]
+        repo.job_path(ident).write_text(json.dumps(job))
+        repo.commit("A step that leaves something running")
+        repo.pipeline("run", "--rev", "HEAD")
+        step = repo.result(ident, collected=False)["steps"][0]
+        self.assertEqual((step["status"], step["evidence"][0]["executed"]), ("passed", 1), step.get("unmet"))
+
     def test_a_non_java_job_is_submitted_scheduled_kept_reported_and_retried_where_no_checker_is_installed(self):
         bare = self.bare_path()
         group = self.repo.dir / "group"

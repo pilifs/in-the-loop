@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-23T17:09:49.702Z",
-  "duration_seconds": 33183,
+  "ended": "2026-12-23T17:11:18.683Z",
+  "duration_seconds": 33272,
   "stats": {
     "turns": 14,
-    "api_calls": 581,
-    "tool_calls": 758,
+    "api_calls": 586,
+    "tool_calls": 763,
     "tool_errors": 11,
     "compactions": 4,
     "peak_context_tokens": 566351,
     "usage": {
-      "input_tokens": 1182,
-      "output_tokens": 1062187,
-      "cache_read_input_tokens": 196168402,
-      "cache_creation_input_tokens": 2518242
+      "input_tokens": 1192,
+      "output_tokens": 1066881,
+      "cache_read_input_tokens": 198108236,
+      "cache_creation_input_tokens": 2529587
     }
   },
   "tools": {
-    "Bash": 749,
+    "Bash": 754,
     "TaskStop": 4,
     "ToolSearch": 2,
     "ListAgents": 1,
@@ -99,24 +99,24 @@
     {
       "index": 4,
       "started": "2026-12-23T15:31:32.600Z",
-      "ended": "2026-12-23T17:09:49.702Z",
+      "ended": "2026-12-23T17:11:18.683Z",
       "turns": 6,
-      "api_calls": 74,
+      "api_calls": 79,
       "usage": {
-        "input_tokens": 156,
-        "output_tokens": 111835,
-        "cache_read_input_tokens": 17891952,
-        "cache_creation_input_tokens": 352357
+        "input_tokens": 166,
+        "output_tokens": 116529,
+        "cache_read_input_tokens": 19831786,
+        "cache_creation_input_tokens": 363702
       },
-      "peak_context_tokens": 382678
+      "peak_context_tokens": 394023
     }
   ],
   "log": {
-    "sha256": "442b11f886c8beed1889630bd82ba45ce5ba77548ea747a8a3ade89f535096ac",
-    "bytes": 6017839,
-    "lines": 5364,
+    "sha256": "37dfc010f8711073bf3ad80b9b8d2216501b9cf9457d3c6aceba4450b74b2d6d",
+    "bytes": 6060823,
+    "lines": 5400,
     "gzip_bytes": null,
-    "cutId": "1db5758184b2f4c1c068a54e521fda2e3528bbea855182a180acaa7cfeb262a6",
+    "cutId": "b54cf3b89439c300e7e3ab66b55899cc505ce4ec750ed233afd0939c679b0743",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -313,6 +313,14 @@
       "summary": "Let every test that starts a command check its imports itself",
       "body": "Two commits ago, tests that start the same 'python3 -c' command began to share one check. That undid a rule of the reviewer: one of two such tests can ignore the failure that fails the other. The rule is back, and with it the reviewer's example, now as a test. Since scripts are known by their full path, it costs 1.7 seconds of tests per changed file on average, instead of 13.\n\nVerified with all 52 reproductions from the review and with the quick check.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "442b11f886c8beed1889630bd82ba45ce5ba77548ea747a8a3ade89f535096ac"
+    },
+    {
+      "change_id": "sqwxzzrupvsmvmlnuylpuqxtlkytnkrn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Accept a report although its step's leftovers end late",
+      "body": "If a job promises certain named tests, the runner accepts only reports written since the step began. It worked out that time as now minus the duration, but looked at the clock only after it had stopped whatever the step left running. If that took longer than the test itself, a good report counted as old, and the job failed.\n\nThe runner now notes the time right before the step starts. The fix is LAB-R's. The new test runs a step whose background process takes a second and a half to stop: without the fix it failed three of three times, with it it passed three of three.\n\nThis is separate from the other commits of the series, at the user's word: it changes which reports a job accepts.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "37dfc010f8711073bf3ad80b9b8d2216501b9cf9457d3c6aceba4450b74b2d6d"
     }
   ],
   "logs": {
@@ -529,6 +537,15 @@
       "lines": 5364,
       "gzip_bytes": null,
       "cutId": "1db5758184b2f4c1c068a54e521fda2e3528bbea855182a180acaa7cfeb262a6",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "37dfc010f8711073bf3ad80b9b8d2216501b9cf9457d3c6aceba4450b74b2d6d": {
+      "url": null,
+      "bytes": 6060823,
+      "lines": 5400,
+      "gzip_bytes": null,
+      "cutId": "b54cf3b89439c300e7e3ab66b55899cc505ce4ec750ed233afd0939c679b0743",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }
