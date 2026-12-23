@@ -1,0 +1,1146 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-boot/pull/53003",
+  "kind": "landed",
+  "summary": "Spring Boot #53003 · Keep empty query options out of MongoDB connection strings",
+  "revisions": {
+    "parent": "e27cc0d10a1d2ae929429e8c0b690a74c4229078",
+    "fix": "aaae5bb09c4f38c0038c9390c1f51727cbd9ee04"
+  },
+  "compare": "https://github.com/spring-projects/spring-boot/compare/e27cc0d10a1d2ae929429e8c0b690a74c4229078...aaae5bb09c4f38c0038c9390c1f51727cbd9ee04",
+  "submittedHead": "cb299ff1cf467d829b73675a7f1a2f9250050313",
+  "targetTip": null,
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "V03.1",
+      "role": "Intent",
+      "basis": "There are zero option pairs to introduce. Compare against the literal URI assembled from the supplied host and database.",
+      "deployment": "runtime",
+      "control": "V03.3",
+      "expected": {
+        "parent": {
+          "return": "text String(28)=mongodb://db.example/orders?; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null"
+        },
+        "fix": {
+          "return": "text String(27)=mongodb://db.example/orders; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetails",
+        "org.springframework.boot.mongodb.autoconfigure.MongoProperties",
+        "com.mongodb.ConnectionString"
+      ],
+      "domain": "Leave the replica set unset. Read the exact string and parsed fields.",
+      "statement": "`U?` → `U`. Both give `orders`, the one-element host list `[db.example]` and a null replica set.",
+      "falsifier": "A trailing delimiter on the merge, a missing path or a driver field inconsistent with the fixture.",
+      "observerChallenge": {
+        "alternative": "A trailing delimiter on the merge, a missing path or a driver field inconsistent with the fixture.",
+        "observation": "Leave the replica set unset. Read the exact string and parsed fields. `U?` → `U`. Both give `orders`, the one-element host list `[db.example]` and a null replica set.",
+        "independentControl": "V03.3 — One actual option requires a separator and the driver independently exposes the name."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "V03.1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "text String(28)=mongodb://db.example/orders?; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null"
+          },
+          "receipt": "runs/20261223-074150-boot-v03-v04-mongodb-v03-dfc1655d/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "V03.1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "text String(27)=mongodb://db.example/orders; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null"
+          },
+          "receipt": "runs/20261223-074150-boot-v03-v04-mongodb-v03-dfc1655d/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "V03.2",
+      "role": "Variation",
+      "basis": "Whitespace-only text supplies no usable replica set name. The blank input and absence should have the same effect.",
+      "deployment": "runtime",
+      "control": "V03.3",
+      "expected": {
+        "parent": {
+          "return": "text String(28)=mongodb://db.example/orders?; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null"
+        },
+        "fix": {
+          "return": "text String(27)=mongodb://db.example/orders; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetails",
+        "org.springframework.boot.mongodb.autoconfigure.MongoProperties",
+        "com.mongodb.ConnectionString"
+      ],
+      "domain": "Set only the replica set name to three ASCII spaces.",
+      "statement": "`U?` → `U`. The replica set remains null on both.",
+      "falsifier": "A whitespace option or a delimiter survives on the merge, or this input differs from absence.",
+      "observerChallenge": {
+        "alternative": "A whitespace option or a delimiter survives on the merge, or this input differs from absence.",
+        "observation": "Set only the replica set name to three ASCII spaces. `U?` → `U`. The replica set remains null on both.",
+        "independentControl": "V03.3 — One actual option requires a separator and the driver independently exposes the name."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "V03.2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "text String(28)=mongodb://db.example/orders?; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null"
+          },
+          "receipt": "runs/20261223-074150-boot-v03-v04-mongodb-v03-dfc1655d/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "V03.2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "text String(27)=mongodb://db.example/orders; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null"
+          },
+          "receipt": "runs/20261223-074150-boot-v03-v04-mongodb-v03-dfc1655d/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "V03.3",
+      "role": "Control",
+      "basis": "One actual option requires a separator and the driver independently exposes the name.",
+      "deployment": "runtime",
+      "control": "V03.3",
+      "expected": {
+        "parent": {
+          "return": "text String(42)=mongodb://db.example/orders?replicaSet=rs0; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set String(3)=rs0"
+        },
+        "fix": {
+          "return": "text String(42)=mongodb://db.example/orders?replicaSet=rs0; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set String(3)=rs0"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetails",
+        "org.springframework.boot.mongodb.autoconfigure.MongoProperties",
+        "com.mongodb.ConnectionString"
+      ],
+      "domain": "Set the replica set name to `rs0`.",
+      "statement": "Both give `U?replicaSet=rs0`, database `orders` and required name `rs0`.",
+      "falsifier": "A missing, doubled or misplaced delimiter, or a null or different required name.",
+      "observerChallenge": {
+        "alternative": "A missing, doubled or misplaced delimiter, or a null or different required name.",
+        "observation": "Set the replica set name to `rs0`. Both give `U?replicaSet=rs0`, database `orders` and required name `rs0`.",
+        "independentControl": "V03.3 — One actual option requires a separator and the driver independently exposes the name."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "V03.3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "text String(42)=mongodb://db.example/orders?replicaSet=rs0; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set String(3)=rs0"
+          },
+          "receipt": "runs/20261223-074150-boot-v03-v04-mongodb-v03-dfc1655d/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "V03.3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "text String(42)=mongodb://db.example/orders?replicaSet=rs0; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set String(3)=rs0"
+          },
+          "receipt": "runs/20261223-074150-boot-v03-v04-mongodb-v03-dfc1655d/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "V03.4",
+      "role": "Challenge",
+      "basis": "An empty query and an absent query have different URI representations. A captured driver object should preserve its earlier values while the next call sees the new properties.",
+      "deployment": "runtime",
+      "control": "V03.3",
+      "expected": {
+        "parent": {
+          "return": "A: text String(42)=mongodb://db.example/orders?replicaSet=rs0; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set String(3)=rs0 | B after setReplicaSetName(null): text String(28)=mongodb://db.example/orders?; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null | A read again is unchanged: true | raw query of A String(14)=replicaSet=rs0, of B String(0)="
+        },
+        "fix": {
+          "return": "A: text String(42)=mongodb://db.example/orders?replicaSet=rs0; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set String(3)=rs0 | B after setReplicaSetName(null): text String(27)=mongodb://db.example/orders; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null | A read again is unchanged: true | raw query of A String(14)=replicaSet=rs0, of B null"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetails",
+        "org.springframework.boot.mongodb.autoconfigure.MongoProperties",
+        "com.mongodb.ConnectionString"
+      ],
+      "domain": "Keep the same details object. Obtain A with `rs0`, clear the name using `setReplicaSetName(null)` and obtain B. Reread A after B. Feed B’s text to `java.net.URI.create(...).getRawQuery()`.",
+      "statement": "On both, A keeps its first text and `rs0`. B loses the replica set on both. Its raw query is the empty string → null.",
+      "falsifier": "A changes, B retains the old option, or the merged raw query is present even though the parsed replica set is null.",
+      "observerChallenge": {
+        "alternative": "The driver accepts the URI while the rendered text retains an empty query.",
+        "observation": "Keep the same details object. Obtain A with `rs0`, clear the name using `setReplicaSetName(null)` and obtain B. Reread A after B. Feed B’s text to `java.net.URI.create(...).getRawQuery()`. On both, A keeps its first text and `rs0`. B loses the replica set on both. Its raw query is the empty string → null.",
+        "independentControl": "V03.3 — One actual option requires a separator and the driver independently exposes the name."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "V03.4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "A: text String(42)=mongodb://db.example/orders?replicaSet=rs0; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set String(3)=rs0 | B after setReplicaSetName(null): text String(28)=mongodb://db.example/orders?; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null | A read again is unchanged: true | raw query of A String(14)=replicaSet=rs0, of B String(0)="
+          },
+          "receipt": "runs/20261223-074150-boot-v03-v04-mongodb-v03-dfc1655d/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "V03.4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "A: text String(42)=mongodb://db.example/orders?replicaSet=rs0; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set String(3)=rs0 | B after setReplicaSetName(null): text String(27)=mongodb://db.example/orders; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null | A read again is unchanged: true | raw query of A String(14)=replicaSet=rs0, of B null"
+          },
+          "receipt": "runs/20261223-074150-boot-v03-v04-mongodb-v03-dfc1655d/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "V03.5",
+      "role": "Challenge",
+      "basis": "One real option needs one separator before it. The parent joins an empty first element to it with `&`. By its class file the driver skips an empty option.",
+      "deployment": "runtime",
+      "control": "V03.3",
+      "expected": {
+        "parent": {
+          "return": "text String(52)=mongodb://user:@db.example/orders?&authSource=authdb; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null; credential of String(4)=user from String(6)=authdb; raw query String(18)=&authSource=authdb"
+        },
+        "fix": {
+          "return": "text String(51)=mongodb://user:@db.example/orders?authSource=authdb; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null; credential of String(4)=user from String(6)=authdb; raw query String(17)=authSource=authdb"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetails",
+        "org.springframework.boot.mongodb.autoconfigure.MongoProperties",
+        "com.mongodb.ConnectionString"
+      ],
+      "domain": "Set the user name `user` and the authentication database `authdb`, and no password or replica set. Read the text, the parsed values, the credential and the generic URI’s raw query.",
+      "statement": "The query is `&authSource=authdb` → `authSource=authdb`. Both parse the same credential source, `authdb`.",
+      "falsifier": "The merge keeps a separator before the first option, drops `authSource`, or either side parses another credential source.",
+      "observerChallenge": {
+        "alternative": "The change removes the question mark when there is no option and leaves the empty first option in front of a real one.",
+        "observation": "Set the user name `user` and the authentication database `authdb`, and no password or replica set. Read the text, the parsed values, the credential and the generic URI’s raw query. The query is `&authSource=authdb` → `authSource=authdb`. Both parse the same credential source, `authdb`.",
+        "independentControl": "V03.3 — One actual option requires a separator and the driver independently exposes the name."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "V03.5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "text String(52)=mongodb://user:@db.example/orders?&authSource=authdb; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null; credential of String(4)=user from String(6)=authdb; raw query String(18)=&authSource=authdb"
+          },
+          "receipt": "runs/20261223-074150-boot-v03-v04-mongodb-v03-dfc1655d/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "V03.5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "text String(51)=mongodb://user:@db.example/orders?authSource=authdb; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null; credential of String(4)=user from String(6)=authdb; raw query String(17)=authSource=authdb"
+          },
+          "receipt": "runs/20261223-074150-boot-v03-v04-mongodb-v03-dfc1655d/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "V03.6",
+      "role": "Control",
+      "basis": "Two real options need one `?` and one `&`. The change concerns an absent first option only.",
+      "deployment": "runtime",
+      "control": "V03.3",
+      "expected": {
+        "parent": {
+          "return": "text String(66)=mongodb://user:@db.example/orders?replicaSet=rs0&authSource=authdb; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set String(3)=rs0; credential of String(4)=user from String(6)=authdb; raw query String(32)=replicaSet=rs0&authSource=authdb"
+        },
+        "fix": {
+          "return": "text String(66)=mongodb://user:@db.example/orders?replicaSet=rs0&authSource=authdb; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set String(3)=rs0; credential of String(4)=user from String(6)=authdb; raw query String(32)=replicaSet=rs0&authSource=authdb"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetails",
+        "org.springframework.boot.mongodb.autoconfigure.MongoProperties",
+        "com.mongodb.ConnectionString"
+      ],
+      "domain": "The same user name and authentication database, with the replica set name `rs0`.",
+      "statement": "Both give the query `replicaSet=rs0&authSource=authdb`, in that order, and parse both values.",
+      "falsifier": "The order changes, a separator is missing or doubled, or either parsed value is lost.",
+      "observerChallenge": {
+        "alternative": "The order changes, a separator is missing or doubled, or either parsed value is lost.",
+        "observation": "The same user name and authentication database, with the replica set name `rs0`. Both give the query `replicaSet=rs0&authSource=authdb`, in that order, and parse both values.",
+        "independentControl": "V03.3 — One actual option requires a separator and the driver independently exposes the name."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "V03.6",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "text String(66)=mongodb://user:@db.example/orders?replicaSet=rs0&authSource=authdb; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set String(3)=rs0; credential of String(4)=user from String(6)=authdb; raw query String(32)=replicaSet=rs0&authSource=authdb"
+          },
+          "receipt": "runs/20261223-074150-boot-v03-v04-mongodb-v03-dfc1655d/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "V03.6",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "text String(66)=mongodb://user:@db.example/orders?replicaSet=rs0&authSource=authdb; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set String(3)=rs0; credential of String(4)=user from String(6)=authdb; raw query String(32)=replicaSet=rs0&authSource=authdb"
+          },
+          "receipt": "runs/20261223-074150-boot-v03-v04-mongodb-v03-dfc1655d/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "V03.7",
+      "role": "Control",
+      "basis": "An explicit URI goes to the driver’s constructor as it is, and the driver keeps the text it was given.",
+      "deployment": "runtime",
+      "control": "V03.3",
+      "expected": {
+        "parent": {
+          "return": "text String(28)=mongodb://db.example/orders?; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null"
+        },
+        "fix": {
+          "return": "text String(28)=mongodb://db.example/orders?; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetails",
+        "org.springframework.boot.mongodb.autoconfigure.MongoProperties",
+        "com.mongodb.ConnectionString"
+      ],
+      "domain": "Set the URI property itself to `U?`. The host and database properties stay set and are ignored.",
+      "statement": "Both return the text `U?` as it was given.",
+      "falsifier": "Either side changes the caller’s own text.",
+      "observerChallenge": {
+        "alternative": "Either side changes the caller’s own text.",
+        "observation": "Set the URI property itself to `U?`. The host and database properties stay set and are ignored. Both return the text `U?` as it was given.",
+        "independentControl": "V03.3 — One actual option requires a separator and the driver independently exposes the name."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "V03.7",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "text String(28)=mongodb://db.example/orders?; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null"
+          },
+          "receipt": "runs/20261223-074150-boot-v03-v04-mongodb-v03-dfc1655d/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "V03.7",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "text String(28)=mongodb://db.example/orders?; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null"
+          },
+          "receipt": "runs/20261223-074150-boot-v03-v04-mongodb-v03-dfc1655d/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "V03.8",
+      "role": "Challenge",
+      "basis": "By its class file `ConnectionString.equals` compares the parsed values and not the text, and `MongoClientSettings` is built from the parsed values.",
+      "deployment": "runtime",
+      "control": "V03.3",
+      "expected": {
+        "parent": {
+          "return": "without a replica set, against the text without a query: same text false, equal driver objects true, equal client settings true | with rs0, against the same: same text false, equal driver objects false, equal client settings false"
+        },
+        "fix": {
+          "return": "without a replica set, against the text without a query: same text true, equal driver objects true, equal client settings true | with rs0, against the same: same text false, equal driver objects false, equal client settings false"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetails",
+        "org.springframework.boot.mongodb.autoconfigure.MongoProperties",
+        "com.mongodb.ConnectionString",
+        "com.mongodb.MongoClientSettings"
+      ],
+      "domain": "Compare Boot’s object for an unset replica set with `new ConnectionString(U)`: by text, by `equals`, and by the client settings each gives. Repeat with `rs0`.",
+      "statement": "The texts differ → are the same. The driver objects and the client settings are equal on both. With `rs0` all three differ on both.",
+      "falsifier": "The driver objects or the settings differ on the parent, or `rs0` makes no difference to them.",
+      "observerChallenge": {
+        "alternative": "A test that compares driver objects or client settings would pass on the parent as well.",
+        "observation": "Compare Boot’s object for an unset replica set with `new ConnectionString(U)`: by text, by `equals`, and by the client settings each gives. Repeat with `rs0`. The texts differ → are the same. The driver objects and the client settings are equal on both. With `rs0` all three differ on both.",
+        "independentControl": "V03.3 — One actual option requires a separator and the driver independently exposes the name."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "V03.8",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "without a replica set, against the text without a query: same text false, equal driver objects true, equal client settings true | with rs0, against the same: same text false, equal driver objects false, equal client settings false"
+          },
+          "receipt": "runs/20261223-074150-boot-v03-v04-mongodb-v03-dfc1655d/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "V03.8",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "without a replica set, against the text without a query: same text true, equal driver objects true, equal client settings true | with rs0, against the same: same text false, equal driver objects false, equal client settings false"
+          },
+          "receipt": "runs/20261223-074150-boot-v03-v04-mongodb-v03-dfc1655d/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "V03.9",
+      "role": "Challenge",
+      "basis": "Of five names four are unusable, and of the four user and database combinations one gives an option. That is 4 × 3 = 12 inputs without an option, 4 × 1 = 4 with `authSource` alone and 4 with `rs0`.",
+      "deployment": "runtime",
+      "control": "V03.3",
+      "expected": {
+        "parent": {
+          "return": "20 inputs; text as assembled from them 4, a question mark and nothing after it 12, an empty option before the first 4, anything else []; database, host and replica set parsed as given 20"
+        },
+        "fix": {
+          "return": "20 inputs; text as assembled from them 20, a question mark and nothing after it 0, an empty option before the first 0, anything else []; database, host and replica set parsed as given 20"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetails",
+        "org.springframework.boot.mongodb.autoconfigure.MongoProperties",
+        "com.mongodb.ConnectionString"
+      ],
+      "domain": "All 20 combinations of a replica set name (null, empty, three spaces, a tab, `rs0`), a user name or none, and an authentication database or none. Compare each text with one assembled from the inputs by the caller.",
+      "statement": "Texts as assembled: 4 → 20. On the parent 12 end in a bare `?` and 4 have an empty option before `authSource`. All 20 parse to the given values on both.",
+      "falsifier": "A merged text differs from the assembled one, the parent’s counts differ, or an input parses to another value.",
+      "observerChallenge": {
+        "alternative": "The change repairs null and the empty name of the landed tests, and not another blank name or a combination with authentication.",
+        "observation": "All 20 combinations of a replica set name (null, empty, three spaces, a tab, `rs0`), a user name or none, and an authentication database or none. Compare each text with one assembled from the inputs by the caller. Texts as assembled: 4 → 20. On the parent 12 end in a bare `?` and 4 have an empty option before `authSource`. All 20 parse to the given values on both.",
+        "independentControl": "V03.3 — One actual option requires a separator and the driver independently exposes the name."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "V03.9",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "20 inputs; text as assembled from them 4, a question mark and nothing after it 12, an empty option before the first 4, anything else []; database, host and replica set parsed as given 20"
+          },
+          "receipt": "runs/20261223-074150-boot-v03-v04-mongodb-v03-dfc1655d/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "V03.9",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "20 inputs; text as assembled from them 20, a question mark and nothing after it 0, an empty option before the first 0, anything else []; database, host and replica set parsed as given 20"
+          },
+          "receipt": "runs/20261223-074150-boot-v03-v04-mongodb-v03-dfc1655d/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261223-074150-boot-v03-v04-mongodb-v03-dfc1655d",
+      "state": "collected",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "59b754cda3da54d062f4dbdc65e5d75a18b78d90",
+      "finishedAt": "2026-12-23T07:53:13+00:00",
+      "receiptSha256": "a03c7df5123c95371ac70c5a963201f04af8d8a5f5327c316f3186821bc0af1b",
+      "specification": "../../../../../jobs/2026/12/23/20261223-074150-boot-v03-v04-mongodb-v03-dfc1655d.json",
+      "wallSeconds": 5.5,
+      "evidence": "runs/20261223-074150-boot-v03-v04-mongodb-v03-dfc1655d/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/boot-v01-v10-organic/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25.0.5-8-LTS",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/f3942e6c58a6a97c62a5dda724b260c91e9aae5c3c8fe9202b27a431fb2403ff.json",
+        "job": "20261222-143843-boot-v01-v10-organic-v03-landed-tests-fb3d35ed",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "V03.3",
+      "V03.6",
+      "V03.7"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 18
+    },
+    "timeToFirstUsefulSeconds": 683.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "examples/615-boot-compose-postgres-database/caller/PublicCaller.java (as of b1dedc72c398) pairs a connection detail with a second reader, the PostgreSQL driver. That pairing is kept with the MongoDB driver and java.net.URI as the readers, and the original text is kept beside the parsed values. No Compose service, file, observation or verdict of it is reused. Recorder.java is byte-identical to the one of Spring Boot #52179’s caller, registered at 94c1a335194c. The Spring Boot build profile (jobs/profiles/spring-projects/spring-boot.json) supplied the build JDK and the conditional buildSrc rule at setup.",
+  "planSha256": "7f46cc610b004bbfa0d4abdd12bf182853d63e7f6cd8cc29d5e3bac7897a5d5c",
+  "assessment": null,
+  "originalDeployment": "original-deployment.json",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/spring-projects/spring-boot/pull/53003",
+    "revisions": {
+      "parent": "e27cc0d10a1d2ae929429e8c0b690a74c4229078",
+      "fix": "aaae5bb09c4f38c0038c9390c1f51727cbd9ee04"
+    },
+    "trees": {
+      "parent": "dc34051799cf90ec1cabc0c116ecda03781ba95d",
+      "fix": "3d56fa5c6ad4739934fde37070fcf60ac2872d37"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-af0190bfc1b8",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "module/spring-boot-mongodb/src/main/java/org/springframework/boot/mongodb/autoconfigure/PropertiesMongoConnectionDetails.java",
+            "blob": "03c1aabf44f5f7081b9dc7474343f89b6b377a47",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "module/spring-boot-mongodb/src/main/java/org/springframework/boot/mongodb/autoconfigure/PropertiesMongoConnectionDetails.java",
+            "blob": "263017d8bd5ca12194770d99f435a4f7d6da217b",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-c40c0dab7f39",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "module/spring-boot-mongodb/src/test/java/org/springframework/boot/mongodb/autoconfigure/PropertiesMongoConnectionDetailsTests.java",
+            "blob": "957afe1bf19ad4028abdc9f84b3449bfb692f8ce",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "module/spring-boot-mongodb/src/test/java/org/springframework/boot/mongodb/autoconfigure/PropertiesMongoConnectionDetailsTests.java",
+            "blob": "ea1eb6417aae41a5e2f3056634680a9bfaff6fab",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "V03.1",
+      "domain": "Leave the replica set unset. Read the exact string and parsed fields.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "`U?` → `U`. Both give `orders`, the one-element host list `[db.example]` and a null replica set.",
+      "basis": "There are zero option pairs to introduce. Compare against the literal URI assembled from the supplied host and database.",
+      "falsifier": "A trailing delimiter on the merge, a missing path or a driver field inconsistent with the fixture.",
+      "control": "V03.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "text String(28)=mongodb://db.example/orders?; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null"
+        },
+        "fix": {
+          "return": "text String(27)=mongodb://db.example/orders; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074150-boot-v03-v04-mongodb-v03-dfc1655d/observations.json",
+          "observed": {
+            "return": "text String(28)=mongodb://db.example/orders?; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074150-boot-v03-v04-mongodb-v03-dfc1655d/observations.json",
+          "observed": {
+            "return": "text String(27)=mongodb://db.example/orders; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "V03.2",
+      "domain": "Set only the replica set name to three ASCII spaces.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "`U?` → `U`. The replica set remains null on both.",
+      "basis": "Whitespace-only text supplies no usable replica set name. The blank input and absence should have the same effect.",
+      "falsifier": "A whitespace option or a delimiter survives on the merge, or this input differs from absence.",
+      "control": "V03.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "text String(28)=mongodb://db.example/orders?; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null"
+        },
+        "fix": {
+          "return": "text String(27)=mongodb://db.example/orders; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074150-boot-v03-v04-mongodb-v03-dfc1655d/observations.json",
+          "observed": {
+            "return": "text String(28)=mongodb://db.example/orders?; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074150-boot-v03-v04-mongodb-v03-dfc1655d/observations.json",
+          "observed": {
+            "return": "text String(27)=mongodb://db.example/orders; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "V03.3",
+      "domain": "Set the replica set name to `rs0`.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both give `U?replicaSet=rs0`, database `orders` and required name `rs0`.",
+      "basis": "One actual option requires a separator and the driver independently exposes the name.",
+      "falsifier": "A missing, doubled or misplaced delimiter, or a null or different required name.",
+      "control": "V03.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "text String(42)=mongodb://db.example/orders?replicaSet=rs0; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set String(3)=rs0"
+        },
+        "fix": {
+          "return": "text String(42)=mongodb://db.example/orders?replicaSet=rs0; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set String(3)=rs0"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074150-boot-v03-v04-mongodb-v03-dfc1655d/observations.json",
+          "observed": {
+            "return": "text String(42)=mongodb://db.example/orders?replicaSet=rs0; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set String(3)=rs0"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074150-boot-v03-v04-mongodb-v03-dfc1655d/observations.json",
+          "observed": {
+            "return": "text String(42)=mongodb://db.example/orders?replicaSet=rs0; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set String(3)=rs0"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "V03.4",
+      "domain": "Keep the same details object. Obtain A with `rs0`, clear the name using `setReplicaSetName(null)` and obtain B. Reread A after B. Feed B’s text to `java.net.URI.create(...).getRawQuery()`.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "On both, A keeps its first text and `rs0`. B loses the replica set on both. Its raw query is the empty string → null.",
+      "basis": "An empty query and an absent query have different URI representations. A captured driver object should preserve its earlier values while the next call sees the new properties.",
+      "falsifier": "A changes, B retains the old option, or the merged raw query is present even though the parsed replica set is null.",
+      "control": "V03.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "A: text String(42)=mongodb://db.example/orders?replicaSet=rs0; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set String(3)=rs0 | B after setReplicaSetName(null): text String(28)=mongodb://db.example/orders?; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null | A read again is unchanged: true | raw query of A String(14)=replicaSet=rs0, of B String(0)="
+        },
+        "fix": {
+          "return": "A: text String(42)=mongodb://db.example/orders?replicaSet=rs0; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set String(3)=rs0 | B after setReplicaSetName(null): text String(27)=mongodb://db.example/orders; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null | A read again is unchanged: true | raw query of A String(14)=replicaSet=rs0, of B null"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074150-boot-v03-v04-mongodb-v03-dfc1655d/observations.json",
+          "observed": {
+            "return": "A: text String(42)=mongodb://db.example/orders?replicaSet=rs0; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set String(3)=rs0 | B after setReplicaSetName(null): text String(28)=mongodb://db.example/orders?; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null | A read again is unchanged: true | raw query of A String(14)=replicaSet=rs0, of B String(0)="
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074150-boot-v03-v04-mongodb-v03-dfc1655d/observations.json",
+          "observed": {
+            "return": "A: text String(42)=mongodb://db.example/orders?replicaSet=rs0; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set String(3)=rs0 | B after setReplicaSetName(null): text String(27)=mongodb://db.example/orders; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null | A read again is unchanged: true | raw query of A String(14)=replicaSet=rs0, of B null"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "V03.5",
+      "domain": "Set the user name `user` and the authentication database `authdb`, and no password or replica set. Read the text, the parsed values, the credential and the generic URI’s raw query.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "The query is `&authSource=authdb` → `authSource=authdb`. Both parse the same credential source, `authdb`.",
+      "basis": "One real option needs one separator before it. The parent joins an empty first element to it with `&`. By its class file the driver skips an empty option.",
+      "falsifier": "The merge keeps a separator before the first option, drops `authSource`, or either side parses another credential source.",
+      "control": "V03.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "text String(52)=mongodb://user:@db.example/orders?&authSource=authdb; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null; credential of String(4)=user from String(6)=authdb; raw query String(18)=&authSource=authdb"
+        },
+        "fix": {
+          "return": "text String(51)=mongodb://user:@db.example/orders?authSource=authdb; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null; credential of String(4)=user from String(6)=authdb; raw query String(17)=authSource=authdb"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074150-boot-v03-v04-mongodb-v03-dfc1655d/observations.json",
+          "observed": {
+            "return": "text String(52)=mongodb://user:@db.example/orders?&authSource=authdb; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null; credential of String(4)=user from String(6)=authdb; raw query String(18)=&authSource=authdb"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074150-boot-v03-v04-mongodb-v03-dfc1655d/observations.json",
+          "observed": {
+            "return": "text String(51)=mongodb://user:@db.example/orders?authSource=authdb; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null; credential of String(4)=user from String(6)=authdb; raw query String(17)=authSource=authdb"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "V03.6",
+      "domain": "The same user name and authentication database, with the replica set name `rs0`.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both give the query `replicaSet=rs0&authSource=authdb`, in that order, and parse both values.",
+      "basis": "Two real options need one `?` and one `&`. The change concerns an absent first option only.",
+      "falsifier": "The order changes, a separator is missing or doubled, or either parsed value is lost.",
+      "control": "V03.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "text String(66)=mongodb://user:@db.example/orders?replicaSet=rs0&authSource=authdb; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set String(3)=rs0; credential of String(4)=user from String(6)=authdb; raw query String(32)=replicaSet=rs0&authSource=authdb"
+        },
+        "fix": {
+          "return": "text String(66)=mongodb://user:@db.example/orders?replicaSet=rs0&authSource=authdb; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set String(3)=rs0; credential of String(4)=user from String(6)=authdb; raw query String(32)=replicaSet=rs0&authSource=authdb"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074150-boot-v03-v04-mongodb-v03-dfc1655d/observations.json",
+          "observed": {
+            "return": "text String(66)=mongodb://user:@db.example/orders?replicaSet=rs0&authSource=authdb; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set String(3)=rs0; credential of String(4)=user from String(6)=authdb; raw query String(32)=replicaSet=rs0&authSource=authdb"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074150-boot-v03-v04-mongodb-v03-dfc1655d/observations.json",
+          "observed": {
+            "return": "text String(66)=mongodb://user:@db.example/orders?replicaSet=rs0&authSource=authdb; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set String(3)=rs0; credential of String(4)=user from String(6)=authdb; raw query String(32)=replicaSet=rs0&authSource=authdb"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "V03.7",
+      "domain": "Set the URI property itself to `U?`. The host and database properties stay set and are ignored.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both return the text `U?` as it was given.",
+      "basis": "An explicit URI goes to the driver’s constructor as it is, and the driver keeps the text it was given.",
+      "falsifier": "Either side changes the caller’s own text.",
+      "control": "V03.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "text String(28)=mongodb://db.example/orders?; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null"
+        },
+        "fix": {
+          "return": "text String(28)=mongodb://db.example/orders?; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074150-boot-v03-v04-mongodb-v03-dfc1655d/observations.json",
+          "observed": {
+            "return": "text String(28)=mongodb://db.example/orders?; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074150-boot-v03-v04-mongodb-v03-dfc1655d/observations.json",
+          "observed": {
+            "return": "text String(28)=mongodb://db.example/orders?; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "V03.8",
+      "domain": "Compare Boot’s object for an unset replica set with `new ConnectionString(U)`: by text, by `equals`, and by the client settings each gives. Repeat with `rs0`.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "The texts differ → are the same. The driver objects and the client settings are equal on both. With `rs0` all three differ on both.",
+      "basis": "By its class file `ConnectionString.equals` compares the parsed values and not the text, and `MongoClientSettings` is built from the parsed values.",
+      "falsifier": "The driver objects or the settings differ on the parent, or `rs0` makes no difference to them.",
+      "control": "V03.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "without a replica set, against the text without a query: same text false, equal driver objects true, equal client settings true | with rs0, against the same: same text false, equal driver objects false, equal client settings false"
+        },
+        "fix": {
+          "return": "without a replica set, against the text without a query: same text true, equal driver objects true, equal client settings true | with rs0, against the same: same text false, equal driver objects false, equal client settings false"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074150-boot-v03-v04-mongodb-v03-dfc1655d/observations.json",
+          "observed": {
+            "return": "without a replica set, against the text without a query: same text false, equal driver objects true, equal client settings true | with rs0, against the same: same text false, equal driver objects false, equal client settings false"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074150-boot-v03-v04-mongodb-v03-dfc1655d/observations.json",
+          "observed": {
+            "return": "without a replica set, against the text without a query: same text true, equal driver objects true, equal client settings true | with rs0, against the same: same text false, equal driver objects false, equal client settings false"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "V03.9",
+      "domain": "All 20 combinations of a replica set name (null, empty, three spaces, a tab, `rs0`), a user name or none, and an authentication database or none. Compare each text with one assembled from the inputs by the caller.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Texts as assembled: 4 → 20. On the parent 12 end in a bare `?` and 4 have an empty option before `authSource`. All 20 parse to the given values on both.",
+      "basis": "Of five names four are unusable, and of the four user and database combinations one gives an option. That is 4 × 3 = 12 inputs without an option, 4 × 1 = 4 with `authSource` alone and 4 with `rs0`.",
+      "falsifier": "A merged text differs from the assembled one, the parent’s counts differ, or an input parses to another value.",
+      "control": "V03.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "20 inputs; text as assembled from them 4, a question mark and nothing after it 12, an empty option before the first 4, anything else []; database, host and replica set parsed as given 20"
+        },
+        "fix": {
+          "return": "20 inputs; text as assembled from them 20, a question mark and nothing after it 0, an empty option before the first 0, anything else []; database, host and replica set parsed as given 20"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074150-boot-v03-v04-mongodb-v03-dfc1655d/observations.json",
+          "observed": {
+            "return": "20 inputs; text as assembled from them 4, a question mark and nothing after it 12, an empty option before the first 4, anything else []; database, host and replica set parsed as given 20"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074150-boot-v03-v04-mongodb-v03-dfc1655d/observations.json",
+          "observed": {
+            "return": "20 inputs; text as assembled from them 20, a question mark and nothing after it 0, an empty option before the first 0, anything else []; database, host and replica set parsed as given 20"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 9
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "V03.1",
+      "V03.2",
+      "V03.3",
+      "V03.4",
+      "V03.5",
+      "V03.6",
+      "V03.7",
+      "V03.8",
+      "V03.9"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "f3942e6c58a6a97c62a5dda724b260c91e9aae5c3c8fe9202b27a431fb2403ff",
+        "jobReceiptSha256": "14eda371c44a01ff447427d3965fb4f67cc9bde834b4070a96af57b846db26a8",
+        "revisions": {
+          "parent": "e27cc0d10a1d2ae929429e8c0b690a74c4229078",
+          "fix": "aaae5bb09c4f38c0038c9390c1f51727cbd9ee04"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "f3942e6c58a6a97c62a5dda724b260c91e9aae5c3c8fe9202b27a431fb2403ff",
+        "jobReceiptSha256": "14eda371c44a01ff447427d3965fb4f67cc9bde834b4070a96af57b846db26a8",
+        "revisions": {
+          "parent": "e27cc0d10a1d2ae929429e8c0b690a74c4229078",
+          "fix": "aaae5bb09c4f38c0038c9390c1f51727cbd9ee04"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "Rows V03.1 to V03.4 are the brief’s. Rows V03.5 to V03.9 were added by this run and registered with them, before any measurement. V03.5 takes up the second text the brief describes under its setup and leaves outside its claims. The observations are of PropertiesMongoConnectionDetails in the two pinned module/spring-boot-mongodb archives, 4.0.11-SNAPSHOT, with the MongoDB driver 5.6.5 on Temurin 25.0.5+8. No client is created, no name is resolved and no connection is opened. The mongodb+srv protocol, whose parsing needs DNS, additional hosts, ports, encoded names and the SSL bundle are outside the rows. V03.9 covers its 20 inputs and none beside them.",
+  "findings": []
+}
