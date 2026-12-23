@@ -1319,7 +1319,7 @@ class DynamicHostConcurrencyTest(unittest.TestCase):
                     t.join(30)
                 self.assertEqual(peak[0], 1)
 
-                # Custom host with limit=2 and gap=0.08 keeps concurrency <= 2 and spaces starts by >= gap.
+                # Custom host with limit=2 and gap=0.08 permits two active requests and spaces reservations.
                 starts = []
                 active[0] = peak[0] = 0
 
@@ -1340,6 +1340,7 @@ class DynamicHostConcurrencyTest(unittest.TestCase):
                 for t in threads:
                     t.join(30)
                 starts.sort()
+                self.assertEqual(len(starts), len(threads))
                 self.assertLessEqual(peak[0], 2)
                 # Counted from the beginning: a thread that wakes up late on a busy machine is nearer to the next one.
                 self.assertTrue(all(at - began >= 0.08 * n - 0.01 for n, at in enumerate(starts)), (began, starts))

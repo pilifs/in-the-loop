@@ -284,7 +284,8 @@ with cap.on_miss(state, "work", claim["generation"]):
 """
         for operation in ("link", "replace"):
             for point in ("before", "after"):
-                run = subprocess.run([sys.executable, "-c", child, root, operation, point], cwd=HERE, timeout=5)
+                # The child imports the pipeline before reaching the selected interruption point.
+                run = subprocess.run([sys.executable, "-c", child, root, operation, point], cwd=HERE, timeout=30)
                 self.assertEqual(run.returncode, 19)
                 visible = pipeline.live_claims(path.parent)
                 if operation == "link" and point == "before":

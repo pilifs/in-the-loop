@@ -9,6 +9,7 @@ The systemd tests (hard memory cap, cgroup measurements) run only where `systemd
 import json
 import os
 import re
+import shlex
 import shutil
 import socket
 import subprocess
@@ -713,7 +714,13 @@ class PipelineTest(unittest.TestCase):
 
     @cost("tool")
     def test_a_job_committed_during_a_run_starts_at_a_nudge_and_its_result_can_be_collected_before_the_run_ends(self):
-        long = self.repo.submit("A long one", "--run", "sleep 6", "--memory", "512M")
+        # Collection has to finish while the first job is still running, even on a busy machine.
+        # Leave a clock tick after the signal because finishedAt has second precision.
+        hold = self.repo.dir / "verification/.state/hold-long"
+        hold.parent.mkdir(exist_ok=True)
+        hold.touch()
+        wait = f"while test -f {shlex.quote(str(hold))}; do sleep 0.1; done; sleep 1"
+        long = self.repo.submit("A long one", "--run", wait, "--memory", "512M")
         self.repo.commit("job")
         self.assertIn("no runner is at work, and nothing waits", self.repo.pipeline("wait", "--timeout", "0").stdout)
         proc = self.start_runner(self.repo, long)
@@ -727,6 +734,7 @@ class PipelineTest(unittest.TestCase):
         self.assertIn("is at work, 1 job(s) running", waited, "the long one is still running")
         self.assertIn(f"{short}: passed", self.repo.pipeline("collect").stdout)
         self.assertEqual(self.repo.result(short)["status"], "passed")
+        hold.unlink()
         out = proc.communicate(timeout=60)[0]
         self.assertIn(f"finished 2 job(s)", out)
         self.assertLess(self.repo.result(short)["finishedAt"], self.repo.result(long, False)["finishedAt"])
