@@ -418,13 +418,27 @@ Not yet executed.
 | 2026-12-23T02:45:55Z | — → 1 | created | Claude Code session e61d882b-5ef7-428e-90df-ffe709ac6962 | definition, body | One of five independent parts of the Boot V01-V10 brief, to try briefs side by side |
 | 2026-12-23T07:29:35Z | 1 → 2 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | identity.lineage.kind, settings.execution.workspace, settings.origins.workspace | run beside the other four |
 | 2026-12-23T07:39:31Z | 2 → 3 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | settings.execution.memory, settings.origins.memory, settings.requestedEnvelope.memory | five runs side by side share the memory |
+| 2026-12-23T09:13:54Z | 3 → 3 | review-notes | boot-v07-v08-redis-amqp-review | annotations.reviewNotes | Recorded pre-landing review & fixer notes from boot-v07-v08-redis-amqp-review |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
 
 ```json
 {
-  "annotations": [],
+  "annotations": [
+    {
+      "at": "2026-12-23T09:13:54Z",
+      "causalOrder": [
+        "2026-12-23T09:13:54Z",
+        "review-notes-boot-v07-v08-redis-amqp-review-8ab1e8ad0bc6"
+      ],
+      "eventId": "review-notes-boot-v07-v08-redis-amqp-review-8ab1e8ad0bc6",
+      "kind": "review-notes",
+      "reviewRun": "boot-v07-v08-redis-amqp-review",
+      "sha256": "8ab1e8ad0bc6bed0eb9842fd23e6bcd47e0c13ac0e6489e4680d59e71f9c5512",
+      "text": "## Review & Fixer Notes\n\n- **Fixes applied:** None. Inspected `b1dedc72c398..9d3b47f74665` across all 34 added files (`comparison.json`, `routing.json`, `plan.json`, `handoff.json`, `original-deployment.json`, `public/comparison.json`, `public/runtime.json`, Java callers for V07 and V08 including `AmqpPeer.java`, batch/job manifests, and `llm-dlc/loops/boot-v07-v08-redis-amqp-results.md`). All brief requirements, pins, routing digests, helper copies, pre-registered predictions (36/36 matched on parent and fix), classpath/member counts, receipt timings/memory, and staged `review.md` SHA-256s checked out with no defects found. Verified with:\n  - `python3 lib/tools/test_costs.py run --changed --from b1dedc72c398 --slow` (`14 of 14 passed`, 270 executed, 0 skipped; 63 saved replay cases of 7 components agree)\n  - `python3 lib/tools/replay.py review --from b1dedc72c398` (63 saved cases of 7 components agree)\n  - `python3 llm-dlc/tools/doc_links.py --from b1dedc72c398` (218 guides scanned, 0 unresolved links, 0 prompt errors)\n  - `python3 llm-dlc/tools/project_plan.py check` and `python3 llm-dlc/tools/brief_queue.py project-publish ... --stage` for both `#52898` and `#52819` (`state: reported`, `primaryOutcome: covered`, staged `review.md` SHA-256s match the results page)\n  - `python3 llm-dlc/tools/sync.py scan` (exit 0, no errors or warnings)\n- **Notes / follow-ups:**\n  - `llm-dlc/loops/boot-v07-v08-redis-amqp-results.md`: `RC-7b033464ba` (V08.10, unescaped `@` in AMQP virtual host path) has its prepared assessment request at `~/.cache/in-the-loop/boot-v07-v08/finding-preview/request.json` (verified SHA-256 `4438dacdd91998718f5a116ae1ece1982222b66c3e652e6076f40bd313071d71`) ready for the watcher to record after landing; filing upstream remains a user decision.\n  - `verification/projects/spring-projects/spring-boot/52898/.../public/caller/PublicCaller.java` and `verification/projects/spring-projects/spring-boot/52819/.../public/caller/PublicCaller.java`: Both callers use hand-written JDK-proxy recording doubles rather than Mockito mocks, and V07.6 omits factory-call output from its return string; both deviations are already accurately disclosed in `plan.json` and `llm-dlc/loops/boot-v07-v08-redis-amqp-results.md`."
+    }
+  ],
   "appliedEvents": {
     "ev-00e9015c0d0df7af": {
       "at": "2026-12-23T07:39:31Z",
@@ -437,6 +451,14 @@ Not yet executed.
     "ev-b723160f652ee6fc": {
       "at": "2026-12-23T02:45:55Z",
       "kind": "created"
+    },
+    "review-notes-boot-v07-v08-redis-amqp-review-8ab1e8ad0bc6": {
+      "at": "2026-12-23T09:13:54Z",
+      "causalOrder": [
+        "2026-12-23T09:13:54Z",
+        "review-notes-boot-v07-v08-redis-amqp-review-8ab1e8ad0bc6"
+      ],
+      "kind": "annotation"
     }
   },
   "briefId": "boot-v07-v08-redis-amqp",
@@ -525,6 +547,26 @@ Not yet executed.
       "priorDefinitionSha256": "fcbea6ccf888b6aab7e4f386d2e35545862574c7162e74dd68dda09de0eb87b7",
       "priorRevision": 2,
       "reason": "five runs side by side share the memory"
+    },
+    {
+      "actor": "boot-v07-v08-redis-amqp-review",
+      "affected": [
+        "annotations.reviewNotes"
+      ],
+      "at": "2026-12-23T09:13:54Z",
+      "causalOrder": [
+        "2026-12-23T09:13:54Z",
+        "review-notes-boot-v07-v08-redis-amqp-review-8ab1e8ad0bc6"
+      ],
+      "changes": [],
+      "eventId": "review-notes-boot-v07-v08-redis-amqp-review-8ab1e8ad0bc6",
+      "eventRef": "boot-v07-v08-redis-amqp-review",
+      "kind": "review-notes",
+      "newDefinitionSha256": "806593b69fa554f90cea47fba987c83debc1dc3dcd14c77c2e78e1f10622434a",
+      "newRevision": 3,
+      "priorDefinitionSha256": "806593b69fa554f90cea47fba987c83debc1dc3dcd14c77c2e78e1f10622434a",
+      "priorRevision": 3,
+      "reason": "Recorded pre-landing review & fixer notes from boot-v07-v08-redis-amqp-review"
     }
   ],
   "definitionSha256": "806593b69fa554f90cea47fba987c83debc1dc3dcd14c77c2e78e1f10622434a",

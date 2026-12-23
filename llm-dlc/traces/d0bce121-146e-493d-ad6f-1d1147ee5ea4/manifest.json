@@ -1,0 +1,87 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "d0bce121-146e-493d-ad6f-1d1147ee5ea4",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the pre-landing FIXER / REVIEW AGENT for `briefs/accepted/boot-v07-v08-redis-amqp.md`. You are reviewing the unlanded commits `b1dedc72c398..9d3b47f74665` produced by `boot-v07-v08-redis-amqp`",
+  "client": {
+    "tool": "agy",
+    "version": null
+  },
+  "models": [
+    "gemini-4-neon"
+  ],
+  "started": "2026-12-23T09:08:27Z",
+  "ended": "2026-12-23T09:16:15Z",
+  "duration_seconds": 468,
+  "stats": {
+    "turns": 1,
+    "api_calls": 42,
+    "tool_calls": 70,
+    "tool_errors": 13,
+    "compactions": 0,
+    "peak_context_tokens": 191581,
+    "usage": {
+      "input_tokens": 238940,
+      "output_tokens": 32280,
+      "cache_read_input_tokens": 6116651,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 37,
+    "Read": 30,
+    "manage_task": 3
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-23T09:08:27Z",
+      "ended": "2026-12-23T09:16:15Z",
+      "turns": 1,
+      "api_calls": 42,
+      "usage": {
+        "input_tokens": 238940,
+        "output_tokens": 32280,
+        "cache_read_input_tokens": 6116651,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 191581
+    }
+  ],
+  "log": {
+    "sha256": "4ab9ebb4d5aaac8c041800c2ee4e27089995a5aee19833514a83ec6bfe2627b6",
+    "bytes": 567014,
+    "lines": 119,
+    "gzip_bytes": null,
+    "cutId": "1466a6040d5a4d233c1a257af52df8240b35d65dbe03ff18dc1567bc2ba5663c",
+    "generation": 1,
+    "stream": "d0bce121-146e-493d-ad6f-1d1147ee5ea4"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "mnqxnmrtywutrztmlunplmqxnyrsntno",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record pre-landing review notes for boot-v07-v08-redis-amqp",
+      "body": "Reviewed b1dedc72c398..9d3b47f74665 for Spring Boot V07 (#52898) and V08 (#52819) across all 34 added files, Java callers, plans, handoffs, job manifests, receipts, staged reviews, and llm-dlc/loops/boot-v07-v08-redis-amqp-results.md. No code or report fixes were needed.\n\nRecorded the pre-landing Review & Fixer Notes annotation in briefs/accepted/boot-v07-v08-redis-amqp.md via brief_records.py review-notes. Verified with test_costs.py run --changed --from b1dedc72c398 --slow (14/14 passed, 270 executed), replay.py review --from b1dedc72c398 (63/63 agree), doc_links.py, project_plan.py check, brief_queue.py project-publish --stage for both PRs, sync.py scan, and test_costs.py run --changed (3/3 passed, 37 executed).",
+      "log_sha256": "4ab9ebb4d5aaac8c041800c2ee4e27089995a5aee19833514a83ec6bfe2627b6"
+    }
+  ],
+  "logs": {
+    "4ab9ebb4d5aaac8c041800c2ee4e27089995a5aee19833514a83ec6bfe2627b6": {
+      "url": null,
+      "bytes": 567014,
+      "lines": 119,
+      "gzip_bytes": null,
+      "cutId": "1466a6040d5a4d233c1a257af52df8240b35d65dbe03ff18dc1567bc2ba5663c",
+      "stream": "d0bce121-146e-493d-ad6f-1d1147ee5ea4",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-stream-4"
+}
