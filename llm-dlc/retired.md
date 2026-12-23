@@ -249,6 +249,16 @@ merged-PR campaign and the generation phase as well, before several briefs can r
   `llm-dlc/tools/writer_signals_report.py`, `llm-dlc/metrics-schedules.md`
 - **Removed in:** the change after `uxzwwmzyylpw` (2026-12-23)
 
+### questions-to-codex
+
+- **Status:** retired
+- **What it was:** `ask_codex.py`, with which a session could ask a Codex thread one question and keep the answer as a
+  file, leave a note in an open session, or send another session a message through a folder. It was used four times.
+- **Replaced by:** nothing. The threads that were asked stay out of the published traces (`sync.asked_threads`).
+- **Names:** `ask_codex.py`
+- **Files:** `llm-dlc/tools/ask_codex.py`, `llm-dlc/tools/test_ask_codex.py`
+- **Removed in:** the change after `msnomrpzmrwz` (2026-12-23)
+
 ### whole-brief-mode
 
 - **Status:** retired

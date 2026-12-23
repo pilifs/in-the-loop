@@ -319,11 +319,6 @@ def main():
     log(argv)
     if argv[:1] == ["exec"]:
         return run_exec(argv[1:])
-    if argv[:1] == ["queue"]:
-        options, _, _ = parse(argv[1:])
-        with open(state / "queued", "a") as f:
-            f.write(json.dumps({"thread": options["--thread"][0], "message": options["--message"][0]}) + "\n")
-        return 0
     if argv[:1] == ["app-server"]:
         return app_server()
     if argv[:2] == ["debug", "prompt-input"]:

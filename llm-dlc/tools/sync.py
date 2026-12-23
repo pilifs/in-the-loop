@@ -565,8 +565,8 @@ _ASKED: frozenset[str] | None = None
 
 
 def asked_threads() -> frozenset[str]:
-    """The Codex threads ask_codex.py asked a question of: a consultation, kept as an exchange file where the
-    asking session's run is, and not a session of this checkout. A forked one starts from a session of somewhere
+    """The Codex threads that were only asked a question (llm-dlc/retired.md#questions-to-codex): a consultation, kept
+    as an exchange file where the asking session's run is, and not a session of this checkout. A forked one starts from a session of somewhere
     else, which is not this repository's to publish."""
     global _ASKED
     if _ASKED is None:
@@ -5247,11 +5247,6 @@ def run(cmd: str, args: list[str]) -> int:
         return writer_command(services(), args)
     if cmd == "_policy":
         # Standalone diagnostics can request a verdict; the machine's private policy inputs stay here.
-        if args == ["findings"]:
-            redact = Redactor()
-            text = sys.stdin.buffer.read().decode()
-            print(json.dumps([*redact.leaks(text), *redact.review(text)]))
-            return 0
         if args[:1] == ["detections"]:
             return detections.main(args[1:], redact=Redactor(), state=STATE)
         if args[:1] == ["profile"]:
