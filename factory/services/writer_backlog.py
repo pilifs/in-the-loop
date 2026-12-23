@@ -5,8 +5,8 @@ import json
 from factory.landing.commit_writer import BASE, JOURNAL, LINE, WriterError, key
 from factory.briefs import queue_state
 from factory.landing.writer_ledger import snapshot
+from factory.rules import reviews
 import writer_reviews
-import writer_review_inputs
 
 
 def superseded(reason, receipt):
@@ -168,10 +168,10 @@ class Inspection:
                 or not self.authority.ancestor(descriptor, self.authority.ref(JOURNAL))
                 or not self.authority.ancestor(revision, self.tip)):
             return None
-        original = writer_review_inputs.classify(self.authority, revision, case)
+        original = reviews.classify(self.authority, revision, case)
         if original["kind"] != "support":
             return None
-        current = writer_review_inputs.classify(self.authority, self.tip, case)
+        current = reviews.classify(self.authority, self.tip, case)
         if (current["kind"] != "support" or original["case"] != current["case"]
                 or original["parentBlob"] != current["parentBlob"]):
             return None

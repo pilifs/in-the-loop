@@ -91,6 +91,8 @@ Each area answers for one part of the work. **It may use the areas above it in t
 
 - **A folder here is an area:** `clients/`, `landing/` and `briefs/`. The older command lines are in `older/`, which shrinks as
   `commands/` takes over, and the maintenance service and the [daily backup](../llm-dlc/operating-notes.md#the-daily-backup-of-itls-journals) are in `services/`. Jobs are in `jobs/` and tests in `lib/tools/`.
+- **`rules/` says what follows from what happened,** one file for each area. A rule is asked about an event with a reader for the
+  files of a revision, and answers. It writes nothing. So the code that acts and the replays ask the same rule.
 - **The other areas still lie in `llm-dlc/tools`:** publish, proof, viewer, recording and the older helpers of the base.
   `borders.py` says which area each file there belongs to. Give a new one its area.
 - **The old names keep working.** Where a guide, hook, job or pinned file still uses the name of a file that has moved, a short

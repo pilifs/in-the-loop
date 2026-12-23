@@ -10,6 +10,7 @@ import unittest
 
 from factory.briefs import writer_attention
 from factory.landing.writer_ledger import Ledger, encoded
+from factory.rules import landings
 
 
 # Frozen control flow from c35673dd. Keep independent of the new reader and decision.
@@ -144,13 +145,13 @@ class Notify(unittest.TestCase):
         raw = encoded({"id": "a", "status": "passed", "finishedAt": None, "job": {"command": "unused"},
                        "collected": {"outputs": ["unused"], "conflicts": ["unused"]},
                        "attention": ["no verdict", "not applied"]}).encode()
-        projected = writer_attention.project_receipt(FLAT, "a", raw)
+        projected = landings.project_receipt(FLAT, "a", raw)
         frozen = encoded(asdict(projected))
         self.assertNotIn("unused", frozen)
         self.assertIn("finishedAt", projected.fields)
         self.assertNotIn("problem", projected.fields)
         self.assertEqual(projected.digest, hashlib.sha256(raw).hexdigest())
-        replayed = writer_attention.receipt_fact("fixture", "A", writer_attention.Receipt(**json.loads(frozen)))
+        replayed = landings.receipt_fact("fixture", "A", landings.Receipt(**json.loads(frozen)))
         _, _, facts = self.compare((FLAT, raw))
         self.assertEqual(facts, [(replayed["id"], encoded(replayed))])
 

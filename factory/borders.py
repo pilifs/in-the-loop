@@ -12,6 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 FLAT = "llm-dlc/tools"
 FOLDERS = {"factory/base": "base", "factory/clients": "clients", "factory/landing": "landing", "factory/briefs": "briefs",
+           "factory/rules": "proof",
            "factory": "commands", "factory/commands": "commands", "factory/older": "commands", "factory/older/sync_commands": "commands",
            "factory/services": "commands", "jobs": "jobs", "jobs/workloads": "jobs", "verification": "jobs", "lib/tools": "tests",
            f"{FLAT}/publication_guard": "publish", f"{FLAT}/viewer_export": "viewer", f"{FLAT}/viewer_snapshot": "viewer"}
@@ -38,7 +39,7 @@ AREAS = {
         project_plan project_pr project_protocol project_qualifiers project_registration project_remote_source project_reuse
         project_review project_routing project_schedule_cover project_selector_domain project_startup_qualification
         project_worker proof_backlog qualifier_registry receipt_observers review_candidates review_conditions
-        review_findings review_preparation writer_projections writer_review_inputs writer_reviews writer_staging""",
+        review_findings review_preparation writer_projections writer_reviews writer_staging""",
     "briefs": "",
     "tests": "",
     "viewer": """

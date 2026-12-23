@@ -5,10 +5,9 @@ import sqlite3
 from types import SimpleNamespace
 
 from factory.landing import commit_writer
-import writer_projections
-import writer_review_inputs
+from factory.rules import landings, reviews as review_rules
 
-WATCH = [writer_projections, writer_review_inputs]
+WATCH = [landings, review_rules]
 OUTSIDE_GIT = True
 
 
@@ -61,7 +60,7 @@ def history():
 
 def decide(authority, event):
     event = {**event, "submission": event.get("submission") or "", "evidence": {"changedPaths": event["changedPaths"]}}
-    reviews, consumers, problems = writer_projections.wanted(authority, event)
+    reviews, consumers, problems = landings.wanted(authority, event)
     return _decision(reviews, sorted(consumers), problems)
 
 
