@@ -1,9 +1,9 @@
 ---
 format: durable-brief/v1
 briefId: boot-u36-u40-loading-tests-rerun
-revision: 2
-definitionSha256: 8f18055d5dbe75bb084e0e39ada61f7c4ef3fccd437b7d9e07258e3e6954f009
-predecessor: 8cce4edec7eb5d4f7bd2d5012564f305871ca435b9e7654c243c452d2423a1fc
+revision: 3
+definitionSha256: df5b7efe00680b658834fadf8faa06689768de2c839fa9da410d9d2799135ec2
+predecessor: 8f18055d5dbe75bb084e0e39ada61f7c4ef3fccd437b7d9e07258e3e6954f009
 recordKind: runnable
 ---
 
@@ -269,9 +269,9 @@ Account for all five comparisons and all 21 rows. For each, publish the stronges
     "lineage": {
       "kind": "amendment"
     },
-    "predecessor": "8cce4edec7eb5d4f7bd2d5012564f305871ca435b9e7654c243c452d2423a1fc",
+    "predecessor": "8f18055d5dbe75bb084e0e39ada61f7c4ef3fccd437b7d9e07258e3e6954f009",
     "queueName": "boot-u36-u40-loading-tests-rerun",
-    "revision": 2
+    "revision": 3
   },
   "members": {},
   "prompts": {
@@ -342,13 +342,13 @@ Account for all five comparisons and all 21 rows. For each, publish the stronges
           "threshold": "450k"
         },
         "session": {
-          "bindingPoint": "phase-start",
-          "rule": "previous",
+          "bindingPoint": "admission",
+          "rule": "fixed",
           "scope": {
             "client": "claude",
             "kind": "pull-requests"
           },
-          "value": "previous"
+          "value": "32b29a4a-e6cb-40be-96fe-241a08dda1a8"
         }
       },
       "generate": {
@@ -453,7 +453,7 @@ Account for all five comparisons and all 21 rows. For each, publish the stronges
       "reviewFirst": "built-in",
       "reviewHandover": "built-in",
       "reviewSession": "review override",
-      "session": "review override",
+      "session": "amended",
       "setup": "review override",
       "setupClient": "review override",
       "setupContinue": "built-in",
@@ -471,7 +471,7 @@ Account for all five comparisons and all 21 rows. For each, publish the stronges
         "model": "claude-opus-5-6",
         "prompt": "aspirational",
         "proofMode": "as-briefed",
-        "session": "previous"
+        "session": "32b29a4a-e6cb-40be-96fe-241a08dda1a8"
       },
       "generate": {
         "client": "codex",
@@ -521,8 +521,8 @@ Account for all five comparisons and all 21 rows. For each, publish the stronges
 <!-- durable-brief:delivery:start -->
 ## Durable Brief Record
 
-- **Brief ID:** `boot-u36-u40-loading-tests-rerun` · **Revision:** `2` · **Record kind:** `runnable`
-- **Definition SHA-256:** `8f18055d5dbe75bb084e0e39ada61f7c4ef3fccd437b7d9e07258e3e6954f009` · **Predecessor:** `8cce4edec7eb5d4f7bd2d5012564f305871ca435b9e7654c243c452d2423a1fc`
+- **Brief ID:** `boot-u36-u40-loading-tests-rerun` · **Revision:** `3` · **Record kind:** `runnable`
+- **Definition SHA-256:** `df5b7efe00680b658834fadf8faa06689768de2c839fa9da410d9d2799135ec2` · **Predecessor:** `8f18055d5dbe75bb084e0e39ada61f7c4ef3fccd437b7d9e07258e3e6954f009`
 
 ### Runs and Results
 
@@ -545,6 +545,7 @@ Not yet executed.
 |---|---|---|---|---|---|
 | 2026-12-22T14:19:51Z | — → 1 | created | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | definition, body | Rerun of boot-u36-u40-loading-tests with U37's comparison digest corrected; it continues the domain session of boot-v01-v10-organic |
 | 2026-12-22T14:24:58Z | 1 → 2 | settings-change | Claude Code session e61d882b-5ef7-428e-90df-ffe709ac6962 | body, identity.lineage.kind | Say how to reuse the first run's finished setup and drafts, and what to correct in them |
+| 2026-12-23T07:29:59Z | 2 → 3 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | runtimeRules.phases.domain.session.bindingPoint, runtimeRules.phases.domain.session.rule, runtimeRules.phases.domain.session.value, settings… | continue the session that did the original brief |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
@@ -556,6 +557,10 @@ Not yet executed.
     "ev-5bbe90a261f1cc79": {
       "at": "2026-12-22T14:19:51Z",
       "kind": "created"
+    },
+    "ev-5cd49fa4ca7ea2cb": {
+      "at": "2026-12-23T07:29:59Z",
+      "kind": "settings-change"
     },
     "ev-ad14802b876d4e6c": {
       "at": "2026-12-22T14:24:58Z",
@@ -664,9 +669,55 @@ Not yet executed.
       "priorDefinitionSha256": "8cce4edec7eb5d4f7bd2d5012564f305871ca435b9e7654c243c452d2423a1fc",
       "priorRevision": 1,
       "reason": "Say how to reuse the first run's finished setup and drafts, and what to correct in them"
+    },
+    {
+      "actor": "Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "affected": [
+        "runtimeRules.phases.domain.session.bindingPoint",
+        "runtimeRules.phases.domain.session.rule",
+        "runtimeRules.phases.domain.session.value",
+        "settings.origins.session",
+        "settings.phases.domain.session"
+      ],
+      "at": "2026-12-23T07:29:59Z",
+      "changes": [
+        {
+          "after": "admission",
+          "before": "phase-start",
+          "field": "runtimeRules.phases.domain.session.bindingPoint"
+        },
+        {
+          "after": "fixed",
+          "before": "previous",
+          "field": "runtimeRules.phases.domain.session.rule"
+        },
+        {
+          "after": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+          "before": "previous",
+          "field": "runtimeRules.phases.domain.session.value"
+        },
+        {
+          "after": "amended",
+          "before": "review override",
+          "field": "settings.origins.session"
+        },
+        {
+          "after": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+          "before": "previous",
+          "field": "settings.phases.domain.session"
+        }
+      ],
+      "eventId": "ev-5cd49fa4ca7ea2cb",
+      "eventRef": null,
+      "kind": "settings-change",
+      "newDefinitionSha256": "df5b7efe00680b658834fadf8faa06689768de2c839fa9da410d9d2799135ec2",
+      "newRevision": 3,
+      "priorDefinitionSha256": "8f18055d5dbe75bb084e0e39ada61f7c4ef3fccd437b7d9e07258e3e6954f009",
+      "priorRevision": 2,
+      "reason": "continue the session that did the original brief"
     }
   ],
-  "definitionSha256": "8f18055d5dbe75bb084e0e39ada61f7c4ef3fccd437b7d9e07258e3e6954f009",
+  "definitionSha256": "df5b7efe00680b658834fadf8faa06689768de2c839fa9da410d9d2799135ec2",
   "results": {
     "bootstrapRecovered": false,
     "caveats": [],
