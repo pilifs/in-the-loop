@@ -12,48 +12,52 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:41:12.755Z",
-  "ended": "2026-12-23T07:43:03.814Z",
-  "duration_seconds": 111,
+  "ended": "2026-12-23T07:57:09.496Z",
+  "duration_seconds": 957,
   "stats": {
     "turns": 1,
-    "api_calls": 10,
-    "tool_calls": 26,
-    "tool_errors": 0,
+    "api_calls": 29,
+    "tool_calls": 79,
+    "tool_errors": 2,
     "compactions": 0,
-    "peak_context_tokens": 182814,
+    "peak_context_tokens": 431762,
     "usage": {
-      "input_tokens": 20,
-      "output_tokens": 7399,
-      "cache_read_input_tokens": 808083,
-      "cache_creation_input_tokens": 168697
+      "input_tokens": 58,
+      "output_tokens": 105929,
+      "cache_read_input_tokens": 6887434,
+      "cache_creation_input_tokens": 417645
     }
   },
   "tools": {
-    "Bash": 26
+    "Bash": 77,
+    "Write": 2
   },
-  "files_touched": [],
+  "files_touched": [
+    "/srv/in-the-loop/proof-data/scratch/boot-v09-v10-liquibase-mvc/ab82fd3f366b08d5ba0301b2771c5e28/V09/PublicCaller.java",
+    "/srv/in-the-loop/proof-data/scratch/boot-v09-v10-liquibase-mvc/ab82fd3f366b08d5ba0301b2771c5e28/V10/PublicCaller.java"
+  ],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-23T07:41:12.755Z",
-      "ended": "2026-12-23T07:43:03.814Z",
+      "ended": "2026-12-23T07:57:09.496Z",
       "turns": 1,
-      "api_calls": 10,
+      "api_calls": 29,
       "usage": {
-        "input_tokens": 20,
-        "output_tokens": 7399,
-        "cache_read_input_tokens": 808083,
-        "cache_creation_input_tokens": 168697
+        "input_tokens": 58,
+        "output_tokens": 105929,
+        "cache_read_input_tokens": 6887434,
+        "cache_creation_input_tokens": 417645
       },
-      "peak_context_tokens": 182814
+      "peak_context_tokens": 431762
     }
   ],
   "log": {
-    "sha256": "1c6b31bb6ba4965068970077bec73ee58ee2253921140d9ed5cfd0f8e5016d4d",
-    "bytes": 407493,
-    "lines": 158,
+    "sha256": "78659415bb74879aa33426822bc415939d408895c6551db8e73a6260ede97c2b",
+    "bytes": 1014670,
+    "lines": 462,
     "gzip_bytes": null,
-    "cutId": "cf81c2b31dc2c3d97407f1e75be2b345a4accef44d0fb18b9b60610d9edcab48",
+    "cutId": "13d5994c99ff02807b7ebdbd4149baef3c2985f9fd96818788443e178db5e963",
     "generation": 1,
     "stream": "687ba446-4104-4482-a49f-c54f24079417"
   },
@@ -66,6 +70,14 @@
       "summary": "Register the Liquibase and MVC Boot comparisons from the brief's index",
       "body": "The domain run of boot-v09-v10-liquibase-mvc registers its two merged pull requests (V09 #52810, V10 #52871) with brief_queue.py project-register --part on the shared setup request verification/setups/boot-v01-v10-organic/request.json. The command names V01 to V08 as left to the other briefs of that setup. Each comparison holds the pinned parent and landing, and its routing decision reproduces the digest the admitted brief's comparison index names. No plan, job or measurement exists yet.\n\nVerified by the command itself (two entries in state submitted, submission batch 4b696100d9f4, both routing digests equal to the index) and by test_costs.py run --changed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "1c6b31bb6ba4965068970077bec73ee58ee2253921140d9ed5cfd0f8e5016d4d"
+    },
+    {
+      "change_id": "kuuyqkvqqloquvrryqqkozunylkwpwnp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register 22 predictions on two Spring Boot comparisons (verification pending)",
+      "body": "The domain run of boot-v09-v10-liquibase-mvc freezes its plans before any measurement: for each of the two merged pull requests a public caller, the deployments it runs on and the predicted answer of every history on the parent and on the landing. Ten rows are the brief's and twelve are added by this run. Seventeen predict a difference between the revisions and five predict none.\n\nV09 (#52810) starts an application with the properties migrator and a deprecated Liquibase label list, and reads the replacement, the bound list, the order of the property sources and the migrated value on its own. It also reads the packaged type of the 30 changed keys in each of the eight changed JARs. Added rows read the replacements' own types, migrate all 30 keys in one application, read the migrator's report, supply the list as indexed keys and as an environment variable, and bind the module's LiquibaseProperties. V10 (#52871) registers resource customizers in a fixed sequence with changing priorities and reads the callbacks, the registrations they were handed and both finished handlers. Added rows give a customizer the primary mark, let a customizer add a resolver of its own to the chain, and request a file.\n\nTwo added rows predict a defect. An indexed list, which is what YAML gives, is neither migrated nor reported on either revision. A primary customizer that adds its own resolver keeps it on the parent and loses it on the landing when the chain property is on, because Boot's customizer runs last and replaces the chain. The Liquibase class path leaves out one optional module more than the brief names: the Docker Compose listener refuses to start any application without a compose file.\n\nNothing has been measured. Every predicted value comes from the pinned sources and class files. Both callers compile against both sides without a warning, project_plan.py check passes for both and the domain gate admits all 22 claims. test_costs.py run --changed passed (14 suites, 154 tests, run 6cd0eb49dfc84a81a17e8baa91db6e90). The jobs of batch boot-v09-v10-liquibase-mvc-observations wait for the runner: 20261223-074211-boot-v09-v10-liquiba-v09-1c73a9f9 and 20261223-074211-boot-v09-v10-liquiba-v10-82b5b884.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "78659415bb74879aa33426822bc415939d408895c6551db8e73a6260ede97c2b"
     }
   ],
   "logs": {
@@ -75,6 +87,15 @@
       "lines": 158,
       "gzip_bytes": null,
       "cutId": "cf81c2b31dc2c3d97407f1e75be2b345a4accef44d0fb18b9b60610d9edcab48",
+      "stream": "687ba446-4104-4482-a49f-c54f24079417",
+      "generation": 1
+    },
+    "78659415bb74879aa33426822bc415939d408895c6551db8e73a6260ede97c2b": {
+      "url": null,
+      "bytes": 1014670,
+      "lines": 462,
+      "gzip_bytes": null,
+      "cutId": "13d5994c99ff02807b7ebdbd4149baef3c2985f9fd96818788443e178db5e963",
       "stream": "687ba446-4104-4482-a49f-c54f24079417",
       "generation": 1
     }

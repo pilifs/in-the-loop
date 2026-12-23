@@ -1,0 +1,417 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/spring-projects/spring-boot/pull/52871",
+  "revisions": {
+    "parent": "8fd61afa69e2559a86390f01aff2c17c45f21f52",
+    "fix": "a0d427d4b53e22dacc61b99efcdedc5243b19366"
+  },
+  "routingSha256": "da4eee6cc27d3f4c61f77ba49c42b92d6176208a80f778b53ef57fb8ceb2e48e",
+  "brief": "briefs/accepted/boot-v09-v10-liquibase-mvc.md",
+  "summary": "Spring Boot #52871 · Apply MVC resource customizers in order on both mappings",
+  "entry": "Start a fresh `WebApplicationContextRunner` with `AutoConfigurations.of(WebMvcAutoConfiguration.class, DispatcherServletAutoConfiguration.class, HttpMessageConvertersAutoConfiguration.class, PropertyPlaceholderAutoConfiguration.class)` and `spring.web.resources.chain.enabled=false`. Register two named `ResourceHandlerRegistrationCustomizer` beans implementing `Ordered`, neither primary. Register B first with order 20 and A second with order 10. Each records its label and the registration identity, then calls `setUseLastModified` with `false` for B or `true` for A. On failure capture the cause chain. Otherwise fetch `resourceHandlerMapping` as `SimpleUrlHandlerMapping`, look up `/webjars/**` then `/**` in `getHandlerMap()`, and read each `ResourceHttpRequestHandler.isUseLastModified()` and `getResourceResolvers()`. Let 1 and 2 denote the first and second distinct registrations seen.",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/spring-projects/spring-boot/52871/8fd61afa69e2559a86390f01aff2c17c45f21f52-a0d427d4b53e22dacc61b99efcdedc5243b19366/public",
+    "module": "module/spring-boot-webmvc",
+    "provider": "org.springframework.boot.webmvc.autoconfigure.WebMvcAutoConfiguration",
+    "setupTask": "landed-tests",
+    "runtimeSha256": "2af1d8679d31c344d7fe6e18cb7154ad3197de397c3194ff6d2a51a2162e4cda",
+    "attestFreshBuild": false
+  },
+  "environments": {
+    "compile": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+      "vendor": "Eclipse Adoptium"
+    },
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+      "vendor": "Eclipse Adoptium"
+    }
+  },
+  "verificationBatch": {
+    "name": "boot-v09-v10-liquibase-mvc-observations",
+    "row": "v10"
+  },
+  "claims": [
+    {
+      "id": "V10.1",
+      "role": "Intent",
+      "basis": "Boot registers WebJars before static resources. Lower order values run first. B’s final setting should be visible on each handler.",
+      "deployment": "webmvc",
+      "control": "V10.3",
+      "expected": {
+        "parent": {
+          "contains": [
+            "failed to start, customize called [], causes [",
+            "NoUniqueBeanDefinitionException], the last says: No qualifying bean of type 'org.springframework.boot.webmvc.autoconfigure.ResourceHandlerRegistrationCustomizer' available: expected single matching bean but found 2: customizerB,customizerA"
+          ]
+        },
+        "fix": {
+          "return": "started, customize called [A1, B1, A2, B2], /webjars/** has useLastModified=false and [PathResourceResolver], /** has useLastModified=false and [PathResourceResolver]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.webmvc.autoconfigure.WebMvcAutoConfiguration",
+        "org.springframework.boot.webmvc.autoconfigure.WebMvcAutoConfiguration$WebMvcAutoConfigurationAdapter",
+        "org.springframework.boot.webmvc.autoconfigure.ResourceHandlerRegistrationCustomizer"
+      ],
+      "domain": "Use both customizers with A ordered before B.",
+      "statement": "Startup fails with `NoUniqueBeanDefinitionException` in the cause chain and no calls → startup succeeds with `[A1, B1, A2, B2]` and flags `[false, false]`.",
+      "falsifier": "Only one customizer runs, B runs first, the two callbacks in one pair receive different registrations, or either final flag is true.",
+      "observerChallenge": {
+        "alternative": "Each bean runs twice, but both callbacks attach to one registration or run in reverse order.",
+        "observation": "Use both customizers with A ordered before B. Startup fails with `NoUniqueBeanDefinitionException` in the cause chain and no calls → startup succeeds with `[A1, B1, A2, B2]` and flags `[false, false]`.",
+        "independentControl": "V10.3 — One user bean is unambiguous and plain mappings need only the path resolver."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "V10.2",
+      "role": "Variation",
+      "basis": "The order reversal puts A last. A trace based solely on bean declaration order would be unchanged across the two inputs.",
+      "deployment": "webmvc",
+      "control": "V10.3",
+      "expected": {
+        "parent": {
+          "contains": [
+            "failed to start, customize called [], causes [",
+            "NoUniqueBeanDefinitionException], the last says: No qualifying bean of type 'org.springframework.boot.webmvc.autoconfigure.ResourceHandlerRegistrationCustomizer' available: expected single matching bean but found 2: customizerB,customizerA"
+          ]
+        },
+        "fix": {
+          "return": "started, customize called [B1, A1, B2, A2], /webjars/** has useLastModified=true and [PathResourceResolver], /** has useLastModified=true and [PathResourceResolver]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.webmvc.autoconfigure.WebMvcAutoConfiguration",
+        "org.springframework.boot.webmvc.autoconfigure.WebMvcAutoConfiguration$WebMvcAutoConfigurationAdapter",
+        "org.springframework.boot.webmvc.autoconfigure.ResourceHandlerRegistrationCustomizer"
+      ],
+      "domain": "Reverse only the priority by changing B’s order from 20 to 5. Keep bean registration order fixed.",
+      "statement": "The same startup failure and empty trace → `[B1, A1, B2, A2]` and `[true, true]`.",
+      "falsifier": "The landed trace fails to reverse for both registrations or either handler retains B’s setting.",
+      "observerChallenge": {
+        "alternative": "The calls could follow bean registration, which is the same in both rows.",
+        "observation": "Reverse only the priority by changing B’s order from 20 to 5. Keep bean registration order fixed. The same startup failure and empty trace → `[B1, A1, B2, A2]` and `[true, true]`.",
+        "independentControl": "V10.3 — One user bean is unambiguous and plain mappings need only the path resolver."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "V10.3",
+      "role": "Control",
+      "basis": "One user bean is unambiguous and plain mappings need only the path resolver.",
+      "deployment": "webmvc",
+      "control": "V10.3",
+      "expected": {
+        "parent": {
+          "return": "started, customize called [B1, B2], /webjars/** has useLastModified=false and [PathResourceResolver], /** has useLastModified=false and [PathResourceResolver]"
+        },
+        "fix": {
+          "return": "started, customize called [B1, B2], /webjars/** has useLastModified=false and [PathResourceResolver], /** has useLastModified=false and [PathResourceResolver]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.webmvc.autoconfigure.WebMvcAutoConfiguration",
+        "org.springframework.boot.webmvc.autoconfigure.WebMvcAutoConfiguration$WebMvcAutoConfigurationAdapter",
+        "org.springframework.boot.webmvc.autoconfigure.ResourceHandlerRegistrationCustomizer",
+        "org.springframework.web.servlet.config.annotation.ResourceHandlerRegistration",
+        "org.springframework.web.servlet.resource.ResourceHttpRequestHandler"
+      ],
+      "domain": "Keep only B with the chain disabled.",
+      "statement": "Both start with `[B1, B2]`, flags `[false, false]` and only `PathResourceResolver` on each mapping.",
+      "falsifier": "A callback is skipped or repeated, or a cache resolver appears without an enabled chain.",
+      "observerChallenge": {
+        "alternative": "The fixture could call a customizer more than once per mapping, or put a cache in place without the property.",
+        "observation": "Keep only B with the chain disabled. Both start with `[B1, B2]`, flags `[false, false]` and only `PathResourceResolver` on each mapping.",
+        "independentControl": "One user bean is unambiguous and plain mappings need only the path resolver."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "V10.4",
+      "role": "Challenge",
+      "basis": "Boot’s chain contributes caching while B controls the timestamp flag. Dropping either customizer could still let startup succeed.",
+      "deployment": "webmvc",
+      "control": "V10.3",
+      "expected": {
+        "parent": {
+          "contains": [
+            "failed to start, customize called [], causes [",
+            "NoUniqueBeanDefinitionException], the last says: No qualifying bean of type 'org.springframework.boot.webmvc.autoconfigure.ResourceHandlerRegistrationCustomizer' available: expected single matching bean but found 2: customizerB,resourceHandlerRegistrationCustomizer"
+          ]
+        },
+        "fix": {
+          "return": "started, customize called [B1, B2], /webjars/** has useLastModified=false and [CachingResourceResolver, PathResourceResolver], /** has useLastModified=false and [CachingResourceResolver, PathResourceResolver]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.webmvc.autoconfigure.WebMvcAutoConfiguration",
+        "org.springframework.boot.webmvc.autoconfigure.WebMvcAutoConfiguration$WebMvcAutoConfigurationAdapter",
+        "org.springframework.boot.webmvc.autoconfigure.ResourceHandlerRegistrationCustomizer"
+      ],
+      "domain": "Enable `spring.web.resources.chain.enabled=true` in the B-only control. Inspect the ordered resolver classes on both handlers.",
+      "statement": "Parent startup fails with the same ambiguity and no B calls → merge produces `[B1, B2]`, flags `[false, false]` and `[CachingResourceResolver, PathResourceResolver]` per mapping.",
+      "falsifier": "A merged handler loses B’s flag, skips caching or resolves paths before consulting the cache.",
+      "observerChallenge": {
+        "alternative": "The merge could call the user’s customizer and drop Boot’s, or the other way round. Either would start.",
+        "observation": "Enable `spring.web.resources.chain.enabled=true` in the B-only control. Inspect the ordered resolver classes on both handlers. Parent startup fails with the same ambiguity and no B calls → merge produces `[B1, B2]`, flags `[false, false]` and `[CachingResourceResolver, PathResourceResolver]` per mapping.",
+        "independentControl": "V10.3 — One user bean is unambiguous and plain mappings need only the path resolver."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "V10.5",
+      "role": "Variation",
+      "basis": "A primary bean settles a lookup for one bean, so the parent starts and B is never called. An ordered stream of all beans takes no notice of primary.",
+      "deployment": "webmvc",
+      "control": "V10.3",
+      "expected": {
+        "parent": {
+          "return": "started, customize called [A1, A2], /webjars/** has useLastModified=true and [PathResourceResolver], /** has useLastModified=true and [PathResourceResolver]"
+        },
+        "fix": {
+          "return": "started, customize called [A1, B1, A2, B2], /webjars/** has useLastModified=false and [PathResourceResolver], /** has useLastModified=false and [PathResourceResolver]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.webmvc.autoconfigure.WebMvcAutoConfiguration",
+        "org.springframework.boot.webmvc.autoconfigure.WebMvcAutoConfiguration$WebMvcAutoConfigurationAdapter",
+        "org.springframework.boot.webmvc.autoconfigure.ResourceHandlerRegistrationCustomizer",
+        "org.springframework.web.servlet.config.annotation.ResourceHandlerRegistration",
+        "org.springframework.web.servlet.resource.ResourceHttpRequestHandler"
+      ],
+      "domain": "Register B and A as in V10.1 and mark A as primary.",
+      "statement": "`[A1, A2]` and `[true, true]` → `[A1, B1, A2, B2]` and `[false, false]`.",
+      "falsifier": "The parent calls B, or the merge leaves B out or calls it first.",
+      "observerChallenge": {
+        "alternative": "The merge could be read as changing only applications that failed to start. An application that had named a primary customizer started before and now gets another setting.",
+        "observation": "Register B and A as in V10.1 and mark A as primary. `[A1, A2]` and `[true, true]` → `[A1, B1, A2, B2]` and `[false, false]`.",
+        "independentControl": "V10.3 — One user bean is unambiguous and plain mappings need only the path resolver."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "V10.6",
+      "role": "Variation",
+      "basis": "On the parent the primary bean displaces Boot’s own chain customizer, so the property has no effect and nothing says so.",
+      "deployment": "webmvc",
+      "control": "V10.3",
+      "expected": {
+        "parent": {
+          "return": "started, customize called [B1, B2], /webjars/** has useLastModified=false and [PathResourceResolver], /** has useLastModified=false and [PathResourceResolver]"
+        },
+        "fix": {
+          "return": "started, customize called [B1, B2], /webjars/** has useLastModified=false and [CachingResourceResolver, PathResourceResolver], /** has useLastModified=false and [CachingResourceResolver, PathResourceResolver]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.webmvc.autoconfigure.WebMvcAutoConfiguration",
+        "org.springframework.boot.webmvc.autoconfigure.WebMvcAutoConfiguration$WebMvcAutoConfigurationAdapter",
+        "org.springframework.boot.webmvc.autoconfigure.ResourceHandlerRegistrationCustomizer",
+        "org.springframework.web.servlet.config.annotation.ResourceHandlerRegistration",
+        "org.springframework.web.servlet.resource.ResourceHttpRequestHandler"
+      ],
+      "domain": "Mark B as primary and set `spring.web.resources.chain.enabled=true`.",
+      "statement": "`[B1, B2]`, `[false, false]` and only `PathResourceResolver` → the same calls and flags with `[CachingResourceResolver, PathResourceResolver]` per mapping.",
+      "falsifier": "The parent applies the chain, or the merge leaves it out.",
+      "observerChallenge": {
+        "alternative": "The chain property could have worked for an application that had resolved the ambiguity with a primary bean.",
+        "observation": "Mark B as primary and set `spring.web.resources.chain.enabled=true`. `[B1, B2]`, `[false, false]` and only `PathResourceResolver` → the same calls and flags with `[CachingResourceResolver, PathResourceResolver]` per mapping.",
+        "independentControl": "V10.3 — One user bean is unambiguous and plain mappings need only the path resolver."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "V10.7",
+      "role": "Control",
+      "basis": "C is the only customizer, so nothing else touches the chain. Spring MVC puts its cache first and the path resolver last.",
+      "deployment": "webmvc",
+      "control": "V10.7",
+      "expected": {
+        "parent": {
+          "return": "started, customize called [C1, C2], /webjars/** has useLastModified=true and [CachingResourceResolver, OwnResolver, PathResourceResolver], /** has useLastModified=true and [CachingResourceResolver, OwnResolver, PathResourceResolver]"
+        },
+        "fix": {
+          "return": "started, customize called [C1, C2], /webjars/** has useLastModified=true and [CachingResourceResolver, OwnResolver, PathResourceResolver], /** has useLastModified=true and [CachingResourceResolver, OwnResolver, PathResourceResolver]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.webmvc.autoconfigure.WebMvcAutoConfiguration",
+        "org.springframework.boot.webmvc.autoconfigure.WebMvcAutoConfiguration$WebMvcAutoConfigurationAdapter",
+        "org.springframework.boot.webmvc.autoconfigure.ResourceHandlerRegistrationCustomizer",
+        "org.springframework.web.servlet.config.annotation.ResourceHandlerRegistration",
+        "org.springframework.web.servlet.resource.ResourceHttpRequestHandler"
+      ],
+      "domain": "With the chain property off, register only C, which calls `resourceChain(true)` on each registration and adds a resolver of its own.",
+      "statement": "Both start with `[C1, C2]` and `[CachingResourceResolver, OwnResolver, PathResourceResolver]` per mapping.",
+      "falsifier": "Either revision loses the resolver, moves it or calls C more than once per mapping.",
+      "observerChallenge": {
+        "alternative": "The resolver could be lost in this fixture whatever Boot does, and V10.8 would then say nothing about the merge.",
+        "observation": "With the chain property off, register only C, which calls `resourceChain(true)` on each registration and adds a resolver of its own. Both start with `[C1, C2]` and `[CachingResourceResolver, OwnResolver, PathResourceResolver]` per mapping.",
+        "independentControl": "C is the only customizer, so nothing else touches the chain. Spring MVC puts its cache first and the path resolver last."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "V10.8",
+      "role": "Remaining defect",
+      "basis": "Each call of `resourceChain` replaces the registration’s chain. Boot’s own customizer calls it too, states no order and so runs after every customizer that states one.",
+      "deployment": "webmvc",
+      "control": "V10.7",
+      "expected": {
+        "parent": {
+          "return": "started, customize called [C1, C2], /webjars/** has useLastModified=true and [CachingResourceResolver, OwnResolver, PathResourceResolver], /** has useLastModified=true and [CachingResourceResolver, OwnResolver, PathResourceResolver]"
+        },
+        "fix": {
+          "return": "started, customize called [C1, C2], /webjars/** has useLastModified=true and [CachingResourceResolver, PathResourceResolver], /** has useLastModified=true and [CachingResourceResolver, PathResourceResolver]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.webmvc.autoconfigure.WebMvcAutoConfiguration",
+        "org.springframework.boot.webmvc.autoconfigure.WebMvcAutoConfiguration$WebMvcAutoConfigurationAdapter",
+        "org.springframework.boot.webmvc.autoconfigure.ResourceHandlerRegistrationCustomizer",
+        "org.springframework.web.servlet.config.annotation.ResourceHandlerRegistration",
+        "org.springframework.web.servlet.resource.ResourceHttpRequestHandler"
+      ],
+      "domain": "Mark C as primary and set `spring.web.resources.chain.enabled=true`.",
+      "statement": "`[CachingResourceResolver, OwnResolver, PathResourceResolver]` → `[CachingResourceResolver, PathResourceResolver]`, with `[C1, C2]` on both. The application’s resolver is dropped and nothing says so.",
+      "falsifier": "The merge keeps `OwnResolver` on either mapping, or the parent already loses it.",
+      "observerChallenge": {
+        "alternative": "Calling every customizer could be read as keeping what each one sets. The calls are the same on both revisions, and the finished chain is what differs.",
+        "observation": "Mark C as primary and set `spring.web.resources.chain.enabled=true`. `[CachingResourceResolver, OwnResolver, PathResourceResolver]` → `[CachingResourceResolver, PathResourceResolver]`, with `[C1, C2]` on both. The application’s resolver is dropped and nothing says so.",
+        "independentControl": "V10.7 — C is the only customizer, so nothing else touches the chain. Spring MVC puts its cache first and the path resolver last."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "V10.9",
+      "role": "Challenge",
+      "basis": "Beans of equal order keep their registration order, and an application’s beans are registered before auto-configured ones. No order puts C after Boot’s customizer.",
+      "deployment": "webmvc",
+      "control": "V10.7",
+      "expected": {
+        "parent": {
+          "contains": [
+            "order 10: failed to start, customize called [], causes [",
+            "NoUniqueBeanDefinitionException], the last says: No qualifying bean of type 'org.springframework.boot.webmvc.autoconfigure.ResourceHandlerRegistrationCustomizer' available: expected single matching bean but found 2: customizerC,resourceHandlerRegistrationCustomizer; lowest precedence: ",
+            "lowest precedence: failed to start, customize called [], causes [",
+            "NoUniqueBeanDefinitionException], the last says: No qualifying bean of type 'org.springframework.boot.webmvc.autoconfigure.ResourceHandlerRegistrationCustomizer' available: expected single matching bean but found 2: customizerC,resourceHandlerRegistrationCustomizer"
+          ]
+        },
+        "fix": {
+          "return": "order 10: started, customize called [C1, C2], /webjars/** has useLastModified=true and [CachingResourceResolver, PathResourceResolver], /** has useLastModified=true and [CachingResourceResolver, PathResourceResolver]; lowest precedence: started, customize called [C1, C2], /webjars/** has useLastModified=true and [CachingResourceResolver, PathResourceResolver], /** has useLastModified=true and [CachingResourceResolver, PathResourceResolver]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.webmvc.autoconfigure.WebMvcAutoConfiguration",
+        "org.springframework.boot.webmvc.autoconfigure.WebMvcAutoConfiguration$WebMvcAutoConfigurationAdapter",
+        "org.springframework.boot.webmvc.autoconfigure.ResourceHandlerRegistrationCustomizer"
+      ],
+      "domain": "Set `spring.web.resources.chain.enabled=true` and register C without primary, once with order 10 and once with the lowest precedence.",
+      "statement": "Startup fails twice with `NoUniqueBeanDefinitionException` → both start with `[C1, C2]` and `[CachingResourceResolver, PathResourceResolver]` per mapping.",
+      "falsifier": "Either order keeps `OwnResolver` on the merge, or the parent starts.",
+      "observerChallenge": {
+        "alternative": "An application could keep its resolver by giving its customizer a later order.",
+        "observation": "Set `spring.web.resources.chain.enabled=true` and register C without primary, once with order 10 and once with the lowest precedence. Startup fails twice with `NoUniqueBeanDefinitionException` → both start with `[C1, C2]` and `[CachingResourceResolver, PathResourceResolver]` per mapping.",
+        "independentControl": "V10.7 — C is the only customizer, so nothing else touches the chain. Spring MVC puts its cache first and the path resolver last."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "V10.10",
+      "role": "Variation",
+      "basis": "Spring MVC sends the file’s time and answers 304 only when the handler’s flag is true. The last customizer sets the flag.",
+      "deployment": "webmvc",
+      "control": "V10.3",
+      "expected": {
+        "parent": {
+          "contains": [
+            "B last: failed to start, customize called [], causes [",
+            "NoUniqueBeanDefinitionException], the last says: No qualifying bean of type 'org.springframework.boot.webmvc.autoconfigure.ResourceHandlerRegistrationCustomizer' available: expected single matching bean but found 2: customizerB,customizerA; A last: ",
+            "A last: failed to start, customize called [], causes [",
+            "NoUniqueBeanDefinitionException], the last says: No qualifying bean of type 'org.springframework.boot.webmvc.autoconfigure.ResourceHandlerRegistrationCustomizer' available: expected single matching bean but found 2: customizerB,customizerA"
+          ]
+        },
+        "fix": {
+          "return": "B last: started, customize called [A1, B1, A2, B2], GET gives 200 'note' with Last-Modified null, and with If-Modified-Since 200; A last: started, customize called [B1, A1, B2, A2], GET gives 200 'note' with Last-Modified Fri, 02 Jan 2026 03:04:05 GMT, and with If-Modified-Since 304"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.webmvc.autoconfigure.WebMvcAutoConfiguration",
+        "org.springframework.boot.webmvc.autoconfigure.WebMvcAutoConfiguration$WebMvcAutoConfigurationAdapter",
+        "org.springframework.boot.webmvc.autoconfigure.ResourceHandlerRegistrationCustomizer"
+      ],
+      "domain": "Serve one static file from a folder with a fixed modification time, with the orders of V10.1 and then of V10.2. Ask for it once, and again with `If-Modified-Since` set to that time.",
+      "statement": "Neither context starts → with B last, no `Last-Modified` and 200 twice. With A last, `Last-Modified` and then 304.",
+      "falsifier": "The responses are the same for both orders, or B last sends the header.",
+      "observerChallenge": {
+        "alternative": "The flag on the handler could be a detail that no response shows.",
+        "observation": "Serve one static file from a folder with a fixed modification time, with the orders of V10.1 and then of V10.2. Ask for it once, and again with `If-Modified-Since` set to that time. Neither context starts → with B last, no `Last-Modified` and 200 twice. With A last, `Last-Modified` and then 304.",
+        "independentControl": "V10.3 — One user bean is unambiguous and plain mappings need only the path resolver."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    }
+  ],
+  "questions": [],
+  "priorWork": "examples/598-boot-fallback-bean-order/caller/PublicCaller.java (as of 6b3d80f838e6) registers configurations in a stated sequence and reads which bean the context selects. What is kept is that separation of registration order from effective order. The observation moves to the sequence of callbacks and to both finished handlers. No file, observation or verdict of it is reused.",
+  "limitations": [
+    "Rows V10.1 to V10.4 are the brief’s. Rows V10.5 to V10.10 were added by this run and registered with them, before any measurement. The observations are of the two pinned builds of 4.2.1-SNAPSHOT with Spring Framework 7.1.0 on Temurin 25.0.5+8. Setup built both JARs from the pinned trees. No JAR is rebuilt here. The class path is the module’s testRuntimeClasspath as setup recorded it, because the runtime scope does not hold Boot Test’s runner. It has no webjars-locator-lite. Only the webmvc JAR differs between the sides. The context holds the four auto-configurations and the mock servlet factory of the pinned test. No test engine runs and no mock is created. Where a start is predicted to fail, the prediction fixes the last cause, its message and the empty trace. The types of the causes above it are recorded and not predicted. V10.10 uses MockMvc and opens no socket. Version strategies, compressed resources, a chain that is enabled by webjars-locator-lite and the reactive side are outside the rows."
+  ]
+}

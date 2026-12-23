@@ -1,0 +1,129 @@
+{
+  "cache": "prepared",
+  "jdk": "25.0.5.0+8-tem",
+  "jdkReleaseSha256": "8545053a54a73969a65db2c8157f40f89bcdcf7526ae90a7ce9b3061c01bc34a",
+  "sha256": {},
+  "deployments": {
+    "liquibase": {
+      "classpath": {
+        "receipt": {
+          "modules": [
+            "module/spring-boot-liquibase",
+            "core/spring-boot-properties-migrator"
+          ],
+          "without": [
+            [
+              ":module:spring-boot-actuator-autoconfigure",
+              "Its metadata changed in the same landing, and the brief keeps the other changed modules’ JARs off the Liquibase class path."
+            ],
+            [
+              ":core:spring-boot-docker-compose",
+              "An optional dependency of the module. Its listener starts Docker Compose for every application and refuses to start one without a compose file, on both revisions."
+            ]
+          ]
+        }
+      },
+      "providers": {
+        "org.springframework.boot.context.properties.bind.Binder": 11,
+        "org.springframework.boot.context.properties.migrator.PropertiesMigrationListener": 1,
+        "org.springframework.boot.context.properties.migrator.PropertiesMigrationReporter": 1,
+        "org.springframework.boot.liquibase.autoconfigure.LiquibaseProperties": 0,
+        "tools.jackson.databind.json.JsonMapper": 26
+      },
+      "compileAgainst": "fix"
+    },
+    "liquibase-variable": {
+      "classpath": {
+        "receipt": {
+          "modules": [
+            "module/spring-boot-liquibase",
+            "core/spring-boot-properties-migrator"
+          ],
+          "without": [
+            [
+              ":module:spring-boot-actuator-autoconfigure",
+              "Its metadata changed in the same landing, and the brief keeps the other changed modules’ JARs off the Liquibase class path."
+            ],
+            [
+              ":core:spring-boot-docker-compose",
+              "An optional dependency of the module. Its listener starts Docker Compose for every application and refuses to start one without a compose file, on both revisions."
+            ]
+          ]
+        }
+      },
+      "providers": {
+        "org.springframework.boot.context.properties.bind.Binder": 11,
+        "org.springframework.boot.context.properties.migrator.PropertiesMigrationListener": 1,
+        "org.springframework.boot.context.properties.migrator.PropertiesMigrationReporter": 1
+      },
+      "compileAgainst": "fix",
+      "environment": {
+        "SPRING_LIQUIBASE_LABELS": "a,b"
+      }
+    },
+    "liquibase-console": {
+      "classpath": {
+        "receipt": {
+          "modules": [
+            "module/spring-boot-liquibase",
+            "core/spring-boot-properties-migrator"
+          ],
+          "without": [
+            [
+              ":module:spring-boot-actuator-autoconfigure",
+              "Its metadata changed in the same landing, and the brief keeps the other changed modules’ JARs off the Liquibase class path."
+            ],
+            [
+              ":core:spring-boot-docker-compose",
+              "An optional dependency of the module. Its listener starts Docker Compose for every application and refuses to start one without a compose file, on both revisions."
+            ],
+            [
+              ":core:spring-boot-testcontainers",
+              "An optional dependency of the module that needs SLF4J, which this class path leaves out."
+            ],
+            [
+              "org.slf4j:slf4j-api",
+              "No SLF4J provider is on the class path. Left in, the API would take the migrator’s report and discard it. Without it the report reaches java.util.logging."
+            ]
+          ]
+        }
+      },
+      "providers": {
+        "org.springframework.boot.context.properties.bind.Binder": 10,
+        "org.springframework.boot.context.properties.migrator.PropertiesMigrationListener": 1,
+        "org.springframework.boot.context.properties.migrator.PropertiesMigrationReporter": 1
+      },
+      "compileAgainst": "fix"
+    },
+    "modules": {
+      "classpath": {
+        "receipt": {
+          "modules": [
+            "module/spring-boot-activemq",
+            "module/spring-boot-actuator-autoconfigure",
+            "module/spring-boot-artemis",
+            "module/spring-boot-data-cassandra",
+            "module/spring-boot-groovy-templates",
+            "module/spring-boot-liquibase",
+            "module/spring-boot-reactor",
+            "module/spring-boot-web-server",
+            "core/spring-boot-properties-migrator"
+          ],
+          "without": [
+            [
+              ":core:spring-boot-docker-compose",
+              "An optional dependency of the module. Its listener starts Docker Compose for every application and refuses to start one without a compose file, on both revisions."
+            ]
+          ]
+        }
+      },
+      "providers": {
+        "org.springframework.boot.configurationmetadata.ConfigurationMetadataRepositoryJsonBuilder": 150,
+        "org.springframework.boot.context.properties.migrator.PropertiesMigrationListener": 8,
+        "org.springframework.boot.context.properties.migrator.PropertiesMigrationReporter": 8,
+        "tools.jackson.databind.json.JsonMapper": 26
+      },
+      "compileAgainst": "fix"
+    }
+  }
+}
