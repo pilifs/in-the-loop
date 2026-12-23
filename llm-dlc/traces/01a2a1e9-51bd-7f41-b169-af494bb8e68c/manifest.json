@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T07:59:27.000Z",
-  "ended": "2026-12-23T10:52:03.058Z",
-  "duration_seconds": 10356,
+  "ended": "2026-12-23T11:04:44.348Z",
+  "duration_seconds": 11117,
   "stats": {
     "turns": 2,
-    "api_calls": 636,
-    "tool_calls": 1291,
+    "api_calls": 672,
+    "tool_calls": 1363,
     "tool_errors": 6,
     "compactions": 1,
     "peak_context_tokens": 548769,
     "usage": {
-      "input_tokens": 848636,
-      "output_tokens": 225638,
-      "cache_read_input_tokens": 158276975,
+      "input_tokens": 873710,
+      "output_tokens": 235309,
+      "cache_read_input_tokens": 168332777,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 634,
-    "Bash": 628,
-    "apply_patch": 29
+    "exec": 670,
+    "Bash": 663,
+    "apply_patch": 30
   },
   "files_touched": [
     "examples/tools/targets/test_runtime.py",
@@ -56,6 +56,7 @@
     "~/.cache/in-the-loop/main13-review/continuation/nested-trial/lib/tools/test_case_selection.py",
     "~/.cache/in-the-loop/main13-review/continuation/nested-trial/lib/tools/test_uses/sitecustomize.py",
     "~/.cache/in-the-loop/main13-review/continuation/order-trial/lib/tools/code_units.py",
+    "~/.cache/in-the-loop/main13-review/continuation/split-trial/llm-dlc/tools/test_turn_split.py",
     "~/.cache/in-the-loop/main13-review/continuation/watch-trial/lib/tools/case_selection.py",
     "~/.cache/in-the-loop/main13-review/continuation/watch-trial/lib/tools/code_units.py",
     "~/.cache/in-the-loop/main13-review/continuation/watch-trial/lib/tools/test_case_selection.py",
@@ -87,24 +88,24 @@
     {
       "index": 1,
       "started": "2026-12-23T09:40:31.315Z",
-      "ended": "2026-12-23T10:52:03.058Z",
+      "ended": "2026-12-23T11:04:44.348Z",
       "turns": 0,
-      "api_calls": 287,
+      "api_calls": 323,
       "usage": {
-        "input_tokens": 265550,
-        "output_tokens": 92864,
-        "cache_read_input_tokens": 44997012,
+        "input_tokens": 290624,
+        "output_tokens": 102535,
+        "cache_read_input_tokens": 55052814,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 266669
+      "peak_context_tokens": 291382
     }
   ],
   "log": {
-    "sha256": "e56db1a2321014674c9cc3be904722a63710fc15ee2346edb7ae430bcb1a6324",
-    "bytes": 6510564,
-    "lines": 5346,
+    "sha256": "4f9b4db5a10e03559156ae1401a1ed196f984106d0ea865e3968b5470c010931",
+    "bytes": 6735290,
+    "lines": 5648,
     "gzip_bytes": null,
-    "cutId": "34e86a389b331b8c1e361bdd2946aef09d0c9dd9628ad397e977607ee7bb2ea0",
+    "cutId": "d250d9ce02e194fd33cd0aba25929b1cdcb00dbfac1a21d9a02c55b7c801d9e7",
     "generation": 1,
     "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c"
   },
@@ -205,6 +206,14 @@
       "summary": "Keep nested test observations from imports and shared fixtures",
       "body": "Distinguish a runner without a parent from one started during shared setup. Propagate the empty shared marker before the first named case. The runner opening a new evidence directory still clears the inherited name. The same distinction keeps forked fixture observations available when a child exits without running exit handlers.\n\nAll three nested-runner probes selected a previously observed consumer after the inner computation changed. Independent recordings, the isolated fork probe, 24 selector tests, 542 quick cases and 63 replays passed.",
       "log_sha256": "e56db1a2321014674c9cc3be904722a63710fc15ee2346edb7ae430bcb1a6324"
+    },
+    {
+      "change_id": "qxorwmrysznpzowxqyrwqrtxyttntlvo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Start simulated tool delays when the display sees each call",
+      "body": "A busy interpreter can spend the start of the feed loading the display. That shortens the measured tool call even when the display clock is right. Wait for the displayed call before sleeping, keeping the existing assertions and a bounded wait.\n\nA 350 ms startup delay reproduced the failure both with and without recording. Both modes passed with the handshake, followed by four ordinary repeats, all 13 turn split tests, 50 quick cases and 63 saved replays.",
+      "log_sha256": "4f9b4db5a10e03559156ae1401a1ed196f984106d0ea865e3968b5470c010931"
     }
   ],
   "logs": {
@@ -313,6 +322,15 @@
       "lines": 5346,
       "gzip_bytes": null,
       "cutId": "34e86a389b331b8c1e361bdd2946aef09d0c9dd9628ad397e977607ee7bb2ea0",
+      "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
+      "generation": 1
+    },
+    "4f9b4db5a10e03559156ae1401a1ed196f984106d0ea865e3968b5470c010931": {
+      "url": null,
+      "bytes": 6735290,
+      "lines": 5648,
+      "gzip_bytes": null,
+      "cutId": "d250d9ce02e194fd33cd0aba25929b1cdcb00dbfac1a21d9a02c55b7c801d9e7",
       "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
       "generation": 1
     }
