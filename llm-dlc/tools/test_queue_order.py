@@ -163,6 +163,7 @@ class QueueFile(unittest.TestCase):
         self.commits, self.running, self.person, self.released = [], set(), False, []
         self.write([brief("first", **SET_UP), brief("second"), brief("third")])
         for p in (mock.patch.object(queue, "commit", lambda root, paths, title, body: self.commits.append((title, list(paths)))),
+                  mock.patch.object(queue.run_common, "enclosing_loop", lambda *a: None),  # the watcher asks, also when a run's agent tests
                   mock.patch.object(queue, "line", lambda root: "line-1"),
                   mock.patch.object(queue, "run_state", lambda root, run: "running" if run in self.running else "stopped"),
                   mock.patch.object(queue.single_run, "person_at_terminal", lambda: self.person),

@@ -65,6 +65,7 @@ class Limits(unittest.TestCase):
             return json.loads(out.getvalue()) if status == 0 else err.getvalue()
 
         with mock.patch.object(brief_queue.machine_budget, "HostBudget", lambda root: host), \
+                mock.patch.object(brief_queue.run_common, "enclosing_loop", lambda *a: None), \
                 mock.patch.object(brief_queue, "commit", lambda root, paths, title, body: commits.append(title)):
             self.assertEqual(machine(), {"limits": None})
             changed = machine("sessions=2")
