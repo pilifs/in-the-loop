@@ -504,6 +504,18 @@ assert len(polls) == 2 and polls[0] and polls[1] == polls[0]
         result = job["result"]
         self.assertEqual((result["execution"]["derived"], result["fulfillment"]["state"], result["timing"]["preparation"]["state"]),
                          (True, "fulfilled", "derived"))
+        self.assertNotIn("steps", job)
+        import pipeline
+        with (mock.patch.object(pipeline, "ROOT", repo.dir),
+              mock.patch.object(Path, "read_text", return_value=json.dumps(old)) as read):
+            detail = pipeline.collected_detail(job_id, receipt.parent, with_steps=True)
+            read.assert_called_once()
+            self.assertEqual((detail["result"], detail["steps"]), (result, old["steps"]))
+            with self.assertRaisesRegex(ValueError, "expected a receipt"):
+                pipeline.collected_detail("another-job", receipt.parent, with_steps=True)
+            read.return_value = json.dumps({**old, "steps": [{}]})
+            with self.assertRaisesRegex(ValueError, "invalid receipt steps"):
+                pipeline.collected_detail(job_id, receipt.parent, with_steps=True)
 
     def test_what_a_runner_at_work_holds_back_is_deferred_with_its_reason(self):
         repo = self.repo(workers=1)

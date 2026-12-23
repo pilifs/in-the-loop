@@ -1,16 +1,15 @@
 """Verification jobs."""
-import json
 import re
 from argparse import Namespace
 from collections import Counter
 
-from ..areas import ROOT, load, tool, whole
+from ..areas import load, tool, whole
 from ..run import LATER, NO, START, WRONG, Answer, Refused, command
 from ..words import cut, when
 
 
 def view(*ids) -> dict:
-    data = load("pipeline").view_of(Namespace(ids=list(ids), rev=None, json=True, config=None))
+    data = load("pipeline").view_of(Namespace(ids=list(ids), rev=None, json=True, config=None), with_steps=len(ids) == 1)
     if missing := [f"{part}: {why}" for part, why in data["snapshot"]["views"].items() if str(why).startswith("unavailable")]:
         raise Refused("the queue could not be read. " + "; ".join(missing))
     return data
@@ -41,29 +40,24 @@ def said(view: dict, state: str | None = None, groups: int | None = None) -> lis
     return [*lines, *(f"  {len(ids)} {s}: {why}" + ("" if groups else f"  (like {ids[-1]})") for (s, why), ids in shown)]
 
 
-def receipt(row: dict) -> dict:
-    """What the runner recorded of a job, or nothing until its result has landed in this checkout."""
-    try:
-        return json.loads((ROOT / row["result"]["path"] / "result.json").read_text())
-    except (OSError, ValueError, KeyError, TypeError):
-        return {}
-
-
 def broken(steps: list[dict], folder: str) -> list[str]:
     """The steps that did not pass, with the last words of the first two."""
     steps = [s for s in steps if s.get("status") not in ("passed", "skipped")]
     lines = []
     for s in steps[:2]:
         lines.append(f"  step {s['name']}: {s.get('status')}" + (f", exit {s['exitCode']}" if s.get("exitCode") is not None else ""))
-        lines += [f"    {cut(text, 200)}" for text in [t for t in s.get("tail") or [] if t.strip(" ~^")][-3:]]
-        if s.get("log"):
-            lines.append(f"    log: {folder}/{s['log']['path']}")
+        lines += [f"    {cut(text, 200)}" for text in [t for t in s.get("tail") or [] if isinstance(t, str) and t.strip(" ~^")][-3:]]
+        log = s.get("log")
+        if folder and isinstance(log, dict) and log.get("path"):
+            lines.append(f"    log: {folder}/{log['path']}")
     return [*lines, *([f"  and {len(steps) - 2} more steps that did not pass"] if len(steps) > 2 else [])]
 
 
 def one(row: dict, steps: list[dict] = ()) -> list[str]:
     result = row.get("result") or {}
     lines = [f"{row['id']}  {row['state']}" + (f", {result['status']}" if result.get("status") else ""), f"  {row.get('title') or 'no title'}"]
+    if result.get("problem"):
+        lines.append(f"  receipt: {cut(result['problem'])}")
     lines += [f"  {word}: {cut(text, 400)}" for word, text in (
         ("why", row.get("why")), ("result", result.get("summary")), ("needs attention", "; ".join(map(str, result.get("attention") or [])))) if text]
     lines += broken(steps, result.get("path"))
@@ -89,7 +83,7 @@ def show(job, *more: "JOB"):
         near = [i for i in rows if job in i]
         raise Refused(f"no job {', '.join(missing)}" + (f". Close: {', '.join(near[-4:])}" if near else ""), next="factory job list")
     if len(wanted) == 1:
-        steps = receipt(found[0]).get("steps") or []
+        steps = found[0].get("steps") or []
         return Answer(one(found[0], steps), {**found[0], "steps": steps})
     line = lambda r: f"{r['id']}  {r['state']}  {cut((r.get('result') or {}).get('status') or r.get('why'), 120)}"
     return Answer([*map(line, found), *(f"{i}  no such job" for i in missing)], found, code=NO if missing else 0)

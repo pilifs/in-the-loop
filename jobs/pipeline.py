@@ -4188,11 +4188,23 @@ def live_claims(directory):
     return claims
 
 
-def lifecycle_view(config, revs, full=()):
+def collected_detail(job_id, folder, *, with_steps=False):
+    """Read a named result once so its summary and any requested steps describe the same attempt."""
+    receipt = json.loads((folder / "result.json").read_text())
+    if not isinstance(receipt, dict) or receipt.get("id") != job_id:
+        raise ValueError(f"expected a receipt for {job_id}")
+    steps = receipt.get("steps", [])
+    if with_steps and (not isinstance(steps, list) or any(not isinstance(step, dict) or not step.get("name") for step in steps)):
+        raise ValueError("invalid receipt steps")
+    result = result_view(receipt, "collected", folder.relative_to(ROOT).as_posix())
+    return {"result": result, **({"steps": steps} if with_steps else {})}
+
+
+def lifecycle_view(config, revs, full=(), *, with_steps=False):
     """The one view of every job: its admission, its scheduling state with the reason, its claim, its attempts,
     its result and what was collected of it (`itl-job-lifecycle/v1`). `status`, `wait` and the keepers render or
     read this; nothing else decides what state a job is in. `full`: job ids whose collected receipt is opened
-    (every other collected job is given from the index)."""
+    (every other collected job is given from the index). Only include steps for explicitly named jobs when asked."""
     state = config["runner"]["state_dir"]
     rev = revs[0]
     diagnostics, available = [], {"queue": "available", "live": "available", "collected": "available", "otherHeads": "available"}
@@ -4210,7 +4222,7 @@ def lifecycle_view(config, revs, full=()):
     except OSError as e:
         available["live"] = f"unavailable: {e}"
     finished = {i for i, r in staged.items() if r.get("status") != "cancelled"}
-    collected = set(layout.results(ROOT))
+    collected = layout.results(ROOT)
     index = collected_index()
     try:
         heads = recorded_on_heads()
@@ -4306,11 +4318,9 @@ def lifecycle_view(config, revs, full=()):
                 row["result"].update(corroborate_result(job_id, elsewhere[job_id], canonical_result_tip()))
         elif job_id in collected:
             entry = index.get(job_id)
-            folder = layout.find_result(ROOT, job_id)
             if job_id in full or entry is None:
                 try:
-                    row["result"] = result_view(json.loads((folder / "result.json").read_text()), "collected",
-                                                folder.relative_to(ROOT).as_posix())
+                    row.update(collected_detail(job_id, collected[job_id], with_steps=with_steps and job_id in full))
                 except (OSError, ValueError) as e:
                     row["result"] = {"where": "collected", "status": None, "problem": f"its receipt cannot be read: {e}"}
             else:
@@ -4571,7 +4581,7 @@ def disk_view(config, said):
             "admissions": str(Path(r["state_dir"]) / DISK_ADMISSIONS)}
 
 
-def view_of(args):
+def view_of(args, *, with_steps=False):
     config = load_config(args)
     try:
         revs = [resolve(args.rev)] if getattr(args, "rev", None) else queue_revs()
@@ -4591,7 +4601,7 @@ def view_of(args):
                 "idle": None, "totals": {"unit": "jobs", "of": 0, "byState": {}}, "priorities": {"uncommittedChanges": False},
                 "lastCollect": None, "readiness": [], "jobs": []}
     with storage.one_look():
-        return lifecycle_view(config, revs, full=set(getattr(args, "ids", None) or []))
+        return lifecycle_view(config, revs, full=set(getattr(args, "ids", None) or []), with_steps=with_steps)
 
 
 ID_MADE = re.compile(r"^(\d{4})(\d{2})(\d{2})-\d{6}-")

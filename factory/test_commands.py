@@ -88,6 +88,18 @@ class Jobs(unittest.TestCase):
                          ["  step prove: failed, exit 1", "    b", "    c", "    d", "    log: r/j/logs/1.log", "  files: r/j"])
         stopped = {"name": "x", "status": "timeout"}
         self.assertEqual(jobs.broken([stopped] * 4, "r"), ["  step x: timeout"] * 2 + ["  and 2 more steps that did not pass"])
+        no_path = {**step, "log": {"bytes": 40}}
+        with mock.patch.object(jobs, "load") as load:
+            view = load.return_value.view_of
+            view.return_value = {"snapshot": {"views": {}}, "runner": {"atWork": False}, "jobs": [{**row, "steps": [no_path]}]}
+            answer = jobs.show("j")
+            self.assertTrue(view.call_args.kwargs["with_steps"])
+            self.assertEqual(answer.data["steps"], [no_path])
+            self.assertIn("  step prove: failed, exit 1", answer.lines)
+            self.assertFalse(any("log:" in line for line in answer.lines))
+            jobs.listing()
+            self.assertFalse(view.call_args.kwargs["with_steps"])
+        self.assertIn("  receipt: unavailable", jobs.one({**row, "result": {"problem": "unavailable"}}))
 
 
 class Changes(unittest.TestCase):
