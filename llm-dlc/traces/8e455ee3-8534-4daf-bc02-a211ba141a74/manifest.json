@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:40:27.957Z",
-  "ended": "2026-12-23T07:41:46.989Z",
-  "duration_seconds": 79,
+  "ended": "2026-12-23T07:53:59.300Z",
+  "duration_seconds": 811,
   "stats": {
     "turns": 1,
-    "api_calls": 7,
-    "tool_calls": 18,
+    "api_calls": 25,
+    "tool_calls": 74,
     "tool_errors": 0,
     "compactions": 0,
-    "peak_context_tokens": 118921,
+    "peak_context_tokens": 380610,
     "usage": {
-      "input_tokens": 14,
-      "output_tokens": 2937,
-      "cache_read_input_tokens": 391202,
-      "cache_creation_input_tokens": 104804
+      "input_tokens": 50,
+      "output_tokens": 86115,
+      "cache_read_input_tokens": 5213962,
+      "cache_creation_input_tokens": 366493
     }
   },
   "tools": {
-    "Bash": 14,
+    "Bash": 70,
     "Read": 4
   },
   "files_touched": [],
@@ -37,24 +37,24 @@
     {
       "index": 0,
       "started": "2026-12-23T07:40:27.957Z",
-      "ended": "2026-12-23T07:41:46.989Z",
+      "ended": "2026-12-23T07:53:59.300Z",
       "turns": 1,
-      "api_calls": 7,
+      "api_calls": 25,
       "usage": {
-        "input_tokens": 14,
-        "output_tokens": 2937,
-        "cache_read_input_tokens": 391202,
-        "cache_creation_input_tokens": 104804
+        "input_tokens": 50,
+        "output_tokens": 86115,
+        "cache_read_input_tokens": 5213962,
+        "cache_creation_input_tokens": 366493
       },
-      "peak_context_tokens": 118921
+      "peak_context_tokens": 380610
     }
   ],
   "log": {
-    "sha256": "a9ad36b7acfe225350d903ce82a9bd020d2aa264e9e57b75b03b01e5352f7033",
-    "bytes": 237831,
-    "lines": 96,
+    "sha256": "e7d89da4f8694c977b10bd99f10b608bc15af35f524504e05d993156da9f00db",
+    "bytes": 910461,
+    "lines": 396,
     "gzip_bytes": null,
-    "cutId": "3414a2755020767fe509240118b0bcfa068c03ec316069a1adc03c0825b01d99",
+    "cutId": "43046aa317f6be21b40c304f74fe91988ad38edd4c5cd28ec4a06d50dbca4d62",
     "generation": 1,
     "stream": "8e455ee3-8534-4daf-bc02-a211ba141a74"
   },
@@ -67,6 +67,14 @@
       "summary": "Register Boot V05 and V06 comparisons from the brief's index",
       "body": "Brief boot-v05-v06-servlet-tomcat shares the finished setup of ten Boot cases. This registers its two comparisons, spring-boot #52994 and #52925, with --part, so the setup's other eight cases are left alone. Registration checked both parents on the first-parent chain of the local mirror and reproduced both routing decisions of the brief's index. No plan, prediction or job exists yet.",
       "log_sha256": "a9ad36b7acfe225350d903ce82a9bd020d2aa264e9e57b75b03b01e5352f7033"
+    },
+    {
+      "change_id": "rpstslpnxwwqnwppuontpymwukvpzvst",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register 18 predictions on two Boot source cleanups (verification pending)",
+      "body": "The domain run of boot-v05-v06-servlet-tomcat freezes its plans before any measurement. Ten rows are the brief's and eight are added by this run. Every row predicts the same answer on the parent and on the landing, because the brief asks whether two mechanical rewrites changed anything a caller can observe.\n\nV05 (#52994) reads which of four class path roots SpringBootMockServletContext selects when each holds the same name, and the default arrays of four properties classes. Added rows follow getRealPath and getResourcePaths, write into one instance's defaults and read a second one, and run the same reads on four faulty lookups of the caller's own. V06 (#52925) applies the callbacks of TomcatWebServerFactoryCustomizer to an unstarted connector and reads eleven handler settings. Added rows apply the callbacks one at a time, bind and release the socket, use an AJP handler, pass zero and negative settings, and run four faulty writers.\n\nOne value differs from the brief before measuring. The brief expects 31 from getMaxKeepAliveRequests() on an unstarted connector. By its class file, Tomcat 11.0.27 answers 1 until the endpoint's socket is bound, whatever is configured. The plans predict 1 from the getter and 31 in the endpoint's field, and V06.6 binds the socket to read 31 from the getter.\n\nsource_checks.py compares what no finite row can. All 154 class path entries of V05 have equal digests on the two sides, and its 45 changed Java files differ by the array rewrite alone. V06's one changed class file is equal on both sides once line numbers are set to zero. The new Checkstyle pattern of #52994 is read by Gradle's checkstyle tasks alone, and it does not match a generic array such as new Class<?>[].\n\nBoth callers compile on both sides without a warning, project_plan.py check passes, and the gate admits all 18 claims. test_costs.py run --changed passed (14 targets, 154 tests, run 50f16adf14d74fb0892fe10c95cd5f2a). The jobs of batch boot-v05-v06-servlet-tomcat-observations wait for the runner: 20261223-074139-boot-v05-v06-servlet-v05-dd30fea5 and 20261223-074139-boot-v05-v06-servlet-v06-c79eb703.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e7d89da4f8694c977b10bd99f10b608bc15af35f524504e05d993156da9f00db"
     }
   ],
   "logs": {
@@ -76,6 +84,15 @@
       "lines": 96,
       "gzip_bytes": null,
       "cutId": "3414a2755020767fe509240118b0bcfa068c03ec316069a1adc03c0825b01d99",
+      "stream": "8e455ee3-8534-4daf-bc02-a211ba141a74",
+      "generation": 1
+    },
+    "e7d89da4f8694c977b10bd99f10b608bc15af35f524504e05d993156da9f00db": {
+      "url": null,
+      "bytes": 910461,
+      "lines": 396,
+      "gzip_bytes": null,
+      "cutId": "43046aa317f6be21b40c304f74fe91988ad38edd4c5cd28ec4a06d50dbca4d62",
       "stream": "8e455ee3-8534-4daf-bc02-a211ba141a74",
       "generation": 1
     }
