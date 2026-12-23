@@ -104,7 +104,19 @@ def run(program, base):
     file = main / "one/.itl/events/test.toml"
     kinds = lambda text, *args: (file.write_text(text), itl(main / "one", "kinds", *args))[1]  # noqa: E731
     assert itl(main / "one", "kinds", "check")[0] == 2
-    file.parent.mkdir(parents=True)
+    # No component of a declaration path can redirect the import outside the checkout.
+    external = base / "external" / "events" / "other.toml"
+    external.parent.mkdir(parents=True)
+    external.write_text(KINDS)
+    for link, target in [(file.parent.parent, external.parent.parent), (file.parent, external.parent), (file, external)]:
+        link.parent.mkdir(parents=True, exist_ok=True)
+        link.symlink_to(target)
+        assert itl(main / "one", "kinds", "update", "--by", "person")[0] != 0
+        assert one._call("kinds")["kinds"] == []
+        link.unlink()
+    conflicting = KINDS.replace("[Note]", '[Note]\nkind = "Other"')
+    assert kinds(conflicting, "update", "--by", "person")[0] == 3
+    assert one._call("kinds")["kinds"] == []
     code, text, message = kinds(KINDS, "check")
     assert code == 1 and "Run 1 is new" in text and "kinds update" in message, (text, message)
     raises(Refused, lambda: one.apply(record("e", "Note", 1, "run/a", actor=me, inputs=[])), "undeclared")
@@ -121,6 +133,11 @@ def run(program, base):
         code, _, message = kinds(bad, "check")
         assert code == 3 and says in message, (bad, message)
     assert [(kind["kind"], kind["version"]) for kind in one._call("kinds")["kinds"]] == [("Note", 1), ("Note", 2), ("Run", 1)]
+    # The largest representable version has no successor to suggest.
+    high = KINDS.replace("version = 1", "version = 4294967295", 1)
+    assert kinds(high, "update", "--by", "person")[0] == 0
+    code, text, _ = kinds(high.replace('"number"', '"flag"'), "check")
+    assert code == 1 and "unused version" in text, (code, text)
 
     # Every change, seen from the other checkout. Text and numbers survive as they are.
     data = {"counts": {"é/😀": 2**63 - 1, "a": -(2**63)}, "run": "a", "text": {"in": "nowhere"}}

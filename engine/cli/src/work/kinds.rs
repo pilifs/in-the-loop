@@ -50,17 +50,25 @@ fn parse(files: &[(String, String)]) -> Result<Vec<(String, Map<String, Value>)>
 
 /// Every kind in the files, by name, with the file it is in.
 fn declared(root: &Path) -> Result<BTreeMap<String, (String, Declare)>> {
-    let folder = root.join(FOLDER);
-    let names = match fs::read_dir(&folder) {
-        Err(e) if e.kind() == ErrorKind::NotFound => return fail(2, format!("no {FOLDER} in this checkout")),
-        files => files?.map(|file| Ok(file?.file_name().to_string_lossy().into_owned())).collect::<Result<Vec<_>>>()?,
-    };
+    // O_NOFOLLOW on the file alone would still follow a linked parent.
+    let mut folder = root.to_owned();
+    for part in Path::new(FOLDER) {
+        folder.push(part);
+        match folder.symlink_metadata() {
+            Err(e) if e.kind() == ErrorKind::NotFound => return fail(2, format!("no {FOLDER} in this checkout")),
+            Err(e) => return Err(e.into()),
+            Ok(meta) if !meta.is_dir() => return fail(3, format!("{} must be an ordinary folder", folder.display())),
+            Ok(_) => {}
+        }
+    }
     let mut files = Vec::new();
-    for name in names {
+    for file in fs::read_dir(&folder)? {
+        let file = file?;
+        let name = file.file_name().to_string_lossy().into_owned();
         if !name.ends_with(".toml") || name.starts_with('.') { continue; }
         let mut text = String::new();
         // Never follow a link out of the checkout or wait on a pipe.
-        let file = File::options().read(true).custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK).open(folder.join(&name))
+        let file = File::options().read(true).custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK).open(file.path())
             .map_err(|e| format!("cannot read {FOLDER}/{name} ({e})"))?;
         if !file.metadata()?.is_file() { return fail(3, format!("{FOLDER}/{name} is not an ordinary file")); }
         file.take(LARGEST + 1).read_to_string(&mut text).map_err(|e| format!("cannot read {FOLDER}/{name} ({e})"))?;
@@ -74,7 +82,9 @@ fn declared(root: &Path) -> Result<BTreeMap<String, (String, Declare)>> {
         for (kind, table) in tables {
             let bad = |why: String| Failure { code: 3, text: format!("{file}: {kind}: {why}") };
             let Value::Object(mut table) = table else { return Err(bad("expected a table".into()).into()) };
-            table.insert("kind".into(), kind.clone().into());
+            if table.insert("kind".into(), kind.clone().into()).is_some_and(|name| name != kind) {
+                return Err(bad("kind disagrees with the table name".into()).into());
+            }
             let ask: Declare = serde_json::from_value(table.into()).map_err(|e| bad(e.to_string()))?;
             ask.check().map_err(bad)?;
             if let Some((other, _)) = kinds.insert(kind.clone(), (file.clone(), ask)) {
@@ -93,7 +103,7 @@ enum Compared {
     /// The same facts, with another sentence for people.
     Reworded,
     /// Other facts under a version that the journal has. It never takes them.
-    Changed { free: u32 },
+    Changed { free: Option<u32> },
 }
 
 fn compare(ask: &Declare, journal: &[Kind]) -> Compared {
@@ -103,7 +113,7 @@ fn compare(ask: &Declare, journal: &[Kind]) -> Compared {
         None => Compared::New,
         Some(known) if *known == kind => Compared::Same,
         Some(known) if known.allows_like(&kind) => Compared::Reworded,
-        Some(_) => Compared::Changed { free: last + 1 },
+        Some(_) => Compared::Changed { free: last.checked_add(1) },
     }
 }
 
@@ -127,8 +137,10 @@ pub(super) fn run(command: Option<&str>, by: impl FnOnce() -> Result<Actor>) -> 
             Compared::Same => {}
             Compared::New => news.push((ask, format!("{file}: {kind} {version} is new"))),
             Compared::Reworded => news.push((ask, format!("{file}: {kind} {version} is described in other words"))),
-            Compared::Changed { free } => changed.push(format!(
-                "{file}: {kind} {version} is in the journal with other facts. A version never changes, so make this one version {free}")),
+            Compared::Changed { free } => {
+                let next = free.map_or_else(|| "an unused version".to_owned(), |v| format!("version {v}"));
+                changed.push(format!("{file}: {kind} {version} is in the journal with other facts. A version never changes, so use {next}"));
+            }
         }
     }
     for line in &changed { println!("{line}"); }
@@ -163,7 +175,7 @@ fn a_file_is_compared_version_by_version() {
     };
     let journal = [Kind::from(&ask(1, "One", "name")), Kind::from(&ask(4, "One", "git"))];
     for (version, says, fact, expected) in [
-        (1, "One", "name", Compared::Same), (1, "Two", "name", Compared::Reworded), (1, "One", "git", Compared::Changed { free: 5 }),
+        (1, "One", "name", Compared::Same), (1, "Two", "name", Compared::Reworded), (1, "One", "git", Compared::Changed { free: Some(5) }),
         (2, "One", "git", Compared::New), (4, "One", "git", Compared::Same), (5, "One", "flag", Compared::New),
     ] { assert_eq!(compare(&ask(version, says, fact), &journal), expected, "{version} {says} {fact}"); }
 }
