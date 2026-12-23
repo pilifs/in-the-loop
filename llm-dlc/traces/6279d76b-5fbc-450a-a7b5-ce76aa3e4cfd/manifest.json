@@ -12,27 +12,27 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-23T10:25:05.352Z",
-  "duration_seconds": 36164,
+  "ended": "2026-12-23T10:39:52.501Z",
+  "duration_seconds": 37051,
   "stats": {
     "turns": 16,
-    "api_calls": 673,
-    "tool_calls": 1334,
-    "tool_errors": 22,
+    "api_calls": 692,
+    "tool_calls": 1355,
+    "tool_errors": 23,
     "compactions": 11,
     "peak_context_tokens": 565625,
     "usage": {
-      "input_tokens": 1382,
-      "output_tokens": 1429583,
-      "cache_read_input_tokens": 226429929,
-      "cache_creation_input_tokens": 5689121
+      "input_tokens": 1420,
+      "output_tokens": 1470945,
+      "cache_read_input_tokens": 234826017,
+      "cache_creation_input_tokens": 5757335
     }
   },
   "tools": {
-    "Bash": 1272,
+    "Bash": 1292,
     "Read": 17,
     "Agent": 11,
-    "Write": 10,
+    "Write": 11,
     "ToolSearch": 7,
     "TaskStop": 5,
     "AskUserQuestion": 4,
@@ -46,7 +46,8 @@
     "~/.cache/in-the-loop/reports/phase-0-landing-2026-12-23.md",
     "~/.cache/in-the-loop/reports/plan-faster-tests-2026-12-23.md",
     "~/.cache/in-the-loop/reports/plan-itl-work-format-2026-12-23.md",
-    "~/.cache/in-the-loop/reports/plan-landing-record-2026-12-23.md"
+    "~/.cache/in-the-loop/reports/plan-landing-record-2026-12-23.md",
+    "~/code/in-the-loop-phase-0/factory/commands/persons.py"
   ],
   "context_windows": [
     {
@@ -206,24 +207,24 @@
     {
       "index": 11,
       "started": "2026-12-23T09:57:32.554Z",
-      "ended": "2026-12-23T10:25:05.352Z",
+      "ended": "2026-12-23T10:39:52.501Z",
       "turns": 1,
-      "api_calls": 66,
+      "api_calls": 85,
       "usage": {
-        "input_tokens": 138,
-        "output_tokens": 96548,
-        "cache_read_input_tokens": 19358332,
-        "cache_creation_input_tokens": 382338
+        "input_tokens": 176,
+        "output_tokens": 137910,
+        "cache_read_input_tokens": 27754420,
+        "cache_creation_input_tokens": 450552
       },
-      "peak_context_tokens": 403889
+      "peak_context_tokens": 472103
     }
   ],
   "log": {
-    "sha256": "a780068c466aba4ea6c769250ea0c26286f11702fbb912239c05ba6d6a59f6b7",
-    "bytes": 13220833,
-    "lines": 9020,
+    "sha256": "f2956c5088a4bbbfbdf927aedf81935f1e8acc3e770927eb2675189552bafd13",
+    "bytes": 13424076,
+    "lines": 9167,
     "gzip_bytes": null,
-    "cutId": "f5054e063c70a3c2a417257c611bb1321d1da4c3c25762a4c0622705270c7c84",
+    "cutId": "3fb6d47fa0c2c3fd7cdad35fde30a0f931b68cc8da7c8618ab36652c4351e643",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -788,6 +789,14 @@
       "summary": "Close a job once a later one did its work, and view jobs faster",
       "body": "A job that never ran stayed open for good when somebody asked again for the same work and that later job passed. 148 of today's 165 open jobs were such leftovers. Every question and every pass of the runner worked through them, and a runner could still have started one a second time. They now have a state of their own, superseded, and no runner starts one unless a person names it. The user decided this on 23 December.\n\nThe view of all jobs takes about 3 seconds instead of 7 to 11. It checks the storage volume once per question instead of 606 times, reads the job files by their Git object, and skips a workspace's commit when all its jobs were read already. Whoever starts a job or writes still checks the volume every time.\n\nVerified against the view of the old code on real data: the same 4,251 jobs in the same order, 4,103 rows identical, and the 148 others are the superseded ones. The complete tests of the job runner, its views, storage, setup, the queue's keeper and the viewer's export pass. A new test fails when the runner's rule is taken out.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "a780068c466aba4ea6c769250ea0c26286f11702fbb912239c05ba6d6a59f6b7"
+    },
+    {
+      "change_id": "lxyoqqpzysppmuqttwpskqyuupzvvwqw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add factory, one command for what agents ask",
+      "body": "Agents had to know which of many scripts answers a question, and then read far too much. The queue's list was 92,000 characters, with every finished brief first. The new command lists its questions, answers in at most 15 lines and names the next useful one. A question is a short function in factory/commands that asks one area and turns its data into lines. All of them pass through one step in factory/run.py, which checks who may ask, cuts the answer, ends with one of five exit codes and keeps a line about the call without its arguments. That step is also the place where ITL can connect later.\n\nCommands for a person are shown with the line to type and never run from here. The older commands keep working. The starter in ~/.local/bin is for a person to install. It runs the code of the checkout one stands in and refuses other repositories.\n\nTwo shared functions changed. The status of a run whose workspace has been removed ended in a traceback, and now says what is on record. The list of known runs can be asked for as data.\n\nVerified against the older tools on the main checkout's live state: 285 briefs, 416 runs, all 17 open jobs, 25 other jobs with every field, guides, findings and a commit's follow-up work agree. Unit tests cover the shared step and what each question says, and one test runs the starter in made-up repositories. The complete tests of the runs, the queue's keeper, the register and the three clients pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f2956c5088a4bbbfbdf927aedf81935f1e8acc3e770927eb2675189552bafd13"
     }
   ],
   "logs": {
@@ -1121,6 +1130,15 @@
       "lines": 9020,
       "gzip_bytes": null,
       "cutId": "f5054e063c70a3c2a417257c611bb1321d1da4c3c25762a4c0622705270c7c84",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "f2956c5088a4bbbfbdf927aedf81935f1e8acc3e770927eb2675189552bafd13": {
+      "url": null,
+      "bytes": 13424076,
+      "lines": 9167,
+      "gzip_bytes": null,
+      "cutId": "3fb6d47fa0c2c3fd7cdad35fde30a0f931b68cc8da7c8618ab36652c4351e643",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     }

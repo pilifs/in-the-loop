@@ -1,0 +1,66 @@
+"""Briefs and their order."""
+from ..areas import ROOT, load
+from ..run import Answer, Refused, command
+from ..words import cut, home, when
+
+
+def view() -> dict:
+    """The one queue of this machine, which lies in the watcher's checkout."""
+    queue = load("brief_queue")
+    return queue.describe(ROOT if (ROOT / queue.QUEUE).is_file() else queue.watcher_root(ROOT))
+
+
+def said(view: dict, short: bool = False) -> list[str]:
+    hold, aside = view.get("hold") or {}, view["deadLetter"]
+    away = {row["name"] for row in aside}
+    rows = [row for row in view["queue"] if row["state"] not in ("done", "removed") and row["name"] not in away]
+    working, waiting = [r for r in rows if r["state"] != "queued"], [r for r in rows if r["state"] == "queued"]
+    lines = [f"on hold since {when(hold.get('at') or hold.get('since'))}: {cut(hold.get('reason'))}" if hold else "the queue is running"]
+    line = lambda row: f"{row['name']}  {row['state']}, next {row['nextStep'] or 'nothing'}  ({cut(row['agent'].split(', session')[0], 60)})"
+    if short:
+        lines.append(f"at work: {', '.join(r['name'] for r in working) or 'nothing'}. Waiting: {len(waiting)}" + (f", first {waiting[0]['name']}" if waiting else ""))
+    else:
+        lines += [f"at work: {len(working) or 'nothing'}", *(f"  {line(r)}" for r in working)]
+        lines += [f"waiting: {len(waiting) or 'nothing'}", *(f"  {line(r)}" for r in waiting)]
+    lines += [f"needs a person: {row['run']}: {cut(row.get('reason'))}" for row in view["needsAPerson"]]
+    if not short:
+        lines += [f"set aside: {r['name']}  since {when(r.get('since'))}: {cut((r.get('blocker') or {}).get('why'), 110)}" for r in aside]
+        lines.append(f"finished: {sum(r['state'] == 'done' for r in view['queue'])}")
+    return lines
+
+
+@command("queue list", replaces=["brief_queue.py list", "brief_queue.py status"])
+def listing():
+    """The briefs at work, what comes next, holds, and what is stuck."""
+    data = view()
+    return Answer(said(data), data)
+
+
+def noted(note) -> str:
+    """What the queue wrote down about a step: how it ended, when, and why where it says so."""
+    if not isinstance(note, dict):
+        return cut(note, 400)
+    return " ".join(str(part) for part in (note.get("status"), when(note["at"]) if note.get("at") else None) if part) + (
+        f": {cut(note['reason'], 300)}" if note.get("reason") else "")
+
+
+def one(row: dict) -> list[str]:
+    costs = row.get("costs") or {}
+    return [f"{row['name']}  {row['state']}" + (f", next {row['nextStep']}" if row["nextStep"] else ""),
+            f"  agent: {row['agent']}", *([f"  review: {row['review']}"] if row.get("review") else []),
+            *(f"  {phase} run: {run}" + (f"  ${costs[phase]['usd']:.2f}" if phase in costs else "") for phase, run in row["runs"].items()),
+            *(f"  {word}: {noted(row[key])}" for word, key in (("problem", "problem"), ("waits for", "waitingFor"), ("reviewed", "reviewNote"),
+                                                              ("last changes", "finalNote")) if row.get(key)),
+            f"  text: {home(row['source'])}"]
+
+
+@command("brief show", replaces=["brief_queue.py list", "brief_queue.py intake show"])
+def show(name):
+    """Settings, runs, cost and state of one brief."""
+    rows = view()["queue"]
+    row = next((r for r in rows if r["name"] == name), None)
+    if row is None:
+        near = [r["name"] for r in rows if name in r["name"]]
+        raise Refused(f"no brief is called {name}" + (f". Close: {', '.join(near[:6])}" if near else ""), next="factory queue list")
+    runs = [run.split(" ")[0] for run in row["runs"].values()]
+    return Answer(one(row), row, next=f"factory run show {runs[-1]}" if runs else "")

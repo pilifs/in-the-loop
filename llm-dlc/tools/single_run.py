@@ -1297,7 +1297,8 @@ def watched_plan(folder, data):
     return {}
 
 
-def state(run: Run) -> dict:
+def state(run: Run, *, jobs: bool = True) -> dict:
+    """Where the run stands. JOBS off leaves out the queue's counts, which take seconds."""
     data = run.read()
     if not data:
         raise Problem(f"no run {run.name} here ({run.dir}): `single_run.py list` names the ones there are")
@@ -1330,7 +1331,8 @@ def state(run: Run) -> dict:
             "elapsed": run_common.span(run_common.now() - first) if first else None, "legs": len(data.get("legs") or []),
             "cycle": under_way,
             "question": {k: asked.get(k) for k in ("n", "type", "cycle")} if asked and asked.get("needsVerdict") else None,
-            "commits": run_common.commits(folder, data.get("base")) if data.get("base") else [],
+            "commits": run_common.commits(folder, data["base"]) if data.get("base") and folder.is_dir() else [],
+            **({} if folder.is_dir() else {"workspaceGone": True}),     # its commits can't be asked for any more
             # What the run's turns reported, every one of them (its cycles, and the compactions and summaries
             # turn beside them), each at its own cost: none on record is not nought, and a turn of unknown cost is
             # counted as one. A run older than that record (2026-12-04) has its cycles' costs alone.
@@ -1340,7 +1342,7 @@ def state(run: Run) -> dict:
             "cycleCosts": data.get("cycleCosts") or {},
             "continueMessage": run.message.read_text().strip() if run.message.exists() else None,
             "messageSet": history[-1]["time"] if history else None, "messagesSet": len(history),
-            "jobs": queue_counts(run.root), "verificationQueue": data.get("verification"),
+            "jobs": queue_counts(run.root) if jobs else None, "verificationQueue": data.get("verification"),
             "record": loop.get("record"), "output": loop.get("log"), **watched_plan(folder, data),
             **({"landed": data["landed"]} if data.get("landed") else {})}
 
@@ -2166,7 +2168,8 @@ def cmd_notes(run: Run, targets: list[str]) -> int:
     return 0
 
 
-def cmd_list(root: Path) -> int:
+def known_runs(root: Path) -> list[dict]:
+    """The runs this checkout knows, those that wait for a person first."""
     rows = []
     for path in sorted((root / "llm-dlc" / "loop-summaries").glob("single-*/watch.json")):
         try:
@@ -2179,9 +2182,7 @@ def cmd_list(root: Path) -> int:
         rows.append({**({"needs": needs["say"]} if needs else {}),
                      "name": run.name, "running": run.running(), "started": loop.get("started"), "ended": loop.get("ended"),
                      "workspace": data.get("workspace"), "session": data.get("session")})
-    rows.sort(key=lambda row: "needs" not in row)  # a run that waits for a person is said first
-    print(json.dumps(rows, indent=1))
-    return 0
+    return sorted(rows, key=lambda row: "needs" not in row)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -2275,7 +2276,8 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
     root = (args.root or root).resolve()
     try:
         if args.command == "list":
-            return cmd_list(root)
+            print(json.dumps(known_runs(root), indent=1))
+            return 0
         run = Run(root, args.name)
         if args.command == "start":
             if args.cycles is not None and args.cycles < 0:

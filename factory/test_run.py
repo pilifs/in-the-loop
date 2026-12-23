@@ -1,0 +1,118 @@
+"""What every command keeps to, on commands made up for the test and on the real table."""
+import contextlib
+import io
+import json
+import os
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from factory import calls, commands, run  # noqa: E402,F401
+from factory.run import CHANGE, PERSON, Answer, Refused  # noqa: E402
+
+
+class MadeUp(unittest.TestCase):
+    def setUp(self):
+        table = mock.patch.dict(run.TABLE, clear=True)
+        table.start()
+        self.addCleanup(table.stop)
+        self.kept, self.asked = [], []
+
+        @run.command("thing show", replaces=["old.py status"])
+        def show(name, *more, deep=False, last=5, since=None):
+            """One thing.
+
+            And more about it."""
+            self.asked.append((name, more, deep, last, since))
+            if name == "secret-name":
+                raise Refused("no such thing", next="factory thing list")
+            return Answer([f"line {n}" for n in range(last)], {"name": name}, next="factory thing list")
+
+        @run.command("thing list")
+        def listing():
+            """All things."""
+            return Answer(["a long text"] * 40, whole=True)
+
+        @run.command("thing allow", PERSON, person="python3 old.py allow NAME")
+        def allow(name):
+            """Allow it."""
+            self.fail("a person's command ran")
+
+        @run.command("thing change", CHANGE)
+        def change(*, why):
+            """Change it."""
+            return Answer([why], code=run.LATER)
+
+    def ask(self, *words):
+        out, err = [], []
+        code = run.run(list(words), record=self.kept.append, out=out.append, err=err.append)
+        return code, "\n".join(out), "\n".join(err)
+
+    def test_words_become_arguments_as_the_function_declares_them(self):
+        self.assertEqual(self.ask("thing", "show", "x", "y", "z", "--deep", "--last", "2", "--since=now")[0], 0)
+        self.assertEqual(self.asked, [("x", ("y", "z"), True, 2, "now")])
+        for wrong in (["thing", "show"], ["thing", "show", "x", "--dep"], ["thing", "show", "x", "--last", "two"], ["thing", "change"]):
+            code, out, err = self.ask(*wrong)
+            self.assertEqual((code, out), (2, ""), wrong)
+            self.assertIn("\nuse: factory thing ", err)
+        self.assertEqual(len(self.asked), 1)
+
+    def test_an_answer_is_short_unless_all_of_it_is_asked_for_or_it_is_a_text(self):
+        code, out, _ = self.ask("thing", "show", "x", "--last", "20")
+        self.assertEqual(out.splitlines()[-3:], ["line 14", "... 5 more lines with --full", "next: factory thing list"])
+        self.assertEqual(len(self.ask("thing", "show", "x", "--last", "20", "--full")[1].splitlines()), 21)
+        self.assertEqual(json.loads(self.ask("--json", "thing", "show", "x")[1]), {"name": "x"})
+        self.assertEqual(len(self.ask("thing", "list")[1].splitlines()), 40)
+
+    def test_a_no_is_said_in_words_and_with_its_own_code(self):
+        self.assertEqual(self.ask("thing", "show", "secret-name"), (1, "", "factory thing show: no such thing\nnext: factory thing list"))
+        self.assertEqual(self.ask("thing", "change", "--why", "busy")[:2], (3, "busy"))
+        code, out, err = self.ask("thing", "allow", "x")
+        self.assertEqual((code, out), (4, ""))
+        self.assertIn("python3 old.py allow NAME", err)
+        self.assertEqual(self.ask("thing", "shwo"), (2, "", "factory: no command `thing shwo`. There is: thing show, thing list, thing allow, thing change"))
+        self.assertEqual(self.ask("nothing")[2], "factory: no command `nothing`. There is: thing")
+
+    def test_the_line_kept_of_a_call_holds_no_argument_and_no_answer(self):
+        self.ask("thing", "show", "secret-name")
+        self.ask("thing", "show", "x")
+        self.assertEqual([(c["command"], c["code"], c["characters"] > 0) for c in self.kept], [("thing show", 1, False), ("thing show", 0, True)])
+        self.assertEqual({key for c in self.kept for key in c}, {"command", "seconds", "code", "characters"})
+        with tempfile.TemporaryDirectory() as state, mock.patch.dict(os.environ, {"XDG_STATE_HOME": state, "CODEX_THREAD_ID": "t"}, clear=True):
+            calls.keep(self.kept[0])
+            file, = Path(state).rglob("*.jsonl")
+            self.assertEqual({k: v for k, v in json.loads(file.read_text()).items() if k != "at"}, {"client": "codex", **self.kept[0]})
+            os.environ["XDG_STATE_HOME"] = str(file)    # no folder can be made there
+            calls.keep(self.kept[0])
+
+    def test_help_says_what_the_function_says(self):
+        code, out, _ = self.ask("thing", "show", "--help")
+        self.assertEqual((code, out.splitlines()[0]), (0, "factory thing show NAME [MORE ...] [--deep] [--last LAST] [--since SINCE]"))
+        self.assertIn("And more about it.", out)
+        self.assertIn("Answers for: old.py status", out)
+        self.assertIn("thing change --why WHY", self.ask()[1])
+        self.assertEqual((self.asked, self.kept), ([], []))
+
+
+class TheTable(unittest.TestCase):
+    def test_every_command_explains_itself_and_a_persons_never_runs(self):
+        for name, entry in run.TABLE.items():
+            with self.subTest(name):
+                self.assertRegex(entry.summary, r"^[A-Z].{8,}\.$")
+                self.assertLessEqual(len(name.split()), 2)
+                with contextlib.redirect_stdout(io.StringIO()) as out:
+                    self.assertEqual(run.run([*name.split(), "--help"]), 0)
+                self.assertTrue(out.getvalue().startswith(f"factory {name}"))
+                if entry.kind == PERSON:
+                    self.assertTrue(entry.person)
+                    self.assertEqual(run.run([*name.split(), "x"], err=lambda _: None), run.PERSONS)
+                else:
+                    self.assertTrue(entry.replaces)
+        self.assertLess(len(run.overview()), 60)
+
+
+if __name__ == "__main__":
+    unittest.main()

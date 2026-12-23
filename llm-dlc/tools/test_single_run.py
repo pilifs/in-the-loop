@@ -1278,6 +1278,17 @@ class Refusals(unittest.TestCase):
         self.assertEqual(err.getvalue(), "single_run.py: the queue is held\n")
 
 
+class AfterItsWorkspaceIsGone(unittest.TestCase):
+    def test_a_run_still_says_what_is_on_record(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = single_run.Run(Path(tmp), "made-up")
+            run.dir.mkdir(parents=True)
+            (run.dir / "watch.json").write_text(json.dumps({"folder": tmp + "/gone", "workspace": "gone", "base": "0" * 40, "landed": "1" * 40,
+                                                            "loop": {"ended": "2026-12-01T10:00:00Z"}, "legs": [{}]}))
+            said = single_run.state(run, jobs=False)
+        self.assertEqual((said["landed"], said["commits"], said["workspaceGone"], said["running"]), ("1" * 40, [], True, False))
+
+
 class HungWaits(unittest.TestCase):
     """`unhang` ends a run's wait loop whose pgrep pattern matches only itself (VF-069), and nothing else."""
 

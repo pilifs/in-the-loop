@@ -51,7 +51,7 @@ LIVE = (
     "verification/replay/README.md", "verification/replay/*.py",
     "engine/*.md", "engine/*/*.md", "engine/*.py", "engine/python/*.py", "engine/tools/*.py",
     "loops/README.md", "loops/*/README.md", "loops/*.sh", "loops/*.py", "loops/*/*.py",
-    "jobs/*.md", "jobs/*.py", "jobs/**/*.py", "jobs/**/*.md", "jobs/schema/*.json",
+    "jobs/*.md", "jobs/*.py", "jobs/**/*.py", "jobs/**/*.md", "jobs/schema/*.json", "factory/*", "factory/**/*.py",
     "lib/README.md", "lib/tools/*.py", "lib/tests/costs.json", "lib/tests/fixtures/*/README.md", "lib/tests/*.rs",
     "examples/README.md", "examples/approaches.md", "examples/tools/*.py", "examples/tools/targets/*.py",
     "examples/schema/*.json",
