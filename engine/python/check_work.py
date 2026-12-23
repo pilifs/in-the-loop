@@ -53,7 +53,11 @@ def compare_with_ledger(checkout, itl, work):
     with ledger_load.Ledger(":memory:") as ledger, patch.object(ledger_load, "BATCH", 1):
         # Unselected commands share a generation with the next selection.
         for name, selected in (("preview", False), ("first", True), ("second", True)):
-            ledger.issue("repo", name, "CancelRunGeneration", "run/r", {"run": "r"}, [], select=selected)
+            ledger.issue("repo", name, "CancelRunGeneration", "run/r", {"run": "r"}, ["answer"] if name == "preview" else [], select=selected)
+        # Commands have decoded JSON answers. Even a consumer named "answer"
+        # has a separate delivery, with its own note.
+        for name, value in [("preview", "not run"), ("first", [1]), ("second", False)]:
+            ledger.answer(name, "completed", value)
         # Retried work can be pending even though somebody already tried it.
         ended = {"run": "r", "stage": "done", "commit": "a" * 40, "memberGeneration": 1}
         event = ledger.fact("repo", "RunFinishObserved", "run/r", "first", ended, ["worker"])
@@ -61,8 +65,13 @@ def compare_with_ledger(checkout, itl, work):
             lease = ledger.claim("worker", seconds=10, now=now)
             assert ledger.settle(lease, "blocked", {"reason": "fixture"}, now=now + 1)
             assert ledger.retry(event["id"], "worker")
-        result = ledger_load.compare(ledger, work, ledger_load.load(ledger, work))
-    assert work.status()["requests"] == 10 and result["compared"]["lookups by run"]["checked"] == 1
+        history = ledger_load.load(ledger, work)
+        result = ledger_load.compare(ledger, work, history)
+        assert result == ledger_load.compare(ledger, work, history)
+    assert result["a value of ledger_kinds.toml became"] == {"the same value": 6, "a name, once a number": 1}
+    assert work.status()["requests"] == 16 and result["compared"]["lookups by run"]["checked"] == 1
+    assert all(work.show(name)["command"]["answer"] for name in ("preview", "first", "second"))
+    assert work.show("preview")["consumers"][0]["note"] is None
     assert not any(row["different"] for row in result["compared"].values()), result
     # A field that nobody declared, or a cause that is no event, stops the load instead of getting lost.
     with ledger_load.Ledger(":memory:") as ledger:

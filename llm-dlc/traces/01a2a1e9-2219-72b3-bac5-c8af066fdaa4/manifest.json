@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T07:59:06.723Z",
-  "ended": "2026-12-23T10:15:49.211Z",
-  "duration_seconds": 8202,
+  "ended": "2026-12-23T10:16:59.863Z",
+  "duration_seconds": 8273,
   "stats": {
     "turns": 2,
-    "api_calls": 306,
-    "tool_calls": 556,
+    "api_calls": 313,
+    "tool_calls": 574,
     "tool_errors": 8,
     "compactions": 0,
-    "peak_context_tokens": 392354,
+    "peak_context_tokens": 398430,
     "usage": {
-      "input_tokens": 385392,
-      "output_tokens": 73679,
-      "cache_read_input_tokens": 72922516,
+      "input_tokens": 391584,
+      "output_tokens": 75868,
+      "cache_read_input_tokens": 75682578,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 290,
-    "Bash": 229,
-    "apply_patch": 22,
+    "exec": 297,
+    "Bash": 238,
+    "apply_patch": 24,
     "sleep": 13,
     "wait": 2
   },
@@ -53,6 +53,7 @@
     "~/code/in-the-loop-itl-work-format-review/engine/local/src/work/tests.rs",
     "~/code/in-the-loop-itl-work-format-review/engine/python/check_work.py",
     "~/code/in-the-loop-itl-work-format-review/engine/work/README.md",
+    "~/code/in-the-loop-itl-work-format-review/engine/work/ledger_load.py",
     "~/code/in-the-loop-itl-work-format-review/engine/work/src/facts.rs",
     "~/code/in-the-loop-itl-work-format-review/engine/work/src/rules.rs",
     "~/code/in-the-loop-itl-work-format-review/engine/work/tests/rules.rs"
@@ -61,24 +62,24 @@
     {
       "index": 0,
       "started": "2026-12-23T07:59:06.723Z",
-      "ended": "2026-12-23T10:15:49.211Z",
+      "ended": "2026-12-23T10:16:59.863Z",
       "turns": 2,
-      "api_calls": 306,
+      "api_calls": 313,
       "usage": {
-        "input_tokens": 385392,
-        "output_tokens": 73679,
-        "cache_read_input_tokens": 72922516,
+        "input_tokens": 391584,
+        "output_tokens": 75868,
+        "cache_read_input_tokens": 75682578,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 392354
+      "peak_context_tokens": 398430
     }
   ],
   "log": {
-    "sha256": "81bef306698f1ff1de840aeb5521d01e3dc5e61d0fd2cf28cf65a53c96e4317b",
-    "bytes": 3306432,
-    "lines": 2386,
+    "sha256": "4e65b3e039d50ff6ceaf54c48fee92edfc7436fcbbd14102503be25241e79966",
+    "bytes": 3369550,
+    "lines": 2453,
     "gzip_bytes": null,
-    "cutId": "9140e6a6646371042f24f705cf858e23b8004b0d157ffc55bb838de2696d5529",
+    "cutId": "fb588d4e971dcd286a5d386d42882111a885c81f9fff586469931ecf7c811095",
     "generation": 1,
     "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4"
   },
@@ -123,6 +124,14 @@
       "summary": "Check shared work declaration paths, names and version limits",
       "body": "Keep linked folders out of the checkout declarations and use each directory entry's original path. Refuse an explicit kind that disagrees with its table. When the maximum version is occupied, report the conflict without overflowing. The CLI test reproduced the link issue and now covers all three cases. The changed suite passed 379 tests and the guide links checked out.",
       "log_sha256": "81bef306698f1ff1de840aeb5521d01e3dc5e61d0fd2cf28cf65a53c96e4317b"
+    },
+    {
+      "change_id": "wunrmsmnxtzqmtkylvqnupvxmwvvsxvq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Count ledger conversions once and preserve non-object answers",
+      "body": "An import counted the same values again for every note and comparison. Keep import counts separate, reuse item names and look up each set of expected events once. Decode only stored delivery text, leaving string, list and boolean command answers intact. Keep answer references separate from delivery names. Verified on an in-memory ledger with repeated comparisons, the CLI integration test and 379 selected checks.",
+      "log_sha256": "4e65b3e039d50ff6ceaf54c48fee92edfc7436fcbbd14102503be25241e79966"
     }
   ],
   "logs": {
@@ -168,6 +177,15 @@
       "lines": 2386,
       "gzip_bytes": null,
       "cutId": "9140e6a6646371042f24f705cf858e23b8004b0d157ffc55bb838de2696d5529",
+      "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4",
+      "generation": 1
+    },
+    "4e65b3e039d50ff6ceaf54c48fee92edfc7436fcbbd14102503be25241e79966": {
+      "url": null,
+      "bytes": 3369550,
+      "lines": 2453,
+      "gzip_bytes": null,
+      "cutId": "fb588d4e971dcd286a5d386d42882111a885c81f9fff586469931ecf7c811095",
       "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4",
       "generation": 1
     }
