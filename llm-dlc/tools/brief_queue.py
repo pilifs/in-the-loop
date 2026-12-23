@@ -792,7 +792,8 @@ def add(root: Path, source: Path, name: str | None = None, where: str | None = N
 def project_status(root: Path, url: str, revision: str | None = None, *, selected=None, live=False, assessment=None) -> dict:
     record = selected or project_pr.lookup(root, url, revision, assessment)
     directory = project_pr.folder(record)
-    rows = [e for e in read(root)["entries"] if e.get("project") == str(directory)]
+    # The watcher's queue: a file of that name in another workspace is a leftover and says nothing about today's entries.
+    rows = [e for e in read(watcher_root(root))["entries"] if e.get("project") == str(directory)]
     entry = next((e for e in rows if e.get("generatedBy")), rows[0] if rows else {})
     state = entry.get("state", "submitted")
     review = root / directory / "review.json"

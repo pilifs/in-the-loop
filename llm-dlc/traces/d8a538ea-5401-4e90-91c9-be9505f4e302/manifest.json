@@ -1,0 +1,87 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "d8a538ea-5401-4e90-91c9-be9505f4e302",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the pre-landing FIXER / REVIEW AGENT for `briefs/accepted/boot-v01-v02-grpc.md`. You are reviewing the unlanded commits `b1dedc72c398..c037b35ec5d9` produced by `boot-v01-v02-grpc` in this wor",
+  "client": {
+    "tool": "agy",
+    "version": null
+  },
+  "models": [
+    "gemini-4-neon"
+  ],
+  "started": "2026-12-23T09:08:55Z",
+  "ended": "2026-12-23T09:18:30Z",
+  "duration_seconds": 575,
+  "stats": {
+    "turns": 1,
+    "api_calls": 48,
+    "tool_calls": 69,
+    "tool_errors": 11,
+    "compactions": 0,
+    "peak_context_tokens": 211368,
+    "usage": {
+      "input_tokens": 270010,
+      "output_tokens": 23537,
+      "cache_read_input_tokens": 6993721,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 34,
+    "Read": 26,
+    "manage_task": 9
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-23T09:08:55Z",
+      "ended": "2026-12-23T09:18:30Z",
+      "turns": 1,
+      "api_calls": 48,
+      "usage": {
+        "input_tokens": 270010,
+        "output_tokens": 23537,
+        "cache_read_input_tokens": 6993721,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 211368
+    }
+  ],
+  "log": {
+    "sha256": "94342256284ea64a30b00df2633b014fd286bb02f9f27ef200f52fc6e04c8441",
+    "bytes": 637339,
+    "lines": 122,
+    "gzip_bytes": null,
+    "cutId": "b42b377a5b81f0ab2281dac40fb9176a2fbb2987489080a3a75c15a0a7f39032",
+    "generation": 1,
+    "stream": "d8a538ea-5401-4e90-91c9-be9505f4e302"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "rzunvzuotulxpkyktyvntxtqrzptkooq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record pre-landing review notes for boot-v01-v02-grpc",
+      "body": "Adds ## Review & Fixer Notes to briefs/accepted/boot-v01-v02-grpc.md via brief_records.py review-notes for b1dedc72c398..c037b35ec5d9.\n\nNo code or report fixes were needed. Verified the brief_queue.py watcher_root fix, costs.json lint, both plans and callers, all 44/44 collected observations in e6b5f7b18e42 against registered predictions, staged review and outcome note digests, doc_links.py --changed, replay.py review --from b1dedc72c398 (63/63 agree), and test_costs.py run --changed --from b1dedc72c398 --slow (198/200 passed; only pre-existing VF-045 loop-environment failures in test_machine_budget.py and test_queue_order.py). Quick tests on the updated brief pass 3/3.",
+      "log_sha256": "94342256284ea64a30b00df2633b014fd286bb02f9f27ef200f52fc6e04c8441"
+    }
+  ],
+  "logs": {
+    "94342256284ea64a30b00df2633b014fd286bb02f9f27ef200f52fc6e04c8441": {
+      "url": null,
+      "bytes": 637339,
+      "lines": 122,
+      "gzip_bytes": null,
+      "cutId": "b42b377a5b81f0ab2281dac40fb9176a2fbb2987489080a3a75c15a0a7f39032",
+      "stream": "d8a538ea-5401-4e90-91c9-be9505f4e302",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-foundation-domain-streams"
+}

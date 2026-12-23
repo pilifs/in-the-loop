@@ -423,13 +423,27 @@ Not yet executed.
 |---|---|---|---|---|---|
 | 2026-12-23T02:44:44Z | — → 1 | created | Claude Code session e61d882b-5ef7-428e-90df-ffe709ac6962 | definition, body | One of five independent parts of the Boot V01-V10 brief, to try briefs side by side |
 | 2026-12-23T07:38:45Z | 1 → 2 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | identity.lineage.kind, settings.execution.memory, settings.origins.memory, settings.requestedEnvelope.memory | five runs side by side share the memory |
+| 2026-12-23T09:18:07Z | 2 → 2 | review-notes | boot-v01-v02-grpc-review | annotations.reviewNotes | Recorded pre-landing review & fixer notes from boot-v01-v02-grpc-review |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
 
 ```json
 {
-  "annotations": [],
+  "annotations": [
+    {
+      "at": "2026-12-23T09:18:07Z",
+      "causalOrder": [
+        "2026-12-23T09:18:07Z",
+        "review-notes-boot-v01-v02-grpc-review-348fa79655a7"
+      ],
+      "eventId": "review-notes-boot-v01-v02-grpc-review-348fa79655a7",
+      "kind": "review-notes",
+      "reviewRun": "boot-v01-v02-grpc-review",
+      "sha256": "348fa79655a7d8a74829cc6efa90e50804aeff3b92fabc498d3b35b76b579eb6",
+      "text": "## Review & Fixer Notes\n\n- **Fixes applied:** None. Inspected `b1dedc72c398..c037b35ec5d9` (`d1f7a577b9fe`, `b97f288caba5`, `c037b35ec5d9`) against `briefs/accepted/boot-v01-v02-grpc.md`. Verified:\n  - `llm-dlc/tools/brief_queue.py` (`project_status` reading `watcher_root(root)`) and `llm-dlc/tools/test_project_routing.py` (`AsBriefed.test_a_leftover_queue_in_the_workspace_is_not_read`), plus `lib/tests/costs.json` registration (`python3 lib/tools/test_costs.py lint`: agree; `test_project_routing.py` and `test_project_pr.py`: pass; `brief_queue.py status` succeeds on both PRs in this workspace).\n  - Both plans (`project_plan.py check`), both callers, staged review/plan/receipt SHA-256s, job timings and peak memory, all 44/44 collected observations in `e6b5f7b18e42` against registered predictions, `itl/changes/2026/12/boot-grpc-mapped-in-process-name-9f89adcaaeda472d.md` (`change_log.py origin` and `doc_links.py --result`), and `python3 llm-dlc/tools/doc_links.py --changed` (218 guides, 0 unresolved links, 0 prompt errors).\n  - Slow tier and replays from base: `python3 lib/tools/test_costs.py run --changed --from b1dedc72c398 --slow` passed 198 of 200 Python test files (`jobs/test_readiness.py` passed on verified retry) and all replays (`python3 lib/tools/replay.py review --from b1dedc72c398`: 63 saved cases of 7 components agree).\n- **Notes / follow-ups:**\n  - Pre-existing loop-isolation test failures: `llm-dlc/tools/test_machine_budget.py` (`test_the_command_shows_the_limits_and_changes_them_with_a_line_in_the_log`) and `llm-dlc/tools/test_queue_order.py` (`test_a_filter_stop_flags_its_session_and_is_archived_never_released`) fail when invoked inside a loop run because `brief_queue.py machine` and `archive` enforce VF-045 without the tests stubbing `enclosing_loop()`. Unrelated to `b1dedc72c398..c037b35ec5d9` and already noted in `llm-dlc/loops/boot-v01-v02-grpc-results.md`; left untouched to keep review edits in scope.\n  - Watcher/user follow-ups already listed in `llm-dlc/loops/boot-v01-v02-grpc-results.md`: publication of staged reviews for `#52984` and `#52802` at landing, review of the prepared finding-confirmation request for `RC-4f6b74999f` (`~/.cache/in-the-loop/finding-confirmation/boot-v01-v02-grpc/request.json`), and eventual release of scratch allocation `af5238f725e840138e30b8dc1dcc0af7`."
+    }
+  ],
   "appliedEvents": {
     "ev-19647e5cdaf4b8c5": {
       "at": "2026-12-23T02:44:44Z",
@@ -474,6 +488,14 @@ Not yet executed.
         "637d8c35441cda"
       ],
       "kind": "run-recorded"
+    },
+    "review-notes-boot-v01-v02-grpc-review-348fa79655a7": {
+      "at": "2026-12-23T09:18:07Z",
+      "causalOrder": [
+        "2026-12-23T09:18:07Z",
+        "review-notes-boot-v01-v02-grpc-review-348fa79655a7"
+      ],
+      "kind": "annotation"
     }
   },
   "briefId": "boot-v01-v02-grpc",
@@ -534,6 +556,26 @@ Not yet executed.
       "priorDefinitionSha256": "c3bbb2a052236f36c765ec5b505c6177ed84adb61c67d3eaa3620e3356cc0daf",
       "priorRevision": 1,
       "reason": "five runs side by side share the memory"
+    },
+    {
+      "actor": "boot-v01-v02-grpc-review",
+      "affected": [
+        "annotations.reviewNotes"
+      ],
+      "at": "2026-12-23T09:18:07Z",
+      "causalOrder": [
+        "2026-12-23T09:18:07Z",
+        "review-notes-boot-v01-v02-grpc-review-348fa79655a7"
+      ],
+      "changes": [],
+      "eventId": "review-notes-boot-v01-v02-grpc-review-348fa79655a7",
+      "eventRef": "boot-v01-v02-grpc-review",
+      "kind": "review-notes",
+      "newDefinitionSha256": "e61e4386b7aec0481dad1421dba19ab833510c7de4e3de399668fab7100b8e73",
+      "newRevision": 2,
+      "priorDefinitionSha256": "e61e4386b7aec0481dad1421dba19ab833510c7de4e3de399668fab7100b8e73",
+      "priorRevision": 2,
+      "reason": "Recorded pre-landing review & fixer notes from boot-v01-v02-grpc-review"
     }
   ],
   "definitionSha256": "e61e4386b7aec0481dad1421dba19ab833510c7de4e3de399668fab7100b8e73",
