@@ -282,6 +282,18 @@ impl<S: Rows> Draft<S> {
         Ok(found)
     }
 
+    /// The ID of everybody who did something, each once.
+    pub fn actors(&self) -> Checked<Vec<String>, S> {
+        let prefix = "k\tactor\t";
+        let (mut from, mut ids) = (prefix.to_owned(), Vec::new());
+        while let Some((key, _)) = self.after(prefix, &from)? {
+            let (id, _) = key[prefix.len()..].split_once('\t').ok_or_else(|| Fault::Damaged(format!("unexpected row at {key:?}")))?;
+            from = keys::end(&keys::index("actor", id));
+            ids.push(id.to_owned());
+        }
+        Ok(ids)
+    }
+
     /// How many events were recorded.
     pub fn count(&self) -> Checked<u64, S> { self.meta().map(|meta| meta.events) }
 

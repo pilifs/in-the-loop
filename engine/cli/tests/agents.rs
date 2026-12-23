@@ -836,3 +836,179 @@ fn what_an_agent_runs_joins_its_session_and_nobody_elses() {
         assert!(!out.status.success() && said.contains("may not write to ") && !said.contains("os error"), "{said}");
     }
 }
+
+/// Kinds of a project's own. Nothing about a commit is built in.
+const KINDS: &str = r#"
+schema = "itl-events/v1"
+[Asked]
+version = 1
+role = "input"
+says = "Somebody asks for it"
+facts = { made = "git" }
+keys = { commit = "made" }
+[Refused]
+version = 1
+role = "outcome"
+facts = { reason = ["checks", "paused"] }
+[Landed]
+version = 1
+role = "outcome"
+facts = { line = "git" }
+keys = { commit = "line" }
+"#;
+
+#[test]
+fn shared_links_check_the_journal_and_the_kind_of_record() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let machine = machine();
+    let repo = machine.repository("project");
+    let head = machine.git(&repo, &["rev-parse", "HEAD"]).trim().to_owned();
+    machine.read(&repo, &["agents", "on"]);
+    machine.hook(&machine.line(), &repo, "here", "SessionStart", json!({}));
+    let session = machine.json(&repo, &["sessions", "--json"])["sessions"][0]["id"].clone();
+    // A command in this checkout happens to have the ID of a different conversation.
+    let other = good(machine.command(&repo, "claude").env("CLAUDE_CODE_SESSION_ID", "elsewhere")
+        .args(["run", "itl", "agents", "session"]).output().unwrap());
+    machine.read(&repo, &["run", "--once", other.trim(), "--", "true"]);
+
+    machine.read(&repo, &["work", "init"]);
+    fs::create_dir_all(repo.join(".itl/events")).unwrap();
+    fs::write(repo.join(".itl/events/test.toml"), format!(r#"{KINDS}
+[Named]
+version = 1
+role = "input"
+facts = {{ label = "name" }}
+keys = {{ commit = "label" }}
+"#)).unwrap();
+    machine.read(&repo, &["work", "kinds", "update", "--by", "person"]);
+    let request = json!({"id":"one", "by":{"kind":"service","id":"worker","known":"process"}, "changes":[
+        {"record":{"id":"ask","kind":"Asked","version":1,"item":"same","inputs":[],"data":{"made":head},
+                   "actor":{"kind":"agent","id":"elsewhere","client":"claude","known":"session"}}},
+        {"record":{"id":"foreign","kind":"Refused","version":1,"item":"same","inputs":[{"in":"another","id":"ask"}],
+                   "data":{"reason":"paused"},"actor":{"kind":"unknown"}}},
+        {"record":{"id":"local","kind":"Refused","version":1,"item":"same","inputs":["ask"],
+                   "data":{"reason":"checks"},"actor":{"kind":"unknown"}}},
+        {"record":{"id":"ambiguous","kind":"Named","version":1,"item":"another","inputs":[],
+                   "data":{"label":"--help"},"actor":{"kind":"agent","id":"here","known":"stated"}}}
+    ]});
+    let mut child = machine.command(&repo, "itl").args(["work", "apply"])
+        .env("ITL_EVENT_INVOCATION", session.as_str().unwrap()).stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
+    child.stdin.take().unwrap().write_all(request.to_string().as_bytes()).unwrap();
+    good(child.wait_with_output().unwrap());
+    let why = machine.read(&repo, &["why", &head]);
+    assert!(why.contains("itl work show local") && !why.contains("itl work show foreign"), "{why}");
+    assert!(!why.contains(&format!("itl show {}", other.trim())) && !why.contains("from this command"), "{why}");
+    let report = machine.json(&repo, &["why", &head, "--json"]);
+    assert_eq!(report["shared"]["events"].as_array().unwrap().len(), 2);
+    let shown = machine.read(&repo, &["show", session.as_str().unwrap()]);
+    assert!(shown.contains("ambiguous") && shown.contains("client not recorded"), "{shown}");
+    assert!(!shown.contains("itl why --help"), "{shown}");
+}
+
+#[test]
+fn a_commit_and_a_session_show_what_the_shared_journal_has_of_them() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let machine = machine();
+    for name in ["codex", "agy"] { machine.script(name, &client("")); }
+    let (one, two) = (machine.repository("payments"), machine.path("other"));
+    machine.git(&one, &["worktree", "add", "-q", two.to_str().unwrap()]);
+    let commit = |name: &str| {
+        machine.git(&one, &["-c", "user.name=A", "-c", "user.email=a@example.invalid", "commit", "-q", "--allow-empty", "-m", name]);
+        machine.git(&one, &["rev-parse", "HEAD"]).trim().to_owned()
+    };
+    let (made, landed, from_a_run, from_nowhere) = (commit("made"), commit("landed"), commit("from a run"), commit("from nowhere"));
+
+    // Claude Code works in one checkout and Codex in the other.
+    machine.read(&one, &["agents", "on"]);
+    for hook in ["UserPromptSubmit", "Stop"] { machine.hook(&machine.line(), &one, "claude-1", hook, json!({"prompt_id": "p"})); }
+    for hook in ["PreToolUse", "Stop"] {
+        let call = json!({"session_id": "codex-1", "turn_id": "t", "hook_event_name": hook, "tool_name": "Bash", "tool_use_id": "call-1"});
+        machine.call(&mut machine.command(&two, "sh"), "itl hook codex", call, json!({}));
+    }
+    let session = |dir: &Path| machine.json(dir, &["sessions", "--json"])["sessions"][0]["id"].as_str().unwrap().to_owned();
+    let (claude, codex) = (session(&one), session(&two));
+
+    // Without such a journal nobody hears of it. Neither does a reader if it has nothing to say.
+    let why = |dir: &Path, commit: &str| machine.read(dir, &["why", commit]);
+    let (plain, open) = (why(&one, &made), machine.read(&one, &["show", &claude]));
+    let report = || machine.json(&one, &["why", &made, "--json"]);
+    assert!(report().get("shared").is_none());
+    let shared = PathBuf::from(machine.json(&one, &["work", "init"])["path"].as_str().unwrap());
+    assert_eq!((why(&one, &made), machine.read(&one, &["show", &claude])), (plain.clone(), open.clone()));
+    assert_eq!(report()["shared"], json!({"events": [], "more": 0}));
+    fs::create_dir_all(one.join(".itl/events")).unwrap();
+    fs::write(one.join(".itl/events/test.toml"), KINDS).unwrap();
+    machine.read(&one, &["work", "kinds", "update", "--by", "person"]);
+
+    let record = |dir: &Path, variables: &[(&str, &str)], run: &str, id: &str, kind: &str, item: &str, inputs: &[&str], data: Value| {
+        let (conversation, client) = (variables[0].1, variables[0].1.split('-').next().unwrap());
+        let actor = json!({"kind": "agent", "client": client, "id": conversation, "known": "session"});
+        let event = json!({"id": id, "kind": kind, "version": 1, "item": item, "actor": actor, "inputs": inputs, "data": data});
+        let request = json!({"id": format!("request-{id}"), "by": actor, "changes": [{"record": event}]});
+        good(machine.command(dir, client).envs(variables.iter().copied())
+            .args(["run", "sh", "-c", &format!("echo '{request}' | {run} itl work apply")]).output().unwrap());
+    };
+    let by_claude = [("CLAUDE_CODE_SESSION_ID", "claude-1")];
+    let by_codex = [("CODEX_SESSION_ID", "codex-1"), ("CODEX_TOOL_CALL_ID", "call-1")];
+    let by_agy = [("ANTIGRAVITY_CONVERSATION_ID", "agy-1"), ("ITL_HOOKS", "off")];
+    record(&one, &by_claude, "", "ask-1", "Asked", "landing/1", &[], json!({"made": made}));
+    record(&one, &by_claude, "", "no-1", "Refused", "landing/1", &["ask-1"], json!({"reason": "checks"}));
+    record(&two, &by_codex, "", "ask-2", "Asked", "landing/1", &["no-1"], json!({"made": made}));
+    record(&two, &by_codex, "", "yes-1", "Landed", "landing/1", &["ask-2"], json!({"line": landed}));
+    record(&two, &by_agy, "itl run --events --", "$(ask)", "Asked", "landing/2", &[], json!({"made": from_a_run}));
+    record(&two, &by_agy, "", "ask-4", "Asked", "landing/3", &[], json!({"made": from_nowhere}));
+    // Something that was made after two landings. It has an item of its own and is no part of either.
+    record(&one, &by_claude, "", "page", "Landed", "page/costs", &["yes-1", "$(ask)"], json!({"line": landed}));
+
+    // Both commits of a landing tell the same story, from the first request to what came of the last.
+    let story = |commit: &str| why(&one, commit).split_once("In the shared journal\n").unwrap().1.to_owned();
+    let first = story(&made);
+    assert_eq!(story(&landed), format!("{first}  1 more event names this commit  → itl work list --key commit={landed}\n"));
+    let ids: Vec<_> = first.lines().filter_map(|line| line.split_once("  → itl work show ")).map(|(_, id)| id).collect();
+    assert_eq!(ids, ["ask-1", "no-1", "ask-2", "yes-1"]);
+    for part in ["  Asked  Somebody asks for it  → ", &format!("\n    commit {made}\n"), &format!("\n    commit {landed}\n"), "\n    reason checks\n",
+                 &format!("\n    by Claude Code in session {claude}  → itl show {claude}\n")] {
+        assert!(first.contains(part), "{part:?} is missing: {first}");
+    }
+
+    // This checkout knows Codex from a note and a command. The other has the actual conversation.
+    let note = json!([{"source": "s", "key": "k", "kind": "Noted", "version": 1, "inputs": [], "data": {}}]);
+    good(machine.command(&one, "codex").envs(by_codex).args(["run", "sh", "-c", &format!("echo '{note}' | itl events append")]).output().unwrap());
+    good(machine.command(&one, "codex").envs(by_codex).args(["run", "itl", "run", "--", "true"]).output().unwrap());
+    let first = story(&made);
+    let follow = |text: &str, line: &str| {
+        let line = text.lines().find(|other| other.contains(line)).unwrap_or_else(|| panic!("{line:?} is missing: {text}"));
+        good(machine.command(&one, "sh").args(["-c", line.split_once("  → ").unwrap().1]).output().unwrap())
+    };
+    let opened = follow(&first, &format!("by Codex in session {codex}"));
+    assert!(opened.starts_with(&format!("session {codex}  ·  Codex  ·  ")) && opened.contains(", 1 tool call") && !opened.contains("Noted"), "{opened}");
+    assert!(follow(&first, "from this command").contains("\"ToolStarted\""));
+    // Nobody recorded this conversation, but the run around the command.
+    let (run, nowhere) = (story(&from_a_run), story(&from_nowhere));
+    assert!(follow(&run, "from this command").contains("  Exit(0)\n") && follow(&run, "Asked").contains(&from_a_run) && !run.contains("so far"), "{run}");
+    assert!(nowhere.contains("  ·  none of the 2 journals here has it so far\n") && !nowhere.contains("from this command"), "{nowhere}");
+
+    // A session shows what it did there, and leads on to the commit.
+    good(machine.command(&two, "agy").env("ANTIGRAVITY_CONVERSATION_ID", "agy-1").args(["run", "itl", "run", "--", "true"]).output().unwrap());
+    for (dir, id, events) in [(&one, claude.clone(), &["ask-1", "no-1", "page"][..]), (&two, codex, &["ask-2", "yes-1"]), (&two, session(&two), &["-- '$(ask)'", "ask-4"])] {
+        let shown = machine.read(dir, &["show", &id]);
+        let ids: Vec<_> = shown.lines().filter_map(|line| line.split_once("  → itl work show ")).map(|(_, id)| id).collect();
+        assert_eq!(ids, events, "{shown}");
+        assert!(follow(&shown, "      commit ").contains("In the shared journal\n"));
+    }
+    let events = report()["shared"]["events"].clone();
+    assert_eq!((&events[0]["event"]["id"], &events[0]["session"], events.as_array().unwrap().len()), (&json!("ask-1"), &json!(claude), 4));
+
+    // An earlier moment of this checkout says nothing about the other journal.
+    let head = machine.read(&one, &["impact", "--head"]);
+    let at = |args: &[&str]| machine.read(&one, &[args, &["--at", head.trim()]].concat());
+    assert!(at(&["why", &made]).ends_with("\nThe shared journal is left out, because it has no state that goes with --at or --offline\n"));
+    assert!(!at(&["why", &made, "--json"]).contains("shared"));
+    // If it is damaged, all the rest stays.
+    machine.shell("find \"$1\" -type f | while read -r file; do echo damaged > \"$file\"; done", &[shared.join("journal").to_str().unwrap()]);
+    for (now, before) in [(why(&one, &made), &plain), (machine.read(&one, &["show", &claude]), &open)] {
+        let problem = now.lines().find(|line| line.starts_with("itl cannot read the shared journal (")).unwrap_or_else(|| panic!("{now}"));
+        assert_eq!(now.replace(&format!("{problem}\n"), ""), *before);
+    }
+    assert!(report()["shared"]["error"].as_str().unwrap().starts_with("cannot read the shared journal ("));
+}

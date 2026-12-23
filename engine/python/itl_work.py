@@ -62,6 +62,7 @@ def service(id, known="process"):
 
 
 PERSON, UNKNOWN = {"kind": "person", "known": "terminal"}, {"kind": "unknown"}
+AGENT = {"kind": "agent"}  # Only for `by`: the agent that runs this program. itl finds out which one that is
 
 
 def there(journal, id):
@@ -191,7 +192,8 @@ class Work:
     """The shared journal of the repository around `directory`.
 
     `by` says who asks, as in service("maintenance"), and `code` which version of the program does. Without `by`,
-    itl looks for the agent that it runs for and refuses to record anything if there is none.
+    itl looks for the agent that it runs for and refuses to record anything if there is none. With ITL_HOOKS=off
+    it does not look. Say AGENT there if the program runs for that agent.
 
     A request that may not have been recorded is sent up to `attempts` times with
     the same ID, which is always safe, and `wait` seconds longer apart each time.
@@ -287,7 +289,7 @@ class Work:
 
         `open` is what the consumer has not done. One state or a list of them can be given. Without `data` the answer
         leaves out what the events say. Any other name is a key, and so are `kind`, `item`, `input` for what is based on
-        an event, and `actor` for what an agent or a service did."""
+        an event with this ID, here or in another journal, and `actor` for what an agent or a service did."""
         if missing := [name for name, value in keys.items() if value is None]:
             raise Invalid(f"no value for {', '.join(missing)}")  # Neither the text "None" nor every event is meant.
         words = {"--consumer": consumer, "--state": state, "--command-state": command_state}

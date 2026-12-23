@@ -66,7 +66,23 @@ impl Input {
     }
 }
 
-fn stated<'de, D: Deserializer<'de>>(d: D) -> Result<Option<Actor>, D::Error> { Strict::deserialize(d).map(Some) }
+fn stated<'de, D: Deserializer<'de>>(d: D) -> Result<Option<Actor>, D::Error> {
+    // A struct also accepts a positional array and treats null like a missing
+    // optional field. Neither is permission to look up a session. Decode the
+    // original bytes with Strict first so duplicate fields still fail.
+    let raw = crate::Json::deserialize(d)?;
+    let actor = Strict::deserialize(&mut serde_json::Deserializer::from_str(raw.text())).map_err(|e| {
+        // Its position counts from the start of these bytes. Without one, the
+        // message gets the position in the whole request.
+        let text = e.to_string();
+        serde::de::Error::custom(text.rsplit_once(" at line ").map_or(&*text, |(what, _)| what))
+    })?;
+    if matches!(actor, Actor { kind: Who::Agent, client: None, id: None, known: None })
+        && raw.value() != serde_json::json!({"kind": "agent"}) {
+        return Err(serde::de::Error::custom(r#"to use the current agent, give only {"kind":"agent"} in "by""#));
+    }
+    Ok(Some(actor))
+}
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]

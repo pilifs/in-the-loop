@@ -13,32 +13,32 @@
     "claude-opus-5-6"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-23T09:39:20.021Z",
-  "duration_seconds": 3255113,
+  "ended": "2026-12-23T15:38:22.585Z",
+  "duration_seconds": 3276656,
   "stats": {
-    "turns": 4774,
-    "api_calls": 22373,
-    "tool_calls": 20220,
-    "tool_errors": 203,
-    "compactions": 61,
+    "turns": 4794,
+    "api_calls": 22500,
+    "tool_calls": 20401,
+    "tool_errors": 205,
+    "compactions": 62,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 54818,
-      "output_tokens": 10033641,
-      "cache_read_input_tokens": 6950911069,
-      "cache_creation_input_tokens": 39337627
+      "input_tokens": 55118,
+      "output_tokens": 10147258,
+      "cache_read_input_tokens": 6990666580,
+      "cache_creation_input_tokens": 39732922
     }
   },
   "tools": {
-    "Bash": 19457,
-    "SendMessage": 316,
+    "Bash": 19630,
+    "SendMessage": 319,
     "Edit": 117,
-    "ToolSearch": 67,
+    "ToolSearch": 69,
     "Read": 63,
     "AskUserQuestion": 58,
     "Write": 52,
-    "TaskStop": 49,
-    "ListAgents": 12,
+    "TaskStop": 50,
+    "ListAgents": 14,
     "Skill": 7,
     "WebFetch": 5,
     "PushNotification": 4,
@@ -991,24 +991,38 @@
     {
       "index": 61,
       "started": "2026-12-23T08:53:07.093Z",
-      "ended": "2026-12-23T09:39:20.021Z",
-      "turns": 5,
-      "api_calls": 51,
+      "ended": "2026-12-23T14:31:27.124Z",
+      "turns": 17,
+      "api_calls": 130,
       "usage": {
-        "input_tokens": 112,
-        "output_tokens": 47771,
-        "cache_read_input_tokens": 11183795,
-        "cache_creation_input_tokens": 290108
+        "input_tokens": 298,
+        "output_tokens": 118478,
+        "cache_read_input_tokens": 41467805,
+        "cache_creation_input_tokens": 451640
       },
-      "peak_context_tokens": 304160
+      "peak_context_tokens": 466053
+    },
+    {
+      "index": 62,
+      "started": "2026-12-23T14:31:33.460Z",
+      "ended": "2026-12-23T15:38:22.585Z",
+      "turns": 8,
+      "api_calls": 48,
+      "usage": {
+        "input_tokens": 114,
+        "output_tokens": 42910,
+        "cache_read_input_tokens": 9471501,
+        "cache_creation_input_tokens": 233763
+      },
+      "peak_context_tokens": 255707
     }
   ],
   "log": {
-    "sha256": "b489645c39de6a5d1cd6facf4f8d34ffe3e9f27c3cad865c57da05e7508041b5",
-    "bytes": 91206883,
-    "lines": 115908,
+    "sha256": "fe2338e6c80364ddaf3505c2eeb63f7e285850a19644a16b09580cb687336739",
+    "bytes": 92197012,
+    "lines": 117298,
     "gzip_bytes": null,
-    "cutId": "784f310156f9ddd13d42fec8517f99f0b2e24c316ba865add5cde3396be15fa9",
+    "cutId": "95b4131b3f41a42f232002544a9f54038a08e576bcd69ef828a8cb11085bc3ed",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
@@ -1037,7 +1051,7 @@
         "bytes": 202091,
         "lines": 39,
         "gzip_bytes": null,
-        "cutId": "96d7c4ddd48151be4d2bc596649e0d5b341c67108620f20e6818dcd61e8342b5",
+        "cutId": "5c2292b1b23357b79edfccd0320ca3ed6ec10f2c375eddaa4488116c43ccffee",
         "generation": 1,
         "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f/agent-a276a27cd4a863516"
       }
@@ -1066,7 +1080,7 @@
         "bytes": 11599,
         "lines": 15,
         "gzip_bytes": null,
-        "cutId": "f97f5ddbdcc079910d6824a9df8693e3b6fad4246badd3681fdb6560069bcb9e",
+        "cutId": "5afd9b1a90ed5bb67237b0fc16b8be9773684a08acbb7a022886d99ff06912e3",
         "generation": 1,
         "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f/agent-a5ef3d56a176ba7c9"
       }
@@ -57592,6 +57606,14 @@
       "summary": "Link the V briefs' pages and correct two statements on V09",
       "body": "The five parallel Boot briefs have landed, so the user's list in VF-065 now links their results pages.\n\nThe review of the Liquibase brief found two imprecise statements. V09.8 fills 29 replacements for 30 old keys, because two Actuator keys share one and got the same value there. And in the first plan V09.6 already named Spring Boot's metadata reader beside the JSON parser, so only V09.7 named the parser alone. Both were checked against the frozen plan and its first revision. No measurement or prediction changes.\n\nChecked with doc_links.py --changed, finding_numbers.py check and test_costs.py run --changed (3 of 3 passed).\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "b489645c39de6a5d1cd6facf4f8d34ffe3e9f27c3cad865c57da05e7508041b5"
+    },
+    {
+      "change_id": "kqrtlyurqzmnpvmmxwkpxwlwzlvyznos",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep two tests independent of the session and the built checker",
+      "body": "Two tests depended on where they ran. The one that tells a person at a terminal from an agent's shell cleared a fixed list of session marks. Phase 0 added CLAUDE_CODE_SESSION_ID to the marks, so inside a Claude Code session the test took the session itself for the case it was checking. It now starts from an empty environment and checks the new mark too.\n\nThe tests of a setup's staged JARs replace subprocess.run to stand in for a build. A jvmcontract built since the archive reader moved into it is called the same way and got the stand-in's empty answer. These tests now name a checker that does not exist, so Python reads the archives on every machine. The product code is unchanged.\n\nBoth pass with the build of 24 November and with today's. The first also passes in a clean environment, and fails if the new mark is taken out of the code. The 63 changed checks passed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "fe2338e6c80364ddaf3505c2eeb63f7e285850a19644a16b09580cb687336739"
     }
   ],
   "logs": {
@@ -81472,6 +81494,15 @@
       "lines": 115908,
       "gzip_bytes": null,
       "cutId": "784f310156f9ddd13d42fec8517f99f0b2e24c316ba865add5cde3396be15fa9",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "fe2338e6c80364ddaf3505c2eeb63f7e285850a19644a16b09580cb687336739": {
+      "url": null,
+      "bytes": 92197012,
+      "lines": 117298,
+      "gzip_bytes": null,
+      "cutId": "95b4131b3f41a42f232002544a9f54038a08e576bcd69ef828a8cb11085bc3ed",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }

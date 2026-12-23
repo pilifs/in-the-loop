@@ -4,7 +4,7 @@ use itl_engine::{journal::{self, Head, History, Journal, Local, LocalResume}, Ev
 use itl_standard::{project, Archive, Decision, Id, Index, Record, View};
 use serde::{Deserialize, Serialize};
 use std::{
-    env, ffi::CString, fs::{self, DirBuilder, File}, io::{self, BufReader, Read, Write},
+    collections::HashSet, env, ffi::CString, fs::{self, DirBuilder, File}, io::{self, BufReader, Read, Write},
     os::unix::{ffi::OsStrExt, fs::{DirBuilderExt, FileExt, MetadataExt, OpenOptionsExt}},
     path::{Component, Path, PathBuf}, time::{Duration, Instant},
 };
@@ -175,6 +175,64 @@ fn location(root: &Path, create: bool) -> Result<PathBuf> {
         folder(&dir)?;
     }
     Ok(dir)
+}
+
+/// Look for a quoted ID, leaving full verification to the caller. Even an unrelated or damaged journal
+/// can be large. Keep just enough of the previous block for an ID split across two reads.
+fn mentions_any(mut input: impl Read, ids: &HashSet<Vec<u8>>) -> io::Result<bool> {
+    const WIDTH: usize = 32;
+    let mut block = [0; 64 * 1024];
+    let mut kept = 0;
+    loop {
+        let n = match input.read(&mut block[kept..]) {
+            Ok(0) => return Ok(false),
+            Err(e) if e.kind() == io::ErrorKind::Interrupted => continue,
+            result => result?,
+        };
+        let end = kept + n;
+        if block[..end].split_inclusive(|b| *b == b'"').skip(1).any(|part|
+            part.len() == WIDTH + 1 && part[WIDTH] == b'"' && ids.contains(&part[..WIDTH])) {
+            return Ok(true);
+        }
+        kept = end.min(WIDTH + 1);
+        block.copy_within(end - kept..end, 0);
+    }
+}
+
+/// Search the journals of all checkouts for some IDs. Returns how many there were and those with a hit, which can
+/// also be a mere mention. No name of such a folder leads back to its checkout, and some checkouts are gone.
+pub fn mentions(root: &Path, ids: &[Id]) -> Result<(usize, Vec<PathBuf>)> {
+    let ids: HashSet<_> = ids.iter().map(|id| id.to_string().into_bytes()).collect();
+    let (mut searched, mut found) = (0, Vec::new());
+    for entry in fs::read_dir(state(&root.canonicalize()?)?.1)? {
+        let dir = entry?.path();
+        let named = dir.file_name().is_some_and(|name| name.len() == 64 && name.as_bytes().iter().all(u8::is_ascii_hexdigit));
+        let events = dir.join("events");
+        // One that cannot be read is another checkout's trouble.
+        if !named || !private(&dir, true).unwrap_or(false) || !private(&events, false).unwrap_or(false) { continue; }
+        let Ok(file) = File::options().read(true).custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK).open(events) else { continue };
+        let Ok(meta) = file.metadata() else { continue };
+        if check_private(&meta, false).is_err() { continue; }
+        let Ok(hit) = mentions_any(file.take(meta.len()), &ids) else { continue };
+        searched += 1;
+        if hit { found.push(dir); }
+    }
+    found.sort();
+    Ok((searched, found))
+}
+
+#[test]
+fn a_quoted_id_can_cross_a_read_boundary() {
+    let id = Id(123).to_string();
+    let ids = HashSet::from([id.clone().into_bytes()]);
+    // A chained reader ends its first read at the chosen split.
+    let text = format!(r#"before"{id}"after"#);
+    for i in 0..=text.len() {
+        let (left, right) = text.as_bytes().split_at(i);
+        assert!(mentions_any(left.chain(right), &ids).unwrap(), "split at {i}");
+    }
+    let wrong = format!(r#""0{id}" "{id}0" "{id}"#);
+    assert!(!mentions_any(wrong.as_bytes(), &ids).unwrap());
 }
 
 /// How long to wait for others that use the history. Someone waits for a view or for the hook of an agent.
