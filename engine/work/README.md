@@ -86,6 +86,7 @@ While three programs wrote without a break, such a decision never got through in
 A second event with the same ID has to have the same kind, version, item, inputs and data. Another time or actor does not make it a different event, and the first ones stay.
 
 Each request also says who asks. `itl` recognizes an agent by the client that runs the command, and a person by the terminal.
+An agent is named by its client and session ID even if its own recording is off, as with `ITL_HOOKS=off`. Factory runs set that too.
 Everyone else gives `--by service:NAME`, `person` or `unknown`. `itl work show EVENT` prints this under `recorded`, with the time.
 `call` there is the event that starts the agent's tool call or the `itl run` around the command. That event is in the journal of some checkout.
 It is missing if the client gives its commands no ID, as Claude Code does.
@@ -144,8 +145,9 @@ Run `update` once a change has landed. A version in the journal never changes. F
 - All changes of a request happen together, or none do.
 - After exit 7 or a timeout, repeat the request with the same ID. It takes effect once. The Python client repeats it by itself.
   The client also retries incomplete replies and replies for a different request. If the outcome remains unknown, send `Unrecorded.request` again with `work.send`.
-- A repeat returns the head, event numbers and generations of the first time. A caller who passes one on as `expect` is refused if anything came in between.
+- A repeat is never refused. It returns the head, event numbers and generations of the first time. A caller who passes one on as `expect` is refused if anything came in between.
   Three things are told as they are now instead: the work a claim still holds, a command's state and whether work is paused.
+  A claim or a renewal that holds nothing any more then has an empty list. So look at `work` or `events` before you go on.
 - A repeat needs the same ID and the same changes. Somebody else can send it, from a newer program and with another time or actor in its events.
 - A request that changed nothing leaves no entry, so a repeat is decided anew. A claim can then find work.
 - A refused request records nothing.
@@ -164,7 +166,8 @@ The journal is in `$XDG_STATE_HOME/itl/repositories/ID`, or the same path under 
 | `tip`, `rows/` | Tables and a log for fast lookups. Made again from the journal if they are damaged or missing |
 | `home` | The Git folder this journal belongs to. It lets a moved repository in and keeps a copied one out |
 
-Damage to `journal/` is never repaired. Restore a backup, which starts paused.
+Damage to `journal/` is never repaired, and `itl` stops instead of leaving out what it cannot read. Restore a backup, which starts paused.
+`itl work init` finds the journal again if the ID gets lost. With another state folder, as in a sandbox, `itl` says which one it looked in. Never start an empty journal there, since every checkout would then lose the real one.
 The ID is not secret. Events can be, so keep the journal and its backups private.
 
 ## Change it
@@ -203,6 +206,6 @@ For lookups by run, commit or command it checks the first 60 distinct values and
 - One machine and one user. The folder must support file locks, atomic renames and syncs.
 - Killed processes are tested. A power cut was only simulated. From the recorded writes and syncs of a new journal, of ordinary work, of a sealed segment, of rows that are made again and of a restore, a script built about 5,000 disks that a cut could leave.
   None of them had lost anything that `itl` had confirmed. That relies on the disk keeping what it has synced.
-  After a cut, the last write can stop early or end in zeros, on ext4 too. `itl` removes such a write, and its request can be sent again. Zeros with other data after them count as damage, and a backup has to be restored.
-- A request holds at most 8 MiB and 4,096 changes.
+  After a cut, the last write can be cut short or have zeros in place of what was not saved, on ext4 too. `itl` removes such a write, and its request can be sent again. Anything else that does not fit counts as damage, and a backup has to be restored.
+- A request holds at most 8 MiB and 4,096 changes, and makes at most 15 MiB to record.
 - Moving the canonical line and recording that move are still two steps.

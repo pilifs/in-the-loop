@@ -97,7 +97,7 @@ impl Shared {
         }
         let dir = site.journals.join(&label.id);
         if dir.symlink_metadata().is_ok() {
-            return Err(setup(format!("the journal is already at {}. A restore never replaces one", dir.display())));
+            return Err(setup(format!("the journal is already at {}. A restore never replaces one. `itl work init` finds it", dir.display())));
         }
         let audited = verify(backup)?;
         site.prepare()?;

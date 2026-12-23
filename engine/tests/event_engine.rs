@@ -456,7 +456,7 @@ fn rotation_keeps_one_writer_and_all_earlier_request_identities_across_generatio
 #[test]
 fn following_a_segment_keeps_finished_groups_and_cuts_an_unfinished_one() {
     use journal::segments;
-    use std::fs;
+    use std::{fs::{self, File}, os::unix::fs::FileExt};
 
     let path = recovery_path("following");
     let rule = StepProgress::new(1.0, 100.0, 2.0).unwrap();
@@ -479,12 +479,19 @@ fn following_a_segment_keeps_finished_groups_and_cuts_an_unfinished_one() {
         let size = |n: usize| whole.len() - (ends[2].1 - ends[n].1) as usize;
         // Cut at the boundaries, beside them, and inside the length and digest.
         let cuts = [size(0), size(0) + 1, size(0) + 9, size(1) - 1, size(1), size(1) + 3, size(1) + 80, size(2) - 64, size(2) - 1, size(2)];
-        // A file system can also keep the length and put zeros for the rest.
-        for (cut, length) in cuts.into_iter().flat_map(|cut| [(cut, cut), (cut, whole.len())]) {
-            fs::write(&events, [&whole[..cut], &vec![0; length - cut]].concat()).unwrap();
+        // A file system can also keep the length of that one write, with zeros for blocks it lost.
+        let zeros = |from: usize, to: usize, end: usize| [&whole[..from], &vec![0; to - from], &whole[to..end]].concat();
+        let end = |cut: usize| (0..=2).map(size).find(|&end| cut <= end).unwrap();
+        let mut left: Vec<_> = cuts.into_iter().flat_map(|cut| [(cut, whole[..cut].to_vec()), (cut, zeros(cut, end(cut), end(cut)))]).collect();
+        for n in [0, 1] {
+            left.extend([(0, 40), (2, 80), (9, 90)].map(|(from, to)| (size(n), zeros(size(n) + from, size(n) + to, size(n + 1)))));
+            left.push((size(n), zeros(size(n), size(n) + 40, size(n + 1) - 7)));
+        }
+        for (cut, bytes) in left {
+            fs::write(&events, &bytes).unwrap();
             let finished = (0..=2).rev().find(|&n| size(n) <= cut).unwrap();
             let (writer, later) = follow(&seen).unwrap();
-            assert_eq!((writer.head(), writer.committed_bytes()), (&ends[finished].0, ends[finished].1), "round {round}, cut {cut} of {length}");
+            assert_eq!((writer.head(), writer.committed_bytes()), (&ends[finished].0, ends[finished].1), "round {round}, cut {cut} of {}", bytes.len());
             assert!(later.iter().map(|g| (&g.head, g.end)).eq(ends[1..=finished].iter().map(|(h, n)| (h, *n))));
             assert_eq!(fs::read(&events).unwrap(), &whole[..size(finished)]);
         }
@@ -494,16 +501,31 @@ fn following_a_segment_keeps_finished_groups_and_cuts_an_unfinished_one() {
         let wrong = Identity { stream: "other", ..ID };
         assert!(segments::follow(&path, wrong, rule, &pin, &seen.0, seen.1).is_err());
         assert_eq!(fs::read(&events).unwrap(), torn);
-        let mut damaged = whole.clone();
-        damaged[size(1) + 90] ^= 1;
-        // Zeros that something follows are not the end of the last write.
-        let zeros = |from: usize, to: usize| [&whole[..from], &vec![0; to - from], &whole[to..]].concat();
-        let (gap, earlier) = (zeros(size(1) + 9, size(1) + 90), zeros(size(1) - 9, size(1)));
+        // No flipped bit makes a finished group look unfinished, least of all one in its length.
+        let file = File::options().write(true).open(&events).unwrap();
+        file.write_all_at(&whole, 0).unwrap();
+        let part = segments::part(&path, &pin).unwrap();
+        for at in size(0)..whole.len() {
+            for bit in 0..8 {
+                file.write_all_at(&[whole[at] ^ (1 << bit)], at as u64).unwrap();
+                let (mut found, mut from) = (part.group::<Input>(seen.1), seen.1);
+                while let Ok(Some(group)) = &found { from = group.end; found = part.group::<Input>(from); }
+                assert!(found.is_err(), "round {round}, bit {bit} of byte {at}, stopped at {from}");
+            }
+            file.write_all_at(&whole[at..=at], at as u64).unwrap();
+        }
+        // A group without its length, and zeros in more than one write. Each starts only once the one before it is saved.
+        let damaged = [(size(1), size(1) + 4), (size(1) - 9, size(1)), (size(0), size(1)), (size(0) + 9, whole.len()), (size(1) - 9, size(1) + 9)];
+        for bytes in &damaged.map(|(from, to)| zeros(from, to, whole.len())) {
+            fs::write(&events, bytes).unwrap();
+            assert!(follow(&seen).is_err());
+            assert_eq!(&fs::read(&events).unwrap(), bytes);
+        }
         let elsewhere = (seen.0.clone(), seen.1 + 1);
         let ahead = (ends[1].0.clone(), ends[2].1);
         // From here the last bytes look like a write that never completed.
         let inside = (ends[2].0.clone(), ends[2].1 - 2);
-        for (bytes, from) in [(&damaged, &seen), (&gap, &seen), (&earlier, &seen), (&whole, &elsewhere), (&whole, &ahead), (&whole, &inside)] {
+        for (bytes, from) in [(&whole, &elsewhere), (&whole, &ahead), (&whole, &inside)] {
             fs::write(&events, bytes).unwrap();
             assert!(follow(from).is_err());
             assert_eq!(&fs::read(&events).unwrap(), bytes);

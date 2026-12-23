@@ -7,7 +7,7 @@
 //! directory locks, atomic rename and directory sync. All writers cooperate.
 //! Neither file replacement by third parties nor remote fencing is supported.
 use super::{
-    frame_len, invalid, pending::Pending, read_frame, snapshot, Checked, Event, Frame, Head,
+    checksum, frame_len, invalid, pending::Pending, read_frame, snapshot, Checked, Event, Frame, Head,
     Identity, Journal, Recovered, Reopen, SingleFlight, SnapshotPin, Store, HASH_BYTES,
 };
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
@@ -293,6 +293,13 @@ where
     reopen(dir, id, rule, generation, &last.0, Tail::Follow(last.1)).map(|(writer, _)| (writer, later))
 }
 
+/// Whether a group begins here, as far as these bytes go. Its length comes
+/// first, and the last byte of that is too low to be in any text.
+fn begins(bytes: &[u8]) -> bool {
+    bytes.len() > 4 && bytes[3] <= 1 && bytes[4..].iter().zip(b"[\"").all(|(byte, start)| byte == start)
+        && bytes.iter().skip(6).take(HASH_BYTES).all(u8::is_ascii_hexdigit)
+}
+
 /// One committed group and its place in the logical journal.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Group<I> {
@@ -362,30 +369,42 @@ impl Part {
         Ok(hash == head.sha256.as_bytes())
     }
 
-    /// Whether nothing but zeros follows. After a power cut a file system can
-    /// have a file's new length but not its last bytes, and gives zeros for them.
-    fn blank(&self, at: u64) -> io::Result<bool> {
+    /// Whether everything from `at` on can be one write that never finished.
+    /// Anything else was complete once, so it is damage. After a power cut, a
+    /// file system can have a file's new length and give zeros for lost blocks.
+    fn unfinished(&self, at: u64, size: u64) -> io::Result<bool> {
         self.seek(at)?;
-        for byte in io::BufReader::new(&self.file).bytes() {
-            if byte? != 0 { return Ok(false); }
-        }
-        Ok(true)
+        let mut rest = Vec::new();
+        (&self.file).read_to_end(&mut rest)?;
+        let zeros = |bytes: &[u8]| bytes.iter().all(|byte| *byte == 0);
+        let Some((length, text)) = rest.split_at_checked(4) else { return Ok(true) };
+        if zeros(text) { return Ok(true); }
+        // The next write starts only once this one is saved.
+        if (1..rest.len()).any(|next| begins(&rest[next..])) { return Ok(false); }
+        let (payload, hash) = text.split_at(text.len().saturating_sub(HASH_BYTES));
+        if checksum(payload, hash).is_ok() { return Ok(false); }
+        let left = rest.len() as u64;
+        Ok(zeros(length) || left < size || (left == size && text.contains(&0)))
     }
 
-    /// The group that begins at `at`, or none if its last byte was never
-    /// written. A digest is text, so a zero in its place was not.
+    /// The group that begins at `at`, or none if it is the last write and never
+    /// finished.
     pub fn group<I: DeserializeOwned>(&self, at: u64) -> io::Result<Option<Group<I>>> {
         let left = self.file.metadata()?.len().saturating_sub(self.seek(at)?);
         let mut len = [0; 4];
         if left < len.len() as u64 { return Ok(None); }
         (&self.file).read_exact(&mut len)?;
         let size = (len.len() + frame_len(len)? + HASH_BYTES) as u64;
-        if left < size { return Ok(None); }
-        self.seek(at)?;
         let mut payload = Vec::new();
-        let sha256 = match read_frame(&mut &self.file, &mut payload) {
-            Err(e) if e.kind() == io::ErrorKind::InvalidData && self.blank(at + size - 1)? => return Ok(None),
-            read => read?.ok_or_else(|| invalid("missing group"))?,
+        self.seek(at)?;
+        let read = if left < size { None } else {
+            match read_frame(&mut &self.file, &mut payload) {
+                Err(e) if e.kind() == io::ErrorKind::InvalidData => None,
+                read => read?,
+            }
+        };
+        let Some(sha256) = read else {
+            return if self.unfinished(at, size)? { Ok(None) } else { Err(invalid("corrupt journal frame")) };
         };
         let line = payload.split(|b| *b == b'\n').next().unwrap();
         let (parent, first, events): (String, u64, Vec<Event<I>>) = serde_json::from_slice(line)?;

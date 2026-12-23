@@ -228,6 +228,29 @@ def run(program, base):
     assert itl(base / "copy/two", "init", "--separate")[0] == 0
     assert copy.status()["events"] == 0 and one.status()["head"] == head
 
+    # Nobody is led away from the journal there is. Its ID can get lost, and somebody can look in another state folder.
+    pointer = main / "one/.git/itl/repository"
+    named = pointer.read_text()
+    assert "a journal of its own" in itl(main / "one", "init", "--separate")[2]
+    with patch.dict(os.environ, XDG_STATE_HOME=str(base / "elsewhere")):
+        why = str(raises(Unavailable, one.status, "Another state folder may have it"))
+        assert "--separate" not in why and itl(main / "one", "init", "--separate")[2] == itl(main / "one", "init")[2]
+    # A repository that was moved, or that took the place of another, has to say so.
+    def asks():
+        pointer.unlink()
+        raises(Unavailable, one.status, "finds or creates it")
+        assert "--take-over" in itl(main / "one", "init")[2]
+        assert '"new":false' in itl(main / "one", "init", "--take-over")[1]
+        assert pointer.read_text() == named and one.status()["head"] == head
+    asks()
+    (main / "one/.git").rename(base / "aside")
+    shutil.copytree(base / "aside", main / "one/.git")
+    asks()
+    # Otherwise it is found.
+    pointer.unlink()
+    assert "a journal of its own" in itl(main / "one", "init", "--separate")[2]
+    assert '"new":false' in itl(main / "two", "init")[1] and pointer.read_text() == named and one.status()["head"] == head
+
     # A restored backup starts paused, and work claimed before cannot finish in it.
     (base / "backups").mkdir(mode=0o700)
     one.apply(claim("c", 3600), id="k3")
@@ -240,6 +263,10 @@ def run(program, base):
     raises(Unavailable, one.status, "restore")
     code, text, message = itl(main / "one", "restore", backup, "--by", "person")
     assert code == 0, message
+    # A restore can stop right before it writes the ID.
+    pointer.unlink()
+    assert "`itl work init` finds it" in itl(main / "one", "restore", backup, "--by", "person")[2]
+    assert '"new":false' in itl(main / "one", "init")[1]
     assert one.status()["paused"] and one.show("e")["consumers"][0]["state"] == "leased"
     raises(Refused, lambda: one.apply(claim("c", 1)), "paused")
     one.apply(ACTIVATE)

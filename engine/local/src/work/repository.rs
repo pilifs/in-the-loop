@@ -62,11 +62,19 @@ impl Home {
         Ok(File::open(dir)?.sync_all()?)
     }
 
+    fn read(dir: &Path) -> Result<Self> {
+        text(&dir.join("home"))?.and_then(|text| serde_json::from_str(&text).ok())
+            .ok_or_else(|| setup(format!("cannot read whose journal {} is", dir.display())))
+    }
+
+    /// Whether both have the same path, and whether both are the same folder.
+    fn matches(&self, other: &Self) -> (bool, bool) {
+        (self.path == other.path, (self.device, self.inode) == (other.device, other.inode))
+    }
+
     fn check(git: &Path, dir: &Path) -> Result<()> {
-        let kept: Self = text(&dir.join("home"))?.and_then(|text| serde_json::from_str(&text).ok())
-            .ok_or_else(|| setup(format!("cannot read whose journal {} is", dir.display())))?;
-        let own = Self::of(git)?;
-        if own.path == kept.path || (own.device, own.inode) == (kept.device, kept.inode) { return Ok(()); }
+        let kept = Self::read(dir)?;
+        if Self::of(git)?.matches(&kept) != (false, false) { return Ok(()); }
         Err(setup(format!(
             "this journal belongs to {}. If this repository replaces it, run `itl work init --take-over`. \
              If this is a separate copy, run `itl work init --separate`", kept.path,
@@ -77,11 +85,11 @@ impl Home {
 /// How to start, when a repository may already have a journal.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Start {
-    /// Keep the one there is.
+    /// Find the one there is, or start one if there is none.
     Fresh,
-    /// Move the journal of the repository this one was copied from.
+    /// Move the journal of the repository that this one replaces.
     TakeOver,
-    /// Leave that journal alone and start an empty one.
+    /// Leave the journal of another repository alone and start an empty one.
     Separate,
 }
 
@@ -112,15 +120,39 @@ impl Site {
     }
 
     fn open(&self, id: &str) -> Result<Shared> {
-        let dir = self.journals.join(id);
-        if !private(&dir, true)? {
-            return Err(setup(format!(
-                "this repository's journal is missing at {}. Restore a backup with `itl work restore`, \
-                 or start an empty one with `itl work init --separate`", dir.display(),
-            )));
-        }
+        let dir = self.here(id)?;
         Home::check(&self.git, &dir)?;
         Shared::open(dir)
+    }
+
+    /// The folder of the journal with this ID. If it is missing, somebody who
+    /// uses another state folder may still have it. So never suggest an empty
+    /// one, which would take everybody else away from it.
+    fn here(&self, id: &str) -> Result<PathBuf> {
+        let dir = self.journals.join(id);
+        if private(&dir, true)? { return Ok(dir); }
+        Err(setup(format!(
+            "this repository's journal {id} is not in {}. Another state folder may have it, as XDG_STATE_HOME decides. \
+             If it is lost, restore a backup with `itl work restore`. Without a backup, a person can remove {} and run `itl work init`",
+            self.journals.display(), self.pointer().display(),
+        )))
+    }
+
+    /// The journals here of a Git folder that was at this path or has the same
+    /// inode, and whether it has both. File systems reuse inodes, and another
+    /// clone can take the place of the first, so only both say that it is this one.
+    fn named(&self) -> Result<Vec<(String, Home, bool)>> {
+        let own = Home::of(&self.git)?;
+        let mut found = Vec::new();
+        for file in match fs::read_dir(&self.journals) { Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(found), files => files? } {
+            let id = file?.file_name().to_string_lossy().into_owned();
+            // One that cannot be read is another repository's trouble, or gone already.
+            let home = if valid_id(&id) { Home::read(&self.journals.join(&id)).ok() } else { None };
+            let Some(home) = home else { continue };
+            let how = own.matches(&home);
+            if how != (false, false) { found.push((id, home, how == (true, true))); }
+        }
+        Ok(found)
     }
 
     /// Create what is missing above the journals. A power cut must not take
@@ -163,26 +195,51 @@ impl Shared {
     /// here and not again, so find it anew for each piece of work.
     pub fn find(start: &Path) -> Result<Self> {
         let site = Site::new(start)?;
-        let id = site.id()?.ok_or_else(|| setup("this repository has no shared journal. Create one with `itl work init`"))?;
+        let id = site.id()?.ok_or_else(|| setup("this repository names no shared journal. `itl work init` finds or creates it"))?;
         site.open(&id)
     }
 
     /// Find it or set it up. Returns whether it is new.
     pub fn init(start: &Path, how: Start) -> Result<(Self, bool)> {
         let site = Site::new(start)?;
+        let take = |id: &str| -> Result<(Self, bool)> {
+            let dir = site.here(id)?;
+            // Wait for whoever writes to it. A writer also clears away
+            // unfinished files, such as the one this is about to make.
+            let shared = Shared::open(dir.clone())?;
+            let _lock = shared.lock(true)?;
+            Home::of(&site.git)?.save(&dir)?;
+            Ok((site.open(id)?, false))
+        };
+        let own = |dir: &Path| Err(setup(format!("this repository already has a journal of its own at {}", dir.display())));
         match (site.id()?, how) {
             (Some(id), Start::Fresh) => return Ok((site.open(&id)?, false)),
-            (Some(id), Start::TakeOver) => {
-                let dir = site.journals.join(&id);
-                // Wait for whoever writes to it. A writer also clears away
-                // unfinished files, such as the one this is about to make.
-                let shared = Shared::open(dir.clone())?;
-                let _lock = shared.lock(true)?;
-                Home::of(&site.git)?.save(&dir)?;
-                return Ok((site.open(&id)?, false));
+            (Some(id), Start::TakeOver) => return take(&id),
+            (Some(id), Start::Separate) => {
+                let dir = site.here(&id)?;
+                if Home::check(&site.git, &dir).is_ok() { return own(&dir); }
             }
-            (None, Start::TakeOver) => return Err(setup("this repository names no journal to take over")),
-            (_, Start::Separate) | (None, Start::Fresh) => {}
+            // The ID can get lost, or a restore can stop just before it writes it.
+            (None, how) => {
+                let named = site.named()?;
+                let same: Vec<_> = named.iter().filter(|(.., same)| *same).map(|(id, ..)| id).collect();
+                match (how, same.as_slice(), named.as_slice()) {
+                    (Start::Separate, [id, ..], _) => return own(&site.journals.join(id)),
+                    (_, [id], _) => { site.point(id, false)?; return Ok((Self::find(start)?, false)); }
+                    (Start::TakeOver, [], [(id, ..)]) => { site.point(id, false)?; return take(id); }
+                    (Start::TakeOver, [], []) => return Err(setup("there is no journal here that this repository could take over")),
+                    (Start::Separate, ..) | (Start::Fresh, [], []) => {}
+                    (Start::Fresh, [], [(id, home, _)]) => return Err(setup(format!(
+                        "the repository of {} has a journal, {}. If it was moved here or this one replaces it, run `itl work init --take-over`. \
+                         If not, run `itl work init --separate`", home.path, site.journals.join(id).display(),
+                    ))),
+                    _ => return Err(setup(format!(
+                        "several journals can belong to this repository, {}. Write the ID of the right one, the name of its folder, to {}",
+                        named.iter().map(|(id, ..)| site.journals.join(id).display().to_string()).collect::<Vec<_>>().join(" and "),
+                        site.pointer().display(),
+                    ))),
+                }
+            }
         }
         site.prepare()?;
         let id = fresh()?.to_string();
@@ -191,8 +248,8 @@ impl Shared {
         Home::of(&site.git)?.save(&dir)?;
         // The pointer comes last, so it never names an unfinished journal.
         if site.point(&id, how == Start::Separate)? { return Ok((shared, true)); }
-        // Another process was first. Nobody has seen this one.
-        fs::remove_dir_all(&dir)?;
+        // Another process was first, with one of its own or with this one.
+        if site.id()?.as_ref() != Some(&id) { fs::remove_dir_all(&dir)?; }
         Ok((Self::find(start)?, false))
     }
 }

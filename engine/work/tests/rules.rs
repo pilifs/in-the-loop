@@ -19,7 +19,10 @@ impl Journal {
     }
 
     /// Send one request, and report its first reply.
-    fn send(&mut self, id: &str, now: u64, changes: Value) -> Answer {
+    fn send(&mut self, id: &str, now: u64, changes: Value) -> Answer { self.all(id, now, changes).map(|replies| replies[0].clone()) }
+
+    /// Send one request, and report every reply.
+    fn all(&mut self, id: &str, now: u64, changes: Value) -> Answer {
         let request = serde_json::from_value(json!({"id": id, "by": SOMEBODY(), "changes": changes})).unwrap();
         let decision = self.0.decide(&request, "head", now).map_err(|Failed { fault, .. }| fault)?;
         if let Some(entry) = decision.entry {
@@ -27,7 +30,7 @@ impl Journal {
             self.0.keep(self.1, Rc::new(entry));
             self.1 += 1;
         }
-        Ok(serde_json::to_value(&decision.replies[0]).unwrap())
+        Ok(serde_json::to_value(&decision.replies).unwrap())
     }
 
     fn state(&self) -> State { self.0.show("e").unwrap().unwrap().consumers[0].state }
@@ -72,8 +75,8 @@ fn a_repeated_request_acts_once() {
     assert_eq!(again, first);
     assert_eq!(j.1, 3);
     assert!(matches!(j.send("r2", 5000, claim(11)), Err(Fault::Conflict(_))));
-    // Once the time has run out, the old claim says nothing about who holds it now.
-    refused!(j.send("r2", 11_000, claim(10)), LeaseLost);
+    // Once the time has run out, the old claim holds nothing. It was still recorded.
+    assert_eq!(j.send("r2", 11_000, claim(10)).unwrap(), json!({"changed": true, "claim": "r2", "until": 0, "work": []}));
     again = j.send("r3", 11_000, claim(10)).unwrap();
     assert_eq!(again["work"][0]["try"], 2);
     refused!(j.send("r4", 11_000, settle("r2", "done")), LeaseLost);
@@ -81,6 +84,32 @@ fn a_repeated_request_acts_once() {
     // The same words under another ID change nothing. Different words are refused.
     assert_eq!(j.send("r6", 11_000, settle("r3", "done")).unwrap(), json!({"changed": false}));
     refused!(j.send("r7", 11_000, settle("r3", "retry")), LeaseLost);
+}
+
+#[test]
+fn a_repeat_is_never_refused_even_if_nothing_is_left_of_its_work() {
+    let mut j = Journal::new();
+    j.send("r1", 0, json!([record("e", json!({})), record("late", json!({}))])).unwrap();
+    j.send("k", 0, claim(600)).unwrap();
+    let renew = json!({"renew": {"consumer": "c", "claim": "k", "seconds": 600}});
+    let why = record("why", json!({"consumers": [], "inputs": ["e"]}));
+    let note = json!({"settle": {"consumer": "c", "event": "e", "claim": "k", "outcome": "blocked", "note": "why"}});
+    // A worker that keeps its claim, says why it failed and settles, all at once.
+    let steps = json!([renew, why, note]);
+    let first = j.all("steps", 1, steps.clone()).unwrap();
+    assert_eq!(first[0]["events"], json!(["e"]));
+    let again = j.all("steps", 2, steps).unwrap();
+    assert_eq!(again, json!([{"changed": true, "events": [], "until": 0}, first[1], first[2]]));
+    // Or claims and finishes in one step, or loses a claim that came with an event.
+    let take = json!({"claim": {"consumer": "c", "seconds": 5, "event": "late"}});
+    let both = json!([take, {"settle": {"consumer": "c", "event": "late", "claim": "once", "outcome": "retry"}}]);
+    let first = j.all("once", 3, both.clone()).unwrap();
+    assert_eq!(j.all("once", 4, both).unwrap(), json!([{"changed": true, "claim": "once", "until": 0, "work": []}, first[1]]));
+    let with = json!([record("new", json!({"consumers": []})), take]);
+    let first = j.all("with", 5, with.clone()).unwrap();
+    assert_eq!(j.all("with", 9000, with).unwrap(), json!([first[0], {"changed": true, "claim": "with", "until": 0, "work": []}]));
+    // A new request about a claim that holds nothing is refused, since it has nothing to record.
+    refused!(j.send("other", 9000, json!([renew])), LeaseLost);
 }
 
 #[test]
@@ -111,7 +140,7 @@ fn grouped_claims_use_the_first_due_event_and_renew_each_match_once() {
         let settle = json!([{"settle": {"consumer": "c", "event": "first", "claim": "r2", "outcome": "done"}}]);
         j.send("r5", 6000, settle).unwrap();
         assert_eq!(j.send("r3", 6000, some.clone()).unwrap()["events"], json!(["last"]));
-        refused!(j.send("r3", 15_000, some), LeaseLost);
+        assert_eq!(j.send("r3", 15_000, some).unwrap(), json!({"changed": true, "events": [], "until": 0}));
     }
 }
 
@@ -121,7 +150,7 @@ fn a_clock_set_back_neither_extends_nor_revives_a_claim() {
     j.send("r1", 1000, json!([record("e", json!({}))])).unwrap();
     j.send("r2", 1000, claim(10)).unwrap();
     j.send("r3", 12_000, json!([record("other", json!({"consumers": []}))])).unwrap();
-    refused!(j.send("r2", 2000, claim(10)), LeaseLost);
+    assert_eq!(j.send("r2", 2000, claim(10)).unwrap()["work"], json!([]));
     refused!(j.send("r4", 2000, settle("r2", "done")), LeaseLost);
     assert_eq!(j.send("r5", 2000, claim(10)).unwrap()["until"], 22_000);
     // One wrong time in the far future does not stop later claims from running out.

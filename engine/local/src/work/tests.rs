@@ -151,18 +151,20 @@ fn unfinished_writes_are_redone_and_lost_entries_are_noticed() {
     // A repeat names the head it left behind, never one its caller has not read.
     assert_eq!(shared.apply(&script[4], 0).unwrap().head, applied.head);
     let (events, log) = (active(&shared), named(&shared.path().join("rows"), ".log").remove(0));
-    let fill = |bytes: &[u8], cut: usize, length: usize| [&bytes[..cut], &vec![0; length - cut]].concat();
-    let restore = |cut: usize, rows: usize, zeros: bool| {
-        let (length, lines) = if zeros { (after.0.len(), after.1.len()) } else { (cut, rows) };
-        fs::write(&events, fill(&after.0, cut, length)).unwrap();
-        fs::write(&log, fill(&after.1, rows, lines)).unwrap();
+    let restore = |cut: usize, rows: usize, zeros: usize| {
+        for (file, whole, start, cut) in [(&events, &after.0, before.0.len(), cut), (&log, &after.1, before.1.len(), rows)] {
+            let zero = |from: usize, to: usize| [&whole[..from], &vec![0; to - from], &whole[to..]].concat();
+            let lost = whole.len() - cut;
+            fs::write(file, match zeros { 0 => whole[..cut].to_vec(), 2 if lost > 0 => zero(start, start + lost.max(5)), _ => zero(cut, whole.len()) }).unwrap();
+        }
     };
     // Cut the journal anywhere in the new entry, or the log anywhere in its new
-    // line. After a power cut, zeros can take the place of what is missing.
+    // line. After a power cut, zeros can take the place of what is missing, at
+    // the end or at the start.
     let (e, l) = (before.0.len()..after.0.len(), before.1.len()..after.1.len());
     let cuts = e.clone().step_by(e.len() / 9).chain([e.end - 1]).map(|cut| (cut, l.start, false))
         .chain(l.clone().step_by(l.len() / 9).chain([l.end - 1]).map(|cut| (e.end, cut, true)));
-    for ((cut, rows, repeated), zeros) in cuts.flat_map(|cut| [(cut, false), (cut, true)]) {
+    for ((cut, rows, repeated), zeros) in cuts.flat_map(|cut| [0, 1, 2].map(|zeros| (cut, zeros))) {
         restore(cut, rows, zeros);
         let again = shared.apply(&script[4], 0).unwrap();
         assert_eq!((again.repeated, &again.head, replies(&again)), (repeated, &applied.head, replies(&applied)), "{cut} {rows} {zeros}");
@@ -172,7 +174,7 @@ fn unfinished_writes_are_redone_and_lost_entries_are_noticed() {
         shared.audit().unwrap();
     }
     // A missing first or second line invalidates all the later rows.
-    restore(e.end, l.end, false);
+    restore(e.end, l.end, 0);
     let lines: Vec<_> = after.1.split_inclusive(|b| *b == b'\n').collect();
     for missing in [0, 1] {
         fs::write(&log, [&lines[..missing], &lines[missing + 1..]].concat().concat()).unwrap();
@@ -180,7 +182,7 @@ fn unfinished_writes_are_redone_and_lost_entries_are_noticed() {
         assert_eq!(shared.audit().unwrap().head, applied.head);
     }
     // The log shows that the entry was there, so its loss is damage.
-    for zeros in [true, false] {
+    for zeros in [1, 0] {
         restore(before.0.len(), after.1.len(), zeros);
         let lost = shared.apply(&script[5], 0).unwrap_err();
         assert!(matches!(lost.fault, Fault::Storage(Trouble::Journal(_))), "{lost:?}");
@@ -191,6 +193,41 @@ fn unfinished_writes_are_redone_and_lost_entries_are_noticed() {
     let lost = shared.apply(&script[5], 0).unwrap_err();
     assert!(matches!(lost.fault, Fault::Storage(Trouble::Journal(_))), "{lost:?}");
     assert_eq!(fs::read(&log).unwrap(), after.1);
+}
+
+/// One flipped bit in an entry's length can make everything after it look
+/// like one unfinished write. It must not vanish, least of all quietly.
+#[test]
+fn a_damaged_length_drops_nothing() {
+    let temp = Temp::new();
+    let shared = temp.journal().limited(Limits { entries: 99, bytes: 1 << 20 });
+    let script = script();
+    for request in &script[..6] { shared.apply(request, 0).unwrap(); }
+    let (good, events, rows) = (shared.audit().unwrap(), active(&shared), shared.path().join("rows"));
+    let whole = fs::read(&events).unwrap();
+    let places = shared.read(|_, view| {
+        let (mut places, mut at) = (vec![], view.tip.active().0);
+        while at < view.end { places.push(whole.len() - (view.end - at) as usize); at = view.group(at)?.end; }
+        Ok(places)
+    }).unwrap().0;
+    assert_eq!(places.len(), 6);
+    for (place, (byte, bit)) in places.iter().flat_map(|place| [(2, 1), (1, 64), (0, 1)].map(|flip| (place, flip))) {
+        let mut damaged = whole.clone();
+        damaged[place + byte] ^= bit;
+        for without_rows in [false, true] {
+            fs::write(&events, &damaged).unwrap();
+            if without_rows { fs::remove_dir_all(&rows).unwrap(); }
+            let journal = |trouble: &Trouble| matches!(trouble, Trouble::Journal(_));
+            assert!(shared.audit().is_err_and(|trouble| journal(&trouble) || without_rows));
+            let read = shared.read(|draft, _| { for id in ["e1", "x", "e2"] { draft.show(id)?.unwrap(); } Ok(()) }).unwrap_err();
+            let write = shared.apply(&script[6], 0).unwrap_err();
+            for error in [read, write] { assert!(matches!(&error.fault, Fault::Storage(trouble) if journal(trouble)), "{place} {byte}: {error:?}"); }
+            assert_eq!(fs::read(&events).unwrap(), damaged);
+            fs::write(&events, &whole).unwrap();
+            shared.read(|draft, _| draft.consumers()).unwrap();
+            assert_eq!(shared.audit().unwrap(), good, "{place} {byte}");
+        }
+    }
 }
 
 #[test]

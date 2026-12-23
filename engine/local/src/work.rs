@@ -264,6 +264,8 @@ impl View {
             view.late.push(line.clone());
             view.absorb(line);
         }
+        // Nor can it end before what the log knows of.
+        if view.end < end { return Err(Trouble::Journal("entries that were recorded are missing".into())); }
         Ok(view)
     }
 
@@ -432,6 +434,9 @@ pub struct Applied {
 /// What an audit went through.
 #[derive(Debug, PartialEq, Serialize)]
 pub struct Audited { pub head: String, pub entries: u64, pub segments: usize, pub rows: u64 }
+
+/// What one entry can hold. A frame of the engine is a little larger.
+const LARGEST: usize = 15 << 20;
 
 /// How much the active segment may hold. Every request reads all of it.
 #[derive(Clone, Copy, Debug)]
@@ -690,9 +695,11 @@ impl Session<'_> {
             };
             return Ok(Applied { replies, repeated: decision.repeated.is_some(), head, warning: None });
         };
+        let text = Json::of(&entry);
+        if text.text().len() > LARGEST { return Err(Fault::Invalid("this makes more than 15 MiB to record. Use several requests".into()).into()); }
         let rows = self.view.derive(&entry)?;
         reached("decided").map_err(Fault::Storage)?;
-        self.commit(&entry, rows).map_err(Fault::Storage)?;
+        self.commit(text, rows).map_err(Fault::Storage)?;
         reached("committed").map_err(Fault::Storage)?;
         // The request is done. Nothing below can undo it or change the answer.
         let head = self.view.head().to_owned();
@@ -701,7 +708,7 @@ impl Session<'_> {
         Ok(Applied { replies, repeated: false, head, warning })
     }
 
-    fn commit(&mut self, entry: &Entry, rows: Vec<Pair>) -> Result<()> {
+    fn commit(&mut self, entry: Json, rows: Vec<Pair>) -> Result<()> {
         let view = &mut self.view;
         let writer = match self.writer.take() {
             Some(writer) => writer,
@@ -712,7 +719,7 @@ impl Session<'_> {
                 writer
             }
         };
-        let (writer, _) = writer.commit(view.head.next, &[Event { run: 0, input: Json::of(entry) }])?;
+        let (writer, _) = writer.commit(view.head.next, &[Event { run: 0, input: entry }])?;
         let line = Line { from: view.end, end: writer.committed_bytes(), head: writer.head().clone(), rows };
         self.writer = Some(writer);
         view.late.push(line.clone());

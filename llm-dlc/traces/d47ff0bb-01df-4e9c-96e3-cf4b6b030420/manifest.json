@@ -12,25 +12,25 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-23T10:17:54.434Z",
-  "duration_seconds": 8529,
+  "ended": "2026-12-23T11:21:18.156Z",
+  "duration_seconds": 12333,
   "stats": {
-    "turns": 6,
-    "api_calls": 264,
-    "tool_calls": 395,
-    "tool_errors": 5,
+    "turns": 7,
+    "api_calls": 305,
+    "tool_calls": 451,
+    "tool_errors": 6,
     "compactions": 3,
     "peak_context_tokens": 565992,
     "usage": {
-      "input_tokens": 550,
-      "output_tokens": 685134,
-      "cache_read_input_tokens": 94840850,
-      "cache_creation_input_tokens": 1813237
+      "input_tokens": 636,
+      "output_tokens": 784315,
+      "cache_read_input_tokens": 108597989,
+      "cache_creation_input_tokens": 2050689
     }
   },
   "tools": {
-    "Bash": 370,
-    "SendMessage": 7,
+    "Bash": 425,
+    "SendMessage": 8,
     "Agent": 4,
     "AskUserQuestion": 4,
     "ToolSearch": 4,
@@ -89,24 +89,24 @@
     {
       "index": 3,
       "started": "2026-12-23T10:08:40.486Z",
-      "ended": "2026-12-23T10:17:54.434Z",
-      "turns": 0,
-      "api_calls": 17,
+      "ended": "2026-12-23T11:21:18.156Z",
+      "turns": 1,
+      "api_calls": 58,
       "usage": {
-        "input_tokens": 34,
-        "output_tokens": 45258,
-        "cache_read_input_tokens": 2672272,
-        "cache_creation_input_tokens": 191854
+        "input_tokens": 120,
+        "output_tokens": 144439,
+        "cache_read_input_tokens": 16429411,
+        "cache_creation_input_tokens": 429306
       },
-      "peak_context_tokens": 213405
+      "peak_context_tokens": 450857
     }
   ],
   "log": {
-    "sha256": "d49759e3e14524473604e056445d25dfe4462690895cfc139eda426c4dd1adc5",
-    "bytes": 3981705,
-    "lines": 2795,
+    "sha256": "6b3826d9248e7f4bafef2f3c06f12d1d42a2b2afd51f29bbe08ecae9972a5078",
+    "bytes": 4585913,
+    "lines": 3174,
     "gzip_bytes": null,
-    "cutId": "f7054e1f802fff97c503638308de177f2598304e64f7d05c3f936eba75b705f1",
+    "cutId": "5cd364b6467c2f246cbbc0cae54123aaa9f00f9935baa8827b6fc845090e8e0a",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -205,24 +205,24 @@
       ],
       "stats": {
         "turns": 0,
-        "api_calls": 63,
-        "tool_calls": 95,
-        "tool_errors": 0,
-        "compactions": 0,
-        "peak_context_tokens": 430942,
+        "api_calls": 131,
+        "tool_calls": 188,
+        "tool_errors": 5,
+        "compactions": 1,
+        "peak_context_tokens": 565946,
         "usage": {
-          "input_tokens": 126,
-          "output_tokens": 123276,
-          "cache_read_input_tokens": 20380503,
-          "cache_creation_input_tokens": 678521
+          "input_tokens": 264,
+          "output_tokens": 308251,
+          "cache_read_input_tokens": 43335242,
+          "cache_creation_input_tokens": 1068601
         }
       },
       "log": {
-        "sha256": "ae9a7855d594e940733e2791c3ca371c5368330318090b6d431c9b7ddcf8ca53",
-        "bytes": 1025675,
-        "lines": 509,
+        "sha256": "f9c841ac6c6061abcf6d36db1b15ba21f0bfcacce2ab1fc827cfa4bf127596dd",
+        "bytes": 1808768,
+        "lines": 1038,
         "gzip_bytes": null,
-        "cutId": "5d2f0ea1ad9a7298f823127af7e4b0d9f6ca4408e4363ea86e0065c0db850dd7",
+        "cutId": "05d3e722a9c597e0c52abc00c5cf4caaffe7df0f26e7bf61bf01a8525a6ce225",
         "generation": 1,
         "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-ad1393a67d2d5eaa9"
       }
@@ -276,6 +276,14 @@
       "summary": "Open a shared journal after a power cut left zeros in it",
       "body": "The previous commit, d8806f1d512e, said that ext4 leaves zeros in place of an unfinished write only with `data=writeback`. That is wrong. The source of Linux 7.0 shows two ways in the default mode. A write that ends in a block the file already has changes the size on disk at once (`ext4_da_do_write_end`). For new blocks the size changes when their write is submitted, not when it is done (`mpage_map_and_submit_extent`). A power cut can then leave the right length with zeros at the end.\n\nThe shared journal took such an end for damage and stayed closed until a backup was restored. Now a last group whose digest ends in a zero, with nothing but zeros after it, counts as never written. A digest is text, so a finished group cannot look like that. The next writer removes it, as it already did with a write that was cut short. Zeros with other data after them are still damage.\n\nThe change is in the engine's `Part::group`, which only the shared journal uses. Its tests fail without the fix, and also if zeros count when something follows them. The five simulated power cuts ran again on 5,091 disks. Nothing confirmed was missing on any. The only disks refused are 50 with zeros before other data, which would need a disk to save a later write before an earlier one. All 537 changed checks passed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "d49759e3e14524473604e056445d25dfe4462690895cfc139eda426c4dd1adc5"
+    },
+    {
+      "change_id": "wsprtzolpyokqtvzzkqupulvoopukxyv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Never lose or deny what the shared journal confirmed",
+      "body": "An independent review found that one flipped bit could make confirmed events vanish. If the length of an entry became too large, `itl work` took that entry and everything after it for one unfinished write. The next question dropped all of it, and the audit was content afterwards. This was so from the start. The engine now tells an unfinished last write from damage exactly: no other group begins after it, it is not a whole group with a wrong length, and it is not longer than its length says. A test flips every bit of two finished groups, one at a time, and each is refused. Zeros before the text of the last write now also count as unfinished, which a power cut could leave.\n\nA repeat is never refused any more. A worker that renewed its claim, said why it failed and settled its work in one request got `leaseLost` when it repeated that request after a lost reply, although all of it was recorded. The claim or renewal now answers with an empty list.\n\nThe message for a missing journal advised `itl work init --separate`. In a sandbox with another state folder that would have taken every checkout away from the real journal. It now names the folder it looked in, and `--separate` works only for the copy of another repository. `init` finds a journal that belongs to this repository if its ID got lost or a restore stopped right before writing it. If only the path or the inode matches, it asks.\n\nA request that makes more than 15 MiB to record is refused as too large and no longer called a damaged journal. The guide says that `itl work` also names an agent whose own recording is off.\n\nAll 546 changed checks passed. The reviewer's trials for these findings behave as intended. In five simulated power cuts with 4,395 disks nothing confirmed was lost, and only one was refused.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "6b3826d9248e7f4bafef2f3c06f12d1d42a2b2afd51f29bbe08ecae9972a5078"
     }
   ],
   "logs": {
@@ -384,6 +392,24 @@
       "lines": 509,
       "gzip_bytes": null,
       "cutId": "5d2f0ea1ad9a7298f823127af7e4b0d9f6ca4408e4363ea86e0065c0db850dd7",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-ad1393a67d2d5eaa9",
+      "generation": 1
+    },
+    "6b3826d9248e7f4bafef2f3c06f12d1d42a2b2afd51f29bbe08ecae9972a5078": {
+      "url": null,
+      "bytes": 4585913,
+      "lines": 3174,
+      "gzip_bytes": null,
+      "cutId": "5cd364b6467c2f246cbbc0cae54123aaa9f00f9935baa8827b6fc845090e8e0a",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "f9c841ac6c6061abcf6d36db1b15ba21f0bfcacce2ab1fc827cfa4bf127596dd": {
+      "url": null,
+      "bytes": 1808768,
+      "lines": 1038,
+      "gzip_bytes": null,
+      "cutId": "05d3e722a9c597e0c52abc00c5cf4caaffe7df0f26e7bf61bf01a8525a6ce225",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-ad1393a67d2d5eaa9",
       "generation": 1
     }

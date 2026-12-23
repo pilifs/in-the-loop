@@ -105,12 +105,13 @@ def answer(command, state, answer=None, *, states=None):
 
 
 def claim(consumer, seconds, *, limit=None, event=None, group=None):
-    """Take due work, oldest first. The request's ID names the claim."""
+    """Take due work, oldest first. The request's ID names the claim. `work` in the reply is what it holds, if anything."""
     return _change("claim", dict(consumer=consumer, seconds=seconds), limit=limit, event=event, group=group)
 
 
 def renew(consumer, claim, seconds, events=None):
-    """Keep claimed work for longer, all of it unless `events` names some."""
+    """Keep claimed work for longer, all of it unless `events` names some. `events` in the reply is what it still holds.
+    That can be nothing if the request is repeated later."""
     return _change("renew", dict(consumer=consumer, claim=claim, seconds=seconds), events=events)
 
 

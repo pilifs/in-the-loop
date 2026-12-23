@@ -85,7 +85,7 @@ pub enum Reply {
     Kind { changed: bool, kind: String, version: u32 },
     Event { changed: bool, event: String, seq: u64 },
     Command { changed: bool, command: String, generation: u64, state: String },
-    /// An empty list means nothing was due.
+    /// An empty list means that nothing was due, or that a repeat holds nothing any more.
     Claim { changed: bool, claim: String, until: u64, work: Vec<Work> },
     Renewed { changed: bool, events: Vec<String>, until: u64 },
     Named { changed: bool, name: String, generation: u64 },
@@ -545,6 +545,7 @@ impl<S: Rows> Draft<S> {
         Err(Fault::Refused(Reason::GenerationMoved, format!("{} is at generation {current}", ask.name)))
     }
 
+    /// A repeat was recorded before, so it is never refused, also if nothing is left of what it did.
     fn reply(&self, ask: &Ask, change: Option<&Change>, claim: &str, now: u64) -> Checked<Reply, S> {
         let changed = change.is_some();
         Ok(match (ask, change) {
@@ -555,29 +556,27 @@ impl<S: Rows> Draft<S> {
                 Reply::Command { changed, command: id.clone(), generation, state }
             }
             (Ask::Claim(_), Some(Change::Leased { consumer, events, .. })) => {
-                let (mut until, mut work) = (u64::MAX, Vec::new());
+                let (mut until, mut work) = (None, Vec::new());
                 for id in events {
                     // A repeat returns only what the claim still holds.
                     let Some(row) = self.delivery(id, consumer)?.filter(|row| held(row, claim, now)) else { continue };
-                    until = until.min(row.until);
+                    until = until.into_iter().chain([row.until]).min();
                     let event = self.event(&self.known(id)?)?;
                     let previous = self.noted(row.note)?.map(|id| self.event(&self.known(&id)?)).transpose()?;
                     work.push(Work { seq: row.seq, event, tries: row.tries, previous });
                 }
-                if work.is_empty() { return Err(lost(claim)); }
-                Reply::Claim { changed, claim: claim.to_owned(), until, work }
+                Reply::Claim { changed, claim: claim.to_owned(), until: until.unwrap_or(0), work }
             }
             (Ask::Claim(_), _) => Reply::Claim { changed, claim: claim.to_owned(), until: 0, work: vec![] },
             (Ask::Renew(_), Some(Change::Renewed { consumer, events, claim, .. })) => {
-                let (mut until, mut still) = (u64::MAX, Vec::new());
+                let (mut until, mut still) = (None, Vec::new());
                 for id in events {
                     // As for a claim, whoever repeats it learns what it holds now.
                     let Some(row) = self.delivery(id, consumer)?.filter(|row| held(row, claim, now)) else { continue };
-                    until = until.min(row.until);
+                    until = until.into_iter().chain([row.until]).min();
                     still.push(id.clone());
                 }
-                if still.is_empty() { return Err(lost(claim)); }
-                Reply::Renewed { changed, events: still, until }
+                Reply::Renewed { changed, events: still, until: until.unwrap_or(0) }
             }
             // The generation this write made. After a repeat a later one would
             // let the caller replace a value it has not read.
