@@ -77,10 +77,10 @@ A tip beside the journal detects mismatches between them. Rolling back both toge
 ## The queue for agents
 
 An agent waits while a [hook](../cli/README.md#record-the-agents-in-a-project) runs, so a hook only puts its event into the
-`queue` folder of the worktree's history. The hook stages one small file without a sync, then renames
-it into the queue. An ordinary call took about 1.5 ms with shell startup. Readers see complete files. A crash can leave an unused staging file beside the queue.
+`queue` folder of the worktree's history. It writes one small file beside that folder and renames it into place without
+a sync, about 1.5 ms with the shell that starts it. A crash can leave such a file behind, unused.
 The events enter the journal when a session starts, after each turn, after 200 of them and before a live view.
-An offline view or a view pinned with `--at` leaves the queue alone.
+A view with `--at` or `--offline` leaves them alone.
 Each file is removed once its event is committed. A repeated event adds nothing, so a write can break off at any point.
 A power loss can take the last events. If a file is unreadable or the history cannot be written, the events stay in
 the queue, up to 10,000 of them, and `itl agents` says why.
@@ -91,8 +91,6 @@ from every tool call to the end of a turn, where it keeps growing.
 
 The `agents` folder beside the histories has one file for each repository that is switched on. Its name hashes the
 shared Git folder's path, device and inode, so a clone or a moved repository starts switched off.
-The switch file also appears only after the write succeeds. Keep the state directory outside
-the checkout and the shared Git folder.
 
 ## Private copies
 

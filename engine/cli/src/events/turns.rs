@@ -292,8 +292,7 @@ impl Turns {
             _ => return,
         };
         let Some(&launch) = event.inputs.first() else { return };
-        // A declared event can use the same source and name any launch.
-        // A hook observation is filed under the launch's own session.
+        // Any program can append an event under this source. Only our hook files it under the session.
         let view = store.view();
         let Some(step) = view.invocation(launch) else { return };
         if !selected(step) || !matches!(view.record(row.id).map(|r| &r.fact),

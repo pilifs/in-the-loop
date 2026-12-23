@@ -909,6 +909,14 @@
       "summary": "Show what a client said when it stops before the first message",
       "body": "If the client had already stopped when the release test sent it a message, the person saw a broken pipe instead of what the client had printed, for example that it needs a login. The test now reads that output and reports it.\n\nThe unit test for this passed or failed by luck on a busy machine. It now waits until the stand-in is gone before it sends. It failed three times out of three on the old code and passes with the fix, as does the reviewer's own reproduction. The project owner authorized this change to the release test.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "823dedc585a9a04a7af5c1e3323ecfb559812a041480182ab2210a2d6b09c38a"
+    },
+    {
+      "change_id": "poloxwqmltpkolmnsluowuxywyyptkso",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let hooks record on file systems without rename flags",
+      "body": "The review made queued events and the switch appear only after a complete write, with a rename that refuses to replace a file. NFS does not offer that. With a stand-in that answers like NFS, itl run worked, but itl agents on failed and hooks silently recorded nothing. An ordinary rename does the same job here, because an event's name is never used twice and a switch always has the same content.\n\nThe rest makes the reviewed version shorter without changing what it does: the two helpers for late results and for commands in the same session, the lookup of the checkout for live and pinned views, and the guide passages about cases that the messages already explain.\n\nVerified with 374 tests and no retry, the stand-in for NFS, and a live Claude Code 2.1.356 conversation with a late switch-on and an interrupt. A tool call still costs 0.4 ms more than an empty shell.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "823dedc585a9a04a7af5c1e3323ecfb559812a041480182ab2210a2d6b09c38a"
     }
   ],
   "logs": {

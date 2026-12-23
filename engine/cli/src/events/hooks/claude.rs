@@ -54,8 +54,7 @@ pub fn read(json: &[u8]) -> Option<Report> {
     let mut key = None;
     match kind {
         "PromptSubmitted" => {
-            // Two hook registrations can deliver the same prompt. Without
-            // the client's ID there is no basis for combining submissions.
+            // Two hooks can report the same prompt. Its ID tells that from two prompts.
             key = data.get("turn").and_then(|turn| turn.as_str()).map(|turn| format!("{turn}/prompt"));
         }
         "SessionStarted" => {

@@ -37,10 +37,8 @@ record a quick check and link it to that commit. It names the branch, or jj if t
 You decide which steps to take and what the files say. Existing files are kept, and nothing else is changed or committed.
 If one of the two files is a folder or a link, it stops and adds nothing.
 
-The checklist follows links to project instructions inside the checkout. It avoids
-files with multiple hard links, Git and jj metadata, the two setup files and names
-with control characters. If no suitable instructions are found, it suggests a new
-README only when the name is free. Otherwise, choose where to put the pointer.
+It only suggests files that belong to the checkout. If `README.md` is something else, for example a link to a file
+outside, it says to ask you where the line should go.
 
 Run it again to see what is left. Python is not needed.
 It offers to link a check that passed on the current commit or just before that commit was made.
@@ -54,9 +52,7 @@ A repository is one project by default, even a monorepo.
 Switch it on once, and `claude` is recorded in this repository without a prefix.
 An agent asks the user first, because this adds a hook to the user's own Claude Code settings.
 
-Install itl outside the checkout. The settings file can be a symlink to your dotfiles.
-If it has multiple hard links, setup stops because replacing one name would leave the others unchanged.
-Setup keeps other commands, including wrappers that call itl.
+Everything else in that file stays as it is, and it can be a link to your dotfiles.
 
 ```sh
 itl agents on
@@ -75,16 +71,12 @@ The client's own IDs become hashes. Prompts, answers, commands, file names and o
 
 **It cannot see** how the process ended or a command's exit status, only that Claude Code called it a success or a failure.
 A session that was already running when you switched it on shows as recorded from the middle on.
+A tool result counts for the launch that started the call, also when it arrives after a resume.
 One that leaves out your user settings, for example with `--setting-sources project`, has no hook and is not recorded.
 
 **It never stops an agent.** The hook prints nothing and always succeeds, also with a missing, broken or older `itl`.
-Most tool calls only queue a small event, about 1.5 ms including shell startup. The call that fills a batch can take
+A tool call waits about 1.5 ms for it. The end of a turn, and every 200th event within one, waits
 [longer as the history grows](../local/README.md#the-queue-for-agents).
-
-With a prompt ID, a repeated submission counts once. A tool result with a matching
-start belongs to the launch that started the call, even after a resume. A command
-added with `itl run --session` keeps its own process outcome and receives no hook calls
-from that conversation.
 
 For a program, `itl events --source hook/claude --json` has the same facts as events. `turn` and `agent` are hashes that
 tell the turns and subagents of a session apart. `build` is the `itl` that took the call.
@@ -205,9 +197,8 @@ session and an empty list. An unknown explicit selection fails.
 * Each invocation keeps its `id`, process `outcome`, `gap`, optional
   `capture_failure` event ID and `turns`. A later declaration leaves the
   original capture failure visible.
-* A turn gives its `source` and `basis`. For `hooks`, the event must be attached to
-  the session that owns the launch. A generic event with the same source name
-  cannot establish this. For `stdout` and `declared`,
+* A turn gives its `source` and `basis`. `hooks` is what itl's own hook recorded. An event that a
+  program appends under the same source name stays an ordinary event. For `stdout` and `declared`,
   `result` opens the observed or imported stream record. For `client`,
   `selection`, `supplied`, `binding` and `result` open the factory adapter's
   separate observations when available. Once a result arrives, it retains

@@ -1,6 +1,6 @@
 //! Which repositories record their agents, and the events that wait to be written.
 //! Both are private files outside every project. Nothing here opens a journal.
-use crate::{folder, fresh, location, private, snapshot::rename_new, state, work, Result};
+use crate::{folder, fresh, location, private, state, work, Result};
 use itl_engine::journal::sha256_hex;
 use std::{
     ffi::OsString, fs::{self, DirBuilder, File}, io::{self, ErrorKind, Write},
@@ -16,12 +16,11 @@ pub fn checkout(start: &Path) -> Result<(PathBuf, PathBuf)> {
     Ok((root, git))
 }
 
-/// Stage outside the queue and switch list. A concurrent reader never sees a partial event
-/// or a switch that failed to install. A crash can leave an unused staging file.
+/// Write beside the folder, then rename into it, so that nobody sees half an event or a switch that was
+/// not installed. An ordinary rename also works on NFS, and an event's name is never used twice.
 fn publish(temp: &Path, path: &Path, bytes: &[u8]) -> io::Result<()> {
     let mut file = File::options().write(true).create_new(true).mode(0o600).open(temp)?;
-    file.write_all(bytes).and_then(|()| rename_new(temp, path))
-        .inspect_err(|_| { let _ = fs::remove_file(temp); })
+    file.write_all(bytes).and_then(|()| fs::rename(temp, path)).inspect_err(|_| { let _ = fs::remove_file(temp); })
 }
 
 fn list(dir: &Path) -> Result<Vec<PathBuf>> {
@@ -63,17 +62,11 @@ impl Switch {
         let base = dir.parent().expect("itl's folder");
         folder(base)?;
         folder(dir)?;
-        if private(&self.file, false)? { return Ok(()); }
-        // Another concurrent enable can win the rename.
-        let temp = base.join(format!("new-agent-{}", fresh()?));
-        match publish(&temp, &self.file, self.git.as_os_str().as_bytes()) {
-            Err(e) if e.kind() == ErrorKind::AlreadyExists && private(&self.file, false)? => Ok(()),
-            result => Ok(result?),
-        }
+        // Only its name counts. The text tells a person which repository this is.
+        Ok(publish(&base.join(format!("new-agent-{}", fresh()?)), &self.file, self.git.as_os_str().as_bytes())?)
     }
 
     pub fn turn_off(&self) -> Result<()> {
-        if !private(&self.file, false)? { return Ok(()); }
         match fs::remove_file(&self.file) {
             Err(e) if e.kind() != ErrorKind::NotFound => Err(e.into()),
             _ => Ok(()),
@@ -117,7 +110,7 @@ impl Queue {
         Ok(publish(&temp, &self.dir.join(format!("{now:020}-{id}")), event)?)
     }
 
-    /// Check the queue size on each hook without allocating or sorting paths.
+    /// Each hook call asks for this, so it sorts nothing.
     pub fn count_up_to(&self, limit: usize) -> Result<usize> {
         let entries = match fs::read_dir(&self.dir) {
             Err(e) if e.kind() == ErrorKind::NotFound => return Ok(0),

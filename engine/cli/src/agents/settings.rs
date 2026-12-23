@@ -71,8 +71,7 @@ fn program(line: &str) -> Option<PathBuf> {
         Some(quoted) => quoted.strip_suffix('\'')?.replace("'\\''", "'"),
         None => path.to_owned(),
     };
-    // A user's wrapper can end with exactly the same arguments. Recognize
-    // only an absolute path, quoted just as the installer would write it.
+    // The user's own line can end with the same words. Ours is a path and nothing else before them.
     let path = PathBuf::from(path);
     (path.is_absolute() && path.file_name().is_some_and(|name| name == "itl")
         && self::line(&path).ok().as_deref() == Some(line)).then_some(path)
@@ -166,7 +165,7 @@ impl Settings {
         };
         let meta = file.metadata().map_err(failed)?;
         if !meta.is_file() || meta.nlink() != 1 {
-            return Err(format!("{} must be a regular file with no other hard links", self.0.display()).into());
+            return Err(format!("{} must be a regular file without other hard links, because itl replaces it", self.0.display()).into());
         }
         let mut text = String::new();
         file.read_to_string(&mut text).map_err(failed)?;

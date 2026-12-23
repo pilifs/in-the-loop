@@ -6,8 +6,8 @@
 //! engine/local/README.md.
 pub(crate) mod claude;
 
-use super::{identity, stage, visit, Event};
-use crate::{observed, Result};
+use super::{identity, stage, unpack, visit, Event};
+use crate::{observed, report::History, Result};
 use itl_adapters::{git, Commit};
 use itl_engine::sha256;
 use itl_local::{agents::{checkout, Queue, Switch}, fresh, Store, APPLICATION};
@@ -82,14 +82,11 @@ fn observe(client: &str) -> Result<()> {
     // The user can leave one session out. A run with a recorder of its own is recorded once, not twice.
     let quiet = env::var_os("ITL_HOOKS").is_some_and(|value| value == "off")
         || ["ITL_EVENT_NATIVE", "ITL_EVENT_INPUT"].iter().any(|name| env::var_os(name).is_some());
-    let enabled = || {
-        if client != "claude" || quiet { return None; }
-        // The agent can move. Keep the checkout whose switch we actually checked.
-        let start = env::var_os("CLAUDE_PROJECT_DIR").map(PathBuf::from).or_else(|| env::current_dir().ok())?;
-        let (root, git) = checkout(&start).ok()?;
-        Switch::of(&root, &git).ok()?.is_on().then_some(root)
-    };
-    let Some(root) = enabled() else {
+    // The folder the session started in. The agent can move, but the conversation stays with its project.
+    let start = env::var_os("CLAUDE_PROJECT_DIR").map(PathBuf::from).or_else(|| env::current_dir().ok());
+    let project = start.filter(|_| client == "claude" && !quiet).and_then(|start| checkout(&start).ok())
+        .filter(|(root, git)| Switch::of(root, git).is_ok_and(|switch| switch.is_on()));
+    let Some((root, _)) = project else {
         // Let the client finish its write. Nothing of it is looked at or kept.
         io::copy(&mut input, &mut io::sink())?;
         return Ok(());
@@ -114,7 +111,7 @@ fn observe(client: &str) -> Result<()> {
     Ok(())
 }
 
-/// Leave unreadable events for a later version or manual recovery.
+/// A waiting event, if this version can read it. The others stay where they are.
 fn waiting(file: &Path) -> Option<Queued> {
     let queued: Queued = serde_json::from_slice(&crate::capture::read_file(file).ok()?).ok()?;
     (queued.format == FORMAT).then_some(queued)
@@ -127,8 +124,7 @@ pub(crate) fn catch_up(root: &Path) { let _ = write(root); }
 /// Move the queue into the history.
 pub(crate) fn write(root: &Path) -> Result<()> {
     let queue = Queue::of(root)?;
-    // Before taking the lock, stop at the first readable event. Opening a
-    // writer replays the whole history, even if the queue has nothing to add.
+    // One readable event is enough to open the history, which is the expensive part.
     while queue.files()?.iter().any(|file| waiting(file).is_some()) {
         let (store, history) = Store::writer_with_history(root)?;
         // Look again. Another process may have written them while this one waited for its turn.
@@ -162,19 +158,16 @@ pub(crate) fn unwritten(root: &Path) -> Result<Option<String>> {
     })
 }
 
-/// A manual command can reuse a conversation's session ID. Only hook launches
-/// have a session-scoped application event in their own start group.
-fn launches(history: crate::report::History) -> HashMap<Id, Id> {
+/// The latest launch of each conversation. itl run can add commands to the same session, but only the
+/// launch that a hook opened came into the history together with events of its session.
+fn launches(history: History) -> HashMap<Id, Id> {
     let mut latest = HashMap::new();
-    let mut starts = HashMap::new();
-    for (group, _) in history.iter().flat_map(|h| h.groups()) {
-        starts.clear();
+    for (group, _) in history.iter().flat_map(|history| history.groups()) {
+        let mut starts = HashMap::new();
         for row in group {
             match row.input.fact {
                 Fact::Started { session, .. } => { starts.insert(session, row.input.id); }
-                Fact::Extension { topic: APPLICATION, cause, .. } if !starts.is_empty() => {
-                    if let Some(id) = starts.remove(&cause) { latest.insert(cause, id); }
-                }
+                Fact::Extension { topic: APPLICATION, cause, .. } => latest.extend(starts.remove(&cause).map(|id| (cause, id))),
                 _ => {}
             }
         }
@@ -182,38 +175,25 @@ fn launches(history: crate::report::History) -> HashMap<Id, Id> {
     latest
 }
 
-/// A result can arrive after the session resumes. Look up only the starts
-/// it cites. Read a shared payload once even if several results cross batches.
+/// A tool result can arrive after its conversation was resumed. It belongs to the launch that started
+/// the call. Returns that launch for each earlier start that one of these results names.
 fn owners(store: &Store, queued: &[Queued]) -> HashMap<Id, Id> {
-    let mut requests = HashMap::new();
-    for q in queued {
-        let Some(call) = q.event.key.strip_suffix("/finish") else { continue };
-        let id = identity(&q.event.source, &format!("{call}/start"));
-        if let Some(Fact::Extension { topic: APPLICATION, cause, sha256 }) = store.view().record(id).map(|r| &r.fact) {
-            if *cause == q.session { requests.entry(*sha256).or_insert_with(Vec::new).push((id, *cause)); }
-        }
-    }
-    let mut owners = HashMap::new();
-    for (pin, wanted) in requests {
-        // Missing evidence leaves an unmatched finish. It must not hold up
-        // subsequent unrelated sessions in the same queue.
-        let Ok(pack) = super::unpack(store, pin) else { continue };
-        for (id, session) in wanted {
-            let Some(start) = pack.get(&id).map(|entry| &entry.event) else { continue };
-            if start.kind != "ToolStarted" { continue; }
-            if let Some(&launch) = start.inputs.first() {
-                if store.view().invocation(launch).is_some_and(|row| row.session == session) {
-                    owners.insert(id, launch);
-                }
-            }
-        }
+    let (mut packs, mut owners) = (HashMap::new(), HashMap::new());
+    for Queued { session, event, .. } in queued {
+        let Some(call) = event.key.strip_suffix("/finish") else { continue };
+        let start = identity(&event.source, &format!("{call}/start"));
+        let Some(Fact::Extension { cause, sha256, .. }) = store.view().record(start).map(|row| &row.fact) else { continue };
+        if cause != session { continue; }
+        // If its pack is missing, the result stays without a start. It must not hold up the rest.
+        let pack = packs.entry(*sha256).or_insert_with(|| unpack(store, *sha256).unwrap_or_default());
+        owners.extend(pack.get(&start).and_then(|entry| entry.event.inputs.first()).map(|launch| (start, *launch)));
     }
     owners
 }
 
 /// The records for some queued events. They depend only on the history so far and on these events, so
 /// events that were written before, but not yet taken off the queue, add nothing.
-fn records(store: &Store, history: crate::report::History, queued: Vec<Queued>) -> Result<Vec<Record>> {
+fn records(store: &Store, history: History, queued: Vec<Queued>) -> Result<Vec<Record>> {
     let view = store.view();
     let mut rows = Vec::new();
     let mut seen = HashSet::new();
