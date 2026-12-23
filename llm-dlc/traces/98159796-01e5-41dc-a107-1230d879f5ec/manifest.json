@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-23T07:53:59.789Z",
-  "duration_seconds": 126856,
+  "ended": "2026-12-23T07:54:36.689Z",
+  "duration_seconds": 126893,
   "stats": {
     "turns": 48,
-    "api_calls": 919,
-    "tool_calls": 1627,
+    "api_calls": 921,
+    "tool_calls": 1629,
     "tool_errors": 27,
     "compactions": 17,
     "peak_context_tokens": 565607,
     "usage": {
-      "input_tokens": 1912,
-      "output_tokens": 2696815,
-      "cache_read_input_tokens": 279618672,
-      "cache_creation_input_tokens": 7566643
+      "input_tokens": 1916,
+      "output_tokens": 2700133,
+      "cache_read_input_tokens": 280423807,
+      "cache_creation_input_tokens": 7571253
     }
   },
   "tools": {
-    "Bash": 1567,
+    "Bash": 1569,
     "Read": 21,
     "Write": 18,
     "Agent": 9,
@@ -299,24 +299,24 @@
     {
       "index": 17,
       "started": "2026-12-23T06:26:43.302Z",
-      "ended": "2026-12-23T07:53:59.789Z",
+      "ended": "2026-12-23T07:54:36.689Z",
       "turns": 2,
-      "api_calls": 43,
+      "api_calls": 45,
       "usage": {
-        "input_tokens": 88,
-        "output_tokens": 157029,
-        "cache_read_input_tokens": 11198447,
-        "cache_creation_input_tokens": 380238
+        "input_tokens": 92,
+        "output_tokens": 160347,
+        "cache_read_input_tokens": 12003582,
+        "cache_creation_input_tokens": 384848
       },
-      "peak_context_tokens": 401789
+      "peak_context_tokens": 406399
     }
   ],
   "log": {
-    "sha256": "d440e8778690b0ecab613d0cc75c0486612d1e85120e2ab4aa269c38ba5d361b",
-    "bytes": 15702679,
-    "lines": 11544,
+    "sha256": "5aaaa413b83d357f2c412e543292b5c27a2ca75f8af3f85a07c6fccf7c591abb",
+    "bytes": 15715645,
+    "lines": 11559,
     "gzip_bytes": null,
-    "cutId": "19e431127da311169a1642fec536b865ebf95bbe7ecb60f639edce70db4b8cdc",
+    "cutId": "e4836ad27ba456cc78559e230ce290dad883e0042a9d64d86e11262c25a014d0",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -1143,6 +1143,14 @@
       "summary": "Mark every agent event that gets lost",
       "body": "A hook that could not save its event used to drop it without a trace: with 10,000 events waiting, on a full disk, for a message over 64 MiB, or when the client ended the hook. After the queue had drained, neither itl agents nor the history showed that something was missing (VF-143, point 2).\n\nNow the hook first creates an empty file in the queue, with the time, the client and the session in its name, and then writes the event into it. If there is no whole event in the file after ten seconds, the event counts as lost, whatever the cause. A cause that kills itl needs no code of its own this way. Claude Code and Codex both do that at their time limit, which was checked with the real clients. This also saves the rename that each event took before.\n\nitl agents shows the loss while the history cannot be written. The next write records an EventLost and a gap in that invocation, and itl sessions says that some events were lost. A full queue keeps one such file for each session, so it stops growing. There is no mark if the hook ends before it has read the session's ID, or if the folder takes no new file at all.\n\nOne new test covers a full disk, a message that breaks off, a hook that is killed and a full queue, also in another worktree. It notices all 17 mistakes that were put into the code for a check. On a real, full file system the marks appear as well. A call takes as long as before, 1.65 to 1.77 ms against 1.65 to 1.82 ms.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "d440e8778690b0ecab613d0cc75c0486612d1e85120e2ab4aa269c38ba5d361b"
+    },
+    {
+      "change_id": "owtwmzmutuvmllyolytnrrsmrspuvvtv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say what the old recording hooks know about results",
+      "body": "The user keeps the old recording hooks until this repository has fully moved to itl agents. Until then their guide has to say what their results are worth, as VF-145 and point 3 of VF-143 ask. Most finished Claude Code calls read unknown and name no turn, and a failed agy command reads completed, because the reader expects fields that these clients don't send.\n\nBoth findings say that this is done. Of VF-143 only point 4 stays open, the write that reads the whole history. Only guides change, and all their links resolve.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "5aaaa413b83d357f2c412e543292b5c27a2ca75f8af3f85a07c6fccf7c591abb"
     }
   ],
   "logs": {
@@ -1566,6 +1574,15 @@
       "lines": 11544,
       "gzip_bytes": null,
       "cutId": "19e431127da311169a1642fec536b865ebf95bbe7ecb60f639edce70db4b8cdc",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "5aaaa413b83d357f2c412e543292b5c27a2ca75f8af3f85a07c6fccf7c591abb": {
+      "url": null,
+      "bytes": 15715645,
+      "lines": 11559,
+      "gzip_bytes": null,
+      "cutId": "e4836ad27ba456cc78559e230ce290dad883e0042a9d64d86e11262c25a014d0",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }
