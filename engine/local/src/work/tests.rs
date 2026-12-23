@@ -151,22 +151,28 @@ fn unfinished_writes_are_redone_and_lost_entries_are_noticed() {
     // A repeat names the head it left behind, never one its caller has not read.
     assert_eq!(shared.apply(&script[4], 0).unwrap().head, applied.head);
     let (events, log) = (active(&shared), named(&shared.path().join("rows"), ".log").remove(0));
-    let restore = |cut: usize, rows: usize| { fs::write(&events, &after.0[..cut]).unwrap(); fs::write(&log, &after.1[..rows]).unwrap(); };
-    // Cut the journal anywhere in the new entry, or the log anywhere in its new line.
+    let fill = |bytes: &[u8], cut: usize, length: usize| [&bytes[..cut], &vec![0; length - cut]].concat();
+    let restore = |cut: usize, rows: usize, zeros: bool| {
+        let (length, lines) = if zeros { (after.0.len(), after.1.len()) } else { (cut, rows) };
+        fs::write(&events, fill(&after.0, cut, length)).unwrap();
+        fs::write(&log, fill(&after.1, rows, lines)).unwrap();
+    };
+    // Cut the journal anywhere in the new entry, or the log anywhere in its new
+    // line. After a power cut, zeros can take the place of what is missing.
     let (e, l) = (before.0.len()..after.0.len(), before.1.len()..after.1.len());
     let cuts = e.clone().step_by(e.len() / 9).chain([e.end - 1]).map(|cut| (cut, l.start, false))
         .chain(l.clone().step_by(l.len() / 9).chain([l.end - 1]).map(|cut| (e.end, cut, true)));
-    for (cut, rows, repeated) in cuts {
-        restore(cut, rows);
+    for ((cut, rows, repeated), zeros) in cuts.flat_map(|cut| [(cut, false), (cut, true)]) {
+        restore(cut, rows, zeros);
         let again = shared.apply(&script[4], 0).unwrap();
-        assert_eq!((again.repeated, &again.head, replies(&again)), (repeated, &applied.head, replies(&applied)), "{cut} {rows}");
+        assert_eq!((again.repeated, &again.head, replies(&again)), (repeated, &applied.head, replies(&applied)), "{cut} {rows} {zeros}");
         // The next request leaves a log that needs no more help.
         assert_eq!(shared.apply(&script[5], 0).unwrap().head, next);
-        assert_eq!(shared.read(|_, view| Ok(view.late.len())).unwrap().0, 0, "{cut} {rows}");
+        assert_eq!(shared.read(|_, view| Ok(view.late.len())).unwrap().0, 0, "{cut} {rows} {zeros}");
         shared.audit().unwrap();
     }
     // A missing first or second line invalidates all the later rows.
-    restore(e.end, l.end);
+    restore(e.end, l.end, false);
     let lines: Vec<_> = after.1.split_inclusive(|b| *b == b'\n').collect();
     for missing in [0, 1] {
         fs::write(&log, [&lines[..missing], &lines[missing + 1..]].concat().concat()).unwrap();
@@ -174,10 +180,12 @@ fn unfinished_writes_are_redone_and_lost_entries_are_noticed() {
         assert_eq!(shared.audit().unwrap().head, applied.head);
     }
     // The log shows that the entry was there, so its loss is damage.
-    restore(before.0.len(), after.1.len());
-    let lost = shared.apply(&script[5], 0).unwrap_err();
-    assert!(matches!(lost.fault, Fault::Storage(Trouble::Journal(_))), "{lost:?}");
-    assert!(shared.read(|draft, _| draft.consumers()).is_err());
+    for zeros in [true, false] {
+        restore(before.0.len(), after.1.len(), zeros);
+        let lost = shared.apply(&script[5], 0).unwrap_err();
+        assert!(matches!(lost.fault, Fault::Storage(Trouble::Journal(_))), "{lost:?}");
+        assert!(shared.read(|draft, _| draft.consumers()).is_err());
+    }
     // A rebuild must not discard the log that proves the journal was cut.
     fs::remove_file(shared.path().join("tip")).unwrap();
     let lost = shared.apply(&script[5], 0).unwrap_err();

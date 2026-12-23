@@ -479,11 +479,12 @@ fn following_a_segment_keeps_finished_groups_and_cuts_an_unfinished_one() {
         let size = |n: usize| whole.len() - (ends[2].1 - ends[n].1) as usize;
         // Cut at the boundaries, beside them, and inside the length and digest.
         let cuts = [size(0), size(0) + 1, size(0) + 9, size(1) - 1, size(1), size(1) + 3, size(1) + 80, size(2) - 64, size(2) - 1, size(2)];
-        for cut in cuts {
-            fs::write(&events, &whole[..cut]).unwrap();
+        // A file system can also keep the length and put zeros for the rest.
+        for (cut, length) in cuts.into_iter().flat_map(|cut| [(cut, cut), (cut, whole.len())]) {
+            fs::write(&events, [&whole[..cut], &vec![0; length - cut]].concat()).unwrap();
             let finished = (0..=2).rev().find(|&n| size(n) <= cut).unwrap();
             let (writer, later) = follow(&seen).unwrap();
-            assert_eq!((writer.head(), writer.committed_bytes()), (&ends[finished].0, ends[finished].1), "round {round}, cut {cut}");
+            assert_eq!((writer.head(), writer.committed_bytes()), (&ends[finished].0, ends[finished].1), "round {round}, cut {cut} of {length}");
             assert!(later.iter().map(|g| (&g.head, g.end)).eq(ends[1..=finished].iter().map(|(h, n)| (h, *n))));
             assert_eq!(fs::read(&events).unwrap(), &whole[..size(finished)]);
         }
@@ -495,11 +496,14 @@ fn following_a_segment_keeps_finished_groups_and_cuts_an_unfinished_one() {
         assert_eq!(fs::read(&events).unwrap(), torn);
         let mut damaged = whole.clone();
         damaged[size(1) + 90] ^= 1;
+        // Zeros that something follows are not the end of the last write.
+        let zeros = |from: usize, to: usize| [&whole[..from], &vec![0; to - from], &whole[to..]].concat();
+        let (gap, earlier) = (zeros(size(1) + 9, size(1) + 90), zeros(size(1) - 9, size(1)));
         let elsewhere = (seen.0.clone(), seen.1 + 1);
         let ahead = (ends[1].0.clone(), ends[2].1);
         // From here the last bytes look like a write that never completed.
         let inside = (ends[2].0.clone(), ends[2].1 - 2);
-        for (bytes, from) in [(&damaged, &seen), (&whole, &elsewhere), (&whole, &ahead), (&whole, &inside)] {
+        for (bytes, from) in [(&damaged, &seen), (&gap, &seen), (&earlier, &seen), (&whole, &elsewhere), (&whole, &ahead), (&whole, &inside)] {
             fs::write(&events, bytes).unwrap();
             assert!(follow(from).is_err());
             assert_eq!(&fs::read(&events).unwrap(), bytes);
