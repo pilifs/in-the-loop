@@ -2354,7 +2354,7 @@ def operation_of(request: dict, case: dict, task: dict, lock: dict) -> dict:
                  "repositories": shared.get("repositories") or list(request.get("resolveFrom") or []),
                  "reads": reads, **({"pinned": pinned} if pinned else {}),
                  "lock": {"file": f"{folder_of(request)}/input-lock.json", "entries": sorted(used)},
-                 "task": {"steps": task["steps"], **{k: task[k] for k in ("timeout", "tests", "independent") if task.get(k)}},
+                 "task": {"steps": task["steps"], **{k: task[k] for k in ("timeout", "tests", "independent", "fetchSteps") if task.get(k)}},
                  "outputs": task.get("outputs") or [],
                  **({"resources": task["resources"]} if task.get("resources") else {})}
     if source["mirror"].startswith(storage.VIRTUAL):
@@ -2664,7 +2664,7 @@ def tasks_manifest(request: dict, request_path: str, plan: list[dict]) -> dict:
                            f"operation {readiness.FOLDER}/{item['key']}.json at the level {item['level']}, waits until a resolution job has made that "
                            "ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then "
                            "runs the task's own steps with no network on the base and the bundle the receipt names.",
-            "purpose": "test" if item["level"] == "tests-run" else "build",
+            "purpose": consumer.get("purpose") or ("test" if item["level"] == "tests-run" else "build"),
             "needs": [{"readiness": item["key"]}], "environment": {"network": "none"}, "steps": steps,
             "outputs": consumer.get("outputs") or [f"{out}/{o['path'] if isinstance(o, dict) else o}" for o in operation.get("outputs") or []],
             "resources": consumer.get("resources") or task.get("resources") or operation.get("resources") or {"cpus": 2, "memory": "2G", "duration": "20m"},
@@ -2728,6 +2728,10 @@ def template_decisions(item: dict, consumer: dict, folder: str, receipt: dict | 
                 return row, False
         return None, False
 
+    checked, _ = written("kept.json")
+    if checked:
+        may.append(f"its job read back what the resolution built with no network and kept as the tree {str(checked.get('tree'))[:12]}: "
+                   f"{checked['archives']['fix']} archive(s) of the fix and {checked['archives']['parent']} of the parent, each as its inventory names it. Nothing was built a second time.")
     for side in ("fix", "parent"):
         ran, ran_from_job = written(f"tests-{side}.json")
         decisions = (ran or {}).get("decisions")
@@ -2813,7 +2817,9 @@ def template_decisions(item: dict, consumer: dict, folder: str, receipt: dict | 
         # The job built the pin again. Its archives against the ones the resolution's offline run built, which the
         # receipt records at both levels: the same bytes, or the same entries whatever their times and order.
         proved = next((row.get("archives") for row in ((receipt or {}).get("offline") or {}).get("outputs") or [] if row.get("path") == f"artifacts-{side}.json"), None)
-        if built and built_from_job and proved is not None:
+        if checked:
+            said.setdefault(side, {})["kept"] = {"archives": (checked.get("archives") or {}).get(side), "tree": checked.get("tree")}
+        elif built and built_from_job and proved is not None:
             try:
                 # (A long list of entries is named by its digest in the receipt; where the two builds differ, the
                 # entries that do are named from the list in this machine's store, or the reason says it is not here.)

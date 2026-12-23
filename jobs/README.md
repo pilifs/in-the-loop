@@ -951,6 +951,15 @@ the lock is another operation. The manifest has one job a task, which needs that
 task's own steps with no network on what was prepared; at `tests-run` its steps promise their tests. Whoever
 keeps the queue admits one resolution job for each operation, as for any request.
 
+A case of the template is built three times, all in its resolution's offline run: the fix, the parent, and the parent
+with the fix's test files. The receipt has the verdict of the third. The case's job builds nothing. It reads back the
+archives that the resolution kept, against their inventory, and hands on what each step wrote (`case_task.py verify`).
+Requests expanded before 2026-12-24 have a job that builds all three again.
+
+The fetch run before it makes the builds of both pins once more, behind the open door. With `"fetch": "resolve"` in a
+Gradle case's template it only asks for the files that the builds' tasks name as inputs, and runs none of the tasks. If
+an offline step then lacked something, that step runs once behind the open door. This is on trial.
+
 ### Expand a pull request into a task
 
 **The task template.** A case of a merged pull request (its `fix` and its `parent`) does not write its task: it
@@ -997,10 +1006,7 @@ ready and what may be relied on:
   agent are the step's own work and go when the step ends, so the folder of its outputs holds outputs alone;
 - **the landed test files laid on the parent** (`transplant`), byte for byte as the repository holds them;
 - **each kept archive** with its bytes' digest, its entries digest and every entry ([`archives.py`](archives.py)).
-  The resolution's offline run builds a pin and the task's own job builds it again, and the two need not give the
-  same bytes: the receipt records the first build's archives at both levels, and the setup record says at which
-  level the job's build is bound to it (`binding`: so many archives by their bytes, so many by their entries), or
-  that it is not, with the entries that differ. Each step also runs the comparison's control on an archive it
+  The receipt records them at both levels, so that a later build of the same pin can be bound to this one. Each step also runs the comparison's control on an archive it
   kept (`bindingControl`): packed again in another order with other times it must be bound by its entries, and
   with one changed class altered it must not be bound, by that class alone. A step whose control does not hold
   fails;

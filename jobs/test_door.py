@@ -428,6 +428,19 @@ class BehindADoor(fixture.NestedBuild):
         by_rounds = self.resolve(self.operation(task=self.task()), n=2)
         self.assertEqual((by_rounds["state"], by_rounds["starts"]), ("ready", {"fetchRun": 0, "offline": 3}), by_rounds.get("why"))
 
+    def test_a_fetch_run_that_only_asks_for_the_declared_inputs_is_made_whole_once_a_step_lacked_more(self):
+        """A build's own tasks can ask for what none of them declared (a test, in its JVM). Then the step that lacked it
+        runs behind the open door, and no other."""
+        ask = lambda path: {"name": "ask", "run": f"python3 -c \"import os,urllib.request as r; r.urlopen(os.environ['ITL_READINESS_DOOR'] + '{path}').read()\""}  # noqa: E731
+        task = {"steps": [{"name": "easy", "run": ask(NESTED[3][3:])["run"]}, *self.task()["steps"]], "fetchSteps": [{"name": "ask", "run": ask(NESTED[3][3:])["run"] + "; true"}], "independent": True}
+        operation = self.operation(door={}, task=task)
+        self.assertEqual(readiness.problems(operation), [])
+        self.assertIn("fetchSteps", " ".join(readiness.problems({**operation, "task": {**task, "fetchSteps": []}})))
+        receipt = self.resolve(operation)
+        self.assertEqual((receipt["state"], [r["result"] for r in receipt["rounds"]]), ("ready", ["failed", "passed"]), receipt.get("why"))
+        self.assertEqual(([s["name"] for s in receipt["fetchRun"]["steps"]], [s["name"] for s in receipt["rounds"][1]["fetchRun"]["steps"]],
+                          [s["name"] for s in receipt["offline"]["steps"]]), (["ask"], ["build"], ["easy", "build"]))
+
     def test_a_tool_that_names_one_artifact_a_failure_is_ready_in_two_starts_where_rounds_take_twenty_one(self):
         for n in range(1, 21):
             more = f"<next>chain-{n + 1}</next>" if n < 20 else ""

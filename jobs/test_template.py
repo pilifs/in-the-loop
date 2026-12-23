@@ -355,7 +355,7 @@ class ACaseOfTheTemplate(test_setup.Fixture):
                           {"door": {"tools": ["maven"], "names": [template.CENTRAL, "https://snapshots.example.invalid/"]},
                            "repositories": [self.url, "https://snapshots.example.invalid/"]}))
         # The task is the product's step on the case's spec, whose digest is part of what the operation is.
-        self.assertEqual([s["run"] for s in task["steps"]], [f'python3 jobs/case_task.py {FOLDER}/cases/S48.json {name} "$ITL_READINESS_OUT"' for name in ("fix", "parent")])
+        self.assertEqual([s["run"] for s in task["steps"]], [f'python3 jobs/case_task.py {FOLDER}/cases/S48.json {name} "$ITL_READINESS_OUT"' for name in ("fix", "parent", "transplant")])
         self.assertEqual(task["describes"]["spec"], {"path": f"{FOLDER}/cases/S48.json", "sha256": hashlib.sha256(json.dumps(spec, sort_keys=True).encode()).hexdigest()})
         # The step's own code is part of what the operation describes: a step that changed is resolved again, and does
         # not meet the receipt of the step before (Tika #3543's replay, 2026-12-03).
@@ -367,11 +367,12 @@ class ACaseOfTheTemplate(test_setup.Fixture):
         # Each side's inventory of archives is an output whose receipt records every archive at both levels, and
         # the built artifacts folder is optionally retained by digest so domain workers can reuse verified JARs.
         self.assertEqual(task["outputs"], [{"path": "tests-fix.json"}, {"path": "artifacts-fix.json", "archives": True},
-                                           {"path": "tests-parent.json"}, {"path": "artifacts-parent.json", "archives": True},
+                                           {"path": "tests-parent.json"}, {"path": "artifacts-parent.json", "archives": True}, {"path": "tests-transplant.json"},
                                            {"path": "artifacts", "tree": True, "optional": True}])
-        # The fix promises tests; the parent's side is the step's to decide, so nothing of the request sets it.
-        steps = {s["name"]: s for s in task["consumer"]["steps"]}
-        self.assertEqual((sorted(steps), "promises" in steps["fix"], "promises" in steps["parent"], "promises" in steps["transplant"]), (["fix", "parent", "transplant"], True, False, False))
+        # The resolution builds the three of them offline. Its fetch run leaves out the transplant, and the job builds nothing.
+        runs = lambda steps: [s["run"].split()[3] for s in steps]      # noqa: E731
+        self.assertEqual((runs(task["steps"]), runs(task["fetchSteps"]), runs(task["consumer"]["steps"])), (["fix", "parent", "transplant"], ["fix", "parent"], ["verify"]))
+        self.assertEqual(task["tests"]["reports"], ["reports/fix/**/TEST-*.xml", "reports/parent/**/TEST-*.xml"])
         self.assertNotIn("CASE_PARENT_TESTS", json.dumps(made))
         self.assertNotIn("argLine", json.dumps(made))
         # A claim that names an exact release gets that release, though the machine holds another of the version.
@@ -417,6 +418,8 @@ class ACaseOfTheTemplate(test_setup.Fixture):
     @cost("tool")
     def test_a_gradle_case_names_each_pins_own_wrapper_distribution_and_keeps_its_home(self):
         asked = self.asked(self.gradle_fix, self.gradle_parent)
+        by_asking = {**asked["cases"][0], "template": {"task": "landed-tests", "fetch": "resolve"}}
+        self.assertEqual([s["name"] for s in template.expanded(asked, by_asking, FOLDER, [], self.profiles)["task"]["fetchSteps"]], ["resolve-fix", "resolve-parent"])
         made = template.expanded(asked, asked["cases"][0], FOLDER, [], self.profiles)
         self.assertEqual([(t["id"], t["kind"]) for t in made["tools"]], [("jdk-temurin-8", "jdk-distribution"), ("jdk-temurin-26", "jdk-distribution"), ("gradle-9.9.9", "gradle-distribution")])
         self.assertEqual(made["tools"][-1], {"id": "gradle-9.9.9", "kind": "gradle-distribution", "version": "9.9.9", "wrapperOf": {"source": "made-up", "revision": self.gradle_fix},

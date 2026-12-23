@@ -12,30 +12,31 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-23T22:26:36.562Z",
-  "duration_seconds": 52190,
+  "ended": "2026-12-23T22:33:34.008Z",
+  "duration_seconds": 52608,
   "stats": {
     "turns": 23,
-    "api_calls": 739,
-    "tool_calls": 1011,
+    "api_calls": 754,
+    "tool_calls": 1031,
     "tool_errors": 17,
     "compactions": 6,
     "peak_context_tokens": 566351,
     "usage": {
-      "input_tokens": 1516,
-      "output_tokens": 1321456,
-      "cache_read_input_tokens": 255046449,
-      "cache_creation_input_tokens": 3511181
+      "input_tokens": 1546,
+      "output_tokens": 1344726,
+      "cache_read_input_tokens": 260731812,
+      "cache_creation_input_tokens": 3564188
     }
   },
   "tools": {
-    "Bash": 998,
+    "Bash": 1016,
     "TaskStop": 4,
+    "ToolSearch": 3,
     "Write": 3,
     "ListAgents": 2,
-    "ToolSearch": 2,
     "AskUserQuestion": 1,
-    "Read": 1
+    "Read": 1,
+    "SendMessage": 1
   },
   "files_touched": [
     "lib/tools/code_units.py",
@@ -130,24 +131,24 @@
     {
       "index": 6,
       "started": "2026-12-23T22:11:55.397Z",
-      "ended": "2026-12-23T22:26:36.562Z",
+      "ended": "2026-12-23T22:33:34.008Z",
       "turns": 0,
-      "api_calls": 34,
+      "api_calls": 49,
       "usage": {
-        "input_tokens": 68,
-        "output_tokens": 68505,
-        "cache_read_input_tokens": 8886651,
-        "cache_creation_input_tokens": 326703
+        "input_tokens": 98,
+        "output_tokens": 91775,
+        "cache_read_input_tokens": 14572014,
+        "cache_creation_input_tokens": 379710
       },
-      "peak_context_tokens": 348254
+      "peak_context_tokens": 401261
     }
   ],
   "log": {
-    "sha256": "0f051d234449700ad8acb0f34fd2ba1e840e2bbf349a9791ae87f90ce6a49e4b",
-    "bytes": 8524265,
-    "lines": 7093,
+    "sha256": "486a5486d543c9ef7d95c800ae9cf8dfbefb5f90bf50d7ad314d8f1e882add8c",
+    "bytes": 8686185,
+    "lines": 7214,
     "gzip_bytes": null,
-    "cutId": "22e443308d59b9c1fc494d67a972ef182f15b4984b30d1c4c242141fb7b8f536",
+    "cutId": "c79e1184f2ceb11e412a43a8ae0a474c76c22e6643f64fdbb657b873cab0a40d",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -400,6 +401,14 @@
       "summary": "Answer tests that ask a repository themselves, and set aside those that need a network",
       "body": "A test that needs more than the prepared inputs fails on every version of a project. Until now one such test withheld its whole case (VF-135): U16 and U18 of boot-u16-u20 ran none of their landed tests, because Spring Boot fetches its class path overrides from Maven Central inside the test's JVM, and V03 was held up by one of 18 tests, which asks a DNS server.\n\nThe repository door now also answers under the repositories' own names (door.names). It listens on port 443 of the task's own network namespace with a certificate made for that one run, which only the JDKs inside that sandbox trust. It gives the same files by the same rules, and nothing else can be reached: the probe shows it for every run.\n\nAny other test that lacks a name, a route or a container engine at the fix and at the parent is set aside by name, if the landing changed neither the test nor what its file holds beside its tests. The receipt and the setup record name it, and it counts neither as run nor as failed. A test the landing did change is the case's own evidence: the case is withheld as needs-network and a person decides. A run with a network never counts.\n\nA withheld receipt now names the failed tests with the last exception of each trace (VF-140). Before, it only gave the build tool's word that there were some.\n\nFinished setups are unchanged. Only operations that a request writes from now on carry the new words, and job format level 12 keeps an older runner from running them.\n\nVerified with a real JDK in both kinds of run, with stand-ins for Maven and Gradle on landings of each kind, and on the sources of V03, U16 and U18: in V03 four of 18 tests count as changed, the one that needs DNS doesn't. The three real cases still have to run through the job queue. One test of the setup permits no longer depends on how much disk space this machine has.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "0f051d234449700ad8acb0f34fd2ba1e840e2bbf349a9791ae87f90ce6a49e4b"
+    },
+    {
+      "change_id": "tsvynmpsmkylmxpsormszzpmmmyxvopv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Build a setup's case three times instead of seven",
+      "body": "A case of the setup template was built seven times: the fix and the parent in the fetch run, both again with no network, and the fix, the parent and the parent with the fix's tests in a job of its own. That job passed in all of the 169 cases that had one.\n\nThe third build is now a step of the resolution's offline run, so the receipt has its verdict. The job builds nothing: it reads back the archives that the resolution kept, against their inventory, and hands on the records.\n\nThe fetch run can do without its two builds as well. With \"fetch\": \"resolve\" a Gradle case first only asks for the files that its tasks name as inputs, with every task turned off. If an offline step then lacks something, such as a file a test asks for itself, only that step runs behind the open door. This stays off until it has been measured on real cases through the job queue.\n\nRequests that are already expanded keep their tasks: the 63 recorded operations of the Spring Boot setups have the same keys as before.\n\nVerified with a real Gradle 9.8 on a small build of three modules: it asked for the four modules that the tasks need, not for the fifth, and compiled nothing. The changed suites and the quick tests pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "486a5486d543c9ef7d95c800ae9cf8dfbefb5f90bf50d7ad314d8f1e882add8c"
     }
   ],
   "logs": {
@@ -679,6 +688,15 @@
       "lines": 7093,
       "gzip_bytes": null,
       "cutId": "22e443308d59b9c1fc494d67a972ef182f15b4984b30d1c4c242141fb7b8f536",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "486a5486d543c9ef7d95c800ae9cf8dfbefb5f90bf50d7ad314d8f1e882add8c": {
+      "url": null,
+      "bytes": 8686185,
+      "lines": 7214,
+      "gzip_bytes": null,
+      "cutId": "c79e1184f2ceb11e412a43a8ae0a474c76c22e6643f64fdbb657b873cab0a40d",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

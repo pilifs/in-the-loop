@@ -308,6 +308,9 @@ def problems(operation: dict) -> list[str]:
     if not isinstance(operation.get("task"), dict) or not operation["task"].get("steps"):
         found.append("no task steps: the task itself, as the consumer runs it offline")
     task = operation["task"] if isinstance(operation.get("task"),dict) else {}
+    fetching = task.get("fetchSteps")
+    if fetching is not None and not (isinstance(fetching, list) and fetching and all(isinstance(s, dict) and isinstance(s.get("run"), str) for s in fetching)):
+        found.append("`task.fetchSteps` lists the steps of the first fetch run, each {\"name\", \"run\"}, where they are not the task's own")
     promise = task.get("tests") if isinstance(task.get("tests"),dict) else {}
     if "byStep" in promise:
         names = [s.get("name") for s in task.get("steps", []) if isinstance(s,dict)]
@@ -3121,10 +3124,10 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
         deeper = 0                  # failed rounds in a row whose misses brought something: a graph that shows a layer a start
         reopen = True               # whether opening the door again may help: not once it was opened again and brought nothing
 
-        def fetch_run(tag: str, pinned: list) -> dict:
+        def fetch_run(tag: str, pinned: list, only: list | None = None) -> dict:
             """The task's own steps once, behind an open door, and the record of that. What the task writes here is no
             result, and neither is its exit: the run brings files into staging and can grant nothing. `tag` names its
-            folders and logs (`fetch` for the one before the rounds)."""
+            folders and logs (`fetch` for the one before the rounds). `only`: the steps to run in place of the task's own."""
             nonlocal taken
             view, out, log = work / f"view-{tag}", work / f"out-{tag}", work / f"consumer-{tag}.log"
             laid = lay(view)
@@ -3141,7 +3144,7 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
                 with (download_phase() if os.environ.get("ITL_DOWNLOAD_STATE") else fetch_slot(repositories)) as slot_ref:      # one of the machine's, when a repository of it is outside
                     try:
                         started = time.monotonic()
-                        ok, steps, seen = run_consumer(operation, view, out, cwd, log, base, extra_ro=[staging], fetched=laid, the_door=the_door,
+                        ok, steps, seen = run_consumer({**operation, "task": {**operation["task"], "steps": only}} if only else operation, view, out, cwd, log, base, extra_ro=[staging], fetched=laid, the_door=the_door,
                                                        scratch=work / f"scratch-{tag}", over=over)
                     finally:
                         # The fetch run is over: the door asks nobody from here on, whoever still held a connection to it.
@@ -3183,12 +3186,15 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
             with download_phase():
                 staged += [{**fetch_pinned(pin, staging, allow, store), "phase": "pinned"} for _, pin in need]
             pinned, need = list(staged), []
-            receipt["fetchRun"] = fetch_run("fetch", pinned)
+            first = operation["task"].get("fetchSteps")
+            receipt["fetchRun"] = fetch_run("fetch", pinned, first)
             if not receipt["fetchRun"]["exitedZero"] and (early := fetch_run_failure(receipt["fetchRun"])):
                 raise early
             # A fetch run that did not exit 0 may have stopped before it had asked for everything (a request of its
             # tool's that timed out): the first round's misses are then likely one layer of several.
-            deeper = 0 if receipt["fetchRun"]["exitedZero"] else 1
+            # So are they when the fetch run only asked for the build's declared inputs, and ran none of the task's steps.
+            whole = not first or {s["run"] for s in first} & {s["run"] for s in operation["task"]["steps"]}
+            deeper = 0 if receipt["fetchRun"]["exitedZero"] and whole else 1
         for n in range(1, limit + 2):
             entry = {"n": n, "fetched": carried, "missing": [], "result": None, "offlineSeconds": None, "askedNew": 0}
             carried = []
@@ -3300,7 +3306,9 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
                         # (VF-097 item 3: seven rounds of 2 to 8 paths each for Spring Framework #37593, after a fetch
                         # run that had failed on a timeout).
                         phase[0] = f"the fetch run before round {n + 1}"
-                        again = fetch_run(f"fetch-{n + 1}", [])
+                        # A step that passed has what it needs.
+                        lacking = [s for s, ran in zip(operation["task"]["steps"], steps) if ran["exitCode"]] if len(steps) == len(operation["task"]["steps"]) else None
+                        again = fetch_run(f"fetch-{n + 1}", [], lacking)
                         reopen = bool(again["fetched"])      # a task that asks an open door for nothing it needs is not asked twice
                     continue
             deeper = 0

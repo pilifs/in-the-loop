@@ -573,6 +573,26 @@ class AStep(unittest.TestCase):
         self.step(self.spec("resource"), "fix", out="resolved")
         self.assertTrue((self.scratch / "itl-preload/itl-preload.jar").is_file())
 
+    @cost("tool")
+    def test_a_job_reads_back_what_the_resolution_built_and_builds_nothing_again(self):
+        """The three builds of a case are its resolution's, and the archives it kept are what its job hands on."""
+        for name in ("fix", "parent", "transplant"):
+            self.assertEqual(self.step(self.spec(), name)[0].returncode, 0)
+        kept = self.dir / "out/artifacts"
+        self.assertEqual(sorted(p.name for p in (kept / "records").iterdir()),
+                         ["artifacts-fix.json", "artifacts-parent.json", "tests-fix.json", "tests-parent.json", "tests-transplant.json"])
+        ran, call, _ = self.step(self.spec(), "verify", out="job", ITL_READINESS_SCRATCH="", ITL_RETAINED_JARS=str(kept), ITL_RETAINED_JARS_DIGEST="d" * 64)
+        self.assertEqual((ran.returncode, call), (0, None), ran.stdout + ran.stderr)
+        self.assertEqual(json.loads((self.dir / "job/kept.json").read_text()), {"archives": {"fix": 1, "parent": 1}, "built": False, "tree": "d" * 64})
+        for name in ("artifacts-fix.json", "tests-transplant.json"):
+            self.assertEqual((self.dir / "job" / name).read_bytes(), (self.dir / "out" / name).read_bytes())
+        shutil.copyfile(kept / "fix/app-1.0.jar", kept / "parent/app-1.0.jar")      # another build in its place
+        for given, said in ((str(kept), "the kept parent/app-1.0.jar is not the archive"), ("", "kept no archives on this machine")):
+            ran, _, _ = self.step(self.spec(), "verify", out="other", ITL_RETAINED_JARS=given)
+            self.assertEqual(ran.returncode, 2)
+            self.assertIn(said, ran.stdout)
+            self.assertFalse((self.dir / "other").exists())
+
     def pins_of(self, wrapper=False, **tests):
         """A landing on a class ATest, given as its text at the parent and at the fix. Both are fetched into the mirror."""
         pins = {}
@@ -687,6 +707,11 @@ class AStep(unittest.TestCase):
         # With no door the build is told it is offline.
         _, call, _ = self.step(spec(), "fix", ITL_READINESS_VIEW=str(view))
         self.assertIn("--offline", call["args"])
+        # A step that only asks for what the build needs: the same tasks, turned off, on the home the build then finds.
+        ran, call, _ = self.step(spec(), "resolve-fix", out="asked", **resolving)
+        self.assertEqual((ran.returncode, call["home"], call["homeSeenBefore"]), (0, str(self.scratch / "gradle-home-app-1-fix"), True), ran.stdout)
+        self.assertEqual(call["args"][call["args"].index(":test"):], [*args[args.index(":test"):], "itlResolve"])
+        self.assertEqual(list((self.dir / "asked").iterdir()), [])
         # In the job that runs on the bundle: a home that goes with the step, and nothing of it among the outputs.
         ran, call, record = self.step(spec(), "fix", out="job", ITL_READINESS_VIEW=str(view), ITL_READINESS_SCRATCH="")
         self.assertEqual((ran.returncode, record["decisions"]["gradleHome"], call["homeSeenBefore"]), (0, "the step's own, removed with the step", False), ran.stdout)

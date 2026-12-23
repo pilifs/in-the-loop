@@ -751,7 +751,8 @@ def options_of(case: dict) -> dict | None:
     auto-detection on dual-build repos without needing a profile commit), `tests` (MODULE:CLASS, for a landing that
     changed no test), `skipTests`, `jarModules`, `parentFailures`, `base` (the folder of the tree the build is in),
     `jdk` (the feature version the build tool runs on), `jdkExact` ({feature: the exact release a claim names}),
-    `aliases` ([{"offeredAs", "jdk", "judgment"}]), `runtime` (true, or the modules: keep each one's runtime
+    `aliases` ([{"offeredAs", "jdk", "judgment"}]), `fetch` (`"resolve"`: a Gradle case's first fetch run only asks for
+    what the builds need and makes none), `runtime` (true, or the modules: keep each one's runtime
     closure, for a brief that names a runtime observation), `withoutPrepared` (the profile's prepared files this
     case leaves out, taking their recorded alternative), `repositories` (an explicit repository list that replaces
     the request's `resolveFrom` and the profile's repositories for this case alone), `excludeRepositories` (URLs
@@ -860,6 +861,8 @@ def mode_problems(settings):
          isinstance(v.get("dependencies"), list) and v["dependencies"] and
          all(isinstance(gav,str) and len(gav.split(":")) == 3 for gav in v["dependencies"])) for v in conf):
         issues.append("inspectConfigurations needs names or detached {name, dependencies} rows")
+    if settings.get("fetch", "build") not in ("build", "resolve"):
+        issues.append("fetch is build (the first fetch run makes the case's own builds) or resolve (it only asks for what they need)")
     check = settings.get("consumerCheck")
     if check is not None and not (check is True or isinstance(check, dict) and bool(check) and set(check) <= {"coordinates", "exclusions"}
             and all(isinstance(values, list) and values and all(isinstance(v,str) and len(v.split(":")) == (3 if k == "coordinates" else 2)
@@ -1049,18 +1052,11 @@ def expanded(request: dict, case: dict, folder: str, judgments: list[dict] | Non
     digest = hashlib.sha256(json.dumps(spec, sort_keys=True).encode()).hexdigest()
     step = lambda name: f'python3 {SCRIPT} {spec_path} {name} "$ITL_READINESS_OUT"'      # noqa: E731
     out = f"{folder}/out/{case['case']}/{TASK}"
-    consumer = []
-    for name in ("fix", "parent", "transplant"):
-        row = {"name": name, "run": f"CASE_JARS_TO=/tmp/jars python3 {SCRIPT} {spec_path} {name} {out}", "phase": "test"}
-        if name == "fix" and runs_tests:
-            # The fix promises its tests. The parent does not: whether its side has tests to run is decided by the
-            # step itself, from the tree (the parent may hold none of the landed classes, or copies that run nothing).
-            row["promises"] = {"tests": {"min": 1, "reports": [f"{out}/reports/fix/**/TEST-*.xml"], "setAside": [f"{out}/tests-fix.json"]}}
-        consumer.append(row)
     heavy = tool == "gradle"
+    resolve_first = heavy and options.get("fetch") == "resolve"
     stated = {k: v for k, v in (profile.get("resources") or {}).items() if k not in SAID}
     resources = stated or ({"cpus": 4, "memory": "6G", "duration": "20m"} if heavy else {"cpus": 2, "memory": "4G", "duration": "15m"})
-    outputs = [f"{kind}-{name}.json" for name in ("fix", "parent") for kind in ("tests", "artifacts")]
+    outputs = [f"{kind}-{name}.json" for name in ("fix", "parent") for kind in ("tests", "artifacts")] + ["tests-transplant.json"]
     outputs += [f"{stem}-{side}.{ext}" for flag, stem, ext in (
         ("effectivePom", "effective-pom", "xml"), ("activeProfiles", "active-profiles", "txt"),
         ("consumerCheck", "consumer", "json"), ("pluginReports", "plugin-reports", "json"))
@@ -1073,9 +1069,10 @@ def expanded(request: dict, case: dict, folder: str, judgments: list[dict] | Non
     snaps = declared_snapshots(mirror, revisions["fix"], base)
     task = {"name": TASK, "level": "tests-run" if runs_tests else "builds", "independent": True, "timeout": int(profile.get("timeout") or (5400 if heavy else 3600)),
             "title": f"{case['case']}: build the jars" + (" and run the landed test classes" if runs_tests else "") + ", at the fix and at the parent (the task template)",
-            "steps": [{"name": name, "run": step(name)} for name in ("fix", "parent")],
-            **({"tests": {"reports": ["reports/fix/**/TEST-*.xml" if options.get("parentFailures") == "allowed"
-                                     else "reports/**/TEST-*.xml"], "min": 1, "setAside": ["tests-fix.json"]}} if runs_tests else {}), "outputs": declared, "resources": resources,
+            # The transplant is evidence and brings nothing the two pins didn't, so the fetch run leaves it out.
+            "steps": [{"name": name, "run": step(name)} for name in ("fix", "parent", "transplant")],
+            "fetchSteps": [{"name": name, "run": step(name)} for name in (("resolve-fix", "resolve-parent") if resolve_first else ("fix", "parent"))],
+            **({"tests": {"reports": [f"reports/{side}/**/TEST-*.xml" for side in (("fix",) if options.get("parentFailures") == "allowed" else ("fix", "parent"))], "min": 1, "setAside": ["tests-fix.json"]}} if runs_tests else {}), "outputs": declared, "resources": resources,
             # (The step's own code is part of what an operation describes: a receipt says that this step made the task
             # ready, and a step that has learned to keep more since is another operation, resolved again. Until
             # 2026-12-03 a changed step met the receipt of the old one, ready, and nothing ran.)
@@ -1103,7 +1100,10 @@ def expanded(request: dict, case: dict, folder: str, judgments: list[dict] | Non
                               + " is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest"} if options.get("runtime") else {}),
                           "profile": {"repository": repository, "settings": [s["id"] for s in spec["settings"]]},
                           **({"aliases": aliases} if aliases else {})},
-            "consumer": {"stopOnFailure": False, "steps": consumer, "outputs": [f"{out}/{o}" for o in outputs] + [f"{out}/tests-transplant.json"]}}
+            # The resolution built both pins with no network and kept what it built. The job reads that back.
+            "consumer": {"purpose": "build", "steps": [{"name": "verify-kept", "run": f"python3 {SCRIPT} {spec_path} verify {out}", "phase": "build"}],
+                         "outputs": [f"{out}/{o}" for o in [*outputs, "kept.json"]], "resources": {"cpus": 1, "memory": "1G", "duration": "2m"},
+                         "expected": "the archives that the resolution built with no network are here, each as its inventory names it"}}
     # The case's operation: what the case itself says stays, the door is the template's, and its repositories are
     # the request's, then the profile's as it is now, then what the case names beyond them — unless the case scopes
     # its own repositories (`repositories` to replace, or `excludeRepositories` to drop batch/profile entries).
