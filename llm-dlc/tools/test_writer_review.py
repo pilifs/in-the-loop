@@ -13,8 +13,8 @@ from commit_writer import LINE
 import project_pr
 import project_review
 import review_history
-import sync
-from sync_commands.writer import submit
+from factory.older import sync
+from factory.older.sync_commands.writer import submit
 from test_writer_workflows import Outage
 import writer_effects
 import writer_outputs
@@ -120,8 +120,8 @@ class PublishedReviews(unittest.TestCase):
 
     @cost("tool")
     def test_review_batch_recovers_each_receipt_after_lost_ack_and_keeps_failures_separate(self):
-        import writer_gc
-        import writer_recovery
+        from factory.services import writer_gc
+        from factory.services import writer_recovery
         files, pairs = {}, []
         for i in (1, 2, 3):
             pair = {"url": f"https://github.com/fixture/project/pull/{i}", "before": "a" * 40,

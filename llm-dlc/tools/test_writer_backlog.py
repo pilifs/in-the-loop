@@ -16,7 +16,7 @@ from factory.briefs import queue_state
 import run_common
 import subprocess
 from factory.briefs import brief_queue
-import sync
+from factory.older import sync
 from test_writer_workflows import Outage
 import writer_effects
 import writer_workspace
@@ -259,8 +259,8 @@ class Backlog(unittest.TestCase):
     def test_supporting_files_need_separate_exact_approval_and_preserve_real_gaps(self):
         from functools import lru_cache
         from commit_writer import WriterError
-        from sync_commands.writer import submit
-        import writer_backlog
+        from factory.older.sync_commands.writer import submit
+        from factory.services import writer_backlog
         import writer_reviews
         import writer_projections
 

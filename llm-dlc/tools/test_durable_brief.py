@@ -28,7 +28,7 @@ from factory.briefs import queue_settings  # noqa: E402
 from factory.briefs import queue_state  # noqa: E402
 from factory.briefs import run_record  # noqa: E402
 from factory.briefs import single_run  # noqa: E402
-import sync  # noqa: E402
+from factory.older import sync  # noqa: E402
 from factory.briefs import writer_runs  # noqa: E402
 from test_writer_workflows import Outage  # noqa: E402
 

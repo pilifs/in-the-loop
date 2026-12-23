@@ -14,7 +14,7 @@ from unittest import mock
 
 import promotion
 import promotion_records
-import sync
+from factory.older import sync
 from test_checkpoint import Sandbox
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))

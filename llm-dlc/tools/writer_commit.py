@@ -187,7 +187,7 @@ def bind_log(logs, log):
 
 def manifests(services, authority, parents, folder, message, change):
     """Only sessions with recent activity in this workspace, plus the identified producer, can add a cut."""
-    import sync
+    from factory.older import sync
     from capture_store import CaptureStore, active_sources
     from writer_checks import Evidence
 
@@ -345,7 +345,7 @@ def commit(services, authority, only, message, explicit=None):
     import landing
     from factory.base.places import watcher_root
     import run_common
-    from sync_commands.writer import submit
+    from factory.older.sync_commands.writer import submit
     from writer_checks import Evidence
 
     root = authority.root
@@ -481,7 +481,7 @@ def commit(services, authority, only, message, explicit=None):
 def after_plain_commit(services, authority, transcript, parent, working):
     """Trace the producer's exact committed tree. Later working-copy edits keep their original owner."""
     from capture_store import register_activity
-    from sync_commands.writer import submit
+    from factory.older.sync_commands.writer import submit
     from writer_checks import Evidence
     from factory.base.places import watcher_root
 

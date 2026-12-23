@@ -22,7 +22,7 @@ from commit_writer import WriterError
 import fcntl
 import redactor
 import shutil
-import sync
+from factory.older import sync
 import trace_cut
 import trace_publisher
 import writer_effects

@@ -25,7 +25,7 @@ sys.path[:0] = [str(ROOT / "llm-dlc/tools"), str(ROOT / "lib/tools")]
 import default_run
 import promotion
 import promotion_records
-import sync
+from factory.older import sync
 from test_writer_workflows import Outage
 from writer_workspace import jj
 
@@ -166,9 +166,10 @@ def verify():
         case.doCleanups()
 
 
-WRITER_TOOLS = ("writer_publication", "release_delivery", "promotion", "promotion_records", "served_logs",
-                "rehearsal", "trace_store", "trace_uploader", "writer_effects", "writer_ledger", "artifacts",
-                "redactor", "redaction_rules", "capture_store", "sync", "checkpoint", "transfer_budget")
+WRITER_TOOLS = ("factory/older/sync.py", *(f"llm-dlc/tools/{name}.py" for name in (
+    "writer_publication", "release_delivery", "promotion", "promotion_records", "served_logs", "rehearsal", "trace_store",
+    "trace_uploader", "writer_effects", "writer_ledger", "artifacts", "redactor", "redaction_rules", "capture_store", "checkpoint",
+    "transfer_budget")))
 
 
 def check_writer(root, revision, *, starting=False):
@@ -176,8 +177,7 @@ def check_writer(root, revision, *, starting=False):
     source = os.environ.get("VERIFY_SOURCE_COMMIT")
     if not re.fullmatch("[0-9a-f]{40}", revision) or (source and not re.fullmatch("[0-9a-f]{40}", source)):
         raise RuntimeError("the rehearsal needs one committed writer revision")
-    for name in WRITER_TOOLS:
-        relative = f"llm-dlc/tools/{name}.py"
+    for relative in WRITER_TOOLS:
         expected = (subprocess.check_output(["git", "show", source + ":" + relative], cwd=root)
                     if source else (ROOT / relative).read_bytes())
         tested = subprocess.check_output(["git", "show", revision + ":" + relative], cwd=root)
@@ -330,7 +330,7 @@ def historical_reviews():
 
 def operations():
     import operation_events
-    import writer_attention
+    from factory.briefs import writer_attention
 
     prior = ROOT / "verification/experiments/run-operations-recovery"
     history = json.loads((prior / "baseline.json").read_bytes())["jackson"]
@@ -413,7 +413,7 @@ def shadow(base, head):
     with contextlib.ExitStack() as stack:
         for name, value in paths(root).items():
             stack.enter_context(mock.patch.object(sync, name, value))
-        import queue_state
+        from factory.briefs import queue_state
 
         return writer_shadow.inventory(sync.services(), head, base, queue_root=queue_state.watcher_root(root))
 

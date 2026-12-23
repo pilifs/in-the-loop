@@ -16,7 +16,7 @@ from factory.briefs import run_record
 from test_writer_upcoming import fixture
 import writer_maintenance as control
 from factory.briefs import writer_polls
-import writer_service as service
+from factory.services import writer_service as service
 from factory.briefs import writer_upcoming
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))

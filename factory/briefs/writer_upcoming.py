@@ -207,7 +207,7 @@ def _service(writer):
 
 def _backlog(writer, now, boundary):
     """Dated hint only. A repair must run its own guarded comparison."""
-    import writer_backlog
+    from factory.services import writer_backlog
 
     global _preview
     # Colocated installations and a restored ledger may share a base commit.

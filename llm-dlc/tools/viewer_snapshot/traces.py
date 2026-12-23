@@ -24,7 +24,7 @@ def metadata(git, manifests_only=False):
 
 def publications(git, state, originals):
     """Freeze only per-binding public resolutions, including replacement and withdrawal decisions."""
-    import sync
+    from factory.older import sync
 
     # Never carry a successful tag resolution across separate handoff checks.
     readers._release_facts.cache_clear()
@@ -64,7 +64,7 @@ def publications(git, state, originals):
 
 
 def commits(git, audit, bindings):
-    import sync
+    from factory.older import sync
 
     # Include historical link-only and non-final trailers in the audit. The public count
     # uses exactly the exporter's Git trailer rule.

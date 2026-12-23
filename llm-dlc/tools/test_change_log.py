@@ -10,7 +10,7 @@ import change_log as notes
 from commit_writer import Authority, WriterError
 import finding_numbers
 import review_history
-import sync
+from factory.older import sync
 from test_checkpoint import Sandbox
 import writer_commit
 

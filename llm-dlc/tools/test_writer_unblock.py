@@ -23,8 +23,8 @@ from factory.briefs import machine_budget
 from factory.briefs import queue_state
 import run_common
 from factory.briefs import single_run
-import sync
-from sync_commands.writer import submit
+from factory.older import sync
+from factory.older.sync_commands.writer import submit
 from test_writer_workflows import Outage
 import writer_commit
 import writer_effects
@@ -388,7 +388,7 @@ class WriterUnblock(unittest.TestCase):
 
         with (
             mock.patch("capture_store.active_sources", return_value={}),
-            mock.patch("sync_commands.writer.submit", side_effect=stale_first),
+            mock.patch("factory.older.sync_commands.writer.submit", side_effect=stale_first),
             contextlib.redirect_stdout(io.StringIO()) as out,
         ):
             rc = writer_commit.commit(sync.services(), host.authority, ["a.txt"], "Record watcher edit")

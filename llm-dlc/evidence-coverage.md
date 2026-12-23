@@ -30,7 +30,7 @@ python3 -IB llm-dlc/tools/evidence_coverage.py report --itl "$itl" \
   --manifest "$lab/capture/manifest.json" --out "$lab/report"
 ```
 
-The [fixture](tools/evidence_demo.py) submits a local two-line count twice, collects once,
+The [fixture](../factory/older/evidence_demo.py) submits a local two-line count twice, collects once,
 and imports the receipt twice in another disposable checkout. Reimport must add zero events.
 The worker and independent receiver are gone before the report runs. No provider, proof,
 network access or live queue is needed. Use `--omit none` or `--omit both` with fresh destinations

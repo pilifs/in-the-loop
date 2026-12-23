@@ -245,11 +245,11 @@ class Disclosure(unittest.TestCase):
 
     @cost("tool")
     def test_private_completion_accepts_an_open_result_then_wakes_on_the_same_turn_answer(self):
-        import sync
+        from factory.older import sync
         import writer_effects
         import writer_reviews
         from publication_guard import rehearsal
-        from sync_commands.writer import submit
+        from factory.older.sync_commands.writer import submit
         from test_writer_workflows import Outage
 
         host = Outage(self, baseline_files={"fixture.txt": "Public fixture"})

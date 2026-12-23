@@ -12,7 +12,7 @@ from pathlib import Path
 from unittest import mock
 
 import redaction_rules
-import sync
+from factory.older import sync
 
 # No test reaches R2: the real token file, if this machine has one, is never read.
 sync.R2_CREDENTIALS = Path(tempfile.gettempdir()) / "llm-traces-tests-no-r2-credentials"

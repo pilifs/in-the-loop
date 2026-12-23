@@ -25,12 +25,12 @@ class Borders(unittest.TestCase):
             root = Path(tmp)
             tools = root / borders.FLAT
             (tools / "viewer_export").mkdir(parents=True)
-            (tools / "viewer_export/__init__.py").write_text("import sync\n")
-            (tools / "viewer_export.py").write_text("import retired\n")
-            (tools / "sync.py").touch()
-            (tools / "retired.py").write_text("import brand_new\n")
-            (tools / "brand_new.py").write_text("import sync\n")    # has no area yet, which the first test says
-            self.assertEqual(borders.wrong(root), {("viewer_export", "sync"), ("viewer_export", "retired")})
+            (tools / "viewer_export/__init__.py").write_text("import loop_events\n")
+            (tools / "viewer_export.py").write_text("import run_events\n")
+            (tools / "loop_events.py").touch()
+            (tools / "run_events.py").write_text("import brand_new\n")
+            (tools / "brand_new.py").write_text("import loop_events\n")    # has no area yet, which the first test says
+            self.assertEqual(borders.wrong(root), {("viewer_export", "loop_events"), ("viewer_export", "run_events")})
 
     def test_a_file_that_moved_leaves_only_its_old_name_behind(self):
         there = borders.modules()

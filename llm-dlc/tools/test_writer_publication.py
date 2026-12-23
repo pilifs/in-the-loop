@@ -12,7 +12,7 @@ import sys
 import unittest
 from unittest import mock
 
-import sync
+from factory.older import sync
 import artifacts
 import promotion
 import served_logs

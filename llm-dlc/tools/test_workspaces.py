@@ -19,7 +19,7 @@ from unittest import mock
 
 import decisions
 import metrics
-import sync
+from factory.older import sync
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 

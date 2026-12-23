@@ -28,7 +28,7 @@ import test_single_run
 from factory.briefs import writer_runs
 import writer_commit
 import writer_workspace
-from sync_commands.writer import check_owners
+from factory.older.sync_commands.writer import check_owners
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
@@ -389,8 +389,8 @@ class SingleRunReviewCommandTest(unittest.TestCase):
         self.assertFalse(writer_runs.reserve(auth, review, ticket, self.ws))
 
         # Admission still belongs to the queue. Use a real private merge with a stand-in for trace checks.
-        import sync
-        from sync_commands import writer
+        from factory.older import sync
+        from factory.older.sync_commands import writer
         services = SimpleNamespace(repo=SimpleNamespace(REPO=self.root))
         with (mock.patch.object(sync, "services", return_value=services),
               mock.patch.object(writer, "attributed", return_value=None),
@@ -616,7 +616,7 @@ class SingleRunReviewCommandTest(unittest.TestCase):
             check_owners(auth, base, c3, owner)
             self.assertEqual(len(for_each_calls), 1)
 
-        import sync
+        from factory.older import sync
         domain = single_run.Run(self.root, "product")
         services = SimpleNamespace(repo=SimpleNamespace(REPO=self.root))
         with (mock.patch.object(sync, "services", return_value=services),

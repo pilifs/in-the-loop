@@ -683,7 +683,7 @@ def read_issues(
 def _release_facts(repo: Path, state: Path, main: str):
     """Use promotion's verified local tags, without updating its release cache."""
     import promotion
-    import sync
+    from factory.older import sync
 
     services = sync.services()
     services = dataclasses.replace(services, repo=dataclasses.replace(services.repo, REPO=repo),
@@ -717,7 +717,7 @@ def _load_publication_facts(state_root: Path | None, repo: Path | None = None):
     if repo and state_root and (main := ledger_reader.git_ref(repo, "refs/remotes/origin/main")):
         tagged = _release_facts(repo, state_root, main)
     if tagged:
-        import sync
+        from factory.older import sync
         urls, successors = trace_publication.public_locations(facts, tagged, sync.log_url)
         for (sid, sha), decision in tagged.items():
             facts.setdefault((sid, "sha256:" + sha), {**decision, "url": urls.get((sid, sha))})

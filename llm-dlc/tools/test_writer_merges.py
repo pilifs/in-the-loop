@@ -14,8 +14,8 @@ import merge_resolution
 from factory.briefs import queue_state
 import run_common
 from factory.briefs import single_run
-import sync
-from sync_commands import writer
+from factory.older import sync
+from factory.older.sync_commands import writer
 import test_commit_writer
 import trace_publication
 import writer_workspace

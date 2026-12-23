@@ -470,7 +470,7 @@ def cmd_start(run: Run, a: argparse.Namespace, extra: dict | None = None) -> int
                                         folder=previous.get("folder") if previous.get("session") else None)
     selected.require()
     if authority := configured(run.root):
-        import sync
+        from factory.older import sync
         from factory.briefs import writer_runs
         if refusal := run_common.nested_run_refusal(f"single_run.py start {run.name}"):
             raise Problem(refusal)

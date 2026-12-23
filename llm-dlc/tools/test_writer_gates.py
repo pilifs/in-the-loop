@@ -2,7 +2,7 @@
 from pathlib import Path
 import contextlib
 import io
-import sync
+from factory.older import sync
 import subprocess
 import sys
 import unittest
@@ -15,8 +15,8 @@ from factory.briefs import queue_order
 from factory.briefs import queue_state
 import run_common
 from factory.briefs import single_run
-from sync_commands import writer
-from sync_commands.writer import check_owners
+from factory.older.sync_commands import writer
+from factory.older.sync_commands.writer import check_owners
 import test_commit_writer
 from factory.briefs import writer_runs
 import writer_workspace

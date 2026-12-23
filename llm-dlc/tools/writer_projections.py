@@ -22,7 +22,7 @@ SESSION_INPUT = re.compile(
 SHARED_INPUTS = {
     "llm-dlc/pricing.json", "llm-dlc/standing-sessions.json",
     "llm-dlc/summary-template.md", "llm-dlc/traces-readme-template.md",
-    "llm-dlc/tools/sync.py", "llm-dlc/tools/codex_rollout.py", "llm-dlc/tools/agy_transcript.py",
+    "factory/older/sync.py", "llm-dlc/tools/codex_rollout.py", "llm-dlc/tools/agy_transcript.py",
     "llm-dlc/tools/metrics.py", "llm-dlc/tools/trace_publisher.py", "llm-dlc/tools/session_table.py",
     "llm-dlc/tools/redaction_rules.py", "llm-dlc/tools/redactor.py",
 }

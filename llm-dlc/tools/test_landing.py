@@ -766,7 +766,7 @@ class OntoTheLine(Fixture):
 class TheSyncLock(unittest.TestCase):
     def test_it_is_the_lock_sync_py_takes_on_the_repository(self):
         sys.path.insert(0, str(TOOLS))
-        import sync
+        from factory.older import sync
         with mock.patch.dict(os.environ, {"XDG_STATE_HOME": str(sync.STATE.parent)}):
             self.assertEqual(landing.sync_lock_path(sync.REPO), sync.Operation("check").lock_path)
 

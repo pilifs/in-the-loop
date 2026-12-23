@@ -102,7 +102,7 @@ def read(inputs, types, view):
             data["brief"] = None
         if row["type"] == "session" and data.get("publicUrl"):
             # A URL is eligible only with a verified unfenced archive receipt.
-            from sync import log_url
+            from factory.older.sync import log_url
             url = data["publicUrl"]
             digest = url.rsplit("/", 1)[-1].removesuffix(".jsonl.gz")
             if (not inputs.originals_home or not inputs.state_root or not wire._HEX64_RE.fullmatch(digest)

@@ -88,7 +88,8 @@ Each area answers for one part of the work. **It may use the areas above it in t
 | recording | What is recorded for ITL |
 | commands | These commands, the older ones and the maintenance service |
 
-- **A folder here is an area:** `clients/` and `briefs/`. The code of the others still lies in `llm-dlc/tools`, where `borders.py` says which
+- **A folder here is an area:** `clients/` and `briefs/`. The older command lines are in `older/`, which shrinks as `commands/`
+  takes over, and the maintenance service is in `services/`. The code of the other areas still lies in `llm-dlc/tools`, where `borders.py` says which
   area each file belongs to. Give a new file there its area.
 - **The old names keep working.** Where a guide, hook, job or pinned file still uses the name of a file that has moved, a short
   file under that name starts or imports the moved one. New code uses the new place: `from factory.clients import agent_client`.
@@ -96,4 +97,5 @@ Each area answers for one part of the work. **It may use the areas above it in t
 - **A new link the wrong way fails `test_borders.py`.** Pass in what you need, or move a small helper to `factory/base/`. The links that were there before are listed at the end of `borders.py`. That list only gets shorter.
 - **One question, one place.** What only a person may do asks `base/person.py`. An error meant for whoever asked is a `Problem` from `base/problem.py`, and every entry point prints it without a traceback.
 - **A program that watches its own code** lists it: the job runner in `CODE_PARTS` (`jobs/pipeline.py`), the brief queue in `OWN_CODE` (`briefs/brief_queue.py`). Put a new folder on both lists, or they keep running old code. The maintenance service watches all of `factory/` already.
+- **A check that walks through `llm-dlc/tools` or compares files there** has to look here too. A short file under an old name would pass such a check for the code that moved.
 - **A copy of a few tools needs this folder too.** Tests that build a small checkout call `copies.bring`.

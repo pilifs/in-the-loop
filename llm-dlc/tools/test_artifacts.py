@@ -293,7 +293,7 @@ class Streams(Case):
 
 class Transcripts(Case):
     def test_a_synced_session_is_sealed_as_streams_and_a_file_outside_a_clients_store_is_not(self):
-        import sync
+        from factory.older import sync
         home = self.dir / "user"
         folder = home / ".claude/projects/-made-up-project"
         (folder / "s1/subagents").mkdir(parents=True)
@@ -316,7 +316,7 @@ class Transcripts(Case):
             ("session-transcript", "restricted", "s1", "claude/-made-up-project/s1.jsonl", 12)])
 
     def test_a_workspaces_run_records_are_sealed_file_by_file_as_they_grow_and_a_tests_folder_is_not(self):
-        import sync
+        from factory.older import sync
         folder = self.dir / "made-up-workspace/llm-dlc/loop-summaries"
         (folder / "single-made-up").mkdir(parents=True)
         (folder / "2026-01-01-000000-made-up.md").write_text("cycle 1\n")
@@ -345,7 +345,7 @@ class Transcripts(Case):
         self.assertIn("made up", said.call_args[0][0])
 
     def test_sealing_never_fails_a_sync(self):
-        import sync
+        from factory.older import sync
         with mock.patch.object(artifacts, "transcript_key", side_effect=RuntimeError("made up")), mock.patch.object(sync, "log") as said:
             sync.seal_transcripts([self.dir / "anything.jsonl"])
         self.assertIn("made up", said.call_args[0][0])
@@ -1356,7 +1356,7 @@ class Harness(Case):
 class Signing(unittest.TestCase):
     def test_the_signature_agrees_with_the_trace_uploaders(self):
         """The same request signed by sync.py's R2Client and by R2Store: one contract, two callers."""
-        import sync
+        from factory.older import sync
         from datetime import datetime, timezone
         with tempfile.TemporaryDirectory() as tmp:
             credential = Path(tmp) / "made-up"

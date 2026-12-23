@@ -262,7 +262,7 @@ class Integration(unittest.TestCase):
         from unittest.mock import patch
         from factory.briefs import brief_intake
         import merge_discovery
-        from sync_commands import writer
+        from factory.older.sync_commands import writer
 
         intake = argparse.ArgumentParser()
         brief_intake.parser(intake.add_subparsers())
@@ -333,7 +333,7 @@ class Integration(unittest.TestCase):
         from contextlib import redirect_stderr, redirect_stdout
         from io import StringIO
         from unittest.mock import patch
-        from sync_commands import writer
+        from factory.older.sync_commands import writer
 
         fact = fact_document("r", "ViewPublished", "cost", "1",
                              {"handler": "test-costs", "files": {"costs.json": "pin"}})

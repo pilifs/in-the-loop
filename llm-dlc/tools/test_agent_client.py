@@ -1109,7 +1109,7 @@ class HookFiles(unittest.TestCase):
         self.assertEqual([g["matcher"] for g in codex["PostToolUse"]
                           if any("sync.py" in h["command"] for h in g["hooks"])], ["^Bash$"])  # a shell command, as Codex names the tool
         # the adapter reads a command as the hook does, so the two never disagree on what a plain commit is
-        import sync
+        from factory.older import sync
         self.assertEqual(agent_client.PLAIN_COMMIT.pattern, sync.PLAIN_COMMIT.pattern)
 
 

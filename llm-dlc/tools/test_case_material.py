@@ -17,7 +17,7 @@ import unittest
 import unittest.mock
 from pathlib import Path
 
-import case_material
+from factory.older import case_material
 from factory.briefs import single_run
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))

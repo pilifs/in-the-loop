@@ -11,7 +11,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from doc_links import (MODEL_HISTORY, broken, changed_paths, guides, links, prompt_errors, read_guide, read_result,
+from factory import copies
+from factory.older.doc_links import (MODEL_HISTORY, broken, changed_paths, guides, links, prompt_errors, read_guide, read_result,
                        root_manual, slug)
 from factory.briefs import queue_settings
 from factory.briefs import run_record
@@ -263,8 +264,9 @@ class TheCheck(unittest.TestCase):
 
     @cost("tool")
     def test_read_guide_before_the_job_and_run_tools_are_available(self):
-        for tool in ("doc_links.py", "retired.py", "session_table.py"):
+        for tool in ("doc_links.py", "session_table.py"):
             self.put("llm-dlc/tools/" + tool, (TOOLS / tool).read_text())
+        copies.bring(self.root)
         self.put("jobs/README.md", "## Offline\nFirst step\n## Later\nAnother step\n")
         cmd = [sys.executable, "-E", "-S", "llm-dlc/tools/doc_links.py", "--read"]
         result = subprocess.run([*cmd, "jobs/README.md#offline"], cwd=self.root, capture_output=True, text=True)

@@ -19,8 +19,8 @@ from commit_writer import Authority, LINE
 from factory.briefs import queue_state
 import run_common
 from factory.briefs import single_run
-import sync
-from sync_commands.writer import submit
+from factory.older import sync
+from factory.older.sync_commands.writer import submit
 from test_promotion_records import paths
 from test_writer_workflows import Outage
 import writer_effects

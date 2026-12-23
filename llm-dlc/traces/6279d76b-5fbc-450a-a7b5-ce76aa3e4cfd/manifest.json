@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-23T17:09:58.069Z",
-  "duration_seconds": 60457,
+  "ended": "2026-12-23T17:21:52.461Z",
+  "duration_seconds": 61171,
   "stats": {
-    "turns": 33,
-    "api_calls": 1107,
-    "tool_calls": 1941,
+    "turns": 34,
+    "api_calls": 1130,
+    "tool_calls": 1967,
     "tool_errors": 35,
     "compactions": 15,
     "peak_context_tokens": 566617,
     "usage": {
-      "input_tokens": 2284,
-      "output_tokens": 2053752,
-      "cache_read_input_tokens": 366182570,
-      "cache_creation_input_tokens": 7767108
+      "input_tokens": 2332,
+      "output_tokens": 2080281,
+      "cache_read_input_tokens": 377882768,
+      "cache_creation_input_tokens": 7852398
     }
   },
   "tools": {
-    "Bash": 1867,
+    "Bash": 1893,
     "Read": 19,
     "Write": 12,
     "Agent": 11,
@@ -264,24 +264,24 @@
     {
       "index": 15,
       "started": "2026-12-23T15:19:43.561Z",
-      "ended": "2026-12-23T17:09:58.069Z",
-      "turns": 4,
-      "api_calls": 62,
+      "ended": "2026-12-23T17:21:52.461Z",
+      "turns": 5,
+      "api_calls": 85,
       "usage": {
-        "input_tokens": 126,
-        "output_tokens": 107491,
-        "cache_read_input_tokens": 17549358,
-        "cache_creation_input_tokens": 575376
+        "input_tokens": 174,
+        "output_tokens": 134020,
+        "cache_read_input_tokens": 29249556,
+        "cache_creation_input_tokens": 660666
       },
-      "peak_context_tokens": 455171
+      "peak_context_tokens": 540741
     }
   ],
   "log": {
-    "sha256": "074bb3034d670a377d69ddeacf4813ecaf9dad9ca05bfe43506cac992f7342f7",
-    "bytes": 18227639,
-    "lines": 13316,
+    "sha256": "ba6291c235d967ca243eebb7b3376ea7009e5ba09ffdc520600caf788b8d6fbf",
+    "bytes": 18462650,
+    "lines": 13494,
     "gzip_bytes": null,
-    "cutId": "8864cea79b7960bbddcbf533f768e592284c1c3c20d90f728ac2ba4a9facf058",
+    "cutId": "ffa864ef064a7d82e323dd68584a981aa70e97d415417ff37843ccf4fe0c303d",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -974,6 +974,14 @@
       "summary": "Move the queue and run code into factory/briefs",
       "body": "The second area to get its own folder: briefs, their order, and the runs that work on them. 38 modules move with the same names, so queue_state is now factory.briefs.queue_state. The folder isn't called queue, because Python's own library has a module of that name and a program started inside factory/ would load ours instead.\n\nFifteen names stay in llm-dlc/tools as short files that start or import the moved module: every command, and what old experiments and one pinned proof file import. The other 23 are gone from there. The commands keep their paths, words and answers. brief_queue.py, single_run.py and the others are no longer loaded twice when another module imports the running command.\n\nChecks that walk through llm-dlc/tools now walk through factory/ as well: which files may read storage credentials, and which may write the queue file. Without that they would have passed without looking at the moved files. The brief queue, the maintenance service and the viewer import list the new places.\n\nreplay.py run --code REV works again for revisions since 23 December. It had not unpacked factory/, so it could not load them. For older revisions it offers today's names for modules that still lay in the flat folder.\n\nVerified with the changed quick tests (174 of 174 files, 63 replays agree) and with every slow test that touches the area: 57 files, and 174 tests of the four longest files in parts. Four of them needed the new places and passed after that. Guides: 187 without broken links.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "074bb3034d670a377d69ddeacf4813ecaf9dad9ca05bfe43506cac992f7342f7"
+    },
+    {
+      "change_id": "wzslwvzonvvrlwtzywtxmqlltrnuplwx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move the older commands and the maintenance service",
+      "body": "The third area. sync.py with its commands and the other older command lines are now in factory/older, which shrinks as factory/commands takes over. The maintenance service and what an operator does to the writer are in factory/services. Eight names stay in llm-dlc/tools as short files, among them sync.py, doc_links.py, retired.py and writer_service.py, so hooks, guides and services keep their commands.\n\nsync.py is no longer loaded twice when a module it uses imports it, and Python can now cache its compiled form.\n\nLists that decide whether code has changed name the new places: the brief queue's, the maintenance service's, the metrics pages' and the release rehearsal's. The rehearsal compares its tools byte by byte and would have compared only the short sync.py. A test now refuses short files in that list.\n\nAfter this landing the running maintenance service pauses with implementation-unavailable, because files it requires by name have moved. It needs one restart by hand, as after any other change to the tools.\n\nVerified with a complete run of all 317 Python test files, slow ones included: 4,051 tests, each exactly once, none vanished and none newly skipped compared with the run before the move. It found one gap, the register's own exemption, now fixed. The changed quick tests pass (180 files), 63 replays agree, and the register, the areas and 187 guides have no problems.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ba6291c235d967ca243eebb7b3376ea7009e5ba09ffdc520600caf788b8d6fbf"
     }
   ],
   "logs": {
@@ -1451,6 +1459,15 @@
       "lines": 13316,
       "gzip_bytes": null,
       "cutId": "8864cea79b7960bbddcbf533f768e592284c1c3c20d90f728ac2ba4a9facf058",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "ba6291c235d967ca243eebb7b3376ea7009e5ba09ffdc520600caf788b8d6fbf": {
+      "url": null,
+      "bytes": 18462650,
+      "lines": 13494,
+      "gzip_bytes": null,
+      "cutId": "ffa864ef064a7d82e323dd68584a981aa70e97d415417ff37843ccf4fe0c303d",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     }

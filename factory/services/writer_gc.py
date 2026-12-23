@@ -18,7 +18,7 @@ import git_objects
 import landing_record
 from landing_record import CHAIN, ENDED
 from writer_ledger import snapshot
-import writer_recovery
+from factory.services import writer_recovery
 from writer_workspace import jj
 
 KEEP_DAYS = 7

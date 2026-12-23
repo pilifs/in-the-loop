@@ -44,7 +44,7 @@ import redaction_rules  # noqa: E402
 from factory.briefs import run_record  # noqa: E402
 from factory.briefs import session_costs  # noqa: E402
 from factory.briefs import single_run  # noqa: E402
-import sync  # noqa: E402
+from factory.older import sync  # noqa: E402
 from factory.briefs import tool_time  # noqa: E402
 from cost_tier import cost  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
@@ -285,7 +285,7 @@ class AgySafetyAndHooksTests(unittest.TestCase):
 
     @cost("tool")
     def test_stray_root_folders_warns_only_on_unignored_stray_directories(self):
-        from sync_commands import check as check_cmd
+        from factory.older.sync_commands import check as check_cmd
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             subprocess.run(["git", "init", "-q", str(root)], check=True)
@@ -318,8 +318,8 @@ class AgySafetyAndHooksTests(unittest.TestCase):
         self.assertNotIn("FakeOAuthTokenValue", out)
 
     def test_camelcase_hooks_emit_json_and_prefer_full_transcript(self):
-        from sync_commands import hook as hook_cmd
-        from sync_commands import hook_commit as hook_commit_cmd
+        from factory.older.sync_commands import hook as hook_cmd
+        from factory.older.sync_commands import hook_commit as hook_commit_cmd
         with tempfile.TemporaryDirectory() as tmp:
             logs = Path(tmp) / "brain" / CONV_ID / ".system_generated" / "logs"
             logs.mkdir(parents=True)

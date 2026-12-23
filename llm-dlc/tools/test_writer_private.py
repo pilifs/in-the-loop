@@ -11,7 +11,7 @@ import unittest
 from unittest import mock
 
 from factory.briefs import queue_keeping
-import sync
+from factory.older import sync
 from test_promotion_records import paths
 from test_writer_workflows import Outage
 from writer_ledger import Ledger
@@ -202,7 +202,7 @@ class Private(unittest.TestCase):
     def test_prepared_cuts_are_scanned_without_gzip_and_rechecked_on_damage(self):
         import capture_store
         import writer_checks
-        from sync_commands import check
+        from factory.older.sync_commands import check
 
         host = Outage(self)
         folder, run = host.producer("private", host.base, land=False)
@@ -272,7 +272,7 @@ class Private(unittest.TestCase):
     @cost("tool")
     def test_four_rapid_commits_trigger_one_render_and_three_coverage_receipts(self):
         from commit_writer import LINE
-        from sync_commands.writer import submit
+        from factory.older.sync_commands.writer import submit
         import writer_effects
 
         tool = """from pathlib import Path

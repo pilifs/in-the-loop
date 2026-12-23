@@ -91,7 +91,7 @@ def dependencies(auth):
 def roots(state, originals):
     """An absent, replaced or unrelated archive cannot demonstrate an absence of fences."""
     import artifacts
-    import sync
+    from factory.older import sync
     if (state != sync.STATE.resolve() or originals != artifacts.home().resolve()
             or originals != _default_originals_home().resolve()):
         raise ValueError("host inputs must match the configured factory and exporter roots")

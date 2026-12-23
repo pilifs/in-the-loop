@@ -12,7 +12,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import codex_rollout  # noqa: E402
 import metrics  # noqa: E402
-import sync  # noqa: E402
+from factory.older import sync  # noqa: E402
 
 SID = "01a1e105-6241-7d73-87f2-e2b54e6fe96d"
 TURN = "01a1e105-0000-7000-8000-000000000001"

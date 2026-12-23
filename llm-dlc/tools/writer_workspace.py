@@ -241,7 +241,7 @@ def merge_candidate(root, expected, incoming, message):
     """Resolve the pinned parents in disposable scratch, never in a producer checkout."""
     from factory.briefs import durable_brief
     import merge_resolution as resolver
-    import sync
+    from factory.older import sync
     from writer_checks import Evidence
     from writer_commit import merge_inputs, preparation
 
@@ -466,7 +466,7 @@ def land_candidate(services, authority, target, message=None, *, dry_run=False, 
     """
     from factory.briefs import early_setup
     from factory.briefs import queue_state
-    from sync_commands.writer import attributed, check_owners, submit
+    from factory.older.sync_commands.writer import attributed, check_owners, submit
 
     root = authority.root
     if queue_state.watcher_root(root).resolve() != root.resolve():
@@ -557,8 +557,8 @@ def land_candidate(services, authority, target, message=None, *, dry_run=False, 
 
 def land(run, workspace, message, authority, *, attempts=1):
     import landing
-    from sync_commands.writer import attributed, submit
-    import sync
+    from factory.older.sync_commands.writer import attributed, submit
+    from factory.older import sync
 
     root = run.root
     services = sync.services()

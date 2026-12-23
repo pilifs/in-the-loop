@@ -16,7 +16,7 @@ from unittest import mock
 
 import redaction_rules
 import redactor
-import sync
+from factory.older import sync
 from redaction_rules import finding_id, marker, markers_in, unkeyed_id
 
 # No test reaches R2: the real token file, if this machine has one, is never read.

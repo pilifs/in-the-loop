@@ -1907,8 +1907,9 @@ START_STEPS = ("setup-start", "domain-start", "review-start", "final-start")
 # only after a landing it made, never twice to the same code, and at most HANDOVER_LIMIT times.
 CODE_ROOT = REPO  # the checkout this code is in: a landing into it changes the code a later step should run
 # What `next` runs, its imports included: the run tools, and the pipeline's modules they load by path.
-OWN_CODE = (("factory/briefs", "queue.schema.json"), ("factory/briefs", "*.py"), ("llm-dlc/tools", "*.py"), ("llm-dlc/tools", "*.sh"), ("llm-dlc/tools/sync_commands", "*.py"),
-            ("factory/clients", "*.py"), ("jobs", "*.py"), ("verification", "layout.py"), ("verification", "capture.py"), *own_code.SHARED)
+OWN_CODE = (("factory/briefs", "queue.schema.json"), ("factory/briefs", "*.py"), ("factory/clients", "*.py"), ("factory/older", "*.py"),
+            ("factory/older/sync_commands", "*.py"), ("factory/services", "*.py"), ("llm-dlc/tools", "*.py"), ("llm-dlc/tools", "*.sh"),
+            ("jobs", "*.py"), ("verification", "layout.py"), ("verification", "capture.py"), *own_code.SHARED)
 HANDOVER_ENV = "ITL_QUEUE_NEXT_CARRY"  # where the call that handed over left what it had done, for the one it became
 HANDOVER_LIMIT = 8
 AS_COMMAND = False  # this file is the command at work (`command`): only a command can become another

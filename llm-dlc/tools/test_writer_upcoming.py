@@ -301,7 +301,7 @@ class Projection(unittest.TestCase):
 class PrivateCache(unittest.TestCase):
     def test_backlog_preview_is_local_to_one_writer_and_ledger(self):
         with (tempfile.TemporaryDirectory() as directory, mock.patch.object(upcoming, "_preview", None),
-              mock.patch("writer_backlog.reconcile") as preview):
+              mock.patch("factory.services.writer_backlog.reconcile") as preview):
             boundary = {"base": "shared", "control": "active"}
             preview.side_effect = [{"commit": commit, "base": "shared", "commands": [], "deliveries": [],
                                     "preserved": []} for commit in ("one", "two", "restored")]

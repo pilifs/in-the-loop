@@ -16,7 +16,7 @@ import commit_writer
 from commit_writer import Authority, JOURNAL, LINE, WriterError
 import landing_record
 from landing_record import CHAIN, Record, Step
-from sync_commands import writer
+from factory.older.sync_commands import writer
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402

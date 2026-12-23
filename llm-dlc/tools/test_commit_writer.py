@@ -17,7 +17,7 @@ from unittest import mock
 
 import artifacts
 import commit_writer
-import sync
+from factory.older import sync
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 from test_checkpoint import Sandbox

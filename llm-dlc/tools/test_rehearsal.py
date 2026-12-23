@@ -23,7 +23,8 @@ from unittest import mock
 import artifacts
 import promotion
 import rehearsal
-import sync
+from factory import borders
+from factory.older import sync
 from test_promotion_records import LOG, LOG_BYTES, SESSION, Promotion, paths
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
@@ -311,7 +312,10 @@ class Rehearsal(Promotion):
         with mock.patch.object(sys, "path", sys.path.copy()):
             spec.loader.exec_module(job)
         job.ROOT = self.root.parent / "export"
-        job.WRITER_TOOLS = ("sync",)
+        old = {f"llm-dlc/tools/{name}.py" for name in borders.moved()}
+        self.assertEqual([path for path in job.WRITER_TOOLS if path in old or not (Path(__file__).resolve().parents[2] / path).is_file()], [],
+                         "it compares the code itself, not a short file under an old name")
+        job.WRITER_TOOLS = ("llm-dlc/tools/sync.py",)
         result = sync.STATE / "rehearsals" / "receipt.json"
         result.parent.mkdir(parents=True)
         rel = "llm-dlc/tools/sync.py"

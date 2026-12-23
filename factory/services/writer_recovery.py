@@ -375,7 +375,7 @@ def rollback(services, authority, directory):
     import checkpoint
     from factory.briefs import queue_state
     import run_common
-    import writer_migration
+    from factory.services import writer_migration
 
     root = authority.root
     if queue_state.watcher_root(root) != root.resolve():

@@ -329,7 +329,7 @@ def run(services: Services, argv: list[str]) -> int:
                 writer, writer.root, args.entry, Path(args.source).expanduser(), args.expected_digest
             )
         elif args.action == "init":
-            import writer_migration
+            from factory.services import writer_migration
 
             result = writer_migration.install(
                 services, writer, full_sha(args.base), args.repository, args.binding_index
@@ -423,7 +423,7 @@ def run(services: Services, argv: list[str]) -> int:
             landing_record.serve(args.consumer)
             try:
                 if args.consumer == "maintenance":
-                    import writer_service
+                    from factory.services import writer_service
                     service = writer_service.Service(writer, args.interval, auto=args.handover)
                     result = service.run(services, sys.argv, once=args.once,
                                          log=lambda message: _log_serve(sys.stdout, args.consumer, message))
@@ -471,14 +471,14 @@ def run(services: Services, argv: list[str]) -> int:
             if args.action == "pause":
                 result = writer.set_mode("paused")
             else:
-                import writer_migration
+                from factory.services import writer_migration
 
                 with writer.effect_lock(exclusive=True), writer.ledger() as ledger:
                     writer.reconcile(ledger)
                     writer_migration.import_baseline(writer)
                     result = writer.set_mode("active", args.version)
         elif args.action in ("backup", "restore", "rollback"):
-            import writer_recovery
+            from factory.services import writer_recovery
 
             result = (
                 writer_recovery.backup(writer, args.to, services.state.STATE)
@@ -488,14 +488,14 @@ def run(services: Services, argv: list[str]) -> int:
                 else writer_recovery.rollback(services, writer, args.backup)
             )
         elif args.action == "reconcile-backlog":
-            import writer_backlog
+            from factory.services import writer_backlog
 
             if args.non_cases and not args.dry_run and not services.state.person_at_terminal():
                 raise WriterError("retiring historical review triggers requires the operator at their terminal")
             result = writer_backlog.reconcile(writer, dry_run=args.dry_run, non_cases=args.non_cases,
                                               approve_plan=args.approve_plan)
         elif args.action == "gc":
-            import writer_gc
+            from factory.services import writer_gc
 
             days = writer_gc.KEEP_DAYS if args.keep_days is None else args.keep_days
             result = writer_gc.collect(writer, services.state.STATE, dry_run=args.dry_run, keep_days=days)

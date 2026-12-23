@@ -24,7 +24,7 @@ import commit_writer
 from capture_store import CaptureStore
 import landing
 import run_common
-import sync
+from factory.older import sync
 import test_promotion
 from test_promotion_records import paths
 

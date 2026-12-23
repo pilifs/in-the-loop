@@ -22,7 +22,7 @@ import artifacts
 import promotion_records
 import redactor
 import promotion
-import sync
+from factory.older import sync
 from test_promotion_records import LOG, LOG_BYTES, PASSED, SESSION, Promotion, paths
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))

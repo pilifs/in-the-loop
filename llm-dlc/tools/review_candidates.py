@@ -740,7 +740,7 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
         if a.command == "classify":
             from writer_workspace import configured
             if not a.no_commit and (authority := configured(root)):
-                import sync
+                from factory.older import sync
                 import writer_projections
                 rows = writer_projections.classify(sync.services(), authority, a)
                 print(json.dumps({"written": rows, "commit": authority.ref("refs/itl/writer/v1/line")}, indent=1))

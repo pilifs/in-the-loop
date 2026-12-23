@@ -16,8 +16,8 @@ import checkpoint
 from commit_writer import LINE, WriterError
 from factory.briefs import queue_state
 from factory.briefs import single_run
-import sync
-from sync_commands.writer import submit
+from factory.older import sync
+from factory.older.sync_commands.writer import submit
 from test_writer_workflows import Outage
 import writer_commit
 import writer_effects

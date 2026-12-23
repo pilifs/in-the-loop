@@ -12,9 +12,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 FLAT = "llm-dlc/tools"
 FOLDERS = {"factory/base": "base", "factory/clients": "clients", "factory/briefs": "briefs", "factory": "commands", "factory/commands": "commands",
+           "factory/older": "commands", "factory/older/sync_commands": "commands", "factory/services": "commands",
            "jobs": "jobs", "jobs/workloads": "jobs", "verification": "jobs", "lib/tools": "tests",
-           f"{FLAT}/publication_guard": "publish", f"{FLAT}/viewer_export": "viewer", f"{FLAT}/viewer_snapshot": "viewer",
-           f"{FLAT}/sync_commands": "commands"}
+           f"{FLAT}/publication_guard": "publish", f"{FLAT}/viewer_export": "viewer", f"{FLAT}/viewer_snapshot": "viewer"}
 AREAS = {
     "base": """
         cache_files decisions doctor git_objects immutable jdk local_tree managed_recording measure operation_events
@@ -51,9 +51,7 @@ AREAS = {
         evidence_follow evidence_match evidence_projection evidence_tags execution_observer factory_events intake_events
         java_readback job_evidence loop_events native_events native_session observation_roster plan_attempts queue_events
         reassessment_events recording_archive review_observer run_events writer_details writer_events writer_observe""",
-    "commands": """
-        case_material doc_links event_demo evidence_demo rehearse_keeper retired sync writer_backlog writer_gc
-        writer_migration writer_recovery writer_service""",
+    "commands": "",
 }
 
 
@@ -129,7 +127,7 @@ KNOWN = {(user, name) for line in """
     checkpoint: writer_publication writer_workspace
     commit_writer: writer_events
     factory.briefs.early_dispatch: recording_archive
-    finding_workflow: sync
+    finding_workflow: factory.older.sync
     factory.briefs.intake_delivery: intake_events
     job_events: project_evidence
     landing: factory.briefs.queue_state review_candidates
@@ -139,7 +137,7 @@ KNOWN = {(user, name) for line in """
     factory.briefs.preparation_upgrade: recording_archive
     project_evidence: factory.briefs.run_record
     project_plan: claim_events observation_roster plan_attempts
-    project_review: sync
+    project_review: factory.older.sync
     promotion: writer_publication writer_workspace
     promotion_records: default_run
     prune_workspaces: recording_archive
@@ -147,18 +145,18 @@ KNOWN = {(user, name) for line in """
     publication_guard.gates: writer_publication
     publication_guard.projection: finding_disclosure
     result_inputs: writer_staging
-    review_candidates: factory.briefs.queue_state sync
-    factory.briefs.single_run: recording_archive run_events sync
+    review_candidates: factory.briefs.queue_state factory.older.sync
+    factory.briefs.single_run: recording_archive run_events factory.older.sync
     trace_uploader: writer_workspace
     factory.briefs.upcoming_work: queue_events
-    viewer_export.disclosure: sync
-    viewer_export.readers: sync
-    viewer_snapshot.snapshot_cut: sync
-    viewer_snapshot.traces: sync
-    writer_commit: factory.briefs.keeper_receipts sync sync_commands.writer
+    viewer_export.disclosure: factory.older.sync
+    viewer_export.readers: factory.older.sync
+    viewer_snapshot.snapshot_cut: factory.older.sync
+    viewer_snapshot.traces: factory.older.sync
+    writer_commit: factory.briefs.keeper_receipts factory.older.sync factory.older.sync_commands.writer
     writer_effects: finding_disclosure factory.briefs.writer_attention factory.briefs.writer_polls writer_projections writer_reviews factory.briefs.writer_runs
     writer_maintenance: factory.briefs.queue_keeping
     writer_shadow: factory.briefs.queue_state
-    factory.briefs.writer_upcoming: writer_backlog
-    writer_workspace: factory.briefs.durable_brief factory.briefs.early_setup factory.briefs.queue_order factory.briefs.queue_state factory.briefs.run_record sync sync_commands.writer
+    factory.briefs.writer_upcoming: factory.services.writer_backlog
+    writer_workspace: factory.briefs.durable_brief factory.briefs.early_setup factory.briefs.queue_order factory.briefs.queue_state factory.briefs.run_record factory.older.sync factory.older.sync_commands.writer
 """.strip().splitlines() for user, _, names in [line.strip().partition(": ")] for name in names.split()}

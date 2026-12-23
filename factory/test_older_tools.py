@@ -44,8 +44,8 @@ def only_read(path, words):
         raise Understood
     with mock.patch.object(argparse.ArgumentParser, "parse_args", then_stop):
         if path == SYNC:
-            areas.load("sync")
-            areas.load("sync_commands.writer").run(None, words[1:])
+            areas.load("factory.older.sync")
+            areas.load("factory.older.sync_commands.writer").run(None, words[1:])
         else:
             areas.load(Path(path).stem).main(words)
 

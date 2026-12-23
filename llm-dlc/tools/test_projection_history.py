@@ -7,7 +7,7 @@ import unittest
 from unittest import mock
 
 import projection_history as history
-import sync
+from factory.older import sync
 from test_writer_workflows import Outage
 import writer_outputs
 import writer_projections

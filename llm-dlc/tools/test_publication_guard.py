@@ -72,7 +72,7 @@ class Guarded(Sandbox):
         self.assertEqual(self.a.call("show", public + ":doc.md"), b"visible")
         self.assertEqual(self.run_checkpoint("--rev", private)[0], 1)
         import checkpoint
-        import sync
+        from factory.older import sync
         with self.assertRaisesRegex(ValueError, "authorized public"):
             checkpoint.reviewable(sync.services(), None, private)
         self.assertEqual(checkpoint.reviewable(sync.services(), None, "public"), ({}, []))
@@ -209,7 +209,7 @@ class Guarded(Sandbox):
     @cost("tool")
     def test_trace_needs_its_own_permit_and_revocation_fences_old_delivery(self):
         import gzip
-        import sync
+        from factory.older import sync
         import trace_uploader
         text = b"synthetic trace"
         sha = hashlib.sha256(text).hexdigest()
@@ -267,7 +267,7 @@ class Guarded(Sandbox):
     def test_restore_paused_needs_separate_custody_and_keeps_both_heads(self):
         import os
         import publication_guard
-        import writer_recovery
+        from factory.services import writer_recovery
         pin = self.admit({"doc.md": "visible", "sibling": "visible"})
         unit = self.source(pin)
         self.source(pin, path="sibling", decision="doubt")
