@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-23T11:41:34.567Z",
-  "duration_seconds": 40753,
+  "ended": "2026-12-23T11:47:15.351Z",
+  "duration_seconds": 41094,
   "stats": {
     "turns": 16,
-    "api_calls": 890,
-    "tool_calls": 1601,
+    "api_calls": 893,
+    "tool_calls": 1604,
     "tool_errors": 29,
     "compactions": 13,
     "peak_context_tokens": 566617,
     "usage": {
-      "input_tokens": 1818,
-      "output_tokens": 1731608,
-      "cache_read_input_tokens": 302559340,
-      "cache_creation_input_tokens": 6646841
+      "input_tokens": 1824,
+      "output_tokens": 1734010,
+      "cache_read_input_tokens": 303382758,
+      "cache_creation_input_tokens": 6651068
     }
   },
   "tools": {
-    "Bash": 1534,
+    "Bash": 1537,
     "Read": 17,
     "Agent": 11,
     "Write": 11,
@@ -235,24 +235,24 @@
     {
       "index": 13,
       "started": "2026-12-23T11:28:32.518Z",
-      "ended": "2026-12-23T11:41:34.567Z",
+      "ended": "2026-12-23T11:47:15.351Z",
       "turns": 0,
-      "api_calls": 48,
+      "api_calls": 51,
       "usage": {
-        "input_tokens": 98,
-        "output_tokens": 43537,
-        "cache_read_input_tokens": 9665743,
-        "cache_creation_input_tokens": 252045
+        "input_tokens": 104,
+        "output_tokens": 45939,
+        "cache_read_input_tokens": 10489161,
+        "cache_creation_input_tokens": 256272
       },
-      "peak_context_tokens": 273596
+      "peak_context_tokens": 277823
     }
   ],
   "log": {
-    "sha256": "544e7a75856ac7ecf462af99bd500d45a46d9a660049f055ee24264dc359e62c",
-    "bytes": 15555136,
-    "lines": 10905,
+    "sha256": "e92bb2296a21600c60801472cc35cf8a529b44538428e7e09a1c651719628d4c",
+    "bytes": 15574336,
+    "lines": 10925,
     "gzip_bytes": null,
-    "cutId": "2b56947759bdee1768ecd96b992f84b217d3a5adb651fe4618d0c6e452d1f6b8",
+    "cutId": "352974adab6db59fe8d76c84b1bb7fc4bd626e6480ca706d9e28e8c9a9e0526c",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -873,6 +873,14 @@
       "summary": "Take in the second review of Phase 0",
       "body": "A second reviewer went through the deletions, the closed jobs and the factory command, and prepared five short series. This merge brings them together with the areas of the code.\n\nThey fix real defects. The job runner could start a job whose replacement had just passed. A write to the proof storage could rely on an earlier look, after the drive had gone. A question to factory could create an empty ledger. Costs of copied sessions in old logs counted the inherited balance, and a delayed landing could undo a correction in an early brief.\n\nThree places met in the text. The check before a commit now asks the test runner which files changed, which replaces a helper of mine. The handover check of the runner has both the new folder and the two sides of a rename. Handlers that only translated one class of refusal into another are gone, because factory catches the shared class itself.\n\nOne new test waited forever where standard input stays open, because git reads an empty message from there. It gets no input now.\n\nVerified with change check: 185 of 185 quick test files, links and retired names. The joined register has every test of both sides. The slow tests run on the finished merge.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "544e7a75856ac7ecf462af99bd500d45a46d9a660049f055ee24264dc359e62c"
+    },
+    {
+      "change_id": "xusvxvzsyuvxuwrkoqxnmpvxturxtvro",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Take in the fix for how failed jobs are shown",
+      "body": "factory job show read a job's state and its failed steps in two separate reads, so the second one could belong to another attempt. Both now come from one receipt, whose ID is checked. A step without a log path no longer ends in an error.\n\nThe reviewer's two later commits on lock files are left out. The landing record's own fix, d8578d80c46a, covers the same cases: the reviewer's three scripts for them pass on it.\n\nThe quick tests of this merge pass. The isolated tests that still fail lack the new folder factory/base, which the next change repairs.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e92bb2296a21600c60801472cc35cf8a529b44538428e7e09a1c651719628d4c"
     }
   ],
   "logs": {
@@ -1269,6 +1277,15 @@
       "lines": 10905,
       "gzip_bytes": null,
       "cutId": "2b56947759bdee1768ecd96b992f84b217d3a5adb651fe4618d0c6e452d1f6b8",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "e92bb2296a21600c60801472cc35cf8a529b44538428e7e09a1c651719628d4c": {
+      "url": null,
+      "bytes": 15574336,
+      "lines": 10925,
+      "gzip_bytes": null,
+      "cutId": "352974adab6db59fe8d76c84b1bb7fc4bd626e6480ca706d9e28e8c9a9e0526c",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     }
