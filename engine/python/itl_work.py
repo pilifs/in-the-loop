@@ -62,6 +62,7 @@ def service(id, known="process"):
 
 
 PERSON, UNKNOWN = {"kind": "person", "known": "terminal"}, {"kind": "unknown"}
+AGENT = {"kind": "agent"}  # Only for `by`: the agent that runs this program. itl finds out which one that is
 
 
 def there(journal, id):
@@ -191,7 +192,8 @@ class Work:
     """The shared journal of the repository around `directory`.
 
     `by` says who asks, as in service("maintenance"), and `code` which version of the program does. Without `by`,
-    itl looks for the agent that it runs for and refuses to record anything if there is none.
+    itl looks for the agent that it runs for and refuses to record anything if there is none. With ITL_HOOKS=off
+    it does not look. Say AGENT there if the program runs for that agent.
 
     A request that may not have been recorded is sent up to `attempts` times with
     the same ID, which is always safe, and `wait` seconds longer apart each time.

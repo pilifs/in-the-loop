@@ -238,10 +238,12 @@ fn accept(client: &Client, input: impl Read) -> Option<(PathBuf, Report)> {
     Some((root, report))
 }
 
-/// The user can leave one session out. A run with a recorder of its own is recorded once, not twice.
+/// The user can leave one session out. A program that works for everybody belongs to none.
+pub(crate) fn switched_off() -> bool { env::var_os("ITL_HOOKS").is_some_and(|value| value == "off") }
+
+/// A run with a recorder of its own is left out too. It is recorded once, not twice.
 pub(crate) fn left_out() -> bool {
-    env::var_os("ITL_HOOKS").is_some_and(|value| value == "off")
-        || ["ITL_EVENT_NATIVE", "ITL_EVENT_INPUT"].iter().any(|name| env::var_os(name).is_some())
+    switched_off() || ["ITL_EVENT_NATIVE", "ITL_EVENT_INPUT"].iter().any(|name| env::var_os(name).is_some())
 }
 
 fn observe(name: &str, input: impl Read) -> Result<()> {

@@ -395,6 +395,14 @@
       "log_sha256": "96bff75d0ff38026d5b5e300c5a4a7679ed327b650b97cddd9ece26850de0ac9"
     },
     {
+      "change_id": "pnnrvvuurskxqmyqqurpunkxzuroppoo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say who asks in a shared journal with ITL_HOOKS=off",
+      "body": "With this switch, itl work no longer takes the agent around a command for the one who asks. It refuses a request that does not say who does. An agent gives --by agent, or {\"kind\": \"agent\"} in a request, and itl still finds its client and session ID. In the Python client that is AGENT.\n\nQueue runs, the job runner and sessions that a person leaves out all have the switch. The runner works for everybody, but an agent can have started it. Its jobs could have got that agent's name by accident, and nothing in this journal can be changed later. The user decided this on 23 December 2026, before the first real journal.\n\nWithout the switch nothing changes, and neither does the format. The programs here that write to such a journal all say who they are already.\n\nThe 377 changed checks passed on the line that has the rest of the work format (b40ecb24fed2). They fail if any part of the change is taken out. The programs for the journal also run with the switch on, and I tried an agent, a program and a person at a terminal by hand.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ec64447e42c0b14ae084da70a00d7ac953cd447e55f00525de131621ef8bbd43"
+    },
+    {
       "change_id": "kqrtlyurqzmnpvmmxwkpxwlwzlvyznos",
       "commit_id": null,
       "immutable": false,
@@ -410,6 +418,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "074036d4d24311b9c1b68d33cdeb0acc63f2f54d901aa2431983e554cb00a724",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "12f259f58c111c3248a5d611dda28c726fdba021c421975c845ed4449ee095c5": {
+      "bytes": 7177922,
+      "lines": 5620,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "84509b1826a5ea40ca64e7ead6339edcfceca3d4529cf458956f84d7243e9a6d",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
@@ -611,6 +628,15 @@
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
+    "ec64447e42c0b14ae084da70a00d7ac953cd447e55f00525de131621ef8bbd43": {
+      "bytes": 6944469,
+      "lines": 5368,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "148105a35f00755e13556d800636a90f305850a241debf582a13ac650be520bf",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
     "ed72d897bdfe90c25e68895749a6f9c736bf2198a59f48b3d4f10807d6f4f3f3": {
       "bytes": 5785092,
       "lines": 4267,
@@ -627,15 +653,6 @@
       "url": null,
       "cutId": "05d3e722a9c597e0c52abc00c5cf4caaffe7df0f26e7bf61bf01a8525a6ce225",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-ad1393a67d2d5eaa9",
-      "generation": 1
-    },
-    "12f259f58c111c3248a5d611dda28c726fdba021c421975c845ed4449ee095c5": {
-      "url": null,
-      "bytes": 7177922,
-      "lines": 5620,
-      "gzip_bytes": null,
-      "cutId": "84509b1826a5ea40ca64e7ead6339edcfceca3d4529cf458956f84d7243e9a6d",
-      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }
   },

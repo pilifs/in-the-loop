@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T07:59:06.723Z",
-  "ended": "2026-12-23T13:15:06.804Z",
-  "duration_seconds": 18960,
+  "ended": "2026-12-23T14:59:35.839Z",
+  "duration_seconds": 25229,
   "stats": {
-    "turns": 2,
-    "api_calls": 725,
-    "tool_calls": 1367,
-    "tool_errors": 17,
+    "turns": 4,
+    "api_calls": 785,
+    "tool_calls": 1478,
+    "tool_errors": 19,
     "compactions": 1,
     "peak_context_tokens": 549832,
     "usage": {
-      "input_tokens": 735902,
-      "output_tokens": 166763,
-      "cache_read_input_tokens": 204802067,
+      "input_tokens": 794153,
+      "output_tokens": 186141,
+      "cache_read_input_tokens": 218317788,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 675,
-    "Bash": 574,
+    "exec": 732,
+    "Bash": 627,
     "apply_patch": 70,
     "sleep": 31,
-    "wait": 17
+    "wait": 18
   },
   "files_touched": [
     "engine/cli/src/work.rs",
@@ -109,24 +109,24 @@
     {
       "index": 1,
       "started": "2026-12-23T12:16:04.528Z",
-      "ended": "2026-12-23T13:15:06.804Z",
-      "turns": 0,
-      "api_calls": 190,
+      "ended": "2026-12-23T14:59:35.839Z",
+      "turns": 2,
+      "api_calls": 250,
       "usage": {
-        "input_tokens": 191468,
-        "output_tokens": 38543,
-        "cache_read_input_tokens": 24027564,
+        "input_tokens": 249719,
+        "output_tokens": 57921,
+        "cache_read_input_tokens": 37543285,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 195127
+      "peak_context_tokens": 253154
     }
   ],
   "log": {
-    "sha256": "91d3e555eabd435535ffd1b7b93e7fcf1e761ff702cecacbf283ffb31e9119e8",
-    "bytes": 6569337,
-    "lines": 5637,
+    "sha256": "1f467674b9af0a8898981643affa4be6ff20b1247eecc020daeb5963821ad0ba",
+    "bytes": 7072110,
+    "lines": 6120,
     "gzip_bytes": null,
-    "cutId": "ea267197b6f091f33e9e1473f9b1531737ef60ae4bfc6f467bd5579c8bd50a7f",
+    "cutId": "be0897479fc913b405fb6d13a2b77657301fe8f5fc018d5080212b24b3401ed4",
     "generation": 1,
     "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4"
   },
@@ -259,6 +259,14 @@
       "summary": "Merge read-side row caching with confirmed journal recovery",
       "body": "Combine the final shared journal work through ccb15e7b2a8e with the reviewed recovery, compatibility and lookup fixes. A question can cache recovered rows once their entries are confirmed. The changed tests for both parents passed 560 tests on 32 targets with 63 saved replays. The longer replay had no new differences.",
       "log_sha256": "91d3e555eabd435535ffd1b7b93e7fcf1e761ff702cecacbf283ffb31e9119e8"
+    },
+    {
+      "change_id": "nsoyuswsplwksvvoyvvvplulysylsmqm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Require the exact shortcut to record the current agent",
+      "body": "With ITL_HOOKS off, a positional array or an agent with a null ID could record the session of a parent process. Check the original by field before assigning that session. Preserve explicit actors and reject duplicate fields. Reproduced this on the earlier binary and checked simulated clients on the new binary. All 371 selected tests and 63 saved cases passed.",
+      "log_sha256": "1f467674b9af0a8898981643affa4be6ff20b1247eecc020daeb5963821ad0ba"
     }
   ],
   "logs": {
@@ -403,6 +411,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "b5ee4105e026e598c771ee8bf19835051ee3d928768d85dd83bc09c0a1d4d2f7",
+      "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4",
+      "generation": 1
+    },
+    "1f467674b9af0a8898981643affa4be6ff20b1247eecc020daeb5963821ad0ba": {
+      "url": null,
+      "bytes": 7072110,
+      "lines": 6120,
+      "gzip_bytes": null,
+      "cutId": "be0897479fc913b405fb6d13a2b77657301fe8f5fc018d5080212b24b3401ed4",
       "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4",
       "generation": 1
     }
