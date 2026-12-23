@@ -12,33 +12,36 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T07:59:27.000Z",
-  "ended": "2026-12-23T09:17:44.664Z",
-  "duration_seconds": 4698,
+  "ended": "2026-12-23T09:46:33.007Z",
+  "duration_seconds": 6426,
   "stats": {
     "turns": 2,
-    "api_calls": 306,
-    "tool_calls": 611,
+    "api_calls": 387,
+    "tool_calls": 774,
     "tool_errors": 6,
-    "compactions": 0,
-    "peak_context_tokens": 503441,
+    "compactions": 1,
+    "peak_context_tokens": 548769,
     "usage": {
-      "input_tokens": 537314,
-      "output_tokens": 113251,
-      "cache_read_input_tokens": 90607198,
+      "input_tokens": 649020,
+      "output_tokens": 144655,
+      "cache_read_input_tokens": 115227686,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 305,
-    "Bash": 296,
-    "apply_patch": 10
+    "exec": 385,
+    "Bash": 375,
+    "apply_patch": 14
   },
   "files_touched": [
     "examples/tools/targets/test_runtime.py",
     "lib/README.md",
+    "lib/tools/code_units.py",
     "lib/tools/test_case_selection.py",
     "lib/tools/test_code_units.py",
     "lib/tools/test_uses/sitecustomize.py",
+    "llm-dlc/tools/test_performance.py",
+    "~/.cache/in-the-loop/main13-review/continuation/order-trial/lib/tools/code_units.py",
     "~/.cache/in-the-loop/main13-review/draft/lib/tools/code_units.py",
     "~/.cache/in-the-loop/main13-review/proto/evaluate.py",
     "~/.cache/in-the-loop/main13-review/proto/failures.py",
@@ -52,24 +55,38 @@
     {
       "index": 0,
       "started": "2026-12-23T07:59:27.000Z",
-      "ended": "2026-12-23T09:17:44.664Z",
+      "ended": "2026-12-23T09:40:31.294Z",
       "turns": 2,
-      "api_calls": 306,
+      "api_calls": 349,
       "usage": {
-        "input_tokens": 537314,
-        "output_tokens": 113251,
-        "cache_read_input_tokens": 90607198,
+        "input_tokens": 583086,
+        "output_tokens": 132774,
+        "cache_read_input_tokens": 113279963,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 503441
+      "peak_context_tokens": 548769
+    },
+    {
+      "index": 1,
+      "started": "2026-12-23T09:40:31.315Z",
+      "ended": "2026-12-23T09:46:33.007Z",
+      "turns": 0,
+      "api_calls": 38,
+      "usage": {
+        "input_tokens": 65934,
+        "output_tokens": 11881,
+        "cache_read_input_tokens": 1947723,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 70006
     }
   ],
   "log": {
-    "sha256": "8659bb5138e417538cdf96b7a49eabbcfe5b1ffd4841199b3936b5157347b110",
-    "bytes": 3911011,
-    "lines": 2534,
+    "sha256": "571e3d46224f25fcf8a35e05399c578472464b10cc1de8fe0f155fd12f808a73",
+    "bytes": 4770547,
+    "lines": 3222,
     "gzip_bytes": null,
-    "cutId": "7e83df48ae854323cf12a4e0b9c6239c77d2804105e3c883dbb77984849b6709",
+    "cutId": "0f7b26a408a2b4113f2098c6b26e1d3f731d24f6360a4d7a8dcb924741dca017",
     "generation": 1,
     "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c"
   },
@@ -98,6 +115,30 @@
       "summary": "Merge test usage fixes and track order across module bindings",
       "body": "Keep the producer’s version directories for both Python units and case records and the review’s alternating-format test. Preserve the wait for the detached fixture to signal completion.\n\nMoving a default argument above its value, a class above its base or an import below its first use can make the module fail to load even if an unrelated edit also changes a name. Check the order of load-time bindings, allowing plain functions to move past each other. Keep empty module help text distinct from missing text.\n\nThe 24 selection cases passed. Quick run 8042bdfe85334617ac3aeca20b8f2768 and slow run adfa314116c842c3acbb871159a757cb passed 77 and 107 cases respectively against both parents. All 63 saved replays agreed.",
       "log_sha256": "8659bb5138e417538cdf96b7a49eabbcfe5b1ffd4841199b3936b5157347b110"
+    },
+    {
+      "change_id": "vyztskvswupmqxyvoyyltxzszlrklmtp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Retain missing relative inputs and fills of partly populated caches",
+      "body": "An ordinary Python read of a missing settings file can succeed after that file is added. Track the attempted read even if it failed, while still leaving ambiguous directory-descriptor lookups alone. A module dictionary can also gain a new key after it already contains other entries. Share likely cache fills across the suite and expire observations made with the earlier rules.\n\nReproduced both missed failures with isolated subprocess tests. The same two changed cases were selected after the fix. All 24 selector tests, 593 quick cases and 63 saved replays passed. The guide link check passed.",
+      "log_sha256": "5151d8aab71e249d249a85ae52235239ab3d9913f259655adeb8b84abdc9a53c"
+    },
+    {
+      "change_id": "qkpvsqlvwpmvqzpynokznpqvptwzxtnn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let the mock uploader observe overlapping workers under load",
+      "body": "Two broad runs saw only one PUT within the fixture window and passed on retry. Hold the first fake read and PUT for a second worker, with a bounded wait so a serialized uploader still fails the original peak assertions.\n\nA 90 ms gap reproduced the failure and now passes. The serial control still failed as expected. Four traced and four plain repeats, 159 quick cases and 63 replays passed.",
+      "log_sha256": "ad19ceb66fcb07685b8fbd8128ec630fb1a0ef70e41c4665a5cef4ce29df0e03"
+    },
+    {
+      "change_id": "xxysrqsqyqsylspppxlkozsvtlozrnmn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep load order and docstring owners when ignoring comments",
+      "body": "Combine the comment and script changes with the recorder and mock uploader fixes. Include loose statements, repeated assignments and class method defaults in the order comparison. Preserve empty and moved help text and readers that call methods on __doc__. Use a fresh format for the combined records.\n\nAll six previously missed changes now select their users. A comment still changes no units in 29 library files after a cache round trip. Both recording probes, 24 selector tests, 602 quick cases, 63 replays, inventory lint and the guide link check passed.",
+      "log_sha256": "571e3d46224f25fcf8a35e05399c578472464b10cc1de8fe0f155fd12f808a73"
     }
   ],
   "logs": {
@@ -125,6 +166,33 @@
       "lines": 2534,
       "gzip_bytes": null,
       "cutId": "7e83df48ae854323cf12a4e0b9c6239c77d2804105e3c883dbb77984849b6709",
+      "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
+      "generation": 1
+    },
+    "5151d8aab71e249d249a85ae52235239ab3d9913f259655adeb8b84abdc9a53c": {
+      "url": null,
+      "bytes": 4231671,
+      "lines": 2843,
+      "gzip_bytes": null,
+      "cutId": "467b7220fefa56d9c05019d150e1679816a8cb9ae6207def946c655048ef756b",
+      "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
+      "generation": 1
+    },
+    "ad19ceb66fcb07685b8fbd8128ec630fb1a0ef70e41c4665a5cef4ce29df0e03": {
+      "url": null,
+      "bytes": 4660164,
+      "lines": 3076,
+      "gzip_bytes": null,
+      "cutId": "444908455f13e5c1c898fb3da2278b4f589e2c6835e5ab0c66a369e84f36227e",
+      "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
+      "generation": 1
+    },
+    "571e3d46224f25fcf8a35e05399c578472464b10cc1de8fe0f155fd12f808a73": {
+      "url": null,
+      "bytes": 4770547,
+      "lines": 3222,
+      "gzip_bytes": null,
+      "cutId": "0f7b26a408a2b4113f2098c6b26e1d3f731d24f6360a4d7a8dcb924741dca017",
       "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
       "generation": 1
     }

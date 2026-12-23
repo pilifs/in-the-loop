@@ -42,6 +42,8 @@ class Differences(unittest.TestCase):
         self.assertEqual(code_units.difference(read(old), read("A = 1\nNEW = 2\nB = A\nC = 3\ndef g(): pass\ndef f(): pass")), {"NEW": "new"})
 
         for left, right in (("A = 1", "def f(value=A): return value"),
+                            ("A = 1", "assert A"),
+                            ("def f(): return 1", "assert f()"),
                             ("import os", "name = os.name"),
                             ("class Base: pass", "class Child(Base): pass"),
                             ("def f(): pass", "def g(fn=f): return fn")):
@@ -49,9 +51,18 @@ class Differences(unittest.TestCase):
             second = read(f"{right}\n{left}\nOTHER = 2")
             self.assertEqual(code_units.difference(first, second), {LOAD: "changed", "OTHER": "changed"}, left)
 
+        self.assertEqual(code_units.difference(read("A = 1\nB = A\nA = 2"), read("A = 1\nA = 2\nB = A")), {LOAD: "changed"})
+        before = read("class C:\n    n = 1\n    def f(self, x=n): return x")
+        after = read("class C:\n    def f(self, x=n): return x\n    n = 1")
+        self.assertEqual(code_units.difference(before, after), {"C": "changed"})
+
     def test_comments_and_layout_change_nothing_and_docstrings_are_apart(self):
         self.assertEqual(self.changed("def price(): return 2", "def price():  # cheap\n\n            return 2"), {})
         self.assertEqual(self.changed("def price(): return 2", 'def price():\n            """The price."""\n            return 2'), {DOCS: "changed"})
+        a = read('class A:\n    def f(): "help"\nclass B:\n    def f(): pass')
+        b = read('class A:\n    def f(): pass\nclass B:\n    def f(): "help"')
+        self.assertEqual(code_units.difference(a, b), {DOCS: "changed"})
+        self.assertEqual(code_units.difference(read('def f(): ""'), read("def f(): pass")), {DOCS: "changed"})
 
     def test_a_file_that_does_not_parse_has_no_units(self):
         self.assertIsNone(read("def broken(:"))
@@ -92,7 +103,7 @@ class Concerned(unittest.TestCase):
         files = {"tool.py": '"""Does it."""\ndef main(): return __doc__\ndef other(): """Not this."""', "test_tool.py": "import tool\ndef shown(): return tool.__doc__"}
         self.assertEqual(code_units.difference(read(files["tool.py"]), read(files["tool.py"].replace("Does", "Did"))), {"__doc__": "changed"})
         self.assertEqual(self.concerned(files, "tool.py", {"__doc__": "changed"}), ["test_tool:shown", "tool:main"])
-        files = {"tool.py": 'def run(): """Runs."""', "menu.py": "import tool\ndef named(): return tool.run.__doc__\ndef any(f): return f.__doc__\ndef other(): return tool.run()"}
+        files = {"tool.py": 'def run(): """Runs."""', "menu.py": "import tool\ndef named(): return tool.run.__doc__.strip()\ndef any(f): return f.__doc__\ndef other(): return tool.run()"}
         self.assertEqual(self.concerned(files, "tool.py", {DOCS: "changed"}), ["menu:any", "menu:named"])
 
         self.assertIn("__doc__", code_units.difference(read('""\nvalue = __doc__'), read('value = __doc__')))

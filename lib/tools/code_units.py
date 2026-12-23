@@ -20,7 +20,7 @@ FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef)
 VALUES = {"class", "const", "import"}  # what no record of running code shows
 LOAD, IMPORTS, SCRIPT = "<load>", "<imports>", "<script>"  # other top-level statements, import lines, `if __name__ == ...`
 DOCS = "<docs>"  # the docstrings of functions and classes, for the few places that show them
-FORMAT = 6  # of what `units` returns: kept answers of another format are worked out again
+FORMAT = 7  # Older records lack the order of repeated bindings and the owners of docstrings.
 DOTTED = re.compile(r"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*")
 BY_NAME = {"object", "multiple", "getattr", "setattr", "hasattr", "delattr"}  # patch.object(x, "name"), getattr(x, "name")
 
@@ -29,13 +29,20 @@ def _digest(*parts):
     return hashlib.blake2b("\0".join(parts).encode(errors="replace"), digest_size=8).hexdigest()
 
 
-def _without_docs(tree):
-    for node in ast.walk(tree):
-        body = getattr(node, "body", None)
-        if (isinstance(node, (ast.Module, ast.ClassDef, *FUNCTIONS)) and body and isinstance(body[0], ast.Expr)
-                and isinstance(body[0].value, ast.Constant) and isinstance(body[0].value.value, str)):
-            node.body = body[1:] or [ast.Pass()]
-    return tree
+def _take_docs(tree):
+    """Move class and function help out of the code, keeping who it belongs to and empty strings."""
+    docs, todo = [], [(tree, ())]
+    while todo:
+        node, owner = todo.pop()
+        if isinstance(node, (ast.ClassDef, *FUNCTIONS)):
+            owner = (*owner, node.name)
+        if isinstance(node, (ast.Module, ast.ClassDef, *FUNCTIONS)):
+            if (text := ast.get_docstring(node, clean=False)) is not None:
+                if owner:
+                    docs.append((owner, text))
+                node.body = node.body[1:] or [ast.Pass()]
+        todo.extend((child, owner) for child in ast.iter_child_nodes(node))
+    return repr(sorted(docs, key=lambda item: item[0]))
 
 
 def _target(node, alias):
@@ -132,13 +139,14 @@ def units(text):
     try:
         tree = ast.parse(text)
         doc = ast.get_docstring(tree, clean=False)  # many scripts print it as their help
-        docs = [ast.get_docstring(n, clean=False) for n in ast.walk(tree) if isinstance(n, (ast.ClassDef, *FUNCTIONS))]
-        tree = _without_docs(tree)
+        docs = _take_docs(tree)
     except (SyntaxError, ValueError, RecursionError):
         return None
-    found, loose, lines = {}, [], []
+    found, loose, script, lines, order = {}, [], [], [], []
 
     def add(name, kind, nodes, text=None, **more):
+        if "." not in name and not name.startswith("<"):
+            order.append(name)
         unit = {"kind": kind, "digest": _digest(text or "\0".join(ast.dump(n) for n in nodes)), "lines": [], **_mentions(nodes), **more}
         if old := found.get(name):
             for key in ("names", "plain", "chains", "strings", "files"):
@@ -150,20 +158,27 @@ def units(text):
     def span(node):
         return [[min([node.lineno, *(d.lineno for d in getattr(node, "decorator_list", ()))]), node.end_lineno]]
 
+    def function(name, node):
+        eager = bool(node.decorator_list or node.args.defaults or any(node.args.kw_defaults) or name in found)
+        add(name, "def", [node], lines=span(node), eager=eager)
+
     def bind(node):
         """Add the units a statement makes. False: it makes none by itself."""
         if isinstance(node, FUNCTIONS):
-            eager = bool(node.decorator_list or node.args.defaults or any(node.args.kw_defaults))
-            add(node.name, "def", [node], lines=span(node), eager=eager)
+            function(node.name, node)
         elif isinstance(node, ast.ClassDef):
             own = [*node.bases, *node.keywords, *getattr(node, "type_params", ()), *node.decorator_list]
+            body = []
             for part in node.body:
                 if isinstance(part, FUNCTIONS):
-                    add(f"{node.name}.{part.name}", "def", [part], lines=span(part))
+                    method = f"{node.name}.{part.name}"
+                    body.append(method)
+                    function(method, part)
                 else:
+                    body.append(LOAD)
                     own.append(part)
             add(node.name, "class", own, node.name + "\0".join(ast.dump(n) for n in own), lines=span(node),
-                bases=sorted(_chain(b)[0] for b in node.bases))
+                bases=sorted(_chain(b)[0] for b in node.bases), order=body)
         elif isinstance(node, (ast.Import, ast.ImportFrom)):
             lines.append(ast.dump(node))
             for alias in node.names:
@@ -181,17 +196,21 @@ def units(text):
         add("__doc__", "const", [], doc)
     for top in tree.body:
         if not bind(top):
-            loose.append(top)
+            if isinstance(top, ast.If) and "'__name__'" in ast.dump(top.test):
+                script.append(top)
+                order.append(SCRIPT)
+            else:
+                loose.append(top)
+                order.append(LOAD)
             for node in list(_statements([top]))[1:]:
                 bind(node)
             for node in ast.walk(top):
                 if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store) and node.id not in found:
                     add(node.id, "const", [top], lines=span(top))
-    script = [n for n in loose if isinstance(n, ast.If) and "'__name__'" in ast.dump(n.test)]
-    add(LOAD, "load", [n for n in loose if n not in script])
+    add(LOAD, "load", loose, order=order)
     add(SCRIPT, "load", script)
     add(IMPORTS, "load", [], "\n".join(sorted(lines)))
-    add(DOCS, "load", [], "\0".join(filter(None, docs)))
+    add(DOCS, "load", [], docs)
     return found
 
 
@@ -200,20 +219,22 @@ def difference(old, new):
     common = old.keys() & new.keys()
     changed = {name for name in common if (old[name]["kind"], old[name]["digest"]) != (new[name]["kind"], new[name]["digest"])}
 
-    def order(units):
+    def order(unit):
         # Moving plain functions past each other is harmless. Defaults, decorators, imports
         # and class bodies execute as the module loads and can depend on earlier bindings.
-        previous, after = None, {}
-        for name in units:
-            if name not in common or "." in name or name.startswith("<"):
+        # A name can be bound more than once, with statements that use it in between.
+        positions, step = defaultdict(list), 0
+        for name in unit["order"]:
+            if name not in common or name == SCRIPT and SCRIPT in changed:
                 continue
-            after[name] = previous
+            positions[name].append(step)
             if any(u["kind"] != "def" or u.get("eager") for u in (old[name], new[name])):
-                previous = name
-        return after
+                step += 1
+        return positions
 
-    if order(old) != order(new):
-        changed.add(LOAD)
+    for name in common - changed:
+        if (name == LOAD or old[name]["kind"] == "class") and order(old[name]) != order(new[name]):
+            changed.add(name)
     return {**dict.fromkeys(new.keys() - old.keys(), "new"), **dict.fromkeys(old.keys() - new.keys(), "gone"), **dict.fromkeys(changed, "changed")}
 
 
@@ -312,7 +333,7 @@ class Code:
             self.links[path, "*"].add(who)
         for chain in unit["chains"]:
             root, *rest = chain.split(".")
-            if rest and rest[-1] == "__doc__":
+            if "__doc__" in rest:
                 self.anywhere["__doc__"].add(who)
             if target := imported(root):
                 self._follow(path, target, rest, who)

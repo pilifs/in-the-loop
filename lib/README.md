@@ -1643,13 +1643,16 @@ python3 lib/tools/case_selection.py report
 The records are in `~/.cache/in-the-loop/test-uses`. Set `ITL_TEST_USES=0` to run without the recorder. It misses these:
 
 - What a program other than Python reads, unless the file is among its arguments. Shell scripts count with the scripts they name.
-- What a test leaves for the next one in the same process. Loaded modules, results that `functools` keeps, and names of a
-  module that were still empty do count for every test of the file.
+- What a test leaves for the next one in the same process. The recorder shares module loads, results cached by
+  `functools` and likely writes to module-level containers across the suite. Indirect updates can still escape it.
+- A missing relative path passed to a low-level file operation can be relative to an unknown directory descriptor.
+  Ordinary Python file reads count even when the requested file is missing.
 
 A skipped case, a case without recorded execution or an unobserved Python process (for example with `-I`)
 cannot establish a new pass. A change to a script's main block keeps all recorded child invocations because
-they can take different branches. Assignments in another order count as a change to how the file loads.
-Comments, layout and the order of plain functions change nothing. A docstring concerns only the code that shows one.
+they can take different branches. The comparison tracks the order of statements in modules and classes,
+including repeated assignments and definitions with defaults. It ignores comments, layout and exchanges
+of neighboring plain functions. Moving a docstring to another function can affect code that reads `__doc__`.
 
 The report counts a failed case as recovered only when a complete retry records that case passing.
 An unreadable run manifest leaves its notes available for recovery and the learner goes on to the next run.
