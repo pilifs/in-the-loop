@@ -30,10 +30,10 @@ def git_command(repo: Path):
     return cmd
 
 
-def git(repo: Path, *args: str, data: bytes | None = None, timeout: float = 120, meter=perf) -> subprocess.CompletedProcess:
+def git(repo: Path, *args: str, data: bytes | None = None, timeout: float = 120, meter=perf, pass_fds=()) -> subprocess.CompletedProcess:
     started = time.perf_counter()
     try:
-        return subprocess.run([*git_command(repo), *args], input=data, capture_output=True, timeout=timeout)
+        return subprocess.run([*git_command(repo), *args], input=data, capture_output=True, timeout=timeout, pass_fds=pass_fds)
     finally:
         meter.count(f"subprocess git {args[0]}")
         meter.count(f"subprocess git {args[0]} seconds", time.perf_counter() - started)

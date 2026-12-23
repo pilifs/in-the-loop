@@ -9,7 +9,10 @@ import json
 import os
 from pathlib import Path
 import re
+import subprocess
 import sys
+import threading
+import time
 import uuid
 
 import git_objects
@@ -20,10 +23,38 @@ LINE, JOURNAL, BASE = (PREFIX + name for name in ("line", "journal", "base"))
 CONTROL = PREFIX + "control"
 FORMAT = "itl-commit-writer/v1"
 EFFECTS = ("private-transfer", "projections", "notify")
+STEP = "step.json"
+SETTLED = {"finished": "finished a step that was cut off halfway", "dropped": "cleared a step that was cut off before it changed anything"}
+LEFT_OVER = 10.0  # grace period for a lock left by an interrupted step
+# Recovery uses these names as paths under the common Git directory as well as in update-ref's input.
+WRITER_REF = re.escape(PREFIX) + r"[a-z0-9_-]+(?:/[a-z0-9_-]+)*"
+OID = r"(?:[0-9a-f]{40}|[0-9a-f]{64})"
+CHANGE = re.compile(rf"(?:(?:create|verify) {WRITER_REF}|update {WRITER_REF} {OID}) {OID}")
 
 
 class WriterError(ValueError):
     pass
+
+
+def git_error(command, result):
+    said = result.stderr.decode(errors="replace").strip()[:400] or f"exit status {result.returncode}"
+    return WriterError(f"git {command} failed: {said}")
+
+
+def saved_changes(step):
+    """Validate the entire instruction list before touching even the first lock file."""
+    try:
+        lines = json.loads(step.read_bytes())["lines"]
+        if not isinstance(lines, list) or not lines or not all(isinstance(s, str) and CHANGE.fullmatch(s) for s in lines):
+            raise ValueError
+        changes = [line.split() for line in lines]
+        ids = [oid for change in changes for oid in change[2:]]
+        if (len({c[1] for c in changes}) != len(changes) or len({len(oid) for oid in ids}) != 1
+                or any(not oid.strip("0") for oid in ids)):  # a null new ID would delete a ref
+            raise ValueError
+        return lines, changes
+    except (KeyError, TypeError, ValueError) as exc:
+        raise WriterError(f"invalid writer step in {step}") from exc
 
 
 def key(value):
@@ -31,7 +62,7 @@ def key(value):
 
 
 def full_sha(value):
-    if not isinstance(value, str) or not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", value):
+    if not isinstance(value, str) or not re.fullmatch(OID, value):
         raise WriterError("the writer requires a full immutable Git object ID")
     return value
 
@@ -69,19 +100,21 @@ def path_scope(paths):
 
 
 class Authority:
+    _holder = None  # while this object holds the writer's lock: the thread, and the descriptor of the lock file
+
     def __init__(self, root):
         self.root = Path(root)
         common = self.call("rev-parse", "--path-format=absolute", "--git-common-dir").decode().strip()
         self.directory = Path(common) / "itl-writer-v1"
         self._baseline = None
 
-    def command(self, *args, data=None):
-        return git_objects.git(self.root, "--no-replace-objects", "-c", "core.fsync=committed", *args, data=data)
+    def command(self, *args, data=None, **options):
+        return git_objects.git(self.root, "--no-replace-objects", "-c", "core.fsync=committed", *args, data=data, **options)
 
-    def call(self, *args, data=None):
-        r = self.command(*args, data=data)
+    def call(self, *args, data=None, **options):
+        r = self.command(*args, data=data, **options)
         if r.returncode:
-            raise WriterError(f"git {args[0]} failed: {r.stderr.decode(errors='replace').strip()[:400]}")
+            raise git_error(args[0], r)
         return r.stdout
 
     def ref(self, name):
@@ -98,7 +131,15 @@ class Authority:
         self.directory.mkdir(parents=True, exist_ok=True, mode=0o700)
         with (self.directory / "writer.lock").open("ab") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
-            yield
+            self._holder = threading.get_ident(), lock.fileno()
+            try:
+                # A step that cannot be settled stops the next change of these refs, not everyone who takes the lock.
+                with contextlib.suppress(WriterError):
+                    if settled := SETTLED.get(self.settle_step()):
+                        print("writer: " + settled, file=sys.stderr)
+                yield
+            finally:
+                self._holder = None
 
     def descriptor(self, payload, parents=()):
         tree = self.call("mktree", data=b"").decode().strip()
@@ -150,7 +191,96 @@ class Authority:
         return doc, [v[7:].decode() for v in head.splitlines() if v.startswith(b"parent ")]
 
     def transaction(self, lines):
-        self.call("update-ref", "--stdin", data=("\n".join(["start", *lines, "prepare", "commit", ""])).encode())
+        """Change several refs in one step, which also survives a hard kill.
+
+        Git writes a lock file for each ref, then moves one ref after another. If it is killed there, the lock files
+        stay, or the line is ahead of its journal, and nothing can land any more. So the step is saved first. The next
+        holder of the lock settles it. That needs the lock, and old values to compare with: a caller without the lock,
+        or one that deletes refs, gets Git's own transaction."""
+        change = "\n".join(["start", *lines, "prepare", "commit", ""]).encode()
+        thread, lock = self._holder or (None, None)
+        if thread == threading.get_ident():
+            self.settle_step()
+        if thread != threading.get_ident() or not all(CHANGE.fullmatch(line) for line in lines):
+            self.call("update-ref", "--stdin", data=change)
+            return
+        from artifacts import write_durably
+
+        step = self.directory / STEP
+        write_durably(step, encoded({"at": time.time(), "pid": os.getpid(), "lines": lines}).encode())
+        try:
+            # Git inherits the lock. If only this process is killed, nobody else gets in before Git has ended as well.
+            result = self.command("update-ref", "--stdin", data=change, pass_fds=(lock,))
+        except subprocess.TimeoutExpired as exc:
+            error = WriterError(str(exc))
+        else:
+            if not result.returncode:
+                step.unlink()
+                return
+            error = git_error("update-ref", result)
+            # update-ref acknowledges prepare before it can move any ref. On a normal refusal any matching
+            # ref or surviving lock was already there. A signal, including one during prepare, can leave locks.
+            if result.returncode > 0 and b"prepare: ok" not in result.stdout.splitlines():
+                step.unlink()
+                raise error
+        if self.settle_step() not in ("complete", "finished"):
+            raise error
+
+    def settle_step(self):
+        """Finish a step that was cut off, or drop it if nothing had moved. Only for the holder of the lock."""
+        step = self.directory / STEP
+        try:
+            lines, changes = saved_changes(step)
+        except FileNotFoundError:
+            return None
+        for _, name, *_ in changes:
+            # The step's own Git process has ended, because it held our lock too. Another one may be using this ref.
+            lock = self.directory.parent / (name + ".lock")
+            with contextlib.suppress(FileNotFoundError):
+                original = lock.lstat()
+                until = time.monotonic() + LEFT_OVER - max(0, time.time() - original.st_mtime)
+                while time.monotonic() < until and lock.lstat() == original:
+                    time.sleep(0.02)
+                # The pathname can have been reused while we waited.
+                if lock.lstat() == original:
+                    lock.unlink()
+        found = self.call("cat-file", "--batch-check=%(objectname)", data="".join(c[1] + "\n" for c in changes).encode())
+        rows = found.decode().splitlines()
+        if len(rows) != len(changes):
+            raise WriterError(f"incomplete Git ref lookup for {step}")
+        made, left, lost, checks = [], [], [], []
+        advanced = False
+        for line, (verb, name, new, *old), row in zip(lines, changes, rows):
+            now = None if row == name + " missing" else full_sha(row)
+            if verb == "verify":
+                if now != new:
+                    lost.append(line)
+                checks.append(line)
+                continue
+            if now == new or verb == "update" and now not in (None, *old) and self.ancestor(new, now):
+                advanced |= now != new
+                made.append(f"verify {name} {now}")
+            else:
+                (left if now == (old[0] if old else None) else lost).append(line)
+        if made and lost:
+            raise WriterError(f"a step was cut off and cannot be finished: {lost[0].split()[1]} is neither at its old "
+                              f"nor at its new value. {step} has the step")
+        if made and left:
+            # Later history can account for a completed step. It cannot authorize advancing just the
+            # journal to an older line (or the reverse) when the other ref has already moved on.
+            if advanced and any(line.startswith("update ") for line in left):
+                raise WriterError(f"a ref advanced past the interrupted step in {step}")
+            # Hold the original preconditions and the refs already observed throughout the repair.
+            repair = "\n".join(["start", *checks, *made, *left, "prepare", "commit", ""]).encode()
+            self.call("update-ref", "--stdin", data=repair, pass_fds=(self._holder[1],))
+        step.unlink()
+        return "dropped" if not made else "finished" if left else "complete"
+
+    def settle_before_retry(self):
+        """A retry can see the new line before its receipt, or the receipt before the journal."""
+        if (self.directory / STEP).exists():
+            with self.lock():
+                self.settle_step()  # surface any error tolerated by unrelated lock holders
 
     def initialize(
         self, base, repository=None, binding_index=None, *, migration=None, prepare_ledger=None, existing_only=False
@@ -406,6 +536,7 @@ class Authority:
 
     def admit(self, attempt, evaluate, *, fence=None):
         """The evaluator reads immutable objects and acquires custody outside the authority lock."""
+        self.settle_before_retry()
         request, retired = self.attempt_data(attempt)
         submission = request["submission"]
         if accepted := self.receipt(submission):

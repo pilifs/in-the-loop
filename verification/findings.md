@@ -2747,6 +2747,21 @@ that did not execute can also cause refusal.
 
 ## Decided and closed
 
+### VF-NEW-landing-step-cut-off: a hard kill in the middle of a landing could block every later one
+
+- **Status**: closed 2026-12-23 by the commit that adds this entry.
+- **Raised**: 2026-12-23 on `claude-vm`, by the tests for how ITL should take part in landings. No sign of it in the maintenance log.
+- **Found**:
+  - Git writes a lock file for each ref of a landing, then moves the line, the receipt and the journal one after another. A hard kill in between left the lock files behind, or the line ahead of its journal. After that every landing failed. The message recommended reconciling, and `writer reconcile` stopped with the same error.
+  - Possible causes are `kill -9`, running out of memory, a power loss, and the writer's own limit of 120 seconds for a Git call.
+  - In throwaway repositories with the real code, 99 of 105 such kills blocked all later landings. The step takes about 14 ms per landing, so it was unlikely.
+  - Saving a request had the same gap. It could leave out the ref that says whose work a commit is.
+- **Fixed by**: the writer saves the step before Git starts, and the next holder of the writer lock finishes or drops it. Git inherits the lock, so nobody gets in while it still runs. None of 231 kills blocked anything, and a kill at every single point is repaired ([tests](../llm-dlc/tools/test_writer_recovery.py)). This costs about 20 ms per landing.
+- **Not covered**:
+  - Deleting refs (`writer gc`, rollback) keeps Git's plain transaction. After a kill there, leftover lock files have to be deleted by hand. Both run by hand while the writer is paused.
+  - The publication guard changes its own refs without the writer lock, and keeps the plain transaction too.
+  - A real power loss wasn't tested. Git and the writer both write to disk before anything moves.
+
 ### VF-141: commits through the writer had stopped archiving the private run records
 
 - **Status**: closed 2026-12-23 by the commit that adds this entry.

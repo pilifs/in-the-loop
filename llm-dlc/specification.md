@@ -620,10 +620,16 @@ again after a custody failure. Admission checks newly exposed Git objects and de
 validates the changed trace bindings in the candidate tree and requires archive custody for each new digest.
 The receipt records the producer when there is an attributable commit record.
 
-A single Git ref transaction advances the line, the accepted-submission ref and the descriptor journal. A
-candidate already reachable from the expected tip gets a satisfied receipt. Every attempt pins the candidate and
-its expected parent. `writer reconcile` reconstructs events and deliveries after a saved cursor. `writer status`
-reports the current ref, cursor and each delivery. `writer retry EVENT CONSUMER` reopens one blocked or delayed
+A single Git ref transaction advances the line, the accepted-submission ref and the descriptor journal.
+Git moves these refs one after another, so the writer first saves the step in `itl-writer-v1/step.json`.
+Git inherits the writer lock while it works. If Git refuses preparation, the writer reports the refusal and leaves
+other processes' locks alone. After a hard kill the next holder of the lock finishes the step under the original
+ref checks, or drops it if nothing had moved. Recovery only clears an unchanged writer ref lock after ten seconds.
+An invalid step stays on disk and blocks further ref changes until repaired. A retry checks for an interrupted
+step before relying on the line or a receipt. A candidate already reachable from the expected tip gets a satisfied receipt.
+Every attempt pins the candidate and its expected parent. `writer reconcile` reconstructs events and deliveries
+after a saved cursor. `writer status` reports the current ref, cursor and each delivery.
+`writer retry EVENT CONSUMER` reopens one blocked or delayed
 delivery. The event index is under the common Git directory in `itl-writer-v1/`. A local archive receipt covers
 workspace loss. A verified private transfer covers loss of the archive disk.
 
