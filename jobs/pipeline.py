@@ -3798,7 +3798,8 @@ def code_committed(root=None):
     """Whether the code a runner's checkout holds is its last commit's: nothing of it changed or new in the working
     copy. None where git cannot say (no repository of git's there)."""
     root = Path(root or CODE)
-    proc = run_quiet(["git", "-C", str(root), "status", "--porcelain", "--untracked-files=all", "--", "jobs", "verification/pipeline.py",
+    # Inspect the two paths separately. A move into or out of test_ files changes the runner.
+    proc = run_quiet(["git", "-C", str(root), "status", "--porcelain", "--no-renames", "--untracked-files=all", "--", "jobs", "verification/pipeline.py",
                       "verification/layout.py", "verification/capture.py", "verification/schema",
                       *(f"llm-dlc/tools/{name}" for name in RUNNER_TOOLS)], cwd=root)
     if proc.returncode != 0:

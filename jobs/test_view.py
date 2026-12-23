@@ -36,7 +36,7 @@ class TheRunnersOwnCode(unittest.TestCase):
             def git(*args):
                 subprocess.run(["git", "-C", tmp, "-c", "user.name=t", "-c", "user.email=t@example.invalid", *args], check=True, capture_output=True)
             mine = ["jobs/pipeline.py", *(f"llm-dlc/tools/{name}" for name in pipeline.RUNNER_TOOLS)]
-            for rel in (*mine, "llm-dlc/tools/another.py"):
+            for rel in (*mine, "jobs/test_helper.py", "llm-dlc/tools/another.py"):
                 (Path(tmp) / rel).parent.mkdir(parents=True, exist_ok=True)
                 (Path(tmp) / rel).write_text("1\n")
             git("init", "-q")
@@ -48,6 +48,11 @@ class TheRunnersOwnCode(unittest.TestCase):
                 (Path(tmp) / rel).write_text("2\n")
                 self.assertIs(pipeline.code_committed(tmp), False, rel)
                 (Path(tmp) / rel).write_text("1\n")
+            for old, new in (("test_helper.py", "helper.py"), ("pipeline.py", "test_pipeline.py")):
+                git("mv", f"jobs/{old}", f"jobs/{new}")
+                self.assertIs(pipeline.code_committed(tmp), False, (old, new))
+                git("mv", f"jobs/{new}", f"jobs/{old}")
+            self.assertIs(pipeline.code_committed(tmp), True)
 
 
 class CollectorAncestry(unittest.TestCase):

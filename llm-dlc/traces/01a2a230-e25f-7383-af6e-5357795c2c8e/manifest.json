@@ -12,29 +12,31 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-23T10:33:38.384Z",
-  "duration_seconds": 4518,
+  "ended": "2026-12-23T10:34:55.924Z",
+  "duration_seconds": 4595,
   "stats": {
     "turns": 2,
-    "api_calls": 271,
-    "tool_calls": 534,
+    "api_calls": 280,
+    "tool_calls": 556,
     "tool_errors": 7,
     "compactions": 1,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 585995,
-      "output_tokens": 98985,
-      "cache_read_input_tokens": 86104681,
+      "input_tokens": 596190,
+      "output_tokens": 101457,
+      "cache_read_input_tokens": 86587942,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 269,
-    "Bash": 241,
-    "apply_patch": 24
+    "exec": 278,
+    "Bash": 252,
+    "apply_patch": 26
   },
   "files_touched": [
+    "jobs/pipeline.py",
     "jobs/test_storage.py",
+    "jobs/test_view.py",
     "~/.cache/in-the-loop/codex-main8/followup/draft/jobs/README.md",
     "~/.cache/in-the-loop/codex-main8/followup/draft/jobs/job_attention.py",
     "~/.cache/in-the-loop/codex-main8/followup/draft/jobs/pipeline.py",
@@ -73,24 +75,24 @@
     {
       "index": 1,
       "started": "2026-12-23T10:32:38.244Z",
-      "ended": "2026-12-23T10:33:38.384Z",
+      "ended": "2026-12-23T10:34:55.924Z",
       "turns": 0,
-      "api_calls": 11,
+      "api_calls": 20,
       "usage": {
-        "input_tokens": 45096,
-        "output_tokens": 1779,
-        "cache_read_input_tokens": 318228,
+        "input_tokens": 55291,
+        "output_tokens": 4251,
+        "cache_read_input_tokens": 801489,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 48933
+      "peak_context_tokens": 59056
     }
   ],
   "log": {
-    "sha256": "02901d63bd36190456e29e9ada54186ea8e17941f48548155bd1df0f6b25ac5d",
-    "bytes": 4926718,
-    "lines": 2175,
+    "sha256": "e986db565eaafb5784ecd07f649de557c31d3f34c408cf19a9d79a0e7c44cdb1",
+    "bytes": 5030691,
+    "lines": 2252,
     "gzip_bytes": null,
-    "cutId": "7bfb346114d7785094ff3517dafd8fb5c2384378a5ead9ea47316aa09bbfa832",
+    "cutId": "2894f243283ad6710374023849b8c63e110f6035a580cf47b5f2f5f65b714a53",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -111,6 +113,14 @@
       "summary": "Skip queued jobs when a replacement passes between scans",
       "body": "Publish worker results to the last queue scan under the admission lock. Check for a passed replacement before looking up prerequisites and again before starting work. A named run remains explicit. Identify the passing job in the view and return a hold from exact-ID collection waits.\n\nAn isolated one-worker queue reproduced the duplicate start. The regression now exercises the stale queue, a new scan and the manual exception. The faster traversal preserved the answers of 40,000 small graph and result combinations. All 13 targeted tests, 155 affected quick suites and 63 saved cases passed.",
       "log_sha256": "02901d63bd36190456e29e9ada54186ea8e17941f48548155bd1df0f6b25ac5d"
+    },
+    {
+      "change_id": "pnmypmpmwrzqyyxtxkrrswxqzuylzsrw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check both sides of a rename before runner handover",
+      "body": "Ask Git to report paths individually. Otherwise filtering out a renamed test can also hide a live module added to or removed from the runner. A disposable checkout reproduced both false clean results. The extended handover test, all 154 affected quick suites and 63 saved cases passed.",
+      "log_sha256": "e986db565eaafb5784ecd07f649de557c31d3f34c408cf19a9d79a0e7c44cdb1"
     }
   ],
   "logs": {
@@ -129,6 +139,15 @@
       "lines": 2175,
       "gzip_bytes": null,
       "cutId": "7bfb346114d7785094ff3517dafd8fb5c2384378a5ead9ea47316aa09bbfa832",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "e986db565eaafb5784ecd07f649de557c31d3f34c408cf19a9d79a0e7c44cdb1": {
+      "url": null,
+      "bytes": 5030691,
+      "lines": 2252,
+      "gzip_bytes": null,
+      "cutId": "2894f243283ad6710374023849b8c63e110f6035a580cf47b5f2f5f65b714a53",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }
