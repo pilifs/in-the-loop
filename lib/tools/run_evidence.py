@@ -11,12 +11,14 @@ from pathlib import Path
 import re
 import resource
 import subprocess
+import sys
 import tempfile
 import time
 import threading
 import uuid
 
 
+TEST_USES = Path(__file__).resolve().with_name("test_uses")  # on a test's PYTHONPATH, it notes what the test uses
 PREFIX = "ITL test evidence "
 BEGIN = "ITL test run "
 CRITICAL = re.compile(
@@ -31,6 +33,21 @@ def home():
     if os.environ.get("ITL_TEST_RUNS"):
         return Path(os.environ["ITL_TEST_RUNS"])
     return Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "in-the-loop/test-runs"
+
+
+def keeps_uses(scope, workload, environ=os.environ):
+    """Whether a run notes what each test uses, for case_selection.py: a person's or an agent's own run of what changed or of
+    everything, not a job and not a test of the runner. ITL_TEST_USES=0 turns it off."""
+    return (workload == "ordinary" and scope.startswith(("changed", "full")) and environ.get("ITL_TEST_USES") != "0"
+            and not environ.get("ITL_UNDER_TEST") and not environ.get("VERIFY_ATTEMPT_ID"))
+
+
+def learn_later(folder, environ=os.environ):
+    """Take in what a finished run noted, on its own, so that nobody waits for it."""
+    with (folder / "learn.log").open("wb") as log:
+        subprocess.Popen(["nice", "-n", "19", sys.executable, str(TEST_USES.with_name("case_selection.py")), "learn"],
+                         stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, start_new_session=True,
+                         env={k: v for k, v in environ.items() if k not in ("ITL_TEST_USES", "ITL_TEST_CASE")})
 
 
 def save(path, doc):
@@ -146,6 +163,7 @@ class Run:
         self.folder.mkdir(parents=True, mode=0o700)
         self.begin = time.monotonic()
         self.rows = []
+        self.uses = keeps_uses(scope, workload)
         self.peak = 0
         self.stopped = threading.Event()
 
@@ -205,6 +223,10 @@ class Run:
                 child = {**os.environ, "ITL_TESTS_LEFT_OUT": "", **env}
                 for name in ("CODEX_THREAD_ID", "CODEX_SESSION_ID", "CLAUDE_CODE_SESSION_ID", "CLAUDECODE"):
                     child.pop(name, None)
+                if python and self.uses:
+                    (slot / "uses").mkdir()
+                    path = filter(None, (str(TEST_USES), child.get("PYTHONPATH")))
+                    child.update(ITL_TEST_USES=str(slot / "uses"), PYTHONPATH=os.pathsep.join(path))
                 p = subprocess.run(argv, env=child, cwd=cwd, stdout=out, stderr=subprocess.STDOUT)
                 row["exit"] = p.returncode
             except OSError as e:
@@ -371,6 +393,8 @@ class Run:
             suites=[s for s in suites if s["state"] != "clean-pass"],
         )
         print(PREFIX + json.dumps(summary, separators=(",", ":")), flush=True)
+        if self.uses and any(self.folder.glob("*/uses")):
+            learn_later(self.folder)
 
 
 def suite(target, row, state, first=None):

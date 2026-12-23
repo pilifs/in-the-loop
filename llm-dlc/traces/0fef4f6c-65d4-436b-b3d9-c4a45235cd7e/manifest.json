@@ -1,0 +1,102 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+  "status": "open",
+  "title": "Faster tests plan",
+  "first_prompt": "Execute work as defined here: ~/.cache/in-the-loop/reports/plan-faster-tests-2026-12-23.md",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.357"
+  },
+  "models": [
+    "claude-opus-5-6"
+  ],
+  "started": "2026-12-23T07:56:46.293Z",
+  "ended": "2026-12-23T08:55:58.690Z",
+  "duration_seconds": 3552,
+  "stats": {
+    "turns": 5,
+    "api_calls": 83,
+    "tool_calls": 126,
+    "tool_errors": 4,
+    "compactions": 1,
+    "peak_context_tokens": 562496,
+    "usage": {
+      "input_tokens": 168,
+      "output_tokens": 258341,
+      "cache_read_input_tokens": 25970410,
+      "cache_creation_input_tokens": 717849
+    }
+  },
+  "tools": {
+    "Bash": 125,
+    "Write": 1
+  },
+  "files_touched": [
+    "lib/tools/code_units.py"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-23T07:56:46.293Z",
+      "ended": "2026-12-23T08:46:11.234Z",
+      "turns": 5,
+      "api_calls": 67,
+      "usage": {
+        "input_tokens": 136,
+        "output_tokens": 210024,
+        "cache_read_input_tokens": 23403407,
+        "cache_creation_input_tokens": 540945
+      },
+      "peak_context_tokens": 562496
+    },
+    {
+      "index": 1,
+      "started": "2026-12-23T08:46:13.041Z",
+      "ended": "2026-12-23T08:55:58.690Z",
+      "turns": 0,
+      "api_calls": 16,
+      "usage": {
+        "input_tokens": 32,
+        "output_tokens": 48317,
+        "cache_read_input_tokens": 2567003,
+        "cache_creation_input_tokens": 176904
+      },
+      "peak_context_tokens": 198455
+    }
+  ],
+  "log": {
+    "sha256": "ad399a6c999e7b5a98f59b7cd7f484b79fd2b31ae53e59fef2c15ee3b96dd4b0",
+    "bytes": 1458763,
+    "lines": 926,
+    "gzip_bytes": null,
+    "cutId": "18d1e1e9d456a6305d936c65ebcc3542e09f4cfb88a67b938ae02ff878b472ef",
+    "generation": 1,
+    "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "otosxuqptnzyoqkkluumovzrspysxmnn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record what each test uses and compare a choice made from it",
+      "body": "Tests are chosen today by the imports of whole files, so a small change to a much used module runs hundreds of test files. This adds a second choice beside that one. It leaves nothing out yet, and today's selection stays in charge.\n\nWhile tests run, a recorder notes for each test which functions ran, which files it read and which folders it listed, also in the Python scripts it starts. The choice by use runs a test again only if something it used has changed since it last passed. Constants, classes and imports leave no trace when they are used, so for these the text of the code says which functions mention them. A test without a complete record always runs.\n\nAfter every run of changed tests and every default run, a background process at the lowest priority writes what the second choice would have left out and whether any of that failed. 'python3 lib/tools/case_selection.py report' sums this up. ITL_TEST_USES=0 turns the recorder off.\n\nVerified with 16 new tests, which notice each of 15 faults put in on purpose. The whole Python suite ran through an earlier version of the recorder: 342 files, and the one that failed did so because these new tests were not registered yet. An empty Python process starts 0.4 ms later with the recorder.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ad399a6c999e7b5a98f59b7cd7f484b79fd2b31ae53e59fef2c15ee3b96dd4b0"
+    }
+  ],
+  "logs": {
+    "ad399a6c999e7b5a98f59b7cd7f484b79fd2b31ae53e59fef2c15ee3b96dd4b0": {
+      "url": null,
+      "bytes": 1458763,
+      "lines": 926,
+      "gzip_bytes": null,
+      "cutId": "18d1e1e9d456a6305d936c65ebcc3542e09f4cfb88a67b938ae02ff878b472ef",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-faster-tests"
+}

@@ -1625,6 +1625,29 @@ It widens the search when it cannot disambiguate. A dependency can still escape 
 Run its test explicitly if the preview misses it.
 What the selector parsed is kept by content in `~/.cache/in-the-loop/test-selection.json`. Without that file it only takes longer.
 
+#### A choice by use, measured beside it
+
+A second choice is being measured beside the one above. It leaves nothing out yet.
+While tests run, [a recorder](tools/test_uses/sitecustomize.py) notes what each test uses: the functions that run, the files
+it reads and the folders it lists, also in the Python scripts it starts. [The choice by use](tools/case_selection.py) then
+runs a test again only if something it used has changed since it last passed. A record can't show everything. Which functions
+use a changed constant or class comes from [the text of the code](tools/code_units.py). A test without a complete record always runs.
+
+After each `run --changed` and each default run, a background process compares the two choices: what the choice by use would
+have left out, and whether any of that failed. It writes `by-use.json` beside the run’s record. This shows them all together:
+
+```sh
+python3 lib/tools/case_selection.py report
+```
+
+The records are in `~/.cache/in-the-loop/test-uses`. Set `ITL_TEST_USES=0` to run without the recorder. It misses these:
+
+- What a program other than Python reads, unless the file is among its arguments. Shell scripts count with the scripts they name.
+- What a test leaves for the next one in the same process. Loaded modules, results that `functools` keeps, and names of a
+  module that were still empty do count for every test of the file.
+
+A Python process that ignores the recorder’s settings, for example with `-I`, leaves its test without a record.
+
 A file under `verification/projects/OWNER/REPO/NUMBER/` selects the case’s tests, imports and callers
 naming its path, directory or repository. A generic name such as `result.json` would otherwise select
 unrelated projects. A case’s Python file also selects the check of all case helpers. A numbered example’s file

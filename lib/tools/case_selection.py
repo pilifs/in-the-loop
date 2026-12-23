@@ -1,0 +1,442 @@
+#!/usr/bin/env python3
+"""Which test cases a change can affect, judged by what each case used when it last passed.
+
+    case_selection.py learn      take in what finished test runs recorded, and compare both ways of choosing
+    case_selection.py report     what the comparisons say so far
+
+`test_costs.py run --changed` chooses test files by their imports, and that choice is in charge. This one is only
+compared with it. A case runs again when one of these has changed since it passed:
+
+- a function or method that it ran, in any process
+- a constant, class or import that such code mentions, also through others (code_units.py)
+- another statement that a file it loaded runs when it is loaded
+- a file it read, or the names in a folder it listed
+
+If only the import lines of a file changed, one quick case of each test file and script that loads it checks that this
+still works. A case without a complete record always runs.
+"""
+import argparse
+from collections import Counter, defaultdict
+import contextlib
+import fcntl
+import functools
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import time
+import traceback
+import zlib
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import code_units
+import quick_tests
+import run_evidence
+from code_units import IMPORTS, LOAD, SCRIPT
+from unittest_evidence import name as case_name
+
+STORE = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "in-the-loop/test-uses"
+KEPT = 3  # passes kept of each case: several lines of work use one record
+DAYS = 30  # what nobody wrote for so long goes. A case without a record runs, and units are read from Git again
+RUNNER = {"lib/tools/unittest_evidence.py", "lib/tools/test_uses/sitecustomize.py"}  # in every test process
+OURS = re.compile(r"[\w./+-]+\.(?:py|sh)\b")
+MAY_RUN_PYTHON = re.compile(r"python|^(?:ba|da)?sh$|^(?:env|timeout|nice|xargs|bwrap|systemd-run|choom)$|\.(?:py|sh)$")
+ASKS_FOR_ALL = {"ls-files", "grep", "status", "diff", "diff-files", "diff-index", "add", "write-tree"}  # of git and jj
+MAIN = "main"  # the test process itself, among what loads a file
+
+
+def git(root, *args, data=None):
+    return subprocess.run(["git", *args], cwd=root, input=data, capture_output=True, check=True).stdout
+
+
+class Tree:
+    """The files of one version of the repository: {path: what stands for its content}."""
+
+    def __init__(self, root, files):
+        self.root, self.files, self.folders, self.tails = Path(root), files, defaultdict(set), defaultdict(list)
+        for path in files:
+            folder, _, name = path.rpartition("/")
+            if path.endswith((".py", ".sh")) and folder:
+                self.tails[name].append(path)
+            while name and name not in self.folders[folder]:
+                self.folders[folder].add(name)
+                folder, _, name = folder.rpartition("/")
+
+    @classmethod
+    def committed(cls, root, tree):
+        """A Git tree. A file's blob stands for its content."""
+        rows = git(root, "ls-tree", "-r", "-z", tree).decode(errors="replace").split("\0")
+        return cls(root, {path: meta.split()[2] for meta, _, path in (row.partition("\t") for row in rows if row)})
+
+    def ours(self, path):
+        """The file of the repository that a path means: itself, or the one that a copy elsewhere was made from."""
+        root = f"{self.root}/"
+        if path.startswith(root):
+            path = path[len(root):]
+            return path if path in self.files else None
+        return max((p for p in self.tails.get(path.rpartition("/")[2], ()) if path.endswith("/" + p)), key=len, default=None)
+
+    @functools.cache
+    def version(self, thing):
+        """The content of a file, the names in a folder (`folder/`), or None."""
+        if not thing.endswith("/"):
+            return self.files.get(thing)
+        names = self.folders.get(thing.strip("/"))
+        return hashlib.blake2b("\n".join(sorted(names)).encode(), digest_size=8).hexdigest() if names else None
+
+    def read(self, blobs):
+        """Yield each of some blobs with its text."""
+        blobs = list(dict.fromkeys(blobs))
+        if blobs:
+            raw, at = git(self.root, "cat-file", "--batch", data="".join(b + "\n" for b in blobs).encode()), 0
+            for blob in blobs:
+                end = raw.index(b"\n", at)
+                size = int(raw[at:end].split()[2])
+                yield blob, raw[end + 1:end + 1 + size].decode(errors="replace")
+                at = end + size + 2
+
+
+class Units:
+    """The units of Python files by their content, kept between runs."""
+
+    def __init__(self, folder):
+        self.folder, self.known = folder / f"units-{code_units.FORMAT}", {}
+        self.folder.mkdir(parents=True, exist_ok=True)
+
+    def load(self, tree, blobs):
+        """Make the units of BLOBS known. A file that doesn't parse has none."""
+        missing = []
+        for blob in {b for b in blobs if b} - self.known.keys():
+            try:
+                self.known[blob] = unpacked(self.folder / blob)
+            except (OSError, ValueError, zlib.error):
+                missing.append(blob)
+        for blob, text in tree.read(missing):
+            self.known[blob] = code_units.units(text)
+            pack(self.folder / blob, self.known[blob])
+
+    def of(self, blob):
+        return self.known.get(blob) or {}
+
+
+def pack(path, doc):
+    new = path.with_name(f"{path.name}.{os.getpid()}")
+    new.write_bytes(zlib.compress(json.dumps(doc, separators=(",", ":")).encode(), 1))
+    new.replace(path)
+
+
+def unpacked(path):
+    return json.loads(zlib.decompress(path.read_bytes()))
+
+
+# --- what a test file's processes wrote ------------------------------------------------------------------------------
+
+def rows(folder):
+    """Yield (case, what loads: MAIN or a script's path, kind, fields) of what one test file's processes wrote."""
+    for file in sorted(folder.iterdir()):
+        case, entry = "", MAIN
+        for line in file.read_text(errors="replace").split("\n"):
+            kind, *fields = line.split("\t")
+            if kind == "P" and len(fields) == 2:
+                case, arguments = fields[0], fields[1].split("\x1f")
+                scripts = [a for a in arguments[1:] if a.endswith(".py")]
+                entry = MAIN if any(a.endswith("/unittest_evidence.py") for a in scripts) else scripts[0] if scripts else "-c"
+            elif kind == "C" and len(fields) == 1:
+                case = fields[0]
+            elif len(fields) == {"F": 3, "R": 1, "L": 1, "S": 3, "X": 1}.get(kind.upper()):
+                yield "" if kind.islower() else case, entry, kind.upper(), fields
+            elif kind not in "PC":  # cut off, as its process was killed
+                continue
+
+
+class Reader:
+    """Turns raw rows into uses: ("ran", file, unit), ("loads", file, by what), ("reads", file or `folder/`)."""
+
+    def __init__(self, tree, units):
+        self.tree, self.units = tree, units
+        self.ours = functools.cache(tree.ours)
+
+    def uses(self, folder):
+        """({case: uses}, the cases of which something went unseen). The case "" stands for all of them."""
+        found, unsure, raw = defaultdict(set), set(), list(dict.fromkeys(
+            (case, entry, kind, *fields) for case, entry, kind, fields in rows(folder)))
+        self.units.load(self.tree, {self.tree.files.get(self.ours(row[3])) for row in raw if row[2] == "F"})
+        for case, entry, kind, *fields in raw:
+            if kind == "F":
+                if (file := self.ours(fields[0])) and file not in RUNNER:
+                    unit = self.unit(file, int(fields[1]), fields[2])
+                    found[case].add(("ran", file, unit))
+                    if fields[2] == "<module>":
+                        found[case].add(("loads", file, entry if entry in (MAIN, "-c") else self.ours(entry) or "-c"))
+            elif kind in "RL":
+                path = self.inside(fields[0])
+                # A file that isn't there counts too, as it can appear. Below a folder that isn't ours, nothing does.
+                if path is not None and (kind == "L" or path in self.tree.files or "/" in path and path.rpartition("/")[0] in self.tree.folders):
+                    found[case].add(("reads", path + "/" if kind == "L" else path))
+            elif kind == "X":
+                unsure.add(case)
+            else:
+                seen, where, arguments = fields[0] == "1", fields[1], fields[2].split("\x1f")
+                program = Path(arguments[0]).name
+                given = {self.inside(os.path.normpath(os.path.join(where, part))) for a in arguments[1:] for part in re.split("[:=]", a)}
+                found[case].update(("reads", file) for file in given & self.tree.files.keys() if not file.endswith(".py"))
+                places = [where, *(os.path.join(where, a) for option, a in zip(arguments, arguments[1:]) if option in ("-C", "-R"))]
+                if program in ("git", "jj") and ASKS_FOR_ALL & set(arguments) and any(self.inside(place) is not None for place in places):
+                    unsure.add(case)
+                named = {self.ours(os.path.normpath(os.path.join(where, text))) for a in arguments for text in OURS.findall(a)} - {None}
+                for file in named:
+                    found[case].update(("reads", f) for f in ([file] if file.endswith(".sh") else ()))
+                    found[case].update(("reads", f) for f in self.sourced(file) if f.endswith(".sh"))
+                isolated = "python" in program and any(re.fullmatch(r"-\w*[IES]\w*", a) for a in arguments[1:3])
+                if (not seen or isolated) and MAY_RUN_PYTHON.search(program) and (named or isolated):
+                    unsure.add(case)
+        return found, unsure
+
+    def inside(self, path):
+        """A path as it is named in this repository, or None outside it."""
+        root = str(self.tree.root)
+        return "" if path == root else path[len(root) + 1:] if path.startswith(root + "/") else None
+
+    @functools.cache
+    def unit(self, file, line, function):
+        """The unit that a function belongs to: itself, the one around it, or for a lambda the statement it is in."""
+        units = self.units.of(self.tree.files[file])
+        if function == "<module>":
+            return LOAD
+        name = function.split(".<locals>")[0]
+        while name and name not in units:
+            name = name.rpartition(".")[0]
+        return name or next((n for n, u in units.items() for first, last in u["lines"] if first <= line <= last), LOAD)
+
+    @functools.cache
+    def sourced(self, script):
+        """The shell scripts that a shell script names, also through others."""
+        found, todo = set(), [script]
+        while todo:
+            file = todo.pop()
+            for _, text in self.tree.read([self.tree.files[file]] if file.endswith(".sh") else []):
+                for named in OURS.findall(text):
+                    beside = f"{file.rpartition('/')[0]}/{named.rpartition('/')[2]}"
+                    if beside in self.tree.files and beside.endswith(".sh") and beside not in found:
+                        found.add(beside)
+                        todo.append(beside)
+        return found
+
+
+# --- the records ------------------------------------------------------------------------------------------------------
+
+class Records:
+    """For each test file its last runs: {versions: {file: content}, uses: [...], cases: {case: [index, ...]}, all: [...]}"""
+
+    def __init__(self, folder=STORE):
+        self.folder = folder / "tests"
+        self.folder.mkdir(parents=True, exist_ok=True)
+        self.read = functools.cache(self._read)
+
+    def _path(self, target):
+        return self.folder / target.replace("/", "__")
+
+    def _read(self, target):
+        try:
+            kept = unpacked(self._path(target))
+            return kept["runs"] if kept["format"] == code_units.FORMAT else []
+        except (OSError, ValueError, KeyError, TypeError, zlib.error):
+            return []
+
+    def add(self, target, tree, uses, passed):
+        """Keep what the cases PASSED used, in place of their oldest record."""
+        index = {}
+        number = lambda found: sorted(index.setdefault(use, len(index)) for use in found)
+        run = {"all": number(uses.get("", ())), "cases": {case: number(uses.get(case, ())) for case in sorted(passed)}}
+        run["uses"] = [list(use) for use in index]
+        run["versions"] = {use[1]: tree.version(use[1]) for use in index}
+        runs, count = [], Counter()
+        for old in [run, *self.read(target)]:
+            old["cases"] = {case: used for case, used in old["cases"].items() if count[case] < KEPT}
+            count.update(old["cases"].keys())
+            if old["cases"]:
+                runs.append(old)
+        pack(self._path(target), {"format": code_units.FORMAT, "runs": runs})
+        self.read.cache_clear()
+
+
+# --- choosing ---------------------------------------------------------------------------------------------------------
+
+class Choice:
+    """Which cases have to run on a tree."""
+
+    def __init__(self, tree, units, records):
+        self.tree, self.units, self.records = tree, units, records
+
+    def code(self, targets):
+        """Every Python file that a record of TARGETS mentions, as it is now."""
+        runs = [run for target in targets for run in self.records.read(target)]
+        files = {f for run in runs for f in run["versions"] if f.endswith(".py")}
+        old = {(f, run["versions"][f]) for run in runs for f in run["versions"] if f in files}
+        self.units.load(self.tree, {self.tree.files.get(f) for f in files} | {blob for f, blob in old if blob != self.tree.files.get(f)})
+        return code_units.Code({f: self.units.of(self.tree.files[f]) for f in files if f in self.tree.files})
+
+    def of(self, targets, seconds):
+        """{target: {case: why it runs, or None if it needn't}} for every case with a record. SECONDS are known times."""
+        code = self.code(targets)
+
+        @functools.cache
+        def concerned(file, old):
+            """(the units a change concerns or None for the whole file, whether loading it needs a check)"""
+            new = self.tree.files.get(file)
+            if not self.units.of(old) or not self.units.of(new):
+                return None, new is None  # whoever only loaded a file that is gone may do without it now
+            changes = code_units.difference(self.units.of(old), self.units.of(new))
+            units = code.concerned(file, changes)
+            return units | {(file, LOAD)} if LOAD in changes else units - {(file, LOAD)}, IMPORTS in changes or SCRIPT in changes
+
+        chosen, checks = {}, defaultdict(dict)  # checks: what loads a file with other import lines -> {(target, case)}
+        for target in targets:
+            answers = chosen[target] = {}
+            for run in self.records.read(target):
+                changed = {thing: old for thing, old in run["versions"].items() if self.tree.version(thing) != old}
+                units, whole, imports = set(), {}, set()
+                for thing, old in changed.items():
+                    if thing.endswith(".py") and old:
+                        found, lines = concerned(thing, old)
+                        if found is None:
+                            whole[thing] = "it ran code of " + thing + (", which is gone" if thing not in self.tree.files else "")
+                        else:
+                            units |= found
+                        if lines:
+                            imports.add(thing)
+                why, loads = {}, {}
+                for number, (kind, thing, *more) in enumerate(run["uses"]):
+                    if kind == "ran" and (thing in whole and (more[0] != LOAD or thing not in imports) or (thing, more[0]) in units):
+                        why[number] = whole.get(thing) or f"it ran {thing}: {more[0]}"
+                    elif kind == "reads" and thing in changed:
+                        why[number] = f"it {'listed' if thing.endswith('/') else 'read'} {thing}"
+                    elif kind == "loads" and thing in imports:
+                        loads[number] = (thing, target if more[0] == MAIN else more[0])
+                shared = next((why[n] for n in run["all"] if n in why), None)
+                for case, used in run["cases"].items():
+                    if case in answers and answers[case] is None:
+                        continue  # a record of another run says that it needn't
+                    answers[case] = shared or next((why[n] for n in used if n in why), None)
+                    for number in (*run["all"], *used):
+                        if number in loads:
+                            checks[loads[number]][target, case] = True
+        for (file, _), cases in checks.items():
+            if all(chosen[target][case] is None for target, case in cases):
+                target, case = min(cases, key=lambda c: (min(seconds.get(c[0], {}).get(c[1]) or [9e9]), c))
+                chosen[target][case] = f"it loads {file}, whose import lines changed"
+        return chosen
+
+
+# --- runs -------------------------------------------------------------------------------------------------------------
+
+def wait(parts, jobs):
+    """How long JOBS processes need for the PARTS, the longest first."""
+    lanes = [0.0] * max(1, jobs)
+    for seconds in sorted(parts, reverse=True):
+        lanes[lanes.index(min(lanes))] += seconds
+    return round(max(lanes), 2)
+
+
+def compare(run, attempts, choice, seconds):
+    """What the choice by use would have left out of a run, and which of that failed."""
+    firsts = {a["target"]: a for a in attempts if a["number"] == 1 and a["cases"]}
+    chosen = choice.of(list(firsts), seconds)
+    stayed = {a["target"]: run_evidence.failure_names(a) for a in attempts if a["number"] == 2}
+    kept, left, failed, unknown = Counter(), Counter(), [], 0
+    for target, attempt in firsts.items():
+        for case in attempt["cases"]:
+            name = case_name(case["name"])
+            out = name in chosen[target] and chosen[target][name] is None and target not in quick_tests.EVERYWHERE
+            unknown += name not in chosen[target]
+            (left if out else kept)[target] += case["seconds"] + (attempt.get("setup") or {}).get(case["name"].rpartition(".")[0], 0)
+            if case["status"] in ("failed", "error"):
+                again = stayed.get(target)
+                failed.append({"target": target, "case": name, "leftOut": out, "stayed": again is None or case["name"] in again,
+                               "why": chosen[target].get(name, "no record"), "log": attempt["log"]})
+    jobs = run["workers"]["python"]
+    cases = sum(len(a["cases"]) for a in firsts.values())
+    return {"run": run["id"], "started": run["started"], "scope": run["scope"], "cases": cases, "withoutRecord": unknown,
+            "seconds": round(kept.total() + left.total(), 2), "needed": round(kept.total(), 2),
+            "wait": wait((kept + left).values(), jobs), "neededWait": wait(kept.values(), jobs), "failed": failed}
+
+
+def learn(runs=None, store=STORE):
+    """Compare and take in every finished run that still has raw notes."""
+    store.mkdir(parents=True, exist_ok=True)
+    with (store / "lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        records, units = Records(store), Units(store)
+        for folder in sorted({p.parents[1] for p in (runs or run_evidence.home()).glob("*/*/uses")}, key=lambda p: p.stat().st_mtime):
+            run = json.loads((folder / "run.json").read_bytes())
+            if run["result"] == "incomplete" and time.time() - (folder / "run.json").stat().st_mtime < 6 * 3600:
+                continue  # it is still going
+            if run["result"] != "incomplete" and run["tree"] and run.get("treeVerified") is not False:
+                try:
+                    said = take_in(folder, run, records, units)
+                except Exception as error:  # the next run still counts
+                    traceback.print_exc()
+                    said = {"run": run["id"], "started": run["started"], "scope": run["scope"], "error": f"{type(error).__name__}: {error}"}
+                run_evidence.save(folder / "by-use.json", said)
+            for notes in folder.glob("*/uses"):
+                shutil.rmtree(notes, ignore_errors=True)
+        for file in (*units.folder.iterdir(), *records.folder.iterdir()):
+            if time.time() - file.stat().st_mtime > DAYS * 86400:
+                file.unlink()
+
+
+def take_in(folder, run, records, units):
+    """The comparison for one run. After it, the cases that passed have their new records."""
+    notes = lambda attempt: (folder / attempt["log"]).with_name("uses")
+    attempts = sorted((a for a in map(json.loads, (p.read_bytes() for p in folder.glob("*/attempt.json"))) if notes(a).is_dir()),
+                      key=lambda a: a["number"])
+    tree = Tree.committed(run["root"], run["tree"])
+    said = compare(run, attempts, Choice(tree, units, records), quick_tests.times())
+    reader = Reader(tree, units)
+    for attempt in attempts:
+        if attempt["complete"]:
+            uses, unsure = reader.uses(notes(attempt))
+            passed = {case_name(c["name"]) for c in attempt["cases"] if c["status"] in ("passed", "skipped")}
+            if "" not in unsure and passed - unsure:
+                records.add(attempt["target"], tree, uses, passed - unsure)
+    return said
+
+
+def report(runs=None):
+    """What all comparisons say together, as text."""
+    said = [json.loads(p.read_bytes()) for p in (runs or run_evidence.home()).glob("*/by-use.json")]
+    broken, said = [s for s in said if "error" in s], [s for s in said if "error" not in s]
+    lines = [f"Runs that could not be compared: {len(broken)}, the last with {max(broken, key=lambda s: s['started'])['error']}"] if broken else []
+    if not said:
+        return "\n".join(["No run has been compared yet.", *lines])
+    for title, scope in (("Runs before a landing (--slow)", "changed"), ("Runs before a commit", "changed-quick"), ("Default runs", "full-default")):
+        if some := [s for s in said if s["scope"] == scope]:
+            middle = lambda key: run_evidence.percentiles([s[key] for s in some])["p50"]
+            lines.append(f"{title}: {len(some)}. In the middle {middle('seconds'):.0f} s of tests today and {middle('needed'):.0f} s by use, "
+                         f"a wait of {middle('wait'):.0f} s and {middle('neededWait'):.0f} s.")
+    failed = [(s, f) for s in said for f in s["failed"]]
+    stayed = [(s, f) for s, f in failed if f["stayed"]]
+    lines.append(f"Runs with a test that failed and stayed so: {len({s['run'] for s, _ in stayed})}. "
+                 f"Such cases: {len(stayed)}, left out by use: {sum(f['leftOut'] for _, f in stayed)}.")
+    lines += [f"  left out: {f['target']}::{f['case']} ({s['started'][:16]}, {s['run'][:8]}/{f['log']})" for s, f in stayed if f["leftOut"]]
+    passed = sum(f["leftOut"] for _, f in failed if not f["stayed"])
+    lines.append(f"Failures that passed when repeated: {len(failed) - len(stayed)}, left out by use: {passed}.")
+    return "\n".join(lines)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("command", choices=("learn", "report"))
+    if parser.parse_args(argv).command == "learn":
+        learn()
+    else:
+        print(report())
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

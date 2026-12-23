@@ -13,6 +13,12 @@ import time
 import unittest
 from pathlib import Path
 
+try:
+    from sitecustomize import case as now_in  # test_uses/, where the runner keeps what each test uses
+except ImportError:
+    def now_in(_):
+        pass
+
 
 def name(test_id):
     """The inventory's name of a test: its class and method."""
@@ -29,6 +35,7 @@ class CaseResult(unittest.TextTestResult):
         self.waited, self.idle = Counter(), time.monotonic()
 
     def startTest(self, test):
+        now_in(name(test.id()))
         self.current = {"name": test.id(), "status": "passed"}
         self.waited[test.id().rpartition(".")[0]] += time.monotonic() - self.idle
         if self.events:
@@ -87,6 +94,7 @@ class CaseResult(unittest.TextTestResult):
                 print(json.dumps({"end": case}), file=self.events, flush=True)
         self.current = None
         super().stopTest(test)
+        now_in("")
         self.idle = time.monotonic()
 
 

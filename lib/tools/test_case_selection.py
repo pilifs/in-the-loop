@@ -1,0 +1,193 @@
+"""Which cases a change can affect, by what each used when it passed."""
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import textwrap
+import unittest
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import case_selection
+import code_units
+import run_evidence
+from cost_tier import cost
+sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
+from cost_tier import cost  # noqa: E402
+
+HERE = Path(__file__).resolve().parent
+
+
+class Made(case_selection.Tree):
+    """Made-up files, whose text stands for itself."""
+    def read(self, texts):
+        return ((text, text) for text in texts)
+
+
+class Choosing(unittest.TestCase):
+    FILES = {"tools/shop.py": "import json\nLIMIT = 3\ndef price(): return LIMIT\ndef other(): return 1",
+             "tools/run.py": "import shop\nshop.price()", "data/prices.json": "{}", "data/more.json": "{}"}
+    CASES = {"T.test_price": {("ran", "tools/shop.py", "price")}, "T.test_other": {("ran", "tools/shop.py", "other")},
+             "T.test_data": {("reads", "data/prices.json")}, "T.test_folder": {("reads", "data/")},
+             "T.test_script": {("loads", "tools/shop.py", "tools/run.py"), ("ran", "tools/shop.py", code_units.LOAD)}}
+    TIMES = {"tools/test_a.py": {case: [n + 1.0] for n, case in enumerate(CASES)}}
+
+    def setUp(self):
+        store = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.records, self.units = case_selection.Records(store), mock.Mock(known={})
+        self.units.load = lambda tree, blobs: None
+        self.units.of = lambda text: code_units.units(text) if text else {}
+        shared = {"": {("loads", "tools/shop.py", case_selection.MAIN)}}
+        self.records.add("tools/test_a.py", Made("/repo", self.FILES), {**shared, **self.CASES}, set(self.CASES))
+
+    def chosen(self, *lines_of_work, **changed):
+        """The cases that run when files have another text: `shop=...` for tools/shop.py."""
+        files = {**self.FILES, **{next(f for f in [*self.FILES, "data/new.json"] if Path(f).stem == name): text for name, text in changed.items()}}
+        tree = Made("/repo", {f: text for f, text in files.items() if text is not None})
+        got = case_selection.Choice(tree, self.units, self.records).of(["tools/test_a.py"], self.TIMES)["tools/test_a.py"]
+        return {case.removeprefix("T.test_"): why for case, why in got.items() if why}
+
+    def test_a_case_runs_again_when_something_it_used_has_changed(self):
+        shop = self.FILES["tools/shop.py"]
+        self.assertEqual(self.chosen(), {})
+        self.assertEqual(self.chosen(shop=shop.replace("return 1", "return 2")), {"other": "it ran tools/shop.py: other"})
+        self.assertEqual(self.chosen(shop=shop.replace("LIMIT = 3", "LIMIT = 4")), {"price": "it ran tools/shop.py: price"})
+        self.assertEqual(self.chosen(prices="[]"), {"data": "it read data/prices.json"})
+        self.assertEqual(self.chosen(more="[]"), {})
+        self.assertEqual(self.chosen(new="{}"), {"folder": "it listed data/"})
+        self.assertEqual(set(self.chosen(prices=None)), {"data", "folder"})
+        self.assertEqual(self.chosen(shop=None), {**dict.fromkeys(("price", "other"), "it ran code of tools/shop.py, which is gone"),
+                                                  "script": "it loads tools/shop.py, whose import lines changed"})
+        self.assertEqual(self.chosen(shop=shop + "\nprint(price())"), {"script": "it ran tools/shop.py: <load>"})
+
+    def test_other_import_lines_need_one_quick_case_of_each_test_file_and_script_that_loads_the_file(self):
+        self.assertEqual(self.chosen(shop="import os\n" + self.FILES["tools/shop.py"]),
+                         dict.fromkeys(("price", "script"), "it loads tools/shop.py, whose import lines changed"))
+        # Not where another case that runs loads it as well.
+        self.assertEqual(self.chosen(shop="import os\n" + self.FILES["tools/shop.py"].replace("return 1", "return 2")),
+                         {"other": "it ran tools/shop.py: other", "script": "it loads tools/shop.py, whose import lines changed"})
+
+    def test_a_pass_on_another_line_of_work_does_not_replace_the_one_that_still_holds(self):
+        other = self.FILES["tools/shop.py"].replace("return 1", "return 2")
+        self.records.add("tools/test_a.py", Made("/repo", {**self.FILES, "tools/shop.py": other}), self.CASES, {"T.test_other"})
+        self.assertEqual(self.chosen(), {})
+        self.assertEqual(self.chosen(shop=other), {})
+        for n in range(3):  # but only the last three are kept
+            self.records.add("tools/test_a.py", Made("/repo", {**self.FILES, "tools/shop.py": other + f"0{n}".replace("0", "")}), self.CASES, {"T.test_other"})
+        self.assertEqual(set(self.chosen()), {"other"})
+
+    def test_the_comparison_names_a_failure_that_the_choice_by_use_would_have_left_out(self):
+        case = lambda name, status: {"name": "test_a." + name, "status": status, "seconds": 2.0}
+        first = {"target": "tools/test_a.py", "number": 1, "log": "x/output.log", "setup": {"test_a.T": 0.5},
+                 "cases": [case("T.test_price", "failed"), case("T.test_other", "failed"), case("T.test_data", "passed"), case("T.test_new", "passed")]}
+        again = {**first, "number": 2, "cases": [case("T.test_price", "failed"), case("T.test_other", "passed")]}
+        tree = Made("/repo", {**self.FILES, "data/prices.json": "[]"})
+        run = {"id": "r", "started": "2026-12-23", "scope": "changed", "workers": {"python": 2}}
+        said = case_selection.compare(run, [first, again], case_selection.Choice(tree, self.units, self.records), self.TIMES)
+        self.assertEqual((said["cases"], said["withoutRecord"], said["seconds"], said["needed"]), (4, 1, 10.0, 5.0))
+        self.assertEqual([(f["case"], f["leftOut"], f["stayed"]) for f in said["failed"]], [("T.test_price", True, True), ("T.test_other", True, False)])
+
+
+class Recording(unittest.TestCase):
+    """One real run of a made-up repository."""
+    FILES = {"shop.py": "LIMIT = 3\ndef price(): return LIMIT\ndef total(): return 2 * price()\ndef unused(): return 0",
+             "till.py": "import shop\nprint(shop.total())", "data.json": "{}", "stock/a.txt": "a",
+             "start.sh": '. "${0%/*}/common.sh"\necho $WORD', "common.sh": "WORD=done",
+             "late.py": "import functools\ndef table(): return [1]\nTABLE = table()\n_kept = None\n@functools.cache\ndef once(): return inner()\ndef inner(): return 1\n"
+                        "def by_hand():\n    global _kept\n    if _kept is None: _kept = made()\n    return _kept\ndef made(): return 1\n"
+                        "MODE = 1\ndef switch():\n    global MODE\n    MODE = 2",
+             "lone.py": "print('alone')", "given.txt": "x",
+             "test_it.py": """
+                import subprocess, sys, unittest
+                from pathlib import Path
+                import shop
+                HERE = Path(__file__).parent
+                class T(unittest.TestCase):
+                    def test_here(self): self.assertEqual(shop.price(), 3)
+                    def test_script(self): self.assertEqual(subprocess.check_output([sys.executable, HERE / "till.py"], text=True), "6\\n")
+                    def test_alone(self): self.assertEqual(subprocess.check_output([sys.executable, "-I", HERE / "lone.py"], text=True), "alone\\n")
+                    def test_shell(self): self.assertEqual(subprocess.check_output(["sh", HERE / "start.sh"], text=True), "done\\n")
+                    def test_reads(self): self.assertEqual((HERE / "data.json").read_text(), "{}")
+                    def test_lists(self): self.assertEqual(len(list((HERE / "stock").iterdir())), 1)
+                    def test_lists_the_root(self): self.assertIn("lib", [path.name for path in HERE.parent.iterdir()])
+                    def test_given(self): self.assertEqual(subprocess.check_output(["cat", HERE / "given.txt"]), b"x")
+                    def test_asks_git(self): self.assertIn(b"shop.py", subprocess.check_output(["git", "ls-files"], cwd=HERE))
+                    def late(self):
+                        import late
+                        self.assertEqual(late.once() + late.by_hand(), 2)
+                    test_late_2 = late
+                    def test_late_1(self):
+                        import late
+                        late.inner()  # also before the function whose result is kept
+                        late.switch()
+                        self.late()
+                """}
+
+    @cost("tool")
+    def test_what_a_run_notes_decides_which_cases_a_later_change_needs(self):
+        top = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        root, store = top / "repo", top / "store"
+        for name, text in self.FILES.items():
+            (root / "code" / name).parent.mkdir(parents=True, exist_ok=True)
+            (root / "code" / name).write_text(textwrap.dedent(text))
+        for name in ("sitecustomize.py",):  # the recorder takes the repository it lies in for ours
+            (root / "lib/tools/test_uses").mkdir(parents=True)
+            shutil.copy(HERE / "test_uses" / name, root / "lib/tools/test_uses" / name)
+
+        def tree():
+            subprocess.run(["git", "add", "-A"], cwd=root, check=True)
+            return subprocess.check_output(["git", "write-tree"], cwd=root, text=True).strip()
+
+        subprocess.run(["git", "init", "-q", str(root)], check=True)
+        self.enterContext(mock.patch.dict(run_evidence.os.environ, ITL_TEST_RUNS=str(top / "runs")))
+        self.enterContext(mock.patch.multiple(run_evidence, keeps_uses=lambda *_: True, learn_later=mock.DEFAULT, TEST_USES=root / "lib/tools/test_uses",
+                                              print=lambda *_, **__: None, create=True))
+        run = run_evidence.Run(root, "changed", ["code/test_it.py"], tree(), {"python": 1})
+        row, output = run.attempt("code/test_it.py", [sys.executable, "-m", "unittest", "test_it"], {"PYTHONPATH": str(root / "code")}, root, python=True)
+        self.assertEqual({c["status"] for c in row["cases"]}, {"passed"}, output)
+        run.finish([], [], [])
+        case_selection.learn(top / "runs", store)
+        self.assertEqual(list((top / "runs").glob("*/*/uses")), [])  # the raw notes are gone
+
+        def chosen(name, old, new):
+            file = root / "code" / name
+            before = file.read_text() if file.exists() else None
+            file.write_text((before or "").replace(old, new) if before else new)
+            choice = case_selection.Choice(case_selection.Tree.committed(root, tree()), case_selection.Units(store), case_selection.Records(store))
+            got = choice.of(["code/test_it.py"], {})["code/test_it.py"]
+            file.write_text(before) if before else file.unlink()
+            return sorted(case.removeprefix("T.test_") for case, why in got.items() if why)
+
+        self.assertEqual(chosen("shop.py", "2 * price()", "3 * price()"), ["script"])
+        self.assertEqual(chosen("shop.py", "LIMIT = 3", "LIMIT = 4"), ["here", "script"])
+        self.assertEqual(chosen("shop.py", "return 0", "return 1"), [])
+        self.assertEqual(chosen("common.sh", "done", "over"), ["shell"])
+        self.assertEqual(chosen("data.json", "{}", "[]"), ["reads"])
+        self.assertEqual(chosen("given.txt", "x", "y"), ["given"])
+        self.assertEqual(chosen("stock/b.txt", "", "b"), ["lists"])
+        self.assertEqual(chosen("../b.txt", "", "b"), ["lists_the_root"])
+        # What runs only for the first case that needs it serves the others too: loading a module, and results that are kept.
+        recorded = ["given", "here", "late_1", "late_2", "lists", "lists_the_root", "reads", "script", "shell"]
+        for name in ("table", "once", "inner", "made"):
+            self.assertEqual(chosen("late.py", f"def {name}(): return", f"def {name}(): return 0 *"), recorded, name)
+        self.assertEqual(chosen("late.py", "MODE = 2", "MODE = 3"), ["late_1"])  # nothing was kept here
+        # Two cases have no record, so they always run: one asks Git for all files, and one starts a process that ignores our settings.
+        kept = case_selection.Records(store).read("code/test_it.py")[0]["cases"]
+        self.assertEqual(sorted(kept), ["T.test_" + case for case in recorded])
+
+    def test_a_run_that_cannot_be_read_is_reported_and_does_not_stop_the_others(self):
+        top = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        for name in ("a", "b"):
+            (top / f"runs/{name}/1/uses").mkdir(parents=True)
+            run_evidence.save(top / f"runs/{name}/run.json", {"id": name, "started": "2026-12-23", "scope": "changed", "result": "clean-pass",
+                                                              "root": str(top), "tree": "gone", "workers": {"python": 1}})
+        with mock.patch.object(case_selection.traceback, "print_exc"):
+            case_selection.learn(top / "runs", top / "store")
+        self.assertEqual(list((top / "runs").glob("*/*/uses")), [])
+        self.assertIn("Runs that could not be compared: 2", case_selection.report(top / "runs"))
+
+
+if __name__ == "__main__":
+    unittest.main()

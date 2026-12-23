@@ -1,0 +1,103 @@
+"""What a change to one part of the code concerns, on made-up files."""
+from pathlib import Path
+import sys
+import textwrap
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import code_units
+from code_units import IMPORTS, LOAD, SCRIPT
+
+
+def read(text):
+    return code_units.units(textwrap.dedent(text))
+
+
+class Differences(unittest.TestCase):
+    BEFORE = """
+        import json
+        LIMIT = 3
+        class Shop:
+            size = 1
+            def open(self): return 1
+        def price(): return 2
+        """
+
+    def changed(self, old, new, **more):
+        return code_units.difference(read(self.BEFORE), read(self.BEFORE.replace(old, new)))
+
+    def test_a_change_is_named_by_the_part_it_is_in(self):
+        self.assertEqual(self.changed("return 2", "return 3"), {"price": "changed"})
+        self.assertEqual(self.changed("return 1", "return 3"), {"Shop.open": "changed"})
+        self.assertEqual(self.changed("size = 1", "size = 2"), {"Shop": "changed"})
+        self.assertEqual(self.changed("LIMIT = 3", "LIMIT = 4"), {"LIMIT": "changed"})
+        self.assertEqual(self.changed("price", "cost"), {"price": "gone", "cost": "new"})
+        self.assertEqual(self.changed("import json", "import json, os"), {"os": "new", IMPORTS: "changed"})
+        self.assertEqual(self.changed("LIMIT = 3", "LIMIT = 3\n        print(LIMIT)"), {LOAD: "changed"})
+        self.assertEqual(self.changed("LIMIT = 3", "LIMIT = 3\n        if __name__ == '__main__': price()"), {SCRIPT: "changed"})
+
+    def test_comments_docstrings_and_layout_change_nothing(self):
+        self.assertEqual(self.changed("def price(): return 2", 'def price():  # cheap\n            """The price."""\n            return 2'), {})
+
+    def test_a_file_that_does_not_parse_has_no_units(self):
+        self.assertIsNone(read("def broken(:"))
+
+
+class Concerned(unittest.TestCase):
+    def concerned(self, files, path, changes):
+        """The units that changes concern, without those that changed, as `file:unit` and only for functions."""
+        code = code_units.Code({name: read(text) for name, text in files.items()})
+        kinds = {(f, n): u["kind"] for f, units in code.files.items() for n, u in units.items()}
+        return sorted(f"{Path(f).stem}:{n}" for f, n in code.concerned(path, changes) if kinds.get((f, n)) == "def" and n not in changes)
+
+    def test_a_constant_concerns_what_mentions_it_in_any_file_also_through_other_constants(self):
+        files = {"shop.py": """
+                    LIMIT = 3
+                    TWICE = LIMIT * 2
+                    def direct(): return LIMIT
+                    def through(): return TWICE
+                    def neither(): return direct()
+                    """,
+                 "a.py": "import shop\ndef dotted(): return shop.LIMIT\ndef other(): return shop.neither()",
+                 "b.py": "from shop import TWICE as double\ndef taken(): return double",
+                 "c.py": "def inside():\n    from shop import LIMIT\n    return LIMIT",
+                 "d.py": "import a\ndef by_way_of(): return a.shop.LIMIT",
+                 "e.py": "import unittest.mock as mock\ndef patched(): mock.patch('shop.LIMIT', 1)\ndef named(): getattr(shop, 'LIMIT')"}
+        self.assertEqual(self.concerned(files, "shop.py", {"LIMIT": "changed"}),
+                         ["a:dotted", "b:taken", "c:inside", "d:by_way_of", "e:named", "e:patched", "shop:direct", "shop:through"])
+
+    def test_a_changed_function_concerns_nothing_else_as_the_record_says_who_ran_it(self):
+        files = {"shop.py": "def price(): return 2\ndef total(): return price()"}
+        self.assertEqual(self.concerned(files, "shop.py", {"price": "changed"}), [])
+        self.assertEqual(self.concerned(files, "shop.py", {"price": "gone"}), ["shop:total"])
+
+    def test_a_constant_of_a_module_that_was_handed_on(self):
+        files = {"rules.py": "RATE = 1\nplain = 2", "work.py": "core = None\ndef step(): return core.rules.RATE + core.plain",
+                 "start.py": "import rules\ndef hand(): return run(rules)\ndef ask(): return rules.other()"}
+        self.assertEqual(self.concerned(files, "rules.py", {"RATE": "changed"}), ["start:hand", "work:step"])
+
+    def test_a_functions_own_variable_hides_a_global_of_the_same_name(self):
+        files = {"shop.py": "path = 1\ndef own(path): return path\ndef shared(): return path"}
+        self.assertEqual(self.concerned(files, "shop.py", {"path": "changed"}), ["shop:shared"])
+
+    def test_a_class_concerns_its_methods_its_subclasses_and_whoever_mentions_it(self):
+        files = {"shop.py": "class Shop:\n    size = 1\n    def open(self): return self.size\ndef make(): return Shop()",
+                 "big.py": "import shop\nclass Big(shop.Shop):\n    def close(self): pass"}
+        self.assertEqual(self.concerned(files, "shop.py", {"Shop": "changed"}), ["big:Big.close", "shop:Shop.open", "shop:make"])
+
+    def test_a_new_method_concerns_the_class_only_where_it_can_replace_another(self):
+        files = {"base.py": "class Base:\n    def ready(self): pass",
+                 "test_it.py": "import base, unittest\nclass T(base.Base, unittest.TestCase):\n    def test_a(self): pass\n    def test_b(self): pass"}
+        for method, wanted in {"test_c": [], "helper": [], "ready": ["test_it:T.test_a", "test_it:T.test_b"],
+                               "setUp": ["test_it:T.test_a", "test_it:T.test_b"], "__eq__": ["test_it:T.test_a", "test_it:T.test_b"]}.items():
+            self.assertEqual(self.concerned(files, "test_it.py", {f"T.{method}": "new"}), wanted, method)
+
+    def test_a_name_means_the_file_beside_it_first(self):
+        files = {"jobs/tool.py": "SIZE = 1", "other/tool.py": "SIZE = 1", "jobs/use.py": "import tool\ndef f(): return tool.SIZE",
+                 "far/use.py": "import tool\ndef g(): return tool.SIZE"}
+        self.assertEqual(self.concerned(files, "jobs/tool.py", {"SIZE": "changed"}), ["use:f", "use:g"])
+        self.assertEqual(self.concerned(files, "other/tool.py", {"SIZE": "changed"}), ["use:g"])
+
+
+if __name__ == "__main__":
+    unittest.main()
