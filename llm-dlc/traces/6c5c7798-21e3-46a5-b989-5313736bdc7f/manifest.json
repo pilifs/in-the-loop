@@ -13,24 +13,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-23T09:28:18.030Z",
-  "duration_seconds": 3254451,
+  "ended": "2026-12-23T09:39:20.021Z",
+  "duration_seconds": 3255113,
   "stats": {
     "turns": 4774,
-    "api_calls": 22352,
-    "tool_calls": 20182,
+    "api_calls": 22373,
+    "tool_calls": 20220,
     "tool_errors": 203,
     "compactions": 61,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 54776,
-      "output_tokens": 10009006,
-      "cache_read_input_tokens": 6945281089,
-      "cache_creation_input_tokens": 39268710
+      "input_tokens": 54818,
+      "output_tokens": 10033641,
+      "cache_read_input_tokens": 6950911069,
+      "cache_creation_input_tokens": 39337627
     }
   },
   "tools": {
-    "Bash": 19419,
+    "Bash": 19457,
     "SendMessage": 316,
     "Edit": 117,
     "ToolSearch": 67,
@@ -991,24 +991,24 @@
     {
       "index": 61,
       "started": "2026-12-23T08:53:07.093Z",
-      "ended": "2026-12-23T09:28:18.030Z",
+      "ended": "2026-12-23T09:39:20.021Z",
       "turns": 5,
-      "api_calls": 30,
+      "api_calls": 51,
       "usage": {
-        "input_tokens": 70,
-        "output_tokens": 23136,
-        "cache_read_input_tokens": 5553815,
-        "cache_creation_input_tokens": 221191
+        "input_tokens": 112,
+        "output_tokens": 47771,
+        "cache_read_input_tokens": 11183795,
+        "cache_creation_input_tokens": 290108
       },
-      "peak_context_tokens": 235243
+      "peak_context_tokens": 304160
     }
   ],
   "log": {
-    "sha256": "c45fd5cdc7384dcf146560d56281721e331aacd6c73d092029990c27fbaf833a",
-    "bytes": 90963075,
-    "lines": 115657,
+    "sha256": "b489645c39de6a5d1cd6facf4f8d34ffe3e9f27c3cad865c57da05e7508041b5",
+    "bytes": 91206883,
+    "lines": 115908,
     "gzip_bytes": null,
-    "cutId": "272f1591c1297a44c18beef8ad0fade6d882907e78b60b1bc7b3bc3ede956045",
+    "cutId": "784f310156f9ddd13d42fec8517f99f0b2e24c316ba865add5cde3396be15fa9",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
@@ -57584,6 +57584,14 @@
       "summary": "Return boot-u36-u40-loading-tests-rerun to the brief queue",
       "body": "`brief_queue.py release boot-u36-u40-loading-tests-rerun` puts it back where it was.",
       "log_sha256": "c45fd5cdc7384dcf146560d56281721e331aacd6c73d092029990c27fbaf833a"
+    },
+    {
+      "change_id": "qnyytkwolzvmutstwlullwmzsxsszrqv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link the V briefs' pages and correct two statements on V09",
+      "body": "The five parallel Boot briefs have landed, so the user's list in VF-065 now links their results pages.\n\nThe review of the Liquibase brief found two imprecise statements. V09.8 fills 29 replacements for 30 old keys, because two Actuator keys share one and got the same value there. And in the first plan V09.6 already named Spring Boot's metadata reader beside the JSON parser, so only V09.7 named the parser alone. Both were checked against the frozen plan and its first revision. No measurement or prediction changes.\n\nChecked with doc_links.py --changed, finding_numbers.py check and test_costs.py run --changed (3 of 3 passed).\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "b489645c39de6a5d1cd6facf4f8d34ffe3e9f27c3cad865c57da05e7508041b5"
     }
   ],
   "logs": {
@@ -81455,6 +81463,15 @@
       "lines": 115657,
       "gzip_bytes": null,
       "cutId": "272f1591c1297a44c18beef8ad0fade6d882907e78b60b1bc7b3bc3ede956045",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "b489645c39de6a5d1cd6facf4f8d34ffe3e9f27c3cad865c57da05e7508041b5": {
+      "url": null,
+      "bytes": 91206883,
+      "lines": 115908,
+      "gzip_bytes": null,
+      "cutId": "784f310156f9ddd13d42fec8517f99f0b2e24c316ba865add5cde3396be15fa9",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }
