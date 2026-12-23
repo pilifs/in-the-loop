@@ -399,14 +399,14 @@ Account for both cases and all 9 rows. For each, state what was expected to chan
 
 ### Runs and Results
 
-**Status:** `open` · **Publication:** `pending-publication`
+**Status:** `completed` · **Publication:** `pending-publication` · **Result revision:** `3837bb0e2b0ea1947e0e100bc969ef759798f2ba`
 
-Not yet executed.
+Domain run boot-v01-v02-grpc landed at 3837bb0e2b0ea1947e0e100bc969ef759798f2ba.
 
 | Phase | Attempt | Kind | Status | Model / Effort | Session | Usage | Revision |
 |---|---|---|---|---|---|---|---|
-| domain | 1 | original | running | claude / claude-opus-5-6 (xhigh) | `e589c618-1e7` | unknown | `wzqyrzvyywny` |
-| review | 1 | original | running | agy / gemini-4-neon (high) | `b470717c-c5c` | unknown | `pwkrwkuxrlpu` |
+| domain | 1 | original | established | claude / claude-opus-5-6 (xhigh) | `e589c618-1e7` | $11.71 | `3837bb0e2b0e` |
+| review | 1 | original | established | agy / gemini-4-neon (high) | `b470717c-c5c` | $2.60 | `3837bb0e2b0e` |
 
 ### Runtime Bindings
 
@@ -414,8 +414,8 @@ Not yet executed.
 |---|---|---|---|---|---|
 | generate | inactive | disabled | admission | `—` | — |
 | setup | inactive | disabled | admission | `—` | — |
-| domain | running | new | phase-start | `e589c618-1e7e-4b6d-9896-5ced6fa2c60e` | — |
-| review | running | new | phase-start | `b470717c-c5c0-4350-93a4-d5be4e40462b` | — |
+| domain | completed | new | phase-start | `e589c618-1e7e-4b6d-9896-5ced6fa2c60e` | — |
+| review | completed | new | phase-start | `b470717c-c5c0-4350-93a4-d5be4e40462b` | — |
 
 ### Durable Changelog
 
@@ -424,6 +424,7 @@ Not yet executed.
 | 2026-12-23T02:44:44Z | — → 1 | created | Claude Code session e61d882b-5ef7-428e-90df-ffe709ac6962 | definition, body | One of five independent parts of the Boot V01-V10 brief, to try briefs side by side |
 | 2026-12-23T07:38:45Z | 1 → 2 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | identity.lineage.kind, settings.execution.memory, settings.origins.memory, settings.requestedEnvelope.memory | five runs side by side share the memory |
 | 2026-12-23T09:18:07Z | 2 → 2 | review-notes | boot-v01-v02-grpc-review | annotations.reviewNotes | Recorded pre-landing review & fixer notes from boot-v01-v02-grpc-review |
+| 2026-12-23T09:25:59Z | 2 → 2 | result-recorded | brief_queue.py | result-recorded | Landed boot-v01-v02-grpc at 3837bb0e2b0ea1947e0e100bc969ef759798f2ba |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
@@ -452,6 +453,50 @@ Not yet executed.
     "ev-6dd45f2d5c4cbb98": {
       "at": "2026-12-23T07:38:45Z",
       "kind": "settings-change"
+    },
+    "land-bind-3430ea979284a6": {
+      "at": "2026-12-23T09:25:59Z",
+      "causalOrder": [
+        "2026-12-23T09:25:59Z",
+        "1-land",
+        "3430ea979284a6"
+      ],
+      "kind": "runtime-binding"
+    },
+    "land-bind-dce7d7f3e5a979": {
+      "at": "2026-12-23T09:25:59Z",
+      "causalOrder": [
+        "2026-12-23T09:25:59Z",
+        "1-land",
+        "dce7d7f3e5a979"
+      ],
+      "kind": "runtime-binding"
+    },
+    "land-res-3430ea979284a6": {
+      "at": "2026-12-23T09:25:59Z",
+      "causalOrder": [
+        "2026-12-23T09:25:59Z",
+        "land-res-3430ea979284a6"
+      ],
+      "kind": "result-recorded"
+    },
+    "land-run-3430ea979284a6": {
+      "at": "2026-12-23T09:25:59Z",
+      "causalOrder": [
+        "2026-12-23T09:25:59Z",
+        "1-land",
+        "3430ea979284a6"
+      ],
+      "kind": "run-recorded"
+    },
+    "land-run-dce7d7f3e5a979": {
+      "at": "2026-12-23T09:25:59Z",
+      "causalOrder": [
+        "2026-12-23T09:25:59Z",
+        "1-land",
+        "dce7d7f3e5a979"
+      ],
+      "kind": "run-recorded"
     },
     "launch-bind-24e9ae835c2054": {
       "at": "2026-12-23T07:40:17Z",
@@ -576,67 +621,127 @@ Not yet executed.
       "priorDefinitionSha256": "e61e4386b7aec0481dad1421dba19ab833510c7de4e3de399668fab7100b8e73",
       "priorRevision": 2,
       "reason": "Recorded pre-landing review & fixer notes from boot-v01-v02-grpc-review"
+    },
+    {
+      "actor": "brief_queue.py",
+      "affected": [
+        "result-recorded"
+      ],
+      "at": "2026-12-23T09:25:59Z",
+      "causalOrder": [
+        "2026-12-23T09:25:59Z",
+        "land-res-3430ea979284a6"
+      ],
+      "changes": [],
+      "eventId": "land-res-3430ea979284a6",
+      "eventRef": "land-res-3430ea979284a6",
+      "kind": "result-recorded",
+      "newDefinitionSha256": "e61e4386b7aec0481dad1421dba19ab833510c7de4e3de399668fab7100b8e73",
+      "newRevision": 2,
+      "priorDefinitionSha256": "e61e4386b7aec0481dad1421dba19ab833510c7de4e3de399668fab7100b8e73",
+      "priorRevision": 2,
+      "reason": "Landed boot-v01-v02-grpc at 3837bb0e2b0ea1947e0e100bc969ef759798f2ba"
     }
   ],
   "definitionSha256": "e61e4386b7aec0481dad1421dba19ab833510c7de4e3de399668fab7100b8e73",
   "results": {
+    "_fieldCausalOrder": {
+      "consumedDefinitionSha256": [
+        "2026-12-23T09:25:59Z",
+        "land-res-3430ea979284a6"
+      ],
+      "consumedRevision": [
+        "2026-12-23T09:25:59Z",
+        "land-res-3430ea979284a6"
+      ],
+      "publicationState": [
+        "2026-12-23T09:25:59Z",
+        "land-res-3430ea979284a6"
+      ],
+      "resultRevision": [
+        "2026-12-23T09:25:59Z",
+        "land-res-3430ea979284a6"
+      ],
+      "status": [
+        "2026-12-23T09:25:59Z",
+        "land-res-3430ea979284a6"
+      ],
+      "summary": [
+        "2026-12-23T09:25:59Z",
+        "land-res-3430ea979284a6"
+      ]
+    },
     "bootstrapRecovered": false,
     "caveats": [],
-    "consumedDefinitionSha256": null,
-    "consumedRevision": null,
+    "consumedDefinitionSha256": "e61e4386b7aec0481dad1421dba19ab833510c7de4e3de399668fab7100b8e73",
+    "consumedRevision": 2,
     "evidenceLinks": [],
     "items": [],
     "publicationState": "pending-publication",
-    "resultRevision": null,
+    "resultRevision": "3837bb0e2b0ea1947e0e100bc969ef759798f2ba",
     "scope": null,
-    "status": "open",
-    "summary": "Not yet executed."
+    "status": "completed",
+    "summary": "Domain run boot-v01-v02-grpc landed at 3837bb0e2b0ea1947e0e100bc969ef759798f2ba."
   },
   "runs": [
     {
-      "at": "2026-12-23T07:40:17Z",
+      "at": "2026-12-23T09:25:59Z",
       "attempt": 1,
       "attemptKind": "original",
       "baseRevision": "wzqyrzvyywnyxlppuuqyvmvxsrwwkqyw",
       "briefRevision": 2,
       "causalOrder": [
-        "2026-12-23T07:40:17Z",
-        "0-launch",
-        "24e9ae835c2054"
+        "2026-12-23T09:25:59Z",
+        "1-land",
+        "3430ea979284a6"
       ],
       "client": "claude",
       "definitionSha256": "e61e4386b7aec0481dad1421dba19ab833510c7de4e3de399668fab7100b8e73",
       "effort": "xhigh",
-      "eventId": "launch-run-24e9ae835c2054",
+      "endedAt": "2026-12-23T08:49:31Z",
+      "eventId": "land-run-3430ea979284a6",
+      "landedRevision": "3837bb0e2b0ea1947e0e100bc969ef759798f2ba",
       "model": "claude-opus-5-6",
       "phase": "domain",
       "runId": "boot-v01-v02-grpc",
       "session": "e589c618-1e7e-4b6d-9896-5ced6fa2c60e",
       "startedAt": "2026-12-23T07:40:17Z",
-      "status": "running",
+      "status": "established",
+      "usage": {
+        "source": "single-boot-v01-v02-grpc/turns.jsonl",
+        "unknownTurns": 0,
+        "usd": 11.7066
+      },
       "workspace": "foundation-domain-streams"
     },
     {
-      "at": "2026-12-23T09:08:51Z",
+      "at": "2026-12-23T09:25:59Z",
       "attempt": 1,
       "attemptKind": "original",
       "baseRevision": "pwkrwkuxrlpuopsztovypmyylmovwkmt",
       "briefRevision": 2,
       "causalOrder": [
-        "2026-12-23T09:08:51Z",
-        "0-launch",
-        "637d8c35441cda"
+        "2026-12-23T09:25:59Z",
+        "1-land",
+        "dce7d7f3e5a979"
       ],
       "client": "agy",
       "definitionSha256": "e61e4386b7aec0481dad1421dba19ab833510c7de4e3de399668fab7100b8e73",
       "effort": "high",
-      "eventId": "launch-run-637d8c35441cda",
+      "endedAt": "2026-12-23T09:20:09Z",
+      "eventId": "land-run-dce7d7f3e5a979",
+      "landedRevision": "3837bb0e2b0ea1947e0e100bc969ef759798f2ba",
       "model": "gemini-4-neon",
       "phase": "review",
       "runId": "boot-v01-v02-grpc-review",
       "session": "b470717c-c5c0-4350-93a4-d5be4e40462b",
       "startedAt": "2026-12-23T09:08:51Z",
-      "status": "running",
+      "status": "established",
+      "usage": {
+        "source": "single-boot-v01-v02-grpc-review/turns.jsonl",
+        "unknownTurns": 0,
+        "usd": 2.5987
+      },
       "workspace": "foundation-domain-streams"
     }
   ],
@@ -654,19 +759,19 @@ Not yet executed.
       "state": "inactive"
     },
     {
-      "at": "2026-12-23T07:40:17Z",
+      "at": "2026-12-23T09:25:59Z",
       "attempt": 1,
       "baseRevision": "wzqyrzvyywnyxlppuuqyvmvxsrwwkqyw",
       "bindingPoint": "phase-start",
       "causalOrder": [
-        "2026-12-23T07:40:17Z",
-        "0-launch",
-        "24e9ae835c2054"
+        "2026-12-23T09:25:59Z",
+        "1-land",
+        "3430ea979284a6"
       ],
       "client": "claude",
       "definitionSha256": "e61e4386b7aec0481dad1421dba19ab833510c7de4e3de399668fab7100b8e73",
       "effort": "xhigh",
-      "eventId": "launch-bind-24e9ae835c2054",
+      "eventId": "land-bind-3430ea979284a6",
       "hostAdmission": {
         "admitted": {
           "cycles": null,
@@ -678,6 +783,7 @@ Not yet executed.
           "memory": "12G"
         }
       },
+      "landedRevision": "3837bb0e2b0ea1947e0e100bc969ef759798f2ba",
       "model": "claude-opus-5-6",
       "phase": "domain",
       "requestedSession": "new",
@@ -689,23 +795,23 @@ Not yet executed.
       "revision": 2,
       "run": "boot-v01-v02-grpc",
       "selectionRule": "new",
-      "state": "running",
+      "state": "completed",
       "workspace": "foundation-domain-streams"
     },
     {
-      "at": "2026-12-23T09:08:51Z",
+      "at": "2026-12-23T09:25:59Z",
       "attempt": 1,
       "baseRevision": "pwkrwkuxrlpuopsztovypmyylmovwkmt",
       "bindingPoint": "phase-start",
       "causalOrder": [
-        "2026-12-23T09:08:51Z",
-        "0-launch",
-        "637d8c35441cda"
+        "2026-12-23T09:25:59Z",
+        "1-land",
+        "dce7d7f3e5a979"
       ],
       "client": "agy",
       "definitionSha256": "e61e4386b7aec0481dad1421dba19ab833510c7de4e3de399668fab7100b8e73",
       "effort": "high",
-      "eventId": "launch-bind-637d8c35441cda",
+      "eventId": "land-bind-dce7d7f3e5a979",
       "hostAdmission": {
         "admitted": {
           "cycles": 1,
@@ -717,6 +823,7 @@ Not yet executed.
           "memory": "12G"
         }
       },
+      "landedRevision": "3837bb0e2b0ea1947e0e100bc969ef759798f2ba",
       "model": "gemini-4-neon",
       "phase": "review",
       "requestedSession": "new",
@@ -728,7 +835,7 @@ Not yet executed.
       "revision": 2,
       "run": "boot-v01-v02-grpc-review",
       "selectionRule": "new",
-      "state": "running",
+      "state": "completed",
       "workspace": "foundation-domain-streams"
     }
   ],
