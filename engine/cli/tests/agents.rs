@@ -1,5 +1,5 @@
-//! Agent sessions recorded through the hooks of an ordinary Claude Code. A script stands in for the
-//! client. Each call goes through the very line that `itl agents on` puts into the settings.
+//! Agent sessions recorded through the hooks of an ordinary client. A script stands in for each client.
+//! Each call goes through the very line that `itl agents on` puts into its settings.
 use serde_json::{json, Value};
 use std::{
     collections::BTreeMap, fs, io::Write, os::unix::fs::{symlink, PermissionsExt},
@@ -60,13 +60,18 @@ impl Machine {
 
     fn settings(&self) -> String { fs::read_to_string(self.path(".claude/settings.json")).unwrap() }
 
-    /// One hook call as Claude Code makes it. It must succeed without a word.
+    /// One hook call as Claude Code makes it.
     fn hook(&self, line: &str, start: &Path, conversation: &str, hook: &str, more: Value) {
-        let mut call = json!({"session_id": conversation, "hook_event_name": hook, "cwd": "/tmp", "prompt": "a private word"});
-        call.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
-        let mut child = self.command(Path::new("/"), "sh").args(["-c", line]).env("CLAUDE_PROJECT_DIR", start)
+        let call = json!({"session_id": conversation, "hook_event_name": hook, "cwd": "/tmp", "prompt": "a private word"});
+        self.call(self.command(Path::new("/"), "sh").env("CLAUDE_PROJECT_DIR", start), line, call, more);
+    }
+
+    /// The client hands its message to a shell. That must succeed without a word.
+    fn call(&self, shell: &mut Command, line: &str, mut message: Value, more: Value) {
+        message.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+        let mut child = shell.args(["-c", line])
             .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
-        let _ = child.stdin.take().unwrap().write_all(call.to_string().as_bytes());
+        let _ = child.stdin.take().unwrap().write_all(message.to_string().as_bytes());
         let out = child.wait_with_output().unwrap();
         assert!(out.status.success() && out.stdout.is_empty() && out.stderr.is_empty(), "{out:?}");
     }
@@ -209,7 +214,9 @@ fn a_plain_claude_session_is_recorded_once_and_found_again_after_a_resume() {
         .flat_map(|t| t["tools"].as_array().unwrap()).collect::<Vec<_>>();
     assert_eq!(reported.len(), 1);
     assert!(reported[0]["start"].is_string() && reported[0]["status"] == "failed");
-    // Recording can begin in the middle of a conversation, and says so.
+    // Recording can begin in the middle of a conversation, and says so. An end alone is not worth a session.
+    machine.hook(&line, &repo, "conversation-2", "SessionEnd", json!({}));
+    assert_eq!(sessions().as_array().unwrap().len(), 1);
     machine.hook(&line, &repo, "conversation-2", "Stop", json!({}));
     assert_eq!(sessions()[0]["invocations"][0]["gap"], true);
 
@@ -339,4 +346,110 @@ fn the_switch_changes_only_its_own_lines_and_shows_which_sessions_it_misses() {
     machine.read(&one, &["agents", "on"]);
     fs::write(machine.path("dotfiles.json"), OWN).unwrap();
     assert!(machine.read(&one, &["agents"]).contains("the hook is missing"));
+}
+
+/// Codex as far as itl asks it: its version, and which hooks it knows and the user has approved.
+const CODEX: &str = r#"#!/bin/sh
+case $1 in
+--version) echo 'codex-cli 0.150.0' ;;
+app-server) read hello; echo '{"id": 0, "result": {}}'; read ready; read question; cat "$HOME/listed" ;;
+esac"#;
+
+#[test]
+fn codex_and_agy_are_recorded_the_same_way_and_a_failed_command_never_looks_fine() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let machine = machine();
+    machine.script("codex", CODEX);
+    machine.script("agy", "#!/bin/sh\necho 1.5.21");
+    // agy leaves empty files in its folder.
+    let settings = [machine.path(".codex/hooks.json"), machine.path(".gemini/config/hooks.json")];
+    fs::create_dir_all(settings[1].parent().unwrap()).unwrap();
+    fs::write(&settings[1], "").unwrap();
+    let repo = machine.repository("payments");
+    let read = |file: &Path| serde_json::from_str::<Value>(&fs::read_to_string(file).unwrap()).unwrap();
+    // One agent that cannot be set up does not hold up the others, and the reason stays in sight.
+    fs::write(machine.path("listed"), "").unwrap();
+    let on = machine.read(&repo, &["agents", "on"]);
+    assert!(on.contains("itl needs agy 1.5.22 or later") && on.contains("did not say whether you approved the hook"), "{on}");
+    machine.script("agy", "#!/bin/sh\necho 1.5.22");
+    let writable = |mode| fs::set_permissions(settings[1].parent().unwrap(), fs::Permissions::from_mode(mode)).unwrap();
+    writable(0o500);
+    let on = machine.read(&repo, &["agents", "on"]);
+    assert!(on.contains(&format!("cannot change {}", settings[1].display())), "{on}");
+    assert_eq!(fs::read_to_string(&settings[1]).unwrap(), "");
+    writable(0o700);
+    machine.read(&repo, &["agents", "on"]);
+    let codex = read(&settings[0])["hooks"]["Stop"][0]["hooks"][0]["command"].as_str().unwrap().to_owned();
+    let agy = read(&settings[1])["itl"]["Stop"][0]["command"].as_str().unwrap().to_owned();
+    for (trust, enabled, said) in [("untrusted", true, "waits for your approval"), ("trusted", false, "switched off"), ("trusted", true, "no event")] {
+        let answer = json!({"id": 1, "result": {"data": [{"hooks": [{"command": codex, "trustStatus": trust, "enabled": enabled}]}]}});
+        fs::write(machine.path("listed"), format!("{answer}\n")).unwrap();
+        let shown = machine.read(&repo, &["agents"]);
+        assert!(shown.lines().any(|line| line.contains("  Codex ") && line.contains(said)), "{shown}");
+    }
+
+    // Codex starts the hook in the folder of the session, and names each turn.
+    let message = |hook: &str| json!({"session_id": "private-1", "hook_event_name": hook, "turn_id": "private-2", "cwd": "/tmp", "prompt": "a private word"});
+    let hook = |hook: &str, more: Value| machine.call(&mut machine.command(&repo.join("src"), "sh"), &codex, message(hook), more);
+    let bash = |agent: Option<&str>, id: &str| for end in ["PreToolUse", "PostToolUse"] {
+        let mut more = json!({"tool_name": "Bash", "tool_use_id": id, "tool_input": {"command": "a private word"}, "tool_response": ""});
+        if let Some(agent) = agent { more["agent_id"] = json!(agent); more["turn_id"] = json!("private-3"); }
+        hook(end, more);
+    };
+    hook("SessionStart", json!({"source": "startup"}));
+    hook("UserPromptSubmit", json!({}));
+    bash(None, "private-4");
+    let sub = json!({"agent_id": "private-5", "turn_id": "private-3"});
+    for name in ["SubagentStart", "UserPromptSubmit"] { hook(name, sub.clone()); }
+    bash(Some("private-5"), "private-6");
+    hook("SubagentStop", sub);
+    hook("Stop", json!({}));
+    hook("SessionStart", json!({"source": "resume"}));
+    let sessions = || machine.json(&repo, &["sessions", "--json"])["sessions"].clone();
+    let (session, steps) = (sessions()[0].clone(), sessions()[0]["invocations"].clone());
+    assert_eq!((&session["client"], steps.as_array().unwrap().len()), (&json!("Codex"), 2));
+    for (name, count) in [("prompts", 1), ("tools", 2), ("failed", 0), ("unknown", 2), ("subagents", 1)] {
+        assert_eq!(steps[0]["agent"][name], count, "{name} in {steps}");
+    }
+    let shown = machine.read(&repo, &["show", steps[0]["id"].as_str().unwrap(), "--tools"]);
+    for part in ["Codex turn (hooks)  completed  ·  tool entries 1", "Codex subagent turn (hooks)  completed  ·  tool entries 1"] {
+        assert!(shown.contains(part), "{shown}");
+    }
+    assert_eq!(shown.matches("command_execution  finished, result not reported").count(), 2, "{shown}");
+
+    // agy starts it elsewhere, names the folder in its message, and only says when a turn starts. Its
+    // command goes on in the background, and ends during the next turn.
+    let message = |hook: &str| json!({"conversationId": "private-7", "rootConversationId": "private-7", "hookEventName": hook,
+                                      "cwd": repo.join("src"), "lastUserInput": "a private word"});
+    let hook = |hook: &str, more: Value| machine.call(&mut machine.command(Path::new("/"), "sh"), &agy, message(hook), more);
+    let tool = |name: &str, more: Value| {
+        let mut call = json!({"toolCall": {"id": "private-8", "name": "run_command", "args": {"CommandLine": "a private word"}}});
+        call.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+        hook(name, call);
+    };
+    hook("SessionStart", json!({}));
+    for turn in 0..2 {
+        for request in 0..2 { hook("PreInvocation", json!({"invocationNum": request})); }
+        if turn == 0 { tool("PreToolUse", json!({})); } else {
+            tool("PostToolUse", json!({"error": "", "result": "Duration: 6s\nCommand exited with code 1.\n\na private word"}));
+        }
+        hook("Stop", json!({"terminationReason": "NO_TOOL_CALL"}));
+    }
+    let step = sessions()[0]["invocations"][0].clone();
+    assert_eq!((&step["agent"]["client"], &step["agent"]["turns"], &step["agent"]["failed"]), (&json!("agy"), &json!(2), &json!(1)));
+    assert!(step["agent"].get("prompts").is_none());
+    let turns = machine.json(&repo, &["show", step["id"].as_str().unwrap(), "--tools", "--json"])["invocations"][0]["turns"].clone();
+    assert_eq!((turns.as_array().unwrap().len(), &turns[0]["tools"][0]["status"], &turns[1]["tools"]), (2, &json!("failed"), &json!([])));
+    assert!(machine.read(&repo, &["sessions"]).contains("agy  2 turns, 1 tool call (1 failed), last active 2"));
+
+    let shown = machine.read(&repo, &["agents"]);
+    assert_eq!(shown.matches("last event in this worktree 2").count(), 2, "{shown}");
+    for (path, bytes) in machine.state() {
+        for secret in ["private", "payments/src"] {
+            assert!(!bytes.windows(secret.len()).any(|part| part == secret.as_bytes()), "{secret} in {path:?}");
+        }
+    }
+    machine.read(&repo, &["agents", "off"]);
+    for file in &settings { assert_eq!(read(file), json!({})); }
+    assert_eq!(machine.settings(), OWN);
 }

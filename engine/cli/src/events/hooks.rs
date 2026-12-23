@@ -4,21 +4,51 @@
 //! This keeps tool calls fast while the history is small enough to read again for each write. Before any
 //! serious release that write has to get much cheaper, see "The queue for agents" in
 //! engine/local/README.md.
-pub(crate) mod claude;
+mod agy;
+mod claude;
+mod codex;
 
 use super::{identity, stage, unpack, visit, Event};
 use crate::{observed, report::History, Result};
 use itl_adapters::{git, Commit};
 use itl_engine::sha256;
 use itl_local::{agents::{checkout, Queue, Switch}, fresh, Store, APPLICATION};
-use itl_standard::{Agent, Client, Fact, Id, Record, Source};
-use serde::{Deserialize, Serialize};
-use serde_json::{Map, Value};
+use itl_standard::{Agent, Fact, Id, Record, Source};
+use serde::{de::DeserializeOwned, Deserialize, Serialize};
+use serde_json::{value::RawValue, Map, Value};
 use std::{
     collections::{HashMap, HashSet}, env, fs, io::{self, Read}, path::{Path, PathBuf}, time::{SystemTime, UNIX_EPOCH},
 };
 
-pub(super) const CLAUDE: &str = "hook/claude";
+/// A program whose hooks itl reads. What differs between them is in here and in the file of each.
+pub(crate) struct Client {
+    /// Its command, and its name in `itl hook NAME`.
+    pub name: &'static str,
+    pub title: &'static str,
+    pub source: &'static str,
+    /// Each hook that itl asks for, and what its call means.
+    pub hooks: &'static [(&'static str, &'static str)],
+    /// The first version that has all of them.
+    pub oldest: [u32; 3],
+    kind: itl_standard::Client,
+    /// The folder that a conversation belongs to.
+    start: fn(&[u8]) -> Option<PathBuf>,
+    read: fn(&[u8]) -> Option<Report>,
+}
+
+pub(crate) static CLIENTS: [Client; 3] = [claude::CLIENT, codex::CLIENT, agy::CLIENT];
+
+/// The client behind an event, if a hook reported it.
+pub(crate) fn client(source: &str) -> Option<&'static Client> { CLIENTS.iter().find(|client| client.source == source) }
+
+impl Client {
+    fn kind(&self, hook: &str) -> Option<&'static str> {
+        self.hooks.iter().find(|(name, _)| *name == hook).map(|(_, kind)| *kind)
+    }
+
+    fn reports(&self, kind: &str) -> bool { self.hooks.iter().any(|(_, one)| *one == kind) }
+}
+
 const FORMAT: u32 = 1;
 /// So many waiting events are written even in the middle of a turn.
 const FULL: usize = 200;
@@ -37,13 +67,55 @@ fn handle(parts: &[&str]) -> Id {
 /// The session that stands for one conversation, however often it is resumed.
 pub(crate) fn session(client: &str, conversation: &str) -> Id { handle(&["session", client, conversation]) }
 
+/// The fields of one call. Each is read on its own, so that a field of an unexpected type costs only itself.
+struct Call<'a>(HashMap<String, &'a RawValue>);
+
+impl<'a> Call<'a> {
+    fn of(json: &'a [u8]) -> Option<Self> { serde_json::from_slice(json).ok().map(Self) }
+
+    fn get<T: DeserializeOwned>(&self, name: &str) -> Option<T> { serde_json::from_str(self.0.get(name)?.get()).ok() }
+
+    fn text(&self, name: &str) -> Option<String> { self.get(name).filter(|text: &String| !text.is_empty()) }
+
+    /// One of the known words, never the client's own text.
+    fn word(&self, name: &str, known: &[&'static str]) -> &'static str {
+        let text = self.text(name);
+        known.iter().find(|word| Some(**word) == text.as_deref()).copied().unwrap_or("unknown")
+    }
+
+    /// The fields of an object inside. It can be large, or not an object at all.
+    fn inside(&self, name: &str) -> Self {
+        Self(self.0.get(name).and_then(|raw| serde_json::from_str(raw.get()).ok()).unwrap_or_default())
+    }
+}
+
 /// One hook call, reduced to what itl keeps.
-pub(crate) struct Report {
+struct Report {
     session: Id,
     kind: &'static str,
     /// Names the occurrence if the client did. A call without one gets a fresh name.
     key: Option<String>,
     data: Map<String, Value>,
+}
+
+impl Report {
+    fn new(client: &Client, conversation: &str, kind: &'static str) -> Self {
+        Self { session: session(client.name, conversation), kind, key: None, data: Map::new() }
+    }
+
+    fn set(&mut self, field: &str, value: &str) { self.data.insert(field.into(), value.into()); }
+
+    /// A private handle for something that the client named within this conversation.
+    fn within(&self, what: &str, id: &str) -> String { handle(&[what, &self.session.to_string(), id]).to_string() }
+
+    /// One end of a tool call. Both ends carry its ID, and two deliveries of one end count once.
+    fn tool(mut self, id: Option<String>, category: &str, status: &str) -> Self {
+        self.set("tool", category);
+        let end = if self.kind == "ToolStarted" { "start" } else { "finish" };
+        if end == "finish" { self.set("status", status); }
+        self.key = id.map(|id| format!("{}/{end}", self.within("call", &id)));
+        self
+    }
 }
 
 /// A queued event. Another version of itl can be the one that writes it.
@@ -59,13 +131,13 @@ struct Queued {
 }
 
 impl Queued {
-    fn new(report: Report, at_ms: u64, head: Option<Commit>) -> Result<Self> {
+    fn new(client: &Client, report: Report, at_ms: u64, head: Option<Commit>) -> Result<Self> {
         let Report { session, kind, key, mut data } = report;
         // Which itl took the call. A session can outlast several updates.
         let (commit, rest) = env!("ITL_SOURCE").split_once(',').unwrap_or((env!("ITL_SOURCE"), ""));
         data.insert("build".into(), format!("{commit}{}", if rest.contains("changes") { "+" } else { "" }).into());
         let event = Event {
-            source: CLAUDE.into(), key: key.map_or_else(|| Ok(fresh()?.to_string()), Ok::<_, Box<dyn std::error::Error>>)?,
+            source: client.source.into(), key: key.map_or_else(|| Ok(fresh()?.to_string()), Ok::<_, Box<dyn std::error::Error>>)?,
             kind: kind.into(), version: 1, occurred: Some(crate::sessions::timestamp(at_ms)), inputs: vec![], data,
         };
         let head = head.map_or(vec![], |head| [vec![head.id], head.parents].concat());
@@ -77,35 +149,31 @@ impl Queued {
 /// nothing and always succeeds. `itl agents` shows what has arrived.
 pub(crate) fn receive(client: &str) { let _ = observe(client); }
 
-fn observe(client: &str) -> Result<()> {
-    let mut input = io::stdin().lock();
+fn observe(name: &str) -> Result<()> {
     // The user can leave one session out. A run with a recorder of its own is recorded once, not twice.
     let quiet = env::var_os("ITL_HOOKS").is_some_and(|value| value == "off")
         || ["ITL_EVENT_NATIVE", "ITL_EVENT_INPUT"].iter().any(|name| env::var_os(name).is_some());
-    // The folder the session started in. The agent can move, but the conversation stays with its project.
-    let start = env::var_os("CLAUDE_PROJECT_DIR").map(PathBuf::from).or_else(|| env::current_dir().ok());
-    let project = start.filter(|_| client == "claude" && !quiet).and_then(|start| checkout(&start).ok())
-        .filter(|(root, git)| Switch::of(root, git).is_ok_and(|switch| switch.is_on()));
-    let Some((root, _)) = project else {
-        // Let the client finish its write. Nothing of it is looked at or kept.
-        io::copy(&mut input, &mut io::sink())?;
-        return Ok(());
-    };
+    let client = CLIENTS.iter().find(|client| client.name == name && !quiet);
+    let mut input = io::stdin().lock();
     let mut json = Vec::new();
-    input.by_ref().take(LIMIT + 1).read_to_end(&mut json)?;
-    if json.len() as u64 > LIMIT {
-        io::copy(&mut input, &mut io::sink())?;
-        return Ok(());
-    }
-    let Some(report) = claude::read(&json) else { return Ok(()) };
+    if client.is_some() { input.by_ref().take(LIMIT + 1).read_to_end(&mut json)?; }
+    // Let the client finish its write, whatever becomes of it.
+    if io::copy(&mut input, &mut io::sink())? > 0 || json.len() as u64 > LIMIT { return Ok(()); }
+    let Some(client) = client else { return Ok(()) };
+    let project = (client.start)(&json).and_then(|start| checkout(&start).ok())
+        .filter(|(root, git)| Switch::of(root, git).is_ok_and(|switch| switch.is_on()));
+    let Some((root, _)) = project else { return Ok(()) };
+    let Some(report) = (client.read)(&json) else { return Ok(()) };
     drop(json);
     let at_ms = SystemTime::now().duration_since(UNIX_EPOCH)?.as_millis().try_into()?;
     let starts = report.kind == "SessionStarted";
-    let pause = starts || matches!(report.kind, "TurnStopped" | "TurnFailed" | "TurnInterrupted" | "SessionEnded");
+    // Others still wait for a subagent that stops.
+    let pause = starts || !report.data.contains_key("agent")
+        && matches!(report.kind, "TurnStopped" | "TurnFailed" | "TurnInterrupted" | "SessionEnded");
     let head = if starts { git::resolve(&root, "HEAD").ok() } else { None };
     let queue = Queue::of(&root)?;
     let before = queue.count_up_to(MOST)?;
-    if before < MOST { queue.add(&serde_json::to_vec(&Queued::new(report, at_ms, head)?)?)?; }
+    if before < MOST { queue.add(&serde_json::to_vec(&Queued::new(client, report, at_ms, head)?)?)?; }
     // While writing fails, not every call may try it again. The agent waits for each try.
     if pause || (before + 1) % FULL == 0 { write(&root)?; }
     Ok(())
@@ -114,7 +182,7 @@ fn observe(client: &str) -> Result<()> {
 /// A waiting event, if this version can read it. The others stay where they are.
 fn waiting(file: &Path) -> Option<Queued> {
     let queued: Queued = serde_json::from_slice(&crate::capture::read_file(file).ok()?).ok()?;
-    (queued.format == FORMAT).then_some(queued)
+    (queued.format == FORMAT && client(&queued.event.source).is_some()).then_some(queued)
 }
 
 /// Let a view of this checkout include what still waits. If that cannot be written now, the view shows
@@ -205,12 +273,15 @@ fn records(store: &Store, history: History, queued: Vec<Queued>) -> Result<Vec<R
         if view.record(id).is_some() || !seen.insert(id) { continue; }
         let starts = event.kind == "SessionStarted";
         let latest = launches.get(&session).copied();
+        // Someone closed a session that was never recorded. Its end alone is not worth a session.
+        if latest.is_none() && event.kind == "SessionEnded" { continue; }
         // Each start of the client is a launch of its own within the same session.
         let launch = match latest.filter(|_| !starts) {
             Some(launch) => launch,
             None => {
                 if latest.is_none() && view.session(session).is_none() {
-                    let agent = Agent { id: handle(&["agent", &session.to_string()]), client: Client::Claude };
+                    let client = client(&event.source).ok_or("unknown client")?.kind;
+                    let agent = Agent { id: handle(&["agent", &session.to_string()]), client };
                     rows.push(Record::new(session, Source::Harness, Fact::Session { agent }));
                 }
                 let base = head.split_first().and_then(|(id, parents)|
@@ -242,9 +313,16 @@ fn records(store: &Store, history: History, queued: Vec<Queued>) -> Result<Vec<R
 /// What the hooks reported about one launch, in numbers.
 #[derive(Clone, Default, Serialize)]
 pub(crate) struct Activity {
-    prompts: usize,
+    pub client: &'static str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    prompts: Option<usize>,
+    /// How often it started to work, from a client that does not report prompts.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    turns: Option<usize>,
     tools: usize,
     failed: usize,
+    /// Calls that have not finished, or whose result the client did not report.
+    unknown: usize,
     subagents: usize,
     compactions: usize,
     ended: bool,
@@ -255,8 +333,10 @@ pub(crate) struct Activity {
 impl Activity {
     /// A whole conversation, from its launches in their order.
     pub fn total<'a>(launches: impl Iterator<Item = &'a Self>) -> Option<Self> {
+        let both = |a: Option<usize>, b: Option<usize>| a.map_or(b, |a| Some(a + b.unwrap_or(0)));
         launches.cloned().reduce(|all, one| Self {
-            prompts: all.prompts + one.prompts, tools: all.tools + one.tools, failed: all.failed + one.failed,
+            prompts: both(all.prompts, one.prompts), turns: both(all.turns, one.turns), tools: all.tools + one.tools,
+            failed: all.failed + one.failed, unknown: all.unknown + one.unknown,
             subagents: all.subagents + one.subagents, compactions: all.compactions + one.compactions, ..one
         })
     }
@@ -265,8 +345,13 @@ impl Activity {
 impl std::fmt::Display for Activity {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         let count = |n: usize, one: &str| format!("{n} {one}{}", if n == 1 { "" } else { "s" });
-        write!(f, "{}, {}", count(self.prompts, "prompt"), count(self.tools, "tool call"))?;
-        if self.failed > 0 { write!(f, " ({} failed)", self.failed)?; }
+        for (n, one) in [(self.prompts, "prompt"), (self.turns, "turn")] {
+            if let Some(n) = n { write!(f, "{}, ", count(n, one))?; }
+        }
+        write!(f, "{}", count(self.tools, "tool call"))?;
+        let doubts: Vec<_> = [(self.failed, "failed"), (self.unknown, "without a result")].iter()
+            .filter(|(n, _)| *n > 0).map(|(n, what)| format!("{n} {what}")).collect();
+        if !doubts.is_empty() { write!(f, " ({})", doubts.join(", "))?; }
         if self.subagents > 0 { write!(f, ", {}", count(self.subagents, "subagent"))?; }
         if self.compactions > 0 { write!(f, ", {}", count(self.compactions, "compaction"))?; }
         if self.ended { f.write_str(", ended") } else { write!(f, ", last active {}", self.last) }
@@ -281,6 +366,16 @@ pub(crate) fn reported(root: &Path) -> Result<HashSet<Id>> {
     Ok(known)
 }
 
+/// When each client last reported something to this worktree.
+pub(crate) fn heard(root: &Path) -> Result<HashMap<&'static str, String>> {
+    let mut heard = HashMap::<_, String>::new();
+    for seen in activity(&Store::read(root)?)?.into_values() {
+        let last = heard.entry(seen.client).or_default();
+        if seen.last > *last { *last = seen.last; }
+    }
+    Ok(heard)
+}
+
 /// The events of a session name it as their cause. Those of a command name one launch.
 fn packs(store: &Store) -> impl Iterator<Item = (u64, Id, Id, [u8; 32])> + '_ {
     store.attachments(APPLICATION).filter(|(_, _, cause, _)| store.view().session(*cause).is_some())
@@ -290,20 +385,26 @@ fn packs(store: &Store) -> impl Iterator<Item = (u64, Id, Id, [u8; 32])> + '_ {
 pub(crate) fn activity(store: &Store) -> Result<HashMap<Id, Activity>> {
     let mut launches = HashMap::<Id, Activity>::new();
     visit(store, packs(store), |row| {
-        let Some(launch) = row.event.inputs.first() else { return Ok(()) };
+        let (Some(launch), Some(client)) = (row.event.inputs.first(), client(&row.event.source)) else { return Ok(()) };
         let seen = launches.entry(*launch).or_default();
+        seen.client = client.name;
+        let asked = if client.reports("PromptSubmitted") { &mut seen.prompts } else { &mut seen.turns };
+        let asked = asked.get_or_insert(0);
         if let Some(at) = row.event.occurred.as_ref().filter(|at| **at > seen.last) { seen.last.clone_from(at); }
         match row.event.kind.as_str() {
             "SessionEnded" => seen.ended = true,
             // With another prompt it went on after all.
-            "PromptSubmitted" => (seen.prompts, seen.ended) = (seen.prompts + 1, false),
+            "PromptSubmitted" => (*asked, seen.ended) = (*asked + 1, false),
+            "TurnStarted" if !row.event.data.contains_key("agent") => *asked += 1,
             "SubagentStarted" => seen.subagents += 1,
             "CompactionFinished" => seen.compactions += 1,
-            "ToolStarted" => seen.tools += 1,
+            "ToolStarted" => (seen.tools, seen.unknown) = (seen.tools + 1, seen.unknown + 1),
             "ToolFinished" => {
                 // Its start is the second input. A call without one still happened.
-                if row.event.inputs.len() < 2 { seen.tools += 1; }
-                if row.event.data.get("status").is_some_and(|status| status == "failed") { seen.failed += 1; }
+                if row.event.inputs.len() < 2 { (seen.tools, seen.unknown) = (seen.tools + 1, seen.unknown + 1); }
+                let status = row.event.data.get("status").and_then(Value::as_str);
+                if status == Some("failed") { seen.failed += 1; }
+                if status.is_some_and(|status| status != "unknown") { seen.unknown = seen.unknown.saturating_sub(1); }
             }
             _ => {}
         }

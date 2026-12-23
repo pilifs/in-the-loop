@@ -2741,7 +2741,7 @@ fn declared_codex_turns_keep_only_metadata_and_pair_explicit_tool_calls() {
     assert!(short.contains(&format!("itl show {step} --tools")));
     let full = cli(&["show",&owner,"--tools"]);
     assert_eq!(full.matches("web_search  no recorded finish").count(), 2);
-    assert!(full.contains("web_search  finished  no recorded start"));
+    assert!(full.contains("web_search  finished, result not reported  no recorded start"));
     assert!(full.contains(&format!("itl events inspect {}", rows[3]["id"].as_str().unwrap())));
 
     // A second turn under the same wrapper session has its own edition.
@@ -2874,7 +2874,7 @@ fn declared_agy_stream_drops_private_fields_and_cannot_replace_a_codex_turn() {
     let turn = r#"{"event":"init","init":{"conversation_id":"private-id","cwd":"private-directory"}}
 {"event":"step_update","step_update":{"step_type":"user_input","text_delta":"private-text"}}
 {"event":"step_update","step_update":{"step_type":"tool","tool_name":"run_command","state":"ACTIVE","step_index":0}}
-{"event":"step_update","step_update":{"step_type":"tool","tool_name":"run_command","state":"DONE","step_index":false}}
+{"event":"step_update","step_update":{"step_type":"tool","tool_name":"run_command","state":"DONE","step_index":false,"tool_info":{"output":"Command exited with code 1.\n\nprivate-output"}}}
 {"event":"step_update","step_update":{"step_type":"tool","tool_name":"run_command","state":"DONE","step_index":0,"tool_info":{"error":{"message":"private-denial"},"output":"Command exited with code 0."}}}
 {"event":"step_update","step_update":{"step_type":"tool","tool_name":"edit_file","state":"ACTIVE","step_index":2}}
 {"event":"step_update","step_update":{"step_type":"tool","tool_name":"write_file","state":"CANCELED","step_index":2}}
@@ -2924,7 +2924,8 @@ fn declared_agy_stream_drops_private_fields_and_cannot_replace_a_codex_turn() {
     assert!(full.contains("agy turn (declared import)  completed  ·  tool entries 6"));
     assert!(full.contains("manage_task  completed  →"));
     assert!(full.contains("command_execution  failed  →") && !full.contains("exit 0"));
-    assert!(full.contains("command_execution  completed  no recorded start"));
+    // To agy itself a command that ran is no error, whatever its exit status was.
+    assert!(full.contains("command_execution  failed  no recorded start"));
     assert!(full.contains("file_change  no recorded finish"));
     assert!(full.contains("file_change  cancelled  no recorded start"));
     assert!(full.contains("file_read  completed  no recorded start"));
@@ -3346,7 +3347,7 @@ fn declared_claude_turn_pairs_parallel_blocks_only_with_top_level_results() {
     assert!(full.contains("file_read  completed") && full.contains("command_execution  failed  →"));
     assert!(full.contains("background_dispatch  completed"));
     assert!(full.contains("file_change  no recorded finish") && full.contains("tool  no recorded finish"));
-    assert!(full.contains("tool  finished  no recorded start") && !full.contains("exit 0"));
+    assert!(full.contains("tool  finished, result not reported  no recorded start") && !full.contains("exit 0"));
 }
 
 #[test]

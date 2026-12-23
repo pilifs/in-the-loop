@@ -26,7 +26,7 @@ const HELP: &str = "itl  ·  local agent history
   itl init                         Set up this Git project and list what is left to do
   itl init --history               Add shared questions about your recorded runs and picks
   itl agents [on | off]            Record the agents that work in this repository, and see which are
-  itl hook claude                  Take one event from Claude Code on standard input, see itl agents
+  itl hook claude | codex | agy    Take one event from an agent on standard input, see itl agents
   itl ask global/outcomes --local  Count unexpected results in this worktree's journal
   itl questions list [--json]      Discover shared and project questions
   itl questions inspect            Locate definitions, bindings and private directories

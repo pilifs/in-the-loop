@@ -1,94 +1,73 @@
 //! What Claude Code tells its hooks, and the little that itl keeps of it. No prompt, answer, command,
-//! path, name or output gets past this file. IDs leave it only as private handles.
-use super::{handle, Report};
+//! path, name or output gets past a reader. IDs leave it only as private handles.
+use super::{Call, Client, Report};
 use crate::events::claude::category;
-use serde::de::DeserializeOwned;
-use serde_json::{value::RawValue, Map};
-use std::collections::HashMap;
+use std::{env, path::PathBuf};
 
-/// Each hook that itl asks for, and what its call means.
-pub const HOOKS: [(&str, &str); 13] = [
-    ("SessionStart", "SessionStarted"), ("SessionEnd", "SessionEnded"),
-    ("UserPromptSubmit", "PromptSubmitted"),
-    ("PreToolUse", "ToolStarted"), ("PostToolUse", "ToolFinished"), ("PostToolUseFailure", "ToolFinished"),
-    ("SubagentStart", "SubagentStarted"), ("SubagentStop", "SubagentStopped"),
-    ("PreCompact", "CompactionStarted"), ("PostCompact", "CompactionFinished"),
-    ("Stop", "TurnStopped"), ("StopFailure", "TurnFailed"), ("Interrupt", "TurnInterrupted"),
-];
+pub const CLIENT: Client = Client {
+    name: "claude", title: "Claude Code", source: "hook/claude", kind: itl_standard::Client::Claude,
+    hooks: &[
+        ("SessionStart", "SessionStarted"), ("SessionEnd", "SessionEnded"),
+        ("UserPromptSubmit", "PromptSubmitted"),
+        ("PreToolUse", "ToolStarted"), ("PostToolUse", "ToolFinished"), ("PostToolUseFailure", "ToolFinished"),
+        ("SubagentStart", "SubagentStarted"), ("SubagentStop", "SubagentStopped"),
+        ("PreCompact", "CompactionStarted"), ("PostCompact", "CompactionFinished"),
+        ("Stop", "TurnStopped"), ("StopFailure", "TurnFailed"), ("Interrupt", "TurnInterrupted"),
+    ],
+    // An older one can refuse the whole settings file over a name it does not know, and the user's
+    // permission rules with it.
+    oldest: [2, 1, 335],
+    // The agent can move, but the conversation stays with its project.
+    start: |_| env::var_os("CLAUDE_PROJECT_DIR").map(PathBuf::from).or_else(|| env::current_dir().ok()),
+    read: |json| read(&CLIENT, json, "prompt_id", tool),
+};
 
-/// The first Claude Code that knows all of [HOOKS]. An older one can refuse the whole settings file
-/// over a name it does not know, and the user's permission rules with it.
-pub const OLDEST: [u32; 3] = [2, 1, 335];
+/// Which call this is, the kind of its tool, and how it ended.
+pub(super) type Tool = (Option<String>, &'static str, &'static str);
 
-/// The fields of one call. Each is read on its own, so that a field of an unexpected type costs only itself.
-struct Call<'a>(HashMap<String, &'a RawValue>);
-
-impl Call<'_> {
-    fn get<T: DeserializeOwned>(&self, name: &str) -> Option<T> { serde_json::from_str(self.0.get(name)?.get()).ok() }
-
-    fn text(&self, name: &str) -> Option<String> { self.get(name).filter(|text: &String| !text.is_empty()) }
-
-    /// One of the known words, never the client's own text.
-    fn word(&self, name: &str, known: &[&'static str]) -> &'static str {
-        let text = self.text(name);
-        known.iter().find(|word| Some(**word) == text.as_deref()).copied().unwrap_or("unknown")
-    }
-
-    /// A field inside an object. The object can be large, or not an object at all.
-    fn within(&self, name: &str, field: &str) -> bool {
-        self.0.get(name).and_then(|raw| serde_json::from_str::<HashMap<String, &RawValue>>(raw.get()).ok())
-            .is_some_and(|fields| fields.get(field).is_some_and(|value| value.get() == "true"))
-    }
-}
-
-pub fn read(json: &[u8]) -> Option<Report> {
-    let call = Call(serde_json::from_slice(json).ok()?);
+/// Codex took this format over. The two name a turn differently, and say in other ways how a call ended.
+pub(super) fn read(client: &Client, json: &[u8], turn: &str, tool: fn(&Call, &str) -> Option<Tool>) -> Option<Report> {
+    let call = Call::of(json)?;
     let hook = call.text("hook_event_name")?;
-    let (hook, kind) = HOOKS.into_iter().find(|(name, _)| *name == hook)?;
-    let session = super::session("claude", &call.text("session_id")?);
-    let within = |what: &str, id: &str| handle(&[what, &session.to_string(), id]);
-    let mut data = Map::new();
-    for (field, name) in [("turn", "prompt_id"), ("agent", "agent_id")] {
-        if let Some(id) = call.text(name) { data.insert(field.into(), within(field, &id).to_string().into()); }
+    let mut report = Report::new(client, &call.text("session_id")?, client.kind(&hook)?);
+    for (field, name) in [("turn", turn), ("agent", "agent_id")] {
+        if let Some(id) = call.text(name) { report.set(field, &report.within(field, &id)); }
     }
-    let mut key = None;
-    match kind {
+    match report.kind {
         "PromptSubmitted" => {
+            // What another agent asks of a subagent is not a prompt of the user.
+            if report.data.contains_key("agent") { return None; }
             // Two hooks can report the same prompt. Its ID tells that from two prompts.
-            key = data.get("turn").and_then(|turn| turn.as_str()).map(|turn| format!("{turn}/prompt"));
+            report.key = report.data.get("turn").and_then(|turn| turn.as_str()).map(|turn| format!("{turn}/prompt"));
         }
         "SessionStarted" => {
             // A compacted conversation starts again in the same process. Its own hooks report that.
             if call.word("source", &["compact"]) == "compact" { return None; }
-            data.insert("mode".into(), call.word("source", &["startup", "resume", "clear", "fork"]).into());
+            report.set("mode", call.word("source", &["startup", "resume", "clear", "fork"]));
         }
         "SessionEnded" => {
-            let reasons = ["clear", "resume", "logout", "prompt_input_exit", "other"];
-            data.insert("reason".into(), call.word("reason", &reasons).into());
+            report.set("reason", call.word("reason", &["clear", "resume", "logout", "prompt_input_exit", "other"]));
         }
-        "CompactionStarted" | "CompactionFinished" => {
-            data.insert("trigger".into(), call.word("trigger", &["auto", "manual"]).into());
-        }
+        "CompactionStarted" | "CompactionFinished" => report.set("trigger", call.word("trigger", &["auto", "manual"])),
         "ToolStarted" | "ToolFinished" => {
-            let background = call.within("tool_input", "run_in_background");
-            data.insert("tool".into(), category(&call.text("tool_name")?, background).into());
-            if kind == "ToolFinished" {
-                // Claude Code reports a failure through a hook of its own. The other one means success.
-                let status = match hook {
-                    "PostToolUseFailure" if call.get("is_interrupt") == Some(true) => "cancelled",
-                    "PostToolUseFailure" => "failed",
-                    _ if call.within("tool_response", "interrupted") => "cancelled",
-                    _ => "completed",
-                };
-                data.insert("status".into(), status.into());
-            }
-            // Both ends of a call carry its ID. Two deliveries of one end count once.
-            let end = if kind == "ToolStarted" { "start" } else { "finish" };
-            key = call.text("tool_use_id").map(|id| format!("{}/{end}", within("call", &id)));
+            let (id, category, status) = tool(&call, &hook)?;
+            return Some(report.tool(id, category, status));
         }
         _ => {}
     }
-    Some(Report { session, kind, key, data })
+    Some(report)
+}
+
+fn tool(call: &Call, hook: &str) -> Option<Tool> {
+    let background = call.inside("tool_input").get("run_in_background") == Some(true);
+    // A failure has a hook of its own. The other one means success.
+    let status = match hook {
+        "PostToolUseFailure" if call.get("is_interrupt") == Some(true) => "cancelled",
+        "PostToolUseFailure" => "failed",
+        _ if call.inside("tool_response").get("interrupted") == Some(true) => "cancelled",
+        _ => "completed",
+    };
+    Some((call.text("tool_use_id"), category(&call.text("tool_name")?, background), status))
 }
 
 #[cfg(test)]
@@ -105,7 +84,7 @@ mod tests {
                 "hook_event_name": hook, "permission_mode": "mark", "last_assistant_message": "mark", "prompt": "mark",
             });
             call.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
-            let report = read(call.to_string().as_bytes())?;
+            let report = (CLIENT.read)(call.to_string().as_bytes())?;
             let kept = format!("{} {} {:?} {}", report.session, report.kind, report.key, Value::from(report.data.clone()));
             assert!(!kept.contains("mark"), "{kept}");
             Some(report)
@@ -137,7 +116,7 @@ mod tests {
         assert!(one.data["turn"] != two.data["turn"] && one.data["agent"] != one.data["turn"]);
 
         for unusable in ["", "[]", "{}", r#"{"hook_event_name": "Stop"}"#, r#"{"hook_event_name": "New", "session_id": "a"}"#] {
-            assert!(read(unusable.as_bytes()).is_none(), "{unusable}");
+            assert!((CLIENT.read)(unusable.as_bytes()).is_none(), "{unusable}");
         }
     }
 }

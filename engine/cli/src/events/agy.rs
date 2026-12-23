@@ -19,6 +19,20 @@ pub(super) fn category(raw: &str) -> Option<&'static str> {
     TOOLS.into_iter().map(|(_, name)| name).find(|&name| name == raw)
 }
 
+/// The category of one of agy's own tools.
+pub(super) fn tool_kind(raw: &str) -> Option<&'static str> { TOOLS.into_iter().find(|(tool, _)| *tool == raw).map(|(_, kind)| kind) }
+
+/// How a shell command ended. To agy one that ran is no error, whatever its exit status was. The status
+/// stands in agy's own words above everything that the command printed.
+pub(super) fn ended(result: Option<&str>) -> Option<&'static str> {
+    let mut lines = result?.lines();
+    let mut line = lines.next()?;
+    // Only a command that went on in the background has this.
+    if line.starts_with("Duration: ") { line = lines.next()?; }
+    let code: i64 = line.strip_prefix("Command exited with code ")?.strip_suffix('.')?.parse().ok()?;
+    Some(if code == 0 { "completed" } else { "failed" })
+}
+
 fn error(row: &Value) -> bool {
     match &row["error"] {
         Value::Null | Value::Bool(false) => false,
@@ -79,15 +93,17 @@ impl Parser {
                 if info.get("name").is_some_and(|name| name != raw) { return Some(Update::Other); }
                 let Some((operation, name)) = TOOLS.into_iter().find(|(op, _)| *op == raw)
                     else { return Some(Update::Other) };
-                let status = match step["state"].as_str()? {
+                let state = step["state"].as_str()?;
+                let status = match state {
                     "ACTIVE" => None,
                     "CANCELED" => Some("cancelled"),
+                    "DONE" if operation == "run_command" && !error(info) => ended(info["output"].as_str()),
                     "DONE" if !error(info) => Some("completed"),
                     "DONE" | "ERROR" => Some("failed"),
                     _ => return Some(Update::Other),
                 };
                 let handle = step["step_index"].as_u64().map(|i| Handle::Agy(operation, i));
-                Some(Update::Tool { name, handle, opening: status.is_none(), status, exit: None })
+                Some(Update::Tool { name, handle, opening: state == "ACTIVE", status, exit: None })
             }
             "result" => {
                 let result = inner;

@@ -20,7 +20,7 @@ With Git and Python 3.11+, [check three recorded answers](../../.itl/README.md#a
 without saving anything. For a [browser review](#try-a-review-in-your-browser), `itl demo first-review`
 creates a private folder with an HTML page and its sample data.
 The demo and recording commands work without project initialization. No hook, service, telemetry, network request, Git or agent configuration change is needed.
-Only [`itl agents on`](#record-the-agents-in-a-project) adds a hook, to your own Claude Code settings.
+Only [`itl agents on`](#record-the-agents-in-a-project) adds a hook, to your own settings of Claude Code, Codex and agy.
 The child you explicitly launch keeps its ordinary permissions, environment, repository access and network behavior.
 
 ## Set up a project
@@ -49,49 +49,66 @@ A repository is one project by default, even a monorepo.
 
 ## Record the agents in a project
 
-Switch it on once, and `claude` is recorded in this repository without a prefix.
-An agent asks the user first, because this adds a hook to the user's own Claude Code settings.
+Switch it on once, and `claude`, `codex` and `agy` are recorded in this repository without a prefix.
+An agent asks the user first, because this adds a hook to the user's own settings of each of them.
 
-Everything else in that file stays as it is, and it can be a link to your dotfiles.
+Everything else in those files stays as it is, and they can be links to your dotfiles.
 
 ```sh
 itl agents on
 itl agents
 ```
 
-It covers this repository and its other worktrees, for this user only. `itl agents` shows which running sessions are recorded.
-Start `claude` as usual. A conversation is one session, also after you resume it. Each start of the client is an invocation in it.
+It covers this repository and its other worktrees, for this user only. `itl agents` shows what arrives from each agent.
+Start them as usual. A conversation is one session, also after you resume it. Each start that the client reports is an invocation in it.
 `itl sessions` shows each conversation in numbers, and `itl show --tools` its turns and tool calls.
 `itl agents off` ends it. What was recorded stays, and the hook goes once no repository uses it.
-To leave out one session, start it with `ITL_HOOKS=off claude`. A run with [`itl run --tools`](#record-tools-while-a-command-runs)
-is recorded from its output and leaves the hook out by itself.
+A run with [`itl run --tools`](#record-tools-while-a-command-runs) is recorded from its output and leaves the hook out by itself.
+
+**The three clients differ:**
+
+| | Claude Code | Codex | agy |
+|---|---|---|---|
+| Oldest version | 2.1.335 | 0.150.0 | 1.5.22 |
+| Settings | `~/.claude/settings.json` | `~/.codex/hooks.json` | `~/.gemini/config/hooks.json`, which the Antigravity apps read too |
+| Your approval | not needed | Codex asks when it next starts, or type `/hooks` | not needed |
+| A session that is open | joins | joins once you reopen it | joins |
+| Leave one session out | `ITL_HOOKS=off claude` | `ITL_HOOKS=off codex --no-daemon` | `ITL_HOOKS=off agy` |
+| A shell command that ends | completed or failed | `finished, result not reported` | completed or failed |
+| Another call that fails | failed | `no recorded finish` | failed |
+| Not reported | | | prompts, resumes, compactions, interruptions and the end of a session |
+
+Without your approval Codex leaves the hook out and says nothing, also in `codex exec`. `itl agents` tells you.
+Its windows share one background process, and with it the variables of the window that started it.
+If nothing arrives any more, run `codex app-server daemon restart` without `ITL_HOOKS` while no window is working. Open windows go on after it.
 
 **It keeps** the times of sessions, turns, subagents and tool calls, and the kind and result of each call.
 The client's own IDs become hashes. Prompts, answers, commands, file names and output are never kept.
 
-**It cannot see** how the process ended or a command's exit status, only that Claude Code called it a success or a failure.
+**It cannot see** how the process ended or a command's exit status, only what the client calls it. A call without a result can have failed.
 A session that was already running when you switched it on shows as recorded from the middle on.
 A tool result counts for the launch that started the call, also when it arrives after a resume.
-One that leaves out your user settings, for example with `--setting-sources project`, has no hook and is not recorded.
+One that leaves out your user settings, for example with `claude --setting-sources project`, has no hook and is not recorded.
 
 **It never stops an agent.** The hook prints nothing and always succeeds, also with a missing, broken or older `itl`.
 A tool call waits about 1.5 ms for it. The end of a turn, and every 200th event within one, waits
 [longer as the history grows](../local/README.md#the-queue-for-agents).
 
-For a program, `itl events --source hook/claude --json` has the same facts as events. `turn` and `agent` are hashes that
-tell the turns and subagents of a session apart. `build` is the `itl` that took the call.
+For a program, `itl events --source hook/claude --json` has the same facts as events, and so have `hook/codex` and `hook/agy`.
+`turn` and `agent` are hashes that tell the turns and subagents of a session apart. `build` is the `itl` that took the call.
 
 | Kind | Data |
 |---|---|
 | `SessionStarted` | `mode`: startup, resume, clear or fork |
 | `SessionEnded` | `reason`: clear, resume, logout, prompt_input_exit or other |
 | `PromptSubmitted` · `TurnStopped` · `TurnFailed` · `TurnInterrupted` | |
+| `TurnStarted` | From agy, which names no turn: the agent starts to work, after a prompt or when something in the background ends |
 | `ToolStarted` | `tool`: a category, such as `command_execution` or `file_change` |
-| `ToolFinished` | `tool` and `status`: completed, failed or cancelled |
+| `ToolFinished` | `tool` and `status`: completed, failed, cancelled, or unknown if the client does not say |
 | `SubagentStarted` · `SubagentStopped` | |
 | `CompactionStarted` · `CompactionFinished` | `trigger`: auto or manual |
 
-A value that Claude Code adds later reads `unknown`.
+A value that a client adds later reads `unknown`.
 
 ## Reopen a session
 
@@ -505,7 +522,9 @@ Here the provider reported a completed turn and a failed tool. A terminal
 step alone has no recorded start. The importer pairs command, file read and
 file change steps by the original operation and integer step index. It keeps
 the category, line, status and links. It drops conversation and step IDs,
-paths, arguments, output and messages. It never infers an exit code from text.
+paths, arguments, output and messages. To agy a shell command that ran is done,
+even if it failed. So its status comes from the exit status in agy's own first
+line of the result. Without that line it reads `finished, result not reported`.
 
 For a saved stream, use `itl events import-agy INVOCATION < authorized-turn.jsonl`.
 Start with `init` or the first `step_update`. If the init is absent or lacks

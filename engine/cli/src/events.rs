@@ -508,7 +508,7 @@ pub fn uses(store: &Store, selected: Id, workflow: &Workflow) -> Result<Activity
             // Count the decision separately. An event naming both the pick
             // and a candidate made two distinct declarations.
             // What a hook reported is shown as the launch's own turns.
-            if inputs.contains(&input) && seen.insert(input) && row.event.source != hooks::CLAUDE {
+            if inputs.contains(&input) && seen.insert(input) && hooks::client(&row.event.source).is_none() {
                 let refs = counts.entry(input).or_default();
                 refs.count += 1;
                 if refs.examples.len() < 3 {
