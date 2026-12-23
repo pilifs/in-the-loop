@@ -480,6 +480,26 @@ The original public `XXHashFactory.safeInstance()` reaches `XXHashFactory.classI
 - **Needs**: the pin job (or `proposed_sources`) to keep an unlisted source once fetched until a person answers it, for example by carrying the earlier pins' `unlisted` forward when it writes the file again, or by reading it from the file's history or from the mirror's own record; with a test of two pin runs in a row. Meanwhile the user's answer on the five sources: `python3 jobs/pipeline.py sources allow https://github.com/xerial/` (and `grpc`, `gradle`, `netty`, `micronaut-projects`), or why not.
 - **Closes when**: a second pin run leaves an unanswered unlisted source proposed, and the five sources are answered.
 
+### VF-085: two JBMC stand-in tests are flaky in the default run while a run works beside it
+
+- **Importance**: 4
+- **Status**: open until a fix lands. The cause is known since 2026-12-23. The clean-up of that day had first closed this entry with "nothing failed since 8 December", which was wrong: the test records hold two more failures of the same kind, on 10 December 01:49 UTC and 14 December 18:12 UTC, each passed on its retry.
+- **Until then**: open, watch. Each failed once and passed on its retry. The default run counts them as flaky, and both runs still passed.
+- **Raised**: 2026-11-29 by the watcher (session `6c5c7798…`), from the two default runs after the setup-as-a-tool and door-online landings.
+- **Found**:
+  - **00:55 UTC**, tree `78715909a8cd`: `jbmc::tests::a_run_is_limited_and_goes_first_when_memory_runs_out` failed, then passed.
+  - **02:20 UTC**, tree `b14dd020da6b`: `jbmc::tests::a_run_that_dies_gives_no_verdict_whatever_it_printed` failed, then passed.
+  - **What they share:** both run a JBMC stand-in script through `stand_in` (`lib/src/jbmc.rs`, near lines 1348 and 1372). Both runs were made while an agent's run worked in another workspace and the runner had jobs, so the machine was loaded.
+  - **What isn't known:** neither failure's message was kept, only the retry's pass. So it's not known whether the cause is timing (a stand-in killed or slow under load), the memory limit the test reads (`ulimit -v`, `oom_score_adj`), or two tests sharing something in one temp folder.
+- **2026-12-08 controlled repair**: Both original tests failed with the same inherited 1 MiB setting. The repaired fixtures specify their child configuration and retain the real killed-child and Linux resource checks. Both passed the identical input, in isolation and during a live JBMC array regression. The first-attempt journal retains the failures, subsequent results, and original diagnostics. This demonstrates an ambient-configuration defect. The two November failures remain unattributed and the historical finding stays open under its closure rule. [Measurements](../lib/tests/feedback-study.md)
+- **Needs**:
+  - The next default run that flakes on either test: keep the failing attempt's output, as `default_run.py` keeps a failure's.
+  - Then decide whether the test needs a wider margin, its own temp folder, or to run alone.
+  - A third flaky test of `stand_in`, or one that fails twice, makes this a fix before new work.
+- **The cause** (2026-12-23, found by the session that works on brief setup): both later failures say "jbmc is not installed (… not found)" about a stand-in script the test has just written. The test starts it at once. When another test thread starts a process in that moment, its child briefly holds the file open for writing, and the start fails with "Text file busy". A small program reproduced it in 251 of 3,000 starts, and in none of 3,000 when another process writes the file. The two failures of November kept no message, so for them it is likely and not shown.
+- **The fix** is built in the workspace `in-the-loop-brief-setup`, not landed yet: the tests let another process write the stand-in (`test_tier::program` in `lib/src/test_tier.rs`), as `engine/cli/tests/adoption.rs` already does.
+- **Closes when**: that fix is on the line.
+
 ### VF-081: the two routes a new reader takes from a fresh checkout have not been walked
 
 - **Importance**: 4
@@ -964,7 +984,7 @@ Streams that remember a failure and rethrow the same instance make the first cas
 ### VF-002: examples 147, 148 and 149 never reach a proof
 
 - **Importance**: 4
-- **Status**: open
+- **Status**: open for two jobs. 149 has passed since 2026-11-07. On 2026-12-23 the last cause for 147 and 148 was fixed: `build.py` stages the contracts from the example's own folder in `run()`, with a test that goes through it. A second obstacle, contracts written for another JDK and for a call that is no gap any more, was removed from both files, and the texts say two contracts, as the user decided. A probe of each reached the expected verdict: 147 stops because a JVM refutes the contract, 148 is proved. Queued at low priority to record the results: `20261223-230904-example-147-advised-contracts-for-java-u-4385915c04ce` and `20261223-230907-example-148-advised-contracts-for-java-u-a3c8e43d178b`.
 - **Raised**: 2026-11-06 on `vm-1`. Jobs `20261106-053555-example-147-b11-advised-contracts-a-cont`,
   `20261106-053555-example-148-b11-advised-contracts-full-j` (at `ef5d434c48db`) and
   `20261106-061323-example-149-b11-contract-library-full-ji` (at `8ea88f97e447`).
@@ -1817,23 +1837,6 @@ The separate decoder in example 341 reaches `chunks.Decoder.decode:9`, the `Stri
   - **The work-round:** the setup agent gave each task a `consumer` block in its request. Each side is held to half the minimum, the named failures are expected on the parent only, and the parent runs even if the fix fails. That leaves the operations, and so the receipts, unchanged.
 - **Needs**: `tasks_manifest` should split a task's promise by step (each side's own tests, the expected failures on the side that declares them), and name where each step's reports are. A unit test should cover a two-step task at `tests-run`.
 - **Closes when**: a setup request with a two-step `tests-run` task and no `consumer` block gets task jobs that pass when its receipts do.
-
-### VF-085: two JBMC stand-in tests are flaky in the default run while a run works beside it
-
-- **Status**: decided by the user, 2026-12-23. Both tests took their memory limit from their surroundings, and set it themselves since `aaad2f75cf` (2026-12-08). Nothing failed since. Ten default runs can't be reached any more, because one is only owed at a promotion. Reopen it if either fails again.
-- **Until then**: open, watch. Each failed once and passed on its retry. The default run counts them as flaky, and both runs still passed.
-- **Raised**: 2026-11-29 by the watcher (session `6c5c7798…`), from the two default runs after the setup-as-a-tool and door-online landings.
-- **Found**:
-  - **00:55 UTC**, tree `78715909a8cd`: `jbmc::tests::a_run_is_limited_and_goes_first_when_memory_runs_out` failed, then passed.
-  - **02:20 UTC**, tree `b14dd020da6b`: `jbmc::tests::a_run_that_dies_gives_no_verdict_whatever_it_printed` failed, then passed.
-  - **What they share:** both run a JBMC stand-in script through `stand_in` (`lib/src/jbmc.rs`, near lines 1348 and 1372). Both runs were made while an agent's run worked in another workspace and the runner had jobs, so the machine was loaded.
-  - **What isn't known:** neither failure's message was kept, only the retry's pass. So it's not known whether the cause is timing (a stand-in killed or slow under load), the memory limit the test reads (`ulimit -v`, `oom_score_adj`), or two tests sharing something in one temp folder.
-- **2026-12-08 controlled repair**: Both original tests failed with the same inherited 1 MiB setting. The repaired fixtures specify their child configuration and retain the real killed-child and Linux resource checks. Both passed the identical input, in isolation and during a live JBMC array regression. The first-attempt journal retains the failures, subsequent results, and original diagnostics. This demonstrates an ambient-configuration defect. The two November failures remain unattributed and the historical finding stays open under its closure rule. [Measurements](../lib/tests/feedback-study.md)
-- **Needs**:
-  - The next default run that flakes on either test: keep the failing attempt's output, as `default_run.py` keeps a failure's.
-  - Then decide whether the test needs a wider margin, its own temp folder, or to run alone.
-  - A third flaky test of `stand_in`, or one that fails twice, makes this a fix before new work.
-- **Closes when**: the cause is known and fixed, or ten default runs under load pass without either test flaking.
 
 ### VF-083: nothing but an operation's own repositories keeps a run from asking outside; a switch was considered and not built
 

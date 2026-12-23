@@ -179,7 +179,7 @@ LLM-Trace-Summary: https://github.com/<owner>/<repo>/blob/main/llm-dlc/traces/<s
 LLM-Trace-Log: https://terminalvalue.net/raw-traces/<session-id>/<sha256>.jsonl.gz
 ```
 
-A commit writes its session's manifest and nothing else that is generated: the summaries, the metrics, the index and the overview are rendered at a promotion, so on `develop` they describe the sessions as of the last one ([`specification.md`](specification.md#workflow), *Rendering*).
+A commit writes its session's manifest and nothing else that is generated: the integration service renders the summaries, the metrics, the index and the overview after landings, in a commit of its own (`Render metrics`). So on `develop` they describe the sessions as of the last such commit ([`specification.md`](specification.md#workflow), *Rendering*).
 
 The `LLM-Trace` line is the identifier: the SHA-256 of the uncompressed log at the moment of the commit, so the log can be verified.
 [`specification.md`](specification.md) has the full specification: identifiers, invariants, storage and redaction.

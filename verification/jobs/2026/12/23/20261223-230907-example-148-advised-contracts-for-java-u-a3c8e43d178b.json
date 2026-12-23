@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../../schema/job.schema.json",
+  "schema": "verification-job/v1",
+  "id": "20261223-230907-example-148-advised-contracts-for-java-u-a3c8e43d178b",
+  "title": "Example 148: advised contracts for java.util.Random, for the first time to the end",
+  "description": "VF-002: this example failed before its proof since November, last because build.py looked for its contracts in the attempt's folder. With that fixed and the contract for a call the checker computes itself removed, a probe reached the expected verdict. This records the result.",
+  "kind": "example",
+  "capabilities": [
+    "B11"
+  ],
+  "links": {
+    "examples": [
+      "148"
+    ]
+  },
+  "expected": "example 148 gives its expected verdict, verified: build.py prints 'as expected' and exits 0",
+  "submitted": {
+    "at": "2026-12-23T23:09:07+00:00",
+    "session": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
+  },
+  "priority": -1,
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "3G",
+    "duration": "4m",
+    "timeout": "20m"
+  },
+  "steps": [
+    {
+      "name": "example 148 (B11)",
+      "run": "python3 examples/tools/build.py 148",
+      "cwd": "."
+    }
+  ],
+  "outputs": [
+    "examples/148-full-jitter-proved-below-the-cap-on-an-agent-s-contracts-one-proved-against-the-jdk-and-two-tested"
+  ]
+}

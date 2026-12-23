@@ -1122,8 +1122,8 @@ path and at which revision.
 
 **Why:** the brief generated for the project-depth list wrote Commons IO #874 and #905 and Spring #37394 and #37401
 with separate fixtures, and pointed at none of example 403's Lucene index, the Proof Workflow's Commons IO control
-or the Log4j 2 class-path discovery results, all of them committed (VF-097 item 6). The generation texts now call
-the lookup; a brief or a setup written by hand has no text to do it.
+or the Log4j 2 class-path discovery results, all of them committed (VF-097 item 6). Nothing runs
+the lookup for you: the texts that called it went with brief generation on 2026-12-22.
 
 ## A run's results page says where the work stops
 
