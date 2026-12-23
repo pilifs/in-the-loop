@@ -41,6 +41,7 @@ Decided = { version = 1, role = "decision" }
 
 def repository(base, name="repository"):
     (base / name / ".git").mkdir(parents=True)
+    (base / name / ".git/HEAD").touch()
     return base / name
 
 
@@ -94,8 +95,8 @@ def race(program, base, workers, pieces, share):
     root = start(program, base)
     plain = Work(root, program=program, by=ME)
     names = [f"piece-{n}" for n in range(pieces)]
-    for start in range(0, pieces, 500):
-        plain.apply(*(record(name, "Piece", 1, "race", actor=ME, inputs=[], consumers=["worker"]) for name in names[start:start + 500]))
+    for first in range(0, pieces, 500):
+        plain.apply(*(record(name, "Piece", 1, "race", actor=ME, inputs=[], consumers=["worker"]) for name in names[first:first + 500]))
     begin = time.perf_counter()
     killer = Killer(share)
     done, repeats, slowest = [], 0, 0.0

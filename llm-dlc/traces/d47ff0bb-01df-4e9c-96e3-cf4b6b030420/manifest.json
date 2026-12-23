@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-23T12:05:13.906Z",
-  "duration_seconds": 14969,
+  "ended": "2026-12-23T12:18:21.394Z",
+  "duration_seconds": 15756,
   "stats": {
     "turns": 7,
-    "api_calls": 370,
-    "tool_calls": 530,
+    "api_calls": 386,
+    "tool_calls": 551,
     "tool_errors": 6,
     "compactions": 4,
     "peak_context_tokens": 565992,
     "usage": {
-      "input_tokens": 766,
-      "output_tokens": 930467,
-      "cache_read_input_tokens": 131294226,
-      "cache_creation_input_tokens": 2372648
+      "input_tokens": 798,
+      "output_tokens": 948074,
+      "cache_read_input_tokens": 135307513,
+      "cache_creation_input_tokens": 2417073
     }
   },
   "tools": {
-    "Bash": 504,
+    "Bash": 525,
     "SendMessage": 8,
     "Agent": 4,
     "AskUserQuestion": 4,
@@ -103,24 +103,24 @@
     {
       "index": 4,
       "started": "2026-12-23T11:36:36.069Z",
-      "ended": "2026-12-23T12:05:13.906Z",
+      "ended": "2026-12-23T12:18:21.394Z",
       "turns": 0,
-      "api_calls": 32,
+      "api_calls": 48,
       "usage": {
-        "input_tokens": 64,
-        "output_tokens": 63336,
-        "cache_read_input_tokens": 5897857,
-        "cache_creation_input_tokens": 208680
+        "input_tokens": 96,
+        "output_tokens": 80943,
+        "cache_read_input_tokens": 9911144,
+        "cache_creation_input_tokens": 253105
       },
-      "peak_context_tokens": 230231
+      "peak_context_tokens": 274656
     }
   ],
   "log": {
-    "sha256": "c24681b511b8094f20d911de288d6700c2a999a5507a9d1a10921668eed75621",
-    "bytes": 5247079,
-    "lines": 3735,
+    "sha256": "78b723d149ae5df2d5c36d42568c80246c6a0919c72dbed52eed65ffa7af8296",
+    "bytes": 5399212,
+    "lines": 3877,
     "gzip_bytes": null,
-    "cutId": "168b03ca4a438cec12431b45149a3c43bbd08577073e1b76b9d7f1042da03109",
+    "cutId": "c444f9cb2e8ce52df3d4cc447b693e783ca703cb2030d4feb9433deab1fba78a",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -322,6 +322,14 @@
       "summary": "Tell nobody of a shared event before it is on disk",
       "body": "A writer can be killed after it wrote an entry and before it synced it. The next command found the entry, confirmed the repeated request and synced nothing, so a power cut could still take away what had just been confirmed. Now whoever finds such an entry syncs it first. The same goes for the folders that a killed `init` or `restore` left, and for a segment whose start was interrupted. A restored journal gets its rows only once it is in place, so that the next command does the rest if the restore was killed.\n\nWriters no longer sync again what the last one had synced. That takes a write from 15 to 9 ms in a journal of 10,000 events.\n\n`init --separate` finds the repository's own journal again if somebody copied the original over it once more. It started another empty one before.\n\nThe new tool `power_cut.py` found the first of these. It records what a command writes and syncs, kills it after every change, and builds the disks that a power cut could leave. With all scenarios that made 57,446 disks. Nothing confirmed was lost, and no journal was refused. Without any one of the new syncs it finds losses. A short form is a test, with a control that ignores all syncs. The 522 changed checks passed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "c24681b511b8094f20d911de288d6700c2a999a5507a9d1a10921668eed75621"
+    },
+    {
+      "change_id": "zxswmmqlvvuryzwvputnlumxvqlpmtnk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Repair the probe of shared work",
+      "body": "Two commits ago the probe began to declare its kinds in a file, and I had not run it since. Its races and decisions failed at once, because a loop took the name of the new function and the throwaway repository had no HEAD.\n\nBoth work again. Ten workers finished 600 pieces of work while 523 of their commands were killed, each once and at the first try. While three programs wrote without a break, 48 decisions with a check got through at the first try, and none that expected nothing new. With 100,000 events a write took 18 ms at a load of 40, and an audit 5.9 seconds. At a load of 20 the audit took 4.0 seconds. The 382 changed checks passed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "78b723d149ae5df2d5c36d42568c80246c6a0919c72dbed52eed65ffa7af8296"
     }
   ],
   "logs": {
@@ -475,6 +483,15 @@
       "lines": 3735,
       "gzip_bytes": null,
       "cutId": "168b03ca4a438cec12431b45149a3c43bbd08577073e1b76b9d7f1042da03109",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "78b723d149ae5df2d5c36d42568c80246c6a0919c72dbed52eed65ffa7af8296": {
+      "url": null,
+      "bytes": 5399212,
+      "lines": 3877,
+      "gzip_bytes": null,
+      "cutId": "c444f9cb2e8ce52df3d4cc447b693e783ca703cb2030d4feb9433deab1fba78a",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }
