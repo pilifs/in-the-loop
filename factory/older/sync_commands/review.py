@@ -81,7 +81,15 @@ def run(services: Services, args: list[str]) -> int:
                          "date": time.strftime("%Y-%m-%d")}
     services.decisions.save_reviewed(reviewed)
     services.decisions.record_decisions(services.decisions.REVIEWED.name, {fid: reviewed[fid] for fid in chosen})
-    print(f"recorded {len(chosen)} finding(s) in {services.decisions.REVIEWED.relative_to(services.repo.REPO)}; commit it to publish the decision"
-          + ("" if rev is None else f". A checkpoint applies the decisions of the commit it pushes: commit this on the line of {rev} "
-                                    "and checkpoint that commit"))
-    return 0
+    print(f"recorded {len(chosen)} finding(s) in {services.decisions.REVIEWED.relative_to(services.repo.REPO)}")
+    if rev is not None or not services.repo.has_jj():
+        print("commit it to publish the decision" + ("" if rev is None else f". A checkpoint applies the decisions of the commit it pushes: "
+                                                     f"commit this on the line of {rev} and checkpoint that commit"))
+        return 0
+    # The message is published, so it names each finding by its id and kind, never by its value.
+    ids = [fid[:8] for fid in chosen]
+    return services.decisions.commit_decision(
+        f"Reviewed findings: {who} accepted {', '.join(ids[:8])}" + (f" and {len(ids) - 8} more" if len(ids) > 8 else ""),
+        f"{who} accepted {len(chosen)} finding(s) as harmless at their terminal with sync.py review accept; the command committed the decision "
+        f"itself. Reason: {reason}\n\n" + "\n".join(f"{fid[:8]}  {f['kind']}" for fid, f in list(chosen.items())[:50]),
+        services.decisions.REVIEWED)

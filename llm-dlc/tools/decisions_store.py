@@ -177,20 +177,14 @@ def commit_allowlist(chosen, who, how, verb, allowlist: Path, repo: Path, *, com
     return commit_allowlist_file(summary, body)
 
 
-def commit_allowlist_file(summary, body, path: str, *, uncommitted_work, jj_commits, cmd_commit, jj) -> int:
-    """Commit the recorded decision under its original wording, keeping other working-copy edits separate."""
+def commit_decision(summary, body, path: str, *, uncommitted_work, jj_commits, cmd_commit) -> int:
+    """Commit the file that records a decision, under its original wording. Other edits stay in the working copy. Either
+    way the commit goes through `sync.py commit`, and so takes its turn with every other writer (VF-121)."""
     others = [p for p in uncommitted_work() if p != path]
     if jj_commits("@")[0]["description"].strip():
         print("@ has a description of its own, so the decision is left there: commit it with `sync.py commit`")
         return 0
-    if not others:
-        return cmd_commit(["-m", summary, "-m", body])
-    r = jj("commit", path, "-m", f"{summary}\n\n{body}")
-    if r.returncode:
-        print(f"jj commit failed; the decision stays in @:\n{r.stderr}", file=sys.stderr)
-        return 1
-    print(f"committed {path} alone; {len(others)} other changed path(s) stay in @")
-    return 0
+    return cmd_commit([*(["--only", path] if others else []), "-m", summary, "-m", body])
 
 
 def scanned_findings(redact: Redactor, everything: bool, *, scan_targets, load_findings_cache, remember_findings) -> dict[str, dict]:

@@ -3022,8 +3022,12 @@ def commit_allowlist(chosen: dict[str, dict], who: str, how: str = "at their ter
 
 
 def commit_allowlist_file(summary: str, body: str) -> int:
-    return decisions_store.commit_allowlist_file(summary, body, str(ALLOWLIST.relative_to(REPO)),
-                                                  uncommitted_work=uncommitted_work, jj_commits=jj_commits, cmd_commit=cmd_commit, jj=jj)
+    return commit_decision(summary, body, ALLOWLIST)
+
+
+def commit_decision(summary: str, body: str, path: Path) -> int:
+    return decisions_store.commit_decision(summary, body, str(path.relative_to(REPO)),
+                                           uncommitted_work=uncommitted_work, jj_commits=jj_commits, cmd_commit=cmd_commit)
 
 
 def allowlist_problems(redact: Redactor) -> tuple[list[str], list[str]]:
@@ -4763,7 +4767,7 @@ def services() -> sync_interfaces.Services:
             ALLOWABLE_KINDS=ALLOWABLE_KINDS, ALLOWLIST=ALLOWLIST, NEVER_REVIEWED=NEVER_REVIEWED, REVIEWED=REVIEWED,
             decision_digest=_decision_digest, resolve=_resolve, split_reason=_split_reason,
             value_problem=_value_problem, allowlist_problems=allowlist_problems, approve_delegated=approve_delegated,
-            checkpoint_review=checkpoint_review, commit_allowlist=commit_allowlist,
+            checkpoint_review=checkpoint_review, commit_allowlist=commit_allowlist, commit_decision=commit_decision,
             decision_problems=decision_problems, decisions_at=decisions_at, delegated_review=delegated_review,
             load_allowlist=load_allowlist, load_findings_cache=load_findings_cache, load_reviewed=load_reviewed,
             open_escalations=open_escalations, open_findings=open_findings, record_decisions=record_decisions,
