@@ -186,13 +186,17 @@ class Files(unittest.TestCase):
             self.assertEqual(tc._module_for(Path(tmp) / "tools" / "test_y.py")[2], "test_y")
 
     def test_python_test_files_leave_out_examples_and_build_outputs(self):
+        from unittest.mock import patch
+
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             for rel in ["examples/tools/test_build.py", "examples/052-x/test_inner.py", "lib/target/test_gen.py",
                         "verification/test_pipeline.py", "verification/helper.py", ".jj/test_no.py"]:
                 (root / rel).parent.mkdir(parents=True, exist_ok=True)
                 (root / rel).write_text("")
-            found = [str(p.relative_to(root)) for p in tc.python_test_files(root)]
+            with patch.object(os, "scandir", wraps=os.scandir) as scanned:
+                found = [str(p.relative_to(root)) for p in tc.python_test_files(root)]
+            self.assertNotIn(root / "examples/052-x", [Path(call.args[0]) for call in scanned.call_args_list])
             self.assertEqual(found, ["examples/tools/test_build.py", "verification/test_pipeline.py"])
 
 

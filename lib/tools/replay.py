@@ -654,7 +654,7 @@ def tests_that_notice(files, missed, jobs=12):
                  "timeout", str(limit), sys.executable, "-B", str(ROOT / "lib/tools/unittest_evidence.py"),
                  folder + "/results.json", f"{module}.{one}".rstrip(".")],
                 env={**os.environ, **test_costs.tests_own(folder + "/own"), "TEST_COST": "tool", "JVMCONTRACT_TEST_TIER": "tool",
-                     "ITL_TESTS_LEFT_OUT": "", "VERIFY_MACHINE_CONFIG": "", "ITL_ORIGINALS_OFF": "1", "PYTHONPATH": f"{top}{os.pathsep}{here}"},
+                     "ITL_TESTS_LEFT_OUT": "", "ITL_TESTS_ONLY": "", "VERIFY_MACHINE_CONFIG": "", "ITL_ORIGINALS_OFF": "1", "PYTHONPATH": f"{top}{os.pathsep}{here}"},
                 capture_output=True, text=True, errors="replace")
             events = Path(folder, "events.jsonl")
             if not events.is_file():

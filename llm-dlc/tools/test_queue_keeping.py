@@ -113,6 +113,13 @@ class KeepingTheQueue(test_landing.Fixture):
     def waiting(self, *rows: str) -> None:
         (self.state / "pending").write_text("".join(f"{row}\n" for row in rows))
 
+    def wait_for_runner(self):
+        # The detached stand-in writes this marker last. Otherwise it can race fixture cleanup.
+        end = time.monotonic() + 20
+        while not (self.state / "ran").exists():
+            self.assertLess(time.monotonic(), end, "the stand-in runner did not start")
+            time.sleep(0.02)
+
     def request(self):
         (self.state / "requests").write_text(json.dumps([
             {"key": "ab" * 32, "unanswered": True, "resolvers": [], "wantedBy": [self.JOB]}]))
@@ -344,10 +351,7 @@ class KeepingTheQueue(test_landing.Fixture):
         # Not the one this machine cannot run, nor the one that waits for it: nobody starts a runner for those.
         self.assertEqual((thing["kind"], thing["jobs"]), ("verification", [self.JOB]))
         self.assertIn("started the runner", thing["note"])
-        end = time.time() + 20
-        while not (self.state / "ran").exists():
-            self.assertLess(time.time(), end, "the runner was not started")
-            time.sleep(0.1)
+        self.wait_for_runner()
         self.run.update(runner={"pid": os.getpid()})  # a runner still at work
         self.waiting(f"{self.JOB} queued", f"{self.OTHER} deferred")
         status = queue_keeping.queue(self.root)
@@ -367,6 +371,7 @@ class KeepingTheQueue(test_landing.Fixture):
         self.assertIsNone(queue_keeping.ensure_runner(self.root, draining, run=self.run))
         self.assertEqual((self.run.read().get("runner"), (self.state / "ran").exists(), (self.state / "nudges").exists()), (None, False, False))
         self.assertEqual(queue_keeping.ensure_runner(self.root, {**status, "drain": None}, run=self.run)["jobs"], [self.JOB])
+        self.wait_for_runner()
 
     def test_the_queue_is_read_as_data_and_a_queue_nobody_could_read_is_unknown_not_empty(self):
         self.waiting(f"{self.JOB} queued", f"{self.OTHER} blocked")
@@ -395,6 +400,7 @@ class KeepingTheQueue(test_landing.Fixture):
         # It is on its way now: the next look admits nothing more, and starts the runner for it.
         thing = queue_keeping.tend(self.run)
         self.assertEqual((thing["kind"], thing["jobs"]), ("verification", [job]))
+        self.wait_for_runner()
 
     @cost("tool")
     def test_a_request_for_a_source_the_machine_has_not_allowed_is_relayed_to_the_user_and_nothing_is_admitted(self):
@@ -422,10 +428,7 @@ class KeepingTheQueue(test_landing.Fixture):
         self.assertIn(self.OTHER, thing["started"]["jobs"])        # the job that can run has a runner, whatever waits beside it
         self.assertIn("tell the user which source", thing["note"])
         self.assertIn("started the runner", thing["note"])
-        end = time.time() + 20
-        while not (self.state / "ran").exists():
-            self.assertLess(time.time(), end, "the runner was not started for the job that could run")
-            time.sleep(0.1)
+        self.wait_for_runner()
         self.run.update(runner={"pid": os.getpid()})     # a runner still at work
         self.assertIsNone(queue_keeping.tend(self.run))  # the relay was said: not again at every look
         # Once the request is answered (allowed, admitted, or withdrawn), a later one that waits is said again.

@@ -1,0 +1,511 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
+  "status": "open",
+  "title": null,
+  "first_prompt": "Review the work in main:13 for any possible issues or optimizations, then if high confidence / no regrets you can update code directly in a new workspace, otherwise make notes.",
+  "client": {
+    "tool": "codex",
+    "version": "0.180.0"
+  },
+  "models": [
+    "gpt-6.3-astra"
+  ],
+  "started": "2026-12-23T07:59:27.000Z",
+  "ended": "2026-12-23T18:08:29.555Z",
+  "duration_seconds": 36543,
+  "stats": {
+    "turns": 4,
+    "api_calls": 1070,
+    "tool_calls": 2132,
+    "tool_errors": 11,
+    "compactions": 2,
+    "peak_context_tokens": 550709,
+    "usage": {
+      "input_tokens": 1248235,
+      "output_tokens": 374782,
+      "cache_read_input_tokens": 304399941,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "exec": 1064,
+    "Bash": 1020,
+    "apply_patch": 47,
+    "send_message_to_user_async": 1
+  },
+  "files_touched": [
+    "examples/tools/targets/test_runtime.py",
+    "lib/README.md",
+    "lib/tools/case_selection.py",
+    "lib/tools/code_units.py",
+    "lib/tools/test_case_selection.py",
+    "lib/tools/test_code_units.py",
+    "lib/tools/test_costs.py",
+    "lib/tools/test_test_costs.py",
+    "lib/tools/test_uses/sitecustomize.py",
+    "llm-dlc/tools/test_performance.py",
+    "~/.cache/in-the-loop/main13-review/continuation/clone-fix/lib/tools/case_selection.py",
+    "~/.cache/in-the-loop/main13-review/continuation/clone-fix/lib/tools/test_case_selection.py",
+    "~/.cache/in-the-loop/main13-review/continuation/copies-trial/lib/tools/case_selection.py",
+    "~/.cache/in-the-loop/main13-review/continuation/copies-trial/lib/tools/code_units.py",
+    "~/.cache/in-the-loop/main13-review/continuation/copies-trial/lib/tools/test_case_selection.py",
+    "~/.cache/in-the-loop/main13-review/continuation/copies-trial/lib/tools/test_uses/sitecustomize.py",
+    "~/.cache/in-the-loop/main13-review/continuation/folder-trial/lib/tools/case_selection.py",
+    "~/.cache/in-the-loop/main13-review/continuation/folder-trial/lib/tools/code_units.py",
+    "~/.cache/in-the-loop/main13-review/continuation/folder-trial/lib/tools/test_case_selection.py",
+    "~/.cache/in-the-loop/main13-review/continuation/folder-trial/lib/tools/test_uses/sitecustomize.py",
+    "~/.cache/in-the-loop/main13-review/continuation/git-env-trial/lib/tools/case_selection.py",
+    "~/.cache/in-the-loop/main13-review/continuation/git-env-trial/lib/tools/code_units.py",
+    "~/.cache/in-the-loop/main13-review/continuation/git-env-trial/lib/tools/test_case_selection.py",
+    "~/.cache/in-the-loop/main13-review/continuation/inputs-trial/lib/tools/test_case_selection.py",
+    "~/.cache/in-the-loop/main13-review/continuation/inputs-trial/lib/tools/test_uses/sitecustomize.py",
+    "~/.cache/in-the-loop/main13-review/continuation/nested-trial/lib/tools/run_evidence.py",
+    "~/.cache/in-the-loop/main13-review/continuation/nested-trial/lib/tools/test_case_selection.py",
+    "~/.cache/in-the-loop/main13-review/continuation/nested-trial/lib/tools/test_uses/sitecustomize.py",
+    "~/.cache/in-the-loop/main13-review/continuation/order-trial/lib/tools/code_units.py",
+    "~/.cache/in-the-loop/main13-review/continuation/split-trial/llm-dlc/tools/test_turn_split.py",
+    "~/.cache/in-the-loop/main13-review/continuation/watch-trial/lib/tools/case_selection.py",
+    "~/.cache/in-the-loop/main13-review/continuation/watch-trial/lib/tools/code_units.py",
+    "~/.cache/in-the-loop/main13-review/continuation/watch-trial/lib/tools/test_case_selection.py",
+    "~/.cache/in-the-loop/main13-review/continuation/watch-trial/lib/tools/test_uses/sitecustomize.py",
+    "~/.cache/in-the-loop/main13-review/draft/lib/tools/code_units.py",
+    "~/.cache/in-the-loop/main13-review/proto/evaluate.py",
+    "~/.cache/in-the-loop/main13-review/proto/failures.py",
+    "~/.cache/in-the-loop/main13-review/proto/link.py",
+    "~/.cache/in-the-loop/main13-review/proto/misses.py",
+    "~/.cache/in-the-loop/main13-review/proto/model.py",
+    "~/.cache/in-the-loop/main13-review/proto/site/sitecustomize.py",
+    "~/.cache/in-the-loop/main13-review/proto/trace_all.py",
+    "~/.cache/in-the-loop/main14-review/import-trial/lib/tools/case_selection.py",
+    "~/.cache/in-the-loop/main14-review/safe-trial/lib/tools/case_selection.py",
+    "~/.cache/in-the-loop/main14-review/safe-trial/lib/tools/test_case_selection.py",
+    "~/code/in-the-loop-lab-split-review/lib/README.md",
+    "~/code/in-the-loop-lab-split-review/lib/tools/quick_tests.py",
+    "~/code/in-the-loop-lab-split-review/lib/tools/test_quick_tests.py",
+    "~/code/in-the-loop-lab-split-review/lib/tools/unittest_evidence.py",
+    "~/code/in-the-loop-main14-review/lib/README.md",
+    "~/code/in-the-loop-main14-review/lib/tools/case_selection.py",
+    "~/code/in-the-loop-main14-review/lib/tools/code_units.py",
+    "~/code/in-the-loop-main14-review/lib/tools/test_case_selection.py",
+    "~/code/in-the-loop-main14-review/lib/tools/test_uses/sitecustomize.py"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-23T07:59:27.000Z",
+      "ended": "2026-12-23T09:40:31.294Z",
+      "turns": 2,
+      "api_calls": 349,
+      "usage": {
+        "input_tokens": 583086,
+        "output_tokens": 132774,
+        "cache_read_input_tokens": 113279963,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 548769
+    },
+    {
+      "index": 1,
+      "started": "2026-12-23T09:40:31.315Z",
+      "ended": "2026-12-23T14:47:44.245Z",
+      "turns": 1,
+      "api_calls": 640,
+      "usage": {
+        "input_tokens": 552877,
+        "output_tokens": 222925,
+        "cache_read_input_tokens": 185177166,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 550709
+    },
+    {
+      "index": 2,
+      "started": "2026-12-23T14:47:44.259Z",
+      "ended": "2026-12-23T18:08:29.555Z",
+      "turns": 1,
+      "api_calls": 81,
+      "usage": {
+        "input_tokens": 112272,
+        "output_tokens": 19083,
+        "cache_read_input_tokens": 5942812,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 115930
+    }
+  ],
+  "log": {
+    "sha256": "0aff64a66e184b59c8c23a4aa96e0f6450e8ff0d5b63c1fb4b5da880f8dab6b0",
+    "bytes": 9707620,
+    "lines": 9032,
+    "gzip_bytes": null,
+    "cutId": "200cf4a9c2fb302f0eae65d327889732f86cf84c38ae923bc66d782df753e977",
+    "generation": 1,
+    "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "zooqkkqnnslvqklkrvuxwnyokylqxwzu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep missed tests visible in usage comparisons and cached builds",
+      "body": "A script's cheapest caller passed while another invocation failed, and a missing recording could suppress a case. Keep the script callers, require evidence of a pass and preserve failures across incomplete retries. Scope the dependency caches to one tree and let optional recording failures leave tests alone.\n\nAn invalid inherited compiler release produced a cache hit instead of the compiler error. Respect environment options and return the current command on a hit. The quick run 13b92ae266344bf2ac26c931ab4cc7ff passed 2,162 tests and 63 replays. The inventory lint and guide link check passed.",
+      "log_sha256": "dabd6c4c532aa056e85235c2e2261c4fa6ccbfcf478912a2e6a3ef927007dead"
+    },
+    {
+      "change_id": "rsyvxnrrwznuuqwruxmnrlzuqutxvuup",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Separate usage caches by format and await fixture completion",
+      "body": "Workspaces with different formats wrote the same case records. Alternating two formats lost both histories. Keep the case records for each format together as we already do for parsed units.\n\nDuring the slow run a detached stand-in created statuses/pipeline/ran while its fixture was being removed. Check that the stand-in signals completion before leaving each test that starts it. The four fixture cases and ten selection cases passed directly. Quick run c86f5b2837544801a8a3bdeb52dca703 passed all 70 tests and 63 saved replays.",
+      "log_sha256": "289ba793884015aeaa2921426d0f26fc6cfb04d1567b0256b8be628378e18748"
+    },
+    {
+      "change_id": "rzpnzkotpvvqwtsrslwlyvkpolvslkkq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge test usage fixes and track order across module bindings",
+      "body": "Keep the producer’s version directories for both Python units and case records and the review’s alternating-format test. Preserve the wait for the detached fixture to signal completion.\n\nMoving a default argument above its value, a class above its base or an import below its first use can make the module fail to load even if an unrelated edit also changes a name. Check the order of load-time bindings, allowing plain functions to move past each other. Keep empty module help text distinct from missing text.\n\nThe 24 selection cases passed. Quick run 8042bdfe85334617ac3aeca20b8f2768 and slow run adfa314116c842c3acbb871159a757cb passed 77 and 107 cases respectively against both parents. All 63 saved replays agreed.",
+      "log_sha256": "8659bb5138e417538cdf96b7a49eabbcfe5b1ffd4841199b3936b5157347b110"
+    },
+    {
+      "change_id": "vyztskvswupmqxyvoyyltxzszlrklmtp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Retain missing relative inputs and fills of partly populated caches",
+      "body": "An ordinary Python read of a missing settings file can succeed after that file is added. Track the attempted read even if it failed, while still leaving ambiguous directory-descriptor lookups alone. A module dictionary can also gain a new key after it already contains other entries. Share likely cache fills across the suite and expire observations made with the earlier rules.\n\nReproduced both missed failures with isolated subprocess tests. The same two changed cases were selected after the fix. All 24 selector tests, 593 quick cases and 63 saved replays passed. The guide link check passed.",
+      "log_sha256": "5151d8aab71e249d249a85ae52235239ab3d9913f259655adeb8b84abdc9a53c"
+    },
+    {
+      "change_id": "qkpvsqlvwpmvqzpynokznpqvptwzxtnn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let the mock uploader observe overlapping workers under load",
+      "body": "Two broad runs saw only one PUT within the fixture window and passed on retry. Hold the first fake read and PUT for a second worker, with a bounded wait so a serialized uploader still fails the original peak assertions.\n\nA 90 ms gap reproduced the failure and now passes. The serial control still failed as expected. Four traced and four plain repeats, 159 quick cases and 63 replays passed.",
+      "log_sha256": "ad19ceb66fcb07685b8fbd8128ec630fb1a0ef70e41c4665a5cef4ce29df0e03"
+    },
+    {
+      "change_id": "xxysrqsqyqsylspppxlkozsvtlozrnmn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep load order and docstring owners when ignoring comments",
+      "body": "Combine the comment and script changes with the recorder and mock uploader fixes. Include loose statements, repeated assignments and class method defaults in the order comparison. Preserve empty and moved help text and readers that call methods on __doc__. Use a fresh format for the combined records.\n\nAll six previously missed changes now select their users. A comment still changes no units in 29 library files after a cache round trip. Both recording probes, 24 selector tests, 602 quick cases, 63 replays, inventory lint and the guide link check passed.",
+      "log_sha256": "571e3d46224f25fcf8a35e05399c578472464b10cc1de8fe0f155fd12f808a73"
+    },
+    {
+      "change_id": "wuyqowlxuzrtzwzsxtquqwrmquppwrrv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Track relative child directories and files opened for update",
+      "body": "Record the absolute directory of a child command before resolving its operands or deciding whether it queries the checkout. Count update opens that can read existing data. Retire the older records that can miss these inputs.\n\nReal cases with cat in a relative child directory, git ls-files in the current directory and an r+ read were all missed before and are now covered. All 24 selector tests, 538 quick cases and 63 saved replays passed.",
+      "log_sha256": "b257893b0a698118472e6e3fca8910470ba1143240947e4f3e366841067da125"
+    },
+    {
+      "change_id": "kzkoumvznztzykprkkslurmnqnxwsxok",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recognize copied inputs from child commands and sibling paths",
+      "body": "A test can read a Python copy with cat or from a nearby checkout whose path starts the same way. Resolve both against the original. For a top-level file or a copy inside this checkout, keep the original read because the mapping needs an external path with a folder. Document the remaining digest caveat.\n\nFour previously missed changes now select their failing cases. The separate digest probes still show the cost of suppressing reads in functions that mention a digest. All 24 selector tests, 586 quick cases, 63 replays and 218 guide checks passed.",
+      "log_sha256": "d00f763ed305ab3e6da797c3c520c40e4a181a8c64bfa1392cc4f81c7a5cf9b9"
+    },
+    {
+      "change_id": "mmvttsmkvzpsnrzxxovkruzuunpympym",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recognize history queries through explicit Git and jj paths",
+      "body": "Resolve chained Git directories, explicit metadata and work tree paths, and attached jj repository options. Keep checking queries of HEAD and committed contents even when the working files match a past pass. A separate temporary repository can still use its own records.\n\nNine real read-only query examples distinguish the checkout from a temporary repository. All 24 selector tests, 66 quick cases and 63 saved replays passed.",
+      "log_sha256": "5c3276aab15f2148cab9a6e82f016760939f749c872c7244e180267552230653"
+    },
+    {
+      "change_id": "ttvxvzxxmowolqwruywpqlqosxsvozyk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Track replaced cache entries and mixed history references",
+      "body": "Record small container contents by identity, distinguish a cached zero from an empty slot and never ask arbitrary objects for their truth value. Fall back to sharing large or concurrently changing containers. Reserve history reuse for recognized fixed queries so that an explicit ID cannot hide a moving endpoint or a branch label.\n\nFive cache probes, eight history examples and nine repository path checks passed. The prior recorder failed a passing case via its custom __bool__ and missed three changed cache results. The review passed 24 selector tests, 594 quick cases, 63 saved replays and all 218 guide checks.",
+      "log_sha256": "9d85d7e8b44b487c2037a5f76afab9a1db76c2c1174ce7fd7e47e315bab24280"
+    },
+    {
+      "change_id": "qwyrlyqnskpsvtpvvzkqkkrlqssymunq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Track missing inputs before their parent directories exist",
+      "body": "A test that falls back when a settings directory is absent must run again when that directory and its first file appear. Resolve string directory listings against the current directory. Keep ignoring directory descriptors whose base is not available.\n\nAn isolated repository reproduced missed open, listdir and scandir dependencies. All four directory probes and ten earlier recording probes passed. The 24 selector tests, 539 quick cases and 63 replays passed. The wider read rule added 209 path entries across 342 earlier attempts.",
+      "log_sha256": "50ef87aff34516f66a5e5e819c506734649d29b5b2834ecaa6f6d2e975672924"
+    },
+    {
+      "change_id": "prmnkyoumpykqsmwvytlymruvzzvzqwv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep nested test observations from imports and shared fixtures",
+      "body": "Distinguish a runner without a parent from one started during shared setup. Propagate the empty shared marker before the first named case. The runner opening a new evidence directory still clears the inherited name. The same distinction keeps forked fixture observations available when a child exits without running exit handlers.\n\nAll three nested-runner probes selected a previously observed consumer after the inner computation changed. Independent recordings, the isolated fork probe, 24 selector tests, 542 quick cases and 63 replays passed.",
+      "log_sha256": "e56db1a2321014674c9cc3be904722a63710fc15ee2346edb7ae430bcb1a6324"
+    },
+    {
+      "change_id": "qxorwmrysznpzowxqyrwqrtxyttntlvo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Start simulated tool delays when the display sees each call",
+      "body": "A busy interpreter can spend the start of the feed loading the display. That shortens the measured tool call even when the display clock is right. Wait for the displayed call before sleeping, keeping the existing assertions and a bounded wait.\n\nA 350 ms startup delay reproduced the failure both with and without recording. Both modes passed with the handshake, followed by four ordinary repeats, all 13 turn split tests, 50 quick cases and 63 saved replays.",
+      "log_sha256": "4f9b4db5a10e03559156ae1401a1ed196f984106d0ea865e3968b5470c010931"
+    },
+    {
+      "change_id": "kulkuklwuntuvzxvqxuzkovqpquwlsuu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Track moving Git answers and Python wrappers that drop recording",
+      "body": "Resolve local clone sources from the effective directory. Tags can move even when describe names a fixed commit, and a branch called tree is still a revision outside cat-file. An env or bwrap command can also discard recording after it inherits the correct environment. Keep these cases from reusing incomplete evidence.\n\nFour real wrapper probes and eight local Git examples reproduced the gaps and passed with the correction. Nine earlier path checks, 24 selector tests, 66 quick cases and 63 saved replays passed.",
+      "log_sha256": "afb7de30bcf0375dda4ba9e819f9cbd9d365152334a9d87b05a20326f90feda9"
+    },
+    {
+      "change_id": "qzuyzqvstxoyzkpmpnmxxlzmwuyltvzp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Give the external fetch check a distinct case name",
+      "body": "The fetch from a temporary repository shared its synthetic name with a revision query of the real repository. The latter always marked both uncertain, so restoring the branch-name bug still passed the new test.\n\nWith separate names the old behavior fails and the corrected behavior passes. All 24 selector tests, 28 isolated recorder probes, 25 Git and jj checks, 46 quick cases and 63 saved replays passed.",
+      "log_sha256": "0c3c4d64149da781a29114f77ef32e9b92ac2285d65e2f2498451d9f31a9fda0"
+    },
+    {
+      "change_id": "wxwowutqpvosrlsvusszwpyuwzykruym",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Prune numbered example trees before discovering Python tests",
+      "body": "Discovery discarded the tests under numbered examples but still walked the whole subtree. Filter those children where they branch off and keep the tools beside them. The regression test also checks that scandir never visits the excluded directory.\n\nThe same 345 files in order and all 4,418 inventory rows matched. Directory scans fell from 41,833 to 32,456 and median discovery time from 1.482 s to 0.362 s in three comparisons here. Eight path forms, inventory lint, 524 quick cases including the Rust tier checks and 63 saved replays passed.",
+      "log_sha256": "926489773f7d2036db919a7664f2153e84233159d05e5d8ed99ef6812c383ca0"
+    },
+    {
+      "change_id": "kulstqwmvnyksswsqprxvvwomxnlqytt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Separate file metadata from Git object names in test records",
+      "body": "The learner passed an executable file mode to Git as part of the object name. Keep the mode out of object lookups and distinguish missing paths, directories and literal question marks. Invalidate cached link resolutions on replacement. Treat custom path conversions conservatively so that recording cannot call user code twice.\n\nThe 10 metadata probes, custom path check, 27 selector tests, 503 quick cases, 63 saved replays, inventory lint and guide link check passed. The correction is based on the producer merge with Phase 0.",
+      "log_sha256": "49c56bf88ac80d455e2c377dc1d5a0a095442a9d1bdb663dcc11a476f636bb0f"
+    },
+    {
+      "change_id": "wyqruqsozvvlzlpommwwrtnmrvllzwpw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep quick import checks in scope and separate anonymous commands",
+      "body": "Combine the reviewed metadata correction with the Phase 0 and discovery merges. Restrict import representatives to cases in the run. When none of the recorded loaders can participate, keep the available callers. Commands identified only as -c can handle errors differently and each needs a check.\n\nA quick case that imports a constant and a child with a strict exit check both exposed the added import failure after this change. A caller that catches ImportError can still mask another caller in the same interpreter. All 27 selector tests, 583 quick cases, 63 saved replays and 187 guide checks passed.",
+      "log_sha256": "0bcb468ca22c9e85f7f67cb357a5b3d011d3d96e072d4eefafc5aa71001363df"
+    },
+    {
+      "change_id": "utnlmtxxxxtuwvurmkrxumlzwnkszvur",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Avoid using tolerant tests to vouch for required imports",
+      "body": "An optional import can work when a case is recorded and fail later without failing the case. Prefer a required caller over a cheap case that explicitly names ImportError or ModuleNotFoundError. Keep the other available callers if that leaves no reliable representative. Document indirect handling as a limit.\n\nThe selected tests exposed all five simulated failures, including the error that the cheapest caller caught. All 27 selector tests, 119 quick cases, 63 stored replays and the guide link check passed.",
+      "log_sha256": "d6da62ed8543ba4cd27b81b73b64130b81a95fef6680d2220a35f4f2f439d990"
+    },
+    {
+      "change_id": "tkpwupyqmwoszqlxvzuxmxlquvunqkvk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Notice stat result fields when the call uses an alias",
+      "body": "A function may import stat under a different name or receive it as an argument. Let accesses to stat result fields enable the same local call observations. The callback still matches the actual filesystem function. The new format excludes potentially incomplete passes.\n\nBoth aliased calls and the direct control, 27 focused tests, 512 quick cases and 63 saved replays passed. The inventory lint also passed.",
+      "log_sha256": "9eeb102b0de784d1b7994d7f803367fb1cc2e5efcbcc315b5d18e8c8179a8c81"
+    },
+    {
+      "change_id": "kxozlvkoulpukunylswqtzonptqzryvx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Run each selected test once when splitting long files",
+      "body": "A group left empty by rounded times ran the whole file again. Skip empty groups and schedule classes with shared setup by class name so untimed methods stay with them. Individual exclusions still apply. Count a nonpositive worker setting as one worker when estimating the share.\n\nTwo reproductions went from six executions to three for three tests and from two class setups to one. Verified 180 split plans, 34 focused tests, 583 quick cases and 63 saved replays.",
+      "log_sha256": "0aff64a66e184b59c8c23a4aa96e0f6450e8ff0d5b63c1fb4b5da880f8dab6b0"
+    }
+  ],
+  "logs": {
+    "0c3c4d64149da781a29114f77ef32e9b92ac2285d65e2f2498451d9f31a9fda0": {
+      "bytes": 7333672,
+      "lines": 6473,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "432258c5f99f38959b64c79fc13fbe3c45780df732bb03a40d5b2dd4810a6bfa",
+      "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
+      "generation": 1
+    },
+    "289ba793884015aeaa2921426d0f26fc6cfb04d1567b0256b8be628378e18748": {
+      "bytes": 3657131,
+      "lines": 2279,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "8e164d368bb75fb1feea3cc75cc85bae87ef32f5a8215045b14b6bce661e0ae7",
+      "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
+      "generation": 1
+    },
+    "49c56bf88ac80d455e2c377dc1d5a0a095442a9d1bdb663dcc11a476f636bb0f": {
+      "bytes": 8481239,
+      "lines": 7793,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "ebedfb898ecfdaeea7c1b86022ed4cd9ecc8221096fb0fa05cef1125587b6d41",
+      "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
+      "generation": 1
+    },
+    "4f9b4db5a10e03559156ae1401a1ed196f984106d0ea865e3968b5470c010931": {
+      "bytes": 6735290,
+      "lines": 5648,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "d250d9ce02e194fd33cd0aba25929b1cdcb00dbfac1a21d9a02c55b7c801d9e7",
+      "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
+      "generation": 1
+    },
+    "50ef87aff34516f66a5e5e819c506734649d29b5b2834ecaa6f6d2e975672924": {
+      "bytes": 6267804,
+      "lines": 5017,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "650873ecb067e4b171a3328f5d26c3f9c0540c33173a3a69a64d2e3704aeb2b6",
+      "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
+      "generation": 1
+    },
+    "5151d8aab71e249d249a85ae52235239ab3d9913f259655adeb8b84abdc9a53c": {
+      "bytes": 4231671,
+      "lines": 2843,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "467b7220fefa56d9c05019d150e1679816a8cb9ae6207def946c655048ef756b",
+      "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
+      "generation": 1
+    },
+    "571e3d46224f25fcf8a35e05399c578472464b10cc1de8fe0f155fd12f808a73": {
+      "bytes": 4770547,
+      "lines": 3222,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "0f7b26a408a2b4113f2098c6b26e1d3f731d24f6360a4d7a8dcb924741dca017",
+      "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
+      "generation": 1
+    },
+    "5c3276aab15f2148cab9a6e82f016760939f749c872c7244e180267552230653": {
+      "bytes": 5609901,
+      "lines": 4144,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "92f32c925e927c29416b4e4bd89dc81f24405e4192f8c05962356b17f0d47d0e",
+      "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
+      "generation": 1
+    },
+    "8659bb5138e417538cdf96b7a49eabbcfe5b1ffd4841199b3936b5157347b110": {
+      "bytes": 3911011,
+      "lines": 2534,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "7e83df48ae854323cf12a4e0b9c6239c77d2804105e3c883dbb77984849b6709",
+      "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
+      "generation": 1
+    },
+    "926489773f7d2036db919a7664f2153e84233159d05e5d8ed99ef6812c383ca0": {
+      "bytes": 7705538,
+      "lines": 7051,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "a3d1c3bd580bd3e05ffe29cbfa399312ee37087d75f3146ddf84a54487ed3c41",
+      "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
+      "generation": 1
+    },
+    "9d85d7e8b44b487c2037a5f76afab9a1db76c2c1174ce7fd7e47e315bab24280": {
+      "bytes": 6017848,
+      "lines": 4684,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "a24d9b91e967959684dd9ef6a42e38c055240fb0ef99c046877ca12fd3be713b",
+      "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
+      "generation": 1
+    },
+    "ad19ceb66fcb07685b8fbd8128ec630fb1a0ef70e41c4665a5cef4ce29df0e03": {
+      "bytes": 4660164,
+      "lines": 3076,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "444908455f13e5c1c898fb3da2278b4f589e2c6835e5ab0c66a369e84f36227e",
+      "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
+      "generation": 1
+    },
+    "afb7de30bcf0375dda4ba9e819f9cbd9d365152334a9d87b05a20326f90feda9": {
+      "bytes": 7212427,
+      "lines": 6265,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "e11d064f1d749fd8f6b3b254ea52dcf9503b39cdac1d8a58e49754b3a69d3bb8",
+      "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
+      "generation": 1
+    },
+    "b257893b0a698118472e6e3fca8910470ba1143240947e4f3e366841067da125": {
+      "bytes": 4985243,
+      "lines": 3468,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "1cd749b0d7fda4f8745e35cf684b2c106fe73e1379a4a905721c09238b9bf2ff",
+      "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
+      "generation": 1
+    },
+    "d00f763ed305ab3e6da797c3c520c40e4a181a8c64bfa1392cc4f81c7a5cf9b9": {
+      "bytes": 5309436,
+      "lines": 3834,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "1256fc6748e73286b58392aa6eecf83846bb2591b61c4d4f57c8d8eb75d32baa",
+      "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
+      "generation": 1
+    },
+    "dabd6c4c532aa056e85235c2e2261c4fa6ccbfcf478912a2e6a3ef927007dead": {
+      "bytes": 3429914,
+      "lines": 2083,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "b17f80db8016e4be8b7d7d33ee9af3fdb45ecaaf8f7740a89a60d4d6004971c7",
+      "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
+      "generation": 1
+    },
+    "e56db1a2321014674c9cc3be904722a63710fc15ee2346edb7ae430bcb1a6324": {
+      "bytes": 6510564,
+      "lines": 5346,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "34e86a389b331b8c1e361bdd2946aef09d0c9dd9628ad397e977607ee7bb2ea0",
+      "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
+      "generation": 1
+    },
+    "0bcb468ca22c9e85f7f67cb357a5b3d011d3d96e072d4eefafc5aa71001363df": {
+      "url": null,
+      "bytes": 8698774,
+      "lines": 8142,
+      "gzip_bytes": null,
+      "cutId": "59813013eda19481a92c011049558aa659e28fcc681ca58625e1ce67f1e1e629",
+      "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
+      "generation": 1
+    },
+    "d6da62ed8543ba4cd27b81b73b64130b81a95fef6680d2220a35f4f2f439d990": {
+      "url": null,
+      "bytes": 8840113,
+      "lines": 8342,
+      "gzip_bytes": null,
+      "cutId": "76e1b0aed7ee2d5b71d1b27934a29882ec0bf71fe1d94c15dbf35af505e6c57b",
+      "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
+      "generation": 1
+    },
+    "9eeb102b0de784d1b7994d7f803367fb1cc2e5efcbcc315b5d18e8c8179a8c81": {
+      "url": null,
+      "bytes": 8978815,
+      "lines": 8463,
+      "gzip_bytes": null,
+      "cutId": "cea5bfb3e18f0b3332198477358e4ce1c14e6ef6b02bcd420f148e04dcc79d94",
+      "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
+      "generation": 1
+    },
+    "0aff64a66e184b59c8c23a4aa96e0f6450e8ff0d5b63c1fb4b5da880f8dab6b0": {
+      "url": null,
+      "bytes": 9707620,
+      "lines": 9032,
+      "gzip_bytes": null,
+      "cutId": "200cf4a9c2fb302f0eae65d327889732f86cf84c38ae923bc66d782df753e977",
+      "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-main13-review"
+}

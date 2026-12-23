@@ -12,32 +12,32 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-23T09:35:54.973Z",
-  "duration_seconds": 220553,
+  "ended": "2026-12-23T17:22:18.365Z",
+  "duration_seconds": 248536,
   "stats": {
-    "turns": 71,
-    "api_calls": 4881,
-    "tool_calls": 9006,
-    "tool_errors": 110,
-    "compactions": 17,
+    "turns": 75,
+    "api_calls": 5171,
+    "tool_calls": 9538,
+    "tool_errors": 116,
+    "compactions": 18,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 9248548,
-      "output_tokens": 1822645,
-      "cache_read_input_tokens": 1406332169,
+      "input_tokens": 10190323,
+      "output_tokens": 1951343,
+      "cache_read_input_tokens": 1462037176,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 4421,
-    "Bash": 4333,
+    "exec": 4702,
+    "Bash": 4561,
     "followup_task": 65,
+    "apply_patch": 51,
     "sleep": 46,
     "send_message": 42,
     "spawn_agent": 41,
-    "apply_patch": 32,
-    "request_user_input_async": 13,
-    "send_message_to_user_async": 7,
+    "request_user_input_async": 14,
+    "send_message_to_user_async": 10,
     "list_agents": 6
   },
   "files_touched": [
@@ -47,6 +47,8 @@
     "engine/local/README.md",
     "engine/local/src/lib.rs",
     "llm-dlc/factory-events.md",
+    "~/.cache/in-the-loop/sweep-review-2026-12-23/edits/raw_logs_until_itl.py",
+    "~/.cache/in-the-loop/sweep-review-2026-12-23/edits/test_raw_logs_until_itl.py",
     "~/code/in-the-loop-landing-self-repair-review/llm-dlc/specification.md",
     "~/code/in-the-loop-landing-self-repair-review/llm-dlc/tools/commit_writer.py",
     "~/code/in-the-loop-landing-self-repair-review/llm-dlc/tools/sync_commands/writer.py",
@@ -76,8 +78,16 @@
     "~/code/in-the-loop-phase-0-review/llm-dlc/tools/test_retired.py",
     "~/code/in-the-loop-phase-0-review/llm-dlc/tools/test_writer_upcoming.py",
     "~/code/in-the-loop-phase-0-review/llm-dlc/tools/upcoming_work.py",
+    "~/code/in-the-loop-raw-sweep-review/llm-dlc/README.md",
+    "~/code/in-the-loop-raw-sweep-review/llm-dlc/tools/artifacts.py",
+    "~/code/in-the-loop-raw-sweep-review/llm-dlc/tools/raw_logs_until_itl.py",
+    "~/code/in-the-loop-raw-sweep-review/llm-dlc/tools/test_artifacts.py",
+    "~/code/in-the-loop-raw-sweep-review/llm-dlc/tools/test_raw_logs_until_itl.py",
     "~/code/in-the-loop-rename-review/llm-dlc/tools/test_writer_unblock.py",
-    "~/code/in-the-loop-rename-review/llm-dlc/tools/writer_commit.py"
+    "~/code/in-the-loop-rename-review/llm-dlc/tools/writer_commit.py",
+    "~/code/in-the-loop-zip-disk-review/jobs/job_copies_until_itl.py",
+    "~/code/in-the-loop-zip-disk-review/jobs/storage.md",
+    "~/code/in-the-loop-zip-disk-review/jobs/test_job_copies_until_itl.py"
   ],
   "context_windows": [
     {
@@ -321,24 +331,38 @@
     {
       "index": 17,
       "started": "2026-12-23T09:26:23.495Z",
-      "ended": "2026-12-23T09:35:54.973Z",
-      "turns": 0,
-      "api_calls": 67,
+      "ended": "2026-12-23T15:24:52.486Z",
+      "turns": 2,
+      "api_calls": 187,
       "usage": {
-        "input_tokens": 136480,
-        "output_tokens": 19345,
-        "cache_read_input_tokens": 6701383,
+        "input_tokens": 833377,
+        "output_tokens": 74868,
+        "cache_read_input_tokens": 32252077,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 139826
+      "peak_context_tokens": 285378
+    },
+    {
+      "index": 18,
+      "started": "2026-12-23T15:24:52.494Z",
+      "ended": "2026-12-23T17:22:18.365Z",
+      "turns": 2,
+      "api_calls": 170,
+      "usage": {
+        "input_tokens": 244878,
+        "output_tokens": 73175,
+        "cache_read_input_tokens": 30154313,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 253576
     }
   ],
   "log": {
-    "sha256": "564b9338aaafabcba7f24451ca838d5b0e4ba9312c25c2dd252c6dbb9d0e587f",
-    "bytes": 67070652,
-    "lines": 38651,
+    "sha256": "ba4f01f1c7e0cb1668d9c9078ed7a6a3d54f285147df4204ae76317d796617db",
+    "bytes": 70073023,
+    "lines": 41060,
     "gzip_bytes": null,
-    "cutId": "8dcc7c3217d93afe65a4c96aba54201d7d47e16fec59f25b6ad55964fe190d61",
+    "cutId": "b337247349ff40402cda69d5b1235fb88386eb2a15ab3fb4eb5d866c37594896",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -1639,6 +1663,22 @@
       "summary": "Verify session log corrections and backups without joining the bytes",
       "body": "Selecting a corrected version and verifying backup or recovery bindings only need the verified descriptor. Use the existing verification path that checks every segment, its length and the full digest without retaining the entire log or building a second copy. Actual assembly still requests the bytes.\n\nOn a synthetic 12 MiB log peak traced Python allocations went from 24.33 MiB to under 1 MiB. Both paths rejected a damaged segment. The recovery and publication tests passed along with 1,957 quick tests and 63 replays.",
       "log_sha256": "564b9338aaafabcba7f24451ca838d5b0e4ba9312c25c2dd252c6dbb9d0e587f"
+    },
+    {
+      "change_id": "xwzysluvkkvvnouywxwsylrpmzyoqzux",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Guard job copy trimming and restore only verified Git files",
+      "body": "A linked work root could redirect removal, a new lease or edit could arrive after planning, and interrupted extraction could be mistaken for a successful restore. Recheck the allocation, attempt and leases. Refuse directory links, compare each file again before removal and keep workers from overlapping a restart.\n\nRecord the files outside the plan in a versioned note. Restore only the planned regular files, checking Git bytes before installation and leaving conflicts for retry. Read blob sizes directly in the tree listing to reduce inventory time and memory.\n\nPassed all 25 affected tests, 63 saved replays and the broader historical checks with only known differences. Three synthetic jobs recovered 1,758 files with matching bytes and fingerprints, including a trim interrupted by a lease. The cost register, guide links and retired names passed. No production job data was changed.",
+      "log_sha256": "e85e9a86a5370dc800bf58475e816dd60ae1e7f1cf66e210bce4dd82dd89b46e"
+    },
+    {
+      "change_id": "mswryxkrxumvnytqpoyzmsrwmuvsyqyl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Restore job files without stranded temporary links",
+      "body": "An interrupted restore of a full Git export left a second link to a recovered file in the staging directory. Use an unnamed file in the destination directory on the Linux proof drive. A verified file acquires its only name at installation, and the kernel releases an unfinished file on exit.\n\nForced exits during a write and immediately after linking left zero entries and one complete single-link file respectively. A second full-size interruption left no staging directory. All 25 affected tests and 63 saved replays passed, with clean guide and inventory checks.",
+      "log_sha256": "ba4f01f1c7e0cb1668d9c9078ed7a6a3d54f285147df4204ae76317d796617db"
     }
   ],
   "logs": {
@@ -3016,6 +3056,24 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "69f1162c27f625ed9d3725e580a75d9727442c19c83d38d6abfc5bf5bf36e201",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "e85e9a86a5370dc800bf58475e816dd60ae1e7f1cf66e210bce4dd82dd89b46e": {
+      "url": null,
+      "bytes": 69577361,
+      "lines": 40383,
+      "gzip_bytes": null,
+      "cutId": "9147e52b02131d391514ca693b7ff9475d2cdf8e3236f90e3301d2cafb081bcf",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "ba4f01f1c7e0cb1668d9c9078ed7a6a3d54f285147df4204ae76317d796617db": {
+      "url": null,
+      "bytes": 70073023,
+      "lines": 41060,
+      "gzip_bytes": null,
+      "cutId": "b337247349ff40402cda69d5b1235fb88386eb2a15ab3fb4eb5d866c37594896",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

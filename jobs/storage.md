@@ -48,3 +48,21 @@ volume. Ordinary job steps retain their isolated view.
 From the operator’s login terminal in this repository, run `bash jobs/systemd/handover-proof-storage.sh REV` with the approved service revision. The installer checks the mounted UUID, deploys a pinned root-owned source tree and explicit OS journal configuration, creates `itl-proof-cleanup`, and grants it read access to the binding, inventory and recycle directory. Its disposable exercise writes only to its own data-drive folder and OS state. The ordinary archive reader prepares the report and bounded sample as the existing account. The cleanup service verifies the allocation generations or independently hashes the sampled bytes against the registered archive manifest. Its receipts name both identities. [Installer](systemd/handover-proof-storage.sh) · [Verification and crash exercise](storage_service.py)
 
 The installer runs the disposable exercise, then proves each replacement before changing its schedule. It disables the matching user timer, activates the daily or weekly system timer and prints its next time. If activation fails it restores the user timer. The original service keeps archive custody. Production operations stay report-only. After a future binding or journal replacement, reapply the read ACLs and rerun the service checks.
+
+### Repository copies in finished job folders
+
+Every job unpacks the whole repository, about 3.8 GB in 105,000 files, and its folder stays in `work` until somebody reviews and releases it. On 23 December 2026 these copies were 91% of 739 job folders. Only 8.8 GB in them was not in Git byte for byte. Until itl changes how jobs get their files, use this temporary tool on idle job folders after a queue ends.
+
+```sh
+python3 jobs/job_copies_until_itl.py               # what can go, from the records alone
+python3 jobs/job_copies_until_itl.py trim 3        # the three oldest folders, without the number all of them
+python3 jobs/job_copies_until_itl.py restore JOB   # recover the files trimmed from this job
+```
+
+The estimate samples Git trees. Trimming checks the allocation, the attempt’s review list and the archive receipts, then skips edited files, links, prepared inputs and paths named in tracked records. It checks the local `origin/develop` history and never fetches. Logs and captured originals stay in place. Leave the selected folders idle until the command exits. The tool checks leases every 256 removals, so a batch in progress can finish after a new lease arrives.
+
+Keep `repository-copy.json` beside `work`. It names the source commit and records which regular files to leave alone. After an interruption repeat the same command. Restore checks the Git bytes before installing each missing file. If a different file occupies the path, restore leaves it intact and reports the conflict. Resolve it before retrying. A successful restore protects the folder from later trims. Restore before copying the volume to another drive, since the note identifies the original directory by device and inode.
+
+The Linux proof drive supports unnamed temporary files. Restore writes each blob to one and links it at its final path only after checking the bytes. If the drive lacks that support the command stops and leaves the note available for retry. The note says `restored` only once the drive holds the files. If the machine goes down during a restore, the newest files can be empty and the next restore stops at them. Remove those empty files and repeat it.
+
+The journal still lists a trimmed folder as live. Restore a failed job’s repository before requesting `storage release`, which compares the folder with the sealed record. [Tool and its rules](job_copies_until_itl.py)

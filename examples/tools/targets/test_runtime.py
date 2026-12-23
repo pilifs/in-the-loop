@@ -56,6 +56,83 @@ def fixture_plan(folder, revision="after", task="fixed-security", target="fixtur
         engine="native", gaps="strict", expected="established", outputs={"receipts": f"receipts/{task}"}, folder=str(folder))
 
 
+class Compiled:
+    """`subprocess` for runtime.py, where each different compilation runs once in this process. The recipe gives the
+    same bytes for the same input, and most tests prepare the same few revisions. What fails runs every time, and so
+    does everything while a test watches or replaces the processes."""
+
+    def __init__(self):
+        self.made, self.real = {}, (subprocess.run, subprocess.Popen)
+
+    def __getattr__(self, name):
+        return getattr(subprocess, name)
+
+    def given(self, argument):
+        """What an argument stands for: the content of a file or folder, or its text."""
+        paths = [Path(part) for part in argument.split(os.pathsep)]
+        if not all(p.is_absolute() and p.exists() for p in paths):
+            return argument
+        return tuple(tuple((f.relative_to(p.parent).as_posix() if f != p else f.name, f.read_bytes())
+                           for f in ([p] if p.is_file() else sorted(p.rglob("*"))) if f.is_file()) for p in paths)
+
+    def run(self, argv, **options):
+        tool = Path(argv[0]).name
+        # Environment options and classpaths can change a compilation without changing its command.
+        options_from_env = ("JDK_JAVAC_OPTIONS", "JDK_JAVA_OPTIONS", "_JAVA_OPTIONS", "CLASSPATH")
+        if (tool not in ("javac", "jar") or self.real != (subprocess.run, subprocess.Popen)
+                or "env" in options or "cwd" in options or any(os.environ.get(k) for k in options_from_env)):
+            return subprocess.run(argv, **options)
+        index = argv.index("-d" if tool == "javac" else "--file") + 1
+        out = Path(argv[index])
+        # Test fixtures also exercise inherited JVM properties. Separate those from ordinary builds.
+        key = (argv[0], os.environ.get("JAVA_TOOL_OPTIONS"), *(self.given(a) for i, a in enumerate(argv[1:], 1) if i != index))
+        if key not in self.made:
+            done = subprocess.run(argv, **options)
+            if done.returncode:
+                return done
+            files = {f.relative_to(out): f.read_bytes() for f in ([out] if out.is_file() else out.rglob("*")) if f.is_file()}
+            self.made[key] = done.stdout, done.stderr, files
+            return done
+        stdout, stderr, files = self.made[key]
+        for name, content in files.items():
+            (out / name).parent.mkdir(parents=True, exist_ok=True)
+            (out / name).write_bytes(content)
+        return subprocess.CompletedProcess(argv, 0, stdout, stderr)
+
+
+COMPILED = Compiled()
+
+
+def setUpModule():
+    unittest.enterModuleContext(mock.patch.object(runtime, "subprocess", COMPILED))
+
+
+class CompilationCacheTest(unittest.TestCase):
+    @cost("tool")
+    def test_cached_compilation_preserves_the_current_command_and_respects_options(self):
+        work = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        source = work / "Example.java"
+        source.write_text("class Example {}")
+        cache = Compiled()
+
+        def command(name):
+            folder = work / name
+            folder.mkdir()
+            return ["javac", "-d", str(folder), str(source)]
+
+        options = dict(text=True, capture_output=True, timeout=10)
+        with mock.patch.dict(os.environ, JDK_JAVAC_OPTIONS="", _JAVA_OPTIONS="", CLASSPATH="", JDK_JAVA_OPTIONS=""):
+            first = cache.run(command("first"), **options)
+            self.assertEqual(first.returncode, 0, first.stderr)
+            second = cache.run(command("second"), **options)
+            self.assertEqual(second.args[2], str(work / "second"))
+            self.assertEqual((work / "first/Example.class").read_bytes(), (work / "second/Example.class").read_bytes())
+            os.environ["JDK_JAVAC_OPTIONS"] = "--release 999"
+            control = subprocess.run(command("control"), **options)
+            self.assertNotEqual(control.returncode, 0)
+            self.assertEqual(cache.run(command("invalid"), **options).returncode, control.returncode)
+
+
 class FixtureCopy(unittest.TestCase):
     def setUp(self):
         self.dir = Path(tempfile.mkdtemp(prefix="test-runtime-"))

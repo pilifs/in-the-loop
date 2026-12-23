@@ -264,6 +264,30 @@ The 377 changed checks passed on the line that has the rest of the work format (
 
 Co-Authored-By: Claude Opus 5.6 &lt;noreply@anthropic.com>
 
+### Point to the right place when a request names nobody properly
+
+change `tlntxvwtvzvy` · [log `fbe7c8ac2eb8`](https://terminalvalue.net/raw-traces/d47ff0bb-01df-4e9c-96e3-cf4b6b030420/fbe7c8ac2eb8570b16e479762db7ca3095e68787aae79d11915317ccd7a3c364.jsonl.gz)
+
+An independent review of 880ccf359f14 found that a malformed name in a request, such as a list or an agent whose ID is null, was recorded as the agent around the command, although ITL_HOOKS=off was set. Its fix is the commit before this one. I sent 27 forms of a name to both versions: every malformed one is refused now, complete names still work, and no message repeats what was sent.
+
+One side effect of the fix is corrected here. The position in an error about "by" counted from the start of that field, so it pointed to the wrong place in the request. The guide also says now why the short form for an agent has to stand alone.
+
+The review left an optimization open, to look for the agent only once per command. One lookup takes about 19 microseconds of a write of 2.3 milliseconds, so I left that out.
+
+The 371 changed checks passed. The new test fails without the correction.
+
+Co-Authored-By: Claude Opus 5.6 &lt;noreply@anthropic.com>
+
+### Say that a lookup by input also finds inputs of other journals
+
+change `yszvmlxooolo` · [log `215b2566824e`](https://terminalvalue.net/raw-traces/d47ff0bb-01df-4e9c-96e3-cf4b6b030420/215b2566824e5b6dcdc6ecaf8c04c4e104db439bac89da142205f56700035d13.jsonl.gz)
+
+An event can be based on one of another journal, which may have the same ID as one of this journal. A lookup by input finds both, but only a comment in the code said so. The first version of itl why followed such a result into another story. Its reviewer corrected that there. The help, the Python client and the guide now say it, and that the inputs of each event tell which one it is.
+
+The behaviour stays the same. The 377 changed checks passed, and a throwaway journal with both forms gave both events.
+
+Co-Authored-By: Claude Opus 5.6 &lt;noreply@anthropic.com>
+
 ### Keep two tests independent of the session and the built checker
 
 change `kqrtlyurqzmn` · [log `12f259f58c11`](https://terminalvalue.net/raw-traces/d47ff0bb-01df-4e9c-96e3-cf4b6b030420/12f259f58c111c3248a5d611dda28c726fdba021c421975c845ed4449ee095c5.jsonl.gz)

@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-23T18:03:51.267Z",
-  "duration_seconds": 63690,
+  "ended": "2026-12-23T18:28:09.374Z",
+  "duration_seconds": 65148,
   "stats": {
-    "turns": 35,
-    "api_calls": 1169,
-    "tool_calls": 2020,
+    "turns": 36,
+    "api_calls": 1177,
+    "tool_calls": 2030,
     "tool_errors": 36,
     "compactions": 16,
     "peak_context_tokens": 566617,
     "usage": {
-      "input_tokens": 2412,
-      "output_tokens": 2128740,
-      "cache_read_input_tokens": 387973033,
-      "cache_creation_input_tokens": 8102676
+      "input_tokens": 2430,
+      "output_tokens": 2136122,
+      "cache_read_input_tokens": 390013461,
+      "cache_creation_input_tokens": 8116146
     }
   },
   "tools": {
-    "Bash": 1945,
+    "Bash": 1955,
     "Read": 19,
     "Write": 13,
     "Agent": 11,
@@ -279,24 +279,24 @@
     {
       "index": 16,
       "started": "2026-12-23T17:24:37.771Z",
-      "ended": "2026-12-23T18:03:51.267Z",
-      "turns": 1,
-      "api_calls": 31,
+      "ended": "2026-12-23T18:28:09.374Z",
+      "turns": 2,
+      "api_calls": 39,
       "usage": {
-        "input_tokens": 64,
-        "output_tokens": 36938,
-        "cache_read_input_tokens": 5688675,
-        "cache_creation_input_tokens": 225698
+        "input_tokens": 82,
+        "output_tokens": 44320,
+        "cache_read_input_tokens": 7729103,
+        "cache_creation_input_tokens": 239168
       },
-      "peak_context_tokens": 248185
+      "peak_context_tokens": 262113
     }
   ],
   "log": {
-    "sha256": "5dc6f9fedd39d2c6d63223fb49aa3d30bb5fdec3eec91ad4b8150bb17fbdb74e",
-    "bytes": 18920631,
-    "lines": 13875,
+    "sha256": "c08fe48cd30190404f34d6679d95826e08aa8420a75abcd0a55f29b979fb4a0e",
+    "bytes": 18973051,
+    "lines": 13942,
     "gzip_bytes": null,
-    "cutId": "65c24e7232fa3e305d047eb60a2defbec5d23e9e3306f6a0d47f990a93537046",
+    "cutId": "2759b123c163b8d8fcf1d53f3cd83891206bda441488df274a5e8afbbe4f89d4",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -1013,6 +1013,14 @@
       "summary": "Import every module under factory without any setup",
       "body": "79 of the 103 modules in the area folders could only be imported once something else had put llm-dlc/tools and jobs on Python's search path. The commands did that, a bare interpreter in the checkout didn't, and agent_client then went on without its reader for Antigravity's logs and said nothing. The package now names these folders itself, last on the path, so that none of their names hides another.\n\nThis answers the open point of the review, whose three commits come before this one: commands load moved modules by their full names, the area check sees short files in subfolders, and one more recorded landing is replayed.\n\nVerified: all 118 modules import in an interpreter of their own. A new test imports them all from the checkout's root alone. The changed quick tests pass (158 files), as do 64 replays and the 78 tests around the commands, rehearsal and maintenance.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "5dc6f9fedd39d2c6d63223fb49aa3d30bb5fdec3eec91ad4b8150bb17fbdb74e"
+    },
+    {
+      "change_id": "vxurlvnptvpvsqvxtstqllklnnnukxwz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the line of 18:27 into the moved tool code",
+      "body": "It brings the faster tests, the job runner's fix and the tool that trims copies in job folders. The only conflict was the inventory of tests, which test_costs.py wrote again from the merged sources.\n\nNone of the landed files imports a moved module or names its old path. The quick tests and the replays pass on the merged tree. A complete run of this revision follows before the handoff.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c08fe48cd30190404f34d6679d95826e08aa8420a75abcd0a55f29b979fb4a0e"
     }
   ],
   "logs": {
@@ -1517,6 +1525,15 @@
       "lines": 13875,
       "gzip_bytes": null,
       "cutId": "65c24e7232fa3e305d047eb60a2defbec5d23e9e3306f6a0d47f990a93537046",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "c08fe48cd30190404f34d6679d95826e08aa8420a75abcd0a55f29b979fb4a0e": {
+      "url": null,
+      "bytes": 18973051,
+      "lines": 13942,
+      "gzip_bytes": null,
+      "cutId": "2759b123c163b8d8fcf1d53f3cd83891206bda441488df274a5e8afbbe4f89d4",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     }
