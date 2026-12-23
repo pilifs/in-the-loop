@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-23T09:39:44.897Z",
-  "duration_seconds": 6179,
+  "ended": "2026-12-23T09:57:15.955Z",
+  "duration_seconds": 7230,
   "stats": {
     "turns": 5,
-    "api_calls": 164,
-    "tool_calls": 225,
+    "api_calls": 185,
+    "tool_calls": 248,
     "tool_errors": 6,
     "compactions": 1,
     "peak_context_tokens": 562496,
     "usage": {
-      "input_tokens": 332,
-      "output_tokens": 384986,
-      "cache_read_input_tokens": 52090782,
-      "cache_creation_input_tokens": 940179
+      "input_tokens": 374,
+      "output_tokens": 416252,
+      "cache_read_input_tokens": 61488116,
+      "cache_creation_input_tokens": 997009
     }
   },
   "tools": {
-    "Bash": 221,
+    "Bash": 244,
     "ListAgents": 1,
     "TaskStop": 1,
     "ToolSearch": 1,
@@ -56,24 +56,24 @@
     {
       "index": 1,
       "started": "2026-12-23T08:46:13.041Z",
-      "ended": "2026-12-23T09:39:44.897Z",
+      "ended": "2026-12-23T09:57:15.955Z",
       "turns": 0,
-      "api_calls": 97,
+      "api_calls": 118,
       "usage": {
-        "input_tokens": 196,
-        "output_tokens": 174962,
-        "cache_read_input_tokens": 28687375,
-        "cache_creation_input_tokens": 399234
+        "input_tokens": 238,
+        "output_tokens": 206228,
+        "cache_read_input_tokens": 38084709,
+        "cache_creation_input_tokens": 456064
       },
-      "peak_context_tokens": 420785
+      "peak_context_tokens": 477615
     }
   ],
   "log": {
-    "sha256": "43a80f69dc8b9870507faae1108876afae9e38ca6dad78c2d3e99da976217b2c",
-    "bytes": 2143041,
-    "lines": 1610,
+    "sha256": "27e377b4a9c8f55822e7f330c5d56e70ac0672a502c792069bc0a1265937e5bc",
+    "bytes": 2316565,
+    "lines": 1770,
     "gzip_bytes": null,
-    "cutId": "faa0783d631df2b4398d8ed57350174963d55a6576cd47c8e1555fc2d6f86ec4",
+    "cutId": "831d0b2019da8d8d2a3ae49d39d1227eda3ffb9897f9227289fa128623998b20",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -118,6 +118,14 @@
       "summary": "Stop running tests again for comments and for scripts they only start",
       "body": "When Python starts a script, it first looks whether the script is a zip file. The recorder took that for a test reading the script, so a test that starts a tool ran again after any change to that tool. In 90 past commits this was the largest reason for tests that had nothing to do with the change.\n\nA file that differs only in comments or layout no longer brings back every test that ran its code. One such commit changed a comment in agent_client.py and would have run 934 seconds of tests. The order of assignments and a script's help text are compared on their own since the last commits, and the docstrings of functions now are too: they concern the three places that show one.\n\nVerified with a test that failed before the first fix, and with the quick tests that the change reaches.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "43a80f69dc8b9870507faae1108876afae9e38ca6dad78c2d3e99da976217b2c"
+    },
+    {
+      "change_id": "zvolssvuykvqkrotylwnoxsrxuplomkk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Follow copies of our code by what is used from them",
+      "body": "The job tests copy the whole jobs folder into a repository of their own. The recorder took each copy for a read of every file, so any change in that folder brought all of these tests back. In 200 past commits this was the largest reason for a test to run again.\n\nA copy to the same place in another folder no longer counts by itself. What runs from it, or is read there, counts as the original, by the end of its path. A copy to another place still counts as a use of the whole file, as nothing can say later what it was. A copy's text that only goes into a hash counts for nothing.\n\nA test that asks Git or jj for the history of this repository now always runs, like one that asks for all files.\n\nVerified with new tests that notice each of 7 faults put in on purpose, and with the quick tests that the change reaches.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "27e377b4a9c8f55822e7f330c5d56e70ac0672a502c792069bc0a1265937e5bc"
     }
   ],
   "logs": {
@@ -163,6 +171,15 @@
       "lines": 1610,
       "gzip_bytes": null,
       "cutId": "faa0783d631df2b4398d8ed57350174963d55a6576cd47c8e1555fc2d6f86ec4",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "27e377b4a9c8f55822e7f330c5d56e70ac0672a502c792069bc0a1265937e5bc": {
+      "url": null,
+      "bytes": 2316565,
+      "lines": 1770,
+      "gzip_bytes": null,
+      "cutId": "831d0b2019da8d8d2a3ae49d39d1227eda3ffb9897f9227289fa128623998b20",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

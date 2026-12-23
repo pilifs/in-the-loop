@@ -131,7 +131,7 @@ class Recording(unittest.TestCase):
                         "MODE = 1\ndef switch():\n    global MODE\n    MODE = 2",
              "lone.py": "print('alone')", "given.txt": "x",
              "test_it.py": """
-                import os, subprocess, sys, tempfile, unittest
+                import hashlib, os, shutil, subprocess, sys, tempfile, unittest
                 from pathlib import Path
                 import shop
                 HERE = Path(__file__).parent
@@ -156,12 +156,22 @@ class Recording(unittest.TestCase):
                         with tempfile.TemporaryDirectory() as folder:
                             subprocess.run([sys.executable, HERE / "closes.py"], cwd=folder, check=True)
                             self.assertEqual((Path(folder) / "own.txt").read_text(), "its text")  # and none of our notes
+                    def copy(self, *place):
+                        folder = Path(self.enterContext(tempfile.TemporaryDirectory())).joinpath(*place)
+                        folder.mkdir(exist_ok=True)
+                        for name in ("shop.py", "till.py"): shutil.copy(HERE / name, folder)
+                        return folder
+                    def test_copy(self): self.assertEqual(subprocess.check_output([sys.executable, self.copy("code") / "till.py"], text=True), "6\\n")
+                    def test_copy_elsewhere(self): self.assertEqual(subprocess.check_output([sys.executable, self.copy() / "till.py"], text=True), "6\\n")
+                    def test_copy_hashed(self): self.assertTrue(hashlib.sha256((self.copy("code") / "till.py").read_bytes()).hexdigest())
+                    def test_copy_read(self): self.assertIn("shop", (self.copy("code") / "till.py").read_text())
                     def test_relative(self):
                         with tempfile.TemporaryDirectory() as name:
                             (Path(name) / "b.txt").write_text("")
                             folder = os.open(name, os.O_RDONLY)
                             os.close(os.open("b.txt", os.O_RDONLY, dir_fd=folder))
                             os.close(folder)
+                    def test_asks_for_history(self): subprocess.run(["git", "log"], cwd=HERE, capture_output=True)
                     def late(self):
                         import tables
                         import late
@@ -246,10 +256,11 @@ class Recording(unittest.TestCase):
             file.write_text(before) if before else file.unlink()
             return sorted(case.removeprefix("T.test_") for case, why in got.items() if why)
 
-        self.assertEqual(chosen("shop.py", "2 * price()", "3 * price()"), ["script"])
-        self.assertEqual(chosen("shop.py", "LIMIT = 3", "LIMIT = 4"), ["here", "here_too", "script"])
-        self.assertEqual(chosen("shop.py", "return 0", "return 1"), [])
-        self.assertEqual(chosen("till.py", "return 0", "return 1"), [])  # Python itself reads the script it starts
+        self.assertEqual(chosen("shop.py", "2 * price()", "3 * price()"), ["copy", "copy_elsewhere", "script"])
+        self.assertEqual(chosen("shop.py", "LIMIT = 3", "LIMIT = 4"), ["copy", "copy_elsewhere", "here", "here_too", "script"])
+        self.assertEqual(chosen("shop.py", "return 0", "return 1"), ["copy_elsewhere"])  # its path doesn't say what it is a copy of
+        # Python itself reads the script it starts, which is no use of its text.
+        self.assertEqual(chosen("till.py", "return 0", "return 1"), ["copy_elsewhere", "copy_read"])
         self.assertEqual(chosen("common.sh", "done", "over"), ["shell"])
         self.assertEqual(chosen("data.json", "{}", "[]"), ["reads"])
         self.assertEqual(chosen("../settings.json", "", "{}"), ["lists_the_root", "reads"])
@@ -258,12 +269,12 @@ class Recording(unittest.TestCase):
         self.assertEqual(chosen("stock/b.txt", "", "b"), ["lists"])
         self.assertEqual(chosen("../b.txt", "", "b"), ["lists_the_root"])
         # What runs only for the first case that needs it serves the others too: loading a module, and results that are kept.
-        recorded = ["given", "here", "here_too", "late_1", "late_2", "lists", "lists_the_root", "reads", "relative", "script", "shell"]
+        recorded = ["copy", "copy_elsewhere", "copy_hashed", "copy_read", "given", "here", "here_too", "late_1", "late_2", "lists", "lists_the_root", "reads", "relative", "script", "shell"]
         for file, name in (("tables", "table"), ("late", "once"), ("late", "inner"), ("late", "made"), ("late", "filled")):
             self.assertEqual(chosen(f"{file}.py", f"def {name}(): return", f"def {name}(): return 0 *"), recorded, name)
         self.assertEqual(chosen("late.py", "MODE = 2", "MODE = 3"), ["late_1"])  # nothing was kept here
-        # Three cases have no record, so they always run: one asks Git for all files, one starts a process that ignores our settings,
-        # and one a process that closes our file.
+        # Four cases have no record, so they always run: two ask Git for all files or for the history, one starts a process that
+        # ignores our settings, and one a process that closes our file.
         kept = case_selection.Records(store).read("code/test_it.py")[0]["cases"]
         self.assertEqual(sorted(kept), ["T.test_" + case for case in recorded])
 

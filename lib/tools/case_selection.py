@@ -45,7 +45,8 @@ DAYS = 30  # what nobody wrote for so long goes. A case without a record runs, a
 RUNNER = {"lib/tools/unittest_evidence.py", "lib/tools/test_uses/sitecustomize.py"}  # in every test process
 OURS = re.compile(r"[\w./+-]+\.(?:py|sh)\b")
 MAY_RUN_PYTHON = re.compile(r"python|^(?:ba|da)?sh$|^(?:env|timeout|nice|xargs|bwrap|systemd-run|choom)$|\.(?:py|sh)$")
-ASKS_FOR_ALL = {"ls-files", "grep", "status", "diff", "diff-files", "diff-index", "add", "write-tree"}  # of git and jj
+ASKS_FOR_ALL = {"ls-files", "grep", "status", "diff", "diff-files", "diff-index", "add", "write-tree",  # what git and jj
+                "log", "rev-list", "for-each-ref"}  # say to these depends on any file or on the history
 MAIN = "main"  # the test process itself, among what loads a file
 
 
@@ -177,7 +178,7 @@ class Reader:
                     if fields[2] == "<module>":
                         found[case].add(("loads", file, entry if entry in (MAIN, "-c") else self.ours(entry) or "-c"))
             elif kind in "RL":
-                path = self.inside(fields[0])
+                path = self.inside(fields[0]) if fields[0].startswith(str(self.tree.root)) else self.ours(fields[0])
                 # A file that isn't there counts too, as it can appear. Below a folder that isn't ours, nothing does.
                 if path is not None and (kind == "L" or path in self.tree.files or path.rpartition("/")[0] in self.tree.folders):
                     found[case].add(("reads", path + "/" if kind == "L" else path))

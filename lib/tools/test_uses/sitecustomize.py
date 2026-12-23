@@ -11,7 +11,7 @@ a busy disk. If it is killed, its run has no record anyway:
     P  case  arguments           this process, and the case it was started in
     C  case                      what follows belongs to this case. Empty: to every case of the test file
     F  file  line  function      a function ran
-    R  file                      a file of this repository was read
+    R  file                      a file of this repository was read, or a Python file elsewhere: it can be a copy
     L  folder                    a folder of it was listed
     S  seen  folder  arguments   a program was started. seen: 1 if it also writes such a file, should it be Python
     X  reason                    something went unseen
@@ -31,6 +31,7 @@ CUT = 4000  # characters of a program's arguments
 NOT_OURS = tuple({f"{prefix}/{lib}/python3" for prefix in (sys.base_prefix, sys.prefix, "/usr", "/usr/local")
                   for lib in ("lib", "lib64")} | {"<", __file__})
 FILL = {"add", "append", "extend", "setdefault", "update"}
+HASH = {"sha256", "sha1", "blake2b", "file_digest", "hexdigest", "digest"}
 _file, _pathname, _own, _seen, _watching = None, None, None, set(), False
 _now, _keeping = "", False  # the case the test runner is in, whether something that serves later cases ran in it
 _lines = None  # in the test runner: what it writes when it ends
@@ -175,12 +176,23 @@ def _ran(code, _):
     return sys.monitoring.DISABLE  # until the next case
 
 
-def _reads_code():
-    """Whether Python itself reads a file, to run it, to import it or to show a line of it in an error."""
+def _of_no_use(path):
+    """Whether what is read serves nobody by itself: Python reads a file to run it, to import it or to show a line of it
+    in an error, or our code copies a Python file to the same place in another folder. What runs there, or is read there,
+    is known to be a copy by its path. A copy's text that only goes into a hash says nothing either."""
     try:
         frame = sys._getframe(2)  # whoever caused the event
     except ValueError:  # nobody: Python opens the script it was started with
         return True
+    if path and path.endswith(".py"):
+        ours = path[len(ROOT):] if path.startswith(ROOT + "/") else None
+        caller = frame
+        while caller and caller.f_code.co_filename.startswith(NOT_OURS):
+            if ours and caller.f_code.co_name == "copyfile" and str(caller.f_locals.get("dst")).endswith(ours):
+                return True
+            caller = caller.f_back
+        if not ours and caller and HASH.intersection(caller.f_code.co_names):
+            return True
     name = frame.f_code.co_filename
     if name.startswith(("<frozen importlib", "<frozen zipimport")):  # it also looks whether a script is a zip file
         return True
@@ -191,12 +203,12 @@ def _reads_code():
     return not (frame and frame.f_code.co_filename.endswith("/inspect.py"))
 
 
-def _path(given, *, relative_to_cwd=False):
+def _path(given, *, relative_to_cwd=False, copies=False):
     given = os.fsdecode(given)
     if not relative_to_cwd and not os.path.isabs(given) and not os.path.lexists(given):
         return None  # low-level operations may be relative to an unknown directory descriptor
     path = os.path.abspath(given)
-    return path if path == ROOT or path.startswith(ROOT + "/") else None
+    return path if path == ROOT or path.startswith(ROOT + "/") or copies and path.endswith(".py") and not path.startswith(NOT_OURS) else None
 
 
 def _started(arguments, folder, env):
@@ -217,10 +229,10 @@ def _event(event, args):
             path, mode, flags = args
             # An update such as r+ can read the previous contents before writing.
             if isinstance(path, (str, bytes)) and not (isinstance(flags, int) and flags & (os.O_WRONLY | os.O_TRUNC)):
-                if (path := _path(path, relative_to_cwd=mode is not None)) and not _reads_code():
+                if (path := _path(path, relative_to_cwd=mode is not None, copies=True)) and not _of_no_use(path):
                     _write("R", path)
         elif event in ("os.listdir", "os.scandir"):
-            if not isinstance(args[0], int) and (path := _path(args[0] or ".")) and not _reads_code():
+            if not isinstance(args[0], int) and (path := _path(args[0] or ".")) and not _of_no_use(None):
                 _write("L", path)
         elif event == "subprocess.Popen":
             _started(args[1], args[2], args[3])
