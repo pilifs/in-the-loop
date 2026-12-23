@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-23T15:29:56.378Z",
-  "duration_seconds": 27190,
+  "ended": "2026-12-23T16:39:26.743Z",
+  "duration_seconds": 31360,
   "stats": {
-    "turns": 8,
-    "api_calls": 505,
-    "tool_calls": 655,
-    "tool_errors": 10,
-    "compactions": 3,
+    "turns": 10,
+    "api_calls": 540,
+    "tool_calls": 707,
+    "tool_errors": 11,
+    "compactions": 4,
     "peak_context_tokens": 566351,
     "usage": {
-      "input_tokens": 1022,
-      "output_tokens": 945542,
-      "cache_read_input_tokens": 177167163,
-      "cache_creation_input_tokens": 2161078
+      "input_tokens": 1090,
+      "output_tokens": 1007348,
+      "cache_read_input_tokens": 184141525,
+      "cache_creation_input_tokens": 2395052
     }
   },
   "tools": {
-    "Bash": 646,
+    "Bash": 698,
     "TaskStop": 4,
     "ToolSearch": 2,
     "ListAgents": 1,
@@ -85,24 +85,38 @@
     {
       "index": 3,
       "started": "2026-12-23T13:02:00.733Z",
-      "ended": "2026-12-23T15:29:56.378Z",
+      "ended": "2026-12-23T15:31:30.500Z",
       "turns": 2,
-      "api_calls": 158,
+      "api_calls": 160,
       "usage": {
-        "input_tokens": 320,
-        "output_tokens": 230890,
-        "cache_read_input_tokens": 54751469,
-        "cache_creation_input_tokens": 532051
+        "input_tokens": 324,
+        "output_tokens": 235700,
+        "cache_read_input_tokens": 55860756,
+        "cache_creation_input_tokens": 536858
       },
-      "peak_context_tokens": 553602
+      "peak_context_tokens": 558409
+    },
+    {
+      "index": 4,
+      "started": "2026-12-23T15:31:32.600Z",
+      "ended": "2026-12-23T16:39:26.743Z",
+      "turns": 2,
+      "api_calls": 33,
+      "usage": {
+        "input_tokens": 64,
+        "output_tokens": 56996,
+        "cache_read_input_tokens": 5865075,
+        "cache_creation_input_tokens": 229167
+      },
+      "peak_context_tokens": 257404
     }
   ],
   "log": {
-    "sha256": "8b9ca8b3814a6f0e831663f0e6679afcb5f598304deae7d2c0e6b31bde94e942",
-    "bytes": 5223308,
-    "lines": 4597,
+    "sha256": "77c9c2ad86b952dbd3506ea5a8cdd4909340d1a3eebc536f5f2e31ed220239cf",
+    "bytes": 5620241,
+    "lines": 4988,
     "gzip_bytes": null,
-    "cutId": "99701a94f33c0bc61ca28234da66e06624e09d61b760dbcffbd7126f27caa62c",
+    "cutId": "596e7273ccbedf543bd97902069d75fa3ab1e0d7d029ca693ca2aa703e85682e",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -267,6 +281,14 @@
       "summary": "Close two more ways to miss a failure, and survive a lost blob",
       "body": "The review by LAB-R lists four patterns that the choice by use can still miss. Two of them cost nothing to close.\n\nThe recorder stopped watching a place in the code after something else was called there first, such as a stand-in for os.stat. It now keeps watching. That takes no measurable time: all quick tests need 178 seconds of processor time with it and 179 without. And a test that handles every exception no longer checks an import on behalf of others. That concerns six of about 4,070 tests. The two other patterns are in the guide.\n\nIf Git no longer has an old version of a file, the comparison would have stopped. The file now counts as changed as a whole.\n\nVerified with the tests of both files, which notice when any of these rules or the reviewer's is taken out, and with the quick check.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "8b9ca8b3814a6f0e831663f0e6679afcb5f598304deae7d2c0e6b31bde94e942"
+    },
+    {
+      "change_id": "vympsvqmqopuslkvnvooqnryqwxtxvzr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Know a script by its full path and a command by its text",
+      "body": "If the import lines of a module change, one test per script that loads it checks that it still loads. The recorder noted a script as it was called, so 'python3 jobs/pipeline.py' in a test's own repository had no known name, and neither had any 'python3 -c'. All of these counted as one program, and one of them could check for the others. The reviewer's rule closed that gap by running every such test. That was safe, but cost about 380 seconds of tests for a central module.\n\nThe recorder now notes the full path, and a checksum of the text of a command. Tests that start the same script or the same command share a check. Programs that nobody can identify still check for themselves.\n\nVerified with the tests of both files, which notice when a rule is taken out, and with the quick check (50 of 50 files). Records that a crash of the computer left empty were read again without harm: 76 of 76 were rebuilt.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "77c9c2ad86b952dbd3506ea5a8cdd4909340d1a3eebc536f5f2e31ed220239cf"
     }
   ],
   "logs": {
@@ -447,6 +469,15 @@
       "lines": 4597,
       "gzip_bytes": null,
       "cutId": "99701a94f33c0bc61ca28234da66e06624e09d61b760dbcffbd7126f27caa62c",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "77c9c2ad86b952dbd3506ea5a8cdd4909340d1a3eebc536f5f2e31ed220239cf": {
+      "url": null,
+      "bytes": 5620241,
+      "lines": 4988,
+      "gzip_bytes": null,
+      "cutId": "596e7273ccbedf543bd97902069d75fa3ab1e0d7d029ca693ca2aa703e85682e",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

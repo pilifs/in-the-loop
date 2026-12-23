@@ -8,7 +8,7 @@ Each process has a file of its own. It gets a line when something is used for th
 because tests also kill what they start. Only the test runner writes its lines when it ends, as a write can wait long for
 a busy disk. If it is killed, its run has no record anyway:
 
-    P  case  arguments           this process, and the case it was started in
+    P  case  program             this process: the case it was started in, and the script or command that it runs
     C  case                      what follows belongs to this case. Empty: to every case of the test file
     F  file  line  function      a function ran
     R  file                      a file of this repository was read, or a Python file elsewhere: it can be a copy
@@ -24,6 +24,7 @@ loaded, or in a function whose result is kept, and neither happens again for the
 import atexit
 import os
 import sys
+import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
@@ -134,6 +135,17 @@ def _end():
         _put("".join(lines))
 
 
+def _program():
+    """What this process runs: the full path of a script, or a command by its text. A module such as unittest can do anything."""
+    first = sys.argv[0]
+    if first == "-c":
+        return f"-c {zlib.crc32(sys.orig_argv[-len(sys.argv)].encode('utf-8', 'replace')):x}"
+    return "?" if first in ("", "-", "-m") else os.path.abspath(first)
+
+
+PROGRAM = _program() if FOLDER else None  # now, as the test runner changes sys.argv
+
+
 def _open():
     global _file, _pathname, _own, _now, _keeping, _lines, _outer
     _file, _now, _keeping, _lines = None, "", False, None  # also in a fork of the test runner
@@ -152,7 +164,7 @@ def _open():
     _file = os.open(_pathname, os.O_WRONLY | os.O_CREAT | os.O_APPEND | os.O_CLOEXEC, 0o600)
     there = os.fstat(_file)
     _own = there.st_dev, there.st_ino
-    _write("P", _outer or "", arguments[:CUT])
+    _write("P", _outer or "", PROGRAM)
 
 
 def _may_fill(code, names):

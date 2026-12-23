@@ -13,8 +13,8 @@ compared with it. A case runs again when one of these has changed since it passe
 - a file it read, or the names in a folder it listed
 
 If only the import lines of a file changed, prefer the quickest available case that ran a function of it or loaded it
-first. Keep the possible callers if those cases are absent from the run or the command has no script name. A case
-without a complete record always runs.
+first. Keep the possible callers if those cases are absent from the run or nobody knows what program loaded the file.
+A case without a complete record always runs.
 """
 import argparse
 from collections import Counter, defaultdict
@@ -54,6 +54,7 @@ TAKES_ALL = {"clone", "fetch", "ls-remote", "pull", "remote", "bundle"}  # from 
 FIXED = re.compile(r"[0-9a-f]{40}(?:\^\{\w*\}|:.+|\.\.\.?[0-9a-f]{40})?")
 MAIN = "main"  # the test process itself, among what loads a file
 SURE = "sure"  # a case that surely needs a file: it loaded it, or ran a function of it. Those after it find it loaded
+UNKNOWN = "?"  # a program without a name that says what it does: a script that a test wrote, a module (-m), or code from a pipe
 LINK = "120000"  # Git's mode of a symbolic link
 LOOK = "\0"  # a suffix that cannot be part of a Git path, even one ending in '?'
 RECORDING_ENV = {"ITL_TEST_USES", "ITL_TEST_CASE", "PYTHONPATH"}
@@ -186,7 +187,7 @@ def unpacked(path):
 # --- what a test file's processes wrote ------------------------------------------------------------------------------
 
 def rows(folder):
-    """Yield (case, what loads: MAIN or a script's path, kind, fields) of what one test file's processes wrote."""
+    """Yield (case, what loads: MAIN, a script's path or a command, kind, fields) of what one test file's processes wrote."""
     for file in sorted(folder.iterdir()):
         case, entry, lines = "", MAIN, file.read_text(errors="replace").split("\n")
         if file.name.endswith(".incomplete"):  # the process could not write all of it
@@ -194,9 +195,9 @@ def rows(folder):
         for line in lines:
             kind, *fields = line.split("\t")
             if kind == "P" and len(fields) == 2:
-                case, arguments = fields[0], fields[1].split("\x1f")
-                scripts = [a for a in arguments[1:] if a.endswith(".py")]
-                entry = MAIN if any(a.endswith("/unittest_evidence.py") for a in scripts) else scripts[0] if scripts else "-c"
+                case, entry = fields
+                if entry.endswith("/unittest_evidence.py"):
+                    entry = MAIN
             elif kind == "C" and len(fields) == 1:
                 case = fields[0]
             elif len(fields) == {"F": 3, "R": 1, "L": 1, "E": 1, "T": 1, "S": 3, "X": 1}.get(kind.upper()):
@@ -232,7 +233,7 @@ class Reader:
                     unit = self.unit(file, int(fields[1]), fields[2])
                     found[case].add(("ran", file, unit))
                     if fields[2] == "<module>":
-                        found[case].add(("loads", file, entry if entry in (MAIN, "-c") else self.ours(entry) or "-c"))
+                        found[case].add(("loads", file, entry if entry == MAIN or entry.startswith("-") else self.ours(entry) or UNKNOWN))
             elif kind == SURE:
                 if file := self.ours(fields[0]):
                     found[case].add(("loads", file, MAIN, SURE))
@@ -477,9 +478,8 @@ class Choice:
             if not available:
                 continue
             sure = [pair for pair in available if cases[pair] and not may_handle_import_error(*pair)]
-            # A slow or skipped loader cannot cover this run. Anonymous children (-c, -m)
-            # can be entirely different commands, even when they load the same file.
-            if entry == "-c" or (not sure and any(cases.values())):
+            # A slow or skipped loader cannot cover this run, and one unknown program says nothing about another.
+            if entry == UNKNOWN or (not sure and any(cases.values())):
                 needed = available
             elif any(chosen[t][c] for t, c in (sure or available)):
                 continue

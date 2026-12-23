@@ -121,13 +121,13 @@ class Choosing(unittest.TestCase):
     def test_script_arguments_can_reach_different_branches(self):
         script = "tools/cli.py"
         text = "import sys\nif __name__ == '__main__' and 'slow' in sys.argv: sys.exit(0)"
-        users = dict.fromkeys(("T.test_fast", "T.test_slow"), {("loads", script, "-c"), ("ran", script, code_units.LOAD)})
+        users = dict.fromkeys(("T.test_fast", "T.test_slow"), {("loads", script, case_selection.UNKNOWN), ("ran", script, code_units.LOAD)})
         self.records.add("test_cli.py", Made("/repo", {script: text}), users, set(users))
         tree = Made("/repo", {script: text.replace("exit(0)", "exit(1)")})
         answer = case_selection.Choice(tree, self.units, self.records).of(["test_cli.py"], {})["test_cli.py"]
         self.assertEqual({case for case, why in answer.items() if why}, set(users))
 
-        # Different -c commands share the entry label. One can ignore an import failure that fails another.
+        # Nobody knows what these programs are. One can ignore an import failure that fails another.
         tree = Made("/repo", {script: text.replace("import sys", "import sys, absent")})
         answer = case_selection.Choice(tree, self.units, self.records).of(["test_cli.py"], {})["test_cli.py"]
         self.assertEqual({case for case, why in answer.items() if why}, set(users))
@@ -177,7 +177,7 @@ class Recording(unittest.TestCase):
              "lone.py": "print('alone')", "only.py": "import json\ndef value(): return 1", "given.txt": "x", "../top.py": "# top",
              "linked.json": "[1]", "early.py": "def step(): return 1\nstep()",
              "runner.py": "from sitecustomize import case\ndef step(): return 1\ncase('Made.test_up')\nstep()\ncase('')",
-             "optional.py": "import json\ndef available(): return True",
+             "optional.py": "import json\ndef available(): return True", "part.py": "import json", "starts.py": "import part",
              "setup_runner.py": "from sitecustomize import case\ndef prepare(): return 1\ncase('Made.test_setup')\nprepare()\ncase('')",
              "test_it.py": """
                 import hashlib, os, shutil, subprocess, sys, tempfile, unittest
@@ -304,6 +304,15 @@ class Recording(unittest.TestCase):
                         import only
                         only.value()
                     def test_imports_4(self): subprocess.run([sys.executable, "-c", "import only; only.value()"], cwd=HERE, check=True)
+                    def start(self, *arguments, **options): subprocess.run([sys.executable, *arguments], cwd=HERE, check=True, **options)
+                    def test_starts_1(self): self.start("starts.py")
+                    def test_starts_2(self): self.start(HERE / "starts.py", "argument")
+                    def test_starts_command_1(self): self.start("-c", "import part")
+                    def test_starts_command_2(self): self.start("-Bc", "import part", "argument")
+                    def test_starts_module_1(self): self.start("-m", "starts")
+                    def test_starts_module_2(self): self.start("-m", "starts", "argument")
+                    def test_starts_unknown_1(self): self.start(input=b"import part")
+                    def test_starts_unknown_2(self): self.start("-", input=b"import part")
                     def test_required(self):
                         import optional
                         self.assertTrue(optional.available())
@@ -503,7 +512,8 @@ class Recording(unittest.TestCase):
         questions = ("access", "alias", "entries", "exists", "in_turn", "indirect", "is_dir", "is_file", "path", "resolved", "size", "stat")
         recorded = ["an_early_copy_of_the_environment", *(f"asks_{what}" for what in questions),
                     "copy", "copy_cat", "copy_elsewhere", "copy_hashed", "copy_local", "copy_read", "copy_top", "copy_unused", "given", "here", "here_too", "imports_1", "imports_2", "imports_3", "imports_4",
-                    "late_1", "late_2", "late_3", "late_4", "late_5", "late_6", "linked_file", "linked_folder", "lists", "lists_the_root", "loader", "reads", "relative", "required", "runs_a_runner", "script", "shell", "tolerant", "tolerant_of_all"]
+                    "late_1", "late_2", "late_3", "late_4", "late_5", "late_6", "linked_file", "linked_folder", "lists", "lists_the_root", "loader", "reads", "relative", "required", "runs_a_runner", "script", "shell",
+                    *(f"starts_{what}" for what in ("1", "2", "command_1", "command_2", "module_1", "module_2", "unknown_1", "unknown_2")), "tolerant", "tolerant_of_all"]
         for file, name in (("tables", "table"), ("late", "once"), ("late", "inner"), ("late", "made"),
                            ("late", "filled"), ("late", "more"), ("late", "slot"), ("late", "zero")):
             self.assertEqual(chosen(f"{file}.py", f"def {name}(): return", f"def {name}(): return 0 *"), recorded, name)
@@ -512,6 +522,10 @@ class Recording(unittest.TestCase):
         for quickest, checks in (("imports_2", "imports_1"), ("imports_3", "imports_3"), ("imports_4", "imports_1")):
             self.assertEqual(chosen("only.py", "import json", "import json, os", quickest), [checks, "imports_4"])
         self.assertEqual(chosen("only.py", "", None), ["imports_1", "imports_2", "imports_3", "imports_4"])
+        # The same script or command is checked once, however it was started. Those that nobody can tell apart all check.
+        for quickest, checks in (("starts_2", ["starts_2", "starts_command_1"]), ("starts_command_2", ["starts_1", "starts_command_2"])):
+            self.assertEqual(chosen("part.py", "import json", "import json, os", quickest),
+                             [*checks, "starts_module_1", "starts_module_2", "starts_unknown_1", "starts_unknown_2"])
         for quickest in ("tolerant", "tolerant_of_all"):
             self.assertEqual(chosen("optional.py", "import json", "import json, absent", quickest), ["required"])
         self.assertEqual(chosen("runner.py", "return 1", "return 2"), ["runs_a_runner"])
