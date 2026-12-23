@@ -18,6 +18,24 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
+### VF-NEW-shadow-writer-speed-unmeasured: the speed of the shadow recorder has not been measured yet
+
+- **Status**: open, deferred by the user on 2026-12-23, because the machine won't be quiet for now. For whoever continues the [shadow inbox lab](../engine/tools/inbox_lab/README.md).
+- **Raised**: 2026-12-23 on `claude-vm` by the queue's watcher (session `6c5c7798…`), at the user's request.
+- **Found**:
+  - The lab landed as `f1fca15f3848`, behind the build option `inbox-lab`, which is off by default. Its tests pass, but there are no release timings yet: time per hook, bulk writes, the SQLite view and compression.
+  - Its measurement job `20261223-210626-measure-the-opt-in-itl-shadow-writer-and-73ea08ffc781` was queued at `a58be4d57cce`, before the two later fixes. It never ran. It is taken out of the queue, because a queued job can't be put on hold and the next runner would have started it beside other work.
+- **Needs**: a quiet machine for about 4 minutes, with no brief, job or test run beside it (8 CPUs, 4 GB). Then queue the job again at the revision to measure, commit it and start the runner:
+
+  ```sh
+  JOB=20261223-210626-measure-the-opt-in-itl-shadow-writer-and-73ea08ffc781
+  git show f1fca15f3848:verification/jobs/2026/12/23/$JOB.json > ~/.cache/in-the-loop/$JOB.json
+  python3 jobs/pipeline.py submit --from-file ~/.cache/in-the-loop/$JOB.json --revision REV
+  ```
+
+- **Until then**: strict writes keep the lane locked while they sync. The author left it that way until these timings exist.
+- **Closes when**: the job has passed on code that includes `f1fca15f3848`, and its timings are written down in the lab's guide.
+
 ### VF-148: two restored job folders keep their repository copy for good
 
 - **Status**: open, not urgent. It costs 6.4 GB of the proof drive.
