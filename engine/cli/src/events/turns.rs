@@ -31,6 +31,9 @@ struct Turn {
     basis: &'static str,
     selection: Option<Id>,
     source: &'static str,
+    /// Of a subagent whose client gives it turns of its own.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    subagent: bool,
     #[serde(skip)]
     attempt: Option<String>,
     #[serde(skip)]
@@ -81,18 +84,15 @@ impl Turn {
     fn item(&mut self, row: &Export, opening: bool) {
         let e = &row.event;
         let name = e.data.get("tool");
-        let name = if matches!(self.source, claude::IMPORT | hooks::CLAUDE) {
-            let Some(name) = claude::tool(name) else { return };
-            name
-        } else if matches!(self.source, AGY | agy::IMPORT) {
-            let Some(raw) = name.and_then(Value::as_str) else { return };
-            let Some(name) = agy::category(raw)
-                else { return };
-            name
-        } else {
-            let Some(name) = codex::tool(name) else { return };
-            name
+        let agy = || name.and_then(Value::as_str).and_then(agy::category);
+        let name = match self.source {
+            claude::IMPORT => claude::tool(name),
+            AGY | agy::IMPORT => agy(),
+            CODEX | codex::IMPORT => codex::tool(name),
+            // The hook readers share one set of words.
+            _ => claude::tool(name).or_else(agy),
         };
+        let Some(name) = name else { return };
         let mut call = Call { name, start: None, finish: None, finish_offset: None, status: None, exit: None };
         if opening {
             self.open.insert(row.id, self.calls.len());
@@ -125,7 +125,8 @@ pub struct Turns {
     turns: HashMap<Id, Vec<Turn>>,
     unavailable: HashMap<Id, Id>,
     owners: HashMap<Id, (Id, usize, Stage)>,
-    hooked: HashMap<(Id, String), usize>,
+    hooked: HashMap<(Id, String, String), usize>,
+    hook_calls: HashMap<(Id, Id), usize>,
 }
 
 #[derive(Serialize)]
@@ -158,7 +159,8 @@ impl Turns {
         if event.version != 1 { return; }
         let source = match event.source.as_str() {
             codex::IMPORT => codex::IMPORT, agy::IMPORT => agy::IMPORT, claude::IMPORT => claude::IMPORT,
-            CODEX => CODEX, AGY => AGY, hooks::CLAUDE => return self.hook(store, selected, row), _ => return,
+            CODEX => CODEX, AGY => AGY,
+            _ => return if let Some(client) = row.hook(store) { self.hook(store, selected, row, client) },
         };
         let Some(&parent) = event.inputs.first() else { return };
         let kind = event.kind.as_str();
@@ -282,30 +284,45 @@ impl Turns {
 
     // A hook event names its launch first and its turn by a private handle. Group by that handle, so
     // the calls of parallel agents and a late result stay with the turn they belong to.
-    fn hook(&mut self, store: &Store, selected: impl FnOnce(&Invocation) -> bool, row: &Export) {
+    fn hook(&mut self, store: &Store, selected: impl FnOnce(&Invocation) -> bool, row: &Export, client: &hooks::Client) {
         let event = &row.event;
+        // Only in Claude Code do subagents work within the turn that started them.
+        let subagent = client.name != "claude" && event.data.contains_key("agent");
         let outcome = match event.kind.as_str() {
-            "PromptSubmitted" | "ToolStarted" | "ToolFinished" => None,
+            "PromptSubmitted" | "TurnStarted" | "ToolStarted" | "ToolFinished" => None,
             "TurnStopped" => Some("completed"),
+            "SubagentStopped" if subagent => Some("completed"),
             "TurnFailed" => Some("failed"),
             "TurnInterrupted" => Some("cancelled"),
             _ => return,
         };
         let Some(&launch) = event.inputs.first() else { return };
-        // Any program can append an event under this source. Only our hook files it under the session.
-        let view = store.view();
-        let Some(step) = view.invocation(launch) else { return };
-        if !selected(step) || !matches!(view.record(row.id).map(|r| &r.fact),
-            Some(itl_standard::Fact::Extension { cause, .. }) if *cause == step.session)
-        { return; }
+        if !store.view().invocation(launch).is_some_and(selected) { return; }
         let turns = self.turns.entry(launch).or_default();
-        let handle = event.data.get("turn").and_then(Value::as_str).unwrap_or_default();
-        let index = *self.hooked.entry((launch, handle.to_owned())).or_insert_with(|| {
-            turns.push(Turn { source: hooks::CLAUDE, basis: "hooks", ..Turn::default() });
+        // A late finish belongs to its original call. Looking up its start
+        // first also avoids creating an empty turn for the delivery itself.
+        if event.kind == "ToolFinished" {
+            if let Some(index) = event.inputs.get(1).and_then(|start| self.hook_calls.remove(&(launch, *start))) {
+                turns[index].item(row, false);
+                return;
+            }
+        }
+        // agy names no turn. It says when an agent starts one, and that lasts until the same agent starts another.
+        let handle = |key| event.data.get(key).and_then(Value::as_str).unwrap_or_default().to_owned();
+        let agent = if subagent { handle("agent") } else { String::new() };
+        let key = (launch, agent, handle("turn"));
+        let known = self.hooked.get(&key).copied().filter(|_| event.kind != "TurnStarted");
+        let current = known.unwrap_or_else(|| {
+            turns.push(Turn { source: client.source, basis: "hooks", subagent, ..Turn::default() });
+            self.hooked.insert(key, turns.len() - 1);
             turns.len() - 1
         });
-        if event.kind.starts_with("Tool") { turns[index].item(row, event.kind == "ToolStarted"); }
-        if outcome.is_some() { (turns[index].outcome, turns[index].result) = (outcome, Some(row.id)); }
+        if event.kind.starts_with("Tool") {
+            let opening = event.kind == "ToolStarted";
+            if opening { self.hook_calls.insert((launch, row.id), current); }
+            turns[current].item(row, opening);
+        }
+        if outcome.is_some() { (turns[current].outcome, turns[current].result) = (outcome, Some(row.id)); }
     }
 
     pub fn render(&self, out: &mut impl Write, invocation: Id, all: bool, suffix: &str) -> io::Result<()> {
@@ -317,14 +334,13 @@ impl Turns {
         let earlier = if all || turns.iter().any(|turn| turn.basis != "hooks") { 0 } else { turns.len().saturating_sub(3) };
         if earlier > 0 { writeln!(out, "    {earlier} earlier turns  → itl show {invocation} --tools{suffix}")?; }
         for turn in &turns[earlier..] {
-            let client = match turn.source {
-                AGY | agy::IMPORT => "agy", claude::IMPORT | hooks::CLAUDE => "Claude", _ => "Codex",
-            };
+            let client = ["agy", "Claude"].into_iter().find(|name| turn.source.contains(&name.to_lowercase())).unwrap_or("Codex");
+            let agent = if turn.subagent { " subagent" } else { "" };
             let source = match turn.basis {
                 "client" => "client adapter", "stdout" => "observed stdout", "hooks" => "hooks", _ => "declared import",
             };
             let outcome = turn.outcome.unwrap_or("outcome unknown");
-            write!(out, "    {client} turn ({source})  {outcome}  ·  tool entries {}", turn.calls.len())?;
+            write!(out, "    {client}{agent} turn ({source})  {outcome}  ·  tool entries {}", turn.calls.len())?;
             if turn.skipped_foreign != 0 {
                 write!(out, "  ·  other conversation tool updates skipped {}", turn.skipped_foreign)?;
             }
@@ -339,7 +355,7 @@ impl Turns {
             }
             let limit = if all { turn.calls.len() } else { 3 };
             for call in turn.calls.iter().take(limit) {
-                let state = call.status.unwrap_or(if call.finish.is_none() { "no recorded finish" } else { "finished" });
+                let state = call.status.unwrap_or(if call.finish.is_none() { "no recorded finish" } else { "finished, result not reported" });
                 write!(out, "      {}  {state}", call.name)?;
                 if let Some(code) = call.exit { write!(out, "  exit {code}")?; }
                 if call.start.is_none() { write!(out, "  no recorded start")?; }

@@ -35,6 +35,6 @@ It adds `.itl/README.md` and `.itl/project.toml` if missing. It changes no other
 
 To update, run `git pull` in `~/.cache/itl-source` and repeat the `cargo install` line there.
 
-To remove the program, first run `itl agents off` in each project where `itl agents` says it is on. That takes itl's hook out of your Claude Code settings. Then run `cargo uninstall itl` and delete `~/.cache/itl-source`. Projects can keep their `.itl/` files, because nothing needs them. To take the setup out of a project too, revert the commit that added it. Don't delete all of `.itl/`, which can also hold shared questions, examples and tests.
+To remove the program, first run `itl agents off` in each project where `itl agents` says it is on. That takes itl's hook out of the settings of your agents. Then run `cargo uninstall itl` and delete `~/.cache/itl-source`. Projects can keep their `.itl/` files, because nothing needs them. To take the setup out of a project too, revert the commit that added it. Don't delete all of `.itl/`, which can also hold shared questions, examples and tests.
 
 Your recorded history stays in `~/.local/state/itl`, or in `$XDG_STATE_HOME/itl` if you set that. It covers every project.

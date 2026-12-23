@@ -1,22 +1,26 @@
-//! `itl agents`: the switch that says whether agents working in this repository are recorded, and which
-//! of those running now are.
+//! `itl agents`: the switch that says whether agents working in this repository are recorded, and what
+//! has arrived from them.
+mod approval;
 mod settings;
 
-use crate::{events::hooks::{self, claude::{HOOKS, OLDEST}}, sessions::timestamp, Result};
+use crate::{events::hooks::{self, Client, CLIENTS}, sessions::timestamp, Result};
 use itl_local::agents::{checkout, Switch};
 use serde::Deserialize;
-use settings::{line, Registration, Settings};
-use std::{env, fs, os::unix::fs::MetadataExt, path::{Path, PathBuf}, process::{Command, Stdio}};
+use settings::{line, Settings};
+use std::{
+    collections::BTreeMap, env, fs, os::unix::fs::MetadataExt, path::{Path, PathBuf}, process::{Command, Stdio},
+};
 
 const HELP: &str = "usage: itl agents [on | off]
 
-Record the agents that work in this repository. They start the usual way, for now Claude Code only.
+Record the agents that work in this repository: Claude Code, Codex and agy. They start the usual way.
 
-  itl agents       Show the switch and the last hook event for each running session
-  itl agents on    Add itl's hook to your Claude Code settings and switch it on here
+  itl agents       Show whether it is on, and what arrives from each agent
+  itl agents on    Add itl's hook to the settings of each agent on your PATH and switch it on here
   itl agents off   Switch it off here. After the last repository the hook goes too
 
-To leave out one session, start it with ITL_HOOKS=off claude.
+To leave out one session, start it with ITL_HOOKS=off claude or ITL_HOOKS=off agy. The windows of Codex
+share one process, so there it takes ITL_HOOKS=off codex --no-daemon.
 
 It keeps the times of sessions, turns, subagents and tool calls, and the kind and result of each call.
 It never keeps prompts, answers, commands, file names or output.";
@@ -28,39 +32,70 @@ pub fn on_path(name: &str, except: Option<&Path>) -> Option<PathBuf> {
         .map(|dir| dir.join(name)).find(runs)
 }
 
-/// Whether there is something to offer in a checkout: Claude Code is here, and the switch is off.
+const NONE: &str = "itl can record Claude Code, Codex and agy, and none of them is on your PATH";
+
+/// The agents on the PATH.
+fn found() -> Vec<(&'static Client, PathBuf)> {
+    CLIENTS.iter().filter_map(|client| Some((client, on_path(client.name, None)?))).collect()
+}
+
+/// Whether there is something to offer in a checkout: an agent is here, and the switch is off.
 pub fn offer(root: &Path) -> bool {
-    on_path("claude", None).is_some()
+    !found().is_empty()
         && checkout(root).and_then(|(root, git)| Switch::of(&root, &git)).is_ok_and(|switch| !switch.is_on())
 }
 
-fn events() -> Vec<&'static str> { HOOKS.iter().map(|(hook, _)| *hook).collect() }
+/// What the user should know before the hook goes into a client's settings.
+fn note(client: &Client) -> Option<&'static str> {
+    match client.name {
+        "codex" => Some("Codex runs it only after you have approved it there"),
+        "agy" => Some("The Antigravity apps use this file too, so what they do here is recorded as well"),
+        _ => None,
+    }
+}
+
+fn row(client: &Client, lines: &[&str]) {
+    for (i, line) in lines.iter().enumerate() { println!("  {:<11}  {line}", if i == 0 { client.title } else { "" }); }
+}
 
 pub fn run(args: &[&str]) -> Result<()> {
     if let ["--help" | "-h"] = args { println!("{HELP}"); return Ok(()); }
     let (root, git) = checkout(&env::current_dir()?)?;
     let switch = Switch::of(&root, &git)?;
-    let settings = Settings::user()?;
     match args {
-        [] if switch.is_on() => show(&root, &git, &settings),
+        [] if switch.is_on() => show(&root, &git, &BTreeMap::new()),
+        [] if found().is_empty() => { println!("Off in this repository. {NONE}."); Ok(()) }
         [] => {
             println!("Off in this repository. To record the agents that work here, ask the user first. Then run\n  \
                       itl agents on\n");
-            println!("It adds itl's hook to {}. Claude Code then calls itl in every project,\n\
-                      but itl keeps something only where this is on: here and in this repository's other worktrees,\n\
-                      for this user only.\n", settings.path().display());
+            println!("It adds itl's hook to the user's own settings of each agent on the PATH:");
+            for (client, _) in found() {
+                let path = Settings::of(client)?.path().display().to_string();
+                row(client, &[&*path].into_iter().chain(note(client)).collect::<Vec<_>>());
+            }
+            println!("\nThey then call itl in every project, but itl keeps something only where this is on: here and in\n\
+                      this repository's other worktrees, for this user only.\n");
             println!("{}", HELP.rsplit("\n\n").next().expect("the last part"));
             Ok(())
         }
         ["on"] => {
-            let claude = on_path("claude", None).ok_or("Claude Code is not on your PATH. It is the only agent itl can record so far")?;
-            recent(&claude)?;
-            let added = settings.change(&events(), Some(&line(&installed(&root)?)?))?;
+            let own = installed(&root)?;
+            let (mut added, mut problems) = (Vec::new(), BTreeMap::new());
+            for (client, program) in found() {
+                match enable(client, &program, &own) {
+                    Ok(text) => added.push(text),
+                    Err(error) => { problems.insert(client.name, error.to_string()); }
+                }
+            }
+            if added.is_empty() {
+                let why = problems.into_values().collect::<Vec<_>>().join("\n");
+                return Err(if why.is_empty() { NONE.into() } else { why }.into());
+            }
+            // One that does not work holds up neither the others nor the switch.
             switch.turn_on()?;
-            println!("On in this repository and its other worktrees, for this user.");
-            println!("{} {}.", if added { "Added itl's hook to" } else { "itl's hook is already in" }, settings.path().display());
-            println!("Start Claude Code as usual. A session that is already open joins when it next does something.");
-            println!("Check for recent hook events with itl agents.");
+            for text in added { println!("{text}"); }
+            show(&root, &git, &problems)?;
+            println!("Start them as usual. An open session joins when it next does something, in Codex once you reopen it.");
             Ok(())
         }
         ["off"] => {
@@ -71,27 +106,49 @@ pub fn run(args: &[&str]) -> Result<()> {
             if let Err(error) = waiting { println!("The last events could not be written ({error})."); }
             let others = switch.others()?;
             if !others.is_empty() {
-                println!("The hook stays in {}, because this is still on in", settings.path().display());
+                println!("The hook stays in the agents' settings, because this is still on in");
                 for git in others { println!("  {}", if git.ends_with(".git") { git.parent().unwrap_or(&git) } else { &git }.display()); }
-            } else if settings.change(&events(), None)? {
-                println!("Took itl's hook out of {}.", settings.path().display());
+                return Ok(());
             }
-            Ok(())
+            let mut problems = Vec::new();
+            for client in &CLIENTS {
+                let settings = Settings::of(client)?;
+                match settings.change(None) {
+                    Ok(true) => println!("Took itl's hook out of {}.", settings.path().display()),
+                    Ok(false) => {}
+                    Err(error) => problems.push(error.to_string()),
+                }
+            }
+            if problems.is_empty() { Ok(()) } else { Err(problems.join("\n").into()) }
         }
         _ => Err("expected itl agents [on | off]".into()),
     }
 }
 
-/// An older Claude Code can refuse the user's whole settings file over a hook that it does not know.
-fn recent(claude: &Path) -> Result<()> {
-    let out = Command::new(claude).arg("--version").stdin(Stdio::null()).output()?;
-    if !out.status.success() { return Err("could not check the Claude Code version".into()); }
+/// Put the hook into the settings of one client. Returns what there is to tell.
+fn enable(client: &'static Client, program: &Path, own: &Path) -> Result<String> {
+    recent(client, program)?;
+    let settings = Settings::of(client)?;
+    if !settings.change(Some(&line(client, own)?))? {
+        return Ok(format!("itl's hook is already in {}.", settings.path().display()));
+    }
+    let note = note(client).map(|note| format!(" {note}.")).unwrap_or_default();
+    Ok(format!("Added itl's hook to {}.{note}", settings.path().display()))
+}
+
+/// An older client can refuse the user's whole file over a hook that it does not know.
+fn recent(client: &Client, program: &Path) -> Result<()> {
+    let title = client.title;
+    let out = Command::new(program).arg("--version").stdin(Stdio::null()).output()?;
+    if !out.status.success() { return Err(format!("could not check the {title} version").into()); }
     let text = String::from_utf8_lossy(&out.stdout).trim().to_owned();
-    let number = text.split_whitespace().next().unwrap_or_default();
-    let parts: Vec<u32> = number.split('.').map_while(|part| part.parse().ok()).collect();
-    if parts.len() == 3 && parts.as_slice() >= OLDEST.as_slice() { return Ok(()); }
-    let oldest = OLDEST.map(|part| part.to_string()).join(".");
-    Err(format!("itl needs Claude Code {oldest} or later, and this one says {text:?}. Update it, then run this again").into())
+    // The number stands alone, before the name or after it, and can have an ending such as -alpha.2.
+    let number = |word: &str| -> Option<[u32; 3]> {
+        word.split(['.', '-']).take(3).map_while(|part| part.parse().ok()).collect::<Vec<_>>().try_into().ok()
+    };
+    if text.split_whitespace().find_map(number).is_some_and(|found| found >= client.oldest) { return Ok(()); }
+    let oldest = client.oldest.map(|part| part.to_string()).join(".");
+    Err(format!("itl needs {title} {oldest} or later, and this one says {text:?}. Update it, then run this again").into())
 }
 
 /// The itl to put into the settings: the one on the PATH, so that updates reach the hook by themselves.
@@ -104,6 +161,48 @@ fn installed(root: &Path) -> Result<PathBuf> {
         return Err(format!("your PATH has another itl, {}. Use that one for this", found.display()).into());
     }
     Ok(found)
+}
+
+/// What arrives from each agent. The problems are those of setting one up just now.
+fn show(root: &Path, git: &Path, problems: &BTreeMap<&str, String>) -> Result<()> {
+    println!("On in this repository and its other worktrees, for this user.");
+    if let Some(events) = hooks::unwritten(root)? { println!("  {events}"); }
+    let heard = std::cell::LazyCell::new(|| hooks::heard(root));
+    let found = found();
+    if found.is_empty() { println!("  {NONE}."); }
+    for (client, program) in found {
+        let mut lines = Vec::new();
+        let result = problems.get(client.name).map_or_else(|| hook(client, &program), |problem| Err(problem.as_str().into()));
+        match result {
+            Err(problem) => lines.push(problem.to_string()),
+            Ok(line) if client.name == "codex" => lines.extend(approval::missing(&program, root, &line).map(str::to_owned)),
+            Ok(_) => {}
+        }
+        if client.name == "claude" {
+            lines.extend(sessions(git));
+        } else {
+            lines.push(match heard.as_ref().map(|reports| reports.get(client.name)) {
+                Ok(Some(Some(at))) => format!("last event in this worktree {at}"),
+                Ok(None) => "no event in this worktree so far".into(),
+                Ok(Some(None)) => "last event unavailable".into(),
+                Err(error) => format!("cannot read what has arrived ({error})"),
+            });
+        }
+        row(client, &lines.iter().map(String::as_str).collect::<Vec<_>>());
+    }
+    Ok(())
+}
+
+/// The line that a client runs. If there is none, or not a good one, nothing arrives from it.
+fn hook(client: &'static Client, program: &Path) -> Result<String> {
+    let settings = Settings::of(client)?;
+    let repair = "run itl agents on to repair it";
+    let Some(own) = settings.program()? else {
+        recent(client, program)?;
+        return Err(format!("the hook is missing from {}, {repair}", settings.path().display()).into());
+    };
+    if !fs::metadata(&own).is_ok_and(|m| m.is_file() && m.mode() & 0o111 != 0) { return Err(format!("the hook cannot run {}, {repair}", own.display()).into()); }
+    line(client, &own)
 }
 
 /// One session in Claude Code's own list of what is running.
@@ -120,23 +219,10 @@ fn running() -> Option<Vec<Running>> {
     (empty || !rows.is_empty()).then_some(rows)
 }
 
-fn show(root: &Path, git: &Path, settings: &Settings) -> Result<()> {
-    println!("The itl switch is on for this repository and its other worktrees.");
-    let repair = "Run itl agents on to repair this.";
-    match settings.registration(&events())? {
-        Registration::Disabled =>
-            println!("  {} sets disableAllHooks to true. Check the settings in effect for this session.", settings.path().display()),
-        Registration::Missing => println!("But the hook is missing from {}. {repair}", settings.path().display()),
-        Registration::Installed(program) if !fs::metadata(&program).is_ok_and(|m| m.is_file() && m.mode() & 0o111 != 0) =>
-            println!("  The hook cannot run {}. {repair}", program.display()),
-        Registration::Installed(_) => {}
-    }
-    if let Some(events) = hooks::unwritten(root)? { println!("  {events}"); }
+/// When each running Claude Code conversation last sent a hook event.
+fn sessions(git: &Path) -> Vec<String> {
+    let Some(list) = running() else { return vec!["cannot list its running sessions (claude agents --json)".into()] };
     // A conversation stays with the worktree it started in, and that is the folder Claude Code lists.
-    let Some(list) = running() else {
-        println!("  Claude Code  cannot list its running sessions (claude agents --json)");
-        return Ok(());
-    };
     let mut here: Vec<_> = list.into_iter().filter_map(|row| {
         let (root, shared) = checkout(&row.cwd).ok()?;
         (shared == git).then_some((root, row))
@@ -145,10 +231,9 @@ fn show(root: &Path, git: &Path, settings: &Settings) -> Result<()> {
     here.sort_by(|(a, x), (b, y)| a.cmp(b).then(x.session_id.cmp(&y.session_id)).then(y.started_at.cmp(&x.started_at)));
     here.dedup_by(|(a, x), (b, y)| a == b && x.session_id == y.session_id);
     if here.is_empty() {
-        println!("  Claude Code  no session is running here");
-        return Ok(());
+        return vec!["no session is running here".into()];
     }
-    println!("  Claude Code  {} running", here.len());
+    let mut lines = vec![format!("{} running", here.len())];
     for group in here.chunk_by(|(a, _), (b, _)| a == b) {
         let ids: Vec<_> = group.iter().map(|(_, row)| hooks::session("claude", &row.session_id)).collect();
         let last = hooks::reported(&group[0].0, ids.iter().copied());
@@ -160,8 +245,8 @@ fn show(root: &Path, git: &Path, settings: &Settings) -> Result<()> {
                 Ok(None) => "no hook event yet".into(),
                 _ => "history unavailable".into(),
             };
-            println!("    started {start} in {}  ·  {detail}", row.cwd.display());
+            lines.push(format!("  started {start} in {}  ·  {detail}", row.cwd.display()));
         }
     }
-    Ok(())
+    lines
 }

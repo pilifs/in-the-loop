@@ -350,6 +350,18 @@ struct Export {
     event: Event,
 }
 
+impl Export {
+    /// A general append can have the same source name. A hook belongs to
+    /// the session of the launch it identifies, as recorded by the writer.
+    fn hook(&self, store: &Store) -> Option<&'static hooks::Client> {
+        let client = hooks::client(&self.event.source)?;
+        let view = store.view();
+        let launch = view.invocation(*self.event.inputs.first()?)?;
+        matches!(view.record(self.id)?.fact, Fact::Extension { topic: APPLICATION, cause, .. }
+            if cause == launch.session).then_some(client)
+    }
+}
+
 // Keep at most one decoded pack. All readers check occurrence identity.
 fn visit(store: &Store, attachments: impl Iterator<Item = (u64, Id, Id, [u8; 32])>,
          mut accept: impl FnMut(Export) -> Result<()>) -> Result<()> {
@@ -504,11 +516,12 @@ pub fn uses(store: &Store, selected: Id, workflow: &Workflow) -> Result<Activity
     visit(store, store.attachments(APPLICATION), |row| {
         turns.observe(store, |r| r.id == selected || r.session == selected, &row);
         seen.clear();
+        let hook = row.hook(store).is_some();
         for &input in &row.event.inputs {
             // Count the decision separately. An event naming both the pick
             // and a candidate made two distinct declarations.
             // What a hook reported is shown as the launch's own turns.
-            if inputs.contains(&input) && seen.insert(input) && row.event.source != hooks::CLAUDE {
+            if inputs.contains(&input) && seen.insert(input) && !hook {
                 let refs = counts.entry(input).or_default();
                 refs.count += 1;
                 if refs.examples.len() < 3 {

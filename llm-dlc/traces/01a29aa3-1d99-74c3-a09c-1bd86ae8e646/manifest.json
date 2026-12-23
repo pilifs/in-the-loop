@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-21T22:06:12.973Z",
-  "ended": "2026-12-23T01:19:47.236Z",
-  "duration_seconds": 98014,
+  "ended": "2026-12-23T01:44:31.477Z",
+  "duration_seconds": 99499,
   "stats": {
     "turns": 5,
-    "api_calls": 823,
-    "tool_calls": 1663,
-    "tool_errors": 26,
+    "api_calls": 945,
+    "tool_calls": 1918,
+    "tool_errors": 27,
     "compactions": 2,
-    "peak_context_tokens": 399896,
+    "peak_context_tokens": 534988,
     "usage": {
-      "input_tokens": 1431319,
-      "output_tokens": 269112,
-      "cache_read_input_tokens": 182990510,
+      "input_tokens": 1570728,
+      "output_tokens": 314665,
+      "cache_read_input_tokens": 240313148,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 808,
-    "Bash": 768,
-    "apply_patch": 78,
+    "exec": 930,
+    "Bash": 893,
+    "apply_patch": 86,
     "sleep": 8,
     "send_message_to_user_async": 1
   },
@@ -52,6 +52,18 @@
     "engine/work/src/view.rs",
     "engine/work/tests/ledger.rs",
     "engine/work/tests/rules.rs",
+    "~/.cache/in-the-loop/main4-cli-review/next/stage/engine/cli/README.md",
+    "~/.cache/in-the-loop/main4-cli-review/next/stage/engine/cli/src/agents.rs",
+    "~/.cache/in-the-loop/main4-cli-review/next/stage/engine/cli/src/agents/approval.rs",
+    "~/.cache/in-the-loop/main4-cli-review/next/stage/engine/cli/src/agents/settings.rs",
+    "~/.cache/in-the-loop/main4-cli-review/next/stage/engine/cli/src/events.rs",
+    "~/.cache/in-the-loop/main4-cli-review/next/stage/engine/cli/src/events/hooks.rs",
+    "~/.cache/in-the-loop/main4-cli-review/next/stage/engine/cli/src/events/hooks/agy.rs",
+    "~/.cache/in-the-loop/main4-cli-review/next/stage/engine/cli/src/events/hooks/claude.rs",
+    "~/.cache/in-the-loop/main4-cli-review/next/stage/engine/cli/src/events/hooks/codex.rs",
+    "~/.cache/in-the-loop/main4-cli-review/next/stage/engine/cli/src/events/turns.rs",
+    "~/.cache/in-the-loop/main4-cli-review/next/stage/engine/cli/tests/agents.rs",
+    "~/.cache/in-the-loop/main4-cli-review/next/stage/engine/local/README.md",
     "~/.cache/in-the-loop/main4-cli-review/stage/engine/cli/README.md",
     "~/.cache/in-the-loop/main4-cli-review/stage/engine/cli/src/agents.rs",
     "~/.cache/in-the-loop/main4-cli-review/stage/engine/cli/src/agents/settings.rs",
@@ -148,24 +160,24 @@
     {
       "index": 2,
       "started": "2026-12-22T23:45:40.328Z",
-      "ended": "2026-12-23T01:19:47.236Z",
+      "ended": "2026-12-23T01:44:31.477Z",
       "turns": 2,
-      "api_calls": 268,
+      "api_calls": 390,
       "usage": {
-        "input_tokens": 387292,
-        "output_tokens": 91097,
-        "cache_read_input_tokens": 64431808,
+        "input_tokens": 526701,
+        "output_tokens": 136650,
+        "cache_read_input_tokens": 121754446,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 395803
+      "peak_context_tokens": 534988
     }
   ],
   "log": {
-    "sha256": "25077b2f0fa15c0b5c2f69bceabfac0079462b5133ce3643f18f89e4996ca59a",
-    "bytes": 9277432,
-    "lines": 6792,
+    "sha256": "5c50c10a7441adf21e96f9f474cda3f739d9a9662a19b6e92b0624ee7429892c",
+    "bytes": 10499050,
+    "lines": 7852,
     "gzip_bytes": null,
-    "cutId": "f711802117d97ba5743847324de55cd742d57cac941a0a37e3e47639633af927",
+    "cutId": "84b9a37d0be5a923d5fb3ab8ed693818e18ba83463c3acd8a10be14979340318",
     "generation": 1,
     "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646"
   },
@@ -314,6 +326,14 @@
       "summary": "Report the last agent hook event per running conversation",
       "body": "A session may resume after its last recorded event, or hooks may be disabled while it runs. Show the start and last report for each worktree instead of inferring current coverage. Check the user's disableAllHooks setting and the configured program. Keep missing evidence separate from a session with no events.\n\nTwo regression cases failed before the change. All 368 selected tests passed, including a missing payload next to a healthy session. Test inventory lint and links across 218 guides passed.",
       "log_sha256": "25077b2f0fa15c0b5c2f69bceabfac0079462b5133ce3643f18f89e4996ca59a"
+    },
+    {
+      "change_id": "nlzprsptokzpouxuwlmwrxnwkxlprxqn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep multi-client hook reports separate through upgrades",
+      "body": "Combine the earlier review with 9d8403be9704. Keep Codex and agy queue entries away from Claude-only readers. Separate child calls and turns, pair late finishes without inventing another turn, and retain ordinary application references. Protect disabled user commands and bound the Codex status probe. Avoid buffering disabled projects when the process identifies the checkout.\n\nBoth direct and indirect selections passed all 378 tests. An older CLI read only the Claude entry from a three-client queue, and the new build preserved all three client identities. A status fixture with 25 event payloads took four file reads instead of 28. Test inventory and 218 guides passed.",
+      "log_sha256": "5c50c10a7441adf21e96f9f474cda3f739d9a9662a19b6e92b0624ee7429892c"
     }
   ],
   "logs": {
@@ -476,6 +496,15 @@
       "lines": 6792,
       "gzip_bytes": null,
       "cutId": "f711802117d97ba5743847324de55cd742d57cac941a0a37e3e47639633af927",
+      "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646",
+      "generation": 1
+    },
+    "5c50c10a7441adf21e96f9f474cda3f739d9a9662a19b6e92b0624ee7429892c": {
+      "url": null,
+      "bytes": 10499050,
+      "lines": 7852,
+      "gzip_bytes": null,
+      "cutId": "84b9a37d0be5a923d5fb3ab8ed693818e18ba83463c3acd8a10be14979340318",
       "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646",
       "generation": 1
     }

@@ -287,9 +287,9 @@ fn status(outcome: Option<Outcome>, gap: bool) -> String {
 }
 
 fn summary(store: &Store, details: &Details, row: &Invocation, agent: Option<&Activity>) -> String {
-    // Only an agent has a name worth showing.
+    // Only an agent has a name worth showing. The model knows two of them, a hook its own.
     let client = match store.view().session(row.session).unwrap().client {
-        Client::Other => String::new(),
+        Client::Other => agent.map(|seen| format!("{}  ", seen.client)).unwrap_or_default(),
         agent => format!("{agent:?}  "),
     };
     let label = details.labels.get(&row.id).map(|s| format!("label {s:?}  ")).unwrap_or_default();
