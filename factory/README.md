@@ -15,7 +15,7 @@ Where the starter isn't installed yet, `python3 factory now` does the same from 
 
 ## What every command keeps to
 
-- **An answer has at most 15 lines.** `--full` prints all of them, `--json` all the data. A guide section, a finding and what a watcher waits for are never cut.
+- **A short answer shows up to 15 lines** followed by any continuation notice and suggested command. `--full` prints all lines and `--json` gives the data. Guide sections, findings and answers passed through from older tools are shown in full.
 - **It names the next useful command** where there is one.
 - **The exit code always means the same:**
 
@@ -28,9 +28,25 @@ Where the starter isn't installed yet, `python3 factory now` does the same from 
 | 4 | Only a person may do this |
 
 - **What only a person may do is listed, with the line to type, and never run from here.** The tools behind those lines check for a person themselves.
-- **Each call leaves one line on this machine,** in `~/.local/state/in-the-loop/factory/`: the command, which client asked, how long it took, how it ended and how long the answer was. No argument and no answer is kept.
+- **The call log** in `~/.local/state/in-the-loop/factory/` records the command name, client, duration, exit code and answer length. It omits arguments and answers. Help and unknown commands skip this log.
 
-The older commands keep working. `factory COMMAND --help` says which ones a command answers for. Where a command still asks an older tool, everything that tool prints is kept in `~/.cache/in-the-loop/factory/`, and the answer names the file when something went wrong.
+The older commands keep working. `factory COMMAND --help` says which ones a command answers for.
+When a command runs an older tool, its full output goes to a separate local file under `~/.cache/in-the-loop/factory/`.
+This output can include arguments and answers. The cache keeps the latest 200 logs before each call and protects active logs until they are read.
+The two directories follow `XDG_STATE_HOME` and `XDG_CACHE_HOME` when set.
+
+Keep the receipt from `factory change commit --json`. A prepared revision still awaits admission.
+If the workspace cannot refresh or list the remaining edits, the receipt includes `left: null` and a
+`leftProblem` explanation. Inspect the workspace before continuing. If a command ends without a
+readable receipt, check the writer's history before retrying.
+
+`factory test add FILE ...` accepts repository-relative paths to Python test files and Rust files containing
+tests in `lib` or `engine`. Check the diff after tagging. `factory change check` includes the test register
+for these Rust sources because tests can live directly in a module.
+
+`factory job wait ID ...` waits for admitted receipts for the exact jobs named.
+`factory job wait --batch NAME` waits for the batch to settle. Exit 0 can include blocked, invalid or
+superseded rows and local results still awaiting collection. Check each job's status before using its outputs.
 
 ## Install the starter
 

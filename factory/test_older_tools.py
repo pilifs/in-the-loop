@@ -54,9 +54,12 @@ class OlderTools(unittest.TestCase):
         asked = []
 
         def tool(path, *words, **how):
+            if "--dry-run" in words and path == SYNC:
+                self.assertEqual(how.get("root"), Path("/watcher"))
             asked.append((path, list(words)))
             return areas.Said(code, text, Path("/l"))
         with contextlib.ExitStack() as stack:
+            stack.enter_context(mock.patch.object(areas.load("queue_state"), "watcher_root", return_value=Path("/watcher")))
             for module in (changes, jobs, queue, runs, tests):
                 stack.enter_context(mock.patch.object(module, "tool", tool))
             return run.run(line.split(), out=lambda _: None, err=lambda _: None), asked
@@ -71,10 +74,18 @@ class OlderTools(unittest.TestCase):
     def test_what_is_asked_wrongly_reaches_no_tool(self):
         for line in ("queue hold", "run answer a stop", "job wait", "job wait j --batch b", "test add", "test add jobs/pipeline.py", "change commit"):
             self.assertEqual(self.ask(line), (run.WRONG, []), line)
+        state = areas.load("queue_state")
+        with (mock.patch.object(state, "watcher_root", side_effect=state.Problem("no watcher")),
+              mock.patch.object(changes, "tool") as tool, self.assertRaisesRegex(run.Refused, "no watcher")):
+            changes.preview("abc")
+        tool.assert_not_called()
 
     def test_too_early_is_not_a_failure(self):
-        for line, codes in {"job wait j": {0: 0, 3: 3, 5: 3, 4: 1}, "run wait a": {0: 0, 3: 3, 1: 1}, "queue next": {0: 0, 3: 1}}.items():
+        waits = {0: 0, 3: 3, 5: 3, 4: 1}
+        for line, codes in {"job wait j": waits, "job wait --batch b": waits,
+                            "run wait a": {0: 0, 3: 3, 1: 1}, "queue next": {0: 0, 3: 1}}.items():
             self.assertEqual({code: self.ask(line, code)[0] for code in codes}, codes, line)
+        self.assertIn("blocked or invalid rows", run.TABLE["job wait"].text)
 
     def test_a_long_answer_that_its_caller_needs_is_given_whole(self):
         said = areas.whole(areas.Said(0, '{\n "kind": "ended"\n}\n', Path("/l")))
@@ -91,9 +102,17 @@ class Asking(unittest.TestCase):
             def ran(words, **how):
                 Path(tmp, "asked").write_text(f"{words[1:]} {how['env']['TMPDIR']}")
                 how["stdout"].write("a\n\nb\n")
+                if words[-1] == "long":
+                    how["stdout"].flush()
+                    os.utime(how["stdout"].fileno(), (1, 1))
+                    areas.tool("x/thing.py", "other")
+                    areas.tool("x/thing.py", "another")
                 return mock.Mock(returncode=3)
             with mock.patch.object(areas.subprocess, "run", ran):
+                active = areas.tool("x/thing.py", "long")
+                self.assertEqual((active.text, active.log.read_text()), ("a\n\nb\n", "a\n\nb\n"))
                 said = [areas.tool("x/thing.py", "do", "it") for _ in range(3)][-1]
+                self.assertFalse(active.log.exists())
             self.assertEqual((said.code, said.end(1)), (3, ["  b", f"  all it said: {said.log}"]))
             self.assertEqual(Path(tmp, "asked").read_text(), f"{[str(areas.ROOT / 'x/thing.py'), 'do', 'it']} {tmp}/in-the-loop/agent-tmp/factory")
             self.assertEqual(len(list(Path(tmp).rglob("*.log"))), 2)

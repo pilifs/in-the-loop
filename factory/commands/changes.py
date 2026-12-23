@@ -78,10 +78,17 @@ def changed(since: str | None = None) -> list[str]:
     return asked.stdout.splitlines()
 
 
+def merged() -> list[str]:
+    """What a merge that is not committed yet brings to either side. It changes no file of its own."""
+    sides = subprocess.run(["jj", "log", "-r", "@-", "--no-graph", "-T", 'commit_id ++ "\\n"'],
+                           cwd=ROOT, capture_output=True, text=True, stdin=subprocess.DEVNULL).stdout.split()
+    return sorted({file for side in sides for file in changed(side)}) if len(sides) > 1 else []
+
+
 def checks(files: list[str], since: str | None) -> dict[str, tuple]:
     """What to ask before a commit. The register of the tests takes a while, and only a changed test can break it."""
     from_ = ("--from", since) if since else ()
-    about_tests = [f for f in files if f.rsplit("/", 1)[-1].startswith("test_") or "/tests/" in f]
+    about_tests = any(tests.can_hold_tests(f) or "/tests/" in f for f in files)
     return {"tests": (RUNNER, "run", "--changed", *from_), "guides": (GUIDES, *(from_ or ("--changed",))), "retired names": (RETIRED, "check"),
             **({"test register": (RUNNER, "lint")} if about_tests else {})}
 
@@ -97,7 +104,7 @@ def said_check(name: str, run: Said) -> list[str]:
 @command("change check", replaces=["test_costs.py run --changed", "doc_links.py --changed", "retired.py check", "test_costs.py lint"])
 def check(*, from_: "REV" = None):
     """What would stop a commit: quick tests, links, retired names and the test register."""
-    files = changed(from_)
+    files = changed(from_) or merged()
     if not files:
         raise Refused("nothing has changed")
     asked = checks(files, from_)
@@ -112,14 +119,23 @@ def check(*, from_: "REV" = None):
 def receipt_of(run: Said) -> dict:
     """The writer's receipt, which its tools print last."""
     last = next((row for row in reversed(run.text.splitlines()) if row.startswith("{")), "{}")
-    return json.loads(last)
+    try:
+        return json.loads(last)
+    except json.JSONDecodeError:
+        return {}
 
 
-def said_commit(receipt: dict, summary: str, left: list[str]) -> list[str]:
+def integrity(receipt: dict) -> dict:
+    """Previews and preparations report directly. Admissions carry the check in their evidence."""
+    return receipt.get("integrity") or (receipt.get("evidence") or {}).get("integrity") or {}
+
+
+def said_commit(receipt: dict, summary: str, left: list[str] | None) -> list[str]:
     state = {"prepared": "prepared, waits for its landing"}.get(receipt.get("state"), receipt.get("state"))
-    errors = (receipt.get("integrity") or {}).get("errors")
+    errors = integrity(receipt).get("errors")
+    remaining = "unknown" if left is None else (", ".join(left[:6]) or "nothing") + (f" and {len(left) - 6} more" if len(left) > 6 else "")
     return [f"{(receipt.get('candidate') or receipt.get('commit') or '')[:12]}  {summary}", f"  {state}" + (f", {errors} error(s)" if errors is not None else ""),
-            f"  submission: {receipt.get('submission')}", f"  left uncommitted: {', '.join(left[:6]) or 'nothing'}" + (f" and {len(left) - 6} more" if len(left) > 6 else "")]
+            f"  submission: {receipt.get('submission')}", f"  left uncommitted: {remaining}"]
 
 
 @command("change commit", CHANGE, replaces=["sync.py commit"])
@@ -134,13 +150,26 @@ def commit_change(*, m: "TEXT" = (), only: "PATH" = ()):
     done = tool("llm-dlc/tools/sync.py", "commit", *(["--only", *only] if only else []), *(word for text in m for word in ("-m", text)))
     receipt = receipt_of(done)
     if done.code or not receipt.get("state"):
-        return Answer([f"not committed (exit {done.code})", *done.end()], {"exit": done.code, "log": str(done.log)}, code=NO)
-    left = changed()
-    return Answer(said_commit(receipt, m[0], left), {**receipt, "left": left})
+        why = "not committed" if done.code else "no writer receipt, check the history before retrying"
+        return Answer([f"{why} (exit {done.code})", *done.end()], {**receipt, "exit": done.code, "log": str(done.log)}, code=NO)
+    # The writer already answered. A second look at the workspace cannot undo that result.
+    view = receipt.get("workspaceView") or {}
+    left, warning = None, ""
+    if view.get("state") == "pending":
+        warning = f"workspace refresh pending: {view.get('reason') or 'check its status'}"
+    else:
+        try:
+            left = changed()
+        except (Refused, OSError, UnicodeError) as exc:
+            warning = f"cannot list remaining edits: {exc}"
+    lines = said_commit(receipt, m[0], left)
+    if warning:
+        lines.append(f"  {warning}")
+    return Answer(lines, {**receipt, "left": left, **({"leftProblem": warning} if warning else {})})
 
 
 def said_landing(receipt: dict) -> list[str]:
-    checked = receipt.get("integrity") or {}
+    checked = integrity(receipt)
     incoming, onto = (receipt.get("incoming") or receipt.get("candidate") or "")[:12], (receipt.get("before") or "")[:12]
     return [f"{incoming}  {receipt['state']}" + (f", onto {onto}" if onto else ""),
             f"  {checked.get('commits', '?')} commits, {checked.get('errors', '?')} errors, integrity {checked.get('status', 'not checked')}"]
@@ -150,8 +179,13 @@ def landing(revision: str, *words, **how) -> Answer:
     done = tool("llm-dlc/tools/sync.py", "writer", "land-candidate", revision, *words, **how)
     receipt = receipt_of(done)
     if done.code or not receipt.get("state"):
-        return Answer([f"{revision} does not land as it is (exit {done.code})", *done.end()], {"exit": done.code, "log": str(done.log)}, code=NO)
-    return Answer(said_landing(receipt), receipt)
+        why = f"{revision} does not land as it is" if done.code else "no writer receipt, check the line before retrying"
+        return Answer([f"{why} (exit {done.code})", *done.end()], {**receipt, "exit": done.code, "log": str(done.log)}, code=NO)
+    lines = said_landing(receipt)
+    view = receipt.get("workspaceView") or {}
+    if view.get("state") == "pending":
+        lines.append(f"  workspace refresh pending: {view.get('reason') or 'check its status'}")
+    return Answer(lines, receipt)
 
 
 @command("change preview", replaces=["sync.py writer land-candidate REV --dry-run"])
@@ -159,7 +193,12 @@ def preview(revision):
     """What landing a prepared revision would do. Nothing is landed.
 
     It names conflicts and integrity errors. The checkout that lands is asked, also from a private workspace."""
-    return landing(revision, "--dry-run", root=load("queue_state").watcher_root(ROOT))
+    queue = load("queue_state")
+    try:
+        root = queue.watcher_root(ROOT)
+    except queue.Problem as no:
+        raise Refused(str(no)) from None
+    return landing(revision, "--dry-run", root=root)
 
 
 @command("change land", START, replaces=["sync.py writer land-candidate"])

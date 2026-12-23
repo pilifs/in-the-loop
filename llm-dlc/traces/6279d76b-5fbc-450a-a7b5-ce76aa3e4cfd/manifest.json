@@ -12,31 +12,31 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-23T11:08:40.213Z",
-  "duration_seconds": 38779,
+  "ended": "2026-12-23T11:12:59.846Z",
+  "duration_seconds": 39039,
   "stats": {
     "turns": 16,
-    "api_calls": 770,
-    "tool_calls": 1452,
+    "api_calls": 781,
+    "tool_calls": 1465,
     "tool_errors": 28,
     "compactions": 12,
     "peak_context_tokens": 565625,
     "usage": {
-      "input_tokens": 1576,
-      "output_tokens": 1589314,
-      "cache_read_input_tokens": 260577663,
-      "cache_creation_input_tokens": 6144126
+      "input_tokens": 1598,
+      "output_tokens": 1598402,
+      "cache_read_input_tokens": 264190457,
+      "cache_creation_input_tokens": 6173252
     }
   },
   "tools": {
-    "Bash": 1389,
+    "Bash": 1401,
     "Read": 17,
     "Agent": 11,
     "Write": 11,
     "ToolSearch": 7,
     "TaskStop": 5,
     "AskUserQuestion": 4,
-    "ListAgents": 3,
+    "ListAgents": 4,
     "SendMessage": 3,
     "mcp__easel__chart": 2
   },
@@ -221,24 +221,24 @@
     {
       "index": 12,
       "started": "2026-12-23T10:56:31.709Z",
-      "ended": "2026-12-23T11:08:40.213Z",
+      "ended": "2026-12-23T11:12:59.846Z",
       "turns": 0,
-      "api_calls": 51,
+      "api_calls": 62,
       "usage": {
-        "input_tokens": 102,
-        "output_tokens": 69021,
-        "cache_read_input_tokens": 11660901,
-        "cache_creation_input_tokens": 294396
+        "input_tokens": 124,
+        "output_tokens": 78109,
+        "cache_read_input_tokens": 15273695,
+        "cache_creation_input_tokens": 323522
       },
-      "peak_context_tokens": 315947
+      "peak_context_tokens": 345073
     }
   ],
   "log": {
-    "sha256": "341132d7353770bf644c018d6298a629705577cd5a2329abb31ff0888d02e21a",
-    "bytes": 14269579,
-    "lines": 9859,
+    "sha256": "012683dd935104c7a27f7c0ffab3e52cd971bb4321123bdd22b1d61483eb2fab",
+    "bytes": 14372604,
+    "lines": 9947,
     "gzip_bytes": null,
-    "cutId": "5a96403d77941a87f67ee25b561e97ecaba560d8712f4abd77eac34c0d95e078",
+    "cutId": "0f8f3b1902d2cccab9809258397d8a02ab709bfb07ffb772094089a3feb92256",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -835,6 +835,14 @@
       "summary": "Show where a job failed, and correct a number about factory",
       "body": "Agents fetch the report of a job mostly to see where it failed. factory job show now says that too: each step that did not pass, its exit code, its last three lines and its log. With that it also answers for pipeline.py report ID.\n\nThe change note about the everyday commands said they cover 86 percent of the calls agents make. That counted whole groups of older commands, and some of those have no successor yet. Counted one by one it is 54 percent. The note gets a second version that says so.\n\nVerified on 40 failed jobs from the recorded results: the same failed steps, exit codes, last words and logs as the older report. The quick tests pass, with a new one for this answer.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "341132d7353770bf644c018d6298a629705577cd5a2329abb31ff0888d02e21a"
+    },
+    {
+      "change_id": "xpkxvqrnonlspzltywkpnlzwwswqplqp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Take in the review of the everyday factory commands",
+      "body": "The review found four things, each with a fix and a test. Clearing old logs could remove the log of a command still at work beside it. A commit that the writer had accepted was reported as failed when a later look at the workspace went wrong. Tests in Rust files could not be registered. And the help of job wait promised more about a batch than exit code 0 says.\n\nWhile merging them, factory change check turned out to call a merge unchanged. It now checks what a merge brings to either side, as the test runner already did.\n\nVerified with the four complete test files of factory and with change check on this merge: 163 of 163 quick test files, links, retired names and the test register.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "012683dd935104c7a27f7c0ffab3e52cd971bb4321123bdd22b1d61483eb2fab"
     }
   ],
   "logs": {
@@ -1204,6 +1212,15 @@
       "lines": 9859,
       "gzip_bytes": null,
       "cutId": "5a96403d77941a87f67ee25b561e97ecaba560d8712f4abd77eac34c0d95e078",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "012683dd935104c7a27f7c0ffab3e52cd971bb4321123bdd22b1d61483eb2fab": {
+      "url": null,
+      "bytes": 14372604,
+      "lines": 9947,
+      "gzip_bytes": null,
+      "cutId": "0f8f3b1902d2cccab9809258397d8a02ab709bfb07ffb772094089a3feb92256",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     }

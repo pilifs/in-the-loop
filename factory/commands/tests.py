@@ -1,6 +1,7 @@
 """Tests."""
 import json
 import time
+from pathlib import Path
 
 from ..areas import Said, tool
 from ..run import CHANGE, NO, START, WRONG, Answer, Refused, command
@@ -42,13 +43,22 @@ def run_tests(*, from_: "REV" = None, slow=False):
     return Answer(said(done, time.monotonic() - began), {"exit": done.code, "log": str(done.log), **account(done.text)}, code=NO if done.code else 0)
 
 
+def can_hold_tests(file: str) -> bool:
+    """Rust tests also live in source modules. The test register decides which ones actually have tests."""
+    path = Path(file)
+    return path.match("test_*.py") or (path.suffix == ".rs" and path.as_posix().startswith(("lib/src/", "lib/tests/", "engine/")))
+
+
 @command("test add", CHANGE, replaces=["test_costs.py estimate", "test_costs.py tag"])
 def add(*files: "FILE"):
-    """Enter new, renamed or changed tests in the register, with their cost."""
-    if wrong := [f for f in files if not f.rsplit("/", 1)[-1].startswith("test_")] or not files:
+    """Enter new, renamed or changed tests in the register, with their cost.
+
+    Give repository-relative paths to Python test files or Rust files containing tests in lib or engine."""
+    if wrong := [f for f in files if not can_hold_tests(f)] or not files:
         raise Refused(f"not a test file: {', '.join(wrong)}" if files else "give the test files", WRONG)
     estimated = tool(RUNNER, "estimate")
     tagged = tool(RUNNER, "tag", *files) if not estimated.code else estimated
     if tagged.code:
-        return Answer(["the register was not updated", *tagged.end()], {"exit": tagged.code, "log": str(tagged.log)}, code=NO)
+        why = "the estimate failed" if estimated.code else "the register was updated but tagging failed. Check the files before retrying"
+        return Answer([why, *tagged.end()], {"exit": tagged.code, "log": str(tagged.log)}, code=NO)
     return Answer([f"registered: {', '.join(files)}", *(f"  {row}" for row in tagged.text.splitlines()[:10])], {"files": files}, next="factory change check")

@@ -113,9 +113,10 @@ def submit(manifest, *, dry_run=False):
 
 @command("job wait", replaces=["pipeline.py wait --collected", "pipeline.py wait --batch"])
 def wait(*jobs: "JOB", batch: "NAME" = None, timeout: "SECONDS" = 540):
-    """Wait until jobs, or all rows of one --batch, have a result that has landed.
+    """Wait for admitted receipts by job ID or for the rows of one --batch to settle.
 
-    Exit code 3 when that takes longer than --timeout, or when they are held."""
+    A batch can settle with blocked or invalid rows and results awaiting collection.
+    Check each status before using outputs. Exit code 3 means a timeout or a hold."""
     if bool(jobs) == bool(batch):
         raise Refused("name the jobs, or one --batch", WRONG)
     done = tool("jobs/pipeline.py", "wait", *(["--batch", batch] if batch else ["--collected", *jobs]), "--timeout", str(timeout))
