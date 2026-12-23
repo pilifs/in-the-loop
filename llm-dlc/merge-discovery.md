@@ -30,7 +30,7 @@ The manifest digest, enrollment receipt, stable merge identity, observation rece
 
 Two campaigns used this collector in December 2026. Their code was removed with [families, rounds and the assembly line](retired.md#merged-pr-campaign), and their records stay.
 
-- **Continuous verification of merged pull requests.** The registration, the sealed rounds and the project view are in [`verification/experiments/continuous-merged-pr-verification/`](../verification/experiments/continuous-merged-pr-verification/project-view.md) and `llm-dlc/loops/rounds/in-the-loop-continuous-merged-pr-verific/`. `factory_events.py rounds` [shows the rounds](factory-events.md#follow-a-whole-merge-round).
+- **Continuous verification of merged pull requests.** The registration, the sealed rounds and the project view are in [`verification/experiments/continuous-merged-pr-verification/`](../verification/experiments/continuous-merged-pr-verification/project-view.md) and `llm-dlc/loops/rounds/in-the-loop-continuous-merged-pr-verific/`.
 - **Effort for merged pull requests.** The [protocol](../verification/experiments/merged-pr-effort/protocol.md) and the results are in `verification/experiments/merged-pr-effort/`. Its scripts import the removed effort policy, so run them from a checkout of a commit that still has it.
 
 ## Change an enrollment's mode

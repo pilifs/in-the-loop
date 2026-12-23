@@ -167,8 +167,7 @@ merged-PR campaign and the generation phase as well, before several briefs can r
 - **Replaced by:** briefs take turns in a workspace (`llm-dlc/tools/queue_order.py`). A person or the watcher changes
   the order with `move`, `hold NAME` and `release NAME`. A brief's own domain session proves all its cases. The jobs of
   an early setup are held by its permit (`jobs/setup_permits.py`), where the family gate held them before. The records
-  of finished rounds stay in `llm-dlc/loops/rounds/` and `llm-dlc/loops/forks/`, and
-  `llm-dlc/tools/round_records.py` reads them.
+  of finished rounds stay in `llm-dlc/loops/rounds/` and `llm-dlc/loops/forks/` as plain JSON.
 - **Names:** `families.py`, `tools/rounds.py`, `rounds.py check`, `rounds.py forecast`, `rounds.py show`,
   `round_handoff.py`, `proving.py`, `fork_record.py`, `worker_view.py`, `family_gate.py`, `brief_queue.py families`, `brief_queue.py rounds`, `brief_queue.py delegate`, `await-round`,
   `two-pr-fork`
@@ -177,6 +176,21 @@ merged-PR campaign and the generation phase as well, before several briefs can r
   `llm-dlc/fork-record-template.md`, `llm-dlc/tools/test_round_handoff.py`, `llm-dlc/tools/test_forked_proving.py`,
   `llm-dlc/tools/test_fork_record.py`, `llm-dlc/tools/test_worker_view.py`, `jobs/test_family_gate.py`
 - **Removed in:** change `zqpnmsmwkkkl` (2026-12-22)
+
+### recording-of-rounds
+
+- **Status:** retired
+- **What it was:** readers that copied the records of finished rounds into the ITL journal. They linked a merged pull
+  request to its selection, its admission, its registered plan and the runs behind its review.
+- **Replaced by:** nothing, because no round has started since [families and rounds](#families-and-rounds) went. The
+  records stay as plain JSON. `factory_events.py import-java` still records a case's plan, jobs and review, and
+  `factory_events.py jobs` and `claims` show them.
+- **Names:** `factory_events.py import-round`, `factory_events.py rounds`, `factory_events.py cases`, `import-round`,
+  `import-java --workflow`, `import-java CASE --workflow`, `--history-rev`, `round_events.py`, `round_work.py`,
+  `round_plans.py`, `workflow_events.py`
+- **Files:** `llm-dlc/tools/round_events.py`, `llm-dlc/tools/round_work.py`, `llm-dlc/tools/round_plans.py`,
+  `llm-dlc/tools/workflow_events.py`, `llm-dlc/tools/test_round_events.py`
+- **Removed in:** change `tsolokrkqxmt` (2026-12-23)
 
 ### whole-brief-mode
 

@@ -247,7 +247,7 @@ def roster_events(ident):
     # Keep every native control kind for each enrollment of this repository.
     # A cut selects a source order. Handoffs can arrive after that cut.
     source = "discovery/" + discovery.key(ident)
-    return dict(sources=(source, "discovery-cuts", "discovery-pages", "intake", "merge-intake", "rounds"),
+    return dict(sources=(source, "discovery-cuts", "discovery-pages", "intake"),
                 source_prefixes=source + "/")
 
 
@@ -281,36 +281,18 @@ def status(rows, ident, start, end, at, cut=None):
     doc["history"] = dict(cut=selected["id"], receipts={e["id"]: ref for e, ref in zip(events, order)})
     for row in doc["rows"]:
         row["event"] = identity(source, row["receipt"])
-    handoffs(doc, rows, by_id)
+    handoffs(doc, rows)
     return doc
 
 
-def handoffs(doc, rows, by_id):
+def handoffs(doc, rows):
     """Enrich the roster only after computing coverage. A declared input grants no admission."""
-    import round_events
-    repository = discovery.key(doc["enrollment"]["numericId"])
     targets = {r["event"]: r for r in doc["rows"]}
     for r in targets.values():
-        r.update(briefs=[], selections=[])
-    selected = {}
+        r["briefs"] = []
     for row in rows:
-        if row["version"] != 1:
+        if row["version"] != 1 or (row["source"], row["kind"]) != ("intake", "BriefAdmitted"):
             continue
-        data = row["data"]
-        if (row["source"], row["kind"]) == ("intake", "BriefAdmitted"):
-            for ref in row["inputs"]:
-                if ref in targets:
-                    targets[ref]["briefs"].append(dict(event=row["id"], **fields(data, "name revision")))
-        elif (row["source"], row["kind"]) == ("merge-intake", "MergeSelected"):
-            if data["enrollment"] != doc["enrollmentReceipt"] or data["subscription"] != repository:
-                continue
-            observed = round_events.discovery(row, by_id)
-            if observed["id"] in targets:
-                link = dict(event=row["id"], position=data["position"], members=[])
-                selected[row["id"]] = link
-                targets[observed["id"]]["selections"].append(link)
-        elif row["source"] == "rounds" and row["kind"] in round_events.MEMBERS:
-            ref, = row["inputs"]
-            if ref in selected:
-                selected[ref]["members"].append(dict(event=row["id"], disposition=round_events.disposition(row),
-                                                      **fields(data, "parent round slot")))
+        for ref in row["inputs"]:
+            if ref in targets:
+                targets[ref]["briefs"].append(dict(event=row["id"], **fields(row["data"], "name revision")))

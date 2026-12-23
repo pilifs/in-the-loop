@@ -280,8 +280,8 @@ returns when a job came back, a preparation moved, a submission arrived, or a ph
 is `next`, which the watcher runs. Both can start an early setup that a brief allows.
 
 Until December 2026 the queue worked in families of entries, and a brief could hand cases to separate sessions in rounds
-([retired workflows](retired.md#families-and-rounds)). The records of finished rounds stay under `loops/rounds/`, and
-[`round_records.py`](tools/round_records.py) reads them.
+([retired workflows](retired.md#families-and-rounds)). The records of finished rounds stay under `loops/rounds/` as
+plain JSON.
 
 ## Storage
 

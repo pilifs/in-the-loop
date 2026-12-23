@@ -454,8 +454,6 @@ def describe(rows):
         if (row["source"].startswith("agent-client/") and row["kind"] in ("ToolStarted", "ToolFinished")
                 and not isinstance(visible.get("status"), str)):
             visible.pop("status", None)
-        if row["source"] in ("merge-rounds", "merge-intake", "rounds", "round-results"):
-            visible.update(fields(data, "parent round position slot merge entry sealSha256"))
         if row["kind"] == "ClaimReassessed" and row["source"].startswith("java/"):
             visible.update(fields(payload, "verdict subject formal"))
         if row["source"] == "intake" and row["kind"] == "BriefAdmitted":
@@ -601,9 +599,6 @@ def report_filters(action):
     if action == "briefs":
         import intake_events
         return intake_events.BRIEF_EVENTS
-    if action == "rounds":
-        import round_events
-        return round_events.ROUND_EVENTS
     if action == "releases":
         import writer_events
         return writer_events.RELEASE_EVENTS
@@ -650,26 +645,14 @@ def main():
     discovery = sub.add_parser("import-discovery", help="read a pinned merge discovery export")
     discovery.add_argument("folder", type=Path)
     discovery.add_argument("--digest", required=True, help="expected snapshotDigest")
-    wave = sub.add_parser("import-round", help="read a declared merge round and any memberships and seal")
-    wave.add_argument("parent")
-    wave.add_argument("round")
-    wave.add_argument("--root", type=Path, default=ROOT)
-    wave.add_argument("--runs", action="store_true", help="check the sealed runs against retained assembly records")
-    rounds = sub.add_parser("rounds", help="follow selected merges to their admissions and sealed outcomes")
-    rounds.add_argument("parent", nargs="?")
-    rounds.add_argument("round", nargs="?")
     java = sub.add_parser("import-java")
     java.add_argument("case", type=Path)
     stage = java.add_mutually_exclusive_group()
     stage.add_argument("--plan-only", action="store_true", help="read registrations without setup, jobs or review")
     stage.add_argument("--job", action="append", help="add the named collected execution without a review (repeatable)")
-    java.add_argument("--workflow", action="store_true",
-                      help="link the admitted merge to the plan, including phase decisions on a full review")
-    java.add_argument("--history-rev", help="search this local commit and ancestors for an earlier launch handoff")
     claims = sub.add_parser("claims", help="follow registrations, attempts and reviewed sides by plan")
     claims.add_argument("claim", nargs="?")
-    cases = sub.add_parser("cases", help="show retained assessments with their discovery and launch evidence")
-    for report in (briefs, rounds, turns, legs, releases, submissions, cases, claims, jobs):
+    for report in (briefs, turns, legs, releases, submissions, claims, jobs):
         report.add_argument("--at", metavar="HEAD", help="rebuild through this exact journal revision")
         report.add_argument("--offline", type=Path)
         report.add_argument("--json", action="store_true")
@@ -770,18 +753,6 @@ def main():
             if not reports:
                 parser.error("no recorded attempt for submission")
         return print(json.dumps(reports)) if args.json else writer_events.describe_submissions(reports)
-    if args.action == "rounds":
-        import round_events
-        try:
-            reports = [r for r in round_events.reports(rows, on_gap=report_gap) if (not args.parent or r["parent"] == args.parent)
-                       and (not args.round or r["round"] == args.round)]
-        except (KeyError, TypeError, AttributeError, IndexError, ValueError):
-            parser.error("inconsistent round observations")
-        return print(json.dumps(reports)) if args.json else round_events.describe(reports)
-    if args.action == "cases":
-        import workflow_events
-        reports = workflow_events.cases(rows)
-        return print(json.dumps(reports)) if args.json else workflow_events.describe(reports)
     if args.action == "claims":
         import claim_events
         try:
@@ -805,19 +776,6 @@ def main():
 
 def _record(parser, args, history):
     group = Group(history)
-    if args.action == "import-round":
-        import round_events
-        from merge_provider import Unavailable
-        try:
-            wave = round_events.Wave(args.root.resolve(), args.parent, args.round)
-            declared = wave.observe(group, runs=args.runs)
-        except round_events.SourceUnavailable as exc:
-            parser.error(str(exc))
-        except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, Unavailable):
-            parser.error("cannot verify the merge declaration, discovery inputs, memberships or results"
-                         + (". For --runs include the seal and matching assembly receipts" if args.runs else ""))
-        print(len(group.flush()), "new observations, round", declared)
-        return
     if args.action == "import-discovery":
         import discovery_events
         try:
@@ -872,37 +830,16 @@ def _record(parser, args, history):
         print(len(writer_events.flush_scan(group)), "new observations, writer cut", cut)
         return
     else:
-        tree = None
-        if args.history_rev is not None:
-            import re
-            import subprocess
-            from loop_review.pinned import LocalTree
-            if not args.workflow or args.job or args.plan_only or not re.fullmatch("[0-9a-f]{40}", args.history_rev):
-                parser.error("--history-rev requires a full --workflow review and a full Git commit ID")
-            try:
-                tree = LocalTree(ROOT, args.history_rev)
-            except subprocess.CalledProcessError:
-                parser.error("local history revision unavailable")
         import claim_events
-        from merge_provider import Unavailable
         group = claim_events.JavaGroup(history)
         try:
             case = Java(ROOT, args.case.resolve(), plan_only=args.plan_only)
-            if args.workflow and not (args.job or args.plan_only):
-                import workflow_events
-                workflow_events.observe(group, case, tree=tree)
-            else:
-                case.register(group)
-                if args.workflow:
-                    import workflow_events
-                    workflow_events.intake(group, case)
-                if args.job:
-                    for job in dict.fromkeys(args.job):
-                        case.execution(group, job)
-                elif not args.plan_only:
-                    case.collect(group)
-        except Unavailable:
-            parser.error("cannot verify the recorded merge inputs")
+            case.register(group)
+            if args.job:
+                for job in dict.fromkeys(args.job):
+                    case.execution(group, job)
+            elif not args.plan_only:
+                case.collect(group)
         except (KeyError, TypeError, AttributeError):
             parser.error("unsupported project record. Use --plan-only for a registered Java plan")
         except FileNotFoundError as exc:

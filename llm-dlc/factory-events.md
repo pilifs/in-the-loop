@@ -148,7 +148,7 @@ after registration and again after the local count job. To see the intervening
 appends one by one, run
 `"$itl" events changes --stream --groups 1 --offline "$copy" --after "$registration" --at "$execution"`.
 The last page ends at the execution head. You can use the same
-`--at` option on `briefs`, `legs`, `turns`, `jobs`, `submissions`, `rounds`, `cases` and `releases`.
+`--at` option on `briefs`, `legs`, `turns`, `jobs`, `submissions`, `claims` and `releases`.
 The revision pins when this journal learned the facts. An imported result can
 describe much earlier work.
 
@@ -479,7 +479,7 @@ through both submissions. In JSON, `thread` holds the confirmed Codex thread
 or agy conversation, or the confirmed Claude session. A requested resume
 alone leaves that field empty.
 
-If `turns`, `legs`, `briefs`, `jobs`, `claims`, `rounds` or `submissions` prints
+If `turns`, `legs`, `briefs`, `jobs`, `claims` or `submissions` prints
 **ITL history gap**, the report is partial. Each warning names a skipped
 event by ID, source and kind.
 Use `"$itl" events inspect ID --offline "$copy"` to open the event privately.
@@ -875,7 +875,7 @@ These adapters read existing records and never authorize a handler.
 ## Follow a retained merge through review
 
 Start in this checkout after building the binary above. The following commands add to the private
-demo history. They read the frozen provider responses, round records, setup receipts and review here.
+demo history. They read the registered plan, setup receipts, collected jobs and review of one merged pull request here.
 They work without the original queue, a provider account or the agent's text.
 
 ```sh
@@ -886,17 +886,16 @@ in_demo_worktree() (
   export XDG_STATE_HOME="$lab/run/state"
   "$@"
 )
-in_demo_worktree python3 -I "$factory" --itl "$itl" import-java "$case_dir" --workflow --plan-only
+in_demo_worktree python3 -I "$factory" --itl "$itl" import-java "$case_dir" --plan-only
 registered=$(in_demo_worktree "$itl" impact --head)
 in_demo_worktree python3 -I "$factory" --itl "$itl" claims accent-score-is-zero
 job=20261212-002413-pr-commons-text-770-review-219cf136
-in_demo_worktree python3 -I "$factory" --itl "$itl" import-java "$case_dir" --workflow --job "$job"
+in_demo_worktree python3 -I "$factory" --itl "$itl" import-java "$case_dir" --job "$job"
 collected=$(in_demo_worktree "$itl" impact --head)
 in_demo_worktree python3 -I "$factory" --itl "$itl" claims accent-score-is-zero
-in_demo_worktree python3 -I "$factory" --itl "$itl" import-java "$case_dir" --workflow
-in_demo_worktree python3 -I "$factory" --itl "$itl" import-java "$case_dir" --workflow
+in_demo_worktree python3 -I "$factory" --itl "$itl" import-java "$case_dir"
+in_demo_worktree python3 -I "$factory" --itl "$itl" import-java "$case_dir"
 latest=$(in_demo_worktree "$itl" snapshot "$(mktemp -d)")
-python3 -I "$factory" --itl "$itl" cases --offline "$latest"
 python3 -I "$factory" --itl "$itl" claims accent-score-is-zero --offline "$latest"
 python3 -I "$factory" --itl "$itl" claims accent-score-is-zero --offline "$latest" --at "$registered"
 python3 -I "$factory" --itl "$itl" jobs "$job" --offline "$latest" --at "$collected"
@@ -905,8 +904,8 @@ python3 -I "$factory" --itl "$itl" turns --offline "$latest"
 
 The helper selects the same state directory that the demo used. Changing directories alone can
 open a separate journal. Keep the helper for any further writes in this lab. With a fresh demo,
-the imports add 14, 8, 65 and then zero observations. The new snapshot includes the original agent turn.
-The first view shows the prediction, selected PR and admission before setup. The second shows a collected caller attempt on
+the imports add 10, 9, 44 and then zero observations. The new snapshot includes the original agent turn.
+The first view shows the prediction before setup. The second shows a collected caller attempt on
 each side. The final view also includes the native JVM job and the review. Follow a reviewed side
 with `"$itl" events --from ID --offline "$latest"` to see both jobs. In an older history reimport
 adds the missing links as separate observations. Follow the **caller** ID there.
@@ -921,28 +920,9 @@ import. On exit 5, compare the incoming keys and use the printed
 event. Two incoming rows can disagree even when neither was stored.
 Earlier groups in a long import may already be present.
 
-The first line from `cases` gives an assessment ID. Follow it with
-`"$itl" events --from ID --offline "$latest"`.
-Use `cases --json` for the requested and admitted settings, launch choices and individual sides.
-The domain request for a fresh conversation resolved to a new session. The controller selected
-Codex with high effort. A controller start alone says nothing about the provider receiving a prompt.
-
-Follow the **merge link** ID with `"$itl" events --from ID --offline "$latest"`.
-Its inputs include the original selection and the exact plan registration.
-The last two `--at` commands revisit registration and collection. The job's
-**matching revision** points back to that same link. A job identifies plan
-bytes and can match several revision positions. Use the [round view](#follow-a-whole-merge-round)
-to see all the recorded plans and executions for each member, including jobs
-that returned no claim rows. A plan or execution alone gives no review verdict.
-
-Use `--workflow` for an admitted merge comparison. Combine it with `--plan-only`
-or `--job JOB` to inspect a new delegation without reading its review or launch
-files. Omit `--workflow` if the merge inputs are unavailable. Repeating the import
-with those inputs adds the missing links. A refused member cannot
-establish admission even if its comparison remains on disk. A synchronous source handoff
-links the existing owner's exact review and shows zero new starts. A missing launch input appears
-as a gap. Restoring that input adds a new check without changing the controller's start. A mismatched pin stops the import.
-The assessment groups the evidence in that cut and leaves previously imported facts unchanged.
+The last two `--at` commands revisit registration and collection. A job identifies plan
+bytes and can match several revision positions. A plan or execution alone gives no review verdict.
+Use `--plan-only` or `--job JOB` to inspect a case without reading its review.
 
 To see the prepared inputs shared by the Java jobs, start with the same snapshot.
 The caller names its resolver. Import that job from this checkout and open
@@ -971,9 +951,8 @@ python3 llm-dlc/tools/merge_discovery.py status 26426726 --history "$latest" --i
 ```
 
 The poll found two PRs in that interval. The independent search confirmed both.
-Compare #770's event ID with the discovery ID from `cases`. Follow it using
-`"$itl" events --from ID --offline "$latest"` to see the rereads and the
-selection for review. Omit `--format md` for the roster, the coverage frontier,
+Follow #770's event ID with `"$itl" events --from ID --offline "$latest"`
+to see its rereads. Omit `--format md` for the roster, the coverage frontier,
 unresolved pins, open reads and a map from native receipts to ITL IDs.
 
 For your own trusted discovery commands, set an absolute `ITL_EVENT_CLI` in
@@ -997,74 +976,8 @@ Use `--cut ID` with the printed discovery cut for an earlier status or when the
 same repository has independent enrollments. Use `--as-of` for the source clock
 within that cut. Without it, ages are computed at the time of the query.
 Use `--at HEAD` to bound the ITL history, including decisions made after discovery.
-The list below the table links each merge to its recorded selections and memberships.
-The demo's scripted intake instead shows a declared input to `local-recheck`.
-The brief view follows that declaration back to the merge.
-
-### Follow a whole merge round
-
-Rounds are [retired](retired.md#families-and-rounds). The records of the finished ones stay, and this reads them.
-From the [same demo worktree](#follow-a-retained-merge-through-review), open a round
-that includes work with no review. The only inputs are local copies of the registration,
-discovery export, provider recordings and round records. A synchronous source handoff
-also needs the existing owner's case files or their exact local publication commit.
-
-```sh
-parent=in-the-loop-continuous-merged-pr-verific
-in_demo_worktree python3 -I "$factory" --itl "$itl" import-round "$parent" 1
-in_demo_worktree python3 -I "$factory" --itl "$itl" import-round "$parent" 2
-in_demo_worktree python3 -I "$factory" --itl "$itl" import-round in-the-loop-merge-intake-hardening-2 5
-round_copy=$(in_demo_worktree "$itl" snapshot "$(mktemp -d)")
-python3 -I "$factory" --itl "$itl" rounds "$parent" --offline "$round_copy"
-python3 -I "$factory" --itl "$itl" rounds in-the-loop-merge-intake-hardening-2 5 --offline "$round_copy"
-```
-
-In round 1 the queue refused three entries, took two existing reviews as inputs and
-admitted three cases. Two reported and one was blocked. Round 2 links the three
-existing source reviews with zero new starts. Follow either selection for Jackson
-Core #1807 to see the same discovery. Both decisions remain visible. In the last
-command, the assessment link opens the exact Commons Text review imported earlier.
-Use `"$itl" events --from ID --offline "$round_copy"` to inspect its inputs.
-
-The importer also accepts a declaration alone or a partial set of memberships.
-Run it again as records arrive. A missing seal leaves the outcome unknown. A
-reported outcome alone supplies no Java verdict. The adapter checks the saved
-plan and the seal, and trusts the supplied copy for provenance. It does not
-verify Git ancestry. Use `--root CHECKOUT` to read a different trusted copy.
-Each round must fit [one append](../engine/python/events.md).
-
-If a linked source review has changed, `import-round` checks the comparison,
-routing, admission, plan, handoff and review together at the commit named by
-that membership. It uses local Git objects only. If both copies fail, restore
-the named commit or the matching case files and repeat the import. No part
-of that round is appended on failure. A separate `import-java --workflow`
-always checks the case you supplied. To link its assessment, supply the
-edition the membership selected.
-
-### Check the runs behind a result
-
-The membership line names the original entry. The result can name a generated
-brief that took over the work. The ordinary round import shows the queue's
-account of each run, including how many legs it took. To check this against
-the factory's phase records, use the same worktree and a sealed round.
-
-```sh
-parent=in-the-loop-merge-intake-hardening-2
-in_demo_worktree python3 -I "$factory" --itl "$itl" import-round "$parent" 2
-in_demo_worktree python3 -I "$factory" --itl "$itl" rounds "$parent" 2
-in_demo_worktree python3 -I "$factory" --itl "$itl" import-round "$parent" 2 --runs
-checked=$(in_demo_worktree "$itl" snapshot "$(mktemp -d)")
-python3 -I "$factory" --itl "$itl" rounds "$parent" 2 --offline "$checked"
-```
-
-For Jackson Core #1769, setup took three legs. The check adds links to
-generation, setup and domain starts. Only generation and setup have a
-recorded finish. A policy hold ended the case for that round. No phase
-is restarted. The full results file identifies the work, and each
-checked launch uses the exact generation, run, client, model and effort
-decision. The command leaves out session IDs, prompt text, stop messages
-and fork details. Missing assembly inputs prevent this additional check.
-The ordinary round import still works without them.
+The list below the table names each merge's event and any brief that declared it as an input.
+In the demo that is `local-recheck`. The brief view follows the declaration back to the merge.
 
 ### Record plans as you work
 
@@ -1100,11 +1013,6 @@ With only an invocation, the action appears in `claims` without a client
 attribution. In `turns --json` and `legs --json`, `planActions` lists completed
 checks, stops and revisions with matching executions and judgments. The `jobs` list
 contains only resolutions of submissions linked to the attempt.
-
-For a merge case, the observer then checks the frozen selection and membership.
-If those files are missing, the plan and caller stay recorded. Use
-`import-java CASE --plan-only --workflow` in a complete checkout to restore
-the link in that worktree's journal. The historical import never runs the check command.
 
 Each plan digest groups its own claims, attempts and review editions. A later revision can return
 to the same bytes. The output lists both revision numbers and keeps a single set of claims for
@@ -1225,7 +1133,7 @@ python3 -I "$factory" --itl "$itl" claims q4 --offline "$paired"
 The fix matched. The parent differed from its prediction, so the pair stayed open.
 Follow the **enumerated pair** ID with `"$itl" events --from ID --offline "$paired"`.
 Both finite observations come from the job selected for that pair. Another attempt
-may supply the individual judgments. Use `claims --json` or `cases --json` to see
+may supply the individual judgments. Use `claims --json` to see
 the receipt and change plan paths, digests and exact inputs under `pairs`.
 The pair applies only to the enumerated histories. The original first-operation text
 can contain readback values and stays in the review file. Imported assessments keep
@@ -1283,30 +1191,16 @@ Use `briefs --json` to see the starts in each cut and the settings actually reco
 A trusted `--receipt` supplies its own copy path. Both use the checkout containing the script
 unless you supply `--root`. Neither reads live queue state or starts a run.
 
-### Recover an earlier launch input
-
-Where a case's handoff changed after launch, append `--history-rev FULL_COMMIT` to the
-`import-java CASE --workflow` command. Choose a commit of the checkout containing this script.
-The reader searches that commit and its local ancestors at the literal case path for the exact
-handoff digest in the phase start. Fetching is disabled. The setup job receipts still need to be
-present in the checkout. Without a match the recorded gap remains.
-
-For example, try `verification/projects/fasterxml/jackson-core/1825/*/assessments/intake-07-serial-lifecycle`
-with and without `--history-rev 46c5f4c68ce99cc65ae7ad93b8d60dc949d22f16` in a checkout
-that has this commit. `cases` lists each observed cut separately. The start ID stays the same.
-The new check points to the historical handoff and its three setup jobs. The later Java review
-still refers to its own handoff.
-
 ## Which part did the work?
 
 | Family | Authoritative input and ITL fact | Consumer and demonstrated boundary |
 |---|---|---|
-| Merge | Discovery command or verified export → MergeObserved, MergeReadFinished, DiscoveryObserved | Historical status computes coverage and links to the same observation as intake. The demo replays fixture responses. The retained wave uses saved provider reads. |
-| Admission | Durable definition, committed decision and `intake_delivery` receipt → BriefDecisionRecorded, BriefAdmitted. Merge round records → RoundDeclared, membership decisions, RoundSealed | Historical intake and round views read ITL. The demo uses ordinary intake with a scripted reviewer and Git plumbing in place of the jj commit service. The retained rounds include refusals and existing reviews. |
+| Merge | Discovery command or verified export → MergeObserved, MergeReadFinished, DiscoveryObserved | Historical status computes coverage and links to the same observation as intake. The demo replays fixture responses. |
+| Admission | Durable definition, committed decision and `intake_delivery` receipt → BriefDecisionRecorded, BriefAdmitted | The historical intake view reads ITL. The demo uses ordinary intake with a scripted reviewer and Git plumbing in place of the jj commit service. |
 | Agent | `writer_runs`, foreground invocation, `agent_client`, `claude_events` and `CaptureStore` → AgentLegBound, ContextSelected, ContextSupplied, ThreadBound, tool events, ClientAttempt, SessionCaptured, CaptureLinked | The legs and turns views follow a writer reservation through the scripted Codex, Claude Code or agy client’s submissions. The demo stands in for the detached controller. A saved receipt supplies a verified capture version. Original archival is stubbed. |
 | Jobs | `batch.submit`, `pipeline.py` and collector → BatchSubmitted, JobSubmitted, JobResolved, JobAdmitted, JobCollected, ReceiptStored, JobInputsRecorded, ReadinessReported | Jobs, turns and legs link two requests to one receipt. A second build checks its exported output. The jobs view also links retained Java attempts to shared preparation bundles. |
-| Registration and checks | `project_plan` check and revise, merge membership and collector outputs → ClaimRegistered, PlanRecorded, PlanBlockerRecorded, PlanChecked, PlanCheckBlocked, PlanRevisionApplied, RoundPlanLinked, ExecutionRecorded, CheckerExecuted or WorkerOutput | The turn identifies the registration it checked and any early stop. Claims, rounds and jobs connect a merge to registrations before setup and collected attempts before review. Commons IO 879 reuses one retained job for three claims. |
-| Qualification | `project_review.verify_target`, `paired_claims`, `project_assessment` and the retained review → ClaimReviewed, CallerQualification, PairedClaimReviewed, ClaimReassessed | The claims, cases and jobs views separate sides, pairs and later judgments. The jobs view follows the cited worker rows into accepted review editions. No new prover runs. |
+| Registration and checks | `project_plan` check and revise and collector outputs → ClaimRegistered, PlanRecorded, PlanBlockerRecorded, PlanChecked, PlanCheckBlocked, PlanRevisionApplied, ExecutionRecorded, CheckerExecuted or WorkerOutput | The turn identifies the registration it checked and any early stop. Claims and jobs connect a registration before setup to collected attempts before review. Commons IO 879 reuses one retained job for three claims. |
+| Qualification | `project_review.verify_target`, `paired_claims`, `project_assessment` and the retained review → ClaimReviewed, CallerQualification, PairedClaimReviewed, ClaimReassessed | The claims and jobs views separate sides, pairs and later judgments. The jobs view follows the cited worker rows into accepted review editions. No new prover runs. |
 | Landing and review | Git, `Authority.request`, `Authority.admit`, receipt and projection handlers, `writer_reviews.accepted` → SubmissionRecorded, CommitLanded, SubmissionSatisfied, ViewPublished | The submissions view connects a live request with imported receipts and the accepted review. Ordinary intake and preparation run against the retained inputs. Local Git plumbing and a fixture evaluator replace the jj submission service. |
 | Disclosure | `finding_decisions` and the rehearsal guard → FindingAssessed, DisclosureDecision, EvidenceDelivered | The releases view matches the synthetic assessment revision and exact output manifest to a local receipt. One item stays pending. No issue filing or human approval is inferred. |
 | Projections | Writer observations, delivery state and cost tool → DeliveriesObserved, Requested, Completed, TestTimingObserved, CostEstimateRequested, CostsEstimated | Writer status, viewer invalidations and cost history rebuild without the source database. The local estimate leaves publication pending. No viewer is deployed. |

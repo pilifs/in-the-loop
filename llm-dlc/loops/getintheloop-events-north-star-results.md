@@ -330,7 +330,7 @@ submission with a null work ID matched only the exact specification
 among two fixture receipts with the same job ID. Evidence checks can
 still stop a report when a collector, controller or Java link is inconsistent.
 
-The [round importer](../factory-events.md#follow-a-whole-merge-round) recovered
+The [round importer](../retired.md#recording-of-rounds) recovered
 all three linked Jackson Core reviews from local publication commits in a
 disposable copy. One review had changed, another case lacked its routing
 decision and the third directory was absent. All 14 events matched the intact
@@ -595,7 +595,7 @@ The adapter still reads and checks the full source journal on each scan.
 
 ## Follow a round before a review exists
 
-The [round walkthrough](../factory-events.md#follow-a-whole-merge-round) reopens
+The [round walkthrough](../retired.md#recording-of-rounds) reopens
 the original declarations and their pinned provider reads. Recalculating three
 historical plans with today's settings changed the requested model. The adapter
 keeps the recorded choices. Across seven rounds, 19 members received new
@@ -609,7 +609,7 @@ Importing the rounds again in reverse order added zero events. A changed review
 digest prevented a match to the earlier assessment. The importer reads trusted
 copies and leaves Git ancestry checks to the project view. No cases were run.
 
-The [run check](../factory-events.md#check-the-runs-behind-a-result) found a
+The [run check](../retired.md#recording-of-rounds) found a
 different result entry from the original admission for 18 members. It matched
 52 reported runs to their launches, with 50 recorded finishes. Jackson Core
 1769 stopped under policy. Jackson Core 1775 had a blocked landing in the
