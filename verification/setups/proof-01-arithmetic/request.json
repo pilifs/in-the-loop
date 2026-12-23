@@ -1,0 +1,862 @@
+{
+  "schema": "itl-setup-request/v1",
+  "batch": "proof-01-arithmetic",
+  "created": "2026-12-23T22:42:00+00:00",
+  "title": "Setup for proof-01-arithmetic: both pins (parent and landing) of A1-A7 across commons-lang, jackson-core, avro, threeten-extra and commons-numbers, with landed tests run and runtime closures captured",
+  "askedBy": "the setup agent of briefs/accepted/proof-01-arithmetic.md, following the /run-setup skill",
+  "pinNetwork": "fetch",
+  "keys": "~/.cache/in-the-loop/spring-java-data/keys",
+  "sources": [
+    {
+      "name": "commons-lang",
+      "url": "https://github.com/apache/commons-lang.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/commons-lang.git"
+    },
+    {
+      "name": "jackson-core",
+      "url": "https://github.com/FasterXML/jackson-core.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-core.git"
+    },
+    {
+      "name": "avro",
+      "url": "https://github.com/apache/avro.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/avro.git"
+    },
+    {
+      "name": "threeten-extra",
+      "url": "https://github.com/ThreeTen/threeten-extra.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/threeten-extra.git"
+    },
+    {
+      "name": "commons-numbers",
+      "url": "https://github.com/apache/commons-numbers.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/commons-numbers.git"
+    }
+  ],
+  "resolveFrom": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://central.sonatype.com/repository/maven-snapshots/"
+  ],
+  "operation": {
+    "base": {
+      "path": "/usr/share/base-files",
+      "why": "No cache of an earlier campaign: each pin's tree comes from its bare mirror by commit id, every Maven artifact through the repository door (this machine's S-batch mirror first, then Maven Central and Sonatype Central snapshots), and each JDK and Maven distribution is pinned by tree digest."
+    },
+    "view": {
+      "env": "PROOF01_VIEW"
+    },
+    "describes": {
+      "platform": "linux-x86_64",
+      "start": "empty dependency caches, the S batch's mirror first"
+    }
+  },
+  "cases": [
+    {
+      "case": "A1",
+      "source": "commons-lang",
+      "pullRequest": "https://github.com/apache/commons-lang/pull/1749",
+      "revisions": {
+        "parent": "1a7ffb62400e6d7a666943de7f0c81d218ea7d0c",
+        "fix": "98dc24990bf93234cf63ed5c5dd43a4f07847baa"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": true
+      },
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-21.0.13-9-LTS",
+        "maven-3.10.0"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 3600,
+          "title": "A1: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/proof-01-arithmetic/cases/A1.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/proof-01-arithmetic/cases/A1.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            },
+            {
+              "path": "artifacts",
+              "tree": true,
+              "optional": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "15m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "908cfc01429f166d30787259401d9f8c969dd230b7cb1d158d42cd36942996fe",
+            "spec": {
+              "path": "verification/setups/proof-01-arithmetic/cases/A1.json",
+              "sha256": "52bbc37f9d9805e48fe0bbe846fe85fa90adb03e73c0b941823bff722cb1b99b"
+            },
+            "build": "maven on JDK 21",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "apache/commons-lang",
+              "settings": []
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-01-arithmetic/cases/A1.json fix verification/setups/proof-01-arithmetic/out/A1/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/proof-01-arithmetic/out/A1/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-01-arithmetic/cases/A1.json parent verification/setups/proof-01-arithmetic/out/A1/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-01-arithmetic/cases/A1.json transplant verification/setups/proof-01-arithmetic/out/A1/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/proof-01-arithmetic/out/A1/landed-tests/tests-fix.json",
+              "verification/setups/proof-01-arithmetic/out/A1/landed-tests/artifacts-fix.json",
+              "verification/setups/proof-01-arithmetic/out/A1/landed-tests/tests-parent.json",
+              "verification/setups/proof-01-arithmetic/out/A1/landed-tests/artifacts-parent.json",
+              "verification/setups/proof-01-arithmetic/out/A1/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "A2",
+      "source": "jackson-core",
+      "pullRequest": "https://github.com/FasterXML/jackson-core/pull/1203",
+      "revisions": {
+        "parent": "f46b4d5bedf50028bc97d1a9dbea0f2d2db9d366",
+        "fix": "b2e382a73b4825644569b52f74ab8631f4782e21"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": true
+      }
+    },
+    {
+      "case": "A3",
+      "source": "commons-lang",
+      "pullRequest": "https://github.com/apache/commons-lang/pull/1865",
+      "revisions": {
+        "parent": "ef7586831c7842c97ad4be8693ddef6f94bb8b64",
+        "fix": "355f246760cad21ca597424b49bb1151c0a63a96"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": true
+      },
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-21.0.13-9-LTS",
+        "maven-3.10.0"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 3600,
+          "title": "A3: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/proof-01-arithmetic/cases/A3.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/proof-01-arithmetic/cases/A3.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            },
+            {
+              "path": "artifacts",
+              "tree": true,
+              "optional": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "15m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "908cfc01429f166d30787259401d9f8c969dd230b7cb1d158d42cd36942996fe",
+            "spec": {
+              "path": "verification/setups/proof-01-arithmetic/cases/A3.json",
+              "sha256": "5e1a625a24a54f0d3e466eaeb902b8c988321d7420f45aa43366cabe07e58ae7"
+            },
+            "build": "maven on JDK 21",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "apache/commons-lang",
+              "settings": []
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-01-arithmetic/cases/A3.json fix verification/setups/proof-01-arithmetic/out/A3/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/proof-01-arithmetic/out/A3/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-01-arithmetic/cases/A3.json parent verification/setups/proof-01-arithmetic/out/A3/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-01-arithmetic/cases/A3.json transplant verification/setups/proof-01-arithmetic/out/A3/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/proof-01-arithmetic/out/A3/landed-tests/tests-fix.json",
+              "verification/setups/proof-01-arithmetic/out/A3/landed-tests/artifacts-fix.json",
+              "verification/setups/proof-01-arithmetic/out/A3/landed-tests/tests-parent.json",
+              "verification/setups/proof-01-arithmetic/out/A3/landed-tests/artifacts-parent.json",
+              "verification/setups/proof-01-arithmetic/out/A3/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "A4",
+      "source": "avro",
+      "pullRequest": "https://github.com/apache/avro/pull/2520",
+      "revisions": {
+        "parent": "119c3fc99203cf6fb63dda7c3bb307c8841f179a",
+        "fix": "abe6d421e82fa1d7e2ff4ae19b8a73f2e75ca396"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": true
+      },
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-11.0.33-10",
+        "jdk-17.0.21-9",
+        "jdk-21.0.13-9-LTS",
+        "maven-3.10.0"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 3600,
+          "title": "A4: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/proof-01-arithmetic/cases/A4.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/proof-01-arithmetic/cases/A4.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            },
+            {
+              "path": "artifacts",
+              "tree": true,
+              "optional": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "15m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "908cfc01429f166d30787259401d9f8c969dd230b7cb1d158d42cd36942996fe",
+            "spec": {
+              "path": "verification/setups/proof-01-arithmetic/cases/A4.json",
+              "sha256": "4318a9fadc2b3d77b002b5df7a3649ade68c61ab5bf99905ac56c9ce79c5044c"
+            },
+            "build": "maven on JDK 21",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "apache/avro",
+              "settings": []
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-01-arithmetic/cases/A4.json fix verification/setups/proof-01-arithmetic/out/A4/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/proof-01-arithmetic/out/A4/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-01-arithmetic/cases/A4.json parent verification/setups/proof-01-arithmetic/out/A4/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-01-arithmetic/cases/A4.json transplant verification/setups/proof-01-arithmetic/out/A4/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/proof-01-arithmetic/out/A4/landed-tests/tests-fix.json",
+              "verification/setups/proof-01-arithmetic/out/A4/landed-tests/artifacts-fix.json",
+              "verification/setups/proof-01-arithmetic/out/A4/landed-tests/tests-parent.json",
+              "verification/setups/proof-01-arithmetic/out/A4/landed-tests/artifacts-parent.json",
+              "verification/setups/proof-01-arithmetic/out/A4/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "A5",
+      "source": "threeten-extra",
+      "pullRequest": "https://github.com/ThreeTen/threeten-extra/pull/433",
+      "revisions": {
+        "parent": "9b5e316f5fad89ef80a05d8cdec522315c2e26ba",
+        "fix": "cad4ef4bdf209d8d76016e9d8322c18eab7c8cb0"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": true
+      },
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-21.0.13-9-LTS",
+        "maven-3.10.0"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 3600,
+          "title": "A5: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/proof-01-arithmetic/cases/A5.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/proof-01-arithmetic/cases/A5.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            },
+            {
+              "path": "artifacts",
+              "tree": true,
+              "optional": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "15m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "908cfc01429f166d30787259401d9f8c969dd230b7cb1d158d42cd36942996fe",
+            "spec": {
+              "path": "verification/setups/proof-01-arithmetic/cases/A5.json",
+              "sha256": "9953290842021eb9cf63a30c01cf8be9b568810719256a45a19a7ec4ba67f3de"
+            },
+            "build": "maven on JDK 21",
+            "jdkFrom": ".github/workflows/release.yml (JDK 21)",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "threeten/threeten-extra",
+              "settings": []
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-01-arithmetic/cases/A5.json fix verification/setups/proof-01-arithmetic/out/A5/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/proof-01-arithmetic/out/A5/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-01-arithmetic/cases/A5.json parent verification/setups/proof-01-arithmetic/out/A5/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-01-arithmetic/cases/A5.json transplant verification/setups/proof-01-arithmetic/out/A5/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/proof-01-arithmetic/out/A5/landed-tests/tests-fix.json",
+              "verification/setups/proof-01-arithmetic/out/A5/landed-tests/artifacts-fix.json",
+              "verification/setups/proof-01-arithmetic/out/A5/landed-tests/tests-parent.json",
+              "verification/setups/proof-01-arithmetic/out/A5/landed-tests/artifacts-parent.json",
+              "verification/setups/proof-01-arithmetic/out/A5/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "A6",
+      "source": "commons-lang",
+      "pullRequest": "https://github.com/apache/commons-lang/pull/1718",
+      "revisions": {
+        "parent": "034fea0a8d8b87cd3bacdf52334186d3ec74aa97",
+        "fix": "3e50a7f9cf103357d781483d41ec9c9386e69e9d"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": true
+      },
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-21.0.13-9-LTS",
+        "maven-3.10.0"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 3600,
+          "title": "A6: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/proof-01-arithmetic/cases/A6.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/proof-01-arithmetic/cases/A6.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            },
+            {
+              "path": "artifacts",
+              "tree": true,
+              "optional": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "15m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "908cfc01429f166d30787259401d9f8c969dd230b7cb1d158d42cd36942996fe",
+            "spec": {
+              "path": "verification/setups/proof-01-arithmetic/cases/A6.json",
+              "sha256": "f4a7c4d172f31a0605bde793a503cfcbb1b4cc5d1f858d4e56e8a8fd295c0fbe"
+            },
+            "build": "maven on JDK 21",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "apache/commons-lang",
+              "settings": []
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-01-arithmetic/cases/A6.json fix verification/setups/proof-01-arithmetic/out/A6/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/proof-01-arithmetic/out/A6/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-01-arithmetic/cases/A6.json parent verification/setups/proof-01-arithmetic/out/A6/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-01-arithmetic/cases/A6.json transplant verification/setups/proof-01-arithmetic/out/A6/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/proof-01-arithmetic/out/A6/landed-tests/tests-fix.json",
+              "verification/setups/proof-01-arithmetic/out/A6/landed-tests/artifacts-fix.json",
+              "verification/setups/proof-01-arithmetic/out/A6/landed-tests/tests-parent.json",
+              "verification/setups/proof-01-arithmetic/out/A6/landed-tests/artifacts-parent.json",
+              "verification/setups/proof-01-arithmetic/out/A6/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "A7",
+      "source": "commons-numbers",
+      "pullRequest": "https://github.com/apache/commons-numbers/pull/223",
+      "revisions": {
+        "parent": "e7c172d2f4c7d171fed9060e77b5f91a20c36c91",
+        "fix": "8cfc04e8719d00bde40b3faba19180cc92e20f9e"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": true
+      },
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-21.0.13-9-LTS",
+        "maven-3.10.0"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 3600,
+          "title": "A7: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/proof-01-arithmetic/cases/A7.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/proof-01-arithmetic/cases/A7.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            },
+            {
+              "path": "artifacts",
+              "tree": true,
+              "optional": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "15m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "908cfc01429f166d30787259401d9f8c969dd230b7cb1d158d42cd36942996fe",
+            "spec": {
+              "path": "verification/setups/proof-01-arithmetic/cases/A7.json",
+              "sha256": "13524093edcbe269cb52dd790ac6f40ca2d4dc5fd39f76e99a7cb09074884205"
+            },
+            "build": "maven on JDK 21",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "apache/commons-numbers",
+              "settings": []
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-01-arithmetic/cases/A7.json fix verification/setups/proof-01-arithmetic/out/A7/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/proof-01-arithmetic/out/A7/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-01-arithmetic/cases/A7.json parent verification/setups/proof-01-arithmetic/out/A7/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-01-arithmetic/cases/A7.json transplant verification/setups/proof-01-arithmetic/out/A7/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/proof-01-arithmetic/out/A7/landed-tests/tests-fix.json",
+              "verification/setups/proof-01-arithmetic/out/A7/landed-tests/artifacts-fix.json",
+              "verification/setups/proof-01-arithmetic/out/A7/landed-tests/tests-parent.json",
+              "verification/setups/proof-01-arithmetic/out/A7/landed-tests/artifacts-parent.json",
+              "verification/setups/proof-01-arithmetic/out/A7/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "tools": [
+    {
+      "id": "jdk-21.0.13-9-LTS",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem"
+    },
+    {
+      "id": "maven-3.10.0",
+      "kind": "tree",
+      "path": "~/.sdkman/candidates/maven/3.10.0"
+    },
+    {
+      "id": "jdk-11.0.33-10",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem"
+    },
+    {
+      "id": "jdk-17.0.21-9",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem"
+    }
+  ]
+}

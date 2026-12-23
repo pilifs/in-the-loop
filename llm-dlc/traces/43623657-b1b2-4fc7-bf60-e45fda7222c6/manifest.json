@@ -1,0 +1,91 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "43623657-b1b2-4fc7-bf60-e45fda7222c6",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `briefs/accepted/proof-01-arithmetic.md`. Your role is strictly limited to setup, and you do it through the `/run-setup` skill (`.claude/skills/run-setup/SKILL.md`, whose c",
+  "client": {
+    "tool": "agy",
+    "version": null
+  },
+  "models": [
+    "gemini-4-neon"
+  ],
+  "started": "2026-12-23T22:38:16Z",
+  "ended": "2026-12-23T22:45:59Z",
+  "duration_seconds": 463,
+  "stats": {
+    "turns": 1,
+    "api_calls": 53,
+    "tool_calls": 77,
+    "tool_errors": 1,
+    "compactions": 0,
+    "peak_context_tokens": 209871,
+    "usage": {
+      "input_tokens": 275488,
+      "output_tokens": 29133,
+      "cache_read_input_tokens": 8322186,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 32,
+    "Read": 28,
+    "manage_task": 15,
+    "Write": 2
+  },
+  "files_touched": [
+    "llm-dlc/loops/proof-01-arithmetic-setup.md",
+    "verification/setups/proof-01-arithmetic/request.json"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-23T22:38:16Z",
+      "ended": "2026-12-23T22:45:59Z",
+      "turns": 1,
+      "api_calls": 53,
+      "usage": {
+        "input_tokens": 275488,
+        "output_tokens": 29133,
+        "cache_read_input_tokens": 8322186,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 209871
+    }
+  ],
+  "log": {
+    "sha256": "965cb4cf748f6d8bccc385e431afc50bf36f92297976b2e58f7def0e6c38ea55",
+    "bytes": 569711,
+    "lines": 137,
+    "gzip_bytes": null,
+    "cutId": "3c08f12ff7d7c1f39c65871f960324806a190e73cfe2b6254cdc635418f42dd5",
+    "generation": 1,
+    "stream": "43623657-b1b2-4fc7-bf60-e45fda7222c6"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "ytmkkpoltqvyrxqnqxrwzroyouplopuo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add proof-01-arithmetic setup request and pin job (verification pending)",
+      "body": "Create the single setup request verification/setups/proof-01-arithmetic/request.json for cases A1-A7 (commons-lang #1749/#1865/#1718, jackson-core #1203, avro #2520, threeten-extra #433, commons-numbers #223), expand A1 and A3-A7 with landed-tests and runtime=true, record judgment J1, initialize llm-dlc/loops/proof-01-arithmetic-setup.md, and submit pin batch proof-01-arithmetic-pin (job 20261223-224200-proof-01-arithmetic-pin-d777f601) to pin inputs and fetch A2's jackson-core 2.17 commits. Verified with setup.py check and expand; 64 replays passed (pre-existing test_setup_permits disk-floor check failed at 49.4 GiB free).",
+      "log_sha256": "965cb4cf748f6d8bccc385e431afc50bf36f92297976b2e58f7def0e6c38ea55"
+    }
+  ],
+  "logs": {
+    "965cb4cf748f6d8bccc385e431afc50bf36f92297976b2e58f7def0e6c38ea55": {
+      "url": null,
+      "bytes": 569711,
+      "lines": 137,
+      "gzip_bytes": null,
+      "cutId": "3c08f12ff7d7c1f39c65871f960324806a190e73cfe2b6254cdc635418f42dd5",
+      "stream": "43623657-b1b2-4fc7-bf60-e45fda7222c6",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-stream-2"
+}
