@@ -1,0 +1,509 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261223-074130-boot-v01-v02-grpc-ob-v01-7eaadaea",
+  "title": "Review https://github.com/spring-projects/spring-boot/pull/52984 on the pinned landed change",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 47.9s, peak 267.1 MiB (estimated 10m00s, 6.0 GiB); 3 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/23/20261223-074130-boot-v01-v02-grpc-ob-v01-7eaadaea.json",
+    "sha256": "638abedce741aa379bd03af5ffeb6324e151da44d9c5547f4496345a35f5e9f2",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261223-074130-boot-v01-v02-grpc-ob-v01-7eaadaea",
+      "title": "Review https://github.com/spring-projects/spring-boot/pull/52984 on the pinned landed change",
+      "description": "Spring Boot #52984 · Create a named in-process channel with two transports available",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "public:jvm"
+        ]
+      },
+      "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+      "case": "pr-spring-boot-52984-5ee4fd7c1488",
+      "batch": {
+        "id": "boot-v01-v02-grpc-observations",
+        "row": "v01",
+        "work": "7eaadaea0b668c25771539268cf237ed73247c6dabeb00f89652e8d851adf298"
+      },
+      "submitted": {
+        "run": "single-boot-v01-v02-grpc",
+        "phase": "domain",
+        "at": "2026-12-23T07:41:30Z"
+      },
+      "needs": [
+        {
+          "readiness": "624a81355565288a97dcfaaf137882db2ac06b9e75850f3a6676fa82c06a6039"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac"
+      ],
+      "resources": {
+        "cpus": 3,
+        "memory": "6G",
+        "duration": "10m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Check registered project claims",
+          "run": "python3 llm-dlc/tools/project_worker.py verification/projects/spring-projects/spring-boot/52984/05c8ed6977e1f6efe40897da09f94992bee503bf-f28642af3ed7ec3480af952a7eda2eb90e54b7e4 b00e765e5d6891c11e4c5c4d040ec692b6b8d5810bcb1091d6289c2028de2706",
+          "phase": "other"
+        }
+      ],
+      "outputs": [
+        "verification/projects/spring-projects/spring-boot/52984/05c8ed6977e1f6efe40897da09f94992bee503bf-f28642af3ed7ec3480af952a7eda2eb90e54b7e4/runs"
+      ],
+      "projectWork": {
+        "directory": "verification/projects/spring-projects/spring-boot/52984/05c8ed6977e1f6efe40897da09f94992bee503bf-f28642af3ed7ec3480af952a7eda2eb90e54b7e4",
+        "key": "b00e765e5d6891c11e4c5c4d040ec692b6b8d5810bcb1091d6289c2028de2706",
+        "inputs": {
+          "verification/projects/spring-projects/spring-boot/52984/05c8ed6977e1f6efe40897da09f94992bee503bf-f28642af3ed7ec3480af952a7eda2eb90e54b7e4/comparison.json": "6522657f71e2269e1cc26014cb4b64beeee4fcb6205e0233b73e7599dd98d644",
+          "verification/projects/spring-projects/spring-boot/52984/05c8ed6977e1f6efe40897da09f94992bee503bf-f28642af3ed7ec3480af952a7eda2eb90e54b7e4/plan.json": "756b874e8374e7f2f7047af3b8a24ab4e2d200e3e177e55cef4420a72eacfa04",
+          "verification/projects/spring-projects/spring-boot/52984/05c8ed6977e1f6efe40897da09f94992bee503bf-f28642af3ed7ec3480af952a7eda2eb90e54b7e4/handoff.json": "975e5cc7a424af5c17aa5d3a4966d88a613d9ef29c883d1b48af5bcdbc42c307",
+          "llm-dlc/tools/project_worker.py": "482ec8d101ef8d2d1af352545a64dff06bcec706e4ea2680efa2bd3059753b56",
+          "llm-dlc/tools/project_evidence.py": "d3aa70c16b65f84a0f8eadf7c4e5ab7d19c4aeb9e33989cbf33027d718164a8a",
+          "llm-dlc/tools/project_reuse.py": "7fc5e1bee8af446bf888718b5f1f30f11c7f0e0111ccf4b760d19fdcb94dc6f9",
+          "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+          "jobs/project_inputs.py": "5796d7fda8ba8668d296eb31eb5cddb6caf8344996eaac014d730299458a8873",
+          "examples/tools/targets/public_comparison.py": "f4db6d648d235537f7fe9a8d45c3f165e6844cc7926ad010936fd38cc5e21b98",
+          "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+          "llm-dlc/tools/project_environment.py": "70b041f9bb0bc77659e191bded2c27987b7e30da184e7fab246a71873d3769e7",
+          "llm-dlc/tools/project_routing.py": "75e95efa23e54268b7a6a1819d3541155505592b0123f9285fde5da988514b8b",
+          "verification/projects/spring-projects/spring-boot/52984/05c8ed6977e1f6efe40897da09f94992bee503bf-f28642af3ed7ec3480af952a7eda2eb90e54b7e4/public/comparison.json": "64aa4281e72579d11aed2025bdac750faad3e2d199b53f6fe5cde16f70f19285",
+          "verification/projects/spring-projects/spring-boot/52984/05c8ed6977e1f6efe40897da09f94992bee503bf-f28642af3ed7ec3480af952a7eda2eb90e54b7e4/public/runtime.json": "feaa6e09d6e26b82b683d0d71a649b52672305a505579b28914f96178bfbdbd9",
+          "verification/projects/spring-projects/spring-boot/52984/05c8ed6977e1f6efe40897da09f94992bee503bf-f28642af3ed7ec3480af952a7eda2eb90e54b7e4/public/caller/Outcome.java": "19d4d153cc5aaabfe02478bd283ab54c791811f30ed313923b02a55bd4f07b82",
+          "verification/projects/spring-projects/spring-boot/52984/05c8ed6977e1f6efe40897da09f94992bee503bf-f28642af3ed7ec3480af952a7eda2eb90e54b7e4/public/caller/Probe.java": "91020c7764755845b76da4efba2ba6a4b6ce6eca9de93da6fc720dbd07430c3a",
+          "verification/projects/spring-projects/spring-boot/52984/05c8ed6977e1f6efe40897da09f94992bee503bf-f28642af3ed7ec3480af952a7eda2eb90e54b7e4/public/caller/PublicCaller.java": "2dd0ca9f99bae2788142c3eb41db46911e2f82a622fea1ca4a2814c21ab01ea0",
+          "verification/projects/spring-projects/spring-boot/52984/05c8ed6977e1f6efe40897da09f94992bee503bf-f28642af3ed7ec3480af952a7eda2eb90e54b7e4/public/caller/Recorder.java": "b68e670b1c1563240fccf7fde9e5402230259c2cc694ba4f34523ef4fb4b50da",
+          "verification/projects/spring-projects/spring-boot/52984/05c8ed6977e1f6efe40897da09f94992bee503bf-f28642af3ed7ec3480af952a7eda2eb90e54b7e4/public/caller/Starts.java": "e8e2f75d597a5de676fc628ac8ae8e0841b828b72ece8c61f0940b2a61a3a289"
+        }
+      },
+      "format": 6
+    }
+  },
+  "sourceCommit": "b97f288caba54a8058ad826deb244c861aa16315",
+  "runnerRoles": {
+    "source": "b97f288caba54a8058ad826deb244c861aa16315",
+    "requiredLevel": 6,
+    "capabilities": [
+      "projectWork"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "d3b8ad3ca81901c7c7de06ca5a74c962785cecd5",
+        "digest": "564be11bcf7de9136b105d05cc0a2e5eb8693e2eb0e5262eae7cac0901ab6fed",
+        "formatLevel": 11
+      },
+      "inputs": [
+        {
+          "key": "624a81355565288a97dcfaaf137882db2ac06b9e75850f3a6676fa82c06a6039",
+          "bundleDigest": "a169b826b0e1f9cb915a76c0fef0d0b90394888f5bfe17f81d50dd6f11e78135",
+          "resolvedBy": {
+            "job": "20261222-145135-resolve-624a81355565-v01-build-the-jars",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "d3b8ad3ca81901c7c7de06ca5a74c962785cecd5",
+        "digest": "564be11bcf7de9136b105d05cc0a2e5eb8693e2eb0e5262eae7cac0901ab6fed",
+        "formatLevel": 11
+      }
+    }
+  },
+  "startedAt": "2026-12-23T08:03:44+00:00",
+  "finishedAt": "2026-12-23T08:05:13+00:00",
+  "wallSeconds": 89.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3603131,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "fb0e026a9db140cd80a76b89571dd784",
+      "sequence": 9,
+      "active": [],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 3.0,
+          "memoryBytes": 9663676416,
+          "availableBytes": 67982987264
+        }
+      ]
+    },
+    "code": {
+      "digest": "564be11bcf7de9136b105d05cc0a2e5eb8693e2eb0e5262eae7cac0901ab6fed",
+      "commit": "d3b8ad3ca81901c7c7de06ca5a74c962785cecd5",
+      "formatLevel": 11
+    }
+  },
+  "limits": {
+    "cpus": 3.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 2400.0
+  },
+  "estimate": {
+    "cpus": 3.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 280068096,
+    "wallSeconds": 47.9,
+    "cpuSeconds": 61.1,
+    "memoryOfEstimate": 0.04,
+    "durationOfEstimate": 0.08
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/spring-projects/spring-boot/52984/05c8ed6977e1f6efe40897da09f94992bee503bf-f28642af3ed7ec3480af952a7eda2eb90e54b7e4 b00e765e5d6891c11e4c5c4d040ec692b6b8d5810bcb1091d6289c2028de2706",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 47.66589167807251,
+        "truncated": false
+      },
+      "timeoutSeconds": 2400.0,
+      "cancelled": false,
+      "wallSeconds": 47.866,
+      "cpuSeconds": 61.075,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 280068096,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-check-registered-project-claim.log",
+        "lines": 22,
+        "bytes": 7673,
+        "sha256": "03b6d9fb02e3fdd6222bf16de4e9118f5aede177c67ef4f19401d5ecbebea6bb",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "runtime parent V01.1 {'return': 'getBean(GrpcChannelFactory) gives CompositeGrpcChannelFactory among {compositeChannelFactory=CompositeGrpcChannelFactory, inProcessGrpcChannelFactory=InProcessGrpcChannelFactory, nettyGrpcChannelFactory=NettyGrpcChannelFactory}; supports(local) = false; createChannel",
+        "runtime parent V01.2 {'return': 'getBean(GrpcChannelFactory) gives CompositeGrpcChannelFactory among {compositeChannelFactory=CompositeGrpcChannelFactory, inProcessGrpcChannelFactory=InProcessGrpcChannelFactory, nettyGrpcChannelFactory=NettyGrpcChannelFactory}; on InProcessGrpcChannelFactory support",
+        "runtime parent V01.3 {'return': 'getBean(GrpcChannelFactory) gives CompositeGrpcChannelFactory among {compositeChannelFactory=CompositeGrpcChannelFactory, inProcessGrpcChannelFactory=InProcessGrpcChannelFactory, nettyGrpcChannelFactory=NettyGrpcChannelFactory}; supports(in-process:test) = true; crea",
+        "runtime parent V01.4 {'return': 'in the customizer [supports(local) = false]; after refresh [supports(local) = false, supports(custom) = true]; createChannel(custom) throws java.lang.IllegalStateException: directServerAddress is set (test), which forbids the use of load-balancing policy, without a c",
+        "runtime parent V01.5 {'return': 'supports(local) = false; createChannel(local) throws java.lang.IllegalStateException: No grpc channel factory found that supports target : local, without a cause, raised in org.springframework.grpc.client.CompositeGrpcChannelFactory.a lambda; in-process callbacks []'",
+        "runtime parent V01.6 {'return': 'on InProcessGrpcChannelFactory supports(long-alias-other) = false; createChannel(long-alias-other) returns an open channel, and a call on it is answered by the in-process server other after 1 byte(s); in-process callbacks [long-alias-other]'}",
+        "runtime parent V01.7 {'return': 'supports(in-process:test) = true; createChannel(in-process:test) returns an open channel, and a call on it is answered by the in-process server test after 1 byte(s); in-process callbacks [in-process:test]'}",
+        "runtime parent V01.8 {'return': 'supports(remote) = true; on InProcessGrpcChannelFactory supports(remote) = false; createChannel(remote) returns an open channel; in-process callbacks []; Netty callbacks [remote]'}",
+        "runtime parent V01.9 {'return': 'getBean(GrpcChannelFactory) gives InProcessGrpcChannelFactory among {inProcessGrpcChannelFactory=InProcessGrpcChannelFactory}; supports(custom) = true; createChannel(custom) throws java.lang.IllegalStateException: directServerAddress is set (test), which forbids the ",
+        "runtime parent V01.10 {'return': 'getBean(GrpcChannelFactory) gives InProcessGrpcChannelFactory among {inProcessGrpcChannelFactory=InProcessGrpcChannelFactory}; supports(custom) = true; createChannel(custom) returns an open channel; in-process callbacks [custom]'}",
+        "runtime parent V01.11 {'return': 'getBean(GrpcChannelFactory) gives CompositeGrpcChannelFactory among {compositeChannelFactory=CompositeGrpcChannelFactory, inProcessGrpcChannelFactory=InProcessGrpcChannelFactory, nettyGrpcChannelFactory=NettyGrpcChannelFactory}; on InProcessGrpcChannelFactory suppor",
+        "runtime fix V01.1 {'return': 'getBean(GrpcChannelFactory) gives CompositeGrpcChannelFactory among {compositeChannelFactory=CompositeGrpcChannelFactory, inProcessGrpcChannelFactory=InProcessGrpcChannelFactory, nettyGrpcChannelFactory=NettyGrpcChannelFactory}; supports(local) = true; createChannel(loc",
+        "runtime fix V01.2 {'return': 'getBean(GrpcChannelFactory) gives CompositeGrpcChannelFactory among {compositeChannelFactory=CompositeGrpcChannelFactory, inProcessGrpcChannelFactory=InProcessGrpcChannelFactory, nettyGrpcChannelFactory=NettyGrpcChannelFactory}; on InProcessGrpcChannelFactory supports(l",
+        "runtime fix V01.3 {'return': 'getBean(GrpcChannelFactory) gives CompositeGrpcChannelFactory among {compositeChannelFactory=CompositeGrpcChannelFactory, inProcessGrpcChannelFactory=InProcessGrpcChannelFactory, nettyGrpcChannelFactory=NettyGrpcChannelFactory}; supports(in-process:test) = true; createC",
+        "runtime fix V01.4 {'return': 'in the customizer [supports(local) = true]; after refresh [supports(local) = false, supports(custom) = true]; createChannel(custom) throws java.lang.IllegalStateException: directServerAddress is set (test), which forbids the use of load-balancing policy, without a cause",
+        "runtime fix V01.5 {'return': 'supports(local) = true; createChannel(local) returns an open channel, and a call on it is answered by the in-process server test after 1 byte(s); in-process callbacks [local]'}",
+        "runtime fix V01.6 {'return': 'on InProcessGrpcChannelFactory supports(long-alias-other) = true; createChannel(long-alias-other) returns an open channel, and a call on it is answered by the in-process server test after 1 byte(s); in-process callbacks [long-alias-other]'}",
+        "runtime fix V01.7 {'return': 'supports(in-process:test) = true; createChannel(in-process:test) returns an open channel, and a call on it is answered by the in-process server test after 1 byte(s); in-process callbacks [in-process:test]'}",
+        "runtime fix V01.8 {'return': 'supports(remote) = true; on InProcessGrpcChannelFactory supports(remote) = false; createChannel(remote) returns an open channel; in-process callbacks []; Netty callbacks [remote]'}",
+        "runtime fix V01.9 {'return': 'getBean(GrpcChannelFactory) gives InProcessGrpcChannelFactory among {inProcessGrpcChannelFactory=InProcessGrpcChannelFactory}; supports(custom) = true; createChannel(custom) throws java.lang.IllegalStateException: directServerAddress is set (test), which forbids the use",
+        "runtime fix V01.10 {'return': 'getBean(GrpcChannelFactory) gives InProcessGrpcChannelFactory among {inProcessGrpcChannelFactory=InProcessGrpcChannelFactory}; supports(custom) = true; createChannel(custom) returns an open channel; in-process callbacks [custom]'}",
+        "runtime fix V01.11 {'return': 'getBean(GrpcChannelFactory) gives CompositeGrpcChannelFactory among {compositeChannelFactory=CompositeGrpcChannelFactory, inProcessGrpcChannelFactory=InProcessGrpcChannelFactory, nettyGrpcChannelFactory=NettyGrpcChannelFactory}; on InProcessGrpcChannelFactory supports("
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/spring-projects/spring-boot/52984/05c8ed6977e1f6efe40897da09f94992bee503bf-f28642af3ed7ec3480af952a7eda2eb90e54b7e4/runs/20261223-074130-boot-v01-v02-grpc-ob-v01-7eaadaea/execution.json",
+      "change": "added",
+      "bytes": 57559,
+      "sha256": "5914532da3211e8963eaaca8d553ed8c8c4cfcf623dc58542d80a52fa9d50085",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/spring-projects/spring-boot/52984/05c8ed6977e1f6efe40897da09f94992bee503bf-f28642af3ed7ec3480af952a7eda2eb90e54b7e4/runs/20261223-074130-boot-v01-v02-grpc-ob-v01-7eaadaea/observations.json",
+      "change": "added",
+      "bytes": 12403,
+      "sha256": "56472958001f5f02666b6d72d1ab254f5d2a591f8468bad7652f9eb53af97b3d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/spring-projects/spring-boot/52984/05c8ed6977e1f6efe40897da09f94992bee503bf-f28642af3ed7ec3480af952a7eda2eb90e54b7e4/runs/20261223-074130-boot-v01-v02-grpc-ob-v01-7eaadaea/runtime.json",
+      "change": "added",
+      "bytes": 30361,
+      "sha256": "e3ac6a8a4b649f175da136815832484b64d20369a9e9ff7c2ac34e64ddccdcc2",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-23T08:07:49+00:00",
+    "applied": [
+      "verification/projects/spring-projects/spring-boot/52984/05c8ed6977e1f6efe40897da09f94992bee503bf-f28642af3ed7ec3480af952a7eda2eb90e54b7e4/runs/20261223-074130-boot-v01-v02-grpc-ob-v01-7eaadaea/execution.json",
+      "verification/projects/spring-projects/spring-boot/52984/05c8ed6977e1f6efe40897da09f94992bee503bf-f28642af3ed7ec3480af952a7eda2eb90e54b7e4/runs/20261223-074130-boot-v01-v02-grpc-ob-v01-7eaadaea/observations.json",
+      "verification/projects/spring-projects/spring-boot/52984/05c8ed6977e1f6efe40897da09f94992bee503bf-f28642af3ed7ec3480af952a7eda2eb90e54b7e4/runs/20261223-074130-boot-v01-v02-grpc-ob-v01-7eaadaea/runtime.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "8f7a751ec23ca07e280c015c91de2c9a8824cc68a5531e7d0548b60e76e9bc09",
+    "disk": {
+      "resultBytes": 151552,
+      "retainedBytes": 4073328640
+    }
+  },
+  "attempt": {
+    "id": "20261223-074130-boot-v01-v02-grpc-ob-v01-7eaadaea.001.742410",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261223-074130-boot-v01-v02-grpc-ob-v01-7eaadaea/001-742410",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "624a81355565288a97dcfaaf137882db2ac06b9e75850f3a6676fa82c06a6039",
+      "view": "/srv/in-the-loop/proof-data/work/20261223-074130-boot-v01-v02-grpc-ob-v01-7eaadaea/20261223-074130-boot-v01-v02-grpc-ob-v01-7eaadaea.001.742410/readiness/624a81355565288a",
+      "env": "BOOTV_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261223-074130-boot-v01-v02-grpc-ob-v01-7eaadaea/20261223-074130-boot-v01-v02-grpc-ob-v01-7eaadaea.001.742410/readiness/624a81355565288a/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261223-074130-boot-v01-v02-grpc-ob-v01-7eaadaea/20261223-074130-boot-v01-v02-grpc-ob-v01-7eaadaea.001.742410/readiness/624a81355565288a/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261223-074130-boot-v01-v02-grpc-ob-v01-7eaadaea/20261223-074130-boot-v01-v02-grpc-ob-v01-7eaadaea.001.742410/readiness/624a81355565288a/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_RETAINED_JARS": "/home/filip/.cache/in-the-loop/readiness/produced/0530af603e266e0090ef5959ffff1a6a023cdae0c60e8fb43210695f832aaf74",
+        "ITL_RETAINED_JARS_DIGEST": "0530af603e266e0090ef5959ffff1a6a023cdae0c60e8fb43210695f832aaf74"
+      },
+      "bundleDigest": "a169b826b0e1f9cb915a76c0fef0d0b90394888f5bfe17f81d50dd6f11e78135",
+      "receiptAt": "2026-12-22T15:04:37+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/spring-boot.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261222-145135-resolve-624a81355565-v01-build-the-jars",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0.017,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "gradle"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 39.5,
+  "declared": [
+    {
+      "path": "verification/projects/spring-projects/spring-boot/52984/05c8ed6977e1f6efe40897da09f94992bee503bf-f28642af3ed7ec3480af952a7eda2eb90e54b7e4/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 3
+      },
+      "producer": "20261223-074130-boot-v01-v02-grpc-ob-v01-7eaadaea.001.742410"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1334.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 89.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 39.5,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 47.9,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 61.1,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 47.9
+    },
+    "queue": {
+      "writtenAt": "2026-12-23T07:57:14+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-23T08:03:39+00:00",
+      "admittedAt": "2026-12-23T08:03:44+00:00",
+      "startedAt": "2026-12-23T08:03:44+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 5.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 390.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261223T080513Z-049091505f416884",
+      "outputs": "20261223T080513Z-1337897b98b48193",
+      "diff": "20261223T080513Z-203752b8d6c758d0"
+    }
+  },
+  "storage": {
+    "allocation": "20261223-074130-boot-v01-v02-grpc-ob-v01-7eaadaea.001.742410",
+    "generation": "9b2468e2f100b673a970e6e1e4bf08d8",
+    "access": "ordinary",
+    "review": {
+      "members": 86,
+      "bytes": 2671886,
+      "allocation": "d7748fb8006e23a75da151f6c07b2ff2",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 231813988352,
+    "peakBytes": 4146638848,
+    "endBytes": 4073299968,
+    "retainedBytes": 4073299968,
+    "samples": 7,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4146618368,
+        "bytes": 4073279488,
+        "inodes": 155000
+      }
+    }
+  }
+}

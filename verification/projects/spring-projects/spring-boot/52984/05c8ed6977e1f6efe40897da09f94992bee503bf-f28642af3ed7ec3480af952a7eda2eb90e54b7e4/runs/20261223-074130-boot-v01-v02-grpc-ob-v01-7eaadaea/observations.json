@@ -1,0 +1,206 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "64aa4281e72579d11aed2025bdac750faad3e2d199b53f6fe5cde16f70f19285",
+  "runtimeSha256": "e3ac6a8a4b649f175da136815832484b64d20369a9e9ff7c2ac34e64ddccdcc2",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/Outcome.java": "19d4d153cc5aaabfe02478bd283ab54c791811f30ed313923b02a55bd4f07b82",
+    "caller/Probe.java": "91020c7764755845b76da4efba2ba6a4b6ce6eca9de93da6fc720dbd07430c3a",
+    "caller/PublicCaller.java": "2dd0ca9f99bae2788142c3eb41db46911e2f82a622fea1ca4a2814c21ab01ea0",
+    "caller/Recorder.java": "b68e670b1c1563240fccf7fde9e5402230259c2cc694ba4f34523ef4fb4b50da",
+    "caller/Starts.java": "e8e2f75d597a5de676fc628ac8ae8e0841b828b72ece8c61f0940b2a61a3a289"
+  },
+  "deployments": {
+    "runtime": {
+      "callerClasses": {
+        "Outcome.class": "fa00a0aee6002d0265bb888d9c58d35c0a015cdded312616e301e05b1801b14e",
+        "Probe$Bytes.class": "ca4f1e6612224cf6ad388d950f5e495732b0d2373f1f5c008c5e4f33af10feee",
+        "Probe.class": "592a11ad6373797cba58d0bc95905d1060e2f5e91768e1a675e5a1a076186178",
+        "PublicCaller$InProcessTrace.class": "9ace24598d91770653cdc01eda6c8c4b8aa64e99c043c0d82c2b1fe4742ac891",
+        "PublicCaller$NettyTrace.class": "0d615192a9c25638c65ee19ea20a1f9c94680410a030ef3774638de3bfab2777",
+        "PublicCaller.class": "7099dfcbc6d10f2922f8720365619337877d708cb13f5507387d43c5bc1a592c",
+        "Recorder.class": "6490dc4381095863ea7154e2a7b4181e9ba284dee1818c1eeccb26cf1b02f469",
+        "Starts.class": "ae1b7a00ef1b6828e86c786737b60caea21101264eae5ef83b2f0f83731168ac",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "V01.1",
+          "outcome": {
+            "return": "getBean(GrpcChannelFactory) gives CompositeGrpcChannelFactory among {compositeChannelFactory=CompositeGrpcChannelFactory, inProcessGrpcChannelFactory=InProcessGrpcChannelFactory, nettyGrpcChannelFactory=NettyGrpcChannelFactory}; supports(local) = false; createChannel(local) throws java.lang.IllegalStateException: No grpc channel factory found that supports target : local, without a cause, raised in org.springframework.grpc.client.CompositeGrpcChannelFactory.a lambda; in-process callbacks []"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V01.2",
+          "outcome": {
+            "return": "getBean(GrpcChannelFactory) gives CompositeGrpcChannelFactory among {compositeChannelFactory=CompositeGrpcChannelFactory, inProcessGrpcChannelFactory=InProcessGrpcChannelFactory, nettyGrpcChannelFactory=NettyGrpcChannelFactory}; on InProcessGrpcChannelFactory supports(local) = false; createChannel(local) throws java.lang.StringIndexOutOfBoundsException: Range [11, 5) out of bounds for length 5, without a cause, raised in org.springframework.grpc.client.InProcessGrpcChannelFactory.newChannelBuilder; in-process callbacks []"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V01.3",
+          "outcome": {
+            "return": "getBean(GrpcChannelFactory) gives CompositeGrpcChannelFactory among {compositeChannelFactory=CompositeGrpcChannelFactory, inProcessGrpcChannelFactory=InProcessGrpcChannelFactory, nettyGrpcChannelFactory=NettyGrpcChannelFactory}; supports(in-process:test) = true; createChannel(in-process:test) returns an open channel; in-process callbacks [in-process:test]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V01.4",
+          "outcome": {
+            "return": "in the customizer [supports(local) = false]; after refresh [supports(local) = false, supports(custom) = true]; createChannel(custom) throws java.lang.IllegalStateException: directServerAddress is set (test), which forbids the use of load-balancing policy, without a cause, raised in io.grpc.internal.ManagedChannelImplBuilder.defaultLoadBalancingPolicy; in-process callbacks []"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V01.5",
+          "outcome": {
+            "return": "supports(local) = false; createChannel(local) throws java.lang.IllegalStateException: No grpc channel factory found that supports target : local, without a cause, raised in org.springframework.grpc.client.CompositeGrpcChannelFactory.a lambda; in-process callbacks []"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V01.6",
+          "outcome": {
+            "return": "on InProcessGrpcChannelFactory supports(long-alias-other) = false; createChannel(long-alias-other) returns an open channel, and a call on it is answered by the in-process server other after 1 byte(s); in-process callbacks [long-alias-other]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V01.7",
+          "outcome": {
+            "return": "supports(in-process:test) = true; createChannel(in-process:test) returns an open channel, and a call on it is answered by the in-process server test after 1 byte(s); in-process callbacks [in-process:test]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V01.8",
+          "outcome": {
+            "return": "supports(remote) = true; on InProcessGrpcChannelFactory supports(remote) = false; createChannel(remote) returns an open channel; in-process callbacks []; Netty callbacks [remote]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V01.9",
+          "outcome": {
+            "return": "getBean(GrpcChannelFactory) gives InProcessGrpcChannelFactory among {inProcessGrpcChannelFactory=InProcessGrpcChannelFactory}; supports(custom) = true; createChannel(custom) throws java.lang.IllegalStateException: directServerAddress is set (test), which forbids the use of load-balancing policy, without a cause, raised in io.grpc.internal.ManagedChannelImplBuilder.defaultLoadBalancingPolicy; in-process callbacks []"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V01.10",
+          "outcome": {
+            "return": "getBean(GrpcChannelFactory) gives InProcessGrpcChannelFactory among {inProcessGrpcChannelFactory=InProcessGrpcChannelFactory}; supports(custom) = true; createChannel(custom) returns an open channel; in-process callbacks [custom]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V01.11",
+          "outcome": {
+            "return": "getBean(GrpcChannelFactory) gives CompositeGrpcChannelFactory among {compositeChannelFactory=CompositeGrpcChannelFactory, inProcessGrpcChannelFactory=InProcessGrpcChannelFactory, nettyGrpcChannelFactory=NettyGrpcChannelFactory}; on InProcessGrpcChannelFactory supports(custom) = true; createChannel(custom) returns an open channel; in-process callbacks []; Netty callbacks [custom]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V01.1",
+          "outcome": {
+            "return": "getBean(GrpcChannelFactory) gives CompositeGrpcChannelFactory among {compositeChannelFactory=CompositeGrpcChannelFactory, inProcessGrpcChannelFactory=InProcessGrpcChannelFactory, nettyGrpcChannelFactory=NettyGrpcChannelFactory}; supports(local) = true; createChannel(local) returns an open channel; in-process callbacks [local]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V01.2",
+          "outcome": {
+            "return": "getBean(GrpcChannelFactory) gives CompositeGrpcChannelFactory among {compositeChannelFactory=CompositeGrpcChannelFactory, inProcessGrpcChannelFactory=InProcessGrpcChannelFactory, nettyGrpcChannelFactory=NettyGrpcChannelFactory}; on InProcessGrpcChannelFactory supports(local) = true; createChannel(local) returns an open channel; in-process callbacks [local]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V01.3",
+          "outcome": {
+            "return": "getBean(GrpcChannelFactory) gives CompositeGrpcChannelFactory among {compositeChannelFactory=CompositeGrpcChannelFactory, inProcessGrpcChannelFactory=InProcessGrpcChannelFactory, nettyGrpcChannelFactory=NettyGrpcChannelFactory}; supports(in-process:test) = true; createChannel(in-process:test) returns an open channel; in-process callbacks [in-process:test]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V01.4",
+          "outcome": {
+            "return": "in the customizer [supports(local) = true]; after refresh [supports(local) = false, supports(custom) = true]; createChannel(custom) throws java.lang.IllegalStateException: directServerAddress is set (test), which forbids the use of load-balancing policy, without a cause, raised in io.grpc.internal.ManagedChannelImplBuilder.defaultLoadBalancingPolicy; in-process callbacks []"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V01.5",
+          "outcome": {
+            "return": "supports(local) = true; createChannel(local) returns an open channel, and a call on it is answered by the in-process server test after 1 byte(s); in-process callbacks [local]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V01.6",
+          "outcome": {
+            "return": "on InProcessGrpcChannelFactory supports(long-alias-other) = true; createChannel(long-alias-other) returns an open channel, and a call on it is answered by the in-process server test after 1 byte(s); in-process callbacks [long-alias-other]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V01.7",
+          "outcome": {
+            "return": "supports(in-process:test) = true; createChannel(in-process:test) returns an open channel, and a call on it is answered by the in-process server test after 1 byte(s); in-process callbacks [in-process:test]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V01.8",
+          "outcome": {
+            "return": "supports(remote) = true; on InProcessGrpcChannelFactory supports(remote) = false; createChannel(remote) returns an open channel; in-process callbacks []; Netty callbacks [remote]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V01.9",
+          "outcome": {
+            "return": "getBean(GrpcChannelFactory) gives InProcessGrpcChannelFactory among {inProcessGrpcChannelFactory=InProcessGrpcChannelFactory}; supports(custom) = true; createChannel(custom) throws java.lang.IllegalStateException: directServerAddress is set (test), which forbids the use of load-balancing policy, without a cause, raised in io.grpc.internal.ManagedChannelImplBuilder.defaultLoadBalancingPolicy; in-process callbacks []"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V01.10",
+          "outcome": {
+            "return": "getBean(GrpcChannelFactory) gives InProcessGrpcChannelFactory among {inProcessGrpcChannelFactory=InProcessGrpcChannelFactory}; supports(custom) = true; createChannel(custom) returns an open channel; in-process callbacks [custom]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V01.11",
+          "outcome": {
+            "return": "getBean(GrpcChannelFactory) gives CompositeGrpcChannelFactory among {compositeChannelFactory=CompositeGrpcChannelFactory, inProcessGrpcChannelFactory=InProcessGrpcChannelFactory, nettyGrpcChannelFactory=NettyGrpcChannelFactory}; on InProcessGrpcChannelFactory supports(custom) = true; createChannel(custom) returns an open channel; in-process callbacks []; Netty callbacks [custom]"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}
