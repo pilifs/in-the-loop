@@ -102,6 +102,7 @@ class Jobs(unittest.TestCase):
         briefs = {"queue": [], "deadLetter": [], "needsAPerson": [{"run": "a", "reason": "sign in"}]}
         with (mock.patch.object(queue, "view", return_value=briefs), mock.patch.object(jobs, "view", return_value=view),
               mock.patch.object(changes, "line", return_value={"last": None, "maintenance": {"state": None}}),
+              mock.patch("factory.services.backup.known", return_value=["itl-20200102T030405Z.tar.zst"]),
               mock.patch.object(runs, "known", return_value=activity) as known):
             answer = now.now()
         known.assert_called_once_with()
@@ -110,6 +111,7 @@ class Jobs(unittest.TestCase):
             self.assertEqual(answer.data[key], view[key])
         self.assertEqual([s for s in answer.lines if s.startswith("needs a person: a:")], ["needs a person: a: sign in again"])
         self.assertTrue(any("b  since" in s for s in answer.lines))
+        self.assertIn(f"needs a person: {answer.data['backup']}", answer.lines)
 
     def test_one_job_says_its_result_and_what_asked_again_for_it(self):
         row = {"id": "j", "state": "collected", "title": "A proof", "supersededBy": ["k"],

@@ -10,6 +10,7 @@ Read the section for the operation ahead. If a problem spans several, follow eac
 | Merge or land work | [Merging committed lines](#merging-lines-that-both-committed) and [landing conflicts](#a-landing-that-conflicts) |
 | Run the default tests | [When they are due](#the-default-test-run-belongs-to-a-promotion-not-to-a-landing) and [machine budget](#the-machines-budget) |
 | Build separately | [Avoid stale build output](#a-library-built-apart-from-the-checkout) |
+| Repair a damaged `itl` journal | [The daily backup](#the-daily-backup-of-itls-journals) |
 | Fetch externally | [Request limits](#requests-to-the-web-are-plain-few-and-one-at-a-time), [web reading](#reading-the-web-the-headless-browser-is-for-reading) and [build inputs](#fetches-of-a-builds-inputs-go-through-one-queue) |
 
 A rule that another agent would need is written here or in `CLAUDE.md`, not only in a client's own memory.
@@ -960,6 +961,40 @@ inventory reads the tracked files from Git's index, which holds the landed tree 
 The comparison takes about 0.1 s on this repository. The render reads every tracked file and every job, about 65 s
 (both measured 2026-12-03), while the landing holds the line's locks, so it runs only when a script was added or
 removed, which is what the test fails on.
+
+## The daily backup of itl's journals
+
+Every night `itl-backup.timer` makes one private file of everything in `~/.local/state/itl`, the old writer's ledger and its
+Git refs ([`backup.py`](../factory/services/backup.py)). It lies on both disks, in `~/.local/state/itl-backups` and in
+`/srv/in-the-loop/itl-backups`. Each copy is tried at once: `itl` reads every journal in it, and none may have lost anything
+since the last good copy. If something is wrong, the name has `.problem`, no older copy is deleted, and `python3 factory now` says so.
+
+- **Look into a copy** from the checkout whose journal you want:
+
+  ```sh
+  mkdir -m 700 ~/.cache/in-the-loop/restored && tar -xf FILE -C ~/.cache/in-the-loop/restored
+  XDG_STATE_HOME=~/.cache/in-the-loop/restored itl sessions
+  ```
+
+- **Bring a journal back** only at the user's word. In the checkout, `itl path` names the live folder. The last command swaps the two,
+  so agents can go on. The damaged journal stays as `ID.back`, and only it has what came after the copy.
+
+  ```sh
+  cp -a ~/.cache/in-the-loop/restored/itl/ID ~/.local/state/itl/ID.back
+  mv --exchange -T ~/.local/state/itl/ID.back ~/.local/state/itl/ID && itl replay > /dev/null && echo whole
+  ```
+
+- **If a journal is gone on purpose,** a person takes `.problem` out of the newest copy's name. The next copy is compared with that one.
+- **The old writer's store** is in the copy's `writer` folder. The refs need `develop` from GitHub first. The user decides how it comes back.
+- **Switch the timer on** from the default checkout. `systemctl --user start itl-backup` makes a copy at once.
+
+  ```sh
+  cp factory/services/itl-backup.* ~/.config/systemd/user/ && systemctl --user daemon-reload
+  systemctl --user enable --now itl-backup.timer
+  ```
+
+**Why:** on 2026-12-23 an audit found no backup of any journal. Both disks are virtual, so a copy doesn't survive the loss of
+the whole machine.
 
 ## Maintenance during watcher absences
 

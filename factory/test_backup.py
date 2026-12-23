@@ -1,0 +1,179 @@
+"""The daily copy, of made-up journals: one is whole if its tip counts the bytes of its events."""
+import contextlib
+from datetime import datetime, timedelta, timezone
+import fcntl
+import json
+import os
+from pathlib import Path
+import sqlite3
+import subprocess
+import sys
+import tarfile
+import tempfile
+import unittest
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from factory.services import backup  # noqa: E402
+sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
+from cost_tier import cost  # noqa: E402
+
+NOON = datetime(2026, 12, 23, 12, tzinfo=timezone.utc)
+ONE, TWO = "1" * 64, "2" * 64
+
+
+def named(day: int, problem: str = "") -> str:
+    return f"itl-{NOON + timedelta(days=day):%Y%m%dT%H%M%SZ}{problem}.tar.zst"
+
+
+def record(journal: Path, events: str) -> None:
+    """As a writer does it: the events grow in place, and the tip is replaced."""
+    journal.mkdir(parents=True, exist_ok=True)
+    (journal / "events").write_text(events)
+    (journal / "new").write_text(json.dumps({"head": {"next": len(events)}}))
+    (journal / "new").replace(journal / "tip")
+
+
+def asked(words, where, copy) -> str:
+    if words[:2] != ["itl", "replay"]:
+        return ""
+    folder = Path(words[2])
+    return "" if json.loads((folder / "tip").read_bytes())["head"]["next"] == (folder / "events").stat().st_size else "damaged"
+
+
+def ledger(root, folder, rows=1) -> None:
+    with contextlib.closing(sqlite3.connect(folder / "events.sqlite")) as copy:
+        copy.execute("CREATE TABLE events (n)")
+        copy.executemany("INSERT INTO events VALUES (?)", [(n,) for n in range(rows)])
+        copy.commit()
+
+
+class Copies(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.itl, self.places = self.tmp / "itl", [self.tmp / "a", self.tmp / "b"]
+        for place in self.places:
+            place.mkdir()
+        record(self.itl / ONE, "first.")
+        record(self.itl / TWO, "other.")
+        self.enterContext(mock.patch.object(backup, "writer", ledger))
+        self.enterContext(mock.patch.object(backup, "asked", asked))
+
+    def save(self, day: int) -> list[str]:
+        return backup.save(self.tmp, self.itl, self.places, NOON + timedelta(days=day))[1]
+
+    def test_each_journal_is_copied_as_it_was_at_one_moment(self):
+        journal, held = self.itl / ONE, backup.held
+        (journal / "queue").mkdir()
+        (journal / "queue/event").write_text("second.")
+
+        @contextlib.contextmanager
+        def released(folder, *how):
+            with held(folder, *how):
+                with self.assertRaises(BlockingIOError), held(folder, fcntl.LOCK_EX | fcntl.LOCK_NB):
+                    pass
+                yield
+            if folder == journal:    # a writer gets the lock and moves the waiting event into the journal
+                record(journal, "first.second.")
+                (journal / "queue/event").unlink()
+        with mock.patch.object(backup, "held", released):
+            self.assertEqual(self.save(0), [])
+        with tarfile.open(self.places[1] / named(0)) as tar:
+            self.assertEqual([tar.extractfile(f"itl/{ONE}/{name}").read() for name in ("events", "queue/event")], [b"first.", b"second."])
+
+    def test_a_journal_that_is_just_being_made_is_no_problem(self):
+        new, held = self.itl / ("3" * 64), backup.held
+        new.mkdir()
+
+        @contextlib.contextmanager
+        def after_its_writer(folder, *how):
+            if folder == new:    # it held the lock, and is done now
+                record(new, "first.")
+            with held(folder, *how):
+                yield
+        (new / "events").write_text("fir")
+        with mock.patch.object(backup, "held", after_its_writer):
+            self.assertEqual(self.save(0), [])
+
+    def test_a_lost_event_or_journal_is_a_problem_until_it_is_back_and_no_copy_goes(self):
+        self.assertEqual(self.save(-40), [])
+        self.assertEqual(self.save(0), [])
+        record(self.itl / ONE, "fir")    # whole, but shorter
+        (self.itl / TWO).rename(self.tmp / "away")
+        for day in (1, 2):
+            said = self.save(day)
+            self.assertEqual([line[:9] for line in said], ["1" * 8 + ":", "2" * 8 + ":"])
+            self.assertIn("no longer begins", said[0])
+            self.assertIn("gone", said[1])
+        kept = [named(-40), named(0), named(1, ".problem"), named(2, ".problem")]
+        for place in self.places:
+            self.assertEqual(sorted(os.listdir(place)), kept)
+        record(self.itl / ONE, "first.third.")
+        (self.tmp / "away").rename(self.itl / TWO)
+        self.assertEqual(self.save(3), [])
+
+    def test_the_journals_are_copied_whatever_happens_to_the_rest(self):
+        self.assertEqual(self.save(0), [])
+        (self.places[0] / named(0)).write_bytes(b"damaged since")
+        with mock.patch.object(backup, "writer", side_effect=sqlite3.DatabaseError("malformed")):
+            said = self.save(1)
+        self.assertEqual([line.partition(":")[0] for line in said], ["the old writer's store", "the copy could not be tried"])
+        for place in self.places:
+            with tarfile.open(place / named(1, ".problem")) as tar:
+                self.assertEqual(tar.extractfile(f"itl/{ONE}/events").read(), b"first.")
+
+    def test_a_damaged_journal_an_empty_ledger_or_a_full_place_is_a_problem(self):
+        (self.itl / ONE / "events").write_text("first")
+        with mock.patch.object(backup, "writer", lambda root, folder: ledger(root, folder, rows=0)):
+            self.assertEqual(self.save(0), ["11111111: damaged", "the writer's ledger: it is empty"])
+        record(self.itl / ONE, "first.")
+        self.places[1] = self.tmp / "file"
+        self.places[1].write_text("no folder")
+        self.assertRegex(" ".join(self.save(1)), "^[^ ]*/file: ")
+        self.assertEqual(sorted(os.listdir(self.places[0])), [named(0, ".problem"), named(1, ".problem")])
+
+
+class Names(unittest.TestCase):
+    def test_two_weeks_and_the_first_copy_of_each_month_stay(self):
+        early, others = named(59).replace("T12", "T11"), ["notes.txt", named(1, ".problem")]
+        names = [*map(named, range(60)), early]
+        stay = {*names} - backup.spare([*names, *others])
+        self.assertEqual(sorted(stay), sorted(map(named, (0, 9, 40, *range(46, 60)))))
+        self.assertFalse(backup.spare(others))
+
+    def test_somebody_is_told_when_the_last_good_copy_is_old_or_a_newer_one_has_a_problem(self):
+        self.assertEqual([backup.overdue(names, NOON) for names in ([], ["notes.txt"], [named(-1)], [named(-9, ".problem"), named(-1)])], [""] * 4)
+        for names, since in (([named(-3)], "since 20 Dec 12:00Z"), ([named(-1), named(0, ".problem")], "since 22 Dec 12:00Z"), ([named(0, ".problem")], "yet")):
+            self.assertIn(f"no good backup of itl's journals {since}. ", backup.overdue(names, NOON))
+
+
+class Writer(unittest.TestCase):
+    @cost("tool")
+    def test_the_ledger_and_the_refs_come_back_beside_develop(self):
+        tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        repository, other = tmp / "repository", tmp / "other"
+        env = {**os.environ, **{f"GIT_{who}_{what}": "a@example.invalid" for who in ("AUTHOR", "COMMITTER") for what in ("NAME", "EMAIL")}}
+
+        def git(at, *words):
+            return subprocess.run(["git", "-C", at, *words], env=env, check=True, capture_output=True, text=True).stdout.strip()
+        for folder in (repository, other):
+            subprocess.run(["git", "init", "-q", folder], env=env, check=True)
+        for ref in ("refs/remotes/origin/develop", "refs/itl/writer/v1/record"):
+            git(repository, "commit", "-q", "--allow-empty", "-m", ref)
+            git(repository, "update-ref", ref, "HEAD")
+        ledger = repository / ".git/itl-writer-v1/events.sqlite"
+        ledger.parent.mkdir()
+        with contextlib.closing(sqlite3.connect(ledger)) as live:
+            live.execute("PRAGMA journal_mode=WAL")
+            live.execute("CREATE TABLE events AS SELECT 7 AS n")
+            live.commit()
+            backup.writer(repository, tmp)    # while the writer has it open
+        with contextlib.closing(sqlite3.connect(tmp / "events.sqlite")) as copy:
+            self.assertEqual(copy.execute("SELECT n FROM events").fetchall(), [(7,)])
+        git(other, "fetch", "-q", repository, "refs/remotes/origin/develop")
+        git(other, "fetch", "-q", tmp / "refs.bundle", "refs/itl/*:refs/itl/*")
+        self.assertEqual(git(other, "rev-parse", "refs/itl/writer/v1/record"), git(repository, "rev-parse", "HEAD"))
+
+
+if __name__ == "__main__":
+    unittest.main()

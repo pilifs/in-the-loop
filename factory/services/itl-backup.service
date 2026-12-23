@@ -1,0 +1,14 @@
+[Unit]
+Description=Copy itl's journals to both disks and try the copy
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/code/in-the-loop
+ExecStart=/usr/bin/python3 -m factory.services.backup /srv/in-the-loop
+Environment=PATH=%h/.local/bin:/usr/bin:/bin
+Environment=PYTHONDONTWRITEBYTECODE=1
+Nice=10
+MemoryMax=1G
+MemorySwapMax=0
+NoNewPrivileges=yes
+TimeoutStartSec=15min

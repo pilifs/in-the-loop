@@ -13,7 +13,7 @@ python3 factory job show --help    # one command explained
 
 Type it from the top of a checkout. Every workspace runs its own version, and there is nothing to install.
 
-`python3 factory now --json` includes the queue, runs, open jobs, runner, drain, source requests and latest change.
+`python3 factory now --json` includes the queue, runs, open jobs, runner, drain, source requests, latest change and what is wrong with the daily backup.
 A stopped run that also appears in the queue asks for help once in the text answer.
 Use `python3 llm-dlc/tools/sync.py writer upcoming` for the integration service's private forecast and its freshness.
 
@@ -90,7 +90,7 @@ Each area answers for one part of the work. **It may use the areas above it in t
 | commands | These commands, the older ones and the maintenance service |
 
 - **A folder here is an area:** `clients/`, `landing/` and `briefs/`. The older command lines are in `older/`, which shrinks as
-  `commands/` takes over, and the maintenance service is in `services/`. Jobs are in `jobs/` and tests in `lib/tools/`.
+  `commands/` takes over, and the maintenance service and the [daily backup](../llm-dlc/operating-notes.md#the-daily-backup-of-itls-journals) are in `services/`. Jobs are in `jobs/` and tests in `lib/tools/`.
 - **The other areas still lie in `llm-dlc/tools`:** publish, proof, viewer, recording and the older helpers of the base.
   `borders.py` says which area each file there belongs to. Give a new one its area.
 - **The old names keep working.** Where a guide, hook, job or pinned file still uses the name of a file that has moved, a short
