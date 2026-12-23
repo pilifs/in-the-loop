@@ -1,0 +1,155 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "964a0af9e1f0d8e4893bf51806fd2c161866947236b2d38dc4726efa8624e746",
+  "runtimeSha256": "cc86816ca57f3b5110283f43f5f50c67751d427eec1024068a9ee84ebca84fbc",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/Doubles.java": "21e5ab0b9b708a11c26b24072ff50b35f30dc33040018f1f29fa5120bc39cbb3",
+    "caller/PublicCaller.java": "add32645e4d6ad46832714d42c219bcc64c69d5a13ff3bbdfb052242f74ab159",
+    "caller/Recorder.java": "b68e670b1c1563240fccf7fde9e5402230259c2cc694ba4f34523ef4fb4b50da",
+    "caller/Starts.java": "e8e2f75d597a5de676fc628ac8ae8e0841b828b72ece8c61f0940b2a61a3a289"
+  },
+  "deployments": {
+    "runtime": {
+      "callerClasses": {
+        "Doubles$Behaviour.class": "eb3644553bab3cba396eccdf30873d083dcc5e84fdb85a361122580839b06901",
+        "Doubles.class": "6962fb8591660903b95b8e3ef96f08a84a148cd1741a661b17a436bbc8bae22f",
+        "PublicCaller$Reading.class": "1365c64d69fd1a30543c5a8d4b17aaab31ddf03826b12ea1c64afc1b2f934094",
+        "PublicCaller.class": "925f8308209bfe35807840d16f7be50b1be499c391320935757e03c66a6def8a",
+        "Recorder.class": "6490dc4381095863ea7154e2a7b4181e9ba284dee1818c1eeccb26cf1b02f469",
+        "Starts.class": "ae1b7a00ef1b6828e86c786737b60caea21101264eae5ef83b2f0f83731168ac",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "V07.1",
+          "outcome": {
+            "return": "isIndependent false; ReactiveSessionRepository beans [org.springframework.session.data.redis.ReactiveRedisSessionRepository]; a new session's interval is 45 s and 0 ns; calls on the connection factory []"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V07.2",
+          "outcome": {
+            "return": "isIndependent false; ReactiveSessionRepository beans [org.springframework.session.data.redis.ReactiveRedisSessionRepository]; a new session's interval is 60 s and 0 ns; calls on the connection factory []"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V07.3",
+          "outcome": {
+            "return": "the context started; ReactiveSessionRepository beans []; WebSessionManager beans 0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V07.4",
+          "outcome": {
+            "return": "ReactiveSessionRepository beans [org.springframework.session.data.redis.ReactiveRedisSessionRepository]; a new session's interval is 120 s and 0 ns; a new WebFlux session's idle time is 120 s and 0 ns; calls on the connection factory []"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V07.5",
+          "outcome": {
+            "return": "a new WebFlux session's idle time is 45 s and 0 ns; the exchange's own default store gives 1800 s and 0 ns; calls on the connection factory []"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V07.6",
+          "outcome": {
+            "return": "beans of the nested class 1; created with [org.springframework.boot.session.data.redis.autoconfigure.SessionDataRedisAutoConfiguration]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V07.7",
+          "outcome": {
+            "return": "org.springframework.beans.BeanInstantiationException caused by java.lang.NoSuchMethodException"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V07.8",
+          "outcome": {
+            "return": "ReactiveSessionRepository beans [org.springframework.session.ReactiveMapSessionRepository]; it is the supplied one true; beans of the nested class 0; a new session's interval is 1800 s and 0 ns; calls on the connection factory []"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V07.1",
+          "outcome": {
+            "return": "isIndependent true; ReactiveSessionRepository beans [org.springframework.session.data.redis.ReactiveRedisSessionRepository]; a new session's interval is 45 s and 0 ns; calls on the connection factory []"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V07.2",
+          "outcome": {
+            "return": "isIndependent true; ReactiveSessionRepository beans [org.springframework.session.data.redis.ReactiveRedisSessionRepository]; a new session's interval is 60 s and 0 ns; calls on the connection factory []"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V07.3",
+          "outcome": {
+            "return": "the context started; ReactiveSessionRepository beans []; WebSessionManager beans 0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V07.4",
+          "outcome": {
+            "return": "ReactiveSessionRepository beans [org.springframework.session.data.redis.ReactiveRedisSessionRepository]; a new session's interval is 120 s and 0 ns; a new WebFlux session's idle time is 120 s and 0 ns; calls on the connection factory []"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V07.5",
+          "outcome": {
+            "return": "a new WebFlux session's idle time is 45 s and 0 ns; the exchange's own default store gives 1800 s and 0 ns; calls on the connection factory []"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V07.6",
+          "outcome": {
+            "return": "beans of the nested class 1; created with []"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V07.7",
+          "outcome": {
+            "return": "created an instance of the nested class: true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V07.8",
+          "outcome": {
+            "return": "ReactiveSessionRepository beans [org.springframework.session.ReactiveMapSessionRepository]; it is the supplied one true; beans of the nested class 0; a new session's interval is 1800 s and 0 ns; calls on the connection factory []"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

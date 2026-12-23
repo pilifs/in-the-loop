@@ -1,0 +1,1054 @@
+{
+  "schema": "project-execution/v1",
+  "url": "https://github.com/spring-projects/spring-boot/pull/52898",
+  "revisions": {
+    "parent": "79d3cc26509620e47d9f3db445795b4984b6f567",
+    "fix": "906029c2a9b33ef5052141a91eac5de8177ede9d"
+  },
+  "job": "20261223-074121-boot-v07-v08-redis-a-v07-c2f3db00",
+  "planSha256": "45b295411b0b8aa05f1c1bcec6182b2bc0ce4bc5b9f7ccaed499834b9ee8cd78",
+  "handoffSha256": "b71bfaca466013e427a8fa456c6626ac91d683771ea1c839903cb44a9ba0fc6d",
+  "rows": [
+    {
+      "claim": "V07.1",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "isIndependent false; ReactiveSessionRepository beans [org.springframework.session.data.redis.ReactiveRedisSessionRepository]; a new session's interval is 45 s and 0 ns; calls on the connection factory []"
+      }
+    },
+    {
+      "claim": "V07.2",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "isIndependent false; ReactiveSessionRepository beans [org.springframework.session.data.redis.ReactiveRedisSessionRepository]; a new session's interval is 60 s and 0 ns; calls on the connection factory []"
+      }
+    },
+    {
+      "claim": "V07.3",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "the context started; ReactiveSessionRepository beans []; WebSessionManager beans 0"
+      }
+    },
+    {
+      "claim": "V07.4",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "ReactiveSessionRepository beans [org.springframework.session.data.redis.ReactiveRedisSessionRepository]; a new session's interval is 120 s and 0 ns; a new WebFlux session's idle time is 120 s and 0 ns; calls on the connection factory []"
+      }
+    },
+    {
+      "claim": "V07.5",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "a new WebFlux session's idle time is 45 s and 0 ns; the exchange's own default store gives 1800 s and 0 ns; calls on the connection factory []"
+      }
+    },
+    {
+      "claim": "V07.6",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "beans of the nested class 1; created with [org.springframework.boot.session.data.redis.autoconfigure.SessionDataRedisAutoConfiguration]"
+      }
+    },
+    {
+      "claim": "V07.7",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "org.springframework.beans.BeanInstantiationException caused by java.lang.NoSuchMethodException"
+      }
+    },
+    {
+      "claim": "V07.8",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "ReactiveSessionRepository beans [org.springframework.session.ReactiveMapSessionRepository]; it is the supplied one true; beans of the nested class 0; a new session's interval is 1800 s and 0 ns; calls on the connection factory []"
+      }
+    },
+    {
+      "claim": "V07.1",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "isIndependent true; ReactiveSessionRepository beans [org.springframework.session.data.redis.ReactiveRedisSessionRepository]; a new session's interval is 45 s and 0 ns; calls on the connection factory []"
+      }
+    },
+    {
+      "claim": "V07.2",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "isIndependent true; ReactiveSessionRepository beans [org.springframework.session.data.redis.ReactiveRedisSessionRepository]; a new session's interval is 60 s and 0 ns; calls on the connection factory []"
+      }
+    },
+    {
+      "claim": "V07.3",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "the context started; ReactiveSessionRepository beans []; WebSessionManager beans 0"
+      }
+    },
+    {
+      "claim": "V07.4",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "ReactiveSessionRepository beans [org.springframework.session.data.redis.ReactiveRedisSessionRepository]; a new session's interval is 120 s and 0 ns; a new WebFlux session's idle time is 120 s and 0 ns; calls on the connection factory []"
+      }
+    },
+    {
+      "claim": "V07.5",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "a new WebFlux session's idle time is 45 s and 0 ns; the exchange's own default store gives 1800 s and 0 ns; calls on the connection factory []"
+      }
+    },
+    {
+      "claim": "V07.6",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "beans of the nested class 1; created with []"
+      }
+    },
+    {
+      "claim": "V07.7",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "created an instance of the nested class: true"
+      }
+    },
+    {
+      "claim": "V07.8",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "ReactiveSessionRepository beans [org.springframework.session.ReactiveMapSessionRepository]; it is the supplied one true; beans of the nested class 0; a new session's interval is 1800 s and 0 ns; calls on the connection factory []"
+      }
+    }
+  ],
+  "roleAdmission": {
+    "eligible": [
+      "V07.1",
+      "V07.2",
+      "V07.3",
+      "V07.4",
+      "V07.5",
+      "V07.6",
+      "V07.7",
+      "V07.8"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "cd58faa2feda822f2136f81acc4aa84a98a2bf91af26b1f4cd150dfd597d762c",
+        "jobReceiptSha256": "c01dad3e9092eacc7e486b05f6732ec4e9cf25aa43893f26cad346f98d18465f",
+        "revisions": {
+          "parent": "79d3cc26509620e47d9f3db445795b4984b6f567",
+          "fix": "906029c2a9b33ef5052141a91eac5de8177ede9d"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "cd58faa2feda822f2136f81acc4aa84a98a2bf91af26b1f4cd150dfd597d762c",
+        "jobReceiptSha256": "c01dad3e9092eacc7e486b05f6732ec4e9cf25aa43893f26cad346f98d18465f",
+        "revisions": {
+          "parent": "79d3cc26509620e47d9f3db445795b4984b6f567",
+          "fix": "906029c2a9b33ef5052141a91eac5de8177ede9d"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "classpathFrom": {
+    "runtime": {
+      "receipt": "cd58faa2feda822f2136f81acc4aa84a98a2bf91af26b1f4cd150dfd597d762c",
+      "module": "module/spring-boot-session-data-redis",
+      "scope": "testRuntimeClasspath",
+      "exceptions": []
+    }
+  },
+  "retainedArtifacts": {
+    "reused": true,
+    "digest": "5552ef683a8c4efd4ef2f4ced4d926d6062aeb270894d46ab3c12d19f65bc585"
+  },
+  "measurement": {
+    "schema": "project-measurement/v1",
+    "key": "993f4031fa1e25b4c96edd02e2da38e5488cfddfcc006fdcc7bdb256c9009903",
+    "fields": {
+      "plan": "866b1a226df792806b7ef631afa402a4a39060f71eb469a7c8bcb340ffac6458",
+      "handoff": "dfbf812e7d0eb146bd3e92366786f601a4824372a286c4eea5e31fd3ed5336d7",
+      "jdk": "01388e3c529b7c7315e1337653b56a338777a87bea8b420c83ddef0489d740b1",
+      "orderedClasspaths": "913ea386dd203e80fae3816a3197822d64d361ac8aa4f77d5eebd55b71ac1094",
+      "caller": "f75f9f9bbaafd46fd10571ccebce2a3f2be964949a2c122b9ef5fabd441e5283",
+      "inputs": "c45e6f7bfe1520db913bdb1085d8852bda8654cbc4b5de14b5f764d21bce8caa",
+      "runtime": "1d1386bff2b5baf3cbd5f5a96d7b442601e43aaa6094cd450d8b726524adeb7f",
+      "classOrigins": "6f49be7de9a6d2032fc5db18eeda67be36f26567618dc787da5317336b55fdd7",
+      "measurement": "db6bd1c0b685ccb583434092dc835bbcb1b4c5b113d2da48fa9ceb7a7f9cbd72"
+    },
+    "records": {
+      "observations.json": "e35e6ef4c9a3a39ba9395972483dc3d857bb7c4cf3f3a961802f4108e23a7585",
+      "runtime.json": "cc86816ca57f3b5110283f43f5f50c67751d427eec1024068a9ee84ebca84fbc"
+    }
+  },
+  "classpath": {
+    "runtime": {
+      "fix": [
+        {
+          "file": "fix/spring-boot-session-data-redis-4.0.11-SNAPSHOT.jar",
+          "sha256": "234233919ecf1ab4d18fe36698073acb9c4d611cfd1caed1c50502d7efe51e6f"
+        },
+        {
+          "file": "fix/spring-boot-test-support-4.0.11-SNAPSHOT.jar",
+          "sha256": "6925caae2e4e27259c926c2c145ff7efd49928c84e905eed66ba7dbaba038979"
+        },
+        {
+          "file": "fix/spring-boot-session-4.0.11-SNAPSHOT.jar",
+          "sha256": "2ec440e70df35e1f8a2ab8f0d4ddc843e5da9c8f1e67311a8643f30845924042"
+        },
+        {
+          "file": "fix/spring-boot-data-redis-4.0.11-SNAPSHOT.jar",
+          "sha256": "c7fb8dc9e4c3c133a4a0fa1f0c495ef59597813eef8e8cf205c241caa5407f83"
+        },
+        {
+          "file": "fix/spring-boot-autoconfigure-4.0.11-SNAPSHOT.jar",
+          "sha256": "1ed144a23455f3680f2085988edcf630a4c80d7b943a9cb1513b3d4227d05168"
+        },
+        {
+          "file": "fix/spring-boot-webflux-4.0.11-SNAPSHOT.jar",
+          "sha256": "a15758bcd75a94321a0624301712cc15d08c145ab49495cad3b315cdff807622"
+        },
+        {
+          "file": "fix/spring-boot-test-4.0.11-SNAPSHOT.jar",
+          "sha256": "ef1d558d6acd6e7bdc5e361c51f3ab71051b16c0461d22a97a546559774f5e7f"
+        },
+        {
+          "file": "fix/spring-boot-data-commons-4.0.11-SNAPSHOT.jar",
+          "sha256": "8d7f584e05f44e8343bf21ba922e2e6b6012d153aafeabc5963fff0eb7afdce1"
+        },
+        {
+          "file": "fix/spring-boot-transaction-4.0.11-SNAPSHOT.jar",
+          "sha256": "d93a3a6bfb8e222a248bcc523ce0c099c3140da7cad2cca552b02870f5536147"
+        },
+        {
+          "file": "fix/spring-boot-netty-4.0.11-SNAPSHOT.jar",
+          "sha256": "d56c46e14a547f905b2284143533c599f310da0cfa409f0b8a8c7ad430dcca93"
+        },
+        {
+          "file": "fix/spring-boot-http-codec-4.0.11-SNAPSHOT.jar",
+          "sha256": "f093d2c526b456816fab571eafa449716630648a301ef2d2df4173795949a956"
+        },
+        {
+          "file": "fix/spring-boot-web-server-4.0.11-SNAPSHOT.jar",
+          "sha256": "063c23d761f6b286ab00b60c7762798163691b3aee8ed5b50c8979363e55ad83"
+        },
+        {
+          "file": "fix/spring-boot-persistence-4.0.11-SNAPSHOT.jar",
+          "sha256": "e4609c57da4ccd377cfbef1a76bc00726201edfe13b3b70463cd4774d927dacb"
+        },
+        {
+          "file": "fix/spring-boot-4.0.11-SNAPSHOT.jar",
+          "sha256": "a3c126f132dfaf9a0b441139a4a5dae6d3aabdb8e38f23f12dab6a11ce182f6d"
+        },
+        {
+          "file": "dependencies/spring-session-data-redis-4.0.6.jar",
+          "sha256": "2bd646ff2bec377c5c4bff45bbda7c021666548e3e41a23b9707d3edd2eb3648"
+        },
+        {
+          "file": "dependencies/jakarta.servlet-api-6.1.0.jar",
+          "sha256": "8a31f465f3593bf2351531a5c952014eb839da96a605b5825b93dd54714c48c4"
+        },
+        {
+          "file": "dependencies/spring-webflux-7.0.11.jar",
+          "sha256": "54b706da2b0c419422a733e3ac8f9213f81f0c52b8c1c941e8839f1529e4117c"
+        },
+        {
+          "file": "dependencies/spring-web-7.0.11.jar",
+          "sha256": "04844c4992ea921b9da879fbdcab93de2936a69c89682d840c115d4a6bb45fb7"
+        },
+        {
+          "file": "dependencies/junit-jupiter-6.0.3.jar",
+          "sha256": "784b65815f479a0c99a9d3a573b142e2a525efb6025d97f751b19e72f90aeda3"
+        },
+        {
+          "file": "dependencies/mockito-junit-jupiter-5.20.0.jar",
+          "sha256": "fd6c703c2b00b914f3adbc27b18077a708f3d6992f19242c444e737c6cce024e"
+        },
+        {
+          "file": "dependencies/junit-jupiter-engine-6.0.3.jar",
+          "sha256": "1e2fab61ad27ea08fc7c70dd9677cf8c6d1ae5434d42dcfdd633b12c7e7c04d0"
+        },
+        {
+          "file": "dependencies/junit-jupiter-params-6.0.3.jar",
+          "sha256": "cf2947e2302b9f8c8a059259a277881c1cadae8fbc2514c16a925cfeb7beb2e5"
+        },
+        {
+          "file": "dependencies/junit-jupiter-api-6.0.3.jar",
+          "sha256": "d655d7e6f0c7ae07f10a2f3bbaaebb6d30e9b26204a068ad9e9b3950aa28792c"
+        },
+        {
+          "file": "dependencies/junit-platform-engine-6.0.3.jar",
+          "sha256": "491e9e4f745f161b8a8e4186a1a7c6a450ea12c70930c9aedae427215301d947"
+        },
+        {
+          "file": "dependencies/junit-platform-commons-6.0.3.jar",
+          "sha256": "39f262d09c3d52719fe0b77f080e90a3695e285d779a41b232e17963ae5da200"
+        },
+        {
+          "file": "dependencies/junit-platform-launcher-6.0.3.jar",
+          "sha256": "315608372e4dc44bca0ccb3ae8a07ecc206b3367033fa05748a03ccd563f1301"
+        },
+        {
+          "file": "dependencies/logback-classic-1.5.38.jar",
+          "sha256": "afb439c61fa287c9e1925523b13baab03617e724406a389d48b61c2c3e46b700"
+        },
+        {
+          "file": "dependencies/spring-data-redis-4.0.9.jar",
+          "sha256": "914d47075174548a917551923e0bda21be20d96094ab6f0eb797a3a47665da4d"
+        },
+        {
+          "file": "dependencies/spring-data-keyvalue-4.0.9.jar",
+          "sha256": "854117fec07b4eae578240a2595b427d30e8dc88d531da95a9040da70c15b891"
+        },
+        {
+          "file": "dependencies/spring-data-commons-4.0.9.jar",
+          "sha256": "097b2910db2801722f8068e648fb994964312042230235e4f8c24da990e52f1d"
+        },
+        {
+          "file": "dependencies/spring-context-support-7.0.11.jar",
+          "sha256": "1f90b277714498f4178613f4aa929bd90d240571bce5f01746610a01bde3a07a"
+        },
+        {
+          "file": "dependencies/spring-context-7.0.11.jar",
+          "sha256": "23a1e8889b4e17acdac8b56011abe6bb760e5450fe6e2e6954cbeca7d1a2a09d"
+        },
+        {
+          "file": "dependencies/spring-core-test-7.0.11.jar",
+          "sha256": "bb4627f397593242d0c07832314fa1630c94c1a914bf1d8c0c19a609a1394e8b"
+        },
+        {
+          "file": "dependencies/spring-test-7.0.11.jar",
+          "sha256": "a85d0f72ab6a6c21f2268e9d29c785f6f129a5c7b90a3ebe7f63da93972e2f46"
+        },
+        {
+          "file": "dependencies/spring-tx-7.0.11.jar",
+          "sha256": "818670a3002427cbd3db1cf3c53a1e3b9635730547e178558a2fc13f5ab56d5f"
+        },
+        {
+          "file": "dependencies/spring-aop-7.0.11.jar",
+          "sha256": "28d59e3ae4a1ee80732afec263e5d8f491e7afd3e4a99afeadba01ff912dc211"
+        },
+        {
+          "file": "dependencies/spring-oxm-7.0.11.jar",
+          "sha256": "914f0078676195f153518b069dd11a3a6f0b245b1a36f321f6cff7f845cf43db"
+        },
+        {
+          "file": "dependencies/spring-beans-7.0.11.jar",
+          "sha256": "3e9e2d03bae9f4b728e776ce08e5a17dcdf88cf6b1dcd0ce2a9ecd98f36bac68"
+        },
+        {
+          "file": "dependencies/spring-expression-7.0.11.jar",
+          "sha256": "a01dcd8612b8312bcc11eddfa55c0ef8f099b3e85604797d426cfd1d226eb9bc"
+        },
+        {
+          "file": "dependencies/spring-core-7.0.11.jar",
+          "sha256": "0a062b6d1a31b75edb016f79ddb0c70387aa3b5331de0a3b768a70ed3e3aaf26"
+        },
+        {
+          "file": "dependencies/spring-session-core-4.0.6.jar",
+          "sha256": "b4a22ee8b0bcd5f0f1d4a2ef1bc7638e0b14bf16002b9890d97ff038c02703e7"
+        },
+        {
+          "file": "dependencies/maven-resolver-supplier-mvn3-2.0.24.jar",
+          "sha256": "d25fafd27b2ae992128aba8dc73537c06451890e6f907a4057a64b25f8b13362"
+        },
+        {
+          "file": "dependencies/maven-resolver-provider-3.10.0.jar",
+          "sha256": "93f8d834d24a8866054a9544f9b088b6300e3dd0ee1966dbd28dd122a3d9d4f9"
+        },
+        {
+          "file": "dependencies/maven-model-builder-3.10.0.jar",
+          "sha256": "581a3b95631cfd547a0221ee17a94b3d9a478b24a82c042684a1897c1a7f416e"
+        },
+        {
+          "file": "dependencies/maven-resolver-impl-2.0.24.jar",
+          "sha256": "1be79f951f68764ecdd46f651c008287e2e925763cd51fa97a33d7d8b9b97bd0"
+        },
+        {
+          "file": "dependencies/maven-resolver-connector-basic-2.0.24.jar",
+          "sha256": "90686efd19999cf9eb6c1dfe06be550d090702c2e47a3ec3a29a876b5b120509"
+        },
+        {
+          "file": "dependencies/maven-resolver-transport-apache-2.0.24.jar",
+          "sha256": "87d5e2321b424bb6b67afa04ffde5297fd3fffb03f23b636fddacad77a6f17b8"
+        },
+        {
+          "file": "dependencies/maven-resolver-util-2.0.24.jar",
+          "sha256": "3fb490e1799f18aa22a05babdc57a74a3a1020c924890865a4cab7a7a34cd286"
+        },
+        {
+          "file": "dependencies/maven-resolver-transport-file-2.0.24.jar",
+          "sha256": "91121fd03ae8cbd08599aedf6dc2c58119b2d7cc6f3b6f9cdc78562ab6536de3"
+        },
+        {
+          "file": "dependencies/maven-resolver-spi-2.0.24.jar",
+          "sha256": "c2e3e1075b49cfa9fcb14f36398ff3d8808b5aba189f4a5bcda1b0fe1aceb11e"
+        },
+        {
+          "file": "dependencies/maven-resolver-api-2.0.24.jar",
+          "sha256": "1ec0c3370158fd631dc3dcfc8b8f24041e6081f34f329dab1b8fe75c1007ca33"
+        },
+        {
+          "file": "dependencies/lettuce-core-6.8.2.RELEASE.jar",
+          "sha256": "40a55075d5f26fdb204063a33e74b36dc04adc4843ffec2458dcddc150a9fd01"
+        },
+        {
+          "file": "dependencies/json-path-2.10.0.jar",
+          "sha256": "890daa95dd3892d34d9fabc27cd5153656e6f369358625c88f4dc7b79cbd6c5a"
+        },
+        {
+          "file": "dependencies/assertj-core-3.27.7.jar",
+          "sha256": "c4a445426c3c2861666863b842cc4ec7bbb1c4226fefd370b6d2fe83d6c4ff0f"
+        },
+        {
+          "file": "dependencies/awaitility-4.3.0.jar",
+          "sha256": "ee58568ea5945dcf988551501655183dc184e23e45a8e013fdfd9036194e6f7b"
+        },
+        {
+          "file": "dependencies/hamcrest-library-3.0.jar",
+          "sha256": "9d084005ad1dfbb3b020039c89f496e66d3fc0431e8eab6b5a497406013d09bb"
+        },
+        {
+          "file": "dependencies/hamcrest-core-3.0.jar",
+          "sha256": "b78a3a81692f421cc01fc17ded9a45e9fb6f3949c712f8ec4d01da6b8c06bc6e"
+        },
+        {
+          "file": "dependencies/mockito-core-5.20.0.jar",
+          "sha256": "d1a96d252128d3a4247cfd8a2e76412efa3cc103977be17933c942117a24f374"
+        },
+        {
+          "file": "dependencies/jsonassert-1.5.3.jar",
+          "sha256": "719095c07d4203961320da593441d8b3b643c18eb1d81aa98ea933bb7eb351ba"
+        },
+        {
+          "file": "dependencies/jakarta.inject-api-2.0.1.jar",
+          "sha256": "f7dc98062fccf14126abb751b64fab12c312566e8cbdc8483598bffcea93af7c"
+        },
+        {
+          "file": "dependencies/byte-buddy-1.17.8.jar",
+          "sha256": "2b5ddc8c1f4234bdb7cb45338a8e10a13e0e3ca473e91d5d821d681127ea8ba1"
+        },
+        {
+          "file": "dependencies/byte-buddy-agent-1.17.8.jar",
+          "sha256": "5b17113e66e77ca6f8af07ff367c216df964a980f0e9f11e3b1aa793253aa64f"
+        },
+        {
+          "file": "dependencies/commons-codec-1.19.0.jar",
+          "sha256": "5c3881e4f556855e9c532927ee0c9dfde94cc66760d5805c031a59887070af5f"
+        },
+        {
+          "file": "dependencies/commons-logging-1.3.6.jar",
+          "sha256": "f8ead8943401081dea0aa824b5b1ba40a0e4ed297a572a0f02258150a0b62357"
+        },
+        {
+          "file": "dependencies/gson-2.13.2.jar",
+          "sha256": "dd0ce1b55a3ed2080cb70f9c655850cda86c206862310009dcb5e5c95265a5e0"
+        },
+        {
+          "file": "dependencies/hamcrest-3.0.jar",
+          "sha256": "5d66b6a4a680755cb6ed7cb104fa7835ef644667586ff0737adeb977c39ecdbc"
+        },
+        {
+          "file": "dependencies/httpclient-4.5.14.jar",
+          "sha256": "c8bc7e1c51a6d4ce72f40d2ebbabf1c4b68bfe76e732104b04381b493478e9d6"
+        },
+        {
+          "file": "dependencies/httpcore-4.4.16.jar",
+          "sha256": "6c9b3dd142a09dc468e23ad39aad6f75a0f2b85125104469f026e52a474e464f"
+        },
+        {
+          "file": "dependencies/jakarta.xml.bind-api-4.0.5.jar",
+          "sha256": "5e489b6c874c4119e003ff1403db523ee3a8959ec499f3de29e77245efccf216"
+        },
+        {
+          "file": "dependencies/jakarta.activation-api-2.1.4.jar",
+          "sha256": "c9db52100ce6c8aac95cc39075f95720d2e561b11f8051b81c121ad4effd7004"
+        },
+        {
+          "file": "dependencies/json-smart-2.6.1.jar",
+          "sha256": "30f83e94e2ed0fe0e090b5d00fcae8bc0c95aa6883d3b9601ea67fc51418237e"
+        },
+        {
+          "file": "dependencies/reactor-core-3.8.9.jar",
+          "sha256": "e5b376048e4458a19bac9d67e976ef235370100aa008a01b93d7a957e71af0f9"
+        },
+        {
+          "file": "dependencies/micrometer-observation-1.16.9.jar",
+          "sha256": "68f23f0b3f0b1504dbe0f38e0b0a9490a482c529898ba7b9a0af571d4ef77982"
+        },
+        {
+          "file": "dependencies/micrometer-commons-1.16.9.jar",
+          "sha256": "3ea89e8df962ff2d87dd831558df6fc58fb084c8ef9e1230928033772eb623c5"
+        },
+        {
+          "file": "dependencies/jspecify-1.0.1.jar",
+          "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66"
+        },
+        {
+          "file": "dependencies/logback-core-1.5.38.jar",
+          "sha256": "a855a0fc97b1d06f4efb1c3bba5ebd0eb508d8b58e68e89e4bbc23a85135c883"
+        },
+        {
+          "file": "dependencies/reactive-streams-1.0.4.jar",
+          "sha256": "f75ca597789b3dac58f61857b9ac2e1034a68fa672db35055a8fb4509e325f28"
+        },
+        {
+          "file": "dependencies/maven-resolver-named-locks-2.0.24.jar",
+          "sha256": "227d2bb177b914c0cedca190ba021b48986dcd66634b3774dfd0656e45e9c4d5"
+        },
+        {
+          "file": "dependencies/redis-authx-core-0.1.1-beta2.jar",
+          "sha256": "cc56edb08b3df8562cddac108dca61907d21cc4ad04de05e9f5d1b01058390af"
+        },
+        {
+          "file": "dependencies/slf4j-api-2.0.20.jar",
+          "sha256": "7e1446499b359675d8aabe6af2de86b85e72ae8a2a932c0b40d0e5ba57097439"
+        },
+        {
+          "file": "dependencies/netty-resolver-dns-4.2.20.Final.jar",
+          "sha256": "9a1dc5abc7f146bf0ff0938dceb384f7c972dc052cd9cd2f367cb30a0718fa71"
+        },
+        {
+          "file": "dependencies/netty-handler-4.2.20.Final.jar",
+          "sha256": "211dbbba074298046b37f841ad9ca89ed91968f6b9e97400c99ab4e6177b1f96"
+        },
+        {
+          "file": "dependencies/netty-codec-dns-4.2.20.Final.jar",
+          "sha256": "8296127e74eb871eea6e17520ad5d12aec37700252a61165057b28df6e5f9499"
+        },
+        {
+          "file": "dependencies/netty-codec-base-4.2.20.Final.jar",
+          "sha256": "5a66da26b86d7eecedd9e0d8fe0e22ef1733bbf873e476cb9b860afbed22210c"
+        },
+        {
+          "file": "dependencies/netty-transport-native-unix-common-4.2.20.Final.jar",
+          "sha256": "6f600d5cbd3ce39e50680de66b00d7e6a9652dac7d08a5b022101d717cb7fb52"
+        },
+        {
+          "file": "dependencies/netty-transport-4.2.20.Final.jar",
+          "sha256": "ff4f1f8158c714c1b485ef10cf2456fbd3c1b2930256b70287aeb7dc3ad94783"
+        },
+        {
+          "file": "dependencies/netty-buffer-4.2.20.Final.jar",
+          "sha256": "794136fc6be78e44a286c2b1420a182e135c6d06eb8c397030c1551ee50acccd"
+        },
+        {
+          "file": "dependencies/netty-resolver-4.2.20.Final.jar",
+          "sha256": "cb7a6027e4f366fb28dcea7e1f7088ca16bd23c2cc38e8ddfdac77a77bd144dc"
+        },
+        {
+          "file": "dependencies/netty-common-4.2.20.Final.jar",
+          "sha256": "5807fef7eb619bc0a5d1c0e6c83199ea9bca8503203a3eb73cfdccec2d215743"
+        },
+        {
+          "file": "dependencies/android-json-0.0.20131108.vaadin1.jar",
+          "sha256": "dfb7bae2f404cfe0b72b4d23944698cb716b7665171812a0a4d0f5926c0fac79"
+        },
+        {
+          "file": "dependencies/maven-model-3.10.0.jar",
+          "sha256": "a958d15168ffba8fe3a2e936c1bc43604ccfbc46d117dfc0ead58e724badf08f"
+        },
+        {
+          "file": "dependencies/maven-repository-metadata-3.10.0.jar",
+          "sha256": "5220a29c803995f5a57d6238184111761ba30d4e5f395ab059c17c708627e4d8"
+        },
+        {
+          "file": "dependencies/maven-artifact-3.10.0.jar",
+          "sha256": "5f97d58b507cd49887ce5f50e41832573ea204e9cf6705c9187a51b8ade9b543"
+        },
+        {
+          "file": "dependencies/plexus-utils-3.6.2.jar",
+          "sha256": "7c2cdf8b4a02a2ee3f0514b8d74ad5eb6e2365eeb073a5cabd6f2d61d8f871df"
+        },
+        {
+          "file": "dependencies/plexus-interpolation-1.30.0.jar",
+          "sha256": "457307267f6d2ea2582f5449df9350b86728f46c23ccd486341087ace473e9a1"
+        },
+        {
+          "file": "dependencies/maven-builder-support-3.10.0.jar",
+          "sha256": "ff90d659e923d250464213b89fd452bd3591d5e40c86ad33c389f6894b3796a0"
+        },
+        {
+          "file": "dependencies/accessors-smart-2.6.1.jar",
+          "sha256": "05d0bbc1ca20163b8ed60a45596d95ed526a71732c47e5cc58e6454d6a5c9694"
+        },
+        {
+          "file": "dependencies/asm-9.11.1.jar",
+          "sha256": "ae4e6e10d59d0a1500317764b21881ad883f8550e33c66e6142f7032c6fb566c"
+        },
+        {
+          "file": "dependencies/objenesis-3.3.jar",
+          "sha256": "02dfd0b0439a5591e35b708ed2f5474eb0948f53abf74637e959b8e4ef69bfeb"
+        },
+        {
+          "file": "dependencies/qdox-2.2.0.jar",
+          "sha256": "c260c3230b2340af97d54bf01f7f67ebc57c901922736c881bb11cb981302be2"
+        },
+        {
+          "file": "dependencies/error_prone_annotations-2.41.0.jar",
+          "sha256": "a56e782b5b50811ac204073a355a21d915a2107fce13ec711331ad036f660fcc"
+        },
+        {
+          "file": "dependencies/opentest4j-1.3.0.jar",
+          "sha256": "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b"
+        }
+      ],
+      "parent": [
+        {
+          "file": "parent/spring-boot-session-data-redis-4.0.11-SNAPSHOT.jar",
+          "sha256": "4d6333a3f980ec8cd20d6d90de0684abe71885b8e48017df4619ca1276310b4c"
+        },
+        {
+          "file": "parent/spring-boot-test-support-4.0.11-SNAPSHOT.jar",
+          "sha256": "6925caae2e4e27259c926c2c145ff7efd49928c84e905eed66ba7dbaba038979"
+        },
+        {
+          "file": "parent/spring-boot-session-4.0.11-SNAPSHOT.jar",
+          "sha256": "2ec440e70df35e1f8a2ab8f0d4ddc843e5da9c8f1e67311a8643f30845924042"
+        },
+        {
+          "file": "parent/spring-boot-data-redis-4.0.11-SNAPSHOT.jar",
+          "sha256": "c7fb8dc9e4c3c133a4a0fa1f0c495ef59597813eef8e8cf205c241caa5407f83"
+        },
+        {
+          "file": "parent/spring-boot-autoconfigure-4.0.11-SNAPSHOT.jar",
+          "sha256": "1ed144a23455f3680f2085988edcf630a4c80d7b943a9cb1513b3d4227d05168"
+        },
+        {
+          "file": "parent/spring-boot-webflux-4.0.11-SNAPSHOT.jar",
+          "sha256": "a15758bcd75a94321a0624301712cc15d08c145ab49495cad3b315cdff807622"
+        },
+        {
+          "file": "parent/spring-boot-test-4.0.11-SNAPSHOT.jar",
+          "sha256": "ef1d558d6acd6e7bdc5e361c51f3ab71051b16c0461d22a97a546559774f5e7f"
+        },
+        {
+          "file": "parent/spring-boot-data-commons-4.0.11-SNAPSHOT.jar",
+          "sha256": "8d7f584e05f44e8343bf21ba922e2e6b6012d153aafeabc5963fff0eb7afdce1"
+        },
+        {
+          "file": "parent/spring-boot-transaction-4.0.11-SNAPSHOT.jar",
+          "sha256": "d93a3a6bfb8e222a248bcc523ce0c099c3140da7cad2cca552b02870f5536147"
+        },
+        {
+          "file": "parent/spring-boot-netty-4.0.11-SNAPSHOT.jar",
+          "sha256": "d56c46e14a547f905b2284143533c599f310da0cfa409f0b8a8c7ad430dcca93"
+        },
+        {
+          "file": "parent/spring-boot-http-codec-4.0.11-SNAPSHOT.jar",
+          "sha256": "f093d2c526b456816fab571eafa449716630648a301ef2d2df4173795949a956"
+        },
+        {
+          "file": "parent/spring-boot-web-server-4.0.11-SNAPSHOT.jar",
+          "sha256": "063c23d761f6b286ab00b60c7762798163691b3aee8ed5b50c8979363e55ad83"
+        },
+        {
+          "file": "parent/spring-boot-persistence-4.0.11-SNAPSHOT.jar",
+          "sha256": "e4609c57da4ccd377cfbef1a76bc00726201edfe13b3b70463cd4774d927dacb"
+        },
+        {
+          "file": "parent/spring-boot-4.0.11-SNAPSHOT.jar",
+          "sha256": "a3c126f132dfaf9a0b441139a4a5dae6d3aabdb8e38f23f12dab6a11ce182f6d"
+        },
+        {
+          "file": "dependencies/spring-session-data-redis-4.0.6.jar",
+          "sha256": "2bd646ff2bec377c5c4bff45bbda7c021666548e3e41a23b9707d3edd2eb3648"
+        },
+        {
+          "file": "dependencies/jakarta.servlet-api-6.1.0.jar",
+          "sha256": "8a31f465f3593bf2351531a5c952014eb839da96a605b5825b93dd54714c48c4"
+        },
+        {
+          "file": "dependencies/spring-webflux-7.0.11.jar",
+          "sha256": "54b706da2b0c419422a733e3ac8f9213f81f0c52b8c1c941e8839f1529e4117c"
+        },
+        {
+          "file": "dependencies/spring-web-7.0.11.jar",
+          "sha256": "04844c4992ea921b9da879fbdcab93de2936a69c89682d840c115d4a6bb45fb7"
+        },
+        {
+          "file": "dependencies/junit-jupiter-6.0.3.jar",
+          "sha256": "784b65815f479a0c99a9d3a573b142e2a525efb6025d97f751b19e72f90aeda3"
+        },
+        {
+          "file": "dependencies/mockito-junit-jupiter-5.20.0.jar",
+          "sha256": "fd6c703c2b00b914f3adbc27b18077a708f3d6992f19242c444e737c6cce024e"
+        },
+        {
+          "file": "dependencies/junit-jupiter-engine-6.0.3.jar",
+          "sha256": "1e2fab61ad27ea08fc7c70dd9677cf8c6d1ae5434d42dcfdd633b12c7e7c04d0"
+        },
+        {
+          "file": "dependencies/junit-jupiter-params-6.0.3.jar",
+          "sha256": "cf2947e2302b9f8c8a059259a277881c1cadae8fbc2514c16a925cfeb7beb2e5"
+        },
+        {
+          "file": "dependencies/junit-jupiter-api-6.0.3.jar",
+          "sha256": "d655d7e6f0c7ae07f10a2f3bbaaebb6d30e9b26204a068ad9e9b3950aa28792c"
+        },
+        {
+          "file": "dependencies/junit-platform-engine-6.0.3.jar",
+          "sha256": "491e9e4f745f161b8a8e4186a1a7c6a450ea12c70930c9aedae427215301d947"
+        },
+        {
+          "file": "dependencies/junit-platform-commons-6.0.3.jar",
+          "sha256": "39f262d09c3d52719fe0b77f080e90a3695e285d779a41b232e17963ae5da200"
+        },
+        {
+          "file": "dependencies/junit-platform-launcher-6.0.3.jar",
+          "sha256": "315608372e4dc44bca0ccb3ae8a07ecc206b3367033fa05748a03ccd563f1301"
+        },
+        {
+          "file": "dependencies/logback-classic-1.5.38.jar",
+          "sha256": "afb439c61fa287c9e1925523b13baab03617e724406a389d48b61c2c3e46b700"
+        },
+        {
+          "file": "dependencies/spring-data-redis-4.0.9.jar",
+          "sha256": "914d47075174548a917551923e0bda21be20d96094ab6f0eb797a3a47665da4d"
+        },
+        {
+          "file": "dependencies/spring-data-keyvalue-4.0.9.jar",
+          "sha256": "854117fec07b4eae578240a2595b427d30e8dc88d531da95a9040da70c15b891"
+        },
+        {
+          "file": "dependencies/spring-data-commons-4.0.9.jar",
+          "sha256": "097b2910db2801722f8068e648fb994964312042230235e4f8c24da990e52f1d"
+        },
+        {
+          "file": "dependencies/spring-context-support-7.0.11.jar",
+          "sha256": "1f90b277714498f4178613f4aa929bd90d240571bce5f01746610a01bde3a07a"
+        },
+        {
+          "file": "dependencies/spring-context-7.0.11.jar",
+          "sha256": "23a1e8889b4e17acdac8b56011abe6bb760e5450fe6e2e6954cbeca7d1a2a09d"
+        },
+        {
+          "file": "dependencies/spring-core-test-7.0.11.jar",
+          "sha256": "bb4627f397593242d0c07832314fa1630c94c1a914bf1d8c0c19a609a1394e8b"
+        },
+        {
+          "file": "dependencies/spring-test-7.0.11.jar",
+          "sha256": "a85d0f72ab6a6c21f2268e9d29c785f6f129a5c7b90a3ebe7f63da93972e2f46"
+        },
+        {
+          "file": "dependencies/spring-tx-7.0.11.jar",
+          "sha256": "818670a3002427cbd3db1cf3c53a1e3b9635730547e178558a2fc13f5ab56d5f"
+        },
+        {
+          "file": "dependencies/spring-aop-7.0.11.jar",
+          "sha256": "28d59e3ae4a1ee80732afec263e5d8f491e7afd3e4a99afeadba01ff912dc211"
+        },
+        {
+          "file": "dependencies/spring-oxm-7.0.11.jar",
+          "sha256": "914f0078676195f153518b069dd11a3a6f0b245b1a36f321f6cff7f845cf43db"
+        },
+        {
+          "file": "dependencies/spring-beans-7.0.11.jar",
+          "sha256": "3e9e2d03bae9f4b728e776ce08e5a17dcdf88cf6b1dcd0ce2a9ecd98f36bac68"
+        },
+        {
+          "file": "dependencies/spring-expression-7.0.11.jar",
+          "sha256": "a01dcd8612b8312bcc11eddfa55c0ef8f099b3e85604797d426cfd1d226eb9bc"
+        },
+        {
+          "file": "dependencies/spring-core-7.0.11.jar",
+          "sha256": "0a062b6d1a31b75edb016f79ddb0c70387aa3b5331de0a3b768a70ed3e3aaf26"
+        },
+        {
+          "file": "dependencies/spring-session-core-4.0.6.jar",
+          "sha256": "b4a22ee8b0bcd5f0f1d4a2ef1bc7638e0b14bf16002b9890d97ff038c02703e7"
+        },
+        {
+          "file": "dependencies/maven-resolver-supplier-mvn3-2.0.24.jar",
+          "sha256": "d25fafd27b2ae992128aba8dc73537c06451890e6f907a4057a64b25f8b13362"
+        },
+        {
+          "file": "dependencies/maven-resolver-provider-3.10.0.jar",
+          "sha256": "93f8d834d24a8866054a9544f9b088b6300e3dd0ee1966dbd28dd122a3d9d4f9"
+        },
+        {
+          "file": "dependencies/maven-model-builder-3.10.0.jar",
+          "sha256": "581a3b95631cfd547a0221ee17a94b3d9a478b24a82c042684a1897c1a7f416e"
+        },
+        {
+          "file": "dependencies/maven-resolver-impl-2.0.24.jar",
+          "sha256": "1be79f951f68764ecdd46f651c008287e2e925763cd51fa97a33d7d8b9b97bd0"
+        },
+        {
+          "file": "dependencies/maven-resolver-connector-basic-2.0.24.jar",
+          "sha256": "90686efd19999cf9eb6c1dfe06be550d090702c2e47a3ec3a29a876b5b120509"
+        },
+        {
+          "file": "dependencies/maven-resolver-transport-apache-2.0.24.jar",
+          "sha256": "87d5e2321b424bb6b67afa04ffde5297fd3fffb03f23b636fddacad77a6f17b8"
+        },
+        {
+          "file": "dependencies/maven-resolver-util-2.0.24.jar",
+          "sha256": "3fb490e1799f18aa22a05babdc57a74a3a1020c924890865a4cab7a7a34cd286"
+        },
+        {
+          "file": "dependencies/maven-resolver-transport-file-2.0.24.jar",
+          "sha256": "91121fd03ae8cbd08599aedf6dc2c58119b2d7cc6f3b6f9cdc78562ab6536de3"
+        },
+        {
+          "file": "dependencies/maven-resolver-spi-2.0.24.jar",
+          "sha256": "c2e3e1075b49cfa9fcb14f36398ff3d8808b5aba189f4a5bcda1b0fe1aceb11e"
+        },
+        {
+          "file": "dependencies/maven-resolver-api-2.0.24.jar",
+          "sha256": "1ec0c3370158fd631dc3dcfc8b8f24041e6081f34f329dab1b8fe75c1007ca33"
+        },
+        {
+          "file": "dependencies/lettuce-core-6.8.2.RELEASE.jar",
+          "sha256": "40a55075d5f26fdb204063a33e74b36dc04adc4843ffec2458dcddc150a9fd01"
+        },
+        {
+          "file": "dependencies/json-path-2.10.0.jar",
+          "sha256": "890daa95dd3892d34d9fabc27cd5153656e6f369358625c88f4dc7b79cbd6c5a"
+        },
+        {
+          "file": "dependencies/assertj-core-3.27.7.jar",
+          "sha256": "c4a445426c3c2861666863b842cc4ec7bbb1c4226fefd370b6d2fe83d6c4ff0f"
+        },
+        {
+          "file": "dependencies/awaitility-4.3.0.jar",
+          "sha256": "ee58568ea5945dcf988551501655183dc184e23e45a8e013fdfd9036194e6f7b"
+        },
+        {
+          "file": "dependencies/hamcrest-library-3.0.jar",
+          "sha256": "9d084005ad1dfbb3b020039c89f496e66d3fc0431e8eab6b5a497406013d09bb"
+        },
+        {
+          "file": "dependencies/hamcrest-core-3.0.jar",
+          "sha256": "b78a3a81692f421cc01fc17ded9a45e9fb6f3949c712f8ec4d01da6b8c06bc6e"
+        },
+        {
+          "file": "dependencies/mockito-core-5.20.0.jar",
+          "sha256": "d1a96d252128d3a4247cfd8a2e76412efa3cc103977be17933c942117a24f374"
+        },
+        {
+          "file": "dependencies/jsonassert-1.5.3.jar",
+          "sha256": "719095c07d4203961320da593441d8b3b643c18eb1d81aa98ea933bb7eb351ba"
+        },
+        {
+          "file": "dependencies/jakarta.inject-api-2.0.1.jar",
+          "sha256": "f7dc98062fccf14126abb751b64fab12c312566e8cbdc8483598bffcea93af7c"
+        },
+        {
+          "file": "dependencies/byte-buddy-1.17.8.jar",
+          "sha256": "2b5ddc8c1f4234bdb7cb45338a8e10a13e0e3ca473e91d5d821d681127ea8ba1"
+        },
+        {
+          "file": "dependencies/byte-buddy-agent-1.17.8.jar",
+          "sha256": "5b17113e66e77ca6f8af07ff367c216df964a980f0e9f11e3b1aa793253aa64f"
+        },
+        {
+          "file": "dependencies/commons-codec-1.19.0.jar",
+          "sha256": "5c3881e4f556855e9c532927ee0c9dfde94cc66760d5805c031a59887070af5f"
+        },
+        {
+          "file": "dependencies/commons-logging-1.3.6.jar",
+          "sha256": "f8ead8943401081dea0aa824b5b1ba40a0e4ed297a572a0f02258150a0b62357"
+        },
+        {
+          "file": "dependencies/gson-2.13.2.jar",
+          "sha256": "dd0ce1b55a3ed2080cb70f9c655850cda86c206862310009dcb5e5c95265a5e0"
+        },
+        {
+          "file": "dependencies/hamcrest-3.0.jar",
+          "sha256": "5d66b6a4a680755cb6ed7cb104fa7835ef644667586ff0737adeb977c39ecdbc"
+        },
+        {
+          "file": "dependencies/httpclient-4.5.14.jar",
+          "sha256": "c8bc7e1c51a6d4ce72f40d2ebbabf1c4b68bfe76e732104b04381b493478e9d6"
+        },
+        {
+          "file": "dependencies/httpcore-4.4.16.jar",
+          "sha256": "6c9b3dd142a09dc468e23ad39aad6f75a0f2b85125104469f026e52a474e464f"
+        },
+        {
+          "file": "dependencies/jakarta.xml.bind-api-4.0.5.jar",
+          "sha256": "5e489b6c874c4119e003ff1403db523ee3a8959ec499f3de29e77245efccf216"
+        },
+        {
+          "file": "dependencies/jakarta.activation-api-2.1.4.jar",
+          "sha256": "c9db52100ce6c8aac95cc39075f95720d2e561b11f8051b81c121ad4effd7004"
+        },
+        {
+          "file": "dependencies/json-smart-2.6.1.jar",
+          "sha256": "30f83e94e2ed0fe0e090b5d00fcae8bc0c95aa6883d3b9601ea67fc51418237e"
+        },
+        {
+          "file": "dependencies/reactor-core-3.8.9.jar",
+          "sha256": "e5b376048e4458a19bac9d67e976ef235370100aa008a01b93d7a957e71af0f9"
+        },
+        {
+          "file": "dependencies/micrometer-observation-1.16.9.jar",
+          "sha256": "68f23f0b3f0b1504dbe0f38e0b0a9490a482c529898ba7b9a0af571d4ef77982"
+        },
+        {
+          "file": "dependencies/micrometer-commons-1.16.9.jar",
+          "sha256": "3ea89e8df962ff2d87dd831558df6fc58fb084c8ef9e1230928033772eb623c5"
+        },
+        {
+          "file": "dependencies/jspecify-1.0.1.jar",
+          "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66"
+        },
+        {
+          "file": "dependencies/logback-core-1.5.38.jar",
+          "sha256": "a855a0fc97b1d06f4efb1c3bba5ebd0eb508d8b58e68e89e4bbc23a85135c883"
+        },
+        {
+          "file": "dependencies/reactive-streams-1.0.4.jar",
+          "sha256": "f75ca597789b3dac58f61857b9ac2e1034a68fa672db35055a8fb4509e325f28"
+        },
+        {
+          "file": "dependencies/maven-resolver-named-locks-2.0.24.jar",
+          "sha256": "227d2bb177b914c0cedca190ba021b48986dcd66634b3774dfd0656e45e9c4d5"
+        },
+        {
+          "file": "dependencies/redis-authx-core-0.1.1-beta2.jar",
+          "sha256": "cc56edb08b3df8562cddac108dca61907d21cc4ad04de05e9f5d1b01058390af"
+        },
+        {
+          "file": "dependencies/slf4j-api-2.0.20.jar",
+          "sha256": "7e1446499b359675d8aabe6af2de86b85e72ae8a2a932c0b40d0e5ba57097439"
+        },
+        {
+          "file": "dependencies/netty-resolver-dns-4.2.20.Final.jar",
+          "sha256": "9a1dc5abc7f146bf0ff0938dceb384f7c972dc052cd9cd2f367cb30a0718fa71"
+        },
+        {
+          "file": "dependencies/netty-handler-4.2.20.Final.jar",
+          "sha256": "211dbbba074298046b37f841ad9ca89ed91968f6b9e97400c99ab4e6177b1f96"
+        },
+        {
+          "file": "dependencies/netty-codec-dns-4.2.20.Final.jar",
+          "sha256": "8296127e74eb871eea6e17520ad5d12aec37700252a61165057b28df6e5f9499"
+        },
+        {
+          "file": "dependencies/netty-codec-base-4.2.20.Final.jar",
+          "sha256": "5a66da26b86d7eecedd9e0d8fe0e22ef1733bbf873e476cb9b860afbed22210c"
+        },
+        {
+          "file": "dependencies/netty-transport-native-unix-common-4.2.20.Final.jar",
+          "sha256": "6f600d5cbd3ce39e50680de66b00d7e6a9652dac7d08a5b022101d717cb7fb52"
+        },
+        {
+          "file": "dependencies/netty-transport-4.2.20.Final.jar",
+          "sha256": "ff4f1f8158c714c1b485ef10cf2456fbd3c1b2930256b70287aeb7dc3ad94783"
+        },
+        {
+          "file": "dependencies/netty-buffer-4.2.20.Final.jar",
+          "sha256": "794136fc6be78e44a286c2b1420a182e135c6d06eb8c397030c1551ee50acccd"
+        },
+        {
+          "file": "dependencies/netty-resolver-4.2.20.Final.jar",
+          "sha256": "cb7a6027e4f366fb28dcea7e1f7088ca16bd23c2cc38e8ddfdac77a77bd144dc"
+        },
+        {
+          "file": "dependencies/netty-common-4.2.20.Final.jar",
+          "sha256": "5807fef7eb619bc0a5d1c0e6c83199ea9bca8503203a3eb73cfdccec2d215743"
+        },
+        {
+          "file": "dependencies/android-json-0.0.20131108.vaadin1.jar",
+          "sha256": "dfb7bae2f404cfe0b72b4d23944698cb716b7665171812a0a4d0f5926c0fac79"
+        },
+        {
+          "file": "dependencies/maven-model-3.10.0.jar",
+          "sha256": "a958d15168ffba8fe3a2e936c1bc43604ccfbc46d117dfc0ead58e724badf08f"
+        },
+        {
+          "file": "dependencies/maven-repository-metadata-3.10.0.jar",
+          "sha256": "5220a29c803995f5a57d6238184111761ba30d4e5f395ab059c17c708627e4d8"
+        },
+        {
+          "file": "dependencies/maven-artifact-3.10.0.jar",
+          "sha256": "5f97d58b507cd49887ce5f50e41832573ea204e9cf6705c9187a51b8ade9b543"
+        },
+        {
+          "file": "dependencies/plexus-utils-3.6.2.jar",
+          "sha256": "7c2cdf8b4a02a2ee3f0514b8d74ad5eb6e2365eeb073a5cabd6f2d61d8f871df"
+        },
+        {
+          "file": "dependencies/plexus-interpolation-1.30.0.jar",
+          "sha256": "457307267f6d2ea2582f5449df9350b86728f46c23ccd486341087ace473e9a1"
+        },
+        {
+          "file": "dependencies/maven-builder-support-3.10.0.jar",
+          "sha256": "ff90d659e923d250464213b89fd452bd3591d5e40c86ad33c389f6894b3796a0"
+        },
+        {
+          "file": "dependencies/accessors-smart-2.6.1.jar",
+          "sha256": "05d0bbc1ca20163b8ed60a45596d95ed526a71732c47e5cc58e6454d6a5c9694"
+        },
+        {
+          "file": "dependencies/asm-9.11.1.jar",
+          "sha256": "ae4e6e10d59d0a1500317764b21881ad883f8550e33c66e6142f7032c6fb566c"
+        },
+        {
+          "file": "dependencies/objenesis-3.3.jar",
+          "sha256": "02dfd0b0439a5591e35b708ed2f5474eb0948f53abf74637e959b8e4ef69bfeb"
+        },
+        {
+          "file": "dependencies/qdox-2.2.0.jar",
+          "sha256": "c260c3230b2340af97d54bf01f7f67ebc57c901922736c881bb11cb981302be2"
+        },
+        {
+          "file": "dependencies/error_prone_annotations-2.41.0.jar",
+          "sha256": "a56e782b5b50811ac204073a355a21d915a2107fce13ec711331ad036f660fcc"
+        },
+        {
+          "file": "dependencies/opentest4j-1.3.0.jar",
+          "sha256": "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b"
+        }
+      ]
+    }
+  },
+  "observations": "observations.json",
+  "jdk": "25.0.5"
+}
