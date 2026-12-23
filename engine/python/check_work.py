@@ -241,7 +241,7 @@ def run(program, base):
     for by in ('["agent"]', '{"kind":"agent","id":null}', '{"kind":"agent","kind":"agent"}'):
         text = '{"id":"bad-by","changes":[{"pause":{}}],"by":' + by + '}'
         assert typed("apply", text=text, **off)[0] == 3
-    assert one.status() == before
+    assert "line 2" in typed("apply", text='{"id":"bad-by","changes":[{"pause":{}}],\n"by":{"kind":5}}', **off)[1] and one.status() == before
     explicit = inside("d", AGENT, **off)
     assert explicit["by"] == asked["by"] and "call" not in explicit
     assert inside("e", UNKNOWN, **off)["by"] == UNKNOWN and typed("claim", "nobody", "--seconds", "1", "--by", "agent", **off) == (0, "")

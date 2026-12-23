@@ -90,7 +90,7 @@ A second event with the same ID has to have the same kind, version, item, inputs
 Each request also says who asks. `itl` recognizes an agent by the client that runs the command, and a person by the terminal.
 Everyone else gives `--by service:NAME`, `person` or `unknown`. `itl work show EVENT` prints this under `recorded`, with the time and the version of `itl` that wrote it.
 With `ITL_HOOKS=off`, `itl` names nobody by itself and refuses a request that does not say who asks. An agent then gives `--by agent`, or a program `by=AGENT`, and `itl` still finds the client and the session ID.
-For `apply`, the current agent shorthand is exactly `"by": {"kind": "agent"}`. Extra fields, even ones set to `null`, disable that shorthand. An event still needs its own full `actor`.
+In a request for `apply` that is `"by": {"kind": "agent"}` and nothing else. With one more field, even `null`, it is refused, since a program that looked for an ID and found none would get the name of whoever started it. An event still needs its own full `actor`.
 Queue runs, the job runner and sessions that somebody leaves out all have that switch. An agent can have started the runner, and its jobs must not get that agent's name by accident, since it could never be removed.
 `call` there is the event that starts the agent's tool call or the `itl run` around the command. That event is in the journal of some checkout.
 It is missing if the client gives its commands no ID, as Claude Code does.

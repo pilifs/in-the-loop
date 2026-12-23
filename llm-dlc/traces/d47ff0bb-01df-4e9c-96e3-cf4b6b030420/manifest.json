@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-23T14:52:34.610Z",
-  "duration_seconds": 25009,
+  "ended": "2026-12-23T15:24:20.616Z",
+  "duration_seconds": 26915,
   "stats": {
-    "turns": 14,
-    "api_calls": 533,
-    "tool_calls": 758,
-    "tool_errors": 6,
+    "turns": 15,
+    "api_calls": 545,
+    "tool_calls": 778,
+    "tool_errors": 7,
     "compactions": 5,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 1108,
-      "output_tokens": 1219975,
-      "cache_read_input_tokens": 186440346,
-      "cache_creation_input_tokens": 3054403
+      "input_tokens": 1134,
+      "output_tokens": 1247047,
+      "cache_read_input_tokens": 191081620,
+      "cache_creation_input_tokens": 3103338
     }
   },
   "tools": {
-    "Bash": 729,
+    "Bash": 749,
     "SendMessage": 9,
     "ToolSearch": 5,
     "Write": 5,
@@ -118,24 +118,24 @@
     {
       "index": 5,
       "started": "2026-12-23T13:57:31.545Z",
-      "ended": "2026-12-23T14:52:34.610Z",
-      "turns": 4,
-      "api_calls": 53,
+      "ended": "2026-12-23T15:24:20.616Z",
+      "turns": 5,
+      "api_calls": 65,
       "usage": {
-        "input_tokens": 114,
-        "output_tokens": 119877,
-        "cache_read_input_tokens": 12732309,
-        "cache_creation_input_tokens": 345474
+        "input_tokens": 140,
+        "output_tokens": 146949,
+        "cache_read_input_tokens": 17373583,
+        "cache_creation_input_tokens": 394409
       },
-      "peak_context_tokens": 367155
+      "peak_context_tokens": 416499
     }
   ],
   "log": {
-    "sha256": "ec64447e42c0b14ae084da70a00d7ac953cd447e55f00525de131621ef8bbd43",
-    "bytes": 6944469,
-    "lines": 5368,
+    "sha256": "fbe7c8ac2eb8570b16e479762db7ca3095e68787aae79d11915317ccd7a3c364",
+    "bytes": 7083808,
+    "lines": 5507,
     "gzip_bytes": null,
-    "cutId": "148105a35f00755e13556d800636a90f305850a241debf582a13ac650be520bf",
+    "cutId": "fc604fa1a66ca40f5fff86a0495e957e73908c8a4d8f6a6c2250c372c4517ad1",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -401,6 +401,14 @@
       "summary": "Say who asks in a shared journal with ITL_HOOKS=off",
       "body": "With this switch, itl work no longer takes the agent around a command for the one who asks. It refuses a request that does not say who does. An agent gives --by agent, or {\"kind\": \"agent\"} in a request, and itl still finds its client and session ID. In the Python client that is AGENT.\n\nQueue runs, the job runner and sessions that a person leaves out all have the switch. The runner works for everybody, but an agent can have started it. Its jobs could have got that agent's name by accident, and nothing in this journal can be changed later. The user decided this on 23 December 2026, before the first real journal.\n\nWithout the switch nothing changes, and neither does the format. The programs here that write to such a journal all say who they are already.\n\nThe 377 changed checks passed on the line that has the rest of the work format (b40ecb24fed2). They fail if any part of the change is taken out. The programs for the journal also run with the switch on, and I tried an agent, a program and a person at a terminal by hand.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "ec64447e42c0b14ae084da70a00d7ac953cd447e55f00525de131621ef8bbd43"
+    },
+    {
+      "change_id": "tlntxvwtvzvyolxpzzorkktykmysnyus",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Point to the right place when a request names nobody properly",
+      "body": "An independent review of 880ccf359f14 found that a malformed name in a request, such as a list or an agent whose ID is null, was recorded as the agent around the command, although ITL_HOOKS=off was set. Its fix is the commit before this one. I sent 27 forms of a name to both versions: every malformed one is refused now, complete names still work, and no message repeats what was sent.\n\nOne side effect of the fix is corrected here. The position in an error about \"by\" counted from the start of that field, so it pointed to the wrong place in the request. The guide also says now why the short form for an agent has to stand alone.\n\nThe review left an optimization open, to look for the agent only once per command. One lookup takes about 19 microseconds of a write of 2.3 milliseconds, so I left that out.\n\nThe 371 changed checks passed. The new test fails without the correction.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "fbe7c8ac2eb8570b16e479762db7ca3095e68787aae79d11915317ccd7a3c364"
     }
   ],
   "logs": {
@@ -635,6 +643,15 @@
       "lines": 5368,
       "gzip_bytes": null,
       "cutId": "148105a35f00755e13556d800636a90f305850a241debf582a13ac650be520bf",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "fbe7c8ac2eb8570b16e479762db7ca3095e68787aae79d11915317ccd7a3c364": {
+      "url": null,
+      "bytes": 7083808,
+      "lines": 5507,
+      "gzip_bytes": null,
+      "cutId": "fc604fa1a66ca40f5fff86a0495e957e73908c8a4d8f6a6c2250c372c4517ad1",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }
