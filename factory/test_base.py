@@ -92,6 +92,24 @@ class Decided(unittest.TestCase):
         now = datetime.now(timezone.utc)
         self.assertRegex(decided.lately(self.folder, now), r"^1 decision\(s\) .* The last was jobs/start of job-1 \(FileNotFoundError\)")
         self.assertEqual(decided.lately(self.folder, now + timedelta(days=3)), "")
+        target = self.folder / "unrelated"
+        target.touch()
+        path = self.folder / decided.NAME.format(now)
+        path.symlink_to(target)
+        broken = mock.Mock()
+        broken.write.side_effect = BrokenPipeError
+        with contextlib.redirect_stderr(broken):
+            self.assertFalse(self.save())
+            path.unlink()
+            os.mkfifo(path)
+            self.assertFalse(self.save())
+        self.assertEqual(target.read_bytes(), b"")
+        self.assertEqual(decided.files(self.folder), [])
+        gaps = self.folder / decided.GAPS
+        self.assertEqual(gaps.stat().st_mode & 0o777, 0o600)
+        with gaps.open("a") as file:
+            file.write('null\n{}\n{"at":"?","decision":"job","about":"one","error":"test"}\n')
+        self.assertTrue(decided.lately(self.folder, now).startswith("3 decision(s)"))
 
     def test_a_refusal_is_an_answer_and_every_other_error_is_none(self):
         for error in (Problem("the queue is held"), OSError("no disk")):
@@ -100,6 +118,12 @@ class Decided(unittest.TestCase):
         with decided.answering(self.folder, "runs/start", "r", {"hold": 0}) as answer:
             answer["started"] = 7
         self.assertEqual([r["answer"] for r in decided.rows(self.folder)], [{"refused": "the queue is held"}, {"started": 7}])
+        with mock.patch.object(decided, "save", side_effect=OSError("full")), contextlib.redirect_stderr(io.StringIO()):
+            with decided.answering(self.folder, "runs/start", "r", {}) as answer:
+                answer["started"] = 8
+            with self.assertRaisesRegex(Problem, "hold"), decided.answering(self.folder, "runs/start", "r", {}):
+                raise Problem("hold")
+        self.assertEqual(len(decided.gaps(self.folder)), 2)
 
     def test_all_workspaces_of_a_repository_share_one_folder(self):
         (self.folder / "main/.jj/repo").mkdir(parents=True)
@@ -107,6 +131,8 @@ class Decided(unittest.TestCase):
         (self.folder / "other/.jj/repo").write_text("../../main/.jj/repo")
         self.assertEqual(decided.folder(self.folder / "other"), decided.folder(self.folder / "main"))
         self.assertEqual(decided.folder(self.folder), self.folder / "llm-dlc/loop-summaries")
+        (self.folder / "other/.jj/repo").write_bytes(b"\xff")
+        self.assertEqual(decided.folder(self.folder / "other"), self.folder / "other/llm-dlc/loop-summaries")
 
 
 class Refs(unittest.TestCase):

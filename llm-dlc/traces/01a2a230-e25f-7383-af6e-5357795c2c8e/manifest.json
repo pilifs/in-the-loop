@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-23T22:36:37.602Z",
-  "duration_seconds": 47897,
+  "ended": "2026-12-23T22:38:45.140Z",
+  "duration_seconds": 48025,
   "stats": {
     "turns": 8,
-    "api_calls": 1495,
-    "tool_calls": 3144,
+    "api_calls": 1505,
+    "tool_calls": 3168,
     "tool_errors": 42,
     "compactions": 4,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 2063013,
-      "output_tokens": 509401,
-      "cache_read_input_tokens": 432281576,
+      "input_tokens": 2080972,
+      "output_tokens": 513295,
+      "cache_read_input_tokens": 433033432,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1503,
-    "exec": 1472,
-    "apply_patch": 157,
+    "Bash": 1514,
+    "exec": 1482,
+    "apply_patch": 160,
     "sleep": 11,
     "send_message_to_user_async": 1
   },
@@ -123,9 +123,11 @@
     "~/code/in-the-loop-axe-domains-review/llm-dlc/tools/test_writer_maintenance.py",
     "~/code/in-the-loop-axe-domains-review/llm-dlc/tools/writer_upcoming.py",
     "~/code/in-the-loop-axe-domains-review/verification/experiments/event-driven-commits/rehearse.py",
+    "~/code/in-the-loop-axe-parity-review/factory/base/decided.py",
     "~/code/in-the-loop-axe-parity-review/factory/base/person.py",
     "~/code/in-the-loop-axe-parity-review/factory/landing/landing_record.py",
     "~/code/in-the-loop-axe-parity-review/factory/landing/writer_workspace.py",
+    "~/code/in-the-loop-axe-parity-review/factory/test_base.py",
     "~/code/in-the-loop-axe-parity-review/jobs/admission_look.py",
     "~/code/in-the-loop-axe-parity-review/jobs/assembly_capacity.py",
     "~/code/in-the-loop-axe-parity-review/jobs/pipeline.py",
@@ -230,24 +232,24 @@
     {
       "index": 4,
       "started": "2026-12-23T22:33:40.585Z",
-      "ended": "2026-12-23T22:36:37.602Z",
+      "ended": "2026-12-23T22:38:45.140Z",
       "turns": 0,
-      "api_calls": 24,
+      "api_calls": 34,
       "usage": {
-        "input_tokens": 64864,
-        "output_tokens": 6090,
-        "cache_read_input_tokens": 1007822,
+        "input_tokens": 82823,
+        "output_tokens": 9984,
+        "cache_read_input_tokens": 1759678,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 67657
+      "peak_context_tokens": 85811
     }
   ],
   "log": {
-    "sha256": "05d3aa3798873d18f076aaf26e3735a4f2f79f272ade2ed61111ed7e7bd39c5e",
-    "bytes": 17872512,
-    "lines": 12408,
+    "sha256": "1159a692beee59a46ee7d61b3e108074c304586a08f491ec5f91c1728a782f40",
+    "bytes": 18044707,
+    "lines": 12502,
     "gzip_bytes": null,
-    "cutId": "3463e7f4f93dbaae2ba7850f0bd80231199701866a57c0aef703a261c4993002",
+    "cutId": "a7eb772df100eafa2ad2e6dd33e098b41e841b20e15b1fcb0baa3bf9d624ee71",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -588,6 +590,14 @@
       "summary": "Keep optional landing context from overriding the writer",
       "body": "Preserve the refusal if its words cannot be saved. Treat missing causes or caller information as unavailable and let the watcher use its prepared conflict workspace even if a refusal record fails. Leave the admission transaction and every check intact.\n\nRehearsed missing causes, a closed terminal, a filename that cannot be encoded and a failed conflict record in disposable repositories. All four targeted tests and 1,623 quick tests passed. All 70 replays agreed.",
       "log_sha256": "05d3aa3798873d18f076aaf26e3735a4f2f79f272ade2ed61111ed7e7bd39c5e"
+    },
+    {
+      "change_id": "nolvtntttyutrykptpovqqolpnkvtwpt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Protect decisions from failures in the private record",
+      "body": "Guard optional preparation and writes, count missed rows even when stderr is broken and ignore unusable diagnostic rows. Refuse links and pipes before reading or appending a private journal under a lock.\n\nInjected an invalid pointer, a broken stream, a link, a FIFO, malformed gap rows and failed writes on both success and refusal. All 1,511 affected quick tests and 70 replays passed.",
+      "log_sha256": "1159a692beee59a46ee7d61b3e108074c304586a08f491ec5f91c1728a782f40"
     }
   ],
   "logs": {
@@ -966,6 +976,15 @@
       "lines": 12408,
       "gzip_bytes": null,
       "cutId": "3463e7f4f93dbaae2ba7850f0bd80231199701866a57c0aef703a261c4993002",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "1159a692beee59a46ee7d61b3e108074c304586a08f491ec5f91c1728a782f40": {
+      "url": null,
+      "bytes": 18044707,
+      "lines": 12502,
+      "gzip_bytes": null,
+      "cutId": "a7eb772df100eafa2ad2e6dd33e098b41e841b20e15b1fcb0baa3bf9d624ee71",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }
