@@ -653,6 +653,133 @@
     }
    ]
   },
+  "RC-413dccbf96": {
+   "assessments": [
+    {
+     "actor": "Claude Code session 687ba446-4104-4482-a49f-c54f24079417",
+     "at": "2026-12-23T08:14:55.226696+00:00",
+     "version": 1,
+     "previous": null,
+     "proposal": {
+      "action": "draft-question",
+      "assessor": "Domain session of boot-v09-v10-liquibase-mvc",
+      "basis": "The documentation says the migrator analyzes the environment, prints diagnostics and migrates properties at runtime. Its warning names only properties that are added late.",
+      "checks": [
+       {
+        "detail": "The replacement is unset and the report is empty.",
+        "evidence": "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/runs/20261223-074211-boot-v09-v10-liquiba-v09-739d853d/observations.json",
+        "result": "reproduced",
+        "target": "Parent fbf092964d43"
+       },
+       {
+        "detail": "The replacement is unset and the report is empty.",
+        "evidence": "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/runs/20261223-074211-boot-v09-v10-liquiba-v09-739d853d/observations.json",
+        "result": "reproduced",
+        "target": "Merge 94454de26145"
+       },
+       {
+        "detail": "The guide promises diagnostics and names late sources as the exception.",
+        "evidence": "https://github.com/spring-projects/spring-boot/blob/94454de261456c8f81d8f2b14904c3627250f813/documentation/spring-boot-docs/src/docs/antora/modules/ROOT/pages/upgrading.adoc",
+        "result": "source-only",
+        "target": "Documentation"
+       },
+       {
+        "detail": "Child names are visited for map types only.",
+        "evidence": "https://github.com/spring-projects/spring-boot/blob/94454de261456c8f81d8f2b14904c3627250f813/core/spring-boot-properties-migrator/src/main/java/org/springframework/boot/context/properties/migrator/PropertiesMigrationReporter.java",
+        "result": "source-only",
+        "target": "Migrator source"
+       }
+      ],
+      "control": "V09.9 supplies the same list as one value in the same deployment. The migrator reports it on both builds, as an error on the parent and as a warning on the merge.",
+      "date": "2026-12-23",
+      "fixes": [],
+      "id": "RC-413dccbf96",
+      "impact": "demonstrated",
+      "inputs": [
+       "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/plan.json",
+       "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/public/caller/PublicCaller.java",
+       "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/public/runtime.json",
+       "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/original-deployment.json"
+      ],
+      "interpretation": "ambiguous",
+      "issues": [],
+      "lastTested": "2026-12-23",
+      "limits": "The indexed names were supplied directly. That a YAML list becomes these names was checked with the YAML processor of Spring Framework alone, outside Boot. Only this key was run.",
+      "obligation": "Does the migrator report or migrate a deprecated list property in the indexed form that a YAML list takes?",
+      "origin": "pre-existing",
+      "prediction": "On both builds the replacement is null, no migrated source exists and the report is empty, while the binder reads the two items under the old key.",
+      "public": true,
+      "rationale": "The input is ordinary and the omission is silent, which defeats the purpose of the tool for this key. The pull request did not set out to change it, and no statement excludes lists. A maintainer may still call the documentation a best effort.",
+      "reach": "An application that writes the old key as a YAML list and adds the migrator to find what to change. It starts without a message and without its labels.",
+      "review": "reviewed",
+      "revisit": "The migrator looks at indexed child names, or its documentation says that list properties in indexed form are not covered.",
+      "scope": "The deprecated key spring.liquibase.labels supplied as two indexed entries in default properties, with the properties migrator on the class path, on the two pinned 4.0.11-SNAPSHOT builds.",
+      "search": "On 2026-12-23, one web search per behavior limited to GitHub, and the public threads #52810, #52871, #43490 and #50877. Issue #27854 reported the same gap for map properties, which was closed since. None was found for lists. Closed issues and release notes were not searched one by one.",
+      "subject": "spring-projects/spring-boot #52810 · V09.10 · RC-413dccbf96 · fbf092964d43 → 94454de26145",
+      "summary": "Both builds leave the replacement unset and report nothing. The same list written as one comma-separated value is reported on both builds and migrated on the merge.",
+      "surface": "public-api",
+      "title": "The properties migrator neither migrates nor reports an old list key given as a YAML list",
+      "upstream": "no-match"
+     },
+     "binding": {
+      "id": "RC-413dccbf96",
+      "revisions": {
+       "parent": "fbf092964d437bb92ffa7b75c3c6c0f405c8b666",
+       "fix": "94454de261456c8f81d8f2b14904c3627250f813"
+      },
+      "url": "https://github.com/spring-projects/spring-boot/pull/52810",
+      "pullRequest": "landed",
+      "assessment": null,
+      "review": "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/review.json",
+      "claim": "V09.10",
+      "kind": "remaining-defect",
+      "statement": "Both leave the replacement unset and report nothing, although Boot’s own binder reads `[a, b]` under the old key.",
+      "question": null,
+      "domain": "Supply the old key as an indexed list, `spring.liquibase.labels[0]=a` and `[1]=b`, which is how a YAML list reaches the environment. Read the replacement and the migrator’s report.",
+      "role": "Remaining defect",
+      "expected": {
+       "parent": {
+        "return": "the binder reads [a, b] under the old key; label-filter is null; the binder gives nothing bound; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo, defaultProperties]; migrate-defaultProperties is absent; the migrator reports nothing"
+       },
+       "fix": {
+        "return": "the binder reads [a, b] under the old key; label-filter is null; the binder gives nothing bound; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo, defaultProperties]; migrate-defaultProperties is absent; the migrator reports nothing"
+       }
+      },
+      "polarity": "matched-defect",
+      "triggerReason": "matched-defect",
+      "triggerReview": "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/review.json",
+      "standing": {
+       "parent": "held",
+       "fix": "held"
+      },
+      "observedSha256": "167833259a9b5f5123f679620f790ea60c0d5ddf1864ed0f1b207942bf7efe94",
+      "conclusions": {
+       "parent": "matched",
+       "fix": "matched"
+      },
+      "supersededBy": null,
+      "claimSha256": "b084e81d883ec69cde53f977bf7c670d833920bfb60a85f1d9085b211f84449f",
+      "controlHeld": true,
+      "controls": "fb640e81b85290fc5c8abe45b9292fd73df01e1e860213b99baa900f7e9cec03",
+      "deployment": "f3169c4f6cd4f90e8b66852e55b4e77076aa009cf9eabbbbe74883b0232ccb3a",
+      "receipts": {
+       "parent": "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/runs/20261223-074211-boot-v09-v10-liquiba-v09-739d853d/observations.json",
+       "fix": "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/runs/20261223-074211-boot-v09-v10-liquiba-v09-739d853d/observations.json"
+      },
+      "original": "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/review.json",
+      "files": {
+       "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/original-deployment.json": "adf495ab21596a64494022a022c82403604d9b1cf3d33039783bdae6930d133f",
+       "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/plan.json": "7f8488217ee67f32635372d29af98f2602e4c5d6eeec900eae5bc083f4bad84b",
+       "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/public/caller/PublicCaller.java": "72f22b3d027b0ce6d4124a2ee43732ae9dcef2a0916300aa4ca2c53a449295ac",
+       "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/public/runtime.json": "ab5cfcf8c4d6e714658fcc15730978a17dfb5024a59551ae2ae626c6578382b4",
+       "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/runs/20261223-074211-boot-v09-v10-liquiba-v09-739d853d/observations.json": "fd18c9aab13a2eeac5322f7b5c8527c7afb38e2898eacb4f265fdcfeadc5d604"
+      }
+     },
+     "evidenceSha256": "198087746040bdd1987ac54c28dd003558c4f8c7aa4820b0e55b3412157dc60b",
+     "revision": "920cf01310a21f8038c2b457bb95a41d239da93312d0a6cb34239a8bd27d7867"
+    }
+   ]
+  },
   "RC-4f6b74999f": {
    "assessments": [
     {
@@ -2011,6 +2138,145 @@
    "at": "2026-12-04",
    "observedSha256": "c7a80e8d2af4301c4561a3db646cf62e473db2cd0ca87be505f36d2f5c9ce16d",
    "evidence": "verification/projects/micronaut-projects/micronaut-core/14581/e63b92c178b05bc16a590bf53d94937ab1c5e91b-d9ef39aeed1a3c93a04a664b705a77eaedc52057/assessments/processor-path-1/review.md"
+  },
+  "RC-feff4f90fb": {
+   "assessments": [
+    {
+     "actor": "Claude Code session 687ba446-4104-4482-a49f-c54f24079417",
+     "at": "2026-12-23T08:14:55.226696+00:00",
+     "version": 1,
+     "previous": null,
+     "proposal": {
+      "action": "draft-question",
+      "assessor": "Domain session of boot-v09-v10-liquibase-mvc",
+      "basis": "The documentation says the migrator temporarily migrates properties at runtime. It does not say what happens when the replacement is already set. The migrator adds a source directly before the original one and does not look for a competing value there.",
+      "checks": [
+       {
+        "detail": "The new key resolves to its own value. No migrated source exists.",
+        "evidence": "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/runs/20261223-074211-boot-v09-v10-liquiba-v09-739d853d/observations.json",
+        "result": "absent",
+        "target": "Parent fbf092964d43"
+       },
+       {
+        "detail": "The new key resolves to the old list. The default map still holds the explicit value.",
+        "evidence": "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/runs/20261223-074211-boot-v09-v10-liquiba-v09-739d853d/observations.json",
+        "result": "reproduced",
+        "target": "Merge 94454de26145"
+       },
+       {
+        "detail": "The guide describes runtime migration and states no precedence for two keys in one source.",
+        "evidence": "https://github.com/spring-projects/spring-boot/blob/94454de261456c8f81d8f2b14904c3627250f813/documentation/spring-boot-docs/src/docs/antora/modules/ROOT/pages/upgrading.adoc",
+        "result": "source-only",
+        "target": "Documentation"
+       },
+       {
+        "detail": "The migrated source is added before the original, without a check for the replacement.",
+        "evidence": "https://github.com/spring-projects/spring-boot/blob/94454de261456c8f81d8f2b14904c3627250f813/core/spring-boot-properties-migrator/src/main/java/org/springframework/boot/context/properties/migrator/PropertiesMigrationReporter.java",
+        "result": "source-only",
+        "target": "Migrator source"
+       }
+      ],
+      "control": "V09.3 sets the new key alone and both builds return it. V09.4 sets the new key on the command line, and there it wins on both builds.",
+      "date": "2026-12-23",
+      "effects": [
+       {
+        "comparison": "The parent keeps the explicit value and the merge does not.",
+        "origin": "introduced",
+        "property": "The Liquibase pair"
+       },
+       {
+        "comparison": "The migrator code is the same on both sides.",
+        "origin": "pre-existing",
+        "property": "The rule of the migrator"
+       }
+      ],
+      "fixes": [],
+      "id": "RC-feff4f90fb",
+      "impact": "demonstrated",
+      "inputs": [
+       "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/plan.json",
+       "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/public/caller/PublicCaller.java",
+       "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/public/runtime.json",
+       "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/original-deployment.json"
+      ],
+      "interpretation": "ambiguous",
+      "issues": [],
+      "lastTested": "2026-12-23",
+      "limits": "Read in one environment and through one binder. Liquibase did not run. By the source, any pair of keys with equal types behaves this way before and after the change. Only the Liquibase pair was run.",
+      "obligation": "When one source sets both the old and the new key, does the migrator keep the explicit value of the new key?",
+      "origin": "mixed",
+      "prediction": "The parent gives live. The merge gives the list a, b, although the default map still stores live under the new key.",
+      "public": true,
+      "rationale": "The merge gives this pair the same rule as every other migrated pair, so the observation may be the accepted cost of the rule. The report at startup does name the old key. Intent is for the maintainers to state.",
+      "reach": "An application that sets both keys, for example while it supports two Boot versions, and adds the migrator. It then filters change sets by the old labels.",
+      "review": "reviewed",
+      "revisit": "The maintainers state the precedence, or an application reports a changed set of labels after this release.",
+      "scope": "One default property map that holds spring.liquibase.labels and spring.liquibase.label-filter, with the properties migrator on the class path, on the two pinned 4.0.11-SNAPSHOT builds.",
+      "search": "On 2026-12-23, one web search per behavior limited to GitHub, and the public threads #52810, #52871, #43490 and #50877. None describes a source that sets both keys. Closed issues and release notes were not searched one by one.",
+      "subject": "spring-projects/spring-boot #52810 · V09.5 · RC-feff4f90fb · fbf092964d43 → 94454de26145",
+      "summary": "With both keys in one source the parent resolves the new key to its own value. The merge resolves it to the value of the old key. The source still holds the explicit value. Which value should win is not stated.",
+      "surface": "public-api",
+      "title": "A migrated old key overrides an explicit new key in the same property source",
+      "upstream": "no-match"
+     },
+     "binding": {
+      "id": "RC-feff4f90fb",
+      "revisions": {
+       "parent": "fbf092964d437bb92ffa7b75c3c6c0f405c8b666",
+       "fix": "94454de261456c8f81d8f2b14904c3627250f813"
+      },
+      "url": "https://github.com/spring-projects/spring-boot/pull/52810",
+      "pullRequest": "landed",
+      "assessment": null,
+      "review": "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/review.json",
+      "claim": "V09.5",
+      "kind": "remaining-defect",
+      "statement": "Predicted `[live]` → `[a, b]` even though the original source still stores `live` for the current key.",
+      "question": null,
+      "domain": "Put both spellings in the same default map, legacy `a,b` and explicit replacement `live`. Read the resolved list and the original map entry separately.",
+      "role": "Remaining defect",
+      "expected": {
+       "parent": {
+        "return": "label-filter is live; the binder gives 1 items [live]; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo, defaultProperties]; migrate-defaultProperties is absent; defaultProperties holds spring.liquibase.label-filter=live; defaultProperties holds spring.liquibase.labels=a,b"
+       },
+       "fix": {
+        "return": "label-filter is a,b; the binder gives 2 items [a, b]; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo, migrate-defaultProperties, defaultProperties]; migrate-defaultProperties holds spring.liquibase.label-filter=a,b; defaultProperties holds spring.liquibase.label-filter=live; defaultProperties holds spring.liquibase.labels=a,b"
+       }
+      },
+      "polarity": "matched-defect",
+      "triggerReason": "matched-defect",
+      "triggerReview": "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/review.json",
+      "standing": {
+       "parent": "held",
+       "fix": "held"
+      },
+      "observedSha256": "9ea7baee51e777441b3164b7b5e74d41c1603039400fb66e507547bfdf03591f",
+      "conclusions": {
+       "parent": "matched",
+       "fix": "matched"
+      },
+      "supersededBy": null,
+      "claimSha256": "926b07de0ba15dd18ebd7290e512813f15e2bcdc2b1398fad8cf1badc12254e8",
+      "controlHeld": true,
+      "controls": "fb640e81b85290fc5c8abe45b9292fd73df01e1e860213b99baa900f7e9cec03",
+      "deployment": "f3169c4f6cd4f90e8b66852e55b4e77076aa009cf9eabbbbe74883b0232ccb3a",
+      "receipts": {
+       "parent": "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/runs/20261223-074211-boot-v09-v10-liquiba-v09-739d853d/observations.json",
+       "fix": "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/runs/20261223-074211-boot-v09-v10-liquiba-v09-739d853d/observations.json"
+      },
+      "original": "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/review.json",
+      "files": {
+       "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/original-deployment.json": "adf495ab21596a64494022a022c82403604d9b1cf3d33039783bdae6930d133f",
+       "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/plan.json": "7f8488217ee67f32635372d29af98f2602e4c5d6eeec900eae5bc083f4bad84b",
+       "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/public/caller/PublicCaller.java": "72f22b3d027b0ce6d4124a2ee43732ae9dcef2a0916300aa4ca2c53a449295ac",
+       "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/public/runtime.json": "ab5cfcf8c4d6e714658fcc15730978a17dfb5024a59551ae2ae626c6578382b4",
+       "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/runs/20261223-074211-boot-v09-v10-liquiba-v09-739d853d/observations.json": "fd18c9aab13a2eeac5322f7b5c8527c7afb38e2898eacb4f265fdcfeadc5d604"
+      }
+     },
+     "evidenceSha256": "444bbc210df8b69fe63acae6b65d388e007996998739c26c491f0ecb186898e2",
+     "revision": "b0d4d8dbac78577ae3a797225769464200672692ed1aecc6e1621163b3445213"
+    }
+   ]
   }
  }
 }
