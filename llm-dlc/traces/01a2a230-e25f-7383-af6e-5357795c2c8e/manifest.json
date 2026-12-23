@@ -1,0 +1,100 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+  "status": "open",
+  "title": null,
+  "first_prompt": "main:8 is building the foundation for a major core migration. Review its work for any possible issues or optimizations, then if high confidence / no regrets you can update code directly in a new works",
+  "client": {
+    "tool": "codex",
+    "version": "0.180.0"
+  },
+  "models": [
+    "gpt-6.3-astra"
+  ],
+  "started": "2026-12-23T09:18:20.560Z",
+  "ended": "2026-12-23T10:19:45.683Z",
+  "duration_seconds": 3685,
+  "stats": {
+    "turns": 2,
+    "api_calls": 202,
+    "tool_calls": 395,
+    "tool_errors": 5,
+    "compactions": 0,
+    "peak_context_tokens": 457029,
+    "usage": {
+      "input_tokens": 447096,
+      "output_tokens": 68185,
+      "cache_read_input_tokens": 56433777,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "exec": 201,
+    "Bash": 177,
+    "apply_patch": 17
+  },
+  "files_touched": [
+    "llm-dlc/tools/sync.py",
+    "llm-dlc/tools/test_performance.py",
+    "~/code/in-the-loop-main8-migration-review/llm-dlc/tools/brief_intake.py",
+    "~/code/in-the-loop-main8-migration-review/llm-dlc/tools/durable_brief.py",
+    "~/code/in-the-loop-main8-migration-review/llm-dlc/tools/session_costs.py",
+    "~/code/in-the-loop-main8-migration-review/llm-dlc/tools/single_run.py",
+    "~/code/in-the-loop-main8-migration-review/llm-dlc/tools/test_brief_intake.py",
+    "~/code/in-the-loop-main8-migration-review/llm-dlc/tools/test_durable_brief.py",
+    "~/code/in-the-loop-main8-migration-review/llm-dlc/tools/test_session_costs.py",
+    "~/code/in-the-loop-main8-migration-review/llm-dlc/tools/test_writer_cutover.py",
+    "~/code/in-the-loop-main8-migration-review/llm-dlc/tools/test_writer_recovery.py",
+    "~/code/in-the-loop-main8-migration-review/llm-dlc/tools/writer_commit.py"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-23T09:18:20.560Z",
+      "ended": "2026-12-23T10:19:45.683Z",
+      "turns": 2,
+      "api_calls": 202,
+      "usage": {
+        "input_tokens": 447096,
+        "output_tokens": 68185,
+        "cache_read_input_tokens": 56433777,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 457029
+    }
+  ],
+  "log": {
+    "sha256": "661eda48d00c8a85a206c17afb0f298d11dec665097d2dc4e91726a1be63a182",
+    "bytes": 3830360,
+    "lines": 1609,
+    "gzip_bytes": null,
+    "cutId": "dc6f11d26775878634cdcbed51337b8773717613b486afec70cbdcf97e147e72",
+    "generation": 1,
+    "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "mnlltxpqxspstvxstmpyruyppvmlxvzx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep help requests out of sync actions and the render alias",
+      "body": "The command help table missed render, which takes the same session selection as sync. A help flag after another option could also let init or upload run. Recognize help throughout the argument list for commands that take no arguments or only session IDs and switches. Preserve a literal help flag used as a commit message.\n\nIn a fixture with all actions disabled, four requests reached the lock before the fix. All 18 publication gate and recording tests, 153 affected quick suites and 63 saved replays passed.",
+      "log_sha256": "661eda48d00c8a85a206c17afb0f298d11dec665097d2dc4e91726a1be63a182"
+    }
+  ],
+  "logs": {
+    "661eda48d00c8a85a206c17afb0f298d11dec665097d2dc4e91726a1be63a182": {
+      "url": null,
+      "bytes": 3830360,
+      "lines": 1609,
+      "gzip_bytes": null,
+      "cutId": "dc6f11d26775878634cdcbed51337b8773717613b486afec70cbdcf97e147e72",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-main8-followup"
+}

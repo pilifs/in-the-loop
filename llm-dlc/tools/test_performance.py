@@ -2317,11 +2317,18 @@ class PublicationGate(unittest.TestCase):
     @cost("tool")
     def test_a_question_for_help_does_nothing_else(self):
         with mock.patch.object(sync, "run", side_effect=AssertionError("ran")), mock.patch.object(sync, "Operation", side_effect=AssertionError("locked")):
-            for cmd in ("init", "upload", "sync", "commit", "regenerate", "check", "scan", "review", "allow", "release", "checkpoint"):
-                with contextlib.redirect_stdout(io.StringIO()) as out:
-                    self.assertEqual(sync.main([cmd, "--help"]), 0)
-                self.assertTrue(out.getvalue().startswith(f"sync.py {cmd}"), cmd)
-                self.assertTrue(all(line.startswith((f"sync.py {cmd}", "      ")) for line in out.getvalue().splitlines()), cmd)
+            commands = ("init", "upload", "sync", "render", "commit", "regenerate", "check", "scan", "review", "allow", "release", "checkpoint")
+            calls = [(name, "--help") for name in commands]
+            calls.extend([("init", "--local", "-h"), ("upload", "--all", "--help"), ("render", "--full", "-h")])
+            for cmd, *args in calls:
+                with self.subTest(cmd=cmd, args=args), contextlib.redirect_stdout(io.StringIO()) as out:
+                    self.assertEqual(sync.main([cmd, *args]), 0)
+                    self.assertTrue(out.getvalue().startswith(f"sync.py {cmd}"), cmd)
+                    self.assertTrue(all(line.startswith((f"sync.py {cmd}", "      ")) for line in out.getvalue().splitlines()), cmd)
+        with mock.patch.object(sync, "run", return_value=0) as run, mock.patch.object(sync, "save_perf"), \
+                mock.patch("writer_workspace.configured", return_value=object()), mock.patch.object(sync, "rehearsal_problem", return_value=None):
+            self.assertEqual(sync.main(["commit", "-m", "--help"]), 0)
+            run.assert_called_once_with("commit", ["-m", "--help"])
 
     """push's last step before `jj git push`: the revision it publishes holds, byte for byte, the
     trace files that `check` read on disk, and every log its new commits point at is uploaded."""
