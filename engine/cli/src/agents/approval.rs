@@ -10,7 +10,7 @@ pub fn missing(codex: &Path, root: &Path, line: &str) -> Option<&'static str> {
     let Some(hooks) = list(codex, root) else { return Some("did not say whether you approved the hook. Type /hooks there") };
     let ours: Vec<_> = hooks.iter().filter(|hook| hook["command"] == line).collect();
     if ours.iter().any(|hook| matches!(hook["trustStatus"].as_str(), Some("untrusted" | "modified"))) {
-        return Some("waits for your approval of the hook. It asks when you next start codex, or type /hooks there");
+        return Some("waits for your approval of the hook. It asks when you next start codex");
     }
     let runs = !ours.is_empty() && ours.iter().all(|hook| hook["enabled"] == true);
     (!runs).then_some("has the hook switched off. Type /hooks there")
