@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -833,6 +834,9 @@ class AsBriefed(unittest.TestCase):
             self.assertEqual(project_register.index_check(wrong), ([], [f"P{i}" for i in range(1, 6)]))
         with patch.object(routing, "mirror_for", return_value=None):
             self.assertEqual(project_register.index_check(wrong), ([], [f"P{i}" for i in range(1, 6)]))
+        with patch.object(routing, "mirror_for", side_effect=subprocess.TimeoutExpired("git", 30)):
+            with self.assertRaisesRegex(brief_queue.Problem, "P1: reading the project mirror timed out"):
+                project_register.index_check(wrong)
 
         plan = dict(kind="pull-requests", proofMode="as-briefed", workspace="x", memory="1G", cycles="1")
         (self.root / "page.md").write_text(f"## Setup record\n\nWritten by `jobs/setup.py record` from `{self.path}`, its input lock\n")
@@ -855,8 +859,12 @@ class AsBriefed(unittest.TestCase):
                     said = start()
                     self.assertEqual(said["waitingFor"], "registration")
                     self.assertIn("in order" if "list" in case else "the index names", said["why"])
+                    self.assertNotIn("intake update", said["next"])
+                    self.assertIn("successor brief", said["next"])
             # Briefs that register nothing start as before.
             self.index["body"] = wrong
+            queued = dict(entry, state="queued", runs={}, done=[])
+            self.assertIn("intake update campaign", project_register.before_domain(self.root, queued, plan)["next"])
             for other in (dict(plan, kind="product"), dict(plan, proofMode="single-parent")):
                 self.assertIsNone(project_register.before_domain(self.root, entry, other))
             self.index["body"] = "# A brief without an index"

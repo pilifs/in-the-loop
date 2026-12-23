@@ -1057,10 +1057,8 @@ def expanded(request: dict, case: dict, folder: str, judgments: list[dict] | Non
     stated = {k: v for k, v in (profile.get("resources") or {}).items() if k not in SAID}
     resources = stated or ({"cpus": 4, "memory": "6G", "duration": "20m"} if heavy else {"cpus": 2, "memory": "4G", "duration": "15m"})
     outputs = [f"{kind}-{name}.json" for name in ("fix", "parent") for kind in ("tests", "artifacts")] + ["tests-transplant.json"]
-    outputs += [f"{stem}-{side}.{ext}" for flag, stem, ext in (
-        ("effectivePom", "effective-pom", "xml"), ("activeProfiles", "active-profiles", "txt"),
-        ("consumerCheck", "consumer", "json"), ("pluginReports", "plugin-reports", "json"))
-        if options.get(flag) for side in ("fix","parent")]
+    from case_task import auxiliary_reports
+    outputs += auxiliary_reports(spec)
     # An inventory of the archives a side built: its receipt then records each archive at both levels, so that the
     # job's own build of the same pin is bound to the build the resolution proved (jobs/archives.py). Also retain the
     # built artifacts folder by tree digest when present so domain workers verify and reuse setup JARs without rebuilding.

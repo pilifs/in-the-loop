@@ -1252,14 +1252,22 @@ def main(argv=None) -> int:
     use_layout(spec.get("layout"))
     try:
         if argv[1] == "verify":
-            return verify_kept(Path(argv[2]))
+            return verify_kept(Path(argv[2]), spec)
         return step_of(spec, argv[1], Path(argv[2]))
     except Stop as e:
         print(f"case_task: {e}")
         return 2
 
 
-def verify_kept(out: Path) -> int:
+def auxiliary_reports(spec: dict, sides=("fix", "parent")) -> list[str]:
+    """Optional reports promised by the template and handed on with the kept archives."""
+    return [f"{stem}-{side}.{ext}" for flag, stem, ext in (
+        ("effectivePom", "effective-pom", "xml"), ("activeProfiles", "active-profiles", "txt"),
+        ("consumerCheck", "consumer", "json"), ("pluginReports", "plugin-reports", "json"))
+        if spec.get(flag) for side in sides]
+
+
+def verify_kept(out: Path, spec: dict) -> int:
     """Read back the archives that the resolution's offline run built and kept, and hand on what each step wrote of them.
     The runner has held the whole tree to its digest in the receipt. This holds each archive to the inventory a caller
     works from. A second build of the same pins, which this job made until 2026-12-23, passed in all of 169 jobs."""
@@ -1277,9 +1285,14 @@ def verify_kept(out: Path) -> int:
                 if row.get("kind") == "file" and row.get("sha256") and not (root / side / "runtime" / row["sha256"]).is_file():
                     raise Stop(f"the kept runtime of {module} at the {side} lacks {row.get('file')}")
         read[side] = len(kept["jars"])
+    records = [f"{kind}-{side}.json" for side in ("fix", "parent") for kind in ("tests", "artifacts")]
+    records += ["tests-transplant.json", *auxiliary_reports(spec)]
+    for name in records:
+        if not (root / RECORDS / name).is_file():
+            raise Stop(f"the resolution did not retain {name}")
     out.mkdir(parents=True, exist_ok=True)
-    for record in sorted((root / RECORDS).glob("*.json")):
-        shutil.copyfile(record, out / record.name)
+    for name in records:
+        shutil.copyfile(root / RECORDS / name, out / name)
     said = {"archives": read, "tree": os.environ.get("ITL_RETAINED_JARS_DIGEST"), "built": False}
     (out / "kept.json").write_text(json.dumps(said, sort_keys=True) + "\n")
     print(f"read back {read['fix']} archive(s) of the fix and {read['parent']} of the parent, as the resolution built them; nothing was built again")
@@ -1785,11 +1798,16 @@ def built(spec, step, side, revision, mirror, view, scratch, work, out) -> int:
                             "agentPreload": {"asked": wanted, **preloads(preload_log)}}}
     if step == "transplant":
         record["verdict"] = "fails" if failing else ("passes" if ran and whole else "does-not-build")
-    def keep_record(name, text):
-        (out / name).write_text(text)
+    def keep_record(name, text=None):
+        if text is not None:
+            (out / name).write_text(text)
         if os.environ.get("ITL_READINESS_SCRATCH") and not os.environ.get("CASE_JARS_TO"):      # a resolution, which keeps `artifacts`
             (out / "artifacts" / RECORDS).mkdir(parents=True, exist_ok=True)
-            (out / "artifacts" / RECORDS / name).write_text(text)
+            shutil.copyfile(out / name, out / "artifacts" / RECORDS / name)
+    if step != "transplant":
+        for name in auxiliary_reports(spec, (side,)):
+            if (out / name).is_file():
+                keep_record(name)
     keep_record(f"tests-{step}.json", json.dumps(record, sort_keys=True) + "\n")
     print(json.dumps(record, sort_keys=True))
     kept = None
@@ -1819,7 +1837,7 @@ def built(spec, step, side, revision, mirror, view, scratch, work, out) -> int:
         print(f"case_task: needs-network {step} {len(own_evidence)} test(s) that the landing changed, or that are all there are: "
               + "; ".join(f"{r['test']} {r['why']}" for r in own_evidence[:3]))
         return 1
-    if unconfirmed and ran:
+    if unconfirmed:
         print(f"case_task: network-at-the-fix-alone {step} did not fail for want of a network on test(s) that did at the fix: {', '.join(unconfirmed[:3])}")
         return 1
     if failing and not allow_failures:

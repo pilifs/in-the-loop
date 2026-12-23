@@ -55,7 +55,7 @@ def _count(text: str, word: str) -> int:
     return int(m[1]) if m else 0
 
 
-def from_reports(root: Path, patterns: list[str], since: float | None = None, population=None) -> dict | None:
+def from_reports(root: Path, patterns: list[str], since: float | None = None, population=None, *, set_aside=()) -> dict | None:
     """The tests that JUnit XML reports record, or None when no file matches. A report that cannot be read is
     counted as one, and named: a damaged report is not evidence of nothing. With `since`, only reports written
     from that time on: what was there before the step began is not what it ran."""
@@ -64,6 +64,7 @@ def from_reports(root: Path, patterns: list[str], since: float | None = None, po
     files = [p for p in files if p not in older]
     if not files:
         return None
+    candidates = []
     record = {"source": "junit-xml", "reports": len(files), "suites": [], "executed": 0, "failed": 0, "errors": 0,
               "skipped": 0, "failing": [], "erroring": [], "unreadable": []}
     for name in files:
@@ -83,6 +84,8 @@ def from_reports(root: Path, patterns: list[str], since: float | None = None, po
             record["skipped"] += skipped
             for case in cases:
                 label = f"{case.get('classname')}.{case.get('name')}" if case.get("classname") else str(case.get("name"))
+                if label in set_aside:
+                    candidates.append(case)
                 if population is not None and label in population:
                     outcome = next((s for s in ("skipped", "failure", "error") if case.find(s) is not None), "passed")
                     entry = {"test":label, "outcome":outcome, "report":str(Path(name).relative_to(root))}
@@ -95,6 +98,8 @@ def from_reports(root: Path, patterns: list[str], since: float | None = None, po
                 elif case.find("error") is not None:
                     record["errors"] += 1
                     record["erroring"].append(label)
+    if candidates:
+        exclude_network_failures(record, candidates)
     record["suites"] = sorted(set(record["suites"]))[:50]
     return record
 
@@ -246,7 +251,10 @@ def tests(promise: dict, work: Path, log: Path, since: float | None = None) -> d
     any did (`source: none`, executed 0), which is a fact of its own and not a count of zero from a report."""
     specific = promise.get("reader") == "repository-test-runner"
     named = promise.get("population")
-    record = from_reports(work, promise["reports"], since, named) if promise.get("reports") and not specific else None
+    record = None
+    if promise.get("reports") and not specific:
+        aside = exclusions(work, promise, since)
+        record = from_reports(work, promise["reports"], since, named, set_aside=aside)
     if record is None and named is None:
         record = from_log(log, repository_only=specific)
     if record is None:
@@ -256,8 +264,6 @@ def tests(promise: dict, work: Path, log: Path, since: float | None = None) -> d
             looked = "the log has no per-file summary from the required repository test runner"
         record = {"source": "none", "why": looked, "suites": [], "executed": 0, "failed": 0, "errors": 0, "skipped": 0,
                   "failing": [], "erroring": [], "unreadable": []}
-    if promise.get("setAside"):
-        set_aside(record, work, promise)
     record["type"] = "tests"
     record["promised"] = {"min": promise.get("min", 1), **({"failing": sorted(promise["failing"])} if promise.get("failing") else {})}
     if named is not None:
@@ -268,24 +274,29 @@ def tests(promise: dict, work: Path, log: Path, since: float | None = None) -> d
     return record
 
 
-def set_aside(record: dict, work: Path, promise: dict) -> None:
-    """Take out of a record the tests that the task set aside because they can't run without a network. The task's own
-    files name them (`setAside` of the promise), and each one's report must say the same (jobs/network_tests.py)."""
+def exclusions(work, promise, since):
+    """Only this step's records can propose exclusions. A changed test is the evidence the step owes."""
     named = set()
     for path in promise.get("setAside") or []:
         try:
-            named.update(row["test"] for row in json.loads((Path(work) / path).read_text()).get("setAside") or [])
+            source = Path(work) / path
+            if not source.resolve().is_relative_to(Path(work).resolve()) or since is not None and source.stat().st_mtime < since:
+                continue
+            named.update({row["test"] for row in json.loads(source.read_text()).get("setAside") or []})
         except (OSError, ValueError, KeyError, TypeError, AttributeError):
             continue
-    if not named or record["source"] != "junit-xml":
-        return
-    lacking = network_tests.of_reports(sorted({p for pattern in promise["reports"] for p in glob.glob(str(Path(work) / pattern), recursive=True)}))
-    rows = [{"test": test, "why": f"needs {lacking[test]['why']}"} for test in sorted(named & lacking.keys())]
+    return named.difference(promise.get("changed") or [])
+
+
+def exclude_network_failures(record, candidates):
+    """Check only the same fresh observations that were counted, including repeated names."""
+    lacking = network_tests.of_cases(candidates)
+    rows = [{"test": test, "why": f"needs {lacking[test]['why']}"} for test in sorted(lacking)]
     if not rows:
         return
     record["setAside"] = rows
     for key, count in (("failing", "failed"), ("erroring", "errors")):
-        kept_names = [test for test in record[key] if test not in {r["test"] for r in rows}]
+        kept_names = [test for test in record[key] if test not in lacking]
         gone = len(record[key]) - len(kept_names)
         record[key], record[count], record["executed"] = kept_names, record[count] - gone, record["executed"] - gone
 

@@ -38,6 +38,8 @@ REPORT = r'''
 def report(folder, name):
     source = Path("src/test/java") / (name.replace(".", "/") + ".java")
     text = source.read_text() if source.is_file() else ""
+    if "// NO TESTS RAN" in text:
+        return False
     lacks = re.findall(r"// LACKS (\w+) (.+)", text)
     fails, cases = "FAILS" in text, []
     for n in range(text.count("@Test")):
@@ -54,6 +56,9 @@ import hashlib, json, os, re, sys, zipfile
 from pathlib import Path
 ''' + REPORT + r'''
 args = sys.argv[1:]
+for option in args:
+    if option.startswith("-Doutput="):
+        Path(option.split("=", 1)[1]).write_text("requested report")
 if any(a.endswith(":copy-dependencies") for a in args):      # the declared dependencies of an exact-sources build: one made-up jar each
     to = Path(next(a[len("-DoutputDirectory="):] for a in args if a.startswith("-DoutputDirectory=")))
     for artifact, version in re.findall(r"<artifactId>([^<]+)</artifactId><version>([^<]+)</version></dependency>", Path("pom.xml").read_text()):
@@ -576,16 +581,23 @@ class AStep(unittest.TestCase):
     @cost("tool")
     def test_a_job_reads_back_what_the_resolution_built_and_builds_nothing_again(self):
         """The three builds of a case are its resolution's, and the archives it kept are what its job hands on."""
+        spec = self.spec(effectivePom=True, activeProfiles=True, pluginReports=["src/main/resources/*/*.properties"])
         for name in ("fix", "parent", "transplant"):
-            self.assertEqual(self.step(self.spec(), name)[0].returncode, 0)
+            self.assertEqual(self.step(spec, name)[0].returncode, 0)
         kept = self.dir / "out/artifacts"
-        self.assertEqual(sorted(p.name for p in (kept / "records").iterdir()),
-                         ["artifacts-fix.json", "artifacts-parent.json", "tests-fix.json", "tests-parent.json", "tests-transplant.json"])
-        ran, call, _ = self.step(self.spec(), "verify", out="job", ITL_READINESS_SCRATCH="", ITL_RETAINED_JARS=str(kept), ITL_RETAINED_JARS_DIGEST="d" * 64)
+        records = [f"{stem}-{side}.{ext}" for side in ("fix", "parent")
+                   for stem, ext in (("artifacts", "json"), ("tests", "json"), ("effective-pom", "xml"),
+                                     ("active-profiles", "txt"), ("plugin-reports", "json"))] + ["tests-transplant.json"]
+        self.assertCountEqual([p.name for p in (kept / "records").iterdir()], records)
+        ran, call, _ = self.step(spec, "verify", out="job", ITL_READINESS_SCRATCH="", ITL_RETAINED_JARS=str(kept), ITL_RETAINED_JARS_DIGEST="d" * 64)
         self.assertEqual((ran.returncode, call), (0, None), ran.stdout + ran.stderr)
         self.assertEqual(json.loads((self.dir / "job/kept.json").read_text()), {"archives": {"fix": 1, "parent": 1}, "built": False, "tree": "d" * 64})
-        for name in ("artifacts-fix.json", "tests-transplant.json"):
+        for name in records:
             self.assertEqual((self.dir / "job" / name).read_bytes(), (self.dir / "out" / name).read_bytes())
+        (kept / "records/active-profiles-fix.txt").unlink()
+        ran, _, _ = self.step(spec, "verify", out="other", ITL_READINESS_SCRATCH="", ITL_RETAINED_JARS=str(kept))
+        self.assertEqual(ran.returncode, 2)
+        self.assertIn("did not retain active-profiles-fix.txt", ran.stdout)
         shutil.copyfile(kept / "fix/app-1.0.jar", kept / "parent/app-1.0.jar")      # another build in its place
         for given, said in ((str(kept), "the kept parent/app-1.0.jar is not the archive"), ("", "kept no archives on this machine")):
             ran, _, _ = self.step(self.spec(), "verify", out="other", ITL_RETAINED_JARS=given)
@@ -649,6 +661,7 @@ class AStep(unittest.TestCase):
                         (old + lacks, new.replace("ask()", "ask(2)") + lacks, "fix", "needs-network fix 1 test(s)"),      # the landing changed it
                         (old, "class ATest { @Test void cloud() { ask(); } }" + lacks, "fix", "needs-network fix 1 test(s)"),      # there is no other
                         (old, new + lacks, "parent", "network-at-the-fix-alone parent"),
+                        (old + "\n// NO TESTS RAN", new + lacks, "parent", "network-at-the-fix-alone parent"),
                         (old, fails, "fix", "tests-failed fix 1 of 3 test(s): g.ATest.one: org.opentest4j.AssertionFailedError: expected 1")):
                     spec = landing(parent, fix)
                     if step == "parent":

@@ -632,12 +632,16 @@ A task's tests run where only its door answers. A run with a network is never ev
 
 - **A test that asks a repository itself**, from its own JVM and past the build tool, is answered too. The door also
   stands for the repositories of `door.names` under their own names, over TLS, and the JDKs the operation reads trust
-  the certificate made for that one run. The template names Maven Central and the case's `https` repositories. A JDK
+  the certificate made for that one run. The runner uses its own `keytool` on a copy of each trust store.
+  The template names Maven Central and the case's `https` repositories. A JDK
   that the step unpacks from an archive doesn't trust it. A named address doesn't open anything: the door gives what
   the operation's repositories have, in a fetch run, and what was staged, in every other.
 - **Any other test that needs a name, a route or a container engine is set aside** by the template's step
   ([`network_tests.py`](network_tests.py)): when its own report says so at the fix and at the parent, and the landing
-  changed neither the test nor what its file holds beside its tests. It counts neither as run nor as failed. The
+  changed neither the test nor what its file holds beside its tests. A parent that ran no tests cannot confirm a failure.
+  If a display name hides the method, changes elsewhere in the file can also require review. The runner checks
+  the same reports it counts and ignores stale exclusions. Every failure with that name must give the same reason
+  within the reports being counted. An excluded test counts neither as run nor as failed. The
   receipt (`offline.evidence.setAside`) and the setup record name each one with what it lacked.
 - **A test the landing did change is the case's own evidence.** The resolution is withheld as `needs-network`, and the
   user decides whether the case goes on without it.
@@ -954,11 +958,13 @@ keeps the queue admits one resolution job for each operation, as for any request
 A case of the template is built three times, all in its resolution's offline run: the fix, the parent, and the parent
 with the fix's test files. The receipt has the verdict of the third. The case's job builds nothing. It reads back the
 archives that the resolution kept, against their inventory, and hands on what each step wrote (`case_task.py verify`).
+This includes requested Maven reports such as the effective POM and active profiles. A missing report stops verification.
 Requests expanded before 2026-12-24 have a job that builds all three again.
 
 The fetch run before it makes the builds of both pins once more, behind the open door. With `"fetch": "resolve"` in a
 Gradle case's template it only asks for the files that the builds' tasks name as inputs, and runs none of the tasks. If
-an offline step then lacked something, that step runs once behind the open door. This is on trial.
+an offline step then lacked something, that step runs once behind the open door. Each fetch and retry uses the full
+operation's key so the case specification is checked against the same record throughout. This is on trial.
 
 ### Expand a pull request into a task
 

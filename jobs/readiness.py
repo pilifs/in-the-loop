@@ -2375,9 +2375,13 @@ def own_names(box: list[str], folder: Path, operations: list[dict]) -> tuple[lis
         own = next((home / rel for rel in ("lib/security/cacerts", "jre/lib/security/cacerts") if (home / rel).is_file()), None)
         if own is None or not (home / "bin/keytool").is_file():
             continue
+        # This preparation runs on the host. Only use the runner's own tool here.
+        keytool = shutil.which("keytool")
+        if not keytool or not Path(keytool).is_absolute():
+            raise ValueError("the runner needs keytool on its own PATH to prepare repository certificates")
         trusted = folder / f"cacerts-{index}"
         shutil.copyfile(own, trusted)
-        done = subprocess.run([str(home / "bin/keytool"), "-importcert", "-noprompt", "-alias", "itl-door", "-file", made["ca"], "-keystore", str(trusted),
+        done = subprocess.run([keytool, "-importcert", "-noprompt", "-alias", "itl-door", "-file", made["ca"], "-keystore", str(trusted),
                                "-storepass", "changeit"], capture_output=True, text=True, timeout=120)
         if done.returncode:
             raise ValueError(f"the JDK at {declared} could not be given the door's certificate: {(done.stdout + done.stderr).strip()[-200:]}")
@@ -2491,7 +2495,7 @@ def door_seen(run, url: str, tmp: Path, state: str, names: list[str] = ()) -> di
 
 def run_consumer(operation: dict, view: Path, out: Path, cwd: Path, log: Path, base: Path, extra_ro=(), fetched=None,
                  the_door: door.Door | None = None, staged: Path | None = None, door_log: Path | None = None, scratch: Path | None = None,
-                 over: Path | None = None) -> tuple[bool, list[dict], dict]:
+                 over: Path | None = None, fetch_steps: list[dict] | None = None) -> tuple[bool, list[dict], dict]:
     """The operation's task with no network and the base read-only: whether every step exited 0, each
     step's record, and what a probe saw in the sandbox it ran in. A step that fails ends the run, unless the
     task says its steps are `independent` (one a pin): then each runs, and a round learns what every one lacks.
@@ -2564,7 +2568,8 @@ def run_consumer(operation: dict, view: Path, out: Path, cwd: Path, log: Path, b
                                                              f"{json.dumps(seen['door']['probe'])[:300]}")
     steps, ok = [], True
     with open(log, "a") as sink:
-        for step in operation["task"]["steps"]:
+        # The fetch may use only a subset. Keep the operation and its key intact for the spec check.
+        for step in (fetch_steps if the_door is not None and fetch_steps else operation["task"]["steps"]):
             started = time.monotonic()
             wall_start = time.time()
             sink.write(f"--- {step.get('name') or step['run'][:60]}\n")
@@ -3144,7 +3149,7 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
                 with (download_phase() if os.environ.get("ITL_DOWNLOAD_STATE") else fetch_slot(repositories)) as slot_ref:      # one of the machine's, when a repository of it is outside
                     try:
                         started = time.monotonic()
-                        ok, steps, seen = run_consumer({**operation, "task": {**operation["task"], "steps": only}} if only else operation, view, out, cwd, log, base, extra_ro=[staging], fetched=laid, the_door=the_door,
+                        ok, steps, seen = run_consumer(operation, view, out, cwd, log, base, extra_ro=[staging], fetched=laid, the_door=the_door, fetch_steps=only,
                                                        scratch=work / f"scratch-{tag}", over=over)
                     finally:
                         # The fetch run is over: the door asks nobody from here on, whoever still held a connection to it.

@@ -20,9 +20,10 @@ from __future__ import annotations
 import re
 import xml.etree.ElementTree as ET
 
-DOCKER = re.compile(r"(?:Could not find a valid Docker environment|Previous attempts to find a Docker environment failed)")
+DOCKER = re.compile(r"^(?:(?:java\.lang\.)?ExceptionInInitializerError: Exception )?(?:(?:java\.lang\.)?IllegalStateException: )?"
+                    r"(?:Could not find a valid Docker environment|Previous attempts to find a Docker environment failed)\b")
 # An exception's own name, first in its line, or as an outer one repeats it. A message that only mentions one is no match.
-NETWORK = re.compile(r"(?:^|Root exception is |Error: Exception )(?:[\w$]+\.)*(?:(UnknownHost|UnresolvedAddress|NoRouteToHost|PortUnreachable)Exception\b|"
+NETWORK = re.compile(r"(?:^|Root exception is |Error: Exception )(?:java\.net\.|java\.nio\.channels\.)?(?:(UnknownHost|UnresolvedAddress|NoRouteToHost|PortUnreachable)Exception\b|"
                      r"(?:Socket|Connect)Exception: (Network is unreachable))(?:: ([\w.-]+))?")
 
 
@@ -34,6 +35,8 @@ def chain(text: str) -> list[str]:
 
 def reason(text: str) -> str | None:
     """What a failed test lacked, if its trace says that it was a network or a container engine."""
+    if re.match(r"(?:[\w$]+\.)*Assertion(?:Failed)?Error\b", text.lstrip()):
+        return None  # An assertion about an exception is still an assertion.
     for line in chain(text):
         if DOCKER.search(line):
             return "a container engine"
@@ -42,25 +45,43 @@ def reason(text: str) -> str | None:
     return None
 
 
-def failures(reports) -> dict[str, dict]:
-    """The failed tests of these JUnit reports, by CLASS.NAME: {"class", "name", "text"}. A report nobody can read has none."""
-    found = {}
+def cases(reports):
+    """The test cases in the readable reports."""
     for path in reports:
         try:
-            cases = list(ET.parse(path).getroot().iter("testcase"))
+            yield from ET.parse(path).getroot().iter("testcase")
         except (ET.ParseError, OSError):
             continue
-        for case in cases:
-            for said in (case.find("failure"), case.find("error")):
-                if said is not None:
-                    found[f"{case.get('classname')}.{case.get('name')}"] = {
-                        "class": case.get("classname") or "", "name": case.get("name") or "", "text": said.text or said.get("message") or said.get("type") or ""}
-    return found
+
+
+def observations(tests):
+    """Keep every failure, even when reports use the same test name."""
+    for case in tests:
+        for said in (*case.findall("failure"), *case.findall("error")):
+            yield f"{case.get('classname')}.{case.get('name')}", {
+                "class": case.get("classname") or "", "name": case.get("name") or "",
+                "text": said.text or said.get("message") or said.get("type") or ""}
+
+
+def failures(reports) -> dict[str, dict]:
+    """One failed observation per test, for diagnostics."""
+    return dict(observations(cases(reports)))
+
+
+def of_cases(tests) -> dict[str, dict]:
+    """A name covers all its failures. Set it aside only if every failure gives the same reason."""
+    found = {}
+    for test, row in observations(tests):
+        why = reason(row["text"])
+        if test in found and found[test]["why"] != why:
+            why = None
+        found[test] = {"class": row["class"], "name": row["name"], "why": why}
+    return {test: row for test, row in found.items() if row["why"]}
 
 
 def of_reports(reports) -> dict[str, dict]:
     """The tests of these reports that failed for want of a network: {"class", "name", "why": what it lacked}."""
-    return {test: {"class": row["class"], "name": row["name"], "why": why} for test, row in failures(reports).items() if (why := reason(row["text"]))}
+    return of_cases(cases(reports))
 
 
 def root_cause(text: str) -> str:
@@ -106,10 +127,18 @@ def methods(text: str) -> list[tuple[str, int, int]]:
     return found
 
 
-def _plain(text: str) -> str:
-    """A source text without its comments, its imports and its layout."""
-    text = MASKED.sub(lambda m: " " if m[0].startswith("/") else m[0], text)
-    return " ".join(re.sub(r"(?m)^\s*import\s[^\n]*$", " ", text).split())
+def _plain(text: str):
+    """Ignore layout and comments outside literals. Spaces inside a literal can change what the test does."""
+    literals = []
+
+    def replace(match):
+        if match[0].startswith("/"):
+            return " "
+        literals.append(match[0])
+        return '""'
+
+    text = MASKED.sub(replace, text)
+    return " ".join(re.sub(r"(?m)^\s*import\s[^\n]*$", " ", text).split()), literals
 
 
 def changed(name: str, before: str | None, after: str | None) -> bool:
@@ -129,4 +158,8 @@ def changed(name: str, before: str | None, after: str | None) -> bool:
             if method == name:
                 own.append(_plain(text[start:end]))
         return own, _plain("".join([*rest, text[last:]]))
-    return of(before) != of(after)
+    old, new = of(before), of(after)
+    if not old[0] or not new[0]:
+        # A display name need not identify the method. Do not assume the edit was to another test.
+        return _plain(before) != _plain(after)
+    return old != new
