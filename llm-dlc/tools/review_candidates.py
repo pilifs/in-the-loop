@@ -52,7 +52,7 @@ from pathlib import Path
 from factory.base import person, problem
 import review_findings
 import finding_confirmation as confirmation
-import queue_state
+from factory.briefs import queue_state
 from review_findings import BOTH, CHANGED, CONTRADICTED, MERGE_ONLY, ONE_SIDE, QUESTION, REMAINING, SIDES, UNOBSERVED, UNPREDICTED
 
 REPO = Path(__file__).resolve().parents[2]

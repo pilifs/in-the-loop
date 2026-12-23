@@ -10,8 +10,8 @@ import tempfile
 
 from viewer_export import readers, wire
 import landing_timing
-import queue_history
-import queue_state
+from factory.briefs import queue_history
+from factory.briefs import queue_state
 
 
 ROUNDS = "llm-dlc/loops/rounds"

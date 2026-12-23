@@ -2,7 +2,7 @@
 from __future__ import annotations
 import contextlib
 from pathlib import Path
-import run_record
+from factory.briefs import run_record
 
 
 def run_end(root: Path, name: str) -> dict:

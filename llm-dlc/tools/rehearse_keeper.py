@@ -99,13 +99,13 @@ def check(value, message):
 
 def exercise():
     from commit_writer import Authority, LINE, PREFIX
-    import keeper_receipts
-    import queue_keeping
-    import run_record
+    from factory.briefs import keeper_receipts
+    from factory.briefs import queue_keeping
+    from factory.briefs import run_record
     import writer_effects
     import writer_maintenance as control
     import writer_service as service
-    import writer_upcoming
+    from factory.briefs import writer_upcoming
 
     root = Path.cwd()
     check(not list(root.iterdir()) and root.parent == Path.home().parent, "need an empty disposable checkout")

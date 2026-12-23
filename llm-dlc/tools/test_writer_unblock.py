@@ -16,20 +16,20 @@ sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 
 import artifacts
 import assembly_capacity
-import brief_queue
+from factory.briefs import brief_queue
 from commit_writer import LINE, WriterError
 from cost_tier import cost  # noqa: E402
-import machine_budget
-import queue_state
+from factory.briefs import machine_budget
+from factory.briefs import queue_state
 import run_common
-import single_run
+from factory.briefs import single_run
 import sync
 from sync_commands.writer import submit
 from test_writer_workflows import Outage
 import writer_commit
 import writer_effects
 import writer_outputs
-import writer_runs
+from factory.briefs import writer_runs
 import writer_workspace
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402

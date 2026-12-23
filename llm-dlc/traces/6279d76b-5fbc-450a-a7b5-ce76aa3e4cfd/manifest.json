@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-23T17:02:12.714Z",
-  "duration_seconds": 59992,
+  "ended": "2026-12-23T17:09:58.069Z",
+  "duration_seconds": 60457,
   "stats": {
     "turns": 33,
-    "api_calls": 1088,
-    "tool_calls": 1915,
+    "api_calls": 1107,
+    "tool_calls": 1941,
     "tool_errors": 35,
     "compactions": 15,
     "peak_context_tokens": 566617,
     "usage": {
-      "input_tokens": 2246,
-      "output_tokens": 2027376,
-      "cache_read_input_tokens": 358331014,
-      "cache_creation_input_tokens": 7681833
+      "input_tokens": 2284,
+      "output_tokens": 2053752,
+      "cache_read_input_tokens": 366182570,
+      "cache_creation_input_tokens": 7767108
     }
   },
   "tools": {
-    "Bash": 1841,
+    "Bash": 1867,
     "Read": 19,
     "Write": 12,
     "Agent": 11,
@@ -264,24 +264,24 @@
     {
       "index": 15,
       "started": "2026-12-23T15:19:43.561Z",
-      "ended": "2026-12-23T17:02:12.714Z",
+      "ended": "2026-12-23T17:09:58.069Z",
       "turns": 4,
-      "api_calls": 43,
+      "api_calls": 62,
       "usage": {
-        "input_tokens": 88,
-        "output_tokens": 81115,
-        "cache_read_input_tokens": 9697802,
-        "cache_creation_input_tokens": 490101
+        "input_tokens": 126,
+        "output_tokens": 107491,
+        "cache_read_input_tokens": 17549358,
+        "cache_creation_input_tokens": 575376
       },
-      "peak_context_tokens": 369896
+      "peak_context_tokens": 455171
     }
   ],
   "log": {
-    "sha256": "9b803a9cf9bfc451b750d62b189280d489ceb6f6fdf8a7eaa935ee615e9b2498",
-    "bytes": 17978048,
-    "lines": 13151,
+    "sha256": "074bb3034d670a377d69ddeacf4813ecaf9dad9ca05bfe43506cac992f7342f7",
+    "bytes": 18227639,
+    "lines": 13316,
     "gzip_bytes": null,
-    "cutId": "8930c121a5d642c8150f7e9ee3cade4d7c37089a24ee2524a21f0848d2b82900",
+    "cutId": "8864cea79b7960bbddcbf533f768e592284c1c3c20d90f728ac2ba4a9facf058",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -966,6 +966,14 @@
       "summary": "Move the client code into factory/clients",
       "body": "The first area to get its own folder: how a turn of Claude Code, Codex and Antigravity is started, read and ended. The module names stay and only the folder changes, so agent_client is now factory.clients.agent_client. llm-dlc/tools/agent_client.py stays as a short file that starts or imports the moved one, because loops, guides and hooks call it by that path. agy_guard.py stays where it is: Antigravity's hook starts it by its path as a safety check, and it needs no other file.\n\nfactory/borders.py reads the area from the folder and treats a short file as the module it points to, and a test keeps short files short. The brief queue watches the new folder, and a test fails if a later folder is forgotten there. The recorder's check of a worker's checkout finds agent_client in either place, so a workspace from before the move still counts. Tests that build a small checkout from real tools use copies.bring.\n\nVerified with the changed quick tests (163 of 163 files, 63 replays agree) and with all tests of the 16 files that use the clients, slow ones included, among them the loops that run Codex and Antigravity stand-ins from start to end.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "9b803a9cf9bfc451b750d62b189280d489ceb6f6fdf8a7eaa935ee615e9b2498"
+    },
+    {
+      "change_id": "qtxmvpwtsvunvnytxsulyppzukomswxw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move the queue and run code into factory/briefs",
+      "body": "The second area to get its own folder: briefs, their order, and the runs that work on them. 38 modules move with the same names, so queue_state is now factory.briefs.queue_state. The folder isn't called queue, because Python's own library has a module of that name and a program started inside factory/ would load ours instead.\n\nFifteen names stay in llm-dlc/tools as short files that start or import the moved module: every command, and what old experiments and one pinned proof file import. The other 23 are gone from there. The commands keep their paths, words and answers. brief_queue.py, single_run.py and the others are no longer loaded twice when another module imports the running command.\n\nChecks that walk through llm-dlc/tools now walk through factory/ as well: which files may read storage credentials, and which may write the queue file. Without that they would have passed without looking at the moved files. The brief queue, the maintenance service and the viewer import list the new places.\n\nreplay.py run --code REV works again for revisions since 23 December. It had not unpacked factory/, so it could not load them. For older revisions it offers today's names for modules that still lay in the flat folder.\n\nVerified with the changed quick tests (174 of 174 files, 63 replays agree) and with every slow test that touches the area: 57 files, and 174 tests of the four longest files in parts. Four of them needed the new places and passed after that. Guides: 187 without broken links.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "074bb3034d670a377d69ddeacf4813ecaf9dad9ca05bfe43506cac992f7342f7"
     }
   ],
   "logs": {
@@ -1434,6 +1442,15 @@
       "lines": 13151,
       "gzip_bytes": null,
       "cutId": "8930c121a5d642c8150f7e9ee3cade4d7c37089a24ee2524a21f0848d2b82900",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "074bb3034d670a377d69ddeacf4813ecaf9dad9ca05bfe43506cac992f7342f7": {
+      "url": null,
+      "bytes": 18227639,
+      "lines": 13316,
+      "gzip_bytes": null,
+      "cutId": "8864cea79b7960bbddcbf533f768e592284c1c3c20d90f728ac2ba4a9facf058",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     }

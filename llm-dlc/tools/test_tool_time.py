@@ -9,7 +9,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import tool_time as tt
+from factory.briefs import tool_time as tt
 
 SID = "00000000-0000-4000-8000-000000000001"
 SID2 = "00000000-0000-4000-8000-000000000002"

@@ -209,7 +209,7 @@ def select(authority, ledger, keep_days, now, *, preview=False):
 
 def collect(authority, state_root, *, dry_run=False, keep_days=KEEP_DAYS):
     import landing
-    import queue_state
+    from factory.briefs import queue_state
 
     if keep_days < 0:
         raise WriterError("the retention period must be nonnegative")

@@ -18,10 +18,10 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
-import brief_queue as queue
-import dead_letter
+from factory.briefs import brief_queue as queue
+from factory.briefs import dead_letter
 import queue_lock
-import queue_order
+from factory.briefs import queue_order
 
 
 def brief(name, state="queued", **fields):

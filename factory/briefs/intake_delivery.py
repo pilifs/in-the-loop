@@ -12,12 +12,12 @@ import os
 import sys
 from pathlib import Path
 
-import brief_artifacts as artifacts
-import brief_inbox as inbox
-import durable_brief as db
-import early_setup
-import queue_state as state
-from queue_settings import Problem
+from factory.briefs import brief_artifacts as artifacts
+from factory.briefs import brief_inbox as inbox
+from factory.briefs import durable_brief as db
+from factory.briefs import early_setup
+from factory.briefs import queue_state as state
+from factory.briefs.queue_settings import Problem
 import writer_workspace
 
 
@@ -149,7 +149,7 @@ def _apply(api, root, args, prepare):
                 amendment = dict(current["reviewAmendment"], request=expected)
                 pin = amendment.get("templateSha256")
                 if pin and pin != entry["intake"].get("reviewAmendment", {}).get("templateSha256"):
-                    import writer_runs
+                    from factory.briefs import writer_runs
                     template = inbox.read(root / api.single_run.REVIEW_TEMPLATE)
                     if db.sha256_bytes(template) != pin:
                         raise Problem("the review template changed before confirmation")
@@ -185,7 +185,7 @@ def _apply(api, root, args, prepare):
         early_setup.reconcile(root, data)
         with contextlib.ExitStack() as stack:
             if authority := writer_workspace.configured(root):
-                import writer_runs
+                from factory.briefs import writer_runs
                 selected = writer_runs.freeze_entry(authority, root, entry, staged)
                 stack.enter_context(writer_runs.intake_reservation(authority, entry))
                 state.update_entry(entry, approvedBrief=selected)
@@ -297,7 +297,7 @@ def _finish(api, root, name):
         if current != entry or db.sha256_bytes(inbox.read(path)) != marker["documentSha256"]:
             raise Problem("the pending entry changed during commit. Check it before resuming")
         if authority := writer_workspace.configured(root):
-            import writer_runs
+            from factory.briefs import writer_runs
             writer_runs.confirm_intake(authority, root, current)
         state.update_entry(current, intake={**marker, "pending": False, "commit": rev})
     with contextlib.suppress(OSError, Problem):

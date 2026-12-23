@@ -14,7 +14,7 @@ import time
 
 from commit_writer import Authority, LINE, WriterError, key, path_scope
 from git_objects import git_blob_id
-import queue_state
+from factory.briefs import queue_state
 import run_common
 import writer_workspace
 
@@ -156,7 +156,7 @@ class Operation:
 
 def observe(root, state, action, rows, *, audience):
     """Only a successful observation can clear the previous occurrence of a condition."""
-    import writer_attention
+    from factory.briefs import writer_attention
 
     prior = state["issues"]
     active = {k: r for k, r in prior.items() if r["action"] != action}

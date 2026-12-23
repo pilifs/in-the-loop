@@ -12,7 +12,7 @@ turn comes, and until then the workspace is another brief's to use.
 """
 from __future__ import annotations
 
-from queue_settings import effective
+from factory.briefs.queue_settings import effective
 
 
 def live(data: dict) -> list[dict]:

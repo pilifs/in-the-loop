@@ -22,8 +22,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import session_costs as costs  # noqa: E402
-import tool_time  # noqa: E402
+from factory import copies  # noqa: E402
+from factory.briefs import session_costs as costs  # noqa: E402
+from factory.briefs import tool_time  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
@@ -253,6 +254,7 @@ class TheDisplayMeasuresATurn(unittest.TestCase):
         (tmp / "llm-dlc/tools").mkdir(parents=True)
         for name in ("loop-common.sh", "session_costs.py"):
             shutil.copy(HERE / name, tmp / "llm-dlc/tools" / name)
+        copies.bring(tmp)
         run = tmp / "run"
         events = [use("t1", "Bash", "python3 lib/tools/test_costs.py run --changed"), 0.6, result("t1"),
                   use("w1", "Bash", "python3 jobs/pipeline.py wait --batch b"), 0.4, result("w1"), 0.3,

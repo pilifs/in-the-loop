@@ -18,14 +18,14 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
-import brief_queue
+from factory.briefs import brief_queue
 from commit_writer import Authority, WriterError
-import queue_settings
-import queue_state
-import run_record
-import single_run
+from factory.briefs import queue_settings
+from factory.briefs import queue_state
+from factory.briefs import run_record
+from factory.briefs import single_run
 import test_single_run
-import writer_runs
+from factory.briefs import writer_runs
 import writer_commit
 import writer_workspace
 from sync_commands.writer import check_owners
@@ -39,8 +39,8 @@ REPO = TOOLS.parents[1]
 
 class ReviewNotesAndSettingsTest(unittest.TestCase):
     def test_only_generated_traces_and_the_review_section_are_exempt_from_the_return_to_domain(self):
-        import final_review
-        from final_review import reason_to_skip
+        from factory.briefs import final_review
+        from factory.briefs.final_review import reason_to_skip
 
         def classify(before, after, extra="", brief="brief.md"):
             files = "llm-dlc/traces/demo/manifest.json\nllm-dlc/index.json\nbrief.md\n" + extra
@@ -1023,7 +1023,7 @@ class BriefQueueReviewFlowTest(unittest.TestCase):
             self.assertEqual(entry["finalNote"], first_note)
             self.assertEqual(sum(1 for row in queue_state.journal_rows(self.root) if row.get("action") == "final-warning"), warn_count)
         # An empty exception reason never emits an empty `why` to the journal.
-        import queue_history
+        from factory.briefs import queue_history
         dummy = {"name": "empty-why"}
         with mock.patch.object(brief_queue, "log") as logged:
             note = brief_queue._final_note(self.root, dummy, "pending", final.name, "")

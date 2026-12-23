@@ -11,9 +11,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 FLAT = "llm-dlc/tools"
-FOLDERS = {"factory/base": "base", "factory/clients": "clients", "jobs": "jobs", "jobs/workloads": "jobs", "verification": "jobs", "lib/tools": "tests",
+FOLDERS = {"factory/base": "base", "factory/clients": "clients", "factory/briefs": "briefs", "factory": "commands", "factory/commands": "commands",
+           "jobs": "jobs", "jobs/workloads": "jobs", "verification": "jobs", "lib/tools": "tests",
            f"{FLAT}/publication_guard": "publish", f"{FLAT}/viewer_export": "viewer", f"{FLAT}/viewer_snapshot": "viewer",
-           f"{FLAT}/sync_commands": "commands", "factory": "commands", "factory/commands": "commands"}
+           f"{FLAT}/sync_commands": "commands"}
 AREAS = {
     "base": """
         cache_files decisions doctor git_objects immutable jdk local_tree managed_recording measure operation_events
@@ -41,12 +42,7 @@ AREAS = {
         project_review project_routing project_schedule_cover project_selector_domain project_startup_qualification
         project_worker proof_backlog qualifier_registry receipt_observers review_candidates review_conditions
         review_findings review_preparation writer_projections writer_review_inputs writer_reviews writer_staging""",
-    "queue": """
-        brief_artifacts brief_inbox brief_intake brief_queue brief_read brief_records conductor dead_letter durable_brief
-        earlier_work early_dispatch early_setup final_review handover_policy intake_delivery keeper_receipts machine_budget
-        phase_rules preparation_upgrade preparation_withheld project_register queue_dispatch queue_history queue_keeping
-        queue_order queue_settings queue_state run_record run_records session_costs session_record single_run tool_time
-        upcoming_work writer_attention writer_polls writer_runs writer_upcoming""",
+    "briefs": "",
     "tests": "",
     "viewer": """
         brief_lifecycle viewer_export viewer_invalidations""",
@@ -80,7 +76,8 @@ def _names(root: Path):
                 continue
             own = "" if path.stem == "__init__" else path.stem
             name = ".".join(part for part in (*package.split("/"), own) if part)
-            if name and not (folder == "verification" and path.stem == "pipeline"):    # a forward to the one in jobs
+            holds = folder.startswith("factory/") and not own    # an area's folder: a link is to one of the files in it
+            if name and not holds and not (folder == "verification" and path.stem == "pipeline"):    # a forward to the one in jobs
                 yield name, folder, path
 
 
@@ -127,20 +124,20 @@ def wrong(root: Path = ROOT) -> set[tuple[str, str]]:
 
 # The links that still break the rule. A cut one leaves this list, and none may join it.
 KNOWN = {(user, name) for line in """
-    factory.clients.agent_client: client_events loop_events tool_time
-    brief_intake: brief_lifecycle factory_events intake_events
+    factory.clients.agent_client: client_events loop_events factory.briefs.tool_time
+    factory.briefs.brief_intake: brief_lifecycle factory_events intake_events
     checkpoint: writer_publication writer_workspace
     commit_writer: writer_events
-    early_dispatch: recording_archive
+    factory.briefs.early_dispatch: recording_archive
     finding_workflow: sync
-    intake_delivery: intake_events
+    factory.briefs.intake_delivery: intake_events
     job_events: project_evidence
-    landing: queue_state review_candidates
+    landing: factory.briefs.queue_state review_candidates
     lean: project_lean project_pr
     merge_discovery: discovery_events
-    merge_resolution: queue_state
-    preparation_upgrade: recording_archive
-    project_evidence: run_record
+    merge_resolution: factory.briefs.queue_state
+    factory.briefs.preparation_upgrade: recording_archive
+    project_evidence: factory.briefs.run_record
     project_plan: claim_events observation_roster plan_attempts
     project_review: sync
     promotion: writer_publication writer_workspace
@@ -150,18 +147,18 @@ KNOWN = {(user, name) for line in """
     publication_guard.gates: writer_publication
     publication_guard.projection: finding_disclosure
     result_inputs: writer_staging
-    review_candidates: queue_state sync
-    single_run: recording_archive run_events sync
+    review_candidates: factory.briefs.queue_state sync
+    factory.briefs.single_run: recording_archive run_events sync
     trace_uploader: writer_workspace
-    upcoming_work: queue_events
+    factory.briefs.upcoming_work: queue_events
     viewer_export.disclosure: sync
     viewer_export.readers: sync
     viewer_snapshot.snapshot_cut: sync
     viewer_snapshot.traces: sync
-    writer_commit: keeper_receipts sync sync_commands.writer
-    writer_effects: finding_disclosure writer_attention writer_polls writer_projections writer_reviews writer_runs
-    writer_maintenance: queue_keeping
-    writer_shadow: queue_state
-    writer_upcoming: writer_backlog
-    writer_workspace: durable_brief early_setup queue_order queue_state run_record sync sync_commands.writer
+    writer_commit: factory.briefs.keeper_receipts sync sync_commands.writer
+    writer_effects: finding_disclosure factory.briefs.writer_attention factory.briefs.writer_polls writer_projections writer_reviews factory.briefs.writer_runs
+    writer_maintenance: factory.briefs.queue_keeping
+    writer_shadow: factory.briefs.queue_state
+    factory.briefs.writer_upcoming: writer_backlog
+    writer_workspace: factory.briefs.durable_brief factory.briefs.early_setup factory.briefs.queue_order factory.briefs.queue_state factory.briefs.run_record sync sync_commands.writer
 """.strip().splitlines() for user, _, names in [line.strip().partition(": ")] for name in names.split()}

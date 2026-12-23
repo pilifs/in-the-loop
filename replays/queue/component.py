@@ -1,8 +1,8 @@
 """A brief's step through the queue, as the queue's log recorded it."""
 from pathlib import Path
 
-import queue_history
-import queue_state
+from factory.briefs import queue_history
+from factory.briefs import queue_state
 
 WATCH = [queue_state]
 

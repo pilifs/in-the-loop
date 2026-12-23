@@ -26,7 +26,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-import brief_queue
+from factory.briefs import brief_queue
 import landing
 import test_landing
 

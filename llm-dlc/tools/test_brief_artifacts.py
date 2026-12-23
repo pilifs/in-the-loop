@@ -7,9 +7,9 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-import brief_artifacts as ba
-import durable_brief
-import single_run
+from factory.briefs import brief_artifacts as ba
+from factory.briefs import durable_brief
+from factory.briefs import single_run
 
 
 class Attachments(unittest.TestCase):
@@ -149,7 +149,7 @@ class Attachments(unittest.TestCase):
         args_bad = SimpleNamespace(brief=self.source, queue_record=json.dumps(bad_record))
         with self.assertRaisesRegex(single_run.Problem, "match the admitted"):
             single_run.phase_template(run, args_bad, "setup", "unused")
-        import brief_queue
+        from factory.briefs import brief_queue
         bad_entry = {"name": "sample", "copy": str(self.source.relative_to(self.root)),
                      "source": str(self.source), "durableBrief": {
                          "definitionSha256": disabled_doc["definitionSha256"], "artifacts": meta}}

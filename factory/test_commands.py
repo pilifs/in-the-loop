@@ -27,7 +27,7 @@ class Queue(unittest.TestCase):
         from factory import run
         with (tempfile.TemporaryDirectory() as tmp, mock.patch.object(queue, "ROOT", Path(tmp)),
               mock.patch.object(runs, "ROOT", Path(tmp))):
-            state = runs.load("queue_state")
+            state = runs.load("factory.briefs.queue_state")
             file = Path(tmp) / state.QUEUE
             file.parent.mkdir(parents=True)
             file.write_text("{")

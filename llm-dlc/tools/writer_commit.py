@@ -403,7 +403,7 @@ def commit(services, authority, only, message, explicit=None):
         changed = [p for p in jj(root, "diff", "-r", snapshot, "-T", template).split("\0") if p]
         own = selected(changed, only)
         if explicit and explicit["submission"].startswith("keeper/"):
-            from keeper_receipts import verify_tree
+            from factory.briefs.keeper_receipts import verify_tree
 
             if not only or not integration or any(path not in only for path in own):
                 raise WriterError("keeper admission needs individual files in the default workspace")

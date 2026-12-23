@@ -11,7 +11,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
-import brief_queue
+from factory.briefs import brief_queue
 from commit_writer import LINE, WriterError
 import project_lean
 import project_pr

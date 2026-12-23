@@ -7,14 +7,14 @@ from pathlib import Path
 import re
 import sqlite3
 
-import brief_artifacts
-import brief_inbox as inbox
-import durable_brief as db
-import early_setup
-import queue_state as state
-import queue_order
-import queue_settings as settings
-from queue_settings import Problem
+from factory.briefs import brief_artifacts
+from factory.briefs import brief_inbox as inbox
+from factory.briefs import durable_brief as db
+from factory.briefs import early_setup
+from factory.briefs import queue_state as state
+from factory.briefs import queue_order
+from factory.briefs import queue_settings as settings
+from factory.briefs.queue_settings import Problem
 
 
 def parser(sub):
@@ -200,7 +200,7 @@ def check_sessions(root, data, doc):
     """Refuse a fixed session that this machine does not have, or that has a recorded policy stop. A late-bound one
     (`new`, `previous`) is chosen at launch."""
     import run_common
-    import single_run
+    from factory.briefs import single_run
 
     others = None
     for phase, rule in doc["definition"]["runtimeRules"]["phases"].items():
@@ -242,7 +242,7 @@ def amend(api, root, data, args, entry, position, overrides):
     inbox.safe_dir(root, path)
     raw = inbox.read(path)
     if approved := entry.get("approvedBrief"):
-        import writer_runs
+        from factory.briefs import writer_runs
         if db.sha256_bytes(writer_runs._brief_custody_bytes(raw)[0]) != approved["digest"]:
             raise Problem("the checkout and selected writer input disagree. Preserve both for reconciliation")
     if meta := entry.get("durableBrief"):
@@ -296,7 +296,7 @@ def review_update(api, root, data, args, entry, changes, *, confirming=False):
     """Keep the launched definition and phase records intact. Only future choices can change."""
     from factory.clients import agent_client
     import run_common
-    import writer_runs
+    from factory.briefs import writer_runs
     import writer_workspace
 
     intake = entry.get("intake") or {}
@@ -386,7 +386,7 @@ def review_update(api, root, data, args, entry, changes, *, confirming=False):
 def restart_domain(api, root, data, args, entry, changes, confirming):
     """Replace an untouched launch, preserving the original run, receipt and brief revision."""
     import run_common
-    import writer_runs
+    from factory.briefs import writer_runs
     import writer_workspace
 
     prior = entry.get("intake") or {}
@@ -592,7 +592,7 @@ def cli(api, root, args):
 
 
 def _cli(api, root, args):
-    from intake_delivery import apply, finish
+    from factory.briefs.intake_delivery import apply, finish
     op = args.operation
     if op == "show" and args.history is not None:
         if args.itl == "":

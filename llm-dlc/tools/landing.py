@@ -33,7 +33,7 @@ Nothing in this file is a command. Standard library only.
 """
 from __future__ import annotations
 
-import queue_state
+from factory.briefs import queue_state
 import decisions
 
 import contextlib
@@ -134,7 +134,7 @@ def check_logs(root: Path, rev: str = "@-") -> dict | None:
 
 
 def _canonical_line_tip(root: Path) -> str | None:
-    import queue_state
+    from factory.briefs import queue_state
 
     return queue_state.writer_tip(root)
 

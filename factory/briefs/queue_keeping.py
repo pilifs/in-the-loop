@@ -17,10 +17,10 @@ from pathlib import Path
 sys.path.append(str(Path(__file__).resolve().parents[2] / "jobs"))
 import batch as job_batch
 
-import conductor
-import keeper_receipts
+from factory.briefs import conductor
+from factory.briefs import keeper_receipts
 import managed_recording
-import queue_state
+from factory.briefs import queue_state
 from commit_writer import key
 from queue_lock import writer
 from run_common import OUTSTANDING, Problem, Run, alive, detached, in_state, nudge, pipeline_path
@@ -125,7 +125,7 @@ def batch_settling(status, *, now=None):
 
 def closing_phase(root, jobs):
     """A stopped phase can land or resume as soon as its last staged jobs are collected."""
-    import run_record
+    from factory.briefs import run_record
 
     finished, active = {}, set()
     for row in jobs:
@@ -330,7 +330,7 @@ def ensure_runner(root: Path, status: dict, *, run=None, operation=None) -> dict
             run.update(nudged=waiting)
         return None
     # One watcher can start the shared runner on behalf of several runs.
-    import run_record
+    from factory.briefs import run_record
     selected_jobs = set(waiting)
     owners = {row["id"]: owner for row in status["jobs"] if row["id"] in selected_jobs
               and (owner := _identity(row)[0]) and run_record.NAME.fullmatch(owner)}
@@ -524,7 +524,7 @@ def _reconcile(operation, status, done):
 
 
 def _owner_allowed(root, plan, run, service, rows):
-    import run_record
+    from factory.briefs import run_record
 
     if run and (run.read().get("verification") or "on") != "on":
         return False
@@ -548,7 +548,7 @@ def _owner_allowed(root, plan, run, service, rows):
                             and (entry.get("preparation") or {}).get("run") != name)):
                     return False
                 if ticket := owner.get("earlySetup"):
-                    import early_setup
+                    from factory.briefs import early_setup
 
                     # Invalidation preserves the old run name for draining.
                     # Only a matching preparation can still own delegated work.
@@ -567,7 +567,7 @@ def _owner_allowed(root, plan, run, service, rows):
                 return False
             ticket = (record.get("queue") or {}).get("earlySetup")
             if ticket or job_batch.setup_permits.tagged(row):
-                import early_setup
+                from factory.briefs import early_setup
                 if not early_setup.owns(ticket, job_batch.setup_permits.owner(row)):
                     return False
     return True
@@ -720,7 +720,7 @@ def _retire_marker(operation, status, tip):
 
 def _setup_mail_candidates(root, state, status):
     """Identify setup mail that matches an accepted handoff without taking locks or reading receipts."""
-    import early_setup
+    from factory.briefs import early_setup
 
     if (state["pending"] or state["issues"] or state.get("notices") or status.get("collectedNotCommitted")
             or status.get("stagedForRelease")):
@@ -970,7 +970,7 @@ def completed_work(run: Run, got: dict | None, early: dict | None, first: dict |
                         if got["attention"] else "say what came back in a line: every job passed"}
     batch, mover = setup_wait(run, first)
     if batch and mover != "jobs" and run.read().get("setupBatchSaid") != batch:
-        import single_run
+        from factory.briefs import single_run
 
         run.update(setupBatchSaid=batch)
         if mover == "watcher":
@@ -1019,10 +1019,10 @@ def tend(run: Run, *, drain=False) -> dict | None:
         return early
     # Ordinary foreground runs still need an independent look at opted-in
     # setup owners. A setup poll cannot finish the foreground agent.
-    import early_setup
+    from factory.briefs import early_setup
     if (run.root / queue_state.QUEUE).is_file() and early_setup.relevant(queue_state.read(run.root)):
-        import brief_queue
-        import early_dispatch
+        from factory.briefs import brief_queue
+        from factory.briefs import early_dispatch
         if events := early_dispatch.poll(brief_queue, run.root):
             return {"kind": "preparation", "preparations": events}
     return None

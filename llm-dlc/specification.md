@@ -222,13 +222,13 @@ jj log -r 'description(substring:"LLM-Trace:")'   # changes that have traces
 
 Plain `jj commit` and `jj describe` also work. The hook adds the `LLM-Trace` lines on the next turn.
 
-The [queue state store and transition table](tools/queue_state.py) define the versioned queue format and the roles allowed to change a brief's lifecycle or the global hold. The [JSON schema](tools/queue.schema.json) describes the durable file. The store migrates legacy input on read and persists version 1 on the next successful write. Reads of a landed file use one ordered committed parent throughout the observation. A concurrent withdrawal keeps its place and a human hold keeps its issuer; an outstanding transition intent is settled under the queue lock before the next save. The watcher drains old writers before landing a format change.
+The [queue state store and transition table](../factory/briefs/queue_state.py) define the versioned queue format and the roles allowed to change a brief's lifecycle or the global hold. The [JSON schema](../factory/briefs/queue.schema.json) describes the durable file. The store migrates legacy input on read and persists version 1 on the next successful write. Reads of a landed file use one ordered committed parent throughout the observation. A concurrent withdrawal keeps its place and a human hold keeps its issuer; an outstanding transition intent is settled under the queue lock before the next save. The watcher drains old writers before landing a format change.
 
 At the first deployment of queue format 1, let in-flight writers finish and stop older watcher processes before allowing a new writer to save. A hold prevents admission but does not finish an in-flight save. Copy the queue and journal together at that point and run `python3 llm-dlc/tools/queue_history.py JOURNAL --snapshot QUEUE --root CHECKOUT` with the checkout holding the matching records. The report must have an empty `differences` list. Reading migrates the snapshot in memory. The first successful write persists version 1; ongoing writers must then use that version.
 
 ## The brief queue’s turn
 
-Each workspace has one turn. [`queue_order.turns`](tools/queue_order.py) gives it to the first unfinished brief of that
+Each workspace has one turn. [`queue_order.turns`](../factory/briefs/queue_order.py) gives it to the first unfinished brief of that
 workspace, in the queue’s order, that has begun and was not moved back, else to the first unfinished one. A brief keeps
 the turn until its work has landed. Briefs in different workspaces run side by side, and an
 [early setup](early-setup.md) can run ahead of its turn. Landings stay one at a time.
@@ -738,7 +738,7 @@ Use `python3 llm-dlc/tools/sync.py writer upcoming` for up to twelve rows, decis
 
 The integration service replaces an owner-only `upcoming.sqlite` under the local writer directory. Readers use immutable, read-only connections. Deleting this file loses no decisions, permissions or evidence. Keep it out of repository exports and backup restores. There is at most one refresh in flight. At the default interval the observer coalesces changes for 15 seconds and rechecks job history within 60 seconds even without a signal. A moving observation gets one retry. A changed boundary or partial source degrades the result and 120 seconds expires it. An unknown identity, absent compulsory input or unsafe file yields no forecast. Stale and unknown answers exit 1. Use `brief_queue.py intake list`, `jobs/pipeline.py status ID` or `sync.py writer status --event EVENT` for current authority. Agent queries never trigger a refresh.
 
-For a consumed setup, the [forecast](tools/upcoming_work.py) can show a lone unapplied
+For a consumed setup, the [forecast](../factory/briefs/upcoming_work.py) can show a lone unapplied
 `pins.json` alert as settled. It checks the producer and generation and requires the receipt, lock, retained
 pins and applied snapshot to agree at the exact setup landing. Missing or inconsistent evidence
 leaves the alert open. The job keeps its conflict record either way.

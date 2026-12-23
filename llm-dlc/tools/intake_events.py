@@ -6,9 +6,9 @@ import os
 from pathlib import Path
 import re
 
-import durable_brief
-import queue_settings
-import queue_state
+from factory.briefs import durable_brief
+from factory.briefs import queue_settings
+from factory.briefs import queue_state
 from factory_events import Events, Group, checked_link, digest, fields, identity, key
 import factory_launch
 

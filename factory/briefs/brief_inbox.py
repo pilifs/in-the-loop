@@ -8,9 +8,9 @@ from pathlib import Path
 import stat
 import time
 
-import durable_brief
-import queue_state
-from queue_settings import Problem
+from factory.briefs import durable_brief
+from factory.briefs import queue_state
+from factory.briefs.queue_settings import Problem
 
 INBOX = Path("briefs/inbox")
 QUIET_SECONDS = 5

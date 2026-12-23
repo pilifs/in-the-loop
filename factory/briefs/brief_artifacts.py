@@ -14,8 +14,8 @@ import stat
 import tempfile
 
 import git_objects
-from queue_settings import Problem
-from run_record import NAME
+from factory.briefs.queue_settings import Problem
+from factory.briefs.run_record import NAME
 
 BASE = "briefs/artifacts"
 START = "<!-- brief-artifacts:start -->"

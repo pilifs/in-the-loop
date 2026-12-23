@@ -1,6 +1,6 @@
 """Which early setups may use the runner now.
 
-The brief queue prepares a later brief while another has the turn (llm-dlc/tools/early_setup.py). Such a setup may be
+The brief queue prepares a later brief while another has the turn (factory/briefs/early_setup.py). Such a setup may be
 withdrawn at any time: its brief is amended, moved or taken off, or the queue is held. The queue cannot stop its jobs,
 since the runner admits jobs by itself. So the queue writes the setups that are allowed now, and the runner reads them
 at admission, as it reads the drain mark:

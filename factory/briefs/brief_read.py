@@ -4,9 +4,9 @@ import re
 import subprocess
 
 import change_log
-import durable_brief
-import queue_settings
-import run_record
+from factory.briefs import durable_brief
+from factory.briefs import queue_settings
+from factory.briefs import run_record
 
 
 def _history(root, source, at):

@@ -7,7 +7,7 @@ import re
 
 from factory.clients import agent_client
 from factory.base.problem import Problem
-import run_record
+from factory.briefs import run_record
 
 LOOPS = "llm-dlc/loops"
 PROMPT_TEMPLATE = "llm-dlc/loops/domain-prompt-{}.md"  # a template's two texts, as the setup agent's template has

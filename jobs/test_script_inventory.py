@@ -26,7 +26,7 @@ from cost_tier import cost  # noqa: E402
 def pending_scripts(root):
     """The worker's own script changes await the post-admission projection."""
     sys.path.append(str(HERE.parent / "llm-dlc/tools"))
-    import queue_state
+    from factory.briefs import queue_state
     from writer_workspace import LINE, configured
     import run_common
 

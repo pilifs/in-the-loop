@@ -13,9 +13,9 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-import brief_queue
-import session_record
-import single_run
+from factory.briefs import brief_queue
+from factory.briefs import session_record
+from factory.briefs import single_run
 from test_queue_kinds import World
 
 PRIMARY = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"  # the product kind's session, as `previous` means it

@@ -12,17 +12,17 @@ from unittest import mock
 from commit_writer import LINE, key
 import project_pr
 import project_review
-import queue_state
+from factory.briefs import queue_state
 import run_common
 import subprocess
-import brief_queue
+from factory.briefs import brief_queue
 import sync
 from test_writer_workflows import Outage
 import writer_effects
 import writer_workspace
-import single_run
-import writer_polls
-import writer_runs
+from factory.briefs import single_run
+from factory.briefs import writer_polls
+from factory.briefs import writer_runs
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402

@@ -21,9 +21,8 @@ CARRY = "ITL_MAINTENANCE_HANDOVER"
 # a restart by hand. All of factory/ is on it, so that code can move there without that.
 FOLDERS = ("llm-dlc/tools", "jobs", "factory", "verification/layout.py", "verification/capture.py")
 SCHEMA = "maintenance-health/v1"
-REQUIRED = {"jobs/pipeline.py", *("llm-dlc/tools/" + f for f in (
-    "sync.py", "writer_service.py", "writer_effects.py", "writer_maintenance.py", "writer_upcoming.py",
-    "queue_keeping.py", "writer_reviews.py", "sync_commands/writer.py"))}
+REQUIRED = {"jobs/pipeline.py", "factory/briefs/writer_upcoming.py", "factory/briefs/queue_keeping.py", *("llm-dlc/tools/" + f for f in (
+    "sync.py", "writer_service.py", "writer_effects.py", "writer_maintenance.py", "writer_reviews.py", "sync_commands/writer.py"))}
 
 
 def source(path):
@@ -119,7 +118,7 @@ class Service:
         self.next_scan, self.signal, self.worker = 0, None, None
 
     def heartbeat(self, **fields):
-        import writer_upcoming
+        from factory.briefs import writer_upcoming
         now = self.clock()
         self.report.update(heartbeat=now, upcoming=writer_upcoming.health(self.authority, now), **fields)
         control.write(self.authority.directory / control.HEALTH, self.report)
@@ -144,7 +143,7 @@ class Service:
     def attention(self):
         """Periodic counters query over the due index, never an examination of job history."""
         import writer_effects
-        import writer_polls
+        from factory.briefs import writer_polls
         with control.Ledger(self.authority.directory / "events.sqlite", readonly=True) as ledger:
             now = self.clock()
             self.report["polling"] = writer_polls.mode(ledger)["authority"]
@@ -165,7 +164,7 @@ class Service:
             return {"state": "keeper-unavailable"}
 
     def schedule(self, pool, grant, once):
-        import writer_upcoming
+        from factory.briefs import writer_upcoming
         if self.worker:
             if not self.worker.done():
                 return
@@ -192,7 +191,7 @@ class Service:
     def during_pass(self, pool, once):
         # An upload can consume a whole lease interval. Continue to observe
         # and tend the verification spool independently of its reply.
-        import writer_upcoming
+        from factory.briefs import writer_upcoming
 
         stopped = threading.Event()
 
@@ -238,9 +237,9 @@ class Service:
             return {"gap": type(exc).__name__}
 
     def run(self, services, argv, *, once, log):
-        import queue_state
+        from factory.briefs import queue_state
         import writer_effects
-        import writer_upcoming
+        from factory.briefs import writer_upcoming
 
         auth = self.authority
         if queue_state.watcher_root(auth.root) != auth.root.resolve():
@@ -323,8 +322,8 @@ if __name__ == "__main__":
     if len(sys.argv) != 3 or sys.argv[1] != "--preflight":
         raise SystemExit(2)
     import importlib
-    for name in ("sync", "sync_commands.writer", "queue_keeping", "writer_effects", "writer_upcoming",
-                 "writer_reviews", "writer_projections", "writer_runs", "writer_polls", "writer_attention",
+    for name in ("sync", "sync_commands.writer", "factory.briefs.queue_keeping", "writer_effects", "factory.briefs.writer_upcoming",
+                 "writer_reviews", "writer_projections", "factory.briefs.writer_runs", "factory.briefs.writer_polls", "factory.briefs.writer_attention",
                  "writer_publication", "finding_disclosure", "publication_guard.projection"):
         importlib.import_module(name)
 

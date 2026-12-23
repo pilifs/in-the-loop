@@ -10,12 +10,12 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-import brief_queue as q
-import early_dispatch
-import early_setup
-import queue_history
-import queue_state
-import run_record
+from factory.briefs import brief_queue as q
+from factory.briefs import early_dispatch
+from factory.briefs import early_setup
+from factory.briefs import queue_history
+from factory.briefs import queue_state
+from factory.briefs import run_record
 
 
 class Capacity:
@@ -256,7 +256,7 @@ class Advance(unittest.TestCase):
         self.assertEqual(self.alive, {run})
 
     def test_writer_rechecks_the_one_held_preparation_at_launch(self):
-        import writer_runs
+        from factory.briefs import writer_runs
         from unittest.mock import Mock
         self.hold_front()
         self.control("--allow-held", "one")

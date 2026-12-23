@@ -8,17 +8,17 @@ import sys
 import unittest
 from unittest import mock
 
-import brief_queue
+from factory.briefs import brief_queue
 import commit_writer
 import landing
-import queue_order
-import queue_state
+from factory.briefs import queue_order
+from factory.briefs import queue_state
 import run_common
-import single_run
+from factory.briefs import single_run
 from sync_commands import writer
 from sync_commands.writer import check_owners
 import test_commit_writer
-import writer_runs
+from factory.briefs import writer_runs
 import writer_workspace
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
@@ -200,7 +200,7 @@ class Gates(unittest.TestCase):
 
     @cost("tool")
     def test_exact_review_head_lands_once_and_clears_only_the_workspace_obstruction(self):
-        import durable_brief
+        from factory.briefs import durable_brief
         from test_durable_brief import _sample_doc
 
         base = _sample_doc()

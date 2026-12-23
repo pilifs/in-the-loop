@@ -14,18 +14,18 @@ from types import SimpleNamespace
 from unittest import mock
 
 import artifacts
-import brief_queue
+from factory.briefs import brief_queue
 from commit_writer import Authority, LINE
-import queue_state
+from factory.briefs import queue_state
 import run_common
-import single_run
+from factory.briefs import single_run
 import sync
 from sync_commands.writer import submit
 from test_promotion_records import paths
 from test_writer_workflows import Outage
 import writer_effects
-import writer_polls
-import writer_runs
+from factory.briefs import writer_polls
+from factory.briefs import writer_runs
 import writer_workspace
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))

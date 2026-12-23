@@ -7,7 +7,7 @@ import unittest
 import zipfile
 from unittest.mock import patch
 
-import brief_queue as queue
+from factory.briefs import brief_queue as queue
 import project_pr
 import project_evidence
 import project_review

@@ -9,7 +9,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch, Mock
 
-import preparation_upgrade as upgrade
+from factory.briefs import preparation_upgrade as upgrade
 import managed_recording
 from commit_writer import Authority
 import writer_workspace

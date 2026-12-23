@@ -236,7 +236,7 @@ def format_section(root: Path, path: str, fragment: str, text: str) -> str:
 def read_brief(root: Path, target: str, *, result: bool, at: str | None) -> str:
     # A partial checkout still supports ordinary guide and report reading.
     try:
-        import brief_read
+        from factory.briefs import brief_read
     except ImportError as exc:
         raise ValueError("brief tools unavailable. Use --read llm-dlc/loops/NAME-results.md for a known report.") from exc
     source, _, fragment = target.partition("#")
@@ -253,8 +253,8 @@ def read_result(root: Path, target: str, *, at: str | None = None) -> str:
 def prompt_errors(root: Path) -> list[str]:
     """Check future prompts only. An admission can still bind older texts and handoff bytes."""
     # Opening a guide in a partial checkout must work before the phase tools do.
-    import queue_settings
-    import run_record
+    from factory.briefs import queue_settings
+    from factory.briefs import run_record
 
     errors = []
 

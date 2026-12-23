@@ -40,7 +40,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-import queue_state
+from factory.briefs import queue_state
 import run_common
 import trace_publication
 from run_common import Problem

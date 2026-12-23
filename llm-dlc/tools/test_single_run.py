@@ -20,10 +20,10 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-import conductor
+from factory.briefs import conductor
 import decisions
 from factory import copies
-import single_run
+from factory.briefs import single_run
 import trace_publisher
 
 TOOLS = Path(__file__).resolve().parent
@@ -236,7 +236,7 @@ class ControllerEnd(unittest.TestCase):
             self.assertFalse((run.dir / "commands").exists())
 
     def test_stop_accepts_new_metadata_only_for_the_same_controller(self):
-        import writer_runs
+        from factory.briefs import writer_runs
         import writer_workspace
         with tempfile.TemporaryDirectory() as tmp:
             run = single_run.Run(Path(tmp), "fixture")
@@ -255,7 +255,7 @@ class ControllerEnd(unittest.TestCase):
             self.assertEqual(run.read()["stopAsked"]["leg"], 1)
 
     def test_writer_reconciliation_must_not_redirect_a_stop_to_a_successor(self):
-        import writer_runs
+        from factory.briefs import writer_runs
         import writer_workspace
         for now in (False, True):
             for change in ("new leg", "new launch", "reused pid", "completed"):
@@ -483,7 +483,7 @@ class SingleRunTest(unittest.TestCase):
         self.assertIn("a person changes from their own terminal", err)
 
     def verbatim_cycles(self, client):
-        import brief_queue as queue
+        from factory.briefs import brief_queue as queue
         first = "  Read {brief}.\n## Continue message\nPreserve this.  \n\n"
         cont = "Go on with {brief}.\r\nNo final newline  "
         entry = dict(name="thing", source="notes/brief.md")
@@ -1514,7 +1514,7 @@ class BriefNamed(unittest.TestCase):
             ]}
 
             # 2. setup_wait_gate blocks a premature continue in _start unless --force is given.
-            with mock.patch("queue_keeping.queue", return_value=running_status):
+            with mock.patch("factory.briefs.queue_keeping.queue", return_value=running_status):
                 gate = single_run.setup_wait_gate(run)
                 self.assertIsNotNone(gate)
                 self.assertEqual(gate["left"], 2)
@@ -1522,7 +1522,7 @@ class BriefNamed(unittest.TestCase):
                 with self.assertRaisesRegex(single_run.Problem, "still waits on 2 unsettled job\\(s\\) in batch b-tasks"):
                     single_run._start(run, args)
             for status in (held_status, settled_status):
-                with mock.patch("queue_keeping.queue", return_value=status):
+                with mock.patch("factory.briefs.queue_keeping.queue", return_value=status):
                     self.assertIsNone(single_run.setup_wait_gate(run))
 
             # 3. summary_fingerprint ignores elapsed-time changes and cmd_wait suppresses elapsed-only chatter.
@@ -1567,11 +1567,11 @@ class BriefNamed(unittest.TestCase):
             stuck = {"jobs": [{"id": "job-1", "state": "collected", "result": {"status": "passed"}},
                               {"id": "job-3", "state": "waiting", "why": "its readiness waits for a source"}],
                      "readiness": [{"unanswered": True, "wantedBy": ["job-3"]}]}
-            with mock.patch("queue_keeping.queue", return_value=stuck):
+            with mock.patch("factory.briefs.queue_keeping.queue", return_value=stuck):
                 self.assertIsNone(single_run.setup_wait_gate(run))
             # A job that can still run holds the gate as before.
             moving = {**stuck, "readiness": []}
-            with mock.patch("queue_keeping.queue", return_value=moving):
+            with mock.patch("factory.briefs.queue_keeping.queue", return_value=moving):
                 self.assertEqual(single_run.setup_wait_gate(run)["left"], 2)
 
 

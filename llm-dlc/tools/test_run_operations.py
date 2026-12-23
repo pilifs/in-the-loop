@@ -9,7 +9,7 @@ import unittest
 from unittest import mock
 from types import SimpleNamespace
 
-import brief_queue
+from factory.briefs import brief_queue
 import operation_events
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "jobs"))
 import job_attention
@@ -52,7 +52,7 @@ class Operations(unittest.TestCase):
             run.update(session="s", legs=[{}], loop={"pid": 0, "status": 0, "ended": "2026-12-09T10:00:00Z"})
             hook = lambda job, at: {"job": job, "reason": "collection-hook", "level": "action", "hook": "h", "occurrence": at}
             rows = []
-            with mock.patch("queue_keeping.tend_watch", return_value=None), \
+            with mock.patch("factory.briefs.queue_keeping.tend_watch", return_value=None), \
                     mock.patch.object(brief_queue.machine_budget, "collector_observations", lambda root: list(rows)):
                 look = lambda: brief_queue.watch_look(root)
                 ended, = look()["flags"]["unlanded"]

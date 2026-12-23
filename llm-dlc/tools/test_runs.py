@@ -231,7 +231,7 @@ class Collect(unittest.TestCase):
         self.tmp.cleanup()
 
     def collect(self):
-        import run_records
+        from factory.briefs import run_records
         with mock.patch("sys.stdout", io.StringIO()) as out:
             copied = run_records.collect(self.stream, self.default)
         return copied, out.getvalue()
@@ -264,7 +264,7 @@ class Collect(unittest.TestCase):
 
     def test_the_default_workspace_collects_nothing_from_itself(self):
         (self.src / NAME).write_text(record())
-        import run_records
+        from factory.briefs import run_records
         self.assertEqual(run_records.collect(self.stream, self.stream), [])
 
     def test_the_copies_are_what_sync_publishes(self):

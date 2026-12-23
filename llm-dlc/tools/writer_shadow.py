@@ -12,7 +12,7 @@ import sqlite3
 from commit_writer import Authority, key
 import git_objects
 import promotion
-import queue_state
+from factory.briefs import queue_state
 import artifacts
 import trace_publisher
 from factory.base.places import scratch

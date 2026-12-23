@@ -48,7 +48,7 @@ def case_of(case):
 
 def writer_rows(ledger, now, mode):
     import writer_effects
-    import writer_polls
+    from factory.briefs import writer_polls
 
     polling = writer_polls.mode(ledger)["authority"]
     progress = ledger.consumer_progress()
@@ -124,7 +124,7 @@ def writer_rows(ledger, now, mode):
 def _capacity(root):
     """Whether the machine has room for one more agent session, by the limits it shares with verification jobs."""
     import assembly_capacity as machine
-    import machine_budget
+    from factory.briefs import machine_budget
 
     state = root / "verification/.state"
     budget = machine.read(state)
@@ -144,7 +144,7 @@ def _capacity(root):
 
 def _setup_batch(run, jobs, leg):
     """Only the leg's marker names the exact batch. Do not count unrelated jobs."""
-    import queue_keeping
+    from factory.briefs import queue_keeping
 
     marker = run.folder / "verification/.state/setup-waits" / f"single-{run.name}.json"
     if not marker.is_file():
@@ -163,11 +163,11 @@ def _setup_batch(run, jobs, leg):
 
 
 def queue_rows(root, data, jobs, now):
-    import brief_queue as queue
-    import early_setup
-    import queue_order
-    import queue_state
-    import run_record
+    from factory.briefs import brief_queue as queue
+    from factory.briefs import early_setup
+    from factory.briefs import queue_order
+    from factory.briefs import queue_state
+    from factory.briefs import run_record
 
     turns = queue_order.by_workspace(data)
     records, owners, runs = {}, {}, {}
@@ -283,7 +283,7 @@ def _one(labels, label):
 
 def _consumed_pin(root, job, owner, producer):
     """A conflict on the mutable pin can coexist with a verified immutable handoff."""
-    import queue_keeping as keeper
+    from factory.briefs import queue_keeping as keeper
 
     revision = name(owner.get("setupLanding"))
     labels, result = job.get("labels") or {}, job.get("result") or {}
@@ -338,7 +338,7 @@ def _consumed_pin(root, job, owner, producer):
 
 
 def job_rows(root, view, now, owners, runs, service):
-    import queue_keeping as keeper
+    from factory.briefs import queue_keeping as keeper
 
     rows = []
     runner = view.get("runner") or {}
@@ -470,7 +470,7 @@ def job_rows(root, view, now, owners, runs, service):
 
 
 def keeper_rows(root):
-    import queue_keeping
+    from factory.briefs import queue_keeping
 
     rows = []
     for read, reason in ((queue_keeping.keeper_issues, "check keeper decision"),

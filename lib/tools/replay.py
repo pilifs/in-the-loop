@@ -751,10 +751,22 @@ def review(base):
 def code_of(revision):
     """The tools as they were at REVISION, in a folder of their own."""
     with tempfile.TemporaryDirectory() as folder:
-        packed = subprocess.run(["git", "-C", str(ROOT), "archive", revision, "--", *CODE, ":(glob)verification/*.py"],
+        there = subprocess.run(["git", "-C", str(ROOT), "ls-tree", "--name-only", revision, "factory"], capture_output=True, check=True, text=True)
+        packed = subprocess.run(["git", "-C", str(ROOT), "archive", revision, "--", *CODE, *there.stdout.split(), ":(glob)verification/*.py"],
                                 capture_output=True, check=True)
         subprocess.run(["tar", "-x", "-C", folder], input=packed.stdout, check=True)
+        under_todays_names(Path(folder))
         yield Path(folder)
+
+
+def under_todays_names(code):
+    """A component asks for a module where it lies today. In an older checkout it still lay in the flat folder."""
+    tools = code / "llm-dlc/tools"
+    for path in [ROOT / "llm-dlc/tools/factory/__init__.py", *(ROOT / "factory").glob("*/*.py")]:
+        new = code / path.relative_to(ROOT)
+        if path.parent.name != "commands" and not new.exists() and (path.name == "__init__.py" or (tools / path.name).is_file()):
+            new.parent.mkdir(parents=True, exist_ok=True)
+            new.write_text(path.read_text() if path.name == "__init__.py" else f"import sys\n\nimport {path.stem}\n\nsys.modules[__name__] = {path.stem}\n")
 
 
 def main(argv=None):

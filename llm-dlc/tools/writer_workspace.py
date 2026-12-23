@@ -41,9 +41,9 @@ def generated_subject(verb, detail):
 
 def review_owner(root, workspace):
     """Resolve ownership from the watcher's active run, never a shared client session."""
-    import queue_order
-    import queue_state
-    from run_record import Run
+    from factory.briefs import queue_order
+    from factory.briefs import queue_state
+    from factory.briefs.run_record import Run
 
     watcher = queue_state.watcher_root(root)
     data = queue_state.read(watcher)
@@ -67,7 +67,7 @@ def review_owner(root, workspace):
 
 
 def private_phase(root):
-    import early_setup
+    from factory.briefs import early_setup
 
     name = jj(root, "workspace", "list", "-T", "if(current_workspace, name)")
     if early_setup.is_workspace(name):
@@ -239,7 +239,7 @@ def _check_render(folder, updates):
 
 def merge_candidate(root, expected, incoming, message):
     """Resolve the pinned parents in disposable scratch, never in a producer checkout."""
-    import durable_brief
+    from factory.briefs import durable_brief
     import merge_resolution as resolver
     import sync
     from writer_checks import Evidence
@@ -317,8 +317,8 @@ def merge_candidate(root, expected, incoming, message):
 
 
 def check_selection(authority, selected):
-    import early_setup
-    import queue_state
+    from factory.briefs import early_setup
+    from factory.briefs import queue_state
 
     root = authority.root
     if queue_state.watcher_root(root).resolve() != root.resolve() or selected["mode"] != authority.mode():
@@ -464,8 +464,8 @@ def land_candidate(services, authority, target, message=None, *, dry_run=False, 
 
     A dry run takes the same path and is refused for the same reasons. It stops before the submission and drops its merge.
     """
-    import early_setup
-    import queue_state
+    from factory.briefs import early_setup
+    from factory.briefs import queue_state
     from sync_commands.writer import attributed, check_owners, submit
 
     root = authority.root
@@ -580,13 +580,13 @@ def land(run, workspace, message, authority, *, attempts=1):
     try:
         if result is None:
             scope = None
-            import early_setup
+            from factory.briefs import early_setup
             if early_setup.is_workspace(workspace):
                 if not early_setup.authorized(root, workspace, name, incoming):
                     raise WriterError("advance setup requires its foreground queue landing")
                 scope = {"workspace": workspace, "earlySetup": True}
             elif scope := review_owner(root, workspace):
-                import queue_state
+                from factory.briefs import queue_state
                 owner, waived = _REVIEW_LANDING.get() or (None, None)
                 if (queue_state.watcher_root(root) != root.resolve() or scope["domain"] != name
                         or run_common.nested_run_refusal("land a reviewed brief")
@@ -594,7 +594,7 @@ def land(run, workspace, message, authority, *, attempts=1):
                     raise WriterError("the watcher lands reviewed work through the queue's domain-land step")
                 if waived is not None and waived != [incoming]:
                     raise WriterError("review waiver, skip or final pass no longer matches the incoming workspace")
-            import queue_state as _qs
+            from factory.briefs import queue_state as _qs
             if _qs.watcher_root(root).resolve() == root.resolve():
                 with landing.sync_lock(root), suppress(WriterError):
                     refresh(authority)

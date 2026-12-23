@@ -18,7 +18,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-import earlier_work
+from factory.briefs import earlier_work
 
 TOOLS = Path(__file__).resolve().parent
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))

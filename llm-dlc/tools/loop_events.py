@@ -256,7 +256,7 @@ class Progress:
 
 def _question(directory, session, cycle, turn):
     """The loop's private per-process turn path distinguishes resumed legs."""
-    import conductor
+    from factory.briefs import conductor
     matches = [e["n"] for e in conductor.read_events(directory)
                if e.get("type") == "run" and e.get("needsVerdict") and e.get("turn") == turn
                and e.get("cycle") == cycle and e.get("session") == session]

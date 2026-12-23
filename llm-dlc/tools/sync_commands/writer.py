@@ -60,7 +60,7 @@ def check_owners(authority, expected, candidate, phase=None):
                      "-T", 'commit.commit_id() ++ "\n"')
         revisions = sorted(set(revisions) | set(history.split()))
         if not phase:
-            import early_setup
+            from factory.briefs import early_setup
             from writer_workspace import review_owner
 
             heads = jj(authority.root, "workspace", "list", "-T",
@@ -165,7 +165,7 @@ def _prune_heads(writer, *, dry_run=False):
 def run(services: Services, argv: list[str]) -> int:
     parser = argparse.ArgumentParser(prog="sync.py writer", description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
-    import writer_upcoming
+    from factory.briefs import writer_upcoming
     writer_upcoming.configure(commands)
     init = commands.add_parser("init", help="install an explicitly selected checked integration baseline")
     init.add_argument("--base", required=True)
@@ -295,8 +295,8 @@ def run(services: Services, argv: list[str]) -> int:
             return writer_upcoming.run(writer, args)
         if args.action == "observe-operations":
             import operation_events
-            import writer_attention
-            import queue_state
+            from factory.briefs import writer_attention
+            from factory.briefs import queue_state
 
             clients = [json.loads(Path(file).read_bytes()) for file in args.client_outcomes]
             result = writer_attention.record_interventions(
@@ -311,17 +311,17 @@ def run(services: Services, argv: list[str]) -> int:
             result = writer_projections.visible_site(writer, args.rev)
         elif args.action == "shadow":
             import writer_shadow
-            import queue_state
+            from factory.briefs import queue_state
 
             result = writer_shadow.inventory(
                 services, args.rev, args.base, queue_root=queue_state.watcher_root(writer.root)
             )
         elif args.action == "select-parent":
-            import writer_runs
+            from factory.briefs import writer_runs
 
             result = writer_runs.select_parent(services, writer, args.run, args.generation, full_sha(args.rev))
         elif args.action == "replace-brief":
-            import writer_runs
+            from factory.briefs import writer_runs
 
             if not services.state.person_at_terminal():
                 raise WriterError("replacing approved brief instructions requires the operator at their terminal")
@@ -336,7 +336,7 @@ def run(services: Services, argv: list[str]) -> int:
             )
         elif args.action in ("submit", "resume", "land-candidate"):
             import landing
-            import queue_state
+            from factory.briefs import queue_state
             from writer_workspace import private_phase, refresh
 
             integration = queue_state.watcher_root(writer.root).resolve() == writer.root.resolve()
@@ -394,7 +394,7 @@ def run(services: Services, argv: list[str]) -> int:
                     raise WriterError("verification delegation requires the operator at their terminal")
                 result = writer_maintenance.configure(writer, args.mode, args.operations)
         elif args.action == "polling":
-            import writer_polls
+            from factory.briefs import writer_polls
 
             if args.queue != writer_polls.SCOPE:
                 raise WriterError("unknown queue scope")
@@ -407,7 +407,7 @@ def run(services: Services, argv: list[str]) -> int:
                 result = writer_polls.configure(writer, args.mode, scope=args.queue)
         elif args.action == "serve":
             import time
-            import writer_polls
+            from factory.briefs import writer_polls
 
             import math
             if not math.isfinite(args.interval) or args.interval <= 0:

@@ -639,8 +639,8 @@ class Workspaces(unittest.TestCase):
     @cost("tool")
     def test_ten_workers_inherit_a_checked_base_without_reading_its_log(self):
         import artifacts
-        import brief_queue
-        import single_run
+        from factory.briefs import brief_queue
+        from factory.briefs import single_run
         import time
         from types import SimpleNamespace
         import redactor

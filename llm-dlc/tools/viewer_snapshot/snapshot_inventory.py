@@ -13,12 +13,13 @@ def readers_digest():
     tools = Path(__file__).resolve().parent.parent
     paths = [*tools.glob("viewer_snapshot/*.py"), *tools.glob("viewer_export/schemas/v2/*.json"),
              *(tools / name for name in (
-                 "viewer_export/disclosure.py", "viewer_export/coverage_policy.py", "../site/policy.json", "viewer-queue-regressions.json",
+                 "viewer_export/disclosure.py", "viewer_export/coverage_policy.py", "../site/policy.json", "../../factory/briefs/viewer-queue-regressions.json",
                  "viewer_export/readers.py", "viewer_export/wire.py", "viewer_export/ledger_reader.py",
                  "viewer_invalidations.py",
                  "review_findings.py", "finding_confirmation.py", "finding_reports.py", "finding_decisions.py",
                  "viewer_export/finding_records.py",
-                 "brief_lifecycle.py", "brief_artifacts.py", "queue_state.py", "queue_order.py", "queue_history.py", "review_candidates.py", "landing_timing.py",
+                 "brief_lifecycle.py", *(f"../../factory/briefs/{name}.py" for name in ("brief_artifacts", "queue_state", "queue_order", "queue_history")),
+                 "review_candidates.py", "landing_timing.py",
                  "trace_publication.py", "promotion.py", "../../jobs/lifecycle.py", "../../verification/layout.py"))]
     return wire.logical_hash({str(p.relative_to(tools)): wire.sha256_hex(p.read_bytes()) for p in paths})
 

@@ -4,13 +4,13 @@ from pathlib import Path
 import re
 import subprocess
 
-import durable_brief
+from factory.briefs import durable_brief
 import project_evidence as evidence
 import project_pr
 import project_routing as routing
-import queue_state
-import run_record
-from queue_settings import Problem
+from factory.briefs import queue_state
+from factory.briefs import run_record
+from factory.briefs.queue_settings import Problem
 
 import immutable
 
@@ -56,7 +56,7 @@ def owner(root, home, run, data):
             or not queued.get("definitionSha256")):
         raise Problem("project-register needs the active as-briefed PR domain in its own workspace")
     if intent := record.get("launchIntent"):
-        from writer_runs import process_identity
+        from factory.briefs.writer_runs import process_identity
         loop = record.get("loop") or {}
         if (intent != loop.get("launchIntent") or not loop.get("processIdentity") or not loop.get("pid")
                 or loop["processIdentity"] != process_identity(loop["pid"])):

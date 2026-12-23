@@ -9,12 +9,12 @@ from pathlib import Path
 import re
 import subprocess
 
-import durable_brief
+from factory.briefs import durable_brief
 import landing
-from queue_state import Landed
+from factory.briefs.queue_state import Landed
 import run_common
-import run_record
-from queue_settings import Problem
+from factory.briefs import run_record
+from factory.briefs.queue_settings import Problem
 
 
 def _annotations_only(before, after, reviewer):

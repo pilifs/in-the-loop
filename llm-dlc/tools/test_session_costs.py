@@ -13,7 +13,7 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest import mock
 
-import session_costs as costs
+from factory.briefs import session_costs as costs
 
 CLAUDE = "11111111-2222-4333-8444-555555555555"
 CODEX = "66666666-7777-4888-8999-aaaaaaaaaaaa"

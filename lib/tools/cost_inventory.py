@@ -682,7 +682,7 @@ def session_evidence(root: Path = ROOT, fetch: bool = False, exclude=()) -> tupl
     `log:SHA256`, and the sessions with no log here."""
     sys.path.insert(0, str(TOOLS))
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    import tool_time
+    from factory.briefs import tool_time
     from test_costs import python_test_files
     known: dict[str, list[str]] = {}
     for p in python_test_files(root):

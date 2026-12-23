@@ -320,7 +320,7 @@ resolution; another toolchain or profile is another key.
 **What happens.** The job that asks is `waiting`, alone: every other job goes on. The view lists the request
 under `readiness`, `unanswered` while no receipt is ready or withheld and no job is on its way. The watcher
 admits a **resolution job** for it by committing what `python3 jobs/pipeline.py resolve` writes
-([`queue_keeping.py`](../llm-dlc/tools/queue_keeping.py) does it at each look), and that job runs through the same
+([`queue_keeping.py`](../factory/briefs/queue_keeping.py) does it at each look), and that job runs through the same
 scheduler as any other. The [source policy](#readiness-sources) applies to the resolver.
 Only a resolution job's steps are told those sources.
 
@@ -1439,7 +1439,7 @@ an id is stable, so a job made again from a request written earlier keeps the id
 time an id begins with is when the request was first written, not when the job was submitted. `status` adds
 `(submitted DATE TIME, under an id of DATE)` to the line of such a job, and `report` says when each job was
 submitted. `status` is that view as lines, the keepers
-([`queue_keeping.py`](../llm-dlc/tools/queue_keeping.py), [`run_common.py`](../llm-dlc/tools/run_common.py)) read it
+([`queue_keeping.py`](../factory/briefs/queue_keeping.py), [`run_common.py`](../llm-dlc/tools/run_common.py)) read it
 as data, and nothing else decides what state a job is in.
 
 | State | What it means | What changes it |

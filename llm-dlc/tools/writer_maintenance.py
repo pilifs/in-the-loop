@@ -165,7 +165,7 @@ def status(authority):
 
 def tend(authority, grant, code_ok):
     """One authorized pass. Never select a brief, continue a run or dispatch a controller."""
-    import queue_keeping
+    from factory.briefs import queue_keeping
     from factory.base.places import watcher_root
 
     mode = grant["verification"]

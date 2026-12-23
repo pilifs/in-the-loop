@@ -772,7 +772,7 @@ class TurnLog:
         except Exception:  # A partial or unreadable log cannot fail the command.
             return None, None
         try:
-            import tool_time
+            from factory.briefs import tool_time
             split = tool_time.turn_split(view, self.started, ended)
         except Exception:
             split = None

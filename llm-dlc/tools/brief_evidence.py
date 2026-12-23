@@ -215,8 +215,8 @@ def assertions(report, histories):
 
 def queue(streams, native, on_gap):
     """Keep same-name queue history separate from global holds and controller ownership."""
-    import queue_state
-    import early_setup
+    from factory.briefs import queue_state
+    from factory.briefs import early_setup
 
     subjects = {factory.key(leg["entry"]) for leg in native.get("legs", []) if leg.get("entry")}
     repos = {leg["repository"] for leg in native.get("legs", [])}

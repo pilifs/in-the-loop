@@ -452,7 +452,7 @@ class LivePublisher:
         if not q_path.is_file():
             return None
         try:
-            import queue_state
+            from factory.briefs import queue_state
             doc = json.loads(q_path.read_text("utf-8"))
             return queue_state.expand_reviews(doc) if isinstance(doc, dict) else None
         except (OSError, ValueError):

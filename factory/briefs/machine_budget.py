@@ -13,7 +13,7 @@ import sys
 import time
 
 import run_common
-import run_record
+from factory.briefs import run_record
 
 # Each agent session reserves `sessionCPUs`, `sessionGiB` and `sessionSpoolGiB`. An early setup starts only while fewer
 # than `sessions` agents are at work, one of them kept for the brief whose turn it is (early_dispatch.py). Setup leaves

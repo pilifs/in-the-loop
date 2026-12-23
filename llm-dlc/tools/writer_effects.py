@@ -142,12 +142,12 @@ def maintenance(services, authority):
 def consume(s, authority, name, limit):
     import finding_disclosure
     from publication_guard import projection
-    import writer_attention
-    import writer_polls
+    from factory.briefs import writer_attention
+    from factory.briefs import writer_polls
     import writer_projections
     import writer_publication
     import writer_reviews
-    import writer_runs
+    from factory.briefs import writer_runs
 
     def launch(event):
         with authority.ledger() as ledger:

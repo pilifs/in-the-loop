@@ -142,7 +142,7 @@ class Fixture(unittest.TestCase):
 class Landing(Fixture):
     @cost("tool")
     def test_a_queue_read_during_a_merge_uses_one_committed_parent_for_every_kind_of_evidence(self):
-        import brief_queue
+        from factory.briefs import brief_queue
         root, base = self.root, self.head()
         review = "verification/projects/made/up/7/edition/review.json"
         self.write(review, '{"side":"first"}')
@@ -288,7 +288,7 @@ class Landing(Fixture):
         ours = self.head()
         theirs = self.jj(self.root, "log", "--no-graph", "-r", "ws@-", "-T", "commit_id").strip()
         self.jj(self.root, "new", ours, theirs)   # a landing whose commit was never made, or another session's merge
-        import brief_queue
+        from factory.briefs import brief_queue
         self.assertIn("merge in progress", brief_queue.conflict_refusal(self.root, "next")["refused"])
         with self.assertRaisesRegex(landing.Problem, "the default working copy is a merge in progress"):
             landing.land(self.run, "ws", MESSAGE)
@@ -582,7 +582,7 @@ class TheReviewCandidates(Fixture):
         are not committed are somebody's work, and still stop it."""
         import json
         import review_candidates
-        import single_run
+        from factory.briefs import single_run
         from test_review_findings import INTENT, REGRESSED, review
         folder = self.work()
         self.published(folder, {f"{CASE}/review.json": json.dumps(review(INTENT, REGRESSED))})

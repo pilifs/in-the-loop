@@ -12,13 +12,13 @@ import time
 import unittest
 from unittest import mock
 
-import brief_queue
+from factory.briefs import brief_queue
 from commit_writer import Authority
-import queue_state
-import run_record
-import upcoming_work as work
+from factory.briefs import queue_state
+from factory.briefs import run_record
+from factory.briefs import upcoming_work as work
 import writer_ledger
-import writer_upcoming as upcoming
+from factory.briefs import writer_upcoming as upcoming
 from factory.base.places import scratch
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))

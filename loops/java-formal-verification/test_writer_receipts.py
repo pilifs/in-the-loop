@@ -13,7 +13,7 @@ sys.path[:0] = [str(JAVA / "python"), str(ROOT / "llm-dlc/tools")]
 import project_receipts
 import protection
 from itl_support import Study
-import writer_attention
+from factory.briefs import writer_attention
 from writer_ledger import Ledger, encoded
 
 # One synthetic landing in fixture order. The facts pin includes event IDs,

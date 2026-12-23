@@ -10,7 +10,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-import queue_keeping
+from factory.briefs import queue_keeping
 import sync
 from test_promotion_records import paths
 from test_writer_workflows import Outage
@@ -70,7 +70,7 @@ class Private(unittest.TestCase):
                 commit.assert_not_called()
             self.assertFalse(queue_keeping.collection_due(root, status))
             self.assertTrue(queue_keeping.collection_due(root, status, automatic=False))
-            import single_run
+            from factory.briefs import single_run
             run = single_run.Run(root, "short")
             run.update(verification="on")
             with (mock.patch.object(single_run, "reconcile_capacity"),
@@ -258,7 +258,7 @@ class Private(unittest.TestCase):
         self.assertNotIn("compressed size pending", summary.read_text())
 
     def test_undated_attention_ignores_nested_result_names(self):
-        import writer_attention
+        from factory.briefs import writer_attention
 
         host = mock.MagicMock()
         host.command.return_value.returncode = 0

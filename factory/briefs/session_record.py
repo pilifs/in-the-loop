@@ -29,7 +29,7 @@ import json
 import re
 from pathlib import Path
 
-import queue_state
+from factory.briefs import queue_state
 
 KEY = "sessions"
 PHASES = queue_state.PHASES

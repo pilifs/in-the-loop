@@ -13,7 +13,7 @@ import artifacts
 from capture_store import CaptureStore
 from commit_writer import BASE, CONTROL, JOURNAL, LINE, PREFIX, WriterError, full_sha, key, path_scope
 import landing_record
-import run_record
+from factory.briefs import run_record
 
 CONTROL_FILES = ("watch.json", "continue.md", "first.md", "messages.jsonl")
 
@@ -33,7 +33,7 @@ def controller_path(root, relative):
 
 
 def reconcile_launches(authority):
-    from writer_runs import process_identity
+    from factory.briefs.writer_runs import process_identity
 
     uncertain = []
     with authority.ledger() as ledger, ledger.transaction():
@@ -373,7 +373,7 @@ def rollback(services, authority, directory):
     or in-flight deliveries exist, or the verified backup disagrees with the live boundary. Preserves
     .git/itl-writer-v1/ on disk and removes the four active refs in one conditional Git ref transaction."""
     import checkpoint
-    import queue_state
+    from factory.briefs import queue_state
     import run_common
     import writer_migration
 

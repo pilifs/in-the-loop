@@ -17,7 +17,7 @@ import threading
 import time
 
 from commit_writer import BASE, CONTROL, JOURNAL, LINE, key
-from upcoming_work import GROUPS, INTAKE, JOBS, STATUS, item, name
+from factory.briefs.upcoming_work import GROUPS, INTAKE, JOBS, STATUS, item, name
 
 SCHEMA = "itl-writer-upcoming/v1"
 CACHE = "upcoming.sqlite"
@@ -131,7 +131,7 @@ def _job_version(boundary):
 
 
 def _runs_signal(root, runs):
-    import run_record
+    from factory.briefs import run_record
 
     stats = []
     for run in sorted(runs):
@@ -145,8 +145,8 @@ def _runs_signal(root, runs):
 
 
 def _boundary(writer, root, runs):
-    import queue_settings
-    import queue_state
+    from factory.briefs import queue_settings
+    from factory.briefs import queue_state
     from publication_guard import protected
 
     directory = writer.directory
@@ -225,8 +225,8 @@ def _backlog(writer, now, boundary):
 def _materialize(writer, root, clock, read_jobs, last=True):
     """Read every source once. LAST is false when the caller will read again after a `_Moved`."""
     global _jobs
-    import queue_state
-    import upcoming_work as work
+    from factory.briefs import queue_state
+    from factory.briefs import upcoming_work as work
     import writer_ledger
 
     # Read slower sources first. No queue lock or writer transaction spans them.
@@ -273,7 +273,7 @@ def _materialize(writer, root, clock, read_jobs, last=True):
         if any(row["state"] == "unknown" for row in qrows):
             sources["runs"] = "partial"
         if runs and jobs and (root / ".jj").exists():
-            import run_record
+            from factory.briefs import run_record
             listed = subprocess.run(["jj", "--ignore-working-copy", "workspace", "list", "-T",
                                      'name ++ " " ++ target.parents().map(|p| p.commit_id()).join(" ") ++ "\\n"'],
                                     cwd=root, text=True, capture_output=True, timeout=5)
@@ -320,7 +320,7 @@ def _materialize(writer, root, clock, read_jobs, last=True):
         except Exception:
             sources["jobs"] = "unavailable"
     try:
-        import queue_keeping
+        from factory.briefs import queue_keeping
         if hasattr(queue_keeping, "keeper_issues"):
             rows.extend(work.keeper_rows(root))
             sources["keeper"] = "ok"
@@ -403,7 +403,7 @@ def _unchanged(writer, root, now, detail):
 
 
 def _refresh(writer, *, clock=time.time, read_jobs=_read_jobs, detail=None):
-    import queue_state
+    from factory.briefs import queue_state
 
     detail = {} if detail is None else detail
     detail.update(outcome="unavailable")
@@ -510,7 +510,7 @@ def _query(db, args):
 
 def read(writer, args, *, clock=time.time):
     """No refresh or acknowledgement. Opening a missing file cannot create it."""
-    import queue_state
+    from factory.briefs import queue_state
 
     path = writer.directory / CACHE
     try:

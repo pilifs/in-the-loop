@@ -62,7 +62,7 @@ EXEMPT = {
     REGISTER: "the register itself",
     "llm-dlc/tools/retired.py": "this tool",
     "llm-dlc/tools/test_retired.py": "its test",
-    "llm-dlc/tools/tool_time.py": "says where the loops' time went from their logs, the retired kinds' commands included",
+    "factory/briefs/tool_time.py": "says where the loops' time went from their logs, the retired kinds' commands included",
     "llm-dlc/tools/test_tool_time.py": "tests that, on commands of retired loops",
 }
 # Pages agents still open, whose text is left as it was written: one that names something retired carries one
@@ -219,7 +219,7 @@ def still_here(root: Path, found: list[dict], planned: bool = False) -> list[dic
 
 def queue_copies(root: Path) -> set[str]:
     """The pages the queue's log names: its copies of the user's briefs, and the briefs written for it."""
-    import queue_state
+    from factory.briefs import queue_state
 
     try:
         text = queue_state.journal_bytes(root).decode(errors="replace")

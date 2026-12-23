@@ -3,7 +3,7 @@
 import json
 
 from commit_writer import BASE, JOURNAL, LINE, WriterError, key
-import queue_state
+from factory.briefs import queue_state
 from writer_ledger import snapshot
 import writer_reviews
 import writer_review_inputs

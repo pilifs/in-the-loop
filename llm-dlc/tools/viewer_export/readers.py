@@ -1209,7 +1209,7 @@ def _is_unfinished(entry: dict[str, Any]) -> bool:
 def briefs_at_work(queue: dict[str, Any]) -> list[str]:
     """The briefs at work, one for each workspace. The format calls a turn's owner its `family`: until December 2026
     briefs could share one. Its `turn` names the first."""
-    import queue_order
+    from factory.briefs import queue_order
     return [str(e["name"]) for e in queue_order.turns(queue) if queue_order.begun(e)]
 
 
@@ -1262,7 +1262,7 @@ def resolve_watcher_root(repo_root: Path, override: Path | None = None) -> Path:
     if override is not None:
         return Path(override).resolve()
     try:
-        import queue_state  # noqa: E402
+        from factory.briefs import queue_state  # noqa: E402
 
         return queue_state.watcher_root(Path(repo_root))
     except Exception:
@@ -1332,7 +1332,7 @@ def read_queue_bundle(
         q = json.loads(raw_text)
         if not valid_queue(q):
             raise ValueError("expected an explicit inventory of named queue entries")
-        import queue_state
+        from factory.briefs import queue_state
         queue_state.expand_reviews(q)
     except (OSError, ValueError) as exc:
         return {
@@ -1567,7 +1567,7 @@ def _strip_durable_envelope(text: str) -> str:
 
 
 def parse_brief(name: str, path: str, text: str) -> dict[str, Any]:
-    import brief_artifacts
+    from factory.briefs import brief_artifacts
     stripped = _strip_durable_envelope(text)
     try:
         body = brief_artifacts.strip_section(stripped)

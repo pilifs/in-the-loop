@@ -7,11 +7,11 @@ from pathlib import Path
 import re
 
 from commit_writer import LINE, full_sha, path_scope
-import early_setup
-from queue_settings import Problem
-import queue_state
+from factory.briefs import early_setup
+from factory.briefs.queue_settings import Problem
+from factory.briefs import queue_state
 import run_common
-import run_record
+from factory.briefs import run_record
 import writer_workspace
 
 
@@ -120,8 +120,8 @@ def current(root, folder, head, p, view, jobs):
 
 
 def command(api, root, args):
-    import early_dispatch
-    import machine_budget
+    from factory.briefs import early_dispatch
+    from factory.briefs import machine_budget
     name = args.acknowledge_withheld or args.revoke_withheld
     home = api.watcher_root(root)
     if not args.preview:

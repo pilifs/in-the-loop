@@ -17,16 +17,16 @@ from capture_store import CaptureStore
 import commit_writer
 from commit_writer import Authority, CONTROL, JOURNAL, LINE, WriterError
 import landing_record
-import queue_state
-import run_record
-import single_run
+from factory.briefs import queue_state
+from factory.briefs import run_record
+from factory.briefs import single_run
 import sync
 from test_writer_workflows import Outage
 from writer_ledger import Ledger
 import writer_migration
-import writer_polls
+from factory.briefs import writer_polls
 import writer_recovery
-import writer_runs
+from factory.briefs import writer_runs
 import writer_workspace
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
@@ -705,7 +705,7 @@ with ExitStack() as stack:
         # name the same brief and repository, but the later one approves the new bytes.
         head = host.fixture.commit("Revise the brief", {"brief.md": "# Revised brief\n"})
         args = ("init", "--base", head, "--repository", "rollback-demo")
-        with mock.patch("writer_attention.record_report", side_effect=WriterError("import interrupted")):
+        with mock.patch("factory.briefs.writer_attention.record_report", side_effect=WriterError("import interrupted")):
             self.assertIn("import interrupted", cli(*args, expect=1))
         self.assertEqual(writer_recovery.refs(host.authority), {})
         with host.authority.ledger() as ledger:

@@ -16,9 +16,9 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-import keeper_receipts
-import queue_keeping
-import queue_state
+from factory.briefs import keeper_receipts
+from factory.briefs import queue_keeping
+from factory.briefs import queue_state
 import run_common
 import test_landing
 
@@ -136,7 +136,7 @@ class KeepingTheQueue(test_landing.Fixture):
     @cost("tool")
     def test_quiet_queue_watch_reports_a_collection_error(self):
         import subprocess
-        import brief_queue
+        from factory.briefs import brief_queue
         tip = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=self.root)
         self.back(self.JOB, "passed")
         with mock.patch.dict(os.environ, {"STANDIN_COLLECT_FAILS": "1"}):
@@ -281,8 +281,8 @@ class KeepingTheQueue(test_landing.Fixture):
         self.assertIsNone(queue_keeping.tend(self.run))  # a quiet queue is nothing to tell
 
     def test_a_look_at_a_run_attends_to_the_early_setup_of_a_later_brief(self):
-        import early_dispatch
-        import early_setup
+        from factory.briefs import early_dispatch
+        from factory.briefs import early_setup
         events = [{"run": "prep-future", "state": "stopped"}]
         (self.root / queue_state.QUEUE).parent.mkdir(parents=True, exist_ok=True)
         (self.root / queue_state.QUEUE).write_text("{}")
@@ -502,7 +502,7 @@ class KeepingTheQueue(test_landing.Fixture):
 
 class KeeperDecisions(unittest.TestCase):
     def setUp(self):
-        import run_record
+        from factory.briefs import run_record
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.run = run_record.Run(self.root, "boot")
         self.run.update(verification="on", memberGeneration=2, legs=[{}], setup={"record": "setup.md"})
@@ -774,7 +774,7 @@ class KeeperDecisions(unittest.TestCase):
         self.assertEqual(scoped["jobs"], ["one"])
 
     def test_uncertain_collection_survives_repeated_looks_and_prevents_a_new_brief(self):
-        import single_run
+        from factory.briefs import single_run
         from types import SimpleNamespace
         state = keeper_receipts.read(self.root)
         state["pending"]["collect"] = dict(action="collect", key="old", jobs=["one"], effects=["one"],

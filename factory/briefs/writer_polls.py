@@ -71,7 +71,7 @@ def _trigger(ledger, repo, run, member_generation, source, outcome, generation):
 
 
 def deliver(authority, event, *, poll=None, inspect=None):
-    import brief_queue
+    from factory.briefs import brief_queue
     import run_common
 
     repo, root = event["repository"], authority.root

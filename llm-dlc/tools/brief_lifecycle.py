@@ -10,7 +10,7 @@ import math
 from pathlib import Path
 import re
 
-from queue_state import PHASES, STEPS
+from factory.briefs.queue_state import PHASES, STEPS
 
 FOLDER = Path("llm-dlc/loop-summaries")
 RUN = re.compile(r"[a-z0-9][a-z0-9-]{0,47}")

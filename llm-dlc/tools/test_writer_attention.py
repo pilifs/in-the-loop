@@ -8,7 +8,7 @@ import sys
 from types import SimpleNamespace
 import unittest
 
-import writer_attention
+from factory.briefs import writer_attention
 from writer_ledger import Ledger, encoded
 
 

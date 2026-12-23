@@ -9,18 +9,18 @@ import re
 import subprocess
 import uuid
 
-import brief_artifacts
-import brief_records
-import durable_brief
-import early_setup as early
+from factory.briefs import brief_artifacts
+from factory.briefs import brief_records
+from factory.briefs import durable_brief
+from factory.briefs import early_setup as early
 import git_objects
-import machine_budget
-import queue_order
-import queue_state as store
+from factory.briefs import machine_budget
+from factory.briefs import queue_order
+from factory.briefs import queue_state as store
 import run_common
-import run_record
-import session_record
-from queue_settings import Problem, effective, resolved
+from factory.briefs import run_record
+from factory.briefs import session_record
+from factory.briefs.queue_settings import Problem, effective, resolved
 
 ERRORS = (Problem, OSError, ValueError)
 
@@ -108,7 +108,7 @@ def _receipt(api, root, entry, p, budget):
     if jobs.get("outstanding"):
         raise Problem("setup still has outstanding jobs or unavailable receipts")
     if p.get("withheldDecisions"):
-        import preparation_withheld
+        from factory.briefs import preparation_withheld
         jobs = preparation_withheld.current(root, folder, heads[0], p, budget.observed_view(), jobs)
     if jobs.get("stuck"):
         raise Problem(f"resolve the blocked setup jobs first: {jobs['stuck'][:3]}")
@@ -116,7 +116,7 @@ def _receipt(api, root, entry, p, budget):
         raise Problem("continue the same setup to consider the returned jobs")
     assets = (entry.get("durableBrief") or {}).get("artifacts")
     brief_artifacts.check(folder, assets)
-    from preparation_upgrade import evidence_base
+    from factory.briefs.preparation_upgrade import evidence_base
     ready = _ready_files(folder, evidence_base(root, p, heads[0]), heads[0], budget)
     return {**({"withheld": jobs["withheld"]} if jobs.get("withheld") else {}),
             "bundles": store.digest(ready), "head": heads[0], "legs": end["legs"], "page": hashlib.sha256(raw).hexdigest(),
@@ -204,7 +204,7 @@ def _observed(api, root, entry, budget, observations=None, *, data=None):
     if p.get("withheldDecisions"):
         if view is None:
             return  # A decision was added during the look. Capture its evidence on the next poll.
-        import preparation_withheld
+        from factory.briefs import preparation_withheld
         folder = api.single_run.Run(root, run).folder
         head, = run_common.working_parents(folder)
         jobs = preparation_withheld.current(root, folder, head, p, view, jobs)
@@ -586,7 +586,7 @@ def configure(api, root, data, args):
 
 def cli(api, root, args):
     if args.acknowledge_withheld or args.revoke_withheld:
-        import preparation_withheld
+        from factory.briefs import preparation_withheld
         if args.concurrency is not None or args.ahead is not None:
             raise Problem("select the withheld decision separately from capacity")
         try:
@@ -597,7 +597,7 @@ def cli(api, root, args):
     if args.job:
         raise Problem("--job requires a withheld disposition")
     if args.upgrade or args.rollback_upgrade:
-        import preparation_upgrade
+        from factory.briefs import preparation_upgrade
         if args.concurrency is not None or args.ahead is not None or args.reason:
             raise Problem("specify only the upgrade operation and its preview or confirmation")
         try:

@@ -19,7 +19,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
-import brief_queue
+from factory.briefs import brief_queue
 import test_single_run
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
@@ -298,7 +298,7 @@ def step(root, data, entry, s, name, finished):
         log.write(json.dumps({"step": f"{entry['name']}: {name}", "pid": os.getpid(),
                               "code": getattr(brief_queue, "STANDIN_CODE", "the code the run landed")}) + "\\n")
     if name == "domain-land":
-        shutil.copy(MADE / "landed-brief_queue.py", ROOT / "llm-dlc/tools/brief_queue.py")
+        shutil.copy(MADE / "landed-brief_queue.py", ROOT / "factory/briefs/brief_queue.py")
         if os.environ.get("STANDIN_LANDING") != "uncommitted":
             jj("commit", "-m", "Land the run, which changed the queue's own code")
     if name in brief_queue.START_STEPS:
@@ -342,7 +342,7 @@ class ANextThatLandsTheQueuesOwnCode(unittest.TestCase):
             copy = self.root / path.relative_to(brief_queue.CODE_ROOT)
             copy.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(path, copy)
-        own = self.root / "llm-dlc/tools/brief_queue.py"
+        own = self.root / "factory/briefs/brief_queue.py"
         shutil.copy(own, self.made / "landed-brief_queue.py")
         rule, text = 's.get("holdAfter") == "yes" and not data.get("hold")', own.read_text()
         self.assertEqual(text.count(rule), 1)

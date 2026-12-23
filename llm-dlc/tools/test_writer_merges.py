@@ -11,9 +11,9 @@ from unittest import mock
 
 import commit_writer
 import merge_resolution
-import queue_state
+from factory.briefs import queue_state
 import run_common
-import single_run
+from factory.briefs import single_run
 import sync
 from sync_commands import writer
 import test_commit_writer

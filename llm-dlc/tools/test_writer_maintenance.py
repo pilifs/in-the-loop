@@ -11,13 +11,13 @@ import unittest
 from unittest import mock
 
 from commit_writer import LINE, WriterError
-import queue_keeping
-import run_record
+from factory.briefs import queue_keeping
+from factory.briefs import run_record
 from test_writer_upcoming import fixture
 import writer_maintenance as control
-import writer_polls
+from factory.briefs import writer_polls
 import writer_service as service
-import writer_upcoming
+from factory.briefs import writer_upcoming
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402

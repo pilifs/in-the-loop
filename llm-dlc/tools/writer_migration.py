@@ -17,10 +17,10 @@ from writer_ledger import Ledger
 import operation_events
 import promotion
 import queue_lock
-import queue_state
+from factory.briefs import queue_state
 import run_common
-import writer_attention
-import writer_runs
+from factory.briefs import writer_attention
+from factory.briefs import writer_runs
 import writer_shadow
 
 

@@ -102,10 +102,10 @@ def discovery(history, folder, pair):
 
 
 def intake(history, folder, case, client):
-    import brief_queue
-    import brief_intake
+    from factory.briefs import brief_queue
+    from factory.briefs import brief_intake
     import intake_events
-    import intake_delivery
+    from factory.briefs import intake_delivery
 
     observed = discovery(history, folder, case.pair)
     remember(folder, "discovery", history.changes()["head"])
@@ -226,7 +226,7 @@ def agent(history, folder, selected, plan, writer):
     prompt = "Check the registered claims, submit the manifest and confirm reuse."
     Path("instructions").write_text(prompt)
     import run_events
-    import writer_runs
+    from factory.briefs import writer_runs
     from unittest.mock import patch
     # The demo process stands in for the detached controller. Its writer
     # registers, reserves and acknowledges the leg before the client starts.
@@ -422,7 +422,7 @@ def check_export(history, folder, result, tip):
 def publish_review(history, folder, writer, base, case, result, local, submitted, job_commit):
     import commit_writer
     import project_evidence
-    import writer_attention
+    from factory.briefs import writer_attention
     import writer_effects
     import writer_events
     import writer_projections

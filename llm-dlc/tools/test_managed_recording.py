@@ -100,7 +100,7 @@ class Recording(unittest.TestCase):
         self.assertNotIn("ITL_EVENT_LEGS", self.select(self.owner).env)
 
     def test_keeper_applies_selected_environment_to_resolution_and_collection(self):
-        import queue_keeping
+        from factory.briefs import queue_keeping
         self.save()
         with patch.object(queue_keeping.subprocess, "run") as call:
             for verb in ("resolve", "collect"):

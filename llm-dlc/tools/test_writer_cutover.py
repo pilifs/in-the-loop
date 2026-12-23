@@ -14,15 +14,15 @@ from unittest import mock
 
 import checkpoint
 from commit_writer import LINE, WriterError
-import queue_state
-import single_run
+from factory.briefs import queue_state
+from factory.briefs import single_run
 import sync
 from sync_commands.writer import submit
 from test_writer_workflows import Outage
 import writer_commit
 import writer_effects
-import writer_polls
-import writer_runs
+from factory.briefs import writer_polls
+from factory.briefs import writer_runs
 from factory.base import places
 import writer_workspace
 
@@ -69,7 +69,7 @@ class Cutover(unittest.TestCase):
         writer_polls.configure(host.authority, "armed")
         writer_polls.trigger(host.authority, None, None, "after-restart")
         queue = SimpleNamespace(read=lambda root: {}, cmd_next=mock.Mock(return_value={"started": "next-leg"}))
-        with mock.patch.dict(sys.modules, brief_queue=queue):
+        with mock.patch("factory.briefs.brief_queue", queue):
             work = writer_effects.work(host.authority, "poll", lambda e: writer_polls.deliver(host.authority, e))
         queue.cmd_next.assert_called_once_with(host.root, False, wait=0)
         self.assertEqual(work[0]["result"]["started"], ["next-leg"])
@@ -77,7 +77,7 @@ class Cutover(unittest.TestCase):
         # A contended handover can lack a holder note. Its empty mapping is still a busy result.
         pending = writer_polls.trigger(host.authority, None, None, "busy")
         queue.cmd_next.return_value = {"busy": {}}
-        with mock.patch.dict(sys.modules, brief_queue=queue):
+        with mock.patch("factory.briefs.brief_queue", queue):
             work = writer_effects.work(host.authority, "poll", lambda e: writer_polls.deliver(host.authority, e))
         self.assertEqual(work[0]["state"], "retry")
         self.assertNotIn("consecutiveFailures", work[0]["result"])

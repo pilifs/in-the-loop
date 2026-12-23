@@ -41,11 +41,11 @@ import decisions_store  # noqa: E402
 import delegation  # noqa: E402
 import metrics  # noqa: E402
 import redaction_rules  # noqa: E402
-import run_record  # noqa: E402
-import session_costs  # noqa: E402
-import single_run  # noqa: E402
+from factory.briefs import run_record  # noqa: E402
+from factory.briefs import session_costs  # noqa: E402
+from factory.briefs import single_run  # noqa: E402
 import sync  # noqa: E402
-import tool_time  # noqa: E402
+from factory.briefs import tool_time  # noqa: E402
 from cost_tier import cost  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
@@ -784,7 +784,7 @@ class AgyFeatureLoopTests(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stdout + "\n" + r.stderr)
             self.assertIn("skipping end-of-cycle compaction for agy", r.stdout)
             self.assertIn("skipping manual compaction for agy", r.stdout)
-            import conductor
+            from factory.briefs import conductor
             policy, = [e for e in conductor.read_events(run_dir) if e["type"] == "compaction"]
             self.assertEqual((policy["when"], policy["ok"]), ("before-first-cycle", "skipped"))
             records = list((repo / "llm-dlc" / "loop-summaries").glob("*-single-agy-test.md"))

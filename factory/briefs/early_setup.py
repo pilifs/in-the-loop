@@ -7,11 +7,11 @@ import hashlib
 from pathlib import Path
 import re
 
-import durable_brief
-import queue_order
-import queue_state as store
-import run_record
-from queue_settings import Problem, effective
+from factory.briefs import durable_brief
+from factory.briefs import queue_order
+from factory.briefs import queue_state as store
+from factory.briefs import run_record
+from factory.briefs.queue_settings import Problem, effective
 
 DEFAULTS = dict(maxEarlySetups=1, maxPreparedAhead=2, paused=False)
 BUSY = {"reserved", "running", "waiting", "stopped"}
