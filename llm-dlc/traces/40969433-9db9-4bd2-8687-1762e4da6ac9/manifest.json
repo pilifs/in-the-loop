@@ -1,0 +1,85 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "40969433-9db9-4bd2-8687-1762e4da6ac9",
+  "status": "open",
+  "title": null,
+  "first_prompt": "Review and implement `~/code/in-the-loop/.git/itl-writer-v1/run-inputs/649ef2429416566c60e4ab14abe339ec50e6756a72b6f5c4a77c9f65f619dec5`. The last few runs have gone quite well, so be aspirational wit",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.357"
+  },
+  "models": [
+    "claude-opus-5-6"
+  ],
+  "started": "2026-12-23T07:40:23.455Z",
+  "ended": "2026-12-23T07:51:24.794Z",
+  "duration_seconds": 661,
+  "stats": {
+    "turns": 1,
+    "api_calls": 24,
+    "tool_calls": 73,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 325840,
+    "usage": {
+      "input_tokens": 48,
+      "output_tokens": 68762,
+      "cache_read_input_tokens": 4416204,
+      "cache_creation_input_tokens": 311723
+    }
+  },
+  "tools": {
+    "Bash": 73
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-23T07:40:23.455Z",
+      "ended": "2026-12-23T07:51:24.794Z",
+      "turns": 1,
+      "api_calls": 24,
+      "usage": {
+        "input_tokens": 48,
+        "output_tokens": 68762,
+        "cache_read_input_tokens": 4416204,
+        "cache_creation_input_tokens": 311723
+      },
+      "peak_context_tokens": 325840
+    }
+  ],
+  "log": {
+    "sha256": "4ed606e4c4dd30de20d56fe8c1038ecedc1098bd624e6a84c2fa52ea1f3a8f83",
+    "bytes": 783650,
+    "lines": 391,
+    "gzip_bytes": null,
+    "cutId": "322afba8abebf45b49cb97f25da2580da5e19c0e75dfa3e244dec926e915fed7",
+    "generation": 1,
+    "stream": "40969433-9db9-4bd2-8687-1762e4da6ac9"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "uwskrrvluouponysywyzpklqkrolvxmo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register the MongoDB and Lombok comparisons (verification pending)",
+      "body": "Registers Spring Boot #53003 (V03, empty query options in MongoDB connection strings) and #53001 (V04, Lombok's static collections in configuration metadata) for the brief boot-v03-v04-mongodb-lombok, with a public caller and a plan for each pinned pair.\n\nEach plan holds the brief's four rows and five that this run adds before any measurement. V03 adds the second text the change alters (an empty option before authSource), an explicit URI, two real options, the driver's own equality and a sweep of 20 inputs. V04 adds strict binding of every advertised key, other static members, a build with both processors in both orders, instance accessors over static fields, and a getter requested for the static field. V04.8 predicts a side effect that the pull request does not mention: such a property loses its description and default value.\n\nEvery predicted value comes from the pinned sources and the driver's class file. Both callers compiled against both revisions and neither was run. The quick tests and 63 replays pass.\n\nJobs: 20261223-074150-boot-v03-v04-mongodb-v03-dfc1655d and 20261223-074150-boot-v03-v04-mongodb-v04-7987edbf, batch boot-v03-v04-mongodb-lombok-observations.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "4ed606e4c4dd30de20d56fe8c1038ecedc1098bd624e6a84c2fa52ea1f3a8f83"
+    }
+  ],
+  "logs": {
+    "4ed606e4c4dd30de20d56fe8c1038ecedc1098bd624e6a84c2fa52ea1f3a8f83": {
+      "url": null,
+      "bytes": 783650,
+      "lines": 391,
+      "gzip_bytes": null,
+      "cutId": "322afba8abebf45b49cb97f25da2580da5e19c0e75dfa3e244dec926e915fed7",
+      "stream": "40969433-9db9-4bd2-8687-1762e4da6ac9",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-stream-2"
+}
