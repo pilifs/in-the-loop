@@ -188,8 +188,10 @@ def _of_no_use(path):
         ours = path[len(ROOT):] if path.startswith(ROOT + "/") else None
         caller = frame
         while caller and caller.f_code.co_filename.startswith(NOT_OURS):
-            if ours and caller.f_code.co_name == "copyfile" and str(caller.f_locals.get("dst")).endswith(ours):
-                return True
+            if ours and caller.f_code.co_name == "copyfile":
+                # Only an external copy with its folder name can be mapped back by the reader.
+                dst = os.path.abspath(os.fsdecode(caller.f_locals["dst"]))
+                return "/" in ours[1:] and dst.endswith(ours) and not dst.startswith(ROOT + "/")
             caller = caller.f_back
         if not ours and caller and HASH.intersection(caller.f_code.co_names):
             return True

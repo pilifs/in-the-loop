@@ -129,7 +129,7 @@ class Recording(unittest.TestCase):
                         "def by_hand():\n    global _kept\n    if _kept is None: _kept = made()\n    return _kept\ndef made(): return 1\n"
                         "_table = {'seed': 0}\ndef looked_up(key):\n    if key not in _table: _table[key] = filled()\n    return _table[key]\ndef filled(): return 1\n"
                         "MODE = 1\ndef switch():\n    global MODE\n    MODE = 2",
-             "lone.py": "print('alone')", "given.txt": "x",
+             "lone.py": "print('alone')", "given.txt": "x", "../top.py": "# top",
              "test_it.py": """
                 import hashlib, os, shutil, subprocess, sys, tempfile, unittest
                 from pathlib import Path
@@ -165,6 +165,17 @@ class Recording(unittest.TestCase):
                     def test_copy_elsewhere(self): self.assertEqual(subprocess.check_output([sys.executable, self.copy() / "till.py"], text=True), "6\\n")
                     def test_copy_hashed(self): self.assertTrue(hashlib.sha256((self.copy("code") / "till.py").read_bytes()).hexdigest())
                     def test_copy_read(self): self.assertIn("shop", (self.copy("code") / "till.py").read_text())
+                    def test_copy_cat(self): self.assertIn(b"shop", subprocess.check_output(["cat", self.copy("code") / "till.py"]))
+                    def test_copy_local(self):
+                        with tempfile.TemporaryDirectory(dir=HERE) as folder:
+                            dest = Path(folder) / "code"
+                            dest.mkdir()
+                            shutil.copy(HERE / "till.py", dest)
+                            self.assertIn("shop", (dest / "till.py").read_text())
+                    def test_copy_top(self):
+                        with tempfile.TemporaryDirectory() as folder:
+                            shutil.copy(HERE.parent / "top.py", folder)
+                            self.assertIn("top", (Path(folder) / "top.py").read_text())
                     def test_relative(self):
                         with tempfile.TemporaryDirectory() as name:
                             (Path(name) / "b.txt").write_text("")
@@ -190,10 +201,12 @@ class Recording(unittest.TestCase):
         (folder / "notes").write_text(
             "C\tT.data\nR\t/repo/future.json\nS\t1\t/repo\tcat\x1fcode.py\n"
             "C\tT.module\nS\t0\t/repo\tpython3\x1f-m\x1fcode\n"
-            "C\tT.list\nS\t1\t/elsewhere\tjj\x1f--repository\x1f/repo\x1fstatus\n")
-        reader = case_selection.Reader(Made("/repo", {"code.py": "pass"}), mock.Mock())
+            "C\tT.list\nS\t1\t/elsewhere\tjj\x1f--repository\x1f/repo\x1fstatus\n"
+            "C\tT.copy\nR\t/repo-sibling/tools/shop.py\n")
+        reader = case_selection.Reader(Made("/repo", {"code.py": "pass", "tools/shop.py": "pass"}), mock.Mock())
         uses, unsure = reader.uses(folder)
         self.assertEqual(uses["T.data"], {("reads", "code.py"), ("reads", "future.json")})
+        self.assertEqual(uses["T.copy"], {("reads", "tools/shop.py")})
         self.assertEqual(unsure, {"T.module", "T.list"})
         (folder / "short.incomplete").touch()
         self.assertIn("", reader.uses(folder)[1])
@@ -260,7 +273,8 @@ class Recording(unittest.TestCase):
         self.assertEqual(chosen("shop.py", "LIMIT = 3", "LIMIT = 4"), ["copy", "copy_elsewhere", "here", "here_too", "script"])
         self.assertEqual(chosen("shop.py", "return 0", "return 1"), ["copy_elsewhere"])  # its path doesn't say what it is a copy of
         # Python itself reads the script it starts, which is no use of its text.
-        self.assertEqual(chosen("till.py", "return 0", "return 1"), ["copy_elsewhere", "copy_read"])
+        self.assertEqual(chosen("till.py", "return 0", "return 1"), ["copy_cat", "copy_elsewhere", "copy_local", "copy_read"])
+        self.assertEqual(chosen("../top.py", "top", "new"), ["copy_top"])
         self.assertEqual(chosen("common.sh", "done", "over"), ["shell"])
         self.assertEqual(chosen("data.json", "{}", "[]"), ["reads"])
         self.assertEqual(chosen("../settings.json", "", "{}"), ["lists_the_root", "reads"])
@@ -269,7 +283,8 @@ class Recording(unittest.TestCase):
         self.assertEqual(chosen("stock/b.txt", "", "b"), ["lists"])
         self.assertEqual(chosen("../b.txt", "", "b"), ["lists_the_root"])
         # What runs only for the first case that needs it serves the others too: loading a module, and results that are kept.
-        recorded = ["copy", "copy_elsewhere", "copy_hashed", "copy_read", "given", "here", "here_too", "late_1", "late_2", "lists", "lists_the_root", "reads", "relative", "script", "shell"]
+        recorded = ["copy", "copy_cat", "copy_elsewhere", "copy_hashed", "copy_local", "copy_read", "copy_top", "given", "here", "here_too",
+                    "late_1", "late_2", "lists", "lists_the_root", "reads", "relative", "script", "shell"]
         for file, name in (("tables", "table"), ("late", "once"), ("late", "inner"), ("late", "made"), ("late", "filled")):
             self.assertEqual(chosen(f"{file}.py", f"def {name}(): return", f"def {name}(): return 0 *"), recorded, name)
         self.assertEqual(chosen("late.py", "MODE = 2", "MODE = 3"), ["late_1"])  # nothing was kept here

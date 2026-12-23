@@ -1648,9 +1648,11 @@ The records are in `~/.cache/in-the-loop/test-uses`. Set `ITL_TEST_USES=0` to ru
 - A missing relative path passed to a low-level file operation can be relative to an unknown directory descriptor.
   Ordinary Python file reads count even when the requested file is missing.
 
-Some tests copy our Python files into a repository of their own. What runs or is read there counts as the original, by the
-end of its path. A copy to any other place counts as a use of the whole file. A test that asks Git or jj for all files or
-for the history of this repository always runs.
+Some tests copy our Python files into a repository of their own. A copy outside the checkout that keeps its folder
+and file name can be traced back to the original when it runs, is read or is passed to a command like `cat`.
+Other copies count as uses of the whole file. Reads of an external copy in a function that mentions a digest
+can escape this comparison, including when the test checks the digest itself.
+A test that asks Git or jj for all files or for the history of this repository always runs.
 
 A skipped case, a case without recorded execution or an unobserved Python process (for example with `-I`)
 cannot establish a new pass. A change to a script's main block keeps all recorded child invocations because

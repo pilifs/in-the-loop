@@ -178,7 +178,7 @@ class Reader:
                     if fields[2] == "<module>":
                         found[case].add(("loads", file, entry if entry in (MAIN, "-c") else self.ours(entry) or "-c"))
             elif kind in "RL":
-                path = self.inside(fields[0]) if fields[0].startswith(str(self.tree.root)) else self.ours(fields[0])
+                path = self.input_path(fields[0])
                 # A file that isn't there counts too, as it can appear. Below a folder that isn't ours, nothing does.
                 if path is not None and (kind == "L" or path in self.tree.files or path.rpartition("/")[0] in self.tree.folders):
                     found[case].add(("reads", path + "/" if kind == "L" else path))
@@ -187,7 +187,7 @@ class Reader:
             else:
                 seen, where, arguments = fields[0] == "1", fields[1], fields[2].split("\x1f")
                 program = Path(arguments[0]).name
-                given = {self.inside(os.path.normpath(os.path.join(where, part))) for a in arguments[1:] for part in re.split("[:=]", a)}
+                given = {self.input_path(os.path.normpath(os.path.join(where, part))) for a in arguments[1:] for part in re.split("[:=]", a)}
                 found[case].update(("reads", file) for file in given & self.tree.files.keys()
                                    if not file.endswith(".py") or not MAY_RUN_PYTHON.search(program))
                 places = [where, *(os.path.normpath(os.path.join(where, a)) for option, a in zip(arguments, arguments[1:])
@@ -202,6 +202,11 @@ class Reader:
                 if (not seen or isolated) and MAY_RUN_PYTHON.search(program) and (named or isolated or "python" in program):
                     unsure.add(case)
         return found, unsure
+
+    def input_path(self, path):
+        """A read or a command argument can name a copy, including one in a sibling checkout."""
+        inside = self.inside(path)
+        return self.ours(path) if inside is None and path.endswith(".py") else inside
 
     def inside(self, path):
         """A path as it is named in this repository, or None outside it."""
