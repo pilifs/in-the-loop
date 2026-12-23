@@ -1,9 +1,9 @@
 ---
 format: durable-brief/v1
 briefId: boot-v07-v08-redis-amqp
-revision: 1
-definitionSha256: f3a92ac72f5d79a36540ca423f21d0d0170a6201691eec43f6919fb183107e53
-predecessor: null
+revision: 2
+definitionSha256: fcbea6ccf888b6aab7e4f386d2e35545862574c7162e74dd68dda09de0eb87b7
+predecessor: f3a92ac72f5d79a36540ca423f21d0d0170a6201691eec43f6919fb183107e53
 recordKind: runnable
 ---
 
@@ -162,11 +162,11 @@ Account for both cases and all 8 rows. For each, state what was expected to chan
     "family": null,
     "intent": "pull-requests",
     "lineage": {
-      "kind": "commissioned"
+      "kind": "amendment"
     },
-    "predecessor": null,
+    "predecessor": "f3a92ac72f5d79a36540ca423f21d0d0170a6201691eec43f6919fb183107e53",
     "queueName": "boot-v07-v08-redis-amqp",
-    "revision": 1
+    "revision": 2
   },
   "members": {},
   "prompts": {
@@ -297,7 +297,7 @@ Account for both cases and all 8 rows. For each, state what was expected to chan
         "other": "boot-u36-u40-loading-tests-rerun",
         "position": "before"
       },
-      "workspace": "foundation-domain-streams"
+      "workspace": "stream-4"
     },
     "launchArgs": {},
     "origins": {
@@ -331,7 +331,7 @@ Account for both cases and all 8 rows. For each, state what was expected to chan
       "setupContinue": "built-in",
       "setupEffort": "kind pull-requests",
       "setupFirst": "built-in",
-      "workspace": "built-in"
+      "workspace": "amended"
     },
     "phases": {
       "domain": {
@@ -393,8 +393,8 @@ Account for both cases and all 8 rows. For each, state what was expected to chan
 <!-- durable-brief:delivery:start -->
 ## Durable Brief Record
 
-- **Brief ID:** `boot-v07-v08-redis-amqp` · **Revision:** `1` · **Record kind:** `runnable`
-- **Definition SHA-256:** `f3a92ac72f5d79a36540ca423f21d0d0170a6201691eec43f6919fb183107e53`
+- **Brief ID:** `boot-v07-v08-redis-amqp` · **Revision:** `2` · **Record kind:** `runnable`
+- **Definition SHA-256:** `fcbea6ccf888b6aab7e4f386d2e35545862574c7162e74dd68dda09de0eb87b7` · **Predecessor:** `f3a92ac72f5d79a36540ca423f21d0d0170a6201691eec43f6919fb183107e53`
 
 ### Runs and Results
 
@@ -416,6 +416,7 @@ Not yet executed.
 | Timestamp (UTC) | Rev | Kind | Actor | Affected | Reason |
 |---|---|---|---|---|---|
 | 2026-12-23T02:45:55Z | — → 1 | created | Claude Code session e61d882b-5ef7-428e-90df-ffe709ac6962 | definition, body | One of five independent parts of the Boot V01-V10 brief, to try briefs side by side |
+| 2026-12-23T07:29:35Z | 1 → 2 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | identity.lineage.kind, settings.execution.workspace, settings.origins.workspace | run beside the other four |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
@@ -424,6 +425,10 @@ Not yet executed.
 {
   "annotations": [],
   "appliedEvents": {
+    "ev-8ec2f9af70f5d1a0": {
+      "at": "2026-12-23T07:29:35Z",
+      "kind": "settings-change"
+    },
     "ev-b723160f652ee6fc": {
       "at": "2026-12-23T02:45:55Z",
       "kind": "created"
@@ -447,9 +452,43 @@ Not yet executed.
       "priorDefinitionSha256": null,
       "priorRevision": null,
       "reason": "One of five independent parts of the Boot V01-V10 brief, to try briefs side by side"
+    },
+    {
+      "actor": "Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "affected": [
+        "identity.lineage.kind",
+        "settings.execution.workspace",
+        "settings.origins.workspace"
+      ],
+      "at": "2026-12-23T07:29:35Z",
+      "changes": [
+        {
+          "after": "amendment",
+          "before": "commissioned",
+          "field": "identity.lineage.kind"
+        },
+        {
+          "after": "stream-4",
+          "before": "foundation-domain-streams",
+          "field": "settings.execution.workspace"
+        },
+        {
+          "after": "amended",
+          "before": "built-in",
+          "field": "settings.origins.workspace"
+        }
+      ],
+      "eventId": "ev-8ec2f9af70f5d1a0",
+      "eventRef": null,
+      "kind": "settings-change",
+      "newDefinitionSha256": "fcbea6ccf888b6aab7e4f386d2e35545862574c7162e74dd68dda09de0eb87b7",
+      "newRevision": 2,
+      "priorDefinitionSha256": "f3a92ac72f5d79a36540ca423f21d0d0170a6201691eec43f6919fb183107e53",
+      "priorRevision": 1,
+      "reason": "run beside the other four"
     }
   ],
-  "definitionSha256": "f3a92ac72f5d79a36540ca423f21d0d0170a6201691eec43f6919fb183107e53",
+  "definitionSha256": "fcbea6ccf888b6aab7e4f386d2e35545862574c7162e74dd68dda09de0eb87b7",
   "results": {
     "bootstrapRecovered": false,
     "caveats": [],
