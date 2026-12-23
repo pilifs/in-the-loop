@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-23T22:11:41.475Z",
-  "duration_seconds": 51295,
+  "ended": "2026-12-23T22:26:36.562Z",
+  "duration_seconds": 52190,
   "stats": {
     "turns": 23,
-    "api_calls": 704,
-    "tool_calls": 958,
+    "api_calls": 739,
+    "tool_calls": 1011,
     "tool_errors": 17,
-    "compactions": 5,
+    "compactions": 6,
     "peak_context_tokens": 566351,
     "usage": {
-      "input_tokens": 1446,
-      "output_tokens": 1251899,
-      "cache_read_input_tokens": 245601613,
-      "cache_creation_input_tokens": 3183043
+      "input_tokens": 1516,
+      "output_tokens": 1321456,
+      "cache_read_input_tokens": 255046449,
+      "cache_creation_input_tokens": 3511181
     }
   },
   "tools": {
-    "Bash": 945,
+    "Bash": 998,
     "TaskStop": 4,
     "Write": 3,
     "ListAgents": 2,
@@ -116,24 +116,38 @@
     {
       "index": 5,
       "started": "2026-12-23T18:42:46.881Z",
-      "ended": "2026-12-23T22:11:41.475Z",
+      "ended": "2026-12-23T22:11:54.576Z",
       "turns": 4,
-      "api_calls": 68,
+      "api_calls": 69,
       "usage": {
-        "input_tokens": 144,
-        "output_tokens": 111014,
-        "cache_read_input_tokens": 24361004,
-        "cache_creation_input_tokens": 535718
+        "input_tokens": 146,
+        "output_tokens": 112066,
+        "cache_read_input_tokens": 24919189,
+        "cache_creation_input_tokens": 537153
       },
-      "peak_context_tokens": 558187
+      "peak_context_tokens": 559622
+    },
+    {
+      "index": 6,
+      "started": "2026-12-23T22:11:55.397Z",
+      "ended": "2026-12-23T22:26:36.562Z",
+      "turns": 0,
+      "api_calls": 34,
+      "usage": {
+        "input_tokens": 68,
+        "output_tokens": 68505,
+        "cache_read_input_tokens": 8886651,
+        "cache_creation_input_tokens": 326703
+      },
+      "peak_context_tokens": 348254
     }
   ],
   "log": {
-    "sha256": "13063e994fdd239b45ed31a6a390cef78b7d0ac7d4c220b912844833beb6fcf7",
-    "bytes": 7907615,
-    "lines": 6737,
+    "sha256": "0f051d234449700ad8acb0f34fd2ba1e840e2bbf349a9791ae87f90ce6a49e4b",
+    "bytes": 8524265,
+    "lines": 7093,
     "gzip_bytes": null,
-    "cutId": "b9542ee3cb84c268b7a11894250a0c617b9f424de7a20225f2ca851511ca9580",
+    "cutId": "22e443308d59b9c1fc494d67a972ef182f15b4984b30d1c4c242141fb7b8f536",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -378,6 +392,14 @@
       "summary": "Check a brief's comparison index before its setup and its domain run",
       "body": "On 2026-12-22 the brief boot-u36-u40 went through its whole setup, a domain run and a review, and ended without a measurement: one digest of its comparison index was wrong, and only registration, inside the domain run, compared it with the pinned commits.\n\nIntake now reproduces each decision with the registration's own code and refuses a new brief or a new text that its pinned commits contradict. It warns about cases it can't judge yet. Before a domain run starts, the queue tries the whole registration on the finished setup without writing anything, and the brief waits with the reason if it would be refused. Tried on the 16 admitted briefs with an index: of 74 cases only U37 is refused, with the digest it should have. Each brief takes under two seconds.\n\nThree smaller causes of setup faults go with it. An agent's run gets a folder of its own for temporary files, where five runs in two days had none and failed a test in the sandbox. Tests no longer inherit the permit of an early setup, which failed four suites. The Spring Boot profile builds the 3.5 line on Java 17, which five setups proposed one after the other: 71 recorded Boot cases get the JDK they were built on, seven of which were set by hand.\n\nVerified with the changed suites, 1,617 quick tests and 64 replays.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "13063e994fdd239b45ed31a6a390cef78b7d0ac7d4c220b912844833beb6fcf7"
+    },
+    {
+      "change_id": "wsoumrquxwtxsuwvspwupuskzoytqnkm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Answer tests that ask a repository themselves, and set aside those that need a network",
+      "body": "A test that needs more than the prepared inputs fails on every version of a project. Until now one such test withheld its whole case (VF-135): U16 and U18 of boot-u16-u20 ran none of their landed tests, because Spring Boot fetches its class path overrides from Maven Central inside the test's JVM, and V03 was held up by one of 18 tests, which asks a DNS server.\n\nThe repository door now also answers under the repositories' own names (door.names). It listens on port 443 of the task's own network namespace with a certificate made for that one run, which only the JDKs inside that sandbox trust. It gives the same files by the same rules, and nothing else can be reached: the probe shows it for every run.\n\nAny other test that lacks a name, a route or a container engine at the fix and at the parent is set aside by name, if the landing changed neither the test nor what its file holds beside its tests. The receipt and the setup record name it, and it counts neither as run nor as failed. A test the landing did change is the case's own evidence: the case is withheld as needs-network and a person decides. A run with a network never counts.\n\nA withheld receipt now names the failed tests with the last exception of each trace (VF-140). Before, it only gave the build tool's word that there were some.\n\nFinished setups are unchanged. Only operations that a request writes from now on carry the new words, and job format level 12 keeps an older runner from running them.\n\nVerified with a real JDK in both kinds of run, with stand-ins for Maven and Gradle on landings of each kind, and on the sources of V03, U16 and U18: in V03 four of 18 tests count as changed, the one that needs DNS doesn't. The three real cases still have to run through the job queue. One test of the setup permits no longer depends on how much disk space this machine has.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "0f051d234449700ad8acb0f34fd2ba1e840e2bbf349a9791ae87f90ce6a49e4b"
     }
   ],
   "logs": {
@@ -648,6 +670,15 @@
       "lines": 6737,
       "gzip_bytes": null,
       "cutId": "b9542ee3cb84c268b7a11894250a0c617b9f424de7a20225f2ca851511ca9580",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "0f051d234449700ad8acb0f34fd2ba1e840e2bbf349a9791ae87f90ce6a49e4b": {
+      "url": null,
+      "bytes": 8524265,
+      "lines": 7093,
+      "gzip_bytes": null,
+      "cutId": "22e443308d59b9c1fc494d67a972ef182f15b4984b30d1c4c242141fb7b8f536",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

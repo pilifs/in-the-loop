@@ -457,7 +457,10 @@ class BuildDiagnostics(unittest.TestCase):
         self.assertIn("requires Maven version 3.9.16 (running Maven 3.8.5)", mismatch.why)
         for text, outcome in [("[ERROR] Detected Maven Version: 3.10.0 is not in the allowed range [3.9.16]", "build-tool-version"),
                               ("javac: error: release version 26 not supported", "unsupported-release"),
-                              ("* What went wrong:\nAn ordinary Gradle failure", "gradle-build")]:
+                              ("* What went wrong:\nAn ordinary Gradle failure", "gradle-build"),
+                              # The step names the failed test and its cause, which the build tool's own words do not (VF-140).
+                              ("* What went wrong:\nThere were failing tests\ncase_task: tests-failed fix 1 of 18 test(s): g.ATest.a: java.io.IOException: gone", "tests-failed"),
+                              ("[ERROR] There are test failures.\ncase_task: needs-network fix 1 test(s) that the landing changed", "needs-network")]:
             self.assertEqual(readiness.consumer_failure({"name": "fix", "exitCode": 1}, text).outcome, outcome)
 
     def test_build_errors_are_named_and_public_failed_receipt_preserves_why(self):

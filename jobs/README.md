@@ -536,6 +536,9 @@ end, and the bundle). Otherwise readiness is withheld, with the stage and a name
 | `no-offline-run` | rounds | no offline run of the task passed, whatever else happened: nothing is published (`rounds` is a count from 1 to 50, and one round runs at least) |
 | `output-mismatch` | outputs | the task ran, and an output is missing or is not what was declared |
 | `tests-not-shown`, `tests-not-as-declared` | level | the task ran through at the level `tests-run`, and nothing shows a test that executed, or tests failed that the operation did not say would |
+| `tests-failed` | consumer | tests failed. The reason names up to three, each with the last exception of its trace |
+| `needs-network` | consumer | a test that the landing changed, or every test there is, needs a network or a container engine. A person decides: see [tests that need a network](#tests-that-need-a-network) |
+| `network-at-the-fix-alone` | consumer | a test lacked a network at the fix and not at the parent |
 | `offline-unenforceable` | consumer | this runner cannot take the network away, so nothing was proved |
 | `unverifiable` | fetch | a repository has the file with no checksum beside it (`.sha1`, `.sha256`, `.sha512`) and the operation pins no digest for it: nothing vouches for it, and it is never staged. The reason states its digest as it arrived, and `unvouched` lists every such file |
 | `unnamed-repository` | fetch | the build asks an Ivy repository the operation does not name (`door.ivy`): nothing was asked of it |
@@ -622,6 +625,22 @@ file it lacks (`"absent": [403]`, as a bucket that may not be listed does), whic
 the status kept in the reason; any other refusal is still `repository-unavailable`. Gradle #39630 needed both: of
 its build's four repositories one answers 403 for anything it lacks, and the door's question to it about a plugin
 marker no repository has ended the build.
+
+#### Tests that need a network
+
+A task's tests run where only its door answers. A run with a network is never evidence.
+
+- **A test that asks a repository itself**, from its own JVM and past the build tool, is answered too. The door also
+  stands for the repositories of `door.names` under their own names, over TLS, and the JDKs the operation reads trust
+  the certificate made for that one run. The template names Maven Central and the case's `https` repositories. A JDK
+  that the step unpacks from an archive doesn't trust it. A named address doesn't open anything: the door gives what
+  the operation's repositories have, in a fetch run, and what was staged, in every other.
+- **Any other test that needs a name, a route or a container engine is set aside** by the template's step
+  ([`network_tests.py`](network_tests.py)): when its own report says so at the fix and at the parent, and the landing
+  changed neither the test nor what its file holds beside its tests. It counts neither as run nor as failed. The
+  receipt (`offline.evidence.setAside`) and the setup record name each one with what it lacked.
+- **A test the landing did change is the case's own evidence.** The resolution is withheld as `needs-network`, and the
+  user decides whether the case goes on without it.
 
 ### Readiness sources
 
@@ -1525,7 +1544,7 @@ said `queued` with no reason, and the runner went on running the old code after 
   the line that added `resources.disk` still reads it. A manifest or a job file may state a higher level than its
   words explain (what it needs of the runner's own behaviour), and that stays. A job on a readiness is also of
   the level its operation's words need (`operation` in the same table; level 4: `door.pins`, `door.ivy`,
-  `door.content`, a prepared tree beside the base): the runner itself makes the view and the door a job's steps
+  `door.content`, a prepared tree beside the base; `door.names` has a later one): the runner itself makes the view and the door a job's steps
   run behind, so a runner of an earlier line would run such a job wrongly and record a failure that says nothing
   of the case. It holds the job instead, and the runner of the landed code runs it. (On 2026-12-04 three task
   jobs of this kind failed on a runner of the line before: gRPC #13083's for a settings class path its init

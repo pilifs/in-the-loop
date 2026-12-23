@@ -771,7 +771,7 @@ def behavior_digest(mode: str, path=None) -> str:
     """Hash reachable executable syntax, selecting the branch that runs this task.
 
     Preserve assignment and call order. Module initializers and imports always count. The worker's
-    two local libraries are part of the implementation too. Historical requests retain their keys.
+    local libraries are part of the implementation too. Historical requests retain their keys.
     """
     class Selected(ast.NodeTransformer):
         def visit_If(self, node):
@@ -822,10 +822,12 @@ def behavior_digest(mode: str, path=None) -> str:
     syntax = [mode, *(ast.dump(n) for n in module.body if n in selected)]
     if mode == REBUILD:
         syntax.append(ast.dump(implementation))
-    for lib in ("jdk.py", "archives.py"):
+    for lib in ("jdk.py", "archives.py", "network_tests.py"):
         syntax.append(ast.dump(ast.parse((HERE / lib).read_text())))
     return hashlib.sha256(json.dumps(syntax).encode()).hexdigest()
 
+
+CENTRAL = "https://repo.maven.apache.org/maven2/"
 
 TASK_OPTIONS = ("attachedClassifiers", "classpathScopes", "effectivePom", "activeProfiles", "keepMavenPlugins",
                 "pluginReports", "consumerCheck", "inspectConfigurations", "failsafe", "testTasks", "buildOnlyTasks",
@@ -1053,7 +1055,7 @@ def expanded(request: dict, case: dict, folder: str, judgments: list[dict] | Non
         if name == "fix" and runs_tests:
             # The fix promises its tests. The parent does not: whether its side has tests to run is decided by the
             # step itself, from the tree (the parent may hold none of the landed classes, or copies that run nothing).
-            row["promises"] = {"tests": {"min": 1, "reports": [f"{out}/reports/fix/**/TEST-*.xml"]}}
+            row["promises"] = {"tests": {"min": 1, "reports": [f"{out}/reports/fix/**/TEST-*.xml"], "setAside": [f"{out}/tests-fix.json"]}}
         consumer.append(row)
     heavy = tool == "gradle"
     stated = {k: v for k, v in (profile.get("resources") or {}).items() if k not in SAID}
@@ -1073,7 +1075,7 @@ def expanded(request: dict, case: dict, folder: str, judgments: list[dict] | Non
             "title": f"{case['case']}: build the jars" + (" and run the landed test classes" if runs_tests else "") + ", at the fix and at the parent (the task template)",
             "steps": [{"name": name, "run": step(name)} for name in ("fix", "parent")],
             **({"tests": {"reports": ["reports/fix/**/TEST-*.xml" if options.get("parentFailures") == "allowed"
-                                     else "reports/**/TEST-*.xml"], "min": 1}} if runs_tests else {}), "outputs": declared, "resources": resources,
+                                     else "reports/**/TEST-*.xml"], "min": 1, "setAside": ["tests-fix.json"]}} if runs_tests else {}), "outputs": declared, "resources": resources,
             # (The step's own code is part of what an operation describes: a receipt says that this step made the task
             # ready, and a step that has learned to keep more since is another operation, resolved again. Until
             # 2026-12-03 a changed step met the receipt of the old one, ready, and nothing ran.)
@@ -1136,9 +1138,11 @@ def expanded(request: dict, case: dict, folder: str, judgments: list[dict] | Non
             under = next((r for r in effective_repos if address.startswith(r.rstrip("/") + "/")), None)
             if under and not any(p.get("path") == address[len(under.rstrip("/")) + 1:] for p in pins):
                 pins.append({"path": address[len(under.rstrip("/")) + 1:], "sha256": digest_})
+    # Under their own names too: a test may ask a repository from its own JVM, past the build tool.
+    names = sorted({r.rstrip("/") + "/" for r in (CENTRAL, *effective_repos) if re.fullmatch(r"https://[a-z0-9.-]+(/[\w.-]+)*/?", r)}) if runs_tests else []
     held_by = [{k: row[k] for k in ("repository", "groups", "absent") if k in row} for row in profile.get("content") or []]
     door = {"tools": [tool], **({"pins": pins} if pins else {}), **({"ivy": [row["url"] for row in profile["ivy"]]} if profile.get("ivy") else {}),
-            **({"content": held_by} if held_by else {})}
+            **({"content": held_by} if held_by else {}), **({"names": names} if names else {})}
     for key, prior in existing_door.items():
         if isinstance(prior, list):
             items = list(door.get(key,[]))

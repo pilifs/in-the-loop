@@ -115,6 +115,19 @@ def prefix(home: Path | None = None, binds: list[tuple[str, str, str]] | None = 
     return cmd + ["--"]
 
 
+# A network namespace with loopback alone, as bubblewrap's own, in which an ordinary process may also listen on port 443.
+# Bubblewrap can't do the second: it gives up the right to set it before the command starts. The command itself gets no
+# capability from here (`setpriv`), and what it can reach is what it could reach before: nothing but itself.
+LOW_PORTS = ("unshare", "--user", "--map-current-user", "--keep-caps", "--net", "bash", "-c",
+             "ip link set lo up && echo 443 > /proc/sys/net/ipv4/ip_unprivileged_port_start && exec setpriv --ambient-caps=-all --inh-caps=-all \"$@\"", "itl")
+
+
+def low_ports(box: list[str], readable: list[tuple[str, str]] = ()) -> list[str]:
+    """The same box, where port 443 can be listened on too, with `readable` (source, destination) laid over it read-only."""
+    at = box.index("--unshare-net")
+    return [*LOW_PORTS, *box[:at], *box[at + 1:-1], *(part for source, to in readable for part in ("--ro-bind", str(source), str(to))), "--"]
+
+
 _OVERLAYS: list[dict] = []
 
 

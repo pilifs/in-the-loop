@@ -82,6 +82,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import archives  # noqa: E402
+import network_tests  # noqa: E402
 from jdk import matches_release, parse_jdk_release
 
 SPEC = "itl-case-task/v1"
@@ -1104,6 +1105,23 @@ def counted(folder: Path) -> tuple[dict, list[str]]:
     return counts, sorted(failing)
 
 
+def without_network(step: str, out: Path, reports: Path, ran: int, sources) -> tuple[list[dict], list[dict], list[str]]:
+    """The failed tests of a step that lacked a network (jobs/network_tests.py): the ones set aside, the ones that are the
+    case's own evidence and so can't be, and why the two sides disagree. SOURCES gives a class's file at the parent and
+    at the fix. The fix proposes, and each other step only confirms what the fix set aside."""
+    lacking = network_tests.of_reports(sorted(reports.glob("**/TEST-*.xml")))
+    row = lambda test: {"test": test, "why": f"needs {lacking[test]['why']}"}      # noqa: E731
+    if step == "fix":
+        own = [row(test) for test, r in lacking.items() if network_tests.changed(r["name"], *sources(r["class"]))]
+        aside = [row(test) for test in lacking if test not in {r["test"] for r in own}]
+        return (aside, own, []) if ran > len(aside) or not aside else ([], own + aside, [])
+    try:
+        proposed = [r["test"] for r in json.loads((out / "tests-fix.json").read_text()).get("setAside") or []]
+    except (OSError, ValueError):
+        proposed = []
+    return [row(test) for test in proposed if test in lacking], [], [test for test in proposed if test not in lacking]
+
+
 def inventory(case: str, step: str, revision: str, keep: Path, prefixes: list[str], how: str) -> dict:
     """The archives a step kept, each at both levels (its bytes, its entries: jobs/archives.py) with every entry's
     digest, so that a later build of the same revision can be bound to it by what it holds, and the classes compiled
@@ -1565,8 +1583,17 @@ def built(spec, step, side, revision, mirror, view, scratch, work, out) -> int:
         jar_dir = "build/libs"
     print("build: " + " ".join(str(c) for c in cmd)[:4000])
     sys.stdout.flush()
+    patterns = (["**/target/failsafe-reports/TEST-*.xml" if spec.get("failsafe") else "**/target/surefire-reports/TEST-*.xml"]
+                if tool == "maven" else [f"**/build/test-results/{t.split(':')[-1]}/TEST-*.xml" for t in spec.get("testTasks") or ["test"]])
     try:
         code = run(cmd, cwd=root, env=env).returncode
+        if tool == "maven" and code and not allow_failures:
+            # Maven packs no module whose tests failed. Where each failure is for want of a network, the jars are still owed.
+            made = [report for pattern in patterns for report in root.glob(pattern)]
+            if (failed := network_tests.failures(made)) and failed.keys() == network_tests.of_reports(made).keys():
+                print("every failed test lacked a network: built again, with failed tests reported and not stopping the build")
+                sys.stdout.flush()
+                code = run([*cmd, "-Dmaven.test.failure.ignore=true"], cwd=root, env=env).returncode
         if tool == "maven" and inspect and not code:
             maven_observations(spec, root, work, out, side, env, common, flags)
     finally:
@@ -1581,8 +1608,6 @@ def built(spec, step, side, revision, mirror, view, scratch, work, out) -> int:
     reports = out / "reports" / step
     shutil.rmtree(reports, ignore_errors=True)
     reports.mkdir(parents=True)
-    patterns = (["**/target/failsafe-reports/TEST-*.xml" if spec.get("failsafe") else "**/target/surefire-reports/TEST-*.xml"]
-                if tool == "maven" else [f"**/build/test-results/{t.split(':')[-1]}/TEST-*.xml" for t in spec.get("testTasks") or ["test"]])
     for pattern in patterns:
         for report in root.glob(pattern):
             into = reports / report.parent.relative_to(root).as_posix().replace("/", "_")
@@ -1590,6 +1615,17 @@ def built(spec, step, side, revision, mirror, view, scratch, work, out) -> int:
             shutil.copy(report, into)
     counts, failing = counted(reports)
     ran = counts["tests"] - counts["skipped"]
+
+    def sources(name):
+        stem = name.split("$")[0].replace(".", "/")
+        path = next((f for f in changed if re.search(rf"(?:^|/){re.escape(stem)}\.(?:java|kt|groovy)$", f)), None)
+        at = lambda pin: git_bytes(mirror, "show", f"{pin}:{base + '/' if base else ''}{path}").decode(errors="replace")      # noqa: E731
+        return (at(spec["revisions"]["parent"]) if path not in added else None, at(spec["revisions"]["fix"])) if path else (None, None)
+    added = {g for f in git(mirror, "diff", "--no-renames", "--name-only", "--diff-filter=A", spec["revisions"]["parent"], spec["revisions"]["fix"]).splitlines()
+             if (g := inside(f))} if failing else set()
+    aside, own_evidence, unconfirmed = without_network(step, out, reports, ran, sources) if failing or step == "parent" else ([], [], [])
+    failing = [test for test in failing if test not in {r["test"] for r in aside}]
+    whole = code == 0 or (bool(aside) and ran > len(aside))     # (Gradle ends in failure for the tests set aside too)
     keep, runtime = None, {}
     if step != "transplant":
         keep = Path(os.environ.get("CASE_JARS_TO") or out / "artifacts") / step
@@ -1660,6 +1696,7 @@ def built(spec, step, side, revision, mirror, view, scratch, work, out) -> int:
                         inventory_scope[module]["attached"] = attached
     parent = parent_side(step, files, chosen, ran)
     record = {"case": case, "step": step, "revision": revision, "buildExit": code, "landedClasses": [c for _, c in chosen], **counts, "failing": failing,
+              **({"setAside": aside} if aside else {}), **({"needsNetwork": own_evidence} if own_evidence else {}),
               "decisions": {"checkout": CHECKOUT, "jdks": releases, "buildOn": spec["jdk"], "profile": profile,
                             **({"aliases": spec["aliases"]} if spec.get("aliases") else {}),
                             **({"parentSide": parent} if parent else {}),
@@ -1677,7 +1714,7 @@ def built(spec, step, side, revision, mirror, view, scratch, work, out) -> int:
                                             for m, scope in runtime.items()}} if wants_runtime else {}),
                             "agentPreload": {"asked": wanted, **preloads(preload_log)}}}
     if step == "transplant":
-        record["verdict"] = "fails" if failing else ("passes" if ran and code == 0 else "does-not-build")
+        record["verdict"] = "fails" if failing else ("passes" if ran and whole else "does-not-build")
     (out / f"tests-{step}.json").write_text(json.dumps(record, sort_keys=True) + "\n")
     print(json.dumps(record, sort_keys=True))
     kept = None
@@ -1700,8 +1737,22 @@ def built(spec, step, side, revision, mirror, view, scratch, work, out) -> int:
         return 0                                       # evidence, not a gate: the verdict says what happened
     # (Gradle ends a build with a failed test in failure whatever else it built; where failures are allowed, the
     # tests that ran and the jars that are there decide.)
-    whole = code == 0 or (allow_failures and bool(failing) and bool(ran))
-    if not whole:
+    for row in aside:
+        print(f"set aside, because it {row['why']} at the fix and at the parent: {row['test']}" if step == "parent" else
+              f"to be set aside if the parent agrees, because it {row['why']}: {row['test']}")
+    if own_evidence:
+        print(f"case_task: needs-network {step} {len(own_evidence)} test(s) that the landing changed, or that are all there are: "
+              + "; ".join(f"{r['test']} {r['why']}" for r in own_evidence[:3]))
+        return 1
+    if unconfirmed and ran:
+        print(f"case_task: network-at-the-fix-alone {step} did not fail for want of a network on test(s) that did at the fix: {', '.join(unconfirmed[:3])}")
+        return 1
+    if failing and not allow_failures:
+        said = network_tests.failures(sorted(reports.glob("**/TEST-*.xml")))
+        print(f"case_task: tests-failed {step} {len(failing)} of {ran} test(s): "
+              + "; ".join(f"{test}: {network_tests.root_cause(said[test]['text'])}" if test in said else test for test in failing[:3]))
+        return 1
+    if not (whole or bool(aside) or (allow_failures and bool(failing) and bool(ran))):
         return 1
     if chosen and not ran and not (parent and parent["mode"] == "build-only"):
         print(f"case_task: zero-tests {step} ran none of the {len(chosen)} selected tests")

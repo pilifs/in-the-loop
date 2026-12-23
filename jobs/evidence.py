@@ -16,6 +16,9 @@ whether that keeps the promise. A compile-only step promises nothing and is not 
 named tests to fail (a regression test on the revision before its fix) keeps its promise when exactly those
 failed, in a test: a build that broke before any test ran has not shown the failure it was to show.
 
+A test that a task set aside because it can't run without a network (jobs/network_tests.py) counts neither as run nor
+as failed. The record names it, with what it lacked.
+
 Standard library only.
 """
 from __future__ import annotations
@@ -23,8 +26,12 @@ from __future__ import annotations
 import json
 import glob
 import re
+import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import network_tests  # noqa: E402
 
 # A step's log, when no report says more: (source, pattern); each match is one suite or one run.
 RUNNER = "this repository's test runner"
@@ -249,6 +256,8 @@ def tests(promise: dict, work: Path, log: Path, since: float | None = None) -> d
             looked = "the log has no per-file summary from the required repository test runner"
         record = {"source": "none", "why": looked, "suites": [], "executed": 0, "failed": 0, "errors": 0, "skipped": 0,
                   "failing": [], "erroring": [], "unreadable": []}
+    if promise.get("setAside"):
+        set_aside(record, work, promise)
     record["type"] = "tests"
     record["promised"] = {"min": promise.get("min", 1), **({"failing": sorted(promise["failing"])} if promise.get("failing") else {})}
     if named is not None:
@@ -257,6 +266,28 @@ def tests(promise: dict, work: Path, log: Path, since: float | None = None) -> d
         record["promised"]["reader"] = promise["reader"]
     record["unmet"] = kept(promise, record)
     return record
+
+
+def set_aside(record: dict, work: Path, promise: dict) -> None:
+    """Take out of a record the tests that the task set aside because they can't run without a network. The task's own
+    files name them (`setAside` of the promise), and each one's report must say the same (jobs/network_tests.py)."""
+    named = set()
+    for path in promise.get("setAside") or []:
+        try:
+            named.update(row["test"] for row in json.loads((Path(work) / path).read_text()).get("setAside") or [])
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            continue
+    if not named or record["source"] != "junit-xml":
+        return
+    lacking = network_tests.of_reports(sorted({p for pattern in promise["reports"] for p in glob.glob(str(Path(work) / pattern), recursive=True)}))
+    rows = [{"test": test, "why": f"needs {lacking[test]['why']}"} for test in sorted(named & lacking.keys())]
+    if not rows:
+        return
+    record["setAside"] = rows
+    for key, count in (("failing", "failed"), ("erroring", "errors")):
+        kept_names = [test for test in record[key] if test not in {r["test"] for r in rows}]
+        gone = len(record[key]) - len(kept_names)
+        record[key], record[count], record["executed"] = kept_names, record[count] - gone, record["executed"] - gone
 
 
 def kept(promise: dict, record: dict) -> list[str]:

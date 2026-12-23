@@ -352,7 +352,8 @@ class ACaseOfTheTemplate(test_setup.Fixture):
         self.assertEqual([s["id"] for s in spec["settings"]], ["skip-x"])
         self.assertEqual((made["case"]["jdk"], made["case"]["tools"], made["case"]["operation"]),
                          ("jdk-21.0.13-9-LTS", ["jdk-21.0.13-9-LTS", "jdk-temurin-27", "maven-3.9.9"],
-                          {"door": {"tools": ["maven"]}, "repositories": [self.url, "https://snapshots.example.invalid/"]}))
+                          {"door": {"tools": ["maven"], "names": [template.CENTRAL, "https://snapshots.example.invalid/"]},
+                           "repositories": [self.url, "https://snapshots.example.invalid/"]}))
         # The task is the product's step on the case's spec, whose digest is part of what the operation is.
         self.assertEqual([s["run"] for s in task["steps"]], [f'python3 jobs/case_task.py {FOLDER}/cases/S48.json {name} "$ITL_READINESS_OUT"' for name in ("fix", "parent")])
         self.assertEqual(task["describes"]["spec"], {"path": f"{FOLDER}/cases/S48.json", "sha256": hashlib.sha256(json.dumps(spec, sort_keys=True).encode()).hexdigest()})
@@ -421,7 +422,7 @@ class ACaseOfTheTemplate(test_setup.Fixture):
         self.assertEqual(made["tools"][-1], {"id": "gradle-9.9.9", "kind": "gradle-distribution", "version": "9.9.9", "wrapperOf": {"source": "made-up", "revision": self.gradle_fix},
                                             "as": "downloads/gradle-9.9.9-bin.zip"})
         self.assertEqual((made["spec"]["tool"], made["task"]["describes"]["gradleHome"], made["case"]["operation"]["door"]),
-                         ("gradle", "the step's own, kept between a resolution's rounds", {"tools": ["gradle"]}))
+                         ("gradle", "the step's own, kept between a resolution's rounds", {"tools": ["gradle"], "names": [template.CENTRAL, "https://snapshots.example.invalid/"]}))
         self.assertNotIn('"rounds":', json.dumps(made))      # how long a resolution goes on is the resolver's to decide (VF-097 item 3)
         # A landing that changed no test class, in a case that names none, promises no test: its task builds, and is
         # ready at the level builds (Guava #8921 changed two production files alone). A case that names a class runs it.
@@ -628,7 +629,9 @@ class ACaseOfTheTemplate(test_setup.Fixture):
             path.write_text(json.dumps(written))
             self.assertEqual(self.call(setup._expand, path)[1]["changed"], True)
             written = json.loads(path.read_text())
-            self.assertEqual(written["cases"][0]["operation"], {"door": {"tools": ["maven"]}, "repositories": [
+            # The door answers under each repository's own name too, for a test that asks one past the build tool.
+            named = [f"https://{host}.example.invalid/" for host in ("more", "own")] + [template.CENTRAL, "https://snapshots.example.invalid/"]
+            self.assertEqual(written["cases"][0]["operation"], {"door": {"tools": ["maven"], "names": named}, "repositories": [
                 self.url, "https://snapshots.example.invalid/", "https://more.example.invalid/", "https://own.example.invalid/"]})
             written["cases"].append({**self.asked("0" * 40, self.maven_parent)["cases"][0], "case": "S49"})
             path.write_text(json.dumps(written))

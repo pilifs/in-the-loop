@@ -132,6 +132,10 @@ setup made, and each is now a default that is recorded where a domain agent read
      unless the case names the class to run (`"tests": ["MODULE:CLASS"]`). Byte Buddy's agent is loaded at the
      start of a test JVM whose class path holds it. Each of these is in `tests-STEP.json` under `decisions`, and the setup record repeats them.
 
+     **Don't name tests one by one to leave out those that need a network.** The step sets them aside and the receipt
+     names them. A case withheld as `needs-network` changed such a test itself: record it as waiting for the user, with
+     the test and what it lacks ([the rule](../../../jobs/README.md#tests-that-need-a-network)).
+
    `expand` changes the request's tools, so pin (again) after it. A case the template does not fit (no Maven or
    Gradle build, more than one build) keeps a task you write, as before.
 

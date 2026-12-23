@@ -2646,6 +2646,8 @@ def tasks_manifest(request: dict, request_path: str, plan: list[dict]) -> dict:
                     promise["aggregate"] = True
                 if promise.get("reports"):
                     promise["reports"] = [f"{out}/{pattern}" for pattern in promise["reports"]]
+                if promise.get("setAside"):
+                    promise["setAside"] = [f"{out}/{path}" for path in promise["setAside"]]
             steps.append({"name":name, "run":f'mkdir -p {out} && export ITL_READINESS_OUT="$PWD/{out}" && {s["run"]}',
                           "phase":"test" if promise else "build", **({"promises":{"tests":promise}} if promise else {}),
                           **({"expectExit":s["expectExit"]} if "expectExit" in s else {})})
@@ -3518,6 +3520,7 @@ def record(request: dict, request_path: str, lock: dict | None, view: dict, judg
                 tests = test_evidence.get("executed")
                 ready.append({**where, "receipt": f"{readiness.FOLDER}/receipts/{item['key']}.json", "starts": receipt.get("starts") or {"offline": len(receipt.get("rounds") or [])},
                               "fetch": receipt.get("fetch"), **({"testsExecuted": tests} if tests is not None else {}),
+                              **({"testsSetAside": test_evidence["setAside"]} if test_evidence.get("setAside") else {}),
                               **({"testScope":test_evidence} if "steps" in test_evidence or "population" in test_evidence else {}),
                               "lock": (receipt.get("lock") or item["operation"]["lock"])["entries"], "bundle": (receipt.get("bundle") or {}).get("digest"),
                               # Where the task's steps put the archives they keep, when it is not the side's folder itself (VF-110).
@@ -3525,6 +3528,9 @@ def record(request: dict, request_path: str, lock: dict | None, view: dict, judg
                               **({"replaced": receipt["replaced"]} if receipt.get("replaced") else {}), **({"warnings": receipt["warnings"]} if receipt.get("warnings") else {})})
                 may.append(f"{item['case']} {item['task']}: ready at `{item['level']}` by receipt `{item['key'][:12]}`: the task ran through with no network on the base "
                            "and the bundle the receipt names" + (f", and {tests} test(s) executed" if tests is not None else "") + ".")
+                if apart := test_evidence.get("setAside"):
+                    may_not.append(f"{item['case']} {item['task']}: {len(apart)} test(s) can't run without a network and were set aside at the fix and at the "
+                                   "parent, so nothing is known of them: " + "; ".join(f"`{row['test']}` {row['why']}" for row in apart) + ".")
                 if ref:
                     ready[-1]["reuseReceipt"] = ref
                     may.append(f"{item['case']} {item['task']} reuses {ref['job']} from {ref['folder']} by digest {ref['sha256']}.")
@@ -3819,7 +3825,8 @@ def render(document: dict) -> str:
         starts = r.get("starts") or {}
         ready.append(f"{r['case']}: {r['task']} at `{r['level']}`, by receipt `{r['receipt']}`"
                      + (f" ({starts.get('fetchRun', 0)} fetch run and {starts.get('offline', 0)} offline run(s)" +
-                        (f", {r['testsExecuted']} test(s) executed" if "testsExecuted" in r else "") + ")")
+                        (f", {r['testsExecuted']} test(s) executed" if "testsExecuted" in r else "") +
+                        (f", {len(r['testsSetAside'])} set aside for want of a network" if r.get("testsSetAside") else "") + ")")
                      + f". Lock entries: {', '.join(f'`{e}`' for e in r['lock'])}."
                      + (f" Job `{r['job']['id']}`: {r['job']['status'] or r['job']['state']}." if r.get("job") else ""))
     transplant_rows = []

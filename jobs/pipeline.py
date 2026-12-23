@@ -2763,7 +2763,8 @@ class Runner:
                     # A closed door beside the step, in its own namespace, and in its home what points the tools at it.
                     for at in doors:
                         readiness.furnish(entry["alone"] / "box" / str(i) / "home", at["operation"])
-                    box = box + readiness.door_enter(doors[0]["port"], *(x for at in doors for x in ("--closed", at["config"])))
+                    box, names, probed = readiness.own_names(box, entry["alone"] / "box" / f"{i}-names", [at["operation"] for at in doors])
+                    box = box + readiness.door_enter(doors[0]["port"], *names, *(x for at in doors for x in ("--closed", at["config"])))
 
                     def behind(cmd, box=box, step_env=step_env):
                         try:
@@ -2773,7 +2774,7 @@ class Runner:
                     # Shown, as the offline condition is: a probe in the step's own sandbox asks the door what it is.
                     if offline is None:
                         raise RuntimeError("a consumer using a prepared repository door requires network isolation")
-                    offline["door"] = readiness.door_seen(behind, f"http://127.0.0.1:{doors[0]['port']}/", tmp, "closed")
+                    offline["door"] = readiness.door_seen(behind, f"http://127.0.0.1:{doors[0]['port']}/", tmp, "closed", probed)
                     if not offline["door"]["enforced"]:
                         raise RuntimeError(f"step {i} ({name}) is to run behind a closed door, and the door could not be shown to be the one "
                                            f"thing that answers there ({json.dumps(offline['door']['probe'])[:300]}): it was not run")
