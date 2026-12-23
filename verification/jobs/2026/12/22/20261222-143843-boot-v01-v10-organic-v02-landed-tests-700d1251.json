@@ -1,0 +1,83 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261222-143843-boot-v01-v10-organic-v02-landed-tests-700d1251",
+  "title": "V02: landed-tests on the prepared inputs",
+  "description": "A task of the setup boot-v01-v10-organic (request verification/setups/boot-v01-v10-organic/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/4442145b60ac075525450e4b936574966e9d74ccc487a3cb1e80f04450e7902f.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "boot-v01-v10-organic"
+    ],
+    "proof-producer": [
+      "prep-boot-v01-v10-organic-7e07bfde013f"
+    ],
+    "proof-family": [
+      "boot-v01-v10-organic"
+    ],
+    "early-setup": [
+      "7e07bfde013f467686911abdbd0baa37"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+  "case": "V02",
+  "batch": {
+    "id": "boot-v01-v10-organic",
+    "row": "V02-landed-tests",
+    "work": "700d12513c6695d8b518defcc5fd99fcb5da3536bc5b9f411e9fe3d6d1c62489"
+  },
+  "submitted": {
+    "by": "the setup agent of briefs/accepted/boot-v01-v10-organic.md (Claude Opus 5.6), following the /run-setup skill's steps",
+    "run": "prep-boot-v01-v10-organic-7e07bfde013f",
+    "phase": "setup",
+    "at": "2026-12-22T14:38:43+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "4442145b60ac075525450e4b936574966e9d74ccc487a3cb1e80f04450e7902f"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "20m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V02.json fix verification/setups/boot-v01-v10-organic/out/V02/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/boot-v01-v10-organic/out/V02/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V02.json parent verification/setups/boot-v01-v10-organic/out/V02/landed-tests",
+      "phase": "test"
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V02.json transplant verification/setups/boot-v01-v10-organic/out/V02/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/boot-v01-v10-organic/out/V02/landed-tests/tests-fix.json",
+    "verification/setups/boot-v01-v10-organic/out/V02/landed-tests/artifacts-fix.json",
+    "verification/setups/boot-v01-v10-organic/out/V02/landed-tests/tests-parent.json",
+    "verification/setups/boot-v01-v10-organic/out/V02/landed-tests/artifacts-parent.json",
+    "verification/setups/boot-v01-v10-organic/out/V02/landed-tests/tests-transplant.json"
+  ],
+  "format": 9
+}

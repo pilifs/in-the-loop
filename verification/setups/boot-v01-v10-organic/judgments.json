@@ -1,0 +1,107 @@
+[
+  {
+    "by": "setup agent of boot-v01-v10-organic (Claude Opus 5.6)",
+    "what": "No routingIndex and no registered comparisons: the cases carry no comparison or plan, and are set up by the brief's case labels V01-V10",
+    "why": "The brief is a durable-brief/v1 entry of kind pull-requests (lineage legacy-import, generate disabled), not a Proof Workflow brief, and it has no .routing.json sibling. Its routing decisions are a file inside the companion ZIP, which a request cannot name by path. The brief asks for missing comparisons to be resolved in their owning workspace, which is the domain run's (brief_queue.py project-register), as in the Boot U batches.",
+    "at": "2026-12-22T14:38:58+00:00"
+  },
+  {
+    "by": "setup agent of boot-v01-v10-organic (Claude Opus 5.6)",
+    "what": "Every case uses the task template landed-tests and keeps the runtime closure of the modules its caller uses. V01, V02, V06, V07, V08 and V10 also keep the changed module's testRuntimeClasspath",
+    "why": "Those six scenarios use Boot Test's context runners, Mockito or Spring Test's mocks, which the modules' build files take for tests only. V03 needs the module and its MongoDB driver, V05 five modules' public types, and V09 the packaged jars and the migrator, all of which are on runtime scopes.",
+    "at": "2026-12-22T14:38:58+00:00"
+  },
+  {
+    "by": "setup agent of boot-v01-v10-organic (Claude Opus 5.6)",
+    "what": "V04 keeps core/spring-boot beside the configuration processor, and Lombok 1.18.48 as a closure of its own named lombok",
+    "why": "The processor's jar has no runtime dependency, and its test class path does not hold spring-boot, whose @ConfigurationProperties the brief's fixture uses. The brief wants Lombok on the compile class path in every run and alone on the processor path in the challenge, so it is kept apart from the processor. 1.18.48 is the version the pin's dependency platform manages.",
+    "case": "V04",
+    "rely": "may",
+    "at": "2026-12-22T14:38:58+00:00"
+  },
+  {
+    "by": "setup agent of boot-v01-v10-organic (Claude Opus 5.6)",
+    "what": "V05 builds five of the changed modules (spring-boot-test, autoconfigure, graphql, freemarker, web-server) and runs the existing SpringBootMockServletContextTests",
+    "why": "The landing changed 46 files. The brief's six claims read types of these five modules only and leave the plugins, loader tools, Actuator, DevTools, Compose and the 30 changed repository tests outside. None of the changed test classes covers the claims, so the existing test of the mock servlet context, which the brief names, is run on both sides.",
+    "case": "V05",
+    "rely": "may",
+    "at": "2026-12-22T14:38:58+00:00"
+  },
+  {
+    "by": "setup agent of boot-v01-v10-organic (Claude Opus 5.6)",
+    "what": "V06 names the existing TomcatWebServerFactoryCustomizerTests",
+    "why": "The landing changed one class and no test, so the template would have had none to run. The brief lists this class among its sources.",
+    "case": "V06",
+    "at": "2026-12-22T14:38:59+00:00"
+  },
+  {
+    "by": "setup agent of boot-v01-v10-organic (Claude Opus 5.6)",
+    "what": "V07 is asked for at the level builds: no test of it is run",
+    "why": "The landing changed no test. The module's only two test classes are in its dockerTest source set and start Redis containers, which the sandbox cannot do and the brief calls unnecessary. A test of another module would say nothing about this change. The claims are the caller's own observations, which need the built jars and the kept class path.",
+    "case": "V07",
+    "at": "2026-12-22T14:38:59+00:00"
+  },
+  {
+    "by": "setup agent of boot-v01-v10-organic (Claude Opus 5.6)",
+    "what": "V09 keeps the jars of the eight modules whose metadata changed, and the runtime closures of spring-boot-liquibase and spring-boot-properties-migrator only. It runs the migrator's two existing test classes",
+    "why": "The brief routes V09 as focused: it reads each packaged jar on its own and runs one application on the Liquibase module and the migrator. The other six modules' jars stay off that class path, as the brief asks. The landing changed no test, and the migrator's own tests show that this reader works at both pins.",
+    "case": "V09",
+    "rely": "may",
+    "at": "2026-12-22T14:38:59+00:00"
+  },
+  {
+    "by": "setup agent of boot-v01-v10-organic (Claude Opus 5.6)",
+    "what": "V03's retry names 17 of the 18 test methods of the landed class PropertiesMongoConnectionDetailsTests and leaves out protocolCanBeConfigured()",
+    "why": "The first attempt built both sides, but that one method failed at the fix and at the parent alike: it parses a mongodb+srv address, for which the driver makes a DNS query, and a job has no network (DnsException caused by PortUnreachableException). The landing did not touch the method. All four assertions the landing added are in methods that still run. The template's skipTests drops whole classes only, so the methods are named one by one.",
+    "case": "V03",
+    "rely": "may",
+    "at": "2026-12-22T16:05:13+00:00"
+  },
+  {
+    "by": "setup agent of boot-v01-v10-organic (Claude Opus 5.6)",
+    "what": "V09 keeps the jars of the eight modules whose metadata changed, each to be read on its own, and runs the migrator's two existing test classes. Its caller class path is the runtime scopes of spring-boot-liquibase and spring-boot-properties-migrator without :module:spring-boot-actuator-autoconfigure",
+    "why": "J7 said that the other changed modules' jars stay off the Liquibase class path. That is wrong for one of them: the Liquibase module's runtime scope holds spring-boot-actuator-autoconfigure, whose metadata this landing changed too, and the brief wants those jars kept off. classpath.py leaves it out as a declared exception (--without :module:spring-boot-actuator-autoconfigure --why TEXT). The path then has 48 entries a side, and only the Liquibase jar differs. All eight jars differ between the sides. The landing changed no test, and the migrator's own tests passed at both pins.",
+    "case": "V09",
+    "rely": "may",
+    "supersedes": 7,
+    "at": "2026-12-22T16:05:32+00:00"
+  },
+  {
+    "by": "setup agent of boot-v01-v10-organic (Claude Opus 5.6)",
+    "what": "V05's two sides are the same bytes: all 20 jars kept for its class path, the five changed modules' among them, have equal digests at the fix and at the parent",
+    "why": "The landing writes new String[] { ... } as { ... } in these five modules, which javac compiles to the same class files. It is no mix-up of the builds: each step's log names its own revision, and the source files differ between the pins. An observation on the two sides therefore runs the same code, and equal digests are the stronger evidence for the preservation claims on these modules. They say nothing about the ten other changed main classes, whose jars this setup does not keep, nor about config/checkstyle/checkstyle.xml.",
+    "case": "V05",
+    "rely": "may",
+    "at": "2026-12-22T16:05:32+00:00"
+  },
+  {
+    "by": "setup agent of boot-v01-v10-organic (Claude Opus 5.6)",
+    "what": "V07's transplant verdict, does-not-build, says nothing about the change",
+    "why": "The landing changed no test, so the transplant step had no test task to name and Gradle ran its default tasks for the whole build. Those wanted Node 16.14.2 for the Gradle plugin's documentation, which nobody prepared. The fix and parent builds, which make the jars and the class path, both passed offline.",
+    "case": "V07",
+    "rely": "may-not",
+    "at": "2026-12-22T16:05:33+00:00"
+  },
+  {
+    "by": "setup agent of boot-v01-v10-organic (Claude Opus 5.6)",
+    "what": "V01 and V02 stand on SNAPSHOT dependencies, each at the one build its receipt pins by digest",
+    "why": "Their platforms manage snapshots, which repo.spring.io still served. On V01's class path: Spring Framework 7.0.12 build 20261210.155841-5 and Micrometer 1.17.4 build 20261211.190233-14. On V02's: Spring Framework 7.1.1 build 20261210.175743-14, Micrometer 1.18.1 build 20261211.190246-14, Spring Security 7.2.1 build 20261210.102520-58 and Reactor Core 3.9.1 build 20261209.070611-1. Both sides of a case use the same files. A result holds for these builds, not for the releases that follow. The other cases' class paths hold no snapshot but Boot's own modules.",
+    "rely": "may",
+    "at": "2026-12-22T16:05:33+00:00"
+  },
+  {
+    "by": "setup agent of boot-v01-v10-organic (Claude Opus 5.6)",
+    "what": "The levels reached are enough for the domain agent to start on all ten cases: tests-run for nine and builds for V07",
+    "why": "Every claim is the caller's own observation of built jars, or of V09's packaged metadata. Both sides of each case are built, and their class paths are kept with digests. Between the two sides only the changed module's own jar differs, and in V05 none (J10). V09's class path needs the exclusion in J9. V01, V02, V03, V04, V08 and V10 also have a landed test that fails on the parent. V05, V06 and V09 ran only tests their landings did not change, which pass on both sides, and V07 ran none, so in those four no upstream test shows the change. The levels establish no claim of the brief.",
+    "rely": "may",
+    "at": "2026-12-22T16:44:01+00:00"
+  },
+  {
+    "by": "setup agent of boot-v01-v10-organic (Claude Opus 5.6)",
+    "what": "V03 is ready at its first retry, and its landing also changes the text when an authentication database is set without a replica set",
+    "why": "Four of the 17 named methods fail on the parent, the four that got a new assertion. One is authenticationDatabaseCanBeConfigured, which has a real option. By the source, the parent puts an empty string in the option list when no replica set is set, so a separator comes before authSource. The brief's V03 claims cover only the replica set. This is read from the source and from which tests fail: the parent's exact text was not recorded here.",
+    "case": "V03",
+    "rely": "may",
+    "at": "2026-12-22T16:44:02+00:00"
+  }
+]

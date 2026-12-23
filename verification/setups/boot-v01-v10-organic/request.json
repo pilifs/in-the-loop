@@ -1,0 +1,1529 @@
+{
+  "schema": "itl-setup-request/v1",
+  "batch": "boot-v01-v10-organic",
+  "created": "2026-12-22T14:38:43+00:00",
+  "title": "Setup for boot-v01-v10-organic: both pins of ten merged Spring Boot pull requests (in-process gRPC channel names, gRPC server size limits, MongoDB connection strings, Lombok static collections in configuration metadata, mock servlet resource locations, Tomcat connector settings, the reactive Redis session configuration, AMQP virtual hosts, Liquibase label metadata, MVC resource customizers), built with the runtime closure of the modules their callers use, and their landed or named tests run at the fix and at the parent",
+  "askedBy": "the setup agent of briefs/accepted/boot-v01-v10-organic.md (Claude Opus 5.6), following the /run-setup skill's steps",
+  "pinResources": {
+    "cpus": 1,
+    "memory": "2G",
+    "duration": "30m"
+  },
+  "sources": [
+    {
+      "name": "spring-boot",
+      "url": "https://github.com/spring-projects/spring-boot.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/spring-boot.git"
+    }
+  ],
+  "keys": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/keys",
+  "resolveFrom": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://repo.spring.io/milestone/",
+    "https://repo.spring.io/snapshot/"
+  ],
+  "operation": {
+    "base": {
+      "path": "/usr/share/base-files",
+      "why": "No cache of an earlier campaign, as in spring-03-boot and the Boot U batches before this one: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first, then the allowed Maven Central, Gradle plugin portal and repo.spring.io), and the Gradle distribution as a pinned input in the view."
+    },
+    "view": {
+      "env": "BOOTV_VIEW"
+    },
+    "describes": {
+      "platform": "linux-x86_64",
+      "start": "empty dependency caches, the S batch's mirror first"
+    }
+  },
+  "cases": [
+    {
+      "case": "V01",
+      "source": "spring-boot",
+      "pullRequest": "https://github.com/spring-projects/spring-boot/pull/52984",
+      "revisions": {
+        "parent": "05c8ed6977e1f6efe40897da09f94992bee503bf",
+        "fix": "f28642af3ed7ec3480af952a7eda2eb90e54b7e4"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": [
+          "module/spring-boot-grpc-client"
+        ],
+        "inspectConfigurations": [
+          "testRuntimeClasspath"
+        ]
+      },
+      "jdk": "jdk-25.0.5-8-LTS",
+      "tools": [
+        "jdk-25.0.5-8-LTS",
+        "gradle-9.9.2"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/",
+          "https://repo.spring.io/milestone/",
+          "https://repo.spring.io/snapshot/"
+        ]
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 5400,
+          "title": "V01: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V01.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V01.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            },
+            {
+              "path": "artifacts",
+              "tree": true,
+              "optional": true
+            }
+          ],
+          "resources": {
+            "cpus": 4,
+            "memory": "6G",
+            "duration": "20m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "6242816f22dd96400ceec9bd15b36529634b0382b30100ffdd56775fc6cccdb2",
+            "spec": {
+              "path": "verification/setups/boot-v01-v10-organic/cases/V01.json",
+              "sha256": "b4d9283c216cea9ab3ea32757311566a12daa38936a43e966088fd8073691a2f"
+            },
+            "build": "gradle on JDK 25",
+            "snapshots": [
+              {
+                "role": "property",
+                "version": "7.0.12-SNAPSHOT",
+                "property": "springFrameworkVersion"
+              }
+            ],
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "gradleHome": "the step's own, kept between a resolution's rounds",
+            "runtime": "the runtime closure of module/spring-boot-grpc-client is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "spring-projects/spring-boot",
+              "settings": [
+                "skip-buildsrc-tests"
+              ]
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V01.json fix verification/setups/boot-v01-v10-organic/out/V01/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/boot-v01-v10-organic/out/V01/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V01.json parent verification/setups/boot-v01-v10-organic/out/V01/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V01.json transplant verification/setups/boot-v01-v10-organic/out/V01/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/boot-v01-v10-organic/out/V01/landed-tests/tests-fix.json",
+              "verification/setups/boot-v01-v10-organic/out/V01/landed-tests/artifacts-fix.json",
+              "verification/setups/boot-v01-v10-organic/out/V01/landed-tests/tests-parent.json",
+              "verification/setups/boot-v01-v10-organic/out/V01/landed-tests/artifacts-parent.json",
+              "verification/setups/boot-v01-v10-organic/out/V01/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "V02",
+      "source": "spring-boot",
+      "pullRequest": "https://github.com/spring-projects/spring-boot/pull/52802",
+      "revisions": {
+        "parent": "9787e53cbc00107478564624ff1ff08b390f761b",
+        "fix": "effdb9c2a66597b2e648336a672157aefd3d84e1"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": [
+          "module/spring-boot-grpc-server"
+        ],
+        "inspectConfigurations": [
+          "testRuntimeClasspath"
+        ]
+      },
+      "jdk": "jdk-25.0.5-8-LTS",
+      "tools": [
+        "jdk-25.0.5-8-LTS",
+        "gradle-9.9.2"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/",
+          "https://repo.spring.io/milestone/",
+          "https://repo.spring.io/snapshot/"
+        ]
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 5400,
+          "title": "V02: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V02.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V02.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            },
+            {
+              "path": "artifacts",
+              "tree": true,
+              "optional": true
+            }
+          ],
+          "resources": {
+            "cpus": 4,
+            "memory": "6G",
+            "duration": "20m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "6242816f22dd96400ceec9bd15b36529634b0382b30100ffdd56775fc6cccdb2",
+            "spec": {
+              "path": "verification/setups/boot-v01-v10-organic/cases/V02.json",
+              "sha256": "bc1af4da782b9ddef05e13bef488cf63bdb6489f2b1f85e3780f9f0d96f04b2c"
+            },
+            "build": "gradle on JDK 25",
+            "snapshots": [
+              {
+                "role": "property",
+                "version": "7.1.1-SNAPSHOT",
+                "property": "springFrameworkVersion"
+              }
+            ],
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "gradleHome": "the step's own, kept between a resolution's rounds",
+            "runtime": "the runtime closure of module/spring-boot-grpc-server is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "spring-projects/spring-boot",
+              "settings": [
+                "skip-buildsrc-tests"
+              ]
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V02.json fix verification/setups/boot-v01-v10-organic/out/V02/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/boot-v01-v10-organic/out/V02/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V02.json parent verification/setups/boot-v01-v10-organic/out/V02/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V02.json transplant verification/setups/boot-v01-v10-organic/out/V02/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/boot-v01-v10-organic/out/V02/landed-tests/tests-fix.json",
+              "verification/setups/boot-v01-v10-organic/out/V02/landed-tests/artifacts-fix.json",
+              "verification/setups/boot-v01-v10-organic/out/V02/landed-tests/tests-parent.json",
+              "verification/setups/boot-v01-v10-organic/out/V02/landed-tests/artifacts-parent.json",
+              "verification/setups/boot-v01-v10-organic/out/V02/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "V03",
+      "source": "spring-boot",
+      "pullRequest": "https://github.com/spring-projects/spring-boot/pull/53003",
+      "revisions": {
+        "parent": "e27cc0d10a1d2ae929429e8c0b690a74c4229078",
+        "fix": "aaae5bb09c4f38c0038c9390c1f51727cbd9ee04"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": [
+          "module/spring-boot-mongodb"
+        ],
+        "tests": [
+          "module/spring-boot-mongodb:org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetailsTests.credentialsCanBeConfiguredWithUsername",
+          "module/spring-boot-mongodb:org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetailsTests.credentialsCanBeConfiguredWithUsernameAndPassword",
+          "module/spring-boot-mongodb:org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetailsTests.credentialsCanBeConfiguredWithSpecialCharactersInUsername",
+          "module/spring-boot-mongodb:org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetailsTests.credentialsCanBeConfiguredWithSpecialCharactersInPassword",
+          "module/spring-boot-mongodb:org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetailsTests.databaseCanBeConfigured",
+          "module/spring-boot-mongodb:org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetailsTests.databaseCanBeConfiguredWithReservedCharacters",
+          "module/spring-boot-mongodb:org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetailsTests.databaseHasDefaultWhenNotConfigured",
+          "module/spring-boot-mongodb:org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetailsTests.authenticationDatabaseCanBeConfigured",
+          "module/spring-boot-mongodb:org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetailsTests.authenticationDatabaseIsNotConfiguredWhenUsernameIsNotConfigured",
+          "module/spring-boot-mongodb:org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetailsTests.replicaSetCanBeConfigured",
+          "module/spring-boot-mongodb:org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetailsTests.replicaSetCanBeConfiguredWithDatabase",
+          "module/spring-boot-mongodb:org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetailsTests.replicaSetCanBeNull",
+          "module/spring-boot-mongodb:org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetailsTests.replicaSetCanBeBlank",
+          "module/spring-boot-mongodb:org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetailsTests.whenAdditionalHostsAreConfiguredThenTheyAreIncludedInHostsOfConnectionString",
+          "module/spring-boot-mongodb:org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetailsTests.shouldReturnSslBundle",
+          "module/spring-boot-mongodb:org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetailsTests.shouldReturnSystemDefaultBundleIfSslIsEnabledButBundleNotSet",
+          "module/spring-boot-mongodb:org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetailsTests.shouldReturnNullIfSslIsNotEnabled"
+        ]
+      },
+      "jdk": "jdk-25.0.5-8-LTS",
+      "tools": [
+        "jdk-25.0.5-8-LTS",
+        "gradle-9.9.2"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/",
+          "https://repo.spring.io/milestone/",
+          "https://repo.spring.io/snapshot/"
+        ]
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 5400,
+          "title": "V03: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V03.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V03.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            },
+            {
+              "path": "artifacts",
+              "tree": true,
+              "optional": true
+            }
+          ],
+          "resources": {
+            "cpus": 4,
+            "memory": "6G",
+            "duration": "20m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "6242816f22dd96400ceec9bd15b36529634b0382b30100ffdd56775fc6cccdb2",
+            "spec": {
+              "path": "verification/setups/boot-v01-v10-organic/cases/V03.json",
+              "sha256": "8ba210c6a1e0b9b424dcfe390fdfe32dfad86fd09a21b1d39023753691b52c7d"
+            },
+            "build": "gradle on JDK 25",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "gradleHome": "the step's own, kept between a resolution's rounds",
+            "runtime": "the runtime closure of module/spring-boot-mongodb is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "spring-projects/spring-boot",
+              "settings": [
+                "skip-buildsrc-tests"
+              ]
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V03.json fix verification/setups/boot-v01-v10-organic/out/V03/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/boot-v01-v10-organic/out/V03/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V03.json parent verification/setups/boot-v01-v10-organic/out/V03/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V03.json transplant verification/setups/boot-v01-v10-organic/out/V03/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/boot-v01-v10-organic/out/V03/landed-tests/tests-fix.json",
+              "verification/setups/boot-v01-v10-organic/out/V03/landed-tests/artifacts-fix.json",
+              "verification/setups/boot-v01-v10-organic/out/V03/landed-tests/tests-parent.json",
+              "verification/setups/boot-v01-v10-organic/out/V03/landed-tests/artifacts-parent.json",
+              "verification/setups/boot-v01-v10-organic/out/V03/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "V04",
+      "source": "spring-boot",
+      "pullRequest": "https://github.com/spring-projects/spring-boot/pull/53001",
+      "revisions": {
+        "parent": "9c0ca3fc0a7264c729d6f305243b5b16dfd8eed2",
+        "fix": "d93dbb17cbffa7d5e76f27efcb7cd79a009250cd"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": [
+          "configuration-metadata/spring-boot-configuration-processor",
+          "core/spring-boot"
+        ],
+        "inspectConfigurations": [
+          {
+            "name": "lombok",
+            "dependencies": [
+              "org.projectlombok:lombok:1.18.48"
+            ]
+          }
+        ]
+      },
+      "jdk": "jdk-25.0.5-8-LTS",
+      "tools": [
+        "jdk-25.0.5-8-LTS",
+        "gradle-9.9.2"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/",
+          "https://repo.spring.io/milestone/",
+          "https://repo.spring.io/snapshot/"
+        ]
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 5400,
+          "title": "V04: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V04.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V04.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            },
+            {
+              "path": "artifacts",
+              "tree": true,
+              "optional": true
+            }
+          ],
+          "resources": {
+            "cpus": 4,
+            "memory": "6G",
+            "duration": "20m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "6242816f22dd96400ceec9bd15b36529634b0382b30100ffdd56775fc6cccdb2",
+            "spec": {
+              "path": "verification/setups/boot-v01-v10-organic/cases/V04.json",
+              "sha256": "99d70739a69519db5f791aeaeb54f5ccee22ed1d0c4448beaba9859579ca3c3d"
+            },
+            "build": "gradle on JDK 25",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "gradleHome": "the step's own, kept between a resolution's rounds",
+            "runtime": "the runtime closure of configuration-metadata/spring-boot-configuration-processor, core/spring-boot is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "spring-projects/spring-boot",
+              "settings": [
+                "skip-buildsrc-tests"
+              ]
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V04.json fix verification/setups/boot-v01-v10-organic/out/V04/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/boot-v01-v10-organic/out/V04/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V04.json parent verification/setups/boot-v01-v10-organic/out/V04/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V04.json transplant verification/setups/boot-v01-v10-organic/out/V04/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/boot-v01-v10-organic/out/V04/landed-tests/tests-fix.json",
+              "verification/setups/boot-v01-v10-organic/out/V04/landed-tests/artifacts-fix.json",
+              "verification/setups/boot-v01-v10-organic/out/V04/landed-tests/tests-parent.json",
+              "verification/setups/boot-v01-v10-organic/out/V04/landed-tests/artifacts-parent.json",
+              "verification/setups/boot-v01-v10-organic/out/V04/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "V05",
+      "source": "spring-boot",
+      "pullRequest": "https://github.com/spring-projects/spring-boot/pull/52994",
+      "revisions": {
+        "parent": "494e3a1ae58f14d1956cf131752bf0d1a102c9fa",
+        "fix": "7d8baaa1572e056a88254d2ae16bc6e1d1f87b4c"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": [
+          "core/spring-boot-test",
+          "core/spring-boot-autoconfigure",
+          "module/spring-boot-graphql",
+          "module/spring-boot-freemarker",
+          "module/spring-boot-web-server"
+        ],
+        "jarModules": [
+          "core/spring-boot-test",
+          "core/spring-boot-autoconfigure",
+          "module/spring-boot-graphql",
+          "module/spring-boot-freemarker",
+          "module/spring-boot-web-server"
+        ],
+        "tests": [
+          "core/spring-boot-test:org.springframework.boot.test.mock.web.SpringBootMockServletContextTests"
+        ]
+      },
+      "jdk": "jdk-25.0.5-8-LTS",
+      "tools": [
+        "jdk-25.0.5-8-LTS",
+        "gradle-9.9.2"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/",
+          "https://repo.spring.io/milestone/",
+          "https://repo.spring.io/snapshot/"
+        ]
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 5400,
+          "title": "V05: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V05.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V05.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            },
+            {
+              "path": "artifacts",
+              "tree": true,
+              "optional": true
+            }
+          ],
+          "resources": {
+            "cpus": 4,
+            "memory": "6G",
+            "duration": "20m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "6242816f22dd96400ceec9bd15b36529634b0382b30100ffdd56775fc6cccdb2",
+            "spec": {
+              "path": "verification/setups/boot-v01-v10-organic/cases/V05.json",
+              "sha256": "0f91c384dc02862fc546440320e70cdb5270045ac903dfd4eed5e0abaf58aea9"
+            },
+            "build": "gradle on JDK 25",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "gradleHome": "the step's own, kept between a resolution's rounds",
+            "runtime": "the runtime closure of core/spring-boot-test, core/spring-boot-autoconfigure, module/spring-boot-graphql, module/spring-boot-freemarker, module/spring-boot-web-server is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "spring-projects/spring-boot",
+              "settings": [
+                "skip-buildsrc-tests"
+              ]
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V05.json fix verification/setups/boot-v01-v10-organic/out/V05/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/boot-v01-v10-organic/out/V05/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V05.json parent verification/setups/boot-v01-v10-organic/out/V05/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V05.json transplant verification/setups/boot-v01-v10-organic/out/V05/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/boot-v01-v10-organic/out/V05/landed-tests/tests-fix.json",
+              "verification/setups/boot-v01-v10-organic/out/V05/landed-tests/artifacts-fix.json",
+              "verification/setups/boot-v01-v10-organic/out/V05/landed-tests/tests-parent.json",
+              "verification/setups/boot-v01-v10-organic/out/V05/landed-tests/artifacts-parent.json",
+              "verification/setups/boot-v01-v10-organic/out/V05/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "V06",
+      "source": "spring-boot",
+      "pullRequest": "https://github.com/spring-projects/spring-boot/pull/52925",
+      "revisions": {
+        "parent": "685e40924f3df4340d4e2e868baa8b39e245e090",
+        "fix": "891261b19b118605bb91bd5d279c21392ed0beb8"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": [
+          "module/spring-boot-tomcat"
+        ],
+        "inspectConfigurations": [
+          "testRuntimeClasspath"
+        ],
+        "tests": [
+          "module/spring-boot-tomcat:org.springframework.boot.tomcat.autoconfigure.TomcatWebServerFactoryCustomizerTests"
+        ]
+      },
+      "jdk": "jdk-25.0.5-8-LTS",
+      "tools": [
+        "jdk-25.0.5-8-LTS",
+        "gradle-9.9.2"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/",
+          "https://repo.spring.io/milestone/",
+          "https://repo.spring.io/snapshot/"
+        ]
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 5400,
+          "title": "V06: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V06.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V06.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            },
+            {
+              "path": "artifacts",
+              "tree": true,
+              "optional": true
+            }
+          ],
+          "resources": {
+            "cpus": 4,
+            "memory": "6G",
+            "duration": "20m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "6242816f22dd96400ceec9bd15b36529634b0382b30100ffdd56775fc6cccdb2",
+            "spec": {
+              "path": "verification/setups/boot-v01-v10-organic/cases/V06.json",
+              "sha256": "c812879fc63ac724e4a99c559e28b9557a7e6932e4251c44305465760a7fb2d4"
+            },
+            "build": "gradle on JDK 25",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "gradleHome": "the step's own, kept between a resolution's rounds",
+            "runtime": "the runtime closure of module/spring-boot-tomcat is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "spring-projects/spring-boot",
+              "settings": [
+                "skip-buildsrc-tests"
+              ]
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V06.json fix verification/setups/boot-v01-v10-organic/out/V06/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/boot-v01-v10-organic/out/V06/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V06.json parent verification/setups/boot-v01-v10-organic/out/V06/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V06.json transplant verification/setups/boot-v01-v10-organic/out/V06/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/boot-v01-v10-organic/out/V06/landed-tests/tests-fix.json",
+              "verification/setups/boot-v01-v10-organic/out/V06/landed-tests/artifacts-fix.json",
+              "verification/setups/boot-v01-v10-organic/out/V06/landed-tests/tests-parent.json",
+              "verification/setups/boot-v01-v10-organic/out/V06/landed-tests/artifacts-parent.json",
+              "verification/setups/boot-v01-v10-organic/out/V06/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "V07",
+      "source": "spring-boot",
+      "pullRequest": "https://github.com/spring-projects/spring-boot/pull/52898",
+      "revisions": {
+        "parent": "79d3cc26509620e47d9f3db445795b4984b6f567",
+        "fix": "906029c2a9b33ef5052141a91eac5de8177ede9d"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": [
+          "module/spring-boot-session-data-redis"
+        ],
+        "inspectConfigurations": [
+          "testRuntimeClasspath"
+        ]
+      },
+      "jdk": "jdk-25.0.5-8-LTS",
+      "tools": [
+        "jdk-25.0.5-8-LTS",
+        "gradle-9.9.2"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/",
+          "https://repo.spring.io/milestone/",
+          "https://repo.spring.io/snapshot/"
+        ]
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "builds",
+          "independent": true,
+          "timeout": 5400,
+          "title": "V07: build the jars, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V07.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V07.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            },
+            {
+              "path": "artifacts",
+              "tree": true,
+              "optional": true
+            }
+          ],
+          "resources": {
+            "cpus": 4,
+            "memory": "6G",
+            "duration": "20m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "6242816f22dd96400ceec9bd15b36529634b0382b30100ffdd56775fc6cccdb2",
+            "spec": {
+              "path": "verification/setups/boot-v01-v10-organic/cases/V07.json",
+              "sha256": "d86027acdbd5a1e81d3d7d54a4d93dd6b09cac25b5bc20f2759729f69243c21f"
+            },
+            "build": "gradle on JDK 25",
+            "tests": "none: the landing changed no test class and the case names none, so the task builds and is ready at the level builds",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "gradleHome": "the step's own, kept between a resolution's rounds",
+            "runtime": "the runtime closure of module/spring-boot-session-data-redis is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "spring-projects/spring-boot",
+              "settings": [
+                "skip-buildsrc-tests"
+              ]
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V07.json fix verification/setups/boot-v01-v10-organic/out/V07/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V07.json parent verification/setups/boot-v01-v10-organic/out/V07/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V07.json transplant verification/setups/boot-v01-v10-organic/out/V07/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/boot-v01-v10-organic/out/V07/landed-tests/tests-fix.json",
+              "verification/setups/boot-v01-v10-organic/out/V07/landed-tests/artifacts-fix.json",
+              "verification/setups/boot-v01-v10-organic/out/V07/landed-tests/tests-parent.json",
+              "verification/setups/boot-v01-v10-organic/out/V07/landed-tests/artifacts-parent.json",
+              "verification/setups/boot-v01-v10-organic/out/V07/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "V08",
+      "source": "spring-boot",
+      "pullRequest": "https://github.com/spring-projects/spring-boot/pull/52819",
+      "revisions": {
+        "parent": "702af5e07240a15435e07c5ffee42d1103986187",
+        "fix": "61c339f1b03494b64048c5dc378e8c5bd90b3e5f"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": [
+          "module/spring-boot-amqp-rabbitmq"
+        ],
+        "inspectConfigurations": [
+          "testRuntimeClasspath"
+        ]
+      },
+      "jdk": "jdk-25.0.5-8-LTS",
+      "tools": [
+        "jdk-25.0.5-8-LTS",
+        "gradle-9.9.2"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/",
+          "https://repo.spring.io/milestone/",
+          "https://repo.spring.io/snapshot/"
+        ]
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 5400,
+          "title": "V08: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V08.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V08.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            },
+            {
+              "path": "artifacts",
+              "tree": true,
+              "optional": true
+            }
+          ],
+          "resources": {
+            "cpus": 4,
+            "memory": "6G",
+            "duration": "20m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "6242816f22dd96400ceec9bd15b36529634b0382b30100ffdd56775fc6cccdb2",
+            "spec": {
+              "path": "verification/setups/boot-v01-v10-organic/cases/V08.json",
+              "sha256": "50f2a729cb87bd2f065e7127e25b3fd9b6b96589c13b6cdabe8f21fa4b50671d"
+            },
+            "build": "gradle on JDK 25",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "gradleHome": "the step's own, kept between a resolution's rounds",
+            "runtime": "the runtime closure of module/spring-boot-amqp-rabbitmq is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "spring-projects/spring-boot",
+              "settings": [
+                "skip-buildsrc-tests"
+              ]
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V08.json fix verification/setups/boot-v01-v10-organic/out/V08/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/boot-v01-v10-organic/out/V08/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V08.json parent verification/setups/boot-v01-v10-organic/out/V08/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V08.json transplant verification/setups/boot-v01-v10-organic/out/V08/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/boot-v01-v10-organic/out/V08/landed-tests/tests-fix.json",
+              "verification/setups/boot-v01-v10-organic/out/V08/landed-tests/artifacts-fix.json",
+              "verification/setups/boot-v01-v10-organic/out/V08/landed-tests/tests-parent.json",
+              "verification/setups/boot-v01-v10-organic/out/V08/landed-tests/artifacts-parent.json",
+              "verification/setups/boot-v01-v10-organic/out/V08/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "V09",
+      "source": "spring-boot",
+      "pullRequest": "https://github.com/spring-projects/spring-boot/pull/52810",
+      "revisions": {
+        "parent": "fbf092964d437bb92ffa7b75c3c6c0f405c8b666",
+        "fix": "94454de261456c8f81d8f2b14904c3627250f813"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": [
+          "module/spring-boot-liquibase",
+          "core/spring-boot-properties-migrator"
+        ],
+        "tests": [
+          "core/spring-boot-properties-migrator:org.springframework.boot.context.properties.migrator.PropertiesMigrationListenerTests",
+          "core/spring-boot-properties-migrator:org.springframework.boot.context.properties.migrator.PropertiesMigrationReporterTests"
+        ]
+      },
+      "jdk": "jdk-25.0.5-8-LTS",
+      "tools": [
+        "jdk-25.0.5-8-LTS",
+        "gradle-9.9.2"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/",
+          "https://repo.spring.io/milestone/",
+          "https://repo.spring.io/snapshot/"
+        ]
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 5400,
+          "title": "V09: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V09.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V09.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            },
+            {
+              "path": "artifacts",
+              "tree": true,
+              "optional": true
+            }
+          ],
+          "resources": {
+            "cpus": 4,
+            "memory": "6G",
+            "duration": "20m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "6242816f22dd96400ceec9bd15b36529634b0382b30100ffdd56775fc6cccdb2",
+            "spec": {
+              "path": "verification/setups/boot-v01-v10-organic/cases/V09.json",
+              "sha256": "6b509b3308c9dca85ef3e6e0e876b9df7e317c7a9fceecf1cd7a8c1d0dbaafd8"
+            },
+            "build": "gradle on JDK 25",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "gradleHome": "the step's own, kept between a resolution's rounds",
+            "runtime": "the runtime closure of module/spring-boot-liquibase, core/spring-boot-properties-migrator is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "spring-projects/spring-boot",
+              "settings": [
+                "skip-buildsrc-tests"
+              ]
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V09.json fix verification/setups/boot-v01-v10-organic/out/V09/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/boot-v01-v10-organic/out/V09/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V09.json parent verification/setups/boot-v01-v10-organic/out/V09/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V09.json transplant verification/setups/boot-v01-v10-organic/out/V09/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/boot-v01-v10-organic/out/V09/landed-tests/tests-fix.json",
+              "verification/setups/boot-v01-v10-organic/out/V09/landed-tests/artifacts-fix.json",
+              "verification/setups/boot-v01-v10-organic/out/V09/landed-tests/tests-parent.json",
+              "verification/setups/boot-v01-v10-organic/out/V09/landed-tests/artifacts-parent.json",
+              "verification/setups/boot-v01-v10-organic/out/V09/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "V10",
+      "source": "spring-boot",
+      "pullRequest": "https://github.com/spring-projects/spring-boot/pull/52871",
+      "revisions": {
+        "parent": "8fd61afa69e2559a86390f01aff2c17c45f21f52",
+        "fix": "a0d427d4b53e22dacc61b99efcdedc5243b19366"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": [
+          "module/spring-boot-webmvc"
+        ],
+        "inspectConfigurations": [
+          "testRuntimeClasspath"
+        ]
+      },
+      "jdk": "jdk-25.0.5-8-LTS",
+      "tools": [
+        "jdk-25.0.5-8-LTS",
+        "gradle-9.9.2"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/",
+          "https://repo.spring.io/milestone/",
+          "https://repo.spring.io/snapshot/"
+        ]
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 5400,
+          "title": "V10: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V10.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V10.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            },
+            {
+              "path": "artifacts",
+              "tree": true,
+              "optional": true
+            }
+          ],
+          "resources": {
+            "cpus": 4,
+            "memory": "6G",
+            "duration": "20m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "6242816f22dd96400ceec9bd15b36529634b0382b30100ffdd56775fc6cccdb2",
+            "spec": {
+              "path": "verification/setups/boot-v01-v10-organic/cases/V10.json",
+              "sha256": "fa163651a6414d07151b1bf2553f075c7c40b1dbbc652ce1899f9eabc9a91067"
+            },
+            "build": "gradle on JDK 25",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "gradleHome": "the step's own, kept between a resolution's rounds",
+            "runtime": "the runtime closure of module/spring-boot-webmvc is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "spring-projects/spring-boot",
+              "settings": [
+                "skip-buildsrc-tests"
+              ]
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V10.json fix verification/setups/boot-v01-v10-organic/out/V10/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/boot-v01-v10-organic/out/V10/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V10.json parent verification/setups/boot-v01-v10-organic/out/V10/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V10.json transplant verification/setups/boot-v01-v10-organic/out/V10/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/boot-v01-v10-organic/out/V10/landed-tests/tests-fix.json",
+              "verification/setups/boot-v01-v10-organic/out/V10/landed-tests/artifacts-fix.json",
+              "verification/setups/boot-v01-v10-organic/out/V10/landed-tests/tests-parent.json",
+              "verification/setups/boot-v01-v10-organic/out/V10/landed-tests/artifacts-parent.json",
+              "verification/setups/boot-v01-v10-organic/out/V10/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "tools": [
+    {
+      "id": "jdk-25.0.5-8-LTS",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem"
+    },
+    {
+      "id": "gradle-9.9.2",
+      "kind": "gradle-distribution",
+      "version": "9.9.2",
+      "wrapperOf": {
+        "source": "spring-boot",
+        "revision": "05c8ed6977e1f6efe40897da09f94992bee503bf"
+      },
+      "as": "downloads/gradle-9.9.2-bin.zip",
+      "checksumFile": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/dl/gradle/gradle-9.9.2-bin.zip.sha256"
+    }
+  ]
+}

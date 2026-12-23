@@ -39,8 +39,10 @@ class Attempts(Batches):
             for _ in range(3):
                 pipeline.main(["submit", "--purpose", "build", "--title", "Count", "--run", "true",
                                "--description", "One immutable specification.", "--session", "private"])
+        rows[0]["session"] = "conversation"
         group, = job_events.progress(rows)
         requests = group["requests"]
+        self.assertEqual([r.get("agentSession") for r in requests], ["conversation", None, None])
         self.assertEqual([r["action"] for r in requests], ["write", "reuse", "reuse"])
         self.assertEqual([r["run"] for r in requests], ["first", "second", None])
         self.assertEqual([r["storedRun"] for r in requests[1:]], ["first", "first"])

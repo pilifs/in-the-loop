@@ -708,12 +708,16 @@ Account for all ten positions and 45 rows. For each, state what was expected to 
 
 Not yet executed.
 
+| Phase | Attempt | Kind | Status | Model / Effort | Session | Usage | Revision |
+|---|---|---|---|---|---|---|---|
+| setup | 3 | continuation | established | claude / claude-opus-5-6 (high) | `f01ec6b4-723` | $10.62 | `e0dba543cd72` |
+
 ### Runtime Bindings
 
 | Phase | State | Rule | Binding Point | Session / Target | Receipt |
 |---|---|---|---|---|---|
 | generate | inactive | disabled | admission | `—` | — |
-| setup | deferred | new | phase-start | `new` | — |
+| setup | completed | new | phase-start | `f01ec6b4-7234-48c4-ab43-fce58e47e5a4` | — |
 | domain | deferred | previous | phase-start | `previous` | — |
 | review | inactive | disabled | admission | `—` | — |
 
@@ -721,8 +725,8 @@ Not yet executed.
 
 | Timestamp (UTC) | Rev | Kind | Actor | Affected | Reason |
 |---|---|---|---|---|---|
-| 2026-12-15T06:14:04Z | — → 1 | created | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | definition, body | Record the previous settings before the reviewed update |
 | 2026-12-15T06:14:04Z | 1 → 2 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | settings.artifacts.enabled, settings.execution.earlySetup, settings.origins.earlySetup | The user enabled early setup for the remaining briefs that support it |
+| 2026-12-15T06:14:04Z | — → 1 | created | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | definition, body | Record the previous settings before the reviewed update |
 | 2026-12-15T09:33:08Z | 2 → 3 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | runtimeRules.phases.domain.session.scope.client, settings.origins.client, settings.origins.effort, settings.origins.model, settings.phases.d… | The user moved boot-v01's domain work to Gemini Carbon at high after boot-u01's Codex filter stop (VF-061). |
 | 2026-12-15T18:00:02Z | 3 → 4 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | settings.execution.earlySetup | The user turned early setup off for future briefs; ordinary setup runs on each brief's turn. |
 | 2026-12-21T13:10:44Z | 4 → 5 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | prompts.review.continue, prompts.review.continueInline, prompts.review.first, prompts.review.firstInline, prompts.review.inlineContinue, pro… | The user added a pre-landing review to the remaining Boot briefs: Gemini 4 Neon at xhigh on agy, one cycle. |
@@ -732,13 +736,27 @@ Not yet executed.
 | 2026-12-22T14:14:57Z | 8 → 9 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | body | Correct V05's comparison digest: the changed file is mode 100755 in both pinned trees |
 | 2026-12-22T14:18:01Z | 9 → 10 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | runtimeRules.phases.domain.session.rule, runtimeRules.phases.domain.session.scope.client, runtimeRules.phases.domain.session.value, runtimeR… | User's choice: Opus 5.6 xhigh in a new session for the domain, Gemini Neon high for the review |
 | 2026-12-22T14:34:46Z | 10 → 11 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | settings.execution.earlySetup | User's choice: prepare the setup of boot-v01-v10-organic before its turn |
+| 2026-12-23T03:41:35Z | 11 → 11 | setup-handoff | prep-boot-v01-v10-organic-7e07bfde013f | annotations.setupRecord | Attached setup record annotation from llm-dlc/loops/boot-v01-v10-organic-setup.md |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
 
 ```json
 {
-  "annotations": [],
+  "annotations": [
+    {
+      "at": "2026-12-23T03:41:35Z",
+      "causalOrder": [
+        "2026-12-23T03:41:35Z",
+        "setup-ann-93f3538f34f1be74"
+      ],
+      "digest": "93f3538f34f1be7403196358942b0c01f15b2db4dfce8d92faf52d9cc72488e2",
+      "eventId": "setup-ann-93f3538f34f1be74",
+      "kind": "setup-annotation",
+      "record": "llm-dlc/loops/boot-v01-v10-organic-setup.md",
+      "setupRun": "prep-boot-v01-v10-organic-7e07bfde013f"
+    }
+  ],
   "appliedEvents": {
     "ev-13571b3f4105028a": {
       "at": "2026-12-15T06:14:04Z",
@@ -783,27 +801,54 @@ Not yet executed.
     "ev-fc964c87e6ecdb73": {
       "at": "2026-12-15T09:33:08Z",
       "kind": "settings-change"
+    },
+    "land-bind-375c484a0d2e7c": {
+      "at": "2026-12-23T03:41:35Z",
+      "causalOrder": [
+        "2026-12-23T03:41:35Z",
+        "1-land",
+        "375c484a0d2e7c"
+      ],
+      "kind": "runtime-binding"
+    },
+    "land-run-375c484a0d2e7c": {
+      "at": "2026-12-23T03:41:35Z",
+      "causalOrder": [
+        "2026-12-23T03:41:35Z",
+        "1-land",
+        "375c484a0d2e7c"
+      ],
+      "kind": "run-recorded"
+    },
+    "launch-bind-b233a300b5aca6": {
+      "at": "2026-12-22T14:35:19Z",
+      "causalOrder": [
+        "2026-12-22T14:35:19Z",
+        "0-launch",
+        "b233a300b5aca6"
+      ],
+      "kind": "runtime-binding"
+    },
+    "launch-run-b233a300b5aca6": {
+      "at": "2026-12-22T14:35:19Z",
+      "causalOrder": [
+        "2026-12-22T14:35:19Z",
+        "0-launch",
+        "b233a300b5aca6"
+      ],
+      "kind": "run-recorded"
+    },
+    "setup-ann-93f3538f34f1be74": {
+      "at": "2026-12-23T03:41:35Z",
+      "causalOrder": [
+        "2026-12-23T03:41:35Z",
+        "setup-ann-93f3538f34f1be74"
+      ],
+      "kind": "annotation"
     }
   },
   "briefId": "boot-v01-v10-organic",
   "changelog": [
-    {
-      "actor": "Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f",
-      "affected": [
-        "definition",
-        "body"
-      ],
-      "at": "2026-12-15T06:14:04Z",
-      "changes": [],
-      "eventId": "ev-71b04206b0da1518",
-      "eventRef": null,
-      "kind": "created",
-      "newDefinitionSha256": "8e1f487ad9b15918265935258c46d5b8213a91131408df6c1bb08e76d74009ec",
-      "newRevision": 1,
-      "priorDefinitionSha256": null,
-      "priorRevision": null,
-      "reason": "Record the previous settings before the reviewed update"
-    },
     {
       "actor": "Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "affected": [
@@ -837,6 +882,23 @@ Not yet executed.
       "priorDefinitionSha256": "8e1f487ad9b15918265935258c46d5b8213a91131408df6c1bb08e76d74009ec",
       "priorRevision": 1,
       "reason": "The user enabled early setup for the remaining briefs that support it"
+    },
+    {
+      "actor": "Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "affected": [
+        "definition",
+        "body"
+      ],
+      "at": "2026-12-15T06:14:04Z",
+      "changes": [],
+      "eventId": "ev-71b04206b0da1518",
+      "eventRef": null,
+      "kind": "created",
+      "newDefinitionSha256": "8e1f487ad9b15918265935258c46d5b8213a91131408df6c1bb08e76d74009ec",
+      "newRevision": 1,
+      "priorDefinitionSha256": null,
+      "priorRevision": null,
+      "reason": "Record the previous settings before the reviewed update"
     },
     {
       "actor": "Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f",
@@ -1397,6 +1459,26 @@ Not yet executed.
       "priorDefinitionSha256": "224f4042af65e6c6a685f6d358807345b5e01223b4f2c80dfe4a8b22f3acbfd4",
       "priorRevision": 10,
       "reason": "User's choice: prepare the setup of boot-v01-v10-organic before its turn"
+    },
+    {
+      "actor": "prep-boot-v01-v10-organic-7e07bfde013f",
+      "affected": [
+        "annotations.setupRecord"
+      ],
+      "at": "2026-12-23T03:41:35Z",
+      "causalOrder": [
+        "2026-12-23T03:41:35Z",
+        "setup-ann-93f3538f34f1be74"
+      ],
+      "changes": [],
+      "eventId": "setup-ann-93f3538f34f1be74",
+      "eventRef": "93f3538f34f1be7403196358942b0c01f15b2db4dfce8d92faf52d9cc72488e2",
+      "kind": "setup-handoff",
+      "newDefinitionSha256": "5b12da4423b934db435edfcc1809e8fcb51957a16a6018a137981e56c8802c21",
+      "newRevision": 11,
+      "priorDefinitionSha256": "5b12da4423b934db435edfcc1809e8fcb51957a16a6018a137981e56c8802c21",
+      "priorRevision": 11,
+      "reason": "Attached setup record annotation from llm-dlc/loops/boot-v01-v10-organic-setup.md"
     }
   ],
   "definitionSha256": "5b12da4423b934db435edfcc1809e8fcb51957a16a6018a137981e56c8802c21",
@@ -1413,7 +1495,38 @@ Not yet executed.
     "status": "open",
     "summary": "Not yet executed."
   },
-  "runs": [],
+  "runs": [
+    {
+      "at": "2026-12-23T03:41:35Z",
+      "attempt": 3,
+      "attemptKind": "continuation",
+      "baseRevision": "zpknrsvtsxvnvppnwlxplqlunpntosml",
+      "briefRevision": 11,
+      "causalOrder": [
+        "2026-12-23T03:41:35Z",
+        "1-land",
+        "375c484a0d2e7c"
+      ],
+      "client": "claude",
+      "definitionSha256": "5b12da4423b934db435edfcc1809e8fcb51957a16a6018a137981e56c8802c21",
+      "effort": "high",
+      "endedAt": "2026-12-22T17:19:43Z",
+      "eventId": "land-run-375c484a0d2e7c",
+      "landedRevision": "e0dba543cd727b645bfba3050fc40fa758c8ff09",
+      "model": "claude-opus-5-6",
+      "phase": "setup",
+      "runId": "prep-boot-v01-v10-organic-7e07bfde013f",
+      "session": "f01ec6b4-7234-48c4-ab43-fce58e47e5a4",
+      "startedAt": "2026-12-22T14:35:19Z",
+      "status": "established",
+      "usage": {
+        "source": "single-prep-boot-v01-v10-organic-7e07bfde013f/turns.jsonl",
+        "unknownTurns": 0,
+        "usd": 10.6249
+      },
+      "workspace": "early-setup-7e07bfde013f467686911abdbd0baa37"
+    }
+  ],
   "runtimeBindings": [
     {
       "bindingPoint": "admission",
@@ -1422,14 +1535,44 @@ Not yet executed.
       "state": "inactive"
     },
     {
+      "at": "2026-12-23T03:41:35Z",
+      "attempt": 3,
+      "baseRevision": "zpknrsvtsxvnvppnwlxplqlunpntosml",
       "bindingPoint": "phase-start",
+      "causalOrder": [
+        "2026-12-23T03:41:35Z",
+        "1-land",
+        "375c484a0d2e7c"
+      ],
       "client": "claude",
+      "definitionSha256": "5b12da4423b934db435edfcc1809e8fcb51957a16a6018a137981e56c8802c21",
       "effort": "high",
-      "model": "claude-opus-5-5",
+      "eventId": "land-bind-375c484a0d2e7c",
+      "hostAdmission": {
+        "admitted": {
+          "cycles": null,
+          "memory": "20G"
+        },
+        "decision": "admitted",
+        "requested": {
+          "cycles": "0",
+          "memory": "20G"
+        }
+      },
+      "landedRevision": "e0dba543cd727b645bfba3050fc40fa758c8ff09",
+      "model": "claude-opus-5-6",
       "phase": "setup",
       "requestedSession": "new",
+      "resolvedSession": {
+        "availableOnHost": true,
+        "client": "claude",
+        "session": "f01ec6b4-7234-48c4-ab43-fce58e47e5a4"
+      },
+      "revision": 11,
+      "run": "prep-boot-v01-v10-organic-7e07bfde013f",
       "selectionRule": "new",
-      "state": "deferred"
+      "state": "completed",
+      "workspace": "early-setup-7e07bfde013f467686911abdbd0baa37"
     },
     {
       "bindingPoint": "phase-start",

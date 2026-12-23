@@ -169,6 +169,7 @@ class LoopEnvironment(unittest.TestCase):
                     self.assertEqual(single_run._locked_loop(run, selected), 0)
                 env = launch.call_args.kwargs["env"]
                 self.assertFalse(any(k.startswith("ITL_EVENT_") for k in env))
+                self.assertEqual(env["ITL_HOOKS"], "off")
                 self.assertEqual((env.get("FEATURE_LOOP_EVENT_CLI"), env.get("FEATURE_LOOP_EVENT_BINDING")),
                                  selected or (None, None))
                 self.assertNotIn("FEATURE_LOOP_EVENT_ATTEMPTS", env)

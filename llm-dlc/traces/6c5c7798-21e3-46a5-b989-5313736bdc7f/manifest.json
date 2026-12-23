@@ -13,39 +13,40 @@
     "claude-opus-5-6"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-22T19:01:43.854Z",
-  "duration_seconds": 3202457,
+  "ended": "2026-12-23T03:42:09.127Z",
+  "duration_seconds": 3233682,
   "stats": {
-    "turns": 4722,
-    "api_calls": 22096,
-    "tool_calls": 19836,
-    "tool_errors": 202,
-    "compactions": 58,
+    "turns": 4749,
+    "api_calls": 22219,
+    "tool_calls": 19993,
+    "tool_errors": 203,
+    "compactions": 59,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 54142,
-      "output_tokens": 9749572,
-      "cache_read_input_tokens": 6865921227,
-      "cache_creation_input_tokens": 35988765
+      "input_tokens": 54458,
+      "output_tokens": 9874212,
+      "cache_read_input_tokens": 6905069280,
+      "cache_creation_input_tokens": 38103464
     }
   },
   "tools": {
-    "Bash": 19090,
-    "SendMessage": 310,
+    "Bash": 19234,
+    "SendMessage": 316,
     "Edit": 117,
+    "ToolSearch": 66,
     "Read": 63,
-    "ToolSearch": 63,
     "AskUserQuestion": 58,
     "Write": 52,
     "TaskStop": 46,
-    "ListAgents": 11,
+    "ListAgents": 12,
     "Skill": 7,
     "WebFetch": 5,
     "PushNotification": 4,
     "WebSearch": 4,
     "Monitor": 3,
-    "Agent": 1,
-    "CronList": 1,
+    "Agent": 2,
+    "CronList": 2,
+    "CronCreate": 1,
     "mcp__plugin_claude-platform_docs__search_docs": 1
   },
   "files_touched": [
@@ -948,28 +949,71 @@
     {
       "index": 58,
       "started": "2026-12-22T17:16:00.572Z",
-      "ended": "2026-12-22T19:01:43.854Z",
-      "turns": 9,
-      "api_calls": 53,
+      "ended": "2026-12-22T22:24:10.713Z",
+      "turns": 12,
+      "api_calls": 88,
       "usage": {
-        "input_tokens": 126,
-        "output_tokens": 75322,
-        "cache_read_input_tokens": 13884666,
-        "cache_creation_input_tokens": 363053
+        "input_tokens": 212,
+        "output_tokens": 114425,
+        "cache_read_input_tokens": 27701429,
+        "cache_creation_input_tokens": 1278449
       },
-      "peak_context_tokens": 377830
+      "peak_context_tokens": 464042
+    },
+    {
+      "index": 59,
+      "started": "2026-12-22T22:24:11.474Z",
+      "ended": "2026-12-23T03:42:09.127Z",
+      "turns": 24,
+      "api_calls": 88,
+      "usage": {
+        "input_tokens": 230,
+        "output_tokens": 85537,
+        "cache_read_input_tokens": 25331290,
+        "cache_creation_input_tokens": 1199303
+      },
+      "peak_context_tokens": 403600
     }
   ],
   "log": {
-    "sha256": "2a025774b9cc6964636cba4598342ea248641e4da39653a79354bc2f7e27cadc",
-    "bytes": 88308413,
-    "lines": 112937,
+    "sha256": "0edc178fb829fbf7bbd8f864618b99b3eae52fe15352ca577a0a1a68e2148b7a",
+    "bytes": 89457057,
+    "lines": 114177,
     "gzip_bytes": null,
-    "cutId": "fef8a6eef0efc39f1bbac4f8eddded636d25419629f71c8909a95715288aae49",
+    "cutId": "06f8a8be6d6acf35a0501893ee025d3f0c71cb931da7f1afb460ad606ceb3f86",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
   "subagents": [
+    {
+      "agent": "agent-a276a27cd4a863516",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 3,
+        "tool_calls": 6,
+        "tool_errors": 0,
+        "compactions": 0,
+        "peak_context_tokens": 80237,
+        "usage": {
+          "input_tokens": 6,
+          "output_tokens": 7738,
+          "cache_read_input_tokens": 49490,
+          "cache_creation_input_tokens": 80235
+        }
+      },
+      "log": {
+        "sha256": "66f110c0530881de923bbb52821c1e7745afa0a452a677398dc479ef2fc68c50",
+        "bytes": 202091,
+        "lines": 39,
+        "gzip_bytes": null,
+        "cutId": "61d5b44e931c225f48af757dc9f315544cc188bd17f70db5d7ce367e2fc424e0",
+        "generation": 1,
+        "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f/agent-a276a27cd4a863516"
+      }
+    },
     {
       "agent": "agent-a5ef3d56a176ba7c9",
       "models": [
@@ -994,7 +1038,7 @@
         "bytes": 11599,
         "lines": 15,
         "gzip_bytes": null,
-        "cutId": "af0a30c16365d0083073c56f5d01dc5a94d94dc7c5b5034ff72b8dac4e25cdf6",
+        "cutId": "36ae48b1efd65acd2a9a4970540c799fb33f8dd8c23719fadc10363cf6181e96",
         "generation": 1,
         "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f/agent-a5ef3d56a176ba7c9"
       }
@@ -57192,6 +57236,46 @@
       "summary": "Take apache-kafka-30-pr-project-affinity off the brief queue",
       "body": "apache-kafka-30-pr-project-affinity is taken off the brief queue (llm-dlc/tools/brief_queue.py remove). Its records and whatever of it landed stay as they are.",
       "log_sha256": "2a025774b9cc6964636cba4598342ea248641e4da39653a79354bc2f7e27cadc"
+    },
+    {
+      "change_id": "lyzrmrlutlvrxqppntpllmvyyropkpnw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Return boot-v01-v10-organic to the brief queue",
+      "body": "`brief_queue.py release boot-v01-v10-organic` puts it back where it was.",
+      "log_sha256": "c49ef70dce50225dc734efcc0bc877c7922b6890c571fa1c29c92e1d67770455"
+    },
+    {
+      "change_id": "qtrzklukroxvznyvykyqsrlqsylotpns",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for prep-boot-v01-v10-or...",
+      "body": "Record the watcher’s progress on the single-agent run prep-boot-v01-v10-organic-7e07bfde013f before landing its work.",
+      "log_sha256": "eeaf56a5340eb95299b471e59b6dc7650d3ce558c896492d4dde0b6ff40aabc7"
+    },
+    {
+      "change_id": "zworqnkmqwmqyluxxotylvxvzuxrolvq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Put the setup record of boot-v01-v10-organic into its brief",
+      "body": "The setup run prep-boot-v01-v10-organic-7e07bfde013f left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into briefs/accepted/boot-v01-v10-organic.md and ~/code/in-the-loop/briefs/accepted/boot-v01-v10-organic.md, for the domain agent.",
+      "log_sha256": "eeaf56a5340eb95299b471e59b6dc7650d3ce558c896492d4dde0b6ff40aabc7"
+    },
+    {
+      "change_id": "rlzmukzyrxozvllnsuyntknlorqlltkq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started and the briefs it finished.",
+      "log_sha256": "eeaf56a5340eb95299b471e59b6dc7650d3ce558c896492d4dde0b6ff40aabc7"
+    },
+    {
+      "change_id": "ttnoyymusksuxnuouzouonqwxnszutlm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set boot-v01-v10-organic aside",
+      "body": "boot-v01-v10-organic leaves its turn on the brief queue with its runs and its place: Split into five independent briefs. Its setup has landed. `brief_queue.py release boot-v01-v10-organic` returns it.",
+      "log_sha256": "0edc178fb829fbf7bbd8f864618b99b3eae52fe15352ca577a0a1a68e2148b7a"
     }
   ],
   "logs": {
@@ -80847,6 +80931,42 @@
       "lines": 112937,
       "gzip_bytes": null,
       "cutId": "fef8a6eef0efc39f1bbac4f8eddded636d25419629f71c8909a95715288aae49",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "c49ef70dce50225dc734efcc0bc877c7922b6890c571fa1c29c92e1d67770455": {
+      "url": null,
+      "bytes": 89438210,
+      "lines": 114149,
+      "gzip_bytes": null,
+      "cutId": "c3ee94f2832d4091b88d247ddade413b8de7854137b6f38dad001624f09a52ac",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "66f110c0530881de923bbb52821c1e7745afa0a452a677398dc479ef2fc68c50": {
+      "url": null,
+      "bytes": 202091,
+      "lines": 39,
+      "gzip_bytes": null,
+      "cutId": "61d5b44e931c225f48af757dc9f315544cc188bd17f70db5d7ce367e2fc424e0",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f/agent-a276a27cd4a863516",
+      "generation": 1
+    },
+    "eeaf56a5340eb95299b471e59b6dc7650d3ce558c896492d4dde0b6ff40aabc7": {
+      "url": null,
+      "bytes": 89450031,
+      "lines": 114168,
+      "gzip_bytes": null,
+      "cutId": "640e3068ff2fd7ce3e65415fd2ceb9554de31aff4666eaeca05db339f521b344",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "0edc178fb829fbf7bbd8f864618b99b3eae52fe15352ca577a0a1a68e2148b7a": {
+      "url": null,
+      "bytes": 89457057,
+      "lines": 114177,
+      "gzip_bytes": null,
+      "cutId": "06f8a8be6d6acf35a0501893ee025d3f0c71cb931da7f1afb460ad606ceb3f86",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }

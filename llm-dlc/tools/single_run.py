@@ -989,6 +989,7 @@ def _locked_loop(run: Run, observation=None, *, launch_env=None, refused=False) 
             env["FEATURE_LOOP_EVENT_ATTEMPTS"] = "1"
             if folder_name := launch_env.get("ITL_EVENT_ATTEMPT_ROSTER"):
                 env["FEATURE_LOOP_EVENT_ROSTER"] = folder_name
+    env["ITL_HOOKS"] = "off"  # the leg has a recorder of its own, or none: it is not part of the watcher's session
     env.pop("ITL_SETUP_ROUTING_INDEX",None)
     env.pop("ITL_EARLY_SETUP", None)
     phase_owner = data.get("queue") or {}

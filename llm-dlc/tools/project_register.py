@@ -127,7 +127,7 @@ def comparison_index(body):
     return index
 
 
-def prepare(root, request_path, body, run):
+def prepare(root, request_path, body, run, part=False):
     request = evidence.load(evidence.within(root, request_path))
     setup = evidence.job_setup
     folder = Path(setup.folder_of(request))
@@ -147,16 +147,20 @@ def prepare(root, request_path, body, run):
     # JVM with another default charset. That case is test evidence on the same pins. It is not registered.
     indexed = {name for name, _ in index}
     pins = [by_case[name][1:] for name in names if name in indexed]
+    # Several briefs can share one finished setup. Each then registers its own part and says so (PART).
+    # Without that word, a comparison the index does not name stops registration: it may have been forgotten.
+    others = [name for name in names if name not in indexed and by_case[name][1:] not in pins]
     cases = [case for case in cases if case["case"] in indexed]
     # The record has one row for each task asked: a case set up again by a second task has two,
     # both with the case's own pins. Each case is still registered once, in the request's order.
     if (record["request"] != str(request_path) or record["batch"] != request["batch"]
             or len(by_case) != len(names)
             or [case["case"] for case in cases] != [name for name, _ in index]
-            or any(by_case[name][1:] not in pins for name in names if name not in indexed)
+            or (others and not part)
             or set(by_case) != {row["case"] for row in record["asked"]}
             or any(identity(row) != by_case[row["case"]] for row in record["asked"])):
-        raise Problem("setup must match all cases of the admitted comparison index in order")
+        raise Problem("setup must match all cases of the admitted comparison index in order"
+                      + (f" (not in the index: {', '.join(others)})" if others and not part else ""))
     lock_path = folder / "input-lock.json"
     lock = setup.read_lock(request, str(request_path), setup.queue_view())
     if lock["state"] != "pinned":
@@ -169,7 +173,7 @@ def prepare(root, request_path, body, run):
         if routes and routes.get((pair["url"], pair["before"], pair["after"])) != decision:
             raise Problem(f"{name}: setup used a different routing index")
         prepared.append((pair, decision))
-    return prepared, {request_path: request, saved: record, lock_path: lock}
+    return prepared, {request_path: request, saved: record, lock_path: lock}, others
 
 
 def publish(root, run, data, prepared, submitted):
@@ -207,7 +211,8 @@ def publish(root, run, data, prepared, submitted):
     return batch, records
 
 
-def register(api, root, request_path):
+def register(api, root, request_path, part=False):
+    """The registered rows, and the setup's cases that PART leaves to other briefs."""
     home = api.watcher_root(root)
     submitter = api.enclosing_run(root, home)
     if not submitter:
@@ -221,7 +226,7 @@ def register(api, root, request_path):
                 request_path = request_path.relative_to(root)
             except ValueError:
                 raise Problem("select a setup request inside this domain workspace") from None
-        prepared, inputs = prepare(root, request_path, body, run)
+        prepared, inputs, others = prepare(root, request_path, body, run, part)
         # No queue lock spans a job view, Git lookup or source classification.
         with api.locked(home) as data:
             current, current_copy = owner(root, home, run, data)
@@ -232,6 +237,6 @@ def register(api, root, request_path):
                     or any(evidence.load(evidence.within(root, name)) != value for name, value in inputs.items())):
                 raise Problem("the domain launch or its setup changed during registration")
             batch, records = publish(root, current, data, prepared, api.now())
-        return [dict(api.project_status(root, pair["url"], selected=pair), submissionBatch=batch) for pair in records]
+        return [dict(api.project_status(root, pair["url"], selected=pair), submissionBatch=batch) for pair in records], others
     except (AttributeError, KeyError, OSError, TypeError, ValueError, subprocess.TimeoutExpired, evidence.job_setup.Problem) as exc:
         raise Problem(f"cannot register the prepared cases: {exc}") from None

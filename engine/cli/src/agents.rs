@@ -12,13 +12,19 @@ use std::{
     path::{Path, PathBuf}, process::{Command, Stdio},
 };
 
-const HELP: &str = "usage: itl agents [on | off]
+const HELP: &str = "usage: itl agents [on | off | session]
 
 Record the agents that work in this repository: Claude Code, Codex and agy. They start the usual way.
 
-  itl agents       Show whether it is on, and what arrives from each agent
-  itl agents on    Add itl's hook to the settings of each agent on your PATH and switch it on here
-  itl agents off   Switch it off here. After the last repository the hook goes too
+  itl agents           Show whether it is on, and what arrives from each agent
+  itl agents on        Add itl's hook to the settings of each agent on your PATH and switch it on here
+  itl agents off       Switch it off here. After the last repository the hook goes too
+  itl agents session   Print the session of the agent that runs this command, or say why there is none
+
+What an agent runs with itl run joins its session, and so does what its programs send to itl events append.
+A sandbox can keep them from the history, as that of Codex does unless ~/.codex/config.toml allows the folder:
+  [sandbox_workspace_write]
+  writable_roots = [\"~/.local/state/itl\"]
 
 To leave out one session, start it with ITL_HOOKS=off claude or ITL_HOOKS=off agy. The windows of Codex
 share one process, so there it takes ITL_HOOKS=off codex --no-daemon.
@@ -123,7 +129,13 @@ pub fn run(args: &[&str]) -> Result<()> {
             }
             if problems.is_empty() { Ok(()) } else { Err(problems.join("\n").into()) }
         }
-        _ => Err("expected itl agents [on | off]".into()),
+        ["session"] => {
+            let caller = hooks::caller(&root)?;
+            Store::may_write(&root)?;
+            println!("{}", caller.session);
+            Ok(())
+        }
+        _ => Err("expected itl agents [on | off | session]".into()),
     }
 }
 

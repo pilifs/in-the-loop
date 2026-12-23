@@ -5,19 +5,21 @@
 //! serious release that write has to get much cheaper, see "The queue for agents" in
 //! engine/local/README.md.
 mod agy;
+mod caller;
 mod claude;
 mod codex;
+pub(crate) use caller::{caller, Caller};
 
 use super::{identity, stage, unpack, visit, Event};
 use crate::{observed, report::History, Result};
 use itl_adapters::{git, Commit};
-use itl_engine::sha256;
+use itl_engine::{journal, sha256};
 use itl_local::{agents::{checkout, Queue, Switch}, fresh, Store, APPLICATION};
-use itl_standard::{Agent, Fact, Id, Record, Source};
+use itl_standard::{Agent, Archive, Fact, Id, Invocation, Record, Source, View};
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
 use serde_json::{value::RawValue, Map, Value};
 use std::{
-    collections::{HashMap, HashSet}, env, fs, hash::Hash, io::{self, Read}, path::{Path, PathBuf},
+    collections::{HashMap, HashSet}, env, ffi::OsStr, fs, hash::Hash, io::{self, Read}, path::{Path, PathBuf},
     time::{SystemTime, UNIX_EPOCH},
 };
 
@@ -34,6 +36,8 @@ pub(crate) struct Client {
     kind: itl_standard::Client,
     start: Start,
     read: fn(&Call) -> Option<Report>,
+    /// What a command that it starts finds in its variables: the conversation, and the tool call if they name it.
+    inside: fn() -> Option<(String, Option<String>)>,
 }
 
 /// Who knows the folder that a conversation belongs to.
@@ -54,6 +58,34 @@ impl Client {
     }
 
     fn reports(&self, kind: &str) -> bool { self.hooks.iter().any(|(_, one)| *one == kind) }
+
+    /// The participant in one of its conversations.
+    fn agent(&self, session: Id) -> Agent { Agent { id: handle(&["agent", &session.to_string()]), client: self.kind } }
+}
+
+/// The client whose conversation a session is. Without one it holds only what itl run recorded.
+pub(crate) fn conversation(session: Id, agent: Agent) -> Option<&'static Client> {
+    CLIENTS.iter().find(|client| client.kind == agent.client && client.agent(session) == agent)
+}
+
+/// A command can still be running, or its outcome can be lost. Identify the
+/// client's own launches at the requested boundary without opening any payload.
+pub(crate) fn kinds<'a>(view: &'a View, history: &'a journal::History<Archive>, through: u64)
+    -> impl Fn(&Invocation) -> Option<itl_standard::Client> + 'a
+{
+    let agents = std::cell::LazyCell::new(move ||
+        launches(history, through).map(|(_, id)| id).collect::<HashSet<_>>());
+    move |row| {
+        let agent = view.session(row.session)?;
+        if agent.client == itl_standard::Client::Other { return None; }
+        if conversation(row.session, agent).is_some() && !agents.contains(&row.id) { return None; }
+        Some(agent.client)
+    }
+}
+
+/// Whether a program is an agent, which has a session of its own.
+pub(crate) fn is_agent(program: &OsStr) -> bool {
+    Path::new(program).file_name().is_some_and(|name| CLIENTS.iter().any(|client| name == client.name))
 }
 
 /// The first readers of a queue took every session in it for one of Claude Code. They leave this format alone.
@@ -74,6 +106,9 @@ fn handle(parts: &[&str]) -> Id {
 
 /// The session that stands for one conversation, however often it is resumed.
 pub(crate) fn session(client: &str, conversation: &str) -> Id { handle(&["session", client, conversation]) }
+
+/// A private handle for something that the client named within this conversation.
+fn within(session: Id, what: &str, id: &str) -> String { handle(&[what, &session.to_string(), id]).to_string() }
 
 /// The fields of one call. Each is read on its own, so that a field of an unexpected type costs only itself.
 struct Call<'a>(HashMap<String, &'a RawValue>);
@@ -113,8 +148,7 @@ impl Report {
 
     fn set(&mut self, field: &str, value: &str) { self.data.insert(field.into(), value.into()); }
 
-    /// A private handle for something that the client named within this conversation.
-    fn within(&self, what: &str, id: &str) -> String { handle(&[what, &self.session.to_string(), id]).to_string() }
+    fn within(&self, what: &str, id: &str) -> String { within(self.session, what, id) }
 
     /// One end of a tool call. Both ends carry its ID, and two deliveries of one end count once.
     fn tool(mut self, id: Option<String>, category: &str, status: &str) -> Self {
@@ -176,11 +210,14 @@ fn accept(client: &Client, input: impl Read) -> Option<(PathBuf, Report)> {
     Some((root, (client.read)(&call)?))
 }
 
+/// The user can leave one session out. A run with a recorder of its own is recorded once, not twice.
+fn left_out() -> bool {
+    env::var_os("ITL_HOOKS").is_some_and(|value| value == "off")
+        || ["ITL_EVENT_NATIVE", "ITL_EVENT_INPUT"].iter().any(|name| env::var_os(name).is_some())
+}
+
 fn observe(name: &str, input: impl Read) -> Result<()> {
-    // The user can leave one session out. A run with a recorder of its own is recorded once, not twice.
-    let quiet = env::var_os("ITL_HOOKS").is_some_and(|value| value == "off")
-        || ["ITL_EVENT_NATIVE", "ITL_EVENT_INPUT"].iter().any(|name| env::var_os(name).is_some());
-    let Some(client) = CLIENTS.iter().find(|client| client.name == name && !quiet) else { return Ok(()) };
+    let Some(client) = CLIENTS.iter().find(|client| client.name == name && !left_out()) else { return Ok(()) };
     let Some((root, report)) = accept(client, input) else { return Ok(()) };
     let at_ms = SystemTime::now().duration_since(UNIX_EPOCH)?.as_millis().try_into()?;
     let starts = report.kind == "SessionStarted";
@@ -243,21 +280,21 @@ pub(crate) fn unwritten(root: &Path) -> Result<Option<String>> {
     })
 }
 
-/// The latest launch of each conversation. itl run can add commands to the same session, but only the
-/// launch that a hook opened came into the history together with events of its session.
-fn launches(history: History) -> HashMap<Id, Id> {
-    let mut latest = HashMap::new();
-    for (group, _) in history.iter().flat_map(|history| history.groups()) {
-        let mut starts = HashMap::new();
+/// Only hook launches arrive in the same group as events of their session.
+/// A single queue flush can contain several launches of the same session.
+fn launches(history: &journal::History<Archive>, through: u64) -> impl Iterator<Item = (Id, Id)> + '_ {
+    history.groups().take_while(move |(_, group)| group.head().next <= through).flat_map(|(group, _)| {
+        let mut sessions = HashSet::new();
+        let mut starts = Vec::new();
         for row in group {
             match row.input.fact {
-                Fact::Started { session, .. } => { starts.insert(session, row.input.id); }
-                Fact::Extension { topic: APPLICATION, cause, .. } => latest.extend(starts.remove(&cause).map(|id| (cause, id))),
+                Fact::Started { session, .. } => starts.push((session, row.input.id)),
+                Fact::Extension { topic: APPLICATION, cause, .. } if !starts.is_empty() => { sessions.insert(cause); }
                 _ => {}
             }
         }
-    }
-    latest
+        starts.into_iter().filter(move |(session, _)| sessions.contains(session))
+    })
 }
 
 /// A tool result can arrive after its conversation was resumed. It belongs to the launch that started
@@ -287,7 +324,7 @@ fn records(store: &Store, history: History, queued: Vec<Queued>) -> Result<Vec<R
     let view = store.view();
     let mut rows = Vec::new();
     let mut seen = HashSet::new();
-    let mut launches = launches(history);
+    let mut launches: HashMap<_, _> = history.iter().flat_map(|h| launches(h, h.head().next)).collect();
     let mut owners = owners(store, &queued);
     let mut sessions: Vec<(Id, Vec<Event>)> = Vec::new();
     for Queued { session, at_ms, head, mut event, .. } in queued {
@@ -302,8 +339,7 @@ fn records(store: &Store, history: History, queued: Vec<Queued>) -> Result<Vec<R
             Some(launch) => launch,
             None => {
                 if latest.is_none() && view.session(session).is_none() {
-                    let client = client(&event.source).ok_or("unknown client")?.kind;
-                    let agent = Agent { id: handle(&["agent", &session.to_string()]), client };
+                    let agent = client(&event.source).ok_or("unknown client")?.agent(session);
                     rows.push(Record::new(session, Source::Harness, Fact::Session { agent }));
                 }
                 let base = head.split_first().and_then(|(id, parents)|
@@ -328,7 +364,7 @@ fn records(store: &Store, history: History, queued: Vec<Queued>) -> Result<Vec<R
             None => sessions.push((session, vec![event])),
         }
     }
-    for (session, events) in sessions { stage(store, session, events, &mut rows)?; }
+    for (session, events) in sessions { stage(store, session, None, events, &mut rows)?; }
     Ok(rows)
 }
 

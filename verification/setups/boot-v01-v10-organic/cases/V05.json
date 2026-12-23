@@ -1,0 +1,60 @@
+{
+  "schema": "itl-case-task/v1",
+  "case": "V05",
+  "repository": "spring-projects/spring-boot",
+  "mirror": "~/.cache/in-the-loop/git-mirrors/spring-boot.git",
+  "revisions": {
+    "parent": "494e3a1ae58f14d1956cf131752bf0d1a102c9fa",
+    "fix": "7d8baaa1572e056a88254d2ae16bc6e1d1f87b4c"
+  },
+  "tool": "gradle",
+  "jdk": "jdk-25.0.5-8-LTS",
+  "jdks": [
+    {
+      "id": "jdk-25.0.5-8-LTS",
+      "feature": 25,
+      "version": "25.0.5+8-LTS",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem"
+    }
+  ],
+  "settings": [
+    {
+      "id": "skip-buildsrc-tests",
+      "set": {
+        "gradleFlags": [
+          "-x",
+          ":buildSrc:test"
+        ]
+      },
+      "when": {
+        "pathExists": [
+          "buildSrc/build.gradle"
+        ]
+      },
+      "reason": "buildSrc/build.gradle says `jar.dependsOn check`, so buildSrc's own tests run before the build's plugins exist. Offline, 52 of their 297 failed (ArchitectureCheckTests and TestFailuresPluginIntegrationTests start nested Gradle builds through TestKit, readiness e3f6720513d7) and nothing of the case was built. They test the build's plugins, not the modules a case reads; buildSrc's checkstyle and format checks still run. From Gradle 8 on buildSrc is an included build, which -x can name.",
+      "seenAt": [
+        "b4e4837b73228444f6437f50349ea873c1d80b92",
+        "215ec656c80b8d24852b9b9489226d2bc205b0f3"
+      ],
+      "judgment": "verification-intake-fast-follow-10 J16 (receipt 97b9de7146fe); spring-boot-t01-t10 J20 found the same on Gradle 8"
+    }
+  ],
+  "viewEnv": "BOOTV_VIEW",
+  "tests": [
+    "core/spring-boot-test:org.springframework.boot.test.mock.web.SpringBootMockServletContextTests"
+  ],
+  "jarModules": [
+    "core/spring-boot-test",
+    "core/spring-boot-autoconfigure",
+    "module/spring-boot-graphql",
+    "module/spring-boot-freemarker",
+    "module/spring-boot-web-server"
+  ],
+  "runtime": [
+    "core/spring-boot-test",
+    "core/spring-boot-autoconfigure",
+    "module/spring-boot-graphql",
+    "module/spring-boot-freemarker",
+    "module/spring-boot-web-server"
+  ]
+}

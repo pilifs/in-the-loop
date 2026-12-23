@@ -1,6 +1,6 @@
 //! Ordinary capture allows launch on recorder failure. A one-use ID or
 //! an explicit continuation requires a committed start before launch.
-use crate::events::stream::{Format, Observation, MAX_BYTES};
+use crate::events::{hooks::{self, Caller}, stream::{Format, Observation, MAX_BYTES}};
 use crate::{impact::request::Experiment, observed, sessions::{Detail, InputNames}, Result};
 use itl_local::{fresh, Store};
 use itl_adapters::{git, harness};
@@ -63,7 +63,7 @@ struct Capture {
 }
 
 impl Capture {
-    fn start(client: Client, options: Options) -> Result<Self> {
+    fn start(client: Client, options: Options, caller: Option<Caller>) -> Result<Self> {
         let root = git::root(&env::current_dir()?)?;
         let at_ms = SystemTime::now().duration_since(UNIX_EPOCH)?.as_millis().try_into()?;
         let head = git::resolve(&root, "HEAD").ok();
@@ -98,8 +98,13 @@ impl Capture {
         let mut rows = vec![];
         let (session, agent) = if let Some(session) = options.session {
             let agent = store.view().session(session).ok_or("unknown session")?;
-            if agent.client != client { return Err("session belongs to another client".into()); }
+            if agent.client != client && !(client == Client::Other && hooks::conversation(session, agent).is_some()) {
+                return Err("session belongs to another client".into());
+            }
             (session, agent)
+        } else if let Some(caller) = caller {
+            rows.extend(caller.introduced(store.view()));
+            (caller.session, caller.agent)
         } else {
             let session = fresh()?;
             let agent = Agent { id: options.agent.map(Ok).unwrap_or_else(fresh)?, client };
@@ -300,7 +305,11 @@ pub fn run(args: &[OsString]) -> Result<i32> {
     };
     let once = options.once;
     let context_from = options.context_from;
-    let recording = Capture::start(client, options);
+    // A command belongs to the conversation of the agent that runs it. Another agent has one of its own.
+    let apart = options.session.or(options.agent).is_some() || options.request.is_some()
+        || tools.is_some() || hooks::is_agent(program);
+    let caller = env::current_dir().ok().filter(|_| !apart).and_then(|dir| hooks::caller(&dir).ok());
+    let recording = Capture::start(client, options, caller);
     if let Err(e) = &recording {
         if optional {
             return Ok(unobserved(program, iter.as_slice(), e));

@@ -13,34 +13,34 @@
     "claude-opus-5-6"
   ],
   "started": "2026-11-17T12:37:43.318Z",
-  "ended": "2026-12-23T02:46:28.441Z",
-  "duration_seconds": 3074925,
+  "ended": "2026-12-23T02:59:47.136Z",
+  "duration_seconds": 3075724,
   "stats": {
-    "turns": 1067,
-    "api_calls": 12680,
-    "tool_calls": 11314,
+    "turns": 1069,
+    "api_calls": 12704,
+    "tool_calls": 11344,
     "tool_errors": 113,
     "compactions": 54,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 130003,
-      "output_tokens": 9360944,
-      "cache_read_input_tokens": 3954077416,
-      "cache_creation_input_tokens": 27411524
+      "input_tokens": 130057,
+      "output_tokens": 9381730,
+      "cache_read_input_tokens": 3959967715,
+      "cache_creation_input_tokens": 27469211
     }
   },
   "tools": {
-    "Bash": 10324,
+    "Bash": 10352,
     "SendMessage": 290,
     "Edit": 139,
     "Write": 127,
     "Read": 125,
-    "ToolSearch": 77,
+    "ToolSearch": 78,
     "AskUserQuestion": 35,
     "CronCreate": 28,
     "CronDelete": 26,
+    "TaskStop": 24,
     "ListAgents": 23,
-    "TaskStop": 23,
     "mcp__claude_ai_Claude_Docs__update": 23,
     "Agent": 18,
     "CronList": 16,
@@ -973,24 +973,24 @@
     {
       "index": 54,
       "started": "2026-12-23T02:37:00.309Z",
-      "ended": "2026-12-23T02:46:28.441Z",
-      "turns": 1,
-      "api_calls": 14,
+      "ended": "2026-12-23T02:59:47.136Z",
+      "turns": 3,
+      "api_calls": 38,
       "usage": {
-        "input_tokens": 30,
-        "output_tokens": 32549,
-        "cache_read_input_tokens": 2343750,
-        "cache_creation_input_tokens": 192021
+        "input_tokens": 84,
+        "output_tokens": 53335,
+        "cache_read_input_tokens": 8234049,
+        "cache_creation_input_tokens": 249708
       },
-      "peak_context_tokens": 213574
+      "peak_context_tokens": 271261
     }
   ],
   "log": {
-    "sha256": "a77581923cca9da73cc1962d49b792f19f3825f07efcdf375ebeee91a537db9d",
-    "bytes": 65430540,
-    "lines": 62525,
+    "sha256": "1a5085048a21540a61aa6f8b2b396f784743b43988aaaccbb31b988432e5e866",
+    "bytes": 65641331,
+    "lines": 62732,
     "gzip_bytes": null,
-    "cutId": "325f487e58125bf8f2bbd3e52b07e244761bfcfbaac6207782cc17064a436d1c",
+    "cutId": "4f05da9c4fbd04b9379fb6c866b39846f54eb9b25800e6e2ba5c1ffc1a963725",
     "generation": 1,
     "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962"
   },
@@ -45964,6 +45964,14 @@
       "summary": "Set boot-v01-v10-organic aside",
       "body": "boot-v01-v10-organic leaves its turn on the brief queue with its runs and its place: Split into five independent briefs, boot-v01-v02-grpc to boot-v09-v10-liquibase-mvc. Its finished setup serves all five. `brief_queue.py release boot-v01-v10-organic` returns it.",
       "log_sha256": "a77581923cca9da73cc1962d49b792f19f3825f07efcdf375ebeee91a537db9d"
+    },
+    {
+      "change_id": "kzxnryzrmrnvlooouzpsmkzvkkvskvku",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let several briefs use one finished setup",
+      "body": "The Boot V01-V10 brief was split into five briefs that run on their own, and all five use the setup prepared for the ten cases. Two options make that possible.\n\nproject-register --part registers the cases that a brief's own comparison index names and prints the setup's other cases, which it leaves alone. Without the option a case missing from the index still stops registration, since it may have been forgotten, and the refusal now names it. Order, digests, pins and case ownership are checked as before.\n\nnext --hold-before-domain lands what is due at a brief's turn, a setup prepared ahead included, and holds the queue where the domain run would start. A prepared setup may only land at its own brief's turn, and until now that turn went straight on to the domain run.\n\nVerified with new tests of both options and the full landing tests with --slow, in a temporary folder of their own because an empty /tmp/.git makes five test files fail. The rule behind --part was also tried read-only on the real setup: each of the five pairs is accepted, and refused without the option.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "1a5085048a21540a61aa6f8b2b396f784743b43988aaaccbb31b988432e5e866"
     }
   ],
   "logs": {
@@ -57778,6 +57786,15 @@
       "lines": 62525,
       "gzip_bytes": null,
       "cutId": "325f487e58125bf8f2bbd3e52b07e244761bfcfbaac6207782cc17064a436d1c",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "1a5085048a21540a61aa6f8b2b396f784743b43988aaaccbb31b988432e5e866": {
+      "url": null,
+      "bytes": 65641331,
+      "lines": 62732,
+      "gzip_bytes": null,
+      "cutId": "4f05da9c4fbd04b9379fb6c866b39846f54eb9b25800e6e2ba5c1ffc1a963725",
       "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
       "generation": 1
     }

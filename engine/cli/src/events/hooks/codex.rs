@@ -1,6 +1,6 @@
 //! What Codex tells its hooks. It took the format over from Claude Code, but it does not say how a shell
 //! command ended, and it leaves the end of any other call out if that call failed.
-use super::{claude::{self, Tool}, Call, Client, Start};
+use super::{caller::variable, claude::{self, Tool}, Call, Client, Start};
 use std::env;
 
 pub const CLIENT: Client = Client {
@@ -17,6 +17,8 @@ pub const CLIENT: Client = Client {
     // The hook runs in the folder of the session. The message can name the one that a command ran in.
     start: Start::Process(|| env::current_dir().ok()),
     read: |call| claude::read(&CLIENT, call, "turn_id", tool),
+    // As in the hooks, a subagent counts for the session that started it. CODEX_THREAD_ID is its own.
+    inside: || Some((variable("CODEX_SESSION_ID")?, variable("CODEX_TOOL_CALL_ID"))),
 };
 
 fn tool(call: &Call, hook: &str) -> Option<Tool> {

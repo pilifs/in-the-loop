@@ -1,8 +1,8 @@
 //! Pure views of local observations. No provider lookup and no effect runner.
-use crate::Result;
+use crate::{events::hooks::kinds, Result};
 use std::io::{self, Write};
 use itl_local::Store;
-use itl_standard::{Client, Id, Invocation, Oid, View};
+use itl_standard::{Id, Invocation, Oid, View};
 
 pub type History = Option<itl_engine::journal::History<itl_standard::Archive>>;
 
@@ -168,7 +168,7 @@ fn difference<T: Eq>(a: Option<T>, b: Option<T>) -> &'static str {
     }
 }
 
-pub fn compare(view: &View, ids: &[&str], out: &mut Vec<u8>) -> Result<()> {
+pub fn compare(view: &View, history: History, ids: &[&str], out: &mut Vec<u8>) -> Result<()> {
     let find = |id: Id| view.invocation(id).ok_or("unknown invocation");
     let (a, b) = match ids {
         [] => {
@@ -179,13 +179,13 @@ pub fn compare(view: &View, ids: &[&str], out: &mut Vec<u8>) -> Result<()> {
         [left, right] => (find(left.parse()?)?, find(right.parse()?)?),
         _ => return Err("expected itl compare [FROM_INVOCATION TO_INVOCATION]".into()),
     };
+    let history = history.ok_or("missing journal")?;
+    let kind = kinds(view, &history, history.head().next);
     invocation(out, view, a)?;
     invocation(out, view, b)?;
-    let client = |row: &Invocation| view.session(row.session).map(|agent| agent.client)
-        .filter(|kind| *kind != Client::Other);
     writeln!(out, "instruction file {}  starting commit {}  client {}  outcome {}",
         difference(a.instructions, b.instructions), difference(a.base.as_ref(), b.base.as_ref()),
-        difference(client(a), client(b)), difference(a.outcome, b.outcome))?;
+        difference(kind(a), kind(b)), difference(a.outcome, b.outcome))?;
     writeln!(out, "A fingerprint measures the selected bytes. Whether the agent read or followed them is unknown.")?;
     issues(out, view, true, "")?;
     Ok(())
@@ -194,7 +194,7 @@ pub fn compare(view: &View, ids: &[&str], out: &mut Vec<u8>) -> Result<()> {
 #[test]
 fn a_report_detaches_an_already_unlocked_reader_before_rendering() {
     use itl_engine::{journal::{simulation::Memory, Journal}, Event};
-    use itl_standard::{Agent, Archive, Fact, Record, Source};
+    use itl_standard::{Agent, Archive, Client, Fact, Record, Source};
     use std::fs::File;
 
     let tmp = tempfile::tempdir().unwrap();

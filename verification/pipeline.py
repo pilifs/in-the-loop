@@ -11,13 +11,14 @@ import sys
 from pathlib import Path
 
 _path = Path(__file__).resolve().parents[1] / "jobs" / "pipeline.py"
-_module = sys.modules.get("jobs_pipeline")
-if _module is None:
-    _spec = importlib.util.spec_from_file_location("jobs_pipeline", _path)
-    _module = importlib.util.module_from_spec(_spec)
-    sys.modules["jobs_pipeline"] = _module
-    _spec.loader.exec_module(_module)
-
 if __name__ == "__main__":
-    sys.exit(_module.main())
-sys.modules[__name__] = _module
+    import runpy
+    runpy.run_path(str(_path), run_name="__main__")
+else:
+    _module = sys.modules.get("jobs_pipeline")
+    if _module is None:
+        _spec = importlib.util.spec_from_file_location("jobs_pipeline", _path)
+        _module = importlib.util.module_from_spec(_spec)
+        sys.modules["jobs_pipeline"] = _module
+        _spec.loader.exec_module(_module)
+    sys.modules[__name__] = _module

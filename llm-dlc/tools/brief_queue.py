@@ -2120,7 +2120,7 @@ def next_context(root, wait):
         TURN = None
 
 
-def cmd_next(root: Path, finished: bool, *, wait: float | None = None) -> dict:
+def cmd_next(root: Path, finished: bool, *, wait: float | None = None, hold_before_domain: bool = False) -> dict:
     from writer_workspace import configured
 
     def dispatch(root, finished, carried):
@@ -2131,14 +2131,14 @@ def cmd_next(root: Path, finished: bool, *, wait: float | None = None) -> dict:
             if result := early_dispatch.accept(sys.modules[__name__], root, finished):
                 return result
         if not (finished or carry) or not (authority := configured(root)):
-            return next_steps(root, finished, carried)
+            return next_steps(root, finished, carried, hold_before_domain=hold_before_domain)
         import writer_runs
 
         def advance(selection):
             OWN.finish = selection
             # A handover already consumed the original finish. Its remaining
             # steps must not apply that verdict to the next phase.
-            return next_steps(root, selection["run"] if finished and not carry else False, carried)
+            return next_steps(root, selection["run"] if finished and not carry else False, carried, hold_before_domain=hold_before_domain)
 
         return writer_runs.finish(authority, root, finished, advance, carry=carry)
 
@@ -2228,7 +2228,9 @@ def cmd_watch(root: Path, timeout: float, interval: float = WATCH_LOOK) -> tuple
         time.sleep(max(0.0, min(interval, until - time.monotonic())))
 
 
-def next_steps(root: Path, finished: bool | str, carried: dict | None = None) -> dict:
+def next_steps(root: Path, finished: bool | str, carried: dict | None = None, hold_before_domain: bool = False) -> dict:
+    # HOLD_BEFORE_DOMAIN holds the queue when a domain run is due, in the same edit of the queue: a brief's setup lands at
+    # its turn and its domain run does not start.
     # Nothing is recorded on a line with an unresolved conflict: not the inbox's briefs, not a step, not the log.
     if refusal := conflict_refusal(root, "next"):
         return refusal
@@ -2269,6 +2271,9 @@ def next_steps(root: Path, finished: bool | str, carried: dict | None = None) ->
                 if step_ == "final-start" and (not entry["runs"].get("review") or "domain-land" in entry["done"]):
                     # A skipped/waived review and an already landed brief owe no return to the author.
                     continue
+                if step_ == "domain-start" and hold_before_domain and not data.get("hold"):
+                    queue_state.transition(data, "hold", "queue", "hold before a domain run", record={
+                        "since": now(), "by": who(), "reason": f"the domain run of {name} was not to start (next --hold-before-domain)"})
                 if step_ in ("setup-start", "domain-start") and data.get("hold"):
                     # Held: what had finished is landed, checkpointed and cleared above; nothing new starts.
                     stop, held = "held", step_
@@ -2647,7 +2652,9 @@ def cli_project_register(root: Path, args: argparse.Namespace):
     if AS_COMMAND:
         # A missing object in a partial mirror belongs to setup.
         os.environ.update(GIT_NO_LAZY_FETCH="1", GIT_ALLOW_PROTOCOL="")
-    rows = project_register.register(sys.modules[__name__], root, args.request)
+    rows, others = project_register.register(sys.modules[__name__], root, args.request, args.part)
+    if others:
+        print(f"Left to other briefs that share this setup: {', '.join(others)}", file=sys.stderr)
     if args.json:
         print(json.dumps(rows, indent=2))
     else:
@@ -3099,7 +3106,9 @@ def cli_next(root: Path, args: argparse.Namespace):
     NEXT_ARGV = [*(["--root", str(args.root)] if args.root else []), "next"]
     if args.poll:
         NEXT_ARGV.append("--poll")
-    report = cmd_next(root, args.finished, wait=0 if args.poll else None)
+    if args.hold_before_domain:
+        NEXT_ARGV.append("--hold-before-domain")
+    report = cmd_next(root, args.finished, wait=0 if args.poll else None, hold_before_domain=args.hold_before_domain)
     print(json.dumps(report, indent=1))
     if report.get("refused") or report.get("busy") is not None:
         return 1  # nothing was recorded and no step was taken: not a handover that went through
@@ -3202,6 +3211,8 @@ def queue_parser() -> argparse.ArgumentParser:
     route.add_argument("--output", type=Path, help="save the immutable routing record")
     register = sub.add_parser("project-register", help="register the owning as-briefed domain's pinned comparisons without child entries")
     register.add_argument("request", type=Path, help="the completed setup request in brief comparison order")
+    register.add_argument("--part", action="store_true",
+                          help="the setup serves several briefs: register the cases of this brief's index and name the others")
     register.add_argument("--json", action="store_true")
     prep = sub.add_parser("project-setup", help="write the project worker's verified input handoff")
     prep.add_argument("url")
@@ -3254,6 +3265,8 @@ def queue_parser() -> argparse.ArgumentParser:
     waive.add_argument("run", help="the exact stopped domain run")
     waive.add_argument("--reason", required=True)
     next_.add_argument("--poll", action="store_true", help="return immediately when another handover is active")
+    next_.add_argument("--hold-before-domain", action="store_true",
+                       help="land what is due, a prepared setup included, and hold the queue instead of starting a domain run")
     next_.add_argument("--finished", nargs="?", const=True, default=False, metavar="RUN",
                        help="the run that had stopped has finished; RUN names it")
     machine = sub.add_parser("machine", help="show or change what agent sessions and verification jobs may use of this machine together")
@@ -3295,4 +3308,9 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
 
 if __name__ == "__main__":
     AS_COMMAND = True
+    if sys.argv[1:2] == ["intake"]:
+        with contextlib.suppress(ImportError):  # a copy without the recorder works all the same
+            sys.path.append(str(REPO / "engine/python"))
+            import factory_launch
+            factory_launch.join(REPO)
     sys.exit(main())
