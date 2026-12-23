@@ -215,6 +215,12 @@ class CutOff(unittest.TestCase):
         request = self.authority.request("commit/beside-it", tip, candidate)
         end = landing_record.ENDED + commit_writer.key(request["attempt"])
         record = self.authority.ref(landing_record.CHAIN)
+        other = landing_record.ENDED + "unrelated"
+        with self.other_git(f"verify {other} {'0' * len(tip)}"):
+            self.authority.lock_file(end).touch()
+            self.authority.record.tend()
+            self.assertTrue(self.authority.lock_file(other).exists())
+            self.assertFalse(self.authority.lock_file(end).exists())
         with self.other_git(f"create {end} {record}"):
             self.authority.record.tend()
             with self.assertRaisesRegex(WriterError, "cannot lock ref"):
@@ -278,6 +284,40 @@ class CutOff(unittest.TestCase):
         self.assertSettled(1)
 
     @cost("tool")
+    def test_recovery_only_removes_possible_git_lock_contents(self):
+        tip, candidate = self.candidate("interrupted")
+        lock = self.authority.lock_file(LINE)
+        with self.authority.lock():
+            for data in (b"", candidate[:10].encode(), candidate.encode(), candidate.encode() + b"\n"):
+                lock.write_bytes(data)
+                self.authority.clear_lock(LINE, candidate)
+                self.assertFalse(lock.exists())
+            for data in (b"\n", b" ", b" " + candidate.encode(), candidate[:10].encode() + b"\n", b"0" * 4096):
+                lock.write_bytes(data)
+                self.authority.clear_lock(LINE, candidate)
+                self.assertTrue(lock.is_file())
+            lock.unlink()
+            target = self.root / "unrelated"
+            target.touch()
+            lock.symlink_to(target)
+            self.authority.clear_lock(LINE, candidate)
+            self.assertTrue(lock.is_symlink())
+            lock.unlink()
+            os.link(target, lock)
+            self.authority.clear_lock(LINE, candidate)
+            self.assertTrue(lock.samefile(target))
+            lock.unlink()
+        # A blocking read here would stall everyone waiting for the writer lock.
+        os.mkfifo(lock)
+        step = self.authority.directory / commit_writer.STEP
+        step.write_text(json.dumps({"lines": [f"update {LINE} {candidate} {tip}"]}))
+        code = "import sys, commit_writer as c; c.LEFT_OVER=0; c.Authority(sys.argv[1]).settle_before_retry()"
+        subprocess.run([sys.executable, "-c", code, str(self.root)], capture_output=True, check=True, timeout=5,
+                       env={**os.environ, "PYTHONPATH": str(Path(__file__).parent)})
+        self.assertTrue(lock.is_fifo())
+        self.assertFalse(step.exists())
+
+    @cost("tool")
     def test_damaged_steps_cannot_clear_other_locks_or_change_refs(self):
         step = self.authority.directory / commit_writer.STEP
         tip = self.authority.ref(LINE)
@@ -286,7 +326,9 @@ class CutOff(unittest.TestCase):
         for data in ("{", "{}", '{"lines": [null]}', json.dumps({"lines": [f"create index {tip}"]}),
                      json.dumps({"lines": [f"create {commit_writer.PREFIX}../../../../index {tip}"]}),
                      json.dumps({"lines": [f"update {LINE} {'0' * len(tip)} {tip}"]}),
-                     json.dumps({"lines": [f"verify {LINE} {tip}"], "held": {"index": [1]}})):
+                     json.dumps({"lines": [f"verify {LINE} {tip}"], "held": {"index": [1]}}),
+                     *(json.dumps({"lines": [f"verify {LINE} {tip}"], "held": {LINE: bad}})
+                       for bad in ([], [1], [1, 0, None, 4], [1, False, 3, 4], [1, -1, 3, 4]))):
             with self.subTest(data=data):
                 step.write_text(data)
                 with self.authority.lock():

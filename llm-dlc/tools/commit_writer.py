@@ -10,6 +10,7 @@ import json
 import os
 from pathlib import Path
 import re
+import stat
 import subprocess
 import sys
 import threading
@@ -58,7 +59,10 @@ def saved_changes(step):
         if (len(set(names)) != len(names) or len({len(oid) for oid in ids}) != 1
                 or any(not oid.strip("0") for oid in ids)):  # a null new ID would delete a ref
             raise ValueError
-        if not isinstance(held, dict) or not held.keys() <= set(names) or not all(isinstance(at, list) for at in held.values()):
+        if not isinstance(held, dict) or not held.keys() <= set(names):
+            raise ValueError
+        if not all(isinstance(at, list) and len(at) == 4 and all(type(n) is int for n in at)
+                   and at[0] >= 0 and at[1] >= 0 for at in held.values()):
             raise ValueError
         return lines, changes, absent, held
     except (KeyError, TypeError, ValueError) as exc:
@@ -69,6 +73,28 @@ def lock_identity(lock):
     """What tells this lock file from any other one that has had its name."""
     at = lock.lstat()
     return [at.st_ino, at.st_size, at.st_mtime_ns, at.st_ctime_ns]
+
+
+def possible_lock(lock, new):
+    """Git can leave an empty file, a partial object ID, or the complete ID with a newline."""
+    expected = new.encode("ascii")
+    try:
+        if not stat.S_ISREG(lock.lstat().st_mode):
+            return False
+        # The entry can change between the stat and open. Never follow a link or wait on a pipe.
+        fd = os.open(lock, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        try:
+            info = os.fstat(fd)
+            if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size > len(expected) + 1:
+                return False
+            data = os.read(fd, len(expected) + 2)
+        finally:
+            os.close(fd)
+    except OSError:
+        return False
+    if len(data) != info.st_size:
+        return False
+    return expected.startswith(data) or (bool(expected) and data == expected + b"\n")
 
 
 def patience(lines):
@@ -328,14 +354,14 @@ class Authority:
     def clear_lock(self, name, new="", *, held=None, absent=False):
         """Remove the lock file that an interrupted step has left on this ref. `new` is the value that the step gives it.
 
-        A lock file doesn't say whose it is, and its age proves nothing. But a lock that was there before the step (`held`)
-        is another process's, and so is one with another value in it. Git leaves the file empty if the ref keeps its value.
-        An empty lock from after the step was saved can't be told from the step's own. So nobody may change these refs
-        without the writer's lock."""
+        Preserve a lock that still matches the pre-step snapshot (`held`) or names another value.
+        Git leaves the file empty if the ref keeps its value.
+        A later lock can be empty or contain the same ID. Both can look like the step's own lock.
+        Other clients must coordinate access to these refs with the writer."""
         lock = self.lock_file(name)
         with contextlib.suppress(FileNotFoundError):
             original = lock_identity(lock)
-            if original == held or not new.encode().startswith(lock.read_bytes().strip()) or absent and self.ref(name):
+            if original == held or not possible_lock(lock, new) or absent and self.ref(name):
                 return
             until = time.monotonic() + LEFT_OVER - max(0, time.time() - lock.lstat().st_mtime)
             while time.monotonic() < until and lock_identity(lock) == original:
