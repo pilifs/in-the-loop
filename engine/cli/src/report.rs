@@ -48,7 +48,10 @@ impl<'a> Selection<'a> {
     pub fn print(self, render: impl FnOnce(&Store, History, &str, &mut Vec<u8>) -> Result<()>) -> Result<()> {
         let (store, history) = match self.offline {
             Some(dir) => Store::offline_at(dir.into(), self.at)?,
-            None => Store::read_at(&itl_adapters::git::root(&std::env::current_dir()?)?, self.at)?,
+            // A historical view cannot use today's queued events. Leave
+            // them for the next live view or the next recording boundary.
+            None if self.at.is_some() => Store::read_at(&itl_adapters::git::root(&std::env::current_dir()?)?, self.at)?,
+            None => Store::read_at(&live()?, self.at)?,
         };
         print(store, self.offline.is_some(), |store, suffix, out| {
             let pinned = self.at.map(|pin| format!(" --at {pin}{suffix}"));
@@ -63,7 +66,7 @@ impl<'a> Selection<'a> {
             let id = Oid::try_from(rev.to_owned())?;
             return self.print(|store, history, suffix, out| render(store, history, &id, suffix, out));
         }
-        let root = itl_adapters::git::root(&std::env::current_dir()?)?;
+        let root = live()?;
         let (id, missing) = match crate::resolve(&root, rev) {
             Ok((commit, _)) => (Oid::try_from(commit.id)?, None),
             Err(error) => {
@@ -80,6 +83,13 @@ impl<'a> Selection<'a> {
         }
         print(store, false, |s, suffix, out| render(s, history, &id, suffix, out))
     }
+}
+
+/// This checkout, once the agent events that wait for it are in its history.
+fn live() -> Result<std::path::PathBuf> {
+    let root = itl_adapters::git::root(&std::env::current_dir()?)?;
+    crate::events::hooks::catch_up(&root);
+    Ok(root)
 }
 
 /// The verified index pins the report. Writers leave its payloads in
