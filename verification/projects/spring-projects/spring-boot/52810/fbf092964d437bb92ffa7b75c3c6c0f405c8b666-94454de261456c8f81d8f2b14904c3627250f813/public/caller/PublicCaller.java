@@ -175,7 +175,7 @@ public class PublicCaller {
                 + " with a type; the metadata reader agrees on " + agreed + ": " + String.join("; ", lines);
     }
 
-    /** The packaged type of each replacement key, in whichever Boot JAR of the class path defines it. The change adds none. */
+    /** The packaged type of each replacement key, in whichever Boot JAR of the class path defines it, by a JSON parser and by the migrator's reader. */
     private static String replacementTypes() throws IOException {
         Map<String, List<String>> found = new TreeMap<>();
         for (String[] row : ChangedKeys.ALL) {
@@ -190,8 +190,15 @@ public class PublicCaller {
                 if (jar.getEntry(METADATA) == null) {
                     continue;
                 }
+                Map<String, ConfigurationMetadataProperty> read;
+                try (InputStream stream = jar.getInputStream(jar.getEntry(METADATA))) {
+                    read = ConfigurationMetadataRepositoryJsonBuilder.create(stream).build().getAllProperties();
+                }
                 for (JsonNode property : packaged(jar)) {
                     if (found.containsKey(named(property))) {
+                        if (!type(property).equals(Objects.requireNonNullElse(read.get(named(property)).getType(), "no type"))) {
+                            throw new IllegalStateException("the metadata reader gives " + named(property) + " another type");
+                        }
                         found.get(named(property)).add(named(property) + " : " + type(property) + " in " + file.replaceFirst("-\\d.*", ""));
                     }
                 }

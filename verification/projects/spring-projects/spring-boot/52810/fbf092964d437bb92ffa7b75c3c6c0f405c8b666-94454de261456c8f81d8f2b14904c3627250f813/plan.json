@@ -15,7 +15,7 @@
     "module": "module/spring-boot-liquibase",
     "provider": "org.springframework.boot.context.properties.migrator.PropertiesMigrationListener",
     "setupTask": "landed-tests",
-    "runtimeSha256": "5bddce3a39e1fba89e8d78c4e1d1a5fe628dffb9064427d2fdbac6d3a859cd3f",
+    "runtimeSha256": "ab5cfcf8c4d6e714658fcc15730978a17dfb5024a59551ae2ae626c6578382b4",
     "attestFreshBuild": false
   },
   "environments": {
@@ -225,8 +225,7 @@
         }
       },
       "callProviders": [
-        "org.springframework.boot.configurationmetadata.ConfigurationMetadataRepositoryJsonBuilder",
-        "tools.jackson.databind.json.JsonMapper"
+        "org.springframework.boot.configurationmetadata.ConfigurationMetadataRepositoryJsonBuilder"
       ],
       "domain": "Open each module’s generated `META-INF/spring-configuration-metadata.json` individually. For the 30 names whose supplemental metadata gained a type, record the owning JAR, name, type and replacement. In particular inspect `spring.reactor.stacktrace-mode.enabled`.",
       "statement": "The parent supplemental entries omit type. On the merge expect all 30 packaged type strings to equal those specified by the landed entries, including `java.lang.Boolean` for Reactor. Record any types already inferred in the parent JAR separately.",
@@ -258,7 +257,7 @@
         }
       },
       "callProviders": [
-        "tools.jackson.databind.json.JsonMapper"
+        "org.springframework.boot.configurationmetadata.ConfigurationMetadataRepositoryJsonBuilder"
       ],
       "domain": "On the class path of V09.6, read the packaged type of each of the 29 keys that replace the 30, in whichever Boot JAR defines it.",
       "statement": "Both define each of the 29 once, with the same type. It is the type the landed entry gives the old key.",
