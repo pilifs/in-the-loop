@@ -109,7 +109,7 @@ class _Reader(argparse.ArgumentParser):
 
 def _read(entry: Command, words: list[str]) -> tuple[list, dict]:
     """The words after the command's name, as the arguments of its function."""
-    reader, plain, named = _Reader(prog=f"factory {entry.name}", add_help=False, allow_abbrev=False), [], []
+    reader, plain, named = _Reader(prog=f"{CALL} {entry.name}", add_help=False, allow_abbrev=False), [], []
     for p in inspect.signature(entry.call).parameters.values():
         if p.kind is p.KEYWORD_ONLY:
             named.append(p.name)

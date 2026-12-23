@@ -11,10 +11,8 @@ from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
 from factory import calls, commands, run  # noqa: E402,F401
 from factory.run import CHANGE, PERSON, Answer, Refused  # noqa: E402
-from cost_tier import cost  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
@@ -126,7 +124,8 @@ class TheTable(unittest.TestCase):
         read, write = os.pipe()
         os.close(read)
         with os.fdopen(write, "wb") as out:
-            result = subprocess.run([sys.executable, str(Path(__file__).parent), "--help"], stdout=out, stderr=subprocess.PIPE)
+            result = subprocess.run([sys.executable, "factory", "--help"], cwd=Path(__file__).resolve().parents[1],
+                                    stdout=out, stderr=subprocess.PIPE)
         self.assertEqual((result.returncode, result.stderr), (0, b""))
 
 
