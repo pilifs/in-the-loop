@@ -403,13 +403,17 @@ Account for both cases and all 8 rows. For each, state what was expected to chan
 
 Not yet executed.
 
+| Phase | Attempt | Kind | Status | Model / Effort | Session | Usage | Revision |
+|---|---|---|---|---|---|---|---|
+| domain | 1 | original | running | claude / claude-opus-5-6 (xhigh) | `40969433-9db` | unknown | `wzqyrzvyywny` |
+
 ### Runtime Bindings
 
 | Phase | State | Rule | Binding Point | Session / Target | Receipt |
 |---|---|---|---|---|---|
 | generate | inactive | disabled | admission | `—` | — |
 | setup | inactive | disabled | admission | `—` | — |
-| domain | deferred | new | phase-start | `new` | — |
+| domain | running | new | phase-start | `40969433-9db9-4bd2-8687-1762e4da6ac9` | — |
 | review | deferred | new | phase-start | `new` | — |
 
 ### Durable Changelog
@@ -438,6 +442,24 @@ Not yet executed.
     "ev-9575838711441835": {
       "at": "2026-12-23T07:39:01Z",
       "kind": "settings-change"
+    },
+    "launch-bind-5c0bfee68d3892": {
+      "at": "2026-12-23T07:40:22Z",
+      "causalOrder": [
+        "2026-12-23T07:40:22Z",
+        "0-launch",
+        "5c0bfee68d3892"
+      ],
+      "kind": "runtime-binding"
+    },
+    "launch-run-5c0bfee68d3892": {
+      "at": "2026-12-23T07:40:22Z",
+      "causalOrder": [
+        "2026-12-23T07:40:22Z",
+        "0-launch",
+        "5c0bfee68d3892"
+      ],
+      "kind": "run-recorded"
     }
   },
   "briefId": "boot-v03-v04-mongodb-lombok",
@@ -542,7 +564,31 @@ Not yet executed.
     "status": "open",
     "summary": "Not yet executed."
   },
-  "runs": [],
+  "runs": [
+    {
+      "at": "2026-12-23T07:40:22Z",
+      "attempt": 1,
+      "attemptKind": "original",
+      "baseRevision": "wzqyrzvyywnyxlppuuqyvmvxsrwwkqyw",
+      "briefRevision": 3,
+      "causalOrder": [
+        "2026-12-23T07:40:22Z",
+        "0-launch",
+        "5c0bfee68d3892"
+      ],
+      "client": "claude",
+      "definitionSha256": "6f48c93a8723c36a5f8683b5408baad4627eb7b57d4b194707ef5c4ae71bb9b2",
+      "effort": "xhigh",
+      "eventId": "launch-run-5c0bfee68d3892",
+      "model": "claude-opus-5-6",
+      "phase": "domain",
+      "runId": "boot-v03-v04-mongodb-lombok",
+      "session": "40969433-9db9-4bd2-8687-1762e4da6ac9",
+      "startedAt": "2026-12-23T07:40:22Z",
+      "status": "running",
+      "workspace": "stream-2"
+    }
+  ],
   "runtimeBindings": [
     {
       "bindingPoint": "admission",
@@ -557,14 +603,43 @@ Not yet executed.
       "state": "inactive"
     },
     {
+      "at": "2026-12-23T07:40:22Z",
+      "attempt": 1,
+      "baseRevision": "wzqyrzvyywnyxlppuuqyvmvxsrwwkqyw",
       "bindingPoint": "phase-start",
+      "causalOrder": [
+        "2026-12-23T07:40:22Z",
+        "0-launch",
+        "5c0bfee68d3892"
+      ],
       "client": "claude",
+      "definitionSha256": "6f48c93a8723c36a5f8683b5408baad4627eb7b57d4b194707ef5c4ae71bb9b2",
       "effort": "xhigh",
+      "eventId": "launch-bind-5c0bfee68d3892",
+      "hostAdmission": {
+        "admitted": {
+          "cycles": null,
+          "memory": "12G"
+        },
+        "decision": "admitted",
+        "requested": {
+          "cycles": "0",
+          "memory": "12G"
+        }
+      },
       "model": "claude-opus-5-6",
       "phase": "domain",
       "requestedSession": "new",
+      "resolvedSession": {
+        "availableOnHost": false,
+        "client": "claude",
+        "session": "40969433-9db9-4bd2-8687-1762e4da6ac9"
+      },
+      "revision": 3,
+      "run": "boot-v03-v04-mongodb-lombok",
       "selectionRule": "new",
-      "state": "deferred"
+      "state": "running",
+      "workspace": "stream-2"
     },
     {
       "bindingPoint": "phase-start",

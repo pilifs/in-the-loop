@@ -405,13 +405,17 @@ Account for both cases and all 10 rows. For each, state what was expected to cha
 
 Not yet executed.
 
+| Phase | Attempt | Kind | Status | Model / Effort | Session | Usage | Revision |
+|---|---|---|---|---|---|---|---|
+| domain | 1 | original | running | claude / claude-opus-5-6 (xhigh) | `687ba446-410` | unknown | `wzqyrzvyywny` |
+
 ### Runtime Bindings
 
 | Phase | State | Rule | Binding Point | Session / Target | Receipt |
 |---|---|---|---|---|---|
 | generate | inactive | disabled | admission | `—` | — |
 | setup | inactive | disabled | admission | `—` | — |
-| domain | deferred | new | phase-start | `new` | — |
+| domain | running | new | phase-start | `687ba446-4104-4482-a49f-c54f24079417` | — |
 | review | deferred | new | phase-start | `new` | — |
 
 ### Durable Changelog
@@ -440,6 +444,24 @@ Not yet executed.
     "ev-e44ca324a391015f": {
       "at": "2026-12-23T07:39:48Z",
       "kind": "settings-change"
+    },
+    "launch-bind-bbff4e51d179e8": {
+      "at": "2026-12-23T07:41:08Z",
+      "causalOrder": [
+        "2026-12-23T07:41:08Z",
+        "0-launch",
+        "bbff4e51d179e8"
+      ],
+      "kind": "runtime-binding"
+    },
+    "launch-run-bbff4e51d179e8": {
+      "at": "2026-12-23T07:41:08Z",
+      "causalOrder": [
+        "2026-12-23T07:41:08Z",
+        "0-launch",
+        "bbff4e51d179e8"
+      ],
+      "kind": "run-recorded"
     }
   },
   "briefId": "boot-v09-v10-liquibase-mvc",
@@ -544,7 +566,31 @@ Not yet executed.
     "status": "open",
     "summary": "Not yet executed."
   },
-  "runs": [],
+  "runs": [
+    {
+      "at": "2026-12-23T07:41:08Z",
+      "attempt": 1,
+      "attemptKind": "original",
+      "baseRevision": "wzqyrzvyywnyxlppuuqyvmvxsrwwkqyw",
+      "briefRevision": 3,
+      "causalOrder": [
+        "2026-12-23T07:41:08Z",
+        "0-launch",
+        "bbff4e51d179e8"
+      ],
+      "client": "claude",
+      "definitionSha256": "492f32ad836b56544955a3c3cf3aa689768ef88418d126db8c88c7e497c431e5",
+      "effort": "xhigh",
+      "eventId": "launch-run-bbff4e51d179e8",
+      "model": "claude-opus-5-6",
+      "phase": "domain",
+      "runId": "boot-v09-v10-liquibase-mvc",
+      "session": "687ba446-4104-4482-a49f-c54f24079417",
+      "startedAt": "2026-12-23T07:41:08Z",
+      "status": "running",
+      "workspace": "stream-5"
+    }
+  ],
   "runtimeBindings": [
     {
       "bindingPoint": "admission",
@@ -559,14 +605,43 @@ Not yet executed.
       "state": "inactive"
     },
     {
+      "at": "2026-12-23T07:41:08Z",
+      "attempt": 1,
+      "baseRevision": "wzqyrzvyywnyxlppuuqyvmvxsrwwkqyw",
       "bindingPoint": "phase-start",
+      "causalOrder": [
+        "2026-12-23T07:41:08Z",
+        "0-launch",
+        "bbff4e51d179e8"
+      ],
       "client": "claude",
+      "definitionSha256": "492f32ad836b56544955a3c3cf3aa689768ef88418d126db8c88c7e497c431e5",
       "effort": "xhigh",
+      "eventId": "launch-bind-bbff4e51d179e8",
+      "hostAdmission": {
+        "admitted": {
+          "cycles": null,
+          "memory": "12G"
+        },
+        "decision": "admitted",
+        "requested": {
+          "cycles": "0",
+          "memory": "12G"
+        }
+      },
       "model": "claude-opus-5-6",
       "phase": "domain",
       "requestedSession": "new",
+      "resolvedSession": {
+        "availableOnHost": false,
+        "client": "claude",
+        "session": "687ba446-4104-4482-a49f-c54f24079417"
+      },
+      "revision": 3,
+      "run": "boot-v09-v10-liquibase-mvc",
       "selectionRule": "new",
-      "state": "deferred"
+      "state": "running",
+      "workspace": "stream-5"
     },
     {
       "bindingPoint": "phase-start",

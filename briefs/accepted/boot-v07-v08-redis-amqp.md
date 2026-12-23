@@ -402,13 +402,17 @@ Account for both cases and all 8 rows. For each, state what was expected to chan
 
 Not yet executed.
 
+| Phase | Attempt | Kind | Status | Model / Effort | Session | Usage | Revision |
+|---|---|---|---|---|---|---|---|
+| domain | 1 | original | running | claude / claude-opus-5-6 (xhigh) | `bbcd9cee-13c` | unknown | `wzqyrzvyywny` |
+
 ### Runtime Bindings
 
 | Phase | State | Rule | Binding Point | Session / Target | Receipt |
 |---|---|---|---|---|---|
 | generate | inactive | disabled | admission | `—` | — |
 | setup | inactive | disabled | admission | `—` | — |
-| domain | deferred | new | phase-start | `new` | — |
+| domain | running | new | phase-start | `bbcd9cee-13c1-46ea-a4e0-a8247fa00844` | — |
 | review | deferred | new | phase-start | `new` | — |
 
 ### Durable Changelog
@@ -437,6 +441,24 @@ Not yet executed.
     "ev-b723160f652ee6fc": {
       "at": "2026-12-23T02:45:55Z",
       "kind": "created"
+    },
+    "launch-bind-1db79dcea7ed98": {
+      "at": "2026-12-23T07:40:45Z",
+      "causalOrder": [
+        "2026-12-23T07:40:45Z",
+        "0-launch",
+        "1db79dcea7ed98"
+      ],
+      "kind": "runtime-binding"
+    },
+    "launch-run-1db79dcea7ed98": {
+      "at": "2026-12-23T07:40:45Z",
+      "causalOrder": [
+        "2026-12-23T07:40:45Z",
+        "0-launch",
+        "1db79dcea7ed98"
+      ],
+      "kind": "run-recorded"
     }
   },
   "briefId": "boot-v07-v08-redis-amqp",
@@ -541,7 +563,31 @@ Not yet executed.
     "status": "open",
     "summary": "Not yet executed."
   },
-  "runs": [],
+  "runs": [
+    {
+      "at": "2026-12-23T07:40:45Z",
+      "attempt": 1,
+      "attemptKind": "original",
+      "baseRevision": "wzqyrzvyywnyxlppuuqyvmvxsrwwkqyw",
+      "briefRevision": 3,
+      "causalOrder": [
+        "2026-12-23T07:40:45Z",
+        "0-launch",
+        "1db79dcea7ed98"
+      ],
+      "client": "claude",
+      "definitionSha256": "806593b69fa554f90cea47fba987c83debc1dc3dcd14c77c2e78e1f10622434a",
+      "effort": "xhigh",
+      "eventId": "launch-run-1db79dcea7ed98",
+      "model": "claude-opus-5-6",
+      "phase": "domain",
+      "runId": "boot-v07-v08-redis-amqp",
+      "session": "bbcd9cee-13c1-46ea-a4e0-a8247fa00844",
+      "startedAt": "2026-12-23T07:40:45Z",
+      "status": "running",
+      "workspace": "stream-4"
+    }
+  ],
   "runtimeBindings": [
     {
       "bindingPoint": "admission",
@@ -556,14 +602,43 @@ Not yet executed.
       "state": "inactive"
     },
     {
+      "at": "2026-12-23T07:40:45Z",
+      "attempt": 1,
+      "baseRevision": "wzqyrzvyywnyxlppuuqyvmvxsrwwkqyw",
       "bindingPoint": "phase-start",
+      "causalOrder": [
+        "2026-12-23T07:40:45Z",
+        "0-launch",
+        "1db79dcea7ed98"
+      ],
       "client": "claude",
+      "definitionSha256": "806593b69fa554f90cea47fba987c83debc1dc3dcd14c77c2e78e1f10622434a",
       "effort": "xhigh",
+      "eventId": "launch-bind-1db79dcea7ed98",
+      "hostAdmission": {
+        "admitted": {
+          "cycles": null,
+          "memory": "12G"
+        },
+        "decision": "admitted",
+        "requested": {
+          "cycles": "0",
+          "memory": "12G"
+        }
+      },
       "model": "claude-opus-5-6",
       "phase": "domain",
       "requestedSession": "new",
+      "resolvedSession": {
+        "availableOnHost": false,
+        "client": "claude",
+        "session": "bbcd9cee-13c1-46ea-a4e0-a8247fa00844"
+      },
+      "revision": 3,
+      "run": "boot-v07-v08-redis-amqp",
       "selectionRule": "new",
-      "state": "deferred"
+      "state": "running",
+      "workspace": "stream-4"
     },
     {
       "bindingPoint": "phase-start",

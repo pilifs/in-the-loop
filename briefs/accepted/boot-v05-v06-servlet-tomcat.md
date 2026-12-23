@@ -405,13 +405,17 @@ Account for both cases and all 10 rows. For each, state what was expected to cha
 
 Not yet executed.
 
+| Phase | Attempt | Kind | Status | Model / Effort | Session | Usage | Revision |
+|---|---|---|---|---|---|---|---|
+| domain | 1 | original | running | claude / claude-opus-5-6 (xhigh) | `8e455ee3-853` | unknown | `wzqyrzvyywny` |
+
 ### Runtime Bindings
 
 | Phase | State | Rule | Binding Point | Session / Target | Receipt |
 |---|---|---|---|---|---|
 | generate | inactive | disabled | admission | `—` | — |
 | setup | inactive | disabled | admission | `—` | — |
-| domain | deferred | new | phase-start | `new` | — |
+| domain | running | new | phase-start | `8e455ee3-8534-4daf-bc02-a211ba141a74` | — |
 | review | deferred | new | phase-start | `new` | — |
 
 ### Durable Changelog
@@ -440,6 +444,24 @@ Not yet executed.
     "ev-b5a07c3c1be96637": {
       "at": "2026-12-23T02:45:38Z",
       "kind": "created"
+    },
+    "launch-bind-59acc5cc9a94a1": {
+      "at": "2026-12-23T07:40:27Z",
+      "causalOrder": [
+        "2026-12-23T07:40:27Z",
+        "0-launch",
+        "59acc5cc9a94a1"
+      ],
+      "kind": "runtime-binding"
+    },
+    "launch-run-59acc5cc9a94a1": {
+      "at": "2026-12-23T07:40:27Z",
+      "causalOrder": [
+        "2026-12-23T07:40:27Z",
+        "0-launch",
+        "59acc5cc9a94a1"
+      ],
+      "kind": "run-recorded"
     }
   },
   "briefId": "boot-v05-v06-servlet-tomcat",
@@ -544,7 +566,31 @@ Not yet executed.
     "status": "open",
     "summary": "Not yet executed."
   },
-  "runs": [],
+  "runs": [
+    {
+      "at": "2026-12-23T07:40:27Z",
+      "attempt": 1,
+      "attemptKind": "original",
+      "baseRevision": "wzqyrzvyywnyxlppuuqyvmvxsrwwkqyw",
+      "briefRevision": 3,
+      "causalOrder": [
+        "2026-12-23T07:40:27Z",
+        "0-launch",
+        "59acc5cc9a94a1"
+      ],
+      "client": "claude",
+      "definitionSha256": "64bea36d3c54d230c7f11289924488db754690ca67429a8cb764f6e8b05e0891",
+      "effort": "xhigh",
+      "eventId": "launch-run-59acc5cc9a94a1",
+      "model": "claude-opus-5-6",
+      "phase": "domain",
+      "runId": "boot-v05-v06-servlet-tomcat",
+      "session": "8e455ee3-8534-4daf-bc02-a211ba141a74",
+      "startedAt": "2026-12-23T07:40:27Z",
+      "status": "running",
+      "workspace": "stream-3"
+    }
+  ],
   "runtimeBindings": [
     {
       "bindingPoint": "admission",
@@ -559,14 +605,43 @@ Not yet executed.
       "state": "inactive"
     },
     {
+      "at": "2026-12-23T07:40:27Z",
+      "attempt": 1,
+      "baseRevision": "wzqyrzvyywnyxlppuuqyvmvxsrwwkqyw",
       "bindingPoint": "phase-start",
+      "causalOrder": [
+        "2026-12-23T07:40:27Z",
+        "0-launch",
+        "59acc5cc9a94a1"
+      ],
       "client": "claude",
+      "definitionSha256": "64bea36d3c54d230c7f11289924488db754690ca67429a8cb764f6e8b05e0891",
       "effort": "xhigh",
+      "eventId": "launch-bind-59acc5cc9a94a1",
+      "hostAdmission": {
+        "admitted": {
+          "cycles": null,
+          "memory": "12G"
+        },
+        "decision": "admitted",
+        "requested": {
+          "cycles": "0",
+          "memory": "12G"
+        }
+      },
       "model": "claude-opus-5-6",
       "phase": "domain",
       "requestedSession": "new",
+      "resolvedSession": {
+        "availableOnHost": false,
+        "client": "claude",
+        "session": "8e455ee3-8534-4daf-bc02-a211ba141a74"
+      },
+      "revision": 3,
+      "run": "boot-v05-v06-servlet-tomcat",
       "selectionRule": "new",
-      "state": "deferred"
+      "state": "running",
+      "workspace": "stream-3"
     },
     {
       "bindingPoint": "phase-start",
