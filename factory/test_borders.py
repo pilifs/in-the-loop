@@ -1,4 +1,6 @@
 """No area uses one that comes after it (borders.py)."""
+import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -6,6 +8,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from factory import borders  # noqa: E402
+from cost_tier import cost  # noqa: E402
+sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
+from cost_tier import cost  # noqa: E402
 
 
 class Borders(unittest.TestCase):
@@ -40,6 +45,15 @@ class Borders(unittest.TestCase):
             self.assertIn(new, there, name)
             self.assertIn(new, borders.used(text), name)
             self.assertLess(text.count("\n"), 14, f"{name}: the code belongs into {new}")
+
+    @cost("tool")
+    def test_every_module_can_be_imported_from_the_checkout_alone(self):
+        names = [name for name, (_, path) in borders.modules().items() if name.startswith("factory.") and name != "factory.__main__"]
+        code = "import importlib, sys\nfor name in sys.argv[1:]: importlib.import_module(name)\n" \
+               "print(importlib.import_module('factory.clients.agent_client').agy_transcript is not None)"
+        env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
+        said = subprocess.run([sys.executable, "-c", code, *names], cwd=borders.ROOT, env=env, capture_output=True, text=True)
+        self.assertEqual((said.stdout, said.stderr), ("True\n", ""))
 
     def test_every_form_of_an_import_is_seen(self):
         text = ("import a, b.c as d\nfrom e import (f,\n    g as h)\n    import later  # inside a function\nfrom . import near\nfrom .near import x\n"
