@@ -47,7 +47,7 @@ def case_of(case):
 
 
 def writer_rows(ledger, now, mode):
-    import writer_effects
+    from factory.landing import writer_effects
     from factory.briefs import writer_polls
 
     polling = writer_polls.mode(ledger)["authority"]
@@ -300,7 +300,7 @@ def _consumed_pin(root, job, owner, producer):
     import job_attention
     import job_events
     from queue_events import landed_documents
-    from writer_ledger import encoded
+    from factory.landing.writer_ledger import encoded
 
     base = f"verification/setups/{batch}"
     mutable = base + "/pins.json"

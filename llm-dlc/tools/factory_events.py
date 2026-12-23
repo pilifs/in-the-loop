@@ -58,7 +58,7 @@ class Group:
 
 
 def merge(group, observation):
-    from writer_ledger import fact_document
+    from factory.landing.writer_ledger import fact_document
     from merge_provider import digest as merge_digest
     e = observation
     if (e["kind"] != "MergeObserved" or e["schema"] != "itl-writer-event/v1" or

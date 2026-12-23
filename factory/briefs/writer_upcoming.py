@@ -16,7 +16,7 @@ import tempfile
 import threading
 import time
 
-from commit_writer import BASE, CONTROL, JOURNAL, LINE, key
+from factory.landing.commit_writer import BASE, CONTROL, JOURNAL, LINE, key
 from factory.briefs.upcoming_work import GROUPS, INTAKE, JOBS, STATUS, item, name
 
 SCHEMA = "itl-writer-upcoming/v1"
@@ -195,7 +195,7 @@ def _job_snapshot(writer, root, now, read_jobs):
 
 
 def _service(writer):
-    import writer_maintenance
+    from factory.landing import writer_maintenance
 
     service = writer_maintenance.health(writer)
     safe = {k: name(service.get(k)) for k in ("state", "operation", "restart", "loaded", "admitted",
@@ -227,7 +227,7 @@ def _materialize(writer, root, clock, read_jobs, last=True):
     global _jobs
     from factory.briefs import queue_state
     from factory.briefs import upcoming_work as work
-    import writer_ledger
+    from factory.landing import writer_ledger
 
     # Read slower sources first. No queue lock or writer transaction spans them.
     sources, details, rows = {}, {}, []
@@ -356,7 +356,7 @@ def _materialize(writer, root, clock, read_jobs, last=True):
 
 def _publish(writer, root, clock, meta, rows):
     """Install a single immutable file. Existing readers finish on the old inode."""
-    from writer_ledger import encoded
+    from factory.landing.writer_ledger import encoded
 
     now = meta["observedAt"]
     boundary = meta["boundary"]

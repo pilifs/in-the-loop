@@ -135,7 +135,7 @@ from factory.briefs import early_dispatch
 from factory.briefs import dead_letter
 from factory.briefs import durable_brief
 from factory.briefs import final_review
-import landing
+from factory.landing import landing
 from factory.briefs import machine_budget
 import project_pr
 import project_routing
@@ -342,7 +342,7 @@ def commit(root: Path, paths: list[str], title: str, body: str) -> None:
         return
     # Keep paths in the queue's generated messages portable across checkouts.
     title, body = recordable(root, title), recordable(root, body)
-    from writer_workspace import configured, generated_subject
+    from factory.landing.writer_workspace import configured, generated_subject
     authority = configured(root)
     if authority and len(title) > 72:
         verb, _, detail = title.partition(" ")
@@ -722,7 +722,7 @@ def make_entry(root: Path, data: dict, source: Path, name: str | None = None, wh
                 else ({SETTINGS_BY: "kind"} if data.get("kinds") else {}))}
     if early_setup.enabled(entry):
         queue_settings.validate_early_setup(effective(data, entry))
-    from writer_workspace import configured
+    from factory.landing.writer_workspace import configured
     if reviewed_text is None and (authority := configured(root)):
         from factory.briefs import writer_runs
         queue_state.update_entry(entry,approvedBrief=writer_runs.freeze_entry(authority,root,entry,root / copy if durable_doc is not None else source))
@@ -991,7 +991,7 @@ def domain_run_name(entry):
 
 
 def prompt_files(root: Path, entry: dict, s: dict) -> tuple[Path, Path]:
-    from writer_workspace import configured
+    from factory.landing.writer_workspace import configured
     if entry.get("durableBrief"):
         # A queued copy can advance independently of the author's original file.
         entry = {**entry, "source": entry["copy"]}
@@ -1083,8 +1083,8 @@ def parked_domain_receipt(root: Path, entry: dict, name: str) -> str | None:
     the run is continued later as it is. None for any other run."""
     import sqlite3
     from factory.briefs import writer_runs
-    from writer_workspace import LINE, configured, jj
-    from commit_writer import PREFIX
+    from factory.landing.writer_workspace import LINE, configured, jj
+    from factory.landing.commit_writer import PREFIX
 
     try:
         run = single_run.Run(root, name)
@@ -1220,7 +1220,7 @@ def launch_review(root, authority, run, *args):
 
 def _start_review_step(root: Path, data: dict, entry: dict, s: dict, finished: bool) -> dict | None:
     """Keep a failed launch at review-start. Once started, the review's findings remain advisory."""
-    from writer_workspace import LINE as WRITER_LINE, configured
+    from factory.landing.writer_workspace import LINE as WRITER_LINE, configured
 
     domain_run = (entry.get("runs") or {}).get("domain")
     if not domain_run:
@@ -1472,7 +1472,7 @@ def _bind_final(root, data, entry, run, domain, base, recovered):
 def _start_final_step(root, data, entry, finished):
     """Consume the fixer's finish. A known failure to resume is advisory. An unknown launch is not."""
     from factory.briefs import writer_runs
-    from writer_workspace import configured
+    from factory.landing.writer_workspace import configured
 
     domain_run, reviewer = (entry["runs"][p] for p in ("domain", "review"))
     for name in (reviewer, domain_run):
@@ -1532,7 +1532,7 @@ def _start_final_step(root, data, entry, finished):
 def _finish_final(root, entry, name):
     """Pin the exact result, even on an advisory failure. Never include changes after exit."""
     from factory.briefs import writer_runs
-    from writer_workspace import configured
+    from factory.landing.writer_workspace import configured
 
     run = single_run.Run(root, name)
     record = run.read()
@@ -1618,7 +1618,7 @@ def land_phase(root: Path, data: dict, entry: dict, name: str, finished: bool) -
         # Where the landing spends its time is kept with the attempt (landing_timing.py): the queue opens the
         # record here, so that its own commit before the landing and the landing's stages are one attempt's, and
         # a refused attempt keeps what it had measured.
-        import landing_timing
+        from factory.landing import landing_timing
         kind = name.split("-")[0]
         timing = None
         try:
@@ -1632,7 +1632,7 @@ def land_phase(root: Path, data: dict, entry: dict, name: str, finished: bool) -
                            + (f" and its pre-landing review run {review_run}" if review_run else "")
                            + (f" and final pass {final}" if final else "")
                            + " before landing its work.")
-                from writer_workspace import queue_landing
+                from factory.landing.writer_workspace import queue_landing
                 if name == "setup-land" and early_setup.adopted(entry):
                     with early_setup.landing(root, entry):
                         out = run_tool(root, "land", run)
@@ -1711,7 +1711,7 @@ def _accept_start(root, data, entry, s, run, ran, out, moved, *, began=None, han
 
 
 def _recover_start(root, data, entry, s, run, kind):
-    from writer_workspace import configured
+    from factory.landing.writer_workspace import configured
 
     record = single_run.Run(root, run).read()
     expected = ran_with(entry, s, *resolved(data, entry), kind)
@@ -1807,7 +1807,7 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
         source = str(Path(entry["source"]).expanduser())
         out = run_tool(root, "notes", run, "--to", source)
         if annotation:=out.get("annotation"):
-            from writer_workspace import configured
+            from factory.landing.writer_workspace import configured
             from factory.briefs import writer_runs
             authority=configured(root)
             approved=writer_runs.brief_at(authority,root,entry,entry.get("generation") or 0)
@@ -1863,7 +1863,7 @@ def following_landing(root: Path, run: str | None):
     if not run or not single_run.Run(root, run).dir.is_dir():
         yield lambda kind, name: contextlib.nullcontext()
         return
-    import landing_timing
+    from factory.landing import landing_timing
     with landing_timing.attempt(single_run.Run(root, run).dir, run=run, following=True) as timing:
         yield timing.stage
 
@@ -1907,8 +1907,8 @@ START_STEPS = ("setup-start", "domain-start", "review-start", "final-start")
 # only after a landing it made, never twice to the same code, and at most HANDOVER_LIMIT times.
 CODE_ROOT = REPO  # the checkout this code is in: a landing into it changes the code a later step should run
 # What `next` runs, its imports included: the run tools, and the pipeline's modules they load by path.
-OWN_CODE = (("factory/briefs", "queue.schema.json"), ("factory/briefs", "*.py"), ("factory/clients", "*.py"), ("factory/older", "*.py"),
-            ("factory/older/sync_commands", "*.py"), ("factory/services", "*.py"), ("llm-dlc/tools", "*.py"), ("llm-dlc/tools", "*.sh"),
+OWN_CODE = (("factory/briefs", "queue.schema.json"), ("factory/briefs", "*.py"), ("factory/clients", "*.py"), ("factory/landing", "*.py"),
+            ("factory/older", "*.py"), ("factory/older/sync_commands", "*.py"), ("factory/services", "*.py"), ("llm-dlc/tools", "*.py"), ("llm-dlc/tools", "*.sh"),
             ("jobs", "*.py"), ("verification", "layout.py"), ("verification", "capture.py"), *own_code.SHARED)
 HANDOVER_ENV = "ITL_QUEUE_NEXT_CARRY"  # where the call that handed over left what it had done, for the one it became
 HANDOVER_LIMIT = 8
@@ -2085,7 +2085,7 @@ def next_context(root, wait):
 
 
 def cmd_next(root: Path, finished: bool, *, wait: float | None = None, hold_before_domain: bool = False) -> dict:
-    from writer_workspace import configured
+    from factory.landing.writer_workspace import configured
 
     def dispatch(root, finished, carried):
         # Selection, resolution of a bare --finished and execution share the
@@ -2155,7 +2155,7 @@ def watch_look(root: Path) -> dict | None:
                     before = json.loads(mine.get("watchSaid") or "{}")
                 except ValueError:
                     before = {}
-                from writer_workspace import configured
+                from factory.landing.writer_workspace import configured
                 if authority := configured(root):
                     from factory.briefs import writer_attention
                     writer_attention.observe(authority, before, actions, observations)
@@ -2914,7 +2914,7 @@ def cli_set(root: Path, args: argparse.Namespace):
             durable_brief.write_atomic(copy_file, amended_doc["raw"])
             metadata = durable_brief.queue_metadata(amended_doc, copy_path=e["copy"])
             queue_state.update_entry(e, durableBrief=metadata, settings=dict(metadata["pinnedSettings"]))
-            from writer_workspace import configured
+            from factory.landing.writer_workspace import configured
             if (authority := configured(root)) and not any(st.endswith("-start") for st in e.get("done") or []):
                 from factory.briefs import writer_runs
                 queue_state.update_entry(e, approvedBrief=writer_runs.freeze_entry(authority, root, e, copy_file))
@@ -3064,7 +3064,7 @@ def cli_watch(root: Path, args: argparse.Namespace):
 
 
 def cli_waive_review(root: Path, args: argparse.Namespace):
-    from writer_workspace import configured
+    from factory.landing.writer_workspace import configured
 
     if refusal := run_common.nested_run_refusal("brief_queue.py waive-review"):
         raise Problem(refusal)
@@ -3132,7 +3132,7 @@ def cli_report(root: Path, args: argparse.Namespace):
                 doc = {}
             clients.append({**doc, "run": run} if scoped else doc)
         result = operation_events.report(queue_state.journal_rows(watcher_root(root)), clients, args.since, args.until)
-        from writer_workspace import configured
+        from factory.landing.writer_workspace import configured
         if not clients and (authority:=configured(root)):
             from factory.briefs import writer_attention
             result=writer_attention.recalled(authority,args.since,args.until) or result

@@ -9,8 +9,8 @@ import unittest
 from unittest import mock
 
 from factory.briefs import brief_queue
-import commit_writer
-import landing
+from factory.landing import commit_writer
+from factory.landing import landing
 from factory.briefs import queue_order
 from factory.briefs import queue_state
 import run_common
@@ -19,7 +19,7 @@ from factory.older.sync_commands import writer
 from factory.older.sync_commands.writer import check_owners
 import test_commit_writer
 from factory.briefs import writer_runs
-import writer_workspace
+from factory.landing import writer_workspace
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
@@ -259,7 +259,7 @@ class Gates(unittest.TestCase):
     @cost("tool")
     def test_an_unused_reviewed_domain_gives_up_its_workspace_after_another_brief_advanced_the_line(self):
         from types import SimpleNamespace
-        import writer_workspace
+        from factory.landing import writer_workspace
 
         f = self.f
         run = single_run.Run(f.root, "paused")
@@ -369,7 +369,7 @@ class Gates(unittest.TestCase):
 
     @cost("tool")
     def test_admission_survives_interrupted_refresh_and_replay_updates_only_the_checkout(self):
-        import writer_workspace
+        from factory.landing import writer_workspace
 
         f = self.f
         incoming = f.commit("Private", {"unlanded": "private"})

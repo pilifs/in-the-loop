@@ -492,7 +492,7 @@ class Sync(unittest.TestCase):
                                            (None, here, 0),  # a clone without the integration service
                                            ("writer", other, 0),  # not where the session's transcript is
                                            ("writer", Path(d) / "gone.jsonl", 0)):
-                with mock.patch("writer_workspace.configured", return_value=authority), \
+                with mock.patch("factory.landing.writer_workspace.configured", return_value=authority), \
                         mock.patch("capture_store.request_capture") as request, \
                         mock.patch.object(sync, "transcript_of", return_value=here), \
                         mock.patch.object(sync, "Redactor", side_effect=AssertionError("redacted")), \
@@ -2316,7 +2316,7 @@ class PublicationGate(unittest.TestCase):
                 lock.assert_not_called()
                 self.assertEqual(sync.main(["push", *flags]), 0)
                 self.assertEqual(calls, ["tests", "journal", "upload", ("remote", flags)])
-                with mock.patch("writer_workspace.configured", return_value=object()):  # refused before a test or a new name
+                with mock.patch("factory.landing.writer_workspace.configured", return_value=object()):  # refused before a test or a new name
                     self.assertEqual((sync.main(["push", *flags]), len(calls)), (1, 4))
 
     @cost("tool")
@@ -2331,7 +2331,7 @@ class PublicationGate(unittest.TestCase):
                     self.assertTrue(out.getvalue().startswith(f"sync.py {cmd}"), cmd)
                     self.assertTrue(all(line.startswith((f"sync.py {cmd}", "      ")) for line in out.getvalue().splitlines()), cmd)
         with mock.patch.object(sync, "run", return_value=0) as run, mock.patch.object(sync, "save_perf"), \
-                mock.patch("writer_workspace.configured", return_value=object()), mock.patch.object(sync, "rehearsal_problem", return_value=None):
+                mock.patch("factory.landing.writer_workspace.configured", return_value=object()), mock.patch.object(sync, "rehearsal_problem", return_value=None):
             self.assertEqual(sync.main(["commit", "-m", "--help"]), 0)
             run.assert_called_once_with("commit", ["-m", "--help"])
 

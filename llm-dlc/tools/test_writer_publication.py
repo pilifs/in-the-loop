@@ -17,9 +17,9 @@ import artifacts
 import promotion
 import served_logs
 from test_writer_workflows import Outage
-import writer_effects
-import writer_publication
-import writer_trace
+from factory.landing import writer_effects
+from factory.landing import writer_publication
+from factory.landing import writer_trace
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
@@ -250,7 +250,7 @@ class Transfers(unittest.TestCase):
 
     @cost("tool")
     def test_retry_after_accepted_put_and_resume_after_remote_main_advanced(self):
-        from writer_ledger import Ledger
+        from factory.landing.writer_ledger import Ledger
         run, receipt, _, event = self.prepare()
         head = receipt["after"]
         fact = Ledger.fact

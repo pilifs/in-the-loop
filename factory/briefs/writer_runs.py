@@ -12,12 +12,12 @@ from pathlib import Path
 import re
 
 import artifacts
-from commit_writer import LINE, PREFIX, WriterError, full_sha, identifier, key
+from factory.landing.commit_writer import LINE, PREFIX, WriterError, full_sha, identifier, key
 from factory.briefs import queue_order
 from factory.briefs import queue_state
 import run_common
 from factory.briefs.run_record import Run
-from writer_checks import Evidence
+from factory.landing.writer_checks import Evidence
 from factory.briefs import writer_polls
 
 
@@ -271,7 +271,7 @@ def review_origin(ledger, root, entry, domain, workspace, generation, brief):
 
 def amendment_origin(authority, run, entry, successors, *, restart=False):
     """A settings change can only follow an acknowledged exit, never a launch in flight."""
-    from writer_ledger import Ledger
+    from factory.landing.writer_ledger import Ledger
 
     generation = entry.get("generation") or 0
     record = run.read()
@@ -1172,7 +1172,7 @@ def select_parent(services, authority, run, generation, parent):
 
 def drive_inline(services, authority, command):
     """Claim just this launch. Preserve the controller's CLI response and exception types."""
-    import writer_effects
+    from factory.landing import writer_effects
 
     event = key([authority.baseline()["repository"], command["kind"], command["id"]])
     with authority.ledger() as ledger:

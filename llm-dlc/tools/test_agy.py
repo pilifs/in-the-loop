@@ -335,7 +335,7 @@ class AgySafetyAndHooksTests(unittest.TestCase):
                 state=SimpleNamespace(log=self.fail),
                 traces=SimpleNamespace(sid_of=sync.sid_of, transcript_of=lambda sid: t_full),
             )
-            with mock.patch("writer_workspace.configured", return_value="authority"), \
+            with mock.patch("factory.landing.writer_workspace.configured", return_value="authority"), \
                     mock.patch("capture_store.request_capture", side_effect=lambda authority, sid, path: seen_path.append(path)), \
                     mock.patch.object(sys, "stdin", io.StringIO(json.dumps(payload))), mock.patch.object(sys, "stdout", buf):
                 hook_cmd.run(hook_services)

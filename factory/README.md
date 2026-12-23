@@ -88,9 +88,10 @@ Each area answers for one part of the work. **It may use the areas above it in t
 | recording | What is recorded for ITL |
 | commands | These commands, the older ones and the maintenance service |
 
-- **A folder here is an area:** `clients/` and `briefs/`. The older command lines are in `older/`, which shrinks as `commands/`
-  takes over, and the maintenance service is in `services/`. The code of the other areas still lies in `llm-dlc/tools`, where `borders.py` says which
-  area each file belongs to. Give a new file there its area.
+- **A folder here is an area:** `clients/`, `landing/` and `briefs/`. The older command lines are in `older/`, which shrinks as
+  `commands/` takes over, and the maintenance service is in `services/`. Jobs are in `jobs/` and tests in `lib/tools/`.
+- **The other areas still lie in `llm-dlc/tools`:** publish, proof, viewer, recording and the older helpers of the base.
+  `borders.py` says which area each file there belongs to. Give a new one its area.
 - **The old names keep working.** Where a guide, hook, job or pinned file still uses the name of a file that has moved, a short
   file under that name starts or imports the moved one. New code uses the new place: `from factory.clients import agent_client`.
 - **The tests are still in `llm-dlc/tools`,** as `test_NAME.py`. Many of them cover several areas.

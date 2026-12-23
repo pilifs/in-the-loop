@@ -17,8 +17,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-import landing
-import landing_timing as timing
+from factory.landing import landing
+from factory.landing import landing_timing as timing
 import run_common
 import test_landing as base  # imported whole: its test classes are not collected a second time here
 

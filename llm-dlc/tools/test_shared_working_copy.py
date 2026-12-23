@@ -27,7 +27,7 @@ from pathlib import Path
 from unittest import mock
 
 from factory.briefs import brief_queue
-import landing
+from factory.landing import landing
 import test_landing
 
 TOOLS = Path(__file__).resolve().parent

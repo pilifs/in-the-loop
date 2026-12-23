@@ -18,17 +18,17 @@ import capture_index
 import capture_store
 import codex_rollout
 from capture_store import CaptureStore
-from commit_writer import WriterError
+from factory.landing.commit_writer import WriterError
 import fcntl
 import redactor
 import shutil
 from factory.older import sync
 import trace_cut
 import trace_publisher
-import writer_effects
+from factory.landing import writer_effects
 import writer_projections
 from factory.base import places
-from writer_ledger import Ledger
+from factory.landing.writer_ledger import Ledger
 
 
 def row(doc):
@@ -552,8 +552,8 @@ class Cuts(unittest.TestCase):
                 self.capture(row(bad))
 
     def test_private_append_keeps_the_bound_digest_and_both_cut_descriptors(self):
-        import writer_commit
-        from writer_checks import Evidence
+        from factory.landing import writer_commit
+        from factory.landing.writer_checks import Evidence
 
         first = row({"type": "user", "message": {"role": "user", "content": "stable"}})
         self.source.write_bytes(first)
@@ -937,8 +937,8 @@ class Cuts(unittest.TestCase):
                 self.assertEqual(Path(folder).parent, self.source.parent / "in-the-loop/writer-tmp")
 
     def test_finding_outputs_handles_missing_page_and_skips_symlinks(self):
-        import finding_numbers
-        import writer_outputs
+        from factory.landing import finding_numbers
+        from factory.landing import writer_outputs
 
         missing_auth = mock.Mock()
         missing_auth.command.return_value = mock.Mock(returncode=1)

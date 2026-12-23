@@ -15,7 +15,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "examples" / "tools"))
-import changes  # noqa: E402
+from factory.landing import changes  # noqa: E402
 import observe  # noqa: E402  examples/tools/observe.py
 import preflight  # noqa: E402  examples/tools/preflight.py
 from test_changes import PROOFS, Checkout  # noqa: E402

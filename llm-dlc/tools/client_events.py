@@ -119,7 +119,7 @@ def journal_access(policy):
 
 
 def active_leg(history, binding, session):
-    from writer_ledger import fact_document
+    from factory.landing.writer_ledger import fact_document
     link = history.inspect(binding)
     data = link["data"]
     if (link["kind"] != "AgentLegBound" or link["version"] != 1

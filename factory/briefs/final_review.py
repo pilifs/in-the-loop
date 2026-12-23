@@ -10,7 +10,7 @@ import re
 import subprocess
 
 from factory.briefs import durable_brief
-import landing
+from factory.landing import landing
 from factory.briefs.queue_state import Landed
 import run_common
 from factory.briefs import run_record

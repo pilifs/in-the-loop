@@ -7,8 +7,8 @@ from pathlib import Path
 import sys
 from typing import Iterator, TypedDict
 
-from commit_writer import key
-from writer_ledger import fact_document
+from factory.landing.commit_writer import key
+from factory.landing.writer_ledger import fact_document
 
 JOBS = str(Path(__file__).resolve().parents[2] / "jobs")
 if JOBS not in sys.path:

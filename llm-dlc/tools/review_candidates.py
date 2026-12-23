@@ -738,7 +738,7 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
             print(json.dumps(row, indent=1, ensure_ascii=False))
             return 0
         if a.command == "classify":
-            from writer_workspace import configured
+            from factory.landing.writer_workspace import configured
             if not a.no_commit and (authority := configured(root)):
                 from factory.older import sync
                 import writer_projections

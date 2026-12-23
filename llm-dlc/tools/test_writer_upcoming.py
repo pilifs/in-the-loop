@@ -13,11 +13,11 @@ import unittest
 from unittest import mock
 
 from factory.briefs import brief_queue
-from commit_writer import Authority
+from factory.landing.commit_writer import Authority
 from factory.briefs import queue_state
 from factory.briefs import run_record
 from factory.briefs import upcoming_work as work
-import writer_ledger
+from factory.landing import writer_ledger
 from factory.briefs import writer_upcoming as upcoming
 from factory.base.places import scratch
 

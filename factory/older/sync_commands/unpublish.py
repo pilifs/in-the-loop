@@ -31,9 +31,9 @@ def run(services: Services, args: list[str]) -> int:
             print(f"ERROR {e}", file=sys.stderr)
             return 1
     url = services.traces.log_url(sid, sha)
-    from writer_workspace import configured
+    from factory.landing.writer_workspace import configured
     if authority := configured(services.repo.REPO):
-        import writer_publication
+        from factory.landing import writer_publication
         import promotion
         try:
             writer_publication.mark_withdrawal(sid, sha, occurrence if reason else None)

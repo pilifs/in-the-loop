@@ -55,7 +55,7 @@ class ManifestUnion(unittest.TestCase):
         loose = self.manifest(b, "2026-01-01T02:00:00Z", [("k1", a)])
         self.assertEqual(sorted(trace_publication.union(loose, later)["logs"]), [a, c, d, "e" * 64])
         # The writer must also keep an admitted, unaddressed snapshot even when no live commit names it.
-        import writer_commit
+        from factory.landing import writer_commit
         historical = "f" * 64
         loose["logs"][historical] = {"bytes": 10, "lines": 1, "gzip_bytes": 5, "url": None}
         later["logs"][c].update(cutId="one", stream="s", generation=2)

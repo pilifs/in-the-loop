@@ -16,7 +16,7 @@ TOOLS_DIR = Path(__file__).resolve().parent.parent
 if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
 
-import writer_ledger  # noqa: E402
+from factory.landing import writer_ledger  # noqa: E402
 from viewer_invalidations import classify_changed_paths, coalesce_ledger_events  # noqa: E402,F401
 
 REF_BASE = "refs/itl/writer/v1/base"

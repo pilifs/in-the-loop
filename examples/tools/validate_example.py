@@ -56,7 +56,7 @@ def tail(text: str, lines: int = 12) -> str:
 
 def form(number: str) -> tuple[bool, str]:
     sys.path.insert(0, str(TOOLS))
-    import changes  # noqa: E402  llm-dlc/tools/changes.py
+    from factory.landing import changes  # noqa: E402  llm-dlc/tools/changes.py
     import preflight  # noqa: E402  examples/tools/preflight.py
     rows = changes.listing(REPO, [number])["examples"]
     if not rows or not rows[0].get("path"):

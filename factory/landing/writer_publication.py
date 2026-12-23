@@ -11,9 +11,9 @@ import time
 
 import artifacts
 import checkpoint
-from commit_writer import LINE, WriterError, key
+from factory.landing.commit_writer import LINE, WriterError, key
 import promotion
-import writer_effects
+from factory.landing import writer_effects
 
 
 def destination(session, digest):

@@ -3478,7 +3478,7 @@ def check_sessions(manifests: dict[str, dict], redact: Redactor, remote: bool,
         policy = sha256(json.dumps([bound.state.tools_digest(), artifacts.LOADED_CODE, checks.byte_cache.fingerprint,
                                     checks.fingerprint, redact.reviewed, redact.marking,
                                     bound.traces.PRICING.read_text(), rendered, inputs_only], sort_keys=True).encode())
-    from writer_checks import prepared_cuts
+    from factory.landing.writer_checks import prepared_cuts
     pending = prepared_cuts(bound) if not (rendered or remote or getattr(view, "blobs", None) is not None) else {}
     for sid, manifest in manifests.items():
         perf.count("trace manifests examined")
@@ -3526,7 +3526,7 @@ def check_sessions(manifests: dict[str, dict], redact: Redactor, remote: bool,
 
 
 def _check_session(sid, m, redact, remote, scans, checks, rendered, reader, view, prepared=None, *, inputs_only=False):
-    from writer_checks import verified_cut
+    from factory.landing.writer_checks import verified_cut
     errors, warnings, notes, left_out = [], [], [], 0
     if m.get("schema") != SCHEMA:
         errors.append(f"{sid}: unknown schema {m.get('schema')}")
@@ -4713,7 +4713,7 @@ def main(argv: list[str]) -> int:
     try:
         with perf.phase(cmd or "help"):
             if cmd == "commit":
-                from writer_workspace import configured
+                from factory.landing.writer_workspace import configured
                 if configured(REPO):
                     return run(cmd, argv[1:])
             if cmd not in LOCKING:
@@ -4825,7 +4825,7 @@ def services() -> sync_interfaces.Services:
 
 
 def rehearse_release(args):
-    import rehearsal
+    from factory.landing import rehearsal
     return rehearsal.cmd_rehearse(services(), args)
 
 

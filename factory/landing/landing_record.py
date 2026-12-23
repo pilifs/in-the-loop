@@ -22,7 +22,7 @@ import os
 from pathlib import Path
 import threading
 
-from commit_writer import JOURNAL, LINE, PREFIX, WriterError, full_sha, identifier, key
+from factory.landing.commit_writer import JOURNAL, LINE, PREFIX, WriterError, full_sha, identifier, key
 
 CHAIN, ENDED, ACCEPTED = PREFIX + "record", PREFIX + "ended/", PREFIX + "accepted/"
 FAMILY = "itl-landing-record/"  # whatever its version

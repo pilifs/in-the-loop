@@ -9,7 +9,7 @@ from pathlib import Path
 import re
 import sqlite3
 
-from commit_writer import Authority, key
+from factory.landing.commit_writer import Authority, key
 import git_objects
 import promotion
 from factory.briefs import queue_state

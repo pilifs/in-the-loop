@@ -3,11 +3,11 @@ from copy import deepcopy
 import json
 import unittest
 
-from commit_writer import key
+from factory.landing.commit_writer import key
 from factory_events import Group, identity
 import writer_details
 import writer_events
-from writer_ledger import fact_document
+from factory.landing.writer_ledger import fact_document
 
 
 def row(seq, kind, **values):

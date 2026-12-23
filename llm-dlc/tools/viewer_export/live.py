@@ -585,7 +585,7 @@ class LivePublisher:
         if ledger_path is None or not ledger_path.exists():
             return {}
         try:
-            import writer_ledger  # noqa: E402
+            from factory.landing import writer_ledger  # noqa: E402
 
             with writer_ledger.Ledger(ledger_path, readonly=True) as ledger:
                 cmd = ledger.command(command_id)

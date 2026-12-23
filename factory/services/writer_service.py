@@ -12,17 +12,18 @@ import subprocess
 import sys
 import time
 
-from commit_writer import Authority, LINE, WriterError, key
+from factory.landing.commit_writer import Authority, LINE, WriterError, key
 from git_objects import git_blob_id
-import writer_maintenance as control
+from factory.landing import writer_maintenance as control
 
 CARRY = "ITL_MAINTENANCE_HANDOVER"
 # A handover (`--handover`) compares the old code's answer over this list with the new code's. All of factory/ is on it.
 FOLDERS = ("llm-dlc/tools", "jobs", "factory", "verification/layout.py", "verification/capture.py")
 SCHEMA = "maintenance-health/v1"
 REQUIRED = {"jobs/pipeline.py", "factory/older/sync.py", "factory/older/sync_commands/writer.py", "factory/services/writer_service.py",
-            "factory/briefs/writer_upcoming.py", "factory/briefs/queue_keeping.py", *("llm-dlc/tools/" + f for f in (
-    "sync.py", "writer_service.py", "writer_effects.py", "writer_maintenance.py", "writer_reviews.py"))}
+            "factory/briefs/writer_upcoming.py", "factory/briefs/queue_keeping.py",
+            "factory/landing/writer_effects.py", "factory/landing/writer_maintenance.py", "llm-dlc/tools/sync.py", "llm-dlc/tools/writer_service.py",
+            "llm-dlc/tools/writer_reviews.py"}
 
 
 def source(path):
@@ -142,7 +143,7 @@ class Service:
 
     def attention(self):
         """Periodic counters query over the due index, never an examination of job history."""
-        import writer_effects
+        from factory.landing import writer_effects
         from factory.briefs import writer_polls
         with control.Ledger(self.authority.directory / "events.sqlite", readonly=True) as ledger:
             now = self.clock()
@@ -238,7 +239,7 @@ class Service:
 
     def run(self, services, argv, *, once, log):
         from factory.briefs import queue_state
-        import writer_effects
+        from factory.landing import writer_effects
         from factory.briefs import writer_upcoming
 
         auth = self.authority
@@ -323,9 +324,9 @@ def main() -> int:
     if len(sys.argv) != 3 or sys.argv[1] != "--preflight":
         return 2
     import importlib
-    for name in ("factory.older.sync", "factory.older.sync_commands.writer", "factory.briefs.queue_keeping", "writer_effects", "factory.briefs.writer_upcoming",
+    for name in ("factory.older.sync", "factory.older.sync_commands.writer", "factory.briefs.queue_keeping", "factory.landing.writer_effects", "factory.briefs.writer_upcoming",
                  "writer_reviews", "writer_projections", "factory.briefs.writer_runs", "factory.briefs.writer_polls", "factory.briefs.writer_attention",
-                 "writer_publication", "finding_disclosure", "publication_guard.projection"):
+                 "factory.landing.writer_publication", "finding_disclosure", "publication_guard.projection"):
         importlib.import_module(name)
 
     authority = Authority(Path(__file__).resolve().parents[2])

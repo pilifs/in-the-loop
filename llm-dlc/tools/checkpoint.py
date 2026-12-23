@@ -793,9 +793,9 @@ def cmd_checkpoint(s: Services, args: list[str], *, expected_remote=None) -> int
     # Every jj call of this command, the ones sync.py's own helpers make included, leaves the working copy alone.
     with s.repo.read_only_jj():
         if expected_remote is None and "--dry-run" not in args and args != ["--bootstrap"] and len(args) == 2 and args[0] == "--rev":
-            from writer_workspace import configured
+            from factory.landing.writer_workspace import configured
             if authority := configured(s.repo.REPO):
-                import writer_publication
+                from factory.landing import writer_publication
                 try:
                     return writer_publication.request_checkpoint(s, authority, args[1], queue_only)
                 except (OSError, ValueError, RuntimeError) as exc:
@@ -825,7 +825,7 @@ def cmd_checkpoint(s: Services, args: list[str], *, expected_remote=None) -> int
                         return 1
                     time.sleep(0.2)
             if expected_remote is None:
-                from writer_workspace import configured
+                from factory.landing.writer_workspace import configured
                 if configured(s.repo.REPO):
                     print("the writer changed before the checkpoint lock. Retry the same selected revision", file=sys.stderr)
                     return 1
@@ -1017,7 +1017,7 @@ def finish_interrupted(s: Services, develop: str, dry: bool = False) -> list[str
         if not have(s, sha) or not have(s, develop) or not (sha == develop or is_ancestor(s, sha, develop)):
             continue
         if sha != develop:
-            from writer_workspace import configured
+            from factory.landing.writer_workspace import configured
             if configured(s.repo.REPO):
                 if not dry:
                     s.state.atomic_write(intent.with_suffix(".subsumed.json"), json.dumps(

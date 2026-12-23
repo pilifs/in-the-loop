@@ -27,7 +27,7 @@ import promotion
 import promotion_records
 from factory.older import sync
 from test_writer_workflows import Outage
-from writer_workspace import jj
+from factory.landing.writer_workspace import jj
 
 
 def suite():
@@ -166,10 +166,10 @@ def verify():
         case.doCleanups()
 
 
-WRITER_TOOLS = ("factory/older/sync.py", *(f"llm-dlc/tools/{name}.py" for name in (
-    "writer_publication", "release_delivery", "promotion", "promotion_records", "served_logs", "rehearsal", "trace_store",
-    "trace_uploader", "writer_effects", "writer_ledger", "artifacts", "redactor", "redaction_rules", "capture_store", "checkpoint",
-    "transfer_budget")))
+WRITER_TOOLS = ("factory/older/sync.py", *(f"factory/landing/{name}.py" for name in (
+    "writer_publication", "rehearsal", "writer_effects", "writer_ledger")), *(f"llm-dlc/tools/{name}.py" for name in (
+    "release_delivery", "promotion", "promotion_records", "served_logs", "trace_store", "trace_uploader", "artifacts", "redactor",
+    "redaction_rules", "capture_store", "checkpoint", "transfer_budget")))
 
 
 def check_writer(root, revision, *, starting=False):
@@ -406,7 +406,7 @@ def faults():
 
 
 def shadow(base, head):
-    import writer_shadow
+    from factory.landing import writer_shadow
     from test_promotion_records import paths
 
     root = Path(os.environ.get("VERIFY_RUNNER_ROOT", ROOT))

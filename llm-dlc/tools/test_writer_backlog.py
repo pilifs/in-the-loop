@@ -9,7 +9,7 @@ import sys
 import unittest
 from unittest import mock
 
-from commit_writer import LINE, key
+from factory.landing.commit_writer import LINE, key
 import project_pr
 import project_review
 from factory.briefs import queue_state
@@ -18,8 +18,8 @@ import subprocess
 from factory.briefs import brief_queue
 from factory.older import sync
 from test_writer_workflows import Outage
-import writer_effects
-import writer_workspace
+from factory.landing import writer_effects
+from factory.landing import writer_workspace
 from factory.briefs import single_run
 from factory.briefs import writer_polls
 from factory.briefs import writer_runs
@@ -258,7 +258,7 @@ class Backlog(unittest.TestCase):
     @cost("tool")
     def test_supporting_files_need_separate_exact_approval_and_preserve_real_gaps(self):
         from functools import lru_cache
-        from commit_writer import WriterError
+        from factory.landing.commit_writer import WriterError
         from factory.older.sync_commands.writer import submit
         from factory.services import writer_backlog
         import writer_reviews

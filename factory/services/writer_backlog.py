@@ -2,9 +2,9 @@
 
 import json
 
-from commit_writer import BASE, JOURNAL, LINE, WriterError, key
+from factory.landing.commit_writer import BASE, JOURNAL, LINE, WriterError, key
 from factory.briefs import queue_state
-from writer_ledger import snapshot
+from factory.landing.writer_ledger import snapshot
 import writer_reviews
 import writer_review_inputs
 

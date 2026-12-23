@@ -10,8 +10,8 @@ import sqlite3
 import sys
 from pathlib import Path
 
-from commit_writer import Authority, LINE, WriterError, full_sha
-from writer_checks import Evidence
+from factory.landing.commit_writer import Authority, LINE, WriterError, full_sha
+from factory.landing.writer_checks import Evidence
 from sync_interfaces import Services
 
 
@@ -46,13 +46,13 @@ def refused_owner(authority, submission, expected, candidate, phase=None):
 
 def check_owners(authority, expected, candidate, phase=None):
     """A fresh submission key or a descendant commit must retain its private ancestors' owners."""
-    from commit_writer import PREFIX
+    from factory.landing.commit_writer import PREFIX
 
     revisions = authority.call("rev-list", candidate, "--not", expected).decode().splitlines()
     if not revisions:
         return
     if (authority.root / ".jj").exists():
-        from writer_workspace import jj
+        from factory.landing.writer_workspace import jj
 
         # evolog follows both inputs to a squash and the predecessors of a
         # rebase. Do not include the original parents of these changes.
@@ -61,7 +61,7 @@ def check_owners(authority, expected, candidate, phase=None):
         revisions = sorted(set(revisions) | set(history.split()))
         if not phase:
             from factory.briefs import early_setup
-            from writer_workspace import review_owner
+            from factory.landing.writer_workspace import review_owner
 
             heads = jj(authority.root, "workspace", "list", "-T",
                        'name ++ " " ++ target.parents().map(|p| p.commit_id()).join(" ") ++ "\n"')
@@ -143,7 +143,7 @@ def _log_serve(stream, scope, message):
 
 def _prune_heads(writer, *, dry_run=False):
     """Being undescribed or stale is no evidence that a producer's edits are disposable."""
-    from writer_workspace import UNOWNED_HEADS, jj, pinned_heads
+    from factory.landing.writer_workspace import UNOWNED_HEADS, jj, pinned_heads
 
     with writer.lock():
         tip = writer.ref(LINE)
@@ -252,7 +252,7 @@ def run(services: Services, argv: list[str]) -> int:
     commands.add_parser("pause", help="fence admission and new effect leases")
     resume_writer = commands.add_parser("activate", help="resume a compatible writer after reconciliation")
     resume_writer.add_argument("--version", type=int, default=1)
-    import writer_effects
+    from factory.landing import writer_effects
 
     work = commands.add_parser("work", help="execute eligible deliveries for one consumer")
     work.add_argument("consumer", choices=writer_effects.CONSUMERS)
@@ -262,7 +262,7 @@ def run(services: Services, argv: list[str]) -> int:
     serve.add_argument("--interval", type=float, default=15)
     serve.add_argument("--once", action="store_true")
     serve.add_argument("--handover", action="store_true", help="allow maintenance one preflighted restart on admitted code")
-    import writer_maintenance
+    from factory.landing import writer_maintenance
     verification = commands.add_parser("verification", help="inspect or delegate routine verification work",
         description="Verification is watcher-only by default. Shadow compares proposals. Execute delegates only named "
                     "operations for current owners. Watcher revokes all grants. Ordinary polling is independent.")
@@ -310,7 +310,7 @@ def run(services: Services, argv: list[str]) -> int:
 
             result = writer_projections.visible_site(writer, args.rev)
         elif args.action == "shadow":
-            import writer_shadow
+            from factory.landing import writer_shadow
             from factory.briefs import queue_state
 
             result = writer_shadow.inventory(
@@ -335,9 +335,9 @@ def run(services: Services, argv: list[str]) -> int:
                 services, writer, full_sha(args.base), args.repository, args.binding_index
             )
         elif args.action in ("submit", "resume", "land-candidate"):
-            import landing
+            from factory.landing import landing
             from factory.briefs import queue_state
-            from writer_workspace import private_phase, refresh
+            from factory.landing.writer_workspace import private_phase, refresh
 
             integration = queue_state.watcher_root(writer.root).resolve() == writer.root.resolve()
             if not integration and private_phase(writer.root):
@@ -346,7 +346,7 @@ def run(services: Services, argv: list[str]) -> int:
             if args.action != "land-candidate" or (integration and not args.dry_run):
                 writer.settle_before_retry()
             if args.action == "land-candidate":
-                from writer_workspace import land_candidate
+                from factory.landing.writer_workspace import land_candidate
 
                 result = land_candidate(services, writer, args.target, args.message, dry_run=args.dry_run,
                                         prepare_on_conflict=args.prepare_on_conflict)
@@ -365,7 +365,7 @@ def run(services: Services, argv: list[str]) -> int:
                     def resume_fence(r):
                         check_owners(writer, r["before"], r["candidate"])
                         if selected := r.get("selection"):
-                            from writer_workspace import check_selection
+                            from factory.landing.writer_workspace import check_selection
                             return check_selection(writer, selected)
 
                     result = writer.admit(args.attempt, Evidence(writer, services).evaluate, fence=resume_fence)
@@ -412,7 +412,7 @@ def run(services: Services, argv: list[str]) -> int:
             import math
             if not math.isfinite(args.interval) or args.interval <= 0:
                 raise WriterError("consumer interval must be positive")
-            import landing_record
+            from factory.landing import landing_record
 
             if args.handover and (args.consumer != "maintenance" or args.once):
                 raise WriterError("--handover requires continuous maintenance")

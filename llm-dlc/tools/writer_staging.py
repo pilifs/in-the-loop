@@ -5,13 +5,13 @@ import json
 from pathlib import Path
 import tempfile
 
-from commit_writer import LINE, PREFIX, WriterError, full_sha, key, path_scope
+from factory.landing.commit_writer import LINE, PREFIX, WriterError, full_sha, key, path_scope
 import project_pr
 from factory.base.places import scratch, watcher_root
 import review_preparation as preparation
 import run_common
 import writer_reviews
-import writer_workspace
+from factory.landing import writer_workspace
 
 from project_evidence import load
 import immutable
@@ -25,7 +25,7 @@ def owner(authority, revision):
     rows = [authority.read(oid)[0] for oid in aliases]
     if not rows and (authority.directory / "events.sqlite").is_file():
         # Admitted producers can lose their aliases to retention. Their immutable registration stays.
-        from writer_ledger import Ledger
+        from factory.landing.writer_ledger import Ledger
         with Ledger(authority.directory / "events.sqlite", readonly=True) as ledger:
             rows = [json.loads(r[0]) for r in ledger.db.execute(
                 "SELECT payload FROM events WHERE kind='SubmissionRecorded' AND json_extract(payload,'$.candidate')=?",

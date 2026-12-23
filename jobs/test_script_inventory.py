@@ -27,7 +27,7 @@ def pending_scripts(root):
     """The worker's own script changes await the post-admission projection."""
     sys.path.append(str(HERE.parent / "llm-dlc/tools"))
     from factory.briefs import queue_state
-    from writer_workspace import LINE, configured
+    from factory.landing.writer_workspace import LINE, configured
     import run_common
 
     authority = configured(root)

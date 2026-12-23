@@ -14,20 +14,20 @@ import unittest
 from unittest import mock
 
 from capture_store import CaptureStore
-import commit_writer
-from commit_writer import Authority, CONTROL, JOURNAL, LINE, WriterError
-import landing_record
+from factory.landing import commit_writer
+from factory.landing.commit_writer import Authority, CONTROL, JOURNAL, LINE, WriterError
+from factory.landing import landing_record
 from factory.briefs import queue_state
 from factory.briefs import run_record
 from factory.briefs import single_run
 from factory.older import sync
 from test_writer_workflows import Outage
-from writer_ledger import Ledger
+from factory.landing.writer_ledger import Ledger
 from factory.services import writer_migration
 from factory.briefs import writer_polls
 from factory.services import writer_recovery
 from factory.briefs import writer_runs
-import writer_workspace
+from factory.landing import writer_workspace
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
@@ -252,13 +252,13 @@ class CutOff(unittest.TestCase):
 
     @cost("tool")
     def test_commit_retries_settle_the_step_before_trusting_a_receipt_or_the_line(self):
-        import writer_commit
+        from factory.landing import writer_commit
 
         # The line and receipt moved, but the journal did not. A retry by key skips admission.
         tip = self.authority.ref(LINE)
         with cut(2), self.assertRaises(Killed):
             self.land("explicit")
-        with (mock.patch("landing.sync_lock_path", return_value=self.root / "sync.lock"),
+        with (mock.patch("factory.landing.landing.sync_lock_path", return_value=self.root / "sync.lock"),
               mock.patch.object(writer_commit, "refresh") as refresh,
               contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(io.StringIO())):
             explicit = {"submission": "commit/explicit", "expected": tip}
@@ -513,7 +513,7 @@ from commit_writer import Authority,JOURNAL
 from writer_ledger import Ledger
 from test_promotion_records import paths
 import sync
-from writer_checks import Evidence
+from factory.landing.writer_checks import Evidence
 root,base,candidate,state,stage=sys.argv[1:]
 with ExitStack() as stack:
  for name,value in (paths(Path(root))|{"STATE":Path(state)}).items():

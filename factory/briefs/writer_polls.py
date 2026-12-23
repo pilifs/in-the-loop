@@ -3,7 +3,7 @@
 from contextvars import ContextVar
 import time
 
-from commit_writer import WriterError, key
+from factory.landing.commit_writer import WriterError, key
 
 SCOPE = "brief-queue"
 ACTIVE_POLL = ContextVar("authorized_ordinary_poll", default=None)

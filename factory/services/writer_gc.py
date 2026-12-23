@@ -13,13 +13,13 @@ import time
 import uuid
 
 import artifacts
-from commit_writer import BASE, CONTROL, FORMAT, JOURNAL, LINE, PREFIX, WriterError, key, review_aliases
+from factory.landing.commit_writer import BASE, CONTROL, FORMAT, JOURNAL, LINE, PREFIX, WriterError, key, review_aliases
 import git_objects
-import landing_record
-from landing_record import CHAIN, ENDED
-from writer_ledger import snapshot
+from factory.landing import landing_record
+from factory.landing.landing_record import CHAIN, ENDED
+from factory.landing.writer_ledger import snapshot
 from factory.services import writer_recovery
-from writer_workspace import jj
+from factory.landing.writer_workspace import jj
 
 KEEP_DAYS = 7
 PREPARED = PREFIX + "prepared/"
@@ -208,7 +208,7 @@ def select(authority, ledger, keep_days, now, *, preview=False):
 
 
 def collect(authority, state_root, *, dry_run=False, keep_days=KEEP_DAYS):
-    import landing
+    from factory.landing import landing
     from factory.briefs import queue_state
 
     if keep_days < 0:

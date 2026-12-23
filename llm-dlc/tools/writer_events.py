@@ -592,7 +592,7 @@ def progress(rows, consumer=None, *, cut=None):
 
 def disclosure(group, guard, selected_input=None):
     """Keep the precise decision version private. Only a delivery binds released bytes."""
-    from commit_writer import key as writer_key
+    from factory.landing.commit_writer import key as writer_key
     repository = guard.authority.baseline()["repository"]
     states, links = {}, {}
     # A finding subject can have several editions. Only the confirmation
@@ -650,7 +650,7 @@ def disclosure(group, guard, selected_input=None):
 
 def _delivery(group, ledger, fact, policy, selections, checkpoints, states):
     """Bind an acknowledged delivery to the exact signed selection."""
-    from commit_writer import key as writer_key
+    from factory.landing.commit_writer import key as writer_key
     from publication_guard.vault import verify
     generation = fact["generation"]
     ident = fact["receipt"]
@@ -808,7 +808,7 @@ def releases(rows):
 
 def _match_delivery(item, row, delivery, selections, changes, facts):
     """Recheck the links and manifest from ITL alone."""
-    from commit_writer import key as writer_key
+    from factory.landing.commit_writer import key as writer_key
     repo, generation, ref = item["repository"], item["generation"], delivery["id"]
     d = delivery["data"]
     basis = d.get("basis", "projection")

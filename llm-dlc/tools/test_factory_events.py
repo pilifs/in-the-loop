@@ -6,7 +6,7 @@ import unittest
 import factory_events as events
 from itl_events import OccurrenceConflict
 import writer_events
-from writer_ledger import fact_document
+from factory.landing.writer_ledger import fact_document
 
 
 class History(events.Events):
@@ -1354,7 +1354,7 @@ class Integration(unittest.TestCase):
         from unittest.mock import patch
         import client_events
         import run_events
-        from writer_ledger import Ledger
+        from factory.landing.writer_ledger import Ledger
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp).resolve()
@@ -2281,10 +2281,10 @@ class Integration(unittest.TestCase):
         import tempfile
         from types import SimpleNamespace
         from unittest.mock import patch
-        from commit_writer import key
+        from factory.landing.commit_writer import key
         from publication_guard import POLICY
         from publication_guard.vault import Renderer
-        from writer_ledger import Ledger
+        from factory.landing.writer_ledger import Ledger
 
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)

@@ -14,7 +14,7 @@ from factory.briefs import queue_keeping
 from factory.older import sync
 from test_promotion_records import paths
 from test_writer_workflows import Outage
-from writer_ledger import Ledger
+from factory.landing.writer_ledger import Ledger
 import writer_projections
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
@@ -138,10 +138,10 @@ class Private(unittest.TestCase):
             host = mock.Mock()
             host.ledger.side_effect = lambda: contextlib.nullcontext(ledger)
             for n in (100, 130, 160, 190):
-                with mock.patch("writer_ledger.time.time", return_value=n):
+                with mock.patch("factory.landing.writer_ledger.time.time", return_value=n):
                     writer_projections.schedule(host, {"id": str(n), "repository": "repo", "after": str(n),
                         "evidence": {"changedPaths": ["llm-dlc/traces/s/manifest.json"]}})
-            with mock.patch("writer_ledger.time.time", return_value=1880):
+            with mock.patch("factory.landing.writer_ledger.time.time", return_value=1880):
                 writer_projections.schedule(host, {"id": "100", "repository": "repo", "after": "100",
                     "evidence": {"changedPaths": ["llm-dlc/traces/s/manifest.json"]}})
             self.assertIsNone(ledger.claim("metrics", now=1899))
@@ -152,8 +152,8 @@ class Private(unittest.TestCase):
 
     @cost("tool")
     def test_rebased_producer_needs_the_same_change_and_exact_prepared_manifest(self):
-        import writer_checks
-        import writer_workspace
+        from factory.landing import writer_checks
+        from factory.landing import writer_workspace
         host = Outage(self)
         folder, _ = host.producer("rebased", host.base, land=False)
         with contextlib.ExitStack() as stack:
@@ -201,7 +201,7 @@ class Private(unittest.TestCase):
     @cost("tool")
     def test_prepared_cuts_are_scanned_without_gzip_and_rechecked_on_damage(self):
         import capture_store
-        import writer_checks
+        from factory.landing import writer_checks
         from factory.older.sync_commands import check
 
         host = Outage(self)
@@ -235,9 +235,9 @@ class Private(unittest.TestCase):
             self.assertFalse(host.authority.ancestor(blob, host.base))
 
         # Arrival of the collector transfer and then the render converge independently.
-        import landing
+        from factory.landing import landing
         import trace_publisher
-        import writer_effects
+        from factory.landing import writer_effects
         landing.land(run, "private")
         rows = writer_effects.work(host.authority, "private-transfer", writer_effects.transfer)
         self.assertEqual([r["state"] for r in rows], ["done"])
@@ -271,9 +271,9 @@ class Private(unittest.TestCase):
 
     @cost("tool")
     def test_four_rapid_commits_trigger_one_render_and_three_coverage_receipts(self):
-        from commit_writer import LINE
+        from factory.landing.commit_writer import LINE
         from factory.older.sync_commands.writer import submit
-        import writer_effects
+        from factory.landing import writer_effects
 
         tool = """from pathlib import Path
 import sys
@@ -288,10 +288,10 @@ Path("llm-dlc/index.json").write_text(" ".join(sys.argv[4:]))
             tip = writer.ref(LINE)
             rev = host.fixture.commit("Collect " + str(i), {f"llm-dlc/session-notes/s{i}.md": "updated"})
             self.assertEqual(submit(services, writer, "collect/" + str(i), tip, rev)["state"], "accepted")
-            with mock.patch("writer_ledger.time.time", return_value=100 + i * 10):
+            with mock.patch("factory.landing.writer_ledger.time.time", return_value=100 + i * 10):
                 rows += writer_effects.maintenance(services, writer)
         self.assertFalse([r for r in rows if r["consumer"] == "metrics"])
-        with mock.patch("writer_ledger.time.time", return_value=1900):
+        with mock.patch("factory.landing.writer_ledger.time.time", return_value=1900):
             rows += writer_effects.maintenance(services, writer)
         metrics = [r for r in rows if r["consumer"] == "metrics"]
         self.assertEqual([r["state"] for r in metrics], ["done"], metrics)

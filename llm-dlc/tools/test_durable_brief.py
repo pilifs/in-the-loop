@@ -740,7 +740,7 @@ class QueueAndWatcherIntegration(unittest.TestCase):
 
         def skip(text, run=reviewer):
             result = lambda stdout: SimpleNamespace(returncode=0, stdout=stdout)
-            with (mock.patch("landing.is_ancestor", return_value=True),
+            with (mock.patch("factory.landing.landing.is_ancestor", return_value=True),
                   mock.patch("run_common.jj", side_effect=[result("copy.md\n"), result(doc["raw"]), result(text)])):
                 return final_review.reason_to_skip(self.root, "copy.md", "before", "after", run)
 

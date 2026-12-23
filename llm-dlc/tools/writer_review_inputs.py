@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from commit_writer import path_scope
+from factory.landing.commit_writer import path_scope
 import project_pr
 
 

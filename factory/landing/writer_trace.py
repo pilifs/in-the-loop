@@ -4,11 +4,11 @@ import json
 import re
 import artifacts
 
-from commit_writer import Authority
+from factory.landing.commit_writer import Authority
 import promotion
-from writer_checks import Evidence
-from writer_publication import destination, fenced
-from writer_workspace import configured
+from factory.landing.writer_checks import Evidence
+from factory.landing.writer_publication import destination, fenced
+from factory.landing.writer_workspace import configured
 
 
 def lookup(s, revision):

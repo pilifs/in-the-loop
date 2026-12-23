@@ -24,12 +24,12 @@ def run(services: Services, args: list[str]) -> int:
     if message is None or only == []:
         print("usage: sync.py commit [--only PATH ...] -m SUMMARY [-m PARAGRAPH ...]", file=sys.stderr)
         return 2
-    from writer_workspace import configured
-    from commit_writer import WriterError
+    from factory.landing.writer_workspace import configured
+    from factory.landing.commit_writer import WriterError
     try:
         authority = configured(services.repo.REPO)
         if authority:
-            import writer_commit
+            from factory.landing import writer_commit
             return writer_commit.commit(services, authority, only, message, explicit)
         if explicit:
             raise WriterError("no canonical writer is configured for this submission")

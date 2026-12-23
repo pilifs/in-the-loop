@@ -12,7 +12,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import changes
+from factory.landing import changes
 
 REPO = Path(__file__).resolve().parents[2]
 FIXTURES = REPO / "examples/tools/targets/fixtures"

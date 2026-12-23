@@ -14,7 +14,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-import landing
+from factory.landing import landing
 import run_common
 
 TOOLS = Path(__file__).resolve().parent

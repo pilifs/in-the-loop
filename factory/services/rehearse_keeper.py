@@ -98,12 +98,12 @@ def check(value, message):
 
 
 def exercise():
-    from commit_writer import Authority, LINE, PREFIX
+    from factory.landing.commit_writer import Authority, LINE, PREFIX
     from factory.briefs import keeper_receipts
     from factory.briefs import queue_keeping
     from factory.briefs import run_record
-    import writer_effects
-    import writer_maintenance as control
+    from factory.landing import writer_effects
+    from factory.landing import writer_maintenance as control
     from factory.services import writer_service as service
     from factory.briefs import writer_upcoming
 

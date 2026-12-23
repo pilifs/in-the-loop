@@ -3,7 +3,7 @@ from contextlib import nullcontext
 import json
 from pathlib import Path
 from types import SimpleNamespace
-import writer_ledger
+from factory.landing import writer_ledger
 from factory.briefs import writer_runs
 import tempfile
 import unittest
@@ -16,7 +16,7 @@ from factory.briefs import durable_brief as db
 from factory.briefs import intake_delivery as delivery
 from factory.briefs import queue_history
 from factory.briefs import queue_state as state
-import writer_workspace
+from factory.landing import writer_workspace
 
 
 class Intake(unittest.TestCase):

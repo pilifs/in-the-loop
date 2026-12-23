@@ -118,7 +118,7 @@ from pathlib import Path
 from factory.clients import agent_client
 from factory.briefs import conductor
 import doctor
-import landing
+from factory.landing import landing
 from factory.briefs import queue_keeping
 import managed_recording
 import run_common
@@ -462,7 +462,7 @@ def _final_session(run, queued, folder, workspace, new, data, a, client, session
 
 
 def cmd_start(run: Run, a: argparse.Namespace, extra: dict | None = None) -> int:
-    from writer_workspace import configured
+    from factory.landing.writer_workspace import configured
     if getattr(a, "queue_record", None) and not run.read().get("session"):
         queue_keeping.require_clear_keeper(run.root)
     previous = run.read()
@@ -803,7 +803,7 @@ def cmd_loop(run: Run, launch_intent=None) -> int:
         raise Problem("this controller's launch was superseded")
     if identity:
         selection = managed_recording.select(run.root, run.read().get("queue"), folder=run.folder)
-        from writer_workspace import configured
+        from factory.landing.writer_workspace import configured
         from factory.briefs import writer_runs
         authority = configured(run.root)
         if not authority:
@@ -1499,7 +1499,7 @@ def next_thing(run: Run, interval: float) -> dict | None:
 def reconcile_capacity(run: Run):
     """A controller which started on older code can have recorded its end without returning its slot."""
     if run.read().get("launchIntent") and not run.running():
-        from writer_workspace import configured
+        from factory.landing.writer_workspace import configured
         from factory.briefs import writer_runs
         if authority := configured(run.root):
             writer_runs.reconcile_finished_capacity(authority, run)
@@ -1610,7 +1610,7 @@ def cmd_cycles(run: Run, line: str) -> int:
 
 
 def cmd_stop(run: Run, now: bool) -> int:
-    from writer_workspace import configured
+    from factory.landing.writer_workspace import configured
     data = run.read()
     loop = data.get("loop") or {}
     reconciled = None
@@ -1832,7 +1832,7 @@ def cmd_land(run: Run) -> int:
     if left:
         raise Problem(f"the workspace {workspace} has uncommitted files ({', '.join(left[:5])}): `single_run.py start "
                       f"{run.name}` gives the agent a cycle to finish and commit them")
-    from writer_workspace import generated_subject
+    from factory.landing.writer_workspace import generated_subject
     land_message = (
         generated_subject("Merge", f"the single-agent run {run.name} into the line"),
         f"The single-agent run {run.name} (session {data.get('session')}) worked in the workspace {workspace} while "
@@ -1878,7 +1878,7 @@ def jobs_next(run: Run, batch, came, flagged) -> str:
         return f"{ready}. Continue the review with `single_run.py review {run.name}`."
     note = f"{ready}. `single_run.py start {run.name}` continues the run"
     if came and workspace:
-        from writer_workspace import configured
+        from factory.landing.writer_workspace import configured
         if configured(run.root):
             note += ". A later job can read a collected result with `jobs/pipeline.py submit --use-result JOB`."
         elif not queue.get("watcherLanding"):
@@ -1954,7 +1954,7 @@ def phase_template(run: Run, args: argparse.Namespace, phase: str, path: str) ->
             # A late review can supply the template absent from the original
             # definition. Never replace an embedded prompt or read a floating one.
             from factory.briefs import writer_runs
-            import writer_workspace
+            from factory.landing import writer_workspace
             entry = next((e for e in queue_state.read(run.root)["entries"] if e["name"] == queued["entry"]), {})
             approval = entry.get("intake", {}).get("reviewAmendment", {})
             authority = writer_workspace.configured(run.root)
@@ -2113,7 +2113,7 @@ def cmd_notes(run: Run, targets: list[str]) -> int:
     if gaps:
         raise Problem(f"the setup record in {record} lacks, or has empty: " + "; ".join(gaps) + ". It is written whole by "
                       f"`python3 jobs/setup.py record REQUEST --into {setup['record']}`, not by hand: continue the setup run")
-    from writer_workspace import configured
+    from factory.landing.writer_workspace import configured
     if authority := configured(run.root):
         from factory.briefs import writer_runs
         frozen=writer_runs.input_file(authority,notes.encode())

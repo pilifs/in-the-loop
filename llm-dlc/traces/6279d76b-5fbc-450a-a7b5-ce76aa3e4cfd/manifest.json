@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-23T17:21:52.461Z",
-  "duration_seconds": 61171,
+  "ended": "2026-12-23T17:30:35.582Z",
+  "duration_seconds": 61694,
   "stats": {
     "turns": 34,
-    "api_calls": 1130,
-    "tool_calls": 1967,
-    "tool_errors": 35,
-    "compactions": 15,
+    "api_calls": 1152,
+    "tool_calls": 1998,
+    "tool_errors": 36,
+    "compactions": 16,
     "peak_context_tokens": 566617,
     "usage": {
-      "input_tokens": 2332,
-      "output_tokens": 2080281,
-      "cache_read_input_tokens": 377882768,
-      "cache_creation_input_tokens": 7852398
+      "input_tokens": 2376,
+      "output_tokens": 2104709,
+      "cache_read_input_tokens": 384406097,
+      "cache_creation_input_tokens": 8034782
     }
   },
   "tools": {
-    "Bash": 1893,
+    "Bash": 1924,
     "Read": 19,
     "Write": 12,
     "Agent": 11,
@@ -264,24 +264,38 @@
     {
       "index": 15,
       "started": "2026-12-23T15:19:43.561Z",
-      "ended": "2026-12-23T17:21:52.461Z",
+      "ended": "2026-12-23T17:24:36.102Z",
       "turns": 5,
-      "api_calls": 85,
+      "api_calls": 93,
       "usage": {
-        "input_tokens": 174,
-        "output_tokens": 134020,
-        "cache_read_input_tokens": 29249556,
-        "cache_creation_input_tokens": 660666
+        "input_tokens": 190,
+        "output_tokens": 145541,
+        "cache_read_input_tokens": 33651146,
+        "cache_creation_input_tokens": 685246
       },
-      "peak_context_tokens": 540741
+      "peak_context_tokens": 565321
+    },
+    {
+      "index": 16,
+      "started": "2026-12-23T17:24:37.771Z",
+      "ended": "2026-12-23T17:30:35.582Z",
+      "turns": 0,
+      "api_calls": 14,
+      "usage": {
+        "input_tokens": 28,
+        "output_tokens": 12907,
+        "cache_read_input_tokens": 2121739,
+        "cache_creation_input_tokens": 157804
+      },
+      "peak_context_tokens": 179355
     }
   ],
   "log": {
-    "sha256": "ba6291c235d967ca243eebb7b3376ea7009e5ba09ffdc520600caf788b8d6fbf",
-    "bytes": 18462650,
-    "lines": 13494,
+    "sha256": "88dfe55daafc26ae74307f19bbab63df34880158ba64840eccc2f12b14fb0ff0",
+    "bytes": 18707364,
+    "lines": 13712,
     "gzip_bytes": null,
-    "cutId": "ffa864ef064a7d82e323dd68584a981aa70e97d415417ff37843ccf4fe0c303d",
+    "cutId": "0a33297db0b59cff2c8185cdefe7903d58d9a7f558fc3602a7c62ded2e594acd",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -982,6 +996,14 @@
       "summary": "Move the older commands and the maintenance service",
       "body": "The third area. sync.py with its commands and the other older command lines are now in factory/older, which shrinks as factory/commands takes over. The maintenance service and what an operator does to the writer are in factory/services. Eight names stay in llm-dlc/tools as short files, among them sync.py, doc_links.py, retired.py and writer_service.py, so hooks, guides and services keep their commands.\n\nsync.py is no longer loaded twice when a module it uses imports it, and Python can now cache its compiled form.\n\nLists that decide whether code has changed name the new places: the brief queue's, the maintenance service's, the metrics pages' and the release rehearsal's. The rehearsal compares its tools byte by byte and would have compared only the short sync.py. A test now refuses short files in that list.\n\nAfter this landing the running maintenance service pauses with implementation-unavailable, because files it requires by name have moved. It needs one restart by hand, as after any other change to the tools.\n\nVerified with a complete run of all 317 Python test files, slow ones included: 4,051 tests, each exactly once, none vanished and none newly skipped compared with the run before the move. It found one gap, the register's own exemption, now fixed. The changed quick tests pass (180 files), 63 replays agree, and the register, the areas and 187 guides have no problems.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "ba6291c235d967ca243eebb7b3376ea7009e5ba09ffdc520600caf788b8d6fbf"
+    },
+    {
+      "change_id": "wzvqslyuvxqsvtwkzlynxqlrwzpsxwpm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move the landing code into factory/landing",
+      "body": "The last area. Commits, the writer's ledger and effects, landings and their record, numbering, the change log and the removal of workspaces are now in factory/landing. Together with the three areas before it, 97 modules have a folder of their own area. Fourteen names of this area stay in llm-dlc/tools as short files, because a command, a pinned file, an old experiment or the running maintenance service uses them.\n\nThe import of this area's modules changed in 138 files, by script. By hand: the lists of files whose change must be noticed (the brief queue, the maintenance service, review handlers, the merge collector, the viewer's inventory and the release rehearsal), the path under which jj starts the merge tool, and the start of prune_workspaces.py.\n\nRefs of the writer are changed exactly as before. No line that touches them was edited, only imports.\n\nThis is on top of the review 9fd3386bd668, whose short files let the running maintenance service recognize the new code. The same was needed here for writer_maintenance.py. Its test covers all nine old paths.\n\nVerified with a complete run of 317 Python test files: 4,051 tests, each exactly once. It found ten failures in three files: a function name used twice in prune_workspaces.py, and two tests with old names in embedded code. All are fixed and pass, as do the quick tests (164 files), 63 replays and the checks of guides, register and test inventory. A complete run of the committed revision follows before the handoff.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "88dfe55daafc26ae74307f19bbab63df34880158ba64840eccc2f12b14fb0ff0"
     }
   ],
   "logs": {
@@ -1468,6 +1490,15 @@
       "lines": 13494,
       "gzip_bytes": null,
       "cutId": "ffa864ef064a7d82e323dd68584a981aa70e97d415417ff37843ccf4fe0c303d",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "88dfe55daafc26ae74307f19bbab63df34880158ba64840eccc2f12b14fb0ff0": {
+      "url": null,
+      "bytes": 18707364,
+      "lines": 13712,
+      "gzip_bytes": null,
+      "cutId": "0a33297db0b59cff2c8185cdefe7903d58d9a7f558fc3602a7c62ded2e594acd",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     }

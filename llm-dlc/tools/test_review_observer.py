@@ -7,10 +7,10 @@ from unittest.mock import Mock, patch
 import project_pr
 import review_observer as observer
 import writer_events
-from commit_writer import key
+from factory.landing.commit_writer import key
 from factory_events import Group, digest, job_activity, job_events
 from test_factory_events import History
-from writer_ledger import fact_document
+from factory.landing.writer_ledger import fact_document
 
 
 class Reviews(unittest.TestCase):

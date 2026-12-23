@@ -14,7 +14,7 @@ import time
 from urllib.parse import parse_qs, quote, urlsplit
 
 import project_pr
-from writer_ledger import encoded
+from factory.landing.writer_ledger import encoded
 
 
 def digest(value):

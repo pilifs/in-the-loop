@@ -15,7 +15,7 @@ from unittest import mock
 
 import artifacts
 from factory.briefs import brief_queue
-from commit_writer import Authority, LINE
+from factory.landing.commit_writer import Authority, LINE
 from factory.briefs import queue_state
 import run_common
 from factory.briefs import single_run
@@ -23,10 +23,10 @@ from factory.older import sync
 from factory.older.sync_commands.writer import submit
 from test_promotion_records import paths
 from test_writer_workflows import Outage
-import writer_effects
+from factory.landing import writer_effects
 from factory.briefs import writer_polls
 from factory.briefs import writer_runs
-import writer_workspace
+from factory.landing import writer_workspace
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402

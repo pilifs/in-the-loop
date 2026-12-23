@@ -27,7 +27,7 @@ def usage(args):
 
 
 def run(services: Services, args: list[str]) -> int:
-    from writer_workspace import configured
+    from factory.landing.writer_workspace import configured
     if configured(services.repo.REPO):
         print("a push on this line needs a frozen promotion request: use `sync.py release --rev REV --queue`", file=sys.stderr)
         return 1

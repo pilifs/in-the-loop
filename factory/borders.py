@@ -11,9 +11,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 FLAT = "llm-dlc/tools"
-FOLDERS = {"factory/base": "base", "factory/clients": "clients", "factory/briefs": "briefs", "factory": "commands", "factory/commands": "commands",
-           "factory/older": "commands", "factory/older/sync_commands": "commands", "factory/services": "commands",
-           "jobs": "jobs", "jobs/workloads": "jobs", "verification": "jobs", "lib/tools": "tests",
+FOLDERS = {"factory/base": "base", "factory/clients": "clients", "factory/landing": "landing", "factory/briefs": "briefs",
+           "factory": "commands", "factory/commands": "commands", "factory/older": "commands", "factory/older/sync_commands": "commands",
+           "factory/services": "commands", "jobs": "jobs", "jobs/workloads": "jobs", "verification": "jobs", "lib/tools": "tests",
            f"{FLAT}/publication_guard": "publish", f"{FLAT}/viewer_export": "viewer", f"{FLAT}/viewer_snapshot": "viewer"}
 AREAS = {
     "base": """
@@ -25,10 +25,7 @@ AREAS = {
         served_logs session_table sync_interfaces trace_cut trace_literals trace_publication trace_publisher trace_store
         trace_uploader transfer_budget transfers""",
     "clients": "agy_guard",    # Antigravity's hook calls it by its path
-    "landing": """
-        change_log changes commit_writer finding_numbers landing landing_record landing_timing merge_resolution
-        projection_history prune_workspaces rehearsal review_history writer_checks writer_commit writer_effects
-        writer_ledger writer_maintenance writer_outputs writer_publication writer_shadow writer_trace writer_workspace""",
+    "landing": "",
     "jobs": """
         raw_logs_until_itl vm_inventory""",
     "proof": """
@@ -133,41 +130,44 @@ def wrong(root: Path = ROOT) -> set[tuple[str, str]]:
 
 # The links that still break the rule. A cut one leaves this list, and none may join it.
 KNOWN = {(user, name) for line in """
-    factory.clients.agent_client: client_events loop_events factory.briefs.tool_time
+    checkpoint: factory.landing.writer_publication factory.landing.writer_workspace
     factory.briefs.brief_intake: brief_lifecycle factory_events intake_events
-    checkpoint: writer_publication writer_workspace
-    commit_writer: writer_events
     factory.briefs.early_dispatch: recording_archive
-    finding_workflow: factory.older.sync
     factory.briefs.intake_delivery: intake_events
+    factory.briefs.preparation_upgrade: recording_archive
+    factory.briefs.single_run: factory.older.sync recording_archive run_events
+    factory.briefs.upcoming_work: queue_events
+    factory.briefs.writer_upcoming: factory.services.writer_backlog
+    factory.clients.agent_client: client_events factory.briefs.tool_time loop_events
+    factory.landing.commit_writer: writer_events
+    factory.landing.landing: factory.briefs.queue_state review_candidates
+    factory.landing.merge_resolution: factory.briefs.queue_state
+    factory.landing.prune_workspaces: recording_archive
+    factory.landing.writer_commit: factory.briefs.keeper_receipts factory.older.sync factory.older.sync_commands.writer
+    factory.landing.writer_effects: factory.briefs.writer_attention factory.briefs.writer_polls factory.briefs.writer_runs
+    factory.landing.writer_effects: finding_disclosure writer_projections writer_reviews
+    factory.landing.writer_maintenance: factory.briefs.queue_keeping
+    factory.landing.writer_shadow: factory.briefs.queue_state
+    factory.landing.writer_workspace: factory.briefs.durable_brief factory.briefs.early_setup factory.briefs.queue_order
+    factory.landing.writer_workspace: factory.briefs.queue_state factory.briefs.run_record factory.older.sync
+    factory.landing.writer_workspace: factory.older.sync_commands.writer
+    finding_workflow: factory.older.sync
     job_events: project_evidence
-    landing: factory.briefs.queue_state review_candidates
     lean: project_lean project_pr
     merge_discovery: discovery_events
-    merge_resolution: factory.briefs.queue_state
-    factory.briefs.preparation_upgrade: recording_archive
     project_evidence: factory.briefs.run_record
     project_plan: claim_events observation_roster plan_attempts
     project_review: factory.older.sync
-    promotion: writer_publication writer_workspace
+    promotion: factory.landing.writer_publication factory.landing.writer_workspace
     promotion_records: default_run
-    prune_workspaces: recording_archive
-    publication_guard: commit_writer
-    publication_guard.gates: writer_publication
+    publication_guard: factory.landing.commit_writer
+    publication_guard.gates: factory.landing.writer_publication
     publication_guard.projection: finding_disclosure
     result_inputs: writer_staging
     review_candidates: factory.briefs.queue_state factory.older.sync
-    factory.briefs.single_run: recording_archive run_events factory.older.sync
-    trace_uploader: writer_workspace
-    factory.briefs.upcoming_work: queue_events
+    trace_uploader: factory.landing.writer_workspace
     viewer_export.disclosure: factory.older.sync
     viewer_export.readers: factory.older.sync
     viewer_snapshot.snapshot_cut: factory.older.sync
     viewer_snapshot.traces: factory.older.sync
-    writer_commit: factory.briefs.keeper_receipts factory.older.sync factory.older.sync_commands.writer
-    writer_effects: finding_disclosure factory.briefs.writer_attention factory.briefs.writer_polls writer_projections writer_reviews factory.briefs.writer_runs
-    writer_maintenance: factory.briefs.queue_keeping
-    writer_shadow: factory.briefs.queue_state
-    factory.briefs.writer_upcoming: factory.services.writer_backlog
-    writer_workspace: factory.briefs.durable_brief factory.briefs.early_setup factory.briefs.queue_order factory.briefs.queue_state factory.briefs.run_record factory.older.sync factory.older.sync_commands.writer
 """.strip().splitlines() for user, _, names in [line.strip().partition(": ")] for name in names.split()}

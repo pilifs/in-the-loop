@@ -22,7 +22,7 @@ from unittest import mock
 
 import artifacts
 import promotion
-import rehearsal
+from factory.landing import rehearsal
 from factory import borders
 from factory.older import sync
 from test_promotion_records import LOG, LOG_BYTES, SESSION, Promotion, paths
@@ -229,7 +229,7 @@ class Rehearsal(Promotion):
 
     @cost("tool")
     def test_initialized_writer_rehearses_private_sample_delivery_and_acknowledgment(self):
-        from commit_writer import Authority
+        from factory.landing.commit_writer import Authority
         base = self.remote_ref("main")
         self.traced("Writer rehearsal", {"lib/b.txt": "two\n"})
         with contextlib.closing(artifacts.Archive()) as archive:
@@ -256,7 +256,7 @@ class Rehearsal(Promotion):
     @cost("tool")
     def test_initialized_rehearsal_can_publish_a_corrected_capture_without_importing_host_streams(self):
         from capture_store import CaptureStore
-        from commit_writer import Authority
+        from factory.landing.commit_writer import Authority
 
         base = self.remote_ref("main")
         value = "198.51." + "100.46"

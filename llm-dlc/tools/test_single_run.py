@@ -237,7 +237,7 @@ class ControllerEnd(unittest.TestCase):
 
     def test_stop_accepts_new_metadata_only_for_the_same_controller(self):
         from factory.briefs import writer_runs
-        import writer_workspace
+        from factory.landing import writer_workspace
         with tempfile.TemporaryDirectory() as tmp:
             run = single_run.Run(Path(tmp), "fixture")
             run.update(loop=dict(started="one", pid=os.getpid()), legs=[{}])
@@ -256,7 +256,7 @@ class ControllerEnd(unittest.TestCase):
 
     def test_writer_reconciliation_must_not_redirect_a_stop_to_a_successor(self):
         from factory.briefs import writer_runs
-        import writer_workspace
+        from factory.landing import writer_workspace
         for now in (False, True):
             for change in ("new leg", "new launch", "reused pid", "completed"):
                 with self.subTest(now=now, change=change), tempfile.TemporaryDirectory() as tmp:

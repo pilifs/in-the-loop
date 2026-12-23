@@ -124,7 +124,7 @@ def _receipt(api, root, entry, p, budget):
 
 
 def _unresolved(root, run):
-    from writer_workspace import configured
+    from factory.landing.writer_workspace import configured
     if authority := configured(root):
         with authority.ledger() as ledger:
             command = ledger.selected("run/" + run)["command"]

@@ -1869,7 +1869,7 @@ def project_verified_jobs(verified, include_dev_only, home_dir):
 
 def _fold_landing_rows(rows: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
     """Fold continuation rows exactly as landing_timing.read() does."""
-    import landing_timing  # noqa: E402
+    from factory.landing import landing_timing  # noqa: E402
 
     folded: dict[str, dict[str, Any]] = {}
     order: list[str] = []

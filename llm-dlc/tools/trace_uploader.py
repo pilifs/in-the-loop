@@ -291,7 +291,7 @@ def put_log(services: Services, key: str, path: Path, *, client) -> None:
         perf.count("r2 puts")
         client.from_file().put(services.traces.CDN_BUCKET, key, path)
         return
-    from writer_workspace import configured
+    from factory.landing.writer_workspace import configured
     if configured(services.repo.REPO):
         raise RuntimeError("public transfer requires conditional object creation for this destination")
     if not services.traces.WRANGLER.exists():

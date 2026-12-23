@@ -12,11 +12,11 @@ import subprocess
 import sys
 import time
 
-from commit_writer import Authority, LINE, WriterError, key, path_scope
+from factory.landing.commit_writer import Authority, LINE, WriterError, key, path_scope
 from git_objects import git_blob_id
 from factory.briefs import queue_state
 import run_common
-import writer_workspace
+from factory.landing import writer_workspace
 
 STATE = "llm-dlc/loop-summaries/verification-keeper.json"
 SCHEMA = "verification-keeper/v1"
@@ -35,7 +35,7 @@ def read(root):
 def save(root, state):
     path = root / STATE
     path.parent.mkdir(parents=True, exist_ok=True)
-    import writer_maintenance
+    from factory.landing import writer_maintenance
     writer_maintenance.write(path, state)
 
 

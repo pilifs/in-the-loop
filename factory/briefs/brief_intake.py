@@ -297,7 +297,7 @@ def review_update(api, root, data, args, entry, changes, *, confirming=False):
     from factory.clients import agent_client
     import run_common
     from factory.briefs import writer_runs
-    import writer_workspace
+    from factory.landing import writer_workspace
 
     intake = entry.get("intake") or {}
     runs = entry["runs"]
@@ -387,7 +387,7 @@ def restart_domain(api, root, data, args, entry, changes, confirming):
     """Replace an untouched launch, preserving the original run, receipt and brief revision."""
     import run_common
     from factory.briefs import writer_runs
-    import writer_workspace
+    from factory.landing import writer_workspace
 
     prior = entry.get("intake") or {}
     plan = settings.effective(data, entry)

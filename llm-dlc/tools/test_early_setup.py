@@ -423,7 +423,7 @@ class Advance(unittest.TestCase):
         host = Mock()
         host.ref.return_value = "c"*40
         host.call.side_effect = lambda command, kind, source: json.dumps(files[source.split(":", 1)[1]]).encode()
-        self.enterContext(patch("writer_workspace.configured", return_value=host))
+        self.enterContext(patch("factory.landing.writer_workspace.configured", return_value=host))
         self.enterContext(patch.object(early_dispatch, "_unresolved", return_value=False))
         self.enterContext(patch("run_common.working_parents", return_value=["b"*40]))
         view = dict(jobs=[dict(task, path=path, state="blocked", needs=[dict(readiness=key, state="failed")]),

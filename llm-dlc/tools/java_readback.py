@@ -70,7 +70,7 @@ def _project(base, directory, pins):
 
 def _read(authority, line, base, directory, pins):
     from records import layout
-    import writer_outputs
+    from factory.landing import writer_outputs
     paths = [directory + "/" + name for name in (
         "comparison.json", "plan.json", "handoff.json", "review.json", "plan-revisions",
         "routing.json", "routing-before.json", "routing-correction.json", "public/comparison.json")]

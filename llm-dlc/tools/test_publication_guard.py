@@ -7,7 +7,7 @@ import sys
 import unittest
 from unittest import mock
 
-import commit_writer
+from factory.landing import commit_writer
 from test_checkpoint import Sandbox
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))

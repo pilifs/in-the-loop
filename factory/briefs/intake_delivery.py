@@ -18,7 +18,7 @@ from factory.briefs import durable_brief as db
 from factory.briefs import early_setup
 from factory.briefs import queue_state as state
 from factory.briefs.queue_settings import Problem
-import writer_workspace
+from factory.landing import writer_workspace
 
 
 def owner(api, root):

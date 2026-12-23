@@ -6,13 +6,13 @@ import json
 from pathlib import Path
 import re
 
-from commit_writer import LINE, full_sha, path_scope
+from factory.landing.commit_writer import LINE, full_sha, path_scope
 from factory.briefs import early_setup
 from factory.briefs.queue_settings import Problem
 from factory.briefs import queue_state
 import run_common
 from factory.briefs import run_record
-import writer_workspace
+from factory.landing import writer_workspace
 
 
 def require(ok, message):

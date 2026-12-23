@@ -21,7 +21,7 @@ from factory.briefs import conductor
 from factory.briefs import keeper_receipts
 import managed_recording
 from factory.briefs import queue_state
-from commit_writer import key
+from factory.landing.commit_writer import key
 from queue_lock import writer
 from run_common import OUTSTANDING, Problem, Run, alive, detached, in_state, nudge, pipeline_path
 import run_common
@@ -664,7 +664,7 @@ def _handle(root, operation, status, service, run):
         outcome = _outcome(plan, "uncertain" if uncertain else "failed", action + "-failed", detailDigest=key(str(exc)))
         issues.append(outcome)
     if not service:
-        import writer_maintenance
+        from factory.landing import writer_maintenance
         writer_maintenance.observed(root, plan, outcome)
     fresh = keeper_receipts.observe(root, operation.state, action, issues, audience=not service)
     if issues and not fresh and not service:

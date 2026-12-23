@@ -10,11 +10,11 @@ import tempfile
 import unittest
 from unittest import mock
 
-from commit_writer import Authority, PREFIX, LINE, WriterError, key
+from factory.landing.commit_writer import Authority, PREFIX, LINE, WriterError, key
 from factory.older import sync
 from factory.services import writer_gc
 from factory.services import writer_recovery
-from writer_workspace import jj
+from factory.landing.writer_workspace import jj
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402

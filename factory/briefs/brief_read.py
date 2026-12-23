@@ -3,7 +3,7 @@ from pathlib import Path
 import re
 import subprocess
 
-import change_log
+from factory.landing import change_log
 from factory.briefs import durable_brief
 from factory.briefs import queue_settings
 from factory.briefs import run_record

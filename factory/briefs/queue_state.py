@@ -60,8 +60,8 @@ def read(root: Path) -> dict:
 
 def writer_tip(root: Path, *, integration_only=True) -> str | None:
     """Only a checkout without an applicable writer may use the jj parent as its line."""
-    from commit_writer import LINE, WriterError
-    from writer_workspace import configured
+    from factory.landing.commit_writer import LINE, WriterError
+    from factory.landing.writer_workspace import configured
 
     try:
         authority = configured(root)

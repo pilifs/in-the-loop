@@ -3,7 +3,6 @@
 workspace. Run: python3 llm-dlc/tools/test_prune_workspaces.py"""
 
 import contextlib
-import importlib.util
 import io
 import os
 import subprocess
@@ -14,14 +13,11 @@ from pathlib import Path
 from unittest import mock
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
+from factory.landing import prune_workspaces  # noqa: E402
 
-SCRIPT = Path(__file__).resolve().with_name("prune_workspaces.py")
+SCRIPT = Path(__file__).resolve().with_name("prune_workspaces.py")    # the command
 # The machine's own private archive is no part of these tests: off, except in the one test that gives it a home.
 ENV = {**os.environ, "JJ_USER": "Test", "JJ_EMAIL": "test@example.invalid", "JJ_CONFIG": "/dev/null", "ITL_ORIGINALS_OFF": "1"}
-spec = importlib.util.spec_from_file_location("prune_workspaces", SCRIPT)
-prune_workspaces = importlib.util.module_from_spec(spec)
-sys.modules["prune_workspaces"] = prune_workspaces  # its dataclasses look their module up there
-spec.loader.exec_module(prune_workspaces)
 
 
 def sh(cwd, *cmd):

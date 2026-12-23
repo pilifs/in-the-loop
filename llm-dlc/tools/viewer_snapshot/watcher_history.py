@@ -9,7 +9,7 @@ import re
 import tempfile
 
 from viewer_export import readers, wire
-import landing_timing
+from factory.landing import landing_timing
 from factory.briefs import queue_history
 from factory.briefs import queue_state
 

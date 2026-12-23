@@ -420,10 +420,10 @@ def check_export(history, folder, result, tip):
 
 
 def publish_review(history, folder, writer, base, case, result, local, submitted, job_commit):
-    import commit_writer
+    from factory.landing import commit_writer
     import project_evidence
     from factory.briefs import writer_attention
-    import writer_effects
+    from factory.landing import writer_effects
     import writer_events
     import writer_projections
     import writer_reviews
@@ -807,7 +807,7 @@ def check_plan(history, case):
 
 def demo(folder, cli, client):
     root, base = start(folder)
-    import commit_writer
+    from factory.landing import commit_writer
     import factory_events
     writer = commit_writer.Authority(root)
     writer.initialize(base, "local-factory")

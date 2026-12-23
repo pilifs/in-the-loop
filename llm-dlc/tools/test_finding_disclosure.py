@@ -246,7 +246,7 @@ class Disclosure(unittest.TestCase):
     @cost("tool")
     def test_private_completion_accepts_an_open_result_then_wakes_on_the_same_turn_answer(self):
         from factory.older import sync
-        import writer_effects
+        from factory.landing import writer_effects
         import writer_reviews
         from publication_guard import rehearsal
         from factory.older.sync_commands.writer import submit

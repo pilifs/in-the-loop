@@ -325,7 +325,7 @@ class TheCheck(unittest.TestCase):
 
     @cost("tool")
     def test_reopen_a_pinned_report_after_the_brief_is_amended(self):
-        import change_log
+        from factory.landing import change_log
         from factory.briefs import durable_brief
 
         def jj(*args):

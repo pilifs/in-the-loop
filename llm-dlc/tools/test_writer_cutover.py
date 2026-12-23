@@ -13,18 +13,18 @@ from types import SimpleNamespace
 from unittest import mock
 
 import checkpoint
-from commit_writer import LINE, WriterError
+from factory.landing.commit_writer import LINE, WriterError
 from factory.briefs import queue_state
 from factory.briefs import single_run
 from factory.older import sync
 from factory.older.sync_commands.writer import submit
 from test_writer_workflows import Outage
-import writer_commit
-import writer_effects
+from factory.landing import writer_commit
+from factory.landing import writer_effects
 from factory.briefs import writer_polls
 from factory.briefs import writer_runs
 from factory.base import places
-import writer_workspace
+from factory.landing import writer_workspace
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost
@@ -106,7 +106,7 @@ class Cutover(unittest.TestCase):
 
     @cost("tool")
     def test_an_older_site_worker_cannot_regress_the_visible_release_and_a_fresh_clone_reads_the_tag(self):
-        from commit_writer import Authority
+        from factory.landing.commit_writer import Authority
         import writer_projections
 
         host = Outage(self)
@@ -130,7 +130,7 @@ class Cutover(unittest.TestCase):
         public = writer_projections.visible_site(Authority(fresh))
         self.assertEqual(public["revision"], current["revision"])
         self.assertEqual(public["inventory"], current["inventory"])
-        import writer_trace
+        from factory.landing import writer_trace
 
         named = hashlib.sha256(b"historical fixture").hexdigest()
         locator = sync.log_url("legacy-session", named)
@@ -263,7 +263,7 @@ class Cutover(unittest.TestCase):
         change, and publish via the queued promotion path against stand-ins."""
         import gzip
         from capture_store import CaptureStore
-        import landing
+        from factory.landing import landing
         import promotion
         import run_common
         from test_promotion_records import paths

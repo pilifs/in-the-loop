@@ -14,7 +14,7 @@ import project_receipts
 import protection
 from itl_support import Study
 from factory.briefs import writer_attention
-from writer_ledger import Ledger, encoded
+from factory.landing.writer_ledger import Ledger, encoded
 
 # One synthetic landing in fixture order. The facts pin includes event IDs,
 # revision and ordered observations from the original Python handler.

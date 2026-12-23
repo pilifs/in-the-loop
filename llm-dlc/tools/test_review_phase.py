@@ -19,15 +19,15 @@ from types import SimpleNamespace
 from unittest import mock
 
 from factory.briefs import brief_queue
-from commit_writer import Authority, WriterError
+from factory.landing.commit_writer import Authority, WriterError
 from factory.briefs import queue_settings
 from factory.briefs import queue_state
 from factory.briefs import run_record
 from factory.briefs import single_run
 import test_single_run
 from factory.briefs import writer_runs
-import writer_commit
-import writer_workspace
+from factory.landing import writer_commit
+from factory.landing import writer_workspace
 from factory.older.sync_commands.writer import check_owners
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
@@ -45,7 +45,7 @@ class ReviewNotesAndSettingsTest(unittest.TestCase):
         def classify(before, after, extra="", brief="brief.md"):
             files = "llm-dlc/traces/demo/manifest.json\nllm-dlc/index.json\nbrief.md\n" + extra
             result = lambda text: SimpleNamespace(returncode=0, stdout=text)
-            with (mock.patch("landing.is_ancestor", return_value=True),
+            with (mock.patch("factory.landing.landing.is_ancestor", return_value=True),
                   mock.patch("run_common.jj", side_effect=[result(files), result(before), result(after)])):
                 return reason_to_skip(None, brief, "before", "after")
 
@@ -72,7 +72,7 @@ class ReviewNotesAndSettingsTest(unittest.TestCase):
                    "<!-- durable-brief:definition:start -->\n```json\n{\"a\": 1}\n```\n<!-- durable-brief:definition:end -->\n")
         self.assertIsNone(classify(durable, durable.replace('{"a": 1}', '{"a": 2}')))
         # Binary/non-UTF-8 reads fall back to inspection rather than crashing.
-        with (mock.patch("landing.is_ancestor", return_value=True),
+        with (mock.patch("factory.landing.landing.is_ancestor", return_value=True),
               mock.patch("run_common.jj", side_effect=[SimpleNamespace(returncode=0, stdout="brief.md\n"),
                                                        UnicodeDecodeError("utf-8", b"\xff", 0, 1, "bad")])):
             self.assertIsNone(reason_to_skip(None, "brief.md", "before", "after"))

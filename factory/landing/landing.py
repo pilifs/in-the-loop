@@ -46,13 +46,13 @@ import sys
 from pathlib import Path
 
 from queue_lock import writer
-import landing_timing as timing
+from factory.landing import landing_timing as timing
 from session_table import INDEX_BEGIN, INDEX_END, outside_table
 from run_common import Problem, Run, head_change, jj, loops_in, store, working_parents, workspaces
-import finding_numbers
-import merge_resolution
+from factory.landing import finding_numbers
+from factory.landing import merge_resolution
 # The conflict rules are merge_resolution's, which a hand merge uses too; these names stay readable here.
-from merge_resolution import CANDIDATES_PAGE, SCRIPT_INVENTORY, TABLE_README, generated, listed_conflicts
+from factory.landing.merge_resolution import CANDIDATES_PAGE, SCRIPT_INVENTORY, TABLE_README, generated, listed_conflicts
 
 
 def conflicted(where: Path, revision=None) -> list[str]:
@@ -260,7 +260,7 @@ def commit_pending_decisions(run: Run) -> None:
 def land(run: Run, workspace: str, message: tuple[str, str] | None = None, at_work: bool = False, *, attempts=1) -> dict:
     """Bring WORKSPACE's line to the default workspace's (see the header), and the session logs it names. AT_WORK:
     its session is still working there, and what it has not committed stays there."""
-    import writer_workspace
+    from factory.landing import writer_workspace
     if authority := writer_workspace.configured(run.root):
         name = getattr(run, "name", None) or run.dir.name
         with timing.attempt(run.dir, run=name, workspace=workspace) as attempt:

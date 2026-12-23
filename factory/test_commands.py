@@ -161,7 +161,7 @@ class Changes(unittest.TestCase):
                 changes.show()
             self.assertEqual(missing.exception.code, LATER)
             self.assertFalse(database.exists())
-            with changes.load("writer_ledger").Ledger(database) as ledger:
+            with changes.load("factory.landing.writer_ledger").Ledger(database) as ledger:
                 ledger.insert_event({"id": "one", "kind": "CommitAccepted", "after": empty}, ["notify"])
                 row, = changes.show().data["followUp"]
                 self.assertEqual((row["consumer"], row["state"]), ("notify", "pending"))

@@ -10,8 +10,8 @@ import sqlite3
 
 import artifacts
 import checkpoint
-import change_log
-from commit_writer import BASE, WriterError, key
+from factory.landing import change_log
+from factory.landing.commit_writer import BASE, WriterError, key
 from repo_context import LEGACY_TRACES
 from trace_publication import MANIFEST, CUT_FACTS
 
@@ -261,7 +261,7 @@ def _same_manifest(authority, revision, original, path):
 
 
 def _prepared_predecessors(authority, revision, pins):
-    from writer_workspace import jj
+    from factory.landing.writer_workspace import jj
 
     # The evolution log also follows squashes. Do not borrow another
     # change's pin, even if it introduced the same session.
@@ -275,8 +275,8 @@ def prepared_cuts(services):
     """Unadmitted cuts from pinned producers reachable in this private working copy."""
     from factory.base.places import watcher_root
     import run_common
-    from commit_writer import LINE, PREFIX
-    from writer_workspace import configured
+    from factory.landing.commit_writer import LINE, PREFIX
+    from factory.landing.writer_workspace import configured
 
     root = services.repo.REPO
     authority = configured(root)

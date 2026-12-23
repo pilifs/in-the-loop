@@ -8,10 +8,10 @@ import json
 from pathlib import Path
 import uuid
 
-import change_log
-from commit_writer import Authority, LINE, WriterError, key
+from factory.landing import change_log
+from factory.landing.commit_writer import Authority, LINE, WriterError, key
 from factory.base.places import scratch
-from writer_workspace import abandon_candidate, jj, private_phase, refresh
+from factory.landing.writer_workspace import abandon_candidate, jj, private_phase, refresh
 
 
 def selected(paths, only):
@@ -52,7 +52,7 @@ def check_sizes(authority, only):
 
 @contextlib.contextmanager
 def preparation(root, parents, *, full=False, sparse=(), abandon=False):
-    import landing
+    from factory.landing import landing
 
     name = "prepare-" + uuid.uuid4().hex
     with scratch("itl-writer-") as tmp:
@@ -124,7 +124,7 @@ def _join_manifests(checker, left, right, bound=None):
 
 def merge_inputs(authority, checker, parents, active, *, line=None):
     """Join only manifests changed on both sides. The current capture extends their combined inventory."""
-    from writer_checks import MANIFEST
+    from factory.landing.writer_checks import MANIFEST
 
     if len(parents) == 1:
         return {}
@@ -189,7 +189,7 @@ def manifests(services, authority, parents, folder, message, change):
     """Only sessions with recent activity in this workspace, plus the identified producer, can add a cut."""
     from factory.older import sync
     from capture_store import CaptureStore, active_sources
-    from writer_checks import Evidence
+    from factory.landing.writer_checks import Evidence
 
     me = services.state.running_session()
     sessions = active_sources(services, authority, me)
@@ -342,11 +342,11 @@ def update_view(root, candidate, snapshot, other_parents):
 
 
 def commit(services, authority, only, message, explicit=None):
-    import landing
+    from factory.landing import landing
     from factory.base.places import watcher_root
     import run_common
     from factory.older.sync_commands.writer import submit
-    from writer_checks import Evidence
+    from factory.landing.writer_checks import Evidence
 
     root = authority.root
     integration = watcher_root(root).resolve() == root.resolve()
@@ -482,7 +482,7 @@ def after_plain_commit(services, authority, transcript, parent, working):
     """Trace the producer's exact committed tree. Later working-copy edits keep their original owner."""
     from capture_store import register_activity
     from factory.older.sync_commands.writer import submit
-    from writer_checks import Evidence
+    from factory.landing.writer_checks import Evidence
     from factory.base.places import watcher_root
 
     source = parent["commit_id"]
