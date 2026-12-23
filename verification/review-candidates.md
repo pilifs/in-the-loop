@@ -6,9 +6,9 @@ A candidate is something a review found beyond the pull request's own question: 
 
 To record what a candidate is: `python3 llm-dlc/tools/review_candidates.py classify ID --as KIND --why TEXT [--evidence LINK] [--entry N]`, where KIND is one of `regression` (a regression introduced by the change), `left-in-place` (a defect the pull request left in place), `artefact` (a harness or fixture artefact), `intended` (intended behaviour), `question` (a question for the maintainers), and `--entry N` names the entry of VF-065 that holds it. An entry of VF-065 that cites a candidate's id is recognised without the command.
 
-**167 candidates** from 99 reviews of 91 pull requests: 39 regression candidate(s) on a merged revision, 90 more to classify, 8 classified, 16 in the register, 4 registered prediction(s) that nothing observed.
+**168 candidates** from 100 reviews of 92 pull requests: 40 regression candidate(s) on a merged revision, 90 more to classify, 8 classified, 16 in the register, 4 registered prediction(s) that nothing observed.
 
-**Confirmation coverage** · 10 of 138 eligible candidates reviewed · 3 confirmed external findings from 3 witnesses · 3 legacy classifications awaiting review · 29 outside the default scope.
+**Confirmation coverage** · 10 of 139 eligible candidates reviewed · 3 confirmed external findings from 3 witnesses · 3 legacy classifications awaiting review · 29 outside the default scope.
 
 ## Assessed candidates
 
@@ -70,7 +70,7 @@ Each decision names its scope. A review may leave impact open.
 
 The merge changed each of these. One classified a regression is ready to be confirmed and written up for the register; one nobody has classified may be a regression or the change the pull request intended.
 
-### Changed by the merge, not yet classified (39)
+### Changed by the merge, not yet classified (40)
 
 - <a id="rc-754380be4d"></a>**`RC-754380be4d`** · [apache/commons-collections #696](https://github.com/apache/commons-collections/pull/696) · `q5` (Remaining defect) · registered as a defect; the two revisions differ
   Parent iterates both ordered keys and returns "first". Predict the merge returns "second" because copying into LinkedHashMap coalesces these keys.
@@ -212,6 +212,10 @@ The merge changed each of these. One classified a regression is ready to be conf
   Predicted `[live]` → `[a, b]` even though the original source still stores `live` for the current key.
   Parent `fbf092964d43` returned `label-filter is live; the binder gives 1 items [live]; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo, defaultProperties]; migrate-defaultProperties is absent; defaultProperties holds spring.l…`. Merge `94454de26145` returned `label-filter is a,b; the binder gives 2 items [a, b]; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo, migrate-defaultProperties, defaultProperties]; migrate-defaultProperties holds spring.liqu…`.
   [Review](projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/review.md#remaining-defect--v095) · [Evidence](projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/runs/20261223-074211-boot-v09-v10-liquiba-v09-739d853d/observations.json)
+- <a id="rc-576af1b270"></a>**`RC-576af1b270`** · [spring-projects/spring-boot #52871](https://github.com/spring-projects/spring-boot/pull/52871) · `V10.8` (Remaining defect) · registered as a defect; the two revisions differ
+  `[CachingResourceResolver, OwnResolver, PathResourceResolver]` → `[CachingResourceResolver, PathResourceResolver]`, with `[C1, C2]` on both. The application’s resolver is dropped and nothing says so.
+  Parent `8fd61afa69e2` returned `started, customize called [C1, C2], /webjars/** has useLastModified=true and [CachingResourceResolver, OwnResolver, PathResourceResolver], /** has useLastModified=true and [CachingResourceResolver, OwnResolver, PathResourceResolver]`. Merge `a0d427d4b53e` returned `started, customize called [C1, C2], /webjars/** has useLastModified=true and [CachingResourceResolver, PathResourceResolver], /** has useLastModified=true and [CachingResourceResolver, PathResourceResolver]`.
+  [Review](projects/spring-projects/spring-boot/52871/8fd61afa69e2559a86390f01aff2c17c45f21f52-a0d427d4b53e22dacc61b99efcdedc5243b19366/review.md#remaining-defect--v108) · [Evidence](projects/spring-projects/spring-boot/52871/8fd61afa69e2559a86390f01aff2c17c45f21f52-a0d427d4b53e22dacc61b99efcdedc5243b19366/runs/20261223-074211-boot-v09-v10-liquiba-v10-82b5b884/observations.json)
 - <a id="rc-f31935a20c"></a>**`RC-f31935a20c`** · [spring-projects/spring-data-elasticsearch #3023](https://github.com/spring-projects/spring-data-elasticsearch/pull/3023) · `D10.5` (Variation) · the fix side did not behave as predicted
   Predict [null,ok] on the parent and ["",ok] on the landing.
   Parent `5f297f1dc3da` returned `[null, "ok"]`. Merge `944e7e81ddf0` returned `["bronze", "ok"]`, predicted to return `["", "ok"]`.
