@@ -403,6 +403,22 @@
       "log_sha256": "ec64447e42c0b14ae084da70a00d7ac953cd447e55f00525de131621ef8bbd43"
     },
     {
+      "change_id": "tlntxvwtvzvyolxpzzorkktykmysnyus",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Point to the right place when a request names nobody properly",
+      "body": "An independent review of 880ccf359f14 found that a malformed name in a request, such as a list or an agent whose ID is null, was recorded as the agent around the command, although ITL_HOOKS=off was set. Its fix is the commit before this one. I sent 27 forms of a name to both versions: every malformed one is refused now, complete names still work, and no message repeats what was sent.\n\nOne side effect of the fix is corrected here. The position in an error about \"by\" counted from the start of that field, so it pointed to the wrong place in the request. The guide also says now why the short form for an agent has to stand alone.\n\nThe review left an optimization open, to look for the agent only once per command. One lookup takes about 19 microseconds of a write of 2.3 milliseconds, so I left that out.\n\nThe 371 changed checks passed. The new test fails without the correction.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "fbe7c8ac2eb8570b16e479762db7ca3095e68787aae79d11915317ccd7a3c364"
+    },
+    {
+      "change_id": "yszvmlxooolozkvtotmovylmroqturqv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say that a lookup by input also finds inputs of other journals",
+      "body": "An event can be based on one of another journal, which may have the same ID as one of this journal. A lookup by input finds both, but only a comment in the code said so. The first version of itl why followed such a result into another story. Its reviewer corrected that there. The help, the Python client and the guide now say it, and that the inputs of each event tell which one it is.\n\nThe behaviour stays the same. The 377 changed checks passed, and a throwaway journal with both forms gave both events.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "215b2566824e5b6dcdc6ecaf8c04c4e104db439bac89da142205f56700035d13"
+    },
+    {
       "change_id": "kqrtlyurqzmnpvmmxwkpxwlwzlvyznos",
       "commit_id": null,
       "immutable": false,
@@ -427,6 +443,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "84509b1826a5ea40ca64e7ead6339edcfceca3d4529cf458956f84d7243e9a6d",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "215b2566824e5b6dcdc6ecaf8c04c4e104db439bac89da142205f56700035d13": {
+      "bytes": 7159810,
+      "lines": 5591,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "bd0296843c28e2ab62ff8e339950c2cce7be910a7d3bcdfbbf9885ff9cac9027",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
@@ -653,6 +678,15 @@
       "url": null,
       "cutId": "05d3e722a9c597e0c52abc00c5cf4caaffe7df0f26e7bf61bf01a8525a6ce225",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-ad1393a67d2d5eaa9",
+      "generation": 1
+    },
+    "fbe7c8ac2eb8570b16e479762db7ca3095e68787aae79d11915317ccd7a3c364": {
+      "bytes": 7083808,
+      "lines": 5507,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "fc604fa1a66ca40f5fff86a0495e957e73908c8a4d8f6a6c2250c372c4517ad1",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }
   },

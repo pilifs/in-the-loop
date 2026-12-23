@@ -289,7 +289,7 @@ class Work:
 
         `open` is what the consumer has not done. One state or a list of them can be given. Without `data` the answer
         leaves out what the events say. Any other name is a key, and so are `kind`, `item`, `input` for what is based on
-        an event, and `actor` for what an agent or a service did."""
+        an event with this ID, here or in another journal, and `actor` for what an agent or a service did."""
         if missing := [name for name, value in keys.items() if value is None]:
             raise Invalid(f"no value for {', '.join(missing)}")  # Neither the text "None" nor every event is meant.
         words = {"--consumer": consumer, "--state": state, "--command-state": command_state}
