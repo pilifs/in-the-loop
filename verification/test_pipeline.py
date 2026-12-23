@@ -9,6 +9,7 @@ The systemd tests (hard memory cap, cgroup measurements) run only where `systemd
 import json
 import os
 import re
+import shlex
 import shutil
 import socket
 import subprocess
@@ -276,6 +277,15 @@ class PipelineTest(unittest.TestCase):
 
     def tearDown(self):
         self.repo.close()
+
+    def held_job(self, repo):
+        """Keep the first job running until the test observes the second, however long Git takes."""
+        hold = repo.dir / "verification/.state/hold-first"
+        hold.parent.mkdir(parents=True, exist_ok=True)
+        hold.touch()
+        # Results carry whole seconds. Finish in a later second even on a fast machine.
+        wait = f"while test -f {shlex.quote(str(hold))}; do sleep 0.05; done; sleep 1"
+        return repo.submit("A long one", "--run", wait, "--memory", "512M", "--timeout", "60s"), hold
 
     def test_submit_writes_a_valid_job_and_rejects_a_bad_size(self):
         job_id = self.repo.submit("Check the stub", "--run", "true", "--memory", "512M", "--duration", "30s",
@@ -753,7 +763,7 @@ class PipelineTest(unittest.TestCase):
 
     @cost("tool")
     def test_a_job_committed_during_a_run_starts_at_a_nudge_and_its_result_can_be_collected_before_the_run_ends(self):
-        long = self.repo.submit("A long one", "--run", "sleep 6", "--memory", "512M")
+        long, hold = self.held_job(self.repo)
         self.repo.commit("job")
         self.assertIn("no runner is at work, and nothing waits", self.repo.pipeline("wait", "--timeout", "0").stdout)
         proc = self.start_runner(self.repo, long)
@@ -767,6 +777,7 @@ class PipelineTest(unittest.TestCase):
         self.assertIn("is at work, 1 job(s) running", waited, "the long one is still running")
         self.assertIn(f"{short}: passed", self.repo.pipeline("collect").stdout)
         self.assertEqual(self.repo.result(short)["status"], "passed")
+        hold.unlink()
         out = proc.communicate(timeout=60)[0]
         self.assertIn(f"finished 2 job(s)", out)
         self.assertLess(self.repo.result(short)["finishedAt"], self.repo.result(long, False)["finishedAt"])
@@ -794,12 +805,13 @@ class PipelineTest(unittest.TestCase):
     def test_without_a_nudge_a_job_committed_during_a_run_is_found_at_the_next_interval(self):
         repo = Repo(poll_seconds=1)
         self.addCleanup(repo.close)
-        long = repo.submit("A long one", "--run", "sleep 5", "--memory", "512M")
+        long, hold = self.held_job(repo)
         repo.commit("job")
         proc = self.start_runner(repo, long)
         short = repo.submit("A short one", "--run", "true", "--memory", "512M")
         repo.commit("another job")
         self.assertIn(short, repo.pipeline("wait", "--timeout", "20").stdout)
+        hold.unlink()
         proc.communicate(timeout=60)
         self.assertLess(repo.result(short, False)["finishedAt"], repo.result(long, False)["finishedAt"])
 
