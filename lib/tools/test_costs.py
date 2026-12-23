@@ -1326,6 +1326,7 @@ def changed_selection(root, doc, changed):
     deleted = [Path(c) for c in changed
                if c.endswith(".py") and not (root/c).exists() and not case_of(c) and not Path(c).name.startswith("test_")]
 
+    @functools.cache
     def direct_of(file):
         used = _direct(file, modules, cache, real)
         if deleted:
@@ -1340,7 +1341,7 @@ def changed_selection(root, doc, changed):
         _facts(cache).load(keep)
     tests = {rel: test for rel in sorted({r["file"] for r in doc["python"]} | new_tests) if (test := (root / rel).resolve()).exists()}
     python = [f for f in changed_abs if f.suffix == ".py"]
-    users = importers(python, tests.values(), direct_of)
+    users = importers(python, tests.values(), direct_of) if python else {}
     scripts = {}  # for each test that nothing else chose, the scripts it runs as commands
     for rel, test in tests.items():
         why = None
@@ -1373,7 +1374,7 @@ def changed_selection(root, doc, changed):
                 elif _names(c, own, text):
                     why = f"it names {c}"
                     break
-            if not why:
+            if not why and python:
                 scripts[rel] = dict.fromkeys(s for f in dict.fromkeys(direct) for s in _scripts(f, modules, cache, real))
         if why:
             chosen[rel] = why
@@ -1580,7 +1581,7 @@ def run_tier(
     changed_scope = "changed" if slow else "changed-quick"
     here = Path(root).resolve() == ROOT
     known = quick_tests.times() if here else {}
-    if changed is not None and not slow:
+    if tier == "default" and changed is not None and not slow:
         runs, left = quick_tests.only(runs, doc, changed, parents, Path(root), known)
         if left:
             print(f"  {left} tests that take over {quick_tests.LIMIT} s are left for --slow")
@@ -1664,7 +1665,11 @@ def run_tier(
     failed, flaky, suites = python_results(runs, journal, retry, python_jobs, root, known, brief=changed is not None)
     if replays:  # a difference is a warning: the change may intend it
         said = replays.communicate()[0].rstrip()
+        if replays.returncode or not said:
+            said = f"replays: incomplete (exit {replays.returncode})\n{said}"
         journal.doc["replays"] = said.partition("\n")[0]
+        if ": not run," in said:
+            journal.doc["replays"] += " (some components did not run)"
         print(said, flush=True)
     if cargo:
         try:

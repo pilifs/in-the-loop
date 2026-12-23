@@ -12,33 +12,33 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-22T18:07:17.305Z",
-  "duration_seconds": 164835,
+  "ended": "2026-12-23T00:44:48.713Z",
+  "duration_seconds": 188686,
   "stats": {
-    "turns": 63,
-    "api_calls": 3622,
-    "tool_calls": 6572,
-    "tool_errors": 88,
-    "compactions": 12,
+    "turns": 64,
+    "api_calls": 4059,
+    "tool_calls": 7480,
+    "tool_errors": 90,
+    "compactions": 13,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 7231611,
-      "output_tokens": 1380424,
-      "cache_read_input_tokens": 1070613712,
+      "input_tokens": 7932132,
+      "output_tokens": 1539329,
+      "cache_read_input_tokens": 1206259346,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3188,
-    "Bash": 3176,
+    "Bash": 3649,
+    "exec": 3612,
     "followup_task": 65,
+    "sleep": 46,
     "send_message": 42,
     "spawn_agent": 41,
-    "sleep": 38,
     "request_user_input_async": 12,
     "list_agents": 6,
-    "apply_patch": 2,
-    "send_message_to_user_async": 2
+    "send_message_to_user_async": 5,
+    "apply_patch": 2
   },
   "files_touched": [
     "ARCHITECTURE.md",
@@ -220,24 +220,38 @@
     {
       "index": 12,
       "started": "2026-12-22T17:57:41.582Z",
-      "ended": "2026-12-22T18:07:17.305Z",
-      "turns": 0,
-      "api_calls": 40,
+      "ended": "2026-12-23T00:37:19.684Z",
+      "turns": 1,
+      "api_calls": 431,
       "usage": {
-        "input_tokens": 107570,
-        "output_tokens": 9267,
-        "cache_read_input_tokens": 3327799,
+        "input_tokens": 686799,
+        "output_tokens": 153417,
+        "cache_read_input_tokens": 135226401,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 112866
+      "peak_context_tokens": 550085
+    },
+    {
+      "index": 13,
+      "started": "2026-12-23T00:37:19.697Z",
+      "ended": "2026-12-23T00:44:48.713Z",
+      "turns": 0,
+      "api_calls": 46,
+      "usage": {
+        "input_tokens": 121292,
+        "output_tokens": 14755,
+        "cache_read_input_tokens": 3747032,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 124627
     }
   ],
   "log": {
-    "sha256": "6d1b2b93066f29c62d8e0bae36ca8f58ec96dae952ec69a1bdd663c428eb4368",
-    "bytes": 51768767,
-    "lines": 28745,
+    "sha256": "12a7d39019b4d9fc312df5ff699acfc407081c3d42657ceb3f47f4fdc3445f9c",
+    "bytes": 56371037,
+    "lines": 32160,
     "gzip_bytes": null,
-    "cutId": "645323d8af0bcde77814c624e20b675dc3f422c7e9b9a41202b5093bcbd6cd4d",
+    "cutId": "3a538e555faac66fe63daa84da795296a394cd45410e67ad3d837eb2019ebc11",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -1410,6 +1424,54 @@
       "summary": "Merge the reviewed queue cleanup and verify private handoffs",
       "body": "Combine the queue cleanup with the early setup, wakeup, recovery and historical replay fixes. Keep the session limit specific to early starts and preserve the foreground reservation. Replay recorded moves with the real placement function. Check both live entries on restart even when their timestamps tie. Allow only unchanged shared script edits to await projection in a private merge. The repository resolver reconciled both sessions. All 199 affected suites passed with 3,069 tests and no retries or skips. Replaying 2,830 queue events, 24 workflows and five interrupted starts found no differences. Guide checks, retirement checks and test cost lint passed.",
       "log_sha256": "6d1b2b93066f29c62d8e0bae36ca8f58ec96dae952ec69a1bdd663c428eb4368"
+    },
+    {
+      "change_id": "psrsozsxzklnonqnwzqstymlknwuovow",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep parallel replay trials independent and require test evidence",
+      "body": "Render each mutation once before starting parallel tests. Require a passing baseline and the same executed tests, and exclude skipped cases from removal suggestions. Protect nested replays, distinguish missing records from JSON null and preserve saved cases through failed reselection. All eight direct tests passed without retries. A two-worker sandbox reproduced both changes appearing together before the fix and confirmed the correct independent results after it. The six components agreed on 55 saved cases.",
+      "log_sha256": "29c9c527bc7a4c034dae2e076063969e79fcbdc906d995722c2f7d66709a070d"
+    },
+    {
+      "change_id": "tuvxxzpvqplnuwnnpqlruwmuwpsvkmxk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bind replay exceptions to the precise answers under review",
+      "body": "Keep a digest of both answers for each accepted historical difference. Preserve the 59 existing unsaved IDs and their reasons after reproducing every comparison. Defer case writes until history is available. Resolve the jj review base before reading earlier files in a batch so removed tests, changed records and new exceptions are visible. Eight direct tests passed. All 55 saved cases agreed. A read-only replay of 5,619 historical records using an offline landing ledger found 5,558 exact matches and 61 explained differences, including two saved cases.",
+      "log_sha256": "76d4628a93760a443977b65c6c6a8a6cb80ae41e631ecf8d3888849241a18d75"
+    },
+    {
+      "change_id": "oxyktrkpusyprwvnnzuvrqqprsomvokt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read replayed project records from the listed Git tree",
+      "body": "Pin setup inputs and published verdicts to the Git objects that identified them. Batch receipt reads while retaining one setup at a time. Share the rule for a task renamed by a plan revision with the production reader. All 241 tests in 11 affected suites passed with no retries or skips. Simulated checkout changes left all 185 verdicts and 307 setup cases unchanged, with the same recorded inputs and outcomes as before. All 55 saved cases passed.",
+      "log_sha256": "861a86f4ff8be42d6096e02fe831147cc9a972bc44f6cb29af741beb05eae539"
+    },
+    {
+      "change_id": "xovpnyvrmzmkztsykvvttsxpuxrsnklr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the replay runner and isolate quick-test selection",
+      "body": "Preserve the new replay and quick-test commands alongside the reviewed mutation, comparison and project-input safeguards. Ignore ambient exclusions and invalid local timing hints, protect explicit proof and unit selections, and skip import graph work on changes with no Python code. The fast and slow selections ran on the same tree. All 192 quick targets and 211 slow targets passed without retries. The latter ran 3,186 tests, exactly 1,065 more than the quick selection reported, with the same two skips. All 55 saved cases agreed and every historical difference was explained.",
+      "log_sha256": "5064f26584d59ee37d8045ba7046f511348bbd2adb14237771662c7fa9b23f9e"
+    },
+    {
+      "change_id": "klmxnvypmnwxlpproptrukyxqvtmooqs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge client replays and protect the original turn evidence",
+      "body": "Ambiguous retries no longer share an outcome. Keep free-form tool keys and values out of public examples and bind the three existing refusal explanations to the exact status correction on the full turn. Check login failures through the actual finish function and avoid reading standard error when the client already supplied an answer. All 60 saved cases and 2,096 quick tests across 186 targets passed without retries. Synthetic probes covered ambiguity, private fields, step counts and two deliberate login regressions.",
+      "log_sha256": "c0d0cb733d84425976a73e83507b4276fdd7c219cccee6983dbadd1e2f9fab63"
+    },
+    {
+      "change_id": "ztpmsyswkmkszuvptpvuqqlpuroyomox",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Replay available manifest merges in batches",
+      "body": "Include the new binding checks and the waiting queue correction. Keep the optional refused landing from hiding local history where its parents are absent. Compare each pair against its own base in one Git invocation and stream the requested blobs. The 194 ordered inputs and expected results matched the earlier reader exactly. Simulating a missing series left the other 193 intact. The 61 saved cases and all 2,397 selected tests passed with retries disabled.",
+      "log_sha256": "12a7d39019b4d9fc312df5ff699acfc407081c3d42657ceb3f47f4fdc3445f9c"
     }
   ],
   "logs": {
@@ -2643,6 +2705,60 @@
       "lines": 28745,
       "gzip_bytes": null,
       "cutId": "645323d8af0bcde77814c624e20b675dc3f422c7e9b9a41202b5093bcbd6cd4d",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "29c9c527bc7a4c034dae2e076063969e79fcbdc906d995722c2f7d66709a070d": {
+      "url": null,
+      "bytes": 53834357,
+      "lines": 30290,
+      "gzip_bytes": null,
+      "cutId": "24deef93161ce6f7d596ecfc37b66c06b44ca50ff39538228dddc8aa1d12edfa",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "76d4628a93760a443977b65c6c6a8a6cb80ae41e631ecf8d3888849241a18d75": {
+      "url": null,
+      "bytes": 53938524,
+      "lines": 30394,
+      "gzip_bytes": null,
+      "cutId": "7b86ce6745567a90b1d839c2f5f156acfa4917002e85a3056a99fd73983c9d33",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "861a86f4ff8be42d6096e02fe831147cc9a972bc44f6cb29af741beb05eae539": {
+      "url": null,
+      "bytes": 54303467,
+      "lines": 30690,
+      "gzip_bytes": null,
+      "cutId": "d5f438a5ce473edd8ff9630e52e68463f5ad21bbee99230b7bee1f7db04d5ef9",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "5064f26584d59ee37d8045ba7046f511348bbd2adb14237771662c7fa9b23f9e": {
+      "url": null,
+      "bytes": 55596436,
+      "lines": 31744,
+      "gzip_bytes": null,
+      "cutId": "aa927b7f82bdbb49192651aa5bc7ec145b0e4f6e245340bfb429100d45246ccb",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "c0d0cb733d84425976a73e83507b4276fdd7c219cccee6983dbadd1e2f9fab63": {
+      "url": null,
+      "bytes": 55951582,
+      "lines": 31921,
+      "gzip_bytes": null,
+      "cutId": "642911165f4a30aaa37e6c9f2f8891e9c3639899c213bf2754f140a816cfbd76",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "12a7d39019b4d9fc312df5ff699acfc407081c3d42657ceb3f47f4fdc3445f9c": {
+      "url": null,
+      "bytes": 56371037,
+      "lines": 32160,
+      "gzip_bytes": null,
+      "cutId": "3a538e555faac66fe63daa84da795296a394cd45410e67ad3d837eb2019ebc11",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

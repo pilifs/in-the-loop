@@ -146,6 +146,26 @@ class HowATurnEnds(unittest.TestCase):
                 subtype, text = turn.ending(1, turn.last_text or "", stderr)
                 self.assertEqual((subtype, text), (ending[0], ending[1] or "the client exited with status 1 and no result: its events and stderr are in /work/attempts"))
 
+    def test_finish_detects_a_login_error_on_stderr_and_propagates_the_exit(self):
+        turn = self.turn("agy")
+        turn.stderr = Path(self.enterContext(tempfile.TemporaryDirectory())) / "turn.stderr"
+        turn.stderr.write_text("Not logged in. Run agy login.\n")
+        results, observed = [], []
+        with mock.patch.object(turn.log, "measure", return_value=(None, None)), mock.patch("sys.stderr"), mock.patch.object(
+                agent_client, "emit", results.append):
+            status = agent_client.finish(turn, "m", 7, "", mismatch=None, cancelled=[],
+                                         observe=lambda *args: observed.append(args))
+            self.assertEqual((status, results[-1]["subtype"]), (7, agent_client.SIGN_IN_SUBTYPE))
+            self.assertEqual(observed, [("finished", 7, agent_client.SIGN_IN_SUBTYPE)])
+            self.assertTrue(results[-1]["is_error"])
+            self.assertIn("Not logged in", results[-1]["result"])
+            turn.ended = True
+            with mock.patch.object(Path, "read_text") as read:
+                self.assertEqual(agent_client.finish(turn, "m", 0, "done", mismatch=None, cancelled=[],
+                                                     observe=lambda *args: None), 0)
+                read.assert_not_called()
+            self.assertEqual(results[-1]["subtype"], "success")
+
     def test_a_count_that_the_client_leaves_out_is_none_of_its_tokens(self):
         nothing = dict.fromkeys(("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens", "output_tokens", "reasoning_output_tokens"), 0)
         turn = self.turn()
@@ -164,6 +184,14 @@ class HowATurnEnds(unittest.TestCase):
                                            ("write_to_file", {"TargetFile": "ls"}, "Write", "file_path"), ("view_file", {"AbsolutePath": "ls"}, "Read", "file_path"),
                                            ("browser", {"query": "ls"}, "browser", "query")):
             self.assertEqual(agy_client._agy_tool_norm(theirs, given), (ours, {**given, field: "ls"}))
+
+        said = []
+        client = SimpleNamespace(**{**vars(agent_client), "emit": said.append})
+        turn = self.turn("agy")
+        step = {"step_type": "checkpoint", "state": "DONE", "usage": {"input_tokens": 57}}
+        agy_client._read_agy_stream(client, [{"event": "step_update", "step_update": step}], turn.attempt,
+                                    "s", turn.cwd, "m", "high", 1, None, None, turn, lambda *_: None)
+        self.assertEqual((said[0]["subtype"], said[0]["compact_metadata"]["reported_input_tokens"]), ("compact_boundary", 57))
 
     def test_another_thread_and_a_stop_say_so_whatever_the_client_said(self):
         turn = self.turn()
