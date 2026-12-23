@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-23T17:40:13.292Z",
-  "duration_seconds": 30113,
+  "ended": "2026-12-23T17:41:08.433Z",
+  "duration_seconds": 30168,
   "stats": {
     "turns": 5,
-    "api_calls": 1085,
-    "tool_calls": 2238,
+    "api_calls": 1092,
+    "tool_calls": 2253,
     "tool_errors": 26,
     "compactions": 2,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 1441848,
-      "output_tokens": 369587,
-      "cache_read_input_tokens": 309481983,
+      "input_tokens": 1446305,
+      "output_tokens": 371280,
+      "cache_read_input_tokens": 312134044,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1075,
-    "Bash": 1052,
+    "exec": 1082,
+    "Bash": 1060,
     "apply_patch": 107,
     "sleep": 3,
     "send_message_to_user_async": 1
@@ -170,24 +170,24 @@
     {
       "index": 2,
       "started": "2026-12-23T15:19:17.430Z",
-      "ended": "2026-12-23T17:40:13.292Z",
+      "ended": "2026-12-23T17:41:08.433Z",
       "turns": 1,
-      "api_calls": 254,
+      "api_calls": 261,
       "usage": {
-        "input_tokens": 369052,
-        "output_tokens": 82417,
-        "cache_read_input_tokens": 59829943,
+        "input_tokens": 373509,
+        "output_tokens": 84110,
+        "cache_read_input_tokens": 62482004,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 376740
+      "peak_context_tokens": 381077
     }
   ],
   "log": {
-    "sha256": "1ababf6d2c46b2af9d73a395b32415622bcb153f299907cf69a8ac359ded9495",
-    "bytes": 12410452,
-    "lines": 8957,
+    "sha256": "5658e1131d5fafc91c677df5e0619903318548a61418427f6aa38562d36b47bd",
+    "bytes": 12445459,
+    "lines": 9019,
     "gzip_bytes": null,
-    "cutId": "dd55f100e08d39775f8f5272ad0d1e7214e07828ba79f3603878fe58ea1a05eb",
+    "cutId": "ca4753e0a08a9886e5f0396c6dde5365089c6e429740819d08ed39e31cbe4149",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -432,6 +432,14 @@
       "summary": "Check nested writer forwarders in the factory import scan",
       "body": "The path retained for maintenance handover under sync_commands was invisible to the top-level scan. Use the full dotted name for nested tools so checks of imported targets and writer sources see it too.\n\nThe new assertion failed on the old scan. All 41 forwarders passed. A temporary caller reached the moved writer through the old package. All 134 quick tests in six suites and the focused rehearsal passed, and 63 saved cases matched.",
       "log_sha256": "1ababf6d2c46b2af9d73a395b32415622bcb153f299907cf69a8ac359ded9495"
+    },
+    {
+      "change_id": "qnyxtroozwtpoqqpmrzvuoxxtkymwoml",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep a replay for metrics triggered by a shared tool",
+      "body": "The earlier landing case still requested metrics through its session manifest after sync.py moved, but no longer covered the shared-tool branch. Replay history found six matching records on that branch. Save the smallest selected record with the replay tool to recover that coverage.\n\nThe nine previous landing cases are unchanged. All 64 saved cases agreed and all 26 quick tests passed.",
+      "log_sha256": "5658e1131d5fafc91c677df5e0619903318548a61418427f6aa38562d36b47bd"
     }
   ],
   "logs": {
@@ -702,6 +710,15 @@
       "lines": 8957,
       "gzip_bytes": null,
       "cutId": "dd55f100e08d39775f8f5272ad0d1e7214e07828ba79f3603878fe58ea1a05eb",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "5658e1131d5fafc91c677df5e0619903318548a61418427f6aa38562d36b47bd": {
+      "url": null,
+      "bytes": 12445459,
+      "lines": 9019,
+      "gzip_bytes": null,
+      "cutId": "ca4753e0a08a9886e5f0396c6dde5365089c6e429740819d08ed39e31cbe4149",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }
