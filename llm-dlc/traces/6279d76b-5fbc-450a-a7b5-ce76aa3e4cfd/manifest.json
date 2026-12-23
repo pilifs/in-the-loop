@@ -1,0 +1,320 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+  "status": "open",
+  "title": "ITL parity with legacy event streams",
+  "first_prompt": "<command-name>/model</command-name>\n            <command-message>model</command-message>\n            <command-args></command-args>",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.356"
+  },
+  "models": [
+    "claude-opus-5-6"
+  ],
+  "started": "2026-12-23T00:22:21.085Z",
+  "ended": "2026-12-23T01:29:02.900Z",
+  "duration_seconds": 4002,
+  "stats": {
+    "turns": 6,
+    "api_calls": 80,
+    "tool_calls": 195,
+    "tool_errors": 4,
+    "compactions": 1,
+    "peak_context_tokens": 541216,
+    "usage": {
+      "input_tokens": 164,
+      "output_tokens": 204038,
+      "cache_read_input_tokens": 24797271,
+      "cache_creation_input_tokens": 960961
+    }
+  },
+  "tools": {
+    "Bash": 177,
+    "Read": 12,
+    "Agent": 5,
+    "Write": 1
+  },
+  "files_touched": [
+    "~/.cache/in-the-loop/reports/itl-parity-plan-2026-12-23.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-23T00:22:21.085Z",
+      "ended": "2026-12-23T00:36:57.471Z",
+      "turns": 5,
+      "api_calls": 24,
+      "usage": {
+        "input_tokens": 48,
+        "output_tokens": 50257,
+        "cache_read_input_tokens": 6290283,
+        "cache_creation_input_tokens": 442677
+      },
+      "peak_context_tokens": 464228
+    },
+    {
+      "index": 1,
+      "started": "2026-12-23T00:36:58.228Z",
+      "ended": "2026-12-23T01:29:02.900Z",
+      "turns": 1,
+      "api_calls": 56,
+      "usage": {
+        "input_tokens": 116,
+        "output_tokens": 153781,
+        "cache_read_input_tokens": 18506988,
+        "cache_creation_input_tokens": 518284
+      },
+      "peak_context_tokens": 541216
+    }
+  ],
+  "log": {
+    "sha256": "07cb17ca414a3dff4fb847793c0d5bf983a378b9c1de2029f6eb7f73ddcac1d1",
+    "bytes": 2366597,
+    "lines": 1328,
+    "gzip_bytes": null,
+    "cutId": "b0968c6f240b6a6d7b95b040b049520a3727ec5baa2b464f3726296a1b230246",
+    "generation": 1,
+    "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
+  },
+  "subagents": [
+    {
+      "agent": "agent-a64f95fd6a76dda31",
+      "models": [
+        "claude-opus-5-6"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 66,
+        "tool_calls": 181,
+        "tool_errors": 0,
+        "compactions": 2,
+        "peak_context_tokens": 466370,
+        "usage": {
+          "input_tokens": 132,
+          "output_tokens": 138310,
+          "cache_read_input_tokens": 17045032,
+          "cache_creation_input_tokens": 1326337
+        }
+      },
+      "log": {
+        "sha256": "3d3a4d5a3a2842d20b5ebb5c5bc48aec244d75f11cad8312244989e3c6882bd3",
+        "bytes": 3271804,
+        "lines": 921,
+        "gzip_bytes": null,
+        "cutId": "5b3b268316e3bd00fae658f4a7488ff7fb0557e3ad0527036303a7a14c1000fd",
+        "generation": 1,
+        "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-a64f95fd6a76dda31"
+      }
+    },
+    {
+      "agent": "agent-a885bbb52f30f431c",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 4,
+        "tool_calls": 6,
+        "tool_errors": 0,
+        "compactions": 0,
+        "peak_context_tokens": 28974,
+        "usage": {
+          "input_tokens": 10,
+          "output_tokens": 6311,
+          "cache_read_input_tokens": 55370,
+          "cache_creation_input_tokens": 28970
+        }
+      },
+      "log": {
+        "sha256": "aa97d8a2d7683d6ecfdc8e8cbb711d86ce7aa62cfd34174ad748b9330b756e16",
+        "bytes": 76610,
+        "lines": 41,
+        "gzip_bytes": null,
+        "cutId": "87f8c3e7e5c4f16b0159ae829675778945c0c587d386ba3ef84f7f9f92ca5f5b",
+        "generation": 1,
+        "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-a885bbb52f30f431c"
+      }
+    },
+    {
+      "agent": "agent-a9205c74b4305f472",
+      "models": [
+        "claude-opus-5-6"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 61,
+        "tool_calls": 178,
+        "tool_errors": 1,
+        "compactions": 2,
+        "peak_context_tokens": 454049,
+        "usage": {
+          "input_tokens": 122,
+          "output_tokens": 115702,
+          "cache_read_input_tokens": 13880146,
+          "cache_creation_input_tokens": 1085501
+        }
+      },
+      "log": {
+        "sha256": "7319d28e8ff4d7bd48dd3a055a742e854f1f2c0feb45dc36ed0b5d0d51f44159",
+        "bytes": 2743668,
+        "lines": 898,
+        "gzip_bytes": null,
+        "cutId": "54e0ac5aa0d8507451f995cb60820e878cb47d3fee75fe11f493f495d2255453",
+        "generation": 1,
+        "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-a9205c74b4305f472"
+      }
+    },
+    {
+      "agent": "agent-a9e58d1ae851df862",
+      "models": [
+        "claude-opus-5-6"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 68,
+        "tool_calls": 158,
+        "tool_errors": 0,
+        "compactions": 2,
+        "peak_context_tokens": 454180,
+        "usage": {
+          "input_tokens": 136,
+          "output_tokens": 121801,
+          "cache_read_input_tokens": 16906060,
+          "cache_creation_input_tokens": 1117861
+        }
+      },
+      "log": {
+        "sha256": "1c857d4258e3d5bb93e6507f2a3821763c0ce969364f2e6ba9a58740b09ef8be",
+        "bytes": 2720741,
+        "lines": 784,
+        "gzip_bytes": null,
+        "cutId": "eab7cf09af0fd88477076346436f827461b85d4a9991168f465d3b6abf16c445",
+        "generation": 1,
+        "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-a9e58d1ae851df862"
+      }
+    },
+    {
+      "agent": "agent-abe3e2e47874c2d9e",
+      "models": [
+        "claude-opus-5-6"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 72,
+        "tool_calls": 191,
+        "tool_errors": 0,
+        "compactions": 2,
+        "peak_context_tokens": 464459,
+        "usage": {
+          "input_tokens": 144,
+          "output_tokens": 178800,
+          "cache_read_input_tokens": 19429263,
+          "cache_creation_input_tokens": 1357728
+        }
+      },
+      "log": {
+        "sha256": "20dd89cf8947dca7cf21f4a478f09dc5f79178bab6c0c3f7583f67be8299f21b",
+        "bytes": 3263621,
+        "lines": 959,
+        "gzip_bytes": null,
+        "cutId": "d85552f1c1d93e18244a044f6179fdccd5fb39ca9195a3e768eb1af5dbafc183",
+        "generation": 1,
+        "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-abe3e2e47874c2d9e"
+      }
+    }
+  ],
+  "commits": [
+    {
+      "change_id": "xnpyyoyutkknmvprtvqpzvovruorzkyp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Copy the commit ledger in a process of its own",
+      "body": "The maintenance service copied events.sqlite for ITL itself, beside its own open SQLite connections. When a process closes any descriptor of a file, Linux drops all its POSIX locks there. The next command to close the ledger then took itself for the last user and deleted the write-ahead log that the service was still writing to. This probably caused the damage of 21 and 22 December.\n\nReproduced with the real code on made-up ledgers in 25 seconds: 16 of 1,981 commits lost and \"database disk image is malformed\". With a separate cp process, 4,699 commits under the same stress lost nothing. The new test fails on the old code. The 25 test files that use the changed code directly pass.\n\nAfter landing, the maintenance service has to restart to use the fix. Until then every copy still carries the risk.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f79ccd6e43772e86a2271ac7d4b0fd2ef9ac0b291eb423fbe178fcec567c715a"
+    },
+    {
+      "change_id": "zorrwykmtxpkwumxxxzokkopxyzrsqpy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Archive private run records with each commit again",
+      "body": "Only sync.py sync archived the private run records in llm-dlc/loop-summaries, and commits stopped running a sync when the writer took over on 13 December. The newest archived record was from 15:08Z that day, and no check had noticed.\n\nsync.py commit and the hook for a plain jj commit now archive the records of their own workspace once the commit is made, as the specification promises. The new test covers both and fails on the old code. The backlog of 3,053 records (395 MB) was put into the archive on 23 December, so the next commits only send what changed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "07cb17ca414a3dff4fb847793c0d5bf983a378b9c1de2029f6eb7f73ddcac1d1"
+    },
+    {
+      "change_id": "ztpxlmzsqntpoonswrktuqzzsnuqquoo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let only a person take down a public log",
+      "body": "The specification leaves taking down a published log to a person, but sync.py unpublish ran for anyone. It now refuses unless a person runs it from their own terminal, with the same check as allow and review accept. A refusal deletes nothing and changes no record.\n\nThe writer's own clean-up after a withdrawal doesn't go through this command and works as before. The test covers the refusal and the take-down.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "07cb17ca414a3dff4fb847793c0d5bf983a378b9c1de2029f6eb7f73ddcac1d1"
+    }
+  ],
+  "logs": {
+    "f79ccd6e43772e86a2271ac7d4b0fd2ef9ac0b291eb423fbe178fcec567c715a": {
+      "url": null,
+      "bytes": 2346044,
+      "lines": 1304,
+      "gzip_bytes": null,
+      "cutId": "8c73faeeaf38542cde09415911fd78ca45f8bf163fe8a85c68833514af2c31b3",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "3d3a4d5a3a2842d20b5ebb5c5bc48aec244d75f11cad8312244989e3c6882bd3": {
+      "url": null,
+      "bytes": 3271804,
+      "lines": 921,
+      "gzip_bytes": null,
+      "cutId": "5b3b268316e3bd00fae658f4a7488ff7fb0557e3ad0527036303a7a14c1000fd",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-a64f95fd6a76dda31",
+      "generation": 1
+    },
+    "aa97d8a2d7683d6ecfdc8e8cbb711d86ce7aa62cfd34174ad748b9330b756e16": {
+      "url": null,
+      "bytes": 76610,
+      "lines": 41,
+      "gzip_bytes": null,
+      "cutId": "87f8c3e7e5c4f16b0159ae829675778945c0c587d386ba3ef84f7f9f92ca5f5b",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-a885bbb52f30f431c",
+      "generation": 1
+    },
+    "7319d28e8ff4d7bd48dd3a055a742e854f1f2c0feb45dc36ed0b5d0d51f44159": {
+      "url": null,
+      "bytes": 2743668,
+      "lines": 898,
+      "gzip_bytes": null,
+      "cutId": "54e0ac5aa0d8507451f995cb60820e878cb47d3fee75fe11f493f495d2255453",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-a9205c74b4305f472",
+      "generation": 1
+    },
+    "1c857d4258e3d5bb93e6507f2a3821763c0ce969364f2e6ba9a58740b09ef8be": {
+      "url": null,
+      "bytes": 2720741,
+      "lines": 784,
+      "gzip_bytes": null,
+      "cutId": "eab7cf09af0fd88477076346436f827461b85d4a9991168f465d3b6abf16c445",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-a9e58d1ae851df862",
+      "generation": 1
+    },
+    "20dd89cf8947dca7cf21f4a478f09dc5f79178bab6c0c3f7583f67be8299f21b": {
+      "url": null,
+      "bytes": 3263621,
+      "lines": 959,
+      "gzip_bytes": null,
+      "cutId": "d85552f1c1d93e18244a044f6179fdccd5fb39ca9195a3e768eb1af5dbafc183",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-abe3e2e47874c2d9e",
+      "generation": 1
+    },
+    "07cb17ca414a3dff4fb847793c0d5bf983a378b9c1de2029f6eb7f73ddcac1d1": {
+      "url": null,
+      "bytes": 2366597,
+      "lines": 1328,
+      "gzip_bytes": null,
+      "cutId": "b0968c6f240b6a6d7b95b040b049520a3727ec5baa2b464f3726296a1b230246",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-custody-fixes"
+}

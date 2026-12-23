@@ -1516,6 +1516,7 @@ python3 lib/tools/replay.py run COMPONENT --code REV    # what would an earlier 
   branch. Where records hold what people or agents wrote, define `public`, so that none of it is saved.
 
 Saved cases are public. History stays on the machine that recorded it. Where it is missing, a component says "not run".
+Agent turns and the commit ledger lie outside Git, so a run also says when some of those records are gone.
 A reason in `known.json` holds for one exact change of one record. Any other change of that record warns again.
 Where `public` shortens a case, its answer holds for the short version only. Explain the full record with
 `replay.py accept COMPONENT ID --why "..."`. `replay.py review --from REV` shows changed answers, their reasons, and

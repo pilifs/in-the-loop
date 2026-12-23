@@ -449,8 +449,13 @@ class Ledger:
 
 @contextlib.contextmanager
 def snapshot(authority):
-    """Read a stable SQLite boundary without creating a side file in the writer."""
-    import shutil
+    """Read a stable SQLite boundary without creating a side file in the writer.
+
+    Another process makes the copy. When a process closes any descriptor of a file, Linux drops all the POSIX locks
+    it holds there, SQLite's included (https://sqlite.org/howtocorrupt.html). The maintenance service used to copy the
+    ledger itself, beside its own open connections. The next command to finish then took itself for the last user and
+    deleted the write-ahead log that the service was still writing to."""
+    import subprocess
     from writer_workspace import scratch
     from commit_writer import WriterError
 
@@ -468,10 +473,11 @@ def snapshot(authority):
             return [(st.st_dev, st.st_ino, st.st_size, st.st_ctime_ns) for st in stats]
 
         before = version()
-        shutil.copyfile(src, dest)
-        if wal.is_file():
-            shutil.copyfile(wal, dest.with_name(dest.name + "-wal"))
+        files = [str(path) for path in (src, wal) if path.is_file()]
+        copied = subprocess.run(["cp", "--", *files, str(folder)], stdin=subprocess.DEVNULL, capture_output=True, text=True)
         if before != version():
             raise WriterError("the command ledger changed while taking the preview")
+        if copied.returncode:
+            raise WriterError("could not copy the command ledger: " + copied.stderr.strip()[-300:])
         with Ledger(dest, readonly=True) as ledger:
             yield ledger

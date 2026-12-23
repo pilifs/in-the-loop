@@ -9,6 +9,7 @@ use std::{
     path::{Component, Path, PathBuf}, time::{Duration, Instant},
 };
 
+pub mod agents;
 mod snapshot;
 pub mod work;
 mod payload;

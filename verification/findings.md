@@ -18,6 +18,19 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
+### VF-142: copying the commit ledger inside the maintenance service can destroy it
+
+- **Status**: open, until the maintenance service runs the fix. For the watcher.
+- **Raised**: 2026-12-23 on `claude-vm`, from the damage to the live ledger on 21 December (22:52 to 22:55Z) and 22 December (16:04Z).
+- **Found**:
+  - Since 21 December the service has copied `events.sqlite` for ITL, at most every 30 seconds (`snapshot` in [`writer_ledger.py`](../llm-dlc/tools/writer_ledger.py)). It opened and closed the file itself, in the process that also had the ledger open through SQLite. When a process closes any descriptor of a file, Linux drops all its POSIX locks on that file ([SQLite's own warning](https://sqlite.org/howtocorrupt.html)). The next command to close the ledger then takes itself for the last user and deletes the write-ahead log that the service is still writing to.
+  - Reproduced with the real code on made-up ledgers, 25 seconds each. With the copy, 16 of 1,981 commits were lost and "database disk image is malformed" appeared, the message of both days. Without the copy, or with another process making it, none of 2,694 and 2,706 were lost.
+  - This probably caused both live cases: the first came on the day the copying began, and the message and the missing log match. It can't be proven afterwards.
+  - The first suspect was SQLite's WAL-reset bug. The installed 3.46.1-9ubuntu0.3 does have it. Ubuntu fixed it in 3.46.1-9ubuntu0.4.
+- **Fixed by**: a separate process makes the copy. [`test_a_copy_of_the_ledger_leaves_it_in_use_here`](../llm-dlc/tools/test_commit_writer.py) fails on the old code. Under the same stress, 4,699 commits lost nothing.
+- **Needs**: a restart of the maintenance service once this has landed. Until then every copy still carries the risk. Installing Ubuntu's SQLite update is the user's choice.
+- **Closes when**: the restarted service has run for a day and the live ledger passes `PRAGMA integrity_check`.
+
 ### VF-140: setup agents work around tests that need the network, where stopping early and asking would be simpler
 
 - **Status**: open. For the owner of the setup instructions ([`/run-setup`](../.claude/skills/run-setup/SKILL.md), the watcher's [`setup.md`](../.claude/skills/orchestrate-run/setup.md)). The user asked for it to be recorded (2026-12-22). No instruction has been changed yet.
@@ -2708,6 +2721,14 @@ that did not execute can also cause refusal.
   through `run()`; then resubmit 147 and 148 unchanged. VF-002 stays open.
 
 ## Decided and closed
+
+### VF-141: commits through the writer had stopped archiving the private run records
+
+- **Status**: closed 2026-12-23 by the commit that adds this entry.
+- **Raised**: 2026-12-23 on `claude-vm`, by the inventory for moving every action to ITL.
+- **Found**: only `sync.py sync` called `seal_run_records`, and commits stopped running a sync when the writer took over on 13 December. The newest archived record was from 15:08Z that day. Since then 1,302 files had changed in the integration checkout and about 1,700 in the Boot workspace. All were still on disk. No check or alert had noticed.
+- **Fixed by**: `sync.py commit` and the hook for a plain `jj commit` archive the records of their own workspace again, once the commit is made ([test](../llm-dlc/tools/test_writer_unblock.py)). The backlog of 3,053 records (395 MB) went into the archive on 23 December.
+- **Not covered**: nothing would notice if the archiving stopped again. The ITL parity work should compare every effect of the old and the new side, not only their decisions.
 
 ### VF-125: three job-output folders sit at the repository root, and the examples table lists the oldest examples first; housekeeping for later
 

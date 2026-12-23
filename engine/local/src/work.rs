@@ -16,6 +16,7 @@ use std::{
 mod copies;
 pub use copies::{verify, Copied};
 mod repository;
+pub(crate) use repository::locate;
 pub use repository::Start;
 mod table;
 use table::{Cell, Listing, Pair, Table};

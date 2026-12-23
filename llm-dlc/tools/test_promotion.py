@@ -134,7 +134,13 @@ class Inventory(Promotion):
                 contextlib.redirect_stdout(io.StringIO()):
             transport.configured.return_value = True
             transport.from_file.return_value = bucket
-            self.assertEqual(sync.cmd_unpublish([SESSION, LOG]), 0)
+            with mock.patch.object(sync, "person_at_terminal", return_value=False), contextlib.redirect_stderr(io.StringIO()) as err:
+                self.assertEqual(sync.cmd_unpublish([SESSION, LOG]), 1)
+            self.assertIn("a person must take down a public log", err.getvalue())
+            bucket.delete.assert_not_called()
+            self.assertEqual(sync.load_manifest(SESSION)["logs"][LOG]["url"], url)
+            with mock.patch.object(sync, "person_at_terminal", return_value=True):
+                self.assertEqual(sync.cmd_unpublish([SESSION, LOG]), 0)
         bucket.delete.assert_called_once()
         # Until 2026-12-02 only a withdrawal with a reason was recorded: the fact of the upload stayed the latest, every
         # reader of the manifest got the URL back, and no upload would have sent the log again.

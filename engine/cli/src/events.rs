@@ -3,6 +3,7 @@
 mod agy;
 mod claude;
 mod codex;
+pub(crate) mod hooks;
 mod reactions;
 pub(crate) mod stream;
 mod turns;
@@ -299,7 +300,8 @@ fn stage(store: &Store, scope: Id, events: Vec<Event>, rows: &mut Vec<Record>) -
             continue;
         }
         for input in &event.inputs {
-            if !pending.contains_key(input) && store.view().record(*input).is_none() {
+            if !pending.contains_key(input) && store.view().record(*input).is_none()
+                && !rows.iter().any(|row| row.id == *input) {
                 return Err(format!("unknown earlier input {input}").into());
             }
         }
@@ -505,7 +507,8 @@ pub fn uses(store: &Store, selected: Id, workflow: &Workflow) -> Result<Activity
         for &input in &row.event.inputs {
             // Count the decision separately. An event naming both the pick
             // and a candidate made two distinct declarations.
-            if inputs.contains(&input) && seen.insert(input) {
+            // What a hook reported is shown as the launch's own turns.
+            if inputs.contains(&input) && seen.insert(input) && row.event.source != hooks::CLAUDE {
                 let refs = counts.entry(input).or_default();
                 refs.count += 1;
                 if refs.examples.len() < 3 {

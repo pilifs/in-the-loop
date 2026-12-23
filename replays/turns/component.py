@@ -15,6 +15,7 @@ import agy_client
 
 WATCH = [agent_client, agy_client]
 KEEP = ("subtype",)  # a shortened turn still ends in the same way
+OUTSIDE_GIT = True
 
 
 def lines(path):

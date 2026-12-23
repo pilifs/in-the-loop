@@ -54,7 +54,7 @@ class Replays(unittest.TestCase):
         (folder / "replays/shop").mkdir(parents=True)
         (folder / "replays/shop/component.py").write_text(COMPONENT)
         (folder / "shop.py").write_text(SHOP)
-        self.enterContext(mock.patch.multiple(replay, ROOT=folder, REPLAYS=folder / "replays", CODE=(".",), PATIENCE=0.1))
+        self.enterContext(mock.patch.multiple(replay, ROOT=folder, REPLAYS=folder / "replays", CODE=(".",), PATIENCE=0.1, COUNTS=folder / "counts"))
         self.enterContext(mock.patch.object(sys, "path", list(sys.path)))
         self.enterContext(mock.patch.dict(sys.modules))
         self.shop, = replay.components(code=folder)
@@ -225,6 +225,14 @@ class Replays(unittest.TestCase):
         self.assertIn("shop: not run, NameError", "\n".join(lines))
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(replay.main(["run"]), 1)
+
+    def test_records_that_only_this_machine_had_are_missed_when_they_are_gone(self):
+        replay.save(self.shop)
+        self.shop.OUTSIDE_GIT = True
+        orders = list(self.shop.history())
+        for left, said in ((4, False), (3, True), (3, False), (4, False)):
+            self.shop.history = lambda left=left: iter(orders[:left])
+            self.assertEqual("1 records are gone" in "\n".join(replay.history(self.shop)), said, left)
 
     def test_numbers_and_truth_values_are_told_apart_and_a_difference_names_its_place(self):
         self.assertFalse(replay.same({"a": 1}, {"a": True}) or replay.same([1], [1.0]))

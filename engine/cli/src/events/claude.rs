@@ -17,8 +17,8 @@ const CATEGORIES: [(&str, &str); 13] = [
     ("ToolSearch", "tool_search"),
 ];
 
-fn category(name: &str, input: &Value) -> &'static str {
-    if matches!(name, "Bash" | "Task" | "Agent") && input["run_in_background"] == true {
+pub(super) fn category(name: &str, background: bool) -> &'static str {
+    if matches!(name, "Bash" | "Task" | "Agent") && background {
         return "background_dispatch";
     }
     if name.starts_with("mcp__") { return "mcp_tool_call"; }
@@ -120,7 +120,7 @@ impl Parser {
                 for (i, block) in content.as_array()?.iter().enumerate() {
                     let (id, name, opening, status) = match (kind, block["type"].as_str()?) {
                         ("assistant", "tool_use") =>
-                            ("id", category(block["name"].as_str()?, &block["input"]), true, None),
+                            ("id", category(block["name"].as_str()?, block["input"]["run_in_background"] == true), true, None),
                         ("user", "tool_result") => {
                             let status = match block.get("is_error") {
                                 Some(Value::Bool(true)) => Some("failed"),

@@ -9,6 +9,7 @@ import writer_projections
 import writer_review_inputs
 
 WATCH = [writer_projections, writer_review_inputs]
+OUTSIDE_GIT = True
 
 
 class Files(commit_writer.Authority):

@@ -9,6 +9,7 @@ Each folder of `replays/` is one component. Its `component.py` has:
     public(input)   only where records hold what people or agents wrote: the same input without it, for a saved case.
                     Such a case may also be shortened, so its answer is today's and not the recorded one. KEEP then
                     names the parts of the answer that must stay.
+    OUTSIDE_GIT     true where the records lie only on this machine: a run then says when some of them are gone
 
 The JSON files beside it are saved cases: real records, cut down to what the code uses. A record is worth saving when it
 takes a branch that no saved case takes, so nobody keeps a list of kinds. A case holds the `answer` that was recorded.
@@ -57,6 +58,7 @@ REPLAYS = ROOT / "replays"
 CODE = ("llm-dlc/tools", "jobs", "lib/tools", "examples/tools")  # where a component imports the code it asks
 CASE_LIMIT, SET_LIMIT, HISTORY_LIMIT = 0.05, 1.0, 60.0  # seconds: one case, one component's cases, all history
 PATIENCE = 2.0  # seconds until an answer is given up: changed code may never end
+COUNTS = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "in-the-loop/replay-records"
 
 
 # --- asking -------------------------------------------------------------------------------------------------------
@@ -498,7 +500,17 @@ def history(component):
              + (f", {len(fresh)} branches have no saved case (`replay.py save {component.name}`)" if fresh else "")
              + f" ({time.perf_counter() - began:.1f} s)"]
     first = dict(reversed(new))
-    return lines + [f"  {n} × {text} (first: {first[text]})" for text, n in Counter(text for text, _ in new).most_common(8)]
+    lines += [f"  {n} × {text} (first: {first[text]})" for text, n in Counter(text for text, _ in new).most_common(8)]
+    return lines + (gone(component.name, total) if getattr(component, "OUTSIDE_GIT", False) else [])
+
+
+def gone(name, total):
+    """What to say when fewer records are left than at the last run on this machine: the rest agreeing would hide it."""
+    path = COUNTS / name
+    before = int(path.read_text()) if path.is_file() else 0
+    COUNTS.mkdir(parents=True, exist_ok=True)
+    path.write_text(str(total))
+    return [f"  {before - total} records are gone since the last run on this machine. Was a workspace or a ledger removed?"] if total < before else []
 
 
 def all_of(name, code):
