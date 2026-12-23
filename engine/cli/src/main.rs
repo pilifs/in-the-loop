@@ -9,6 +9,7 @@ mod init;
 mod pick;
 mod report;
 mod sessions;
+mod shared;
 mod work;
 
 use itl_adapters::{git, Commit};
@@ -82,6 +83,7 @@ const HELP: &str = "itl  ·  local agent history
   itl sessions [--json] [--at HEAD] [--offline DIR]  List sessions by most recent start
   itl show [NUMBER | SESSION | INVOCATION] [--tools [--json]] [--at HEAD] [--offline DIR]
                                    Reopen a session (default latest) or one invocation
+                                   A session also shows what its agent did in the shared journal
                                    --tools --json returns recorded calls and outcomes
   itl log                           Look for sessions linked to recent Git commits
   itl id                            Print a fresh handle for a planned invocation or pick
@@ -146,7 +148,8 @@ const HELP: &str = "itl  ·  local agent history
                                    Confirm selected steps together (default HEAD)
   itl link SESSION [REV]            Assert a contribution to a commit (default HEAD)
   itl withdraw ASSERTION            Take back a link, keeping its history
-  itl why [REV] [--tools] [--json]  Show contributions, optionally with tool outcomes
+  itl why [REV] [--tools] [--json]  Show contributions, optionally with tool outcomes, and how it came to land
+                                    if this repository has a shared journal, see itl work
   itl why [REV] --changed           Look for outputs matching files changed since each parent
   itl why [REV] --file PATH         Find possible contributions by committed file bytes
   itl why COMMIT [--tools] [--json] [--at HEAD] [--offline DIR]  Inspect a full commit ID in recorded history
@@ -364,8 +367,9 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
                     (Some(*id), Display::ToolsJson),
                 _ => return Err("expected sessions [--json] or show [NUMBER | SESSION | INVOCATION] [--tools [--json]] [--at HEAD] [--offline DIR]".into()),
             };
+            let shared = shared::Shared::find(selection.historical());
             selection.print(|s, history, suffix, out|
-                sessions::show(s, history, selector, display, suffix, out))?;
+                sessions::show(s, history, selector, display, &shared, suffix, out))?;
         }
         ["log"] => {
             let root = git::root(&env::current_dir()?)?;
@@ -410,8 +414,9 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
                             _ => return Err("expected why [REV] [--tools] [--json] or why [REV] (--changed | --file PATH)".into()),
                         }
                     }
+                    let shared = shared::Shared::find(selection.historical());
                     selection.commit(rev.unwrap_or("HEAD"), |s, history, commit, suffix, out|
-                        sessions::why(s, history, commit, Why::Contributions { json, tools }, suffix, out))?;
+                        sessions::why(s, history, commit, Why::Contributions { json, tools }, &shared, suffix, out))?;
                     return Ok(0);
                 }
             };
@@ -422,7 +427,7 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
             let lookup = search.lookup(&root, &commit)?;
             let (store, history) = Store::read_with_history(&root)?;
             report::print(store, false, |s, suffix, out|
-                sessions::why(s, history, &Oid::try_from(commit.id)?, Why::Suggestions(lookup), suffix, out))?;
+                sessions::why(s, history, &Oid::try_from(commit.id)?, Why::Suggestions(lookup), &shared::Shared::Absent, suffix, out))?;
         }
         ["link", "--invocation", ..] => {
             sessions::link(&git::root(&env::current_dir()?)?, &words[1..])?;

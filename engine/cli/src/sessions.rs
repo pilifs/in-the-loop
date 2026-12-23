@@ -1,5 +1,5 @@
 //! A scoped operator assertion is never encoded as a v1 whole-session link.
-use crate::{events::{hooks::{activity, conversation, Activity}, References, ToolDetails, Turns}, observed, resolve, Result};
+use crate::{events::{hooks::{activity, conversation, Activity}, References, ToolDetails, Turns}, observed, resolve, shared::{Report as Told, Shared}, Result};
 use std::io::{self, Write};
 use itl_local::{fresh, MissingPayload, Store, DETAIL};
 use itl_standard::{workflow::{Step, Workflow}, Client, Id, Invocation, Oid, Outcome, Source};
@@ -482,7 +482,7 @@ pub fn select(view: &itl_standard::View, selector: &str, suffix: &str) -> Result
 }
 
 pub fn show(store: &Store, history: crate::report::History,
-            selector: Option<&str>, display: Display, suffix: &str, out: &mut Vec<u8>) -> Result<()> {
+            selector: Option<&str>, display: Display, shared: &Shared, suffix: &str, out: &mut Vec<u8>) -> Result<()> {
     let view = store.view();
     if display == Display::ListJson { return list(store, history, true, suffix, out); }
     if selector.is_none() && view.invocations().next().is_none() {
@@ -588,6 +588,9 @@ pub fn show(store: &Store, history: crate::report::History,
         writeln!(out, "  Follow this session’s events  → itl events --session {session}{suffix}")?;
     }
     uses.reactions.preview(out, session, one.map(|row| row.id), suffix)?;
+    if let (None, Some(client)) = (one, conversation(session, view.session(session).unwrap())) {
+        shared.show(session, client, display == Display::Tools, out)?;
+    }
     if one.is_some() {
         writeln!(out, "  full session → itl show {session}{suffix}")?;
     }
@@ -618,7 +621,7 @@ fn covered<'a>(store: &'a Store, details: &Details, commit: &Oid)
 // Keep all assertions, including withdrawn ones, independent of active steps.
 fn contributions<'a>(store: &Store, details: &Details, commit: &Oid, head: Option<&str>,
                      rows: impl Iterator<Item = (&'a Invocation, &'a Step)>,
-                     turns: Option<&Turns>, out: &mut Vec<u8>) -> Result<()> {
+                     turns: Option<&Turns>, shared: Option<Told>, out: &mut Vec<u8>) -> Result<()> {
     use serde_json::{json, Value};
     // Serialize the selected turns directly, without copying their calls
     // into a second JSON tree. Plain reports keep the original fields.
@@ -636,6 +639,9 @@ fn contributions<'a>(store: &Store, details: &Details, commit: &Oid, head: Optio
         head: Option<&'a str>,
         invocations: Vec<Entry<'a>>,
         schema: &'static str,
+        /// How the commit came to land, if the repository has a shared journal.
+        #[serde(skip_serializing_if = "Option::is_none")]
+        shared: Option<Told>,
     }
     let view = store.view();
     let mut assertions = Vec::new();
@@ -656,7 +662,7 @@ fn contributions<'a>(store: &Store, details: &Details, commit: &Oid, head: Optio
                 "output": step.output.map(itl_engine::digest_hex)});
             Entry { process, tools: turns.map(|t| t.details(row.id)) }
         }).collect();
-    let report = Report { schema: "itl-contributions/v1", commit, head, assertions, invocations };
+    let report = Report { schema: "itl-contributions/v1", commit, head, assertions, invocations, shared };
     serde_json::to_writer(&mut *out, &report)?;
     writeln!(out)?;
     Ok(())
@@ -713,7 +719,7 @@ pub enum Why {
 }
 
 pub fn why(store: &Store, history: crate::report::History, commit: &Oid,
-           display: Why, suffix: &str, out: &mut Vec<u8>) -> Result<()> {
+           display: Why, shared: &Shared, suffix: &str, out: &mut Vec<u8>) -> Result<()> {
     let view = store.view();
     let (steps, head) = match history {
         Some(history) => {
@@ -744,7 +750,7 @@ pub fn why(store: &Store, history: crate::report::History, commit: &Oid,
     } else { None };
     if json {
         let selected = rows.into_iter().map(|(row, _)| (row, steps[&row.id]));
-        return contributions(store, &details, commit, head.as_deref(), selected, turns.as_ref(), out);
+        return contributions(store, &details, commit, head.as_deref(), selected, turns.as_ref(), shared.report(commit), out);
     }
     let mut found = false;
     for claim in view.contributors(commit) {
@@ -824,7 +830,7 @@ pub fn why(store: &Store, history: crate::report::History, commit: &Oid,
     } else if suffix.is_empty() && !found && details.complete() {
         writeln!(out, "Compare recorded outputs with itl why {commit} --changed or select one file with --file PATH")?;
     }
-    Ok(())
+    shared.why(store, commit, out)
 }
 
 #[test]
@@ -847,7 +853,7 @@ fn a_commit_report_names_the_source_of_a_link_that_the_user_did_not_make() {
 
     let mut out = vec![];
     let display = Why::Contributions { json: false, tools: false };
-    why(&Store::offline(path).unwrap(), None, &commit, display, "", &mut out).unwrap();
+    why(&Store::offline(path).unwrap(), None, &commit, display, &Shared::Absent, "", &mut out).unwrap();
     let text = String::from_utf8(out).unwrap();
     assert!(text.contains(&format!("\n  assertion {}  ", Id(4))), "{text}");
     assert!(text.contains(&format!("\n  Harness assertion {}  ", Id(5))), "{text}");

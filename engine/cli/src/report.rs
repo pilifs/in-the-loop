@@ -89,21 +89,21 @@ pub(crate) fn live(present: bool) -> Result<std::path::PathBuf> {
     Ok(root)
 }
 
+/// What opens the same journal again without its checkout.
+pub fn offline(store: &Store) -> String {
+    match store.path().to_str() {
+        Some(path) if !path.contains(char::is_control) => format!(" --offline '{}'", path.replace('\'', "'\\''")),
+        _ => " --offline SNAPSHOT_DIRECTORY".into(),
+    }
+}
+
 /// The verified index pins the report. Writers leave its payloads in
 /// place, so a long scan need not prevent recording the next invocation.
 /// Buffer the report until all selected payload checks have succeeded.
 pub fn print(store: Store, offline: bool,
              render: impl FnOnce(&Store, &str, &mut Vec<u8>) -> Result<()>) -> Result<()> {
     let store = store.detach()?;
-    let suffix = if offline {
-        match store.path().to_str() {
-            Some(path) if !path.contains(char::is_control) =>
-                format!(" --offline '{}'", path.replace('\'', "'\\''")),
-            _ => " --offline SNAPSHOT_DIRECTORY".into(),
-        }
-    } else {
-        String::new()
-    };
+    let suffix = if offline { self::offline(&store) } else { String::new() };
     let mut output = Vec::new();
     render(&store, &suffix, &mut output)?;
     drop(store);

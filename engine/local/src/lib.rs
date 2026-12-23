@@ -4,7 +4,7 @@ use itl_engine::{journal::{self, Head, History, Journal, Local, LocalResume}, Ev
 use itl_standard::{project, Archive, Decision, Id, Index, Record, View};
 use serde::{Deserialize, Serialize};
 use std::{
-    env, ffi::CString, fs::{self, DirBuilder, File}, io::{self, BufReader, Read, Write},
+    collections::HashSet, env, ffi::CString, fs::{self, DirBuilder, File}, io::{self, BufReader, Read, Write},
     os::unix::{ffi::OsStrExt, fs::{DirBuilderExt, FileExt, MetadataExt, OpenOptionsExt}},
     path::{Component, Path, PathBuf}, time::{Duration, Instant},
 };
@@ -175,6 +175,26 @@ fn location(root: &Path, create: bool) -> Result<PathBuf> {
         folder(&dir)?;
     }
     Ok(dir)
+}
+
+/// Search the journals of all checkouts for some IDs. Returns how many there were and those with a hit, which can
+/// also be a mere mention. No name of such a folder leads back to its checkout, and some checkouts are gone.
+pub fn mentions(root: &Path, ids: &[Id]) -> Result<(usize, Vec<PathBuf>)> {
+    let ids: HashSet<_> = ids.iter().map(|id| id.to_string().into_bytes()).collect();
+    let (mut searched, mut found) = (0, Vec::new());
+    for entry in fs::read_dir(state(&root.canonicalize()?)?.1)? {
+        let dir = entry?.path();
+        let named = dir.file_name().is_some_and(|name| name.len() == 64 && name.as_bytes().iter().all(u8::is_ascii_hexdigit));
+        let events = dir.join("events");
+        // One that cannot be read is another checkout's trouble.
+        if !named || !private(&dir, true).unwrap_or(false) || !private(&events, false).unwrap_or(false) { continue; }
+        let Ok(events) = fs::read(events) else { continue };
+        searched += 1;
+        // Every ID is a JSON string.
+        if events.split(|byte| *byte == b'"').any(|text| text.len() == 32 && ids.contains(text)) { found.push(dir); }
+    }
+    found.sort();
+    Ok((searched, found))
 }
 
 /// How long to wait for others that use the history. Someone waits for a view or for the hook of an agent.

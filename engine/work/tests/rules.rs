@@ -724,6 +724,12 @@ fn everyone_who_asks_or_acts_is_named_or_said_to_be_unknown() {
     let mut event = event("e", json!({}));
     event.as_object_mut().unwrap().remove("actor");
     assert!(silent(json!({"id": "r", "by": SOMEBODY(), "changes": [{"record": event}]})).contains("missing field `actor`"));
+    // Each is listed once, also if one ID starts with another. A person has none.
+    let mut j = Journal::new();
+    let acts = |id: &str, more: Value| record(id, json!({"actor": merged(json!({"kind": "agent", "client": "claude", "known": "session"}), more)}));
+    let person = record("e4", json!({"actor": {"kind": "person", "known": "terminal"}}));
+    j.send("r", 0, json!([acts("e1", json!({"id": "s-1"})), acts("e2", json!({"id": "s"})), acts("e3", json!({"id": "s-1"})), person])).unwrap();
+    assert_eq!(j.0.actors().unwrap(), ["s", "s-1"]);
     // Where a command is recorded is for itl to find out, and nobody else to say.
     assert!(silent(json!({"id": "r", "by": SOMEBODY(), "call": {"in": "j", "id": "e"}, "changes": []})).contains("call"));
 }

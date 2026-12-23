@@ -335,6 +335,23 @@ with the full commit ID and journal head. Each invocation appears once,
 even when two active assertions cover it. Confirming an invocation links
 the process. It leaves the significance of each call for you to judge.
 
+### See how a commit came to land
+
+If the repository has a [shared journal](../work/README.md), `itl why COMMIT` ends with what that says about the commit:
+who asked for it, in which session, and what came of it. The commit that somebody prepared and the one that landed tell
+the same story. `itl show SESSION` ends with what the agent asked for or decided there, the ten latest events or all with `--tools`.
+
+The story starts at the events that name the commit under the key `commit`. It goes back to the requests behind them,
+which are of a kind with the role `input`, and on to all that is based on these. It stays with one `item`, such as one landing.
+Other events that name the commit are only counted.
+
+A session and a command come with what opens them, at their first mention. Nothing says which checkout recorded a session,
+so `itl` searches the journals of all checkouts in your state folder. One of another checkout opens with `--offline`,
+even if that checkout is gone. If no journal has the session, the agent was not recorded, or it is still in its first turn.
+
+With `--at` or `--offline` this part is left out, since the shared journal has no state that goes with them.
+If the shared journal cannot be read, the rest of the answer stays and one line says why.
+
 ### Read commit links in a program
 
 Use `itl why HEAD --json` or [`Events.contributions()`](../python/events.md#follow-a-commit-to-automatic-work).
@@ -355,6 +372,10 @@ journal `head`. In an empty history the head is null.
   This still includes private labels and file fingerprints. A missing
   application pack stops the combined JSON report. Omit `--tools` to
   check the commit links independently of application data.
+
+* `shared` is there only if the repository has a shared journal, and not with `--at` or `--offline`. Its `events` are the
+  story [above](#see-how-a-commit-came-to-land), as `itl work show` prints them. Each also has the `session` of its
+  actor, or null. `more` counts the other events that name the commit. If the journal cannot be read, it has only an `error`.
 
 Use a full commit ID with `--at HEAD` or `--offline DIRECTORY`. Keep the
 result private. File suggestions remain a separate human check with `--changed` or `--file`.
