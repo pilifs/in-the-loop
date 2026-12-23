@@ -112,6 +112,23 @@ class Gates(unittest.TestCase):
             self.assertEqual(writer_runs.finish(self.f.authority, self.f.root, True, lambda chosen: {"run": chosen["run"]}), {"run": "two"})
 
     @cost("tool")
+    def test_retrying_a_domain_finish_by_its_run_name_never_finishes_the_review(self):
+        entry = {"name": "product", "state": "domain", "runs": {"domain": "product"}, "done": ["domain-start"]}
+
+        def start_review(selection):
+            self.assertEqual(selection["run"], "product")
+            entry["state"] = "review"
+            entry["runs"]["review"] = "product-review"
+            entry["done"].append("review-start")
+            return {"started": "product-review"}
+
+        with mock.patch.object(queue_state, "read", return_value={"entries": [entry]}):
+            first = writer_runs.finish(self.f.authority, self.f.root, "product", start_review)
+            again = writer_runs.finish(self.f.authority, self.f.root, "product", self.fail)
+            self.assertEqual(again["receipt"], first["receipt"])
+            self.assertEqual(again["alreadyFinished"], "product")
+
+    @cost("tool")
     def test_exact_review_head_lands_once_and_clears_only_the_workspace_obstruction(self):
         import durable_brief
         import maintenance_replay

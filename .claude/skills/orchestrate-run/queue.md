@@ -193,12 +193,15 @@ up when the user asks for it, for briefs that don’t need each other’s result
   `brief_queue.py intake update NAME --reason "..." --set workspace=stream-2`. One of them can keep the usual workspace.
   A brief that has begun keeps the one it began in. The queue makes a new workspace at the start and brings an existing
   one onto the line before each brief. They stay for later briefs.
+- **Check the session choice.** If the last domain session for `session=previous` belongs to another workspace,
+  the brief starts fresh here. To continue a particular session, name its ID and use its workspace.
 - **Start them with one `next`,** as a background task, since a new workspace can take a minute. It starts the first
   brief of every free workspace.
 - **Keep one background `single_run.py wait RUN` for each run.** Judge each question by itself, as for a single run.
-- **Always name the run: `brief_queue.py next --finished RUN`.** It takes that brief to its next step and leaves the
-  others as they are. They are in the report under `others`. Landings go one at a time, so a call can wait for another
-  one. If it returns `busy`, repeat it.
+- **Always name the run with `brief_queue.py next --finished RUN`.** Only that run receives the finish decision.
+  Use the review or final run's own name when it ends. Repeating the domain run's name retrieves its receipt.
+  The same call can start work in other free workspaces. Check both the first result and `others` for starts and
+  problems. Landings go one at a time, so a call can wait for another one. If it returns `busy`, repeat it.
 - **A brief that cannot go on stops no other.** Fix what its `problem` names and repeat the same call. When its landing
   conflicts with what another brief landed, [settle it in the prepared folder](../../../llm-dlc/operating-notes.md#managed-runs).
 - **Don’t hold the queue while briefs are at work,** unless all of them should come to a stop. A hold also keeps their

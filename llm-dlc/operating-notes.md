@@ -1264,6 +1264,8 @@ A session that a queue continues from brief to brief (`session=previous`) grows.
 the last session of the same kind and client (`llm-dlc/loops/brief-kinds.json` holds each kind's settings), so
 the product briefs' session and a pull-request campaign's each grow on their own. On 2026-12-03 a session
 continued across three briefs compacted at 585,691 tokens with nothing committed since the cycle began.
+When the last session was recorded in another workspace, `previous` starts fresh in this one. An explicit
+session ID still requires that session in the chosen workspace.
 Commit each finished slice as you go. A mid-cycle compaction can leave only a summary of work in progress.
 
 At launch the queue checks the last model call's token count. Domain uses `handoverCompactAt` and review

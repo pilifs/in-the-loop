@@ -48,7 +48,8 @@ Commands (python3 llm-dlc/tools/brief_queue.py COMMAND ...):
                                 session started by hand after a client refused the old one, say)
   defaults [KEY=VALUE ...] [--last-session ID [--last-session-client CLIENT]]
            [--last-review-session ID [--last-review-session-client CLIENT]]
-                                print or change the queue's defaults; --last-session names the session `previous`
+                                print or change the queue's defaults. A change cannot move a brief that has begun
+                                to another workspace. --last-session names the session `previous`
                                 continues for that client (the defaults' client unless named) when the queue has
                                 started no domain run of it yet; `previous` is kept per client, so a Codex brief never
                                 continues a Claude session or the reverse; --last-review-session names the pre-landing
@@ -60,8 +61,8 @@ Commands (python3 llm-dlc/tools/brief_queue.py COMMAND ...):
         and committed with the file. `KEY=` takes a setting off the kind. An entry resolves its own settings first,
         then its kind's, then the queue's defaults; one queued before the file existed has no kind's settings.
         `defaults` alone prints every kind with what an entry of it resolves to. `session=previous` is the last
-        session of the same kind and client (`--last-session ID --kind KIND` tells one by hand). Refused from inside
-        a run.
+        session of the same kind and client (`--last-session ID --kind KIND` tells one by hand). If the queue last
+        used that session in another workspace, this brief starts a new session. Refused from inside a run.
   machine [LIMIT=N ...]         show or change what agent sessions and verification jobs may use of this machine
                                 together (machine_budget.py)
   next [--finished [RUN]]       the handover. It does every step that is due for each brief that has the turn, in order,
@@ -168,10 +169,16 @@ STEPS_DOMAIN = ("domain-start", "domain-land", "checkpoint", "cleanup")
 ORDER = ("first", "after", "before")
 
 
-def previous_session(data: dict, client: str, kind: str | None = None) -> str | None:
+def previous_session(data: dict, client: str, kind: str | None = None, *, workspace: str | None = None) -> str | None:
     sid = queue_state.previous_domain(data, client, kind)
     if sid and queue_state.flag_of(data, sid):
         return None
+    if sid and workspace:
+        # A parallel start may just have changed the client's last session. Its binding belongs to its
+        # own workspace. Leave a hand-entered or legacy session with no workspace for the client to check.
+        worked = ((data.get("sessions") or {}).get(sid) or {}).get("worked") or []
+        if worked and (origin := worked[-1].get("workspace")) and origin != workspace:
+            return None
     return sid
 
 
@@ -1793,7 +1800,7 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
             first, cont = prompt_files(root, entry, s)
             # `previous` is the last session of the same kind and client for an entry queued under the kinds'
             # settings; one queued before continues the client's last session, as it always did.
-            session = (previous_session(data, s["client"], s["kind"] if entry.get(SETTINGS_BY) else None)
+            session = (previous_session(data, s["client"], s["kind"] if entry.get(SETTINGS_BY) else None, workspace=s["workspace"])
                        if s["session"] == "previous" else None if s["session"] == "new" else s["session"])
             _check_unflagged_session(data, session, entry["name"])
             first_compact = []
@@ -2232,8 +2239,16 @@ def cmd_watch(root: Path, timeout: float, interval: float = WATCH_LOOK) -> tuple
 def named_turn(turns: list[dict], run: str | None) -> dict:
     """The brief that `--finished` speaks for: the one RUN belongs to, or the only one at work."""
     if run:
-        if found := next((e for e in turns if run == e["name"] or run in (e.get("runs") or {}).values()), None):
-            return found
+        matching = [e for e in turns if run == e["name"] or run in (e.get("runs") or {}).values()]
+        if len(matching) > 1:
+            raise Problem(f"{run} matches several briefs at work. Check `brief_queue.py report` before handing over")
+        if matching:
+            entry, = matching
+            runs = entry.get("runs") or {}
+            active = runs.get(entry.get("state"))
+            if active and active != run and run in runs.values():
+                raise Problem(f"{run} is an earlier phase. Check `single_run.py status {active}` before handing over")
+            return entry
         raise Problem(f"{run} is no run of a brief at work ({', '.join(e['name'] for e in turns)}): "
                       f"`brief_queue.py report` lists each brief's runs")
     began = [e for e in turns if queue_order.begun(e)] or turns[:1]
@@ -2253,7 +2268,9 @@ def next_steps(root: Path, finished: bool | str, carried: dict | None = None, ho
         return refusal
     # The external compatibility inbox is explicit. Ordinary drops require a watcher decision.
     report = {"inbox": take_inbox(root) if os.environ.get("BRIEF_QUEUE_INBOX") else [], "done": [], "steps": []}
-    outcomes: list[dict] = []  # where each brief came to a stop in this call
+    # Take back the stops from before exec. Skip those briefs on this pass, include their starts in
+    # commit_log, and leave the other lists for merged_report to prepend just once.
+    outcomes: list[dict] = (carried or {}).get("report", {}).pop("others", [])
     spoken = None  # the brief --finished spoke for
     pending = None  # the queue's code as a landing of this call left it, to hand over to once the queue is saved
     named, finished = (finished if isinstance(finished, str) else None), bool(finished)
@@ -2999,6 +3016,13 @@ def cli_defaults(root: Path, args: argparse.Namespace):
     last_review = getattr(args, "last_review_session", None)
     if over or args.last_session or last_review:
         with locked(root) as data:
+            if "workspace" in over:
+                # Older briefs can inherit the workspace. Changing their turn would release a checkout still in use.
+                proposed = {**data, "defaults": {**data["defaults"], **over}}
+                for entry in dead_letter.everywhere(data):
+                    if (entry["state"] not in ("done", "removed") and not (entry.get("deadLetter") or {}).get("archive")
+                            and queue_order.begun(entry) and queue_order.workspace(data, entry) != queue_order.workspace(proposed, entry)):
+                        raise Problem(f"{entry['name']} has begun in its workspace, and keeps it until it is done")
             queue_state.queue_defaults(data).update(over)
             if args.last_session:
                 client = args.last_session_client or resolved(data, {"name": "-", "settings": {}, "kind": args.kind or "",

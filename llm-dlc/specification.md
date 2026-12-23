@@ -845,7 +845,9 @@ and exposes `launch_unknown` until the same leg supplies its identity. A repeate
 existing receipt. A domain case still awaiting its review reports that condition.
 
 `brief_queue.py next --finished` selects the sole stopped active Brief Workflow phase. Supply the
-entry or run name when there is more than one. The finish is bound to the controller leg across
+run name when there is more than one. An entry name is also accepted when it identifies a single
+brief. If the same name identifies its domain run, repeating that name retrieves the domain receipt
+even after review starts. Name the review or final run to finish that phase. The finish is bound to the controller leg across
 queue-code handovers. A failed checkpoint or cleanup resumes after landing. A pending queue journal
 has its own retry. Review launch can reconcile a dead domain controller only with a matching
 intent, PID, recorded identity and free loop lock. Skips and waivers are checked again before

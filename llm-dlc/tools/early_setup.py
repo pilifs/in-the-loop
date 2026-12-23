@@ -58,17 +58,18 @@ def occupies_slot(entry):
 
 def summary(data):
     turns = queue_order.turns(data)
+    names = {e["name"] for e in turns}
     active, ahead = [], []
     for e in store.everywhere(data):
         p = e.get("preparation") or {}
-        if any(e is now for now in turns) or "setup-start" in e.get("done", ()):
+        if e["name"] in names or "setup-start" in e.get("done", ()):
             continue
         if occupies_slot(e):
             active.append(e["name"])
             ahead.append(e["name"])
         elif p.get("state") == "ready" and not e.get("deadLetter"):
             ahead.append(e["name"])
-    return {**policy(data), "active": active, "ahead": ahead, "foreground": queue_order.named(data)["current"]}
+    return {**policy(data), "active": active, "ahead": ahead, "foreground": turns[0]["name"] if turns else None}
 
 
 def permit(p):

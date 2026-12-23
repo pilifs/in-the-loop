@@ -254,6 +254,15 @@ class SideBySide(HeldQueue):
         self.assertEqual((out["brief"], out["failedAt"], out["others"]), ("b", "domain-land", [{"brief": "a", "started": "a"}]))
         self.assertIn("`brief_queue.py next --finished b`", out["next"], "a landing is repeated with its run")
 
+    def test_a_finish_refuses_an_ambiguous_name_or_an_earlier_phase(self):
+        runs = {"domain": "a", "review": "a-review"}
+        a = {"name": "a", "state": "review", "runs": runs}
+        with self.assertRaisesRegex(brief_queue.Problem, "earlier phase"):
+            brief_queue.named_turn([a], "a")
+        with self.assertRaisesRegex(brief_queue.Problem, "several briefs"):
+            brief_queue.named_turn([a, {"name": "a-review"}], "a-review")
+        self.assertIs(brief_queue.named_turn([a], "a-review"), a)
+
     def test_a_finish_names_its_run_while_several_briefs_are_at_work(self):
         self.queue("next")
         for command, refusal in ((["next", "--finished"], "2 briefs are at work (a, b): name the run"),
@@ -454,6 +463,24 @@ class TheHandoverToTheLandedCode(HeldQueue):
 
     def ended(self):
         return json.loads((self.root / brief_queue.QUEUE).read_text())["entries"][0]
+
+    def test_the_landed_code_reports_a_parallel_start_once_without_revisiting_it(self):
+        with brief_queue.locked(self.root) as data:
+            data["entries"].insert(0, {"name": "other", "state": "queued", "source": "other.md",
+                                       "settings": {"workspace": "other", "setup": "none"}, "done": [], "runs": {}})
+        take = brief_queue.step
+
+        def step(root, data, entry, settings, name, finished):
+            if entry["name"] == "other" and name == "domain-land":
+                return {"underWay": "other"}
+            return take(root, data, entry, settings, name, finished)
+
+        with mock.patch.object(brief_queue, "step", step):
+            with self.assertRaises(HandedOver):
+                self.queue("next")
+            result = self.queue("next")
+        self.assertEqual([row.get("started") for row in (result, *result.get("others", ()))], ["other", "waiting"])
+        self.assertEqual(result["done"], ["ended"])
 
     def test_a_landing_that_changed_the_code_ends_this_calls_steps_and_the_landed_code_is_started_with_what_was_done(self):
         loaded = brief_queue.own_code_digest()

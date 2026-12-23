@@ -1499,9 +1499,14 @@ class SystemdTest(unittest.TestCase):
     def tearDown(self):
         self.repo.close()
 
+    def submit(self, title, *args):
+        # The systemd manager is shared by every test checkout. Same-second submissions of the
+        # same job would share a scope, and the second runner stops that scope before starting.
+        return self.repo.submit(f"{self.repo.dir.name} {title}", *args)
+
     def test_a_step_over_its_memory_limit_is_killed_and_measured(self):
         hog = "python3 -c 'b = bytearray(400 * 1024 * 1024); import time; time.sleep(1)'"
-        job_id = self.repo.submit("Use too much memory", "--run", hog, "--memory", "64M", "--memory-limit", "100M")
+        job_id = self.submit("Use too much memory", "--run", hog, "--memory", "64M", "--memory-limit", "100M")
         self.repo.commit("job")
         self.repo.pipeline("run", "--rev", "HEAD")
         r = self.repo.result(job_id, False)
@@ -1512,7 +1517,7 @@ class SystemdTest(unittest.TestCase):
         self.assertLessEqual(step["peakMemoryBytes"], 100 * 1024 * 1024)
 
     def test_a_step_in_a_scope_reports_its_cgroup_use(self):
-        job_id = self.repo.submit("Use some memory", "--run", "python3 -c 'b = bytearray(50 * 1024 * 1024)'", "--memory", "256M")
+        job_id = self.submit("Use some memory", "--run", "python3 -c 'b = bytearray(50 * 1024 * 1024)'", "--memory", "256M")
         self.repo.commit("job")
         self.repo.pipeline("run", "--rev", "HEAD")
         r = self.repo.result(job_id, False)

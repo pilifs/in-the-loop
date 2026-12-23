@@ -232,6 +232,32 @@ class PreviousIsTheLastSessionOfTheSameKindAndClient(World):
         self.add(brief, *more)
         return self.given(self.next()[2], "--session")[0]
 
+    def test_parallel_starts_do_not_resume_the_session_from_the_other_workspace(self):
+        self.add("tool-brief.md", "workspace=one")
+        self.add("other-brief.md", "workspace=two")
+        result = brief_queue.cmd_next(self.root, False)
+        first, second = result, result["others"][0]
+        self.assertEqual([first["started"], second["started"]], ["tool", "other"])
+        self.assertNotEqual(first["session"], second["session"])
+        self.assertNotIn("--session", self.started[1][2])
+        data = brief_queue.read(self.root)
+        self.assertEqual(brief_queue.previous_session(data, "claude", "product", workspace="two"), second["session"])
+        self.assertIsNone(brief_queue.previous_session(data, "claude", "product", workspace="one"))
+
+    def test_defaults_cannot_release_a_workspace_while_its_brief_is_at_work(self):
+        self.assertEqual(self.queue("defaults", "workspace=first")[0], 0)
+        self.add("tool-brief.md", "session=new")
+        self.add("other-brief.md", "workspace=first", "session=new")
+        self.next()
+        code, _, reason = self.queue("defaults", "workspace=elsewhere")
+        self.assertEqual(code, 1)
+        self.assertIn("tool has begun", reason)
+        self.assertEqual(brief_queue.read(self.root)["defaults"]["workspace"], "first")
+        with brief_queue.locked(self.root) as data:
+            data["entries"][0]["state"] = "done"
+        self.next()
+        self.assertEqual(self.queue("defaults", "workspace=elsewhere")[0], 0, "the second brief pins its workspace")
+
     def test_a_product_brief_never_continues_a_campaigns_session_nor_the_reverse(self):
         with brief_queue.locked(self.root) as data:
             brief_queue.record_session(data, "claude", A, "product")

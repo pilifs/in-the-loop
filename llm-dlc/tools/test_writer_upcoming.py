@@ -31,6 +31,17 @@ def options(*args):
 
 
 class Projection(unittest.TestCase):
+    def test_each_waiting_brief_names_the_turn_in_its_own_workspace(self):
+        with tempfile.TemporaryDirectory() as directory:
+            entries = [queue_state.new_entry(n) for n in ("one", "two", "three", "four")]
+            for e in entries[1::2]:
+                e["settings"] = {"workspace": "other"}
+            data = {"defaults": {}, "entries": entries}
+            rows, summary, _, _ = work.queue_rows(Path(directory), data, None, 0)
+            self.assertEqual(summary["current"], "one")
+            self.assertEqual([r["brief"] for r in rows if r["eligible"]], ["one", "two"])
+            self.assertEqual([r["dependency"] for r in rows if not r["eligible"]], ["one", "two"])
+
     def test_turns_holds_preparations_capacity_and_briefs_set_aside(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

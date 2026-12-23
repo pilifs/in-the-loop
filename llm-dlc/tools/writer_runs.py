@@ -1330,7 +1330,11 @@ def _finish(authority, root, finished, advance, carry=None):
         member, = matching
         runs = member.get("runs") or {}
         active = runs.get(member.get("state"))
-        run = named if named and named != member["name"] else active or runs.get("final") or runs.get("review") or runs.get("domain") or named
+        # A domain run normally has the brief's name. Its retry must find its original receipt
+        # even when the review or final controller now has the turn.
+        run = named if named and named in runs.values() else (
+            active or runs.get("final") or runs.get("review") or runs.get("domain") or named
+        )
         if not run:
             raise run_common.Problem("the entry has no active run to finish")
         generation = member.get("generation", 0)

@@ -12,31 +12,31 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-23T02:55:02.878Z",
-  "duration_seconds": 196500,
+  "ended": "2026-12-23T04:51:35.693Z",
+  "duration_seconds": 203493,
   "stats": {
-    "turns": 66,
-    "api_calls": 4248,
-    "tool_calls": 7852,
-    "tool_errors": 94,
-    "compactions": 14,
+    "turns": 67,
+    "api_calls": 4455,
+    "tool_calls": 8225,
+    "tool_errors": 100,
+    "compactions": 15,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 8228629,
-      "output_tokens": 1611421,
-      "cache_read_input_tokens": 1237545399,
+      "input_tokens": 8564421,
+      "output_tokens": 1679134,
+      "cache_read_input_tokens": 1285470618,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 3828,
-    "exec": 3799,
+    "exec": 4004,
+    "Bash": 3987,
     "followup_task": 65,
     "sleep": 46,
     "send_message": 42,
     "spawn_agent": 41,
+    "apply_patch": 17,
     "request_user_input_async": 12,
-    "apply_patch": 8,
     "list_agents": 6,
     "send_message_to_user_async": 5
   },
@@ -50,7 +50,21 @@
     "~/code/in-the-loop-landing-self-repair-review/llm-dlc/specification.md",
     "~/code/in-the-loop-landing-self-repair-review/llm-dlc/tools/commit_writer.py",
     "~/code/in-the-loop-landing-self-repair-review/llm-dlc/tools/sync_commands/writer.py",
-    "~/code/in-the-loop-landing-self-repair-review/llm-dlc/tools/test_writer_recovery.py"
+    "~/code/in-the-loop-landing-self-repair-review/llm-dlc/tools/test_writer_recovery.py",
+    "~/code/in-the-loop-parallel-streams-review/.claude/skills/orchestrate-run/queue.md",
+    "~/code/in-the-loop-parallel-streams-review/llm-dlc/operating-notes.md",
+    "~/code/in-the-loop-parallel-streams-review/llm-dlc/specification.md",
+    "~/code/in-the-loop-parallel-streams-review/llm-dlc/tools/brief_queue.py",
+    "~/code/in-the-loop-parallel-streams-review/llm-dlc/tools/early_setup.py",
+    "~/code/in-the-loop-parallel-streams-review/llm-dlc/tools/queue_order.py",
+    "~/code/in-the-loop-parallel-streams-review/llm-dlc/tools/test_brief_queue.py",
+    "~/code/in-the-loop-parallel-streams-review/llm-dlc/tools/test_queue_kinds.py",
+    "~/code/in-the-loop-parallel-streams-review/llm-dlc/tools/test_writer_gates.py",
+    "~/code/in-the-loop-parallel-streams-review/llm-dlc/tools/test_writer_merges.py",
+    "~/code/in-the-loop-parallel-streams-review/llm-dlc/tools/test_writer_upcoming.py",
+    "~/code/in-the-loop-parallel-streams-review/llm-dlc/tools/upcoming_work.py",
+    "~/code/in-the-loop-parallel-streams-review/llm-dlc/tools/writer_runs.py",
+    "~/code/in-the-loop-parallel-streams-review/llm-dlc/tools/writer_workspace.py"
   ],
   "context_windows": [
     {
@@ -252,24 +266,38 @@
     {
       "index": 14,
       "started": "2026-12-23T01:30:38.202Z",
-      "ended": "2026-12-23T02:55:02.878Z",
+      "ended": "2026-12-23T04:19:11.611Z",
       "turns": 1,
-      "api_calls": 86,
+      "api_calls": 96,
       "usage": {
-        "input_tokens": 184304,
-        "output_tokens": 35404,
-        "cache_read_input_tokens": 11805403,
+        "input_tokens": 190258,
+        "output_tokens": 41371,
+        "cache_read_input_tokens": 13762196,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 192950
+      "peak_context_tokens": 199005
+    },
+    {
+      "index": 15,
+      "started": "2026-12-23T04:19:11.618Z",
+      "ended": "2026-12-23T04:51:35.693Z",
+      "turns": 1,
+      "api_calls": 197,
+      "usage": {
+        "input_tokens": 329838,
+        "output_tokens": 61746,
+        "cache_read_input_tokens": 45968426,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 337844
     }
   ],
   "log": {
-    "sha256": "19146a1c3d3c814626f414f231c6ac0e2f043bf1136a95762961fcd23dcae833",
-    "bytes": 58685667,
-    "lines": 33714,
+    "sha256": "a563715e12f54564a8845522687149dd8ed6d492ab92ae1c7c651a8d0089f6e4",
+    "bytes": 61370713,
+    "lines": 35309,
     "gzip_bytes": null,
-    "cutId": "68f837c9ed6adb2c51cc0fa99204bc3b17091d44510ca60601876c0f95c6e617",
+    "cutId": "10479869705ddac9fb40bdd04cce782b0136e7fb866c22ad0bbf2aea59b87de9",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -1514,6 +1542,14 @@
       "summary": "Keep Git refusals distinct from interrupted writer steps",
       "body": "A rejected prepare could delete another Git process’s lock or treat a matching ref as a partial landing. Preserve the refusal and its lock, validate saved steps before cleanup, and retain the original ref checks while completing a partial transaction. Settle a pending step before returning an early retry answer.\n\nAll 203 affected targets passed from 182fe8501332 with 3,054 tests and no retries. All 61 saved cases agreed and history had no new differences. Disposable Git and jj repositories covered a competing writer, three retry commands, failures after preparation in both object formats, and 15 interruption scenarios including repeated cuts during recovery.",
       "log_sha256": "19146a1c3d3c814626f414f231c6ac0e2f043bf1136a95762961fcd23dcae833"
+    },
+    {
+      "change_id": "zqwwrlpmqolywypxpopkkrzrkrsuqxmn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep parallel brief handovers bound to their runs and merges",
+      "body": "Resolve an exact run name before a brief alias so repeating a domain finish cannot finish the review. Carry earlier starts through a queue code update. Prevent changes to inherited workspace defaults from releasing an occupied turn and start fresh when the previous session belongs to a different workspace.\n\nRecheck each conflict resolution head before admission and stop cleanup at a retained or revisited workspace. Reuse the turn map while assembling upcoming work. A replay of 300 generated queues gave identical answers. At 300 entries the median projection took 6.8 ms, down from 325 ms across eight alternating pairs.\n\nTwo simultaneous test repositories submitted the same memory job in one second. The second stopped the first systemd scope. Distinguish the disposable test jobs by checkout name. All six pairs passed concurrently.\n\nThe five-brief rehearsal completed fifteen launches and finishes in a disposable writer. The affected series passed 200 suites and 3,052 tests without retries or skips, with 63 saved replays and no new differences in 6,080 historical records. Inventory and guide checks passed.",
+      "log_sha256": "a563715e12f54564a8845522687149dd8ed6d492ab92ae1c7c651a8d0089f6e4"
     }
   ],
   "logs": {
@@ -2828,6 +2864,15 @@
       "lines": 33714,
       "gzip_bytes": null,
       "cutId": "68f837c9ed6adb2c51cc0fa99204bc3b17091d44510ca60601876c0f95c6e617",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "a563715e12f54564a8845522687149dd8ed6d492ab92ae1c7c651a8d0089f6e4": {
+      "url": null,
+      "bytes": 61370713,
+      "lines": 35309,
+      "gzip_bytes": null,
+      "cutId": "10479869705ddac9fb40bdd04cce782b0136e7fb866c22ad0bbf2aea59b87de9",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

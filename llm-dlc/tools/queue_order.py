@@ -27,17 +27,23 @@ def workspace(data: dict, entry: dict) -> str:
     return effective({"defaults": {}, **data}, entry)["workspace"]
 
 
-def turns(data: dict) -> list[dict]:
-    """The briefs whose turn it is, one for each workspace, in the order of the queue."""
+def by_workspace(data: dict) -> dict[str, dict]:
+    """One turn per workspace, in queue order. Keep this selection only while reading the same queue."""
     lanes: dict[str, list[dict]] = {}
     for entry in live(data):
         lanes.setdefault(workspace(data, entry), []).append(entry)
-    return [next((e for e in lane if begun(e) and not e.get("parked")), lane[0]) for lane in lanes.values()]
+    return {where: next((e for e in lane if begun(e) and not e.get("parked")), lane[0])
+            for where, lane in lanes.items()}
+
+
+def turns(data: dict) -> list[dict]:
+    """The briefs whose turn it is, one for each workspace, in the order of the queue."""
+    return list(by_workspace(data).values())
 
 
 def named(data: dict) -> dict:
     """Whose turn it is, for a report: the first brief as `current`, and with several workspaces each one's as `turns`."""
-    now = {workspace(data, e): e["name"] for e in turns(data)}
+    now = {where: e["name"] for where, e in by_workspace(data).items()}
     return {"current": next(iter(now.values()), None), **({"turns": now} if len(now) > 1 else {})}
 
 
@@ -47,8 +53,7 @@ def has_turn(data: dict, entry: dict) -> bool:
 
 def ahead(data: dict, entry: dict) -> dict | None:
     """The brief that has the turn in ENTRY's workspace, when that is another one."""
-    mine = workspace(data, entry)
-    now = next((e for e in turns(data) if workspace(data, e) == mine), entry)
+    now = by_workspace(data).get(workspace(data, entry))
     return None if now is entry else now
 
 

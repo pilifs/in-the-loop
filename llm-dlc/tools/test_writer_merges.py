@@ -34,6 +34,17 @@ def snapshot(start, count):
 
 
 class Merges(unittest.TestCase):
+    def test_replaying_a_landing_stops_at_a_reopened_resolution_workspace(self):
+        head = "a" * 40
+        name = writer_workspace.RESOLUTION_PREFIX + head
+        authority = mock.Mock(root=Path("/checkout"))
+        folder = Path("/checkout-" + name)
+        receipt = {"state": "accepted", "after": "b" * 40}
+        with (mock.patch.object(run_common, "workspaces", return_value={name: folder}),
+              mock.patch.object(run_common, "working_parents", side_effect=[[head], AssertionError("revisited")]),
+              mock.patch.object(writer_workspace, "_retire_resolution", return_value=receipt)):
+            writer_workspace._retire_settled(authority, head, receipt)
+
     def test_cut_only_entries_and_acknowledgments_survive_a_manifest_join(self):
         one, two = snapshot(0, 359), snapshot(1, 360)
         merged = trace_publication.union(one, two)
@@ -286,7 +297,18 @@ class Merges(unittest.TestCase):
             writer_workspace.land_candidate(sync.services(), f.authority, merge)
         another_brief("Build. Timeout twice.\n")  # the line moves on before the landing is repeated
         second, _ = settled(merge, "Rebuild. Timeout twice.\n")
-        landed = land()
+        # Check both selections at admission, then let the real writer admit the unchanged pair.
+        submit = writer.submit
+
+        def check_both(*args, fence, **kwargs):
+            parents = run_common.working_parents
+            for folder in (first, second):
+                with mock.patch.object(run_common, "working_parents", lambda p: [head] if p == folder else parents(p)):
+                    self.assertIn("resolution workspace head changed", fence({}))
+            return submit(*args, fence=fence, **kwargs)
+
+        with mock.patch.object(writer, "submit", check_both):
+            landed = land()
         line = f.authority.ref(commit_writer.LINE)
         self.assertEqual((landed["commit"], f.authority.call("show", f"{line}:{page}")), (line, b"Rebuild. Timeout twice.\n"))
         self.assertTrue(f.authority.ancestor(head, line))

@@ -412,23 +412,30 @@ def _unsettled(prepared):
 
 
 def _settled(authority, line, incoming):
-    """INCOMING, or the watcher's committed merge of exactly that head, and of that merge when the line moved on."""
-    while (RESOLUTION_PREFIX + incoming in run_common.workspaces(authority.root)
-            and not authority.ancestor(incoming, line)):
+    """Follow the watcher's merges of exactly this head. Keep each selection for the admission check."""
+    known = run_common.workspaces(authority.root)
+    selected = {}
+    while RESOLUTION_PREFIX + incoming in known and not authority.ancestor(incoming, line):
         prepared = _resolution(authority, line, incoming)
         if "candidate" not in prepared:
             raise _unsettled(prepared)
         incoming = prepared["candidate"]
-    return incoming
+        selected[Path(prepared["folder"])] = incoming
+    return incoming, selected
 
 
 def _retire_settled(authority, incoming, receipt):
     """Release the workspaces _settled followed. The landing is durable whether or not that succeeds."""
     with suppress(OSError, run_common.Problem):
         known = run_common.workspaces(authority.root)
-        while folder := known.get(name := RESOLUTION_PREFIX + incoming):
-            incoming = run_common.working_parents(folder)[0]
-            _retire_resolution(authority, name, folder, incoming, receipt)
+        # A replay can find a workspace reopened at an earlier head. Visit each at most once.
+        while folder := known.pop(name := RESOLUTION_PREFIX + incoming, None):
+            parents = run_common.working_parents(folder)
+            if len(parents) != 1:
+                break
+            incoming, = parents
+            if _retire_resolution(authority, name, folder, incoming, receipt).get("resolutionWorkspace") != "retired":
+                break
 
 
 def _retire_resolution(authority, name, folder, incoming, receipt):
@@ -581,6 +588,7 @@ def land(run, workspace, message, authority, *, attempts=1):
     generation = len(run.read().get("legs") or [])
     submission = f"land/{name}/{generation}/{source_change}"
     result = authority.receipt(submission)
+    resolutions = None  # a replay may still owe cleanup after a lost acknowledgment
     try:
         if result is None:
             scope = None
@@ -610,17 +618,23 @@ def land(run, workspace, message, authority, *, attempts=1):
                 if run_common.working_parents(folder) != [incoming] or authority.mode() != mode:
                     raise WriterError("producer head or writer generation changed before retry")
                 old = authority.ref(LINE)
-                candidate = tip = _settled(authority, old, incoming)
+                tip, resolutions = _settled(authority, old, incoming)
+                candidate = tip
                 if not authority.ancestor(old, tip) and not authority.ancestor(tip, old):
                     words = message or (generated_subject("Merge", name + " into the line"),)
                     try:
                         candidate = merge_candidate(root, old, tip, words)
                     except SourceConflict as conflict:
-                        raise _unsettled(_resolution(authority, old, tip, updates=conflict.updates)) from None
+                        prepared = _resolution(authority, old, tip, updates=conflict.updates)
+                        if "candidate" in prepared:
+                            raise WriterError("the conflict was resolved during preparation. Repeat this landing") from None
+                        raise _unsettled(prepared) from None
 
                 def fence(request):
                     if authority.mode() != mode or run_common.working_parents(folder) != [incoming]:
                         return "producer workspace head changed during preparation"
+                    if any(run_common.working_parents(path) != [head] for path, head in resolutions.items()):
+                        return "resolution workspace head changed during preparation"
                     if not scope and review_owner(root, workspace):
                         return "producer acquired a review owner during preparation"
                     if scope and scope.get("earlySetup"):
@@ -651,7 +665,8 @@ def land(run, workspace, message, authority, *, attempts=1):
             raise WriterError(json.dumps(result, sort_keys=True))
         if not authority.ancestor(incoming, result["after"]):
             raise WriterError("producer change was rewritten after admission. Review the new head separately")
-        _retire_settled(authority, incoming, result)
+        if resolutions is None or resolutions:
+            _retire_settled(authority, incoming, result)
         # Publishing the canonical ref also covers an exit before the jj workspace reflects it.
         with landing.sync_lock(root):
             try:
