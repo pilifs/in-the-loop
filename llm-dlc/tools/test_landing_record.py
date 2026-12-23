@@ -58,6 +58,8 @@ class Actor(unittest.TestCase):
             for name in VARIABLES:
                 os.environ.pop(name, None)
             self.assertEqual(who(), {"kind": "unknown"})
+            with mock.patch.object(person, "at_terminal", side_effect=ValueError("closed stream")):
+                self.assertEqual(person.actor(), {"kind": "unknown"})
             self.assertEqual(who(CODEX_THREAD_ID="sub-agent", CODEX_SESSION_ID="one"), agent("codex", "one"))
             both = {"CODEX_SESSION_ID": "one", "CLAUDE_CODE_SESSION_ID": "two"}
             self.assertEqual(who("bash", "codex", "bash", "claude", **both), agent("codex", "one"))
@@ -521,6 +523,10 @@ class Landings(unittest.TestCase):
             self.assertEqual(len(self.records()) - before, records)
         self.assertEqual(self.story()[-4:], [("LandingRequested", "no"), ("LandingRefused", "no")] * 2)
         self.assertEqual([r["data"]["reason"] for r in self.records()[-3::2]], ["owner", "trouble"])
+        reason = "unreadable path " + os.fsdecode(b"\xff")
+        result = self.land("bad-name", evaluate=mock.Mock(side_effect=OSError(reason)))
+        self.assertEqual((result["state"], result["reason"]), ("blocked", reason))
+        self.assertEqual(self.records()[-1]["data"]["text"], landing_record.NOWHERE)
 
     @cost("tool")
     def test_a_request_names_the_landings_that_led_to_it(self):
@@ -529,6 +535,9 @@ class Landings(unittest.TestCase):
         commit = self.commit("page")
         self.authority.request("projection/page", self.authority.ref(LINE), commit, because={first["after"], second["after"], "a" * 40})
         self.assertEqual(self.records()[-1]["inputs"], sorted([ids[first["after"]], ids[second["after"]]]))
+        with mock.patch.object(self.authority.record, "_landed", side_effect=OSError("unavailable")):
+            self.assertEqual(self.land("next", because={second["after"]})["state"], "accepted")
+        self.assertEqual(self.records()[-2]["inputs"], [])
 
     @cost("tool")
     def test_itl_declares_the_same_kinds_with_the_same_facts(self):

@@ -43,9 +43,9 @@ def _parents():
             head, _, rest = Path(f"/proc/{pid}/stat").read_text().rpartition(")")
             name = head.partition("(")[2]
             yield os.path.basename(os.readlink(f"/proc/{pid}/exe")) if name == "exe" else name  # agy's sandbox
-        except OSError:
+            pid = int(rest.split()[1])
+        except (OSError, ValueError, IndexError):
             return
-        pid = int(rest.split()[1])
 
 
 def _sessions():
@@ -68,4 +68,10 @@ def actor():
         nearest = next((name for name in _parents() if name in found), None) if len(found) > 1 else None
         client = nearest or next(iter(found))
         return {"kind": "agent", "client": client, "id": found[client], "known": "session"}
-    return {"kind": "person", "known": "terminal"} if at_terminal() else {"kind": "unknown"}
+    # A service can have closed streams, or none. Only attribution may fall back to unknown.
+    try:
+        if at_terminal():
+            return {"kind": "person", "known": "terminal"}
+    except (AttributeError, OSError, ValueError):
+        pass
+    return {"kind": "unknown"}

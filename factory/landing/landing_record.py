@@ -21,6 +21,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import tempfile
 import threading
 
 from factory.base.person import actor
@@ -399,17 +400,21 @@ class Record:
 
     def text(self, said):
         """Where the words of a refusal are. They can hold what must never get into Git. Without room for them, the reason stands."""
-        if not (data := str(said or "").encode()):
-            return NOWHERE
-        path = self.authority.directory / TEXTS / hashlib.sha256(data).hexdigest()
         try:
+            if not (data := str(said or "").encode()):
+                return NOWHERE
+            path = self.authority.directory / TEXTS / hashlib.sha256(data).hexdigest()
             path.parent.mkdir(mode=0o700, exist_ok=True)
-            if not path.exists():
-                draft = path.with_name(f".{path.name}.{os.getpid()}.{threading.get_ident()}")
-                with open(os.open(draft, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "wb") as file:
-                    file.write(data)
-                draft.replace(path)
-        except OSError:
+            if not path.is_file() or path.is_symlink():
+                draft = tempfile.NamedTemporaryFile(dir=path.parent, delete=False)
+                try:
+                    with draft:
+                        draft.write(data)
+                    os.replace(draft.name, path)
+                finally:
+                    with contextlib.suppress(OSError):
+                        os.unlink(draft.name)
+        except Exception:  # even a refusal with an undecodable filename must still reach the caller
             return NOWHERE
         return {"in": TEXTS, "id": path.name}
 
@@ -438,10 +443,12 @@ class Record:
 
     def landings(self, revisions):
         """The records of the landings that moved the line to these commits. One from before the chain has none."""
-        with contextlib.suppress(WriterError):  # a record that can't be read must not stop a landing
+        try:
             self._follow()
             return [row["id"] for row in self._landed() if row["data"]["line"] in revisions]
-        return []
+        except Exception:  # missing context cannot veto a landing or leave a half-read cache
+            self._forget()
+            return []
 
     def _landed(self):
         if self._moves is None:  # we began with the note, which doesn't have them
@@ -498,7 +505,8 @@ class Record:
             draft.replace(path)
             self._unnoted = 0
         except OSError:
-            draft.unlink(missing_ok=True)
+            with contextlib.suppress(OSError):
+                draft.unlink(missing_ok=True)
 
     def _recall(self):
         try:

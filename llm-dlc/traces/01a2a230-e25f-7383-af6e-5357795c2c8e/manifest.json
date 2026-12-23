@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-23T22:34:41.465Z",
-  "duration_seconds": 47781,
+  "ended": "2026-12-23T22:36:37.602Z",
+  "duration_seconds": 47897,
   "stats": {
     "turns": 8,
-    "api_calls": 1482,
-    "tool_calls": 3117,
+    "api_calls": 1495,
+    "tool_calls": 3144,
     "tool_errors": 42,
     "compactions": 4,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 2039828,
-      "output_tokens": 504939,
-      "cache_read_input_tokens": 431580594,
+      "input_tokens": 2063013,
+      "output_tokens": 509401,
+      "cache_read_input_tokens": 432281576,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1491,
-    "exec": 1459,
-    "apply_patch": 155,
+    "Bash": 1503,
+    "exec": 1472,
+    "apply_patch": 157,
     "sleep": 11,
     "send_message_to_user_async": 1
   },
@@ -123,12 +123,17 @@
     "~/code/in-the-loop-axe-domains-review/llm-dlc/tools/test_writer_maintenance.py",
     "~/code/in-the-loop-axe-domains-review/llm-dlc/tools/writer_upcoming.py",
     "~/code/in-the-loop-axe-domains-review/verification/experiments/event-driven-commits/rehearse.py",
+    "~/code/in-the-loop-axe-parity-review/factory/base/person.py",
+    "~/code/in-the-loop-axe-parity-review/factory/landing/landing_record.py",
+    "~/code/in-the-loop-axe-parity-review/factory/landing/writer_workspace.py",
     "~/code/in-the-loop-axe-parity-review/jobs/admission_look.py",
     "~/code/in-the-loop-axe-parity-review/jobs/assembly_capacity.py",
     "~/code/in-the-loop-axe-parity-review/jobs/pipeline.py",
     "~/code/in-the-loop-axe-parity-review/jobs/storage.py",
     "~/code/in-the-loop-axe-parity-review/jobs/test_setup_permits.py",
     "~/code/in-the-loop-axe-parity-review/jobs/test_storage.py",
+    "~/code/in-the-loop-axe-parity-review/llm-dlc/tools/test_landing_record.py",
+    "~/code/in-the-loop-axe-parity-review/llm-dlc/tools/test_writer_merges.py",
     "~/code/in-the-loop-main8-factory-review/factory/README.md",
     "~/code/in-the-loop-main8-factory-review/factory/commands/changes.py",
     "~/code/in-the-loop-main8-factory-review/factory/commands/now.py",
@@ -225,24 +230,24 @@
     {
       "index": 4,
       "started": "2026-12-23T22:33:40.585Z",
-      "ended": "2026-12-23T22:34:41.465Z",
+      "ended": "2026-12-23T22:36:37.602Z",
       "turns": 0,
-      "api_calls": 11,
+      "api_calls": 24,
       "usage": {
-        "input_tokens": 41679,
-        "output_tokens": 1628,
-        "cache_read_input_tokens": 306840,
+        "input_tokens": 64864,
+        "output_tokens": 6090,
+        "cache_read_input_tokens": 1007822,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 44606
+      "peak_context_tokens": 67657
     }
   ],
   "log": {
-    "sha256": "9d94ac0a3d87cc9ad0778e91692dcf5ea5783260418c43367c66741859d40ebd",
-    "bytes": 17678461,
-    "lines": 12301,
+    "sha256": "05d3aa3798873d18f076aaf26e3735a4f2f79f272ade2ed61111ed7e7bd39c5e",
+    "bytes": 17872512,
+    "lines": 12408,
     "gzip_bytes": null,
-    "cutId": "683f793a2724779bbe10fa73963194c84d7604fe069ef8273015f8493d101ec4",
+    "cutId": "3463e7f4f93dbaae2ba7850f0bd80231199701866a57c0aef703a261c4993002",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -575,6 +580,14 @@
       "summary": "Preserve admission and storage checks while recording decisions",
       "body": "Keep expensive capacity, budget and hold checks behind the same earlier refusals as before. Reuse the values the runner actually saw when replaying its answers. This keeps failures of irrelevant probes from overriding job and storage decisions.\n\nChecked the baseline and both proposals with injected faults. Compared answers, probe order and replays across 576 combinations. The affected quick run passed 1,531 tests and 70 replays.",
       "log_sha256": "9d94ac0a3d87cc9ad0778e91692dcf5ea5783260418c43367c66741859d40ebd"
+    },
+    {
+      "change_id": "lkqzzyrlxmsrzpulttrvsnluupoxksxs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep optional landing context from overriding the writer",
+      "body": "Preserve the refusal if its words cannot be saved. Treat missing causes or caller information as unavailable and let the watcher use its prepared conflict workspace even if a refusal record fails. Leave the admission transaction and every check intact.\n\nRehearsed missing causes, a closed terminal, a filename that cannot be encoded and a failed conflict record in disposable repositories. All four targeted tests and 1,623 quick tests passed. All 70 replays agreed.",
+      "log_sha256": "05d3aa3798873d18f076aaf26e3735a4f2f79f272ade2ed61111ed7e7bd39c5e"
     }
   ],
   "logs": {
@@ -944,6 +957,15 @@
       "lines": 12301,
       "gzip_bytes": null,
       "cutId": "683f793a2724779bbe10fa73963194c84d7604fe069ef8273015f8493d101ec4",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "05d3aa3798873d18f076aaf26e3735a4f2f79f272ade2ed61111ed7e7bd39c5e": {
+      "url": null,
+      "bytes": 17872512,
+      "lines": 12408,
+      "gzip_bytes": null,
+      "cutId": "3463e7f4f93dbaae2ba7850f0bd80231199701866a57c0aef703a261c4993002",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }

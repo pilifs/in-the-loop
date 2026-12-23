@@ -215,6 +215,10 @@ class Merges(unittest.TestCase):
         result = f.cli("land-candidate", "producer", flag, status=1)
         self.assertEqual((result["state"], result["before"], result["incoming"]), ("needs-resolution", line, incoming))
         self.assertEqual(refused(f), [("land-candidate/" + incoming, "conflict")])
+        with mock.patch.object(f.authority.record, "turn_away", side_effect=OSError("full disk")) as record:
+            again = writer_workspace.land_candidate(sync.services(), f.authority, incoming, prepare_on_conflict=True)
+            record.assert_called_once()
+            self.assertEqual((again["state"], again["folder"]), (result["state"], result["folder"]))
         self.assertEqual(result["settledByRule"], [costs])
         self.assertEqual(result["pendingGenerated"], [])
         self.assertEqual([row.split()[-1] for row in result["conflicts"][page]], ["Rebuild", "Timeout"])

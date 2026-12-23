@@ -505,7 +505,8 @@ def land_candidate(services, authority, target, message=None, *, dry_run=False, 
         """The watcher merges it by hand. Until that is done, this request has its answer."""
         prepared = _resolution(authority, old, incoming, updates=updates)
         if "candidate" not in prepared and not dry_run:
-            authority.record.turn_away(submission, old, incoming, "conflict", _unsettled(prepared))
+            with suppress(Exception):  # the resolution workspace is already ready for the watcher
+                authority.record.turn_away(submission, old, incoming, "conflict", _unsettled(prepared))
         return prepared
 
     with asking():
