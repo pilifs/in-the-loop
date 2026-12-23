@@ -39,31 +39,16 @@ watcher can have several runs.
 
 ### Check the first difference
 
-The checkout reader runs the same driver through `simulate`. Choose a private output folder under `~/.cache/in-the-loop/` for `$out`.
-It needs Linux, Bubblewrap and jj. The worker runs a fixed corpus with a disposable home and no network.
-Use the trusted driver's own `--checkout PATH` option to compare another source tree.
+The worker runs a fixed corpus with a disposable home and no network, on Linux with Bubblewrap and jj.
 Only the isolated worker imports the candidate. Its running queue module reports the format that selects the golden projection.
 The driver rejects unknown formats.
 
-```sh
-python3 llm-dlc/tools/loop.py simulate --workflows --json > "$out/workflow.json"
-pin=$(python3 -c 'import json,sys; print(json.load(sys.stdin)["reportSha256"])' < "$out/workflow.json")
-ITL_ENGINE=python python3 verification/replay/replay_workflows.py --expect "$pin"
-python3 llm-dlc/tools/loop.py simulate --workflows --recovery
-```
-
-The receipt binds the driver, stand-in, source corpus, applicable goldens, format and experiment selection.
 The comparison orders independent cases by name, preserving command order and the order of the interruption, both polls and attempted move within a case.
 A sequence or a recovery case has a header so an empty case still counts. Other cases each contribute one observation.
-The [shared reader](../../llm-dlc/tools/loop_review/corpus.py) commits to exact JSON types and field presence.
-Both roots include an initial commitment to the experiment. The `common` count excludes that header.
-The [first difference](../../engine/README.md#verify-the-first-difference) names the next observation on each side and carries the two paths needed to check the entire preceding prefix.
-An equal result has two empty openings. The report digest covers canonical JSON without its own `reportSha256` field.
+Exact JSON types and the presence of a field count. The report gives how many observations agree from the start and the first one that differs on each side.
 
 The approved recovery behavior derives from the recorded start, the original uninterrupted projection and the queue defaults in the reviewed list response.
 After a successful comparison, `beforeRepair` also compares the old broken running and stopped cases with the current observations restricted to their old fields.
 Both should diverge at the first poll. The unconfirmed case must retain its unresolved state across both polls.
 
 This is a local comparison. It makes no claim about the identity of a candidate checkout or remote execution.
-Keep the file private. Names and hashes can reveal information about small inputs.
-A recipient needs independently trusted roots and experiment identity, or a fresh replay with the trusted driver.

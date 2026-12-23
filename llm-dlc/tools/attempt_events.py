@@ -1,6 +1,7 @@
 """Bind Java reviews to their original jobs, registrations and JVM measurements."""
 import json
 from pathlib import Path
+import re
 
 from factory_events import Java, digest, identity, job_result, key
 
@@ -110,9 +111,49 @@ def population_view(row, by_id):
     return result
 
 
+def _registration(case, review, plan, job, attempt):
+    """Only explicit retention links. Never search a repository for similar observations."""
+    retained = plan.get("retainedAttempt")
+    published = review.get("firstReceiptPublication")
+    if not retained and not published:
+        return None
+    root, sep, _ = case.partition("/assessments/")
+    if not sep or retained and published:
+        raise ValueError(f"ambiguous retained assessment at {case}")
+    link = retained or published
+    # The registration names one attempt. Siblings use their own outputs,
+    # unless they too claim retention and so need a matching registration.
+    claimed = attempt.get("retainedFrom")
+    if link["job"] != job and claimed is None:
+        return None
+    path = retained["plan"] if retained else published["originalRegistration"]
+    revision = retained["revision"] if retained else published["planRevision"]
+    pattern = r"/assessments/([a-zA-Z0-9][a-zA-Z0-9_.-]*)/plan-revisions/([1-9][0-9]*)\.plan\.json"
+    match = re.fullmatch(re.escape(root) + pattern, path)
+    if (not match or type(revision) is not int or str(revision) != match[2] or link["job"] != job
+            or link["receiptSha256"] != attempt["receiptSha256"]):
+        raise ValueError(f"unrelated retained registration at {case}")
+    source = path.partition("/plan-revisions/")[0]
+    expected = dict(assessment=match[1], revision=revision, planSha256=link["planSha256"])
+    if (source == case or retained and retained["assessment"] != match[1]
+            or (retained or claimed is not None) and key(claimed) != key(expected)):
+        raise ValueError(f"retained attempt differs at {case}")
+    return dict(case=source, path=path, **expected)
+
+
+def _verify_registration(origin, records, job, plan, hand_sha, execution_sha, observations_sha):
+    source = origin["case"]
+    prior_sha, prior = records[origin["path"]]
+    if (prior_sha != origin["planSha256"] or prior["schema"] != "project-review-plan/v1"
+            or any(key(prior[k]) != key(plan[k]) for k in ("url", "revisions", "claims"))
+            or records[f"{source}/handoff.json"][0] != hand_sha
+            or records[f"{source}/runs/{job}/execution.json"][0] != execution_sha
+            or records[f"{source}/runs/{job}/observations.json"][0] != observations_sha):
+        raise ValueError(f"retained evidence differs from original registration at {source}")
+
+
 def retained_attempt(group, case):
     """A different assessment reviewed a single execution at its original revision."""
-    from loop_review import claim_origins
     from project_evidence import JobOutput, retained_registration, within
     import project_review
     import project_schedule_cover
@@ -121,7 +162,7 @@ def retained_attempt(group, case):
         raise ValueError("expected just the retained job in this review")
     attempt, = case.report["attempts"]
     job = attempt["job"]
-    origin = claim_origins.registration(case.path, case.report, case.plan, job, attempt)
+    origin = _registration(case.path, case.report, case.plan, job, attempt)
     if not origin or case.report["planSha256"] != case.force["planSha256"]:
         raise ValueError("missing retained registration for this review")
     prior = Java(case.root, within(case.root, origin["case"]), revision=origin["revision"])
@@ -154,9 +195,9 @@ def retained_attempt(group, case):
                prior.path + "/handoff.json": (prior.handoff_pin, prior.handoff),
                prefix + "execution.json": (output.outputs[prefix + "execution.json"]["sha256"], raw),
                prefix + "observations.json": (observation_pin, observations)}
-    claim_origins.verify_registration(origin, records, job, case.plan, case.handoff_pin,
-                                      digest((case.directory / run / "execution.json").read_bytes()),
-                                      digest((case.directory / run / "observations.json").read_bytes()))
+    _verify_registration(origin, records, job, case.plan, case.handoff_pin,
+                         digest((case.directory / run / "execution.json").read_bytes()),
+                         digest((case.directory / run / "observations.json").read_bytes()))
     if raw["planSha256"] != origin["planSha256"] or raw["handoffSha256"] != case.handoff_pin:
         raise ValueError("retained execution differs from the frozen plan or setup")
     answers = {}

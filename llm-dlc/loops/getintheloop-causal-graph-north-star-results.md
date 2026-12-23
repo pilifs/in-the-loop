@@ -1,3 +1,5 @@
+> **Retired (2026-12-23, change `tpqmzzkm`):** this page names `citation_handoff.py`, `factory_review.py` and `loop_review`, which are no longer in the repository. See [`llm-dlc/retired.md#factory-review`](../retired.md#factory-review) for what replaced them and the last commit that has them.
+
 # Which conclusions still have support after an edit?
 
 ## Where the work stands
@@ -654,7 +656,7 @@ The offline view agreed on all 31 options at widths 320, 390 and 1,190 pixels.
 
 ## What can cross the Pulsar handoff?
 
-[Reproduce the draft](../../engine/python/README.md#draft-the-citations-with-the-final-review-held-back) with the historical answer held back.
+Reproduce the draft with the historical answer held back.
 Before turn 16, snapshot `52080ade73ccb7f464481ff306be2f9bf9b88ada` had the earlier review, both registered plans and requests, and only the first result.
 The proposed rule checked equal claim registrations across the two plans, verified all 18 parent and fix observations against the earlier questions and kept their controls together.
 It reduced the 217,969-byte packet to a 14,540-byte handoff. The resumed process also needs the 49,026-byte worker packet.
@@ -691,7 +693,7 @@ Both clients use the Rust index. Python independently checks each accepted compa
 
 ## How much separation is enough?
 
-The [programmable search](../../engine/python/README.md#can-we-isolate-all-ten-edits-outside-pulsar) asks a stricter question on the same verified session.
+The programmable search asks a stricter question on the same verified session.
 The 627-pair solution leaves the nine Pulsar citations exposed to positions 1, 3, 6, 10, 11 and 13.
 Positions 3 and 11 are Pulsar itself. Require isolation from every other repository and the answer changes.
 

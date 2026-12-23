@@ -299,7 +299,7 @@ def _consumed_pin(root, job, owner, producer):
 
     import job_attention
     import job_events
-    from loop_review import same
+    from factory_events import key
     from queue_events import landed_documents
 
     base = f"verification/setups/{batch}"
@@ -330,7 +330,7 @@ def _consumed_pin(root, job, owner, producer):
         outputs = sorted((o["path"], o["sha256"]) for o in receipt["outputs"])
         return (saved == applied and pins["schema"] == "itl-input-pins/v1" and pins["state"] == "pinned"
                 and pins["batch"] == batch and pins["job"] == identity and pins["inputs"] == inputs
-                and same(pins["entries"], lock["entries"]) and pins["problems"] == []
+                and key(pins["entries"]) == key(lock["entries"]) and pins["problems"] == []
                 and lock["from"] == [dict(row="pin", job=identity, status="passed", sha256=digest)]
                 and outputs == sorted([(mutable, digest), (snapshot, digest)]))
     except (OSError, ValueError, RuntimeError, KeyError, TypeError, AttributeError, subprocess.SubprocessError):

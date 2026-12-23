@@ -187,10 +187,30 @@ merged-PR campaign and the generation phase as well, before several briefs can r
   `factory_events.py jobs` and `claims` show them.
 - **Names:** `factory_events.py import-round`, `factory_events.py rounds`, `factory_events.py cases`, `import-round`,
   `import-java --workflow`, `import-java CASE --workflow`, `--history-rev`, `round_events.py`, `round_work.py`,
-  `round_plans.py`, `workflow_events.py`
+  `round_plans.py`, `round_records.py`, `workflow_events.py`
 - **Files:** `llm-dlc/tools/round_events.py`, `llm-dlc/tools/round_work.py`, `llm-dlc/tools/round_plans.py`,
-  `llm-dlc/tools/workflow_events.py`, `llm-dlc/tools/test_round_events.py`
-- **Removed in:** change `tsolokrkqxmt` (2026-12-23)
+  `llm-dlc/tools/round_records.py`, `llm-dlc/tools/workflow_events.py`, `llm-dlc/tools/test_round_events.py`
+- **Removed in:** change `tpqmzzkmyrpl` (2026-12-23), and `round_records.py` with the [factory review](#factory-review)
+
+### factory-review
+
+- **Status:** retired
+- **What it was:** an offline tool that asked what a changed rule would have done to recorded work: job timeouts, runner
+  capacity, session handovers, prompts, controls and published verdicts. It imported jobs, turns and reviews into signed
+  histories, forked them and wrote reports and pages, with an optional Rust reader. It dates from 15 to 17 December 2026,
+  and no hook, skill, service or job used it.
+- **Replaced by:** [replays](../lib/README.md#replays), which put recorded inputs through today's code before every
+  commit. Nothing compares whole timeout or capacity rules any more. The Rust code that only this tool called is still in
+  `engine/` for now.
+- **Names:** `loop_review`, `loop.py`, `inbox_policy.py`, `review_benchmark.py`, `turn_oracle.py`, `factory_review.py`,
+  `factory_page.py`, `citation_handoff.py`, `compare_policy.py`, `FEATURE_LOOP_TURN_RECEIPTS`, `ITL_ENGINE`
+- **Files:** `llm-dlc/tools/loop.py`, `llm-dlc/tools/loop_review`, `llm-dlc/tools/inbox_policy.py`,
+  `engine/review_benchmark.py`, `engine/turn_oracle.py`, `engine/python/factory_review.py`,
+  `engine/python/factory_page.py`, `engine/python/citation_handoff.py`,
+  `loops/java-formal-verification/compare_policy.py`, and their tests: 23 files `llm-dlc/tools/test_loop_*.py` (all but
+  `test_loop_stats.py`), `llm-dlc/tools/test_runner_history.py`, `llm-dlc/tools/test_publisher_history.py`,
+  `llm-dlc/tools/test_shadow_inbox.py`, `engine/python/test_factory_page.py`, `engine/python/test_citation_handoff.py`
+- **Removed in:** the change after `tpqmzzkmyrpl` (2026-12-23)
 
 ### whole-brief-mode
 

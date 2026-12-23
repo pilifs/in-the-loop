@@ -166,9 +166,6 @@ The current functions use the same defaults for every purpose.
 The runner passes only the job limit and the parsed override to the step rule.
 An omitted or empty duration leaves the override absent.
 An explicit `0s` fixes the threshold at zero before the rule runs.
-[Review the working tree](../llm-dlc/tools/loop_review/impact.md) with `python3 llm-dlc/tools/loop.py impact --check`.
-[Check a proposed edit against recorded work](../llm-dlc/tools/loop_review/implementation.md) with the offline reader.
-A review or draft has no effect on running jobs.
 
 Each new executed step carries a `step-timeout/v1` object in `timeoutJournal`.
 It records the ordered samples requested by the rule, the final poll in seconds since step start
@@ -182,7 +179,6 @@ The runner can still cancel a step independently.
 
 An operator can set `[runner.stall_preview]` in a runner configuration.
 It is off by default.
-[Draft the settings from a reviewed rule](../llm-dlc/tools/loop_review/progress.md).
 
 ```toml
 [runner.stall_preview]
@@ -206,7 +202,7 @@ The step's own timeout record, status and warnings still come from live executio
 The observations include CPU seconds and log sizes, never log contents.
 
 The floor accepts seconds or a duration such as `"5m"`.
-To keep the [common clock](../llm-dlc/tools/loop_review/progress.md#open-the-first-missing-measurement), add `polls = true` under `[runner.stall_preview]`.
+To keep the common clock, add `polls = true` under `[runner.stall_preview]`.
 It records elapsed seconds from the same live polls, including idle polls and polls after the preview stopped.
 This option takes no additional measurements. It only applies to steps already receiving a preview.
 The default omits the field. An empty list means the step ended before its first poll.
@@ -276,7 +272,6 @@ Successful claims have increasing `sequence` numbers from one.
 `active` lists the earlier claims occupying slots when the runner applied the worker limit.
 `early` marks work which must also leave a slot for the foreground.
 The runner saves this observation with the exclusive claim under the runner and budget locks, before launching the thread.
-The [worker-count rule](worker_slots.py) also serves [offline review](../llm-dlc/tools/loop_review/admissions.md#change-the-worker-ceiling).
 The sequence is local and can have gaps in a later export.
 It cannot establish the order of decisions by different runners.
 

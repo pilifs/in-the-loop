@@ -8,7 +8,8 @@ To record your own events, [try a local reaction](python/events.md).
 To hand out work or keep decisions for every checkout of a repository, [use the shared journal](work/README.md).
 To follow an agent from a job request to a review, [run the factory demo](../llm-dlc/factory-events.md).
 If you change how `itl` is installed or set up, run the [pre-alpha release test](release-test/README.md).
-The rest of this page covers execution, the existing factory application, persistence and performance.
+The rest of this page covers execution, analysis, persistence and performance.
+Parts of the library were written for the retired [factory review](../llm-dlc/retired.md#factory-review) and have no caller here at the moment.
 
 How quickly can we tell an agent which decisions its change would affect?
 This Rust crate starts at the unit of work in the [north star](../briefs/accepted/getintheloop-north-star.md#one-engine-for-live-work-and-replay).
@@ -40,62 +41,27 @@ An overdue process can keep running while making progress.
 
 ## Use the engine from Python
 
-In a trusted checkout with dependencies cached, build just the bridge. The existing scripts use it
-automatically when present. To require Rust and check a signed prompt example, run
+The [bridge](bridge/src/lib.rs) lets a trusted local program call the engine as a C library. It has no Python caller in this repository any more.
 
-```sh
-cargo build --locked --offline --release --manifest-path engine/Cargo.toml -p itl-bridge --target-dir engine/target
-export ITL_ENGINE=rust
-python3 llm-dlc/tools/loop.py turns --example --expect 75d8595de052c5e16864a7de513c3386d0589fda0462da1c571b663f37ce809e
-PYTHONPATH=llm-dlc/tools python3 -m unittest test_loop_engine
-```
-
-[The adapter](../llm-dlc/tools/loop_review/native.py) looks in this checkout’s `engine/target/release` for the Linux or macOS library.
-For a trusted alternate directory, set both `ITL_ENGINE=rust` and `CARGO_TARGET_DIR` and omit
-`--target-dir engine/target` when building. Keep those settings when running the check.
-Use an absolute target path or one relative to the checkout root. The adapter appends `release` and the library name.
-Automatic discovery stays in the checkout. The isolated quorum rehearsal mounts the selected build and rechecks its fingerprint.
-It checks the embedded fingerprint of the Rust sources, build script, manifests, shared digest implementation and lockfile.
-Rebuild after a source change. This detects stale builds and assumes a trusted local compiler, library and checkout.
-No history can specify executable code or a library path.
-Replay does no building, spawning or dispatching.
-`ITL_ENGINE=python` selects the independent reference.
-The default `auto` uses that reference when the library is absent and refuses an inconsistent library.
-The standalone zipapp always uses the reference.
-
-The [bridge](bridge/src/lib.rs) takes one typed batch per call, releases its index registry lock before computing, and copies output before returning to Rust.
-Only this small host interface accesses Python-owned memory.
+Each call takes one typed batch. A query releases the index registry lock before computing.
+The host's callback must copy the output before it returns.
+Only this small interface reads memory that the host owns. The engine crate forbids unsafe code.
 Each input and each callback transfer is limited to 256 MiB. A null pointer or missing callback fails the operation.
 This is a transfer bound. Callers still own the validity of every supplied allocation, and individual operations can have narrower limits.
-The graph adapter splits impact requests at 4,096 proposals or the output size limit, whichever comes first.
-The engine crate forbids unsafe code.
-An index holds immutable data and each query has its own scratch space.
-The host releases an index with its Python owner. A retired handle cannot refer to a different index.
+For example, a graph query returns at most 32 MiB of matches and an impact request takes at most 4,096 proposals.
+Selection indexes are immutable. The host releases each handle, and a released handle cannot refer to a different index.
+The library carries a fingerprint of its Rust sources, build script, manifests and lockfile, so a host can detect a stale build.
 
 ### Compare alternative edits
 
 The [graph](src/dependencies.rs) takes one list of required inputs per vertex.
-The [script interface](../llm-dlc/tools/loop_review/dependencies.py) resolves opaque keys once.
-For example, with `PYTHONPATH=llm-dlc/tools` the following code compares three edits on one topology.
-
-```python
-from loop_review.dependencies import Index
-
-graph = Index({"prepare": {"needs": []}, "test": {"needs": ["prepare"]}, "other": {"needs": []}})
-questions = [{"needs": ["test"]}, {"needs": ["other"]}]
-assert graph.sweep([["prepare"], ["other"], ["test", "other"]], questions) == [[0], [1], [0, 1]]
-assert graph.routes(["prepare"], questions) == [["prepare", "test"], []]
-assert graph.consumers(["prepare"], questions) == {"prepare": [0]}
-```
-
 An edit denotes a changed request. The result lists affected output positions, never a predicted reply.
-Build a new index when any input edge changes. Supply the observations to each call, even when only a supplemental link changed.
+Build a new graph when any input edge changes. Supply the observations to each call.
 Forward sweeps propagate up to 64 alternatives per pass. The reverse walk independently propagates up to 64 observations.
 Both use one scratch word per vertex and return sparse matches.
-The adapter chunks large responses before the bridge’s 32 MiB pair limit.
 A gap can coexist with a change, and a second changed request hidden behind a first one remains a cause.
 Shortest routes preserve declared parent order on ties.
-Unknown keys and cycles invalidate the projection.
+An unknown vertex or a cycle invalidates the graph.
 
 ### Check the graph example
 
@@ -137,14 +103,10 @@ Each witness names the original source, the immediate input and the first marked
 A source points to itself. A changed ancestor takes precedence over an edit further down the same path.
 The first affected input in declaration order wins at a join.
 This priority can select a longer path than `routes`. Use `propagate` to retain all applicable cause flags.
-The [launch reader](../llm-dlc/tools/loop_review/phase_replay.py) marks session legs so a later return can identify the first affected launch without losing the earlier setup that caused it.
 
 The [budget index](src/budget.rs) checks the default and proposed limits for the same worker inputs and binds an edit to every occurrence of an exact purpose and estimate.
 A single unreviewed change invalidates a selected group.
-The [interactive reader](../llm-dlc/tools/loop_review/scope_forks.py) reruns the retained jobs’ decisions with the frozen rule and checks a full replay on the initial selection, on request and every 32 proposals.
-It retains the reference path for values outside the supported numeric representation.
-The [stream rule](src/stream.rs) checks thread identity, call pairing, final message and completion in the optional observer and offline replay.
-The script keeps signatures, source bindings, historical report formats and all outside actions.
+The [stream rule](src/stream.rs) checks thread identity, call pairing, final message and completion during capture and offline replay.
 
 ### Connect changes to downstream observations
 
@@ -165,20 +127,12 @@ The lower-level `Graph::consumers` names the vertex itself in the first column.
 [Budget sweeps](src/budget/sweep.rs) can call the study directly.
 `sweep_requests` passes the original occurrence numbers of changed and unavailable requests to its callback.
 The [bridge](bridge/src/budgets.rs) checks that each occurrence has a distinct valid vertex and supplies those edits to the study.
-The two indices remain independent. No list of candidate worker records crosses into Python.
-The [path reader](../llm-dlc/tools/loop_review/path_graph.py) retains one letter per linked question per edit and checks sampled results against independent scalar propagation.
-
-Run `ITL_ENGINE=rust python3 engine/review_benchmark.py --paths` on the cached December inputs.
-Use `ITL_ENGINE=python` for the complete reference comparison.
-The benchmark includes sampled audits in the native timing, excludes preparation and prints the digest of the same 300 alternatives.
-Add `--finite` to include the supplemental publisher measurements. A second measurement alternates 31 pairs of dependency comparisons for policy 98.
-The first rebuilds the output bindings each time. The second retains them. Both include the script adapter and summary construction after the same time decisions.
-[Open a selected edit](../llm-dlc/tools/loop_review/paths.md#compare-many-time-policies) to see its causes and possible exceptions.
+The two indices remain independent.
 
 ### Count observations linked to each decision
 
 Use [`bindings::origins`](src/bindings.rs) when many observations can name a single source.
-The adapter supplies an optional pair of a source coordinate and a context commitment on each side.
+Supply an optional pair of a source coordinate and a context commitment on each side.
 Two source occurrences at a coordinate make every reference there ambiguous, even when one of the contexts is missing.
 A complete reference matches exactly one source with the same context. The result preserves every reference position and gives the source offset or the reason no link was established.
 
@@ -187,7 +141,6 @@ It aggregates repeated links before walking back from up to 64 distinct targets 
 Every vertex gets the number of observations and the tagged subset reachable through its dependents, including direct links.
 Two paths to the same target count the target once. The temporary storage is linear in the vertex count.
 [`Forks::exposure`](src/turns/survey.rs) filters out unsupported original replies before this walk.
-For a [turn review](../llm-dlc/tools/loop_review/turns.md#which-jobs-came-from-the-affected-turns), the adapter checks the counts against the forward survey at the first, every 32nd offset thereafter, the last and the edited requests needing fresh work.
 
 ### Price a shared consequence once
 
@@ -229,7 +182,6 @@ Register the number of observations, the positions lost under fixed edits, and t
 `within` returns all groups whose effects fit a target. `isolated` checks every part of a partition in one pass, including the effects of the fixed edits.
 `tradeoffs` yields the initially reached positions and ordered withdrawals. Divide each withdrawn benefit by the number of restored positions for the exact upper price of that choice.
 Only a reachable output enters the network, and fixed edits never leave it up to an optional group to pay for their effects.
-For [the factory comparison](../llm-dlc/tools/loop_review/scope.md#find-the-tradeoffs-before-choosing-a-target), run `python3 engine/review_benchmark.py --tradeoffs` after building the bridge.
 
 ### Follow alternatives as observations arrive
 
@@ -317,7 +269,6 @@ Only consumed positions need storage. This checks space for each missing retry. 
 The checker returns a missing-context bit per occurrence or the offset and reason for a contradiction.
 A resumed first position can have unknown earlier context. A parent claimed across a gap reserves its identity, even if a later record belongs to another stream.
 A selection cannot establish that no other histories exist.
-The [turn reader](../llm-dlc/tools/loop_review/turns.py) retains a portable inventory check for detached readers and positions exceeding the native unsigned 64-bit range.
 
 For a growing selection, `continuity::Log::append(first, entries)` takes the current record count and pairs of `Occurrence<[u8; 32]>` with label masks.
 Supply full commitments so an identity remains stable across batches.
@@ -325,7 +276,6 @@ The log checks each new link against both earlier claims and the proposed suffix
 The [index](#follow-only-new-matches) uses the receipt commitment from that very link.
 A failure identifies the global offset of the contradiction and leaves all queries at the previous cut.
 Only the latest occurrence per stream, identity claims and the index survive each batch. No signer or network access is needed by the core.
-[Measure signed updates](../llm-dlc/tools/loop_review/turns.md#produce-updates-as-receipts-arrive) with `ITL_ENGINE=rust python3 engine/review_benchmark.py --turn-updates`.
 
 ### Measure the consequences of a prompt change
 
@@ -335,73 +285,25 @@ The dependency graph connects those predecessors and propagates up to 64 indepen
 Only originally supported replies can be lost.
 The graph also groups weakly connected vertices into slots for indexed audits, including connections made near the end of the selection.
 The first supported edit, every 32nd after it and the last are checked by rerunning the transition on that slot.
-No synthetic request is dispatched. The [standalone reader](../llm-dlc/tools/loop_review/turns.md#which-prompt-should-i-revisit) replays all edits on a single slot.
-
-For a warm measurement on 1,024 generated occurrences, run both commands from the root.
-
-```sh
-ITL_ENGINE=rust taskset -c 6 python3 engine/review_benchmark.py --prompts
-ITL_ENGINE=python taskset -c 6 python3 engine/review_benchmark.py --prompts
-```
-
-Both start on projected commitments, rebuild the survey 11 times after one warmup and check the final answer against the known sequence for every session.
-They include bridge encoding and decoding when used. They exclude signature verification, final report encoding, rendering and startup.
+No synthetic request is dispatched.
 
 ### Compare several prompts on a warm parent
 
 [Prompt forks](src/turns/forks.rs) establish baseline eligibility in a single ordered replay.
 They keep the survey graph and a [replay index](#change-several-inputs-together) with one slot per connected component, even if the first connection is at the last turn.
-The stored input fixes the session, run, reply and original request. An edit supplies a position and a new request commitment.
-The Rust API uses zero-based offsets. The script uses one-based turn numbers and hashes the candidate request with the original signer and surrounding context.
-
-```python
-from loop_review import digest, turns
-
-receipts, first = turns.example()
-rows, pin = turns.history(receipts)
-parent = turns.Forks(rows)
-proposal = [first, dict(at=4, prompt=digest(b"independent edit"))]
-assert [r["number"] for r in parent.changes(proposal)] == [2, 3, 4, 5, 8]
-assert turns.compare(rows, pin, proposal)["summary"]["fresh"] == 2
-```
-
-With your own receipt paths, use `rows, pin = turns.read(paths)` and check the history pin.
+The stored input fixes the session, run, reply and original request. An edit supplies a zero-based offset and a new request commitment.
 Only replace a prompt with a commitment produced for that specific turn.
-The example uses an opaque value to force a different request.
-The [sharing guide](../llm-dlc/tools/loop_review/turns.md#combine-prompt-edits-on-one-history) demonstrates making, opening and combining proposals.
 
-The fast answer contains only changed outcomes, including changed blockers.
-Each full report and the first and every 32nd script query compare the differences and expected requests with unpartitioned replay.
-Use `changes(proposal, audit=True)` to request that check explicitly.
-The source-only reader always replays from the start. No request is sent.
-
-```sh
-ITL_ENGINE=rust taskset -c 6 python3 engine/review_benchmark.py --prompt-forks
-ITL_ENGINE=python taskset -c 6 python3 engine/review_benchmark.py --prompt-forks
-```
-
-The benchmark starts with decoded synthetic commitments. It checks 128 proposals per batch against the known loss sets across 1,024 independent sessions.
-Each proposal targets four sessions twice. The second edit in each loses its context.
-The timed portion includes request hashing, bridge calls, scheduled audits and collecting the changes. Signature checks, rendering and journal reconstruction are separate.
+`changes` returns only changed outcomes, including changed blockers.
+`checked_changes` also compares the differences and expected requests with unpartitioned replay. No request is sent.
 
 ### Count alternative prompt edits together
 
 The [prompt sweep](src/turns/sweep.rs) accepts full request commitments on the verified baseline.
 It drops equal replacements after eligibility checks, then uses `Graph::frontiers` to count fresh requests.
 Edited turns that have already lost their context stay dependent. A change to an interrupted request can require fresh work without losing a supported reply.
-The rule counts losses among previously supported observations and a tagged subset. The [script](../llm-dlc/tools/loop_review/turns.md#choose-which-edits-to-keep) uses these for linked jobs and historical passes.
+The rule counts losses among previously supported observations and a tagged subset.
 The first, last and every 64th alternative also run through the unpartitioned transition, checking the requested effects.
-
-```sh
-ITL_ENGINE=rust taskset -c 6 python3 engine/review_benchmark.py --prompt-sweep
-ITL_ENGINE=python taskset -c 6 python3 engine/review_benchmark.py --prompt-sweep
-```
-
-The [benchmark](review_benchmark.py) opens 4,096 freshly signed synthetic turns on a single session.
-It measures signature verification and the first comparison with index construction separately from seven warm batches of 256 proposals.
-Each proposal changes an early prompt and the last one. All known suffix lengths must agree with individual calls to `changes` (three measured batches).
-Request hashing and summary construction are included. Signing, startup, reading files, job links, report encoding and model responses are excluded.
-The original selection digest varies as keys change. The choices digest must agree across readers.
 
 ### Continue a prompt sweep across new observations
 
@@ -409,28 +311,12 @@ The original selection digest varies as keys change. The choices digest must agr
 It keeps the original in position zero of [the streaming comparison](#follow-alternatives-as-observations-arrive).
 The remaining summaries follow proposal order. Use stable session and launch commitments throughout.
 Each append checks every new occurrence before advancing either the interruption index or any alternative.
-The [Python adapter](../llm-dlc/tools/loop_review/turns.md#keep-comparing-while-the-run-grows) checks the starting sweep against the graph and returns the existing report format at each cut.
-
-```sh
-ITL_ENGINE=rust taskset -c 6 python3 engine/review_benchmark.py --prompt-updates
-ITL_ENGINE=python taskset -c 6 python3 engine/review_benchmark.py --prompt-updates
-```
-
-These commands generate 4,232 locally signed stand-in receipts across 64 sessions, including 17 starts without a close.
-The initial 4,096 observations establish 256 alternatives. A further 17 batches of eight turns join previously independent sessions through shared runs.
-The benchmark checks the first and last updates against full signature verification and replay.
-It times opening the parent, preparing the comparison, the median update through JSON encoding, and rebuilding the last sweep from the start.
-It excludes generation, signing, interpreter startup, disk and dispatch.
 
 To track a fixed set of references, use `Watch::with_references` with a nonempty inventory and one optional coordinate per turn.
 The importer assigns the same integer to the same source coordinate across all batches. Pass `None` for turns outside that inventory.
 Each reference names a coordinate and an optional observed thread commitment, or lacks a coordinate entirely. Tag the subset to count separately.
 Use `append_with_sources` for each subsequent batch. The writer requires a complete coordinate projection and takes the source context from the receipt.
 `review().origins()` exposes each reference's current disposition. `summaries()` includes both loss counts at that same cut.
-
-Add `--jobs` to either benchmark command to include 4,168 synthetic submissions.
-The last 64 turns compete with earlier claims. The benchmark checks all 17 updates for the expected missing threads, ambiguous positions and match counts.
-It also checks a full replay just before the first collision.
 
 ### Replay prerequisites at a recorded instant
 
@@ -472,8 +358,6 @@ A later input changes the decision. Ties and missing visibility leave it open.
 The [cutover comparison](src/precedence/rollout.rs) counts the results with one bit per alternative in each binary digit of each counter.
 Its three labels indicate an allowed change, an observation to protect and a recorded success.
 The caller supplies the first position of each tied group and the length of the dated prefix.
-The adapter checks every 32nd summary starting with the first against scalar replay.
-[Compare a change at every recorded start](../llm-dlc/tools/loop_review/admissions.md#compare-all-start-times)
 
 ### Measure the effect of losing evidence
 
@@ -486,34 +370,22 @@ The engine places up to 64 scenarios in each word. It propagates losses up the f
 At each step a masked baseline takes precedence over a known change. Later decisions receive that masked outcome.
 A separate counter tracks lost baseline support even when the proposed outcome was already unknown.
 Memory is linear in the forest, decisions and input sets. A call accepts up to 4,096 scenarios.
-The adapter groups losses by result or by shared index and compares every 32nd answer, including the first, with independent scalar replay.
-
-[Capture a private admissions history](../llm-dlc/tools/loop_review/admissions.md#open-the-review) and [inspect a result or shared index](../llm-dlc/tools/loop_review/admissions.md#which-missing-evidence-could-hide-a-surprise).
-Measure after decoding, with the release library built and the same history for both runs.
-
-```sh
-ITL_ENGINE=rust taskset -c 6 python3 engine/review_benchmark.py --admissions "$out/jobs.loop"
-ITL_ENGINE=python taskset -c 6 python3 engine/review_benchmark.py --admissions "$out/jobs.loop"
-```
-
-The benchmark checks every result scenario against scalar replay, then times eleven preparations and eleven sweeps separately.
-Sweeps include conversion, periodic checks and assembling the summaries. Both modes print a digest of the same ordered answers.
 
 ### Check a result published before completion
 
 The [handoff check](src/precedence/handoffs.rs) handles an output that another worker can use while its producer still runs.
 Pass the start and finish of each producing occurrence and a sequence of uses referring to those occurrences by zero-based index.
-The adapter interns each complete result commitment, including the original timestamp representation.
+Intern each complete result commitment, including the original timestamp representation.
 Each use also supplies publication and consumption times on the same integer clock.
 
 Publication must fall within the producer's interval and at or before consumption.
 A known start cannot follow a known finish or consumption, even if publication time is missing.
 A receipt explicitly naming the output supports a tie. Missing evidence cannot rescue a known contradiction.
 A producer with two different commitments invalidates the projection.
-The [adapter](../llm-dlc/tools/loop_review/path_graph.py) checks all findings before adding any handoff edges.
+Check all findings before adding any handoff edges.
 The pass is linear in producers plus uses and works independently of their ordering.
 
-### Reproduce a complete fork receipt
+### Restore part of a budget edit
 
 The [fork index](src/budget/forks.rs) applies to independent decisions with nested limits.
 It accepts only the supported occurrences that received the original edit.
@@ -522,34 +394,15 @@ Give it groups and individual positions to restore. Their union chooses the orig
 It reports each remaining changed request in order, counts a crossing once per occurrence and lists the requests restored by the fork.
 Elapsed time is historical evidence. A new request still needs its own answer.
 
-The [Python reader](../llm-dlc/tools/loop_review/budget_forks.py) first reproduces the parent receipt from the full history.
-It retains its checked decision bytes for this comparison only.
-The reader regenerates restored rows even when a limit compares equal, since an integer and a float can have different encodings.
-The receipt covers every row in order, including the unchanged ones and gaps.
-Increasing the scope, changing a numeric term or the declaration of intent, and reviewing an inbox require a fresh full replay.
-The source-only reader uses full replay throughout.
-
 ### Keep a regression small without moving the first failure
 
 A regression can need one example of each distinct input *and* the exact group that produced a particular observation.
 The [reducer](src/cover/regression.rs) takes a table of groups, required group positions and an ordered sequence of witnesses.
 A witness names a group and a category, such as the first disagreement with a particular proposed rule.
 Group and witness positions are zero-based. Coverage labels and witness categories have separate namespaces.
-This script uses canonical bytes to keep integer and floating-point arguments distinct.
-
-```python
-from loop_review import corpus, encode
-
-a, b = encode(["call", 1]), encode(["call", 1.0])
-groups = [[a, b], [a], [b], []]
-failures = [(1, b"omission"), (0, b"omission")]
-assert corpus.regression(groups, required=[3], witnesses=failures) == ([0, 1, 3], [0])
-```
-
-Group 1 stays even though group 0 covers both calls. Group 3 stays even though it covers neither.
 The result includes the first witness position for each category in encounter order.
 Supply complete groups such as a question together with all the probes that depend on it.
-The adapter owns group boundaries, input identity and the definition of a failure.
+The caller owns group boundaries, input identity and the definition of a failure.
 
 The engine starts with required groups and the earliest witnesses. It processes uncovered labels by ascending frequency and label,
 preferring the group that covers the most remaining labels and then the earliest group position.
@@ -571,8 +424,6 @@ It keeps a stack of pending alternatives, reuses equal residual problems and sha
 The maximum ordinal has no bearing on memory usage.
 The search refuses after 100,000 branches, 8,388,608 input entries or bit updates, or 1,048,576 distinct bitset words.
 A refusal produces no suggested minimum.
-The [script](../llm-dlc/tools/loop_review/scope_minimum.py) decides which recorded passes to protect and which jobs must retain a sampling window.
-It verifies a plan by propagating the chosen requests through the original dependency index.
 
 ### Replay conditional calls
 
@@ -588,10 +439,6 @@ The plan assigns positions in first occurrence order and keeps components in a f
 The plan carries no process, time or storage policy. The caller defines both equality domains and authenticates each round.
 Only deterministic calls with the same context can share an identity. A raw model prompt alone is insufficient.
 Prepare a new plan for a different history. Each attempt borrows the original plan independently and holds its own answers.
-
-The [runner adapter](../llm-dlc/tools/loop_review/conditional.py) uses exact canonical JSON for calls and the binary64 representation of seconds for effective values.
-It checks every changed or unchanged request against the full worker digest before asking about historical warnings.
-Keep the borrowed history and the evidence shared by returned reports read-only while using a prepared comparison.
 
 ### Compare independent call histories
 
@@ -621,47 +468,11 @@ An unknown context or reply requires recomputation on the new path.
 Construction costs one insertion per exchange on average, with one stored edge per distinct continuation. A cursor step takes one lookup.
 Keep authentication, authority to issue work and confirmation of a result outside the index.
 
-The [paired reader](../llm-dlc/tools/loop_review/proposal.md#compare-signed-implementations) binds an index to one verified page and exact selection.
-It uses program digests as roots. Its edges bind complete answer packets including question and code identities.
-If a response differs, the reader feeds the current execution's replies through the ordinary computation, rechecking each question already consumed.
-Every path needs its own signed result to confirm the report.
-No reply, unconfirmed report or approval is transferred between executions.
-
 [`conditional::difference::compare`](src/conditional/difference.rs) reconciles two batches by ordered key, including additions and removals.
 It records the first positions and counts for each kind of difference in linear time and constant extra space.
 Use `aligned` for observations with a fixed slot inventory.
 Only the host can establish that the slots on both sides name the same inputs.
-The [adapter](bridge/src/limits.rs) works on validated canonical keys and answers, comparing effective seconds only after the typed comparison.
-The [script](../llm-dlc/tools/loop_review/contrast.py) links those positions to the original calls and uses the dependency graph for question routes.
-
-Run `ITL_ENGINE=rust python3 engine/review_benchmark.py --compare` with local December inputs.
-It verifies the Tika journal once, then compares its first attempt against the second Tika attempt and the separate Hop selection.
-Each result is checked against an independent full replay before nine measured comparisons of each reference.
-Timings include restoring the journal from an in-memory reference, authentication, comparison, encoding and checking the reply.
-Use `ITL_ENGINE=python` for the source reader, which recomputes each attempt.
-
-### Measure a signed review
-
-Use a checkout with the [December inputs](../llm-dlc/tools/loop_review/reference.md) available locally and the reader's Python dependencies.
-The benchmark restores the signed Tika review, checks both directions of the graph, and compares every timed Tika and Hop fork against an audited response.
-It reports parent verification separately from warm medians over 21 trials, including Python projection, comparison and response encoding.
-The separate `receipt_ms` line times five complete Tika forks on the verified parent.
-After each measurement it compares the full report and receipt byte for byte with ordinary replay.
-The comparison excludes interpreter startup, source import, terminal output and external work.
-With `--startup` the benchmark launches a fresh local review process and times the first Tika reply through the pipe.
-That includes interpreter startup, the separately pinned test packet and the first edit.
-Run with the same preloaded local evidence for comparison. The reader still verifies its signatures on each run.
-With `--calls`, the benchmark first verifies the signed Tika review, then replays the second edit on the prepared parent 11 times.
-The median covers question generation, answer validation, worker commitments and construction of the source report.
-After each trial it checks that report against the signed comparison. The timer excludes that final encoding, path traversal and candidate execution.
-
-```sh
-ITL_ENGINE=rust python3 engine/review_benchmark.py
-ITL_ENGINE=python python3 engine/review_benchmark.py
-ITL_ENGINE=rust python3 engine/review_benchmark.py --startup
-ITL_ENGINE=rust python3 engine/review_benchmark.py --calls
-ITL_ENGINE=python python3 engine/review_benchmark.py --calls
-```
+The [bridge](bridge/src/limits.rs) works on validated canonical keys and answers, comparing effective seconds only after the typed comparison.
 
 ## Replay compressed observations
 
@@ -677,10 +488,7 @@ The reader checks all arms on those polls, including any unavailable CPU reading
 The caller must supply only arms that shared measurements on one occurrence.
 The reader cannot establish which polls were omitted by the producer.
 
-The [adapter](../llm-dlc/tools/loop_review/rules.py) accepts a batch of independent histories through `replay_many`.
-A row contains the ceiling, stall window and a list of threshold and journal pairs.
-A complete v1 journal has at most 512 samples.
-Use `python3 llm-dlc/tools/loop.py tour --progress --html FILE` to reproduce the original signed stall example and its fork.
+A complete v1 journal from the runner has at most 512 samples.
 The runner remains responsible for all measurements and signals.
 
 ### Replay a complete clock
@@ -730,55 +538,31 @@ An initially changed stage follows the request until reaching its recorded limit
 The search evaluates the actual floating-point rule at integer ticks and locates that restoration and any earlier loss of exposure.
 The output retains the last exposed tick per matching stage, the feasible interval, missing measurements and counts at each restoration.
 There is no allocation per candidate. Preserve the audit’s baseline violations and coverage alongside the result.
-
-On a [captured history](../llm-dlc/tools/loop_review/window.md#start-with-the-reader-alone), run
-
-```sh
-ITL_ENGINE=rust python3 engine/review_benchmark.py --windows "$out/factory.loop"
-```
-
-The benchmark times both searches on prepared inputs including the Python rendering of step boundaries.
-It compares complete results to the independent source search, checks both bounds and endpoints by scalar replay and verifies counts of changed requests, changed stages and passing crossings at all 3,001 ticks against a full sweep.
-Only the recorded clock bound is used to assess room for an interval. A stopping decision requires the separate progress comparison.
+Only the recorded clock bound is used to assess room for an interval. A stopping decision requires the separate [threshold comparison](#compare-earlier-thresholds).
 
 ## Fork a prompt
 
-Run the [eight-turn example](examples/turns.rs) with the Python reader's cryptography dependency installed.
-Use a new file on local storage. The commands below keep it under the repository's usual scratch location.
-
-```sh
-mkdir -p "$HOME/.cache/in-the-loop"
-scratch=$(mktemp -d "$HOME/.cache/in-the-loop/engine.XXXXXXXX")
-python3 engine/turn_oracle.py | cargo run --manifest-path engine/Cargo.toml --locked --example turns -- "$scratch/turns.itl"
-```
-
-The [bridge](turn_oracle.py) calls the existing [offline reader](../llm-dlc/tools/loop_review/turns.py) on its pinned stand-in receipts.
-Python verifies signatures, thread and parent links, and computes the [full request commitments](../llm-dlc/tools/loop_review/turn_protocol.py).
-They bind the signer, attempt, prompt, session, model, configuration and other recorded context.
-Rust takes this verified projection as input. The local journal alone cannot establish attribution.
+The [turn example](examples/turns.rs) edits one prompt in a verified history and checks which replies still apply.
+It reads the verified turns and the expected answers from standard input and writes a new journal at the path given.
+No script in this repository produces that input any more.
+Each turn carries its full request commitment, including the signer and occurrence.
+The importer establishes signatures and context first. The local journal alone cannot establish attribution.
 
 The example drops the response to its baseline commit, recovers the receipts using the pre-submit head and original inputs, then forks immediately before the edited prompt.
 The [turn rule](src/turns.rs) decides which historical replies apply. It propagates uncertainty through both session and launch identities.
+Turns before the edit stay as recorded. The edited turn needs a fresh answer, and later turns that inherit its context depend on it.
+An independent chain keeps its recorded replies. An interrupted turn and its dependents remain unresolved.
 A request for a new answer is returned as data. No model is called.
-The example checks the fork against both Python and a complete Rust replay.
-
-| Turn | After the edit |
-|---|---|
-| 1 | Reuse the unchanged prefix |
-| 2 | The prompt changed. A fresh answer is needed |
-| 3, 5 | Depend on 2 |
-| 4, 8 | Keep the recorded replies on an independent chain |
-| 6, 7 | An interrupted turn and its dependent remain unresolved |
+The example checks the fork against both the expected answers and a complete Rust replay.
 
 ### Reproduce a prompt journal outside Rust
 
-Run [the signed example](../llm-dlc/tools/loop_review/turns.md#check-a-recovered-prompt-edit) with `--save-journal`.
-Its file is an ordinary [v1 journal](src/journal.rs). Use `journal::history` with rule `turns::Review`, one slot,
-revision `turn-review/v1`, the report's `historySha256` as stream and `journal.head` from a trusted report.
-The selection digest binds the ordered signed receipts. Identifiers are interned by first appearance, session before launch.
+[`turns::trace`](src/turns/trace.rs) builds an ordinary [v1 journal](src/journal.rs) from verified turns.
+To read one, use `journal::history` with rule `turns::Review`, one slot, revision `turn-review/v1`,
+the importer's selection digest in lowercase hex as stream and the head from a trusted report.
+The selection digest binds the ordered signed receipts. The importer interns identifiers by first appearance, session before launch.
 Requests and replies are 32-byte arrays. Every original turn has equal `before` and `requested`.
 Groups hold 256 turns except for a possibly shorter final group.
-The [portable implementation](../llm-dlc/tools/loop_review/turn_journal.py) regenerates the exact frames.
 
 [Journal edits](src/journal/comparison.rs) preserve every slot and offset and return an owner with no store.
 At each suffix position the observer borrows the original receipt with its batch head, plus the proposed decision and effects.
@@ -791,10 +575,6 @@ For [turns](src/turns/trace.rs), the head always names the original group. Each 
 All digests in the receipt are lowercase hexadecimal. State digests cover compact JSON maps with keys in numeric order and zero-based offsets.
 An interrupted or dependent turn contributes no retained reply. The proposed effects have no delivery identifiers.
 
-Use `python3 engine/review_benchmark.py --journal` to time rebuilding and comparing a late prompt edit.
-The benchmark checks every returned receipt and journal byte against the source-only implementation on 128 independent synthetic sessions.
-It starts after importing commitments and classifying the turns from scratch. It excludes signature checks, files and external actions.
-
 ### Check a long turn stream
 
 During capture the [recorder](src/stream/recorder.rs) runs the same stream rule as the verifier.
@@ -804,20 +584,7 @@ The last slot at the limit remains provisional. If one more signal arrives, an i
 
 The bridge holds one lock per live recording and releases it before encoding the result or calling the host.
 The only export consumes the recorder. Dropping one earlier leaves a signed start with no supported reply.
-The checkout sends up to 256 signals at a time and receives canonical event bytes at close.
-Signatures and side effects stay with the caller.
-
-Compare building a whole list at once with incremental capture using
-
-```sh
-ITL_ENGINE=rust python3 engine/review_benchmark.py --record whole
-ITL_ENGINE=rust python3 engine/review_benchmark.py --record batches
-```
-
-Each process generates 49,000 synthetic tool pairs per trial and checks the resulting event bytes against one digest.
-Seven trials measure generation through encoding and the portion after the last signal.
-The maximum resident size includes the interpreter and imports. Linux reports it in KiB.
-The times exclude signing, disk and model or tool execution.
+The host receives canonical event bytes at close. Signatures and side effects stay with the caller.
 
 During offline replay [`Stream::read`](src/stream.rs) consumes a fallible iterator of typed signals.
 It keeps the current state, including identifiers of active and completed tools. It allocates no event tape.
@@ -827,55 +594,8 @@ An interrupted exchange still needs a well-formed suffix.
 The [bridge](bridge/src/observations.rs) borrows the original bytes of a closing frame.
 It checks up to 100,000 signals using the same label, arity and lowercase digest decoder as live capture.
 Borrowed ASCII strings exclude escapes, and the array may contain no whitespace.
-The host checks canonical metadata around that exact byte span and verifies the signature over the **whole original body**.
-Only after that check can the reader compare the result to the signed assessment.
+The host must check canonical metadata around that exact byte span and verify the signature over the **whole original body** before using the result.
 Neither frame transport nor local signature verification establishes provider identity.
-
-Measure signature verification through a complete prompt edit and export with
-
-```sh
-ITL_ENGINE=rust python3 engine/review_benchmark.py --read-turn
-ITL_ENGINE=python python3 engine/review_benchmark.py --read-turn
-```
-
-Each process signs two synthetic turns with 98,004 signals apiece. One contains ordinary activity and the other 49,000 tool calls with paired results.
-The first median measures an individual receipt, including both signatures. The second starts with a pinned parent packet, verifies the original turns, checks that a new prompt needs a fresh reply and compares every byte of the exported fork.
-Both use one warm-up and seven trials, excluding signing, startup, file I/O and any real inference.
-See the [measured comparison](../llm-dlc/loops/getintheloop-north-star-2-results.md#how-much-of-a-signed-turn-must-python-decode).
-
-Use this synthetic stream to measure conversion, validation, tool tracking and return of the assessment.
-It contains 49,000 tool calls with distinct commitments and paired results.
-The measurement starts with ordinary Python lists in memory and includes the bridge request encoding.
-It excludes generation, reading and verifying signed receipts, process startup and any real tools.
-
-```sh
-ITL_ENGINE=rust PYTHONPATH=llm-dlc/tools taskset -c 6 python3 - <<'PY'
-from resource import getrusage, RUSAGE_SELF
-from statistics import median
-from time import perf_counter
-from loop_review import digest, encode, native, turn_protocol
-
-assert native.library()
-events = [["thread", digest(b"thread")], ["start"]]
-for i in range(49000):
-    key = digest(str(i).encode())
-    events.extend([["begin", key], ["end", key]])
-events.extend([["message", key], ["complete"]])
-end = dict(events=events, stream=digest(b"stream"), exit=0, answer=key, success=True, elapsedNs=100)
-times = []
-for _ in range(7):
-    t = perf_counter()
-    result = turn_protocol.assess(dict(resume=None), end)
-    times.append((perf_counter() - t) * 1000)
-    assert result["status"] == "complete" and result["tools"] == 49000
-print(median(times), getrusage(RUSAGE_SELF).ru_maxrss, digest(encode(result)))
-PY
-```
-
-Five alternating process pairs compared the release bridge at `4e05a369ffb5` with direct decoding.
-On CPU 6 of the same shared virtualized AMD Ryzen AI Max+ 395 with Python 3.14.4 and rustc 1.99.1, the median of the seven-trial medians fell from 65.83 to 36.55 ms.
-Median peak process memory on Linux, including the generated lists and interpreter, fell from 68.26 to 55.36 MiB.
-All ten processes produced assessment digest `eaedc51d0cec06cfa79533bf84a38011851af3dbfc8e0abaddc3c264098238a5`.
 
 ### Replay changes across shared contexts
 
@@ -890,10 +610,6 @@ The projected positions may skip unrelated records. They must increase strictly 
 The range reader validates every position before updating state.
 A resumed projection needs the previous range boundary and the blocked contexts, with the same mapping of external identities.
 The application must authenticate the earlier prefix and check compatibility of the policy.
-
-The [session adapter](../llm-dlc/tools/loop_review/sessions.md) compares several thresholds in one batch.
-It checks the actual decision rule on supported inputs and replays a branch with the reference if the two disagree.
-Use `--audit` on restart to check the whole original prefix and the final state with the source-only replay.
 
 ### Find every threshold that changes a decision
 
@@ -926,8 +642,8 @@ The whole domain therefore needs at most four entries per step, including its in
 All changes at one threshold apply together. Sparse context identifiers, gaps and read-only parents work exactly as in scalar replay.
 
 `regions` returns the initial outcomes and ordered replacements at subsequent boundaries.
-`survey` also sums the adapter's unsigned weights and tracks the earliest marked journal position.
-The adapter may mark any outcome. Overflow invalidates the survey.
+`survey` also sums the caller's unsigned weights and tracks the earliest marked journal position.
+The caller may mark any outcome. Overflow invalidates the survey.
 Two neighboring ranges can have the same counts and earliest marker but affect different occurrences.
 For a detailed cause path, call `Review::replay` with any bound inside the selected range.
 These operations assume that the candidate changes only the comparison, leaving context routing and historical order fixed.
@@ -965,7 +681,6 @@ A higher ceiling can make a historical refusal affordable, at which point there 
 * `ranges` emits maximal inclusive intervals in order, in time proportional to the number returned.
   Even if prior spend plus the refused amount exceeds `u64::MAX`, every representable ceiling still has an answer.
 
-The [script adapter](../llm-dlc/tools/loop_review/model-budget.md#compare-every-ceiling) supplies the operator measurements and checks the exact ranges against a separate ordered scan.
 To [compare the index with scalar replay](examples/ledger.rs) on 200,001 synthetic observations, run
 
 ```sh
@@ -1041,7 +756,6 @@ If any member carries the label, that member could have arrived last and the ent
 The index evaluates each distinct triple once per call across both arms.
 It reports the original summary, the returned limits, their summary and how many labelled observations were positively preserved.
 The caller accounts for labelled positions without evidence. No visible demand for the label means no basis for a counterproposal.
-Use `python3 engine/review_benchmark.py --protection jobs.loop` to measure 300 pairs and check all 600 summaries against scalar replay.
 
 ### Compile a history of admissions
 
@@ -1060,29 +774,6 @@ A sequence still determines the full slot count. An unavailable source leaves th
 Size arithmetic is checked. The index requires the active rate sum to be exact and adds the current request separately.
 A precision error lets the caller reproduce the comparison under its own summation semantics.
 A failed compilation returns no usable gate.
-
-The [adapter](../llm-dlc/tools/loop_review/reservations.py) maps these populations to historical passes and jobs outside the declared scope.
-The [occupancy adapter](../llm-dlc/tools/loop_review/occupancy.py) interns groups, streams and charge pairs before calling the ledger.
-The original readers supply the source checks, v1 report identities and an independent scalar comparison.
-One projection covers both the worker chart and joint resource edits.
-Use `python3 engine/review_benchmark.py --occupancy jobs.loop` on a capacity import to time both reports after decoding.
-The benchmark checks both results against scalar replay. It measures rebuilding the projection and first report separately from querying the prepared index.
-With `PYTHONPATH=llm-dlc/tools`, use the [private history](../llm-dlc/tools/loop_review/capacity.md#compare-hundreds-of-proposals) as follows.
-
-```python
-from loop_review import files, reservations
-
-data, sha = files.read("jobs.loop")
-review = reservations.Review(data, sha, ["test"], require_source=True)
-plans = [{"workers": n, "cpus": 12, "memoryGiB": 48} for n in range(4, 14)]
-summaries = review.sweep(plans)
-assert summaries[4] == review.report(**plans[4], audit=True)["summary"]
-```
-
-Keep the checked input read-only while the index is in use.
-The sweep checks the first summary of each block of 32 against full scalar replay.
-The report audit compares every byte, including individual decisions, ties and source gaps.
-The packaged reader uses the scalar path throughout.
 
 ## Port one decision
 
@@ -1349,24 +1040,7 @@ The hot loop examines individual stage limits only on changed requests. A crossi
 An unsupported request can still support a pure signal edit on the original observation.
 A changed request leaves both the signal and any linked decision unresolved.
 
-The [factory adapter](../llm-dlc/tools/loop_review/README.md#compare-many-time-policies) checks the full recording and maps names to ordinals first.
-It uses scalar replay for values outside the compiled numeric domain, including negative zero.
-[The script interface](../llm-dlc/tools/loop_review/timing.py) borrows one immutable history.
-Use `timing.Review(history, pin).review(policy)` to inspect full decisions and keep the reader for further proposals.
 The [bridge](bridge/src/budgets.rs) returns a JSON summary followed by one 13-byte record per position and one byte per visible stage.
-Python restores the operand types, gaps, original evidence and v1 commitments.
-Use `files.review` when including inbox observations or a parent policy.
-
-Run `python3 engine/review_benchmark.py --budgets HISTORY` on a [captured history](../llm-dlc/tools/loop_review/README.md#change-a-rule).
-The benchmark checks the entire encoded report and receipt digest against the Python reference.
-It times constructing the index with a first proposal, reusing it and producing a receipt separately.
-All three start from the decoded input. Select each reader with `ITL_ENGINE=rust` or `ITL_ENGINE=python`.
-
-With `--progress HISTORY` the benchmark uses the same [300 policies and optional clock checks](../llm-dlc/tools/loop_review/progress.md#compare-stops-across-many-proposals).
-The native measurement is the median of 31 prepared batches. The reference measurement runs once and includes full v1 report and receipt construction for each policy.
-Both print the digest of the same ordered summaries. Import and the native reader’s sampled full comparisons are outside those timings.
-
-To measure a prepared batch, call `Sweep.compare` repeatedly with complete policies. The command additionally checks a sample by full replay and hashes the complete comparison.
 
 ### Keep several versions without replaying the earlier ones
 
@@ -1505,8 +1179,8 @@ Use an empty path for the root. A missing path returns `None`. Paths descend thr
 The index holds up to 64 paths and bounds nesting at 128 containers. No data leaves the reader on a limit error.
 The caller still checks the schema, signature and prior commitment before acting on a selected value.
 
-The [review encoder](../llm-dlc/tools/loop_review/__init__.py) sorts decoded keys by Unicode code point.
-It uses compact ASCII JSON with short escapes, lowercase UTF-16 escapes outside printable ASCII and no optional escapes or whitespace.
+Canonical input sorts decoded keys by Unicode code point.
+It is compact ASCII JSON with short escapes, lowercase UTF-16 escapes outside printable ASCII and no optional escapes or whitespace.
 Numbers preserve the distinction between integers and finite binary64, including negative floating zero.
 The scanner compares integer digits directly. It checks floats against the shortest round-trip spelling, using signed exponents with at least two digits below 1e-4 and from 1e16 in magnitude.
 The host can impose further resource limits when decoding a value, including a maximum integer length.
@@ -1540,26 +1214,14 @@ A second stage fails. The host can read `staged()` to locate the unresolved link
 * For a proposal never submitted, or one the host has definitively fenced out, call `cancel(link)`. A mismatched confirmation or cancellation preserves the outstanding stage.
 * A lost reply leaves the proposal uncertain. Establish the store's actual head before proceeding. After losing the in-memory feed, rebuild it by replay of authenticated committed records from registration.
 
-The adapter must establish authenticity, the binding of each event to its record and the meaning of a subject before calling the rule.
+The caller must establish authenticity, the binding of each event to its record and the meaning of a subject before calling the rule.
 The feed checks the supplied commitments. It never sees signing keys or dispatches work.
-In [factory reviews](../llm-dlc/tools/loop_review/proposal.md#follow-a-review-as-records-arrive) Ed25519 covers each record, including the sequence number and previous record digest.
-The script rebuilds the registered program and checks every request, answer and report against that program and the reviewed inputs.
-The [conditional planner](src/conditional.rs) supplies the three rounds of dependent questions.
-The same exchange rule also drives single-round runner checks without an additional report.
 The [bridge](bridge/src/feed.rs) keeps one cursor per registration.
-The writer stages the signed line before writing and confirms the link after sync. An uncertain write prevents further publication on this file.
-The offline reader supplies the link after verifying the signature and canonical encoding.
-The bridge stages and confirms each replayed record under one lock. An unexpected position or refused transition leaves the previous state and outstanding requests intact.
-The original signed JSON lines remain the exchange evidence. No second local journal is required.
+It stages and confirms each replayed record under one lock. An unexpected position or refused transition leaves the previous state and outstanding requests intact.
 
-Run `cargo run --release --locked --offline --manifest-path engine/Cargo.toml --example pending -- feed` to compare both paths.
+Run `cargo run --release --locked --offline --manifest-path engine/Cargo.toml --example pending -- feed` to compare `accept` with `stage` followed by `confirm`.
 The experiment prepares 204,544 hash-linked clock events over 512 slots. Each pair compares every decision, final slot and the original IDs and contents of all outstanding requests.
 After one warmup it times eleven pairs in alternating order. These times include collecting the decisions. Link construction, persistence, authentication and final comparisons are outside the measurement.
-
-Run `ITL_ENGINE=rust python3 engine/review_benchmark.py --follow` with the cached December inputs.
-Repeat with `ITL_ENGINE=python` to use the independent adapter.
-The benchmark checks each emitted byte count and prefix digest, the entire progress stream and the final report, summary and evidence against ordinary file review.
-It times nine passes per case with journal bytes already in memory.
 
 ### Follow a growing journal
 
@@ -1595,28 +1257,13 @@ Pass that record and its hidden siblings as a `Boundary` to `Root::verify_bounda
 At the end of a history use an empty boundary.
 The verifier checks both paths and folds the left siblings into the two roots of the preceding prefix.
 Those roots must agree. Two different authentic observations alone would allow a later difference to masquerade as the first one.
-
-The [script adapter](../llm-dlc/tools/loop_review/corpus.py) commits to the experiment at position zero.
-Its `common` count excludes that header.
-For each subsequent entry it hashes the public checkpoint name and a digest of the canonical JSON observation with the schema and experiment digest.
-Use JSON values with string object keys. A change from zero to false or a missing field changes the commitment.
-Authenticate both full roots with their experiment independently before relying on a comparison.
-An unsigned receipt cannot establish provenance. Checkpoint names and hashes can reveal sensitive or guessable inputs.
-
-```sh
-ITL_ENGINE=rust taskset -c 6 python3 engine/review_benchmark.py --prefix
-ITL_ENGINE=python taskset -c 6 python3 engine/review_benchmark.py --prefix
-```
-
-Both readers index 100,000 generated observations twice, once with a change after 99,988 unchanged records.
-Preparation includes encoding and indexing both arrays once. The warm measurements time 101 position queries, 31 checked comparisons and 31 separate decodes and verifications, reporting medians.
-The source reader finds the position by scanning leaves.
+Authenticate both full roots independently before relying on a comparison.
 
 ### Check a selection against a growing journal
 
 The [evidence index](src/evidence.rs) takes ordered records, each with a 32-byte application commitment and up to 64 overlapping labels.
 A query returns every position matching any requested bit, any explicit positions and a shared Merkle proof.
-For [just the earliest match](../llm-dlc/tools/loop_review/sharing.md#open-just-the-first-crossing), `Index::first(mask)` uses the same aligned prefix search as `common_prefix`.
+For just the earliest match, `Index::first(mask)` uses the same aligned prefix search as `common_prefix`.
 It skips blocks whose combined labels exclude every requested bit and opens one position or none.
 `Root::verify_first` authenticates the opening and checks the labels on each preceding sibling.
 It returns all omitted labels, including later matches. The negative case requires the entire root to have no matching bit.
@@ -1670,8 +1317,6 @@ The work depends on the new paths and the depth of the boundary. No scan or copy
 
 The [evidence experiment](examples/evidence.rs) times selection of the new matches, gathering their commitments and acceptance on a prepared peer.
 It compares the resulting full selection to direct extraction after every trial.
-The [turn adapter](../llm-dlc/tools/loop_review/turns.md#follow-interruptions-without-the-full-selection) uses this path for original receipts lacking a supported close.
-It verifies signatures outside the engine and retains the bodies of disclosed receipts separately.
 
 ### Combine sparse evidence
 
@@ -1685,9 +1330,6 @@ Space scales with the distinct paths and the largest incoming proof, even for a 
 Each produces the original minimal selection or `Error::Withheld { start, len }` for the earliest missing span.
 `bounds(mask)` returns lower and upper counts of hidden records carrying any requested bit, including labels on withheld singletons.
 These operations reveal no record bodies. The application supplies those separately and binds the root to its encoding, issuer and range.
-
-The [signed example](../llm-dlc/tools/loop_review/sharing.md#combine-disclosures-without-the-package) joins two overlapping packets and uses the resulting commitments to disclose a smaller selection.
-The `--selection` benchmark also reports median time to load and verify two packets sharing the middle crossing and to query the resulting view.
 
 ### Revise a disclosed projection
 
@@ -1878,9 +1520,7 @@ For a recovered plan, `missing(run, &inventory)` validates the full slot invento
 An empty list can mean that all outstanding requests are visible. Commit the corresponding acknowledgement separately.
 Use a distinct sink namespace for each slot.
 
-The [inbox reader](../llm-dlc/tools/loop_review/recovery.md) applies this rule to a separate copy of recorded notifications.
-The [compiled adapter](bridge/src/inbox.rs) and the Python reference verify v1 framing and compute each commitment from the original request bytes, including the file's final line feed.
-It attributes the supplied inventory to the experiment alone.
+The [bridge](bridge/src/inbox.rs) checks the v1 inbox framing. It computes each commitment from the original request bytes and the final line feed of the output file.
 
 Use `next_action` on a committed owner with a complete inventory.
 It returns a proposal, the missing members of the outstanding batch, or completion.
@@ -1894,7 +1534,6 @@ A single-batch trial starts at the checkpoint preceding the selected issue and r
 It checks request identities, the exact two successor frames, the entire sink and the settled state before sharing the rest of the control.
 `experiment::repeated` instead begins at the header, loses both the worker and its replacement in every batch and rotates its own checkpoint after each acknowledgement.
 The selected issue has two inventories, `visible` and `repair_cut`. The latter is a separate export, excluded from the summary encoding.
-The [script interface](../llm-dlc/tools/loop_review/recovery.md#compare-a-repair-with-the-simulation) checks the first repair against the independent reference and can save both inventories and the completed delivery.
 
 ### Verify several cuts of one delivery
 
@@ -1906,29 +1545,7 @@ Every check still compares the entire supplied prefix, tip and output inventory.
 A matching head alone cannot hide omitted or altered events.
 Use the journal for rejected inputs, overlapping histories or variable batching.
 
-The [v1 adapter](bridge/src/inbox.rs) preserves each canonical request as supplied by the local script.
-The script constructs requests only from a verified review. An imported packet cannot add to this plan.
-Use [Replay](../llm-dlc/tools/loop_review/outbox.py) to check successive packets in any order.
-
-```python
-replay = outbox.Replay(report, 16)
-before = replay.verify(interruption)
-after = replay.verify(recovery)
-outbox.require_prefix(interruption, recovery)
-```
-
-Individually valid cuts need not extend one another. The last check also requires every earlier visible output to remain present.
-The [benchmark](review_benchmark.py) builds a test journal with the independent script transition.
-Use a signed numbered package with supported inbox observations and a separately obtained publisher fingerprint.
-
-```sh
-ITL_ENGINE=rust python3 engine/review_benchmark.py --inbox "$package" "$pin"
-ITL_ENGINE=python python3 engine/review_benchmark.py --inbox "$package" "$pin"
-```
-
-The first timing includes hashing the decoded report, preparing the plan and checking the complete packet.
-The median of 31 subsequent checks includes returning all rows. Compare result digests at each batch size.
-Neither timing includes interpreter startup, signature verification or building the independent test journal.
+The [bridge](bridge/src/inbox.rs) preserves each canonical request as supplied by the host. An imported packet cannot add to this plan.
 
 ### Follow a conditional store
 
@@ -1953,9 +1570,8 @@ A reconnect checks at most one new record and scans only issued items, with one 
 Storage includes all predicted records and states. For unpredictable responses use [Feed](src/journal/feed.rs).
 A cold restart still checks every record from the beginning.
 
-The [three-peer exercise](../llm-dlc/tools/loop_review/recovery.md#exercise-the-cluster) now uses the [conditional writer](#commit-a-batch-to-an-external-store).
-Its logical exports still replay through the prepared cursor. The live experiment stages only the next frame.
-The [transport adapter](bridge/src/replica.rs) requires one accepted transition per child, an immutable header digest and a full inventory at reconciliation.
+The bridge's [transport adapter](bridge/src/replica.rs) stages only the next frame of a [conditional writer](#commit-a-batch-to-an-external-store).
+It requires one accepted transition per store record, an immutable header digest and a full inventory at reconciliation.
 To export a single-slot prefix, call `writer.delivery_events(id, &remote, &inventory)` on the recovered conditional writer.
 Supply the remote frame count and SHA-256 of the last whole frame, including the header for an empty history.
 This rebuilds the accepted inputs with the synchronous writer and checks the payload head, byte position, remote commitment and outstanding effects.
@@ -1964,39 +1580,19 @@ Recovery from a trusted checkpoint can skip earlier frames. Reproducing the expo
 For a complete export, `delivery::experiment::against` takes the stream name and SHA-256 of the entire binary journal.
 It verifies a synchronous control against that digest before checking every interruption against the control's bytes, effect keys and final state.
 
-The `--inbox` benchmark above also reports the median cost of resolving an absent final acknowledgement at the penultimate cut.
-It compares the retained cursor with a complete rebuild from the decoded plan and prefix, both including the inventory check.
-It then supplies the committed acknowledgement and requires exact packet equality.
-These measurements exclude consensus, reading the files and network transfer.
-
-The same command times two fresh [partition restarts](../llm-dlc/tools/loop_review/recovery.md#restart-from-an-outstanding-issue).
-One checks the entire record stream. The other reads the pending snapshot and just the final acknowledgement.
-Each median covers 11 alternating trials after one warmup pair, including preparing the plan and checking the in-memory output inventory.
-Every resulting checkpoint must match and every recovered packet must agree with the independent reader. The comparisons are outside the timer.
-
 ### Reopen a replicated delivery outside the factory
 
-A teammate can replay a [rehearsal export](../llm-dlc/tools/loop_review/recovery.md#check-the-replicated-frames) with the engine crate alone.
+A teammate can replay a complete delivery journal with the engine crate alone.
 The [delivery example](examples/delivery.rs) asks what the worker could still acknowledge if evidence for one output were missing.
-It accepts a complete delivery journal of up to 64 MiB, its independently verified file digest and the selected effect ID.
+It accepts a journal of up to 64 MiB, its independently verified file digest and the selected effect ID.
 No signature verification, network, publication or new delivery takes place in this example.
 
-Obtain the digest and effect from an independent check of the signed input and both journals.
-For example, in the review directory with the variables from the rehearsal, select the relevant numbered job.
-
-```sh
-python3 reader.pyz verify "$package" "$review" --publisher "$pin" \
-  --inbox-journal "$out/recovered.json" --expect-journal "$end" \
-  --engine-journal "$out/delivery.itl" --job "$job" > "$out/checked.json"
-```
-
-Set `effect` to the supported job’s `shadowDelivery.effect` and `file_sha256` to `engineJournalSha256` in the checked JSON.
-Use these on the machine with the Rust crate. The journal and the two commitments suffice for the following check.
-Keep them private.
+Obtain the file digest and effect from a separate review of the signed inputs.
+The journal and the two commitments suffice for the following check. Keep them private.
 
 ```sh
 cargo build --release --locked --offline --manifest-path engine/Cargo.toml --example delivery
-engine/target/release/examples/delivery "$out/delivery.itl" "$file_sha256" "$effect"
+engine/target/release/examples/delivery "$journal" "$file_sha256" "$effect"
 ```
 
 The reader checks the exact file before taking the stream name and plan from its header.
@@ -2247,10 +1843,12 @@ A comparison that skips uncertain turns can look deceptively fast.
 
 ## Measure local persistence
 
-Use a fresh path in the scratch directory created above.
+Use a new file on local storage. The commands below keep it under the repository's usual scratch location.
 The [storage benchmark](examples/storage.rs) runs the same workload on 4,096 slots.
 
 ```sh
+mkdir -p "$HOME/.cache/in-the-loop"
+scratch=$(mktemp -d "$HOME/.cache/in-the-loop/engine.XXXXXXXX")
 cargo build --release --locked --manifest-path engine/Cargo.toml --example storage
 taskset -c 6 engine/target/release/examples/storage "$scratch/batched.itl" 100000 1024
 taskset -c 6 engine/target/release/examples/throughput 100000 4096 0 1 5

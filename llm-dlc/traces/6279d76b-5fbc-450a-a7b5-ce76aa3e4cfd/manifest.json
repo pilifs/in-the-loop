@@ -12,33 +12,33 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-23T07:38:19.308Z",
-  "duration_seconds": 26158,
+  "ended": "2026-12-23T08:08:29.842Z",
+  "duration_seconds": 27969,
   "stats": {
     "turns": 15,
-    "api_calls": 366,
-    "tool_calls": 786,
+    "api_calls": 442,
+    "tool_calls": 937,
     "tool_errors": 17,
-    "compactions": 7,
+    "compactions": 8,
     "peak_context_tokens": 565625,
     "usage": {
-      "input_tokens": 758,
-      "output_tokens": 891951,
-      "cache_read_input_tokens": 115777547,
-      "cache_creation_input_tokens": 3376003
+      "input_tokens": 912,
+      "output_tokens": 1029602,
+      "cache_read_input_tokens": 142708976,
+      "cache_creation_input_tokens": 4074213
     }
   },
   "tools": {
-    "Bash": 739,
-    "Read": 15,
-    "Agent": 10,
+    "Bash": 884,
+    "Read": 17,
+    "Agent": 11,
     "Write": 9,
+    "ToolSearch": 5,
     "AskUserQuestion": 4,
-    "ToolSearch": 4,
+    "SendMessage": 2,
+    "TaskStop": 2,
     "mcp__easel__chart": 2,
-    "ListAgents": 1,
-    "SendMessage": 1,
-    "TaskStop": 1
+    "ListAgents": 1
   },
   "files_touched": [
     "~/.cache/in-the-loop/reports/itl-parity-plan-2026-12-23.md",
@@ -149,24 +149,38 @@
     {
       "index": 7,
       "started": "2026-12-23T07:33:23.398Z",
-      "ended": "2026-12-23T07:38:19.308Z",
+      "ended": "2026-12-23T07:53:58.524Z",
       "turns": 0,
-      "api_calls": 15,
+      "api_calls": 59,
       "usage": {
-        "input_tokens": 30,
-        "output_tokens": 31841,
-        "cache_read_input_tokens": 2877283,
-        "cache_creation_input_tokens": 229149
+        "input_tokens": 118,
+        "output_tokens": 105456,
+        "cache_read_input_tokens": 21493450,
+        "cache_creation_input_tokens": 539447
       },
-      "peak_context_tokens": 250700
+      "peak_context_tokens": 560998
+    },
+    {
+      "index": 8,
+      "started": "2026-12-23T07:53:59.397Z",
+      "ended": "2026-12-23T08:08:29.842Z",
+      "turns": 0,
+      "api_calls": 32,
+      "usage": {
+        "input_tokens": 66,
+        "output_tokens": 64036,
+        "cache_read_input_tokens": 8315262,
+        "cache_creation_input_tokens": 387912
+      },
+      "peak_context_tokens": 409463
     }
   ],
   "log": {
-    "sha256": "9c6d6471360cea7626b826d1640940749fe15ad8af07b6f2ab12e76cf8893d45",
-    "bytes": 7701211,
-    "lines": 5377,
+    "sha256": "babd64a88f4ad9499b89fde8b3c411dc2bac87f56abd0d94f7bd7d477763ae32",
+    "bytes": 9394269,
+    "lines": 6359,
     "gzip_bytes": null,
-    "cutId": "f233f8d1f5e6cea41c75ddb5f1268d2825020c1d7c0161d84101070b431419cb",
+    "cutId": "77960bc8a3d057ca4292a972edf99f878bf8f2ab2bdd1bf14ac0a8ec1dd79be6",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -460,6 +474,35 @@
         "generation": 1,
         "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-aef0002566d61e7c8"
       }
+    },
+    {
+      "agent": "agent-afa65e02d531c4c4a",
+      "models": [
+        "claude-opus-5-6"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 36,
+        "tool_calls": 105,
+        "tool_errors": 4,
+        "compactions": 1,
+        "peak_context_tokens": 556545,
+        "usage": {
+          "input_tokens": 74,
+          "output_tokens": 120652,
+          "cache_read_input_tokens": 11120891,
+          "cache_creation_input_tokens": 697587
+        }
+      },
+      "log": {
+        "sha256": "3ea9a0d1bc67ed3485b60d7312fab921dd99d333b92430e7e056017c440f2843",
+        "bytes": 1570028,
+        "lines": 531,
+        "gzip_bytes": null,
+        "cutId": "bf424a7a097b7c9030a791d64722e13cefff16beb1e94bb323934d051bf3c53a",
+        "generation": 1,
+        "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-afa65e02d531c4c4a"
+      }
     }
   ],
   "commits": [
@@ -558,6 +601,14 @@
       "summary": "Remove the recording of retired rounds",
       "body": "Rounds were retired on 22 December, and no new one can start. Five modules still copied their finished records into the ITL journal and linked a merged pull request to its selection, admission and runs. Nobody used them, and the user approved their removal on 23 December as part of Phase 0. The records themselves stay as plain JSON.\n\nThe commands import-round, rounds and cases of factory_events.py are gone, and so are import-java --workflow and --history-rev. A case's plan, jobs and review are still imported. The index of registered plans, which the views of jobs, turns and claims also use, moved into job_evidence.py without the links to rounds. A new test covers a plan that returns to earlier bytes, a setup for another project and a claim of another kind, which only the removed tests did. round_records.py goes with the old review tool, its last reader.\n\nVerified with 181 quick test files and 63 replays. The import of the guide's example was counted again: 10, 9, 44 and then zero observations.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "9c6d6471360cea7626b826d1640940749fe15ad8af07b6f2ab12e76cf8893d45"
+    },
+    {
+      "change_id": "plmltwnqrxroqylxmqvkmupznltrrpzt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Remove the offline review tool",
+      "body": "The tool in llm-dlc/tools/loop_review asked what a changed rule would have done to recorded jobs, turns and reviews. It dates from 15 to 17 December, and no hook, skill, service or job used it. 13 of the last 20 changes to the job runner still had to edit it, because one of its tests pinned the runner's code. The user approved its removal on 2026-12-23 as part of Phase 0.\n\nWhat other code used has moved: reading exact files of one commit is llm-dlc/tools/local_tree.py, and the check of a retained registration is in attempt_events.py. The replay of finished briefs in verification/replay keeps its comparison and has its own small report. Turn receipts (FEATURE_LOOP_TURN_RECEIPTS) went too, because only this tool read them. The Rust code that only this tool called is still in engine/.\n\nThe guides, the test runner and the front page no longer name it. llm-dlc/retired.md says what it was and what is gone.\n\nVerified by the quick tests that the change reaches (227 of 227 files), the engine's Rust tests (21 targets, 329 tests), 63 saved replays, and the checks of guide links and retired names. Six new tests cover the runner rules and the queue journal that only the removed tests had covered.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "babd64a88f4ad9499b89fde8b3c411dc2bac87f56abd0d94f7bd7d477763ae32"
     }
   ],
   "logs": {
@@ -721,6 +772,24 @@
       "gzip_bytes": null,
       "cutId": "827e65578867a007f2ce39c87470f05e627cd09b56a6cc4561de325ddc407079",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-aef0002566d61e7c8",
+      "generation": 1
+    },
+    "babd64a88f4ad9499b89fde8b3c411dc2bac87f56abd0d94f7bd7d477763ae32": {
+      "url": null,
+      "bytes": 9394269,
+      "lines": 6359,
+      "gzip_bytes": null,
+      "cutId": "77960bc8a3d057ca4292a972edf99f878bf8f2ab2bdd1bf14ac0a8ec1dd79be6",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "3ea9a0d1bc67ed3485b60d7312fab921dd99d333b92430e7e056017c440f2843": {
+      "url": null,
+      "bytes": 1570028,
+      "lines": 531,
+      "gzip_bytes": null,
+      "cutId": "bf424a7a097b7c9030a791d64722e13cefff16beb1e94bb323934d051bf3c53a",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-afa65e02d531c4c4a",
       "generation": 1
     }
   },

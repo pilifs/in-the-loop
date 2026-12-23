@@ -971,8 +971,7 @@ def _locked_loop(run: Run, observation=None, *, launch_env=None, refused=False) 
     folder = Path(data["folder"])
     env = {k: v for k, v in launch_env.items()
            if not k.startswith(("FEATURE_LOOP_", "RUN_STREAMS_", "LOOP_WATCH_", "ITL_EVENT_")) and k not in ("TMUX", "TMUX_PANE")}
-    for key in ("FEATURE_LOOP_UNCAPPED", "FEATURE_LOOP_AUTOCOMPACT", "FEATURE_LOOP_UNWATCHED", "FEATURE_LOOP_CONDUCTOR_WAIT",
-                "FEATURE_LOOP_TURN_RECEIPTS"):
+    for key in ("FEATURE_LOOP_UNCAPPED", "FEATURE_LOOP_AUTOCOMPACT", "FEATURE_LOOP_UNWATCHED", "FEATURE_LOOP_CONDUCTOR_WAIT"):
         if key in launch_env:  # the caller's own word on these stands
             env[key] = launch_env[key]
     # Keep the watcher's invocation and journal out of the agent's worktree.

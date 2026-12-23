@@ -1538,8 +1538,7 @@ crash, of two writers at once, and proofs.
 ### Recover from a failed check
 
 Keep the run ID and first diagnostic. The final `ITL test evidence` line distinguishes a
-`clean-pass`, a `verified-retry` and a `failed/incomplete` run. For a
-[stale Rust reader](../llm-dlc/tools/loop_review/README.md), rebuild it and repeat the same selection.
+`clean-pass`, a `verified-retry` and a `failed/incomplete` run.
 For a regression, correct the cause and run the affected tests on the fixed tree.
 
 A first-attempt failure in a checker or evidence test can leave a pending investigation on the original tree.
@@ -1598,7 +1597,6 @@ The [selector](tools/test_costs.py) explains which paths chose each Python suite
 | Only Markdown or `lib/tests/costs.json` | None |
 
 The Rust tier lint also reads `test_costs.py` and `cost_tier.py`.
-[Sweeping both reader implementations](#reader-comparisons) needs the matching bridge.
 A targeted integration test skips doctests. To check an API example, run the owning crate’s
 `cargo test --doc` and check its name in the output. A README fence alone is illustrative.
 See [the graph example](../engine/README.md#check-the-graph-example) for the feature and Rustdoc checks.
@@ -1610,7 +1608,7 @@ A change reaches a Python test file in one of these ways:
 - Its code, or that of a module it imports, names the changed file.
 - It runs a script that imports a changed module.
 
-Three test files read the whole repository and run whole with every change ([quick_tests.py](tools/quick_tests.py)). Of the others only
+Two test files read the whole repository and run whole with every change ([quick_tests.py](tools/quick_tests.py)). Of the others only
 the quick tests run without `--slow`. A test is quick when it took at most 0.2 seconds in one of its last three runs here,
 its share of its class's set-up included. A test without a time also runs, and so does one whose own text changed.
 
@@ -1630,13 +1628,6 @@ naming its path, directory or repository. A generic name such as `result.json` w
 unrelated projects. A case’s Python file also selects the check of all case helpers. A numbered example’s file
 selects only the tests that name its folder. [Validate the example](../examples/README.md#run-an-example)
 and test any shared code separately.
-
-### Reader comparisons
-
-For a change to the [Rust bridge](../engine/README.md#use-the-engine-from-python), its fingerprint inputs or the Python binding, the ordinary `run --changed` also builds `itl-bridge` in release mode with the lockfile.
-It uses `reader-tests` under the configured Cargo target or `engine/target`, keeping test libraries outside automatic discovery.
-Each reader contract runs twice in separate processes. The Python process forces the source reader. The Rust process checks that it loaded the matching library.
-The full default run, single-language and individual target selections keep their existing build profiles.
 
 ### Which tier to run
 

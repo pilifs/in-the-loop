@@ -62,15 +62,13 @@ trusts and its config file would be skipped. `instructions` renders what the mod
 are in it, that no AGENTS.md or AGENTS.override.md shadows it, and that it fits the byte budget. It prints the
 sources' paths and digests and pass or fail, never the text.
 
-Standard library only by default. FEATURE_LOOP_TURN_RECEIPTS=1 opts Codex turns into local signed
-observations (cryptography, loop_review/turns.md). With itl run --events the Codex and agy adapters
-record the selected context digest, dispatch, binding, tool outcomes and result in the worktree
-journal (client_events.py). A missing observer never prevents a turn.
+Standard library only. With itl run --events the Codex and agy adapters record the selected context digest,
+dispatch, binding, tool outcomes and result in the worktree journal (client_events.py). A missing observer
+never prevents a turn.
 """
 from __future__ import annotations
 
 import argparse
-from contextlib import ExitStack
 import hashlib
 import json
 import os
@@ -948,22 +946,7 @@ def cmd_run(session: str, model: str, effort: str, cwd: Path, sandbox: str, prom
     attempt.with_suffix(".given.json").write_text(json.dumps(given, indent=1) + "\n")
     env, parent = child_env(session)
     argv, observe = observed_launch(env, turn, n, given, sandbox, command)
-    stack = ExitStack()
-    try:
-        observer = None
-        if os.environ.get("FEATURE_LOOP_TURN_RECEIPTS") == "1":
-            try:
-                from loop_review import turn_capture
-                observer = turn_capture.Observer(stack, turn, n, before or {}, argv, model, effort, Path(__file__))
-            except Exception:
-                # An optional observation must never change dispatch, retry or result handling.
-                print("agent_client.py: turn receipt unavailable, proceeding without observation", file=sys.stderr)
-        return _dispatch_codex(turn, n, before, argv, model, effort, observer, env, parent, observe)
-    finally:
-        try:
-            stack.close()
-        except OSError:
-            print("agent_client.py: could not flush turn receipt", file=sys.stderr)
+    return _dispatch_codex(turn, n, before, argv, model, effort, env, parent, observe)
 
 
 def event_observer(env, turn, n, given, argv):
@@ -1055,7 +1038,7 @@ def observed_launch(env, turn, n, given, sandbox, command):
     return argv, observe
 
 
-def finish(turn: Turn, model: str, code: int, final: str, *, mismatch: str | None, cancelled: list[int], observe, observer=None) -> int:
+def finish(turn: Turn, model: str, code: int, final: str, *, mismatch: str | None, cancelled: list[int], observe) -> int:
     """Report how a turn of any client ended. Returns this process's own status."""
     stderr = ""
     # Standard error only explains a missing result before the first message.
@@ -1067,8 +1050,6 @@ def finish(turn: Turn, model: str, code: int, final: str, *, mismatch: str | Non
     subtype, text = turn.ending(code, final, stderr, mismatch=mismatch, cancelled=bool(cancelled))
     result = turn.result(subtype, text, model)
     emit(result)
-    if observer:
-        observer.close(code, result)
     observe("finished", code, subtype)
     if subtype == "success":
         return 0
@@ -1079,7 +1060,7 @@ def finish(turn: Turn, model: str, code: int, final: str, *, mismatch: str | Non
     return 1 if mismatch else code or 1
 
 
-def _dispatch_codex(turn, n, before, argv, model, effort, observer, env, parent, observe):
+def _dispatch_codex(turn, n, before, argv, model, effort, env, parent, observe):
     session, cwd, attempt = turn.session, turn.cwd, turn.attempt
     last = attempt.with_suffix(".last.md")
     compactions = Compactions((before or {}).get("thread"))
@@ -1110,13 +1091,6 @@ def _dispatch_codex(turn, n, before, argv, model, effort, observer, env, parent,
                 event = json.loads(line)
             except ValueError:
                 event = None
-            if observer:
-                try:
-                    observer.see(line, event)
-                except Exception:
-                    # Keep the signed start incomplete. A partial stream cannot attest to a reply.
-                    observer = None
-                    print("agent_client.py: turn observation interrupted, continuing client", file=sys.stderr)
             if not isinstance(event, dict):
                 continue
             kind = event.get("type")
@@ -1154,7 +1128,7 @@ def _dispatch_codex(turn, n, before, argv, model, effort, observer, env, parent,
     except OSError:
         final = ""
     return finish(turn, model, code, final or (turn.last_text or "").strip(), mismatch=mismatch, cancelled=cancelled,
-                  observe=observe, observer=observer)
+                  observe=observe)
 
 
 # -- compaction and forking, through the app server

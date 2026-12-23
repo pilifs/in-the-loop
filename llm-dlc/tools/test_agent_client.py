@@ -677,7 +677,7 @@ class Fixture(unittest.TestCase):
         self.log = self.base / "codex.jsonl"
         self.session = str(uuid.uuid4())
         self.env = {**{k: v for k, v in os.environ.items() if k not in agent_client.PARENT_MARKERS
-                       and not k.startswith(("AGENT_CLIENT_", "FEATURE_LOOP_TURN_"))},
+                       and not k.startswith("AGENT_CLIENT_")},
                     "CODEX_HOME": str(self.base / "codex-home"), "AGENT_CLIENT_CODEX": str(STANDIN), "AGENT_CLIENT_STATE": str(self.base / "state"),
                     "XDG_CACHE_HOME": str(self.base / "cache"),
                     "CODEX_STANDIN_STATE": str(self.base / "codex"), "CODEX_STANDIN_LOG": str(self.log)}
@@ -914,35 +914,6 @@ print(json.dumps(dict(added=[])))
         self.assertTrue(Path(result["attempt"]).is_file())
         given = json.loads(Path(result["attempt"]).with_suffix(".given.json").read_text())
         self.assertEqual(given["prompt"], {"sha256": __import__("hashlib").sha256(b"Do the first piece.").hexdigest(), "chars": 19})
-
-    @cost("tool")
-    def test_signed_prompt_edit_stops_at_the_reply_and_blocks_the_resume(self):
-        from loop_review import turns
-
-        prompt = self.base / "text"
-        prompt.write_text("A private request.")
-        paths = []
-        for mode in ("ok", "ok", "truncated"):
-            _, events, _ = self.turn(prompt.read_text(), FEATURE_LOOP_TURN_RECEIPTS="1", CODEX_STANDIN_MODES=mode)
-            paths.append(Path(events[-1]["attempt"]).with_suffix(".turn.loop"))
-        self.assertFalse(any(c["run"] for c in self.calls()))
-        self.assertNotIn(prompt.read_bytes(), paths[0].read_bytes())
-        rows, sha = turns.read(paths)
-        self.assertEqual([r["status"] for r in rows], ["complete", "complete", "interrupted"])
-        self.assertIsNone(rows[-1]["reply"])
-        self.assertEqual(turns.inspect(paths[0].read_bytes().splitlines(True)[0])["status"], "unconfirmed")
-        proof = Path(str(paths[0]).removesuffix(".turn.loop") + ".prompt.open")
-        def change():
-            proposed = dict(at=1, prompt=turns.block(rows[0], "prompt", prompt, proof))
-            return turns.compare(rows, sha, proposed)["rows"]
-        self.assertEqual([r["outcome"] for r in change()], ["recorded", "recorded", "unknown"])
-        prompt.write_text(prompt.read_text() + "\n")
-        fork = change()
-        self.assertEqual([r["outcome"] for r in fork], ["fresh", "dependent", "dependent"])
-        self.assertFalse(any(r["historicalReply"] for r in fork))
-        self.assertIsNone(fork[1]["after"])
-        with self.assertRaisesRegex(ValueError, "signature"):
-            turns.inspect(paths[0].read_bytes().replace(b'"effort":"high"', b'"effort":"low"'))
 
     @cost("tool")
     def test_a_later_turn_resumes_that_exact_thread_and_each_attempt_keeps_its_own_files(self):

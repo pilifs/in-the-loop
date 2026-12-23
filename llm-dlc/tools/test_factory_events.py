@@ -969,7 +969,7 @@ class Integration(unittest.TestCase):
         case.register(events.Group(None))
         read = Path.read_bytes
         review = case.directory / "review.json"
-        with patch("loop_review.pinned.LocalTree") as tree:
+        with patch("local_tree.LocalTree") as tree:
             with self.assertRaisesRegex(ValueError, "full prior commit"):
                 reassessment_events.pinned(root, "HEAD", [])
             tree.assert_not_called()

@@ -18,10 +18,11 @@ from unittest.mock import patch
 import interrupted_start
 
 HERE = Path(__file__).resolve().parent
-if HERE != Path("/replay"):
-    # Always use the trusted driver's engine. The candidate runs only inside the worker.
-    sys.path.insert(0, str(HERE.parents[1] / "llm-dlc/tools"))
-    from loop_review import corpus, digest, encode
+
+
+def encode(value):
+    """Exact JSON: 1, 1.0 and true differ, and so do an absent field and null."""
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False)
 
 
 def contains(found, fields):
@@ -251,7 +252,17 @@ def checkpoints(cases):
             yield name, ["case", value]
 
 
-def before_repair(cases, prior, basis):
+def compare(expected, observed):
+    """How many observations agree from the start, and the first (name, value) that differs on each side."""
+    expected, observed = list(expected), list(observed)
+    pairs = zip(expected, observed)
+    common = next((i for i, (a, b) in enumerate(pairs) if encode(a) != encode(b)), min(len(expected), len(observed)))
+    return dict(matched=common == len(expected) == len(observed), common=common,
+                before=expected[common] if common < len(expected) else None,
+                after=observed[common] if common < len(observed) else None)
+
+
+def before_repair(cases, prior):
     """Compare just the fields preserved by the two original broken experiments."""
     changes = {}
     for key in ("setup-start-running", "setup-start-stopped"):
@@ -265,34 +276,18 @@ def before_repair(cases, prior, basis):
         current["atInterruption"] = original(current["atInterruption"])
         for label in ("firstPoll", "secondPoll"):
             current[label] = dict(current[label], disk=original(current[label]["disk"]))
-        ref = digest(encode([basis, "before-repair", key]))
-
-        def tape(case):
-            return corpus.Tape(ref, [(k, case[k]) for k in interrupted_start.CHECKPOINTS])
-
-        changes[key] = tape(old).compare(tape(current))
+        changes[key] = compare(*([(k, case[k]) for k in interrupted_start.CHECKPOINTS] for case in (old, current)))
     return changes
 
 
-def audit(actual, baseline, version, recovery):
-    """Compare the complete case inventory and return an independently reproducible receipt."""
+def audit(actual, baseline, recovery):
+    """Compare every case with what was recorded. A match also shows what the two old broken experiments still show."""
     expected = {k: v for k, v in baseline.items() if not recovery and not k.startswith("setup-start-")}
     expected.update(interrupted_start.expected_cases(baseline))
-    driver = ["workflow-corpus.json", "workflow-baseline.json", "replay_workflows.py", "interrupted_start.py"]
-    if version:
-        driver.append("workflow-v1.json")
-    sources = {name: digest((HERE / name).read_bytes()) for name in driver}
-    inputs = dict(format=version, recovery=recovery, sources=sources)
-    schema = "factory-workflow-replay/v1"
-    basis = digest(encode([schema, inputs]))
-    reference = corpus.Tape(basis, checkpoints(expected))
-    candidate = corpus.Tape(basis, checkpoints(actual))
-    comparison = reference.compare(candidate)
-    matched = reference.root == candidate.root
-    report = dict(schema=schema, inputs=inputs, expectedCases=len(expected), observedCases=len(actual),
-                  matched=matched, comparison=comparison)
-    if matched:
-        report["beforeRepair"] = before_repair(actual, baseline, basis)
+    comparison = compare(checkpoints(expected), checkpoints(actual))
+    report = dict(expectedCases=len(expected), observedCases=len(actual), matched=comparison["matched"], comparison=comparison)
+    if report["matched"]:
+        report["beforeRepair"] = before_repair(actual, baseline)
     return report, expected
 
 
@@ -316,11 +311,7 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--observed", action="store_true", help="print observations for manual comparison with a historical baseline")
     mode.add_argument("--verify-sources", action="store_true", help="verify the recorded projections against git history")
-    mode.add_argument("--json", action="store_true", help="emit comparison roots and first differences")
-    parser.add_argument("--expect", help="require this SHA-256 of the replay report")
     args = parser.parse_args()
-    if args.expect and (args.observed or args.verify_sources):
-        parser.error("--expect requires a comparison")
     if args.verify_sources:
         verify_sources(args.checkout)
         return 0
@@ -329,19 +320,13 @@ def main():
         print(json.dumps(actual, indent=2, sort_keys=True))
         return 0
     baseline = load_baseline(version)
-    report, expected = audit(actual, baseline, version, args.recovery)
-    pin = digest(encode(report))
-    if args.expect is not None and args.expect != pin:
-        raise SystemExit("workflow comparison differs from the supplied digest")
-    if args.json:
-        sys.stdout.buffer.write(encode(dict(report, reportSha256=pin)) + b"\n")
-    elif args.recovery:
+    report, expected = audit(actual, baseline, args.recovery)
+    if args.recovery:
         interrupted_start.show(actual, baseline)
     if not report["matched"]:
-        if not args.json:
-            differences(expected, actual)
+        differences(expected, actual)
         return 1
-    if not args.json and not args.recovery:
+    if not args.recovery:
         print(f"{len(actual)} workflow cases matched")
     return 0
 

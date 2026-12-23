@@ -401,8 +401,6 @@ to see how a Java domain agent connects a prediction to the code that ran.
 
 ### From a finding to the next brief
 
-Use [factory review](tools/loop_review/README.md) to compare a proposal with previous runs.
-
 1. **Capture.** The agent or the watcher records the first operation that failed: the actor and phase, the
    checkout and revision, the case or batch, what the agent was told, what was expected and what was observed.
    Tell one anomalous attempt from a bottleneck that repeats, and use a finding that exists when one fits.

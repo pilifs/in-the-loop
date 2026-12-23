@@ -142,7 +142,7 @@ def guides(root):
                  "examples/tools/*/README.md", "examples/setup/README.md", "examples/apps/*/README.md",
                  "examples/apps/*/spec/README.md", "lib/models/**/README.md", "lib/solvers/**/README.md",
                  "verification/replay/README.md",
-                 "llm-dlc/retired.md", "llm-dlc/tools/loop_review/*.md"):
+                 "llm-dlc/retired.md"):
         pages.update(root.glob(glob))
     return sorted(p for p in pages if p.is_file() and p.resolve().is_relative_to(root))
 

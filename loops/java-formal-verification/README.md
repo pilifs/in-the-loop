@@ -67,25 +67,9 @@ Both check the pinned review. The two views answer different evidence questions.
 The checkout report links visible receipts to specifications and batch histories.
 It shows where the evidence for a submitting turn ends.
 
-## Reproduce the policy comparison
-
-With the [built itl binary](../../engine/cli/README.md) on PATH, run `python3 loops/java-formal-verification/compare_policy.py`.
-This extra historical control uses the existing local December import or reconstructs it from full Git history using the recorded source matches.
-The original proposal admits 1,376 edits. Hold purpose and estimate groups together and protect known passing jobs from crossing their deadlines.
-
-| Additional protection | Changed requests | Linked questions reopened |
-|---|---:|---:|
-| Six linked budget refutations | 890 | 375 |
-| Also cited attempt jobs and the two Maven measurements | 857 | 299 |
-
-The [comparison](compare_policy.py) checks both answers against the original factory reader and the product graph.
-Keeping those jobs does not add missing links to the historical review.
-The live timeout rule is unchanged.
-
 ## Move one responsibility at a time
 
 Start new Java projections and fixtures here. Keep the existing [verifier](../../lib/README.md), [job system](../../jobs/README.md), [project records](../../verification/projects/) and [watcher](../../llm-dlc/README.md) in place.
-The legacy factory adapters under [engine/python](../../engine/python/README.md) and [loop_review](../../llm-dlc/tools/loop_review/README.md) still serve historical callers.
 Use the installed client for generic decisions. Pin the old and new answers before moving a reader.
 Keep the independent checker and the single-file `itl python .` distribution working through any split.
 A new cohort needs a new inventory, explicit exclusions and verified links.
@@ -107,4 +91,4 @@ The sender is responsible for naming all dependencies. This format authenticates
 A missing or corrupt file withdraws the support that needs it. A lost receipt affects every question.
 The two Maven #12744 job descriptions match the collected specification under the pipeline's canonical digest.
 Their source commits are outside the pinned public ancestry. The public copies support a checked reconstruction under an explicit assumption, with unknown turns.
-They cannot supply the missing Git origin. A [runner mapping](../../llm-dlc/tools/loop_review/runner_map.py) describes runner code only.
+They cannot supply the missing Git origin.
