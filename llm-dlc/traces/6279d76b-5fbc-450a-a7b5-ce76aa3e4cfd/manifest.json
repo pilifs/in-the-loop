@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-23T09:07:50.719Z",
-  "duration_seconds": 31530,
+  "ended": "2026-12-23T09:11:08.856Z",
+  "duration_seconds": 31728,
   "stats": {
     "turns": 15,
-    "api_calls": 520,
-    "tool_calls": 1089,
+    "api_calls": 525,
+    "tool_calls": 1095,
     "tool_errors": 18,
     "compactions": 9,
     "peak_context_tokens": 565625,
     "usage": {
-      "input_tokens": 1068,
-      "output_tokens": 1180042,
-      "cache_read_input_tokens": 171438044,
-      "cache_creation_input_tokens": 4693095
+      "input_tokens": 1078,
+      "output_tokens": 1183526,
+      "cache_read_input_tokens": 173891153,
+      "cache_creation_input_tokens": 4702550
     }
   },
   "tools": {
-    "Bash": 1033,
+    "Bash": 1039,
     "Read": 17,
     "Agent": 11,
     "Write": 9,
@@ -177,24 +177,24 @@
     {
       "index": 9,
       "started": "2026-12-23T08:33:36.540Z",
-      "ended": "2026-12-23T09:07:50.719Z",
+      "ended": "2026-12-23T09:11:08.856Z",
       "turns": 0,
-      "api_calls": 50,
+      "api_calls": 55,
       "usage": {
-        "input_tokens": 100,
-        "output_tokens": 98096,
-        "cache_read_input_tokens": 15771776,
-        "cache_creation_input_tokens": 465516
+        "input_tokens": 110,
+        "output_tokens": 101580,
+        "cache_read_input_tokens": 18224885,
+        "cache_creation_input_tokens": 474971
       },
-      "peak_context_tokens": 487067
+      "peak_context_tokens": 496522
     }
   ],
   "log": {
-    "sha256": "4ef41afb289665c9f9a97de19df43ed092a01180ae0ab207c7fb6dc23dc88fdd",
-    "bytes": 10886854,
-    "lines": 7363,
+    "sha256": "6e34443dc9cd5b4bf624f600f075e4a84fe7abe896c88fcd3a05ed93a26ca784",
+    "bytes": 10924616,
+    "lines": 7402,
     "gzip_bytes": null,
-    "cutId": "0dfe90de2289c521d115a6063c76126a20b70632c9b90555cbffa471a922f41e",
+    "cutId": "ed7faf22a46d1b1ae0d6084eacde0c2016638297e38bfd327322838454bdb5ca",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -687,6 +687,14 @@
       "summary": "Merge the review's stricter evidence checks",
       "body": "Joins the fixes from the independent review of the first landing. Setup pins and retained Java attempts are compared with the strict JSON encoder again, so a non-finite number cannot match another one. The register of retired workflows lists each removed file by its exact path, and its check covers the engine guides, the loop entry points and the replay drivers. The history search in local_tree.py is gone, since its last caller went with the review tool.\n\nOnly the generated test register conflicted, and it was made again. Verified with the quick tests that the joined change reaches, 177 of 177 files, and the complete test files of the register, factory events, upcoming work and staging.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "4ef41afb289665c9f9a97de19df43ed092a01180ae0ab207c7fb6dc23dc88fdd"
+    },
+    {
+      "change_id": "ntyxomttllntuxmspozuwwkpuqxzylys",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the review's strict header for run records",
+      "body": "Joins the second fix from the independent review. A run record is published under a session only when it has the complete start line, as before the loop statistics went. My move of that reader had taken a looser pattern that is meant for display, so a record that merely mentions a session could have been filed under it.\n\nNo real record was affected: the original reader, the looser one and the strict one name the same session for all 453 run records on this machine that were there to compare. Verified with the complete test files of the run records, session status, trace tool and the Codex and agy clients, and with the quick tests that the joined change reaches, 169 of 169 files. One test that reads this repository's manifests stopped at the open conflict of a generated manifest before this commit and passes after it.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "6e34443dc9cd5b4bf624f600f075e4a84fe7abe896c88fcd3a05ed93a26ca784"
     }
   ],
   "logs": {
@@ -939,6 +947,15 @@
       "lines": 7363,
       "gzip_bytes": null,
       "cutId": "0dfe90de2289c521d115a6063c76126a20b70632c9b90555cbffa471a922f41e",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "6e34443dc9cd5b4bf624f600f075e4a84fe7abe896c88fcd3a05ed93a26ca784": {
+      "url": null,
+      "bytes": 10924616,
+      "lines": 7402,
+      "gzip_bytes": null,
+      "cutId": "ed7faf22a46d1b1ae0d6084eacde0c2016638297e38bfd327322838454bdb5ca",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     }
