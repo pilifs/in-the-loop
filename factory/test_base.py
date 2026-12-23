@@ -51,7 +51,9 @@ class Refs(unittest.TestCase):
         self.assertEqual(refs.key(["x"]), "cd65ea2c2ad99e94a85b1b6df72efef9cb2ed0ae933a60c32ce16317f7d7d6aa")  # sha256 of ["x"]
 
     def test_a_refusal_of_the_writer_is_a_problem_and_still_a_value_error(self):
-        for wrong in (lambda: refs.full_sha("abc"), lambda: refs.identifier("a b"), lambda: refs.path_scope(["../x"])):
+        self.assertEqual(refs.path_scope(iter(["z", "a/b", "z"])), ["a/b", "z"])
+        for wrong in (lambda: refs.full_sha("abc"), lambda: refs.identifier("a b"), lambda: refs.path_scope(["../x"]),
+                      lambda: refs.path_scope(iter(["a", "../x"])), lambda: refs.path_scope([1])):
             self.assertRaises(Problem, wrong)
             self.assertRaises(ValueError, wrong)
 

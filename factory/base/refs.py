@@ -40,13 +40,12 @@ def identifier(value):
 
 
 def path_scope(paths):
-    if any(
-        not p
-        or p.startswith("/")
-        or "\\" in p
-        or any(ord(c) < 32 for c in p)
-        or any(c in ("", ".", "..", ".git", ".jj") for c in p.split("/"))
-        for p in paths
-    ):
-        raise WriterError("scope must contain repository-relative paths")
-    return sorted(set(paths))
+    """Collect exactly the paths we validate, including when given a one-shot iterator."""
+    scope = set()
+    for p in paths:
+        if (not isinstance(p, str) or not p or p.startswith("/") or "\\" in p
+                or any(ord(c) < 32 for c in p)
+                or any(c in ("", ".", "..", ".git", ".jj") for c in p.split("/"))):
+            raise WriterError("scope must contain repository-relative paths")
+        scope.add(p)
+    return sorted(scope)

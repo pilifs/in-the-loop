@@ -12,30 +12,32 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-23T11:28:26.409Z",
-  "duration_seconds": 7806,
+  "ended": "2026-12-23T11:29:40.288Z",
+  "duration_seconds": 7880,
   "stats": {
     "turns": 2,
-    "api_calls": 594,
-    "tool_calls": 1215,
+    "api_calls": 601,
+    "tool_calls": 1231,
     "tool_errors": 12,
     "compactions": 1,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 873805,
-      "output_tokens": 201024,
-      "cache_read_input_tokens": 149599879,
+      "input_tokens": 879181,
+      "output_tokens": 203755,
+      "cache_read_input_tokens": 151946673,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 592,
-    "Bash": 555,
-    "apply_patch": 68
+    "exec": 599,
+    "Bash": 563,
+    "apply_patch": 69
   },
   "files_touched": [
     "factory/README.md",
+    "factory/base/refs.py",
     "factory/commands/jobs.py",
+    "factory/test_base.py",
     "factory/test_older_tools.py",
     "verification/test_pipeline.py",
     "~/.cache/in-the-loop/codex-main8/followup/actions/factory/areas.py",
@@ -116,24 +118,24 @@
     {
       "index": 1,
       "started": "2026-12-23T10:32:38.244Z",
-      "ended": "2026-12-23T11:28:26.409Z",
+      "ended": "2026-12-23T11:29:40.288Z",
       "turns": 0,
-      "api_calls": 334,
+      "api_calls": 341,
       "usage": {
-        "input_tokens": 332906,
-        "output_tokens": 103818,
-        "cache_read_input_tokens": 63813426,
+        "input_tokens": 338282,
+        "output_tokens": 106549,
+        "cache_read_input_tokens": 66160220,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 333357
+      "peak_context_tokens": 338605
     }
   ],
   "log": {
-    "sha256": "907f074394328ed4d520f523ed46e6fe742714c9d2f1b3677fb1113f18a2987f",
-    "bytes": 7557490,
-    "lines": 4867,
+    "sha256": "5b765e231da678b9e50e33fbb3f0e693558627a6ed80bc511d48080277c9d3cd",
+    "bytes": 7604931,
+    "lines": 4936,
     "gzip_bytes": null,
-    "cutId": "48c17c508193f935377324c9b8bbf15638358714a9ddcb59bf95c9ce65bf3883",
+    "cutId": "91af064b8eb597d97a4bb3ee2af752ddf9021fbae687e4f3ed97443414de1c9d",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -178,6 +180,14 @@
       "summary": "Copy factory helpers into isolated pipeline fixtures",
       "body": "The runner imports shared helpers through jobs/factory. Supply those helpers in each disposable repository and exercise submission with an empty Python path. Both pipeline entry points now report their format without relying on the calling checkout. All 18 affected quick suites and 63 saved cases passed.",
       "log_sha256": "907f074394328ed4d520f523ed46e6fe742714c9d2f1b3677fb1113f18a2987f"
+    },
+    {
+      "change_id": "vvqwnwrmxklvkwrqmxwumpywruolrmmk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep validated writer paths when consuming an iterator",
+      "body": "A second traversal of an iterator loses all the file names it just validated. Accumulate each valid path during the first pass and keep the sorted unique result. A non-string entry receives the same writer refusal as an invalid path. Seven focused tests, all 156 affected quick suites and 63 saved cases passed.",
+      "log_sha256": "5b765e231da678b9e50e33fbb3f0e693558627a6ed80bc511d48080277c9d3cd"
     }
   ],
   "logs": {
@@ -223,6 +233,15 @@
       "lines": 4867,
       "gzip_bytes": null,
       "cutId": "48c17c508193f935377324c9b8bbf15638358714a9ddcb59bf95c9ce65bf3883",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "5b765e231da678b9e50e33fbb3f0e693558627a6ed80bc511d48080277c9d3cd": {
+      "url": null,
+      "bytes": 7604931,
+      "lines": 4936,
+      "gzip_bytes": null,
+      "cutId": "91af064b8eb597d97a4bb3ee2af752ddf9021fbae687e4f3ed97443414de1c9d",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }
