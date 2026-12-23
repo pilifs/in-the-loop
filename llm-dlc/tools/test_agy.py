@@ -3,7 +3,7 @@
   - agy_transcript.py (discovery, subagents, claude_view, metrics, tool_time, artifacts)
   - agy_guard.py + person_at_terminal + running_session + redaction
   - camelCase hook.py / hook_commit.py payloads
-  - agent_client.py --client agy (run, resume, compact, fork, instructions, pricing) over agy_standin.py
+  - agent_client.py --client agy (run, resume, compact, instructions, pricing) over agy_standin.py
   - single_run.session_context for agy
   - feature-loop.sh single-agent with FEATURE_LOOP_CLIENT=agy over agy_standin.py
   - delegation, session costs and tool time for agy
@@ -681,7 +681,7 @@ print(json.dumps(dict(added=[])))
         self.assertNotIn("private", json.dumps(rows))
 
     @cost("tool")
-    def test_run_resume_compact_fork_and_env_isolation(self):
+    def test_run_resume_compact_and_env_isolation(self):
         # Turn 1: fresh session, compact-at override, parent identity stripped
         code, events, err = self.run_cli(
             "run", "--client", "agy", "--session", self.session, "--model", "claude-fable-5-2",
@@ -732,18 +732,6 @@ print(json.dumps(dict(added=[])))
         with mock.patch.dict(os.environ, {"AGENT_CLIENT_STATE": str(self.sessions), "AGY_HOME": str(self.agy_home)}):
             ctx2 = single_run.session_context(self.dir, "agy", self.session)
             self.assertTrue(ctx2.get("compactedSince"))
-
-        # Fork with --compact via agy acp (parent log must remain untouched)
-        fork_sid = str(uuid.uuid4())
-        fcode, fevents, ferr = self.run_cli(
-            "fork", "--client", "agy", "--session", fork_sid, "--of", self.session,
-            "--of-cwd", str(self.dir), "--cwd", str(self.dir), "--model", "gemini-4-carbon",
-            "--effort", "low", "--compact",
-        )
-        self.assertEqual(fcode, 0, ferr)
-        self.assertEqual(fevents[-1]["subtype"], "success")
-        self.assertEqual(fevents[-1]["fork"]["parentLog"], "unchanged")
-        self.assertNotEqual(fevents[-1]["fork"]["thread"], conv_id)
 
     @cost("tool")
     def test_acp_rejects_permission_requests_during_compaction(self):

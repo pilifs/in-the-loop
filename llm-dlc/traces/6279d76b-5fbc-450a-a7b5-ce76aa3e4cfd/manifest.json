@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-23T08:29:49.504Z",
-  "duration_seconds": 29248,
+  "ended": "2026-12-23T08:44:38.290Z",
+  "duration_seconds": 30137,
   "stats": {
     "turns": 15,
-    "api_calls": 459,
-    "tool_calls": 970,
+    "api_calls": 484,
+    "tool_calls": 1021,
     "tool_errors": 17,
-    "compactions": 8,
+    "compactions": 9,
     "peak_context_tokens": 565625,
     "usage": {
-      "input_tokens": 946,
-      "output_tokens": 1053976,
-      "cache_read_input_tokens": 150085360,
-      "cache_creation_input_tokens": 4122620
+      "input_tokens": 996,
+      "output_tokens": 1099686,
+      "cache_read_input_tokens": 157939952,
+      "cache_creation_input_tokens": 4413949
     }
   },
   "tools": {
-    "Bash": 914,
+    "Bash": 965,
     "Read": 17,
     "Agent": 11,
     "Write": 9,
@@ -163,24 +163,38 @@
     {
       "index": 8,
       "started": "2026-12-23T07:53:59.397Z",
-      "ended": "2026-12-23T08:29:49.504Z",
+      "ended": "2026-12-23T08:33:34.813Z",
       "turns": 0,
-      "api_calls": 49,
+      "api_calls": 60,
       "usage": {
-        "input_tokens": 100,
-        "output_tokens": 88410,
-        "cache_read_input_tokens": 15691646,
-        "cache_creation_input_tokens": 436319
+        "input_tokens": 122,
+        "output_tokens": 116380,
+        "cache_read_input_tokens": 21272554,
+        "cache_creation_input_tokens": 541278
       },
-      "peak_context_tokens": 457870
+      "peak_context_tokens": 562829
+    },
+    {
+      "index": 9,
+      "started": "2026-12-23T08:33:36.540Z",
+      "ended": "2026-12-23T08:44:38.290Z",
+      "turns": 0,
+      "api_calls": 14,
+      "usage": {
+        "input_tokens": 28,
+        "output_tokens": 17740,
+        "cache_read_input_tokens": 2273684,
+        "cache_creation_input_tokens": 186370
+      },
+      "peak_context_tokens": 207921
     }
   ],
   "log": {
-    "sha256": "179ada444126b0d88e6f1766fcf524a3e4fbe1262cacee0dc0eb094279e44ad3",
-    "bytes": 9561246,
-    "lines": 6569,
+    "sha256": "cc62274bc21d366b60d4d55bc98b366c6f486bbfaaea4a014f577b05e87f5283",
+    "bytes": 10095397,
+    "lines": 6921,
     "gzip_bytes": null,
-    "cutId": "84856cfcfe0d74f7e9497a50b448a6a027aca4b4ebdbee690dd357ba08595ba3",
+    "cutId": "b5d585bb745fac577cda5e0a04f1109a25a36d7f72bd67c5fd1b8aa88ef2665f",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -641,6 +655,14 @@
       "summary": "Remove the tool for questions to a Codex thread",
       "body": "ask_codex.py asked a Codex thread one question and kept the answer as a file. It also had a mailbox for messages between sessions. It was used four times, and the user approved its removal on 2026-12-23.\n\nThe thread that was asked stays out of the published traces: sync.py still reads the kept record, and gives the same answer as before. The allow rule for the script in .claude/settings.json goes with it.\n\nVerified by the quick tests that the change reaches (153 of 153 files).\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "179ada444126b0d88e6f1766fcf524a3e4fbe1262cacee0dc0eb094279e44ad3"
+    },
+    {
+      "change_id": "ssrvqnzmukryxzostvwmxtqoortzvmty",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Remove starting a run as a copy of a session",
+      "body": "single_run.py start no longer takes --fork. The option copied another session on its own client (Claude Code, Codex or agy), optionally compacted the copy, and kept what the copy was still owed across legs. The streams of multi-agent briefs and the two-pr-fork proofs needed it. Both are retired, and the queue continues the previous session by itself. The last run that began as a copy started on 8 December 2026, and the last copied session is from 12 December.\n\nGone with it are the fork commands of the Codex and agy clients, the loop's FEATURE_LOOP_FORK settings, the fork fields in a run's record and in the answer of start, and the price of a copy's first turn. Reading older records stays: the session report still shows what a session was copied from. --compact-first stays for a continued session and is refused for a new one.\n\nThe replay of recorded workflows showed the four removed fields, all empty in the recorded case. They are listed as intended differences in verification/replay/workflow-v1.json, and the original recording is unchanged. A test that covered a failed or interrupted compaction only for copies now covers it for a continued session. Its helper starts the loop with interrupts at their default, as single_run.py does, because a test run started in the background of a script would otherwise hang.\n\nVerified with the complete test files of the run starter, the loop, the clients, sign-in, session costs and records, durable briefs, writer runs, writer backlog and cutover, and the review phase, all passing, and with the quick tests this change reaches: 161 of 163 files passed at first, and the two that failed, the workflow replay and the new loop test, pass after the changes above.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "cc62274bc21d366b60d4d55bc98b366c6f486bbfaaea4a014f577b05e87f5283"
     }
   ],
   "logs": {
@@ -857,6 +879,15 @@
       "lines": 6569,
       "gzip_bytes": null,
       "cutId": "84856cfcfe0d74f7e9497a50b448a6a027aca4b4ebdbee690dd357ba08595ba3",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "cc62274bc21d366b60d4d55bc98b366c6f486bbfaaea4a014f577b05e87f5283": {
+      "url": null,
+      "bytes": 10095397,
+      "lines": 6921,
+      "gzip_bytes": null,
+      "cutId": "b5d585bb745fac577cda5e0a04f1109a25a36d7f72bd67c5fd1b8aa88ef2665f",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     }

@@ -35,7 +35,9 @@ On 2026-12-22 families, rounds and the assembly line were removed ([retired work
 
 Version 1 expects Claude Opus 5.6 as the default setup model since 2026-12-21, when the user moved the Opus role from 5.5. The original baseline still records 5.5.
 Since 2026-12-23 it expects a run to wait 45 minutes for the watcher’s answer, where the baseline records 15, because one
-watcher can have several runs.
+watcher can have several runs. It also expects a run’s record without `fork`, `forkCompact` and `forkFolder`, and the answer
+of `start` without `forkOf`, since a run can no longer start as a [copy of a session](../../llm-dlc/retired.md#copies-of-sessions).
+All four were empty in the recorded case. A row with `"removed": true` in `workflow-v1.json` takes a field out of the baseline.
 
 ### Check the first difference
 

@@ -523,7 +523,7 @@ class SingleRunReviewCommandTest(unittest.TestCase):
         # Leg 2 of the private domain run preserves base as parent, pins privateHead=c1, and reuses empty qualification.
         leg2_args = SimpleNamespace(
             queue_record=None, workspace="ws", brief=None, prompt=None, prompt_file=None,
-            continue_file=None, session=None, fork=None, compact_first=False, memory=None,
+            continue_file=None, session=None, compact_first=False, memory=None,
             cycles=None, no_verification=True, verification=False, model=None, effort=None,
             client=None, verdict_wait=None, summary_interval=None, change_plan=None,
             compact_at=None,
@@ -535,7 +535,7 @@ class SingleRunReviewCommandTest(unittest.TestCase):
         self.assertEqual(cmd2["payload"]["privateHead"], c1)
         # Exercise single_run._start directly (workspace_folder + ticket parent check + writer_runs.reserve).
         with (mock.patch.object(single_run, "ready_start_workspace", return_value=None),
-              mock.patch.object(single_run, "start_client", return_value=("claude", {"model": "fixture"}, None)),
+              mock.patch.object(single_run, "start_client", return_value=("claude", {"model": "fixture"})),
               mock.patch.object(single_run.run_common, "detached", return_value=99999998),
               mock.patch.object(writer_runs, "process_identity", return_value={"boot": "b", "startTicks": 1}),
               contextlib.redirect_stdout(io.StringIO())):

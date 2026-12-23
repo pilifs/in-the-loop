@@ -11,7 +11,7 @@ The watcher never changes it: a run that the message no longer serves is ended, 
 is feature-loop.sh's `single-agent`, with this run's directory as its conductor. NAME names the run.
 
     single_run.py start NAME [--prompt TEXT | --prompt-file FILE] [--continue TEXT | --continue-file FILE]
-                        [--brief FILE] [--workspace WS] [--session ID | --fork ID] [--model ID] [--effort LEVEL]
+                        [--brief FILE] [--workspace WS] [--session ID] [--model ID] [--effort LEVEL]
                         [--memory SIZE] [--cycles N] [--verdict-wait SECONDS] [--summary-interval SECONDS]
                         [--no-verification | --verification] [--compact-first]
         start the run, detached. A new run needs its first text (--prompt). Without --continue the message is
@@ -19,24 +19,16 @@ is feature-loop.sh's `single-agent`, with this run's directory as its conductor.
         text; nothing else is added to either text. The agent works in this checkout, or with --workspace in the
         jj workspace WS, made beside it from this line's last commit when there is none: its commits then come
         in by `land`. Its session is new (Fable 5.2 at high effort, under the memory cap the doctor's budget
-        gives a loop), or with --session one of that folder's that it continues, or with --fork a copy of any
-        session of this machine, which carries on untouched. A fork is made on the client of the session it
-        copies: a Claude Code run forks a Claude Code session, and a Codex run (--client codex) a Codex session
-        that a workspace of this repository has a binding of (fork_source); the other client's session is
-        refused. Run again on a run that has stopped, it continues the
-        same session, and that leg's first cycle takes the continue message, or --prompt when one is given;
+        gives a loop), or with --session one of that folder's that it continues. Run again on a run that has stopped,
+        it continues the same session, and that leg's first cycle takes the continue message, or --prompt when one is given;
         --continue is refused there, since the message of a run that exists is changed by `message` alone. That
         leg keeps the count of cycles and the queue's setting of the leg before unless it is given its own
         (--cycles N, 0 for no limit; --verification), and `start` prints what it kept. A Codex run is checked
         first: that the client is given this checkout's CLAUDE.md whole in the agent's folder, and, at a restart,
         that the thread the run had can still be found. Managed agy uses automatic compaction during work and skips
         the manual request. Otherwise --compact-first compacts the session the leg continues
-        before its first text (refused for a new session that is no fork): the brief queue gives it at a handover,
-        when the session a domain run is to continue is near its compaction point (brief_queue.py: handover). With
-        --fork it compacts the fork's copy, straight after the fork and before the run's first text, and never the
-        session the copy was made from. What such a run's copy is still owed, its compaction and the run's first text, is kept in the run's record (`forkOwes`) until a
-        first cycle has ended with a result: a leg that ended before that (a login that ran out, an interrupt)
-        is followed by one that compacts the copy and gives it the first text, not the continue message.
+        before its first text (refused for a new session): the brief queue gives it at a handover,
+        when the session a domain run is to continue is near its compaction point (brief_queue.py: handover).
     single_run.py wait NAME [--interval SECONDS] [--timeout SECONDS]
         block until something needs the watcher, and print it: a `question` (a cycle has ended: another, or stop;
         or the session compacted with no commit), `results` and `verification` (the queue, kept as the watcher
@@ -288,21 +280,6 @@ def has_session(folder: Path, client: str, session: str) -> bool:
     return run_common.transcript(folder, session).exists()
 
 
-def fork_source(root: Path, client: str, session: str) -> Path | None:
-    """The folder that holds SESSION for CLIENT, for a run that is to start as a fork of it: ROOT or a workspace of
-    its repository, whichever has Claude Code's transcript of the session (claude) or the binding of the session to
-    a Codex thread (codex) or Agy conversation (agy). None when none has. A fork is made on the client of the session
-    it copies, so a session found for another client alone is no source. For Codex and agy the folder is what the fork
-    needs (agent_client.py fork --of-cwd); Claude Code finds a transcript wherever on the machine it is, and the
-    folder only says whose it is. Nothing is written, and only the binding is read."""
-    folders = [root, *(f for f in run_common.workspaces(root).values() if f and f != root)]
-    for folder in folders:
-        if folder.is_dir() and has_session(folder, client, session) \
-                and (client not in ("codex", "agy") or (agent_client.binding(session, folder) or {}).get("client") == client):
-            return folder
-    return None
-
-
 def open_domain(queue):
     return (queue.get("phase") == "domain" and (queue.get("settings") or {}).get("ending") == "open")
 
@@ -322,14 +299,11 @@ def start_texts(run, a, data, new, *, verbatim=False, open_ended=False):
     if not new and given is not None:
         raise Problem(f"the run {run.name} has its continue message, which a person changes from their own terminal "
                       f"(`single_run.py message {run.name} --file FILE`): `start` continues the run with the message as it stands")
-    if not new and (a.session or a.fork):
+    if not new and a.session:
         raise Problem(f"the run {run.name} has its session ({data['session']}), which `start` continues: a run of "
                       f"another name starts another session")
-    if a.session and a.fork:
-        raise Problem("--session continues a session and --fork starts from a copy of one: give one of them")
-    for flag, value in (("--session", a.session), ("--fork", a.fork)):
-        if value and not run_common.SESSION.fullmatch(value):
-            raise Problem(f"{flag}: not a session id: {value}")
+    if a.session and not run_common.SESSION.fullmatch(a.session):
+        raise Problem(f"--session: not a session id: {a.session}")
     if new and given is None and open_ended:
         given = OPEN_CONTINUE + "\n"
     return prompt, given
@@ -363,7 +337,7 @@ def ready_start_workspace(run, folder, workspace, new, made, pinned=False):
 
 
 def start_client(run, a, data, new, folder):
-    """Resolve the model and the client session that can be continued or forked in this workspace."""
+    """Resolve the model and the client session that can be continued in this workspace."""
     # The client is chosen once, when the run starts, and a run keeps it: a session belongs to the client that began it.
     client = data.get("client") or a.client or "claude"
     if a.client and a.client != client:
@@ -373,24 +347,7 @@ def start_client(run, a, data, new, folder):
         resolved = agent_client.plan(client, a.model or data.get("model") or MODEL, a.effort or data.get("effort") or EFFORT)
     except agent_client.Problem as e:
         raise Problem(str(e))
-    # A fork is made on the client of the session it copies. Codex and agy fork the thread or conversation a session is bound to, so the binding has to be
-    # found, in this checkout or a workspace of its repository; a session that only Claude Code has is refused, and
-    # so is the reverse.
-    projects = run_common.transcript(folder, "x").parents[1]
-    fork_folder, label = None, ("Codex" if client == "codex" else "Agy" if client == "agy" else "Claude Code")
-    if new and a.fork and client in ("codex", "agy"):
-        fork_folder = fork_source(run.root, client, a.fork)
-        if fork_folder is None and list(projects.glob(f"*/{a.fork}.jsonl")):
-            raise Problem(f"session {a.fork} is a Claude Code conversation, and a {label} session cannot start as a fork of one: "
-                          f"a fork is made on the parent's own client. Start this run with Claude Code, or give {label} the "
-                          f"brief and the prompt, which is the handoff both clients read")
-        if fork_folder is None:
-            raise Problem(f"no {label} session {a.fork} to fork: no workspace of this repository has a binding of it "
-                          f"(llm-dlc/loop-summaries/agent-sessions/{a.fork}.json)")
-    if new and a.fork and client == "claude" and not list(projects.glob(f"*/{a.fork}.jsonl")):
-        if other := next((c for c in ("codex", "agy") if fork_source(run.root, c, a.fork)), None):
-            raise Problem(f"session {a.fork} is a {'Codex' if other == 'codex' else 'Agy'} session, and a Claude Code session cannot start as a fork of one: a fork "
-                          f"is made on the parent's own client. Start this run with --client {other}")
+    label = "Codex" if client == "codex" else "Agy"
     if client in ("codex", "agy"):
         # As a brief's run checks before a Codex or agy stream starts: the client is there, and in the folder the
         # agent works in it is given this checkout's instruction file whole (CLAUDE.md for Codex, GEMINI.md for agy;
@@ -411,9 +368,7 @@ def start_client(run, a, data, new, folder):
             raise Problem(f"no {label} session {a.session} of {folder} to continue (llm-dlc/loop-summaries/agent-sessions there)")
         if a.session and client == "claude" and not run_common.transcript(folder, a.session).exists():
             raise Problem(f"no session {a.session} of {folder} to continue ({run_common.transcript(folder, a.session).parent})")
-        if a.fork and client == "claude" and not list(projects.glob(f"*/{a.fork}.jsonl")):
-            raise Problem(f"no transcript of session {a.fork} to fork, under {projects}")
-    return client, resolved, fork_folder
+    return client, resolved
 
 
 def start_queue_record(a, data):
@@ -432,17 +387,12 @@ def start_queue_record(a, data):
     return queued_as
 
 
-def prepare_leg_files(run, new, prompt, given, owes):
+def prepare_leg_files(run, new, prompt, given):
     """Write the messages and clear the conductor files belonging to the previous leg."""
     run.dir.mkdir(parents=True, exist_ok=True)
     set_message(run, given or (run.message.read_text() if run.message.exists() else DEFAULT_CONTINUE + "\n"),
                 "at the start" if new else "at a restart")
-    # A copy that has not had the run's first text yet is still owed it, whether an earlier leg made the copy or this
-    # one has to (cmd_loop): the text says which checkout is the copy's own, where the session it was copied from
-    # worked in another. A restart that gives no text keeps the one the run began with.
-    owed = prompt is None and not new and bool(owes.get("firstText")) and run.first.exists()
-    if not owed:
-        write(run.first, prompt or run.message.read_text())
+    write(run.first, prompt or run.message.read_text())
     with conductor.command_lock(run.dir):
         # Commands sent as the old leg exited never belong to its successor.
         leg = len(run.read().get("legs") or [])
@@ -452,7 +402,6 @@ def prepare_leg_files(run, new, prompt, given, owes):
                 path.rename(run.dir / f"{name}.{leg}.{time.time_ns()}.unconfirmed")
         for stale in ("events.jsonl", "ended.seen", *[p.name for p in run.dir.glob("verdict-*.json")]):
             (run.dir / stale).unlink(missing_ok=True)
-    return owed
 
 
 def setup_wait_gate(run: Run) -> dict | None:
@@ -499,7 +448,7 @@ def _final_session(run, queued, folder, workspace, new, data, a, client, session
     domain = owner.read()
     if (owner.running() or reviewer.running() or run.name in (owner.name, reviewer.name)
             or domain.get("landed") or not workspace or domain.get("workspace") != workspace
-            or session != domain.get("session") or not queued.get("watcherLanding") or a.fork
+            or session != domain.get("session") or not queued.get("watcherLanding")
             or any((getattr(a, field) or data.get(field)) != domain.get(field) for field in ("model", "effort"))
             or (a.cycles if a.cycles is not None else data.get("cycles")) != 1
             or client != domain.get("client") or not has_session(folder, client, session)):
@@ -608,30 +557,17 @@ def _start(run: Run, a: argparse.Namespace, extra: dict | None = None, ticket=No
             brief_artifacts.check(run.root, attachments, revision=private_head or selected_parent)
     except (brief_artifacts.Problem, OSError) as exc:
         raise Problem(str(exc)) from None
-    client, resolved, fork_folder = start_client(run, a, data, new, folder)
+    client, resolved = start_client(run, a, data, new, folder)
     session = data.get("session") or a.session or str(uuid.uuid4())
     if final:
         final_thread = _final_session(run, queued_as, folder, workspace, new, data, a, client, session, prompt, given)
     # A session that is continued near its compaction point is compacted before the leg's first text, not in the
     # middle of its first cycle (the brief queue asks for it at a handover: handover, handoverCompactAt). It is this
     # leg's alone: a later `start` compacts first only when it is asked again.
-    # A run that starts as a fork may ask for it too (since 2026-12-06): the fork's copy is compacted straight after
-    # the fork, before the run's first text, and the session it was made from is not touched. That belongs to the
-    # fork and not to the leg, and so does the run's first text, which says which checkout is the copy's own: the
-    # run's record keeps what the copy is still owed (`forkOwes`), and cmd_loop clears it from what a leg did. A leg
-    # that ended with the copy made and not compacted, or compacted and not yet given its first text (a login that
-    # ran out at the compaction, an interrupt), is followed by one that does what is left. Until the review of
-    # 2026-12-06 this was read off whether the session existed: once the copy was there, a restart sent it the
-    # continue message, uncompacted, and the first text was never sent.
-    fork_of = a.fork if new else data.get("fork")
-    fork_compact = bool(fork_of) and (bool(getattr(a, "compact_first", False)) if new else bool(data.get("forkCompact")))
-    owes = ({"compaction": fork_compact, "firstText": True} if new else dict(data.get("forkOwes") or {})) if fork_of else {}
-    fork_pending = bool(fork_of) and (new or not has_session(folder, client, session))   # the copy has still to be made
-    compact_first = bool(getattr(a, "compact_first", False)) or bool(owes.get("compaction"))
-    if compact_first and new and not a.session and not a.fork:
-        raise Problem("--compact-first compacts the session a run continues, or the copy a fork starts from, before its "
-                      "first text: this run starts a new session, which has nothing to compact (give --session ID or "
-                      "--fork ID, or leave it out)")
+    compact_first = bool(getattr(a, "compact_first", False))
+    if compact_first and new and not a.session:
+        raise Problem("--compact-first compacts the session a run continues before its first text: this run starts a new "
+                      "session, which has nothing to compact (give --session ID, or leave it out)")
     memory = a.memory or data.get("memory") or doctor.budget(doctor.machine())["loopMemory"]
     compact_at = getattr(a, "compact_at", None) or data.get("compactAt")
     try:
@@ -659,7 +595,7 @@ def _start(run: Run, a: argparse.Namespace, extra: dict | None = None, ticket=No
             raise Problem("the launch already has a reservation. Reconcile its controller receipt")
         reserved_budget = True
     try:
-        owed = prepare_leg_files(run, new, prompt, given, owes)
+        prepare_leg_files(run, new, prompt, given)
         base = change_id(folder)
         leg_model = a.model or data.get("model") or MODEL
         leg_effort = a.effort or data.get("effort") or EFFORT
@@ -681,7 +617,7 @@ def _start(run: Run, a: argparse.Namespace, extra: dict | None = None, ticket=No
                 prev.setdefault("effort", data.get("effort") or EFFORT)
         leg_entry = {
             "started": conductor.now(),
-            "first": "the prompt" if prompt or owed else "the continue message",
+            "first": "the prompt" if prompt else "the continue message",
             "base": base,
             **({"compactFirst": True} if compact_first else {}),
         }
@@ -697,12 +633,7 @@ def _start(run: Run, a: argparse.Namespace, extra: dict | None = None, ticket=No
         if queued_as and queued_as.get("briefRevision") is not None:
             leg_entry["briefRevision"] = queued_as["briefRevision"]
         legs = prior_legs + [leg_entry]
-        run.update(name=run.name, session=session, fork=fork_of, continued=bool(a.session) or data.get("continued", False),
-                   # For a fork: where the session it copies is bound to its Codex thread (the loop's fork needs the
-                   # folder), and whether the copy is compacted before the first text, whichever leg makes the fork.
-                   forkFolder=str(fork_folder) if fork_folder else data.get("forkFolder"), forkCompact=fork_compact,
-                   # What the copy is still owed before the run goes on as any run does (cmd_loop clears it).
-                   **({"forkOwes": owes} if fork_of else {}),
+        run.update(name=run.name, session=session, continued=bool(a.session) or data.get("continued", False),
                    folder=str(folder), workspace=workspace, brief=brief, model=a.model or data.get("model") or MODEL,
                    client=client, runs=resolved["model"],
                    effort=a.effort or data.get("effort") or EFFORT, memory=memory, cycles=cycles,
@@ -742,22 +673,14 @@ def _start(run: Run, a: argparse.Namespace, extra: dict | None = None, ticket=No
     data = run.read()
     print(json.dumps({
         "started": run.name, "pid": pid, "session": session, "newSession": new and not a.session,
-        "forkOf": data["fork"] if new else None, "folder": str(folder),
+        "folder": str(folder),
         "workspace": workspace, **({"workspaceMade": "now, from this line's last commit"} if made else {}),
         **({"workspaceOntoLine": onto} if onto else {}),
         "client": client, "model": data["model"], **({"runs": resolved["model"]} if resolved["model"] != data["model"] else {}),
         "effort": data["effort"], **({"compactAt": compact_at} if compact_at else {}), "memory": memory,
         "cycles": cycles or "no limit",
         **({"compactFirst": ("manual compaction requested but skipped for agy, which compacts automatically during work"
-                             if client == "agy" else
-                             f"the fork's copy of session {fork_of} is compacted straight after the fork, before the run's "
-                             f"first text; session {fork_of} itself is not touched: its "
-                             f"{'thread and its binding are' if client in ('codex', 'agy') else 'transcript is'} only read"
-                             if fork_pending else
-                             f"the copy of session {fork_of} that an earlier leg made is compacted before the run's first text, "
-                             f"which it has not had yet; session {fork_of} itself is not touched"
-                             if owes.get("compaction") else "the session is compacted before this leg's first text")} if compact_first else {}),
-        **({"forkFolder": data["forkFolder"]} if new and data.get("forkFolder") else {}),
+                             if client == "agy" else "the session is compacted before this leg's first text")} if compact_first else {}),
         **({"queue": {k: queued_as[k] for k in ("entry", "phase", "kind") if k in queued_as}} if queued_as else {}),
         "firstCycleTakes": legs[-1]["first"], "continueMessage": run.message.read_text().strip(), "brief": brief,
         "verificationQueue": queue, **({"keptFromTheLegBefore": kept} if kept else {}), **(extra or {}),
@@ -843,25 +766,6 @@ def session_context(folder: Path, client: str, session: str) -> dict:
     except (OSError, ValueError, TypeError, AttributeError) as e:
         return {**unknown, "basis": f"the session's log could not be read ({type(e).__name__})"}
     return {**unknown, "basis": "its log holds no model call's usage"}
-
-
-def settle_fork(run: Run) -> None:
-    """Clear, from what the leg that just ended did, what a run's forked copy is still owed (`forkOwes`): read from
-    the leg's events before the next start removes them. The run's first text is owed until a first cycle has ended
-    with a result (the loop's `first-text` event: the text was given and answered). The compaction before it is owed
-    until the loop said it ended well, or until the first text was answered: a first cycle that ran on an uncompacted
-    copy is not compacted "first" any more, and the loop's own compaction point takes over. A leg that ended earlier
-    (the client's login ran out at the compaction, the leg was interrupted, the fork failed) clears nothing, and the
-    next leg does what is left."""
-    owes = dict(run.read().get("forkOwes") or {})
-    if not (owes.get("compaction") or owes.get("firstText")):
-        return
-    events = conductor.read_events(run.dir)
-    if any(e.get("type") == "first-text" for e in events):
-        owes = {"compaction": False, "firstText": False}
-    elif any(e.get("type") == "compaction" and e.get("when") == "before-first-cycle" and e.get("ok") == "yes" for e in events):
-        owes["compaction"] = False
-    run.update(forkOwes=owes)
 
 
 def proof_guidance(queued: dict) -> str:
@@ -1032,14 +936,6 @@ def _locked_loop(run: Run, observation=None, *, launch_env=None, refused=False) 
         env["FEATURE_LOOP_COMPACT_AT"] = str(data["compactAt"])
     if data.get("compactFirst"):
         env["FEATURE_LOOP_COMPACT_FIRST"] = "1"
-    # The loop is told of the fork while there is one to make, and while the copy is still owed its compaction or
-    # the run's first text: it then says the compaction in a fork's words, and says when the first text was answered.
-    owes = data.get("forkOwes") or {}
-    if data.get("fork") and (owes.get("compaction") or owes.get("firstText")
-                             or not has_session(folder, data.get("client") or "claude", data["session"])):
-        env["FEATURE_LOOP_FORK"] = data["fork"]
-        if data.get("forkFolder"):  # a Codex fork: where the session it copies is bound to its thread
-            env["FEATURE_LOOP_FORK_FOLDER"] = data["forkFolder"]
     command = [str(folder / "llm-dlc" / "tools" / "feature-loop.sh"), "single-agent"] + ([str(data["cycles"])] if data.get("cycles") else [])
     # An interrupt (`stop --now`) goes to the whole group: the loop records it and ends, and this process outlives
     # it to record the end.
@@ -1064,7 +960,6 @@ def _locked_loop(run: Run, observation=None, *, launch_env=None, refused=False) 
     if needs:
         how = needs["say"]
         needs["told"] = tell_person(needs["say"])
-    settle_fork(run)
     loop = {**(run.read().get("loop") or {}), "ended": conductor.now(), "status": status, "record": record,
             **({"needs": needs} if needs else {})}
     if phase_owner.get("phase") == "final":
@@ -1317,7 +1212,7 @@ def assessment(run: Run, event: dict) -> dict:
     key = f"{len(data.get('legs') or [])}.{event.get('cycle')}"
     costs = dict(data.get("cycleCosts") or {})
     if key not in costs:
-        fresh = key == "1.1" and not data.get("continued") and not data.get("fork")
+        fresh = key == "1.1" and not data.get("continued")
         cost = cycle_cost(run, folder, event, data.get("client"), fresh)
         if cost is not None:
             costs[key] = round(cost, 4)
@@ -1436,7 +1331,7 @@ def state(run: Run) -> dict:
             "cycle": under_way,
             "question": {k: asked.get(k) for k in ("n", "type", "cycle")} if asked and asked.get("needsVerdict") else None,
             "commits": run_common.commits(folder, data.get("base")) if data.get("base") else [],
-            # What the run's turns reported, every one of them (its cycles, and the compactions, summaries and fork
+            # What the run's turns reported, every one of them (its cycles, and the compactions and summaries
             # turn beside them), each at its own cost: none on record is not nought, and a turn of unknown cost is
             # counted as one. A run older than that record (2026-12-04) has its cycles' costs alone.
             "spent": round(turns["usd"], 2) if turns and turns["turns"] > turns["unknownTurns"]
@@ -2319,8 +2214,6 @@ def build_parser() -> argparse.ArgumentParser:
         p.add_argument("--leg-id", help="the logical execution identity of this continuation")
         p.add_argument("--queue-leg",action="store_true",help="record this launch for the authorized controller worker")
         p.add_argument("--session")
-        p.add_argument("--fork", help="start the run's session as a copy of this one, which carries on untouched; the copy "
-                                      "is made on that session's own client")
         p.add_argument("--client", choices=agent_client.CLIENTS,
                        help="who carries the agent's turns: claude (the default) or codex, for which the model's name is "
                             "resolved by the operator's equivalences (agent_client.py)")
@@ -2331,8 +2224,7 @@ def build_parser() -> argparse.ArgumentParser:
                                             "client's own setting; a run keeps it")
         p.add_argument("--compact-first", action="store_true",
                        help="compact the session this leg continues before its first text, so that a session near its "
-                            "compaction point does not compact itself in the middle of the first cycle; this leg's alone. "
-                            "With --fork: compact the fork's copy before the run's first text, never the session forked")
+                            "compaction point does not compact itself in the middle of the first cycle; this leg's alone")
         p.add_argument("--cycles", type=int)
         p.add_argument("--queue-record", metavar="JSON",
                        help="the brief queue's: the entry, phase and kind this run is started for and the settings it "

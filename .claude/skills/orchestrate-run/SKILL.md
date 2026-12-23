@@ -1,7 +1,7 @@
 ---
 name: orchestrate-run
 description: Orchestrate a run in this repository, as its watcher. One agent works toward one outcome: a piece of work the user describes, a brief (with a setup phase first when it names outside sources), or a queue of briefs, one after the other in each workspace. The agent is given a starting prompt, and after each of its context windows the watcher judges whether it gets another, which takes the run's continue message. That message is the user's alone: a person can change it between two cycles, from their own terminal, to steer the run, and the watcher never does. Start it only when the user asks for this skill or for such a run, never as a step of other work: a run takes hours and spends their tokens. It was called single-agent-run until 2026-11-27 (llm-dlc/retired.md).
-argument-hint: "[--name NAME] [--brief FILE] [--setup] [--continue \"TEXT\"] [--workspace NAME] [--cycles N] [--fork SESSION | --session SESSION] [--client claude|codex] [--model ID] [--effort LEVEL] [--memory SIZE] [--verdict-wait SECONDS] [--unattended] [--summary-interval SECONDS] <the starting prompt>"
+argument-hint: "[--name NAME] [--brief FILE] [--setup] [--continue \"TEXT\"] [--workspace NAME] [--cycles N] [--session SESSION] [--client claude|codex] [--model ID] [--effort LEVEL] [--memory SIZE] [--verdict-wait SECONDS] [--unattended] [--summary-interval SECONDS] <the starting prompt>"
 model: claude-opus-5-6
 effort: high
 ---
@@ -84,7 +84,7 @@ the user. For open domains the default asks for progress and the next direction.
 when the run starts. Keep the person's supplied words intact.
 `--brief FILE` is a document the agent is pointed at in every cycle (one sentence after the text, the only thing
 ever added to it). `--name NAME` names the run; without it choose a short one from the prompt, in lower-case
-letters, digits and dashes, and tell the user. `--workspace`, `--cycles`, `--fork`, `--session`, `--model`,
+letters, digits and dashes, and tell the user. `--workspace`, `--cycles`, `--session`, `--model`,
 `--effort`, `--memory`, `--verdict-wait` and `--summary-interval` go to `single_run.py start` as they are.
 `--setup` runs a setup phase ([`setup.md`](setup.md)) before the run: a setup agent does the brief's mechanical
 setup, and the run starts after it with its notes in the brief. It needs `--brief`.

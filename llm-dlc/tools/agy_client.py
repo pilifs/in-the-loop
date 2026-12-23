@@ -1,5 +1,5 @@
 """Antigravity CLI (agy) headless client helpers for agent_client.py:
-`agy -p` stream-json execution, `agy acp` compaction and forking, sandbox settings, and instructions parity.
+`agy -p` stream-json execution, `agy acp` compaction, sandbox settings, and instructions parity.
 
 Imported at module top level by `agent_client.py` (wrapped in try/except ImportError so standalone copies
 of `agent_client.py` used by Claude/Codex tests keep working). Receives `ac` (`agent_client` module)
@@ -503,7 +503,7 @@ def cmd_run_agy(ac, session: str, model: str, effort: str, cwd: Path, sandbox: s
 
 class AgyAcpServer:
     """One JSON-RPC 2.0 connection to `agy acp`, for operations `agy -p` does not expose directly:
-    compacting a conversation (`/compact`) and forking one without sending a prompt (`session/fork`)."""
+    compacting a conversation (`/compact`)."""
 
     def __init__(self, ac, cwd: Path, raw: Path, timeout: float):
         env, _ = ac.child_env()
@@ -615,15 +615,6 @@ class AgyAcpServer:
             self.server.kill()
 
 
-def _agy_log_state(ac, conv_id: str) -> tuple[int, int, int] | None:
-    path = ac.agy_log_of(conv_id)
-    try:
-        st = path.stat() if path else None
-    except OSError:
-        st = None
-    return (st.st_size, st.st_mtime_ns, st.st_ino) if st else None
-
-
 def cmd_compact_agy(ac, session: str, cwd: Path, timeout: float) -> int:
     bound = ac.resume_binding(session, cwd)
     if not bound or bound.get("client") != "agy":
@@ -654,112 +645,6 @@ def cmd_compact_agy(ac, session: str, cwd: Path, timeout: float) -> int:
     ac.emit({"type": "system", "subtype": "compact_boundary", "session_id": session, "compact_metadata": {"trigger": "manual"}})
     ac.emit(turn.result("success", "compacted"))
     return 0
-
-
-def _fork_via_acp(ac, server: AgyAcpServer, parent: str, session: str, of: str, of_cwd: Path, cwd: Path,
-                  model: str | None, effort: str | None, source: dict, compact: bool) -> tuple[str | None, str | None, str | None, object | None]:
-    problem = failed = conv_id = compact_log = None
-    try:
-        problem = server.connect()
-        m = None if problem else server.ask("session/fork", {"sessionId": parent, "cwd": str(cwd), "mcpServers": []})
-    except OSError as e:
-        problem, m = f"agy acp was gone before it answered ({e.strerror or e})", None
-    if not problem:
-        answered = (m or {}).get("result") or {}
-        if not m or "error" in m:
-            problem = f"conversation {parent} could not be forked ({(m or {}).get('error') or 'no answer'})"
-        elif not answered.get("sessionId"):
-            problem = f"agy acp's answer to the fork of {parent} names no new sessionId"
-        elif answered["sessionId"] == parent:
-            problem = f"agy acp answered the fork of {parent} with that same conversation"
-    if problem:
-        return problem, "fork", None, None
-    conv_id = answered["sessionId"]
-    ac.bind(session, cwd, client="agy", thread=conv_id, folder=str(cwd), workspace=str(ac.root_of(cwd)), attempts=0,
-            started=ac.now(), forkOf={"session": of, "thread": parent, "folder": str(of_cwd), "at": ac.now()},
-            **({"model": model} if model else {}), **({"effort": effort} if effort else {}))
-    if slug := agy_model_slug(model or source.get("model"), effort or source.get("effort")):
-        try:
-            server.ask("session/set_model", {"sessionId": conv_id, "modelId": slug})
-        except OSError:
-            pass
-    if compact:
-        compact_log = ac.TurnLog("agy", conv_id, compact=True)
-        try:
-            problem = server.compact(conv_id)
-        except OSError as e:
-            problem = f"agy acp was gone before the compaction ended ({e.strerror or e})"
-        failed = "compaction" if problem else None
-    return problem, failed, conv_id, compact_log
-
-
-def _emit_fork_outcome(ac, session: str, of: str, parent: str, conv_id: str | None, model: str | None,
-                       cwd: Path, attempt: Path, began: float, compact: bool, failed: str | None,
-                       problem: str | None, parent_state: str, wrote: str | None, cost: float | None, basis: str) -> int:
-    def result(subtype: str, text: str) -> dict:
-        return {"type": "result", "subtype": subtype, "is_error": subtype != "success",
-                "result": text + (f"; {wrote}" if wrote else ""),
-                "session_id": session, "num_turns": 0, "duration_ms": int((time.monotonic() - began) * 1000),
-                "total_cost_usd": cost, "turn_cost_usd": cost, "usage": None, "client": "agy", "thread_id": conv_id,
-                "attempt": str(attempt), **({"model": model} if model else {}),
-                "fork": {"of": of, "ofThread": parent, "thread": conv_id, "compacted": bool(compact and not failed) if conv_id else None,
-                         "failed": failed, "parentLog": parent_state, "cost": basis}}
-
-    ac.emit({"type": "system", "subtype": "init", "session_id": session, "client": "agy", "thread_id": conv_id, "fork_of": of})
-    if wrote:
-        print(f"agent_client.py: {wrote}", file=sys.stderr)
-    if failed == "fork":
-        ac.emit(result("error_during_execution", problem))
-        print(f"agent_client.py: the fork of session {of} failed: {problem} (see {attempt})", file=sys.stderr)
-        return 1
-    if failed:
-        msg = f"the fork stands (conversation {conv_id}), and its compaction did not end well: {problem}"
-        ac.emit(result("error_during_execution", msg))
-        print(f"agent_client.py: {msg} (see {attempt})", file=sys.stderr)
-        return ac.FORK_NOT_COMPACTED
-    if not compact:
-        ac.emit(result("success", "forked"))
-        return 0
-    ac.bind(session, cwd, compacted=ac.now())
-    ac.emit({"type": "system", "subtype": "compact_boundary", "session_id": session, "compact_metadata": {"trigger": "manual"}})
-    ac.emit(result("success", "forked and compacted"))
-    return 0
-
-
-def cmd_fork_agy(ac, session: str, of: str, of_cwd: Path, cwd: Path, compact: bool, timeout: float,
-                 model: str | None = None, effort: str | None = None) -> int:
-    if of == session:
-        raise ac.Problem(f"session {session} cannot start as a fork of itself")
-    source = ac.binding(of, of_cwd)
-    if not source:
-        raise ac.Problem(f"session {of} has no agy conversation in {of_cwd} to fork ({ac.state_dir(of_cwd) / (of + '.json')} is not there)")
-    if source.get("client") != "agy":
-        raise ac.Problem(f"session {of} is bound to {source.get('client')}: a fork is made on the parent's own client")
-    if ac.binding(session, cwd):
-        raise ac.Problem(f"session {session} has a conversation already ({ac.binding(session, cwd)['thread']})")
-    if effort is not None and (effort not in ac.EFFORTS or effort in ac.CODEX_ONLY_EFFORTS):
-        raise ac.Problem(f"{effort!r} is not an agy effort")
-    model = ac.resolve("agy", model) if model else None
-    if model and effort:
-        effort = agy_effort(model, effort)
-    parent = source["thread"]
-    attempt = ac.attempt_path(session, cwd, 0).with_suffix(".fork.jsonl")
-    began = time.monotonic()
-    parent_log = _agy_log_state(ac, parent)
-    server = AgyAcpServer(ac, cwd, attempt, timeout)
-    try:
-        problem, failed, conv_id, compact_log = _fork_via_acp(ac, server, parent, session, of, of_cwd, cwd, model, effort, source, compact)
-    finally:
-        server.close()
-    after = _agy_log_state(ac, parent)
-    parent_state = "not found" if parent_log is None and after is None else "unchanged" if after == parent_log else "changed"
-    wrote = (f"the fork wrote to the log of the session it copied (session {of}, conversation {parent})") if parent_state == "changed" else None
-    cost = compact_log.measure(conv_id)[0] if (compact_log and not failed and conv_id) else None
-    basis = ("no model was called: the copy was not compacted" if not compact_log
-             else "unknown: the compaction did not end well" if failed
-             else "the calls in the copy's log since its compaction was asked" if cost is not None
-             else "unknown: the copy's compaction calls could not be priced")
-    return _emit_fork_outcome(ac, session, of, parent, conv_id, model, cwd, attempt, began, compact, failed, problem, parent_state, wrote, cost, basis)
 
 
 def instructions_agy(ac, cwd: Path) -> dict:

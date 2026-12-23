@@ -116,7 +116,6 @@ LAUNCH_FLAG_REPRESENTATION: dict[str, str] = {
     "model": "settings.phases.<phase>.model",
     "effort": "settings.phases.<phase>.effort",
     "session": "settings.phases.<phase>.session",
-    "fork": "settings.launchArgs.fork / runtimeRules",
     "workspace": "settings.execution.workspace",
     "memory": "settings.execution.memory",
     "cycles": "settings.execution.cycles",
@@ -184,7 +183,7 @@ ALLOWED_DEFINITION_KEYS = frozenset((
 ))
 
 ALLOWED_SETTINGS_KEYS = frozenset(("phases", "execution", "origins", "launchArgs", "requestedEnvelope", "defaultsSnapshot", "artifacts"))
-LAUNCH_ARG_KEYS = frozenset(("fork", "compactAt", "compactFirst", "startRevision", "verdictWait",
+LAUNCH_ARG_KEYS = frozenset(("compactAt", "compactFirst", "startRevision", "verdictWait",
                              "verification", "summaryInterval", "changePlan"))
 ALLOWED_EXECUTION_KEYS = frozenset(("kind", "workspace", "memory", "cycles", "holdAfter", "ending", "earlySetup", "aimsToUnblock", "placement"))
 ALLOWED_PHASE_KEYS = {

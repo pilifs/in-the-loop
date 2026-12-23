@@ -19,7 +19,6 @@ with `basis`, which says how the turn's own cost was found:
     ledger             the client's total, less the total this ledger last recorded for the session
     cost-state         the client's total, less the last cost state the session's transcript held when the turn began:
                        a session this ledger had not seen yet, or one that had turns outside any loop since
-    fork               the client's total, less the total of the session it was forked from
     counter-restarted  the client's total fell below the last one on record, so the client began a new count: the
                        total is the turn's
     client-turn        the client reported the turn's own cost (Codex)
@@ -75,7 +74,6 @@ SESSION = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,99}")
 UNKNOWN = ("no-earlier-total", "no-cost", "no-result")
 SAID = {"new-session": "", "ledger": "", "client-turn": "",
         "cost-state": "counted from the session's last recorded cost state",
-        "fork": "counted from the total of the session it was forked from",
         "counter-restarted": "the client began a new count",
         "no-earlier-total": "no earlier total of this session is on record",
         "no-cost": "the client reported none", "no-result": "the turn ended with no result"}
@@ -174,16 +172,14 @@ def session_total(rows: list[dict]) -> float | None:
     return None
 
 
-def before(root: str | Path, session: str | None, client: str | None = None, *, fork_of: str | None = None,
-           fresh: bool = False) -> dict:
+def before(root: str | Path, session: str | None, client: str | None = None, *, fresh: bool = False) -> dict:
     """What is on record of a session's total as a turn begins, for `account` to count the turn from: taken before
     the client writes anything, so that nothing of the turn itself is in it."""
     client = client or "claude"
     seen = {"session": session, "client": client, "fresh": bool(fresh)}
     if client != "claude" or not session:
         return seen
-    source = fork_of or session
-    path = transcript(root, source)
+    path = transcript(root, session)
     try:
         size = path.stat().st_size
     except OSError:
@@ -192,12 +188,7 @@ def before(root: str | Path, session: str | None, client: str | None = None, *, 
     state = last_cost_state(path, limit=size) if size else None
     if state is not None:
         seen["stateUsd"] = state
-    if fork_of:
-        seen["forkOf"] = fork_of
-        parent = client_total(rows_of(ledger_path(root, fork_of)))
-        if parent is not None:
-            seen["parentUsd"] = parent
-    elif not size and not rows_of(ledger_path(root, session)):
+    if not size and not rows_of(ledger_path(root, session)):
         seen["fresh"] = True  # no transcript and no row: the session begins with this turn
     return seen
 
@@ -220,13 +211,13 @@ def reckon(event: dict, rows: list[dict], *, root: str | Path = ".", client: str
         return {**row, "turnUsd": round(reported, 6), "sessionUsd": round((earlier or 0.0) + reported, 6), "basis": "client-turn"}
     row["clientTotalUsd"] = round(reported, 6)
     counted = client_total(rows)
-    state, parent = number(seen.get("stateUsd")), number(seen.get("parentUsd"))
-    is_fresh = bool(fresh or seen.get("fresh")) and not seen.get("forkOf")
-    if state is None and counted is None and parent is None and not is_fresh and not seen and session:
+    state = number(seen.get("stateUsd"))
+    is_fresh = bool(fresh or seen.get("fresh"))
+    if state is None and counted is None and not is_fresh and not seen and session:
         # Nobody looked as the turn began (the watcher reading a turn's file after the display failed): the transcript
         # as it is now, less the state the turn itself left.
         state = last_cost_state(transcript(root, session), below=reported)
-    known = [(counted, "ledger"), (state, "cost-state"), (parent, "fork")]
+    known = [(counted, "ledger"), (state, "cost-state")]
     known = [(value, name) for value, name in known if value is not None]
     if not known:
         if is_fresh:
@@ -647,7 +638,7 @@ def main(argv=None) -> int:
         try:
             watch = json.loads((path.parent / "watch.json").read_text())
             client, source = watch.get("client") or "claude", f"read from {path.parent / 'watch.json'}"
-            if not args.new_session and not watch.get("continued") and not watch.get("fork"):
+            if not args.new_session and not watch.get("continued"):
                 args.new_session = True
         except (OSError, ValueError, AttributeError):
             client, source = None, None

@@ -10,10 +10,9 @@ sessions of their own. This module keeps one record and reads it in both directi
                          "forkedAt": {"time", "line", "parentTranscript": {"bytes", "lines"} or None} or None,
                          "first": TIME, "worked": [{"entry", "phase", "run", "started", "workspace"}]}
 
-`primary`: the session `session=previous` continues for its kind and client. A fork has its `parent` and the point
-it was forked at: the time the queue started it, the landed line's commit then, and how long the parent's
-transcript was (its bytes and lines, when it could be found), which is as near as the queue can say where in the
-parent's conversation the copy was taken. A session's state is not stored: it is read from the entry's steps and
+`primary`: the session `session=previous` continues for its kind and client. A session that began as a copy of another,
+which was possible until December 2026 (llm-dlc/retired.md#copies-of-sessions), has its `parent` and the point it was
+copied at. A session's state is not stored: it is read from the entry's steps and
 the run (`state`), so no landing has to write here.
 
 **What is read** (`worked`): one row for each leg of each run, from the run's own record (`watch.json`: its
@@ -41,14 +40,12 @@ HOW_MAX = 220
 # -- what the queue records at a start
 
 def note(data: dict, session: str | None, *, client: str, kind: str | None, entry: str, phase: str, run: str, at: str,
-         workspace: str | None = None, parent: str | None = None, forked_at: dict | None = None) -> dict | None:
-    """A start the queue made: SESSION works ENTRY's PHASE as RUN from AT. With PARENT, the session is a fork of it."""
+         workspace: str | None = None) -> dict | None:
+    """A start the queue made: SESSION works ENTRY's PHASE as RUN from AT."""
     if not session:
         return None
     row = queue_state.worked_sessions(data).setdefault(session, {"client": client, "kind": kind, "primary": False, "parent": None,
                                                         "forkedAt": None, "first": at, "worked": []})
-    if parent and not row.get("parent"):
-        row.update(parent=parent, forkedAt=forked_at)
     if not any(w.get("run") == run and w.get("started") == at for w in row["worked"]):
         row["worked"].append({"entry": entry, "phase": phase, "run": run, "started": at,
                               **({"workspace": workspace} if workspace else {})})

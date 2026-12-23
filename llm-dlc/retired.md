@@ -259,6 +259,19 @@ merged-PR campaign and the generation phase as well, before several briefs can r
 - **Files:** `llm-dlc/tools/ask_codex.py`, `llm-dlc/tools/test_ask_codex.py`
 - **Removed in:** the change after `msnomrpzmrwz` (2026-12-23)
 
+### copies-of-sessions
+
+- **Status:** retired
+- **What it was:** a run could start as a copy of another session (`single_run.py start --fork ID`), on Claude Code, Codex
+  or agy, and the copy could be compacted before its first text. The streams of multi-agent briefs and the
+  `two-pr-fork` proofs used it, both retired. The last run that began this way started on 8 December 2026, and the last
+  copied session is from 12 December.
+- **Replaced by:** a fresh session with a written brief, or `--session ID` to continue one. The queue continues the
+  previous session by itself.
+- **Names:** `--fork ID`, `FEATURE_LOOP_FORK`, `forkOwes`, `fork_source`
+- **Files:** none of its own
+- **Removed in:** the change after `rslpwvttyxlt` (2026-12-23)
+
 ### whole-brief-mode
 
 - **Status:** retired

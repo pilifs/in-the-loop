@@ -2,7 +2,7 @@
 """A stand-in for the `agy` CLI, for testing agent_client.py and feature-loop.sh without calling a live model.
 Speaks the exact wire protocol of Antigravity CLI 1.5.25:
   - `agy -p PROMPT ... --output-format stream-json [--conversation ID]`
-  - `agy acp [--sandbox]` (JSON-RPC 2.0: initialize, session/load, session/set_model, session/prompt, session/fork)
+  - `agy acp [--sandbox]` (JSON-RPC 2.0: initialize, session/load, session/set_model, session/prompt)
 
 Tests point AGENT_CLIENT_AGY at this file.
 
@@ -12,7 +12,6 @@ Environment variables:
   AGY_STANDIN_MODES     comma-separated per-turn modes:
                           ok | commit | idle | fail | truncated | mismatch | hang | auto-denied | recovered-deny
   AGY_STANDIN_COMPACT   ok | fail | signed-out | permission-request
-  AGY_STANDIN_FORK      ok | fail | same | writes-parent
   AGY_HOME              if set, writes realistic Antigravity transcript_full.jsonl files under AGY_HOME/brain/<id>/
 """
 from __future__ import annotations
@@ -118,7 +117,7 @@ def run_acp() -> int:
         if method == "initialize":
             say({"jsonrpc": "2.0", "id": rid, "result": {
                 "protocolVersion": 1,
-                "agentCapabilities": {"loadSession": True, "sessionCapabilities": {"load": {}, "fork": {}, "resume": {}}},
+                "agentCapabilities": {"loadSession": True, "sessionCapabilities": {"load": {}, "resume": {}}},
             }})
         elif method == "session/load":
             sid = params.get("sessionId")
@@ -128,20 +127,6 @@ def run_acp() -> int:
                 say({"jsonrpc": "2.0", "id": rid, "result": {"sessionId": sid, "models": {"currentModelId": "gemini-4-neon-high"}}})
         elif method == "session/set_model":
             say({"jsonrpc": "2.0", "id": rid, "result": {}})
-        elif method == "session/fork":
-            parent = params.get("sessionId")
-            mode = os.environ.get("AGY_STANDIN_FORK") or "ok"
-            if mode == "fail" or not (state / f"conv-{parent}.json").exists():
-                say({"jsonrpc": "2.0", "id": rid, "error": {"code": -32000, "message": "fork refused"}})
-                continue
-            new_id = parent if mode == "same" else str(uuid.uuid4())
-            if new_id != parent:
-                (state / f"conv-{new_id}.json").write_text(json.dumps({"forked_from": parent, "turns": 0, "tokens": {}}))
-            if mode == "writes-parent":
-                append_transcript(parent, [{"step_index": 999, "source": "SYSTEM", "type": "SYSTEM_MESSAGE",
-                                            "status": "DONE", "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-                                            "content": "parent mutated"}])
-            say({"jsonrpc": "2.0", "id": rid, "result": {"sessionId": new_id}})
         elif method == "session/prompt":
             sid = params.get("sessionId")
             cmode = os.environ.get("AGY_STANDIN_COMPACT") or "ok"

@@ -329,7 +329,7 @@ class Cutover(unittest.TestCase):
         with (
             mock.patch.object(run_common, "nested_run_refusal", return_value=None),
             mock.patch.object(run_common, "loops_in", return_value=[]),
-            mock.patch.object(single_run, "start_client", return_value=("claude", {"model": "fixture"}, None)),
+            mock.patch.object(single_run, "start_client", return_value=("claude", {"model": "fixture"})),
             contextlib.redirect_stdout(io.StringIO()) as out,
         ):
             self.assertEqual(single_run.main(start_args, root=root), 0)

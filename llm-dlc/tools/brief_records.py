@@ -161,8 +161,6 @@ def _session_binding_info(home: Path, folder: Path | None, client: str | None, s
                 info["bindingFile"] = f"llm-dlc/loop-summaries/agent-sessions/{session_id}.json"
                 if bound.get("thread"):
                     info["threadOrConversationId"] = bound["thread"]
-                if bound.get("forkOf"):
-                    info["forkOf"] = run_common.portable_value(bound["forkOf"], home)
                 if bound.get("parent"):
                     info["parent"] = run_common.portable_value(bound["parent"], home)
                 info["availableOnHost"] = True

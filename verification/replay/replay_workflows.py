@@ -226,7 +226,10 @@ def load_baseline(version):
             parent = expected
             for key in change["path"][:-1]:
                 parent = parent[key]
-            parent[change["path"][-1]] = change["value"]
+            if change.get("removed"):
+                del parent[change["path"][-1]]
+            else:
+                parent[change["path"][-1]] = change["value"]
     return expected
 
 

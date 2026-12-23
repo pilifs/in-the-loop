@@ -66,7 +66,6 @@ try:
     clock = costs.TurnClock() if hasattr(costs, "TurnClock") else None
     if os.environ.get("LOOP_TURN_SESSION"):
         seen_before = costs.before(".", os.environ["LOOP_TURN_SESSION"], os.environ.get("LOOP_TURN_CLIENT"),
-                                   fork_of=os.environ.get("LOOP_TURN_FORK_OF") or None,
                                    fresh=bool(os.environ.get("LOOP_TURN_FRESH")))
 except Exception:
     costs = None
