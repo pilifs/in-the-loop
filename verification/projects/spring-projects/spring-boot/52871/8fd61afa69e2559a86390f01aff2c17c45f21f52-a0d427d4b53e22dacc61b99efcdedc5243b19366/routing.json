@@ -1,0 +1,79 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/spring-projects/spring-boot/pull/52871",
+  "revisions": {
+    "parent": "8fd61afa69e2559a86390f01aff2c17c45f21f52",
+    "fix": "a0d427d4b53e22dacc61b99efcdedc5243b19366"
+  },
+  "trees": {
+    "parent": "eaeb7c7d5f7401174caf4e2aa2d0e21d3ea68c77",
+    "fix": "a464aeffee25b6c88ebb5d1d19324b523217edd6"
+  },
+  "changedFiles": 2,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-af0190bfc1b8",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "module/spring-boot-webmvc/src/main/java/org/springframework/boot/webmvc/autoconfigure/WebMvcAutoConfiguration.java",
+          "blob": "9904076e2d175fc6c2b9b186d0007446b0a6e686",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "module/spring-boot-webmvc/src/main/java/org/springframework/boot/webmvc/autoconfigure/WebMvcAutoConfiguration.java",
+          "blob": "53a92eae5822b2e993dfd5d83f869cba1d3adf89",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-c40c0dab7f39",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs",
+      "rationale": [
+        "The changed file is an upstream test source or fixture."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "module/spring-boot-webmvc/src/test/java/org/springframework/boot/webmvc/autoconfigure/WebMvcAutoConfigurationTests.java",
+          "blob": "a378bc736f9216cc2dd17ac43a3268a4795f94b3",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "module/spring-boot-webmvc/src/test/java/org/springframework/boot/webmvc/autoconfigure/WebMvcAutoConfigurationTests.java",
+          "blob": "6723aff408c0f12d2ade0443e3f0b0fb8edba0c0",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}

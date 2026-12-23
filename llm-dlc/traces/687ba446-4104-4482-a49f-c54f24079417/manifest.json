@@ -1,0 +1,85 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "687ba446-4104-4482-a49f-c54f24079417",
+  "status": "open",
+  "title": null,
+  "first_prompt": "Review and implement `~/code/in-the-loop/.git/itl-writer-v1/run-inputs/bb9ccbd3c8c8041c6a191e5d8cb2377c30b271c7dbe81b1758d1e955d665df27`. The last few runs have gone quite well, so be aspirational wit",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.357"
+  },
+  "models": [
+    "claude-opus-5-6"
+  ],
+  "started": "2026-12-23T07:41:12.755Z",
+  "ended": "2026-12-23T07:43:03.814Z",
+  "duration_seconds": 111,
+  "stats": {
+    "turns": 1,
+    "api_calls": 10,
+    "tool_calls": 26,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 182814,
+    "usage": {
+      "input_tokens": 20,
+      "output_tokens": 7399,
+      "cache_read_input_tokens": 808083,
+      "cache_creation_input_tokens": 168697
+    }
+  },
+  "tools": {
+    "Bash": 26
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-23T07:41:12.755Z",
+      "ended": "2026-12-23T07:43:03.814Z",
+      "turns": 1,
+      "api_calls": 10,
+      "usage": {
+        "input_tokens": 20,
+        "output_tokens": 7399,
+        "cache_read_input_tokens": 808083,
+        "cache_creation_input_tokens": 168697
+      },
+      "peak_context_tokens": 182814
+    }
+  ],
+  "log": {
+    "sha256": "1c6b31bb6ba4965068970077bec73ee58ee2253921140d9ed5cfd0f8e5016d4d",
+    "bytes": 407493,
+    "lines": 158,
+    "gzip_bytes": null,
+    "cutId": "cf81c2b31dc2c3d97407f1e75be2b345a4accef44d0fb18b9b60610d9edcab48",
+    "generation": 1,
+    "stream": "687ba446-4104-4482-a49f-c54f24079417"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "xynpymskyrtqzrxytyukrpysywykyqrv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register the Liquibase and MVC Boot comparisons from the brief's index",
+      "body": "The domain run of boot-v09-v10-liquibase-mvc registers its two merged pull requests (V09 #52810, V10 #52871) with brief_queue.py project-register --part on the shared setup request verification/setups/boot-v01-v10-organic/request.json. The command names V01 to V08 as left to the other briefs of that setup. Each comparison holds the pinned parent and landing, and its routing decision reproduces the digest the admitted brief's comparison index names. No plan, job or measurement exists yet.\n\nVerified by the command itself (two entries in state submitted, submission batch 4b696100d9f4, both routing digests equal to the index) and by test_costs.py run --changed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "1c6b31bb6ba4965068970077bec73ee58ee2253921140d9ed5cfd0f8e5016d4d"
+    }
+  ],
+  "logs": {
+    "1c6b31bb6ba4965068970077bec73ee58ee2253921140d9ed5cfd0f8e5016d4d": {
+      "url": null,
+      "bytes": 407493,
+      "lines": 158,
+      "gzip_bytes": null,
+      "cutId": "cf81c2b31dc2c3d97407f1e75be2b345a4accef44d0fb18b9b60610d9edcab48",
+      "stream": "687ba446-4104-4482-a49f-c54f24079417",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-stream-5"
+}
