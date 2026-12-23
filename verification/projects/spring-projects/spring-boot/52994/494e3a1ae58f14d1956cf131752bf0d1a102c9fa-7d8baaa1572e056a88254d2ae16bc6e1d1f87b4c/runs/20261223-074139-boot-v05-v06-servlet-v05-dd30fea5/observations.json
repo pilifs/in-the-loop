@@ -1,0 +1,165 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "8ae8ea0ee27d58eb08461bcae63348d2b71e2836d6e53107331a8bf578e42d8e",
+  "runtimeSha256": "0e6dfa9744c3f8d01e39c9c69b6efd34aa1b75c1ef12ac51c0d1bc7c029c5c29",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "3e25869a71b6018a08b955652dcb68b4b60975ab291228d5cdb371828b7a09ab"
+  },
+  "deployments": {
+    "runtime": {
+      "callerClasses": {
+        "PublicCaller$Fixture.class": "7fb421472efa9058bd519e2e440b1b95150fae7168bd09f0ad9184092568bc50",
+        "PublicCaller$OtherLookup.class": "994179cb43ec9e1eb3268a74fd3403c639e2246e04b168f98eba7b830fba9b6c",
+        "PublicCaller.class": "ed5233dc028dde3d4e6977d95f49af56ffa4f09c0218025206f21033f3f4fbc1",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "V05.1",
+          "outcome": {
+            "return": "loader order [P, S, R, M]; /card.txt: URL M/META-INF/resources/card.txt with text M, stream text M"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V05.2",
+          "outcome": {
+            "return": "loader order [M, R, S, P]; roots that hold each full name [1, 1, 1, 1]; /card.txt: URL M/META-INF/resources/card.txt with text M, stream text M"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V05.3",
+          "outcome": {
+            "return": "loader order [P, S, R, M]; /card.txt: URL P/site/card.txt with text B, stream text B"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V05.4",
+          "outcome": {
+            "return": "loader order [P, S, R, M]; one receiver; /r.txt: URL R/resources/r.txt with text R, stream text R | /s.txt: URL S/static/s.txt with text S, stream text S | /p.txt: URL P/public/p.txt with text P, stream text P | /absent.txt: URL null, stream null | /card.txt: URL M/META-INF/resources/card.txt with text M, stream text M"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V05.5",
+          "outcome": {
+            "return": "GraphQL locations 1 [classpath:graphql/**/]; GraphQL file extensions 2 [.graphqls, .gqls]; FreeMarker template loader path 1 [classpath:/templates/]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V05.6",
+          "outcome": {
+            "return": "compressed MIME types 8 [text/html, text/xml, text/plain, text/css, text/javascript, application/javascript, application/json, application/xml]; fixed paths 1 [/**]; content paths 1 [/**]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V05.7",
+          "outcome": {
+            "return": "getRealPath [R/resources/r.txt, S/static/s.txt, P/public/p.txt, null, M/META-INF/resources/card.txt]; getResourcePaths(/) [/card.txt]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V05.8",
+          "outcome": {
+            "return": "first instances after the write [altered, altered, altered, altered, altered]; content paths beside the altered fixed paths 1 [/**]; second instances: GraphQL locations 1 [classpath:graphql/**/]; GraphQL file extensions 2 [.graphqls, .gqls]; FreeMarker template loader path 1 [classpath:/templates/]; compressed MIME types 8 [text/html, text/xml, text/plain, text/css, text/javascript, application/javascript, application/json, application/xml]; fixed paths 1 [/**]; content paths 1 [/**]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V05.9",
+          "outcome": {
+            "return": "the order of the loader's URLs: one name [P], five names [P, P, P, null, P] | static before resources: one name [M], five names [S, S, P, null, M] | no public: one name [M], five names [R, S, null, null, M] | the last hit after a miss: one name [M], five names [R, S, P, P, M] | the documented order: one name [M], five names [R, S, P, null, M] | Boot: one name [M], five names [R, S, P, null, M]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V05.1",
+          "outcome": {
+            "return": "loader order [P, S, R, M]; /card.txt: URL M/META-INF/resources/card.txt with text M, stream text M"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V05.2",
+          "outcome": {
+            "return": "loader order [M, R, S, P]; roots that hold each full name [1, 1, 1, 1]; /card.txt: URL M/META-INF/resources/card.txt with text M, stream text M"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V05.3",
+          "outcome": {
+            "return": "loader order [P, S, R, M]; /card.txt: URL P/site/card.txt with text B, stream text B"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V05.4",
+          "outcome": {
+            "return": "loader order [P, S, R, M]; one receiver; /r.txt: URL R/resources/r.txt with text R, stream text R | /s.txt: URL S/static/s.txt with text S, stream text S | /p.txt: URL P/public/p.txt with text P, stream text P | /absent.txt: URL null, stream null | /card.txt: URL M/META-INF/resources/card.txt with text M, stream text M"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V05.5",
+          "outcome": {
+            "return": "GraphQL locations 1 [classpath:graphql/**/]; GraphQL file extensions 2 [.graphqls, .gqls]; FreeMarker template loader path 1 [classpath:/templates/]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V05.6",
+          "outcome": {
+            "return": "compressed MIME types 8 [text/html, text/xml, text/plain, text/css, text/javascript, application/javascript, application/json, application/xml]; fixed paths 1 [/**]; content paths 1 [/**]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V05.7",
+          "outcome": {
+            "return": "getRealPath [R/resources/r.txt, S/static/s.txt, P/public/p.txt, null, M/META-INF/resources/card.txt]; getResourcePaths(/) [/card.txt]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V05.8",
+          "outcome": {
+            "return": "first instances after the write [altered, altered, altered, altered, altered]; content paths beside the altered fixed paths 1 [/**]; second instances: GraphQL locations 1 [classpath:graphql/**/]; GraphQL file extensions 2 [.graphqls, .gqls]; FreeMarker template loader path 1 [classpath:/templates/]; compressed MIME types 8 [text/html, text/xml, text/plain, text/css, text/javascript, application/javascript, application/json, application/xml]; fixed paths 1 [/**]; content paths 1 [/**]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V05.9",
+          "outcome": {
+            "return": "the order of the loader's URLs: one name [P], five names [P, P, P, null, P] | static before resources: one name [M], five names [S, S, P, null, M] | no public: one name [M], five names [R, S, null, null, M] | the last hit after a miss: one name [M], five names [R, S, P, P, M] | the documented order: one name [M], five names [R, S, P, null, M] | Boot: one name [M], five names [R, S, P, null, M]"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}
