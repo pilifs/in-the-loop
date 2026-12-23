@@ -13,24 +13,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-11-17T12:37:43.318Z",
-  "ended": "2026-12-23T16:44:27.335Z",
-  "duration_seconds": 3125204,
+  "ended": "2026-12-23T18:39:33.375Z",
+  "duration_seconds": 3132110,
   "stats": {
-    "turns": 1126,
-    "api_calls": 13185,
-    "tool_calls": 11899,
+    "turns": 1130,
+    "api_calls": 13243,
+    "tool_calls": 11950,
     "tool_errors": 119,
     "compactions": 58,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 131265,
-      "output_tokens": 9848040,
-      "cache_read_input_tokens": 4095529154,
-      "cache_creation_input_tokens": 29090152
+      "input_tokens": 131417,
+      "output_tokens": 9883732,
+      "cache_read_input_tokens": 4114151497,
+      "cache_creation_input_tokens": 29187241
     }
   },
   "tools": {
-    "Bash": 10873,
+    "Bash": 10924,
     "SendMessage": 290,
     "Edit": 139,
     "Write": 127,
@@ -1029,24 +1029,24 @@
     {
       "index": 58,
       "started": "2026-12-23T14:19:46.258Z",
-      "ended": "2026-12-23T16:44:27.335Z",
-      "turns": 16,
-      "api_calls": 57,
+      "ended": "2026-12-23T18:39:33.375Z",
+      "turns": 20,
+      "api_calls": 115,
       "usage": {
-        "input_tokens": 150,
-        "output_tokens": 50062,
-        "cache_read_input_tokens": 10328878,
-        "cache_creation_input_tokens": 239140
+        "input_tokens": 302,
+        "output_tokens": 85754,
+        "cache_read_input_tokens": 28951221,
+        "cache_creation_input_tokens": 336229
       },
-      "peak_context_tokens": 269837
+      "peak_context_tokens": 377035
     }
   ],
   "log": {
-    "sha256": "0e486ea27eb9babc62fd4e2fb8d50da2d55f334a1613f3039f06422534dc2843",
-    "bytes": 69951076,
-    "lines": 67130,
+    "sha256": "34feb060a5ac244318fcf139ab466a21d2c80ffb660f1070c66918524671bce4",
+    "bytes": 70345758,
+    "lines": 67553,
     "gzip_bytes": null,
-    "cutId": "7706eafa40beac92223d6226573c3ed749a55d296e4a7fcdc2240d50dd49757c",
+    "cutId": "eb44f608d71185da04bea3f09a0db5a0f7fb58b6ce7db386e989af1e5fb3fb95",
     "generation": 1,
     "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962"
   },
@@ -46276,6 +46276,14 @@
       "summary": "Keep three tests independent of the run and machine they run on",
       "body": "An agent inside a run may not change the machine's limits or archive queue entries. One test each of the machine budget and the queue order does so as the watcher, but did not say that, so both failed whenever a brief's agent ran them. Two of the five parallel Boot runs met this on 23 December. They now stand outside any run, as the other tests of the queue do.\n\nThe test that the gate for a default run only gives advice looked into this machine's real records of test runs. Where these hold open investigations, the gate makes one call more and the test failed. It now has a folder of its own. The product code is unchanged.\n\nAll 64 test files that use these tools were run inside a scope named like a run's, and all pass there now. The two files also pass outside one. The 59 changed checks passed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "0e486ea27eb9babc62fd4e2fb8d50da2d55f334a1613f3039f06422534dc2843"
+    },
+    {
+      "change_id": "wtyolpzkmvqkvpwmtutvowlnuxxmwlos",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Track two restored job folders that trim leaves whole",
+      "body": "The tool that removes repository copies from finished job folders never trims a restored folder again. Two folders were restored only to check it, so 6.4 GB stay on the proof drive until somebody acts. The entry names both jobs, says how to find such folders and what may remove their copies.\n\nChecked the two notes on the drive, the guide links and the finding ids. Two test files and 63 saved replays pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "34feb060a5ac244318fcf139ab466a21d2c80ffb660f1070c66918524671bce4"
     }
   ],
   "logs": {
@@ -58279,6 +58287,15 @@
       "lines": 67130,
       "gzip_bytes": null,
       "cutId": "7706eafa40beac92223d6226573c3ed749a55d296e4a7fcdc2240d50dd49757c",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "34feb060a5ac244318fcf139ab466a21d2c80ffb660f1070c66918524671bce4": {
+      "url": null,
+      "bytes": 70345758,
+      "lines": 67553,
+      "gzip_bytes": null,
+      "cutId": "eb44f608d71185da04bea3f09a0db5a0f7fb58b6ce7db386e989af1e5fb3fb95",
       "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
       "generation": 1
     }
