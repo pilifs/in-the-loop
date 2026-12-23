@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-23T08:22:03.984Z",
-  "duration_seconds": 28783,
+  "ended": "2026-12-23T08:24:06.048Z",
+  "duration_seconds": 28905,
   "stats": {
     "turns": 15,
-    "api_calls": 450,
-    "tool_calls": 954,
+    "api_calls": 452,
+    "tool_calls": 957,
     "tool_errors": 17,
     "compactions": 8,
     "peak_context_tokens": 565625,
     "usage": {
-      "input_tokens": 928,
-      "output_tokens": 1040638,
-      "cache_read_input_tokens": 146074720,
-      "cache_creation_input_tokens": 4100779
+      "input_tokens": 932,
+      "output_tokens": 1043506,
+      "cache_read_input_tokens": 146949671,
+      "cache_creation_input_tokens": 4105858
     }
   },
   "tools": {
-    "Bash": 898,
+    "Bash": 901,
     "Read": 17,
     "Agent": 11,
     "Write": 9,
@@ -163,24 +163,24 @@
     {
       "index": 8,
       "started": "2026-12-23T07:53:59.397Z",
-      "ended": "2026-12-23T08:22:03.984Z",
+      "ended": "2026-12-23T08:24:06.048Z",
       "turns": 0,
-      "api_calls": 40,
+      "api_calls": 42,
       "usage": {
-        "input_tokens": 82,
-        "output_tokens": 75072,
-        "cache_read_input_tokens": 11681006,
-        "cache_creation_input_tokens": 414478
+        "input_tokens": 86,
+        "output_tokens": 77940,
+        "cache_read_input_tokens": 12555957,
+        "cache_creation_input_tokens": 419557
       },
-      "peak_context_tokens": 436029
+      "peak_context_tokens": 441108
     }
   ],
   "log": {
-    "sha256": "1e074f98fe788dbfb3f336e7ecc556198ba649c26e8b4a8b5386ce1812d92ced",
-    "bytes": 9484463,
-    "lines": 6460,
+    "sha256": "73428b5ec1c51041559b6ff20f39464759f5ae20b482fd0f4b9655dc5bf03fe0",
+    "bytes": 9500634,
+    "lines": 6484,
     "gzip_bytes": null,
-    "cutId": "132233a2885a77a638316f4906d70d3080c2e0ee194107bfbf18931cb77ad444",
+    "cutId": "977caae0dc111bf9b1536d31b3d4098d1955341d590f473e96fe4120d9379692",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -617,6 +617,14 @@
       "summary": "Name the change that removed the review tool",
       "body": "The register and five historical pages now give the exact change, which was unknown before its commit. The change note for the first part of Phase 0 is added.\n\nOne file of the removed tool, llm-dlc/tools/loop_review/pinned.py, was still in the last commit. Its content had moved to llm-dlc/tools/local_tree.py, and the commit tool lists only the new path of a move. It goes with this commit.\n\nVerified with retired.py check (no open point) and the quick tests that the change reaches.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "1e074f98fe788dbfb3f336e7ecc556198ba649c26e8b4a8b5386ce1812d92ced"
+    },
+    {
+      "change_id": "uxzwwmzyylpwryqkvqxrmqzpwvpyqksq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Remove the stall preview from the job runner",
+      "body": "The setting [runner.stall_preview] watched steps with an earlier timeout and recorded when that would have stopped them. It was off by default, no committed result carries it, and only the removed review tool read it. The user approved the removal on 2026-12-23.\n\nSteps still record the measurements of their own timeout. The result schemas lose the two optional fields.\n\nVerified by the quick tests that the change reaches (161 of 161 files), three real timeout tests of the runner and 63 saved replays.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "73428b5ec1c51041559b6ff20f39464759f5ae20b482fd0f4b9655dc5bf03fe0"
     }
   ],
   "logs": {
@@ -806,6 +814,15 @@
       "lines": 6460,
       "gzip_bytes": null,
       "cutId": "132233a2885a77a638316f4906d70d3080c2e0ee194107bfbf18931cb77ad444",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "73428b5ec1c51041559b6ff20f39464759f5ae20b482fd0f4b9655dc5bf03fe0": {
+      "url": null,
+      "bytes": 9500634,
+      "lines": 6484,
+      "gzip_bytes": null,
+      "cutId": "977caae0dc111bf9b1536d31b3d4098d1955341d590f473e96fe4120d9379692",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     }

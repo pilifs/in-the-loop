@@ -175,42 +175,6 @@ Only the first 512 samples are kept per step. A truncated journal or an older re
 leaves the progress decision open. The journal covers the timeout rule alone.
 The runner can still cancel a step independently.
 
-### Observe an earlier threshold
-
-An operator can set `[runner.stall_preview]` in a runner configuration.
-It is off by default.
-
-```toml
-[runner.stall_preview]
-multiplier = 2.0
-floor = 300
-purposes = ["build", "legacy", "maintenance", "resolve", "test", "verify"]
-```
-
-The runner records those settings in `runner.stallPreview`.
-Only requested steps with an earlier effective threshold in those purposes get a second journal.
-An explicit job timeout takes precedence.
-The observer uses the same estimate, ceiling, per-step cap and stall window.
-Both instances see the same polls until the first preview stop or the end of live polling.
-The live instance acts first and the runner takes at most one measurement per poll.
-Only the live decision can send a signal.
-Additional sampling takes time, especially when CPU accounting needs to read the process table.
-
-The step's `stallPreview` carries the earlier threshold in seconds, a second bounded journal and the observer's decisions.
-A measurement error on an extra read or a 513th sample cuts off the preview and marks its journal truncated.
-The step's own timeout record, status and warnings still come from live execution.
-The observations include CPU seconds and log sizes, never log contents.
-
-The floor accepts seconds or a duration such as `"5m"`.
-To keep the common clock, add `polls = true` under `[runner.stall_preview]`.
-It records elapsed seconds from the same live polls, including idle polls and polls after the preview stopped.
-This option takes no additional measurements. It only applies to steps already receiving a preview.
-The default omits the field. An empty list means the step ended before its first poll.
-Null means the clock was omitted because of size.
-The runner keeps whole lists within a budget of 16,384 times per job.
-If the staged result with those lists would reach 768 KiB, it drops the lists to leave space for collector metadata.
-The shorter journals remain available in either case.
-
 ### What its result says
 
 One status word used to answer several questions. A result now keeps them apart, in a job of either format

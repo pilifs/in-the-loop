@@ -36,7 +36,6 @@ import copy
 import datetime as dt
 import difflib
 import fcntl
-from functools import cache
 import gzip
 import hashlib
 import importlib.util
@@ -159,7 +158,6 @@ DEFAULTS = {
         # Past its timeout a step is stopped only once it has stalled: under 1% of a CPU and no new output for this
         # long. A step still working is left to finish, up to max_timeout, and its result says it overran.
         "stall_window": "10m",
-        "stall_preview": False,       # optional earlier sampling, never a reason to stop work
         "build_memory": "3G",         # for building jvmcontract when a job needs it and it is not cached
         # What the machine keeps free. No job starts that would take available memory under it, and when the machine
         # falls under it anyway (an agent's build, a session growing), the runner stops its newest job, so the kernel
@@ -750,41 +748,6 @@ def person_at_terminal():
          or os.environ.get("ANTIGRAVITY_AGENT") or os.environ.get("ANTIGRAVITY_CONVERSATION_ID"))
 
 
-PREVIEW_POLL_LIMIT = 16_384
-
-
-def _bound_poll_history(result):
-    """Leave room for collection metadata under the new-file size limit."""
-    previews = [s["stallPreview"] for s in result.get("steps", []) if "polls" in (s.get("stallPreview") or {})]
-    if previews and len(json.dumps(result, indent=2, ensure_ascii=False).encode()) >= 768 * 1024:
-        for preview in previews:
-            preview["polls"] = None
-
-
-def _preview_settings(value):
-    """Normalize only duration strings. Preserve numeric settings in existing receipts."""
-    if value is False:
-        return False
-    invalid = "stall_preview needs a positive multiplier and floor, a list of purposes and optional boolean polls"
-    if (not isinstance(value, dict) or set(value) - {"polls"} != {"multiplier", "floor", "purposes"}
-            or type(value.get("polls", False)) is not bool
-            or not isinstance(value["purposes"], list) or not value["purposes"]
-            or any(p not in ("legacy", *PURPOSES) for p in value["purposes"])):
-        sys.exit(invalid)
-    settings = dict(value)
-    if not settings.get("polls"):
-        settings.pop("polls", None)
-    try:
-        if isinstance(settings["floor"], str):
-            settings["floor"] = parse_seconds(settings["floor"])
-        if any(type(n) not in (float, int) or n <= 0 or not math.isfinite(n)
-               for n in (settings["multiplier"], settings["floor"])):
-            sys.exit(invalid)
-    except (ValueError, OverflowError):
-        sys.exit(invalid)
-    return settings
-
-
 def load_config(args=None):
     config = DEFAULTS
     files = [ROOT / HERE / "pipeline.toml", machine_config(), ROOT / HERE / "pipeline.local.toml"]
@@ -824,7 +787,6 @@ def load_config(args=None):
     runner["log_max_bytes"] = parse_bytes(runner["log_max_bytes"])
     runner["max_timeout"] = parse_seconds(runner["max_timeout"])
     runner["stall_window"] = parse_seconds(runner["stall_window"])
-    runner["stall_preview"] = _preview_settings(runner["stall_preview"])
     runner["cpus"] = float(runner["cpus"])
     runner["workers"] = int(runner["workers"])
     runner["machine_name"] = str(runner.get("machine_name") or "").strip() or socket.gethostname()
@@ -1796,54 +1758,6 @@ def session_cpu_seconds(sid):
 StepProgress = timeout_policy.StepProgress
 
 
-def preview_timeout(job, result, timeout):
-    """A lower job threshold can affect a step only when below its existing limit, including any override."""
-    preview = result["runner"].get("stallPreview")
-    if (not preview or (job.get("purpose") or "legacy") not in preview["purposes"]
-            or "timeout" in job.get("resources", {})):
-        return None
-    limit = timeout_policy.job_limit(result["estimate"]["durationSeconds"], {}, result["runner"]["maxTimeoutSeconds"],
-                                     multiplier=preview["multiplier"], floor=preview["floor"])
-    return limit if limit < timeout else None
-
-
-class StallPreview:
-    """Share the worker's polls and any common samples. Only the live rule has authority to stop a step."""
-    def __init__(self, timeout, ceiling, stall_window, *, polls=False):
-        self.policy = StepProgress(timeout, ceiling, stall_window)
-        self.decision = None
-        self.keep_polls = polls
-        self.polls = [] if polls else None
-
-    def poll(self, live, elapsed, sample):
-        # The live clock continues after the preview stops. Drop the entire
-        # vector on overflow so no prefix can be mistaken for a full clock.
-        if self.polls is not None:
-            if len(self.polls) < PREVIEW_POLL_LIMIT:
-                self.polls.append(elapsed)
-            else:
-                self.polls = None
-        if self.decision or self.policy.truncated:
-            return live.stop(elapsed, sample)
-        once = cache(sample)
-        stop = live.stop(elapsed, once)
-        try:
-            self.decision = self.policy.stop(elapsed, once)
-        except (OSError, ValueError):
-            # Losing an extra measurement invalidates the preview alone.
-            self.policy.truncated = True
-        return stop
-
-    def record(self):
-        journal = self.policy.journal()
-        journal["samples"] = [row.copy() for row in journal["samples"]]
-        record = {"schema": "stall-preview/v1", "timeoutSeconds": self.policy.timeout,
-                  "journal": journal, "stoppedFor": self.decision, "overranTimeout": self.policy.overran}
-        if self.keep_polls:
-            record["polls"] = self.polls.copy() if self.polls is not None else None
-        return record
-
-
 def step_timeout(limit, spec):
     """Give the rule exactly the arguments available in a time review."""
     if not spec.get("timeout"):
@@ -1867,8 +1781,6 @@ class Step:
         self.stall_window, self.ceiling, self.oom_score_adj = stall_window, ceiling, oom_score_adj
         self.prefix = list(prefix or [])   # what the step's command is run under: a sandbox with no network, say
         self.pid = None
-        self.preview_timeout = None
-        self.preview_polls = False
         self.cancelled = False
         self.urgent = False      # cancelled for the machine's memory: killed at once, with no 15 s to wind down
 
@@ -1915,8 +1827,6 @@ class Step:
         timed_out, terminating, kill_at = False, False, float("inf")
         stopped_for = None
         policy = StepProgress(timeout, self.ceiling, self.stall_window)
-        preview = (StallPreview(self.preview_timeout, self.ceiling, self.stall_window, polls=self.preview_polls)
-                   if self.preview_timeout is not None else None)
         with open(log_path, "wb") as log:
             proc = subprocess.Popen(self.command(wrapper), stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
                                     env=env, start_new_session=True)
@@ -1947,7 +1857,7 @@ class Step:
                 if not terminating and self.cancelled:
                     stop = "cancelled"
                 elif not terminating:
-                    stop = preview.poll(policy, elapsed, sample) if preview else policy.stop(elapsed, sample)
+                    stop = policy.stop(elapsed, sample)
                 if stop and self.urgent:
                     timed_out, terminating, stopped_for = False, True, stop
                     self.stop(signal.SIGKILL)
@@ -1979,7 +1889,6 @@ class Step:
             "stoppedFor": stopped_for if stopped_for != "cancelled" else None,
             "overranTimeout": policy.overran,
             "timeoutJournal": policy.journal(),
-            **({"stallPreview": preview.record()} if preview else {}),
             "timeoutSeconds": timeout,
             "cancelled": self.cancelled,
             "wallSeconds": round(wall, 3),
@@ -2487,7 +2396,6 @@ class Runner:
                        "pid": os.getpid(), "workers": self.runner["workers"], "cpus": self.runner["cpus"],
                        "memoryBudgetBytes": self.runner["memory"], "maxTimeoutSeconds": self.runner["max_timeout"],
                        "stallWindowSeconds": self.runner["stall_window"],
-                       **({"stallPreview": setting} if (setting := self.runner.get("stall_preview")) else {}),
                        **({"assignment": entry["assignment"]} if "assignment" in entry else {}),
                        **({"capacity": entry["capacity"]} if "capacity" in entry else {}),
                        **({"code": {k: self.code[k] for k in ("digest", "commit", "formatLevel")}} if getattr(self, "code", None) else {})},
@@ -2596,8 +2504,6 @@ class Runner:
             with router.writer() as db:
                 db.execute("INSERT OR REPLACE INTO settings VALUES(?,?)", ("collect/" + attempt.id, str(disk.used(out))))
                 router.event(db, "reserve collection", attempt.id)
-        if (self.runner.get("stall_preview") or {}).get("polls"):
-            _bound_poll_history(result)
         write_json(out / "result.json", result)
         shutil.copy2(out / "result.json", attempt.folder / "result.json")  # the attempt's own, whatever is staged next
         attempt.finished(result["status"])
@@ -2803,7 +2709,6 @@ class Runner:
             env["TMPDIR"] = str(entry["attempt"].bulk / "tmp")
         env["VERIFY_SOURCE_TREE"] = git("rev-parse", result["sourceCommit"] + "^{tree}").stdout.strip()
         failed = False
-        polls_left = PREVIEW_POLL_LIMIT
         for i, spec in enumerate(job["steps"], 1):
             entry["stage"] = f"execute step {i}"
             name = spec.get("name") or f"step {i}"
@@ -2887,9 +2792,6 @@ class Runner:
             step = Step(f"vjob-{scope_id(job['id'])}-{i}", self.isolation, result["limits"]["cpus"],
                         result["limits"]["memoryLimitBytes"], self.runner["stall_window"], self.runner["max_timeout"],
                         self.runner["job_oom_score_adj"], prefix=box)
-            step.preview_timeout = preview_timeout(job, result, timeout)
-            if step.preview_timeout is not None:
-                step.preview_polls = result["runner"]["stallPreview"].get("polls", False)
             entry["steps"].append(step)
             if entry.get("memoryStop"):  # stopped between the check above and now
                 step.urgent = step.cancelled = True
@@ -2899,11 +2801,6 @@ class Runner:
             step_env["ITL_TEST_RUNS"] = str(diagnostics)
             outcome = step.run(run, cwd, step_env, log, log.with_suffix(".stats"),
                                self.wrapper, timeout)
-            if (polls := outcome.get("stallPreview", {}).get("polls")) is not None:
-                if len(polls) <= polls_left:
-                    polls_left -= len(polls)
-                else:
-                    outcome["stallPreview"]["polls"] = None
             if diagnostics.exists():
                 if diagnostics.is_symlink() or not diagnostics.is_dir() or any(
                         p.is_symlink() or not (p.is_dir() or p.is_file()) for p in diagnostics.rglob("*")):

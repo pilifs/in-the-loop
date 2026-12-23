@@ -212,6 +212,16 @@ merged-PR campaign and the generation phase as well, before several briefs can r
   `llm-dlc/tools/test_shadow_inbox.py`, `engine/python/test_factory_page.py`, `engine/python/test_citation_handoff.py`
 - **Removed in:** change `plmltwnqrxro` (2026-12-23)
 
+### stall-preview
+
+- **Status:** retired
+- **What it was:** a setting of the job runner, `[runner.stall_preview]`, that watched running steps with an earlier
+  timeout and recorded when that timeout would have stopped them. It was off by default, and no committed result has it.
+- **Replaced by:** nothing. Each step still records the measurements its own timeout used (`timeoutJournal`).
+- **Names:** `stall_preview`, `stallPreview`
+- **Files:** none of its own
+- **Removed in:** the change after `zmzoyxmqpyvr` (2026-12-23)
+
 ### whole-brief-mode
 
 - **Status:** retired
