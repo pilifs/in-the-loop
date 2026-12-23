@@ -93,6 +93,20 @@ fn reached(_point: &str) -> Result<()> {
 /// Raise it for anything that an earlier version of itl would get wrong: a
 /// new kind of change, a field that a rule needs, or rows made in another way.
 const FORMAT: u32 = 2;
+/// The first one for real journals. The rows of any later one can be made again.
+const FIRST: u32 = 2;
+
+/// Another version can have other parts beside its number, so look at that alone.
+fn format(text: &[u8]) -> Option<u64> { serde_json::from_slice::<serde_json::Value>(text).ok()?["format"].as_u64() }
+
+/// Whether the version of itl that writes `mine` can go on from what this number stands for.
+fn usable(what: &str, format: u64, mine: u32) -> Result<()> {
+    if format > mine.into() { return Err(Trouble::Setup(format!("a newer itl wrote this {what}. Use that version"))); }
+    if format < FIRST.into() {
+        return Err(Trouble::Setup(format!("a trial version of itl wrote this {what}, and this one cannot read it. `itl work init --separate` starts an empty journal")));
+    }
+    Ok(())
+}
 
 /// A tip in its file. Every version of itl has to keep these three parts, so
 /// that each can tell whether another one wrote it.
@@ -108,28 +122,17 @@ struct Sealed {
 impl Sealed {
     fn digest(&self) -> String { digest_hex(sha256(format!("{} {}", self.format, self.tip.get()).as_bytes())) }
 
-    fn read(text: &[u8]) -> Result<Self> {
+    /// Read a tip as the version of itl does that writes `mine`.
+    fn read(text: &[u8], mine: u32) -> Result<Self> {
         let bad = |why: String| Trouble::Rows(format!("cannot read the tip: {why}"));
         let sealed = serde_json::from_slice::<Self>(text);
-        let format = match &sealed {
-            Ok(sealed) => Some(sealed.format.into()),
-            // Another version can have other parts beside its number.
-            Err(_) => serde_json::from_slice::<serde_json::Value>(text).ok().and_then(|tip| tip["format"].as_u64()),
-        };
+        let format = match &sealed { Ok(sealed) => Some(sealed.format.into()), Err(_) => format(text) };
         // Never make rows over those of a newer version, whatever else is wrong.
-        if format.is_some_and(|format| format > FORMAT.into()) {
-            return Err(Trouble::Setup("a newer itl wrote this journal. Use that version".into()));
-        }
-        let trial = || Trouble::Setup(
-            "a trial version of itl made this journal, and this one cannot read it. `itl work init --separate` starts an empty one".into(),
-        );
-        match sealed {
-            Err(_) if format.is_some_and(|format| format < FORMAT.into()) => Err(trial()),
-            Err(e) => Err(bad(e.to_string())),
-            Ok(sealed) if sealed.digest() != sealed.sha256 => Err(bad("wrong digest".into())),
-            Ok(sealed) if sealed.format < FORMAT => Err(trial()),
-            Ok(sealed) => Ok(sealed),
-        }
+        if let Some(format) = format { usable("journal", format, mine)?; }
+        let sealed = sealed.map_err(|e| bad(e.to_string()))?;
+        if sealed.digest() != sealed.sha256 { return Err(bad("wrong digest".into())); }
+        if sealed.format < mine { return Err(bad("an older itl wrote it".into())); }
+        Ok(sealed)
     }
 }
 
@@ -151,7 +154,7 @@ struct Tip {
 impl Tip {
     fn load(dir: &Path) -> Result<Self> {
         let bad = |why: String| Trouble::Rows(format!("cannot read the tip: {why}"));
-        let sealed = Sealed::read(&fs::read(dir.join("tip")).map_err(|e| bad(e.to_string()))?)?;
+        let sealed = Sealed::read(&fs::read(dir.join("tip")).map_err(|e| bad(e.to_string()))?, FORMAT)?;
         let tip: Self = serde_json::from_str(sealed.tip.get()).map_err(|e| bad(e.to_string()))?;
         let active = segments::active(dir.join("journal"))?;
         let fits = |tip: &Self| tip.segments.last().is_some_and(|(_, pin)| *pin == active);
@@ -474,7 +477,7 @@ impl Shared {
         match act() {
             Err(Failed { fault: Fault::Storage(Trouble::Rows(why)), .. }) => {
                 self.rebuild().map_err(Fault::Storage)?;
-                Ok((act()?, Some(format!("made the rows again from the journal, because of {why}"))))
+                Ok((act()?, Some(format!("made the rows again from the journal ({why})"))))
             }
             answer => Ok((answer?, None)),
         }

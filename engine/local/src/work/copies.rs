@@ -16,9 +16,8 @@ struct Label { format: u32, id: String, head: Head, end: u64 }
 impl Label {
     fn read(backup: &Path) -> Result<Self> {
         let bytes = fs::read(backup.join("backup.json")).map_err(|e| setup(format!("no backup in {}: {e}", backup.display())))?;
-        let label: Self = serde_json::from_slice(&bytes).map_err(|e| Trouble::Journal(format!("the backup's label: {e}")))?;
-        if label.format != super::FORMAT { return Err(setup("another version of itl made this backup")); }
-        Ok(label)
+        if let Some(format) = super::format(&bytes) { super::usable("backup", format, super::FORMAT)?; }
+        serde_json::from_slice(&bytes).map_err(|e| Trouble::Journal(format!("the backup's label: {e}")))
     }
 }
 

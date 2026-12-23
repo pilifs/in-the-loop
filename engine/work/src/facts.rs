@@ -2,8 +2,8 @@
 //! every fact and its type. No type takes free text, so content can only get
 //! in where somebody declared a place for it.
 use crate::{
-    model::{Actor, Basis, Input, Kind, Who},
-    request::name,
+    model::{Actor, Basis, Input, Kind, Role, Who},
+    request::{name, Given},
     Json,
 };
 use serde_json::{value::RawValue, Map, Value};
@@ -139,9 +139,9 @@ impl Type {
             Self::Number if value.as_i64().is_none() => expected("a whole number"),
             Self::Flag if !value.is_boolean() => expected("true or false"),
             Self::Choice(words) if !text(&|text| words.iter().any(|word| word == text)) => expected("one of its words"),
-            Self::Event => match serde_json::from_value(value.clone()) {
+            Self::Event => match serde_json::from_value::<Given>(value.clone()) {
                 Ok(input) => {
-                    if Input::check(&input).is_err() { return expected("an event"); }
+                    if Input::from(input).check().is_err() { return expected("an event"); }
                     named.extend(value.as_str());
                     Ok(())
                 }
@@ -216,6 +216,7 @@ impl Kind {
 
     /// Its facts and their types, unless this version of itl cannot check them.
     pub(crate) fn types(&self) -> Result<Facts, String> {
+        if let Role::Later(_) = self.role { return Err("this itl knows only the roles input, decision and outcome".into()); }
         fn all(facts: &BTreeMap<String, Json>) -> impl Iterator<Item = (&String, Value)> { facts.iter().map(|(name, kind)| (name, kind.value())) }
         Facts::read(all(&self.facts), all(&self.optional), 1)
     }
@@ -268,10 +269,11 @@ impl Actor {
             Who::Service => id.is_some() && known.is_some() && client.is_none(),
             Who::Person => id.is_none() && known.is_some() && client.is_none(),
             Who::Unknown => id.is_none() && known.is_none() && client.is_none(),
+            Who::Later(_) => false,
         };
-        if !good {
+        if !good || matches!(known, Some(Basis::Later(_))) {
             return Err("an agent has id and known, and client if known is session. A service has id and known, \
-                        a person only known, and unknown nothing else".into());
+                        a person only known, and unknown nothing else. known is session, terminal, process or stated".into());
         }
         client.iter().try_for_each(|client| name("client", client))?;
         id.iter().try_for_each(|id| name("an actor's id", id))
@@ -293,4 +295,4 @@ pub(crate) fn here(inputs: &[Input]) -> impl Iterator<Item = &str> {
 }
 
 /// Sort, and keep each once, so that equal causes are equal text.
-pub(crate) fn in_order(inputs: Vec<Input>) -> Vec<Input> { inputs.into_iter().collect::<BTreeSet<_>>().into_iter().collect() }
+pub(crate) fn in_order(inputs: impl Iterator<Item = Input>) -> Vec<Input> { inputs.collect::<BTreeSet<_>>().into_iter().collect() }

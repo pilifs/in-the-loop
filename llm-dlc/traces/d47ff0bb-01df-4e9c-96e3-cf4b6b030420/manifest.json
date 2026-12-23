@@ -12,29 +12,29 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-23T09:53:53.238Z",
-  "duration_seconds": 7088,
+  "ended": "2026-12-23T09:59:59.837Z",
+  "duration_seconds": 7454,
   "stats": {
     "turns": 6,
-    "api_calls": 205,
-    "tool_calls": 316,
+    "api_calls": 225,
+    "tool_calls": 340,
     "tool_errors": 4,
     "compactions": 2,
     "peak_context_tokens": 565210,
     "usage": {
-      "input_tokens": 430,
-      "output_tokens": 568631,
-      "cache_read_input_tokens": 70773037,
-      "cache_creation_input_tokens": 1505495
+      "input_tokens": 472,
+      "output_tokens": 604892,
+      "cache_read_input_tokens": 80282753,
+      "cache_creation_input_tokens": 1564302
     }
   },
   "tools": {
-    "Bash": 296,
-    "SendMessage": 6,
+    "Bash": 317,
+    "SendMessage": 7,
+    "Agent": 4,
     "AskUserQuestion": 4,
     "Write": 4,
-    "Agent": 3,
-    "ToolSearch": 2,
+    "ToolSearch": 3,
     "ListAgents": 1
   },
   "files_touched": [
@@ -75,24 +75,24 @@
     {
       "index": 2,
       "started": "2026-12-23T09:18:03.713Z",
-      "ended": "2026-12-23T09:53:53.238Z",
+      "ended": "2026-12-23T09:59:59.837Z",
       "turns": 0,
-      "api_calls": 91,
+      "api_calls": 111,
       "usage": {
-        "input_tokens": 184,
-        "output_tokens": 146236,
-        "cache_read_input_tokens": 26680701,
-        "cache_creation_input_tokens": 428553
+        "input_tokens": 226,
+        "output_tokens": 182497,
+        "cache_read_input_tokens": 36190417,
+        "cache_creation_input_tokens": 487360
       },
-      "peak_context_tokens": 450104
+      "peak_context_tokens": 508911
     }
   ],
   "log": {
-    "sha256": "104b4ac284373e36c7614e85438f2df1f92984ed06f78025340f34427a8f5a3c",
-    "bytes": 3394932,
-    "lines": 2243,
+    "sha256": "93588ca0ac7a685f7c6b6681341b0d668bf446b7017f4f1e06ad4921b030738e",
+    "bytes": 3570853,
+    "lines": 2404,
     "gzip_bytes": null,
-    "cutId": "074036d4d24311b9c1b68d33cdeb0acc63f2f54d901aa2431983e554cb00a724",
+    "cutId": "ea7fcb894bbc80ea7d1d5392d674950744b77bfdfcfb4e3b389b98957771420b",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -183,6 +183,35 @@
         "generation": 1,
         "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-a9f0092bdabcd75e3"
       }
+    },
+    {
+      "agent": "agent-ad1393a67d2d5eaa9",
+      "models": [
+        "claude-opus-5-6"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 12,
+        "tool_calls": 37,
+        "tool_errors": 0,
+        "compactions": 0,
+        "peak_context_tokens": 254918,
+        "usage": {
+          "input_tokens": 24,
+          "output_tokens": 4809,
+          "cache_read_input_tokens": 1526284,
+          "cache_creation_input_tokens": 242339
+        }
+      },
+      "log": {
+        "sha256": "3e779d3187d86b17ff6113a1e2eceb05cf694d5d3ed8f0867f26f7d22b1cca14",
+        "bytes": 663501,
+        "lines": 178,
+        "gzip_bytes": null,
+        "cutId": "a654c7f44a3adc106a924eeb1f2cbf6f87df04543d7f8dc479d59556b24635fc",
+        "generation": 1,
+        "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-ad1393a67d2d5eaa9"
+      }
     }
   ],
   "commits": [
@@ -209,6 +238,14 @@
       "summary": "Ask several questions about one moment of shared work",
       "body": "Two commands can see two different moments of the shared journal, because others write in between. `itl work ask` answers several questions at once. It returns the head and the number of the last event with the answers, so a decision can check that nothing newer came.\n\nA list can now start with the newest event, take several states or everything a consumer has not done, and leave out what the events say. The journal also finds events by the ID of whoever did them, which a session's own view will need. `show`, `list` and `status` ask the same questions one at a time.\n\nTwelve of the hardest questions the factory asks its ledger got the same answers from a journal loaded with the same history. The largest one lists 8,954 deliveries with their events and took 0.3 seconds. An audit of 100,000 events took 4.0 seconds. All 383 changed checks passed.\n\nThe landing record in Git gained one field: the record of an older chain that could no longer be read. The declared kinds have it too. All 115 records that its tests write fit them.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "104b4ac284373e36c7614e85438f2df1f92984ed06f78025340f34427a8f5a3c"
+    },
+    {
+      "change_id": "nokzpwqlrzmyrmkrnxqkpvpwrrmnwkmo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let versions of itl differ on one shared journal",
+      "body": "The first real journal fixes the recorded format, and every checkout can have another version of `itl`. An older one would have stopped at a new word for who acted, how that is known or where a kind of event comes from. It now keeps such words and reads on. It still refuses to record what it cannot check.\n\nA higher format number would have made a later `itl` refuse the first real journals and all of their backups. It now makes the rows again from the journal, as the guide says, and restores the backups. Only those of the trial versions are refused.\n\nRequests stay as strict as before. An unknown word or anything beside an input is an error, so nothing can be hidden there.\n\nA misread tip is reported in a sentence that reads well, and the linter has no remark about these files. All 383 changed checks passed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "93588ca0ac7a685f7c6b6681341b0d668bf446b7017f4f1e06ad4921b030738e"
     }
   ],
   "logs": {
@@ -264,6 +301,24 @@
       "gzip_bytes": null,
       "cutId": "074036d4d24311b9c1b68d33cdeb0acc63f2f54d901aa2431983e554cb00a724",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "93588ca0ac7a685f7c6b6681341b0d668bf446b7017f4f1e06ad4921b030738e": {
+      "url": null,
+      "bytes": 3570853,
+      "lines": 2404,
+      "gzip_bytes": null,
+      "cutId": "ea7fcb894bbc80ea7d1d5392d674950744b77bfdfcfb4e3b389b98957771420b",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "3e779d3187d86b17ff6113a1e2eceb05cf694d5d3ed8f0867f26f7d22b1cca14": {
+      "url": null,
+      "bytes": 663501,
+      "lines": 178,
+      "gzip_bytes": null,
+      "cutId": "a654c7f44a3adc106a924eeb1f2cbf6f87df04543d7f8dc479d59556b24635fc",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-ad1393a67d2d5eaa9",
       "generation": 1
     }
   },

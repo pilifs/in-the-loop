@@ -229,6 +229,8 @@ fn damaged_rows_are_made_again_and_a_damaged_journal_is_refused() {
             assert_eq!(fs::read(&tip).unwrap(), bytes);
         }
     }
+    // The version after this one makes them again instead, as for any other damage.
+    assert!(matches!(Sealed::read(&original, FORMAT + 1), Err(Trouble::Rows(why)) if why.contains("older itl")));
     fs::write(tip, original).unwrap();
     let flip = |path: &Path, at: usize| {
         let bytes = fs::read(path).unwrap();
@@ -383,6 +385,15 @@ fn a_backup_needs_the_requested_head_and_its_snapshots() {
         fs::write(&snapshot, whole).unwrap();
     }
     assert_eq!(verify(&full.path).unwrap().head, full.audited.head);
+    // Its label tells which version of itl can read it.
+    let label = full.path.join("backup.json");
+    let text = fs::read_to_string(&label).unwrap();
+    for (format, says) in [(FORMAT + 1, "newer"), (FIRST - 1, "trial")] {
+        fs::write(&label, json!({"format": format, "later": 1}).to_string()).unwrap();
+        assert!(matches!(verify(&full.path), Err(Trouble::Setup(why)) if why.contains(says)));
+    }
+    fs::write(&label, text).unwrap();
+    assert!(usable("backup", FORMAT.into(), FORMAT + 1).is_ok(), "a later version can restore it");
 }
 
 #[test]

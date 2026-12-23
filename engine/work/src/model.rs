@@ -1,8 +1,9 @@
 //! What the journal records. These names and fields are its stable format.
 //!
-//! A reader skips a field it does not know. So a field may be added if older
-//! versions can do without it, such as one that only people read. A new kind
-//! of change, or a field that a rule needs, takes a new `FORMAT` in the store.
+//! A reader skips a field it does not know, and keeps a word it does not know.
+//! So a field may be added if older versions can do without it, such as one
+//! that only people read. A new kind of change, or a field that a rule needs,
+//! takes a new `FORMAT` in the store. A request is stricter than this.
 use crate::Json;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -46,15 +47,15 @@ pub struct Actor {
     pub known: Option<Basis>,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub enum Who { Agent, Service, Person, Unknown }
+pub enum Who { Agent, Service, Person, Unknown, #[serde(untagged)] Later(String) }
 
 /// From the agent's session, a terminal without an agent, the program itself,
 /// or only because somebody said so.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub enum Basis { Session, Terminal, Process, Stated }
+pub enum Basis { Session, Terminal, Process, Stated, #[serde(untagged)] Later(String) }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Event {
@@ -91,11 +92,10 @@ impl Event {
 
 /// An event of this journal by its ID, or one of another journal.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
-#[serde(untagged, expecting = "expected an event's ID, or {\"in\": JOURNAL, \"id\": EVENT}")]
+#[serde(untagged)]
 pub enum Input { Here(String), There(There) }
 
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
 pub struct There {
     #[serde(rename = "in")]
     pub journal: String,
@@ -124,9 +124,14 @@ pub struct Kind {
 }
 
 /// Where an event comes from. A decision and an outcome name their inputs.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub enum Role { Input, Decision, Outcome }
+pub enum Role { Input, Decision, Outcome, #[serde(untagged)] Later(String) }
+
+impl Role {
+    /// Whether its events have to be based on others.
+    pub(crate) fn follows(&self) -> bool { matches!(self, Self::Decision | Self::Outcome) }
+}
 
 /// A consumer an event is handed to, and the time before which it must wait.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

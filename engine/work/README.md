@@ -146,7 +146,7 @@ Run `update` once a change has landed. A version in the journal never changes. F
   The client also retries incomplete replies and replies for a different request. If the outcome remains unknown, send `Unrecorded.request` again with `work.send`.
 - A repeat returns the head, event numbers and generations of the first time. A caller who passes one on as `expect` is refused if anything came in between.
   Three things are told as they are now instead: the work a claim still holds, a command's state and whether work is paused.
-- Only a request's changes make it the same one. It can be repeated by somebody else, by a newer program and with other times.
+- A repeat needs the same ID and the same changes. Somebody else can send it, from a newer program and with another time or actor in its events.
 - A request that changed nothing leaves no entry, so a repeat is decided anew. A claim can then find work.
 - A refused request records nothing.
 - A worker whose time ran out cannot finish the work without a new claim. The CLI checks the time after waiting for the lock and loading the journal.

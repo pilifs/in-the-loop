@@ -561,7 +561,7 @@ fn everyone_who_asks_or_acts_is_named_or_said_to_be_unknown() {
         json!(null), json!("me"), json!({}), json!({"kind": "agent"}), json!({"kind": "agent", "id": "s", "known": "session"}),
         json!({"kind": "person", "id": "a-name", "known": "terminal"}), json!({"kind": "service", "id": "two words", "known": "process"}),
         json!({"kind": "unknown", "known": "stated"}), json!({"kind": "service", "id": "s", "known": "guessed"}),
-        json!({"kind": "service", "id": "s", "known": "process", "more": 1}),
+        json!({"kind": "service", "id": "s", "known": "process", "more": 1}), json!({"kind": "team", "id": "s", "known": "process"}),
     ] { assert!(ask(by.clone()).is_err(), "{by}"); }
     let silent = |body: Value| serde_json::from_value::<Request>(body).unwrap_err().to_string();
     let nobody: Request = serde_json::from_value(json!({"id": "r", "changes": [{"pause": {}}]})).unwrap();
@@ -581,15 +581,22 @@ fn an_older_itl_reads_past_what_it_does_not_know() {
         {"recorded": {"event": kept("e", json!({"kind": "N", "data": {"a": "x"}, "later": {"any": "thing"}})), "consumers": [], "later": 1}},
     ]))).unwrap();
     later["later"] = json!(1);
-    later["by"]["later"] = json!(1);
+    later["by"] = json!({"kind": "team", "id": "t", "known": "signature", "later": 1});
+    later["changes"][0]["declared"]["role"] = json!("remark");
+    later["changes"][1]["recorded"]["event"]["inputs"] = json!([{"in": "j", "id": "x", "later": 1}]);
     let mut draft = Draft::new(Memory);
     let later: Entry = serde_json::from_value(later).unwrap();
+    // New words are kept, so an answer repeats what was said.
+    assert_eq!(serde_json::to_value(&later.by).unwrap(), json!({"kind": "team", "id": "t", "known": "signature"}));
     draft.enter(0, &later).unwrap();
     draft.keep(0, Rc::new(later));
     let found = draft.list(&Filter { keys: [("a".into(), "x".into())].into(), limit: 9, ..Filter::default() }).unwrap();
     assert_eq!(found[0].event.data.value(), json!({"a": "x"}));
     // It cannot check a new event of this kind, so it does not record one.
     refused!(Journal(draft, 1).send("r2", 5, json!([record("f", json!({"kind": "N", "data": {"a": "y"}}))])), Undeclared);
+    // A declaration of its own has only what this version knows.
+    let own = Journal::new().send("r", 0, json!([declare("M", 1, "remark", json!({}))]));
+    assert!(matches!(&own, Err(Fault::Invalid(why)) if why.contains("roles")), "{own:?}");
     // A new sort of change could mean anything.
     assert!(serde_json::from_value::<Entry>(json!({"at": 1, "request": "r", "asked": "0", "by": SOMEBODY(), "changes": [{"later": {}}]})).is_err());
 }
@@ -609,8 +616,9 @@ fn a_malformed_request_is_invalid() {
     ] {
         assert!(matches!(send(ask.clone()), Err(Fault::Invalid(_))), "{ask}");
     }
-    // A misspelled option is an error, never ignored.
-    let misspelled = json!({"id": "r", "by": SOMEBODY(), "changes": [{"claim": {"consumer": "c", "seconds": 1, "limt": 2}}]});
-    assert!(serde_json::from_value::<Request>(misspelled).is_err());
+    // A misspelled option is an error, never ignored. Neither is anything beside an input.
+    for ask in [json!({"claim": {"consumer": "c", "seconds": 1, "limt": 2}}), record("e", json!({"inputs": [{"in": "j", "id": "x", "text": "y"}]})), record("e", json!({"text": "y"}))] {
+        assert!(serde_json::from_value::<Request>(json!({"id": "r", "by": SOMEBODY(), "changes": [ask]})).is_err(), "{ask}");
+    }
     assert!(matches!(send(record("e", json!({}))), Ok(reply) if reply == json!({"changed": true, "event": "e", "seq": 1})));
 }

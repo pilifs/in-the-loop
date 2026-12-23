@@ -2,7 +2,7 @@
 //! entry repeats no decision, and refuses one that could not have happened.
 use crate::{
     facts::here,
-    model::{Change, Entry, Event, Kind, Outcome, Plain, Role, Target},
+    model::{Change, Entry, Event, Kind, Outcome, Plain, Target},
     request::{self as ask, millis, Ask, Check, Consumer, Request},
     rows::{keys, Asked, Command, Declared, Delivery, Draft, Known, Latest, Meta, Named, Place, Row, Rows, Selection, State, Tally, HERE},
     view::Filter,
@@ -347,7 +347,7 @@ impl<S: Rows> Draft<S> {
         let types = declared.types().map_err(refused)?;
         let mut named: Vec<_> = here(inputs).collect();
         types.check(data, "data", &mut named).map_err(|why| Fault::Invalid(format!("{kind} {}: {why}", event.id)))?;
-        if declared.role != Role::Input && inputs.is_empty() {
+        if declared.role.follows() && inputs.is_empty() {
             return Err(Fault::Invalid(format!("{kind} {}: only an outside input can do without inputs of its own", event.id)));
         }
         self.exists(named)
@@ -725,7 +725,7 @@ impl<S: Rows> Draft<S> {
             return Err(Fault::Damaged(format!("event {} is of an undeclared kind", event.id)));
         };
         let missing = here(&event.inputs).map(|id| self.row(&keys::known(id))).collect::<Result<Vec<_>, _>>()?.contains(&None);
-        if missing || (event.inputs.is_empty() && kind.role != Role::Input) {
+        if missing || (event.inputs.is_empty() && kind.role.follows()) {
             return Err(Fault::Damaged(format!("event {} is based on nothing that was recorded", event.id)));
         }
         let mut meta = self.meta()?;

@@ -132,8 +132,8 @@ pub enum Question {
 #[serde(untagged)]
 pub enum Told {
     /// None if there is no such event.
-    Event(Option<Shown>),
-    Item(Item),
+    Event(Option<Box<Shown>>),
+    Item(Box<Item>),
     /// Generation zero means that it was never set.
     Value { name: String, generation: u64, value: Plain },
     /// `after` is there if more may follow.
@@ -145,8 +145,8 @@ pub enum Told {
 impl<S: Rows> Draft<S> {
     pub fn tell(&self, question: &Question) -> Checked<Told, S> {
         Ok(match question {
-            Question::Show(id) => Told::Event(self.show(id)?),
-            Question::Item(item) => Told::Item(self.item(item)?),
+            Question::Show(id) => Told::Event(self.show(id)?.map(Box::new)),
+            Question::Item(item) => Told::Item(self.item(item)?.into()),
             Question::Value(name) => {
                 let (generation, value) = self.named(name)?;
                 Told::Value { name: name.clone(), generation, value }

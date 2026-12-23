@@ -3,9 +3,10 @@
 //!
 //! The encoding of a request is what a repeat has to match. It leaves out who
 //! asks, from where and when something happened, since somebody else may have
-//! to repeat an unfinished step.
+//! to repeat an unfinished step. A later version may do so too. So leave out a
+//! new option unless it was given, or old requests would no longer match.
 use crate::{
-    facts::{in_order, time}, json::digest, model::{Actor, Basis, Call, Input, Kind, Outcome, Plain, Role, Who}, rows::State, Json,
+    facts::{in_order, time}, json::digest, model::{Actor, Basis, Call, Input, Kind, Outcome, Plain, Role, There, Who}, rows::State, Json,
 };
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::{Map, Value};
@@ -45,6 +46,28 @@ struct Strict {
     id: Option<String>,
     #[serde(default)]
     known: Option<Basis>,
+}
+
+/// An [Input] of which every part has to be known, or anything could be in it.
+#[derive(Deserialize)]
+#[serde(untagged, expecting = "expected an event's ID, or {\"in\": JOURNAL, \"id\": EVENT}")]
+pub(crate) enum Given { Here(String), There(Place) }
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Place {
+    #[serde(rename = "in")]
+    journal: String,
+    id: String,
+}
+
+impl From<Given> for Input {
+    fn from(given: Given) -> Self {
+        match given {
+            Given::Here(id) => Self::Here(id),
+            Given::There(Place { journal, id }) => Self::There(There { journal, id }),
+        }
+    }
 }
 
 fn stated<'de, D: Deserializer<'de>>(d: D) -> Result<Option<Actor>, D::Error> { Strict::deserialize(d).map(Some) }
@@ -102,11 +125,11 @@ pub struct Declare {
 
 /// The events something is based on, in order and each once.
 #[derive(Clone, Debug, Serialize, Deserialize)]
-#[serde(from = "Vec<Input>")]
+#[serde(from = "Vec<Given>")]
 pub struct Inputs(pub Vec<Input>);
 
-impl From<Vec<Input>> for Inputs {
-    fn from(inputs: Vec<Input>) -> Self { Self(in_order(inputs)) }
+impl From<Vec<Given>> for Inputs {
+    fn from(inputs: Vec<Given>) -> Self { Self(in_order(inputs.into_iter().map(Input::from))) }
 }
 
 /// Save an event and hand it to its consumers. Recording it again adds only
@@ -390,7 +413,7 @@ impl From<&Declare> for Kind {
     fn from(ask: &Declare) -> Self {
         let all = |facts: &BTreeMap<String, Value>| facts.iter().map(|(name, kind)| (name.clone(), Json::from(kind))).collect();
         Self {
-            kind: ask.kind.clone(), version: ask.version, role: ask.role, says: ask.says.clone(),
+            kind: ask.kind.clone(), version: ask.version, role: ask.role.clone(), says: ask.says.clone(),
             facts: all(&ask.facts), optional: all(&ask.optional), keys: ask.keys.clone(), latest: ask.latest,
         }
     }
