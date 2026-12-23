@@ -11,6 +11,7 @@ from unittest import mock
 
 from factory.landing import commit_writer
 from factory.landing import merge_resolution
+from factory.landing import landing_record
 from factory.briefs import queue_state
 import run_common
 from factory.briefs import single_run
@@ -229,7 +230,9 @@ class Merges(unittest.TestCase):
         (folder / page).write_text("Rebuild. Retry timeouts.\n")
         later = f.commit("Projection", {"metrics": "rendered"})
         f.send("projection", later, expected=line)
-        retry = f.cli("land-candidate", incoming, flag, status=1)
+        # The watcher gets its workspace even if the refusal can't be written down.
+        with mock.patch.object(landing_record.Record, "turn_away", side_effect=OSError("disk full")):
+            retry = f.cli("land-candidate", incoming, flag, status=1)
         self.assertEqual((retry["folder"], retry["conflicts"]), (str(folder), {}))
         self.assertEqual((folder / page).read_text(), "Rebuild. Retry timeouts.\n")
         original = writer_workspace.jj(folder, "log", "-r", "@", "--no-graph", "-T", "commit_id", snapshot=True)

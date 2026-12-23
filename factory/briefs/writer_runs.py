@@ -443,9 +443,8 @@ def register(authority, services, run, args, *, extra=None, generation=None, dep
     """The command that starts the next leg of RUN, or the refusal."""
     given = {k: getattr(args, k, None) for k in ("workspace", "leg_id", "start_revision", "session")}
     data = queue_state.read(run.root)
-    with authority.ledger() as ledger:
-        looked = launch_look.look(authority, ledger, run, data, queue=json.loads(getattr(args, "queue_record", None) or "null"),
-                                  step="select", generation=generation, dependency=dependency, **given)
+    looked = launch_look.look(authority, None, run, data, queue=json.loads(getattr(args, "queue_record", None) or "null"),
+                              step="select", generation=generation, dependency=dependency, **given)
     with launch_look.kept(run, looked) as answer:
         command = _register(authority, services, run, args, data, extra=extra, generation=generation, dependency=dependency)
         answer.update(command=command["id"], state=command["state"])
@@ -728,7 +727,7 @@ def _register(authority, services, run, args, data, *, extra, generation, depend
 
 def blocked(authority, ledger, run, command, data=None):
     """Why this launch may not go on, or None. DATA is the queue, if the caller has read it."""
-    data, payload = data or queue_state.read(run.root), command["payload"]
+    payload = command["payload"]
     if authority.mode()["mode"] != "active" or ledger.selected(command["aggregate"])["command"] != command["id"]:
         return "run or writer generation superseded"
     if ledger.selected("run-control/" + run.name)["generation"] != payload.get("runControl", 0):
@@ -738,6 +737,7 @@ def blocked(authority, ledger, run, command, data=None):
         pin = ledger.command(selected["command"])["payload"]
         if (pin["parent"], str(pin["memberGeneration"])) != (payload["parent"], str(payload["memberGeneration"])):
             return "member generation or selected parent changed"
+    data = data or queue_state.read(run.root)
     entry = next((r for r in data.get("entries", []) if r["name"] == payload.get("entry")), None)
     if why := _out_of_turn(data, entry, run, payload.get("phase")):
         return why
@@ -808,7 +808,7 @@ def blocked(authority, ledger, run, command, data=None):
 def reserve(authority, run, command, folder=None):
     """The last check before the agent starts, and its place on the machine. Under the writer's lock."""
     with authority.lock(), authority.ledger() as ledger, ledger.transaction():
-        data = queue_state.read(run.root)
+        data = launch_look.queue_of(run)
         looked = launch_look.look(authority, ledger, run, data, folder=folder, step="reserve", command=command["id"])
         with launch_look.kept(run, looked) as answer:
             answer["reserved"] = _reserve(authority, ledger, run, command, folder, data, looked)
@@ -1270,7 +1270,7 @@ def _drive(services, authority, command):
             answer = {"run": run.name, "state": "launch_unknown", "reservation": command["id"]}
             ledger.answer(command["id"], "launch_unknown", answer)
             return answer
-        data = queue_state.read(run.root)
+        data = launch_look.queue_of(run)
         with launch_look.kept(run, launch_look.look(authority, ledger, run, data, step="drive", command=command["id"])) as answer:
             if reason := blocked(authority, ledger, run, current, data):
                 raise WriterError(reason)

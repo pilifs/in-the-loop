@@ -2219,9 +2219,10 @@ def named_turn(turns: list[dict], run: str | None) -> dict:
     return began[0]
 
 
-def remember(root: Path, looked: dict, answer: dict) -> None:
+def remember(root: Path, name: str, looked: dict | None, answer: dict) -> None:
     """Keep what `next` looked at for one step of a brief, and what came of it. A dark run asks this again later."""
-    decided.save(decided.folder(root), "queue/next", looked["entry"]["name"], looked, answer, code=OWN and OWN.loaded)
+    if looked is not None:
+        decided.save(decided.folder(root), "queue/next", name, looked, answer, code=OWN and OWN.loaded)
 
 
 def next_steps(root: Path, finished: bool | str, carried: dict | None = None, hold_before_domain: bool = False) -> dict:
@@ -2279,17 +2280,18 @@ def next_steps(root: Path, finished: bool | str, carried: dict | None = None, ho
                 if step_ == "domain-start" and hold_before_domain and not data.get("hold"):
                     queue_state.transition(data, "hold", "queue", "hold before a domain run", record={
                         "since": now(), "by": who(), "reason": f"the domain run of {name} was not to start (next --hold-before-domain)"})
-                looked = copy.deepcopy({"step": step_, "finished": finished, "queue": queue_order.standing(data), "entry": entry, "settings": s})
+                looked = decided.basis(decided.folder(root), "queue/next", name, lambda: copy.deepcopy(
+                    {"step": step_, "finished": finished, "queue": queue_order.standing(data), "entry": entry, "settings": s}))
                 if step_ in ("setup-start", "domain-start") and data.get("hold"):
                     # Held: what had finished is landed, checkpointed and cleared above; nothing new starts.
                     stop, held = "held", step_
-                    remember(root, looked, {"stop": "held"})
+                    remember(root, name, looked, {"stop": "held"})
                     break
                 try:
                     stop = step(root, data, entry, s, step_, finished)
-                    remember(root, looked, {"stop": stop})
+                    remember(root, name, looked, {"stop": stop})
                 except Problem as exc:
-                    remember(root, looked, {"problem": str(exc)})
+                    remember(root, name, looked, {"problem": str(exc)})
                     queue_state.update_entry(entry, problem=f"{step_}: {exc}")
                     again = "next" + (f" --finished {named}" if finished and named else "")
                     out = {"failedAt": step_, "problem": str(exc),

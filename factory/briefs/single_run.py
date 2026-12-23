@@ -402,7 +402,10 @@ def prepare_leg_files(run, new, prompt, given):
                 path.rename(run.dir / f"{name}.{leg}.{time.time_ns()}.unconfirmed")
         for path in (run.dir / "events.jsonl", run.dir / "ended.seen", *run.dir.glob("verdict-*.json"), *run.dir.glob("assessment-*.json")):
             if path.exists():
-                path.rename(run.dir / f"leg-{leg}.{time.time_ns()}.{path.name}")
+                try:
+                    path.rename(run.dir / f"leg-{leg}.{time.time_ns()}.{path.name}")
+                except OSError:    # no room for a longer name. A new leg must not find the old one's files
+                    path.unlink(missing_ok=True)
 
 
 def setup_wait_gate(run: Run) -> dict | None:

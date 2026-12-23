@@ -399,13 +399,14 @@ class Record:
 
     def text(self, said):
         """Where the words of a refusal are. They can hold what must never get into Git. Without room for them, the reason stands."""
-        if not (data := str(said or "").encode()):
+        if not (data := str(said or "").encode(errors="backslashreplace")):  # a path in it can be no text
             return NOWHERE
         path = self.authority.directory / TEXTS / hashlib.sha256(data).hexdigest()
         try:
             path.parent.mkdir(mode=0o700, exist_ok=True)
             if not path.exists():
-                draft = path.with_name(f".{path.name}.{os.getpid()}.{threading.get_ident()}")
+                # Outside the folder, where a backup can't meet it half written.
+                draft = self.authority.directory / f".{TEXTS}.{os.getpid()}.{threading.get_ident()}"
                 with open(os.open(draft, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "wb") as file:
                     file.write(data)
                 draft.replace(path)

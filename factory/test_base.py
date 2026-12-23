@@ -101,6 +101,25 @@ class Decided(unittest.TestCase):
             answer["started"] = 7
         self.assertEqual([r["answer"] for r in decided.rows(self.folder)], [{"refused": "the queue is held"}, {"started": 7}])
 
+    def test_a_decision_does_not_fail_because_its_basis_cannot_be_described(self):
+        with contextlib.redirect_stderr(io.StringIO()):
+            basis = decided.basis(self.folder, "queue/next", "b", lambda: {}["an entry without a name"])
+            with decided.answering(self.folder, "queue/next", "b", basis) as answer:
+                answer["stop"] = None
+        self.assertEqual((basis, list(decided.rows(self.folder))), (None, []))
+        self.assertEqual([g["error"] for g in decided.gaps(self.folder)], ["KeyError"])
+        self.assertEqual(decided.basis(self.folder, "queue/next", "b", lambda: {"hold": None}), {"hold": None})
+
+    def test_who_asks_is_never_in_the_way(self):
+        """A process can be started without an input, and one above it can have any bytes as its name."""
+        both = {"CODEX_THREAD_ID": "t1", "CLAUDE_CODE_SESSION_ID": "s1"}
+        odd = self.folder / "stat"
+        odd.write_bytes(b"7 (caf\xc3) S 0 0")
+        with mock.patch.object(sys, "stdin", None), mock.patch.dict(os.environ, clear=True):
+            self.assertEqual((person.at_terminal(), person.actor()), (False, {"kind": "unknown"}))
+        with mock.patch.dict(os.environ, both, clear=True), mock.patch.object(person, "Path", return_value=odd):
+            self.assertEqual(person.actor()["kind"], "agent")
+
     def test_all_workspaces_of_a_repository_share_one_folder(self):
         (self.folder / "main/.jj/repo").mkdir(parents=True)
         (self.folder / "other/.jj").mkdir(parents=True)

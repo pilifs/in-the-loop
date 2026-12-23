@@ -21,7 +21,10 @@ def in_agent_session() -> bool:
 
 
 def at_terminal() -> bool:
-    return sys.stdin.isatty() and sys.stdout.isatty() and not in_agent_session()
+    try:
+        return sys.stdin.isatty() and sys.stdout.isatty() and not in_agent_session()
+    except (AttributeError, ValueError):    # a process that was started without them, or has closed them
+        return False
 
 
 def session() -> str:
@@ -40,7 +43,7 @@ def _parents():
     pid = os.getppid()
     while pid:
         try:
-            head, _, rest = Path(f"/proc/{pid}/stat").read_text().rpartition(")")
+            head, _, rest = Path(f"/proc/{pid}/stat").read_text(errors="replace").rpartition(")")
             name = head.partition("(")[2]
             yield os.path.basename(os.readlink(f"/proc/{pid}/exe")) if name == "exe" else name  # agy's sandbox
         except OSError:

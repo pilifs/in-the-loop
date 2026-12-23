@@ -136,7 +136,7 @@ def keep_assessment(directory: Path, n: int, assessment: dict) -> None:
     try:
         path.with_suffix(".tmp").write_text(json.dumps(assessment, indent=1) + "\n")
         os.replace(path.with_suffix(".tmp"), path)
-    except (OSError, TypeError) as error:
+    except Exception as error:  # noqa: BLE001  the question comes first
         decided.missed(_rows(directory), "runs/go-on", directory.name, error)
 
 

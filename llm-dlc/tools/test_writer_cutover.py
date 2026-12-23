@@ -257,6 +257,12 @@ class Cutover(unittest.TestCase):
         chosen = [r["basis"]["selected"]["parent/" + run.name]["command"] for r in kept]
         self.assertEqual((chosen[0], bool(chosen[0])), (chosen[1], True))
         self.assertFalse(writer_runs.reserve(host.authority, run, replacement))
+        # A queue that can't be read gives no other answer to a launch that is refused or done before anyone asks the queue.
+        with mock.patch.object(queue_state, "read", side_effect=queue_state.Problem("cannot read the existing queue")):
+            self.assertFalse(writer_runs.reserve(host.authority, run, replacement))
+            with host.authority.ledger() as ledger:
+                self.assertEqual(writer_runs.blocked(host.authority, ledger, run, original), "run or writer generation superseded")
+        self.assertEqual({g["error"] for g in decided.gaps(decided.folder(host.root))}, {"Problem"})
         self.assertEqual(
             subprocess.check_output(["git", "-C", str(host.root), "rev-parse", LINE], text=True).strip(), later
         )

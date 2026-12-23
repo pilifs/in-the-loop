@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-23T22:02:50.272Z",
-  "duration_seconds": 78029,
+  "ended": "2026-12-23T22:36:16.503Z",
+  "duration_seconds": 80035,
   "stats": {
-    "turns": 43,
-    "api_calls": 1445,
-    "tool_calls": 2443,
+    "turns": 45,
+    "api_calls": 1502,
+    "tool_calls": 2527,
     "tool_errors": 39,
-    "compactions": 19,
+    "compactions": 20,
     "peak_context_tokens": 566746,
     "usage": {
-      "input_tokens": 2978,
-      "output_tokens": 2630338,
-      "cache_read_input_tokens": 485889526,
-      "cache_creation_input_tokens": 9907018
+      "input_tokens": 3096,
+      "output_tokens": 2729338,
+      "cache_read_input_tokens": 507546628,
+      "cache_creation_input_tokens": 10302873
     }
   },
   "tools": {
-    "Bash": 2355,
+    "Bash": 2438,
     "Read": 21,
     "Write": 18,
     "Agent": 12,
@@ -38,7 +38,8 @@
     "ListAgents": 5,
     "SendMessage": 5,
     "AskUserQuestion": 4,
-    "mcp__easel__chart": 3
+    "mcp__easel__chart": 3,
+    "Monitor": 1
   },
   "files_touched": [
     "~/.cache/in-the-loop/phase0-2026-12-23/landing-note-draft.md",
@@ -324,24 +325,38 @@
     {
       "index": 19,
       "started": "2026-12-23T21:36:31.925Z",
-      "ended": "2026-12-23T22:02:50.272Z",
-      "turns": 2,
-      "api_calls": 62,
+      "ended": "2026-12-23T22:27:06.530Z",
+      "turns": 4,
+      "api_calls": 96,
       "usage": {
-        "input_tokens": 130,
-        "output_tokens": 82271,
-        "cache_read_input_tokens": 19091842,
-        "cache_creation_input_tokens": 404139
+        "input_tokens": 202,
+        "output_tokens": 132172,
+        "cache_read_input_tokens": 35914912,
+        "cache_creation_input_tokens": 541028
       },
-      "peak_context_tokens": 426347
+      "peak_context_tokens": 564549
+    },
+    {
+      "index": 20,
+      "started": "2026-12-23T22:27:07.450Z",
+      "ended": "2026-12-23T22:36:16.503Z",
+      "turns": 0,
+      "api_calls": 23,
+      "usage": {
+        "input_tokens": 46,
+        "output_tokens": 49099,
+        "cache_read_input_tokens": 4834032,
+        "cache_creation_input_tokens": 258966
+      },
+      "peak_context_tokens": 280517
     }
   ],
   "log": {
-    "sha256": "1a19e385529061e0e994bc63c8d8399bf3fbae6845e485c30f1e6e404f8287d6",
-    "bytes": 23192342,
-    "lines": 16626,
+    "sha256": "19e27b496097d91c16ecf67712c750ac9a626c8bd496480a5821a21edb11b8e4",
+    "bytes": 24060781,
+    "lines": 17234,
     "gzip_bytes": null,
-    "cutId": "ef99039ff3e6e83dca8fe653393ff6495e105070b7f5b18af480a338ea384f30",
+    "cutId": "d12ca90dbf75b27b5460845d613f323aef104d3e4fcd4f632b3f0bb2c32db64b",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -1239,6 +1254,14 @@
       "summary": "Take in the last fix from the review of the dark run",
       "body": "A damaged status file is now reported as damaged, also where the revision of the code in it isn't text. The merge had no conflicts.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "1a19e385529061e0e994bc63c8d8399bf3fbae6845e485c30f1e6e404f8287d6"
+    },
+    {
+      "change_id": "tusnqpryysomzmppxxyzqqxzqvwllxmp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep decisions independent of what they record",
+      "body": "Saving what a decision looks at had moved some reads ahead of the checks that used to come first. A launch read the queue before it knew whether the launch was still current. A step of the queue and an early setup described the whole queue without protection. The name of whoever asks could raise in a process without an input. The words of a refusal could raise on a path that is no text, and a conflict was handed to the watcher only after its refusal had been recorded. In each case trouble with the record could have replaced the answer.\n\nEach read is back in its old place, and everything that only the record needs is read behind one guard (decided.basis). What can't be described is counted as a gap, as before. The review of the job runner's part found the same fault there and is fixed separately.\n\nSeven new checks failed before the change and pass now. The code from before the saved decisions gives the same answers to the launches that they test. The quick run passed all 159 affected test files and 70 replays.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "19e27b496097d91c16ecf67712c750ac9a626c8bd496480a5821a21edb11b8e4"
     }
   ],
   "logs": {
@@ -2040,6 +2063,15 @@
       "lines": 16626,
       "gzip_bytes": null,
       "cutId": "ef99039ff3e6e83dca8fe653393ff6495e105070b7f5b18af480a338ea384f30",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "19e27b496097d91c16ecf67712c750ac9a626c8bd496480a5821a21edb11b8e4": {
+      "url": null,
+      "bytes": 24060781,
+      "lines": 17234,
+      "gzip_bytes": null,
+      "cutId": "d12ca90dbf75b27b5460845d613f323aef104d3e4fcd4f632b3f0bb2c32db64b",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     }

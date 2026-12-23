@@ -505,6 +505,10 @@ class Landings(unittest.TestCase):
             with self.assertRaises(sqlite3.OperationalError):
                 self.ask("unlucky")
         self.assertEqual(self.story()[-1], ("LandingRefused", "unlucky"))
+        odd = self.ask("odd")  # a path can hold bytes that are no text
+        self.assertEqual(self.authority.admit(odd["attempt"], mock.Mock(side_effect=WriterError("competing edits at caf\udcc3")))["state"], "blocked")
+        said = self.authority.directory / "refusals" / self.records()[-1]["data"]["text"]["id"]
+        self.assertEqual((self.story()[-1], said.read_text()), (("LandingRefused", "odd"), "competing edits at caf\\udcc3"))
         waiting = self.ask("waiting")
         self.authority.set_mode("paused")
         self.assertEqual(self.authority.admit(waiting["attempt"], self.fail)["state"], "blocked")

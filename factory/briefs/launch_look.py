@@ -5,9 +5,11 @@ brief as the queue has it, the records of its runs, the writer's mode and select
 """
 from __future__ import annotations
 
+from contextlib import nullcontext
+
 from factory.base import decided
 from factory.base.problem import Problem
-from factory.briefs import early_setup, queue_order, writer_polls
+from factory.briefs import early_setup, queue_order, queue_state, writer_polls
 from factory.briefs.run_record import Run
 from factory.landing.commit_writer import LINE, identifier
 import run_common
@@ -16,10 +18,22 @@ RECORD = ("session", "landed", "startRevision", "endedLegReceipt", "launchIntent
           "review", "queue", "loop")
 
 
+def queue_of(run):
+    """The queue, once for the rule and for the record. None if it can't be read: the rule then reads it in its own place."""
+    try:
+        return queue_state.read(run.root)
+    except (OSError, ValueError, Problem):
+        return None
+
+
 def look(authority, ledger, run, data, *, folder=None, queue=None, **asked):
     """DATA is the queue as the rule reads it. Never raises: a launch doesn't fail for its record."""
-    try:
-        records = {run.name: run.read()}
+    return decided.basis(_folder(run), "runs/start", run.name, lambda: _look(authority, ledger, run, data, folder, queue, asked))
+
+
+def _look(authority, ledger, run, data, folder, queue, asked):
+    data, records = data or queue_state.read(run.root), {run.name: run.read()}
+    with nullcontext(ledger) if ledger else authority.ledger() as ledger:
         name = (queue or records[run.name].get("queue") or {}).get("entry")
         entry = next((e for e in data.get("entries", []) if e["name"] == name), None)
         for other in set(((entry or {}).get("runs") or {}).values()) - {run.name}:
@@ -32,9 +46,6 @@ def look(authority, ledger, run, data, *, folder=None, queue=None, **asked):
                 "queue": queue_order.standing(data), "entry": entry,
                 "input": _input(run.root, data, entry) if (entry or {}).get("preparation") else None,
                 "workspace": run_common.working_parents(folder) if folder else None}
-    except Exception as error:  # noqa: BLE001
-        decided.missed(_folder(run), "runs/start", run.name, error)
-        return None
 
 
 def _input(root, data, entry):

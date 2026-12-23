@@ -38,11 +38,22 @@ LOADED = _revision()    # when this program read its code. A program that watche
 def folder(root) -> Path:
     """Where the rows of the repository at ROOT are: with what all its workspaces share, or beside the brief queue outside jj."""
     repo = Path(root) / ".jj/repo"
-    with suppress(OSError):
+    with suppress(OSError, ValueError):
         shared = repo if repo.is_dir() else (repo.parent / repo.read_text().strip())
         if shared.is_dir():
             return shared.resolve()
     return Path(root) / "llm-dlc/loop-summaries"
+
+
+def basis(folder, decision: str, about: str, read):
+    """What READ() tells of what a decision looks at, or None. Never raises, so the decision is made either way.
+
+    Read here only what the record alone needs. What the decision needs too, it reads in its own place and order."""
+    try:
+        return read()
+    except Exception as error:  # noqa: BLE001
+        missed(folder, decision, about, error)
+        return None
 
 
 def save(folder, decision: str, about: str, basis: dict, answer: dict, *, by=None, code: str | None = None) -> bool:
