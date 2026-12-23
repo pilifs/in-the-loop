@@ -120,7 +120,7 @@ keys = { run = "run" }
 | Type | A value |
 |---|---|
 | `name` | Up to 1,024 ASCII characters without spaces |
-| `path` | A file within some folder. Its name has no spaces |
+| `path` | A file within some folder. Its name has no spaces, so a program whose files have some writes `%20` |
 | `git`, `digest` | A Git object ID, a SHA-256 |
 | `time` | `2026-12-23T03:33:20.125Z` |
 | `number`, `flag` | A whole number, true or false |
@@ -169,11 +169,13 @@ The journal is in `$XDG_STATE_HOME/itl/repositories/ID`, or the same path under 
 |---|---|
 | `journal/` | The only truth. One synced write per request, in [segments](../README.md#bound-writable-restart-by-rotating-segments) that are sealed and never removed |
 | `rows-2/` | Tables, a log and a list of both, for fast lookups. Made again from the journal if they are damaged or missing. Another version of `itl` can have rows with another number |
-| `home` | The Git folder this journal belongs to. It lets a moved repository in and keeps a copied one out |
+| `home` | The Git folder this journal belongs to, by its path, its inode and when it was made. It lets a moved repository in and keeps a copied one out |
 
-Nobody is told of an entry before it is synced. A command that finds one from a killed writer syncs it first, and the same goes for folders that a killed `init` or `restore` left.
+Nobody is told of an entry before it is synced. If a writer was killed before its sync, or the sync failed, whoever comes next writes the entry again and syncs it. Linux reports a failed sync only once, and then takes the data for saved.
+Folders that a killed `init` or `restore` left are synced in the same way.
 Damage to `journal/` is never repaired, and `itl` stops instead of leaving out what it cannot read. Restore a backup, which starts paused.
-`itl work init` finds the journal again if the ID gets lost. With another state folder, as in a sandbox, `itl` says which one it looked in. Never start an empty journal there, since every checkout would then lose the real one.
+`itl work init` finds the journal again if the ID gets lost. If a new repository took the place of the one that had it, a person or an agent has to say whether it goes on with the same journal.
+With another state folder, as in a sandbox, `itl` says which one it looked in. Never start an empty journal there, since every checkout would then lose the real one.
 The ID is not secret. Events can be, so keep the journal and its backups private.
 
 ## Change it
@@ -201,11 +203,11 @@ cargo build --release --locked --manifest-path engine/Cargo.toml -p itl-local --
 python3 engine/tools/work_probe.py race engine/target/release/itl
 python3 engine/tools/work_probe.py decide engine/target/release/itl
 python3 engine/tools/work_probe.py time engine/target/release/itl engine/target/release/examples/work_load
-python3 engine/tools/power_cut.py engine/target/release/itl --kills
+python3 engine/tools/power_cut.py engine/target/release/itl --kills --fails
 python3 engine/work/ledger_load.py engine/target/release/itl .git/itl-writer-v1/events.sqlite
 ```
 
-The fifth takes about seven minutes, and one without `--kills` some seconds. Run it after a change to what is written or synced.
+The fifth takes ten to fifteen minutes, and without the two options some seconds. Run it after a change to what is written or synced.
 Run the last in the main checkout. It loads a copy of the real ledger and compares the events, commands, deliveries, selections and consumer progress.
 Landings go in with the kinds of [their area](../../.itl/events/landings.toml), and the ledger's own records are made from them again.
 For lookups by run, commit or command it checks the first 60 distinct values and the 60 most frequent, counting each value once. It reports counts without printing event content.
@@ -214,8 +216,8 @@ For lookups by run, commit or command it checks the first 60 distinct values and
 
 - Nothing is ever deleted.
 - One machine and one user. The folder must support file locks, atomic renames and syncs.
-- Killed processes are tested. A power cut is only simulated, with a command killed after each of its changes and any part of what it had not synced gone.
-  None of the 57,000 disks that this left had lost anything that `itl` had confirmed. That relies on the disk keeping what it has synced.
+- Killed processes are tested. A power cut is only simulated, with a command killed after each of its changes, or each of its syncs failing once, and any part of what was not synced gone.
+  None of the 74,000 disks that this left had lost anything that `itl` had confirmed. That relies on the disk keeping what it has synced.
   After a cut, the last write can be cut short or have zeros in place of what was not saved, on ext4 too. `itl` removes such a write, and its request can be sent again. Anything else that does not fit counts as damage, and a backup has to be restored.
 - A request holds at most 8 MiB and 4,096 changes, and makes at most 15 MiB to record.
 - Moving the canonical line and recording that move are still two steps.

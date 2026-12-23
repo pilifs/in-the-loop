@@ -183,7 +183,11 @@ fn unfinished_writes_are_redone_and_lost_entries_are_noticed() {
     let lines: Vec<_> = after.1.split_inclusive(|b| *b == b'\n').collect();
     for missing in [0, 1] {
         fs::write(&log, [&lines[..missing], &lines[missing + 1..]].concat().concat()).unwrap();
-        assert_eq!(shared.read(|_, view| Ok(view.late.len())).unwrap().0, lines.len() - missing);
+        // Somebody who may only read cannot write them again, but gets an answer.
+        for mode in [0o400, 0o600] {
+            fs::set_permissions(&events, std::os::unix::fs::PermissionsExt::from_mode(mode)).unwrap();
+            assert_eq!(shared.read(|_, view| Ok(view.late.len())).unwrap().0, lines.len() - missing);
+        }
         assert_eq!(shared.audit().unwrap().head, applied.head);
     }
     // The log shows that the entry was there, so its loss is damage.
@@ -345,8 +349,8 @@ fn a_write_that_fails_at_any_point_changes_nothing_in_the_end() {
             // The caller cannot tell whether it was recorded, so it asks again.
             let applied = applied.unwrap_or_else(|| {
                 errors += 1;
-                session = None;
-                session.insert(shared.session().unwrap()).apply(request, 0).unwrap()
+                if errors % 2 == 0 { session = None; }
+                session.get_or_insert_with(|| shared.session().unwrap()).apply(request, 0).unwrap()
             });
             warnings += usize::from(applied.warning.is_some());
         }

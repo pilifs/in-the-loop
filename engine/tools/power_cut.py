@@ -7,7 +7,8 @@ Nothing is really switched off. A small library, power_cut.c, writes down each c
 After each of them this builds disks as a cut could leave them, with everything that was synced and any part of the
 rest. On every one, what was confirmed by then must still be there, and `itl work` must go on from it.
 With `--kills` it does all this once more for every change, after which it kills the command and runs it again. What a
-killed command leaves is there for the next one to see, but not synced.
+killed command leaves is there for the next one to see, but not synced. With `--fails` each sync of a file fails once
+instead. Linux then takes the data for saved, so that only writing it again and another sync can save it.
 
 What was not synced can be left in four ways:
 
@@ -17,12 +18,15 @@ What was not synced can be left in four ways:
   block is long enough (ext4_da_do_write_end), and otherwise once a write is on its way (mpage_map_and_submit_extent).
 - `gap`: the zeros are in the block where the write began, and what follows is there.
 
-Prints one JSON object per scenario. Exits with 1 if anything confirmed was lost. `refused` counts journals that `itl`
-calls damaged. Those need a backup, but have lost nothing quietly. `--ignore-syncs` is the control: it acts as if no sync
-had done anything, so it has to find losses.
+After a kill or a failed sync a question comes first, and what it says has to be true after the cut as well.
+
+Prints one JSON object per scenario. Exits with 1 if anything confirmed was `lost`, or if a journal was `refused`, which
+means that `itl` calls it damaged. `--ignore-syncs` is the control: it acts as if no sync had done anything, so it has to
+find losses.
 """
 import argparse
 import collections
+import contextlib
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
@@ -61,6 +65,10 @@ class Place:
         # Neither folder is there yet, so `itl` has to make both last.
         self.environment = {name: value for name, value in os.environ.items() if not name.startswith("ITL_")}
         self.environment["XDG_STATE_HOME"] = str(home / "local/state")
+        # How the file `home` of a journal names this repository.
+        self.own = (Path(json.loads(self.itl("init"))["path"]) / "home").read_bytes()
+        shutil.rmtree(home / "local")
+        shutil.rmtree(self.tops[0] / "itl")
 
     def itl(self, *args, text="", **environment):
         done = subprocess.run([self.program, "work", *args], cwd=self.repository, input=text, capture_output=True, text=True,
@@ -69,10 +77,9 @@ class Place:
             raise Stopped(done.stderr.strip())
         return done.stdout
 
-    def own(self):
-        """How the file `home` of a journal names this repository."""
-        git = self.tops[0]
-        return json.dumps({"path": str(git), "device": git.stat().st_dev, "inode": git.stat().st_ino}, separators=(",", ":")).encode()
+    def events(self):
+        """How many there are. Unlike `init`, a question finds no journal that lost its name."""
+        return json.loads(self.itl("status"))["events"]
 
 
 class Step:
@@ -92,11 +99,11 @@ def event(id, *consumers):
     return record(id, "Piece", 1, "piece", {"names": ["x" * 40] * 5}, actor=UNKNOWN, inputs=[], consumers=list(consumers))
 
 
-def found(place):
-    return '"new":false' in place.itl("init")
+def named(place):
+    return place.events() >= 0
 
 
-INIT = Step("init", proof=found)
+INIT = Step("init", proof=named)
 UPDATE = Step("kinds", "update", "--by", "unknown", proof=lambda place: bool(place.itl("kinds", "check")))
 
 
@@ -136,7 +143,7 @@ def restoring(place):
                 raise
             other.itl("init", **environment)
 
-    return [Step("restore", backup, "--by", "person", proof=found, again=again), request("on", ACTIVATE), request("after", event("a"))]
+    return [Step("restore", backup, "--by", "person", proof=named, again=again), request("on", ACTIVATE), request("after", event("a"))]
 
 
 # What happens before, which returns the steps to cut unless they follow here.
@@ -156,6 +163,8 @@ class Disk:
 
     def __init__(self, tops):
         self.now, self.safe, self.folders, self.pending = {}, {}, {}, []
+        # Parts of files that were written since the last sync, and those that a failed sync lost.
+        self.fresh, self.lost = collections.defaultdict(list), collections.defaultdict(list)
         self.tops = {str(top): self._scan(top) for top in tops}
         self.held = {folder: dict(names) for folder, names in self.folders.items()}
 
@@ -213,11 +222,25 @@ class Disk:
         elif what == "sync" and inode in self.folders:
             self.held[inode] = dict(self.folders[inode])
             self.pending = [change for change in self.pending if change[1] != inode]
-        elif what == "sync":
-            self.safe[inode] = self.now.get(inode)
+        elif inode in self.now and what in ("sync", "fail"):
+            if what == "sync":
+                self.safe[inode] = self.most(inode)
+            else:
+                self.lost[inode] += self.fresh[inode]
+            self.fresh[inode] = []
         elif inode in self.now:
-            at, old = int(rest), self.now[inode]
-            self.now[inode] = old[:at].ljust(at, b"\0") + (data + old[at + len(data):] if what == "write" else b"")
+            at, old, end = int(rest), self.now[inode], int(rest) + len(data)
+            self.now[inode] = old[:at].ljust(at, b"\0") + (data + old[end:] if what == "write" else b"")
+            self.fresh[inode].append((at, end))
+            self.lost[inode] = [part for a, b in self.lost[inode] for part in ((a, min(b, at)), (max(a, end), b)) if part[0] < part[1]]
+
+    def most(self, inode):
+        """What can be on the disk at most."""
+        data, old = bytearray(self.now[inode]), self.safe[inode]
+        for a, b in self.lost[inode]:
+            b = min(b, len(data))
+            data[a:b] = old[a:b].ljust(max(b - a, 0), b"\0")
+        return bytes(data)
 
     def tree(self, folders=None, content=None):
         """Every file by folder and name."""
@@ -238,7 +261,7 @@ class Disk:
                 self._put(folders, folder, name, inode)
 
         def content(inode):
-            old, new = self.safe[inode], self.now[inode]
+            old, new = self.safe[inode], self.most(inode)
             if mode == "none" or old == new:
                 return old
             if mode == "all":
@@ -248,6 +271,9 @@ class Disk:
                 return new[:cut] + bytes(len(new) - cut)
             if mode == "gap" and len(new) > len(old):
                 end = min(len(new), (len(old) // BLOCK + 1) * BLOCK)
+                # Only the length of an entry is gone. That looks like damage, and `itl` refuses it.
+                if end - len(old) < 5:
+                    return new
                 return new[:len(old)] + bytes(end - len(old)) + new[end:]
             return rand.choice([old, new, new[:rand.randint(min(len(old), len(new)), len(new))]])
 
@@ -289,11 +315,13 @@ def moved_all(tree, homes):
     return {top: moved(inside, homes) for top, inside in tree.items()}
 
 
-def judge(place, steps, done):
-    """What the program makes of a disk after `done` steps were confirmed."""
+def judge(place, steps, done, told):
+    """What the program makes of a disk after `done` steps were confirmed, and somebody was told of so many events."""
     try:
         if not all(step.proof(place) for step in steps[:done][-3:]):
             return "lost", "a confirmed step is not there"
+        if told and place.events() < told:
+            return "lost", f"somebody was told of {told} events"
         for step in steps[done:done + 2]:
             step.again(place)
         place.itl("audit")
@@ -302,7 +330,7 @@ def judge(place, steps, done):
         return "refused" if "damaged journal" in str(stopped) else "lost", str(stopped)
 
 
-def cut(name, program, recorder, base, tries, threads, kills=False, ignored=lambda what, rest: False):
+def cut(name, program, recorder, base, tries, threads, ways=(), ignored=lambda what, rest: False):
     before, steps = SCENARIOS[name]
     origin = Place(base / "origin", program)
     made = before(origin)
@@ -314,63 +342,74 @@ def cut(name, program, recorder, base, tries, threads, kills=False, ignored=lamb
         if not hasattr(local, "place"):
             local.place = Place(base / f"place-{next(places)}", program)
         for top, folder in zip(tree.values(), local.place.tops, strict=True):
-            lay(moved(top, (origin.own(), local.place.own())), folder)
+            lay(moved(top, (origin.own, local.place.own)), folder)
         return local.place
 
-    def record(kill):
-        """Run all steps. List the changes, and how many of them there were when each step was confirmed."""
-        place, log, counts = fresh(start), base / f"log-{kill}", [0]
+    def record(way, at):
+        """Run all steps. List the changes, how many of them there were when each step was confirmed, and when somebody was
+        told of how many events. That is after some trouble, when another command comes first."""
+        place, log, counts, told = fresh(start), base / f"log-{way}-{at}", [0], (0, 0)
         log.touch()
         disk, recording = Disk(place.tops), dict(LD_PRELOAD=str(recorder), POWERCUT_ROOT=str(place.repository.parent), POWERCUT_LOG=str(log))
         for step in steps:
-            left = max(kill - counts[-1], 0)
+            left = max(at - counts[-1], 0)
             try:
-                place.itl(*step.args, text=step.text, POWERCUT_KILL=str(left), **recording)
+                place.itl(*step.args, text=step.text, **{f"POWERCUT_{way}": str(left)}, **recording)
             except Stopped:
                 if not left:
                     raise
+                with contextlib.suppress(Stopped):
+                    events = json.loads(place.itl("status", **recording))["events"]
+                    told = sum(1 for _ in changes(log)), events
                 step.again(place, **recording)
             counts.append(sum(1 for _ in changes(log)))
-        return disk, list(changes(log)), counts[1:], place
+        return disk, list(changes(log)), counts[1:], told, place
 
-    def after(kill):
-        """The disks that a cut can leave after each change."""
-        disk, listed, counts, place = record(kill)
-        last, own, seen, disks = Disk(place.tops).tree(), place.own(), set(), []
+    def after(way, at):
+        """The disks that a cut can leave after each change, and the changes that `way` can hit."""
+        disk, listed, counts, told, place = record(way, at)
+        hit = [n + 1 for n, (what, rest, _) in enumerate(listed) if way == "KILL" or what == "fail"
+               or what == "sync" and int(rest.split()[0]) not in disk.folders]
+        last, own, seen, disks = Disk(place.tops).tree(), place.own, set(), []
         for number in range(len(listed) + 1):
             if number and not ignored(*listed[number - 1][:2]):
                 disk.apply(number, *listed[number - 1])
-            if number < kill:
-                continue  # The same as without the kill.
-            done = sum(count <= number for count in counts)
+            if number < at:
+                continue  # The same as without it.
+            done, known = sum(count <= number for count in counts), told[1] if told[0] <= number else 0
             for mode, times in (("none", 1), ("all", 1), ("ordered", tries), ("loose", tries), ("zeros", tries), ("gap", 1)):
                 for n in range(times):
-                    tree = disk.after_cut(random.Random(f"{name} {kill} {number} {mode} {n}"), mode)
-                    if (key := (done, hashlib.sha256(pickle.dumps(tree)).digest())) not in seen:
+                    tree = disk.after_cut(random.Random(f"{name} {way} {at} {number} {mode} {n}"), mode)
+                    if (key := (done, known, hashlib.sha256(pickle.dumps(tree)).digest())) not in seen:
                         seen.add(key)
                         what = " ".join(listed[number - 1][:2]).split("/repositories/")[-1] if number else "nothing"
-                        disks.append((f"{mode}, after {number}: {what}", done, moved_all(tree, (own, origin.own()))))
+                        disks.append((f"{mode}, after {number}: {what}", done, known, moved_all(tree, (own, origin.own))))
         if disk.tree() != last:
             sys.exit(f"{name}: the recorder missed a change, so this says nothing")
-        return disks, len(listed)
+        return disks, hit
 
     def check(job):
-        where, done, tree = job
-        return where, *judge(fresh(tree), steps, done)
+        where, done, told, tree = job
+        return where, *judge(fresh(tree), steps, done, told)
 
-    results, shown, kill, total, count = collections.Counter(), [], 0, 0, 0
+    results, shown, runs, count = collections.Counter(), [], collections.Counter(), 0
     with ThreadPoolExecutor(threads) as pool:
-        while kill <= (total if kills else 0):
-            disks, listed = after(kill)
-            total, count = total or listed, count + len(disks)
-            for where, result, why in pool.map(check, disks):
-                results[result] += 1
-                if result != "fine" and len(shown) < 5:
-                    shown.append({"result": result, "killed": kill, "cut": where, "why": why[-300:]})
-            kill += 1
-    print(json.dumps({"scenario": name, "steps": len(steps), "changes": total, "kills": kill - 1, "disks": count,
+        for way in ways or ("KILL",):
+            # The first run is without trouble, and shows where there can be some.
+            todo = [0]
+            for at in todo:
+                disks, hit = after(way, at)
+                if not at and ways:
+                    todo += hit
+                runs[way] += at > 0
+                count += len(disks)
+                for where, result, why in pool.map(check, disks):
+                    results[result] += 1
+                    if result != "fine" and len(shown) < 5:
+                        shown.append({"result": result, "after": f"{way} {at}" if at else "", "cut": where, "why": why[-300:]})
+    print(json.dumps({"scenario": name, "steps": len(steps), "kills": runs["KILL"], "fails": runs["FAIL"], "disks": count,
                       **{result: results[result] for result in ("fine", "refused", "lost")}, "examples": shown}), flush=True)
-    return results["lost"] == 0
+    return results["fine"] == count
 
 
 def main():
@@ -380,15 +419,17 @@ def main():
     parser.add_argument("--tries", type=int, default=2, help="disks for each way of losing a part")
     parser.add_argument("--threads", type=int, default=min(12, os.cpu_count() or 1))
     parser.add_argument("--kills", action="store_true", help="also kill the command after each change in turn, and run it again")
+    parser.add_argument("--fails", action="store_true", help="also let each sync of a file fail in turn, and run the command again")
     parser.add_argument("--ignore-syncs", action="store_true", help="as a control, which has to lose something")
     args = parser.parse_args()
     if unknown := set(args.scenario) - set(SCENARIOS):
         parser.error(f"no scenario {', '.join(sorted(unknown))}")
+    ways = [way for way, wanted in (("KILL", args.kills), ("FAIL", args.fails)) if wanted]
     memory = Path("/dev/shm")
     with tempfile.TemporaryDirectory(dir=memory if memory.is_dir() else None) as folder:
         recorder = Path(folder) / "power_cut.so"
         subprocess.run(["cc", "-O1", "-shared", "-fPIC", "-o", str(recorder), str(Path(__file__).with_suffix(".c")), "-ldl"], check=True)
-        kept = [cut(name, str(args.program.resolve()), recorder, Path(folder) / name, args.tries, args.threads, args.kills,
+        kept = [cut(name, str(args.program.resolve()), recorder, Path(folder) / name, args.tries, args.threads, ways,
                     lambda what, rest: args.ignore_syncs and what == "sync") for name in args.scenario or SCENARIOS]
     sys.exit(0 if all(kept) else 1)
 

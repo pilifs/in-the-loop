@@ -270,7 +270,7 @@ where
 /// own request. Otherwise retain the batch and use [resolve].
 ///
 /// This syncs only what it changes or returns. If the writer of what the
-/// caller saw may have been killed, the caller syncs that with [Part::sync],
+/// caller saw may not have synced it, the caller saves that with [Part::save],
 /// and the partition's folder if that writer may have begun this generation.
 pub fn follow<R: SingleFlight>(
     path: impl AsRef<Path>, id: Identity, rule: R, generation: &Pin, seen: &Head, end: u64,
@@ -294,7 +294,7 @@ where
         last = (group.head.clone(), group.end);
         later.push(group);
     }
-    if !later.is_empty() { part.sync()?; }
+    if !later.is_empty() { part.save(end, last.1)?; }
     reopen(dir, id, rule, generation, &last.0, Tail::Follow(last.1)).map(|(writer, _)| (writer, later))
 }
 
@@ -319,6 +319,7 @@ pub struct Group<I> {
 /// A segment opened to read one group at a time. Digests inside the file
 /// expose damage. Only an audit proves that a group belongs to the history.
 pub struct Part {
+    path: PathBuf,
     file: File,
     base: Base,
     offset: u64,
@@ -330,7 +331,7 @@ pub struct Part {
 pub fn part(path: impl AsRef<Path>, generation: &Pin) -> io::Result<Part> {
     let (mut file, base) = open(path.as_ref(), generation, false)?;
     let offset = file.stream_position()?;
-    Ok(Part { file, base, offset, unshared: PhantomData })
+    Ok(Part { path: folder(path.as_ref(), generation.number).join("events"), file, base, offset, unshared: PhantomData })
 }
 
 impl Part {
@@ -339,8 +340,26 @@ impl Part {
         self.base.checkpoint.as_ref().map(|(pin, _)| pin)
     }
 
-    /// Save what a writer wrote that was killed before it could sync it.
-    pub fn sync(&self) -> io::Result<()> { self.file.sync_data() }
+    /// Write the groups between two boundaries once more, and sync them. Their
+    /// writer may have been killed before the sync. Or the sync failed, which
+    /// Linux tells only once. It then takes the data for saved, and later syncs
+    /// do nothing.
+    pub fn save(&self, from: u64, to: u64) -> io::Result<()> {
+        let size = to.checked_sub(from).and_then(|size| usize::try_from(size).ok()).ok_or_else(|| invalid("boundaries out of order"))?;
+        let mut bytes = vec![0; size];
+        let offset = self.seek(from)?;
+        (&self.file).read_exact(&mut bytes)?;
+        match File::options().write(true).open(&self.path) {
+            Ok(mut file) => {
+                file.seek(io::SeekFrom::Start(offset))?;
+                file.write_all(&bytes)?;
+                file.sync_data()
+            }
+            // This is all that somebody can do who may only read.
+            Err(e) if matches!(e.kind(), io::ErrorKind::PermissionDenied | io::ErrorKind::ReadOnlyFilesystem) => self.file.sync_data(),
+            Err(e) => Err(e),
+        }
+    }
 
     fn seek(&self, at: u64) -> io::Result<u64> {
         let offset = at.checked_sub(self.base.start).and_then(|n| n.checked_add(self.offset))
@@ -392,7 +411,10 @@ impl Part {
         let (payload, hash) = text.split_at(text.len().saturating_sub(HASH_BYTES));
         if checksum(payload, hash).is_ok() { return Ok(false); }
         let left = rest.len() as u64;
-        Ok(zeros(length) || left < size || (left == size && text.contains(&0)))
+        // A lost block leaves zeros up to the end, or many of them. A single
+        // one can be a space with a flipped bit.
+        let lost = text.ends_with(&[0]) || text.windows(2).any(|two| two == [0, 0]);
+        Ok(zeros(length) || left < size || (left == size && lost))
     }
 
     /// The group that begins at `at`, or none if it is the last write and never

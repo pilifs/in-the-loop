@@ -248,7 +248,7 @@ impl View {
         // Every writer syncs before it adds to the log. The writer of these may
         // have been killed before that, and nobody may rely on an entry, or
         // hear that it is recorded, while a power cut can still take it away.
-        if !view.late.is_empty() { part.sync()?; }
+        if let Some(first) = view.late.first() { part.save(first.from, view.end)?; }
         // Nor can it end before what the log knows of.
         if view.end < end { return Err(Trouble::Journal("entries that were recorded are missing".into())); }
         Ok(view)
@@ -686,7 +686,8 @@ impl Session<'_> {
         if text.text().len() > LARGEST { return Err(Fault::Invalid("this makes more than 15 MiB to record. Use several requests".into()).into()); }
         let rows = self.view.derive(&entry)?;
         reached("decided").map_err(Fault::Storage)?;
-        self.commit(text, rows).map_err(Fault::Storage)?;
+        // If this fails, only the journal can tell what became of it.
+        self.commit(text, rows).inspect_err(|_| self.stale = true).map_err(Fault::Storage)?;
         reached("committed").map_err(Fault::Storage)?;
         // The request is done. Nothing below can undo it or change the answer.
         let head = self.view.head().to_owned();

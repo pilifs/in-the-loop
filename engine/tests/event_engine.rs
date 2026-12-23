@@ -501,16 +501,17 @@ fn following_a_segment_keeps_finished_groups_and_cuts_an_unfinished_one() {
         let wrong = Identity { stream: "other", ..ID };
         assert!(segments::follow(&path, wrong, rule, &pin, &seen.0, seen.1).is_err());
         assert_eq!(fs::read(&events).unwrap(), torn);
-        // No flipped bit makes a finished group look unfinished, least of all one in its length.
+        // No flipped bit makes a finished group look unfinished, least of all one in its length. A flipped space is zero.
         let file = File::options().write(true).open(&events).unwrap();
         file.write_all_at(&whole, 0).unwrap();
         let part = segments::part(&path, &pin).unwrap();
         for at in size(0)..whole.len() {
-            for bit in 0..8 {
-                file.write_all_at(&[whole[at] ^ (1 << bit)], at as u64).unwrap();
+            let zero = Some(0).filter(|_| whole[at] != 0 && at + 1 < whole.len());
+            for byte in (0..8).map(|bit| whole[at] ^ (1 << bit)).chain(zero) {
+                file.write_all_at(&[byte], at as u64).unwrap();
                 let (mut found, mut from) = (part.group::<Input>(seen.1), seen.1);
                 while let Ok(Some(group)) = &found { from = group.end; found = part.group::<Input>(from); }
-                assert!(found.is_err(), "round {round}, bit {bit} of byte {at}, stopped at {from}");
+                assert!(found.is_err(), "round {round}, {byte} for byte {at}, stopped at {from}");
             }
             file.write_all_at(&whole[at..=at], at as u64).unwrap();
         }

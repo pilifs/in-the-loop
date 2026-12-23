@@ -62,6 +62,8 @@ impl Shared {
             if audited.head != view.head.sha256 {
                 return Err(setup(format!("{} holds a backup of another head", path.display())));
             }
+            // Whoever made it may have been killed before this.
+            File::open(&into)?.sync_all()?;
             return Ok(Copied { audited, path, new: false });
         }
         let staging = into.join(format!(".new-{}", fresh()?));

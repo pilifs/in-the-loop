@@ -3,7 +3,8 @@
  * Preload it with LD_PRELOAD. POWERCUT_ROOT names the folder and POWERCUT_LOG
  * the file to write to. One record is "WHAT INODE REST SIZE", a line break,
  * SIZE bytes of data and a line break. With POWERCUT_KILL=N the program is
- * killed right after its change number N. See power_cut.py, which reads them. */
+ * killed right after its change number N. With POWERCUT_FAIL=N that change
+ * fails if it is the sync of a file. See power_cut.py, which reads them. */
 #define _GNU_SOURCE
 #include <dlfcn.h>
 #include <errno.h>
@@ -22,15 +23,16 @@
 #define PATH 4096
 #define REAL(name) static __typeof__(name) *real; if (!real) real = dlsym(RTLD_NEXT, #name)
 
-static int out = -1, left = 0;
+static int out = -1, left = 0, fails = 0;
 static const char *root;
 static pthread_mutex_t one = PTHREAD_MUTEX_INITIALIZER;
 
 __attribute__((constructor)) static void begin(void) {
     const char *log = getenv("POWERCUT_LOG");
-    const char *kill = getenv("POWERCUT_KILL");
+    const char *kill = getenv("POWERCUT_KILL"), *fail = getenv("POWERCUT_FAIL");
     root = getenv("POWERCUT_ROOT");
     if (kill) left = atoi(kill);
+    if (fail) left = fails = atoi(fail);
     if (root && log) out = syscall(SYS_openat, AT_FDCWD, log, O_WRONLY | O_APPEND | O_CREAT | O_CLOEXEC, 0600);
 }
 
@@ -42,7 +44,7 @@ static void put(const char *head, const void *data, size_t size) {
     syscall(SYS_write, out, line, length);
     if (size) syscall(SYS_write, out, data, size);
     syscall(SYS_write, out, "\n", 1);
-    if (left && !--left) raise(SIGKILL);
+    if (left && !--left && !fails) raise(SIGKILL);
     pthread_mutex_unlock(&one);
 }
 
@@ -145,8 +147,17 @@ ssize_t pwrite64(int fd, const void *data, size_t size, off64_t at) {
     return written;
 }
 
-int fsync(int fd) { REAL(fsync); int result = real(fd); if (!result) by_file("sync", fd, 0, 0, 0); return result; }
-int fdatasync(int fd) { REAL(fdatasync); int result = real(fd); if (!result) by_file("sync", fd, 0, 0, 0); return result; }
+static int saved(int fd, int (*real)(int)) {
+    char path[PATH];
+    struct stat s;
+    int now = fails && left == 1 && out >= 0 && name_of(fd, path) && !fstat(fd, &s) && S_ISREG(s.st_mode);
+    int result = now ? -1 : real(fd);
+    if (now || !result) by_file(now ? "fail" : "sync", fd, 0, 0, 0);
+    if (now) errno = EIO;
+    return result;
+}
+int fsync(int fd) { REAL(fsync); return saved(fd, real); }
+int fdatasync(int fd) { REAL(fdatasync); return saved(fd, real); }
 int ftruncate(int fd, off_t size) { REAL(ftruncate); int result = real(fd, size); if (!result) by_file("cut", fd, size, 0, 0); return result; }
 int ftruncate64(int fd, off64_t size) { REAL(ftruncate64); int result = real(fd, size); if (!result) by_file("cut", fd, size, 0, 0); return result; }
 
