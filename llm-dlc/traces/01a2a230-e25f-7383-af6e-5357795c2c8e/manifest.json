@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-23T22:49:36.018Z",
-  "duration_seconds": 48675,
+  "ended": "2026-12-23T22:56:30.523Z",
+  "duration_seconds": 49090,
   "stats": {
     "turns": 8,
-    "api_calls": 1581,
-    "tool_calls": 3335,
-    "tool_errors": 44,
+    "api_calls": 1626,
+    "tool_calls": 3433,
+    "tool_errors": 45,
     "compactions": 4,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 2177760,
-      "output_tokens": 535912,
-      "cache_read_input_tokens": 443629680,
+      "input_tokens": 2214566,
+      "output_tokens": 549711,
+      "cache_read_input_tokens": 452612832,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1595,
-    "exec": 1557,
-    "apply_patch": 170,
+    "Bash": 1643,
+    "exec": 1602,
+    "apply_patch": 175,
     "sleep": 11,
     "send_message_to_user_async": 2
   },
@@ -126,10 +126,12 @@
     "~/code/in-the-loop-axe-parity-review/factory/base/decided.py",
     "~/code/in-the-loop-axe-parity-review/factory/base/person.py",
     "~/code/in-the-loop-axe-parity-review/factory/briefs/brief_queue.py",
+    "~/code/in-the-loop-axe-parity-review/factory/briefs/conductor.py",
     "~/code/in-the-loop-axe-parity-review/factory/briefs/early_dispatch.py",
     "~/code/in-the-loop-axe-parity-review/factory/briefs/launch_look.py",
     "~/code/in-the-loop-axe-parity-review/factory/briefs/queue_keeping.py",
     "~/code/in-the-loop-axe-parity-review/factory/briefs/queue_state.py",
+    "~/code/in-the-loop-axe-parity-review/factory/briefs/single_run.py",
     "~/code/in-the-loop-axe-parity-review/factory/briefs/writer_polls.py",
     "~/code/in-the-loop-axe-parity-review/factory/briefs/writer_runs.py",
     "~/code/in-the-loop-axe-parity-review/factory/landing/landing_record.py",
@@ -147,8 +149,11 @@
     "~/code/in-the-loop-axe-parity-review/jobs/test_workloads.py",
     "~/code/in-the-loop-axe-parity-review/jobs/workloads/resolution.py",
     "~/code/in-the-loop-axe-parity-review/llm-dlc/tools/test_brief_queue.py",
+    "~/code/in-the-loop-axe-parity-review/llm-dlc/tools/test_conductor.py",
     "~/code/in-the-loop-axe-parity-review/llm-dlc/tools/test_landing_record.py",
     "~/code/in-the-loop-axe-parity-review/llm-dlc/tools/test_queue_keeping.py",
+    "~/code/in-the-loop-axe-parity-review/llm-dlc/tools/test_single_run.py",
+    "~/code/in-the-loop-axe-parity-review/llm-dlc/tools/test_writer_cutover.py",
     "~/code/in-the-loop-axe-parity-review/llm-dlc/tools/test_writer_merges.py",
     "~/code/in-the-loop-axe-parity-review/llm-dlc/tools/test_writer_runs.py",
     "~/code/in-the-loop-axe-parity-review/verification/test_pipeline.py",
@@ -248,24 +253,24 @@
     {
       "index": 4,
       "started": "2026-12-23T22:33:40.585Z",
-      "ended": "2026-12-23T22:49:36.018Z",
+      "ended": "2026-12-23T22:56:30.523Z",
       "turns": 0,
-      "api_calls": 110,
+      "api_calls": 155,
       "usage": {
-        "input_tokens": 179611,
-        "output_tokens": 32601,
-        "cache_read_input_tokens": 12355926,
+        "input_tokens": 216417,
+        "output_tokens": 46400,
+        "cache_read_input_tokens": 21339078,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 181946
+      "peak_context_tokens": 218079
     }
   ],
   "log": {
-    "sha256": "413e3f869a83b71db1fe203adf69c67634fcbeef8feecb010bfa65b987be5be1",
-    "bytes": 18905491,
-    "lines": 13121,
+    "sha256": "62928b7fe773575e899f241d33106a665d56f6e5be6261a8ef6de60be4d8d8e4",
+    "bytes": 19245638,
+    "lines": 13521,
     "gzip_bytes": null,
-    "cutId": "80873e3516f739bfa6c3906f6e3248436dfd4a1f02d061589e8334153f19f975",
+    "cutId": "ba00813351ddbfc42ab30971294993f22619143010a7328d2c6d2c277a3b227b",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -630,6 +635,14 @@
       "summary": "Retry unsaved runner observations and isolate source list records",
       "body": "Remember a runner answer only after its row has been saved. Discard an incomplete observation and preserve the original handover check order. Fall back to the runner's private state for a missing shared location. A resolution still uses its existing source permissions if their optional description fails.\n\nReproduced the missed retry, bad directory and incomplete worker failures and verified recovery. Replayed a storage wait with no diagnostic text. The affected quick run passed 1,497 tests and all 70 replays. The test inventory passes lint.",
       "log_sha256": "413e3f869a83b71db1fe203adf69c67634fcbeef8feecb010bfa65b987be5be1"
+    },
+    {
+      "change_id": "qqzoqorozmptpotkkpovkzuspntwumvv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep interrupted observations from hiding run questions",
+      "body": "Separate an unfinished event from the next line under the existing event lock. Keep attribution, assessment and optional file failures outside verdict and command delivery. Release the command lock before saving the optional observation.\n\nReproduced a lost question and duplicate number after a partial note, plus failed returns after a stop and a verdict had already succeeded. The 26 targeted tests, 1,388 quick tests, 70 replays and test inventory lint passed.",
+      "log_sha256": "62928b7fe773575e899f241d33106a665d56f6e5be6261a8ef6de60be4d8d8e4"
     }
   ],
   "logs": {
@@ -1035,6 +1048,15 @@
       "lines": 13121,
       "gzip_bytes": null,
       "cutId": "80873e3516f739bfa6c3906f6e3248436dfd4a1f02d061589e8334153f19f975",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "62928b7fe773575e899f241d33106a665d56f6e5be6261a8ef6de60be4d8d8e4": {
+      "url": null,
+      "bytes": 19245638,
+      "lines": 13521,
+      "gzip_bytes": null,
+      "cutId": "ba00813351ddbfc42ab30971294993f22619143010a7328d2c6d2c277a3b227b",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }
