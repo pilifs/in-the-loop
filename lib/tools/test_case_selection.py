@@ -86,13 +86,16 @@ class Choosing(unittest.TestCase):
             self.records.add("tools/test_a.py", Made("/repo", {**self.FILES, "tools/shop.py": other + f"0{n}".replace("0", "")}), self.CASES, {"T.test_other"})
         self.assertEqual(set(self.chosen()), {"other"})
 
-    def test_the_case_that_loaded_a_file_first_checks_its_import_lines(self):
-        shared, loads = {"": {("loads", "tools/shop.py", case_selection.MAIN)}}, ("loads", "tools/shop.py", case_selection.MAIN, case_selection.FIRST)
-        cases = {**self.CASES, "T.test_data": self.CASES["T.test_data"] | {loads}}
-        # The newest run was on another line of work. It alone says who loaded the file.
-        self.records.add("tools/test_a.py", Made("/repo", {**self.FILES, "data/prices.json": "[]"}), {**shared, **cases}, set(cases))
-        self.assertEqual(self.chosen(shop="import os\n" + self.FILES["tools/shop.py"]),
-                         dict.fromkeys(("data", "script"), "it loads tools/shop.py, whose import lines changed"))
+    def test_a_case_that_surely_needs_a_file_checks_its_import_lines(self):
+        """The others can pass without it, as only some cases load it."""
+        loads, reads = ("loads", "tools/shop.py", case_selection.MAIN), ("reads", "data/prices.json")
+        # The newest run was on another line of work. It alone says who needs the file.
+        for prices, sure in ("{}", set()), ("[]", {(*loads, case_selection.SURE)}):
+            cases = {"T.test_price": set(), "T.test_data": {reads} | sure, "T.test_script": sure}
+            self.records.add("tools/test_a.py", Made("/repo", {**self.FILES, "data/prices.json": prices}), {"": {loads}, **cases}, set(cases))
+        shop = "import os\n" + self.FILES["tools/shop.py"]
+        self.assertEqual(self.chosen(shop=shop), {"data": "it loads tools/shop.py, whose import lines changed"})
+        self.assertEqual(self.chosen(shop=shop, prices="[1]"), {"data": "it read data/prices.json"})  # and it checks that, too
 
     def test_a_file_that_becomes_a_folder_is_another_entry(self):
         before, after = Made("/repo", {"data/a": "x"}), Made("/repo", {"data/a/b": "x"})
@@ -151,7 +154,7 @@ class Recording(unittest.TestCase):
                         "NAMES = {'x': 1}\ndef reads():\n    out = []\n    out.append(NAMES['x'])\n    return own()\ndef own(): return 1\n"
                         "MODE = 1\ndef switch():\n    global MODE\n    MODE = 2\n"
                         "import os\n@functools.cache\ndef asks(): return os.path.exists(os.path.join(os.path.dirname(__file__), 'kept.txt'))",
-             "lone.py": "print('alone')", "only.py": "import json\nVALUE = 1", "given.txt": "x", "../top.py": "# top",
+             "lone.py": "print('alone')", "only.py": "import json\ndef value(): return 1", "given.txt": "x", "../top.py": "# top",
              "linked.json": "[1]", "early.py": "def step(): return 1\nstep()",
              "runner.py": "from sitecustomize import case\ndef step(): return 1\ncase('Made.test_up')\nstep()\ncase('')",
              "setup_runner.py": "from sitecustomize import case\ndef prepare(): return 1\ncase('Made.test_setup')\nprepare()\ncase('')",
@@ -256,6 +259,10 @@ class Recording(unittest.TestCase):
                     test_late_2 = late
                     def test_imports_1(self): import only
                     def test_imports_2(self): import only
+                    def test_imports_3(self):
+                        import only
+                        only.value()
+                    def test_imports_4(self): subprocess.run([sys.executable, "-c", "import only; only.value()"], cwd=HERE, check=True)
                     def test_late_1(self):
                         import tables
                         import late
@@ -392,7 +399,7 @@ class Recording(unittest.TestCase):
         case_selection.learn(top / "runs", store, root)
         self.assertEqual(list((top / "runs").glob("*/*/uses")), [])  # the raw notes are gone
 
-        def chosen(name, old, new):
+        def chosen(name, old, new, quickest=""):
             file = root / "code" / name
             before = file.read_text() if file.exists() else None
             if new is None:
@@ -402,7 +409,7 @@ class Recording(unittest.TestCase):
             else:
                 file.write_text(before.replace(old, new) if before else new)
             choice = case_selection.Choice(case_selection.Tree.committed(root, tree()), case_selection.Units(store), case_selection.Records(store))
-            got = choice.of(["code/test_it.py"], {})["code/test_it.py"]
+            got = choice.of(["code/test_it.py"], {"code/test_it.py": {"T.test_" + quickest: [0.1]}})["code/test_it.py"]
             file.write_text(before) if before else file.unlink()
             if before:
                 file.chmod(0o644)
@@ -431,15 +438,16 @@ class Recording(unittest.TestCase):
         self.assertEqual(chosen("stock/b.txt", "", "b"), ["asks_entries", "lists"])
         self.assertEqual(chosen("../b.txt", "", "b"), ["lists_the_root"])
         # What runs only for the first case that needs it serves the others too: loading a module, and results that are kept.
-        recorded = ["an_early_copy_of_the_environment", *(f"asks_{what}" for what in ("access", "entries", "exists", "is_dir", "is_file", "path", "resolved", "size", "stat")), "copy", "copy_cat", "copy_elsewhere", "copy_hashed", "copy_local", "copy_read", "copy_top", "copy_unused", "given", "here", "here_too", "imports_1", "imports_2",
+        recorded = ["an_early_copy_of_the_environment", *(f"asks_{what}" for what in ("access", "entries", "exists", "is_dir", "is_file", "path", "resolved", "size", "stat")), "copy", "copy_cat", "copy_elsewhere", "copy_hashed", "copy_local", "copy_read", "copy_top", "copy_unused", "given", "here", "here_too", "imports_1", "imports_2", "imports_3", "imports_4",
                     "late_1", "late_2", "late_3", "late_4", "late_5", "late_6", "linked_file", "linked_folder", "lists", "lists_the_root", "loader", "reads", "relative", "runs_a_runner", "script", "shell"]
         for file, name in (("tables", "table"), ("late", "once"), ("late", "inner"), ("late", "made"),
                            ("late", "filled"), ("late", "more"), ("late", "slot"), ("late", "zero")):
             self.assertEqual(chosen(f"{file}.py", f"def {name}(): return", f"def {name}(): return 0 *"), recorded, name)
         self.assertEqual(chosen("kept.txt", "", "x"), recorded)
-        # Whoever loaded it first checks that it still loads. The others found it loaded.
-        self.assertEqual(chosen("only.py", "import json", "import json, os"), ["imports_1"])
-        self.assertEqual(chosen("only.py", "", None), ["imports_1", "imports_2"])
+        # Two cases check that it still loads: one that loaded it first or ran a function of it, and one that starts a process for it.
+        for quickest, checks in (("imports_2", "imports_1"), ("imports_3", "imports_3"), ("imports_4", "imports_1")):
+            self.assertEqual(chosen("only.py", "import json", "import json, os", quickest), [checks, "imports_4"])
+        self.assertEqual(chosen("only.py", "", None), ["imports_1", "imports_2", "imports_3", "imports_4"])
         self.assertEqual(chosen("runner.py", "return 1", "return 2"), ["runs_a_runner"])
         self.assertEqual(chosen("setup_runner.py", "return 1", "return 2"), recorded)
         self.assertEqual(chosen("early.py", "return 1", "return 2"), recorded)
