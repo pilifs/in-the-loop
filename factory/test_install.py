@@ -1,4 +1,5 @@
 """The starter that a person installs once."""
+import os
 import subprocess
 import sys
 import tempfile
@@ -11,6 +12,14 @@ from cost_tier import cost  # noqa: E402
 
 
 class Starter(unittest.TestCase):
+    @cost("tool")
+    def test_a_reader_that_already_closed_the_pipe_is_done(self):
+        read, write = os.pipe()
+        os.close(read)
+        with os.fdopen(write, "wb") as out:
+            result = subprocess.run([sys.executable, str(HERE), "--help"], stdout=out, stderr=subprocess.PIPE)
+        self.assertEqual((result.returncode, result.stderr), (0, b""))
+
     @cost("tool")
     def test_it_runs_the_code_of_the_checkout_one_stands_in_and_no_other_repositorys(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -29,7 +38,7 @@ class Starter(unittest.TestCase):
                 git(top, "add", ".")
                 git(top, "commit", "-qm", "one")
                 return top
-            ours, theirs = made("ours", "ours"), made("theirs", "theirs")
+            ours, theirs = made("our team's $HOME", "ours"), made("theirs", "theirs")
             git(ours, "worktree", "add", "-q", str(tmp / "second"))
             (tmp / "second/factory/__main__.py").write_text("print('second')\n")
             subprocess.run(["sh", str(ours / "factory/install.sh"), str(tmp / "bin")], check=True, capture_output=True)
