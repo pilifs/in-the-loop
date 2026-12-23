@@ -73,6 +73,7 @@ pub struct Event {
     /// Counted by the journal for a command, supplied by the caller otherwise.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub generation: Option<u64>,
+    #[serde(skip_serializing_if = "Json::is_nothing")]
     pub data: Json,
 }
 

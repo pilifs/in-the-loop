@@ -2,7 +2,7 @@
 //! and none goes on as if a change was recorded when it was not.
 use super::{events::{check_integers, hooks::{asker, left_out, Asker}}, Result};
 use itl_local::{fresh, work::{verify, Applied, Shared, Start, Trouble}};
-use itl_work::{Actor, Basis, Call, Failed, Fault, Filter, Request, State, Who};
+use itl_work::{Actor, Basis, Call, Failed, Fault, Filter, Names, Question, Request, Told, Who};
 use serde_json::{json, Map, Value};
 use std::{env, io::{self, IsTerminal, Read, Write}, path::Path, time::{SystemTime, UNIX_EPOCH}};
 
@@ -40,13 +40,16 @@ const HELP: &str = r#"itl work  ·  events, work and commands shared by every ch
                                         Who asks. Not needed for an agent that itl knows, or for you at a terminal
 
   Look
+    itl work ask                        Answer several questions from stdin about one moment. itl work ask --help lists them
     itl work show EVENT                 One event, with its answer if it is a command, and each consumer's progress
     itl work show --item ITEM           The selected command, its generation and the latest event of an item
     itl work show --name NAME           A named value and its generation
-    itl work list [--consumer NAME [--state STATE]] [--kind K] [--item I] [--key NAME=VALUE] [--command-state STATE]
+    itl work list [--consumer NAME [--open | --state STATE,...]] [--kind K] [--item I] [--key NAME=VALUE] [--command-state STATE,...]
                                         Events in recorded order. All conditions must hold. Use one value per key.
-                                        --key input=EVENT finds what is based on an event
-    itl work list --items [PREFIX]      Items by name
+                                        --open is what the consumer has not done. --key input=EVENT finds what is based
+                                        on an event, and --key actor=ID what an agent or a service did
+        [--newest] [--no-data]          The last one first. Without what the events say
+    itl work list --items [PREFIX]      Items by name, with their selected command and latest event
         [--after SEQ_OR_ITEM] [--limit N]
                                         Continue from "after" in the last page. 50 at a time without --limit
     itl work status                     The head, whether work is paused, and how far each consumer is
@@ -92,6 +95,31 @@ const REQUEST: &str = r#"itl work apply  ·  make all changes of one request or 
   ACTOR   {"kind": "agent", "client": "claude", "id": SESSION, "known": "session"}, {"kind": "service", "id", "known": "process"},
           {"kind": "person", "known": "terminal"} or {"kind": "unknown"}
   TIME    2026-12-23T03:33:20.125Z. Leave "occurred" out if the source does not say when it happened"#;
+
+/// `itl work ask --help`
+const ASK: &str = r#"itl work ask  ·  answer several questions about one moment
+
+  {"questions": [QUESTION, ...]}   prints   {"head", "seq", "answers": [ANSWER, ...]}, in the same order
+
+  "seq" is the number of the last event at that moment. A decision can check that nothing newer came. See itl work apply --help
+
+  Questions
+    {"show": EVENT}                  One event, or null if there is none
+    {"item": ITEM}                   Its selected command, the generation and the latest event
+    {"value": NAME}                  A named value and its generation, which is 0 if it was never set
+    {"list": {...}}                  {"events", "after"}. Events for which all of these hold
+        "consumer": NAME             Handed to this consumer, and only its side of them
+        "open": true                 Not done by it yet
+        "state": [STATE, ...]        In one of these states for it
+        "commandState": [STATE, ...] Commands in one of these states
+        "keys": {NAME: VALUE}        Found by all of these. Any event has kind, item, input and actor
+        "newest": true               The last one first
+    {"items": {"prefix"}}            {"items", "after"}. Items by name
+    {"status": {}}                   Whether work is paused, and how far each consumer is
+
+  In both lists
+    "data": false                    Leave out what the events say
+    "limit": N, "after"              50 at a time without "limit". Go on from "after" of the last page. It is null at the end"#;
 
 /// What went wrong, as the exit code tells it.
 #[derive(Debug)]
@@ -250,30 +278,30 @@ fn with(mut body: Value, more: [(&str, Option<Value>); 3]) -> Value {
     body
 }
 
-fn state(name: &str) -> Result<State> {
-    match serde_json::from_value(name.into()) {
-        Ok(state) => Ok(state),
-        Err(_) => usage("a state is pending, leased, retry, blocked, waiting or done"),
-    }
-}
-
 fn list(args: &Args) -> Result<()> {
-    let limit = args.number("--limit")?.unwrap_or(50);
-    if let (Some(_), [] | [_]) = (args.get("--items"), args.words.as_slice()) {
-        if args.options.iter().any(|(name, _)| !matches!(*name, "--items" | "--after" | "--limit")) { return usage("--items takes a prefix, --after and --limit"); }
-        let (prefix, after) = (args.words.first().unwrap_or(&""), args.get("--after").unwrap_or(""));
-        return look(|draft, _| {
-            let items = draft.items(prefix, after, limit)?;
-            let after = items.last().filter(|_| items.len() == limit).map(|item| item.item.clone());
-            Ok(json!({"items": items, "after": after}))
-        });
+    let data = args.get("--no-data").is_none();
+    let limit = args.number("--limit")?;
+    if args.get("--items").is_some() {
+        let ([] | [_], true) = (args.words.as_slice(), args.options.iter().all(|(name, _)| matches!(*name, "--items" | "--after" | "--limit" | "--no-data"))) else {
+            return usage("--items takes a prefix, --after, --limit and --no-data");
+        };
+        let names = Names::default();
+        return tell(&Question::Items(Names {
+            prefix: args.words.first().copied().unwrap_or_default().into(), data,
+            after: args.get("--after").unwrap_or_default().into(), limit: limit.unwrap_or(names.limit),
+        }));
     }
     if !args.words.is_empty() { return usage("list takes only options"); }
-    let mut filter = Filter {
-        consumer: args.get("--consumer").map(str::to_owned), state: args.get("--state").map(state).transpose()?,
-        commands: args.get("--command-state").map(str::to_owned).into_iter().collect(), after: args.number("--after")?.unwrap_or(0), limit, ..Filter::default()
+    let several = |name: &str| args.get(name).into_iter().flat_map(|names| names.split(',')).map(str::to_owned).collect::<Vec<_>>();
+    let Ok(state) = several("--state").into_iter().map(|name| serde_json::from_value(name.into())).collect() else {
+        return usage("a state is pending, leased, retry, blocked, waiting or done");
     };
-    if filter.state.is_some() && filter.consumer.is_none() { return usage("--state needs --consumer"); }
+    let mut filter = Filter {
+        consumer: args.get("--consumer").map(str::to_owned), open: args.get("--open").is_some(), state,
+        command_state: several("--command-state"), newest: args.get("--newest").is_some(), data,
+        after: args.number("--after")?.unwrap_or(0), ..Filter::default()
+    };
+    filter.limit = limit.unwrap_or(filter.limit);
     let mut require = |name: &str, value: &str| -> Result<()> {
         if filter.keys.insert(name.into(), value.into()).is_some_and(|old| old != value) {
             return usage(format!("conflicting values for key {name}"));
@@ -287,41 +315,47 @@ fn list(args: &Args) -> Result<()> {
     for (option, name) in [("--kind", "kind"), ("--item", "item")] {
         if let Some(value) = args.get(option) { require(name, value)?; }
     }
-    look(|draft, _| {
-        let events = draft.list(&filter)?;
-        let after = events.last().filter(|_| events.len() == limit).map(|event| event.seq);
-        Ok(json!({"events": events, "after": after}))
-    })
+    tell(&Question::List(filter))
 }
 
 type Present<'a> = itl_work::Draft<&'a itl_local::work::View>;
 
-fn look(ask: impl Fn(&Present, &itl_local::work::View) -> std::result::Result<Value, Fault<Trouble>>) -> Result<()> {
+fn look<T: serde::Serialize>(ask: impl Fn(&Present, &itl_local::work::View) -> std::result::Result<T, Fault<Trouble>>) -> Result<()> {
     let (answer, warning) = shared()?.read(ask).map_err(refused)?;
     warn(warning);
     print(&answer)
 }
 
-fn unknown<T>(what: &str, name: &str) -> std::result::Result<T, Fault<Trouble>> {
-    Err(Fault::Refused(itl_work::Reason::Unknown, format!("no {what} {name}")))
+fn tell(question: &Question) -> Result<()> {
+    look(|draft, _| match (draft.tell(question)?, question) {
+        (Told::Event(None), Question::Show(id)) => Err(Fault::Refused(itl_work::Reason::Unknown, format!("no event {id}"))),
+        (told, _) => Ok(told),
+    })
 }
 
-/// A program can leave out who asks if it runs for an agent that itl knows.
-fn stdin() -> Result<Request> {
+/// The answers to several questions, and the moment they are about.
+#[derive(serde::Serialize)]
+struct Answers {
+    head: String,
+    /// The number of the last event.
+    seq: u64,
+    answers: Vec<Told>,
+}
+
+fn stdin<T: serde::de::DeserializeOwned>() -> Result<T> {
     const MAX: u64 = 8 * 1024 * 1024;
     let mut bytes = Vec::new();
     io::stdin().take(MAX + 1).read_to_end(&mut bytes)?;
     if bytes.len() as u64 > MAX { return fail(3, "a request holds at most 8 MiB"); }
-    let mut request: Request = serde_json::from_slice(&bytes).map_err(|e| Failure { code: 3, text: e.to_string() })?;
+    let request = serde_json::from_slice(&bytes).map_err(|e| Failure { code: 3, text: e.to_string() })?;
     check_integers(&bytes).map_err(|e| Failure { code: 3, text: e.to_string() })?;
-    if request.by.is_none() { request.by = found(); }
     Ok(request)
 }
 
 pub fn run(args: &[&str]) -> Result<()> {
     let (command, rest) = match args { [] | ["--help" | "-h" | "help", ..] => ("", &[][..]), [command, rest @ ..] => (*command, rest) };
     if command.is_empty() || rest.contains(&"--help") || rest.first() == Some(&"-h") {
-        return Ok(writeln!(io::stdout(), "{}", if command == "apply" { REQUEST } else { HELP })?);
+        return Ok(writeln!(io::stdout(), "{}", match command { "apply" => REQUEST, "ask" => ASK, _ => HELP })?);
     }
     let parse = |valued: &[&str], switches: &[&str]| Args::parse(rest, valued, switches);
     let here = || -> Result<_> { Ok(env::current_dir()?) };
@@ -339,7 +373,20 @@ pub fn run(args: &[&str]) -> Result<()> {
         }
         "apply" => {
             if !rest.is_empty() { return usage("apply reads its request from stdin"); }
-            apply(stdin()?)
+            let mut request: Request = stdin()?;
+            // A program can leave out who asks if it runs for an agent that itl knows.
+            if request.by.is_none() { request.by = found(); }
+            apply(request)
+        }
+        "ask" => {
+            #[derive(serde::Deserialize)]
+            #[serde(deny_unknown_fields)]
+            struct Questions { questions: Vec<Question> }
+            if !rest.is_empty() { return usage("ask reads its questions from stdin"); }
+            let Questions { questions } = stdin()?;
+            look(|draft, view| Ok(Answers {
+                head: view.head().to_owned(), seq: draft.count()?, answers: questions.iter().map(|question| draft.tell(question)).collect::<std::result::Result<_, _>>()?,
+            }))
         }
         "claim" => {
             let args = parse(&["--seconds", "--limit", "--event", "--group", "--id", "--by"], &[])?;
@@ -386,23 +433,18 @@ pub fn run(args: &[&str]) -> Result<()> {
         "show" => {
             let args = parse(&["--item", "--name"], &[])?;
             match (args.words.as_slice(), args.options.as_slice()) {
-                ([id], []) => look(|draft, _| match draft.show(id)? { Some(shown) => Ok(json!(shown)), None => unknown("event", id) }),
-                ([], [("--item", item)]) => look(|draft, _| Ok(json!(draft.item(item)?))),
-                ([], [("--name", name)]) => look(|draft, _| {
-                    let (generation, value) = draft.named(name)?;
-                    Ok(json!({"name": name, "generation": generation, "value": value}))
-                }),
+                ([id], []) => tell(&Question::Show((*id).into())),
+                ([], [("--item", item)]) => tell(&Question::Item((*item).into())),
+                ([], [("--name", name)]) => tell(&Question::Value((*name).into())),
                 _ => usage("show needs an event, --item or --name"),
             }
         }
-        "list" => list(&parse(&["--consumer", "--state", "--kind", "--item", "--key", "--command-state", "--after", "--limit"], &["--items"])?),
+        "list" => list(&parse(&["--consumer", "--state", "--kind", "--item", "--key", "--command-state", "--after", "--limit"], &["--items", "--open", "--newest", "--no-data"])?),
         "status" => {
             if !rest.is_empty() { return usage("status takes nothing"); }
-            look(|draft, view| {
-                let consumers = draft.consumers()?.iter().map(|name| draft.progress(name)).collect::<std::result::Result<Vec<_>, _>>()?;
-                let (paused, generation) = draft.mode()?;
-                Ok(json!({"head": view.head(), "requests": view.count(), "events": draft.count()?, "paused": paused, "generation": generation, "consumers": consumers}))
-            })
+            #[derive(serde::Serialize)]
+            struct Status { head: String, requests: u64, #[serde(flatten)] told: Told }
+            look(|draft, view| Ok(Status { head: view.head().to_owned(), requests: view.count(), told: draft.tell(&Question::Status {})? }))
         }
         "audit" => {
             if !rest.is_empty() { return usage("audit takes nothing"); }

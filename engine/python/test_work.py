@@ -69,6 +69,16 @@ class Client(unittest.TestCase):
             work.apply(itl_work.PAUSE, id="r")
         self.assertEqual(caught.exception.request, {"id": "r", "changes": [{"pause": {}}]})
 
+    def test_a_list_says_what_was_asked_for(self):
+        page = (0, b'{"events":[],"after":null}', "")
+        work = self.work(page, page)
+        self.assertEqual(list(work.events(consumer="c", state=["retry", "blocked"], newest=True, data=False, run="r")), [])
+        self.assertEqual(self.calls[0][0], ["work", "list", "--consumer", "c", "--state", "retry,blocked", "--newest", "--no-data", "--key", "run=r", "--limit", "500"])
+        self.assertEqual(list(work.events(command_state="recorded", limit=3)), [])
+        self.assertEqual(self.calls[1][0], ["work", "list", "--command-state", "recorded", "--limit", "3"])
+        with self.assertRaises(Invalid):
+            list(work.events(run=None))
+
     def test_every_other_failure_raises_at_once(self):
         for attempts in (0, -1, 1.5):
             with self.assertRaises(ValueError):

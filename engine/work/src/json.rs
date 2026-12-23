@@ -11,6 +11,11 @@ impl Json {
     /// Keep the fields of a type in the order they are declared.
     pub fn of(value: &impl Serialize) -> Self { Self(to_raw_value(value).expect("recorded types always encode")) }
 
+    /// Stands for data that an answer leaves out. Data itself is always an object.
+    pub(crate) fn nothing() -> Self { Self::of(&()) }
+
+    pub(crate) fn is_nothing(&self) -> bool { self.text() == "null" }
+
     pub fn text(&self) -> &str { self.0.get() }
 
     pub fn value(&self) -> Value {

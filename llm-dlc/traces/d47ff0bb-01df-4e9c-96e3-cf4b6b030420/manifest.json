@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-23T09:44:33.453Z",
-  "duration_seconds": 6528,
+  "ended": "2026-12-23T09:53:53.238Z",
+  "duration_seconds": 7088,
   "stats": {
     "turns": 6,
-    "api_calls": 183,
-    "tool_calls": 293,
-    "tool_errors": 3,
+    "api_calls": 205,
+    "tool_calls": 316,
+    "tool_errors": 4,
     "compactions": 2,
     "peak_context_tokens": 565210,
     "usage": {
-      "input_tokens": 384,
-      "output_tokens": 527550,
-      "cache_read_input_tokens": 61520900,
-      "cache_creation_input_tokens": 1439413
+      "input_tokens": 430,
+      "output_tokens": 568631,
+      "cache_read_input_tokens": 70773037,
+      "cache_creation_input_tokens": 1505495
     }
   },
   "tools": {
-    "Bash": 273,
+    "Bash": 296,
     "SendMessage": 6,
     "AskUserQuestion": 4,
     "Write": 4,
@@ -75,24 +75,24 @@
     {
       "index": 2,
       "started": "2026-12-23T09:18:03.713Z",
-      "ended": "2026-12-23T09:44:33.453Z",
+      "ended": "2026-12-23T09:53:53.238Z",
       "turns": 0,
-      "api_calls": 69,
+      "api_calls": 91,
       "usage": {
-        "input_tokens": 138,
-        "output_tokens": 105155,
-        "cache_read_input_tokens": 17428564,
-        "cache_creation_input_tokens": 362471
+        "input_tokens": 184,
+        "output_tokens": 146236,
+        "cache_read_input_tokens": 26680701,
+        "cache_creation_input_tokens": 428553
       },
-      "peak_context_tokens": 384022
+      "peak_context_tokens": 450104
     }
   ],
   "log": {
-    "sha256": "21ac78ebf5f59fc66e41aa99044d325794682fc54eee37b43bda3093e5b387f2",
-    "bytes": 3192085,
-    "lines": 2079,
+    "sha256": "104b4ac284373e36c7614e85438f2df1f92984ed06f78025340f34427a8f5a3c",
+    "bytes": 3394932,
+    "lines": 2243,
     "gzip_bytes": null,
-    "cutId": "6e151426406b6efaffde5c2c4461de3e2fc8c27cc544b7fa9e65d35e10ee3e63",
+    "cutId": "074036d4d24311b9c1b68d33cdeb0acc63f2f54d901aa2431983e554cb00a724",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -201,6 +201,14 @@
       "summary": "Decide on what was read while others keep writing to shared work",
       "body": "A decision reads the shared journal, applies its rules and records something. Until now only the head could protect it, so any other write in between sent it back to read again. In a test with three programs that write without a break, not one decision got through in ten seconds.\n\nA request can now hold checks. Each names one thing the decision rests on: an item's or a value's generation, the state of a command or of a consumer's work, or that no event with certain keys came after a given number. If that moved, the request is refused with one word for it, and nothing of it is recorded. Nothing is recorded for the check itself, and others can go on. In the same test all 29 decisions got through at the first try.\n\nA misspelled key or kind would never be found, so such a check would always hold. The journal refuses a key or a kind that nobody declared, in a check as well as in a list. `itl work apply --help` now describes requests on a page of its own.\n\nAll 381 changed checks passed and 63 replays agreed. `engine/tools/work_probe.py decide` repeats the test under constant writing.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "21ac78ebf5f59fc66e41aa99044d325794682fc54eee37b43bda3093e5b387f2"
+    },
+    {
+      "change_id": "uxsnuoxlxuxywvtsqywzuspqlutuwvnp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask several questions about one moment of shared work",
+      "body": "Two commands can see two different moments of the shared journal, because others write in between. `itl work ask` answers several questions at once. It returns the head and the number of the last event with the answers, so a decision can check that nothing newer came.\n\nA list can now start with the newest event, take several states or everything a consumer has not done, and leave out what the events say. The journal also finds events by the ID of whoever did them, which a session's own view will need. `show`, `list` and `status` ask the same questions one at a time.\n\nTwelve of the hardest questions the factory asks its ledger got the same answers from a journal loaded with the same history. The largest one lists 8,954 deliveries with their events and took 0.3 seconds. An audit of 100,000 events took 4.0 seconds. All 383 changed checks passed.\n\nThe landing record in Git gained one field: the record of an older chain that could no longer be read. The declared kinds have it too. All 115 records that its tests write fit them.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "104b4ac284373e36c7614e85438f2df1f92984ed06f78025340f34427a8f5a3c"
     }
   ],
   "logs": {
@@ -246,6 +254,15 @@
       "lines": 2079,
       "gzip_bytes": null,
       "cutId": "6e151426406b6efaffde5c2c4461de3e2fc8c27cc544b7fa9e65d35e10ee3e63",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "104b4ac284373e36c7614e85438f2df1f92984ed06f78025340f34427a8f5a3c": {
+      "url": null,
+      "bytes": 3394932,
+      "lines": 2243,
+      "gzip_bytes": null,
+      "cutId": "074036d4d24311b9c1b68d33cdeb0acc63f2f54d901aa2431983e554cb00a724",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }

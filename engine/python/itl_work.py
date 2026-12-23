@@ -263,6 +263,11 @@ class Work:
         """Make one change and return its reply."""
         return self.apply(change, id=id)["replies"][0]
 
+    def ask(self, *questions):
+        """Answer several questions about one moment. Returns its `head`, the number of its last event as `seq`, and the
+        `answers` in the same order. `itl work ask --help` lists the questions, such as {"item": ITEM} or {"list": {...}}."""
+        return self._call("ask", text=_encode({"questions": list(questions)}))
+
     def show(self, event):
         """An event with its answer and consumers, or None."""
         try:
@@ -281,17 +286,24 @@ class Work:
         found = self._call("show", "--name", name)
         return found["value"], found["generation"]
 
-    def events(self, *, consumer=None, state=None, command_state=None, after=0, limit=None, **keys):
-        """Events in recorded order, across all pages. Any other name is a key, and so are `kind`, `item` and `input`,
-        which finds what is based on an event."""
-        options = {"--consumer": consumer, "--state": state, "--command-state": command_state}
-        args = [word for option, value in options.items() if value is not None for word in (option, value)]
+    def events(self, *, consumer=None, state=None, open=False, command_state=None, newest=False, data=True, after=0, limit=None, **keys):
+        """Events in recorded order, or the last one first, across all pages. Each page is about its own moment.
+
+        `open` is what the consumer has not done. One state or a list of them can be given. Without `data` the answer
+        leaves out what the events say. Any other name is a key, and so are `kind`, `item`, `input` for what is based on
+        an event, and `actor` for what an agent or a service did."""
+        if missing := [name for name, value in keys.items() if value is None]:
+            raise Invalid(f"no value for {', '.join(missing)}")  # Neither the text "None" nor every event is meant.
+        words = {"--consumer": consumer, "--state": state, "--command-state": command_state}
+        args = [word for option, value in words.items() if value is not None
+                for word in (option, value if isinstance(value, str) else ",".join(value))]
+        args += [option for option, given in (("--open", open), ("--newest", newest), ("--no-data", not data)) if given]
         args += [word for name, value in keys.items() for word in ("--key", f"{name}={value}")]
         yield from self._pages("events", ["list", *args], after, limit)
 
-    def items(self, prefix="", *, limit=None):
+    def items(self, prefix="", *, data=True, limit=None):
         """Items by name, with their selected commands and latest events."""
-        yield from self._pages("items", ["list", "--items", prefix], None, limit)
+        yield from self._pages("items", ["list", "--items", prefix, *([] if data else ["--no-data"])], None, limit)
 
     def _pages(self, name, args, after, limit):
         left = limit

@@ -1,10 +1,11 @@
 //! Questions about the present. All read the same rows the rules do.
 use crate::{
     model::{Actor, Call, Event, Kind, Plain},
-    rows::{keys, Command, Declared, Delivery, Draft, Known, Latest, Named, Row, Rows, Selection, State, Tally},
+    rows::{keys, Command, Declared, Delivery, Draft, Known, Latest, Meta, Named, Row, Rows, Selection, State, Tally},
     rules::{Fault, Reason},
+    Json,
 };
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
 type Checked<T, S> = Result<T, Fault<<S as Rows>::Error>>;
@@ -72,21 +73,102 @@ pub struct Shown {
 pub struct Item { pub item: String, pub generation: u64, pub command: Option<Shown>, pub latest: Option<Shown> }
 
 /// Which events to list, in recorded order. Every condition given must hold.
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Deserialize)]
+#[serde(default, rename_all = "camelCase", deny_unknown_fields)]
 pub struct Filter {
     /// Only events handed to it, and only its side of them.
     pub consumer: Option<String>,
-    /// The state of that consumer's work. Only with a consumer.
-    pub state: Option<State>,
+    /// Only what that consumer has not done yet.
+    pub open: bool,
+    /// That consumer's work is in one of these states.
+    pub state: Vec<State>,
     /// Only commands, in one of these states.
-    pub commands: Vec<String>,
+    pub command_state: Vec<String>,
     pub keys: BTreeMap<String, String>,
-    /// Start after this event number.
+    /// The last event first.
+    pub newest: bool,
+    /// False leaves out what the events say, and keeps everything about them.
+    pub data: bool,
+    /// Go on after the event with this number, in either order.
     pub after: u64,
     pub limit: usize,
 }
 
+/// As many as one page has unless somebody asks for more.
+const PAGE: usize = 50;
+
+impl Default for Filter {
+    fn default() -> Self {
+        Self {
+            consumer: None, open: false, state: vec![], command_state: vec![], keys: BTreeMap::new(), newest: false, data: true, after: 0, limit: PAGE,
+        }
+    }
+}
+
+/// Which items to list by name, among those with a selected command or a latest event.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct Names { pub prefix: String, pub data: bool, pub after: String, pub limit: usize }
+
+impl Default for Names {
+    fn default() -> Self { Self { prefix: String::new(), data: true, after: String::new(), limit: PAGE } }
+}
+
+/// Something to know about the present. Those asked together are about one moment.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub enum Question {
+    /// An event by its ID.
+    Show(String),
+    Item(String),
+    /// A named value.
+    Value(String),
+    List(Filter),
+    Items(Names),
+    Status {},
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[serde(untagged)]
+pub enum Told {
+    /// None if there is no such event.
+    Event(Option<Shown>),
+    Item(Item),
+    /// Generation zero means that it was never set.
+    Value { name: String, generation: u64, value: Plain },
+    /// `after` is there if more may follow.
+    Events { events: Vec<Shown>, after: Option<u64> },
+    Items { items: Vec<Item>, after: Option<String> },
+    Status { events: u64, paused: bool, generation: u64, consumers: Vec<Progress> },
+}
+
 impl<S: Rows> Draft<S> {
+    pub fn tell(&self, question: &Question) -> Checked<Told, S> {
+        Ok(match question {
+            Question::Show(id) => Told::Event(self.show(id)?),
+            Question::Item(item) => Told::Item(self.item(item)?),
+            Question::Value(name) => {
+                let (generation, value) = self.named(name)?;
+                Told::Value { name: name.clone(), generation, value }
+            }
+            Question::List(filter) => {
+                let events = self.list(filter)?;
+                let after = events.last().filter(|_| events.len() == filter.limit).map(|event| event.seq);
+                Told::Events { events, after }
+            }
+            Question::Items(names) => {
+                let items = self.items(names)?;
+                let after = items.last().filter(|_| items.len() == names.limit).map(|item| item.item.clone());
+                Told::Items { items, after }
+            }
+            Question::Status {} => {
+                let Meta { events, paused, generation, .. } = self.meta()?;
+                let consumers = self.consumers()?.iter().map(|name| self.progress(name)).collect::<Result<_, _>>()?;
+                Told::Status { events, paused, generation, consumers }
+            }
+        })
+    }
+
     /// Every consumer that was ever handed an event.
     pub fn consumers(&self) -> Checked<Vec<String>, S> {
         let prefix = keys::tally("");
@@ -127,15 +209,16 @@ impl<S: Rows> Draft<S> {
         // Retain matching rows for the answer. Read the entry only after filtering.
         let only = if let Some(consumer) = &filter.consumer {
             let Some(row) = self.delivery(id, consumer)? else { return Ok(None) };
-            if filter.state.is_some_and(|state| state != row.state) { return Ok(None); }
+            if !filter.state.is_empty() && !filter.state.contains(&row.state) { return Ok(None); }
             Some((consumer, row))
         } else { None };
         let Some(known) = self.find::<Known>(&keys::known(id))? else { return Ok(None) };
         let command = self.find::<Command>(&keys::command(id))?;
-        if !filter.commands.is_empty() && !command.as_ref().is_some_and(|row| filter.commands.contains(&row.state)) {
+        if !filter.command_state.is_empty() && !command.as_ref().is_some_and(|row| filter.command_state.contains(&row.state)) {
             return Ok(None);
         }
-        let event = self.event(&known)?;
+        let mut event = self.event(&known)?;
+        if !filter.data { event.data = Json::nothing(); }
         let entry = self.entry(known.place.0)?;
         let recorded = Recorded {
             at: entry.at, request: entry.request.clone(), by: entry.by.clone(), code: entry.code.clone(), call: entry.call.clone(),
@@ -163,20 +246,22 @@ impl<S: Rows> Draft<S> {
         Ok(Some(Shown { seq: known.seq, event, recorded, command, consumers }))
     }
 
-    pub fn item(&self, item: &str) -> Checked<Item, S> {
+    pub fn item(&self, item: &str) -> Checked<Item, S> { self.current(item, true) }
+
+    fn current(&self, item: &str, data: bool) -> Checked<Item, S> {
         let selection = self.find::<Selection>(&keys::selection(item))?;
         let latest = self.find::<Latest>(&keys::latest(item))?;
-        let show = |id: Option<String>| id.map(|id| self.show(&id)).transpose().map(Option::flatten);
+        let filter = Filter { data, ..Filter::default() };
+        let show = |id: Option<String>| id.map(|id| self.shown(&id, &filter)).transpose().map(Option::flatten);
         Ok(Item {
             item: item.to_owned(), generation: selection.as_ref().map_or(0, |row| row.generation),
             command: show(selection.map(|row| row.command))?, latest: show(latest.map(|row| row.event))?,
         })
     }
 
-    /// Items by name, among those with a selected command or a latest event.
-    pub fn items(&self, prefix: &str, after: &str, limit: usize) -> Checked<Vec<Item>, S> {
-        let (mut from, mut found) = (after.to_owned(), Vec::new());
-        while found.len() < limit {
+    pub fn items(&self, Names { prefix, data, after, limit }: &Names) -> Checked<Vec<Item>, S> {
+        let (prefix, mut from, mut found) = (prefix.as_str(), after.clone(), Vec::new());
+        while found.len() < *limit {
             let mut next: Option<String> = None;
             for row in [keys::selection(""), keys::latest("")] {
                 // Start at the prefix itself, which may be a whole name.
@@ -187,14 +272,11 @@ impl<S: Rows> Draft<S> {
                 next = [next, name].into_iter().flatten().min();
             }
             let Some(name) = next else { break };
-            found.push(self.item(&name)?);
+            found.push(self.current(&name, *data)?);
             from = name;
         }
         Ok(found)
     }
-
-    /// Whether new work is stopped, and how often that changed.
-    pub fn mode(&self) -> Checked<(bool, u64), S> { self.meta().map(|meta| (meta.paused, meta.generation)) }
 
     /// How many events were recorded.
     pub fn count(&self) -> Checked<u64, S> { self.meta().map(|meta| meta.events) }
@@ -223,7 +305,7 @@ impl<S: Rows> Draft<S> {
     /// Nothing is ever found by a misspelled name. Say so, before somebody takes that for an answer.
     fn findable(&self, name: &str, value: &str) -> Checked<(), S> {
         let known = match name {
-            "item" | "input" => true,
+            "item" | "input" | "actor" => true,
             "kind" => { let versions = keys::versions(value); self.after(&versions, &versions)?.is_some() }
             _ => name.starts_with("input ") || self.kinds()?.iter().any(|kind| kind.keys.contains_key(name)),
         };
@@ -233,6 +315,9 @@ impl<S: Rows> Draft<S> {
     }
 
     pub fn list(&self, filter: &Filter) -> Checked<Vec<Shown>, S> {
+        if (filter.open || !filter.state.is_empty()) && filter.consumer.is_none() {
+            return Err(Fault::Invalid("open and state are about one consumer's work, so name the consumer".into()));
+        }
         let mut found = Vec::new();
         if filter.limit > 0 {
             self.scan(filter, |id| {
@@ -249,17 +334,19 @@ impl<S: Rows> Draft<S> {
         filter.keys.iter().try_for_each(|(name, value)| self.findable(name, value))?;
         // Walk the narrowest index that applies and test the rest by lookup.
         let mut keys = filter.keys.iter();
-        let prefix = match (&filter.consumer, filter.state) {
-            (Some(consumer), Some(state)) if state != State::Done => keys::open(consumer),
-            _ => match (keys.next(), &filter.consumer) {
+        let open = filter.open || (!filter.state.is_empty() && !filter.state.contains(&State::Done));
+        let prefix = match &filter.consumer {
+            Some(consumer) if open => keys::open(consumer),
+            consumer => match (keys.next(), consumer) {
                 (Some((name, value)), _) => keys::index(name, value),
                 (None, Some(consumer)) => keys::every(consumer),
                 (None, None) => keys::seq(0)[..2].to_owned(),
             },
         };
-        let mut from = format!("{prefix}{}", keys::number(filter.after));
+        let mut from = if filter.newest && filter.after == 0 { keys::end(&prefix) } else { format!("{prefix}{}", keys::number(filter.after)) };
         'scan: loop {
-            let Some((key, row)) = self.after(&prefix, &from)? else { return Ok(()) };
+            let next = if filter.newest { self.before(&prefix, &from)? } else { self.after(&prefix, &from)? };
+            let Some((key, row)) = next else { return Ok(()) };
             from = key;
             // Secondary indexes all end in the same event number. The range
             // scan already matched its own key, if it started from one.

@@ -468,7 +468,7 @@ fn many_workers_finish_each_piece_of_work_once() {
     }).collect();
     assert_eq!(workers.into_iter().map(|w| w.join().unwrap()).sum::<usize>(), 40);
     assert_eq!(shared.audit().unwrap().entries, 81);
-    let done = Filter { consumer: Some("c".into()), state: Some(State::Done), limit: 99, ..Filter::default() };
+    let done = Filter { consumer: Some("c".into()), state: vec![State::Done], limit: 99, ..Filter::default() };
     assert_eq!(shared.read(|draft, _| Ok(draft.list(&done)?.len())).unwrap().0, 40);
     let refused = shared.apply(&request(1, json!([{"answer": {"command": "none", "state": "s"}}])), 0).unwrap_err();
     assert!(matches!(refused.fault, Fault::Refused(Reason::Unknown, _)));

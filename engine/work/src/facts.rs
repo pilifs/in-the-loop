@@ -257,7 +257,7 @@ impl Kind {
 }
 
 /// Names that every event can be found by, whatever its kind.
-pub(crate) const BUILT_IN: [&str; 3] = ["kind", "item", "input"];
+pub(crate) const BUILT_IN: [&str; 4] = ["kind", "item", "input", "actor"];
 
 impl Actor {
     pub(crate) fn check(&self) -> Result<(), String> {

@@ -156,6 +156,17 @@ def run(program, base):
         raises(Refused, lambda: one.apply(moved, put("never", 1, 0)), reason)
     raises(Invalid, lambda: one.apply({"check": {"item": "run/a"}}), "a check is")
     assert one.value("never") == (None, 0)
+    # Several answers about one moment, and the ways to list only what matters.
+    told = two.ask({"item": "run/a"}, {"list": {"keys": {"actor": "s-1"}, "data": False}}, {"show": "none"}, {"value": "mark"}, {"status": {}})
+    assert (told["head"], told["seq"], told["answers"][2]) == (seen["head"], seen["events"], None)
+    assert told["answers"][0] == one.item("run/a") and told["answers"][3] == {"name": "mark", "generation": 2, "value": 2}
+    assert [(e["event"]["id"], "data" in e["event"]) for e in told["answers"][1]["events"]] == [("e", False)]
+    ids = lambda **how: [e["event"]["id"] for e in one.events(**how)]  # noqa: E731
+    assert ids(newest=True) == ids()[::-1] == ["failed", "x", "e"] and ids(newest=True, limit=1) == ["failed"] and ids(newest=True, after=3) == ["x", "e"]
+    assert ids(consumer="c", open=True) == ["e"] == ids(consumer="c", state=["pending", "retry"]) and ids(consumer="late", open=True) == [] == ids(consumer="c", state="done")
+    assert "data" not in next(one.items("run/", data=False))["latest"]["event"] and "data" not in next(one.events(data=False))["event"]
+    raises(Invalid, lambda: one.ask({"list": {"open": True}}), "name the consumer")
+    raises(Invalid, lambda: one.ask({"everything": {}}), "everything")
     # One filter must never silently displace another, including aliases.
     assert itl(main / "one", "list", "--key", "run=b", "--key", "run=a")[0] == 2
     assert itl(main / "one", "list", "--kind", "Note", "--key", "kind=Run")[0] == 2

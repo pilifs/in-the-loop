@@ -31,10 +31,22 @@ for item in held["work"]:
 - An **event** is saved once and handed to **consumers**. Each consumer's copy is separate work.
 - A **command** is an event that expects an answer. The latest one issued for an **item** is selected, and its generation counts up. Pass the generation you saw as `expect`, and only one of two competing callers succeeds.
 - **Keys** such as `run` or `commit` are how an event is found later. Its kind says which facts they are.
-  The journal also indexes `kind`, `item` and `input`, the events that an event is based on. A grouped claim takes all due work for that consumer that shares the first due event's value for the chosen key.
-  List filters accept one value per key. For example, `--kind Note` and `--key kind=Run` conflict.
+  The journal also indexes `kind`, `item`, `actor` for the ID of whoever did it, and `input` for the events it is based on. A grouped claim takes all due work for that consumer that shares the first due event's value for the chosen key.
+  Lists accept one value per key. For example, `--kind Note` and `--key kind=Run` conflict.
 
 How long to wait before a retry, which errors are temporary and who may activate work are decisions for the caller.
+
+## Ask about one moment
+
+Two commands can see two different moments. `itl work ask` answers several questions about one:
+
+```python
+told = work.ask({"item": "run/7"}, {"list": {"consumer": "upload", "open": True, "data": False}}, {"value": "polling"})
+run, uploads, polling = told["answers"]
+```
+
+`head` and `seq` say which moment it was, for the [checks](#decide-on-what-you-read) of a decision. `itl work ask --help` lists the questions.
+A list can start with the newest event, take several states or everything `open`, and leave out what the events say. `show`, `list` and `status` ask one question each.
 
 ## Decide on what you read
 
@@ -47,16 +59,16 @@ Then read again and decide anew.
 | `{"name": "polling", "generation": 2}` | `generationMoved` | the value was set again |
 | `{"command": "c-1", "state": ["recorded"]}` | `stateMoved` | the command is in another state |
 | `{"event": "e-1", "consumer": "upload", "state": ["retry"], "try": 2}` | `stateMoved` | the consumer's work is in another state, or at another try if you give one |
-| `{"keys": {"commit": "4c1d…"}, "after": 120}` | `newerEvent` | an event with all these keys came after number 120, such as `events` in `itl work status` |
+| `{"keys": {"commit": "4c1d…"}, "after": 120}` | `newerEvent` | an event with all these keys came after number 120, such as `seq` in the answers |
 
 ```python
-work.apply(check(item="run/7", generation=3), record("d-1", "RunEnded", 1, "run/7", actor=me, inputs=["e-1"]))
+work.apply(check(item="run/7", generation=run["generation"]), record("d-1", "RunEnded", 1, "run/7", actor=me, inputs=["e-1"]))
 ```
 
 A check records nothing and leaves everybody else free to go on. Put it before the changes that rely on it, since each change sees the ones before it.
 A key or a kind that nobody declared is refused with `undeclared`, because such a check would always hold.
 
-For a decision that rests on everything, pass the head from `itl work status` as `expect`. Any other write then stops it.
+For a decision that rests on everything, pass `head` as `expect`. Any other write then stops it.
 While three programs wrote without a break, such a decision never got through in ten seconds. With a check it did at the first try.
 
 ## What every event says

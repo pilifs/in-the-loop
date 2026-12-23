@@ -1,7 +1,7 @@
 //! What the rules promise beyond the writer's ledger: events that hold only
 //! declared facts, safe repeats, pauses, recorded time and refusal of a history
 //! that could not have happened.
-use itl_work::{Draft, Entry, Failed, Fault, Filter, Input, Memory, Plain, Reason, Request, Shown, State};
+use itl_work::{Draft, Entry, Failed, Fault, Filter, Input, Memory, Names, Plain, Question, Reason, Request, Shown, State};
 use serde_json::{json, Value};
 use std::{convert::Infallible, rc::Rc};
 
@@ -239,7 +239,7 @@ fn delayed_work_waits_and_items_are_listed_by_name() {
     let kind = declare("Shown", 1, "input", json!({"latest": true}));
     j.send("r4", 2500, json!([issue("x", "run/1"), issue("y", "run/2"), kind, record("l", json!({"kind": "Shown", "item": "run"}))])).unwrap();
     let items = |prefix: &str, after: &str, limit: usize| -> Vec<String> {
-        j.0.items(prefix, after, limit).unwrap().into_iter().map(|item| item.item).collect()
+        j.0.items(&Names { prefix: prefix.into(), after: after.into(), limit, data: true }).unwrap().into_iter().map(|item| item.item).collect()
     };
     assert_eq!(items("", "", 9), ["run", "run/1", "run/2"]);
     assert_eq!(items("run", "", 2), ["run", "run/1"]);
@@ -257,7 +257,8 @@ fn every_filter_finds_what_a_full_scan_would() {
         let consumers = if n % 5 == 4 { &[] } else { consumers[n % 3] };
         // Each but the first is based on the one before.
         let inputs = if n > 0 { json!([(n - 1).to_string()]) } else { json!([]) };
-        let more = json!({"kind": kind, "item": item, "data": {"run": run}, "consumers": consumers, "inputs": inputs});
+        let actor = json!({"kind": "agent", "client": "codex", "id": if n / 4 % 2 == 0 { "s" } else { "t" }, "known": "session"});
+        let more = json!({"kind": kind, "item": item, "data": {"run": run}, "consumers": consumers, "inputs": inputs, "actor": actor});
         let event = event(&n.to_string(), more);
         j.send(&format!("record-{n}"), 0, json!([if n % 4 < 2 { json!({"issue": event}) } else { json!({"record": event}) }])).unwrap();
     }
@@ -273,40 +274,75 @@ fn every_filter_finds_what_a_full_scan_would() {
 
     let all = j.0.list(&Filter { limit: usize::MAX, ..Filter::default() }).unwrap();
     let scan = |filter: &Filter| -> Vec<Shown> {
-        let Filter { consumer, state, commands, keys, after, limit } = filter;
-        let mut found: Vec<_> = all.iter().filter(|e| e.seq > *after)
-            .filter(|e| commands.is_empty() || e.command.as_ref().is_some_and(|c| commands.contains(&c.state)))
+        let Filter { consumer, open, state, command_state, keys, newest, data, after, limit } = filter;
+        assert!(data);
+        let order: Vec<&Shown> = if *newest { all.iter().rev().filter(|e| *after == 0 || e.seq < *after).collect() } else { all.iter().filter(|e| e.seq > *after).collect() };
+        let mut found: Vec<_> = order.into_iter()
+            .filter(|e| command_state.is_empty() || e.command.as_ref().is_some_and(|c| command_state.contains(&c.state)))
             .filter(|e| keys.iter().all(|(name, value)| value.as_str() == match name.as_str() {
                 "kind" => e.event.kind.clone(), "item" => e.event.item.clone(),
                 "input" => match e.event.inputs.first() { Some(Input::Here(id)) => id.clone(), _ => String::new() },
+                "actor" => e.event.actor.id.clone().unwrap_or_default(),
                 name => e.event.data.value()[name].as_str().unwrap().to_owned(),
             }.as_str())).cloned().collect();
         if let Some(consumer) = consumer {
-            for e in &mut found { e.consumers.retain(|c| c.consumer == *consumer && state.is_none_or(|state| c.state == state)); }
+            for e in &mut found {
+                e.consumers.retain(|c| c.consumer == *consumer && (state.is_empty() || state.contains(&c.state)) && !(*open && c.state == State::Done));
+            }
             found.retain(|e| !e.consumers.is_empty());
         }
         found.truncate(*limit);
         found
     };
-    let states = [State::Pending, State::Leased, State::Retry, State::Blocked, State::Waiting, State::Done];
-    let mut matched = [0; 6];
-    let sides = ["c", "d", "nobody"].map(|name| states.map(|state| (Some(name), Some(state))).into_iter().chain([(Some(name), None)]));
-    for (consumer, state) in sides.into_iter().flatten().chain([(None, None)]) {
-        for keys in [&[][..], &[("run", "a")], &[("kind", "K")], &[("kind", "L"), ("run", "b")], &[("item", "i"), ("run", "a")], &[("run", "none")], &[("input", "6")]] {
+    // What a consumer has to do with it: one state, two of them, anything open or anything at all.
+    let wanted: Vec<(&[State], bool)> = vec![
+        (&[State::Pending], false), (&[State::Leased], false), (&[State::Retry], false), (&[State::Blocked], false), (&[State::Waiting], false),
+        (&[State::Done], false), (&[State::Blocked, State::Retry], false), (&[State::Done, State::Waiting], false), (&[], true), (&[State::Done], true), (&[], false),
+    ];
+    let mut matched = vec![0; wanted.len()];
+    let sides = ["c", "d", "nobody"].into_iter().flat_map(|name| wanted.iter().enumerate().map(move |(n, wanted)| (Some(name), n, *wanted)));
+    for (consumer, n, (state, open)) in sides.chain([(None, 10, (&[][..], false))]) {
+        for keys in [&[][..], &[("run", "a")], &[("kind", "K")], &[("kind", "L"), ("run", "b")], &[("item", "i"), ("run", "a")], &[("run", "none")], &[("input", "6")], &[("actor", "s"), ("kind", "K")]] {
             for commands in [&[][..], &["recorded"], &["started", "completed"]] {
-                for (after, limit) in [(0, usize::MAX), (3, 2)] {
+                for (newest, after, limit) in [(false, 0, usize::MAX), (false, 3, 2), (true, 0, usize::MAX), (true, 12, 2)] {
                     let filter = Filter {
-                        consumer: consumer.map(str::to_owned), state, after, limit, commands: commands.iter().map(|s| s.to_string()).collect(),
-                        keys: keys.iter().map(|(name, value)| (name.to_string(), value.to_string())).collect(),
+                        consumer: consumer.map(str::to_owned), open, state: state.to_vec(), newest, after, limit,
+                        command_state: commands.iter().map(|s| s.to_string()).collect(),
+                        keys: keys.iter().map(|(name, value)| (name.to_string(), value.to_string())).collect(), ..Filter::default()
                     };
                     let expected = scan(&filter);
-                    if let Some(state) = state { matched[state as usize] += expected.len(); }
+                    matched[n] += expected.len();
                     assert_eq!(j.0.list(&filter).unwrap(), expected, "{filter:?}");
                 }
             }
         }
     }
-    assert!(!matched.contains(&0), "a state never matched: {matched:?}");
+    // Only done and open at once is a contradiction.
+    assert_eq!(matched.iter().enumerate().filter(|(_, n)| **n == 0).map(|(n, _)| n).collect::<Vec<_>>(), [9]);
+}
+
+#[test]
+fn questions_asked_together_are_about_one_moment() {
+    let mut j = Journal::new();
+    let ids = |told: &Value| told["events"].as_array().unwrap().iter().map(|e| e["event"]["id"].as_str().unwrap().to_owned()).collect::<Vec<_>>();
+    j.send("a", 0, json!([record("e", json!({"data": {"run": "r"}})), {"issue": event("x", json!({"consumers": []}))}, {"put": {"name": "n", "value": 1, "expect": 0}}])).unwrap();
+    let questions: Vec<Question> = serde_json::from_value(json!([
+        {"show": "e"}, {"show": "none"}, {"item": "i"}, {"value": "n"}, {"value": "none"}, {"list": {"newest": true, "limit": 1, "data": false}},
+        {"list": {"consumer": "c", "open": true, "keys": {"run": "r"}}}, {"items": {"prefix": "i", "data": false}}, {"status": {}},
+    ])).unwrap();
+    let told: Vec<_> = questions.iter().map(|question| serde_json::to_value(j.0.tell(question).unwrap()).unwrap()).collect();
+    assert_eq!((&told[0]["event"]["data"], &told[1], &told[2]["command"]["event"]["id"]), (&json!({"run": "r"}), &Value::Null, &json!("x")));
+    assert_eq!(told[3..5], [json!({"name": "n", "generation": 1, "value": 1}), json!({"name": "none", "generation": 0, "value": null})]);
+    // A page that is full may have more behind it, and "after" goes on in the same order.
+    assert_eq!((ids(&told[5]), &told[5]["after"], told[5]["events"][0]["event"].get("data")), (vec!["x".to_owned()], &json!(2), None));
+    assert_eq!((ids(&told[6]), &told[6]["after"], &told[6]["events"][0]["consumers"][0]["state"]), (vec!["e".to_owned()], &Value::Null, &json!("pending")));
+    assert_eq!((&told[7]["items"][0]["item"], told[7]["items"][0]["command"]["event"].get("data"), &told[8]["events"]), (&json!("i"), None, &json!(2)));
+    for wrong in [json!({"list": {"open": true}}), json!({"list": {"state": ["done"]}})] {
+        assert!(matches!(j.0.tell(&serde_json::from_value(wrong).unwrap()), Err(Fault::Invalid(why)) if why.contains("consumer")));
+    }
+    for wrong in [json!({"list": {"key": {}}}), json!({"list": {"state": ["open"]}}), json!({"status": {"a": 1}}), json!({"show": 1}), json!({"all": {}})] {
+        assert!(serde_json::from_value::<Question>(wrong.clone()).is_err(), "{wrong}");
+    }
 }
 
 /// An entry as the journal keeps it.

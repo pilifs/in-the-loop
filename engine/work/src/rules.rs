@@ -734,7 +734,7 @@ impl<S: Rows> Draft<S> {
         self.put(keys::META.into(), meta);
         let own = kind.found_by(&event.data).map_err(Fault::Damaged)?;
         let indexes = [keys::index("kind", &event.kind), keys::index("item", &event.item)].into_iter()
-            .chain(own.iter().map(|(name, value)| keys::index(name, value))).chain(event.inputs.iter().map(keys::input));
+            .chain(event.actor.id.iter().map(|id| keys::index("actor", id))).chain(own.iter().map(|(name, value)| keys::index(name, value))).chain(event.inputs.iter().map(keys::input));
         for index in indexes { self.rows.insert(index + &keys::number(seq), Some(Row::Mark)); }
         self.rows.insert(keys::seq(seq), Some(Row::Id(event.id.clone())));
         self.put(keys::known(&event.id), Known { seq, place });
