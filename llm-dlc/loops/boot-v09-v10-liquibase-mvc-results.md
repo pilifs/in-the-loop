@@ -16,7 +16,7 @@ The brief asks what a caller can establish about a corrected metadata type and a
 
 Which behavior changed as intended, which stayed and which differed unexpectedly:
 
-- **Changed as intended:** 15 rows. The brief's V09.1, V09.2, V09.4, V09.6, V10.1, V10.2 and V10.4, and the added V09.8, V09.9, V09.11, V09.12, V10.5, V10.6, V10.9 and V10.10.
+- **Changed as intended:** 15 rows. The brief's V09.1, V09.2, V09.4, V09.6, V10.1, V10.2 and V10.4, and the added V09.8, V09.9, V09.11, V09.12, V10.5, V10.6, V10.9 and V10.10. V10.9 starts as intended and then shows the same lost resolver as V10.8.
 - **Changed, and registered as a defect:** V09.5, which the brief predicted, and the added V10.8.
 - **Stayed the same:** the controls V09.3, V09.7, V10.3 and V10.7, and V09.10, which is registered as a defect that the merge leaves in place.
 - **Differed from its prediction:** none.
