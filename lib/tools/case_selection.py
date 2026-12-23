@@ -190,9 +190,11 @@ class Reader:
                 given = {self.input_path(os.path.normpath(os.path.join(where, part))) for a in arguments[1:] for part in re.split("[:=]", a)}
                 found[case].update(("reads", file) for file in given & self.tree.files.keys()
                                    if not file.endswith(".py") or not MAY_RUN_PYTHON.search(program))
-                places = [where, *(os.path.normpath(os.path.join(where, a)) for option, a in zip(arguments, arguments[1:])
-                                   if option in ("-C", "-R", "--repository"))]
-                if program in ("git", "jj") and ASKS_FOR_ALL & set(arguments) and any(self.inside(place) is not None for place in places):
+                asked = where  # most of our tests ask a repository of their own, from here
+                for option, a in zip(arguments, arguments[1:]):
+                    if option in ("-C", "-R", "--repository"):
+                        asked = os.path.normpath(os.path.join(asked, a))
+                if program in ("git", "jj") and ASKS_FOR_ALL & set(arguments) and self.inside(asked) is not None:
                     unsure.add(case)
                 named = {self.ours(os.path.normpath(os.path.join(where, text))) for a in arguments for text in OURS.findall(a)} - {None}
                 for file in named:

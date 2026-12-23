@@ -202,6 +202,7 @@ class Recording(unittest.TestCase):
             "C\tT.data\nR\t/repo/future.json\nS\t1\t/repo\tcat\x1fcode.py\n"
             "C\tT.module\nS\t0\t/repo\tpython3\x1f-m\x1fcode\n"
             "C\tT.list\nS\t1\t/elsewhere\tjj\x1f--repository\x1f/repo\x1fstatus\n"
+            "C\tT.own\nS\t1\t/repo\tgit\x1f-C\x1f/elsewhere\x1flog\n"
             "C\tT.copy\nR\t/repo-sibling/tools/shop.py\n")
         reader = case_selection.Reader(Made("/repo", {"code.py": "pass", "tools/shop.py": "pass"}), mock.Mock())
         uses, unsure = reader.uses(folder)
