@@ -177,6 +177,7 @@ The journal is in `$XDG_STATE_HOME/itl/repositories/ID`, or the same path under 
 
 Nobody is told of an entry before it is synced. If a writer was killed before its sync, or the sync failed, whoever comes next writes the entry again and syncs it. Linux reports a failed sync only once, and then takes the data for saved.
 Folders that a killed `init` or `restore` left are synced in the same way.
+If the log does not confirm the last entry, even a read needs write access to save it. Restore write access and retry. A confirmed journal stays readable with read-only access to its events.
 Damage to `journal/` is never repaired, and `itl` stops instead of leaving out what it cannot read. Restore a backup, which starts paused.
 `itl work init` finds the journal again if the ID gets lost. If a new repository took the place of the one that had it, a person or an agent has to say whether it goes on with the same journal.
 With another state folder, as in a sandbox, `itl` says which one it looked in. Never start an empty journal there, since every checkout would then lose the real one.

@@ -178,6 +178,17 @@ fn unfinished_writes_are_redone_and_lost_entries_are_noticed() {
         assert_eq!(shared.read(|_, view| Ok(view.late.len())).unwrap().0, 0, "{cut} {rows} {zeros}");
         shared.audit().unwrap();
     }
+    // The last entry is complete but has no proof of a successful sync.
+    // A read without permission to rewrite it cannot promise it or log it.
+    restore(e.end, l.start, 0);
+    fs::set_permissions(&events, std::os::unix::fs::PermissionsExt::from_mode(0o400)).unwrap();
+    if File::options().write(true).open(&events).is_err() {
+        let lost = shared.read(|draft, _| draft.count()).unwrap_err();
+        assert!(matches!(lost.fault, Fault::Storage(Trouble::Io(_))), "{lost:?}");
+        assert_eq!(fs::read(&log).unwrap(), before.1);
+    }
+    fs::set_permissions(&events, std::os::unix::fs::PermissionsExt::from_mode(0o600)).unwrap();
+    assert_eq!(shared.read(|_, view| Ok(view.head.clone())).unwrap().0.sha256, applied.head);
     // A missing first or second line invalidates all the later rows.
     restore(e.end, l.end, 0);
     let lines: Vec<_> = after.1.split_inclusive(|b| *b == b'\n').collect();

@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T07:59:06.723Z",
-  "ended": "2026-12-23T13:03:01.894Z",
-  "duration_seconds": 18235,
+  "ended": "2026-12-23T13:08:13.610Z",
+  "duration_seconds": 18547,
   "stats": {
     "turns": 2,
-    "api_calls": 678,
-    "tool_calls": 1277,
+    "api_calls": 707,
+    "tool_calls": 1333,
     "tool_errors": 16,
     "compactions": 1,
     "peak_context_tokens": 549832,
     "usage": {
-      "input_tokens": 706120,
-      "output_tokens": 155461,
-      "cache_read_input_tokens": 196307555,
+      "input_tokens": 725824,
+      "output_tokens": 163398,
+      "cache_read_input_tokens": 201397721,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 631,
-    "Bash": 532,
-    "apply_patch": 69,
+    "exec": 659,
+    "Bash": 558,
+    "apply_patch": 70,
     "sleep": 31,
-    "wait": 14
+    "wait": 15
   },
   "files_touched": [
     "engine/cli/src/work.rs",
@@ -109,24 +109,24 @@
     {
       "index": 1,
       "started": "2026-12-23T12:16:04.528Z",
-      "ended": "2026-12-23T13:03:01.894Z",
+      "ended": "2026-12-23T13:08:13.610Z",
       "turns": 0,
-      "api_calls": 143,
+      "api_calls": 172,
       "usage": {
-        "input_tokens": 161686,
-        "output_tokens": 27241,
-        "cache_read_input_tokens": 15533052,
+        "input_tokens": 181390,
+        "output_tokens": 35178,
+        "cache_read_input_tokens": 20623218,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 165729
+      "peak_context_tokens": 185182
     }
   ],
   "log": {
-    "sha256": "c24e92649c3da42902db66f6013f22071bcf1dca7505e4efca974b45ebe2552b",
-    "bytes": 6261548,
-    "lines": 5264,
+    "sha256": "c0732a827b1ed6aada5e8465aab8edfa417335b8f07cdc455cd9c3d621765739",
+    "bytes": 6458002,
+    "lines": 5497,
     "gzip_bytes": null,
-    "cutId": "19d51a21731db11c21c322a2077d0993d29635d7b876830083d35b56c97f64ce",
+    "cutId": "97e10f90ea7c69781101fa41e5bdf150c90f4851cb9d1301de7d6ac63b4013d7",
     "generation": 1,
     "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4"
   },
@@ -235,6 +235,14 @@
       "summary": "Bound journal rewrites and verify injected sync failures",
       "body": "Validate the range before rewriting a recovered segment in 64 KiB chunks. A range ending at the largest offset used to panic. Target regular files as the simulation follows each directory change and check that each requested failure occurred. Verified an unchanged 302491-byte journal, 1549 simulated disks and actual losses in the control, plus 546 selected tests and 63 saved replays.",
       "log_sha256": "c24e92649c3da42902db66f6013f22071bcf1dca7505e4efca974b45ebe2552b"
+    },
+    {
+      "change_id": "rxwnvyxksrnpzvxlnsqvoyuknmrnnsxk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Withhold journal entries that a reader cannot recover",
+      "body": "A reader could report an entry after a failed sync even though the next power cut would lose it. A second sync alone can miss that failure. Require a rewrite of the unconfirmed tail before returning it, while retaining read access when the last intact log line proves the head. The failed sync simulation passed all 53 disks with temporarily read-only events. All 546 selected tests and 63 replays passed.",
+      "log_sha256": "c0732a827b1ed6aada5e8465aab8edfa417335b8f07cdc455cd9c3d621765739"
     }
   ],
   "logs": {
@@ -352,6 +360,15 @@
       "lines": 5264,
       "gzip_bytes": null,
       "cutId": "19d51a21731db11c21c322a2077d0993d29635d7b876830083d35b56c97f64ce",
+      "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4",
+      "generation": 1
+    },
+    "c0732a827b1ed6aada5e8465aab8edfa417335b8f07cdc455cd9c3d621765739": {
+      "url": null,
+      "bytes": 6458002,
+      "lines": 5497,
+      "gzip_bytes": null,
+      "cutId": "97e10f90ea7c69781101fa41e5bdf150c90f4851cb9d1301de7d6ac63b4013d7",
       "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4",
       "generation": 1
     }

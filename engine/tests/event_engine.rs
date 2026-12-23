@@ -511,7 +511,7 @@ fn following_a_segment_keeps_finished_groups_and_cuts_an_unfinished_one() {
         assert!(part.save(seen.1, u64::MAX).is_err());
         assert_eq!(fs::read(&events).unwrap(), whole);
         for at in size(0)..whole.len() {
-            let zero = Some(0).filter(|_| whole[at] != 0 && at + 1 < whole.len());
+            let zero = (whole[at] != 0 && at + 1 < whole.len()).then_some(0);
             for byte in (0..8).map(|bit| whole[at] ^ (1 << bit)).chain(zero) {
                 file.write_all_at(&[byte], at as u64).unwrap();
                 let (mut found, mut from) = (part.group::<Input>(seen.1), seen.1);

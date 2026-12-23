@@ -245,12 +245,17 @@ impl View {
             view.late.push(line.clone());
             view.absorb(line);
         }
-        // Every writer syncs before it adds to the log. The writer of these may
-        // have been killed before that, and nobody may rely on an entry, or
-        // hear that it is recorded, while a power cut can still take it away.
-        if let Some(first) = view.late.first() { part.save(first.from, view.end)?; }
-        // Nor can it end before what the log knows of.
         if view.end < end { return Err(Trouble::Journal("entries that were recorded are missing".into())); }
+        // Writers sync before logging. Even if an earlier row is missing,
+        // an intact last line with this exact head proves the whole prefix
+        // was saved. Otherwise recover every unconfirmed byte before a
+        // reader can see the entry or add its rows to the log.
+        if view.end > end {
+            let last = log.split_inclusive(|b| *b == b'\n').next_back().and_then(Line::read);
+            if !last.is_some_and(|line| line.end == view.end && line.head == view.head) {
+                part.save(end, view.end)?;
+            }
+        }
         Ok(view)
     }
 

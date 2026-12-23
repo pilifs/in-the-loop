@@ -363,8 +363,10 @@ impl Part {
                 }
                 file.sync_data()
             }
-            // This is all that somebody can do who may only read.
-            Err(e) if matches!(e.kind(), io::ErrorKind::PermissionDenied | io::ErrorKind::ReadOnlyFilesystem) => self.file.sync_data(),
+            // Another sync alone can succeed after the first one lost
+            // the write. Do not confirm it or let a reader cache its rows.
+            Err(e) if matches!(e.kind(), io::ErrorKind::PermissionDenied | io::ErrorKind::ReadOnlyFilesystem) =>
+                Err(io::Error::new(e.kind(), format!("recovering unconfirmed journal entries needs write access ({e})"))),
             Err(e) => Err(e),
         }
     }
