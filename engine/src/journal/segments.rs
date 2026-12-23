@@ -268,6 +268,10 @@ where
 /// complete group after that head is one it finished, so return those too.
 /// Remove a final write that never completed. For inputs that identify their
 /// own request. Otherwise retain the batch and use [resolve].
+///
+/// This syncs only what it changes or returns. If the writer of what the
+/// caller saw may have been killed, the caller syncs that with [Part::sync],
+/// and the partition's folder if that writer may have begun this generation.
 pub fn follow<R: SingleFlight>(
     path: impl AsRef<Path>, id: Identity, rule: R, generation: &Pin, seen: &Head, end: u64,
 ) -> io::Result<(Writer<R>, Vec<Group<R::Input>>)>
@@ -290,6 +294,7 @@ where
         last = (group.head.clone(), group.end);
         later.push(group);
     }
+    if !later.is_empty() { part.sync()?; }
     reopen(dir, id, rule, generation, &last.0, Tail::Follow(last.1)).map(|(writer, _)| (writer, later))
 }
 
@@ -333,6 +338,9 @@ impl Part {
     pub fn previous(&self) -> Option<&Pin> {
         self.base.checkpoint.as_ref().map(|(pin, _)| pin)
     }
+
+    /// Save what a writer wrote that was killed before it could sync it.
+    pub fn sync(&self) -> io::Result<()> { self.file.sync_data() }
 
     fn seek(&self, at: u64) -> io::Result<u64> {
         let offset = at.checked_sub(self.base.start).and_then(|n| n.checked_add(self.offset))
@@ -484,8 +492,10 @@ where
             file.sync_all()?;
         }
     }
-    file.sync_data()?;
-    dir.lock.sync_all()?;
+    if !matches!(tail, Tail::Follow(_)) {
+        file.sync_data()?;
+        dir.lock.sync_all()?;
+    }
     let current = Segment { pin: generation.clone(), file, start: base.start };
     let writer = checked.attach(Segments { dir, current });
     Ok((Recovered::new(writer, pending), decisions))

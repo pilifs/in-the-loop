@@ -136,7 +136,11 @@ impl Tip {
         let active = segments::active(dir.join("journal"))?;
         let fits = |tip: &Self| tip.segments.last().is_some_and(|(_, pin)| *pin == active);
         let tip = if fits(&tip) { tip } else {
-            tip.next.map(|next| *next).filter(fits).ok_or_else(|| Trouble::Rows("the tip is for another segment".into()))?
+            let next = tip.next.map(|next| *next).filter(fits).ok_or_else(|| Trouble::Rows("the tip is for another segment".into()))?;
+            // Whoever began this segment was killed before it was done. Until
+            // the folder is synced, a power cut can bring back the last one.
+            File::open(dir.join("journal"))?.sync_all()?;
+            next
         };
         // Rotation seals at least one request. Its ID must remain in a
         // table forever, even if all the work it created is finished.
@@ -241,6 +245,10 @@ impl View {
             view.late.push(line.clone());
             view.absorb(line);
         }
+        // Every writer syncs before it adds to the log. The writer of these may
+        // have been killed before that, and nobody may rely on an entry, or
+        // hear that it is recorded, while a power cut can still take it away.
+        if !view.late.is_empty() { part.sync()?; }
         // Nor can it end before what the log knows of.
         if view.end < end { return Err(Trouble::Journal("entries that were recorded are missing".into())); }
         Ok(view)
@@ -542,6 +550,9 @@ impl Shared {
     pub fn rebuild(&self) -> Result<()> {
         let _lock = self.lock(true)?;
         let journal = self.dir.join("journal");
+        // Without rows nothing tells what a killed command has synced. It may
+        // just have put a backup in place, or have begun a segment.
+        for path in [self.dir.parent().expect("inside the folder of journals"), &self.dir, &journal] { File::open(path)?.sync_all()?; }
         let segments = chain(&journal)?;
         let mut draft = Draft::new(Memory);
         // Replay the sealed segments. Loading the view replays the active one.

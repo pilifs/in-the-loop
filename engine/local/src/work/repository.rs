@@ -159,12 +159,23 @@ impl Site {
     /// away a folder once there is confirmed work in it.
     pub fn prepare(&self) -> Result<()> {
         let itl = self.journals.parent().expect("inside ITL's folder");
-        let above: Vec<_> = self.home.ancestors().take_while(|path| !path.exists()).filter_map(Path::parent).collect();
+        let missing = self.home.ancestors().take_while(|path| !path.exists()).count();
         DirBuilder::new().recursive(true).mode(0o700).create(&self.home)?;
         folder(itl)?;
         folder(&self.journals)?;
-        // Another process may have created the last two only just now.
-        for path in above.into_iter().chain([self.home.as_path(), itl]) { File::open(path)?.sync_all()?; }
+        // Whoever made one that was there may have been killed before it was
+        // synced. Those further up may be closed to us, but are mostly old.
+        for (up, path) in self.journals.ancestors().skip(1).enumerate() {
+            let synced = File::open(path).and_then(|folder| folder.sync_all());
+            if up < 2 + missing { synced?; }
+        }
+        Ok(())
+    }
+
+    /// Save the folders with a journal, its owner and what names it. Whoever
+    /// made them may have been killed before it could.
+    fn save(&self, id: &str) -> Result<()> {
+        for path in [self.journals.join(id), self.journals.clone(), self.git.join("itl"), self.git.clone()] { File::open(path)?.sync_all()?; }
         Ok(())
     }
 
@@ -172,8 +183,8 @@ impl Site {
     pub fn point(&self, id: &str, replace: bool) -> Result<bool> {
         let (pointer, dir) = (self.pointer(), self.git.join("itl"));
         // It must never name a journal that a power cut can still take away.
-        File::open(&self.journals)?.sync_all()?;
         fs::create_dir_all(&dir)?;
+        self.save(id)?;
         let temp = dir.join(format!("new-{}", fresh()?));
         let mut file = File::create_new(&temp)?;
         file.write_all(format!("{id}\n").as_bytes())?;
@@ -185,7 +196,6 @@ impl Site {
             done => done?,
         }
         File::open(&dir)?.sync_all()?;
-        File::open(&self.git)?.sync_all()?;
         Ok(true)
     }
 }
@@ -213,11 +223,20 @@ impl Shared {
         };
         let own = |dir: &Path| Err(setup(format!("this repository already has a journal of its own at {}", dir.display())));
         match (site.id()?, how) {
-            (Some(id), Start::Fresh) => return Ok((site.open(&id)?, false)),
+            (Some(id), Start::Fresh) => {
+                let shared = site.open(&id)?;
+                site.save(&id)?;
+                return Ok((shared, false));
+            }
             (Some(id), Start::TakeOver) => return take(&id),
             (Some(id), Start::Separate) => {
                 let dir = site.here(&id)?;
                 if Home::check(&site.git, &dir).is_ok() { return own(&dir); }
+                // It had one before, but the other repository was copied over it again.
+                if let Some((id, ..)) = site.named()?.iter().find(|(.., same)| *same) {
+                    site.point(id, true)?;
+                    return Ok((Self::find(start)?, false));
+                }
             }
             // The ID can get lost, or a restore can stop just before it writes it.
             (None, how) => {

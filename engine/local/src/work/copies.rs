@@ -115,8 +115,11 @@ impl Shared {
             shared.rebuild()?;
             let pause = Request { id, by: Some(by), code: None, call: None, itl, expect: None, changes: vec![Ask::Pause {}] };
             shared.apply(&pause, now).map_err(|failed| Trouble::from(failed.fault))?;
+            // Put it in place without rows. If this is killed before the place
+            // is saved, the next command has to make them, which does it.
+            fs::remove_dir_all(super::made(&inner))?;
             rename_new(&inner, &dir)?;
-            Ok(File::open(&site.journals)?.sync_all()?)
+            Shared::open(dir.clone())?.rebuild()
         };
         let made = make();
         let _ = fs::remove_dir_all(&staging);

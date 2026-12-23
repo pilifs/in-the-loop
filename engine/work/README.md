@@ -171,6 +171,7 @@ The journal is in `$XDG_STATE_HOME/itl/repositories/ID`, or the same path under 
 | `rows-2/` | Tables, a log and a list of both, for fast lookups. Made again from the journal if they are damaged or missing. Another version of `itl` can have rows with another number |
 | `home` | The Git folder this journal belongs to. It lets a moved repository in and keeps a copied one out |
 
+Nobody is told of an entry before it is synced. A command that finds one from a killed writer syncs it first, and the same goes for folders that a killed `init` or `restore` left.
 Damage to `journal/` is never repaired, and `itl` stops instead of leaving out what it cannot read. Restore a backup, which starts paused.
 `itl work init` finds the journal again if the ID gets lost. With another state folder, as in a sandbox, `itl` says which one it looked in. Never start an empty journal there, since every checkout would then lose the real one.
 The ID is not secret. Events can be, so keep the journal and its backups private.
@@ -192,7 +193,7 @@ cargo test --manifest-path engine/Cargo.toml --locked -p itl --test work
 ```
 
 The first compares random requests with the [writer's ledger](ledger_oracle.py) and stops the store at every write. The one wanted difference is work whose lease ran out, which the ledger leaves to its last worker.
-Set `LEDGER_CASES` for more of them. Four longer checks run on their own with a release build.
+Set `LEDGER_CASES` for more of them. The second also [cuts the power](../tools/power_cut.py) at every moment of two writes. Five longer checks run on their own with a release build.
 
 ```sh
 cargo build --release --locked --manifest-path engine/Cargo.toml -p itl
@@ -200,9 +201,11 @@ cargo build --release --locked --manifest-path engine/Cargo.toml -p itl-local --
 python3 engine/tools/work_probe.py race engine/target/release/itl
 python3 engine/tools/work_probe.py decide engine/target/release/itl
 python3 engine/tools/work_probe.py time engine/target/release/itl engine/target/release/examples/work_load
+python3 engine/tools/power_cut.py engine/target/release/itl --kills
 python3 engine/work/ledger_load.py engine/target/release/itl .git/itl-writer-v1/events.sqlite
 ```
 
+The fifth takes about seven minutes, and one without `--kills` some seconds. Run it after a change to what is written or synced.
 Run the last in the main checkout. It loads a copy of the real ledger and compares the events, commands, deliveries, selections and consumer progress.
 Landings go in with the kinds of [their area](../../.itl/events/landings.toml), and the ledger's own records are made from them again.
 For lookups by run, commit or command it checks the first 60 distinct values and the 60 most frequent, counting each value once. It reports counts without printing event content.
@@ -211,8 +214,8 @@ For lookups by run, commit or command it checks the first 60 distinct values and
 
 - Nothing is ever deleted.
 - One machine and one user. The folder must support file locks, atomic renames and syncs.
-- Killed processes are tested. A power cut was only simulated. From the recorded writes and syncs of a new journal, of ordinary work, of a sealed segment, of rows that are made again and of a restore, a script built about 5,000 disks that a cut could leave.
-  None of them had lost anything that `itl` had confirmed. That relies on the disk keeping what it has synced.
+- Killed processes are tested. A power cut is only simulated, with a command killed after each of its changes and any part of what it had not synced gone.
+  None of the 57,000 disks that this left had lost anything that `itl` had confirmed. That relies on the disk keeping what it has synced.
   After a cut, the last write can be cut short or have zeros in place of what was not saved, on ext4 too. `itl` removes such a write, and its request can be sent again. Anything else that does not fit counts as damage, and a backup has to be restored.
 - A request holds at most 8 MiB and 4,096 changes, and makes at most 15 MiB to record.
 - Moving the canonical line and recording that move are still two steps.

@@ -238,11 +238,14 @@ def run(program, base):
     assert itl(base / "copy/two", "init")[0] == 2
     assert itl(base / "copy/two", "init", "--separate")[0] == 0
     assert copy.status()["events"] == 0 and one.status()["head"] == head
-    # An ID can look like an option.
+    # Its own journal is found again if the original is copied over it once more. An ID can look like an option.
     (base / "copy/two/.itl/events").mkdir(parents=True, exist_ok=True)
     (base / "copy/two/.itl/events/test.toml").write_text(KINDS)
     assert itl(base / "copy/two", "kinds", "update", "--by", "person")[0] == 0
     copy.apply(record("--odd", "Note", 1, "i", actor=me, inputs=[]))
+    shutil.copy(main / "one/.git/itl/repository", base / "copy/one/.git/itl/repository")
+    raises(Unavailable, copy.status, "--separate")
+    assert '"new":false' in itl(base / "copy/two", "init", "--separate")[1]
     assert copy.show("--odd")["event"]["id"] == "--odd" and copy.show("--none") is None
 
     # Nobody is led away from the journal there is. Its ID can get lost, and somebody can look in another state folder.

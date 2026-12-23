@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-23T12:00:27.678Z",
-  "duration_seconds": 14682,
+  "ended": "2026-12-23T12:05:13.906Z",
+  "duration_seconds": 14969,
   "stats": {
     "turns": 7,
-    "api_calls": 363,
-    "tool_calls": 522,
+    "api_calls": 370,
+    "tool_calls": 530,
     "tool_errors": 6,
     "compactions": 4,
     "peak_context_tokens": 565992,
     "usage": {
-      "input_tokens": 752,
-      "output_tokens": 924032,
-      "cache_read_input_tokens": 129721566,
-      "cache_creation_input_tokens": 2361794
+      "input_tokens": 766,
+      "output_tokens": 930467,
+      "cache_read_input_tokens": 131294226,
+      "cache_creation_input_tokens": 2372648
     }
   },
   "tools": {
-    "Bash": 496,
+    "Bash": 504,
     "SendMessage": 8,
     "Agent": 4,
     "AskUserQuestion": 4,
@@ -103,24 +103,24 @@
     {
       "index": 4,
       "started": "2026-12-23T11:36:36.069Z",
-      "ended": "2026-12-23T12:00:27.678Z",
+      "ended": "2026-12-23T12:05:13.906Z",
       "turns": 0,
-      "api_calls": 25,
+      "api_calls": 32,
       "usage": {
-        "input_tokens": 50,
-        "output_tokens": 56901,
-        "cache_read_input_tokens": 4325197,
-        "cache_creation_input_tokens": 197826
+        "input_tokens": 64,
+        "output_tokens": 63336,
+        "cache_read_input_tokens": 5897857,
+        "cache_creation_input_tokens": 208680
       },
-      "peak_context_tokens": 219377
+      "peak_context_tokens": 230231
     }
   ],
   "log": {
-    "sha256": "eaa61e7bc6cb906ffcb2e4e8ff27c1beeec17d4d16b8ead8490cbb92d57f581f",
-    "bytes": 5198855,
-    "lines": 3683,
+    "sha256": "c24681b511b8094f20d911de288d6700c2a999a5507a9d1a10921668eed75621",
+    "bytes": 5247079,
+    "lines": 3735,
     "gzip_bytes": null,
-    "cutId": "ea68c7f94514f31571c8c9c9edbf9245b1586f51c6b25b7e01d68d3df93cfa03",
+    "cutId": "168b03ca4a438cec12431b45149a3c43bbd08577073e1b76b9d7f1042da03109",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -314,6 +314,14 @@
       "summary": "Refuse what can never work in shared work",
       "body": "A check protects a decision only if it can fail. One with a short commit ID, with a key of another kind or with a time in place of a number could not, and was accepted. So were lists with the same mistakes, whose empty answer looked like a fact. All of these are refused now, and so are a delay for anything but a retry and work grouped by a key that nobody declared.\n\nKinds can only be declared in files. `apply` took a declaration from anybody, past the review that the files get. `itl work kinds check` also names the kinds in the journal that no file here declares.\n\nWork whose lease ran out belonged to nobody, but could not be covered or made due, and the answer said that it was so already. The old ledger does the same. This is now the one wanted difference in the comparison, and 2,000 random histories agree otherwise.\n\nThe message about an unreadable request could repeat what somebody had passed by mistake. It now says where and what belongs there. Only a short misspelled word is shown.\n\nAn independent review found all this. The 387 changed checks passed, and the whole real history, 14,167 events, still loads without a difference.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "eaa61e7bc6cb906ffcb2e4e8ff27c1beeec17d4d16b8ead8490cbb92d57f581f"
+    },
+    {
+      "change_id": "pxmkwpwqqwmlsrnooonokzqwrotqnsww",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Tell nobody of a shared event before it is on disk",
+      "body": "A writer can be killed after it wrote an entry and before it synced it. The next command found the entry, confirmed the repeated request and synced nothing, so a power cut could still take away what had just been confirmed. Now whoever finds such an entry syncs it first. The same goes for the folders that a killed `init` or `restore` left, and for a segment whose start was interrupted. A restored journal gets its rows only once it is in place, so that the next command does the rest if the restore was killed.\n\nWriters no longer sync again what the last one had synced. That takes a write from 15 to 9 ms in a journal of 10,000 events.\n\n`init --separate` finds the repository's own journal again if somebody copied the original over it once more. It started another empty one before.\n\nThe new tool `power_cut.py` found the first of these. It records what a command writes and syncs, kills it after every change, and builds the disks that a power cut could leave. With all scenarios that made 57,446 disks. Nothing confirmed was lost, and no journal was refused. Without any one of the new syncs it finds losses. A short form is a test, with a control that ignores all syncs. The 522 changed checks passed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c24681b511b8094f20d911de288d6700c2a999a5507a9d1a10921668eed75621"
     }
   ],
   "logs": {
@@ -458,6 +466,15 @@
       "lines": 3683,
       "gzip_bytes": null,
       "cutId": "ea68c7f94514f31571c8c9c9edbf9245b1586f51c6b25b7e01d68d3df93cfa03",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "c24681b511b8094f20d911de288d6700c2a999a5507a9d1a10921668eed75621": {
+      "url": null,
+      "bytes": 5247079,
+      "lines": 3735,
+      "gzip_bytes": null,
+      "cutId": "168b03ca4a438cec12431b45149a3c43bbd08577073e1b76b9d7f1042da03109",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }
