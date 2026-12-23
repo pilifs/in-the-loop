@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-23T21:26:49.776Z",
-  "duration_seconds": 75869,
+  "ended": "2026-12-23T21:30:02.152Z",
+  "duration_seconds": 76061,
   "stats": {
     "turns": 41,
-    "api_calls": 1343,
-    "tool_calls": 2313,
+    "api_calls": 1356,
+    "tool_calls": 2328,
     "tool_errors": 39,
     "compactions": 18,
     "peak_context_tokens": 566617,
     "usage": {
-      "input_tokens": 2768,
-      "output_tokens": 2499354,
-      "cache_read_input_tokens": 446619044,
-      "cache_creation_input_tokens": 9365629
+      "input_tokens": 2794,
+      "output_tokens": 2523753,
+      "cache_read_input_tokens": 452638094,
+      "cache_creation_input_tokens": 9425163
     }
   },
   "tools": {
-    "Bash": 2228,
+    "Bash": 2243,
     "Read": 21,
     "Write": 18,
     "Agent": 12,
@@ -310,24 +310,24 @@
     {
       "index": 18,
       "started": "2026-12-23T21:04:43.221Z",
-      "ended": "2026-12-23T21:26:49.776Z",
+      "ended": "2026-12-23T21:30:02.152Z",
       "turns": 0,
-      "api_calls": 65,
+      "api_calls": 78,
       "usage": {
-        "input_tokens": 130,
-        "output_tokens": 96427,
-        "cache_read_input_tokens": 18386422,
-        "cache_creation_input_tokens": 407945
+        "input_tokens": 156,
+        "output_tokens": 120826,
+        "cache_read_input_tokens": 24405472,
+        "cache_creation_input_tokens": 467479
       },
-      "peak_context_tokens": 429496
+      "peak_context_tokens": 489030
     }
   ],
   "log": {
-    "sha256": "1461ef594ee7b6a8365e1c0b7cc5ef1cf3c57708b9af6007bc91d0ada1c64c85",
-    "bytes": 21936445,
-    "lines": 15739,
+    "sha256": "5b8fba5ded2e04dfc7e6f245caa0294bb96da8b8b24af7a5e28e0dd2ae024ba9",
+    "bytes": 22099800,
+    "lines": 15836,
     "gzip_bytes": null,
-    "cutId": "a6863e75cf8e3b6ba57d55aa0f7061756d94197c87325ccff8989e1a3221a811",
+    "cutId": "2f64b2a38f156d4ae79d989ebc83073fba621d508772d38301461482f185d63c",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -600,24 +600,24 @@
       ],
       "stats": {
         "turns": 0,
-        "api_calls": 82,
-        "tool_calls": 101,
-        "tool_errors": 1,
+        "api_calls": 86,
+        "tool_calls": 105,
+        "tool_errors": 2,
         "compactions": 1,
         "peak_context_tokens": 558609,
         "usage": {
-          "input_tokens": 166,
-          "output_tokens": 207335,
-          "cache_read_input_tokens": 26273175,
-          "cache_creation_input_tokens": 493275
+          "input_tokens": 174,
+          "output_tokens": 211677,
+          "cache_read_input_tokens": 27418433,
+          "cache_creation_input_tokens": 499448
         }
       },
       "log": {
-        "sha256": "916d5f4ef9ab8cc2ef437f3fff7d341fc8728b7c21ddc4bbf6cb70aa12e85d2f",
-        "bytes": 1032000,
-        "lines": 537,
+        "sha256": "87d38a8818a9e275fcd39c958fe758bc38417b5f40ce6da5f90068101be798e0",
+        "bytes": 1057233,
+        "lines": 559,
         "gzip_bytes": null,
-        "cutId": "9a811729aae97304dcacbe057211c4277970acb077c4c35234e87cff438dddd3",
+        "cutId": "7042ed5863888f72b958b8b4e26fa598655c96def7fe599714fbecdfd07a61bd",
         "generation": 1,
         "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-ad965c27b563f701a"
       }
@@ -1129,6 +1129,14 @@
       "summary": "Allow a command that replaces no older one",
       "body": "The test of the command table expected every command to name the older commands it answers for. factory dark show is the first one for something that no older command did, so the commit before this one failed that test. The test now names such commands.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "1461ef594ee7b6a8365e1c0b7cc5ef1cf3c57708b9af6007bc91d0ada1c64c85"
+    },
+    {
+      "change_id": "rsxsnznuruqllxoqxtrtmyxxytlusvmt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Try the dark run of itl in made-up trouble",
+      "body": "Each test starts real passes in the box against a throwaway journal.\n\nA pass is killed at each of its calls of itl, once just before the call is carried out and once just after. The journal ends up with the same events as without a kill. The slower of two feeds is refused. A reply that gets lost is asked for again. A disk that fills up stops the feed, and it goes on from its place when there is room again. Work that a wrong clock would hold until tomorrow is taken back by the next pass. If a rule fails, everything before that landing is decided and the message names the landing.\n\nTo see that the tests notice something, 17 protections were taken out of the service one at a time in copies. All 17 were noticed. The last one, trying again after a problem, needed another check in the first test.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "5b8fba5ded2e04dfc7e6f245caa0294bb96da8b8b24af7a5e28e0dd2ae024ba9"
     }
   ],
   "logs": {
@@ -1750,6 +1758,24 @@
       "lines": 537,
       "gzip_bytes": null,
       "cutId": "9a811729aae97304dcacbe057211c4277970acb077c4c35234e87cff438dddd3",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-ad965c27b563f701a",
+      "generation": 1
+    },
+    "5b8fba5ded2e04dfc7e6f245caa0294bb96da8b8b24af7a5e28e0dd2ae024ba9": {
+      "url": null,
+      "bytes": 22099800,
+      "lines": 15836,
+      "gzip_bytes": null,
+      "cutId": "2f64b2a38f156d4ae79d989ebc83073fba621d508772d38301461482f185d63c",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "87d38a8818a9e275fcd39c958fe758bc38417b5f40ce6da5f90068101be798e0": {
+      "url": null,
+      "bytes": 1057233,
+      "lines": 559,
+      "gzip_bytes": null,
+      "cutId": "7042ed5863888f72b958b8b4e26fa598655c96def7fe599714fbecdfd07a61bd",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-ad965c27b563f701a",
       "generation": 1
     }

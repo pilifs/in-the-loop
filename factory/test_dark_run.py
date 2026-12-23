@@ -1,4 +1,4 @@
-"""The dark run of landings, in a made-up repository: the feed, the rules, the box, the comparison and what people see."""
+"""The dark run of landings, in a made-up repository: the feed, the box, the comparison, and everything that can go wrong."""
 from collections import Counter
 from datetime import datetime, timedelta, timezone
 import json
@@ -14,9 +14,11 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from factory import ROOT  # noqa: E402
+from factory.base.problem import Problem  # noqa: E402
 from factory.base.refs import PREFIX  # noqa: E402
 from factory.commands import dark  # noqa: E402
 from factory.landing import commit_writer  # noqa: E402
+from factory.rules.files import Files  # noqa: E402
 from factory.services import dark_run  # noqa: E402
 sys.path.append(str(ROOT / "engine/python"))
 sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
@@ -41,6 +43,23 @@ tries("private files", lambda: open(private).close())
 tries("sockets", lambda: os.listdir("/run")[0])
 tries("processes", lambda: os.kill(int(pid), 0))
 tries("network", lambda: socket.create_connection(("127.0.0.1", int(port)), 1))
+"""
+FULL = """
+import sys
+from pathlib import Path
+from factory.services import dark_run
+at = Path(sys.argv[1]); dark_run.REPO = Path(sys.argv[2])
+dark_run.prepare(at)
+dark_run.prepare = lambda at: None    # or Git would stop first
+with (at / "filler").open("wb", buffering=0) as filler:
+    try:
+        while filler.write(b"0" * 65536): pass
+    except OSError: pass
+try: dark_run.in_the_box(at)
+except Exception as error: print(type(error).__name__, "No space left" in str(error))
+(at / "filler").unlink()
+inside = dark_run.in_the_box(at)
+print(inside["fed"], inside["decided"])
 """
 
 
@@ -129,7 +148,9 @@ class Passes(unittest.TestCase):
 
     @cost("tool")
     def test_a_pass_copies_what_is_new_and_records_what_follows(self):
-        self.run_pass()
+        with mock.patch.object(dark_run, "box", side_effect=OSError("no bwrap")):
+            self.assertEqual(self.run_pass()["problem"], "OSError: no bwrap")
+        self.assertNotIn("problem", self.run_pass())    # it tried again, though nothing was new
         kinds = Counter(event["kind"] for event in self.events())
         self.assertEqual(kinds, {"LandingRequested": 3, "CommitLanded": 3, "LandingRecordStarted": 1, "ProjectionRequested": 2, "JobReceiptObserved": 1, "FollowUpDecided": 3})
         self.repo.land({"verification/findings.md": "c"})
@@ -199,6 +220,105 @@ class Passes(unittest.TestCase):
         self.assertEqual((status["same"], status["waiting"]), (4, 0))
         self.assertEqual([row["what"] for row in status["unexplained"]], [["projections: - metrics"]])
         self.assertIn("answers 1 landing(s) differently", dark.line(status, datetime.now(timezone.utc))[0])
+
+    def instead_of_itl(self, does: str) -> None:
+        """Put a program in front of the real itl in the box. It counts its calls in $n, and `real` is what it was asked to do."""
+        self.at.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(dark_run.program(), self.at / "itl")    # the box sees nothing else that isn't bound
+        shim = self.tmp / "bin/itl"
+        shim.parent.mkdir(exist_ok=True)
+        shim.write_text(f'#!/bin/sh\nat={self.at}\n[ -n "$ITL" ] || exec "$at/itl" "$@"\nn=$(($(cat $at/calls 2>/dev/null || echo 0) + 1)); echo $n > $at/calls\n'
+                        f'verb=$2\nreal() {{ "$at/itl" "$@"; }}\n{does}\nexec "$at/itl" "$@"\n')
+        shim.chmod(0o755)
+        self.enterContext(mock.patch.dict(os.environ, {"PATH": f"{shim.parent}:{os.environ['PATH']}"}))
+
+    @cost("tool")
+    def test_a_pass_killed_at_any_step_loses_and_doubles_nothing(self):
+        self.run_pass()
+        whole = self.events()
+        shutil.rmtree(self.at)
+        # The pass dies at its Nth call of itl, just before that is carried out or just after.
+        self.instead_of_itl('if [ $n = "$(cat $at/dies)" ]; then [ -e $at/after ] && real "$@" > /dev/null; kill -9 $PPID; exit; fi')
+        deaths = 0
+        for step in range(1, 30):
+            for after in (False, True):
+                (self.at / "calls").unlink(missing_ok=True)
+                (self.at / "dies").write_text(str(step))
+                (self.at / "after").touch() if after else (self.at / "after").unlink(missing_ok=True)
+                status = self.run_pass()
+                deaths += "problem" in status
+            if "problem" not in status:
+                break
+        self.assertGreater(deaths, 10)
+        self.assertEqual(status["landings"], 3)
+        self.assertCountEqual(self.events(), whole)
+
+    @cost("tool")
+    def test_the_slower_of_two_feeds_is_refused(self):
+        from itl_work import Refused
+        self.at.mkdir(parents=True)
+        dark_run.prepare(self.at)
+        slow, fast = (dark_run.open_journal(self.at, name) for name in ("slow", "fast"))
+        happened = dark_run.happened
+
+        def overtaken(after):
+            rows = list(happened(after))
+            self.repo.land({"notes.md": "in between"})
+            with mock.patch.object(dark_run, "happened", happened):
+                dark_run.feed(fast)
+            return rows
+        with mock.patch.object(dark_run, "happened", overtaken), self.assertRaises(Refused) as no:
+            dark_run.feed(slow)
+        self.assertEqual(no.exception.reason, "generationMoved")
+        self.assertEqual((dark_run.feed(slow), len(self.events())), (0, 9))
+
+    @cost("tool")
+    def test_a_lost_reply_is_asked_for_again(self):
+        self.older_side()
+        # Of every two requests to write, this itl carries out the first and dies before it answers.
+        self.instead_of_itl('if [ $verb = apply ]; then if [ -e $at/lost ]; then rm $at/lost; else real "$@" > $at/lost; echo x >> $at/losses; exit 9; fi; fi')
+        status = self.run_pass()
+        self.assertGreaterEqual(len((self.at / "losses").read_text().split()), 3)
+        self.assertEqual((status["same"], status["unexplained"], status.get("problem")), (3, [], None))
+        self.assertEqual(len(self.events()), 13)
+
+    @cost("tool")
+    def test_after_a_full_disk_it_goes_on_from_its_place(self):
+        words = self.inside()
+        at = words.index("--bind")
+        words[at:at + 3] = ["--size", str(8 << 20), "--tmpfs", str(self.at)]    # the journal gets a disk of 8 MB
+        script = words.index(sys.executable)
+        done = subprocess.run([*words[:script + 1], "-c", FULL, str(self.at), str(self.repo.root)], capture_output=True, text=True)
+        self.assertEqual(done.stdout.splitlines(), ["Unrecorded True", "4 3"], done.stderr)
+
+    @cost("tool")
+    def test_work_that_a_wrong_clock_holds_until_tomorrow_is_taken_back(self):
+        self.run_pass()
+        self.repo.land({"verification/findings.md": "c"})
+        from itl_work import claim
+        work = dark_run.open_journal(self.at, "test")
+        dark_run.feed(work)
+        self.assertEqual(len(work.one(claim(dark_run.WORKER, 86400))["work"]), 1)
+        self.assertEqual(self.run_pass()["landings"], 4)
+
+    @cost("tool")
+    def test_a_rule_that_fails_ends_the_pass_after_what_came_before(self):
+        self.run_pass()
+        for name in "bcd":
+            self.repo.land({"verification/findings.md": name})
+        work = dark_run.open_journal(self.at, "test", "here")
+        dark_run.feed(work)
+        follows, asked = dark_run.follows, []
+
+        def fails(files, landing):
+            asked.append(landing["data"]["line"])
+            if len(asked) == 2:
+                raise KeyError("a rule's mistake")
+            return follows(files, landing)
+        with mock.patch.object(dark_run, "follows", fails), self.assertRaises(Problem) as no:
+            dark_run.decide(work, Files(self.repo.root))
+        self.assertIn(f"{asked[1][:12]}. KeyError: \"a rule's mistake\"", str(no.exception))
+        self.assertEqual([len(asked), dark_run.decide(work, Files(self.repo.root))], [2, 2])
 
 
 class Words(unittest.TestCase):
