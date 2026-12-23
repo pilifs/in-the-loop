@@ -5,6 +5,7 @@ import re
 import subprocess
 
 from factory.briefs import durable_brief
+from factory.briefs import queue_order
 import project_evidence as evidence
 import project_pr
 import project_routing as routing
@@ -151,7 +152,10 @@ def index_check(body):
     wrong, open_ = [], []
     for name, expected in comparison_index(body):
         pair = named_pair(body, name)
-        decision = reproduced(*pair)[2] if pair else None
+        try:
+            decision = reproduced(*pair)[2] if pair else None
+        except subprocess.TimeoutExpired:
+            raise Problem(f"{name}: reading the project mirror timed out. Retry the comparison check.") from None
         if decision is None or not decision["complete"]:
             open_.append(name)
         elif said := contradiction(decision, expected):
@@ -184,9 +188,13 @@ def before_domain(root, entry, plan):
         elif wrong := index_check(body)[0]:
             raise Problem("; ".join(wrong))
     except (Problem, AttributeError, KeyError, OSError, TypeError, ValueError, subprocess.TimeoutExpired, evidence.job_setup.Problem) as exc:
+        # Intake pins the approved text once work has begun, even after setup has landed.
+        if entry.get("state") == "queued" and not queue_order.begun(entry):
+            correction = f"review the correction with brief_queue.py intake update {entry['name']} --body FILE --reason TEXT"
+        else:
+            correction = "preserve the approved input and submit a corrected successor brief"
         return {"waitingFor": "registration", "why": f"the domain run could not register its comparisons: {exc}",
-                "next": f"correct the brief's index with brief_queue.py intake update {entry['name']}, or continue the setup if its cases are "
-                        "wrong. Then run brief_queue.py next again"}
+                "next": f"If the index is wrong, {correction}. For missing or unavailable inputs, restore them and retry brief_queue.py next."}
     return None
 
 

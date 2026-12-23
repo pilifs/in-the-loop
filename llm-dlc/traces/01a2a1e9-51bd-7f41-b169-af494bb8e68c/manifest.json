@@ -12,27 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T07:59:27.000Z",
-  "ended": "2026-12-23T18:08:29.555Z",
-  "duration_seconds": 36543,
+  "ended": "2026-12-23T22:26:00.368Z",
+  "duration_seconds": 51993,
   "stats": {
-    "turns": 4,
-    "api_calls": 1070,
-    "tool_calls": 2132,
-    "tool_errors": 11,
+    "turns": 6,
+    "api_calls": 1160,
+    "tool_calls": 2295,
+    "tool_errors": 12,
     "compactions": 2,
     "peak_context_tokens": 550709,
     "usage": {
-      "input_tokens": 1248235,
-      "output_tokens": 374782,
-      "cache_read_input_tokens": 304399941,
+      "input_tokens": 1353900,
+      "output_tokens": 397903,
+      "cache_read_input_tokens": 319596612,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1064,
-    "Bash": 1020,
-    "apply_patch": 47,
-    "send_message_to_user_async": 1
+    "exec": 1149,
+    "Bash": 1094,
+    "apply_patch": 48,
+    "send_message_to_user_async": 2,
+    "request_user_input_async": 1,
+    "sleep": 1
   },
   "files_touched": [
     "examples/tools/targets/test_runtime.py",
@@ -80,6 +82,9 @@
     "~/.cache/in-the-loop/main14-review/import-trial/lib/tools/case_selection.py",
     "~/.cache/in-the-loop/main14-review/safe-trial/lib/tools/case_selection.py",
     "~/.cache/in-the-loop/main14-review/safe-trial/lib/tools/test_case_selection.py",
+    "~/code/in-the-loop-lab-setup-review/factory/briefs/project_register.py",
+    "~/code/in-the-loop-lab-setup-review/llm-dlc/project-proof.md",
+    "~/code/in-the-loop-lab-setup-review/llm-dlc/tools/test_project_routing.py",
     "~/code/in-the-loop-lab-split-review/lib/README.md",
     "~/code/in-the-loop-lab-split-review/lib/tools/quick_tests.py",
     "~/code/in-the-loop-lab-split-review/lib/tools/test_quick_tests.py",
@@ -122,24 +127,24 @@
     {
       "index": 2,
       "started": "2026-12-23T14:47:44.259Z",
-      "ended": "2026-12-23T18:08:29.555Z",
-      "turns": 1,
-      "api_calls": 81,
+      "ended": "2026-12-23T22:26:00.368Z",
+      "turns": 3,
+      "api_calls": 171,
       "usage": {
-        "input_tokens": 112272,
-        "output_tokens": 19083,
-        "cache_read_input_tokens": 5942812,
+        "input_tokens": 217937,
+        "output_tokens": 42204,
+        "cache_read_input_tokens": 21139483,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 115930
+      "peak_context_tokens": 221049
     }
   ],
   "log": {
-    "sha256": "0aff64a66e184b59c8c23a4aa96e0f6450e8ff0d5b63c1fb4b5da880f8dab6b0",
-    "bytes": 9707620,
-    "lines": 9032,
+    "sha256": "77e2c3f64afeeacbb386de3426eeae33accbc938464d09690085582489f6c54c",
+    "bytes": 10739645,
+    "lines": 9719,
     "gzip_bytes": null,
-    "cutId": "200cf4a9c2fb302f0eae65d327889732f86cf84c38ae923bc66d782df753e977",
+    "cutId": "71186ab1e44d592bdd152709ba996500ffb49aee81f00b703d4402a28a253cf9",
     "generation": 1,
     "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c"
   },
@@ -312,6 +317,14 @@
       "summary": "Run each selected test once when splitting long files",
       "body": "A group left empty by rounded times ran the whole file again. Skip empty groups and schedule classes with shared setup by class name so untimed methods stay with them. Individual exclusions still apply. Count a nonpositive worker setting as one worker when estimating the share.\n\nTwo reproductions went from six executions to three for three tests and from two class setups to one. Verified 180 split plans, 34 focused tests, 583 quick cases and 63 saved replays.",
       "log_sha256": "0aff64a66e184b59c8c23a4aa96e0f6450e8ff0d5b63c1fb4b5da880f8dab6b0"
+    },
+    {
+      "change_id": "xoowmvtryopowwvsysszkproxxpvkzuw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Give pinned briefs a usable path after registration stops",
+      "body": "Intake cannot amend a brief after setup has begun. Point to a successor brief when the approved index is wrong, retain the amendment route for queued work and report a mirror timeout as a case-specific problem.\n\nThe U37 mismatch stopped registration and the corrected rerun passed the same check. Six focused checks, 1,527 quick cases, 64 saved replays and guide links passed.",
+      "log_sha256": "77e2c3f64afeeacbb386de3426eeae33accbc938464d09690085582489f6c54c"
     }
   ],
   "logs": {
@@ -501,6 +514,15 @@
       "lines": 9032,
       "gzip_bytes": null,
       "cutId": "200cf4a9c2fb302f0eae65d327889732f86cf84c38ae923bc66d782df753e977",
+      "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
+      "generation": 1
+    },
+    "77e2c3f64afeeacbb386de3426eeae33accbc938464d09690085582489f6c54c": {
+      "url": null,
+      "bytes": 10739645,
+      "lines": 9719,
+      "gzip_bytes": null,
+      "cutId": "71186ab1e44d592bdd152709ba996500ffb49aee81f00b703d4402a28a253cf9",
       "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
       "generation": 1
     }
