@@ -64,6 +64,11 @@ class Findings(unittest.TestCase):
         self.assertEqual([(one["id"], one["importance"]) for one in findings.opened(page)],
                          [("VF-NEW-a-b", None), ("VF-8", 1), ("VF-9", 3), ("VF-7", 3)])
         self.assertEqual(findings.opened("# Findings\n"), [])
+        # Code blocks are evidence, even when they quote the register itself.
+        sample = ("## Open\n### VF-NEW-b: unranked\n```md\n- **Importance**: 4\n### VF-99: sample\n```\n"
+                  "~~~\n## Decided and closed\n~~~\n### VF-012: earlier\n- **Importance**: 2\n")
+        self.assertEqual([(one["id"], one["importance"]) for one in findings.opened(sample)],
+                         [("VF-NEW-b", None), ("VF-012", 2)])
 
 
 class Runs(unittest.TestCase):

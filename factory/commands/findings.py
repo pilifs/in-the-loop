@@ -22,6 +22,8 @@ def show(number):
 def opened(page: str) -> list[dict]:
     """The entries under "Open", the most important first and the newest first among equals. One that doesn't say how
     important it is comes before all others: somebody has to look at it."""
+    # A quoted example can contain its own findings or a section end.
+    page = "\n".join(line for _, line in load("factory.older.doc_links").prose(page))
     section = re.search(r"(?ms)^## Open$(.*?)(?=^## |\Z)", page)
     found = []
     for entry in re.split(r"(?m)^(?=### )", section[1] if section else "")[1:]:

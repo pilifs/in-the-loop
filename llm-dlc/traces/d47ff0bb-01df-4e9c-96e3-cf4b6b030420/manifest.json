@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-23T22:44:13.892Z",
-  "duration_seconds": 53308,
+  "ended": "2026-12-23T22:46:19.923Z",
+  "duration_seconds": 53435,
   "stats": {
     "turns": 20,
-    "api_calls": 685,
-    "tool_calls": 989,
+    "api_calls": 689,
+    "tool_calls": 994,
     "tool_errors": 14,
     "compactions": 7,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 1422,
-      "output_tokens": 1433249,
-      "cache_read_input_tokens": 238891686,
-      "cache_creation_input_tokens": 3867939
+      "input_tokens": 1430,
+      "output_tokens": 1435914,
+      "cache_read_input_tokens": 239774240,
+      "cache_creation_input_tokens": 3877247
     }
   },
   "tools": {
-    "Bash": 943,
+    "Bash": 948,
     "Agent": 12,
     "SendMessage": 11,
     "Write": 10,
@@ -151,24 +151,24 @@
     {
       "index": 7,
       "started": "2026-12-23T22:33:11.628Z",
-      "ended": "2026-12-23T22:44:13.892Z",
+      "ended": "2026-12-23T22:46:19.923Z",
       "turns": 0,
-      "api_calls": 22,
+      "api_calls": 26,
       "usage": {
-        "input_tokens": 44,
-        "output_tokens": 26321,
-        "cache_read_input_tokens": 3735859,
-        "cache_creation_input_tokens": 195819
+        "input_tokens": 52,
+        "output_tokens": 28986,
+        "cache_read_input_tokens": 4618413,
+        "cache_creation_input_tokens": 205127
       },
-      "peak_context_tokens": 217370
+      "peak_context_tokens": 226678
     }
   ],
   "log": {
-    "sha256": "893843883b59b16b5dda3dded897c6b7fef1e515a92ebe120a503ecccdae8857",
-    "bytes": 9027632,
-    "lines": 7731,
+    "sha256": "c006bee50ccb52c5687e7dc87c3161db720127ea22a402c83296a7ade0727669",
+    "bytes": 9065798,
+    "lines": 7776,
     "gzip_bytes": null,
-    "cutId": "dc643bb74a501ac0b8cc902f0a9b838cbfc02a46d5977ef7e77cd287c23a1c68",
+    "cutId": "e07bba24936be633cdbc75fcd32ee352a52b469eab2832f339dedeed9758be9f",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -770,6 +770,14 @@
       "summary": "Decide 299 older example tasks again (verification pending)",
       "body": "On 2026-11-23 two faults of the checker were fixed that could let it prove a false claim (VF-055). 299 decided tasks on 48 examples have only receipts of an older checker: 216 proved, 83 refuted. The benchmark and campaign claims were checked again then, these never were. No sign says that one of them is wrong.\n\nThis queues a job an example at priority -1, so that they run when nothing else waits. Each job runs the tasks with the current checker and their old time limits, and compares verdict, vacuity and every obligation with the stored receipt. It fails if anything differs. Only the comparison comes back, since the full receipts would add 107 MB. A changed verdict brings its whole receipt.\n\nOne old claim of example 325 was run through the script by hand within the limits of a probe, with the same verdict.\n\nBatch: older-proofs-again, 48 jobs in verification/batches/older-proofs-again.json\n\nThe same commit closes VF-146 and brings VF-077, VF-115 and VF-121 up to date with the work before it.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "893843883b59b16b5dda3dded897c6b7fef1e515a92ebe120a503ecccdae8857"
+    },
+    {
+      "change_id": "twkmsnnulmnvrlxzmmznvpworpzvpotn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ignore quoted entries when listing the open findings",
+      "body": "`factory finding list` leaves out what stands in a code block, so a quoted heading neither hides an entry nor adds one. INK-R found and fixed this in 646e5fc8a578. That commit is taken over here without its fix of the setup permit test, because the work on brief setup has one already.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c006bee50ccb52c5687e7dc87c3161db720127ea22a402c83296a7ade0727669"
     }
   ],
   "logs": {
@@ -1184,6 +1192,15 @@
       "lines": 7731,
       "gzip_bytes": null,
       "cutId": "dc643bb74a501ac0b8cc902f0a9b838cbfc02a46d5977ef7e77cd287c23a1c68",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "c006bee50ccb52c5687e7dc87c3161db720127ea22a402c83296a7ade0727669": {
+      "url": null,
+      "bytes": 9065798,
+      "lines": 7776,
+      "gzip_bytes": null,
+      "cutId": "e07bba24936be633cdbc75fcd32ee352a52b469eab2832f339dedeed9758be9f",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }
