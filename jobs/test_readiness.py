@@ -509,6 +509,13 @@ class BuildDiagnostics(unittest.TestCase):
                              "case_task: missing-jar parent produced no JAR for ['core']"])
         self.assertEqual(readiness.consumer_failure({"name": "parent", "exitCode": 1}, gradle).outcome, "missing-jar")
 
+    def test_a_plugin_that_a_newer_java_compiled_names_the_jdk_the_build_has_to_run_on(self):
+        said = ("[ERROR] Failed to execute goal x:compile on project jimfs: Execution default-compile failed: " + "a long way of saying it, " * 40
+                + "com/google/errorprone/Plugin has been compiled by a more recent version of the Java Runtime (class file version 61.0), this version")
+        failure = readiness.consumer_failure({"name": "fix", "exitCode": 1}, said)
+        self.assertEqual(failure.outcome, "unsupported-release")
+        self.assertIn("the build requires JDK 17+ to run on", failure.why)
+
     def test_a_fetch_run_that_ran_out_of_time_goes_on_to_the_offline_round(self):
         # The fetch run's clock counts what its door waited for (a download slot, a host's turn): an offline round with
         # the same limit says whether the task itself is too slow. A deterministic failure still ends the resolution.

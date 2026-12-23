@@ -12,25 +12,25 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-23T23:15:07.956Z",
-  "duration_seconds": 55102,
+  "ended": "2026-12-23T23:25:15.161Z",
+  "duration_seconds": 55709,
   "stats": {
-    "turns": 24,
-    "api_calls": 838,
-    "tool_calls": 1137,
-    "tool_errors": 20,
+    "turns": 25,
+    "api_calls": 866,
+    "tool_calls": 1168,
+    "tool_errors": 23,
     "compactions": 7,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 1718,
-      "output_tokens": 1440410,
-      "cache_read_input_tokens": 291229493,
-      "cache_creation_input_tokens": 3961224
+      "input_tokens": 1776,
+      "output_tokens": 1462797,
+      "cache_read_input_tokens": 299086572,
+      "cache_creation_input_tokens": 4014854
     }
   },
   "tools": {
-    "Bash": 1119,
-    "TaskStop": 5,
+    "Bash": 1149,
+    "TaskStop": 6,
     "ToolSearch": 4,
     "Write": 3,
     "ListAgents": 2,
@@ -145,24 +145,24 @@
     {
       "index": 7,
       "started": "2026-12-23T22:54:05.445Z",
-      "ended": "2026-12-23T23:15:07.956Z",
-      "turns": 1,
-      "api_calls": 37,
+      "ended": "2026-12-23T23:25:15.161Z",
+      "turns": 2,
+      "api_calls": 65,
       "usage": {
-        "input_tokens": 78,
-        "output_tokens": 33692,
-        "cache_read_input_tokens": 7255347,
-        "cache_creation_input_tokens": 231293
+        "input_tokens": 136,
+        "output_tokens": 56079,
+        "cache_read_input_tokens": 15112426,
+        "cache_creation_input_tokens": 284923
       },
-      "peak_context_tokens": 253064
+      "peak_context_tokens": 307019
     }
   ],
   "log": {
-    "sha256": "a1bbb9562a89c16b39970178bb9ac26a3424c5dbb343dda90eb5a63b04415412",
-    "bytes": 9576189,
-    "lines": 7921,
+    "sha256": "b922bb896a77dd09a4031fd2f1c9cdd3018175531f0012eeb980288eb6a09a0d",
+    "bytes": 9774079,
+    "lines": 8133,
     "gzip_bytes": null,
-    "cutId": "13500bcb899d2b47ac29fea55665b944c121ad1cec84957cb9e245eaeb3c6ba7",
+    "cutId": "d3f87882ddcdde169334ae34d180ac4f27ba0ed3ae3b2140fafabea1888f4c52",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -455,6 +455,14 @@
       "summary": "Make seven tests hold on a busy machine",
       "body": "The records of 2,400 test runs since 8 December name the tests that failed first and passed on their retry. Most of them were fixed already. These were left.\n\nVF-085, the stand-ins for JBMC, had not stopped on 8 December: it came back on 10 and 14 December. A test wrote its stand-in script and started it at once. If another test thread started a process at that moment, its child had the script open for writing, and the start failed with \"Text file busy\". A small program reproduces it in 251 of 3,000 starts, and in none of 3,000 when another process writes the script. The tests now do that, as the engine's tests already did.\n\nThree tests measured the clock where a budget or a spacing was meant. The stages of a JBMC check are now judged by the budgets they were given. The spacing of downloads is counted from the beginning, since a thread that wakes up late is nearer to the next one. An evaluation of an upgrade may take 120 seconds instead of 30.\n\nThe agy stand-in's missing commit did not come back in 48 runs. If it does, the test now shows what jj answered.\n\nVerified by the quick tests (153 targets) with a load of about 100 on the machine, and the changed tests alone.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "a1bbb9562a89c16b39970178bb9ac26a3424c5dbb343dda90eb5a63b04415412"
+    },
+    {
+      "change_id": "xtklvtoyvlqplvvpqwkuwltsyrwnyrwu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Mend three setup stops that today's proof briefs met",
+      "body": "The setups of proof-01 to proof-03 on 2026-12-23 brought three stops that a machine could have avoided or explained.\n\nA pin job that completes a shallow mirror writes `unshallowed` into the lock, and the lock's own schema refused the word. The setup agent had to pin a second time. The schema now knows it, and the test holds the pinned entry against the schema.\n\nTwo setups of Avro stopped at apache-resource-bundles 2, whose checksum at Maven Central is the one of an empty file. The refusal stays, since nothing vouches for the file. The reason now says that the published checksum is broken, gives the digest of what arrived, and says to check it another way before a profile pins it.\n\nA Maven build whose plugin was compiled by a newer Java said so in a long line that was cut before the version. The reason now begins with the JDK that the build needs. `setup.py prepare` can then ask for the case once more with it, as it can for Gradle's own message about its Java and for the enforcer's.\n\nVerified with the messages these tools print, on a fixture repository, and by showing that the schema test fails without the change. The quick tests passed (136 targets).\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "b922bb896a77dd09a4031fd2f1c9cdd3018175531f0012eeb980288eb6a09a0d"
     }
   ],
   "logs": {
@@ -779,6 +787,15 @@
       "lines": 7921,
       "gzip_bytes": null,
       "cutId": "13500bcb899d2b47ac29fea55665b944c121ad1cec84957cb9e245eaeb3c6ba7",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "b922bb896a77dd09a4031fd2f1c9cdd3018175531f0012eeb980288eb6a09a0d": {
+      "url": null,
+      "bytes": 9774079,
+      "lines": 8133,
+      "gzip_bytes": null,
+      "cutId": "d3f87882ddcdde169334ae34d180ac4f27ba0ed3ae3b2140fafabea1888f4c52",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

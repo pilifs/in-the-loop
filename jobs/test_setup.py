@@ -814,6 +814,8 @@ class WhatThePinJobFinds(Fixture):
         self.assertEqual(pinned["state"], "pinned", pinned["problems"])
         self.assertFalse(setup.is_shallow(shallow))
         self.assertEqual(self.entry(pinned, "source:made-up")["how"], "unshallowed")
+        # The lock's schema has to know the word too: proof-03-stateful-io pinned twice for that (2026-12-23).
+        self.assertEqual(setup.lock_problems(lock(entries=[self.entry(pinned, "source:made-up")])), [])
         # A Gradle rebuild whose version is absent reports `gradle.properties`, not `its root POM`.
         gradle_req = self.request()
         gradle_req["sources"].append({"name": "dep", "mirror": str(self.mirror)})

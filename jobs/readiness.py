@@ -1939,7 +1939,12 @@ def fetch_file(url: str, staging: Path, rel: str, allow: list[str], store: Store
                     raise
                 expected = checksum(vouching[kind].read_text(errors="replace"), kind)
                 if digest(arrived, kind) != expected:
-                    raise Withheld("fetch", "digest-mismatch", f"{url} is not what the repository's own .{kind} says")
+                    # Seen at Maven Central (apache-resource-bundles 2): the publisher uploaded the checksum of nothing.
+                    broken = size and expected == hashlib.new(kind).hexdigest()
+                    raise Withheld("fetch", "digest-mismatch", f"{url} is not what the repository's own .{kind} says" + (
+                        f": that is the {kind} of an empty file, so the published checksum is broken and vouches for nothing. As it arrived the file "
+                        f"is {size} bytes with the sha256 {digest(arrived)}. Check it another way, such as its signature, before the operation "
+                        "pins that digest (`door.pins`, from its repository's profile)" if broken else ""))
                 by, beside = f"the repository's {kind}", kind
                 break
         not_one = None
@@ -2638,6 +2643,9 @@ def consumer_failure(step: dict, text: str, *, phase: str = "offline") -> Withhe
     if errors:
         if cause := next((line for line in errors if "must be unique" in line and "duplicate declaration" in line), None):
             return reason("maven-model", cause)
+        newer = next(((line, m) for line in errors if (m := re.search(r"compiled by a more recent version of the Java Runtime \(class file version (\d+)", line))), None)
+        if newer:      # a plugin of the build: its class files' version is the Java's plus 44
+            return reason("unsupported-release", f"the build requires JDK {int(newer[1][1]) - 44}+ to run on: {newer[0]}")
         if cause := next((line for line in errors if "Maven extension:" in line), None):
             detail = next((line for line in errors if "NullInjectedIntoNonNullable" in line), "")
             return reason("maven-extension", " ".join(filter(None, [cause, detail])))

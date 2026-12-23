@@ -149,7 +149,8 @@ def pinned(setup, args) -> None:
 
 # What a build says when it ran on the wrong JDK, with the number it names.
 TOOLCHAIN = re.compile(r"(?:JDK (\d+) missing|languageVersion\s*=\s*(\d+))")
-AT_LEAST = re.compile(r"(?:requires (?:either )?(?:at least )?(?:JDK|Java) (\d+)|cannot build Java release (\d+))", re.I)
+AT_LEAST = re.compile(r"(?:requires (?:either )?(?:at least )?(?:JDK|Java|JVM runtime version) (\d+)|cannot build Java release (\d+)|"
+                      r"Detected JDK [^\n]*?not in the allowed range [\[(](?:1\.)?(\d+))", re.I)
 
 
 def repair(setup, case: dict, row: dict) -> tuple[dict | None, str]:
@@ -164,7 +165,7 @@ def repair(setup, case: dict, row: dict) -> tuple[dict | None, str]:
         return next((int(n) for n in found.groups() if n), None) if found else None
     if row.get("outcome") == "toolchain-missing" and (n := named(TOOLCHAIN)) and n not in options.get("jdkFeatures", []):
         return {**options, "jdkFeatures": sorted({*options.get("jdkFeatures", []), n})}, f"its build asks for a JDK {n} beside the one it runs on"
-    if row.get("outcome") in ("unsupported-release", "maven-build", "gradle-build") and not options.get("jdk") and (n := named(AT_LEAST)):
+    if row.get("outcome") in ("unsupported-release", "maven-build", "maven-enforcer", "maven-extension", "gradle-build") and not options.get("jdk") and (n := named(AT_LEAST)):
         held = min((j["feature"] for j in setup.template.machine_jdks() if j["feature"] >= n), default=n)
         return {**options, "jdk": held}, f"its build says that it needs JDK {n}" + ("" if held == n else f", and JDK {held} is here")
     return None, ""

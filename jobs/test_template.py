@@ -782,6 +782,9 @@ class ACaseOfTheTemplate(test_setup.Fixture):
                     (withheld("toolchain-missing", "step fix exited 1 offline: JDK 26 missing: the build tool found no matching Java installation"), {"jdkFeatures": [26]}),
                     (withheld("toolchain-missing", "Cannot find a Java installation matching {languageVersion=8, vendor=any}"), {"jdkFeatures": [8]}),
                     (withheld("maven-build", "Running NullAway in JSpecify mode requires either JDK 22+ or passing the flag"), {"jdk": 25}),
+                    (withheld("unsupported-release", "the build requires JDK 17+ to run on: error_prone has been compiled by a more recent version"), {"jdk": 17}),
+                    (withheld("gradle-build", "Dependency requires at least JVM runtime version 21. This build uses a Java 8 JVM."), {"jdk": 21}),
+                    (withheld("maven-enforcer", "Rule 1: Detected JDK version 1.8.0-512 is not in the allowed range [17,)."), {"jdk": 17}),
                     (withheld("unsupported-release", "the compiler cannot build Java release 26"), {"jdk": 26})):
                 self.assertEqual(setup_prepare.repair(setup, case, row)[0], {"task": "landed-tests", **change}, row["why"])
             self.assertEqual(setup_prepare.repair(setup, case, withheld("absent", "g:gone-parent:1.0-SNAPSHOT: no repository has it", "fetch"))[0], {})
