@@ -18,7 +18,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
-### VF-NEW-old-recording-hooks-retirement: the old recording hooks stay until this repository has fully moved to `itl agents`
+### VF-145: the old recording hooks stay until this repository has fully moved to `itl agents`
 
 - **Status**: open, deferred on purpose. The user decided on 2026-12-23 to keep the old hooks until the migration is complete. For the owner of the `itl` command line ([`engine/`](../engine/README.md)).
 - **Raised**: 2026-12-23 on `claude-vm` by the queue advisor (session `e61d882b…`), at the user's request. The plan for moving this repository to `itl agents` removed these hooks right after switching the new recording on. Read from the code at `ae8fc2104b8e`. No test was run.
