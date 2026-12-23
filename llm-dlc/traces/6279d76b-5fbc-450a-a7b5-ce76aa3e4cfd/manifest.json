@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-23T20:54:30.926Z",
-  "duration_seconds": 73930,
+  "ended": "2026-12-23T20:58:09.954Z",
+  "duration_seconds": 74149,
   "stats": {
     "turns": 41,
-    "api_calls": 1258,
-    "tool_calls": 2199,
-    "tool_errors": 37,
+    "api_calls": 1266,
+    "tool_calls": 2212,
+    "tool_errors": 38,
     "compactions": 17,
     "peak_context_tokens": 566617,
     "usage": {
-      "input_tokens": 2598,
-      "output_tokens": 2360340,
-      "cache_read_input_tokens": 417996013,
-      "cache_creation_input_tokens": 8852750
+      "input_tokens": 2614,
+      "output_tokens": 2380378,
+      "cache_read_input_tokens": 421867988,
+      "cache_creation_input_tokens": 8905579
     }
   },
   "tools": {
-    "Bash": 2114,
+    "Bash": 2127,
     "Read": 21,
     "Write": 18,
     "Agent": 12,
@@ -296,24 +296,24 @@
     {
       "index": 17,
       "started": "2026-12-23T19:11:39.171Z",
-      "ended": "2026-12-23T20:54:30.926Z",
+      "ended": "2026-12-23T20:58:09.954Z",
       "turns": 2,
-      "api_calls": 46,
+      "api_calls": 54,
       "usage": {
-        "input_tokens": 96,
-        "output_tokens": 149090,
-        "cache_read_input_tokens": 13268940,
-        "cache_creation_input_tokens": 435310
+        "input_tokens": 112,
+        "output_tokens": 169128,
+        "cache_read_input_tokens": 17140915,
+        "cache_creation_input_tokens": 488139
       },
-      "peak_context_tokens": 458836
+      "peak_context_tokens": 511665
     }
   ],
   "log": {
-    "sha256": "0781abe6f0b104aab6230fb01d366798f4d3d2b2f524cfd14f6669654f15a894",
-    "bytes": 20731787,
-    "lines": 14985,
+    "sha256": "1999539ce393ffb27aa6d46a249679d6ef339e6b8c5fd25e6c1b656ddb3540bd",
+    "bytes": 20892912,
+    "lines": 15075,
     "gzip_bytes": null,
-    "cutId": "2ecb0fdac95a167ae5e54844e0de97510c522568494b5bfff454311547117224",
+    "cutId": "7cc53f638757077b02cb467ff5e1fb4d5055952e03746ca17ddcd533b597ecc0",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -586,24 +586,24 @@
       ],
       "stats": {
         "turns": 0,
-        "api_calls": 18,
-        "tool_calls": 27,
+        "api_calls": 30,
+        "tool_calls": 40,
         "tool_errors": 0,
         "compactions": 0,
-        "peak_context_tokens": 443613,
+        "peak_context_tokens": 480129,
         "usage": {
-          "input_tokens": 38,
-          "output_tokens": 28428,
-          "cache_read_input_tokens": 7273229,
-          "cache_creation_input_tokens": 115680
+          "input_tokens": 62,
+          "output_tokens": 46896,
+          "cache_read_input_tokens": 12851584,
+          "cache_creation_input_tokens": 152196
         }
       },
       "log": {
-        "sha256": "656c3508f24c7811266a0729531bc43c0dedbfad64676b3c52d58b7a170c1134",
-        "bytes": 316800,
-        "lines": 124,
+        "sha256": "3ab1c1c02d1369c66f80d232b8243af92daccd30a65d1660a611b6151b5071e7",
+        "bytes": 415327,
+        "lines": 189,
         "gzip_bytes": null,
-        "cutId": "c88f3a84ced11cb6306d74797c14f6c426fc0965cc6b77e2414f8284665135b4",
+        "cutId": "7830d9d59e794c740c96b2fef3fc621699988e0e07f9f5ec608537dd4fa9e579",
         "generation": 1,
         "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-ad965c27b563f701a"
       }
@@ -1075,6 +1075,14 @@
       "summary": "Give the rules about landings and reviews a folder of their own",
       "body": "factory/rules/landings.py now holds what a landing asks for and what a landed job result asks of people. factory/rules/reviews.py holds when a review can be requested. The writer's modules, the backlog tool, the review observer and the replays ask them there. This is the first step of the dark run, which has to ask the same rules as the old side.\n\nThe code moved without a change: 15 functions and classes are identical apart from one module's name, and the deciding half of the review intake is identical too. It was only separated from the call that registers the command. Programs that come in through the older folders still find the job rules. The brief queue watches the new folder for new code.\n\nAll 1,509 recorded landings give the same answers as before, 45 of them different for the known reason. 1,640 affected quick tests and 64 saved replays pass, and so do the slow tests of reviews, backlog and workflows.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "0781abe6f0b104aab6230fb01d366798f4d3d2b2f524cfd14f6669654f15a894"
+    },
+    {
+      "change_id": "wkpztspyzrovrvlkuuowvplrlpqkkkpn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Replay what job results and review requests asked for",
+      "body": "The landing replays now also ask what the job results of a landing ask of people, and a new component asks whether a review could be requested for new evidence. Both read the answers that the commit ledger recorded. The reader that keeps what a decision read moves to factory/rules/files.py, so both components use one. It also has a plain reader for Git that refuses everything but reading landed files. The dark run needs that one.\n\nAll recorded job results agree: 606 results in 1,509 landings. Of 362 review decisions, 287 agree and 75 differ for two reasons, both kept in known.json: older code took a caller's folder for a case of its own, and on 21 December a service still ran that code. Five blocked requests can't be asked again, because nobody recorded the revisions they were tried at.\n\nThe landing cases were chosen afresh for the wider question: 13 instead of 10. Reviews need 3. The affected quick tests and all 70 saved cases pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "1999539ce393ffb27aa6d46a249679d6ef339e6b8c5fd25e6c1b656ddb3540bd"
     }
   ],
   "logs": {
@@ -1606,6 +1614,24 @@
       "lines": 124,
       "gzip_bytes": null,
       "cutId": "c88f3a84ced11cb6306d74797c14f6c426fc0965cc6b77e2414f8284665135b4",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-ad965c27b563f701a",
+      "generation": 1
+    },
+    "1999539ce393ffb27aa6d46a249679d6ef339e6b8c5fd25e6c1b656ddb3540bd": {
+      "url": null,
+      "bytes": 20892912,
+      "lines": 15075,
+      "gzip_bytes": null,
+      "cutId": "7cc53f638757077b02cb467ff5e1fb4d5055952e03746ca17ddcd533b597ecc0",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "3ab1c1c02d1369c66f80d232b8243af92daccd30a65d1660a611b6151b5071e7": {
+      "url": null,
+      "bytes": 415327,
+      "lines": 189,
+      "gzip_bytes": null,
+      "cutId": "7830d9d59e794c740c96b2fef3fc621699988e0e07f9f5ec608537dd4fa9e579",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-ad965c27b563f701a",
       "generation": 1
     }
