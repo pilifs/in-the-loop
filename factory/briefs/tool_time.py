@@ -151,7 +151,7 @@ def load_entries(root: Path, sid: str, fetch: bool, cache: Path = CACHE) -> list
 def read_jsonl(data: bytes) -> list[dict]:
     """As sync.py reads a log, so that line numbers and records are the ones metrics.json was built from."""
     out = []
-    for line in data.decode(errors="replace").splitlines():
+    for line in data.decode(errors="replace").split("\n"):  # splitlines would cut a record that holds U+2028
         try:
             out.append(json.loads(line))
         except ValueError:
