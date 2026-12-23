@@ -391,6 +391,7 @@ class Words(unittest.TestCase):
             with self.subTest(said):
                 self.assertTrue(dark.line({**self.STATUS, **change}, NOW)[0].startswith(said))
         self.assertEqual(dark.line(None, NOW), [])
+        self.assertEqual(["changed code" in str(dark.said(self.STATUS | {"code": code}, NOW)) for code in ("1234", "1234-changed")], [False, True])
         self.assertLessEqual(len([line for line in dark.said(self.STATUS, NOW) if not line.startswith("explained")]), 15)
 
     def test_a_landing_counts_as_live_only_if_landed_rules_of_today_decided_it_soon(self):

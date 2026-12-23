@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-23T21:46:19.187Z",
-  "duration_seconds": 77038,
+  "ended": "2026-12-23T21:49:58.666Z",
+  "duration_seconds": 77258,
   "stats": {
     "turns": 41,
-    "api_calls": 1412,
-    "tool_calls": 2405,
+    "api_calls": 1427,
+    "tool_calls": 2424,
     "tool_errors": 39,
     "compactions": 19,
     "peak_context_tokens": 566746,
     "usage": {
-      "input_tokens": 2908,
-      "output_tokens": 2601061,
-      "cache_read_input_tokens": 473352154,
-      "cache_creation_input_tokens": 9802670
+      "input_tokens": 2938,
+      "output_tokens": 2615081,
+      "cache_read_input_tokens": 478596227,
+      "cache_creation_input_tokens": 9860167
     }
   },
   "tools": {
-    "Bash": 2318,
+    "Bash": 2337,
     "Read": 21,
     "Write": 18,
     "Agent": 12,
@@ -324,24 +324,24 @@
     {
       "index": 19,
       "started": "2026-12-23T21:36:31.925Z",
-      "ended": "2026-12-23T21:46:19.187Z",
+      "ended": "2026-12-23T21:49:58.666Z",
       "turns": 0,
-      "api_calls": 29,
+      "api_calls": 44,
       "usage": {
-        "input_tokens": 60,
-        "output_tokens": 52994,
-        "cache_read_input_tokens": 6554470,
-        "cache_creation_input_tokens": 299791
+        "input_tokens": 90,
+        "output_tokens": 67014,
+        "cache_read_input_tokens": 11798543,
+        "cache_creation_input_tokens": 357288
       },
-      "peak_context_tokens": 321342
+      "peak_context_tokens": 378839
     }
   ],
   "log": {
-    "sha256": "b591638674db47e439c38967df37cf6dff7c68440dc8831155e38337da3d274d",
-    "bytes": 22844908,
-    "lines": 16357,
+    "sha256": "70dc5f844c41d35f619eac84d7735ba78d07a94933c68a5bdcc749affdbeec1e",
+    "bytes": 23028913,
+    "lines": 16489,
     "gzip_bytes": null,
-    "cutId": "355002829a94ffa6bb01a1acade3524facee6b8b0a79871ae8ccb5ee55e8fbb5",
+    "cutId": "ec676648ec47d747cb0a9ddc24fc2621de2b147129fac16f3716f9f8bd7ddc7c",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -614,24 +614,24 @@
       ],
       "stats": {
         "turns": 0,
-        "api_calls": 118,
-        "tool_calls": 141,
+        "api_calls": 127,
+        "tool_calls": 152,
         "tool_errors": 2,
         "compactions": 1,
         "peak_context_tokens": 558609,
         "usage": {
-          "input_tokens": 242,
-          "output_tokens": 285958,
-          "cache_read_input_tokens": 38804647,
-          "cache_creation_input_tokens": 614032
+          "input_tokens": 260,
+          "output_tokens": 296061,
+          "cache_read_input_tokens": 42501351,
+          "cache_creation_input_tokens": 627137
         }
       },
       "log": {
-        "sha256": "85b6a4be10abf1a12b32016a98417b6ffa5ded1cd9dbcab03f3a1737025c688b",
-        "bytes": 1345950,
-        "lines": 761,
+        "sha256": "bed247d2d065c9f2b292dacc2248abaaa17583de05540f7f7730268407c292b0",
+        "bytes": 1396275,
+        "lines": 819,
         "gzip_bytes": null,
-        "cutId": "a44d7787094e910919f9a9b7638cf084038628d5c752747d30732c4ef78a7059",
+        "cutId": "d93daaae1028f7758719a3089ee1d5687de9e24f89723d4a9b77b74ba7c89e0a",
         "generation": 1,
         "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-ad965c27b563f701a"
       }
@@ -1159,6 +1159,14 @@
       "summary": "Let the dark run decide when a review can be requested",
       "body": "This is the third rule of the first dark run. The older side asks it whenever new evidence for a case has landed: is the case complete, so that a review can be requested, or what does it wait for?\n\nThe dark run asks it together with the landing that brought the evidence, as the main line stood after that landing. Evidence that has to wait is asked about again with the next landing that has something for the same case. Both sides read the main line at different moments, so I first tried this order on the whole history, reading only. It gives the same answer as the ledger for all 288 pieces of evidence that both sides have, except for 5 that the older side gave up. Its journal needs nothing but Git, and it can still be filled again in one go.\n\nThe comparison now covers both rules, and python3 factory dark show has a line for each. 79 pieces of evidence exist only on the older side. They come from landings that older code answered differently, and those differences are explained.\n\nThree things around it are better too. The older side's answers are read before the pass starts, so a landing in between can't look like a difference. A landing that nobody decided is a problem. And if a kind of event changed without a new version, the message says which one.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "b591638674db47e439c38967df37cf6dff7c68440dc8831155e38337da3d274d"
+    },
+    {
+      "change_id": "qtuwrklzpmtttptupyrnxwkuptmmmvyq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say why live landings of the dark run may not count",
+      "body": "A landing counts as live only if landed code decided it. The dark run runs from the default checkout, so edits there stop the count. python3 factory dark show now says so beside the number.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "70dc5f844c41d35f619eac84d7735ba78d07a94933c68a5bdcc749affdbeec1e"
     }
   ],
   "logs": {
@@ -1816,6 +1824,24 @@
       "lines": 761,
       "gzip_bytes": null,
       "cutId": "a44d7787094e910919f9a9b7638cf084038628d5c752747d30732c4ef78a7059",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-ad965c27b563f701a",
+      "generation": 1
+    },
+    "70dc5f844c41d35f619eac84d7735ba78d07a94933c68a5bdcc749affdbeec1e": {
+      "url": null,
+      "bytes": 23028913,
+      "lines": 16489,
+      "gzip_bytes": null,
+      "cutId": "ec676648ec47d747cb0a9ddc24fc2621de2b147129fac16f3716f9f8bd7ddc7c",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "bed247d2d065c9f2b292dacc2248abaaa17583de05540f7f7730268407c292b0": {
+      "url": null,
+      "bytes": 1396275,
+      "lines": 819,
+      "gzip_bytes": null,
+      "cutId": "d93daaae1028f7758719a3089ee1d5687de9e24f89723d4a9b77b74ba7c89e0a",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-ad965c27b563f701a",
       "generation": 1
     }
