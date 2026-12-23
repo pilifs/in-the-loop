@@ -94,15 +94,14 @@ It joins the agent's session. Nobody has to pass an ID on.
 | A program that [appends an event](#record-a-domain-event) | The event keeps a note of the session, and in Codex and agy also of the tool call. `itl events inspect` shows the note, `--from` and `--session` follow it |
 | `itl agents session` | Nothing. It prints the session, or fails and says why there is none |
 
-ITL looks for the nearest agent among the parent processes and reads its conversation ID from the command's environment.
-An agent started by another agent has its own commands. When no agent is visible, the Claude Code sandbox marker and
-session variable together can still identify a conversation. A detached process can inherit both, so treat this as
-a clue about who ran the command. It grants no authority.
-A client started directly with `itl run`, a `--tools` recording and a planned `--request` each keep their own scope.
+The nearest agent among the parent processes decides, and its variables name the conversation. So an agent that another
+one starts has its own commands, and a service or terminal that an agent left behind has none. Claude Code's sandbox
+hides the agent, so there the variables alone decide. The session says who most likely ran a command. It proves nothing.
+An agent started with `itl run`, a `--tools` recording and a planned `--request` keep a session of their own.
 
 **A sandbox can keep commands from the history.** `itl run` then says `this command may not write to …` and runs yours
-without a record. The examples below use the default state folder. If you set `XDG_STATE_HOME`, use the
-`itl` folder under that directory. Keep any paths you already allow.
+without a record. To allow it, add the folder to the paths in your own settings. If you set `XDG_STATE_HOME`, it is
+`itl` in there:
 
 | | |
 |---|---|
