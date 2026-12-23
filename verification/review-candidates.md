@@ -6,9 +6,9 @@ A candidate is something a review found beyond the pull request's own question: 
 
 To record what a candidate is: `python3 llm-dlc/tools/review_candidates.py classify ID --as KIND --why TEXT [--evidence LINK] [--entry N]`, where KIND is one of `regression` (a regression introduced by the change), `left-in-place` (a defect the pull request left in place), `artefact` (a harness or fixture artefact), `intended` (intended behaviour), `question` (a question for the maintainers), and `--entry N` names the entry of VF-065 that holds it. An entry of VF-065 that cites a candidate's id is recognised without the command.
 
-**164 candidates** from 97 reviews of 89 pull requests: 38 regression candidate(s) on a merged revision, 88 more to classify, 8 classified, 16 in the register, 4 registered prediction(s) that nothing observed.
+**167 candidates** from 99 reviews of 91 pull requests: 39 regression candidate(s) on a merged revision, 90 more to classify, 8 classified, 16 in the register, 4 registered prediction(s) that nothing observed.
 
-**Confirmation coverage** · 10 of 135 eligible candidates reviewed · 3 confirmed external findings from 3 witnesses · 3 legacy classifications awaiting review · 29 outside the default scope.
+**Confirmation coverage** · 10 of 138 eligible candidates reviewed · 3 confirmed external findings from 3 witnesses · 3 legacy classifications awaiting review · 29 outside the default scope.
 
 ## Assessed candidates
 
@@ -70,7 +70,7 @@ Each decision names its scope. A review may leave impact open.
 
 The merge changed each of these. One classified a regression is ready to be confirmed and written up for the register; one nobody has classified may be a regression or the change the pull request intended.
 
-### Changed by the merge, not yet classified (38)
+### Changed by the merge, not yet classified (39)
 
 - <a id="rc-754380be4d"></a>**`RC-754380be4d`** · [apache/commons-collections #696](https://github.com/apache/commons-collections/pull/696) · `q5` (Remaining defect) · registered as a defect; the two revisions differ
   Parent iterates both ordered keys and returns "first". Predict the merge returns "second" because copying into LinkedHashMap coalesces these keys.
@@ -208,6 +208,10 @@ The merge changed each of these. One classified a regression is ready to be conf
   The lazy owner changes from text/html to text/x-demo. Expect the view to return null then text/x-demo on the parent, and text/html twice on the landing. Under live view semantics each revision misses one read.
   Parent `6e3602f4a3d2` returned `view=null -> text/x-demo / owner=text/html -> text/x-demo / previous=text/html original=text/html`. Merge `aaca41eb4262` returned `view=text/html -> text/html / owner=text/html -> text/x-demo / previous=text/html original=text/html`.
   [Review](projects/spring-projects/spring-boot/52282/6e3602f4a3d208d15e48e250d28653c85d324d76-aaca41eb4262b0570d610d97e30857fb3cb17089/review.md#remaining-defect--b085) · [Evidence](projects/spring-projects/spring-boot/52282/6e3602f4a3d208d15e48e250d28653c85d324d76-aaca41eb4262b0570d610d97e30857fb3cb17089/runs/20261214-201315-spring-03-boot-obser-b08-74f8a1b1/observations.json)
+- <a id="rc-feff4f90fb"></a>**`RC-feff4f90fb`** · [spring-projects/spring-boot #52810](https://github.com/spring-projects/spring-boot/pull/52810) · `V09.5` (Remaining defect) · registered as a defect; the two revisions differ
+  Predicted `[live]` → `[a, b]` even though the original source still stores `live` for the current key.
+  Parent `fbf092964d43` returned `label-filter is live; the binder gives 1 items [live]; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo, defaultProperties]; migrate-defaultProperties is absent; defaultProperties holds spring.l…`. Merge `94454de26145` returned `label-filter is a,b; the binder gives 2 items [a, b]; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo, migrate-defaultProperties, defaultProperties]; migrate-defaultProperties holds spring.liqu…`.
+  [Review](projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/review.md#remaining-defect--v095) · [Evidence](projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/runs/20261223-074211-boot-v09-v10-liquiba-v09-739d853d/observations.json)
 - <a id="rc-f31935a20c"></a>**`RC-f31935a20c`** · [spring-projects/spring-data-elasticsearch #3023](https://github.com/spring-projects/spring-data-elasticsearch/pull/3023) · `D10.5` (Variation) · the fix side did not behave as predicted
   Predict [null,ok] on the parent and ["",ok] on the landing.
   Parent `5f297f1dc3da` returned `[null, "ok"]`. Merge `944e7e81ddf0` returned `["bronze", "ok"]`, predicted to return `["", "ok"]`.
@@ -229,7 +233,7 @@ The merge changed each of these. One classified a regression is ready to be conf
 
 Nobody has decided what these are.
 
-### The same on both revisions (55)
+### The same on both revisions (57)
 
 - <a id="rc-c7fd1b8a57"></a>**`RC-c7fd1b8a57`** · [apache/commons-codec #434](https://github.com/apache/commons-codec/pull/434) · `B16.10` (Remaining defect) · registered as a defect; the same on both revisions
   Distinct one-byte values lack a lossless String representation through this codec on both revisions for the binary symbols in T.
@@ -407,10 +411,18 @@ Nobody has decided what these are.
   Predict that both revisions close m1 a second time after the failed reopen. No second manager is acquired. The second open must report e as its cause.
   Parent `c15bfcea7356` returned `[create(m1), open=ok, close(m1), close=ok, create#2 threw e, open2=org.springframework.batch.infrastructure.item.ItemStreamException>e, close(m1), close2=ok]`. Merge `2c02bb783ae8` returned `[create(m1), open=ok, close(m1), close=ok, create#2 threw e, open2=org.springframework.batch.infrastructure.item.ItemStreamException>e, close(m1), close2=ok]`.
   [Review](projects/spring-projects/spring-batch/5540/c15bfcea73563f46fa030e1e978c50666b422019-2c02bb783ae8461c697ce47c1966a8da01ef2278/review.md#remaining-defect--j075) · [Evidence](projects/spring-projects/spring-batch/5540/c15bfcea73563f46fa030e1e978c50666b422019-2c02bb783ae8461c697ce47c1966a8da01ef2278/runs/20261215-000136-spring-04-batch-obse-j07-cf38313d/observations.json)
+- <a id="rc-413dccbf96"></a>**`RC-413dccbf96`** · [spring-projects/spring-boot #52810](https://github.com/spring-projects/spring-boot/pull/52810) · `V09.10` (Remaining defect) · registered as a defect; the same on both revisions
+  Both leave the replacement unset and report nothing, although Boot’s own binder reads `[a, b]` under the old key.
+  Parent `fbf092964d43` returned `the binder reads [a, b] under the old key; label-filter is null; the binder gives nothing bound; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo, defaultProperties]; migrate-defaultProperties i…`. Merge `94454de26145` returned `the binder reads [a, b] under the old key; label-filter is null; the binder gives nothing bound; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo, defaultProperties]; migrate-defaultProperties i…`.
+  [Review](projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/review.md#remaining-defect--v0910) · [Evidence](projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/runs/20261223-074211-boot-v09-v10-liquiba-v09-739d853d/observations.json)
 - <a id="rc-7b033464ba"></a>**`RC-7b033464ba`** · [spring-projects/spring-boot #52819](https://github.com/spring-projects/spring-boot/pull/52819) · `V08.10` (Remaining defect) · registered as a defect; the same on both revisions
   Both split the address at the at sign: the host is `west`, the user is `mq.example/team` and the virtual host is the fallback.
   Parent `702af5e07240` returned `java.net.URI reads host mq.example, user null, path /team@west; host west, port 5672, virtual host fallback, user mq.example/team; calls on the client [environment.connectionBuilder]`. Merge `61c339f1b034` returned `java.net.URI reads host mq.example, user null, path /team@west; host west, port 5672, virtual host fallback, user mq.example/team; calls on the client [environment.connectionBuilder]`.
   [Review](projects/spring-projects/spring-boot/52819/702af5e07240a15435e07c5ffee42d1103986187-61c339f1b03494b64048c5dc378e8c5bd90b3e5f/review.md#remaining-defect--v0810) · [Evidence](projects/spring-projects/spring-boot/52819/702af5e07240a15435e07c5ffee42d1103986187-61c339f1b03494b64048c5dc378e8c5bd90b3e5f/runs/20261223-074121-boot-v07-v08-redis-a-v08-5fbe5513/observations.json)
+- <a id="rc-4f6b74999f"></a>**`RC-4f6b74999f`** · [spring-projects/spring-boot #52984](https://github.com/spring-projects/spring-boot/pull/52984) · `V01.9` (Remaining defect) · registered as a defect; the same on both revisions
+  Both answer `true` and then throw `IllegalStateException`: `directServerAddress is set (test), which forbids the use of load-balancing policy`. No callback runs.
+  Parent `05c8ed6977e1` returned `getBean(GrpcChannelFactory) gives InProcessGrpcChannelFactory among {inProcessGrpcChannelFactory=InProcessGrpcChannelFactory}; supports(custom) = true; createChannel(custom) throws java.lang.IllegalStateException: directServerAddress is set…`. Merge `f28642af3ed7` returned `getBean(GrpcChannelFactory) gives InProcessGrpcChannelFactory among {inProcessGrpcChannelFactory=InProcessGrpcChannelFactory}; supports(custom) = true; createChannel(custom) throws java.lang.IllegalStateException: directServerAddress is set…`.
+  [Review](projects/spring-projects/spring-boot/52984/05c8ed6977e1f6efe40897da09f94992bee503bf-f28642af3ed7ec3480af952a7eda2eb90e54b7e4/review.md#remaining-defect--v019) · [Evidence](projects/spring-projects/spring-boot/52984/05c8ed6977e1f6efe40897da09f94992bee503bf-f28642af3ed7ec3480af952a7eda2eb90e54b7e4/runs/20261223-074130-boot-v01-v02-grpc-ob-v01-7eaadaea/observations.json)
 - <a id="rc-26a122a30d"></a>**`RC-26a122a30d`** · [spring-projects/spring-framework #37192](https://github.com/spring-projects/spring-framework/pull/37192) · `q5` (Remaining defect) · registered as a defect; the same on both revisions
   Both are predicted to emit text/plain;q=0.1234 unchanged. RFC 9110 permits a sender at most three digits after the decimal point.
   Parent `ee19b96ee9a6` returned `text/plain;q=0.1234`. Merge `2028eb3694ba` returned `text/plain;q=0.1234`.
