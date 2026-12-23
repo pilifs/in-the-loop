@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-23T21:26:30.171Z",
-  "duration_seconds": 75849,
+  "ended": "2026-12-23T21:26:49.776Z",
+  "duration_seconds": 75869,
   "stats": {
     "turns": 41,
-    "api_calls": 1342,
-    "tool_calls": 2311,
+    "api_calls": 1343,
+    "tool_calls": 2313,
     "tool_errors": 39,
     "compactions": 18,
     "peak_context_tokens": 566617,
     "usage": {
-      "input_tokens": 2766,
-      "output_tokens": 2498420,
-      "cache_read_input_tokens": 446198679,
-      "cache_creation_input_tokens": 9356500
+      "input_tokens": 2768,
+      "output_tokens": 2499354,
+      "cache_read_input_tokens": 446619044,
+      "cache_creation_input_tokens": 9365629
     }
   },
   "tools": {
-    "Bash": 2226,
+    "Bash": 2228,
     "Read": 21,
     "Write": 18,
     "Agent": 12,
@@ -310,24 +310,24 @@
     {
       "index": 18,
       "started": "2026-12-23T21:04:43.221Z",
-      "ended": "2026-12-23T21:26:30.171Z",
+      "ended": "2026-12-23T21:26:49.776Z",
       "turns": 0,
-      "api_calls": 64,
+      "api_calls": 65,
       "usage": {
-        "input_tokens": 128,
-        "output_tokens": 95493,
-        "cache_read_input_tokens": 17966057,
-        "cache_creation_input_tokens": 398816
+        "input_tokens": 130,
+        "output_tokens": 96427,
+        "cache_read_input_tokens": 18386422,
+        "cache_creation_input_tokens": 407945
       },
-      "peak_context_tokens": 420367
+      "peak_context_tokens": 429496
     }
   ],
   "log": {
-    "sha256": "9e8967a4ce148a147b856f034e5c333242ab73c1f02ab100f774798f0c0a0d38",
-    "bytes": 21913724,
-    "lines": 15727,
+    "sha256": "1461ef594ee7b6a8365e1c0b7cc5ef1cf3c57708b9af6007bc91d0ada1c64c85",
+    "bytes": 21936445,
+    "lines": 15739,
     "gzip_bytes": null,
-    "cutId": "476e20b0570c3bc05f9126aa5e34c6b020f9446e4a8084c857a5cb3b5870c94a",
+    "cutId": "a6863e75cf8e3b6ba57d55aa0f7061756d94197c87325ccff8989e1a3221a811",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -600,24 +600,24 @@
       ],
       "stats": {
         "turns": 0,
-        "api_calls": 79,
-        "tool_calls": 98,
+        "api_calls": 82,
+        "tool_calls": 101,
         "tool_errors": 1,
         "compactions": 1,
         "peak_context_tokens": 558609,
         "usage": {
-          "input_tokens": 160,
-          "output_tokens": 204470,
-          "cache_read_input_tokens": 25434303,
-          "cache_creation_input_tokens": 486962
+          "input_tokens": 166,
+          "output_tokens": 207335,
+          "cache_read_input_tokens": 26273175,
+          "cache_creation_input_tokens": 493275
         }
       },
       "log": {
-        "sha256": "9cc02b553073eed5303e97ef87377e430cfb5acbec7b09c416eb768a657ecbed",
-        "bytes": 1009755,
-        "lines": 520,
+        "sha256": "916d5f4ef9ab8cc2ef437f3fff7d341fc8728b7c21ddc4bbf6cb70aa12e85d2f",
+        "bytes": 1032000,
+        "lines": 537,
         "gzip_bytes": null,
-        "cutId": "aba8609a0151476108c148328c53051688b6b474ec24e15ee6c3769c8a23fc64",
+        "cutId": "9a811729aae97304dcacbe057211c4277970acb077c4c35234e87cff438dddd3",
         "generation": 1,
         "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-ad965c27b563f701a"
       }
@@ -1121,6 +1121,14 @@
       "summary": "Show how far the dark run of itl is",
       "body": "python3 factory dark show says how many landings itl decided, how often the older side answered the same, every difference with its reason, and how far each of the seven conditions is before itl may take this over. Conditions 1 and 2 are counted. The others say what is missing or where to look.\n\npython3 factory now gets a line only where the dark run is set up. It asks for a person if the dark run stopped, if nobody has explained a difference, or if there was no pass for ten minutes. now --json has the whole last status.\n\nA new section in factory/README.md says what the dark run does, what it can't do, how to explain a difference and how to switch it on and off.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "9e8967a4ce148a147b856f034e5c333242ab73c1f02ab100f774798f0c0a0d38"
+    },
+    {
+      "change_id": "qwkvovtvzrovqlzpxkznwrznsqyqyutm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Allow a command that replaces no older one",
+      "body": "The test of the command table expected every command to name the older commands it answers for. factory dark show is the first one for something that no older command did, so the commit before this one failed that test. The test now names such commands.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "1461ef594ee7b6a8365e1c0b7cc5ef1cf3c57708b9af6007bc91d0ada1c64c85"
     }
   ],
   "logs": {
@@ -1724,6 +1732,24 @@
       "lines": 520,
       "gzip_bytes": null,
       "cutId": "aba8609a0151476108c148328c53051688b6b474ec24e15ee6c3769c8a23fc64",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-ad965c27b563f701a",
+      "generation": 1
+    },
+    "1461ef594ee7b6a8365e1c0b7cc5ef1cf3c57708b9af6007bc91d0ada1c64c85": {
+      "url": null,
+      "bytes": 21936445,
+      "lines": 15739,
+      "gzip_bytes": null,
+      "cutId": "a6863e75cf8e3b6ba57d55aa0f7061756d94197c87325ccff8989e1a3221a811",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "916d5f4ef9ab8cc2ef437f3fff7d341fc8728b7c21ddc4bbf6cb70aa12e85d2f": {
+      "url": null,
+      "bytes": 1032000,
+      "lines": 537,
+      "gzip_bytes": null,
+      "cutId": "9a811729aae97304dcacbe057211c4277970acb077c4c35234e87cff438dddd3",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-ad965c27b563f701a",
       "generation": 1
     }
