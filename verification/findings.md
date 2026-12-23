@@ -18,7 +18,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
-### VF-NEW-shadow-writer-speed-unmeasured: the speed of the shadow recorder has not been measured yet
+### VF-149: the speed of the shadow recorder has not been measured yet
 
 - **Status**: open, deferred by the user on 2026-12-23, because the machine won't be quiet for now. For whoever continues the [shadow inbox lab](../engine/tools/inbox_lab/README.md).
 - **Raised**: 2026-12-23 on `claude-vm` by the queue's watcher (session `6c5c7798…`), at the user's request.
