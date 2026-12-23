@@ -112,6 +112,9 @@ class Authorization(unittest.TestCase):
             return sync.cmd_review(["accept", "abcd1234", "--reason", "test"]), err.getvalue()
 
     def test_a_shell_with_no_terminal_is_refused(self):
+        for options in (["--show-values"], ["--checkpoint", "HEAD", "--show-values"]):
+            with self.subTest(options=options), mock.patch("sys.stderr", io.StringIO()):
+                self.assertEqual(sync.cmd_review(options), 2)
         with mock.patch("sys.stdin.isatty", return_value=False), mock.patch("sys.stdout.isatty", return_value=False):
             code, err = self.accept()
         self.assertEqual(code, 1)
@@ -148,6 +151,12 @@ class Authorization(unittest.TestCase):
                     with mock.patch("builtins.input", return_value="no"), mock.patch("sys.stdout", io.StringIO()) as out:
                         self.assertEqual(sync.cmd_review(["accept", fid[:8], *flags, "--reason", "about --show-values"]), 1)
                     self.assertEqual(HOME_A in out.getvalue(), shown)
+                # Even a literal flag is part of the reason after --reason.
+                with mock.patch.object(sync, "checkpoint_review", return_value=(open_now, [])), \
+                        mock.patch("builtins.input", return_value="no") as prompt, mock.patch("sys.stdout", io.StringIO()) as out:
+                    self.assertEqual(sync.cmd_review(["accept", fid[:8], "--checkpoint", "HEAD", "--reason", "--show-values"]), 1)
+                    self.assertIn("--show-values", prompt.call_args.args[0])
+                    self.assertNotIn(HOME_A, out.getvalue())
                 open_now[fid]["level"] = "redacted"  # in the logs as a marker: accepting it would only let later ones keep it
                 with mock.patch("sys.stderr", io.StringIO()) as err:
                     self.assertEqual(sync.cmd_review(["accept", fid[:8], "--reason", reason]), 1)
