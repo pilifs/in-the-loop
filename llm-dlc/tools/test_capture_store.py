@@ -57,6 +57,14 @@ class Cuts(unittest.TestCase):
         self.source.write_bytes(raw)
         return self.store.capture(self.source, "fixture", "fixture/child", options.pop("policy", self.policy), **options)
 
+    def unpack(self, cut):
+        """Give a stored cut the form of before 13 December: it lists its segments, and each is a file of its own."""
+        folder = self.store.stream("fixture/child")
+        with contextlib.closing(capture_index.CaptureIndex(folder, readonly=True)) as index:
+            for part in cut["segments"]:
+                artifacts.write_durably(self.store.object(part["sha256"]), self.store.read_object(part["sha256"], index))
+        capture_store.save(folder / "cuts" / capture_store.key(cut), cut)
+
     def test_a_capture_belongs_to_a_provider_thread_and_links_only_declared_results(self):
         import factory_events as events
         import client_events
@@ -344,14 +352,9 @@ class Cuts(unittest.TestCase):
         self.assertEqual(work["recordsRedacted"], 3)
         self.assertEqual(len(list((folder / "cuts").iterdir())), 1)
         self.assertEqual(self.store.restore("fixture", cut["sha256"]), (cut, plain))
-        # A store of before 13 December: each segment is a file of its own, and the cut lists them.
-        old, name = CaptureStore(self.store.root / "old"), capture_store.key(cut)
-        with contextlib.closing(capture_index.CaptureIndex(folder, readonly=True)) as index:
-            for part in cut["segments"]:
-                artifacts.write_durably(old.object(part["sha256"]), self.store.read_object(part["sha256"], index))
-        capture_store.save(old.stream("fixture/child") / "cuts" / name, cut)
-        capture_store.save(old.root / "bindings" / capture_store.key(["fixture", cut["sha256"]]) / name, {"stream": "fixture/child", "cutId": name})
-        self.assertEqual(old.restore("fixture", cut["sha256"]), (cut, plain))
+        self.unpack(cut)
+        (folder / "index.sqlite").unlink()
+        self.assertEqual(self.store.restore("fixture", cut["sha256"]), (cut, plain))
 
     def test_hook_requests_coalesce_and_an_interrupted_claim_is_recoverable(self):
         authority = mock.Mock(root=self.source.parent, directory=self.store.root)
@@ -604,6 +607,32 @@ class Cuts(unittest.TestCase):
         with self.assertRaisesRegex(WriterError, "binding differs"):
             self.store.restore("fixture", sha, original["cutId"])
 
+    @mock.patch("artifacts.os.fsync", lambda fd: None)
+    def test_a_login_refresh_corrects_the_frozen_prefix_even_with_json_escapes(self):
+        def login(value):
+            policy = self.rules(literals=[(value, "[REDACTED:local-secret]", 0, "local-secret")])
+            policy.rotating = frozenset([value])
+            return policy
+
+        value = "made-up-" + "second-" + "login"
+        before, after = login("made-up-" + "first-" + "login"), login(value)
+        for escaped in (False, True):
+            with self.subTest(escaped=escaped):
+                self.store = CaptureStore(self.source.parent / str(escaped))
+                raw = row({"type": "user", "message": {"role": "user", "content": value}})
+                if escaped:
+                    raw = raw.replace(b"second", br"\u0073econd")
+                first, _, original = self.capture(raw, policy=before)
+                self.assertIn(value.encode(), original)
+                more = row({"type": "user", "message": {"role": "user", "content": "more"}})
+                _, _, corrected = self.capture(raw + more, policy=after)
+                self.assertNotIn(value.encode(), corrected)
+                successor = self.store.rendition("fixture", first["sha256"], after)
+                self.assertIsNotNone(successor)
+                _, prefix = self.store.restore("fixture", successor["sha256"], successor["cutId"])
+                self.assertEqual(prefix, original.replace(value.encode(), b"[REDACTED:local-secret]"))
+                self.assertTrue(corrected.startswith(prefix))
+
     def test_approved_correction_only_redacts_affected_records_and_keeps_both_cuts(self):
         value = "198.51." + "100.46"
         raw = b"".join(row({"type": "user", "message": {"role": "user", "content": text}})
@@ -619,6 +648,77 @@ class Cuts(unittest.TestCase):
         self.assertEqual(self.capture(raw)[2], before)
         self.assertEqual(self.store.restore("fixture", a["sha256"], state["cutId"])[1], before)
         self.assertNotEqual(a["sha256"], b["sha256"])
+
+    @mock.patch("artifacts.os.fsync", lambda fd: None)
+    def test_a_new_policy_corrects_every_earlier_cut_in_one_pass(self):
+        """Each successor is what redacting its records afresh gives. No policy's chain is read twice."""
+        value = "198.51." + "100.46"
+        renamed = [("opening", "start", 0, "hostname")]
+        records = [row({"type": "user", "message": {"role": "user", "content": text}})
+                   for text in ("opening", "at " + value, "then", "again " + value, "end")]
+        records.insert(2, row({"type": "api-request", "body": "fixture-internal"}))  # another cut of the same public text
+        raw = b""
+        for policy, added in ((self.policy, records[:3]), (self.rules(literals=renamed), records[3:])):
+            for record in added:
+                raw += record
+                self.capture(raw, policy=policy)
+        folder = self.store.stream("fixture/child") / "cuts"
+        earlier = [capture_store.load(p) for p in folder.iterdir()]
+        self.assertEqual((len(earlier), len({c["scanner"] for c in earlier})), (9, 2))  # three were corrected once already
+        policy = self.rules([("public-ip", value)], renamed)
+        with mock.patch.object(capture_index.CaptureIndex, "expand", autospec=True,
+                               side_effect=capture_index.CaptureIndex.expand) as expand:
+            self.capture(raw, policy=policy)
+        self.assertEqual(expand.call_count, 2)
+        oracle, corrected = CaptureStore(self.source.parent / "full"), 0
+        for old in earlier:
+            self.source.write_bytes(raw[:old["sourceEnd"]])
+            fresh, _, plain = oracle.capture(self.source, "fixture", "fixture/child", policy, full=True)
+            successor = self.store.rendition("fixture", old["sha256"], policy)
+            if fresh["sha256"] == old["sha256"]:
+                self.assertIsNone(successor)
+                continue
+            corrected += 1
+            cut, data = self.store.restore("fixture", successor["sha256"], successor["cutId"])
+            self.assertEqual((data, successor["bytes"], cut["lines"], cut["head"]), (plain, len(plain), fresh["lines"], capture_store.key(cut["segments"][-1])))
+        self.assertEqual(corrected, 8)  # all but the renamed opening alone, which holds no address
+
+    def test_a_successor_needs_the_same_record_boundaries(self):
+        def cut(ends, scanner):
+            parts, head = [], None
+            for i, (start, end) in enumerate(ends):
+                parts.append({"sequence": i, "predecessor": head, "sourceStart": start, "sourceEnd": end})
+                head = capture_store.key(parts[-1])
+            return {"scanner": scanner, "head": head, "segments": parts}
+        old, new = cut([(0, 5), (5, 9), (9, 12)], "old"), cut([(0, 5), (5, 8), (8, 12), (12, 20)], "new")
+        heads = [part["predecessor"] for part in old["segments"][1:]] + [old["head"]]
+        self.assertEqual(CaptureStore._prefix_boundaries(old, new, set(heads)),
+                         {("old", heads[0]): (1, True), ("old", heads[1]): (2, False), ("old", heads[2]): (3, False)})
+
+    def test_a_shared_head_cannot_vouch_for_damaged_earlier_cuts(self):
+        raw = row({"type": "user", "message": {"role": "user", "content": "first"}})
+        changed = self.rules(literals=[("first", "changed", 0, "hostname")])
+        for loose in (True, False):
+            with self.subTest(loose=loose):
+                self.store = CaptureStore(self.source.parent / str(loose))
+                first, state, _ = self.capture(raw)
+                if loose:
+                    self.unpack(first)
+                both, _, _ = self.capture(raw * 2)
+                self.assertEqual(first["head"], both["segments"][1]["predecessor"])
+                path = self.store.stream("fixture/child") / "cuts" / state["cutId"]
+                old = capture_store.load(path)
+                if loose:
+                    old["segments"][0]["sourceStart"] += 1
+                    capture_store.save(path, old)
+                    self.capture(raw * 2, policy=changed, return_plain=False)
+                    self.assertIsNone(self.store.rendition("fixture", first["sha256"], changed))
+                    self.assertIsNotNone(self.store.rendition("fixture", both["sha256"], changed))
+                else:
+                    old["segmentCount"] = True
+                    capture_store.save(path, old)
+                    with self.assertRaisesRegex(WriterError, "segment count"):
+                        self.capture(raw * 2, policy=changed)
 
     def test_private_channels_are_excluded_before_provider_normalization(self):
         private = "synthetic withheld text"

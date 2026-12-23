@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-23T13:34:42.107Z",
-  "duration_seconds": 47541,
+  "ended": "2026-12-23T13:52:50.355Z",
+  "duration_seconds": 48629,
   "stats": {
-    "turns": 18,
-    "api_calls": 964,
-    "tool_calls": 1704,
-    "tool_errors": 29,
+    "turns": 20,
+    "api_calls": 998,
+    "tool_calls": 1760,
+    "tool_errors": 31,
     "compactions": 14,
     "peak_context_tokens": 566617,
     "usage": {
-      "input_tokens": 1972,
-      "output_tokens": 1818619,
-      "cache_read_input_tokens": 323218767,
-      "cache_creation_input_tokens": 6910034
+      "input_tokens": 2044,
+      "output_tokens": 1875458,
+      "cache_read_input_tokens": 331136062,
+      "cache_creation_input_tokens": 7043096
     }
   },
   "tools": {
-    "Bash": 1632,
+    "Bash": 1688,
     "Read": 19,
     "Write": 12,
     "Agent": 11,
@@ -250,24 +250,24 @@
     {
       "index": 14,
       "started": "2026-12-23T13:09:53.299Z",
-      "ended": "2026-12-23T13:34:42.107Z",
-      "turns": 1,
-      "api_calls": 18,
+      "ended": "2026-12-23T13:52:50.355Z",
+      "turns": 3,
+      "api_calls": 52,
       "usage": {
-        "input_tokens": 38,
-        "output_tokens": 18947,
-        "cache_read_input_tokens": 2080377,
-        "cache_creation_input_tokens": 144010
+        "input_tokens": 110,
+        "output_tokens": 75786,
+        "cache_read_input_tokens": 9997672,
+        "cache_creation_input_tokens": 277072
       },
-      "peak_context_tokens": 165561
+      "peak_context_tokens": 298623
     }
   ],
   "log": {
-    "sha256": "89abd74d2fbf20f3697c3f02d57bbf5c651f6f3dfe912d157df729cd1f3523e8",
-    "bytes": 16285644,
-    "lines": 11639,
+    "sha256": "f90b99a65ccb20f2560cdafc1ff9462e0e0f72268ad3f30295d7df36ea3625af",
+    "bytes": 16686548,
+    "lines": 12031,
     "gzip_bytes": null,
-    "cutId": "2951679781beef77a80287c8ea13ff3cf5cb334509c1bec5bd636351044e95a6",
+    "cutId": "afebe33eb927d772b313b46ef346424471bfb9ab65d0ec79c78a6190801422a0",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -928,6 +928,14 @@
       "summary": "Merge the landed lock and raw log changes into Phase 0",
       "body": "The line gained the follow-up to the lock recovery (71d567c583dd) and a temporary tool that saves raw logs (9d962f59fcd1). All landed code arrives unchanged. The four conflicts were in generated files only: the cost inventory, the session table of the guide, the traces overview and its metrics.\n\nThe new tool raw_logs_until_itl.py gets the area jobs, beside vm_inventory, which it uses. borders.wrong() no longer ends in a traceback when a module has no area yet: the first test in factory/test_borders.py names such a module, and the second one leaves it out.\n\nVerified with the quick tests that the merge reaches (248 of 248 files), the area check, the test register, the retired names and the guide links. A comparison of every hand-written file shows that the landed changes arrived line for line. The slower tests run on the committed tree.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "89abd74d2fbf20f3697c3f02d57bbf5c651f6f3dfe912d157df729cd1f3523e8"
+    },
+    {
+      "change_id": "uoyrzqqpxwtrkuysnpwqqqvunqsqylsl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the landed session log fix into Phase 0",
+      "body": "The line gained a faster correction of the earlier cuts of a session log (824e28666d7d). Its code arrives unchanged, and the merge tool settled one session manifest.\n\nOne of its tests didn't fit. It wrote an old-style store with CaptureStore(..., legacy=True), and this series has removed that writer. The test now turns a stored cut into the old form with a small helper, unpack, and so does the older test for such stores. Reading old cuts is unchanged. The helper leaves the same files as the old writer did, and only the index database and the state file differ in their bytes. The test still fails when the check that it guards is switched off.\n\nVerified with the quick tests that the merge reaches. 247 of 248 files passed, and test_capture_store.py passes after this repair (30 tests). The slower tests run on the committed tree.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f90b99a65ccb20f2560cdafc1ff9462e0e0f72268ad3f30295d7df36ea3625af"
     }
   ],
   "logs": {
@@ -1369,6 +1377,15 @@
       "lines": 11639,
       "gzip_bytes": null,
       "cutId": "2951679781beef77a80287c8ea13ff3cf5cb334509c1bec5bd636351044e95a6",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "f90b99a65ccb20f2560cdafc1ff9462e0e0f72268ad3f30295d7df36ea3625af": {
+      "url": null,
+      "bytes": 16686548,
+      "lines": 12031,
+      "gzip_bytes": null,
+      "cutId": "afebe33eb927d772b313b46ef346424471bfb9ab65d0ec79c78a6190801422a0",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     }

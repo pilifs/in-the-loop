@@ -12,33 +12,33 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-23T08:31:08.423Z",
-  "duration_seconds": 216666,
+  "ended": "2026-12-23T09:35:54.973Z",
+  "duration_seconds": 220553,
   "stats": {
-    "turns": 69,
-    "api_calls": 4701,
-    "tool_calls": 8667,
-    "tool_errors": 109,
-    "compactions": 16,
+    "turns": 71,
+    "api_calls": 4881,
+    "tool_calls": 9006,
+    "tool_errors": 110,
+    "compactions": 17,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 8938491,
-      "output_tokens": 1755251,
-      "cache_read_input_tokens": 1346409575,
+      "input_tokens": 9248548,
+      "output_tokens": 1822645,
+      "cache_read_input_tokens": 1406332169,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 4247,
-    "Bash": 4177,
+    "exec": 4421,
+    "Bash": 4333,
     "followup_task": 65,
     "sleep": 46,
     "send_message": 42,
     "spawn_agent": 41,
-    "apply_patch": 26,
-    "request_user_input_async": 12,
-    "list_agents": 6,
-    "send_message_to_user_async": 5
+    "apply_patch": 32,
+    "request_user_input_async": 13,
+    "send_message_to_user_async": 7,
+    "list_agents": 6
   },
   "files_touched": [
     "ARCHITECTURE.md",
@@ -65,6 +65,10 @@
     "~/code/in-the-loop-parallel-streams-review/llm-dlc/tools/upcoming_work.py",
     "~/code/in-the-loop-parallel-streams-review/llm-dlc/tools/writer_runs.py",
     "~/code/in-the-loop-parallel-streams-review/llm-dlc/tools/writer_workspace.py",
+    "~/code/in-the-loop-phase-0-log-review/llm-dlc/tools/capture_store.py",
+    "~/code/in-the-loop-phase-0-log-review/llm-dlc/tools/test_capture_store.py",
+    "~/code/in-the-loop-phase-0-log-review/llm-dlc/tools/test_detections.py",
+    "~/code/in-the-loop-phase-0-log-review/llm-dlc/tools/writer_recovery.py",
     "~/code/in-the-loop-phase-0-records-review/llm-dlc/tools/test_runs.py",
     "~/code/in-the-loop-phase-0-review/llm-dlc/tools/attempt_events.py",
     "~/code/in-the-loop-phase-0-review/llm-dlc/tools/retired.py",
@@ -303,24 +307,38 @@
     {
       "index": 16,
       "started": "2026-12-23T07:55:14.684Z",
-      "ended": "2026-12-23T08:31:08.423Z",
-      "turns": 1,
-      "api_calls": 237,
+      "ended": "2026-12-23T09:26:23.457Z",
+      "turns": 3,
+      "api_calls": 350,
       "usage": {
-        "input_tokens": 370095,
-        "output_tokens": 70827,
-        "cache_read_input_tokens": 58221872,
+        "input_tokens": 543672,
+        "output_tokens": 118876,
+        "cache_read_input_tokens": 111443083,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 377145
+      "peak_context_tokens": 550231
+    },
+    {
+      "index": 17,
+      "started": "2026-12-23T09:26:23.495Z",
+      "ended": "2026-12-23T09:35:54.973Z",
+      "turns": 0,
+      "api_calls": 67,
+      "usage": {
+        "input_tokens": 136480,
+        "output_tokens": 19345,
+        "cache_read_input_tokens": 6701383,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 139826
     }
   ],
   "log": {
-    "sha256": "6b2e204a45015bdad37674c0f09eef0ffddc838f62eb9c6012adee71409c87e2",
-    "bytes": 64584925,
-    "lines": 37237,
+    "sha256": "564b9338aaafabcba7f24451ca838d5b0e4ba9312c25c2dd252c6dbb9d0e587f",
+    "bytes": 67070652,
+    "lines": 38651,
     "gzip_bytes": null,
-    "cutId": "540c474fa517aac0d82ab373983b01af63f312a485cdda6e4ae95b04ee20efd0",
+    "cutId": "8dcc7c3217d93afe65a4c96aba54201d7d47e16fec59f25b6ad55964fe190d61",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -1589,6 +1607,30 @@
       "summary": "Require a full loop header for run record attribution",
       "body": "After the loop statistics retired, the display parser could associate a record with a trace from prose mentioning a session or from a truncated start line. Keep the old start-line grammar for publication and leave display behavior unchanged. A thread binding still has to match the session in that header.\n\nTwo malformed records were published in a disposable fixture before the correction. All 13 run-record tests pass, with exact agreement on 192 generated headers and carrier combinations against the original reader. The affected quick run passed 152 suites and 63 saved replays.",
       "log_sha256": "6b2e204a45015bdad37674c0f09eef0ffddc838f62eb9c6012adee71409c87e2"
+    },
+    {
+      "change_id": "mkmsroyzzwywtutknuolwkrlwuzomyom",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check each older log's own boundaries during policy changes",
+      "body": "A loose descriptor can carry damaged record boundaries even when its head matches a verified longer chain. Check those boundaries while reading the descriptor and drop the list immediately. Share prefix verification only between indexed cuts, and check counts before a cached match. This keeps the one-pass correction and avoids retaining the entire loose history.\n\nReproduced both a damaged loose prefix and a boolean segment count with a shared head. The 29 capture tests, 1,902 quick tests and 63 recorded cases passed. On a synthetic history of 48 earlier cuts, corrections matched the previous implementation and the indexed case read one chain.",
+      "log_sha256": "465eca1174004ccb32cd9d0eab92bdbef429ff4e49fae19da8d60d3fa7cb2d35"
+    },
+    {
+      "change_id": "xsztnszssnmlwkmvuqnpurusrmuxxqkr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Test earlier log scans across a login refresh",
+      "body": "An existing reader can process new bytes after another process refreshes a login. Require a subsequent reader to find the protected value in an unchanged log and a longer log, through both the local cache and the shared detection store. Require a corrected frozen prefix for plain and JSON-escaped spellings.\n\nSix regression cases pass with the full scanner identity. A candidate that omitted rotating literals failed all six. Verified with a synthetic store, 53 quick tests and 63 replays.",
+      "log_sha256": "79129171c3cd4d82d0c3b39ae88d3cbf9dbbfc05981b1d7255402179d564c2f8"
+    },
+    {
+      "change_id": "rrksmzzzqtrwvwuxwrznpynomzsqluyt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Verify session log corrections and backups without joining the bytes",
+      "body": "Selecting a corrected version and verifying backup or recovery bindings only need the verified descriptor. Use the existing verification path that checks every segment, its length and the full digest without retaining the entire log or building a second copy. Actual assembly still requests the bytes.\n\nOn a synthetic 12 MiB log peak traced Python allocations went from 24.33 MiB to under 1 MiB. Both paths rejected a damaged segment. The recovery and publication tests passed along with 1,957 quick tests and 63 replays.",
+      "log_sha256": "564b9338aaafabcba7f24451ca838d5b0e4ba9312c25c2dd252c6dbb9d0e587f"
     }
   ],
   "logs": {
@@ -1907,6 +1949,15 @@
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     },
+    "465eca1174004ccb32cd9d0eab92bdbef429ff4e49fae19da8d60d3fa7cb2d35": {
+      "bytes": 66558087,
+      "lines": 38256,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "acdb9cc7214f48a06666ccd26e3cb59f19e33bc0baa8c4eef3804a85983e4373",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
     "47a968bed14eec19c4ead1d0bc5e500ef6e88ba88781d08601ba194e8991f905": {
       "bytes": 2600993,
       "lines": 858,
@@ -1976,6 +2027,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "35e68291ef9e0b50b742ffa0e0f8330213fe8cd982d0659a5b47537b46dacaf9",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "564b9338aaafabcba7f24451ca838d5b0e4ba9312c25c2dd252c6dbb9d0e587f": {
+      "bytes": 67070652,
+      "lines": 38651,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "8dcc7c3217d93afe65a4c96aba54201d7d47e16fec59f25b6ad55964fe190d61",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     },
@@ -2219,6 +2279,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "fcfb7974e806b677a10b1bcc8b74a237954099892b6525bd618cbef4f2159c30",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "79129171c3cd4d82d0c3b39ae88d3cbf9dbbfc05981b1d7255402179d564c2f8": {
+      "bytes": 66911921,
+      "lines": 38482,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "a558ccc5df290b7b021f21e87cd509aa788918002ef4162d854aff1f209bc425",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     },
