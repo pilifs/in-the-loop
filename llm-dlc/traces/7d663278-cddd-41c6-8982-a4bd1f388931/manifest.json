@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T21:50:29.434Z",
-  "ended": "2026-12-23T17:00:58.058Z",
-  "duration_seconds": 155429,
+  "ended": "2026-12-23T18:08:43.565Z",
+  "duration_seconds": 159494,
   "stats": {
-    "turns": 45,
-    "api_calls": 1580,
-    "tool_calls": 2629,
-    "tool_errors": 32,
-    "compactions": 26,
+    "turns": 47,
+    "api_calls": 1600,
+    "tool_calls": 2662,
+    "tool_errors": 33,
+    "compactions": 27,
     "peak_context_tokens": 566517,
     "usage": {
-      "input_tokens": 3242,
-      "output_tokens": 3050077,
-      "cache_read_input_tokens": 478144454,
-      "cache_creation_input_tokens": 12036286
+      "input_tokens": 3284,
+      "output_tokens": 3082343,
+      "cache_read_input_tokens": 484130639,
+      "cache_creation_input_tokens": 12208484
     }
   },
   "tools": {
-    "Bash": 2554,
+    "Bash": 2587,
     "Read": 26,
     "Write": 15,
     "ToolSearch": 8,
@@ -426,24 +426,38 @@
     {
       "index": 26,
       "started": "2026-12-23T14:32:38.725Z",
-      "ended": "2026-12-23T17:00:58.058Z",
-      "turns": 6,
-      "api_calls": 54,
+      "ended": "2026-12-23T17:07:41.845Z",
+      "turns": 7,
+      "api_calls": 66,
       "usage": {
-        "input_tokens": 108,
-        "output_tokens": 150682,
-        "cache_read_input_tokens": 13325840,
-        "cache_creation_input_tokens": 378418
+        "input_tokens": 134,
+        "output_tokens": 167966,
+        "cache_read_input_tokens": 18460848,
+        "cache_creation_input_tokens": 421051
       },
-      "peak_context_tokens": 406933
+      "peak_context_tokens": 450605
+    },
+    {
+      "index": 27,
+      "started": "2026-12-23T18:02:58.499Z",
+      "ended": "2026-12-23T18:08:43.565Z",
+      "turns": 1,
+      "api_calls": 8,
+      "usage": {
+        "input_tokens": 16,
+        "output_tokens": 14982,
+        "cache_read_input_tokens": 851177,
+        "cache_creation_input_tokens": 129565
+      },
+      "peak_context_tokens": 151116
     }
   ],
   "log": {
-    "sha256": "be01e0ddd59a4a5a53a593d346b7ba9aa21ebead55e202030b1fd3b28d5bffee",
-    "bytes": 27924559,
-    "lines": 18326,
+    "sha256": "c6ed770b3af2d3ecc39976cddbb178a9a1d2ffd3d84364a3cf23aef449d13a5a",
+    "bytes": 28268336,
+    "lines": 18588,
     "gzip_bytes": null,
-    "cutId": "fb1cfa5d069ee59df04650ed3ef9430253f2c94bb67c76b37d7e6d878a19aaa5",
+    "cutId": "95da85c29d87a36792139f4fe4654474d5fcc64098ea5a7c16c6befac62bc396",
     "generation": 1,
     "stream": "7d663278-cddd-41c6-8982-a4bd1f388931"
   },
@@ -1082,6 +1096,14 @@
       "summary": "Add a temporary tool that trims repository copies from job folders",
       "body": "Every proof job unpacks the whole repository, and since 9 December its folder waits for a manual review and release that nobody does. On 23 December 739 job folders held 2,952 GB. 91% of that was these copies, and 8.8 GB in them was not in Git byte for byte. The user asked for the lightest safe fix until itl, with a focus on speed, because the daily storage report had to be switched off.\n\njobs/job_copies_until_itl.py removes from finished job folders only files that are still as they were unpacked and that Git holds. Logs, outputs, prepared inputs, whatever a job made, changed or wrote again, and paths that a record names stay. A folder stays whole while its job runs, waits for collection or has unverified originals, and when its commit is not on GitHub's develop. A note beside the folder names the commit, and restore puts everything back.\n\nIt is fast because it uses the comparison that the runner made when the job ended and takes one look at each file, plus a content check of 50 files in each folder. It never looks at a trimmed folder again and doesn't take the lock that new jobs wait for.\n\nVerified on throwaway copies: trimming takes 3 to 4 seconds a folder, a real-size copy came back in 11 seconds with the same names, sizes and times, and a run that was killed hard went on correctly. Planning 48 real folders, reading only, took 36 seconds. The one test notices 18 of 20 rules undone one at a time. The other two, length and plain file, are backed by the time check. No real folder has been trimmed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "be01e0ddd59a4a5a53a593d346b7ba9aa21ebead55e202030b1fd3b28d5bffee"
+    },
+    {
+      "change_id": "ppwkouymwuxskswxqxouzkwvtxyqunnv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Flush restored job files before their note says restored",
+      "body": "Restore wrote a durable note while the content of the restored files was still only in memory. On the proof drive all 500 files of a probe were in that state after the note. A machine crash in the next seconds could leave empty files in a folder recorded as complete, which a later restore then skips. Restore now waits for the drive with sync -f before it changes the note. The guide says what a crash during a restore can leave.\n\nA full-size restore of 93,435 files took 25.2 s and the wait added 0.9 s. Every file matched the size, time, mode and SHA-256 recorded before the trial. The test notices when the wait is removed. The 25 affected tests and 63 saved replays passed, and the guide links and cost register are clean.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c6ed770b3af2d3ecc39976cddbb178a9a1d2ffd3d84364a3cf23aef449d13a5a"
     }
   ],
   "logs": {
@@ -1505,6 +1527,15 @@
       "lines": 18326,
       "gzip_bytes": null,
       "cutId": "fb1cfa5d069ee59df04650ed3ef9430253f2c94bb67c76b37d7e6d878a19aaa5",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "c6ed770b3af2d3ecc39976cddbb178a9a1d2ffd3d84364a3cf23aef449d13a5a": {
+      "url": null,
+      "bytes": 28268336,
+      "lines": 18588,
+      "gzip_bytes": null,
+      "cutId": "95da85c29d87a36792139f4fe4654474d5fcc64098ea5a7c16c6befac62bc396",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     }

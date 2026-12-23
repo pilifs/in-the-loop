@@ -159,7 +159,14 @@ class JobCopies(unittest.TestCase):
                 self.assertEqual(tool.restore(router, job), 1)
                 self.assertFalse((outside / "same").exists())
                 (work / "deep/er").unlink()
-                self.assertEqual(tool.restore(router, job), 0)
+                run, notes = subprocess.run, []
+
+                def synced(command, **options):
+                    return notes.append(tool.note_of(folder)["state"]) if command[0] == "sync" else run(command, **options)
+
+                with mock.patch.object(tool.subprocess, "run", synced):
+                    self.assertEqual(tool.restore(router, job), 0)
+                self.assertEqual(notes, ["trimmed"])        # the files are on the drive before the note says so
                 self.assertEqual(left(), before)
                 self.assertEqual((work / "changed").read_text(), "CHANGED")
                 self.assertEqual((work / "deep/er/same").read_bytes(), (repo / "deep/er/same").read_bytes())

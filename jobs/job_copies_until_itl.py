@@ -397,6 +397,8 @@ def restore(router, name: str) -> int:
                     raise ValueError("unknown trim record or different attempt")
                 work = checked_work(router, row["id"], note["generation"], note["work"])
                 put_back(work, note)
+                # Without this the durable note can say "restored" while the new files are only in memory, and a crash empties them.
+                subprocess.run(["sync", "-f", work], check=True)
                 attempts.write_durably(folder / NOTE, {**note, "state": "restored"})
                 print(f"{work}: restored the repository files. `trim` leaves it whole from now on")
         except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as e:

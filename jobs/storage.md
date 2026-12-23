@@ -63,6 +63,6 @@ The estimate samples Git trees. Trimming checks the allocation, the attempt’s 
 
 Keep `repository-copy.json` beside `work`. It names the source commit and records which regular files to leave alone. After an interruption repeat the same command. Restore checks the Git bytes before installing each missing file. If a different file occupies the path, restore leaves it intact and reports the conflict. Resolve it before retrying. A successful restore protects the folder from later trims. Restore before copying the volume to another drive, since the note identifies the original directory by device and inode.
 
-The Linux proof drive supports unnamed temporary files. Restore writes each blob to one and links it at its final path only after checking the bytes. If the drive lacks that support the command stops and leaves the note available for retry.
+The Linux proof drive supports unnamed temporary files. Restore writes each blob to one and links it at its final path only after checking the bytes. If the drive lacks that support the command stops and leaves the note available for retry. The note says `restored` only once the drive holds the files. If the machine goes down during a restore, the newest files can be empty and the next restore stops at them. Remove those empty files and repeat it.
 
 The journal still lists a trimmed folder as live. Restore a failed job’s repository before requesting `storage release`, which compares the folder with the sealed record. [Tool and its rules](job_copies_until_itl.py)
