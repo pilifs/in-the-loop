@@ -207,15 +207,25 @@ class Cutover(unittest.TestCase):
 
     @cost("tool")
     def test_limits_are_scoped_and_an_old_preparation_cannot_launch_after_reselection(self):
-        host = Outage(self)
+        host = Outage(self, baseline_files={"kept": "a" * 129, "small": "old"})
         oversized = host.root / "oversized"
         oversized.write_bytes(b"x" * 129)
         boundary = host.root / "boundary"
         boundary.write_bytes(b"x" * 128)
+        (host.root / "small").write_text("new")
         with mock.patch.object(checkpoint, "MAX_BLOB", 128):
-            writer_commit.check_sizes(host.authority, ["boundary"])
+            with mock.patch.object(host.authority, "call", wraps=host.authority.call) as git:
+                writer_commit.check_sizes(host.authority, ["boundary", "small"])
+            self.assertFalse(any("--modified" in call.args for call in git.call_args_list))
             with self.assertRaisesRegex(WriterError, "129 bytes"):
                 writer_commit.check_sizes(host.authority, ["oversized"])
+            # A large tracked file matters only if it changed.
+            writer_commit.check_sizes(host.authority, ["kept", "boundary"])
+            (host.root / "kept").write_text("changed" * 20)
+            with self.assertRaisesRegex(WriterError, "kept: 140 bytes"):
+                writer_commit.check_sizes(host.authority, ["kept", "boundary"])
+        (host.root / "kept").write_text("a" * 129)
+        (host.root / "small").write_text("old")
         long = writer_workspace.generated_subject("Merge", "one very long case " * 10)
         self.assertTrue(long.startswith("Merge "))
         self.assertLessEqual(len(long), 72)

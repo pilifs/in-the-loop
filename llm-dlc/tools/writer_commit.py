@@ -19,12 +19,11 @@ def selected(paths, only):
     return [p for p in paths if any(q == "." or p == q or p.startswith(q + "/") for q in only)]
 
 
-def check_sizes(authority, only):
+def _oversized_file(authority, only, tracked):
     import checkpoint
 
-    # jj can exclude an oversized new file from a snapshot. Detect it by name and size before freezing the scope.
     names = authority.call(
-        "--literal-pathspecs", "ls-files", "--others", "--modified", "--exclude-standard", "-z", "--", *(only or [])
+        "--literal-pathspecs", "ls-files", "--others", tracked, "--exclude-standard", "-z", "--", *(only or [])
     )
     for raw in set(filter(None, names.split(b"\0"))):
         path = authority.root / raw.decode()
@@ -32,8 +31,22 @@ def check_sizes(authority, only):
             size = path.lstat().st_size
         except FileNotFoundError:
             continue
-        if path.is_file() and size > checkpoint.MAX_BLOB:
-            raise WriterError(f"{raw.decode()}: {size} bytes exceeds the {checkpoint.MAX_BLOB}-byte admission limit")
+        if size > checkpoint.MAX_BLOB and path.is_file():
+            return f"{raw.decode()}: {size} bytes exceeds the {checkpoint.MAX_BLOB}-byte admission limit"
+    return None
+
+
+def check_sizes(authority, only):
+    # jj can leave an oversized new file out of its snapshot. Check before freezing the scope.
+    # Git can read every tracked file for --modified even with a short path list. If every
+    # selected file fits, including unchanged ones, we don't need to know which ones changed.
+    if only:
+        # An unreadable name or directory may belong to an unchanged file.
+        with contextlib.suppress(OSError, UnicodeDecodeError):
+            if _oversized_file(authority, only, "--cached") is None:
+                return
+    if problem := _oversized_file(authority, only, "--modified"):
+        raise WriterError(problem)
 
 
 @contextlib.contextmanager
@@ -341,6 +354,10 @@ def commit(services, authority, only, message, explicit=None):
         if "domain" in phase:
             raise WriterError("review pending: commit privately without --submission or --expected. The watcher lands this brief")
         raise WriterError("a proof phase submits through its watcher's scoped landing")
+    # A receipt can be visible before the journal. Settle the step before
+    # returning that receipt or refreshing the integration checkout.
+    if explicit or integration:
+        authority.settle_before_retry()
     if explicit and (prior := authority.receipt(explicit["submission"])):
         if integration:
             with landing.sync_lock(root), contextlib.suppress(WriterError):
@@ -463,6 +480,7 @@ def after_plain_commit(services, authority, transcript, parent, working):
     import queue_state
 
     source = parent["commit_id"]
+    authority.settle_before_retry()
     if authority.ancestor(source, authority.ref(LINE)):
         return
     sid = services.traces.sid_of(transcript)

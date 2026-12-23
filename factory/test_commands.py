@@ -1,6 +1,8 @@
 """What the first questions say, on data in the form the areas give."""
 import json
+import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -8,8 +10,10 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from factory import commands, words  # noqa: E402,F401
 from factory.areas import Said  # noqa: E402
-from factory.commands import changes, jobs, queue, runs, tests  # noqa: E402
+from factory.commands import changes, jobs, now, queue, runs, tests  # noqa: E402
 from factory.run import Refused  # noqa: E402
+sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
+from cost_tier import cost  # noqa: E402
 
 LONG = "2020-01-02T03:04:05Z"
 
@@ -19,6 +23,21 @@ def brief(name, state, **more):
 
 
 class Queue(unittest.TestCase):
+    def test_unreadable_queue_and_missing_watcher_are_reported_as_refusals(self):
+        from factory import run
+        with (tempfile.TemporaryDirectory() as tmp, mock.patch.object(queue, "ROOT", Path(tmp)),
+              mock.patch.object(runs, "ROOT", Path(tmp))):
+            state = runs.load("queue_state")
+            file = Path(tmp) / state.QUEUE
+            file.parent.mkdir(parents=True)
+            file.write_text("{")
+            with mock.patch.object(state, "watcher_root", side_effect=state.Problem("no watcher")):
+                for words in (["queue", "list"], ["run", "show"], ["run", "show", "a"]):
+                    calls, errors = [], []
+                    code = run.run(words, out=self.fail, err=errors.append, record=calls.append)
+                    self.assertEqual((code, len(errors), len(calls)), (run.NO, 1, 1))
+                    self.assertIn("cannot read" if words[0] == "queue" else "no watcher", errors[0])
+
     def test_what_is_at_work_and_what_waits_is_said_and_the_finished_are_only_counted(self):
         view = {"queue": [brief("old", "done", nextStep=None), brief("a", "domain"), brief("b", "queued"), brief("stuck", "setup")],
                 "deadLetter": [{"name": "stuck", "since": LONG, "blocker": {"why": "its client\nrefused"}}],
@@ -75,6 +94,23 @@ class Jobs(unittest.TestCase):
         self.assertEqual(jobs.said(view), ["0 open, the runner is at work in /w", "no new job starts since 2 Jan 2020: a move",
                                            "needs a person: https://x.example/ is not an allowed source, wanted by 2 job(s)"])
 
+    def test_now_keeps_runs_and_holds_in_json_and_asks_once_per_stopped_run(self):
+        view = self.view(("queued", None), drain={"at": LONG, "reason": "a move"},
+                         sources={"asked": [{"url": "https://x.example/", "wantedBy": ["j0"]}]})
+        activity = [{"name": "a", "running": False, "needs": "sign in again"},
+                    {"name": "b", "running": True, "workspace": "w", "started": LONG}]
+        briefs = {"queue": [], "deadLetter": [], "needsAPerson": [{"run": "a", "reason": "sign in"}]}
+        with (mock.patch.object(queue, "view", return_value=briefs), mock.patch.object(jobs, "view", return_value=view),
+              mock.patch.object(changes, "line", return_value={"last": None, "maintenance": {"state": None}}),
+              mock.patch.object(runs, "known", return_value=activity) as known):
+            answer = now.now()
+        known.assert_called_once_with()
+        self.assertEqual(answer.data["runs"], activity)
+        for key in ("jobs", "runner", "drain", "sources"):
+            self.assertEqual(answer.data[key], view[key])
+        self.assertEqual([s for s in answer.lines if s.startswith("needs a person: a:")], ["needs a person: a: sign in again"])
+        self.assertTrue(any("b  since" in s for s in answer.lines))
+
     def test_one_job_says_its_result_and_what_asked_again_for_it(self):
         row = {"id": "j", "state": "collected", "title": "A proof", "supersededBy": ["k"],
                "result": {"status": "failed", "summary": "1 failed", "attention": ["look"], "finishedAt": LONG, "host": "vm", "path": "results/j"}}
@@ -83,6 +119,33 @@ class Jobs(unittest.TestCase):
 
 
 class Changes(unittest.TestCase):
+    @cost("tool")
+    def test_a_question_uses_the_writers_history_and_never_creates_its_ledger(self):
+        from factory.run import LATER, Refused
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(changes, "ROOT", Path(tmp)):
+            def git(*args):
+                return subprocess.check_output(["git", "-C", tmp, "-c", "user.name=t", "-c", "user.email=t@example.invalid",
+                                                *args], text=True).strip()
+
+            git("init", "-q")
+            self.assertEqual(changes.said_line(changes.line()), ["no commit yet"])
+            tree = git("write-tree")
+            empty = git("commit-tree", tree, "-m", "")
+            other = git("commit-tree", tree, "-m", "local replacement")
+            git("update-ref", "HEAD", empty)
+            git("replace", empty, other)
+            self.assertEqual(changes.show().data["summary"], "")
+            git("update-ref", changes.LINE, empty)
+            database = Path(tmp) / ".git/itl-writer-v1/events.sqlite"
+            with self.assertRaises(Refused) as missing:
+                changes.show()
+            self.assertEqual(missing.exception.code, LATER)
+            self.assertFalse(database.exists())
+            with changes.load("writer_ledger").Ledger(database) as ledger:
+                ledger.insert_event({"id": "one", "kind": "CommitAccepted", "after": empty}, ["notify"])
+                row, = changes.show().data["followUp"]
+                self.assertEqual((row["consumer"], row["state"]), ("notify", "pending"))
+
     def test_a_commit_says_where_it_landed_and_only_what_is_left_to_follow(self):
         data = {"commit": "0123456789abcdef", "summary": "Do it", "made": LONG, "on": {"the line": True, "develop": False},
                 "followUp": [{"consumer": "notify", "state": "done"}, {"consumer": "metrics", "state": "pending"}]}
