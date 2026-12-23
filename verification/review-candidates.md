@@ -6,9 +6,9 @@ A candidate is something a review found beyond the pull request's own question: 
 
 To record what a candidate is: `python3 llm-dlc/tools/review_candidates.py classify ID --as KIND --why TEXT [--evidence LINK] [--entry N]`, where KIND is one of `regression` (a regression introduced by the change), `left-in-place` (a defect the pull request left in place), `artefact` (a harness or fixture artefact), `intended` (intended behaviour), `question` (a question for the maintainers), and `--entry N` names the entry of VF-065 that holds it. An entry of VF-065 that cites a candidate's id is recognised without the command.
 
-**163 candidates** from 96 reviews of 88 pull requests: 38 regression candidate(s) on a merged revision, 87 more to classify, 8 classified, 16 in the register, 4 registered prediction(s) that nothing observed.
+**164 candidates** from 97 reviews of 89 pull requests: 38 regression candidate(s) on a merged revision, 88 more to classify, 8 classified, 16 in the register, 4 registered prediction(s) that nothing observed.
 
-**Confirmation coverage** · 10 of 134 eligible candidates reviewed · 3 confirmed external findings from 3 witnesses · 3 legacy classifications awaiting review · 29 outside the default scope.
+**Confirmation coverage** · 10 of 135 eligible candidates reviewed · 3 confirmed external findings from 3 witnesses · 3 legacy classifications awaiting review · 29 outside the default scope.
 
 ## Assessed candidates
 
@@ -229,7 +229,7 @@ The merge changed each of these. One classified a regression is ready to be conf
 
 Nobody has decided what these are.
 
-### The same on both revisions (54)
+### The same on both revisions (55)
 
 - <a id="rc-c7fd1b8a57"></a>**`RC-c7fd1b8a57`** · [apache/commons-codec #434](https://github.com/apache/commons-codec/pull/434) · `B16.10` (Remaining defect) · registered as a defect; the same on both revisions
   Distinct one-byte values lack a lossless String representation through this codec on both revisions for the binary symbols in T.
@@ -407,6 +407,10 @@ Nobody has decided what these are.
   Predict that both revisions close m1 a second time after the failed reopen. No second manager is acquired. The second open must report e as its cause.
   Parent `c15bfcea7356` returned `[create(m1), open=ok, close(m1), close=ok, create#2 threw e, open2=org.springframework.batch.infrastructure.item.ItemStreamException>e, close(m1), close2=ok]`. Merge `2c02bb783ae8` returned `[create(m1), open=ok, close(m1), close=ok, create#2 threw e, open2=org.springframework.batch.infrastructure.item.ItemStreamException>e, close(m1), close2=ok]`.
   [Review](projects/spring-projects/spring-batch/5540/c15bfcea73563f46fa030e1e978c50666b422019-2c02bb783ae8461c697ce47c1966a8da01ef2278/review.md#remaining-defect--j075) · [Evidence](projects/spring-projects/spring-batch/5540/c15bfcea73563f46fa030e1e978c50666b422019-2c02bb783ae8461c697ce47c1966a8da01ef2278/runs/20261215-000136-spring-04-batch-obse-j07-cf38313d/observations.json)
+- <a id="rc-7b033464ba"></a>**`RC-7b033464ba`** · [spring-projects/spring-boot #52819](https://github.com/spring-projects/spring-boot/pull/52819) · `V08.10` (Remaining defect) · registered as a defect; the same on both revisions
+  Both split the address at the at sign: the host is `west`, the user is `mq.example/team` and the virtual host is the fallback.
+  Parent `702af5e07240` returned `java.net.URI reads host mq.example, user null, path /team@west; host west, port 5672, virtual host fallback, user mq.example/team; calls on the client [environment.connectionBuilder]`. Merge `61c339f1b034` returned `java.net.URI reads host mq.example, user null, path /team@west; host west, port 5672, virtual host fallback, user mq.example/team; calls on the client [environment.connectionBuilder]`.
+  [Review](projects/spring-projects/spring-boot/52819/702af5e07240a15435e07c5ffee42d1103986187-61c339f1b03494b64048c5dc378e8c5bd90b3e5f/review.md#remaining-defect--v0810) · [Evidence](projects/spring-projects/spring-boot/52819/702af5e07240a15435e07c5ffee42d1103986187-61c339f1b03494b64048c5dc378e8c5bd90b3e5f/runs/20261223-074121-boot-v07-v08-redis-a-v08-5fbe5513/observations.json)
 - <a id="rc-26a122a30d"></a>**`RC-26a122a30d`** · [spring-projects/spring-framework #37192](https://github.com/spring-projects/spring-framework/pull/37192) · `q5` (Remaining defect) · registered as a defect; the same on both revisions
   Both are predicted to emit text/plain;q=0.1234 unchanged. RFC 9110 permits a sender at most three digits after the decimal point.
   Parent `ee19b96ee9a6` returned `text/plain;q=0.1234`. Merge `2028eb3694ba` returned `text/plain;q=0.1234`.
