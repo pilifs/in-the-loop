@@ -137,6 +137,7 @@ class Recording(unittest.TestCase):
                         "NAMES = {'x': 1}\ndef reads():\n    out = []\n    out.append(NAMES['x'])\n    return own()\ndef own(): return 1\n"
                         "MODE = 1\ndef switch():\n    global MODE\n    MODE = 2",
              "lone.py": "print('alone')", "given.txt": "x", "../top.py": "# top",
+             "early.py": "def step(): return 1\nstep()",
              "runner.py": "from sitecustomize import case\ndef step(): return 1\ncase('Made.test_up')\nstep()\ncase('')",
              "setup_runner.py": "from sitecustomize import case\ndef prepare(): return 1\ncase('Made.test_setup')\nprepare()\ncase('')",
              "test_it.py": """
@@ -145,7 +146,9 @@ class Recording(unittest.TestCase):
                 import shop
                 HERE = Path(__file__).parent
                 subprocess.run([sys.executable, HERE / "setup_runner.py"], check=True)
+                ENV = dict(os.environ)
                 class T(unittest.TestCase):
+                    def test_an_early_copy_of_the_environment(self): subprocess.run([sys.executable, HERE / "early.py"], env=ENV, check=True)
                     def test_here(self): self.assertEqual(shop.price(), 3)
                     def test_here_too(self): self.assertEqual(shop.price(), 3)
                     def test_script(self): self.assertEqual(subprocess.check_output([sys.executable, HERE / "till.py"], text=True), "6\\n")
@@ -179,7 +182,10 @@ class Recording(unittest.TestCase):
                         return folder
                     def test_copy(self): self.assertEqual(subprocess.check_output([sys.executable, self.copy("code") / "till.py"], text=True), "6\\n")
                     def test_copy_elsewhere(self): self.assertEqual(subprocess.check_output([sys.executable, self.copy() / "till.py"], text=True), "6\\n")
-                    def test_copy_hashed(self): self.assertTrue(hashlib.sha256((self.copy("code") / "till.py").read_bytes()).hexdigest())
+                    def test_copy_hashed(self):
+                        copied = (self.copy("code") / "till.py").read_bytes()
+                        expected = b"import shop\\ndef unused(): return 0\\nprint(shop.total())"
+                        self.assertEqual(hashlib.sha256(copied).digest(), hashlib.sha256(expected).digest())
                     def test_copy_read(self): self.assertIn("shop", (self.copy("code") / "till.py").read_text())
                     def test_copy_cat(self): self.assertIn(b"shop", subprocess.check_output(["cat", self.copy("code") / "till.py"]))
                     def test_copy_local(self):
@@ -230,6 +236,8 @@ class Recording(unittest.TestCase):
             "C\tT.own\nS\t1\t/repo\tgit\x1f-C\x1f/elsewhere\x1flog\n"
             "C\tT.chain\nS\t1\t/elsewhere\tgit\x1f-C\x1f..\x1f-C\x1frepo\x1flog\n"
             "C\tT.metadata\nS\t1\t/elsewhere\tgit\x1f--git-dir=/repo/.git\x1flog\n"
+            "C\tT.bare\nS\t1\t/repo\tgit\x1f--git-dir\x1f/elsewhere/a.git\x1frev-parse\x1fHEAD\n"
+            "C\tT.files_here\nS\t1\t/repo\tgit\x1f--git-dir=/elsewhere/a.git\x1fstatus\n"
             "C\tT.work\nS\t1\t/elsewhere\tgit\x1f--work-tree\x1f/repo\x1fstatus\n"
             "C\tT.tree\nS\t1\t/repo\tgit\x1fls-tree\x1fHEAD\n"
             "C\tT.head\nS\t1\t/repo\tgit\x1frev-parse\x1fHEAD\n"
@@ -250,7 +258,7 @@ class Recording(unittest.TestCase):
         uses, unsure = reader.uses(folder)
         self.assertEqual(uses["T.data"], {("reads", "code.py"), ("reads", "future.json")})
         self.assertEqual(uses["T.copy"], {("reads", "tools/shop.py")})
-        self.assertEqual(unsure, {"T.module", "T.diff", "T.since", "T.list", "T.chain", "T.metadata", "T.work", "T.tree",
+        self.assertEqual(unsure, {"T.module", "T.files_here", "T.diff", "T.since", "T.list", "T.chain", "T.metadata", "T.work", "T.tree",
                                   "T.head", "T.blob", "T.long", "T.short", "T.open", "T.refs", "T.tags"})
         (folder / "short.incomplete").touch()
         self.assertIn("", reader.uses(folder)[1])
@@ -317,7 +325,7 @@ class Recording(unittest.TestCase):
         self.assertEqual(chosen("shop.py", "LIMIT = 3", "LIMIT = 4"), ["copy", "copy_elsewhere", "here", "here_too", "script"])
         self.assertEqual(chosen("shop.py", "return 0", "return 1"), ["copy_elsewhere"])  # its path doesn't say what it is a copy of
         # Python itself reads the script it starts, which is no use of its text.
-        self.assertEqual(chosen("till.py", "return 0", "return 1"), ["copy_cat", "copy_elsewhere", "copy_local", "copy_read"])
+        self.assertEqual(chosen("till.py", "return 0", "return 1"), ["copy_cat", "copy_elsewhere", "copy_hashed", "copy_local", "copy_read"])
         self.assertEqual(chosen("../top.py", "top", "new"), ["copy_top"])
         self.assertEqual(chosen("common.sh", "done", "over"), ["shell"])
         self.assertEqual(chosen("data.json", "{}", "[]"), ["reads"])
@@ -330,13 +338,14 @@ class Recording(unittest.TestCase):
         self.assertEqual(chosen("stock/b.txt", "", "b"), ["lists"])
         self.assertEqual(chosen("../b.txt", "", "b"), ["lists_the_root"])
         # What runs only for the first case that needs it serves the others too: loading a module, and results that are kept.
-        recorded = ["copy", "copy_cat", "copy_elsewhere", "copy_hashed", "copy_local", "copy_read", "copy_top", "given", "here", "here_too",
+        recorded = ["an_early_copy_of_the_environment", "copy", "copy_cat", "copy_elsewhere", "copy_hashed", "copy_local", "copy_read", "copy_top", "given", "here", "here_too",
                     "late_1", "late_2", "late_3", "late_4", "lists", "lists_the_root", "reads", "relative", "runs_a_runner", "script", "shell"]
         for file, name in (("tables", "table"), ("late", "once"), ("late", "inner"), ("late", "made"),
                            ("late", "filled"), ("late", "more"), ("late", "slot"), ("late", "zero")):
             self.assertEqual(chosen(f"{file}.py", f"def {name}(): return", f"def {name}(): return 0 *"), recorded, name)
         self.assertEqual(chosen("runner.py", "return 1", "return 2"), ["runs_a_runner"])
         self.assertEqual(chosen("setup_runner.py", "return 1", "return 2"), recorded)
+        self.assertEqual(chosen("early.py", "return 1", "return 2"), recorded)
         self.assertEqual(chosen("late.py", "MODE = 2", "MODE = 3"), ["late_1"])  # nothing was kept here
         self.assertEqual(chosen("late.py", "def own(): return", "def own(): return 0 *"), ["late_1"])  # nor here: it only reads a table
         # Four cases have no record, so they always run: two ask Git for all files or for the history, one starts a process that

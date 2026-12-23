@@ -1652,8 +1652,7 @@ The records are in `~/.cache/in-the-loop/test-uses`. Set `ITL_TEST_USES=0` to ru
 
 Some tests copy our Python files into a repository of their own. A copy outside the checkout that keeps its folder
 and file name can be traced back to the original when it runs, is read or is passed to a command like `cat`.
-Other copies count as uses of the whole file. Reads of an external copy in a function that mentions a digest
-can escape this comparison, including when the test checks the digest itself.
+Other copies count as uses of the whole file. A test that computes the digest of a copy depends on its contents too.
 A test that asks Git or jj for all files or for the history of this repository runs again. Some queries of fixed
 commit IDs can be reused. A range with a moving endpoint or a request for branch labels still needs a check.
 

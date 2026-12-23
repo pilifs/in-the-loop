@@ -12,27 +12,27 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-23T10:49:40.223Z",
-  "duration_seconds": 10374,
+  "ended": "2026-12-23T11:13:04.885Z",
+  "duration_seconds": 11779,
   "stats": {
     "turns": 5,
-    "api_calls": 239,
-    "tool_calls": 312,
+    "api_calls": 265,
+    "tool_calls": 346,
     "tool_errors": 7,
     "compactions": 2,
     "peak_context_tokens": 565584,
     "usage": {
-      "input_tokens": 482,
-      "output_tokens": 486898,
-      "cache_read_input_tokens": 84499926,
-      "cache_creation_input_tokens": 1227088
+      "input_tokens": 536,
+      "output_tokens": 537983,
+      "cache_read_input_tokens": 90146268,
+      "cache_creation_input_tokens": 1326427
     }
   },
   "tools": {
-    "Bash": 308,
+    "Bash": 340,
+    "TaskStop": 2,
+    "ToolSearch": 2,
     "ListAgents": 1,
-    "TaskStop": 1,
-    "ToolSearch": 1,
     "Write": 1
   },
   "files_touched": [
@@ -70,24 +70,24 @@
     {
       "index": 2,
       "started": "2026-12-23T10:43:46.535Z",
-      "ended": "2026-12-23T10:49:40.223Z",
+      "ended": "2026-12-23T11:13:04.885Z",
       "turns": 0,
-      "api_calls": 13,
+      "api_calls": 39,
       "usage": {
-        "input_tokens": 26,
-        "output_tokens": 17709,
-        "cache_read_input_tokens": 1741977,
-        "cache_creation_input_tokens": 142110
+        "input_tokens": 80,
+        "output_tokens": 68794,
+        "cache_read_input_tokens": 7388319,
+        "cache_creation_input_tokens": 241449
       },
-      "peak_context_tokens": 163661
+      "peak_context_tokens": 263000
     }
   ],
   "log": {
-    "sha256": "f90e9481c01274ca7a2ed05a3f877e7bc07f19580ec70c6e16ce2a7612c12021",
-    "bytes": 2754587,
-    "lines": 2226,
+    "sha256": "8a2102e9786779612d92438049c9f7858c9fc28bb5e3ed5cbff9d75ef3286be2",
+    "bytes": 3033468,
+    "lines": 2445,
     "gzip_bytes": null,
-    "cutId": "d02d579f2c59eb0e314bae99bbd4404b5000352d6e324f687f5470f6ffc660f0",
+    "cutId": "378db116e84756db2b7bc364e735948fd236db2aa96ea818e193b97a3f4c6f45",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -172,6 +172,14 @@
       "summary": "Start a recorded test run without the name of a test around it",
       "body": "The last commit counts everything in a process that a test started for that test. test_case_selection.py makes a complete recorded run of its own, and inside another recorded run it inherited the name of the outer test. Its made-up tests then had no records, and the test failed. I had committed although the quick check reported this.\n\nA run that keeps its own records now drops the inherited name.\n\nVerified by running that test inside a recorded run and with a made-up outer name, and with the quick tests that the change reaches.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "f90e9481c01274ca7a2ed05a3f877e7bc07f19580ec70c6e16ce2a7612c12021"
+    },
+    {
+      "change_id": "ppvxknplvnrsntvlyopyrpstpsklkwov",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Give more tests a record and count what they read for a digest",
+      "body": "A test without a record always runs, so the choice by use can't save its time. 182 tests that take 334 seconds together had none. Four causes are gone:\n\n- Git asked about the history of another repository with --git-dir. It counted as a question about ours if it was started from here.\n- A script started with an environment that was copied at import counted as unseen. It is seen, and its uses count for every test of the file.\n- One test in test_performance.py left an answer about our release tags in a cache. The question then counted for all 152 tests of that file.\n- A test in test_build.py left the tags of a made-up folder in a cache for later tests.\n\nThe recorder no longer ignores what a function reads from a copy of our code if it mentions a digest. The review had shown two changes that this rule would hide.\n\nVerified with new cases for both rules, which notice each of three faults put in on purpose, by running five of the files again without a lost record, and with the quick tests that the change reaches.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "8a2102e9786779612d92438049c9f7858c9fc28bb5e3ed5cbff9d75ef3286be2"
     }
   ],
   "logs": {
@@ -262,6 +270,15 @@
       "lines": 2226,
       "gzip_bytes": null,
       "cutId": "d02d579f2c59eb0e314bae99bbd4404b5000352d6e324f687f5470f6ffc660f0",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "8a2102e9786779612d92438049c9f7858c9fc28bb5e3ed5cbff9d75ef3286be2": {
+      "url": null,
+      "bytes": 3033468,
+      "lines": 2445,
+      "gzip_bytes": null,
+      "cutId": "378db116e84756db2b7bc364e735948fd236db2aa96ea818e193b97a3f4c6f45",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

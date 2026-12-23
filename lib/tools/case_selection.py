@@ -220,7 +220,7 @@ class Reader:
                     and len(options) >= 3 and options[0] == "-r" and re.fullmatch("[0-9a-f]{40}", options[1])
                     and all(arg == "--" or not arg.startswith("-") for arg in options[2:])):
                 return False
-        extra = []
+        extra, apart = [], False  # apart: Git is told where the repository is
         args = iter(arguments[1:])
         for arg in args:
             if arg == "--":
@@ -230,17 +230,18 @@ class Reader:
                     break  # after the command, -C can mean copy detection or context lines
                 if arg == "-C":
                     where = os.path.join(where, next(args, ""))
-                elif arg in ("--git-dir", "--work-tree"):
-                    extra.append(next(args, ""))
-                elif arg.startswith(("--git-dir=", "--work-tree=")):
-                    extra.append(arg.partition("=")[2])
+                elif arg.partition("=")[0] in ("--git-dir", "--work-tree"):
+                    apart |= arg.startswith("--git-dir")
+                    extra.append(arg.partition("=")[2] if "=" in arg else next(args, ""))
             elif arg in ("-R", "--repository"):
                 where = os.path.join(where, next(args, ""))
             elif arg.startswith("-R"):
                 where = os.path.join(where, arg[2:].removeprefix("="))
             elif arg.startswith("--repository="):
                 where = os.path.join(where, arg.partition("=")[2])
-        return any(self.inside(os.path.normpath(os.path.join(where, path))) is not None for path in ("", *extra))
+        # The history comes from that repository alone, files also from the folder that Git runs in.
+        places = extra if apart and not ABOUT_FILES.intersection(arguments) else ["", *extra]
+        return any(self.inside(os.path.normpath(os.path.join(where, path))) is not None for path in places)
 
     def input_path(self, path):
         """A read or a command argument can name a copy, including one in a sibling checkout."""

@@ -1947,6 +1947,7 @@ class Incremental(SyncFixture):
         return wanted
 
     def test_the_span_covers_what_jj_counts_as_made(self):
+        self.enterContext(mock.patch.dict(promotion._PUBLISHED))  # leave no answer about this repository to other tests
         with mock.patch.object(sync, "REPO", Path(sync.__file__).resolve().parents[2]), \
                 mock.patch.object(sync, "TRACES", Path(sync.__file__).resolve().parents[1] / "traces"):
             if not sync.has_jj():

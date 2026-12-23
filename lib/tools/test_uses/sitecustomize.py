@@ -31,7 +31,6 @@ CUT = 4000  # characters of a program's arguments
 NOT_OURS = tuple({f"{prefix}/{lib}/python3" for prefix in (sys.base_prefix, sys.prefix, "/usr", "/usr/local")
                   for lib in ("lib", "lib64")} | {"<", __file__})
 FILL = {"add", "append", "extend", "setdefault", "update"}
-HASH = {"sha256", "sha1", "blake2b", "file_digest", "hexdigest", "digest"}
 _file, _pathname, _own, _seen, _watching = None, None, None, set(), False
 _now, _keeping = "", False  # the case the test runner is in, whether something that serves later cases ran in it
 _outer = None  # None for the first runner, "" for a child of a shared fixture, or the case that started it
@@ -220,7 +219,7 @@ def _ran(code, _):
 def _of_no_use(path):
     """Whether what is read serves nobody by itself: Python reads a file to run it, to import it or to show a line of it
     in an error, or our code copies a Python file to the same place in another folder. What runs there, or is read there,
-    is known to be a copy by its path. A copy's text that only goes into a hash says nothing either."""
+    is known to be a copy by its path."""
     try:
         frame = sys._getframe(2)  # whoever caused the event
     except ValueError:  # nobody: Python opens the script it was started with
@@ -234,8 +233,6 @@ def _of_no_use(path):
                 dst = os.path.abspath(os.fsdecode(caller.f_locals["dst"]))
                 return "/" in ours[1:] and dst.endswith(ours) and not dst.startswith(ROOT + "/")
             caller = caller.f_back
-        if not ours and caller and HASH.intersection(caller.f_code.co_names):
-            return True
     name = frame.f_code.co_filename
     if name.startswith(("<frozen importlib", "<frozen zipimport")):  # it also looks whether a script is a zip file
         return True
@@ -257,7 +254,8 @@ def _path(given, *, relative_to_cwd=False, copies=False):
 def _started(arguments, folder, env):
     env = os.environ if env is None else env
     get = getattr(env, "get", None)
-    seen = bool(get and get("ITL_TEST_USES") == FOLDER and get("ITL_TEST_CASE") == os.environ.get("ITL_TEST_CASE")
+    # Without the name of a case, as in an environment that was copied at import, its uses count for all of them.
+    seen = bool(get and get("ITL_TEST_USES") == FOLDER and get("ITL_TEST_CASE") in ("", os.environ.get("ITL_TEST_CASE"))
                 and HERE in os.fsdecode(get("PYTHONPATH") or "").split(os.pathsep))
     arguments = [arguments] if isinstance(arguments, (str, bytes, os.PathLike)) else list(arguments)
     where = os.path.abspath(os.fsdecode(folder)) if folder else os.getcwd()
