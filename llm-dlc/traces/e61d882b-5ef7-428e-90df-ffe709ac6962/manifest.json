@@ -13,24 +13,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-11-17T12:37:43.318Z",
-  "ended": "2026-12-23T22:04:45.869Z",
-  "duration_seconds": 3144423,
+  "ended": "2026-12-23T22:28:04.605Z",
+  "duration_seconds": 3145821,
   "stats": {
-    "turns": 1134,
-    "api_calls": 13337,
-    "tool_calls": 12032,
+    "turns": 1135,
+    "api_calls": 13348,
+    "tool_calls": 12042,
     "tool_errors": 119,
     "compactions": 58,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 131663,
-      "output_tokens": 9930490,
-      "cache_read_input_tokens": 4156105490,
-      "cache_creation_input_tokens": 29347508
+      "input_tokens": 131691,
+      "output_tokens": 9937273,
+      "cache_read_input_tokens": 4162217971,
+      "cache_creation_input_tokens": 29363344
     }
   },
   "tools": {
-    "Bash": 11006,
+    "Bash": 11016,
     "SendMessage": 290,
     "Edit": 139,
     "Write": 127,
@@ -1029,24 +1029,24 @@
     {
       "index": 58,
       "started": "2026-12-23T14:19:46.258Z",
-      "ended": "2026-12-23T22:04:45.869Z",
-      "turns": 24,
-      "api_calls": 209,
+      "ended": "2026-12-23T22:28:04.605Z",
+      "turns": 25,
+      "api_calls": 220,
       "usage": {
-        "input_tokens": 548,
-        "output_tokens": 132512,
-        "cache_read_input_tokens": 70905214,
-        "cache_creation_input_tokens": 496496
+        "input_tokens": 576,
+        "output_tokens": 139295,
+        "cache_read_input_tokens": 77017695,
+        "cache_creation_input_tokens": 512332
       },
-      "peak_context_tokens": 546837
+      "peak_context_tokens": 565117
     }
   ],
   "log": {
-    "sha256": "d3b529006269c0134e8b0a2c609ee3bc2cc5f4c093e288bfa3e0e9f06884dc8f",
-    "bytes": 70929863,
-    "lines": 68225,
+    "sha256": "8a841db08c2277b0c18c16b180b7bed3b84910a6a60a22f0c017204ca19d37e4",
+    "bytes": 70997597,
+    "lines": 68308,
     "gzip_bytes": null,
-    "cutId": "fa892bcb4927ca3a8ad683ebe2e16a442fe7526445f0a14e43fbd50218003b00",
+    "cutId": "bc4432c64187bbdc83533e76f750f555b91681fef6764f91d1416191c3d4c5a0",
     "generation": 1,
     "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962"
   },
@@ -46300,6 +46300,14 @@
       "summary": "Say when the deferred measurement job can still start",
       "body": "Corrects the previous entry of VF-149. The queue also reads jobs from the commits that other workspaces stand on, so three of them still bring the deferred job in until they take in the line. And a job can be kept waiting after all: a runner started with a minimum priority skips everything below it.\n\nChecked against the queue's own answer and the runner's code. Guide links, the affected tests and the saved replays pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "d3b529006269c0134e8b0a2c609ee3bc2cc5f4c093e288bfa3e0e9f06884dc8f"
+    },
+    {
+      "change_id": "stvpxmmpykqsqxzosluszonlkpnquumq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set boot-u36-u40-loading-tests-rerun aside",
+      "body": "boot-u36-u40-loading-tests-rerun leaves its turn on the brief queue with its runs and its place: Moved to the back at the user's word (2026-12-23): the eight proof briefs run first, in two streams. It has a workspace of its own, so its place alone would not keep it from starting beside them. Release it after proof-08.. `brief_queue.py release boot-u36-u40-loading-tests-rerun` returns it.",
+      "log_sha256": "8a841db08c2277b0c18c16b180b7bed3b84910a6a60a22f0c017204ca19d37e4"
     }
   ],
   "logs": {
@@ -58330,6 +58338,15 @@
       "lines": 68225,
       "gzip_bytes": null,
       "cutId": "fa892bcb4927ca3a8ad683ebe2e16a442fe7526445f0a14e43fbd50218003b00",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "8a841db08c2277b0c18c16b180b7bed3b84910a6a60a22f0c017204ca19d37e4": {
+      "url": null,
+      "bytes": 70997597,
+      "lines": 68308,
+      "gzip_bytes": null,
+      "cutId": "bc4432c64187bbdc83533e76f750f555b91681fef6764f91d1416191c3d4c5a0",
       "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
       "generation": 1
     }

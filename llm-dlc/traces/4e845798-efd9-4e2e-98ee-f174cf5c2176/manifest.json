@@ -12,26 +12,26 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-09T22:57:09Z",
-  "ended": "2026-12-23T22:00:42Z",
-  "duration_seconds": 1206213,
+  "ended": "2026-12-23T22:20:39Z",
+  "duration_seconds": 1207410,
   "stats": {
     "turns": 70,
-    "api_calls": 3003,
-    "tool_calls": 5655,
+    "api_calls": 3012,
+    "tool_calls": 5691,
     "tool_errors": 176,
     "compactions": 35,
     "peak_context_tokens": 513739,
     "usage": {
-      "input_tokens": 31807778,
-      "output_tokens": 5468281,
-      "cache_read_input_tokens": 827328020,
+      "input_tokens": 31880381,
+      "output_tokens": 5495071,
+      "cache_read_input_tokens": 828651636,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 3231,
-    "Read": 1565,
-    "Edit": 634,
+    "Bash": 3259,
+    "Read": 1571,
+    "Edit": 636,
     "manage_task": 82,
     "update_steps": 74,
     "Write": 38,
@@ -733,24 +733,24 @@
     {
       "index": 35,
       "started": "2026-12-23T21:39:28Z",
-      "ended": "2026-12-23T22:00:42Z",
+      "ended": "2026-12-23T22:20:39Z",
       "turns": 0,
-      "api_calls": 14,
+      "api_calls": 23,
       "usage": {
-        "input_tokens": 125760,
-        "output_tokens": 30614,
-        "cache_read_input_tokens": 956021,
+        "input_tokens": 198363,
+        "output_tokens": 57404,
+        "cache_read_input_tokens": 2279637,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 117555
+      "peak_context_tokens": 184005
     }
   ],
   "log": {
-    "sha256": "3559e1a04d284c99618c36e28de025da53d63f99a7aa905571113f09375b831f",
-    "bytes": 47505593,
-    "lines": 9313,
+    "sha256": "5ac82bbd3ec0fea182e215e499346a4401cce0dc6467448c26dbb803c66735b0",
+    "bytes": 47713523,
+    "lines": 9360,
     "gzip_bytes": null,
-    "cutId": "60b55b941c34f58c9dc741bbc2f49136b56f04c5b60599219036b8adb9034730",
+    "cutId": "6796a18e9653ddc0665c6bb09bf29ad500c463427d5b46a3e6d477c837e8eb4a",
     "generation": 1,
     "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176"
   },
@@ -3306,6 +3306,14 @@
       "summary": "Say when the deferred measurement job can still start",
       "body": "Corrects the previous entry of VF-149. The queue also reads jobs from the commits that other workspaces stand on, so three of them still bring the deferred job in until they take in the line. And a job can be kept waiting after all: a runner started with a minimum priority skips everything below it.\n\nChecked against the queue's own answer and the runner's code. Guide links, the affected tests and the saved replays pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "3559e1a04d284c99618c36e28de025da53d63f99a7aa905571113f09375b831f"
+    },
+    {
+      "change_id": "stvpxmmpykqsqxzosluszonlkpnquumq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set boot-u36-u40-loading-tests-rerun aside",
+      "body": "boot-u36-u40-loading-tests-rerun leaves its turn on the brief queue with its runs and its place: Moved to the back at the user's word (2026-12-23): the eight proof briefs run first, in two streams. It has a workspace of its own, so its place alone would not keep it from starting beside them. Release it after proof-08.. `brief_queue.py release boot-u36-u40-loading-tests-rerun` returns it.",
+      "log_sha256": "5ac82bbd3ec0fea182e215e499346a4401cce0dc6467448c26dbb803c66735b0"
     }
   ],
   "logs": {
@@ -4734,6 +4742,15 @@
       "lines": 9313,
       "gzip_bytes": null,
       "cutId": "60b55b941c34f58c9dc741bbc2f49136b56f04c5b60599219036b8adb9034730",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
+      "generation": 1
+    },
+    "5ac82bbd3ec0fea182e215e499346a4401cce0dc6467448c26dbb803c66735b0": {
+      "url": null,
+      "bytes": 47713523,
+      "lines": 9360,
+      "gzip_bytes": null,
+      "cutId": "6796a18e9653ddc0665c6bb09bf29ad500c463427d5b46a3e6d477c837e8eb4a",
       "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
       "generation": 1
     }

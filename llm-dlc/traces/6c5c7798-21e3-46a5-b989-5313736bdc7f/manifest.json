@@ -13,28 +13,28 @@
     "claude-opus-5-6"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-23T22:05:36.885Z",
-  "duration_seconds": 3299890,
+  "ended": "2026-12-23T22:27:09.749Z",
+  "duration_seconds": 3301183,
   "stats": {
-    "turns": 4812,
-    "api_calls": 22601,
-    "tool_calls": 20544,
-    "tool_errors": 207,
+    "turns": 4816,
+    "api_calls": 22616,
+    "tool_calls": 20576,
+    "tool_errors": 210,
     "compactions": 64,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 55350,
-      "output_tokens": 10243772,
-      "cache_read_input_tokens": 7011591226,
-      "cache_creation_input_tokens": 40235309
+      "input_tokens": 55386,
+      "output_tokens": 10271105,
+      "cache_read_input_tokens": 7015918187,
+      "cache_creation_input_tokens": 40364460
     }
   },
   "tools": {
-    "Bash": 19771,
+    "Bash": 19802,
     "SendMessage": 319,
     "Edit": 117,
     "ToolSearch": 70,
-    "Read": 63,
+    "Read": 64,
     "AskUserQuestion": 58,
     "Write": 52,
     "TaskStop": 50,
@@ -1033,24 +1033,24 @@
     {
       "index": 64,
       "started": "2026-12-23T19:53:28.733Z",
-      "ended": "2026-12-23T22:05:36.885Z",
-      "turns": 8,
-      "api_calls": 33,
+      "ended": "2026-12-23T22:27:09.749Z",
+      "turns": 12,
+      "api_calls": 48,
       "usage": {
-        "input_tokens": 78,
-        "output_tokens": 33444,
-        "cache_read_input_tokens": 5524679,
-        "cache_creation_input_tokens": 209720
+        "input_tokens": 114,
+        "output_tokens": 60777,
+        "cache_read_input_tokens": 9851640,
+        "cache_creation_input_tokens": 338871
       },
-      "peak_context_tokens": 225099
+      "peak_context_tokens": 355870
     }
   ],
   "log": {
-    "sha256": "1e220f2abb73701aeae8017ffca274163a389a483bcfd5b8fe34c8f56cc27087",
-    "bytes": 93266044,
-    "lines": 118399,
+    "sha256": "eb0ebfbfec997e68795adf7cdd9d217b1dfed58e35ac1309615c9c338a32c7d6",
+    "bytes": 93651583,
+    "lines": 118613,
     "gzip_bytes": null,
-    "cutId": "d3eca3970b9195353ddbf167204081898481ae08a58c762929515ce40247660d",
+    "cutId": "025074606ddc7b0c7453fda18a7833951b30f7dc4c9da22fee796136b9ad16e6",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
@@ -57674,6 +57674,14 @@
       "summary": "Say when the deferred measurement job can still start",
       "body": "Corrects the previous entry of VF-149. The queue also reads jobs from the commits that other workspaces stand on, so three of them still bring the deferred job in until they take in the line. And a job can be kept waiting after all: a runner started with a minimum priority skips everything below it.\n\nChecked against the queue's own answer and the runner's code. Guide links, the affected tests and the saved replays pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "1e220f2abb73701aeae8017ffca274163a389a483bcfd5b8fe34c8f56cc27087"
+    },
+    {
+      "change_id": "stvpxmmpykqsqxzosluszonlkpnquumq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set boot-u36-u40-loading-tests-rerun aside",
+      "body": "boot-u36-u40-loading-tests-rerun leaves its turn on the brief queue with its runs and its place: Moved to the back at the user's word (2026-12-23): the eight proof briefs run first, in two streams. It has a workspace of its own, so its place alone would not keep it from starting beside them. Release it after proof-08.. `brief_queue.py release boot-u36-u40-loading-tests-rerun` returns it.",
+      "log_sha256": "eb0ebfbfec997e68795adf7cdd9d217b1dfed58e35ac1309615c9c338a32c7d6"
     }
   ],
   "logs": {
@@ -81599,6 +81607,15 @@
       "lines": 118399,
       "gzip_bytes": null,
       "cutId": "d3eca3970b9195353ddbf167204081898481ae08a58c762929515ce40247660d",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "eb0ebfbfec997e68795adf7cdd9d217b1dfed58e35ac1309615c9c338a32c7d6": {
+      "url": null,
+      "bytes": 93651583,
+      "lines": 118613,
+      "gzip_bytes": null,
+      "cutId": "025074606ddc7b0c7453fda18a7833951b30f7dc4c9da22fee796136b9ad16e6",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }

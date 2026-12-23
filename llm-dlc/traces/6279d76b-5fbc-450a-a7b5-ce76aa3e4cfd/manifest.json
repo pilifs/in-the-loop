@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-23T22:04:49.571Z",
-  "duration_seconds": 78148,
+  "ended": "2026-12-23T22:27:42.265Z",
+  "duration_seconds": 79521,
   "stats": {
-    "turns": 43,
-    "api_calls": 1450,
-    "tool_calls": 2449,
+    "turns": 45,
+    "api_calls": 1482,
+    "tool_calls": 2494,
     "tool_errors": 39,
-    "compactions": 19,
+    "compactions": 20,
     "peak_context_tokens": 566746,
     "usage": {
-      "input_tokens": 2988,
-      "output_tokens": 2638767,
-      "cache_read_input_tokens": 488037708,
-      "cache_creation_input_tokens": 9916927
+      "input_tokens": 3056,
+      "output_tokens": 2683656,
+      "cache_read_input_tokens": 502986333,
+      "cache_creation_input_tokens": 10158487
     }
   },
   "tools": {
-    "Bash": 2361,
+    "Bash": 2405,
     "Read": 21,
     "Write": 18,
     "Agent": 12,
@@ -38,7 +38,8 @@
     "ListAgents": 5,
     "SendMessage": 5,
     "AskUserQuestion": 4,
-    "mcp__easel__chart": 3
+    "mcp__easel__chart": 3,
+    "Monitor": 1
   },
   "files_touched": [
     "~/.cache/in-the-loop/phase0-2026-12-23/landing-note-draft.md",
@@ -324,24 +325,38 @@
     {
       "index": 19,
       "started": "2026-12-23T21:36:31.925Z",
-      "ended": "2026-12-23T22:04:49.571Z",
-      "turns": 2,
-      "api_calls": 67,
+      "ended": "2026-12-23T22:27:06.530Z",
+      "turns": 4,
+      "api_calls": 96,
       "usage": {
-        "input_tokens": 140,
-        "output_tokens": 90700,
-        "cache_read_input_tokens": 21240024,
-        "cache_creation_input_tokens": 414048
+        "input_tokens": 202,
+        "output_tokens": 132172,
+        "cache_read_input_tokens": 35914912,
+        "cache_creation_input_tokens": 541028
       },
-      "peak_context_tokens": 436256
+      "peak_context_tokens": 564549
+    },
+    {
+      "index": 20,
+      "started": "2026-12-23T22:27:07.450Z",
+      "ended": "2026-12-23T22:27:42.265Z",
+      "turns": 0,
+      "api_calls": 3,
+      "usage": {
+        "input_tokens": 6,
+        "output_tokens": 3417,
+        "cache_read_input_tokens": 273737,
+        "cache_creation_input_tokens": 114580
+      },
+      "peak_context_tokens": 136131
     }
   ],
   "log": {
-    "sha256": "fdeae69673ec325ed94e8fe907d6baa441353d4fb20b1ae9834f6582b7687274",
-    "bytes": 23231196,
-    "lines": 16672,
+    "sha256": "b707571556829539e59bcd8987043f69d37bcf4b9145a60805480a54ab0e2cf3",
+    "bytes": 23701971,
+    "lines": 17020,
     "gzip_bytes": null,
-    "cutId": "d6a95dffa90efca50a89ce092e3698940e2d9485dc9f40710aabfbf3299da3dc",
+    "cutId": "7ae50ab0590ba79a48e35c55698e7447c0aabd69ac9780ee0a4f35ffbf576b5c",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -1103,6 +1118,14 @@
       "summary": "Say when the deferred measurement job can still start",
       "body": "Corrects the previous entry of VF-149. The queue also reads jobs from the commits that other workspaces stand on, so three of them still bring the deferred job in until they take in the line. And a job can be kept waiting after all: a runner started with a minimum priority skips everything below it.\n\nChecked against the queue's own answer and the runner's code. Guide links, the affected tests and the saved replays pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "fdeae69673ec325ed94e8fe907d6baa441353d4fb20b1ae9834f6582b7687274"
+    },
+    {
+      "change_id": "stvpxmmpykqsqxzosluszonlkpnquumq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set boot-u36-u40-loading-tests-rerun aside",
+      "body": "boot-u36-u40-loading-tests-rerun leaves its turn on the brief queue with its runs and its place: Moved to the back at the user's word (2026-12-23): the eight proof briefs run first, in two streams. It has a workspace of its own, so its place alone would not keep it from starting beside them. Release it after proof-08.. `brief_queue.py release boot-u36-u40-loading-tests-rerun` returns it.",
+      "log_sha256": "b707571556829539e59bcd8987043f69d37bcf4b9145a60805480a54ab0e2cf3"
     }
   ],
   "logs": {
@@ -1635,6 +1658,15 @@
       "gzip_bytes": null,
       "cutId": "33ba2000604637719828b67d5f4c4deed62eb6cd4ba92acdd59a7d8cf59253f0",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-ad965c27b563f701a",
+      "generation": 1
+    },
+    "b707571556829539e59bcd8987043f69d37bcf4b9145a60805480a54ab0e2cf3": {
+      "url": null,
+      "bytes": 23701971,
+      "lines": 17020,
+      "gzip_bytes": null,
+      "cutId": "7ae50ab0590ba79a48e35c55698e7447c0aabd69ac9780ee0a4f35ffbf576b5c",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     }
   },
