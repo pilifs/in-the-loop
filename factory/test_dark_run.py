@@ -138,7 +138,10 @@ class Passes(unittest.TestCase):
 
     @cost("tool")
     def test_the_feed_stops_before_what_nobody_declared(self):
-        self.run_pass()
+        # A local replacement must not change the record the writer committed.
+        substitute = self.repo.git("commit-tree", self.repo.git("write-tree"), data='{"schema":"wrong-version"}')
+        self.repo.git("update-ref", "refs/replace/" + self.repo.tips["record"], substitute)
+        self.assertIsNone(self.run_pass().get("problem"))
         before = len(self.events())
         self.repo.record("LandingGivenUp", schema="itl-landing-record/v2", submission="x", attempt="y", evidence="z")
         self.assertIn("has the format itl-landing-record/v2, which the feed can't read", self.run_pass()["problem"])
@@ -187,16 +190,27 @@ class Passes(unittest.TestCase):
         self.assertEqual((status["landings"], status["same"], status["unexplained"], status["waiting"], status.get("problem")), (3, 3, [], 0, None))
         with mock.patch.object(dark_run, "box", side_effect=OSError("nothing is new, so nobody needs it")):
             self.assertEqual({**self.run_pass(), "at": status["at"]}, status)
+        shutil.rmtree(self.at)
+        self.at.mkdir()  # the previous pass died before it could repopulate the journal
+        self.assertEqual(self.run_pass()["same"], 3)
+        self.assertTrue(self.events())
         # A landing that the older side works on later, and one that the two answer differently.
         self.repo.land({"verification/findings.md": "c"})
         self.assertEqual({k: self.run_pass()[k] for k in ("landings", "same", "waiting")}, {"landings": 4, "same": 3, "waiting": 1})
         self.older_side()
         self.assertEqual({k: self.run_pass()[k] for k in ("landings", "same", "waiting")}, {"landings": 4, "same": 4, "waiting": 0})
+        # Both layouts can land together. Keep both facts and use the last receipt as the writer did.
+        self.repo.land({"verification/results/a/result.json": '{"id":"a","status":"failed"}',
+                        "verification/results/undated/a/result.json": '{"id":"a","status":"passed"}'})
+        self.older_side()
+        status = self.run_pass()
+        self.assertEqual((status["same"], status.get("problem")), (5, None))
+        self.assertEqual(sum(e["kind"] == "JobReceiptObserved" and e["item"] == "job/a" for e in self.events()), 2)
         with mock.patch("writer_projections.wanted", return_value=([], {"metrics"}, [])):
             self.repo.land({"notes.md": "d"})
             self.older_side()
         status = self.run_pass()
-        self.assertEqual((status["same"], status["waiting"]), (4, 0))
+        self.assertEqual((status["same"], status["waiting"]), (5, 0))
         self.assertEqual([row["what"] for row in status["unexplained"]], [["projections: - metrics"]])
         self.assertIn("answers 1 landing(s) differently", dark.line(status, datetime.now(timezone.utc))[0])
 

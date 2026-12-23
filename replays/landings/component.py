@@ -9,6 +9,11 @@ from factory.rules import landings, reviews as review_rules
 from factory.rules.files import Recorded
 import job_attention
 
+if landings.__name__ == "writer_projections":  # --code before the rules moved
+    from factory.briefs import writer_attention as attention
+else:
+    attention = landings
+
 WATCH = [landings, review_rules, job_attention]
 OUTSIDE_GIT = True
 
@@ -19,7 +24,7 @@ def recorded(root):
         rows = db.execute("""SELECT payload, d.detail FROM events JOIN deliveries d ON d.event = id
                              JOIN deliveries n ON n.event = id AND n.consumer = 'notify' AND n.state = 'done'
                              WHERE kind = 'CommitLanded' AND d.consumer = 'projections' AND d.state = 'done' ORDER BY seq""").fetchall()
-        facts = db.execute("SELECT payload FROM events WHERE kind = 'JobReceiptObserved'").fetchall()
+        facts = db.execute("SELECT payload FROM events WHERE kind = 'JobReceiptObserved' ORDER BY seq").fetchall()
     jobs = defaultdict(dict)
     for fact in (json.loads(payload) for payload, in facts):
         jobs[fact["revision"]][fact["job"]] = fact["observations"]
@@ -52,8 +57,8 @@ def history():
 def decide(files, event):
     event = {**event, "submission": event.get("submission") or "", "evidence": {"changedPaths": event["changedPaths"]}}
     reviews, consumers, problems = landings.wanted(files, event)
-    jobs = {receipt.job: landings.receipt_fact("", event["after"], receipt)["observations"]
-            for receipt in landings.landed_receipts(files, event["after"], event["changedPaths"])}
+    jobs = {receipt.job: attention.receipt_fact("", event["after"], receipt)["observations"]
+            for receipt in attention.landed_receipts(files, event["after"], event["changedPaths"])}
     return _decision(reviews, sorted(consumers), problems) | {"jobs": jobs}
 
 

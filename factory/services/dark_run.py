@@ -73,7 +73,7 @@ def told(error: Exception) -> str:
 
 def git(*args, data=None) -> str:
     import git_objects
-    done = git_objects.git(REPO, *args, data=data)
+    done = git_objects.git(REPO, "--no-replace-objects", *args, data=data)
     if done.returncode:
         raise Problem(f"git {args[0]}: {done.stderr.decode(errors='replace').strip()[:200]}")
     return done.stdout.decode().strip()
@@ -144,7 +144,8 @@ def chain(name: str) -> list[str]:
 
 def entries(oids: list[str], schema: str):
     import git_objects
-    for oid, _, text in git_objects.commit_objects(functools.partial(git_objects.git, REPO), oids, 1000):
+    read = functools.partial(git_objects.git, REPO, "--no-replace-objects")
+    for oid, _, text in git_objects.commit_objects(read, oids, 1000):
         said = json.loads(text)
         if said["schema"] != schema:
             raise Problem(f"the entry {oid[:12]} has the format {said['schema']}, which the feed can't read")
@@ -335,7 +336,9 @@ def one_pass(here: Path, before: dict) -> dict:
     at = here / "journal"
     refs = git("for-each-ref", "--format=%(objectname)", *(PREFIX + name for name in ("line", "journal", "record"))).split()
     status = {**before, "at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "refs": refs}
-    if at.exists() and before.get("refs") == refs and not any(before.get(open_) for open_ in ("problem", "waiting", "unexplained")):
+    # A pass rebuilding a deleted journal can stop after creating its directory but before saving a new status.
+    if (at.is_dir() and before.get("journalModified") == at.stat().st_mtime_ns and before.get("refs") == refs
+            and not any(before.get(open_) for open_ in ("problem", "waiting", "unexplained"))):
         return status
     status.pop("problem", None)
     at.mkdir(exist_ok=True)
@@ -345,6 +348,7 @@ def one_pass(here: Path, before: dict) -> dict:
         if done.returncode:
             raise Problem((done.stderr.strip().splitlines() or [f"the box ended with {done.returncode}"])[-1][:400])
         status |= {"code": json.loads(done.stdout)["code"], **compare(open_journal(at, "dark-run-comparison"))}
+        status["journalModified"] = at.stat().st_mtime_ns
     except Problem as no:
         status["problem"] = str(no)
     except Exception as no:
