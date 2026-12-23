@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T07:59:27.000Z",
-  "ended": "2026-12-23T14:44:42.996Z",
-  "duration_seconds": 24316,
+  "ended": "2026-12-23T14:48:36.297Z",
+  "duration_seconds": 24549,
   "stats": {
     "turns": 3,
-    "api_calls": 983,
-    "tool_calls": 1977,
+    "api_calls": 999,
+    "tool_calls": 2004,
     "tool_errors": 11,
-    "compactions": 1,
-    "peak_context_tokens": 548769,
+    "compactions": 2,
+    "peak_context_tokens": 550709,
     "usage": {
-      "input_tokens": 1130830,
-      "output_tokens": 348063,
-      "cache_read_input_tokens": 295171429,
+      "input_tokens": 1162592,
+      "output_tokens": 356599,
+      "cache_read_input_tokens": 298683363,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 980,
-    "Bash": 952,
-    "apply_patch": 45
+    "exec": 995,
+    "Bash": 963,
+    "apply_patch": 46
   },
   "files_touched": [
     "examples/tools/targets/test_runtime.py",
@@ -103,24 +103,38 @@
     {
       "index": 1,
       "started": "2026-12-23T09:40:31.315Z",
-      "ended": "2026-12-23T14:44:42.996Z",
+      "ended": "2026-12-23T14:47:44.245Z",
       "turns": 1,
-      "api_calls": 634,
+      "api_calls": 640,
       "usage": {
-        "input_tokens": 547744,
-        "output_tokens": 215289,
-        "cache_read_input_tokens": 181891466,
+        "input_tokens": 552877,
+        "output_tokens": 222925,
+        "cache_read_input_tokens": 185177166,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 545658
+      "peak_context_tokens": 550709
+    },
+    {
+      "index": 2,
+      "started": "2026-12-23T14:47:44.259Z",
+      "ended": "2026-12-23T14:48:36.297Z",
+      "turns": 0,
+      "api_calls": 10,
+      "usage": {
+        "input_tokens": 26629,
+        "output_tokens": 900,
+        "cache_read_input_tokens": 226234,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 31209
     }
   ],
   "log": {
-    "sha256": "d6da62ed8543ba4cd27b81b73b64130b81a95fef6680d2220a35f4f2f439d990",
-    "bytes": 8840113,
-    "lines": 8342,
+    "sha256": "9eeb102b0de784d1b7994d7f803367fb1cc2e5efcbcc315b5d18e8c8179a8c81",
+    "bytes": 8978815,
+    "lines": 8463,
     "gzip_bytes": null,
-    "cutId": "76e1b0aed7ee2d5b71d1b27934a29882ec0bf71fe1d94c15dbf35af505e6c57b",
+    "cutId": "cea5bfb3e18f0b3332198477358e4ce1c14e6ef6b02bcd420f148e04dcc79d94",
     "generation": 1,
     "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c"
   },
@@ -277,6 +291,14 @@
       "summary": "Avoid using tolerant tests to vouch for required imports",
       "body": "An optional import can work when a case is recorded and fail later without failing the case. Prefer a required caller over a cheap case that explicitly names ImportError or ModuleNotFoundError. Keep the other available callers if that leaves no reliable representative. Document indirect handling as a limit.\n\nThe selected tests exposed all five simulated failures, including the error that the cheapest caller caught. All 27 selector tests, 119 quick cases, 63 stored replays and the guide link check passed.",
       "log_sha256": "d6da62ed8543ba4cd27b81b73b64130b81a95fef6680d2220a35f4f2f439d990"
+    },
+    {
+      "change_id": "tkpwupyqmwoszqlxvzuxmxlquvunqkvk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Notice stat result fields when the call uses an alias",
+      "body": "A function may import stat under a different name or receive it as an argument. Let accesses to stat result fields enable the same local call observations. The callback still matches the actual filesystem function. The new format excludes potentially incomplete passes.\n\nBoth aliased calls and the direct control, 27 focused tests, 512 quick cases and 63 saved replays passed. The inventory lint also passed.",
+      "log_sha256": "9eeb102b0de784d1b7994d7f803367fb1cc2e5efcbcc315b5d18e8c8179a8c81"
     }
   ],
   "logs": {
@@ -448,6 +470,15 @@
       "lines": 8342,
       "gzip_bytes": null,
       "cutId": "76e1b0aed7ee2d5b71d1b27934a29882ec0bf71fe1d94c15dbf35af505e6c57b",
+      "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
+      "generation": 1
+    },
+    "9eeb102b0de784d1b7994d7f803367fb1cc2e5efcbcc315b5d18e8c8179a8c81": {
+      "url": null,
+      "bytes": 8978815,
+      "lines": 8463,
+      "gzip_bytes": null,
+      "cutId": "cea5bfb3e18f0b3332198477358e4ce1c14e6ef6b02bcd420f148e04dcc79d94",
       "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
       "generation": 1
     }

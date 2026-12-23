@@ -21,7 +21,7 @@ FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef)
 VALUES = {"class", "const", "import"}  # what no record of running code shows
 LOAD, IMPORTS, SCRIPT = "<load>", "<imports>", "<script>"  # other top-level statements, import lines, `if __name__ == ...`
 DOCS = "<docs>"  # the docstrings of functions and classes, for the few places that show them
-FORMAT = 24  # Keep path metadata and executable modes distinct from filenames and Git object IDs.
+FORMAT = 25  # Older records can omit stat calls made via an alias or a function argument.
 DOTTED = re.compile(r"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*")
 BY_NAME = {"object", "multiple", "getattr", "setattr", "hasattr", "delattr"}  # patch.object(x, "name"), getattr(x, "name")
 

@@ -39,6 +39,7 @@ ASK = {("<frozen genericpath>", "/genericpath.py"): {**dict.fromkeys(("exists", 
        ("<frozen posixpath>", "/posixpath.py"): {"realpath": "E"},
        "/pathlib/__init__.py": {"Path.stat": "T", "Path.lstat": "T"}}
 # Our own code can also ask directly, by calling one of these.
+FILE_QUERIES = {"stat", "lstat", "access", "readlink"} | {n for n in vars(os.stat_result) if n.startswith("st_")}
 CALLS = {id(call): kind for call, kind in ((os.stat, "T"), (os.lstat, "T"), (os.DirEntry.stat, "T"), (os.readlink, "T"), (os.access, "E"))}
 _file, _pathname, _own, _seen, _watching = None, None, None, set(), False
 _now, _keeping = "", False  # the case the test runner is in, whether something that serves later cases ran in it
@@ -209,7 +210,8 @@ def _meet(code):
     """What `_known` says of a code object."""
     if code.co_filename.startswith(NOT_OURS):
         return [code, "", None, next((asks.get(code.co_qualname) for file, asks in ASK.items() if code.co_filename.endswith(file)), None)]
-    if {"stat", "lstat", "access", "readlink"}.intersection(code.co_names):
+    # An alias can hide the name of stat even when the caller uses a result field such as st_size.
+    if not FILE_QUERIES.isdisjoint(code.co_names):
         sys.monitoring.set_local_events(SLOT, code, sys.monitoring.events.CALL)
     return [code, _line((code.co_filename, code.co_firstlineno, code.co_qualname)), None, None]
 

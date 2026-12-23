@@ -181,8 +181,10 @@ class Recording(unittest.TestCase):
              "setup_runner.py": "from sitecustomize import case\ndef prepare(): return 1\ncase('Made.test_setup')\nprepare()\ncase('')",
              "test_it.py": """
                 import hashlib, os, shutil, subprocess, sys, tempfile, unittest
+                from os import stat as properties
                 from pathlib import Path
                 import shop
+                def size_of(query, path): return query(path).st_size
                 HERE = Path(__file__).parent
                 subprocess.run([sys.executable, HERE / "setup_runner.py"], check=True)
                 ENV = dict(os.environ)
@@ -212,6 +214,8 @@ class Recording(unittest.TestCase):
                     def test_asks_resolved(self): self.assertEqual((HERE / "data.json").resolve(strict=True).name, "data.json")
                     def test_asks_size(self): self.assertEqual(os.path.getsize(HERE / "data.json"), 2)
                     def test_asks_stat(self): self.assertEqual(os.stat("code/data.json").st_size, 2)
+                    def test_asks_alias(self): self.assertEqual(properties("code/data.json").st_size, 2)
+                    def test_asks_indirect(self): self.assertEqual(size_of(os.stat, "code/data.json"), 2)
                     def test_asks_access(self): self.assertFalse(os.access(HERE / "start.sh", os.X_OK))
                     def test_asks_entries(self):
                         with os.scandir(HERE / "stock") as entries: self.assertEqual([entry.stat().st_size for entry in entries], [1])
@@ -470,8 +474,9 @@ class Recording(unittest.TestCase):
         self.assertEqual(chosen("till.py", "", None), ["copy", "copy_cat", "copy_elsewhere", "copy_hashed", "copy_local", "copy_read", "copy_unused", "script"])
         self.assertEqual(chosen("../top.py", "top", "new"), ["copy_top"])
         self.assertEqual(chosen("common.sh", "done", "over"), ["shell"])
-        self.assertEqual(chosen("data.json", "{}", "[]"), ["asks_path", "asks_size", "asks_stat", "reads"])
-        self.assertEqual(chosen("data.json", "", None), ["asks_is_file", "asks_path", "asks_resolved", "asks_size", "asks_stat", "reads"])
+        self.assertEqual(chosen("data.json", "{}", "[]"), ["asks_alias", "asks_indirect", "asks_path", "asks_size", "asks_stat", "reads"])
+        self.assertEqual(chosen("data.json", "", None), ["asks_alias", "asks_indirect", "asks_is_file", "asks_path",
+                                                        "asks_resolved", "asks_size", "asks_stat", "reads"])
         self.assertEqual(chosen("start.sh", "", "may be run"), ["asks_access", "shell"])
         self.assertEqual(chosen("later.txt", "", "x"), ["asks_exists", "linked_folder"])
         self.assertEqual(chosen("linked.json", "1", "2"), ["linked_file", "linked_folder", "loader"])
@@ -486,7 +491,9 @@ class Recording(unittest.TestCase):
         self.assertEqual(chosen("stock/b.txt", "", "b"), ["asks_entries", "lists"])
         self.assertEqual(chosen("../b.txt", "", "b"), ["lists_the_root"])
         # What runs only for the first case that needs it serves the others too: loading a module, and results that are kept.
-        recorded = ["an_early_copy_of_the_environment", *(f"asks_{what}" for what in ("access", "entries", "exists", "is_dir", "is_file", "path", "resolved", "size", "stat")), "copy", "copy_cat", "copy_elsewhere", "copy_hashed", "copy_local", "copy_read", "copy_top", "copy_unused", "given", "here", "here_too", "imports_1", "imports_2", "imports_3", "imports_4",
+        questions = ("access", "alias", "entries", "exists", "indirect", "is_dir", "is_file", "path", "resolved", "size", "stat")
+        recorded = ["an_early_copy_of_the_environment", *(f"asks_{what}" for what in questions),
+                    "copy", "copy_cat", "copy_elsewhere", "copy_hashed", "copy_local", "copy_read", "copy_top", "copy_unused", "given", "here", "here_too", "imports_1", "imports_2", "imports_3", "imports_4",
                     "late_1", "late_2", "late_3", "late_4", "late_5", "late_6", "linked_file", "linked_folder", "lists", "lists_the_root", "loader", "reads", "relative", "required", "runs_a_runner", "script", "shell", "tolerant"]
         for file, name in (("tables", "table"), ("late", "once"), ("late", "inner"), ("late", "made"),
                            ("late", "filled"), ("late", "more"), ("late", "slot"), ("late", "zero")):
