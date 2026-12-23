@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-23T14:45:50.747Z",
-  "duration_seconds": 19650,
+  "ended": "2026-12-23T14:49:54.898Z",
+  "duration_seconds": 19894,
   "stats": {
     "turns": 4,
-    "api_calls": 801,
-    "tool_calls": 1626,
-    "tool_errors": 19,
+    "api_calls": 818,
+    "tool_calls": 1660,
+    "tool_errors": 20,
     "compactions": 1,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 1041711,
-      "output_tokens": 269573,
-      "cache_read_input_tokens": 234171363,
+      "input_tokens": 1061524,
+      "output_tokens": 278021,
+      "cache_read_input_tokens": 242830173,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 796,
-    "Bash": 743,
-    "apply_patch": 86,
+    "exec": 813,
+    "Bash": 759,
+    "apply_patch": 87,
     "sleep": 1
   },
   "files_touched": [
@@ -45,6 +45,7 @@
     "factory/test_borders.py",
     "factory/test_older_tools.py",
     "factory/test_run.py",
+    "llm-dlc/retired.md",
     "verification/test_pipeline.py",
     "~/.cache/in-the-loop/codex-main8/followup/actions/factory/areas.py",
     "~/.cache/in-the-loop/codex-main8/followup/actions/factory/commands/changes.py",
@@ -135,24 +136,24 @@
     {
       "index": 1,
       "started": "2026-12-23T10:32:38.244Z",
-      "ended": "2026-12-23T14:45:50.747Z",
+      "ended": "2026-12-23T14:49:54.898Z",
       "turns": 2,
-      "api_calls": 541,
+      "api_calls": 558,
       "usage": {
-        "input_tokens": 500812,
-        "output_tokens": 172367,
-        "cache_read_input_tokens": 148384910,
+        "input_tokens": 520625,
+        "output_tokens": 180815,
+        "cache_read_input_tokens": 157043720,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 499392
+      "peak_context_tokens": 519053
     }
   ],
   "log": {
-    "sha256": "9b100ff4252467a8ea30d44de5d06aaa132908651878982af3b0e8618931b9c4",
-    "bytes": 9093622,
-    "lines": 6562,
+    "sha256": "43a0d2e4082d69a7c9565489d7d887a6184cfc4a50db39d4be5fafa01421a769",
+    "bytes": 9250771,
+    "lines": 6703,
     "gzip_bytes": null,
-    "cutId": "58203f2c004257ed3ffa5b402bc764253bc77c14b8a96b5474c6243d5c0e29b4",
+    "cutId": "478a27cb381951f6d89e492f903b3969878bbc19def45cebf65eb6bd3611b4ae",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -357,6 +358,14 @@
       "summary": "Use the checkout invocation in factory parsing and tests",
       "body": "Give argparse the same python3 factory command as the help formatter. Exercise the checkout-relative entry point in the closed-pipe test and keep just the standard cost import block after the test moved.\n\nRan every registered help page and six incorrect invocations through python3 factory from the checkout root, with no launcher. All 42 factory tests, the turn classification test, 158 affected quick suites and 63 saved cases passed.",
       "log_sha256": "9b100ff4252467a8ea30d44de5d06aaa132908651878982af3b0e8618931b9c4"
+    },
+    {
+      "change_id": "xzykrmzpypkoxptlxwkvowkywpwwnqxz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Retire the factory launcher and point to the checkout command",
+      "body": "Record the removal of the installer and its test, along with the old launcher path. The register now catches references to these specific paths in live guidance while leaving historical evidence in place. Use python3 factory at the checkout root.\n\nThe retirement check, its 13 tests, all 187 guide link checks, four affected quick suites and 63 saved cases passed.",
+      "log_sha256": "43a0d2e4082d69a7c9565489d7d887a6184cfc4a50db39d4be5fafa01421a769"
     }
   ],
   "logs": {
@@ -582,6 +591,15 @@
       "lines": 6562,
       "gzip_bytes": null,
       "cutId": "58203f2c004257ed3ffa5b402bc764253bc77c14b8a96b5474c6243d5c0e29b4",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "43a0d2e4082d69a7c9565489d7d887a6184cfc4a50db39d4be5fafa01421a769": {
+      "url": null,
+      "bytes": 9250771,
+      "lines": 6703,
+      "gzip_bytes": null,
+      "cutId": "478a27cb381951f6d89e492f903b3969878bbc19def45cebf65eb6bd3611b4ae",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }
