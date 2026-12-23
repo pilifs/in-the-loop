@@ -12,27 +12,27 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-23T11:58:58.852Z",
-  "duration_seconds": 41798,
+  "ended": "2026-12-23T12:08:59.623Z",
+  "duration_seconds": 42399,
   "stats": {
-    "turns": 16,
-    "api_calls": 908,
-    "tool_calls": 1619,
+    "turns": 17,
+    "api_calls": 937,
+    "tool_calls": 1654,
     "tool_errors": 29,
     "compactions": 13,
     "peak_context_tokens": 566617,
     "usage": {
-      "input_tokens": 1854,
-      "output_tokens": 1751451,
-      "cache_read_input_tokens": 307832759,
-      "cache_creation_input_tokens": 6683350
+      "input_tokens": 1916,
+      "output_tokens": 1786893,
+      "cache_read_input_tokens": 317696825,
+      "cache_creation_input_tokens": 6748459
     }
   },
   "tools": {
-    "Bash": 1552,
+    "Bash": 1586,
     "Read": 17,
+    "Write": 12,
     "Agent": 11,
-    "Write": 11,
     "ToolSearch": 8,
     "TaskStop": 7,
     "AskUserQuestion": 4,
@@ -41,6 +41,7 @@
     "mcp__easel__chart": 2
   },
   "files_touched": [
+    "~/.cache/in-the-loop/phase0-2026-12-23/landing-note-draft.md",
     "~/.cache/in-the-loop/reports/itl-parity-plan-2026-12-23.md",
     "~/.cache/in-the-loop/reports/phase-0-agent-interface-plan-2026-12-23.md",
     "~/.cache/in-the-loop/reports/phase-0-landing-2026-12-23.md",
@@ -235,24 +236,24 @@
     {
       "index": 13,
       "started": "2026-12-23T11:28:32.518Z",
-      "ended": "2026-12-23T11:58:58.852Z",
-      "turns": 0,
-      "api_calls": 66,
+      "ended": "2026-12-23T12:08:59.623Z",
+      "turns": 1,
+      "api_calls": 95,
       "usage": {
-        "input_tokens": 134,
-        "output_tokens": 63380,
-        "cache_read_input_tokens": 14939162,
-        "cache_creation_input_tokens": 288554
+        "input_tokens": 196,
+        "output_tokens": 98822,
+        "cache_read_input_tokens": 24803228,
+        "cache_creation_input_tokens": 353663
       },
-      "peak_context_tokens": 310105
+      "peak_context_tokens": 375214
     }
   ],
   "log": {
-    "sha256": "344005a7e4cb2354180a3757393b4786ec33aca8224fd1e13506854288542d2c",
-    "bytes": 15678859,
-    "lines": 11022,
+    "sha256": "6905bce0ec7b0d1f878dd0b00dafa43b62a8ba0ee9b4e9432eecb6c673235356",
+    "bytes": 15908945,
+    "lines": 11277,
     "gzip_bytes": null,
-    "cutId": "d9d5f86f60ca4fc7a01138b5590d42702f49954c01e4f567067ede58bbf21719",
+    "cutId": "303c922c8a2a736d5627274f2e36a7c9cab07ed45e8c7b152ece20dce817ffe2",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -897,6 +898,14 @@
       "summary": "Merge the line into the first three steps of Phase 0",
       "body": "The line has the repaired recovery of a landing and the hooks of the event recorder. Only generated files met. The recovery keeps its own code, and takes the writer's names in Git from the shared place.\n\nVerified on the merged code: all 22 tests of the recovery, and the three scripts with which the second review had shown that another process could lose its lock. The complete slow run follows on this commit.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "344005a7e4cb2354180a3757393b4786ec33aca8224fd1e13506854288542d2c"
+    },
+    {
+      "change_id": "pkzzttpqrytzxmnwmrqpwrqxqlxvmtsv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let the maintenance service watch all of factory",
+      "body": "The service hands over to new code by itself, if the old and the new version give the same answer over their list of folders. When the list itself changes, they can't agree, and the service pauses until somebody restarts it. With all of factory/ on the list, files can move there in later landings without that.\n\nThis landing still needs the restart, because the running version has the shorter list. Tried in throwaway repositories: the version on the line pauses with preflight-failed and runs normally after a restart. This version takes over by itself when a later change moves a tool into factory/.\n\nVerified with the service's own tests, the rehearsal of a complete maintenance round and change check. The complete slow run on the commit before this one passed: 280 of 280 test files with 3,894 tests, none repeated.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "6905bce0ec7b0d1f878dd0b00dafa43b62a8ba0ee9b4e9432eecb6c673235356"
     }
   ],
   "logs": {
@@ -1320,6 +1329,15 @@
       "lines": 11022,
       "gzip_bytes": null,
       "cutId": "d9d5f86f60ca4fc7a01138b5590d42702f49954c01e4f567067ede58bbf21719",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "6905bce0ec7b0d1f878dd0b00dafa43b62a8ba0ee9b4e9432eecb6c673235356": {
+      "url": null,
+      "bytes": 15908945,
+      "lines": 11277,
+      "gzip_bytes": null,
+      "cutId": "303c922c8a2a736d5627274f2e36a7c9cab07ed45e8c7b152ece20dce817ffe2",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     }
