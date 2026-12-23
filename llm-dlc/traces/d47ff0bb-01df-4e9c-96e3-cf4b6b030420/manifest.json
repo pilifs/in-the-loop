@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-23T22:31:09.438Z",
-  "duration_seconds": 52524,
+  "ended": "2026-12-23T22:33:55.876Z",
+  "duration_seconds": 52690,
   "stats": {
     "turns": 20,
-    "api_calls": 654,
-    "tool_calls": 946,
-    "tool_errors": 10,
-    "compactions": 6,
+    "api_calls": 667,
+    "tool_calls": 967,
+    "tool_errors": 12,
+    "compactions": 7,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 1360,
-      "output_tokens": 1398811,
-      "cache_read_input_tokens": 230193231,
-      "cache_creation_input_tokens": 3642824
+      "input_tokens": 1386,
+      "output_tokens": 1411910,
+      "cache_read_input_tokens": 235589740,
+      "cache_creation_input_tokens": 3803874
     }
   },
   "tools": {
-    "Bash": 900,
+    "Bash": 921,
     "Agent": 12,
     "SendMessage": 11,
     "Write": 10,
@@ -137,24 +137,38 @@
     {
       "index": 6,
       "started": "2026-12-23T18:43:20.837Z",
-      "ended": "2026-12-23T22:31:09.438Z",
+      "ended": "2026-12-23T22:33:10.200Z",
       "turns": 5,
-      "api_calls": 96,
+      "api_calls": 105,
       "usage": {
-        "input_tokens": 200,
-        "output_tokens": 135369,
-        "cache_read_input_tokens": 33522883,
-        "cache_creation_input_tokens": 512530
+        "input_tokens": 218,
+        "output_tokens": 143486,
+        "cache_read_input_tokens": 38485479,
+        "cache_creation_input_tokens": 541826
       },
-      "peak_context_tokens": 536189
+      "peak_context_tokens": 565485
+    },
+    {
+      "index": 7,
+      "started": "2026-12-23T22:33:11.628Z",
+      "ended": "2026-12-23T22:33:55.876Z",
+      "turns": 0,
+      "api_calls": 4,
+      "usage": {
+        "input_tokens": 8,
+        "output_tokens": 4982,
+        "cache_read_input_tokens": 433913,
+        "cache_creation_input_tokens": 131754
+      },
+      "peak_context_tokens": 153305
     }
   ],
   "log": {
-    "sha256": "7d33e34bc767497713b0d05278ddef28b9cb87d9240bfcd15d9d0837d69005ba",
-    "bytes": 8643725,
-    "lines": 7386,
+    "sha256": "b5cbdc794183503f157081546217e9de73bd5434552ddc375da828f7f93cd9a4",
+    "bytes": 8821642,
+    "lines": 7562,
     "gzip_bytes": null,
-    "cutId": "0936f0deeb702ccd468ec69cb51e6cf0522f2059a1d41a2926fe3bd5d66c839c",
+    "cutId": "4145b0ea3b766b0f8a5271a3b1553eac660ca58b10b9b3263ec8bb1f85cb5314",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -740,6 +754,14 @@
       "summary": "Merge INK-R's review of the findings list",
       "body": "`factory finding show 92` opens VF-092 again: the command passes the bare number, and the register pads it. The other commit of the review, on the setup permit test, is left out, because the work on brief setup has the same fix.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "7d33e34bc767497713b0d05278ddef28b9cb87d9240bfcd15d9d0837d69005ba"
+    },
+    {
+      "change_id": "lvywwsztonptzqzqkxlwkrsrruvwqzmu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Remove what a test run's tests leave in the temporary folder",
+      "body": "The verifier keeps the work folder of a check that names none, and a killed test keeps its own. These folders filled a disk twice (VF-036). `test_costs.py run` now gives its tests a temporary folder inside the run's own, which is removed when the run ends. Rust tests get it too.\n\nTested with stand-ins for both languages, and with two real verifier test files, which left nothing behind. The entry stays open until a whole default run has confirmed it.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "b5cbdc794183503f157081546217e9de73bd5434552ddc375da828f7f93cd9a4"
     }
   ],
   "logs": {
@@ -1136,6 +1158,15 @@
       "lines": 7386,
       "gzip_bytes": null,
       "cutId": "0936f0deeb702ccd468ec69cb51e6cf0522f2059a1d41a2926fe3bd5d66c839c",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "b5cbdc794183503f157081546217e9de73bd5434552ddc375da828f7f93cd9a4": {
+      "url": null,
+      "bytes": 8821642,
+      "lines": 7562,
+      "gzip_bytes": null,
+      "cutId": "4145b0ea3b766b0f8a5271a3b1553eac660ca58b10b9b3263ec8bb1f85cb5314",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }

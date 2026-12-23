@@ -58,6 +58,8 @@ inodes instead and no command could start (ENOSPC: check `df -i /tmp`).
 - Set `TMPDIR` to a folder under `~/.cache/in-the-loop/` for tests, probes and scratch files, and redirect a
   command's output to a file there when the shell loses it. A Codex turn started by `agent_client.py` gets such
   a folder of its own.
+- `test_costs.py run` gives its tests a temporary folder of their own inside your `TMPDIR` and removes it at the end
+  (since 2026-12-23). A test started directly still leaves its files in `TMPDIR`.
 - Never put `TMPDIR` inside the checkout for a test run: `llm-dlc/tools/test_claude_setup.py` and
   `test_performance.py` then fail, because the repository's `CLAUDE.md` turns up above their fixtures.
 - Deleting what is already in `/tmp` is the user's decision: a run under way has live folders there.
@@ -578,7 +580,7 @@ and on the S batch 41 of 49 first jobs failed for setup reasons (VF-070, VF-072 
 Look in [`verification/findings.md`](../verification/findings.md) and the run's decisions
 (`python3 llm-dlc/tools/decisions.py list`) before building a fix for something the machine or the tooling did
 to you. On 2026-11-17 a per-run `TMPDIR` for the test runner was built and taken out again the same day: the
-user had already settled the matter (VF-036, "nothing to change now").
+user had already settled the matter (VF-036, "nothing to change now"). They took it up again on 2026-12-23, and it is built now.
 
 **Why:** the fix was work the user had decided against, in shared code other streams were using.
 
