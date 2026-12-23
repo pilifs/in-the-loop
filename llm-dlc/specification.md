@@ -645,6 +645,52 @@ refresh separately. In the integration checkout `writer submit` and `writer resu
 An identical file change merges directly. A conflicting edit stays in place and the receipt reports
 `workspaceView.state = pending`. Retry the view refresh without repeating the accepted publication.
 
+### The record of landing requests
+
+For every request to land a commit, `refs/itl/writer/v1/record` says who asked, when, and how it ended. It is one
+chain of records, newest first, in the same Git step as what each record describes. `llm-dlc/tools/landing_record.py`
+owns the kinds, their fields and the reasons for a refusal. ITL uses the same ones.
+
+| Kind | Meaning |
+|---|---|
+| `LandingRecordStarted` | The chain is complete from the named landing on. It can appear again if Git was set back by hand |
+| `CommitPrepared` | A private commit. Nobody has asked to land it |
+| `LandingRequested` | Somebody asks. `replaces` names the attempt before this one, even if its submission had another name |
+| `CommitLanded` | The line moved. There is exactly one for each move |
+| `SubmissionSatisfied` | Already there, or brought in by the landing that `landing` names |
+| `LandingRefused` | Refused, with one word for the reason. The same attempt can be asked again |
+| `LandingRestarted` | The line had moved, so the attempt starts over |
+| `LandingGivenUp` | The process that asked has ended. `evidence` says how we know |
+
+The records hold no free text. For a refusal, `text` says where the full reason was kept. The ledger can replace
+that row on the next refusal or admission. Use chain order to follow retries even if the clock moves backwards.
+
+`accepted/` or `ended/` holds the final outcome. The writer checks for a competing outcome again when it repairs
+an interrupted landing. An agent that wakes up after its attempt was given up is told so and starts over.
+The maintenance service gives an attempt up only once every process
+that asked for it has ended, never because of its age. A process on another host proves nothing, so its request stays
+open. After a restore, whoever asked before the backup counts as gone.
+
+Several processes can work on one attempt. Each has its own `LandingRequested`, and a refusal answers only the one that
+its `inputs` name.
+
+Older tools in other workspaces land without a record. The next writer adds those landings from the landing journal,
+marked `late` and without a time. Older tools can also land an attempt that was given up. Then the `late` landing is what
+counts. Requests of older tools that never landed are missing, and so are requests that a paused writer turned away.
+A request that was already being checked when the writer was paused still gets its answer.
+
+If the newest record can't be read, the chain starts again with `LandingRecordStarted`, and `lost` names the record where
+the old one broke off. Tools that don't know a newer format leave its chain alone and land without a record. A damaged
+ref file of the record stops landings until it is repaired, like that of any other writer ref. If a pinned request loses its ending
+ref but the chain still shows that the attempt was given up, resumption and cleanup report the missing ref.
+The optional cache `itl-writer-v1/landing-record.json` saves readers from starting at the beginning. A reader
+that finds a damaged cache rebuilds its view from Git.
+
+`Authority(root).record.read(after)` returns later records in chain order, oldest first, all open requests and
+the private commits that no landing has brought in yet. Pass its `head` as `after` to continue.
+
+### Private heads and captures
+
 `sync.py writer prune-heads --dry-run` lists empty, undescribed, mutable single-parent heads outside the
 canonical ancestry. It excludes working copies, conflicts, bookmarks, tags, prepared candidates and all
 submitted attempts, including stale ones. Omit `--dry-run` to abandon eligible heads. During preparation
@@ -862,7 +908,8 @@ lets the operator replace an unstarted entry's approved instructions. The respon
 
 `writer pause` fences admission and new leases. From the integration checkout, `writer backup --to NEW_DIR`
 preserves the paused refs, command database, private run inputs and accepted cuts. `writer restore --from DIR`
-verifies the bundle and files in an empty authority and leaves it paused. `writer reconcile` recovers the
+verifies the bundle and files in an empty authority and leaves it paused. That takes minutes, because Git writes every
+ref to disk: about three for 15,900 refs on a busy machine. `writer reconcile` recovers the
 accepted Git descriptors. `writer rebuild` restores the views without executing their effects. `writer activate
 --version 1` resumes compatible workers. The backup contains private material and belongs on private storage.
 
@@ -877,7 +924,8 @@ a conditional Git transaction. An interrupted acknowledgement can be recovered f
 resulting inventory. A retired stale attempt retains its frozen request and receipt in the ledger.
 
 Eligible pins are redundant prepared revisions on the line and abandoned preparations with stale
-evidence, plus complete alias groups of obsolete stale or superseded attempts. Active, blocked,
+evidence, plus complete alias groups of obsolete stale or superseded attempts, with their `ended/` ref. The record of
+landing requests itself is never shortened. Active, blocked,
 unindexed and phase-owned attempts stay pinned. Workspaces, named refs, outstanding work, retained
 receipts, the journal, accepted and checked revisions remain protected. Unknown aliases stop cleanup.
 Git and jj own physical object expiry. The backup stays private. Restore a fresh post-cleanup backup

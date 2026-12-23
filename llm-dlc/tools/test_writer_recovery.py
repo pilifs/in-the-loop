@@ -16,6 +16,7 @@ from unittest import mock
 from capture_store import CaptureStore
 import commit_writer
 from commit_writer import Authority, CONTROL, JOURNAL, LINE, WriterError
+import landing_record
 import queue_state
 import run_record
 import single_run
@@ -91,11 +92,15 @@ class CutOff(unittest.TestCase):
         self.assertEqual(self.authority.read(self.authority.ref(JOURNAL))[0]["after"], self.authority.ref(LINE))
         self.assertEqual([p for p in (self.root / ".git/refs").rglob("*.lock")], [])
         self.assertFalse((self.authority.directory / "step.json").exists())
+        history = self.authority.record.read()
+        self.assertEqual(sum(r["kind"] == "CommitLanded" for r in history["records"]), landed)
+        self.assertEqual(self.authority.look(landing_record.CHAIN)[landing_record.CHAIN][1]["journal"] if history["head"] else
+                         self.authority.ref(JOURNAL), self.authority.ref(JOURNAL))
 
     @cost("tool")
     def test_the_next_landing_settles_a_step_cut_off_at_any_point(self):
         landed = 0
-        for moved in range(5):  # of the line, the receipt, the journal and the pin of the checked commit
+        for moved in range(6):  # the line, receipt, journal, pin of the checked commit and chain of records
             with self.subTest(moved=moved), contextlib.redirect_stderr(io.StringIO()) as said:
                 with cut(moved), self.assertRaises(Killed):
                     self.land(f"cut-{moved}")
@@ -105,7 +110,7 @@ class CutOff(unittest.TestCase):
                 self.assertEqual(bool(receipt), moved > 0)
                 landed += 1 + bool(receipt)
                 self.assertSettled(landed)
-                self.assertEqual("cut off" in said.getvalue(), moved < 4)
+                self.assertEqual("cut off" in said.getvalue(), moved < 5)
 
     @cost("tool")
     def test_a_killed_git_blocks_neither_a_retry_nor_a_pause(self):
@@ -157,6 +162,30 @@ class CutOff(unittest.TestCase):
         self.assertSettled(1)
 
     @cost("tool")
+    def test_another_git_preparing_an_outcome_keeps_its_lock(self):
+        tip, candidate = self.candidate("beside-it")
+        request = self.authority.request("commit/beside-it", tip, candidate)
+        end = landing_record.ENDED + commit_writer.key(request["attempt"])
+        record = self.authority.ref(landing_record.CHAIN)
+        with subprocess.Popen(["git", "update-ref", "--stdin"], cwd=self.root, text=True,
+                              stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE) as other:
+            try:
+                other.stdin.write(f"start\ncreate {end} {record}\nprepare\n")
+                other.stdin.flush()
+                self.assertEqual(other.stdout.readline(), "start: ok\n")
+                self.assertEqual(other.stdout.readline(), "prepare: ok\n")
+                self.authority.record.tend()
+                with self.assertRaisesRegex(WriterError, "cannot lock ref"):
+                    self.authority.admit(request["attempt"], lambda *_: {})
+                _, error = other.communicate("commit\n", timeout=5)
+                self.assertEqual(other.returncode, 0, error)
+            finally:
+                if other.poll() is None:
+                    other.kill()
+        self.assertEqual(self.authority.ref(end), record)
+        self.assertEqual(self.authority.ref(LINE), tip)
+
+    @cost("tool")
     def test_a_replacement_lock_during_recovery_is_left_alone(self):
         tip, new = self.candidate("interrupted")
         step = self.authority.directory / commit_writer.STEP
@@ -197,6 +226,21 @@ class CutOff(unittest.TestCase):
             self.assertSettled(moved)
 
     @cost("tool")
+    def test_repair_checks_that_a_competing_outcome_is_still_absent(self):
+        request = self.authority.request("commit/interrupted", *self.candidate("interrupted"))
+        with cut(1), self.assertRaises(Killed):
+            self.authority.admit(request["attempt"], lambda *_: {})
+        ended = landing_record.ENDED + commit_writer.key(request["attempt"])
+        self.git("update-ref", ended, self.authority.ref(landing_record.CHAIN))
+        with self.assertRaises(WriterError):
+            self.authority.settle_before_retry()
+        self.assertIsNone(self.authority.receipt(request["submission"]))
+        self.assertTrue((self.authority.directory / commit_writer.STEP).exists())
+        self.git("update-ref", "-d", ended)
+        self.authority.settle_before_retry()
+        self.assertSettled(1)
+
+    @cost("tool")
     def test_damaged_steps_cannot_clear_other_locks_or_change_refs(self):
         step = self.authority.directory / commit_writer.STEP
         tip = self.authority.ref(LINE)
@@ -231,6 +275,16 @@ class CutOff(unittest.TestCase):
         with contextlib.redirect_stderr(io.StringIO()), self.authority.lock():
             self.assertSettled(0)
             self.assertEqual(self.authority.receipt(request["submission"])["descriptor"], self.authority.ref(JOURNAL))
+
+    @cost("tool")
+    def test_a_step_that_is_all_done_verifies_nothing_any_more(self):
+        before = self.authority.ref(JOURNAL)
+        receipt = self.land("done")["descriptor"]
+        accepted = commit_writer.PREFIX + "accepted/" + commit_writer.key("commit/done")
+        step = self.authority.directory / commit_writer.STEP
+        step.write_text(json.dumps({"lines": [f"create {accepted} {receipt}", f"verify {JOURNAL} {before}"]}))
+        self.assertEqual(self.land("next")["state"], "accepted")
+        self.assertSettled(2)
 
     @cost("tool")
     def test_a_step_that_cannot_be_finished_stops_changes_and_says_why(self):
