@@ -46,7 +46,8 @@ class Recorded(Files):
         revision, paths, end = args[at - 1], args[at + 1:], b"\0" if "-z" in args else b"\n"
         tree = self.read["trees"].setdefault(revision, {})
         if self.root and (new := [p for p in paths if p not in tree]):
-            listed = super().command("--literal-pathspecs", "ls-tree", "-z", revision, "--", *new).stdout.decode()
+            # Cache absence only after a successful Git read. Use the live reader, not this replay's command.
+            listed = Files(self.root).call("--literal-pathspecs", "ls-tree", "-z", revision, "--", *new).decode()
             tree.update(dict.fromkeys(new), **{path: entry for entry, path in (row.split("\t") for row in listed.split("\0") if row)})
         rows = [f"{tree[p]}\t{p}".encode() for p in paths if tree.get(p)]
         return SimpleNamespace(returncode=0, stdout=b"".join(row + end for row in rows), stderr=b"")

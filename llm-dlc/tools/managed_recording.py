@@ -31,6 +31,8 @@ TOOLS = {
     "attempts": ("jobs/attempt_roster.py", "ITL_EVENT_ATTEMPT_ROSTER"),
     "events": ("engine/python/itl_events.py", "ITL_EVENT_START"),
 }
+CLIENT_MODULE = "factory/clients/agent_client.py"
+WORKER_SOURCES = [path for path, _ in TOOLS.values()] + [CLIENT_MODULE]
 
 
 # Advisory source markers only. A worker may predate these additions while
@@ -76,12 +78,17 @@ def worker_source(folder, rel):
 
 def capabilities(folder):
     folder = Path(folder).resolve()
+    return missing_tools(lambda rel: worker_source(folder, rel))
+
+
+def missing_tools(read_source):
+    """Apply the same protocol check to the selected worker and a proposed upgrade."""
     missing = []
     for name, (rel, marker) in TOOLS.items():
-        source = worker_source(folder, rel)
+        source = read_source(rel)
         # The loop launches the same script in both layouts. Older workers implement it there.
         if name == "clients" and b"from factory.clients import agent_client" in source:
-            source = worker_source(folder, "factory/clients/agent_client.py") if b"agent_client.main(" in source else b""
+            source = read_source(CLIENT_MODULE) if b"agent_client.main(" in source else b""
         if marker.encode() not in source:
             missing.append(name)
     return missing

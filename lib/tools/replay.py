@@ -764,11 +764,15 @@ def code_of(revision):
 def under_todays_names(code):
     """A component asks for a module where it lies today. In an older checkout it still lay in the flat folder."""
     tools = code / "llm-dlc/tools"
+    # These rules also changed names. Keep both decisions from the requested revision.
+    renamed = {"factory/rules/landings.py": "writer_projections", "factory/rules/reviews.py": "writer_review_inputs"}
     for path in [ROOT / "llm-dlc/tools/factory/__init__.py", *(ROOT / "factory").glob("*/*.py")]:
-        new = code / path.relative_to(ROOT)
-        if path.parent.name != "commands" and not new.exists() and (path.name == "__init__.py" or (tools / path.name).is_file()):
+        relative = path.relative_to(ROOT)
+        new = code / relative
+        old = renamed.get(relative.as_posix(), path.stem)
+        if path.parent.name != "commands" and not new.exists() and (path.name == "__init__.py" or (tools / f"{old}.py").is_file()):
             new.parent.mkdir(parents=True, exist_ok=True)
-            new.write_text(path.read_text() if path.name == "__init__.py" else f"import sys\n\nimport {path.stem}\n\nsys.modules[__name__] = {path.stem}\n")
+            new.write_text(path.read_text() if path.name == "__init__.py" else f"import sys\n\nimport {old}\n\nsys.modules[__name__] = {old}\n")
 
 
 def main(argv=None):
