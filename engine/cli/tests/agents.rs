@@ -896,7 +896,7 @@ fn a_commit_and_a_session_show_what_the_shared_journal_has_of_them() {
         let (conversation, client) = (variables[0].1, variables[0].1.split('-').next().unwrap());
         let actor = json!({"kind": "agent", "client": client, "id": conversation, "known": "session"});
         let event = json!({"id": id, "kind": kind, "version": 1, "item": item, "actor": actor, "inputs": inputs, "data": data});
-        let request = json!({"id": format!("request-{id}"), "changes": [{"record": event}]});
+        let request = json!({"id": format!("request-{id}"), "by": actor, "changes": [{"record": event}]});
         good(machine.command(dir, client).envs(variables.iter().copied())
             .args(["run", "sh", "-c", &format!("echo '{request}' | {run} itl work apply")]).output().unwrap());
     };
