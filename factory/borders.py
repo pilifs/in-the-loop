@@ -30,7 +30,7 @@ AREAS = {
         projection_history prune_workspaces rehearsal review_history writer_checks writer_commit writer_effects
         writer_ledger writer_maintenance writer_outputs writer_publication writer_shadow writer_trace writer_workspace""",
     "jobs": """
-        vm_inventory""",
+        raw_logs_until_itl vm_inventory""",
     "proof": """
         assessment_evidence backlog_campaigns backlog_links backlog_observations backlog_projects backlog_targets
         case_helpers certificate_details finding_confirmation finding_decisions finding_disclosure finding_reports
@@ -110,9 +110,10 @@ def links(root: Path = ROOT) -> set[tuple[str, str]]:
 
 
 def wrong(root: Path = ROOT) -> set[tuple[str, str]]:
-    """The links to an area that comes later."""
-    rank, known = {area: n for n, area in enumerate(AREAS)}, modules(root)
-    return {(a, b) for a, b in links(root) if rank[known[a][0]] < rank[known[b][0]]}
+    """The links to an area that comes later. A module that nobody has given an area is left out: the test names it."""
+    rank = {area: n for n, area in enumerate(AREAS)}
+    place = {name: rank[area] for name, (area, _) in modules(root).items() if area}
+    return {(a, b) for a, b in links(root) if a in place and b in place and place[a] < place[b]}
 
 
 # The links that still break the rule. A cut one leaves this list, and none may join it.

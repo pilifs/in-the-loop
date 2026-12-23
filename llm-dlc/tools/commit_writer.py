@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
 import contextlib
+import errno
 import fcntl
 import hashlib
 import json
@@ -62,20 +63,45 @@ def saved_changes(step):
         raise WriterError(f"invalid writer step in {step}") from exc
 
 
-def lock_identity(lock):
-    """What tells this lock file from any other one that has had its name."""
-    at = lock.lstat()
+def _identity(at):
     return [at.st_ino, at.st_size, at.st_mtime_ns, at.st_ctime_ns]
 
 
-def possible_lock(lock, new):
+def lock_identity(lock):
+    """What tells this lock file from any other one that has had its name."""
+    return _identity(lock.lstat())
+
+
+def possible_lock(lock, new, *, identity=None):
     """Whether a step that gives a ref this value can have left the file. Git leaves it empty, or writes the object ID and a
     newline, and can be killed in between. Never follow a link or wait for a pipe while others wait for the writer."""
     if not stat.S_ISREG(lock.lstat().st_mode):
         return False
-    with open(os.open(lock, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb") as file:
-        found = file.read(len(new) + 2)
-    return (new and new + "\n").encode().startswith(found)
+    expected = (new + "\n").encode("ascii") if new else b""
+    try:
+        # The entry can change between the stat and open. Never follow a link or wait on a pipe.
+        fd = os.open(lock, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    except OSError as exc:
+        if exc.errno in (errno.ELOOP, errno.ENXIO):
+            return False
+        raise
+    try:
+        info = os.fstat(fd)
+        if not stat.S_ISREG(info.st_mode) or (identity is not None and _identity(info) != identity):
+            return False
+        if info.st_size > len(expected):
+            return False
+        found = bytearray()
+        while len(found) <= len(expected):
+            chunk = os.read(fd, len(expected) + 1 - len(found))
+            if not chunk:
+                break
+            found.extend(chunk)
+    finally:
+        os.close(fd)
+    if len(found) != info.st_size:
+        return False
+    return expected.startswith(found)
 
 
 def patience(lines):
@@ -312,10 +338,12 @@ class Authority:
         Other clients must coordinate access to these refs with the writer."""
         lock = self.lock_file(name)
         try:
-            original = lock_identity(lock)
-            if original == held or not possible_lock(lock, new) or absent and self.ref(name):
+            at = lock.lstat()
+            original = _identity(at)
+            if (original == held or not stat.S_ISREG(at.st_mode)
+                    or not possible_lock(lock, new, identity=original) or absent and self.ref(name)):
                 return
-            until = time.monotonic() + LEFT_OVER - max(0, time.time() - lock.lstat().st_mtime)
+            until = time.monotonic() + LEFT_OVER - max(0, time.time() - at.st_mtime)
             while time.monotonic() < until and lock_identity(lock) == original:
                 time.sleep(0.02)
             # The pathname can have been reused while we waited.
@@ -324,7 +352,7 @@ class Authority:
         except FileNotFoundError:
             pass
         except OSError as exc:  # proves nothing about the owner. If we took it for another's, our own would stay for good
-            raise WriterError(f"cannot check the lock file {lock}: {exc.strerror}") from exc
+            raise WriterError(f"cannot check the lock file {lock}: {exc.strerror or exc}") from exc
 
     def settle_step(self):
         """Finish a step that was cut off, or drop it if nothing had moved. Only for the holder of the lock."""
@@ -371,7 +399,6 @@ class Authority:
             checks.extend(f"verify {name} {zero}" for name in absent)
             repair = "\n".join(["start", *checks, *made, *left, "prepare", "commit", ""]).encode()
             self.call("update-ref", "--stdin", data=repair, pass_fds=(self._holder[1],), timeout=patience(lines))
-        self.record.clear()
         step.unlink()
         return "dropped" if not made else "finished" if left else "complete"
 

@@ -12,31 +12,31 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-23T12:08:59.623Z",
-  "duration_seconds": 42399,
+  "ended": "2026-12-23T13:34:42.107Z",
+  "duration_seconds": 47541,
   "stats": {
-    "turns": 17,
-    "api_calls": 937,
-    "tool_calls": 1654,
+    "turns": 18,
+    "api_calls": 964,
+    "tool_calls": 1704,
     "tool_errors": 29,
-    "compactions": 13,
+    "compactions": 14,
     "peak_context_tokens": 566617,
     "usage": {
-      "input_tokens": 1916,
-      "output_tokens": 1786893,
-      "cache_read_input_tokens": 317696825,
-      "cache_creation_input_tokens": 6748459
+      "input_tokens": 1972,
+      "output_tokens": 1818619,
+      "cache_read_input_tokens": 323218767,
+      "cache_creation_input_tokens": 6910034
     }
   },
   "tools": {
-    "Bash": 1586,
-    "Read": 17,
+    "Bash": 1632,
+    "Read": 19,
     "Write": 12,
     "Agent": 11,
-    "ToolSearch": 8,
+    "ToolSearch": 9,
     "TaskStop": 7,
+    "ListAgents": 5,
     "AskUserQuestion": 4,
-    "ListAgents": 4,
     "SendMessage": 3,
     "mcp__easel__chart": 2
   },
@@ -236,24 +236,38 @@
     {
       "index": 13,
       "started": "2026-12-23T11:28:32.518Z",
-      "ended": "2026-12-23T12:08:59.623Z",
+      "ended": "2026-12-23T12:14:51.887Z",
       "turns": 1,
-      "api_calls": 95,
+      "api_calls": 104,
       "usage": {
-        "input_tokens": 196,
-        "output_tokens": 98822,
-        "cache_read_input_tokens": 24803228,
-        "cache_creation_input_tokens": 353663
+        "input_tokens": 214,
+        "output_tokens": 111601,
+        "cache_read_input_tokens": 28244793,
+        "cache_creation_input_tokens": 371228
       },
-      "peak_context_tokens": 375214
+      "peak_context_tokens": 392779
+    },
+    {
+      "index": 14,
+      "started": "2026-12-23T13:09:53.299Z",
+      "ended": "2026-12-23T13:34:42.107Z",
+      "turns": 1,
+      "api_calls": 18,
+      "usage": {
+        "input_tokens": 38,
+        "output_tokens": 18947,
+        "cache_read_input_tokens": 2080377,
+        "cache_creation_input_tokens": 144010
+      },
+      "peak_context_tokens": 165561
     }
   ],
   "log": {
-    "sha256": "6905bce0ec7b0d1f878dd0b00dafa43b62a8ba0ee9b4e9432eecb6c673235356",
-    "bytes": 15908945,
-    "lines": 11277,
+    "sha256": "89abd74d2fbf20f3697c3f02d57bbf5c651f6f3dfe912d157df729cd1f3523e8",
+    "bytes": 16285644,
+    "lines": 11639,
     "gzip_bytes": null,
-    "cutId": "303c922c8a2a736d5627274f2e36a7c9cab07ed45e8c7b152ece20dce817ffe2",
+    "cutId": "2951679781beef77a80287c8ea13ff3cf5cb334509c1bec5bd636351044e95a6",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -906,6 +920,14 @@
       "summary": "Let the maintenance service watch all of factory",
       "body": "The service hands over to new code by itself, if the old and the new version give the same answer over their list of folders. When the list itself changes, they can't agree, and the service pauses until somebody restarts it. With all of factory/ on the list, files can move there in later landings without that.\n\nThis landing still needs the restart, because the running version has the shorter list. Tried in throwaway repositories: the version on the line pauses with preflight-failed and runs normally after a restart. This version takes over by itself when a later change moves a tool into factory/.\n\nVerified with the service's own tests, the rehearsal of a complete maintenance round and change check. The complete slow run on the commit before this one passed: 280 of 280 test files with 3,894 tests, none repeated.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "6905bce0ec7b0d1f878dd0b00dafa43b62a8ba0ee9b4e9432eecb6c673235356"
+    },
+    {
+      "change_id": "qozyttuznqpvsxnnktlpprotmlmumnrx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the landed lock and raw log changes into Phase 0",
+      "body": "The line gained the follow-up to the lock recovery (71d567c583dd) and a temporary tool that saves raw logs (9d962f59fcd1). All landed code arrives unchanged. The four conflicts were in generated files only: the cost inventory, the session table of the guide, the traces overview and its metrics.\n\nThe new tool raw_logs_until_itl.py gets the area jobs, beside vm_inventory, which it uses. borders.wrong() no longer ends in a traceback when a module has no area yet: the first test in factory/test_borders.py names such a module, and the second one leaves it out.\n\nVerified with the quick tests that the merge reaches (248 of 248 files), the area check, the test register, the retired names and the guide links. A comparison of every hand-written file shows that the landed changes arrived line for line. The slower tests run on the committed tree.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "89abd74d2fbf20f3697c3f02d57bbf5c651f6f3dfe912d157df729cd1f3523e8"
     }
   ],
   "logs": {
@@ -1338,6 +1360,15 @@
       "lines": 11277,
       "gzip_bytes": null,
       "cutId": "303c922c8a2a736d5627274f2e36a7c9cab07ed45e8c7b152ece20dce817ffe2",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "89abd74d2fbf20f3697c3f02d57bbf5c651f6f3dfe912d157df729cd1f3523e8": {
+      "url": null,
+      "bytes": 16285644,
+      "lines": 11639,
+      "gzip_bytes": null,
+      "cutId": "2951679781beef77a80287c8ea13ff3cf5cb334509c1bec5bd636351044e95a6",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     }

@@ -1,0 +1,94 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "cf34bd7a-ed05-44d3-8f33-7266b830ff5a",
+  "status": "open",
+  "title": null,
+  "first_prompt": "Thoroughly review the changes in main:10. If you find any issues and you are highly confident, apply fixes in a new workspace, otherwise save notes for me and other agents to review. This is a risky c",
+  "client": {
+    "tool": "agy",
+    "version": null
+  },
+  "models": [
+    "gemini-4-neon"
+  ],
+  "started": "2026-12-23T11:44:44Z",
+  "ended": "2026-12-23T12:20:58Z",
+  "duration_seconds": 2174,
+  "stats": {
+    "turns": 1,
+    "api_calls": 53,
+    "tool_calls": 85,
+    "tool_errors": 4,
+    "compactions": 0,
+    "peak_context_tokens": 339829,
+    "usage": {
+      "input_tokens": 456818,
+      "output_tokens": 98454,
+      "cache_read_input_tokens": 12393328,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 38,
+    "Read": 31,
+    "manage_task": 7,
+    "update_steps": 5,
+    "Edit": 4
+  },
+  "files_touched": [
+    "llm-dlc/tools/commit_writer.py",
+    "llm-dlc/tools/landing_record.py",
+    "llm-dlc/tools/test_writer_recovery.py",
+    "verification/findings.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-23T11:44:44Z",
+      "ended": "2026-12-23T12:20:58Z",
+      "turns": 1,
+      "api_calls": 53,
+      "usage": {
+        "input_tokens": 456818,
+        "output_tokens": 98454,
+        "cache_read_input_tokens": 12393328,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 339829
+    }
+  ],
+  "log": {
+    "sha256": "49d33caea95548c3519ece642d0d3f414826a17e9e77eaa060e141ecb0428357",
+    "bytes": 873111,
+    "lines": 148,
+    "gzip_bytes": null,
+    "cutId": "64a71c62e15ddac8a99deb82fdc55e3603c00b538b04aed6fd2b01ba7a39d4c5",
+    "generation": 1,
+    "stream": "cf34bd7a-ed05-44d3-8f33-7266b830ff5a"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "mwwtlpnlotqtnxnyolnwqlstrykuzmxs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Harden lock inspection and ended-lock sweeps during writer recovery",
+      "body": "Review of d8578d80c46a found two defects in lock recovery:\n\n1. possible_lock() dropped the post-open fstat regular-file and size checks and switched to a buffered O_NONBLOCK read. Replacing a lock path with a FIFO with an open writer between lstat() and os.open() caused BufferedReader.read() to return None and raise TypeError (escaping both clear_lock() and Authority.lock()), a FIFO without a writer returned True, and directory or symlink swaps raised WriterError instead of returning False. Restore os.fstat(fd) regular-file, identity and size validation with bounded os.read(), treat ELOOP/ENXIO swaps as non-regular, and reuse the initial lstat mtime in clear_lock().\n\n2. settle_step() ran self.record.clear() without held before step.unlink(). That deleted pre-existing empty ended/<hash>.lock files that settle_step() had just preserved via held, and any unreadable unrelated ended/<hash>.lock prevented step.unlink() after a completed repair, wedging later ref changes. Unlink step.json once the step's own locks and repair succeed, pass held into the opportunistic ended-lock sweep, enforce the 64-hex filter for explicit names too, and let record.clear()/tend() finish other readable leftovers and landing-record work before surfacing trouble. Also tighten VF-144's Not covered notes to include same-OID post-step locks and publication_guard/projection.py's LINE verification.\n\nVerified with new regression tests in test_writer_recovery.py; 241/241 tests pass across test_writer_*.py, test_landing*.py, test_commit_writer.py and test_publication_guard.py; 176/177 changed quick targets (1,963 tests) and 63/63 saved replays passed in test_costs.py run --changed plus 4/4 in verification/test_workflow_replay.py (run outside the nested bwrap restriction); test_costs.py lint and doc_links.py --changed passed.",
+      "log_sha256": "49d33caea95548c3519ece642d0d3f414826a17e9e77eaa060e141ecb0428357"
+    }
+  ],
+  "logs": {
+    "49d33caea95548c3519ece642d0d3f414826a17e9e77eaa060e141ecb0428357": {
+      "url": null,
+      "bytes": 873111,
+      "lines": 148,
+      "gzip_bytes": null,
+      "cutId": "64a71c62e15ddac8a99deb82fdc55e3603c00b538b04aed6fd2b01ba7a39d4c5",
+      "stream": "cf34bd7a-ed05-44d3-8f33-7266b830ff5a",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-main10-lock-review"
+}

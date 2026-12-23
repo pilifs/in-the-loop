@@ -215,12 +215,6 @@ class CutOff(unittest.TestCase):
         request = self.authority.request("commit/beside-it", tip, candidate)
         end = landing_record.ENDED + commit_writer.key(request["attempt"])
         record = self.authority.ref(landing_record.CHAIN)
-        other = landing_record.ENDED + "unrelated"
-        with self.other_git(f"verify {other} {'0' * len(tip)}"):
-            self.authority.lock_file(end).touch()
-            self.authority.record.tend()
-            self.assertTrue(self.authority.lock_file(other).exists())
-            self.assertFalse(self.authority.lock_file(end).exists())
         with self.other_git(f"create {end} {record}"):
             self.authority.record.tend()
             with self.assertRaisesRegex(WriterError, "cannot lock ref"):
@@ -351,6 +345,85 @@ class CutOff(unittest.TestCase):
         self.assertTrue((self.authority.directory / commit_writer.STEP).exists())
         with contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(self.land("next")["state"], "accepted")
+        self.assertSettled(1)
+
+    @cost("tool")
+    def test_lock_swapped_between_stat_and_open_is_left_alone(self):
+        tip, candidate = self.candidate("swapped")
+        lock = self.authority.lock_file(LINE)
+        step = self.authority.directory / commit_writer.STEP
+        real_open = os.open
+
+        for kind in ("fifo-writer", "fifo-empty", "dir", "symlink", "rewritten"):
+            with self.subTest(kind=kind):
+                lock.touch()
+                step.write_text(json.dumps({"lines": [f"update {LINE} {candidate} {tip}"]}))
+                writer_fd = None
+                target = self.root / f"target-{kind}"
+                target.touch()
+
+                def swap(path, flags, *args, **kwargs):
+                    nonlocal writer_fd
+                    if Path(path) == lock:
+                        if kind == "rewritten":
+                            lock.write_text(candidate + "\n")
+                        else:
+                            lock.unlink()
+                            if kind == "fifo-writer":
+                                os.mkfifo(lock)
+                                writer_fd = real_open(lock, os.O_RDWR | os.O_NONBLOCK)
+                            elif kind == "fifo-empty":
+                                os.mkfifo(lock)
+                            elif kind == "dir":
+                                lock.mkdir()
+                            elif kind == "symlink":
+                                lock.symlink_to(target)
+                    return real_open(path, flags, *args, **kwargs)
+
+                try:
+                    with mock.patch.object(commit_writer.os, "open", side_effect=swap):
+                        with contextlib.redirect_stderr(io.StringIO()):
+                            self.authority.settle_before_retry()
+                    self.assertFalse(step.exists())
+                    if kind == "dir":
+                        self.assertTrue(lock.is_dir())
+                        lock.rmdir()
+                    elif kind == "symlink":
+                        self.assertTrue(lock.is_symlink())
+                        lock.unlink()
+                    elif kind.startswith("fifo"):
+                        self.assertTrue(lock.is_fifo())
+                        lock.unlink()
+                    else:
+                        self.assertTrue(lock.is_file())
+                        lock.unlink()
+                finally:
+                    if writer_fd is not None:
+                        os.close(writer_fd)
+
+    @cost("tool")
+    def test_a_landing_leaves_the_locks_of_other_attempts_alone(self):
+        ended = [landing_record.ENDED + commit_writer.key(name) for name in ("living", "unreadable")]
+        living, unreadable = map(self.authority.lock_file, ended)
+        with self.other_git(f"verify {ended[0]} {'0' * 40}"):
+            unreadable.touch()
+            unreadable.chmod(0)
+            with cut(1), self.assertRaises(Killed):
+                self.land("cut")
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(self.land("next")["state"], "accepted")
+            self.assertEqual(self.authority.record.tend(), 0)
+            self.assertTrue(living.exists() and unreadable.exists())
+        unreadable.unlink()
+        self.assertSettled(2)
+
+    @cost("tool")
+    def test_a_landing_clears_what_old_code_left_on_the_name_of_its_own_attempt(self):
+        request = self.authority.request("commit/own", *self.candidate("own"))
+        lock = self.authority.lock_file(landing_record.ENDED + commit_writer.key(request["attempt"]))
+        lock.parent.mkdir(parents=True, exist_ok=True)
+        lock.touch()
+        self.assertEqual(self.authority.admit(request["attempt"], lambda *_: {})["state"], "accepted")
         self.assertSettled(1)
 
     @cost("tool")

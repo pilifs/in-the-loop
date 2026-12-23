@@ -28,7 +28,8 @@ class Borders(unittest.TestCase):
             (tools / "viewer_export/__init__.py").write_text("import sync\n")
             (tools / "viewer_export.py").write_text("import retired\n")
             (tools / "sync.py").touch()
-            (tools / "retired.py").touch()
+            (tools / "retired.py").write_text("import brand_new\n")
+            (tools / "brand_new.py").write_text("import sync\n")    # has no area yet, which the first test says
             self.assertEqual(borders.wrong(root), {("viewer_export", "sync"), ("viewer_export", "retired")})
 
     def test_every_form_of_an_import_is_seen(self):

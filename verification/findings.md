@@ -18,21 +18,23 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
-### VF-147: the logs of Codex helper agents are not saved to the private archive
+### VF-147: the logs of Codex helper agents are not published
 
-- **Status**: open, not urgent. The user wants to look into it later. A one-time copy of the missing logs is a separate step that the user asks main:6's session for. This finding is about every save after that.
+- **Status**: open, not urgent. The user decided on 2026-12-23: private for now, to be published later. The private copies are complete up to that day.
 - **Raised**: 2026-12-23 on `claude-vm` by the queue advisor (session `e61d882b…`), at the user's request. Found by the session that worked on the slow log save (main:6).
 - **Found**:
-  - A Codex session can start helper agents, and Codex writes each helper's log to a file of its own under `~/.codex/sessions/`. A save collects the helper logs of Claude Code and Antigravity only. `subagent_files` in [`agy_transcript.py`](../llm-dlc/tools/agy_transcript.py) asks Antigravity's database, or looks for a folder `SESSION/subagents` beside the log. Codex has no such folder, so the answer is empty and nothing warns. [The guide](../llm-dlc/README.md) lists it as "Not yet. Subagent threads of a Codex session".
-  - Counted by main:6, not repeated here: 969 log files (1.16 GB) are missing from the private archive. 843 are helpers of Codex runs, mostly from 14 to 21 December. 110 come from Codex's built-in "guardian" helper. 16 are main sessions, and why they are missing is not confirmed. The ends of 71 more Codex and Claude logs (42 MB) are missing too.
-  - In main:6's sample of 24 helpers, 546 of 813 tool calls appear in no main log. So these files seem to be the only record of that work, and they exist on one disk only.
+  - A commit saves the raw log of the session that makes it, and of no other. Until 2026-12-13 a commit saved every session of its checkout, and a Codex helper agent counted as a session. 893 of their logs have a record of their own in `llm-dlc/traces/`, and 621 of those are public. The commit path that went live that day (`6f3ea36adb`) ended this. From 14 December on no helper log was saved or published, 875 in all.
+  - Everything else that was missing has the same cause: 14 main sessions that never made a commit, and 71 logs without the last minutes after their last commit. Two more main sessions are older than the archive.
+  - On 2026-12-23 main:6's session copied 969 logs and 71 missing ends (1.21 GB) to the private archive and compared each with its local file by digest.
+  - The statistics miss these helpers too, because they are computed from the manifests. The 843 helpers used about 2.9 billion tokens, roughly 15% of this project's Codex tokens since 14 December.
+- **Where the logs are**: on `claude-vm` in `~/.local/share/in-the-loop/unpublished-codex-helper-logs/`. It has one folder for each main session, one file for each helper, and a README. The files are raw and unredacted. The private archive holds each as `transcripts/codex/FILE`, filed under the main session.
+- **The tool outputs beside them**: Claude Code keeps long tool outputs in files of their own, and the log often lacks their text. 450 of them (92 MB) are in the private archive too, kept apart from the logs: `python3 llm-dlc/tools/artifacts.py list --kind tool-output`. They can probably be deleted. That decision is open and a person's. `artifacts.py withdraw --kind tool-output` would only hide them: no tool deletes stored bytes from the archive yet.
+- **Until itl records every agent**: `python3 llm-dlc/tools/raw_logs_until_itl.py` says which logs have no complete private copy, and `save` saves them and adds new helper logs to the folder above. Nothing runs it by itself. Sessions that ran in a scratch folder are left out (the user's decision).
 - **Take care**: several places use `subagent_files`, also through `transcripts_of` in [`sync.py`](../llm-dlc/tools/sync.py). Two matter most here. `seal_transcripts` puts the raw logs into the private archive. `sync_session` lists the redacted ones under `subagents` in the session's manifest, and a promotion publishes what the manifests list. A fix inside `subagent_files` would therefore also publish the redacted logs of Codex helpers, and count them in metrics and costs.
 - **Needs**:
-  - A decision by the user: only the private archive, or the published logs as well. A suggestion: the private archive first, through `seal_transcripts` alone.
-  - How to tell a helper's file and its parent session from the log's own first entry, and whether the "guardian" helper should be kept.
-  - Why 16 main sessions and the ends of 71 logs were missed. That may have another cause.
-  - If they are to be published later: a look at the redacted logs first, and at the size and the time of a save.
-- **Closes when**: a test with a made-up Codex session and two helpers shows that a save archives all three and that the manifest changes only as decided, and a count over the real folder finds no Codex log that the archive lacks, apart from sessions still at work.
+  - To publish them: read some of the redacted logs first, and measure what a save then costs. A helper's first entry names its main session (`session_id`), so its log can be listed under `subagents` in that session's manifest. 110 of the logs come from Codex's own "guardian" helper. Decide whether they are worth publishing.
+  - When itl records every agent: itl needs a check of its own that says which logs have no complete copy. Then delete `raw_logs_until_itl.py`, its test and its lines in [the guide](../llm-dlc/README.md), and name it in [retired.md](../llm-dlc/retired.md).
+- **Closes when**: the helper logs are published, or the user decides against it, and itl's own check has replaced the tool.
 
 ### VF-146: two kinds of Claude Code log entries are left out of the session logs
 
@@ -2839,11 +2841,12 @@ that did not execute can also cause refusal.
   - Saving a request had the same gap. It could leave out the ref that says whose work a commit is.
 - **Fixed by**: the writer saves the step before Git starts, and the next holder of the writer lock finishes or drops it. Git inherits the lock, so nobody gets in while it still runs. None of 231 kills blocked anything, and a kill at every single point is repaired ([tests](../llm-dlc/tools/test_writer_recovery.py)). This costs about 20 ms per landing.
 - **Followed up 2026-12-23**: recovery judged a lock file by its age alone, so after ten seconds it could delete the lock of a living Git process. That process then failed, and its update was lost. Two reviews found this in throwaway repositories. Now a lock stays, however old it is, if it was there before the step was saved or has another value in it than the step writes ([test](../llm-dlc/tools/test_writer_recovery.py), `test_recovery_leaves_the_locks_of_other_processes_alone`).
+- **Followed up again 2026-12-23**: recovery and the maintenance service also swept the empty locks of all other attempts under `ended/`. That could delete the lock of a living Git process, and one unreadable file there blocked every landing after an interrupted one. The sweep is gone, because a change clears the names it writes anyway (`test_a_landing_leaves_the_locks_of_other_attempts_alone`).
+- **Also fixed 2026-12-23**: the publication guard changed its ref and checked the line without the writer lock, so its step wasn't saved. A hard kill there left the line locked, and nothing could land any more. The guard has only run in rehearsals so far. It takes the writer lock now ([test](../llm-dlc/tools/test_publication_guard.py), `test_a_killed_git_blocks_neither_the_next_landing_nor_the_guard`).
 - **Not covered**:
-  - An empty lock that another Git process takes on a writer ref after the step was saved. Git leaves the file empty if it only checks or deletes a ref, so nothing tells it from the step's own. Change the refs under `refs/itl/writer/v1/` only with the writer's lock.
+  - A lock that another Git process takes on a writer ref after the step was saved when it is empty (checks or deletes) or writes the same object ID, so nothing tells it from the step's own. Change the refs under `refs/itl/writer/v1/` only with the writer's lock.
   - A lock that a dead process left before the step now stays too. Landings then stop with Git's message, which names the file. Delete it by hand once no Git process is running.
   - Deleting refs (`writer gc`, rollback) keeps Git's plain transaction. After a kill there, leftover lock files have to be deleted by hand. Both run by hand while the writer is paused.
-  - The publication guard changes its own refs without the writer lock, and keeps the plain transaction too.
   - A real power loss wasn't tested. Git and the writer both write to disk before anything moves.
 
 ### VF-141: commits through the writer had stopped archiving the private run records

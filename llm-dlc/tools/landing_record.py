@@ -20,7 +20,6 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import re
 import threading
 
 from commit_writer import JOURNAL, LINE, PREFIX, WriterError, full_sha, identifier, key
@@ -522,9 +521,6 @@ class Record:
     def tend(self):
         """Add the outcomes that no process is left to record. For the maintenance service, between landings."""
         authority = self.authority
-        if self._leftovers():  # old code settles an interrupted step without knowing these refs
-            with authority.lock():
-                self.clear()
         chain, journal = authority.look(CHAIN, JOURNAL).values()
         if not (chain and journal) or chain[1]["schema"] != SCHEMA or authority.mode()["mode"] != "active":
             return 0
@@ -569,14 +565,11 @@ class Record:
         proofs = [row["kind"] == ASKED and self._ended(row) for row in rows]
         return proofs[-1] if all(proofs) else None
 
-    def _leftovers(self):
-        # Only key(attempt) can name an ending ref. Other files here have no known owner.
-        return [ENDED + lock.stem for lock in (self.authority.directory.parent / ENDED).glob("*.lock")
-                if re.fullmatch(r"[0-9a-f]{64}", lock.stem)]
+    def clear(self, names):
+        """Old code settles an interrupted step without knowing these refs, and leaves the empty locks of its absence checks.
 
-    def clear(self, names=None):
-        """An old writer can finish a step without clearing the empty locks of its absence checks."""
-        for name in self._leftovers() if names is None else names:
+        They are only in the way of whoever writes the same name next. Any other lock here can belong to a living process."""
+        for name in names:
             if name.startswith(ENDED):
                 self.authority.clear_lock(name, absent=True)
 
