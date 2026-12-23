@@ -1057,10 +1057,13 @@ def observed_launch(env, turn, n, given, sandbox, command):
 
 def finish(turn: Turn, model: str, code: int, final: str, *, mismatch: str | None, cancelled: list[int], observe, observer=None) -> int:
     """Report how a turn of any client ended. Returns this process's own status."""
-    try:
-        stderr = turn.stderr.read_text(errors="replace")
-    except OSError:
-        stderr = ""
+    stderr = ""
+    # Standard error only explains a missing result before the first message.
+    if not (mismatch or cancelled or turn.error or turn.ended or turn.last_text):
+        try:
+            stderr = turn.stderr.read_text(errors="replace")
+        except OSError:
+            pass
     subtype, text = turn.ending(code, final, stderr, mismatch=mismatch, cancelled=bool(cancelled))
     result = turn.result(subtype, text, model)
     emit(result)

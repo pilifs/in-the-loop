@@ -7,6 +7,7 @@ import ast
 from collections import defaultdict
 import fcntl
 import json
+import math
 import os
 from pathlib import Path
 import subprocess
@@ -26,7 +27,16 @@ def times(path=TIMES):
         known = json.loads(path.read_bytes())
     except (OSError, ValueError):
         return {}
-    return known if isinstance(known, dict) else {}
+    if not isinstance(known, dict):
+        return {}
+
+    # This is a scheduling hint. An invalid sample must never suppress a test.
+    def valid(samples):
+        return (isinstance(samples, list) and 1 <= len(samples) <= 3
+                and all(type(t) in (int, float) and 0 <= t < math.inf for t in samples))
+
+    return {file: {key: values for key, values in tests.items() if valid(values)}
+            for file, tests in known.items() if isinstance(tests, dict)}
 
 
 def save(rows, path=TIMES):
