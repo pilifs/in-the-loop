@@ -20,6 +20,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import threading
 
 from commit_writer import JOURNAL, LINE, PREFIX, WriterError, full_sha, identifier, key
@@ -569,7 +570,9 @@ class Record:
         return proofs[-1] if all(proofs) else None
 
     def _leftovers(self):
-        return [ENDED + lock.stem for lock in (self.authority.directory.parent / ENDED).glob("*.lock")]
+        # Only key(attempt) can name an ending ref. Other files here have no known owner.
+        return [ENDED + lock.stem for lock in (self.authority.directory.parent / ENDED).glob("*.lock")
+                if re.fullmatch(r"[0-9a-f]{64}", lock.stem)]
 
     def clear(self, names=None):
         """An old writer can finish a step without clearing the empty locks of its absence checks."""

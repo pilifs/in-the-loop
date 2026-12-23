@@ -161,27 +161,70 @@ class CutOff(unittest.TestCase):
         self.assertEqual(self.land("beside-it")["state"], "accepted")
         self.assertSettled(1)
 
+    @contextlib.contextmanager
+    def other_git(self, change):
+        """Another Git process has its locks and hasn't moved a ref yet. It has to succeed in the end."""
+        with subprocess.Popen(["git", "update-ref", "--stdin"], cwd=self.root, text=True,
+                              stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE) as other:
+            try:
+                other.stdin.write(f"start\n{change}\nprepare\n")
+                other.stdin.flush()
+                self.assertEqual([other.stdout.readline(), other.stdout.readline()], ["start: ok\n", "prepare: ok\n"])
+                yield
+                _, error = other.communicate("commit\n", timeout=5)
+                self.assertEqual(other.returncode, 0, error)
+            finally:
+                if other.poll() is None:
+                    other.kill()
+
+    @cost("tool")
+    def test_recovery_leaves_the_locks_of_other_processes_alone(self):
+        def killed_before_git(writer, *args, **how):
+            if args[0] == "update-ref":
+                raise Killed
+            return usual(writer, *args, **how)
+
+        usual, step = Authority.command, self.authority.directory / commit_writer.STEP
+        for name, early in (("value", True), ("check", True), ("value", False)):
+            with self.subTest(name, before_the_step=early):
+                tip, candidate = self.candidate(f"{name}-{early}")
+                request = self.authority.request(f"commit/{name}-{early}", tip, candidate)
+                theirs = self.candidate("theirs")[1]
+                change = f"update {LINE} {theirs} {tip}" if name == "value" else f"verify {LINE} {tip}"
+                with contextlib.ExitStack() as other:
+                    if early:
+                        other.enter_context(self.other_git(change))
+                    with mock.patch.object(Authority, "command", killed_before_git), self.assertRaises(Killed):
+                        self.authority.admit(request["attempt"], lambda *_: {})
+                    if not early:
+                        other.enter_context(self.other_git(change))
+                    # Our own Git can have got this far before it was killed too.
+                    ours = self.authority.lock_file(JOURNAL)
+                    ours.touch()
+                    with contextlib.redirect_stderr(io.StringIO()), Authority(self.root).lock():
+                        self.assertFalse(step.exists())
+                    self.assertFalse(ours.exists())
+                    self.assertTrue(self.authority.lock_file(LINE).exists())
+                self.assertEqual(self.authority.ref(LINE), theirs if name == "value" else tip)
+                self.git("update-ref", LINE, tip)
+        self.assertEqual(self.land("afterwards")["state"], "accepted")
+
     @cost("tool")
     def test_another_git_preparing_an_outcome_keeps_its_lock(self):
         tip, candidate = self.candidate("beside-it")
         request = self.authority.request("commit/beside-it", tip, candidate)
         end = landing_record.ENDED + commit_writer.key(request["attempt"])
         record = self.authority.ref(landing_record.CHAIN)
-        with subprocess.Popen(["git", "update-ref", "--stdin"], cwd=self.root, text=True,
-                              stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE) as other:
-            try:
-                other.stdin.write(f"start\ncreate {end} {record}\nprepare\n")
-                other.stdin.flush()
-                self.assertEqual(other.stdout.readline(), "start: ok\n")
-                self.assertEqual(other.stdout.readline(), "prepare: ok\n")
-                self.authority.record.tend()
-                with self.assertRaisesRegex(WriterError, "cannot lock ref"):
-                    self.authority.admit(request["attempt"], lambda *_: {})
-                _, error = other.communicate("commit\n", timeout=5)
-                self.assertEqual(other.returncode, 0, error)
-            finally:
-                if other.poll() is None:
-                    other.kill()
+        other = landing_record.ENDED + "unrelated"
+        with self.other_git(f"verify {other} {'0' * len(tip)}"):
+            self.authority.lock_file(end).touch()
+            self.authority.record.tend()
+            self.assertTrue(self.authority.lock_file(other).exists())
+            self.assertFalse(self.authority.lock_file(end).exists())
+        with self.other_git(f"create {end} {record}"):
+            self.authority.record.tend()
+            with self.assertRaisesRegex(WriterError, "cannot lock ref"):
+                self.authority.admit(request["attempt"], lambda *_: {})
         self.assertEqual(self.authority.ref(end), record)
         self.assertEqual(self.authority.ref(LINE), tip)
 
@@ -241,6 +284,51 @@ class CutOff(unittest.TestCase):
         self.assertSettled(1)
 
     @cost("tool")
+    def test_recovery_only_removes_possible_git_lock_contents(self):
+        tip, candidate = self.candidate("interrupted")
+        lock = self.authority.lock_file(LINE)
+        with self.authority.lock():
+            for data in (b"", candidate[:10].encode(), candidate.encode(), candidate.encode() + b"\n"):
+                lock.write_bytes(data)
+                self.authority.clear_lock(LINE, candidate)
+                self.assertFalse(lock.exists())
+            for data in (b"\n", b" ", b" " + candidate.encode(), candidate[:10].encode() + b"\n", b"0" * 4096):
+                lock.write_bytes(data)
+                self.authority.clear_lock(LINE, candidate)
+                self.assertTrue(lock.is_file())
+            lock.unlink()
+            target = self.root / "unrelated"
+            target.touch()
+            lock.symlink_to(target)
+            self.authority.clear_lock(LINE, candidate)
+            self.assertTrue(lock.is_symlink())
+            lock.unlink()
+        # A blocking read here would stall everyone waiting for the writer lock.
+        os.mkfifo(lock)
+        step = self.authority.directory / commit_writer.STEP
+        step.write_text(json.dumps({"lines": [f"update {LINE} {candidate} {tip}"]}))
+        code = "import sys, commit_writer as c; c.LEFT_OVER=0; c.Authority(sys.argv[1]).settle_before_retry()"
+        subprocess.run([sys.executable, "-c", code, str(self.root)], capture_output=True, check=True, timeout=5,
+                       env={**os.environ, "PYTHONPATH": str(Path(__file__).parent)})
+        self.assertTrue(lock.is_fifo())
+        self.assertFalse(step.exists())
+
+    @cost("tool")
+    def test_a_lock_that_cannot_be_read_once_does_not_stay_for_good(self):
+        with cut(0), self.assertRaises(Killed):
+            self.land("interrupted")
+        with mock.patch.object(commit_writer.os, "open", side_effect=OSError(24, "Too many open files")):
+            with self.authority.lock():
+                pass  # unrelated work can still take the lock
+            with self.assertRaisesRegex(WriterError, "Too many open files"):
+                self.authority.settle_before_retry()
+        self.assertTrue(self.authority.lock_file(LINE).exists())
+        self.assertTrue((self.authority.directory / commit_writer.STEP).exists())
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(self.land("next")["state"], "accepted")
+        self.assertSettled(1)
+
+    @cost("tool")
     def test_damaged_steps_cannot_clear_other_locks_or_change_refs(self):
         step = self.authority.directory / commit_writer.STEP
         tip = self.authority.ref(LINE)
@@ -248,7 +336,10 @@ class CutOff(unittest.TestCase):
         lock.touch()
         for data in ("{", "{}", '{"lines": [null]}', json.dumps({"lines": [f"create index {tip}"]}),
                      json.dumps({"lines": [f"create {commit_writer.PREFIX}../../../../index {tip}"]}),
-                     json.dumps({"lines": [f"update {LINE} {'0' * len(tip)} {tip}"]})):
+                     json.dumps({"lines": [f"update {LINE} {'0' * len(tip)} {tip}"]}),
+                     json.dumps({"lines": [f"verify {LINE} {tip}"], "held": {"index": [1]}}),
+                     *(json.dumps({"lines": [f"verify {LINE} {tip}"], "held": {LINE: bad}})
+                       for bad in ([], [1], [1, 0, None, 4], [1, False, 3, 4], [1, -1, 3, 4]))):
             with self.subTest(data=data):
                 step.write_text(data)
                 with self.authority.lock():
