@@ -30,20 +30,26 @@ from test_writer_workflows import Outage
 from factory.landing.writer_workspace import jj
 
 
+WRITER_ENTRY = "llm-dlc/tools/sync.py"
+
+
 def suite():
     tools = (
         "test_costs",
         "cost_observations",
+        "quick_tests",
+        "replay",
         "run_evidence",
         "rust_test_run",
         "unittest_evidence",
         "default_run",
         "cost_tier",
     )
-    files = {"lib/tools/" + t + ".py": (ROOT / "lib/tools" / (t + ".py")).read_bytes() for t in tools}
+    sources = (*(f"lib/tools/{name}.py" for name in tools), "jobs/immutable.py", "jobs/factory/__init__.py",
+               "factory/base/__init__.py", "factory/base/person.py")
+    files = {name: (ROOT / name).read_bytes() for name in sources}
     files.update(
         {
-            "jobs/immutable.py": (ROOT / "jobs/immutable.py").read_bytes(),
             ".gitignore": "llm-dlc/traces/*/logs/\nllm-dlc/loop-summaries/\n__pycache__/\n/lib/target/\n/lib/Cargo.lock\n",
             "lib/Cargo.toml": '[package]\nname="writer-rehearsal"\nversion="0.1.0"\nedition="2021"\n[profile.test-fast]\ninherits="dev"\n',
             "lib/src/lib.rs": '#[test]\nfn first_slice() { assert_eq!(include_str!("../../first.txt").trim(), "first"); }\n',
@@ -177,7 +183,7 @@ def check_writer(root, revision, *, starting=False):
     source = os.environ.get("VERIFY_SOURCE_COMMIT")
     if not re.fullmatch("[0-9a-f]{40}", revision) or (source and not re.fullmatch("[0-9a-f]{40}", source)):
         raise RuntimeError("the rehearsal needs one committed writer revision")
-    for relative in WRITER_TOOLS:
+    for relative in (WRITER_ENTRY, *WRITER_TOOLS):
         expected = (subprocess.check_output(["git", "show", source + ":" + relative], cwd=root)
                     if source else (ROOT / relative).read_bytes())
         tested = subprocess.check_output(["git", "show", revision + ":" + relative], cwd=root)
@@ -202,7 +208,7 @@ def progress(line):
 def stock(base, head, initialized=False):
     """The existing release rehearsal needs the actual jj store and its ordinary custody receipts."""
     root = Path(os.environ.get("VERIFY_RUNNER_ROOT", ROOT))
-    cmd = [sys.executable, "-u", "llm-dlc/tools/sync.py", "release", "rehearse", "--base", base, "--rev", head]
+    cmd = [sys.executable, "-u", WRITER_ENTRY, "release", "rehearse", "--base", base, "--rev", head]
     if initialized:
         check_writer(root, jj(root, "log", "-r", "@-", "--no-graph", "-T", 'commit_id ++ "\n"'), starting=True)
     else:
