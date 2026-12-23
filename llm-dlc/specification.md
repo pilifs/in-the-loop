@@ -620,7 +620,10 @@ again after a custody failure. Admission checks newly exposed Git objects and de
 validates the changed trace bindings in the candidate tree and requires archive custody for each new digest.
 The receipt records the producer when there is an attributable commit record.
 
-A single Git ref transaction advances the line, the accepted-submission ref and the descriptor journal. A
+A single Git ref transaction advances the line, the accepted-submission ref and the descriptor journal.
+Git moves these refs one after another, so the writer first saves the step in `itl-writer-v1/step.json`.
+Git inherits the writer lock while it works. After a hard kill the next holder of the lock finishes the step,
+or drops it if nothing had moved. A lock file that Git left behind counts as abandoned after ten seconds. A
 candidate already reachable from the expected tip gets a satisfied receipt. Every attempt pins the candidate and
 its expected parent. `writer reconcile` reconstructs events and deliveries after a saved cursor. `writer status`
 reports the current ref, cursor and each delivery. `writer retry EVENT CONSUMER` reopens one blocked or delayed

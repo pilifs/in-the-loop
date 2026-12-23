@@ -12,27 +12,30 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-23T01:29:02.900Z",
-  "duration_seconds": 4002,
+  "ended": "2026-12-23T02:40:55.347Z",
+  "duration_seconds": 8314,
   "stats": {
-    "turns": 6,
-    "api_calls": 80,
-    "tool_calls": 195,
-    "tool_errors": 4,
-    "compactions": 1,
-    "peak_context_tokens": 541216,
+    "turns": 9,
+    "api_calls": 141,
+    "tool_calls": 314,
+    "tool_errors": 8,
+    "compactions": 2,
+    "peak_context_tokens": 565625,
     "usage": {
-      "input_tokens": 164,
-      "output_tokens": 204038,
-      "cache_read_input_tokens": 24797271,
-      "cache_creation_input_tokens": 960961
+      "input_tokens": 294,
+      "output_tokens": 438449,
+      "cache_read_input_tokens": 45038406,
+      "cache_creation_input_tokens": 1455569
     }
   },
   "tools": {
-    "Bash": 177,
+    "Bash": 290,
     "Read": 12,
     "Agent": 5,
-    "Write": 1
+    "AskUserQuestion": 4,
+    "ToolSearch": 1,
+    "Write": 1,
+    "mcp__easel__chart": 1
   },
   "files_touched": [
     "~/.cache/in-the-loop/reports/itl-parity-plan-2026-12-23.md"
@@ -55,24 +58,38 @@
     {
       "index": 1,
       "started": "2026-12-23T00:36:58.228Z",
-      "ended": "2026-12-23T01:29:02.900Z",
-      "turns": 1,
-      "api_calls": 56,
+      "ended": "2026-12-23T01:36:29.771Z",
+      "turns": 2,
+      "api_calls": 64,
       "usage": {
-        "input_tokens": 116,
-        "output_tokens": 153781,
-        "cache_read_input_tokens": 18506988,
-        "cache_creation_input_tokens": 518284
+        "input_tokens": 134,
+        "output_tokens": 166663,
+        "cache_read_input_tokens": 22918994,
+        "cache_creation_input_tokens": 542693
       },
-      "peak_context_tokens": 541216
+      "peak_context_tokens": 565625
+    },
+    {
+      "index": 2,
+      "started": "2026-12-23T01:36:30.657Z",
+      "ended": "2026-12-23T02:40:55.347Z",
+      "turns": 2,
+      "api_calls": 53,
+      "usage": {
+        "input_tokens": 112,
+        "output_tokens": 221529,
+        "cache_read_input_tokens": 15829129,
+        "cache_creation_input_tokens": 470199
+      },
+      "peak_context_tokens": 491750
     }
   ],
   "log": {
-    "sha256": "07cb17ca414a3dff4fb847793c0d5bf983a378b9c1de2029f6eb7f73ddcac1d1",
-    "bytes": 2366597,
-    "lines": 1328,
+    "sha256": "6ee50a2c9a387138b1ef1c8833f6dd7d01c3fa021a210e30141eb660a040448b",
+    "bytes": 3306390,
+    "lines": 2194,
     "gzip_bytes": null,
-    "cutId": "b0968c6f240b6a6d7b95b040b049520a3727ec5baa2b464f3726296a1b230246",
+    "cutId": "6b69e200e110de1d951e313cf9ec946d2ece2c9b0dce7aaf0cb97e4387d3bccb",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -247,6 +264,14 @@
       "summary": "Let only a person take down a public log",
       "body": "The specification leaves taking down a published log to a person, but sync.py unpublish ran for anyone. It now refuses unless a person runs it from their own terminal, with the same check as allow and review accept. A refusal deletes nothing and changes no record.\n\nThe writer's own clean-up after a withdrawal doesn't go through this command and works as before. The test covers the refusal and the take-down.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "07cb17ca414a3dff4fb847793c0d5bf983a378b9c1de2029f6eb7f73ddcac1d1"
+    },
+    {
+      "change_id": "qlklxztouuoryywwvtyxvqskkysvtwos",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Finish a landing step that was cut off",
+      "body": "Git writes a lock file for each ref of a landing, then moves the line, the receipt and the journal one after another. A hard kill in between left the lock files behind, or the line ahead of its journal. Nobody could land after that until a person repaired the refs, and writer reconcile stopped with the same error.\n\nThe writer now saves each step in itl-writer-v1/step.json before Git starts. The next holder of the writer lock finishes it, or drops it if nothing had moved. Git inherits the lock, so nobody gets in while it still runs. A leftover lock file is cleared only after ten seconds, because another Git process may be using that ref. Deletions and the publication guard's own refs keep Git's plain transaction.\n\nIn throwaway repositories, 99 of 105 kills during this step blocked all later landings before the change, and none of 231 after it. A kill at every single rename is repaired, for saving a request as well. A landing takes about 20 ms longer. The new tests fail on the old code, and passed 42 of 42 times under load. The quick tests and the replays pass.\n\nThe maintenance service uses this after a restart.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "6ee50a2c9a387138b1ef1c8833f6dd7d01c3fa021a210e30141eb660a040448b"
     }
   ],
   "logs": {
@@ -310,6 +335,15 @@
       "lines": 1328,
       "gzip_bytes": null,
       "cutId": "b0968c6f240b6a6d7b95b040b049520a3727ec5baa2b464f3726296a1b230246",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "6ee50a2c9a387138b1ef1c8833f6dd7d01c3fa021a210e30141eb660a040448b": {
+      "url": null,
+      "bytes": 3306390,
+      "lines": 2194,
+      "gzip_bytes": null,
+      "cutId": "6b69e200e110de1d951e313cf9ec946d2ece2c9b0dce7aaf0cb97e4387d3bccb",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     }
