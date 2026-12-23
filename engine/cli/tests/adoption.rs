@@ -1381,6 +1381,7 @@ fn every_command_explains_itself_without_running() {
     let commands: BTreeSet<_> = all.lines().filter_map(|line| line.strip_prefix("  itl ")?.split(' ').next())
         .filter(|name| *name != "COMMAND").collect();
     assert!(commands.len() > 20 && commands.contains("demo") && commands.contains("run"), "{commands:?}");
+    assert_eq!(commands.contains("swarm"), cfg!(feature = "swarm"));
     for name in commands {
         let text = read(&here, &[name, "--help"]);
         assert!(text.contains(&format!("itl {name}")) && text.lines().count() < all.lines().count() / 2, "{text}");
@@ -1389,7 +1390,12 @@ fn every_command_explains_itself_without_running() {
     assert!(snapshot(&here).is_empty());
 
     let link = read(&here, &["link", "--help"]);
-    assert!(link.starts_with("  itl link --invocation ID") && link.ends_with("in a colocated checkout.\n"), "{link}");
+    assert!(link.starts_with("  itl link --invocation ID"), "{link}");
+    if cfg!(feature = "jj") {
+        assert!(link.ends_with("in a colocated checkout.\n"), "{link}");
+    } else {
+        assert!(!link.contains("jj:"), "{link}");
+    }
     let append = read(&here, &["events", "append", "-h"]);
     assert!(append.starts_with("  itl events append") && append.lines().count() == 3, "{append}");
     assert!(read(&here, &["run", "--help"]).contains("--label TEXT"));
