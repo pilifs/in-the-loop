@@ -272,6 +272,18 @@ merged-PR campaign and the generation phase as well, before several briefs can r
 - **Files:** none of its own
 - **Removed in:** the change after `rslpwvttyxlt` (2026-12-23)
 
+### brief-commands
+
+- **Status:** retired
+- **What it was:** `brief_queue.py brief`, with which a durable brief could be inspected, compared, exported in full or as a
+  shareable copy without private details, checked on another machine, amended by hand, bound to another session, and rebuilt
+  from Git and the queue's history. All 22 recorded uses are from 13 December, the day it was built.
+- **Replaced by:** `/brief` to read one, `brief_queue.py intake update` and `set` to change one, `jj diff` to compare
+  revisions. Nothing makes a shareable copy any more. The ones that exist stay readable.
+- **Names:** `brief_queue.py brief`, `brief import-preview`, `brief adopt-defaults`, `brief preview-migrate`
+- **Files:** none of its own. `brief_records.py` keeps what launches, landings and reviewers write into a brief
+- **Removed in:** the change after `ssrvqnzmukry` (2026-12-23)
+
 ### whole-brief-mode
 
 - **Status:** retired

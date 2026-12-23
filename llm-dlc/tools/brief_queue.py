@@ -654,8 +654,6 @@ def make_entry(root: Path, data: dict, source: Path, name: str | None = None, wh
                     raise durable_brief.ConflictError(
                         f"conflicting payload claiming immutable revision {db_rev} of brief {db_id}: "
                         f"queued has {edb.get('definitionSha256')}, supplied has {db_sha}",
-                        expected=edb.get("definitionSha256"),
-                        actual=db_sha,
                     )
         pinned_flat = durable_brief.extract_flat_settings(durable_doc["definition"])
         if durable_doc["definition"].get("members") or durable_doc["definition"]["settings"]["phases"]["generate"]["enabled"]:
@@ -3211,7 +3209,6 @@ def cli_report(root: Path, args: argparse.Namespace):
 
 COMMAND_HANDLERS = {
     "preparation": lambda root, args: early_dispatch.cli(sys.modules[__name__], root, args),
-    "brief": brief_records.cli,
     "add": cli_add,
     "classify": cli_classify,
     "code": cli_code,
@@ -3245,7 +3242,6 @@ def queue_parser() -> argparse.ArgumentParser:
     ap.add_argument("--root", type=Path, help=argparse.SUPPRESS)
     sub = ap.add_subparsers(dest="command", required=True)
     early_dispatch.parser(sub)
-    brief_records.parser(sub)
     brief_intake.parser(sub)
 
     def where(p):

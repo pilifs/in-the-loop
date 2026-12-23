@@ -1,4 +1,6 @@
 > **Retired (2026-12-22, changes `lkvtvkxt`, `workkupu` and `zqpnmsmw`):** this page names `batch_queue.py`, `brief_batch.py` and `proof_line.py`, which are no longer in the repository. See [`llm-dlc/retired.md#whole-brief-mode`](../retired.md#whole-brief-mode) and [`llm-dlc/retired.md#assembly-line`](../retired.md#assembly-line) for what replaced them and the last commit that has them.
+>
+> **Retired (2026-12-23, the change after `ssrvqnzmukry`):** the commands of `brief_queue.py brief` shown below, except `review-notes`, are no longer in the repository. See [`llm-dlc/retired.md#brief-commands`](../retired.md#brief-commands).
 
 # Durable brief records (`durable-brief/v1`)
 

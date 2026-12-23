@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Tests for durable brief records (`durable-brief/v1`): completeness contract regression,
-validation, canonical definition-only digests, 3-way conflict reconciliation, defaults adoption,
-queue/watcher integration, canonical writer custody (N166), privacy/embargo shareable export,
-and the five real-work acceptance cases from Brief 16.
+validation, canonical definition-only digests, amendments, every committed record read back,
+queue/watcher integration and canonical writer custody (N166).
 """
 from __future__ import annotations
 
@@ -12,6 +11,7 @@ import json
 import sys
 import tempfile
 import unittest
+from functools import reduce
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
@@ -20,8 +20,6 @@ TOOLS = Path(__file__).resolve().parent
 REPO = TOOLS.parents[1]
 if str(TOOLS) not in sys.path:
     sys.path.insert(0, str(TOOLS))
-sys.path.append(str(REPO / "lib/tools"))
-from cost_tier import cost  # noqa: E402
 
 import brief_queue  # noqa: E402
 import brief_records  # noqa: E402
@@ -154,9 +152,6 @@ class CompletenessContract(unittest.TestCase):
             _sample_doc(flat_settings={"earlySetup": "yes"})
         doc = _sample_doc(flat_settings={"setup": run_record.SETUP_MODEL, "earlySetup": "yes"})
         self.assertEqual(durable_brief.queue_metadata(doc)["pinnedSettings"]["earlySetup"], "yes")
-        _, preview = durable_brief.adopt_defaults(doc, queue_data={"defaults": {}}, root=REPO,
-                                                  actor="preview", include_explicit=True, preview=True)
-        self.assertNotIn("earlySetup", {row["field"] for row in preview["settingChanges"]})
 
     def test_earlier_brief_keeps_digest_and_custody_without_an_early_setup_setting(self):
         doc = _sample_doc(flat_settings={"setup": run_record.SETUP_MODEL})
@@ -236,7 +231,7 @@ class FormatDigestAndValidation(unittest.TestCase):
             durable_brief.validate_definition(tampered_def)
         for field, invalid in (("settings.launchArgs", "verdictWiat"), ("wholeBrief", "postions")):
             bad = copy.deepcopy(doc["definition"])
-            durable_brief._get_nested(bad, tuple(field.split(".")))[invalid] = 1
+            reduce(dict.__getitem__, field.split("."), bad)[invalid] = 1
             with self.assertRaisesRegex(durable_brief.Problem, field + ".*" + invalid):
                 durable_brief.validate_definition(bad)
         incomplete = copy.deepcopy(doc["definition"])
@@ -248,18 +243,25 @@ class FormatDigestAndValidation(unittest.TestCase):
         with self.assertRaisesRegex(queue_settings.Problem, "unknown setting.*modle"):
             durable_brief.parse("---\nqueue.modle: gpt-6.3-astra\n---\n# Legacy\n", strict=True)
 
-        with mock.patch.object(brief_records, "_git_show", return_value=doc["raw"]):
-            snapshot = brief_records.reconstruct(REPO, "old-name.md", queue_root=REPO, at_git_rev="old")
-            self.assertEqual(snapshot["raw"], doc["raw"])
-
         # Tampered body claiming same immutable revision digest
         tampered_body = doc["raw"].replace("All unit and integration tests pass.", "Changed without amending.")
         with self.assertRaises(durable_brief.ConflictError):
             durable_brief.parse(tampered_body, strict=True)
 
-    def test_amendment_predecessor_check_and_three_way_conflict_reconciliation(self):
-        base = _sample_doc(brief_id="reconcile-test")
-        # Side A amends authored prose (rev 1 -> rev 2)
+    def test_every_committed_record_reads_and_renders_the_same(self):
+        kinds = set()
+        for path in sorted([*(REPO / "briefs/accepted").glob("*.md"), *(REPO / "llm-dlc/loops/records").glob("*.md")]):
+            text = path.read_text()
+            if durable_brief.is_durable_text(text):
+                with self.subTest(path.name):
+                    doc = durable_brief.parse(text, strict=True)
+                    self.assertEqual(durable_brief.render(doc), text)
+                    kinds.add(doc["header"]["recordKind"])
+        # The shareable copy is from December, when a command could still make one.
+        self.assertEqual(kinds, {"runnable", "shareable-result"})
+
+    def test_an_amendment_names_the_revision_it_changes(self):
+        base = _sample_doc(brief_id="amend-test")
         side_a = durable_brief.amend(
             base,
             expected=base["definitionSha256"],
@@ -272,56 +274,22 @@ class FormatDigestAndValidation(unittest.TestCase):
         self.assertEqual(side_a["header"]["revision"], 2)
         self.assertEqual(side_a["header"]["predecessor"], base["definitionSha256"])
 
-        # Stale edit without reconcile_base raises ConflictError
-        with self.assertRaises(durable_brief.ConflictError):
-            durable_brief.amend(
-                side_a,
-                expected=base["definitionSha256"],
-                actor="operator-b",
-                reason="Change effort",
-                settings_updates={"effort": "high"},
-                root=REPO,
-            )
+        change, = side_a["delivery"]["changelog"][1:]
+        self.assertEqual(change["affected"], ["body", "identity.lineage.kind"])
+        self.assertEqual(change["changes"], [{"field": "identity.lineage.kind", "before": "commissioned", "after": "amendment"}])
+        self.assertIn("+- Add clean-checkout readback check.", change["bodyDiff"])
 
-        # Stale edit WITH reconcile_base merges disjoint prose + settings cleanly into rev 3
-        merged = durable_brief.amend(
-            side_a,
-            expected=base["definitionSha256"],
-            actor="operator-b",
-            reason="Lower effort while preserving concurrent prose edit",
-            settings_updates={"effort": "high", "holdAfter": "no"},
-            reconcile_base=base,
-            root=REPO,
-        )
-        self.assertEqual(merged["header"]["revision"], 3)
-        self.assertIn("Add clean-checkout readback check.", merged["body"])
-        self.assertEqual(durable_brief.extract_flat_settings(merged["definition"])["effort"], "high")
-        self.assertEqual(durable_brief.extract_flat_settings(merged["definition"])["holdAfter"], "no")
-        self.assertEqual(
-            merged["delivery"]["changelog"][-1]["reconciledFrom"],
-            [base["definitionSha256"], side_a["definitionSha256"]],
-        )
-
-        # Conflicting edits to the same setting surface structured conflict without silent overwrite
-        side_c = durable_brief.amend(
-            base,
-            expected=base["definitionSha256"],
-            actor="operator-c",
-            reason="Set effort to medium",
-            settings_updates={"effort": "medium"},
-            root=REPO,
-        )
-        with self.assertRaises(durable_brief.ConflictError) as ctx:
-            durable_brief.amend(
-                side_c,
-                expected=base["definitionSha256"],
-                actor="operator-d",
-                reason="Set effort to low",
-                settings_updates={"effort": "low"},
-                reconcile_base=base,
-                root=REPO,
-            )
-        self.assertTrue(any("effort" in c["field"] for c in ctx.exception.conflicts))
+        # An edit of the revision before is refused, by digest and by number
+        for expected in (base["definitionSha256"], 1, "1"):
+            with self.assertRaisesRegex(durable_brief.ConflictError, "stale predecessor"):
+                durable_brief.amend(side_a, expected=expected, actor="operator-b", reason="Change effort",
+                                    settings_updates={"effort": "high"}, root=REPO)
+        side_b = durable_brief.amend(side_a, expected="2", actor="operator-b", reason="Change effort",
+                                     settings_updates={"effort": "high"}, root=REPO)
+        self.assertEqual(durable_brief.extract_flat_settings(side_b["definition"])["effort"], "high")
+        fields = side_b["delivery"]["changelog"][-1]
+        self.assertIn({"field": "settings.phases.domain.effort", "before": "xhigh", "after": "high"}, fields["changes"])
+        self.assertNotIn("bodyDiff", fields)
 
     def test_review_notes_merge_with_launch_without_changing_reviewed_inputs(self):
         base = _sample_doc()
@@ -347,51 +315,47 @@ class FormatDigestAndValidation(unittest.TestCase):
 
     def test_idempotent_and_causal_delayed_event_delivery(self):
         doc = _sample_doc(brief_id="delivery-order")
-        corr = {
-            "eventId": "ev-corr-2",
-            "kind": "result-correction",
+        newer = {
+            "eventId": "ev-result-2",
+            "kind": "result-recorded",
             "at": "2026-12-13T05:00:00Z",
             "causalOrder": ["2026-12-13T05:00:00Z", "002"],
-            "actor": "reviewer",
-            "reason": "Corrected verdict after audit",
-            "payload": {"status": "completed-with-caveats", "summary": "Corrected: one open handover remains.",
-                        "items": [{"id": "pilot", "status": "corrected"}]},
+            "actor": "watcher",
+            "reason": "Result after the second landing",
+            "payload": {"status": "completed-with-caveats", "summary": "One open handover remains.",
+                        "caveats": ["The handover is open."]},
         }
-        doc, applied = durable_brief.deliver_event(doc, corr)
+        doc, applied = durable_brief.deliver_event(doc, newer)
         self.assertTrue(applied)
         # Redelivering exact same eventId is a no-op (single changelog entry)
         before_count = len(doc["delivery"]["changelog"])
-        doc_dup, applied_dup = durable_brief.deliver_event(doc, corr)
+        doc_dup, applied_dup = durable_brief.deliver_event(doc, newer)
         self.assertFalse(applied_dup)
         self.assertEqual(len(doc_dup["delivery"]["changelog"]), before_count)
 
-        # Delayed older result-recorded arrives AFTER newer correction: must NOT overwrite newer correction!
+        # A delayed older result arrives after the newer one: it fills a gap and overwrites nothing
         delayed = {
-            "eventId": "ev-orig-1",
+            "eventId": "ev-result-1",
             "kind": "result-recorded",
             "at": "2026-12-13T04:00:00Z",
             "causalOrder": ["2026-12-13T04:00:00Z", "001"],
             "actor": "watcher",
             "reason": "Initial result (delayed delivery)",
-            "payload": {"status": "completed", "summary": "Initial uncorrected summary.", "resultRevision": "original",
-                        "items": [{"id": "pilot", "status": "initial", "revision": "original"}]},
+            "payload": {"status": "completed", "summary": "Initial summary.", "resultRevision": "original"},
         }
         doc_final, applied_delayed = durable_brief.deliver_event(doc, delayed)
         self.assertTrue(applied_delayed)
-        self.assertEqual(doc_final["delivery"]["results"]["status"], "completed-with-caveats")
-        self.assertEqual(doc_final["delivery"]["results"]["summary"], "Corrected: one open handover remains.")
-        self.assertEqual(doc_final["delivery"]["results"]["resultRevision"], "original")
-        self.assertEqual(doc_final["delivery"]["results"]["items"],
-                         [{"id": "pilot", "status": "corrected", "revision": "original"}])
+        results = doc_final["delivery"]["results"]
+        self.assertEqual((results["status"], results["summary"], results["resultRevision"], results["caveats"]),
+                         ("completed-with-caveats", "One open handover remains.", "original", ["The handover is open."]))
         ordered, _ = durable_brief.deliver_event(_sample_doc(brief_id="delivery-order"), delayed)
-        ordered, _ = durable_brief.deliver_event(ordered, corr)
-        self.assertEqual(ordered["delivery"]["results"], doc_final["delivery"]["results"])
-        correction = next(c for c in ordered["delivery"]["changelog"] if c["eventId"] == "ev-corr-2")
-        self.assertIn({"field": "results.status", "before": "completed", "after": "completed-with-caveats"},
-                      correction["changes"])
-        # Causal order preserved in changelog (ev-orig-1 ordered before ev-corr-2)
+        ordered, _ = durable_brief.deliver_event(ordered, newer)
+        self.assertEqual(ordered["delivery"]["results"], results)
+        # Causal order preserved in the changelog
         ids = [c["eventId"] for c in doc_final["delivery"]["changelog"]]
-        self.assertLess(ids.index("ev-orig-1"), ids.index("ev-corr-2"))
+        self.assertLess(ids.index("ev-result-1"), ids.index("ev-result-2"))
+        with self.assertRaisesRegex(durable_brief.Problem, "unsupported delivery event kind"):
+            durable_brief.deliver_event(doc, {"eventId": "x", "kind": "result-correction"})
 
 
 class QueueAndWatcherIntegration(unittest.TestCase):
@@ -417,7 +381,7 @@ class QueueAndWatcherIntegration(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
-    def test_authored_durable_brief_dedup_conflict_defaults_immunity_and_adoption(self):
+    def test_authored_durable_brief_dedup_conflict_and_defaults_immunity(self):
         multiline = "Work strictly on {brief}.\nKeep every line:\n  1. First\n  2. Second\n"
         doc = _sample_doc(
             root=self.root,
@@ -483,31 +447,17 @@ class QueueAndWatcherIntegration(unittest.TestCase):
         self.assertIn("  1. First\n  2. Second", p_first.read_text())
         self.assertNotIn("CHANGED CONTINUE", p_cont.read_text())
 
-        # Explicit adopt-defaults previews diff with zero changes, then adopts with reason
+        # An amendment of one setting does not take in the changed defaults or template
         copy_file = self.root / stored_entry["copy"]
         loaded = durable_brief.parse(copy_file.read_text(), strict=True, root=self.root)
         rebound = durable_brief.amend(loaded, expected=1, actor="tester", reason="Move workspace",
                                       settings_updates={"workspace": "other"}, root=self.root)
         self.assertEqual(rebound["definition"]["prompts"], loaded["definition"]["prompts"])
-        _, preview = durable_brief.adopt_defaults(loaded, queue_data=qdata, root=self.root, actor="tester", preview=True)
-        self.assertTrue(preview["hasChanges"])
-        self.assertTrue(any(c["field"] == "model" and c["after"] == "claude-opus-5-6" for c in preview["settingChanges"]))
-        self.assertTrue(any(c["field"] == "continue" for c in preview["promptTemplateChanges"]))
 
-        adopted, applied_rep = durable_brief.adopt_defaults(
-            loaded, queue_data=qdata, root=self.root, actor="tester", reason="Adopt updated product defaults", preview=False
-        )
-        self.assertEqual(adopted["header"]["revision"], 2)
-        self.assertEqual(adopted["header"]["predecessor"], doc["definitionSha256"])
-        self.assertEqual(adopted["delivery"]["changelog"][-1]["kind"], "defaults-adoption")
-        self.assertEqual(adopted["definition"]["prompts"]["domain"]["continue"], "CHANGED CONTINUE {brief}")
-
-        # Shareable-result record refused from direct dispatch
-        shareable = durable_brief.to_shareable(doc, root=self.root)
-        sh_path = self.root / "external" / "shared-only.md"
-        sh_path.write_text(shareable["raw"])
+        # A shareable copy, which a command could make until December 2026, is for reading only
+        shared = REPO / "llm-dlc/loops/records/in-the-loop-proof-storage-two-drives-shareable.md"
         with self.assertRaisesRegex(queue_settings.Problem, "shareable-result"):
-            brief_queue.add(self.root, sh_path)
+            brief_queue.add(self.root, shared)
 
     def test_queued_phase_texts_survive_template_drift_and_require_the_admitted_revision(self):
         doc = _sample_doc(root=self.root, flat_settings={"setup": run_record.SETUP_MODEL})
@@ -566,86 +516,6 @@ class QueueAndWatcherIntegration(unittest.TestCase):
         self.assertTrue(durable_brief.admitted_as(doc, entry))
         pinned["effort"] = "max"
         self.assertFalse(durable_brief.admitted_as(doc, entry))
-
-    def test_portability_rebind_and_shareable_privacy_embargo_scrubbing(self):
-        secret_note = "round4-hint.md"
-        private_prompt = "Private reviewer prompt mentioning {brief} and /home/secretuser/private.txt\n"
-        doc = _sample_doc(
-            root=self.root,
-            brief_id="privacy-case",
-            body=f"# Privacy case\n\nNote containing {secret_note} and /home/alice/work/file.md.\n",
-            flat_settings={
-                "client": "agy",
-                "model": "gemini-4-neon",
-                "effort": "xhigh",
-                "session": "11111111-2222-3333-4444-555555555555",
-                "first": private_prompt,
-            },
-        )
-        # Amend inline prompt so the OLD changelog entry also holds a historical private prompt value!
-        doc2 = durable_brief.amend(
-            doc,
-            expected=doc["definitionSha256"],
-            actor="author",
-            reason=f"Removed {secret_note} from prompt",
-            kind="prompt-change",
-            settings_updates={"first": "Updated prompt for {brief} still mentioning /home/alice/path.\n"},
-            root=self.root,
-        )
-        # Clean-checkout portability preview reports missing fixed agy session with ZERO side effects
-        qdata = {"version": 1, "defaults": {}, "entries": [], "kinds": queue_settings.load_kinds(self.root)}
-        port = durable_brief.portability_check(doc2, self.root, queue_data=qdata)
-        self.assertEqual(port["sideEffects"], "none")
-        self.assertFalse(port["portable"])
-        self.assertTrue(any(m["kind"] == "session" and m["target"] == "11111111-2222-3333-4444-555555555555" for m in port["missingPrerequisites"]))
-
-        # When the agy session binding exists on the host, portability reports `bound` with its bindingFile
-        bdir = self.root / "llm-dlc/loop-summaries/agent-sessions"
-        bdir.mkdir(parents=True, exist_ok=True)
-        (bdir / "11111111-2222-3333-4444-555555555555.json").write_text(json.dumps({
-            "client": "agy",
-            "thread": "11111111-2222-3333-4444-555555555555",
-        }))
-        port_bound = durable_brief.portability_check(doc2, self.root, queue_data=qdata)
-        self.assertTrue(port_bound["portable"])
-        self.assertEqual(port_bound["phases"]["domain"]["state"], "bound")
-        self.assertTrue(port_bound["phases"]["domain"]["bindingFile"].endswith("11111111-2222-3333-4444-555555555555.json"))
-
-        # Shareable export scrubs embargoed term, host paths, local traces, AND historical changelog values!
-        doc2 = durable_brief.amend(
-            doc2, expected=2, actor="operator", reason="Move off 11111111-2222-3333-4444-555555555555",
-            settings_updates={"session": "new"}, kind="rebinding",
-        )
-        doc2, _ = durable_brief.deliver_event(doc2, {
-            "eventId": "evidence", "kind": "result-recorded", "payload": {"evidenceLinks": [
-                {"path": "unapproved.md", "approved": False},
-                {"path": "undecided.md"},
-                {"path": "report.md", "approved": True, "sha256": "b" * 64},
-            ]},
-        })
-        shared = durable_brief.to_shareable(doc2, root=self.root, embargoed_terms=[secret_note])
-        self.assertEqual(shared["header"]["recordKind"], "shareable-result")
-        self.assertEqual(shared["delivery"]["results"]["sourceDefinitionSha256"], doc2["definitionSha256"])
-        self.assertEqual(shared["delivery"]["results"]["sourceRevision"], doc2["header"]["revision"])
-        self.assertNotIn(secret_note, shared["raw"])
-        self.assertNotIn("/home/alice/", shared["raw"])
-        self.assertNotIn("/home/secretuser/", shared["raw"])
-        self.assertNotIn("11111111-2222-3333-4444-555555555555", shared["raw"])
-        self.assertNotIn("unapproved.md", shared["raw"])
-        self.assertNotIn("undecided.md", shared["raw"])
-        self.assertNotIn("Private reviewer prompt", shared["raw"])
-        labels = {w["label"] for w in shared["definition"]["withheld"]}
-        self.assertIn("withheld:embargoed-evaluator", labels)
-        self.assertIn("withheld:private-prompt", labels)
-        self.assertIn("withheld:host-path", labels)
-        # Reparsing shareable copy succeeds cleanly
-        reparsed = durable_brief.parse(shared["raw"], strict=True)
-        self.assertEqual(reparsed["header"]["recordKind"], "shareable-result")
-        self.assertEqual(durable_brief.to_shareable(reparsed, root=self.root)["raw"], shared["raw"])
-        (self.root / "report.md").write_text("different evidence")
-        port = durable_brief.portability_check(reparsed, self.root)
-        self.assertFalse(port["portable"])
-        self.assertEqual([p["kind"] for p in port["missingPrerequisites"]], ["evidence-link-digest"])
 
     def test_ordinary_watcher_dispatch_smoke_and_cli_set_amendment(self):
         doc = _sample_doc(
@@ -757,13 +627,10 @@ class QueueAndWatcherIntegration(unittest.TestCase):
                          [("sample", "original", "stopped", ended["ended"], 1), ("sample-r1", "restart", "running", None, 2)])
         self.assertEqual([(b["run"], b["state"], b["definitionSha256"]) for b in delivery["runtimeBindings"] if b["phase"] == "domain"],
                          [("sample", "stopped", doc["definitionSha256"]), ("sample-r1", "running", amended["definitionSha256"])])
-        self.assertEqual(brief_records._collect_run_records(self.root, self.root, entry)[0][0]["attemptKind"], "restart")
 
-        # A reconstruction may have only the queue decision, with neither local watch file.
+        # Only the queue's decision may be there, with neither run's own record.
         elsewhere = self.root / "elsewhere"
         elsewhere.mkdir()
-        missing, = brief_records._collect_run_records(elsewhere, elsewhere, entry)[0]
-        self.assertEqual(missing["attemptKind"], "restart")
         sparse = durable_brief.amend(doc, expected=1, body="# Again", actor="tester", reason="Restart")
         (elsewhere / path.name).write_text(sparse["raw"])
         entry["ranWith"] = {"domain": again}
@@ -776,8 +643,7 @@ class QueueAndWatcherIntegration(unittest.TestCase):
         for unknown in (True, False):
             total = {"usd": 0, "turns": 1, "unknownTurns": int(unknown)}
             with mock.patch.object(brief_records.session_costs, "spent", return_value=total):
-                row, = brief_records._collect_run_records(self.root, self.root, entry)[0]
-                self.assertEqual(row["usage"] is None, unknown)
+                self.assertEqual(brief_records._measured_spend(self.root) is None, unknown)
 
     def test_final_pass_reuses_the_domain_session_without_changing_the_definition(self):
         doc = _sample_doc(root=self.root, flat_settings={"session": "new"})
@@ -791,25 +657,16 @@ class QueueAndWatcherIntegration(unittest.TestCase):
             single_run.Run(self.root, name).update(session="other" if phase == "review" else "bound",
                                                    legs=[{"started": "2026-12-15T08:00:00Z", "status": 0}])
         brief_records.record_launch_on_file(self.root, entry, "final", "sample-final", ran, {})
-        runs, bindings = brief_records._collect_run_records(self.root, self.root, entry)
-        self.assertEqual([(r["phase"], r["session"]) for r in runs],
-                         [("domain", "bound"), ("review", "other"), ("final", "bound")])
-        self.assertEqual(bindings[-1]["selectionRule"], "fixed")
-        self.assertEqual(brief_records._collect_results_evidence(self.root, path.name, entry, runs)["status"], "running")
-        pending = dict(entry, finalNote=dict(status="pending", reason="private"))
-        self.assertEqual(brief_records._collect_results_evidence(self.root, path.name, pending, runs)["status"], "blocked")
-        warned = dict(entry, state="done", finalNote=dict(status="warning", reason="private"))
-        result = brief_records._collect_results_evidence(self.root, path.name, warned, runs)
-        self.assertEqual(result["status"], "completed-with-caveats")
-        self.assertNotIn("private", str(result))
+        launched, = durable_brief.parse(path.read_text())["delivery"]["runs"]
+        self.assertEqual((launched["phase"], launched["session"], launched["status"]), ("final", "bound", "running"))
         brief_records.record_landing_on_file(self.root, entry, "final", "sample-final", "a"*40,
                                              at="2026-12-15T08:01:00Z")
         saved = durable_brief.parse(path.read_text())
         self.assertEqual(saved["definitionSha256"], doc["definitionSha256"])
-        self.assertIn("sample-final", brief_records._format_inspect_text(saved))
         bound, = [r for r in saved["delivery"]["runtimeBindings"] if r["phase"] == "final"]
         self.assertEqual((bound["selectionRule"], bound["resolvedSession"]["session"], bound["state"]),
                          ("fixed", "bound", "completed"))
+        warned = dict(entry, state="done", finalNote=dict(status="warning", reason="private"))
         brief_records.record_landing_on_file(self.root, warned, "domain", "sample", "a"*40)
         results = durable_brief.parse(path.read_text())["delivery"]["results"]
         self.assertEqual(results["status"], "completed-with-caveats")
@@ -888,37 +745,6 @@ class QueueAndWatcherIntegration(unittest.TestCase):
         annotation = durable_brief.parse(source.read_text())["delivery"]["annotations"][0]
         self.assertEqual(annotation["text"], "## Review & Fixer Notes\n\nFix recorded.")
 
-    def test_cli_subcommands_inspect_diff_amend_rebind_portability_deliver_export(self):
-        doc = _sample_doc(root=self.root, brief_id="cli-demo")
-        f1 = self.root / "cli-demo.md"
-        durable_brief.write_atomic(f1, doc["raw"])
-        f2 = self.root / "cli-demo-v2.md"
-        first = self.root / "custom.txt"
-        first.write_text("  Read {brief}\n    Check the evidence.\n\n")
-        sh = self.root / "cli-demo-shared.md"
-        ev = self.root / "ev.json"
-        ev.write_text(json.dumps({
-            "eventId": "cli-ev-1",
-            "kind": "result-recorded",
-            "at": "2026-12-13T04:00:00Z",
-            "payload": {"status": "completed", "summary": "CLI delivery ok"},
-        }))
-        with mock.patch("sys.stdout"):
-            self.assertEqual(brief_records.main(["inspect", str(f1), "--json"], root=self.root), 0)
-            self.assertEqual(brief_records.main(["amend", str(f1), "--set", "effort=high", "--prompt-first", str(first),
-                                                "--reason", "CLI amend", "-o", str(f2), "--json"], root=self.root), 0)
-            self.assertEqual(brief_records.main(["diff", str(f1), str(f2), "--json"], root=self.root), 0)
-            self.assertEqual(brief_records.main(["rebind", str(f2), "--session", "new", "--reason", "Rebind for clean host", "--json"], root=self.root), 0)
-            self.assertEqual(brief_records.main(["portability", str(f2), "--json"], root=self.root), 0)
-            self.assertEqual(brief_records.main(["deliver", str(f2), "--event", str(ev), "--json"], root=self.root), 0)
-            self.assertEqual(brief_records.main(["export", str(f2), "--shareable", "-o", str(sh), "--json"], root=self.root), 0)
-        d2 = durable_brief.parse(f2.read_text(), strict=True, root=self.root)
-        self.assertEqual(durable_brief.extract_flat_settings(d2["definition"])["first"], first.read_text())
-        self.assertEqual(d2["header"]["revision"], 3)  # rev1 -> amend(rev2) -> rebind(rev3)
-        self.assertEqual(d2["delivery"]["results"]["status"], "completed")
-        dsh = durable_brief.parse(sh.read_text(), strict=True)
-        self.assertEqual(dsh["header"]["recordKind"], "shareable-result")
-
 
 class CanonicalWriterCustodyIntegration(unittest.TestCase):
     def test_staging_canonical_writer_survives_delivery_annotations_and_rejects_definition_tamper(self):
@@ -995,173 +821,6 @@ class CanonicalWriterCustodyIntegration(unittest.TestCase):
             replaced = writer_runs.replace_brief(host.authority, host.root, "writer-durable-2", rev2_path, doc["definitionSha256"])
         self.assertEqual(replaced["definitionSha256"], rev2["definitionSha256"])
         self.assertEqual(replaced["replaces"], approved_digest)
-
-
-class RealWorkAcceptanceCases(unittest.TestCase):
-    """Acceptance checks on the five real retained repository cases from Brief 16."""
-
-    def test_case1_brief_16_itself_amend_conflict_and_second_checkout_readback(self):
-        doc = brief_records.reconstruct(REPO, "llm-dlc/loops/16-durable-brief-records.md", include_git_history=True)
-        flat = durable_brief.extract_flat_settings(doc["definition"])
-        self.assertEqual(flat["client"], "agy")
-        self.assertEqual(flat["model"], "gemini-4-neon")
-        self.assertEqual(flat["effort"], "xhigh")
-        self.assertEqual(flat["holdAfter"], "yes")
-        self.assertEqual(flat["session"], "e8f44f09-b8e5-4866-bcdc-de8b1923af95")
-
-        # Amend a future instruction with reason and exercise a conflicting stale edit in an isolated copy
-        with tempfile.TemporaryDirectory() as tmp:
-            second_checkout = Path(tmp)
-            copy_f = second_checkout / "16-copy.md"
-            durable_brief.write_atomic(copy_f, doc["raw"])
-            # Clean second-checkout readback & validation (zero queue DB or home-dir access needed!)
-            read_back = durable_brief.parse(copy_f.read_text(), strict=True)
-            self.assertEqual(read_back["definitionSha256"], doc["definitionSha256"])
-
-            amended = durable_brief.amend(
-                read_back,
-                expected=doc["definitionSha256"],
-                actor="pilot-check",
-                reason="Test future instruction amendment in isolated copy",
-                body=read_back["body"] + "\n<!-- isolated-amendment-note -->\n",
-            )
-            self.assertEqual(amended["header"]["revision"], doc["header"]["revision"] + 1)
-            with self.assertRaises(durable_brief.ConflictError):
-                durable_brief.amend(
-                    amended,
-                    expected=doc["definitionSha256"],
-                    actor="stale-writer",
-                    reason="Conflicting stale edit",
-                    body=read_back["body"] + "\n<!-- conflicting-edit -->\n",
-                    reconcile_base=read_back,
-                )
-
-    def test_case2_briefs_04_07_fixed_vs_previous_and_multiline_prompt(self):
-        # Verify committed journal captures 04 (previous + xhigh) and 07 (fixed Fable 2dca147d)
-        j04 = brief_records._journal_events_for(REPO, REPO, "pr-first-attempt-evidence")
-        j07 = brief_records._journal_events_for(REPO, REPO, "in-the-loop-continuous-merged-pr-verific")
-        self.assertTrue(any((e.get("settings") or {}).get("effort") == "xhigh" for e in j04))
-        self.assertTrue(any((e.get("settings") or {}).get("session") == "2dca147d-9441-4ae8-ae79-418de6a68614" for e in j07))
-
-        # Build durable records representing 04 (previous) vs 07 (fixed Fable) with multiline inline prompt
-        ml_prompt = "Verify {brief} with strict controls.\nKeep multiline formatting:\n  - check fixed vs previous\n  - check dependency on 07\n"
-        doc07 = _sample_doc(
-            root=REPO,
-            brief_id="in-the-loop-continuous-merged-pr-verific",
-            body=(REPO / "llm-dlc/loops/in-the-loop-continuous-merged-pr-verification-brief.md").read_text(),
-            flat_settings={
-                "client": "claude",
-                "model": "claude-fable-5-2",
-                "effort": "high",
-                "session": "2dca147d-9441-4ae8-ae79-418de6a68614",
-                "setup": "none",
-                "review": "none",
-                "first": ml_prompt,
-            },
-        )
-        # Isolated checkout with altered defaults & queue order MUST retain admitted settings and flag fixed session unavailable
-        with tempfile.TemporaryDirectory() as tmp:
-            iso = Path(tmp)
-            altered_q = {"version": 1, "defaults": {"client": "codex", "model": "gpt-6.3-astra", "effort": "max"}, "entries": []}
-            port = durable_brief.portability_check(doc07, iso, queue_data=altered_q)
-            self.assertEqual(port["pinnedPlan"]["phases"]["domain"]["client"], "claude")
-            self.assertEqual(port["pinnedPlan"]["phases"]["domain"]["session"], "2dca147d-9441-4ae8-ae79-418de6a68614")
-            self.assertEqual(port["phases"]["domain"]["sessionRule"], "fixed")
-            self.assertTrue(any(m["target"] == "2dca147d-9441-4ae8-ae79-418de6a68614" for m in port["missingPrerequisites"]))
-            reparsed = durable_brief.parse(doc07["raw"], strict=True)
-            self.assertEqual(durable_brief.extract_flat_settings(reparsed["definition"])["first"], ml_prompt)
-
-    def test_case3_generated_brief_12_and_per_leg_override(self):
-        # Verify committed generation + admission journal events for Brief 12 exist and preserve distinct sources
-        admit_ev = json.loads((REPO / "llm-dlc/loops/queue-journal/2026-12-09/20261209T123150.160928Z-8ffba565f5d6.json").read_text())
-        gen_ev = json.loads((REPO / "llm-dlc/loops/queue-journal/2026-12-09/20261209T123150.151086Z-2c8a5e85fd04.json").read_text())
-        self.assertEqual(admit_ev["name"], "proof-follow-ups-brief")
-        self.assertEqual(admit_ev["generatedBy"], "proof-follow-ups")
-        self.assertEqual(admit_ev["settings"]["session"], "abaf5e8b-2258-41fb-b177-52fb6a14dcb7")
-        self.assertEqual(gen_ev["action"], "brief")
-
-        # Read the committed journal and Git history independently of later runs in the live watcher queue.
-        with tempfile.TemporaryDirectory() as queue:
-            doc12 = brief_records.reconstruct(
-                REPO, "llm-dlc/loops/proof-follow-ups-brief.md", queue_root=Path(queue), include_git_history=True
-            )
-        # Reconstructed from committed repo (no unverified launch fabricated)
-        self.assertTrue(any(c.get("kind") == "generated-handoff" for c in doc12["delivery"]["changelog"]))
-        self.assertEqual(doc12["delivery"]["runs"], [])
-
-        # Per-leg model override (Brief 17 pattern: leg 1 gpt-6.3-astra failed -> leg 2 gpt-6.2-astra succeeded)
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            run_dir = root / "llm-dlc/loop-summaries/single-b17-fixture"
-            run_dir.mkdir(parents=True)
-            (run_dir / "watch.json").write_text(json.dumps({
-                "name": "b17-fixture",
-                "client": "codex",
-                "model": "gpt-6.2-astra",
-                "effort": "max",
-                "session": "d338b519-2940-401f-ae58-7a6af38bc9dc",
-                "legs": [
-                    {"started": "2026-12-12T22:16:17Z", "ended": "2026-12-12T22:16:23Z", "status": 1, "client": "codex", "model": "gpt-6.3-astra", "effort": "max"},
-                    {"started": "2026-12-12T22:34:22Z", "ended": "2026-12-12T23:55:00Z", "status": 0, "client": "codex", "model": "gpt-6.2-astra", "effort": "max"},
-                ],
-            }))
-            fake_entry = {"name": "b17-fixture", "runs": {"domain": "b17-fixture"}, "done": ["domain-start", "domain-land"], "settings": {"session": "d338b519-2940-401f-ae58-7a6af38bc9dc"}}
-            runs_out, bindings_out = brief_records._collect_run_records(root, root, fake_entry)
-            self.assertEqual([(r["attempt"], r["model"], r["status"]) for r in runs_out],
-                             [(1, "gpt-6.3-astra", "failed"), (2, "gpt-6.2-astra", "completed")])
-            self.assertEqual([(b["attempt"], b["model"]) for b in bindings_out], [(1, "gpt-6.3-astra"), (2, "gpt-6.2-astra")])
-
-    def test_case4_transfer_10_handoff_round_trips_without_side_effects(self):
-        doc14 = brief_records.reconstruct(REPO, "llm-dlc/loops/14-transfer-10-round-3-handoff.md", queue_root=REPO, include_git_history=False)
-        self.assertEqual(durable_brief.parse(doc14["raw"], strict=True)["definitionSha256"], doc14["definitionSha256"])
-
-    def test_case5_spring_boot_51505_two_drive_shareable_result_and_redelivery(self):
-        doc = brief_records.reconstruct(
-            REPO,
-            "llm-dlc/loops/in-the-loop-proof-storage-two-drives-brief.md",
-            queue_root=REPO,
-            include_git_history=True,
-        )
-        shared = durable_brief.to_shareable(doc, root=REPO)
-        text = shared["raw"]
-        # Independent reader sees cold-proof revision, 8 passing outer jobs, 5 earlier failed attempts, and open handover
-        self.assertIn("db79d843d2c9", text)
-        self.assertIn("8 passing, 5 earlier failed attempts", text)
-        self.assertIn("handover-proof-storage.sh 4b524250ce92", text)
-        self.assertIn("verification/storage/two-drives/jobs.json", text)
-        self.assertIn("verification/storage/two-drives/spring.json", text)
-        # Shareable copy leaks zero host home paths, local traces, or historical host session UUIDs
-        self.assertNotIn("/home/", text)
-        self.assertNotIn("~/", text)
-        self.assertNotIn("agent-sessions/", text)
-        self.assertNotIn("2dca147d-9441-4ae8-ae79-418de6a68614", text)
-        self.assertNotIn("abaf5e8b-2258-41fb-b177-52fb6a14dcb7", text)
-        self.assertNotIn("6c5c7798-21e3-46a5-b989-5313736bdc7f", text)
-
-        # Clean-checkout evidence link resolution (zero side effects, non-runnable shareable view)
-        port = durable_brief.portability_check(shared, REPO)
-        self.assertTrue(port["portable"])
-        self.assertFalse(port["runnable"])
-        self.assertEqual(port["sideEffects"], "none")
-        resolved_links = {l["path"]: l["exists"] and l["digestMatches"] for l in port["evidenceLinks"] if l.get("path")}
-        self.assertTrue(resolved_links.get("verification/storage/two-drives/jobs.json"))
-        self.assertTrue(resolved_links.get("verification/storage/two-drives/spring.json"))
-
-        # Delayed publication & duplicate event redelivery -> identical logical history/result, 1 copy per event
-        pub_event = {
-            "eventId": "ev-two-drives-pub-1",
-            "kind": "result-recorded",
-            "at": "2026-12-09T10:31:13Z",
-            "actor": "watcher",
-            "reason": "Publish completed two-drive pilot result",
-            "payload": {"publicationState": "published", "resultRevision": "23c8981ef6ac"},
-        }
-        after1, ok1 = durable_brief.deliver_event(shared, pub_event)
-        after2, ok2 = durable_brief.deliver_event(after1, pub_event)
-        self.assertTrue(ok1)
-        self.assertFalse(ok2)
-        self.assertEqual(after1["raw"], after2["raw"])
-        self.assertEqual(sum(1 for c in after2["delivery"]["changelog"] if c["eventId"] == "ev-two-drives-pub-1"), 1)
 
 
 if __name__ == "__main__":

@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-23T08:44:38.290Z",
-  "duration_seconds": 30137,
+  "ended": "2026-12-23T08:53:56.163Z",
+  "duration_seconds": 30695,
   "stats": {
     "turns": 15,
-    "api_calls": 484,
-    "tool_calls": 1021,
+    "api_calls": 498,
+    "tool_calls": 1049,
     "tool_errors": 17,
     "compactions": 9,
     "peak_context_tokens": 565625,
     "usage": {
-      "input_tokens": 996,
-      "output_tokens": 1099686,
-      "cache_read_input_tokens": 157939952,
-      "cache_creation_input_tokens": 4413949
+      "input_tokens": 1024,
+      "output_tokens": 1144518,
+      "cache_read_input_tokens": 161994539,
+      "cache_creation_input_tokens": 4549475
     }
   },
   "tools": {
-    "Bash": 965,
+    "Bash": 993,
     "Read": 17,
     "Agent": 11,
     "Write": 9,
@@ -177,24 +177,24 @@
     {
       "index": 9,
       "started": "2026-12-23T08:33:36.540Z",
-      "ended": "2026-12-23T08:44:38.290Z",
+      "ended": "2026-12-23T08:53:56.163Z",
       "turns": 0,
-      "api_calls": 14,
+      "api_calls": 28,
       "usage": {
-        "input_tokens": 28,
-        "output_tokens": 17740,
-        "cache_read_input_tokens": 2273684,
-        "cache_creation_input_tokens": 186370
+        "input_tokens": 56,
+        "output_tokens": 62572,
+        "cache_read_input_tokens": 6328271,
+        "cache_creation_input_tokens": 321896
       },
-      "peak_context_tokens": 207921
+      "peak_context_tokens": 343447
     }
   ],
   "log": {
-    "sha256": "cc62274bc21d366b60d4d55bc98b366c6f486bbfaaea4a014f577b05e87f5283",
-    "bytes": 10095397,
-    "lines": 6921,
+    "sha256": "bd7b96db80b47ae7b1d8c60bac656b38b018c2fe7214b0b6ee483b9e48428639",
+    "bytes": 10490296,
+    "lines": 7107,
     "gzip_bytes": null,
-    "cutId": "b5d585bb745fac577cda5e0a04f1109a25a36d7f72bd67c5fd1b8aa88ef2665f",
+    "cutId": "9bc7a6b6871f7f05cd8ccddff531feac1cc84c012cc1318c52da19d07bd6d08d",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -663,6 +663,14 @@
       "summary": "Remove starting a run as a copy of a session",
       "body": "single_run.py start no longer takes --fork. The option copied another session on its own client (Claude Code, Codex or agy), optionally compacted the copy, and kept what the copy was still owed across legs. The streams of multi-agent briefs and the two-pr-fork proofs needed it. Both are retired, and the queue continues the previous session by itself. The last run that began as a copy started on 8 December 2026, and the last copied session is from 12 December.\n\nGone with it are the fork commands of the Codex and agy clients, the loop's FEATURE_LOOP_FORK settings, the fork fields in a run's record and in the answer of start, and the price of a copy's first turn. Reading older records stays: the session report still shows what a session was copied from. --compact-first stays for a continued session and is refused for a new one.\n\nThe replay of recorded workflows showed the four removed fields, all empty in the recorded case. They are listed as intended differences in verification/replay/workflow-v1.json, and the original recording is unchanged. A test that covered a failed or interrupted compaction only for copies now covers it for a continued session. Its helper starts the loop with interrupts at their default, as single_run.py does, because a test run started in the background of a script would otherwise hang.\n\nVerified with the complete test files of the run starter, the loop, the clients, sign-in, session costs and records, durable briefs, writer runs, writer backlog and cutover, and the review phase, all passing, and with the quick tests this change reaches: 161 of 163 files passed at first, and the two that failed, the workflow replay and the new loop test, pass after the changes above.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "cc62274bc21d366b60d4d55bc98b366c6f486bbfaaea4a014f577b05e87f5283"
+    },
+    {
+      "change_id": "txlqynvkvwnvqtsrwqnnmnqumsurvumo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Remove the commands to compare, export and import briefs",
+      "body": "brief_queue.py brief is gone, with which a durable brief could be inspected, compared, exported in full or as a shareable copy, checked on another machine, amended by hand, bound to another session, and rebuilt from Git and the queue's history. All 22 recorded uses are from 13 December, the day it was built. All accepted briefs were made by the intake command.\n\nWhat launches, landings and reviewers write into a brief stays, and so does brief_records.py review-notes, which reviewers are given in their prompt. That file shrinks from 1,514 to 301 lines and durable_brief.py from 2,506 to 1,753. An amendment names the revision it changes and is refused when that is no longer the current one. The three-way merge of a stale edit had no other caller. Intake keeps its refusal of a fixed session that this machine does not have or that has a recorded policy stop, now as a function of its own with a test for a queued brief too.\n\nExisting records stay readable, the shareable copy of December among them. Verified by reading all 30 committed durable records with the code before and after: same digests, and each renders to the same bytes. That check is now a test. The complete test files of the durable briefs, intake, queue, attachments, factory events, writer runs, staging and gates, review phase and queue keeping pass, and so do the quick tests this change reaches, 152 of 152 files.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "bd7b96db80b47ae7b1d8c60bac656b38b018c2fe7214b0b6ee483b9e48428639"
     }
   ],
   "logs": {
@@ -888,6 +896,15 @@
       "lines": 6921,
       "gzip_bytes": null,
       "cutId": "b5d585bb745fac577cda5e0a04f1109a25a36d7f72bd67c5fd1b8aa88ef2665f",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "bd7b96db80b47ae7b1d8c60bac656b38b018c2fe7214b0b6ee483b9e48428639": {
+      "url": null,
+      "bytes": 10490296,
+      "lines": 7107,
+      "gzip_bytes": null,
+      "cutId": "9bc7a6b6871f7f05cd8ccddff531feac1cc84c012cc1318c52da19d07bd6d08d",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     }

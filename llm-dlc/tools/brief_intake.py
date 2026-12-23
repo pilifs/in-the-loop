@@ -141,7 +141,7 @@ def authored(api, text):
     """Consume queue directives only. Preserve unrelated front matter."""
     text = text.replace("\r\n", "\n").replace("\r", "\n")
     if db.is_durable_text(text):
-        raise Problem("for a portable durable record use brief import-preview and add, preserving its identity")
+        raise Problem("this is a durable record. Queue it with `brief_queue.py add FILE`, which keeps its identity")
     over = api.front_matter(text)
     if re.match(r"---[ \t]*\n", text):
         front = re.match(r"---[ \t]*\n(.*?)\n---[ \t]*(?:\n|$)", text, re.S)
@@ -194,6 +194,24 @@ def new_document(api, root, data, args, source, name, raw, placement_info, overr
     return db.build(brief_id=name, body=body, flat_settings=flat, origins=origins, root=root,
                     raw_review=review, placement=placement_info, artifacts=artifacts,
                     actor=api.who(), reason=args.reason or "Interactive intake")
+
+
+def check_sessions(root, data, doc):
+    """Refuse a fixed session that this machine does not have, or that has a recorded policy stop. A late-bound one
+    (`new`, `previous`) is chosen at launch."""
+    import run_common
+    import single_run
+
+    for phase, rule in doc["definition"]["runtimeRules"]["phases"].items():
+        if not rule["enabled"] or rule["session"]["rule"] != "fixed":
+            continue
+        session, client = rule["session"]["value"], doc["definition"]["settings"]["phases"][phase]["client"]
+        if flag := state.flag_of(data, session):
+            raise Problem(f"{phase} session unavailable. session {session} has a recorded policy stop ({flag.get('entry')})")
+        folders = [root, *(run_common.workspaces(root).values() if (root / ".jj").exists() else ())]
+        if not any(f and f.is_dir() and single_run.has_session(f, client, session) for f in folders):
+            kept = f"llm-dlc/loop-summaries/agent-sessions/{session}.json" if client in ("codex", "agy") else f"Claude transcript for {session}"
+            raise Problem(f"{phase} session unavailable. fixed {client} session {session} is not present on this host ({kept})")
 
 
 def attachment_source(root, entry):
@@ -504,14 +522,7 @@ def prepare(api, root, data, args, *, confirming=False):
     db.validate_definition(doc["definition"], root=root, check_plan=True)
     view = summary(api, data, entry)
     settings.validate_early_setup(view["settings"])
-    # Fixed sessions are prerequisites. Check their availability without
-    # resolving a late-bound previous session or drifting to today's defaults.
-    rules = doc["definition"]["runtimeRules"]["phases"]
-    if any(r["enabled"] and r["session"]["rule"] == "fixed" for r in rules.values()):
-        status = db.portability_check(doc, root, queue_data=data)
-        for missing in status["missingPrerequisites"]:
-            if missing["kind"] in ("session", "flagged-session"):
-                raise Problem(f"{missing['phase']} session unavailable. {missing['detail']}")
+    check_sessions(root, data, doc)
     attachments = view["artifacts"]
     if attachments["enabled"]:
         pins = state.digest(attachments["pins"])
