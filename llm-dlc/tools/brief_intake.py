@@ -202,14 +202,19 @@ def check_sessions(root, data, doc):
     import run_common
     import single_run
 
+    others = None
     for phase, rule in doc["definition"]["runtimeRules"]["phases"].items():
         if not rule["enabled"] or rule["session"]["rule"] != "fixed":
             continue
         session, client = rule["session"]["value"], doc["definition"]["settings"]["phases"][phase]["client"]
         if flag := state.flag_of(data, session):
             raise Problem(f"{phase} session unavailable. session {session} has a recorded policy stop ({flag.get('entry')})")
-        folders = [root, *(run_common.workspaces(root).values() if (root / ".jj").exists() else ())]
-        if not any(f and f.is_dir() and single_run.has_session(f, client, session) for f in folders):
+        if root.is_dir() and single_run.has_session(root, client, session):
+            continue
+        if others is None:
+            known = run_common.workspaces(root) if (root / ".jj").exists() else {}
+            others = [f for f in known.values() if f and f != root]
+        if not any(f.is_dir() and single_run.has_session(f, client, session) for f in others):
             kept = f"llm-dlc/loop-summaries/agent-sessions/{session}.json" if client in ("codex", "agy") else f"Claude transcript for {session}"
             raise Problem(f"{phase} session unavailable. fixed {client} session {session} is not present on this host ({kept})")
 

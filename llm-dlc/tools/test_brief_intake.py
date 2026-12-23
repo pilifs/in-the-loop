@@ -192,6 +192,26 @@ class Intake(unittest.TestCase):
                 self.assertRaisesRegex(q.Problem, r"domain session unavailable.*policy stop \(earlier\)"):
             self.preview(update)
 
+    def test_fixed_sessions_share_one_workspace_listing_only_when_needed(self):
+        (self.root / ".jj").mkdir()
+        domain = "11111111-2222-4333-8444-555555555555"
+        review = "22222222-3333-4444-8555-666666666666"
+        doc = db.build(brief_id="sample", body="Work", origins={}, root=self.root,
+                       flat_settings={"session": domain, "review": "auto", "reviewSession": review})
+        other = self.root / "worker"
+        other.mkdir()
+        with patch.object(q.run_common, "workspaces", return_value={"home": self.root, "worker": other}) as listing, \
+                patch.object(q.single_run, "has_session") as present:
+            present.side_effect = lambda folder, client, sid: folder == self.root
+            intake.check_sessions(self.root, {}, doc)
+            listing.assert_not_called()
+            present.side_effect = lambda folder, client, sid: folder == other
+            intake.check_sessions(self.root, {}, doc)
+            listing.assert_called_once_with(self.root)
+            present.side_effect = lambda folder, client, sid: folder == other and sid == domain
+            with self.assertRaisesRegex(q.Problem, "review session unavailable"):
+                intake.check_sessions(self.root, {}, doc)
+
     def test_early_setup_is_reviewed_pinned_and_changeable_before_the_foreground_run(self):
         with self.assertRaisesRegex(q.Problem, "enabled setup"):
             self.preview(self.args("--set", "earlySetup=yes"))

@@ -1598,13 +1598,18 @@ def deliver_event(doc: dict, event: dict) -> tuple[dict, bool]:
 
     elif kind == "result-recorded":
         results = delivery.setdefault("results", empty_delivery(out["header"]["briefId"], out["definitionSha256"])["results"])
-        # Publication may arrive separately from a verdict. Order each field independently
-        # so a delayed receipt can fill a gap without undoing a newer one.
+        # The earliest v1 records have one order for the whole correction. Use it
+        # until a field receives its own order, even if other fields already have one.
         orders = results.setdefault("_fieldCausalOrder", {})
+        incoming = _causal_key({"causalOrder": causal})
         for k in ("status", "summary", "scope", "consumedDefinitionSha256", "consumedRevision", "resultRevision", "publicationState"):
-            if k in payload and not (k in orders and _causal_key({"causalOrder": causal}) < _causal_key({"causalOrder": orders[k]})):
-                orders[k] = causal
-                results[k] = payload[k]
+            if k not in payload:
+                continue
+            prior = orders.get(k, results.get("_lastCorrectionCausal"))
+            if prior and incoming < _causal_key({"causalOrder": prior}):
+                continue
+            orders[k] = causal
+            results[k] = payload[k]
         if "caveats" in payload:
             existing_cav = list(results.get("caveats") or [])
             for c in payload["caveats"]:

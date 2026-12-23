@@ -7,21 +7,27 @@ here=$(cd "$(dirname "$0")" && pwd -P)
 repository=$(git -C "$here" rev-parse --path-format=absolute --git-common-dir)
 to=${1:-$HOME/.local/bin}/factory
 mkdir -p "$(dirname "$to")"
-cat > "$to.new" <<STARTER
+starter=$(mktemp "$to.XXXXXXXX")
+trap 'rm -f "$starter"' EXIT
+expected=$(python3 -c 'import shlex, sys; print(shlex.quote(sys.argv[1]))' "$repository")
+cat > "$starter" <<STARTER
 #!/bin/sh
-# Installed by factory/install.sh of $repository
-repository=\$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)
-top=\$(git rev-parse --show-toplevel 2>/dev/null)
-if [ "\$repository" != "$repository" ]; then
-  echo "factory: stand in a checkout of $(dirname "$repository") first" >&2
-  exit 2
-fi
-if [ ! -f "\$top/factory/__main__.py" ]; then
-  echo "factory: \$top has no factory/ yet. Its code is older" >&2
-  exit 2
-fi
-exec python3 "\$top/factory" "\$@"
+# Installed by factory/install.sh
+expected=$expected
 STARTER
-chmod 755 "$to.new"
-mv "$to.new" "$to"
-echo "installed $to for $repository"
+cat >> "$starter" <<'STARTER'
+repository=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)
+top=$(git rev-parse --show-toplevel 2>/dev/null)
+if [ -z "$top" ] || [ "$repository" != "$expected" ]; then
+  printf 'factory: stand in a checkout of %s first\n' "${expected%/*}" >&2
+  exit 2
+fi
+if [ ! -f "$top/factory/__main__.py" ]; then
+  printf 'factory: %s has no factory/ yet. Its code is older\n' "$top" >&2
+  exit 2
+fi
+exec python3 "$top/factory" "$@"
+STARTER
+chmod 755 "$starter"
+mv "$starter" "$to"
+printf 'installed %s for %s\n' "$to" "$repository"

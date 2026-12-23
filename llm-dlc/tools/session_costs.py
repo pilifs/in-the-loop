@@ -378,6 +378,10 @@ TESTS = re.compile(r"\btest_costs\.py\s+run\b|\bpython[\d.]*\s+(?:-\S+\s+)*\S*\b
 JOB_WAITS = re.compile(r"\bpipeline\.py\s+(?:wait|view|status|report)\b|\bsingle_run\.py\s+jobs\b"
                        r"|\b(?:until|while)\b[\s\S]*?\b(?:pipeline\.py|verification/results|verification/\.state|result\.json)\b[\s\S]*?\bsleep\b"
                        r"|\b(?:until|while)\b[\s\S]*?\bsleep\b[\s\S]*?\b(?:pipeline\.py|verification/results|verification/\.state|result\.json)\b")
+# Calls through the starter or `python3 factory` have the same purpose as the tools
+# above. Match a command position so mentioning a command in a message doesn't count.
+FACTORY_CALL = re.compile(r"(?:^|[;&|\n])\s*(?:(?:[^\s;&|]*/)?python[\d.]*(?:[ \t]+-\S+)*[ \t]+)?"
+                          r"(?:[^\s;&|]*/)?factory/?[ \t]+([^;&|\n]*)")
 BARE_SLEEP = re.compile(r"\s*sleep\s+[\d.]+[smh]?\s*")
 BACKGROUND_ID = re.compile(r"background with ID: (\w+)")
 SPLIT_SOURCES = {"display": "the clock of the loop's display, as the turn's events arrived",
@@ -395,7 +399,17 @@ def call_kind(name: str | None, command: str | None) -> str:
         return "other"
     if TESTS.search(command):
         return "tests"
-    if JOB_WAITS.search(command):
+    job_query = False
+    if "factory" in command:
+        for call in FACTORY_CALL.finditer(command):
+            args = [word for word in call[1].split() if word not in ("--json", "--full")]
+            if "--help" in args or "-h" in args:
+                continue
+            if args[:2] in (["test", "run"], ["change", "check"]):
+                return "tests"
+            if len(args) >= 2 and args[0] == "job" and args[1] in ("wait", "show", "list"):
+                job_query = True
+    if job_query or JOB_WAITS.search(command):
         return "jobs"
     return "sleep" if BARE_SLEEP.fullmatch(command) else "other"
 
@@ -580,6 +594,11 @@ def read_line(text: str, client: str | None = None) -> dict | None:
     return None
 
 
+def starts_session(watch: dict) -> bool:
+    """A run that copied a session (retired.md#copies-of-sessions) inherited its running total too."""
+    return not watch.get("continued") and not watch.get("fork")
+
+
 def read_log(text: str, client: str | None = None, new_session: bool = False) -> dict:
     """The `turn done` lines of a loop.log as turns. An old Claude Code line gives the session's total, so its turn's
     own cost is the rise from the line before; the first line's is known only for a session that began with it."""
@@ -638,8 +657,7 @@ def main(argv=None) -> int:
         try:
             watch = json.loads((path.parent / "watch.json").read_text())
             client, source = watch.get("client") or "claude", f"read from {path.parent / 'watch.json'}"
-            if not args.new_session and not watch.get("continued"):
-                args.new_session = True
+            args.new_session = args.new_session or starts_session(watch)
         except (OSError, ValueError, AttributeError):
             client, source = None, None
     doc = read_log(path.read_text(errors="replace"), client, args.new_session)

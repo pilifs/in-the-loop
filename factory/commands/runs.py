@@ -6,7 +6,9 @@ from ..words import cut, home, when
 
 def place(name: str = "") -> object:
     """The checkout that keeps the runs: the watcher's, unless this one holds the run asked for."""
-    return ROOT if name and (ROOT / f"llm-dlc/loop-summaries/single-{name}").is_dir() else load("queue_state").watcher_root(ROOT)
+    if name and (ROOT / f"llm-dlc/loop-summaries/single-{name}").is_dir():
+        return ROOT
+    return load("queue_state").watcher_root(ROOT)
 
 
 def known() -> list[dict]:

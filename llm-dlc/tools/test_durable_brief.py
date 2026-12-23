@@ -385,6 +385,22 @@ class FormatDigestAndValidation(unittest.TestCase):
         # Causal order preserved in the changelog
         ids = [c["eventId"] for c in doc_final["delivery"]["changelog"]]
         self.assertLess(ids.index("ev-result-1"), ids.index("ev-result-2"))
+
+        # The earliest v1 writer stored one order for the whole correction. A delayed
+        # landing must still respect it, even after a newer receipt updates one field.
+        earlier = _sample_doc(brief_id="delivery-order")
+        earlier["delivery"]["results"].update(status="failed", summary="Corrected",
+                                              _lastCorrectionCausal=["2026-12-13T04:30:00Z", "correction"])
+        saved = durable_brief.parse(durable_brief.render(earlier))
+        receipt = {"eventId": "publication", "kind": "result-recorded", "at": "2026-12-13T06:00:00Z",
+                   "payload": {"publicationState": "published"}}
+        saved, _ = durable_brief.deliver_event(saved, receipt)
+        saved, _ = durable_brief.deliver_event(saved, delayed)
+        results = saved["delivery"]["results"]
+        self.assertEqual((results["status"], results["summary"], results["publicationState"]),
+                         ("failed", "Corrected", "published"))
+        saved, _ = durable_brief.deliver_event(saved, newer)
+        self.assertEqual(saved["delivery"]["results"]["status"], "completed-with-caveats")
         with self.assertRaisesRegex(durable_brief.Problem, "unsupported delivery event kind"):
             durable_brief.deliver_event(doc, {"eventId": "x", "kind": "result-correction"})
 

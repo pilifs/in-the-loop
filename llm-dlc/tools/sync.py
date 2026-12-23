@@ -43,6 +43,8 @@ Commands:
                                 were last synced (--all: every one); only what a transcript gained since
                                 the last sync is redacted, --full redacts it all and trusts no cache;
                                 in the default workspace, also publishes the loops' run records (runs/)
+  sync.py render [--all | ID...] [--full]
+                                another name for sync.py sync, with the same session selection and rendering
   sync.py commit -m MSG [-m ..] finish @ with trailers matching its manifest (alias: jj trace-commit);
                                 each -m is one paragraph, as in git; then runs `check` on the result,
                                 counting its notes, and fails if it finds an error
@@ -4686,7 +4688,10 @@ def main(argv: list[str]) -> int:
     cmd = argv[0] if argv else ""
     # `writer` and `push` explain themselves. The others would take the word for an argument, or not
     # look at it at all: `init --help` changed the clone's settings, and `upload --help` uploaded.
-    if argv[1:2] in (["-h"], ["--help"]) and cmd not in ("writer", "push") and (said := help_of(cmd)):
+    # A session ID cannot start with a dash. Elsewhere a later --help can be
+    # data, for example the message given to commit -m.
+    options = argv[1:] if cmd in ("init", "upload", "hook", "hook-commit", "sync", "render", "scan") else argv[1:2]
+    if cmd not in ("writer", "push") and any(a in ("-h", "--help") for a in options) and (said := help_of(cmd)):
         print(said)
         return 0
     if cmd == "push":

@@ -1904,6 +1904,7 @@ class Runner:
         self.running = {}      # id -> {"plan", "thread", "steps": [Step]}
         self.instance, self.sequence = uuid.uuid4().hex, 0
         self.finished = []     # ids finished in this run
+        self.scan = None       # job states at the last scan, updated as workers finish
         self.release_job = None
         self.release_passed = False
         self.threads = []      # the workers that have not ended: one outlives its job's place in `running` by its release
@@ -1967,7 +1968,8 @@ class Runner:
             done.add(job_id)
         # A result staged in another workspace of this repository and not collected there yet: done as well. Its
         # collect is made there, and running the job here would give it a second result.
-        for job_id, row in sorted(((workspace_elsewhere() or {}).get("finished") or {}).items()):
+        self.staged_away = (workspace_elsewhere() or {}).get("finished") or {}
+        for job_id, row in sorted(self.staged_away.items()):
             if job_id not in done and job_id not in self.told_elsewhere:
                 self.told_elsewhere.add(job_id)
                 print(f"note  {job_id}: its result is staged in the workspace {row.get('root') or 'of another runner'} and not collected "
@@ -2002,17 +2004,19 @@ class Runner:
                 self.held[job_id] = f"its priority {priority_of(job, priorities)} is under this runner's minimum of {min_priority}"
                 continue
             out.append((job, path, source))
-        known = self.known()     # of every job, so only now
-        out = [t for t in out if wanted or not known.closed_by(t[0].get("id") or Path(t[1]).stem)]
+        # A named run explicitly asks for the original job, even after a replacement passed.
+        self.scan = None if wanted else self.known(staged_away=self.staged_away)
+        if self.scan:
+            out = [t for t in out if not self.scan.closed_by(t[0].get("id") or Path(t[1]).stem)]
         out.sort(key=queue_order(priorities))
         return out
 
     def reservation(self, job, job_plan, source):
         return workload_of(job).reservation(self, job, job_plan, source)
 
-    def known(self):
+    def known(self, *, staged_away=None):
         """What is known of every job right now, for the prerequisites of the ones that wait."""
-        return scheduling.Known(getattr(self, "specs", {}), Statuses(self.state), self.running)
+        return scheduling.Known(getattr(self, "specs", {}), Statuses(self.state), self.running, staged_away=staged_away)
 
     def early_observations(self, decisions):
         """Current counts, grouped by setup run. A concurrent wait is not a causal estimate."""
@@ -2503,6 +2507,8 @@ class Runner:
         with self.lock:
             self.running.pop(job_id, None)
             self.finished.append(job_id)
+            if self.scan:
+                self.scan.statuses.found[job_id] = result["status"]
             if job == self.release_job:
                 self.release_passed = result["status"] == "passed"
         self.release(job_id)
@@ -3786,7 +3792,8 @@ def code_committed(root=None):
     """Whether the code a runner's checkout holds is its last commit's: nothing of it changed or new in the working
     copy. None where git cannot say (no repository of git's there)."""
     root = Path(root or CODE)
-    proc = run_quiet(["git", "-C", str(root), "status", "--porcelain", "--untracked-files=all", "--", "jobs", "factory/base", "verification/pipeline.py",
+    # Inspect the two paths separately. A move into or out of test_ files changes the runner.
+    proc = run_quiet(["git", "-C", str(root), "status", "--porcelain", "--no-renames", "--untracked-files=all", "--", "jobs", "factory/base", "verification/pipeline.py",
                       "verification/layout.py", "verification/capture.py", "verification/schema",
                       *(f"llm-dlc/tools/{name}" for name in RUNNER_TOOLS)], cwd=root)
     if proc.returncode != 0:
@@ -3941,6 +3948,13 @@ def cmd_run(args):
         for position, (job, path, source) in enumerate(ordered_queue):
             job_id = job["id"]
             refusals.pop(job_id, None)
+            # A completion can wake this pass without triggering a queue scan.
+            # Leave closed jobs out before looking up their prerequisites.
+            if runner.scan and job_id in runner.scan.superseders:
+                with runner.lock:
+                    if runner.scan.closed_by(job_id):
+                        queue.remove((job, path, source))
+                        continue
             needed, fields = format_needed(job)
             if needed > runner.code["formatLevel"]:
                 # A job of a newer line than this runner's code: not invalid, and not this runner's to run. It is
@@ -4015,6 +4029,11 @@ def cmd_run(args):
                 stuck.append(job_id)
                 continue
             with runner.lock, assembly_capacity.locked(runner.state):
+                # The worker that freed this slot could have passed a replacement
+                # since pending() read the queue. Check under the same lock as start.
+                if runner.scan and runner.scan.closed_by(job_id):
+                    queue.remove((job, path, source))
+                    continue
                 memory = runner.reservation(job, job_plan, source)
                 probes = []
                 why = runner.fits(job_plan["cpus"], memory, probes=probes)
@@ -4257,7 +4276,7 @@ def lifecycle_view(config, revs, full=()):
     permits = permits_now(state)
     priorities = load_priorities(rev) if available["queue"] == "available" else {}
     specs = {job.get("id") or Path(path).stem: job for job, path, _ in queue}
-    known = scheduling.Known(specs, Statuses(state), set(claims) | away)
+    known = scheduling.Known(specs, Statuses(state), set(claims) | away, staged_away=staged_away)
     ordered_queue, _, urgent = setup_order(permits, sorted(queue, key=queue_order(priorities)))
     capture = originals()
     try:    # when each job was written, announced, first seen by a runner and admitted, as recorded (jobs/job_times.py)
@@ -4337,7 +4356,7 @@ def lifecycle_view(config, revs, full=()):
                                              f"with the collect made there",
                        result={"where": "staged-elsewhere", "root": where, **staged_away[job_id]})
         elif later := known.closed_by(job_id):
-            row.update(state="superseded", why=f"{later} asked again for its work and passed")
+            row.update(state="superseded", closedBy=later, why=f"{later} asked again for its work and passed")
         else:
             problems = validate({k: v for k, v in job.items()}, "job.schema.json") or project_problems(job, source)
             try:
@@ -4772,7 +4791,7 @@ def wait_for_collection(args):
                 outcome = "unknown"
             elif states == {"collected"}:
                 outcome = "collected"
-            elif states.intersection(("blocked", "unschedulable", "invalid", "uncommitted", "held")):
+            elif states.intersection(("blocked", "unschedulable", "invalid", "uncommitted", "held", "superseded")):
                 outcome = "held"
             else:
                 waiting = {r["id"] for r in rows if r["state"] == "finished"}

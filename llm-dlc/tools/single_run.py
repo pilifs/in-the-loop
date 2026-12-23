@@ -1212,7 +1212,7 @@ def assessment(run: Run, event: dict) -> dict:
     key = f"{len(data.get('legs') or [])}.{event.get('cycle')}"
     costs = dict(data.get("cycleCosts") or {})
     if key not in costs:
-        fresh = key == "1.1" and not data.get("continued")
+        fresh = key == "1.1" and session_costs.starts_session(data)
         cost = cycle_cost(run, folder, event, data.get("client"), fresh)
         if cost is not None:
             costs[key] = round(cost, 4)

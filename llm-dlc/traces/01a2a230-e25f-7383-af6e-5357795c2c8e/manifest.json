@@ -142,6 +142,102 @@
   "subagents": [],
   "commits": [
     {
+      "change_id": "okmprvmtpyoxtmrmpsnvvlqlnkxwywnl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Exclude inherited balances from historical session costs",
+      "body": "The old log format gave Claude's cumulative cost. Runs that began as a copy inherited the parent's balance. After session copying retired, a reader could count the entire first balance as spending by the new run. Let the watcher and the log reader recognize that history from the saved run header.\n\nThe regression fixture counted 514.33 dollars instead of 20.29 and one turn of unknown cost. All 14 cost tests pass, as do first-cycle checks for copied, continued and new sessions, 158 quick test suites and 63 saved replays.",
+      "log_sha256": "425b40519d6e3e66a0a97afdb37f7f20e411688ac30931509b3287728530011c"
+    },
+    {
+      "change_id": "smkmsytlnnonzykprmwlylwzlttvrxko",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep delayed landings from undoing earlier brief corrections",
+      "body": "Early v1 briefs stored one correction time before per-field ordering was introduced. Continue to honor that time on fields without their own order, even if a separate publication receipt has arrived. New correction events remain unsupported.\n\nAn older landing changed a corrected failure to completed before this fix. All 120 orderings of five deliveries now match the pre-retirement reader on an original v1 correction. All 44 durable brief and intake tests, 151 quick suites and 63 saved replays passed.",
+      "log_sha256": "60f3987adfb16b44f853ad794b509c34258dfb5353a96445b347d5a394232b2d"
+    },
+    {
+      "change_id": "zyuqmlzrxknsmlxrypplzsynozqoytzo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Look up other workspaces once per brief intake when needed",
+      "body": "Check the current checkout before asking jj about other workspaces. A fixed domain session and a fixed reviewer now share the listing within one check. Each preview and confirmation still checks both bindings and policy stops anew.\n\nThe two-session fixture used to list all workspaces twice. It now makes zero calls with both bindings here and one with both elsewhere. All 25 intake tests, 151 quick suites and 63 saved replays passed. The cost inventory passed lint.",
+      "log_sha256": "e5035ca68e2e17ca5390186cf091bf89e0e4d7b5f2a79081c155413049b521d5"
+    },
+    {
+      "change_id": "uwsynuqumoszxuroupykuqktttyslvux",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Settle interrupted writer steps before commit retries return",
+      "body": "An explicit submission could reuse its receipt and a plain commit hook could recognize its tip while the journal still pointed to an older revision. Check the existing recovery marker before those shortcuts and before refreshing the integration checkout. A private phase still cannot submit on its own.\n\nThe new regression test failed on the previous writer. All 11 interruption tests, 151 quick suites, 63 saved replays and cost lint passed.",
+      "log_sha256": "87f7705847e8493a55b435e8e9323dc582b6045bcb7d2d806324e2e9cdd61541"
+    },
+    {
+      "change_id": "vkoktsxnsrlnmwkonuovmzspzszwoxlv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Avoid reading unrelated files to size a scoped commit",
+      "body": "On an index with stale timestamps, Git can read every tracked file for ls-files --modified before filtering by path. Check the selected tracked and untracked names first. If any could be too large, or a name or directory cannot be read, use the original change check. Unscoped commits keep that check.\n\nA one-file selection on 512 files went from roughly 16 MiB to 7 KiB of reads. All 94 comparison cases agreed, including unchanged oversized files, unstaged edits, directories, ignored files and a non-UTF-8 name. All six cutover tests, 151 quick suites and 63 saved replays passed.",
+      "log_sha256": "abc23ec5e63c49a89a9fac040c9bedf4732f298dcbb8a594c4e90abaa448c008"
+    },
+    {
+      "change_id": "mnlltxpqxspstvxstmpyruyppvmlxvzx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep help requests out of sync actions and the render alias",
+      "body": "The command help table missed render, which takes the same session selection as sync. A help flag after another option could also let init or upload run. Recognize help throughout the argument list for commands that take no arguments or only session IDs and switches. Preserve a literal help flag used as a commit message.\n\nIn a fixture with all actions disabled, four requests reached the lock before the fix. All 18 publication gate and recording tests, 153 affected quick suites and 63 saved replays passed.",
+      "log_sha256": "661eda48d00c8a85a206c17afb0f298d11dec665097d2dc4e91726a1be63a182"
+    },
+    {
+      "change_id": "zvzxsslvpnowuwyvymwkkwyxnlyzlmts",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep job view caches out of storage writes",
+      "body": "Include the requested mount and filesystem UUID in a reader's cache key. Writers now check the current volume before creating seal locks and while holding the journal lock, even inside a view. Repeated failures no longer retain every earlier caller's traceback.\n\nA disposable fixture admitted a write after simulated mount loss and bypassed another router's mount requirement before this change. Both are refused now. After 300 repeated refusals the traceback has two frames instead of 607. All five storage tests, 150 affected quick suites and 63 saved cases passed.",
+      "log_sha256": "a8f9dcb16de6c45d1ae068d94eb11a77e4fac13c12ade475f546bee383190812"
+    },
+    {
+      "change_id": "ntxmrzslxqqyuzwxzmwnqxznlvxnkqpy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Skip queued jobs when a replacement passes between scans",
+      "body": "Publish worker results to the last queue scan under the admission lock. Check for a passed replacement before looking up prerequisites and again before starting work. A named run remains explicit. Identify the passing job in the view and return a hold from exact-ID collection waits.\n\nAn isolated one-worker queue reproduced the duplicate start. The regression now exercises the stale queue, a new scan and the manual exception. The faster traversal preserved the answers of 40,000 small graph and result combinations. All 13 targeted tests, 155 affected quick suites and 63 saved cases passed.",
+      "log_sha256": "02901d63bd36190456e29e9ada54186ea8e17941f48548155bd1df0f6b25ac5d"
+    },
+    {
+      "change_id": "pnmypmpmwrzqyyxtxkrrswxqzuylzsrw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check both sides of a rename before runner handover",
+      "body": "Ask Git to report paths individually. Otherwise filtering out a renamed test can also hide a live module added to or removed from the runner. A disposable checkout reproduced both false clean results. The extended handover test, all 154 affected quick suites and 63 saved cases passed.",
+      "log_sha256": "e986db565eaafb5784ecd07f649de557c31d3f34c408cf19a9d79a0e7c44cdb1"
+    },
+    {
+      "change_id": "wzyxkymwnzorurnwrxmqvlprtorqttnk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep a replacement closed across runner handover",
+      "body": "The earlier job restarted after its replacement passed in another workspace but before collection. Reuse the staged results already read by the runner and the view to suppress that duplicate. Keep prerequisite checks independent because the downstream workspace cannot use the staged outputs.\n\nA two-workspace regression checks the view and the new runner. A failed replacement leaves the original open. All 13 focused tests, 40,000 local closure comparisons, 158 affected quick suites, 63 saved cases and guide links passed.",
+      "log_sha256": "8512019a9b0ea6dd87deb92da7d65ba1fe31edfdcc407da3a7d25575b1edd73e"
+    },
+    {
+      "change_id": "lzwkuwvntpxtppqrymuxuwlzntotxtqv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read writer history safely and keep factory answers complete",
+      "body": "Query the ledger in read-only mode and report an unavailable lookup. Use the writer’s Git object view even when a local replacement exists. A missing subject or an unborn branch no longer breaks a question. Report queue and watcher failures through the normal refusal path.\n\nKeep runs, runner status, drains and sources in the JSON overview and show each stopped run once. Explain where to find the separate writer forecast. Temporary Git and SQLite fixtures exercised missing and live data. The 18 focused tests, 155 affected quick suites, 63 saved cases, tier lint, guide links and retired command checks passed.",
+      "log_sha256": "6bd2be0ad1b25e222f2374038d47a3f0f916cde6b7b024bc959bced55fe3e336"
+    },
+    {
+      "change_id": "uopqrzxztnwkozmuzqzvuonzsqlpumtm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Quote the factory checkout path and finish cleanly on a closed pipe",
+      "body": "Quote the expected Git directory as a shell value when installing the starter. Use a private temporary file for each install. Preserve the repository check for linked worktrees and refuse a missing top level. Redirect a broken output descriptor before Python flushes it again on exit.\n\nThe disposable launcher test exercises a literal dollar sign, spaces and an apostrophe, a second worktree and a different repository. A closed help pipe now exits zero. All 20 factory tests, 4 affected quick suites, 63 saved cases and test tier lint passed.",
+      "log_sha256": "e7625bdbffdf6836850bdbfc59b7fea1806b3c80efba813081c5b250ae65f4e3"
+    },
+    {
       "change_id": "slntrtskumsmpvyyzpqznwyzkrxroymw",
       "commit_id": null,
       "immutable": false,
@@ -174,6 +270,30 @@
       "log_sha256": "6a5826b80104804f787aefc63433913722cbc515d0cb8ab9f93c205a86f8be15"
     },
     {
+      "change_id": "xyywuqvlvmkwmxpxvuwokrykmlssrxxy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the migration review fixes and reconcile factory commands",
+      "body": "Combine the writer, brief, session cost, job scheduling and factory reviews in one private candidate on the first factory actions revision. Keep the question adapters and the action imports together. Regenerate the test register so both sets of tests remain represented.\n\nAll 45 affected source, guide and change-record files matched an independent reconstruction. The 5,266 inventory rows matched their source revisions exactly. The 30 factory tests, 169 affected quick suites and 63 saved cases passed, as did tier lint, links and the retired command register.",
+      "log_sha256": "e4824789a0023f6661cb0c0ad1550ed8c7244c2eb1d279756b4ee2ca085b44ba"
+    },
+    {
+      "change_id": "qmxpwspxpymkxmtlxvolvyryxukxlxvx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Use the test runner’s change selection for factory checks",
+      "body": "A clean merge can bring in tests even if the merge itself resolved no conflicts. Ask the runner for the paths, including both sides of a rename. Keep local edit reporting after a commit separate.\n\nA disposable jj merge with two independent changes previously failed with nothing changed. It now selects all four checks, including the test register. The 5 focused tests, 154 affected quick suites and 63 saved cases passed.",
+      "log_sha256": "9001c81538fa43d1386bb1c25ae02562279e05bbff2ac3db03eaa2214a0d20c3"
+    },
+    {
+      "change_id": "mspzsrxmssyovlnrtklsuzzknxpnmrxo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Count factory tests and job waits in turn reports",
+      "body": "Use the existing call categories for tests, change checks and job queries through the installed launcher or Python entry point. Preserve test precedence for compound commands. A help request, a job submission, a run wait or an incidental mention stays outside these categories.\n\nThe 13 turn timing tests, 159 affected quick suites and 63 saved cases passed.",
+      "log_sha256": "ee420cc8d2c61ef58650fed83a9b316649b07bf1a01a15f5ca12271506c97fcc"
+    },
+    {
       "change_id": "qpwpqnmsurqvoopoxvuuystpqzsttlon",
       "commit_id": null,
       "immutable": false,
@@ -191,57 +311,192 @@
     }
   ],
   "logs": {
-    "280719a7cac5570b26745071fda1803183b035bd7c6277e34ba47fbedd4d4b2a": {
+    "02901d63bd36190456e29e9ada54186ea8e17941f48548155bd1df0f6b25ac5d": {
+      "bytes": 4926718,
+      "lines": 2175,
+      "gzip_bytes": null,
       "url": null,
+      "cutId": "7bfb346114d7785094ff3517dafd8fb5c2384378a5ead9ea47316aa09bbfa832",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "280719a7cac5570b26745071fda1803183b035bd7c6277e34ba47fbedd4d4b2a": {
       "bytes": 6126779,
       "lines": 3234,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "a3faf17a0cbc7ba9009fd490b6c1558725d514ff60ab7933a23939211f109bd6",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     },
-    "537a2b3f756bde0e0dcd6dfc7f563a38ea145dfd486e0a4fc9765b7fe2aee5fe": {
+    "425b40519d6e3e66a0a97afdb37f7f20e411688ac30931509b3287728530011c": {
+      "bytes": 1843006,
+      "lines": 435,
+      "gzip_bytes": null,
       "url": null,
+      "cutId": "17b2d9227a80c87f9052052e17d081b47dbb691560511b1d49253ed2408dc2ca",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "537a2b3f756bde0e0dcd6dfc7f563a38ea145dfd486e0a4fc9765b7fe2aee5fe": {
       "bytes": 6165582,
       "lines": 3293,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "d66c60dbca58e41f055696ae0cbdd43fc3c1b4c72d4390ff983e25d8f9c73aa7",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     },
-    "aac9de8bb06e32cfaf28c7f6b7b3ed376dc036f0f7f970db3aae677cb085db8f": {
-      "url": null,
-      "bytes": 6221301,
-      "lines": 3369,
+    "5b765e231da678b9e50e33fbb3f0e693558627a6ed80bc511d48080277c9d3cd": {
+      "bytes": 7604931,
+      "lines": 4936,
       "gzip_bytes": null,
-      "cutId": "b6ab8841f818cd6a17adbc4ea698c9147edaaf04264b4919b0c5f406d1940871",
+      "url": null,
+      "cutId": "91af064b8eb597d97a4bb3ee2af752ddf9021fbae687e4f3ed97443414de1c9d",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "60f3987adfb16b44f853ad794b509c34258dfb5353a96445b347d5a394232b2d": {
+      "bytes": 2012157,
+      "lines": 561,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "726b75ff1a6b36c40d87a0360ac393318a10b4376c482c9b1445460381579075",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "661eda48d00c8a85a206c17afb0f298d11dec665097d2dc4e91726a1be63a182": {
+      "bytes": 3830360,
+      "lines": 1609,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "dc6f11d26775878634cdcbed51337b8773717613b486afec70cbdcf97e147e72",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     },
     "6a5826b80104804f787aefc63433913722cbc515d0cb8ab9f93c205a86f8be15": {
-      "url": null,
       "bytes": 6270212,
       "lines": 3429,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "05f3daa3ae76290e8139d296a0f3fd38c8a8cf0fab7c5020c6dc9edbb8db77be",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     },
-    "907f074394328ed4d520f523ed46e6fe742714c9d2f1b3677fb1113f18a2987f": {
+    "6bd2be0ad1b25e222f2374038d47a3f0f916cde6b7b024bc959bced55fe3e336": {
+      "bytes": 5487350,
+      "lines": 2694,
+      "gzip_bytes": null,
       "url": null,
+      "cutId": "0cda2c28ac964703c78dc67c9e499116642fc5f9f6e64e3185bb9a3ef214c2be",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "8512019a9b0ea6dd87deb92da7d65ba1fe31edfdcc407da3a7d25575b1edd73e": {
+      "bytes": 5672941,
+      "lines": 2884,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "8621ec19a7841ca214279f3ddf8660cc55e297c79f521804fc26583283d138fa",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "87f7705847e8493a55b435e8e9323dc582b6045bcb7d2d806324e2e9cdd61541": {
+      "bytes": 2963843,
+      "lines": 1130,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "9214bd80c57a033b132f19e2fe2eaf8b30536a2494061624e3269600fa4cbac2",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "9001c81538fa43d1386bb1c25ae02562279e05bbff2ac3db03eaa2214a0d20c3": {
+      "bytes": 6652993,
+      "lines": 3929,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "cb94cf49c180f2f6420e26cb4a3cc4c8392ff7c982d2325bd9ff3ea58f3aa7bd",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "907f074394328ed4d520f523ed46e6fe742714c9d2f1b3677fb1113f18a2987f": {
       "bytes": 7557490,
       "lines": 4867,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "48c17c508193f935377324c9b8bbf15638358714a9ddcb59bf95c9ce65bf3883",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     },
-    "5b765e231da678b9e50e33fbb3f0e693558627a6ed80bc511d48080277c9d3cd": {
-      "url": null,
-      "bytes": 7604931,
-      "lines": 4936,
+    "a8f9dcb16de6c45d1ae068d94eb11a77e4fac13c12ade475f546bee383190812": {
+      "bytes": 4662981,
+      "lines": 2084,
       "gzip_bytes": null,
-      "cutId": "91af064b8eb597d97a4bb3ee2af752ddf9021fbae687e4f3ed97443414de1c9d",
+      "url": null,
+      "cutId": "369b31b5cda2cd31326fa2364060db9c544d6311bdeaf30316421227bcf59150",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "aac9de8bb06e32cfaf28c7f6b7b3ed376dc036f0f7f970db3aae677cb085db8f": {
+      "bytes": 6221301,
+      "lines": 3369,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "b6ab8841f818cd6a17adbc4ea698c9147edaaf04264b4919b0c5f406d1940871",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "abc23ec5e63c49a89a9fac040c9bedf4732f298dcbb8a594c4e90abaa448c008": {
+      "bytes": 3086085,
+      "lines": 1262,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "5ab28a962b62ba54ae8967677ba4b7957a7ff1d79fb7d1c687e75225884b1c14",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "e4824789a0023f6661cb0c0ad1550ed8c7244c2eb1d279756b4ee2ca085b44ba": {
+      "bytes": 6516890,
+      "lines": 3762,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "341efd2c991402ee88942f23f22a15e05a8d8639b84957fafe588ab7c0e0a1ca",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "e5035ca68e2e17ca5390186cf091bf89e0e4d7b5f2a79081c155413049b521d5": {
+      "bytes": 2542175,
+      "lines": 835,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "01748c21940e165582a76487010121acfdd9856cb0d7110bcec253c9df0b0948",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "e7625bdbffdf6836850bdbfc59b7fea1806b3c80efba813081c5b250ae65f4e3": {
+      "bytes": 5616747,
+      "lines": 2799,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "c23825b3a04db079a029498607311516892b6b32be7e087fbc4c776adfe67829",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "e986db565eaafb5784ecd07f649de557c31d3f34c408cf19a9d79a0e7c44cdb1": {
+      "bytes": 5030691,
+      "lines": 2252,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "2894f243283ad6710374023849b8c63e110f6035a580cf47b5f2f5f65b714a53",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "ee420cc8d2c61ef58650fed83a9b316649b07bf1a01a15f5ca12271506c97fcc": {
+      "bytes": 6676339,
+      "lines": 3972,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "a6b83ee3a3b69e945b7c7269bfd71b0f9ca224e0542548b395442d9656c465d2",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }

@@ -36,7 +36,7 @@ class TheRunnersOwnCode(unittest.TestCase):
             def git(*args):
                 subprocess.run(["git", "-C", tmp, "-c", "user.name=t", "-c", "user.email=t@example.invalid", *args], check=True, capture_output=True)
             mine = ["jobs/pipeline.py", *(f"llm-dlc/tools/{name}" for name in pipeline.RUNNER_TOOLS)]
-            for rel in (*mine, "llm-dlc/tools/another.py"):
+            for rel in (*mine, "jobs/test_helper.py", "llm-dlc/tools/another.py"):
                 (Path(tmp) / rel).parent.mkdir(parents=True, exist_ok=True)
                 (Path(tmp) / rel).write_text("1\n")
             git("init", "-q")
@@ -48,6 +48,11 @@ class TheRunnersOwnCode(unittest.TestCase):
                 (Path(tmp) / rel).write_text("2\n")
                 self.assertIs(pipeline.code_committed(tmp), False, rel)
                 (Path(tmp) / rel).write_text("1\n")
+            for old, new in (("test_helper.py", "helper.py"), ("pipeline.py", "test_pipeline.py")):
+                git("mv", f"jobs/{old}", f"jobs/{new}")
+                self.assertIs(pipeline.code_committed(tmp), False, (old, new))
+                git("mv", f"jobs/{new}", f"jobs/{old}")
+            self.assertIs(pipeline.code_committed(tmp), True)
 
 
 class CollectorAncestry(unittest.TestCase):
@@ -86,6 +91,7 @@ class CollectorAncestry(unittest.TestCase):
             self.assertEqual((code, doc["outcome"]), (3, "timeout"))
             self.assertTrue(doc["jobs"][0]["windowEndsBy"])
         self.assertEqual(observe("held")[0], 5)
+        self.assertEqual(observe("superseded")[0], 5)
         self.assertEqual(observe("finished", idle=None)[0], 4)
         self.assertEqual(observe("recorded-elsewhere", admission="pending-collection")[0], 3)
         self.assertEqual(observe("recorded-elsewhere", admission="canonical", status="failed")[0], 0)
@@ -604,14 +610,19 @@ class ARunnerInAnotherWorkspace(View):
     @cost("tool")
     def test_a_runner_started_here_does_not_run_again_what_waits_for_a_collect_there_and_keeps_the_way_to_it(self):
         repo = self.repo()
-        ended = repo.submit2("Ran in the default workspace", "build", "--run", "true")
+        original = repo.submit2("First request", "build", "--run", "true")
+        repo.commit("original request")
+        ended = Path(repo.pipeline("resubmit", original).stdout.split("wrote ")[1].split(",")[0]).stem
         fresh = repo.submit2("Not run anywhere yet", "build", "--run", "true")
         repo.commit("jobs")
         env, runner, root = self.another_workspace(staged={ended: "passed"})
+        jobs = {job["id"]: job for job in json.loads(repo.pipeline("view", "--rev", "HEAD", env=env).stdout)["jobs"]}
+        self.assertEqual(jobs[original]["state"], "superseded")
         runner.kill()        # that workspace's runner has ended; its result is staged there, and nobody collected it
         runner.wait()
         out = repo.pipeline("run", "--rev", "HEAD", env=env).stdout
         self.assertIn(f"{fresh}: passed", out)
+        self.assertNotIn(f"{original}: started", out)
         self.assertNotIn(f"{ended}: started", out)
         self.assertIn(f"note  {ended}: its result is staged in the workspace {root} and not collected there yet; not run again", out)
         self.assertFalse((repo.dir / "verification/.state/results" / ended).exists())
@@ -621,6 +632,7 @@ class ARunnerInAnotherWorkspace(View):
         self.assertEqual(json.loads((store / "verification-staged.json").read_text()), {"roots": [str(root)]})
         jobs = {job["id"]: job for job in json.loads(repo.pipeline("view", "--rev", "HEAD", env=env).stdout)["jobs"]}
         self.assertEqual((jobs[ended]["state"], jobs[ended]["result"]["where"], jobs[ended]["result"]["root"]), ("finished", "staged-elsewhere", str(root)))
+        self.assertEqual((jobs[original]["state"], jobs[original]["closedBy"]), ("superseded", ended))
         self.assertEqual(jobs[fresh]["state"], "finished")
         # Once it is collected there, the next runner here keeps no way to a workspace that holds nothing.
         shutil.rmtree(root / "verification/.state/results" / ended)
@@ -737,6 +749,10 @@ class ClosedByALaterJob(unittest.TestCase):
                                  {"a-new": "passed", "b-new": "failed"})
         self.assertEqual({i: known.closed_by(i) for i in later},
                          {"a-old": "a-new", "a-mid": "a-new", "a-new": None, "b-old": None, "b-new": None, "c-old": None, "c-new": None})
+        away = scheduling.Known(known.specs, {}, staged_away={"a-new": {"status": "passed"}, "b-new": {"status": "failed"}})
+        self.assertEqual(away.closed_by("a-old"), "a-new")
+        self.assertIsNone(away.closed_by("b-old"))
+        self.assertEqual(away.outcome("a-old")["state"], "pending")  # no usable outputs here yet
 
     def test_status_counts_what_is_closed_and_lists_it_when_asked(self):
         import contextlib
@@ -756,19 +772,27 @@ class ClosedByALaterJob(unittest.TestCase):
 @cost("tool")
 class ClosedInTheQueue(View):
     def test_no_runner_starts_a_job_whose_work_a_later_one_did_unless_it_is_named(self):
-        repo = self.repo()
+        repo = self.repo(workers=1, poll_seconds=60)
         old = repo.submit2("Asked for first", "build", "--run", "true")
         repo.commit("a job")
         new = Path(repo.pipeline("resubmit", old).stdout.split("wrote ")[1].split(",")[0]).stem
+        repo.pipeline("prioritize", new, "--priority", "10", "--reason", "Run the replacement first")
         repo.commit("the same work again")
         state = lambda: {j["id"]: (j["state"], (j["result"] or {}).get("status")) for j in self.view(repo)[0]["jobs"]}
         self.assertEqual(state(), {old: ("queued", None), new: ("queued", None)})
-        repo.pipeline("run", "--rev", "HEAD", new)
+        # Both are queued. The replacement frees the only slot before the next scan.
+        repo.pipeline("run", "--rev", "HEAD")
+        self.assertEqual(state(), {old: ("superseded", None), new: ("finished", "passed")})
         repo.pipeline("collect")
         self.assertEqual(state(), {old: ("superseded", None), new: ("collected", "passed")})
         repo.pipeline("run", "--rev", "HEAD")
         self.assertEqual(state()[old], ("superseded", None))
-        self.assertTrue(self.view(repo)[0]["idle"])
+        view = self.view(repo)[0]
+        self.assertTrue(view["idle"])
+        closed = next(j for j in view["jobs"] if j["id"] == old)
+        self.assertEqual(closed["closedBy"], new)
+        reason, = closed["operationalReasons"]
+        self.assertEqual((reason["level"], reason["successor"]), ("cleared", new))
         repo.pipeline("run", "--rev", "HEAD", old)
         repo.pipeline("collect")
         self.assertEqual(state()[old], ("collected", "passed"))

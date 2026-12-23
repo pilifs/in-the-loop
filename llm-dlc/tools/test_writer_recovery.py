@@ -214,6 +214,31 @@ class CutOff(unittest.TestCase):
         self.assertSettled(0)
 
     @cost("tool")
+    def test_commit_retries_settle_the_step_before_trusting_a_receipt_or_the_line(self):
+        import writer_commit
+
+        # The line and receipt moved, but the journal did not. A retry by key skips admission.
+        tip = self.authority.ref(LINE)
+        with cut(2), self.assertRaises(Killed):
+            self.land("explicit")
+        with (mock.patch("landing.sync_lock_path", return_value=self.root / "sync.lock"),
+              mock.patch.object(writer_commit, "refresh") as refresh,
+              contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(io.StringIO())):
+            explicit = {"submission": "commit/explicit", "expected": tip}
+            self.assertEqual(writer_commit.commit(None, self.authority, None, "Retry", explicit), 0)
+        refresh.assert_called_once_with(self.authority)
+        self.assertEqual(json.loads(out.getvalue())["descriptor"], self.authority.ref(JOURNAL))
+        self.assertSettled(1)
+
+        # The plain commit hook can return as soon as its revision is on the line.
+        with cut(1), self.assertRaises(Killed):
+            self.land("hook")
+        parent = {"commit_id": self.authority.ref(LINE)}
+        with contextlib.redirect_stderr(io.StringIO()):
+            writer_commit.after_plain_commit(None, self.authority, None, parent, {})
+        self.assertSettled(2)
+
+    @cost("tool")
     def test_retrying_the_same_attempt_first_finishes_its_step(self):
         for moved in (1, 2):
             request = self.authority.request(f"commit/retry-{moved}", *self.candidate(f"retry-{moved}"))
