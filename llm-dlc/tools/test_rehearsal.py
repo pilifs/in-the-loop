@@ -322,7 +322,7 @@ class Rehearsal(Promotion):
         self.assertEqual(preview.returncode, 0, preview.stderr)
         self.assertIn("test_slice", preview.stdout)
         job.ROOT = self.root.parent / "export"
-        old = {f"llm-dlc/tools/{name}.py" for name in borders.moved()}
+        old = {f"llm-dlc/tools/{name.replace('.', '/')}.py" for name in borders.moved()}
         self.assertEqual([path for path in job.WRITER_TOOLS if path in old or not (Path(__file__).resolve().parents[2] / path).is_file()], [],
                          "it compares the code itself, not a short file under an old name")
         implementation = "factory/older/sync.py"

@@ -58,7 +58,8 @@ MOVED = re.compile(r'"""Moved to (factory/[\w/]+)\.py\.')
 def moved(root: Path = ROOT) -> dict[str, str]:
     """The old names that still work, with the module that each one stands for."""
     found = {}
-    for path in (root / FLAT).glob("*.py"):
+    tools = root / FLAT
+    for path in tools.rglob("*.py"):
         if path.name.startswith("test_"):
             continue
         with path.open() as source:
@@ -66,7 +67,8 @@ def moved(root: Path = ROOT) -> dict[str, str]:
             if header.startswith("#!"):
                 header = source.readline()
         if target := MOVED.match(header):
-            found[path.stem] = target[1].replace("/", ".")
+            name = ".".join(path.relative_to(tools).with_suffix("").parts)
+            found[name] = target[1].replace("/", ".")
     return found
 
 
