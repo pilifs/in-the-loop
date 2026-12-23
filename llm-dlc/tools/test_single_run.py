@@ -22,8 +22,8 @@ from unittest import mock
 
 import conductor
 import decisions
-import loop_stats
 import single_run
+import trace_publisher
 
 TOOLS = Path(__file__).resolve().parent
 sys.path.append(str(TOOLS.parents[1] / "lib/tools"))
@@ -666,7 +666,7 @@ class SingleRunTest(unittest.TestCase):
         self.assertEqual(fork["args"][fork["args"].index("--resume") + 1], PARENT)
         self.assertEqual(fork["args"][fork["args"].index("--session-id") + 1], started["session"])
         self.assertEqual(fork["args"][fork["args"].index("--tools") + 1], "")
-        self.assertTrue(fork["args"][fork["args"].index("-p") + 1].startswith(loop_stats.FORK_SINGLE))
+        self.assertTrue(fork["args"][fork["args"].index("-p") + 1].startswith("This conversation goes on, from here, as an unattended run of one agent"))
         self.assertEqual((first["args"][first["args"].index("-p") + 1], first["args"][first["args"].index("--resume") + 1]),
                          (PROMPT, started["session"]))
         project = self.config / "projects" / str(self.root).replace("/", "-").replace(".", "-")
@@ -764,7 +764,7 @@ class SingleRunTest(unittest.TestCase):
         self.assertEqual([(e["when"], e["of"], e["forkOf"], e["session"], e["ok"]) for e in told], [("before-first-cycle", "fork", parent, session, "yes")])
         text = self.record("forked", folder=folder)
         self.assertIn(f"Session {session} was forked from session {parent}.", text)
-        self.assertEqual(loop_stats.record_session(text), mine["thread"], "the record names the copy's thread, under which its trace is")
+        self.assertEqual(trace_publisher.record_session(text), mine["thread"], "the record names the copy's thread, under which its trace is")
         self.assertRegex(text, rf"- before cycle 1, \S+ \S+: the copy of session {parent} that this session began as was compacted before "
                                rf"the run's first text; session {parent} itself was not touched")
         run = json.loads((self.run_dir("forked") / "watch.json").read_text())
@@ -1256,10 +1256,9 @@ class SingleRunTest(unittest.TestCase):
         self.assertEqual(self.calls(), [])
         text = self.record()
         self.assertIn("The session's turns are carried by codex, which runs gpt-6.2-sol for the claude-opus-5-6 this loop asks for.", text)
-        # and names the thread Codex gave the session, under which its trace is: the statistics and the published
-        # record find the run by it (loop_stats.record_session)
+        # and names the thread Codex gave the session, under which its trace is: the published record finds the run by it
         self.assertIn(f"Codex thread {thread} carries session {started['session']}.", text)
-        self.assertEqual(loop_stats.record_session(text), thread)
+        self.assertEqual(trace_publisher.record_session(text), thread)
         self.assertRegex(text, r"Ended \S+ \S+ after 2 cycle\(s\): the run was ended there \(the watcher: The thing works\.\)")
         self.assertEqual(json.loads(self.tool("status", "thing")[1])["client"], "codex")
         # a run keeps its client, and a Codex session is not a fork of a Claude Code conversation
@@ -1456,36 +1455,6 @@ class TheContextOfASession(unittest.TestCase):
 
 
 class TheRecordAndTheSummary(unittest.TestCase):
-    RECORD = """# Feature loop: single-thing
-
-Started 2026-11-18 10:00:00 UTC, no limit on cycles, session 0f0f0f0f-1111-4222-8333-444455556666, claude-fable-5-2 at high effort, after change abc.
-
-> Make the made-up thing work.
-
-Every later cycle takes the run's continue message as it stands when the cycle starts, and after each cycle a watcher outside the session decides whether there is another. The message at the start:
-
-> Go on.
-
-## Commits
-
-- cycle 1, 2026-11-18 10:10:00, `abcdefgh`: Made-up work
-  - decided to continue: the watcher: more to do
-- cycle 2, 2026-11-18 10:20:00: no commit
-  - decided to stop: the watcher: it decided the work was done
-
-Ended 2026-11-18 10:21:00 after 2 cycle(s): the run was ended there (the watcher: it decided the work was done).
-"""
-
-    def test_the_loop_statistics_read_a_runs_record_and_count_every_text_it_sent_as_a_cycle(self):
-        record = loop_stats.parse_record("2026-11-18-100000-single-thing", self.RECORD)
-        self.assertTrue(record["single"])
-        self.assertEqual((record["loop"], record["instruction"]), ("single-thing", "Make the made-up thing work."))
-        self.assertEqual((record["cycles"][1]["decision"], sorted(record["cycles"])), ("continue", [1]))
-        self.assertEqual(record["end"]["reason"], "watcher ended it", "not what the watcher's own words happen to say")
-        other = self.RECORD.replace("Every later cycle takes the run's continue message", "Each cycle takes")
-        self.assertFalse(loop_stats.parse_record("x", other)["single"])
-        self.assertEqual(loop_stats._role({"kind": "prompt", "text": loop_stats.FORK_SINGLE + ": you are now"}), ("fork", None))
-
     def test_a_summary_says_where_the_cycle_the_commits_the_spend_and_the_queue_stand(self):
         s = {"name": "thing", "running": True, "elapsed": "1 h 05 min",
              "cycle": {"cycle": 3, "began": conductor.now(), "state": "running", "toolCalls": 41, "lastOutput": "2 min ago"},

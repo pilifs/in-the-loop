@@ -842,9 +842,8 @@ class AgyFeatureLoopTests(unittest.TestCase):
             self.assertIn("Ended ", text)
             calls = [json.loads(ln) for ln in (Path(tmp) / "standin.jsonl").read_text().splitlines()]
             self.assertFalse(any(c.get("method") == "session/prompt" for c in calls), calls)
-            # Verify loop_stats.RECORD_THREAD parses the recorded conversation line
-            import loop_stats
-            self.assertIsNotNone(loop_stats.RECORD_THREAD.search(text))
+            import trace_publisher
+            self.assertIsNotNone(trace_publisher.RECORD_THREAD.search(text))
 
     @cost("tool")
     def test_feature_loop_logs_auto_denied_and_skips_compaction_on_failure(self):

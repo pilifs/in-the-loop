@@ -149,7 +149,6 @@ class Traces:
     publishes_runs: Callable
     put_log: Callable
     remote_matches: Callable
-    render_loops: Callable
     render_rollup: Callable
     render_traces_readme: Callable
     served: Callable
@@ -158,7 +157,6 @@ class Traces:
     store_log: Callable
     text_of: Callable
     turns_of: Callable
-    verification_jobs: Callable
     wrangler_get: Callable
     wrangler_holds: Callable
     wrangler_put: Callable
@@ -200,9 +198,6 @@ class Traces:
     log_entries: Callable
     log_path: Callable[[str, str], Path]
     log_url: Callable[[str, str], str]
-    loops_data_path: Callable
-    loops_page_path: Callable
-    loops_warnings: Callable
     manifest_path: Callable[[str], Path]
     mark_hook_unsent: Callable
     metrics_path: Callable

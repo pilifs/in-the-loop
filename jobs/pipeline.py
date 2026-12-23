@@ -6314,8 +6314,7 @@ def submitted_by(args, at, before=None):
     for field in ("by", "session", "run", "phase", "turn"):
         submitted.pop(field, None)
     # The session that submits: Codex marks its commands with its thread, and one started from a Claude Code session
-    # may still carry that session's id beside it, so its own comes first. The loop statistics
-    # (llm-dlc/tools/loop_stats.py) tie a job to the loop cycle that submitted it by this id.
+    # may still carry that session's id beside it, so its own comes first.
     if session := getattr(args, "session", None) or os.environ.get("ANTIGRAVITY_CONVERSATION_ID") or os.environ.get("CODEX_THREAD_ID") or os.environ.get("CLAUDE_CODE_SESSION_ID"):
         submitted["session"] = session
     if getattr(args, "by", None):

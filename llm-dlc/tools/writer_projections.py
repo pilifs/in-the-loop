@@ -23,7 +23,7 @@ SHARED_INPUTS = {
     "llm-dlc/pricing.json", "llm-dlc/standing-sessions.json",
     "llm-dlc/summary-template.md", "llm-dlc/traces-readme-template.md",
     "llm-dlc/tools/sync.py", "llm-dlc/tools/codex_rollout.py", "llm-dlc/tools/agy_transcript.py",
-    "llm-dlc/tools/metrics.py", "llm-dlc/tools/loop_stats.py", "llm-dlc/tools/trace_publisher.py", "llm-dlc/tools/session_table.py",
+    "llm-dlc/tools/metrics.py", "llm-dlc/tools/trace_publisher.py", "llm-dlc/tools/session_table.py",
     "llm-dlc/tools/redaction_rules.py", "llm-dlc/tools/redactor.py",
 }
 
@@ -395,7 +395,7 @@ def render(services, authority, event):
                 error = WriterError("waiting for private-transfer for " + cut)
                 error.upstream_event = upstream
                 raise error
-            sparse = ("llm-dlc", "jobs", "lib/tools", "verification/jobs", "verification/layout.py")
+            sparse = ("llm-dlc", "jobs", "lib/tools", "verification/layout.py")
         if name == "finding-numbers":
             with scratch("writer-findings-") as tmp:
                 files = finding_outputs(authority, before, Path(tmp))
@@ -416,15 +416,6 @@ def render(services, authority, event):
                 return {"state": "not-applicable", "revision": before}
         elif name == "metrics":
             with preparation(authority.root, [before], full=False, sparse=sparse, abandon=True) as folder:
-                # The loop rollup needs result metadata, never the job outputs.
-                paths = authority.call("ls-tree", "-rz", "--name-only", before, "--", "verification/results")
-                results = [
-                    path
-                    for raw in paths.split(b"\0")
-                    if raw.endswith(b"/result.json") and (found := layout.result_id_of(path := raw.decode()))
-                    and found[1] == "result.json"
-                ]
-                writer_outputs.materialize(authority, before, results, folder)
                 command = ["llm-dlc/tools/sync.py", "release", "render"]
                 if scope["sessions"] is not None:
                     command.extend(["--sessions", *scope["sessions"]])

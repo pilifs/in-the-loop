@@ -921,7 +921,7 @@ class WorkspaceBytes(unittest.TestCase):
         sync.PRICING.write_text("{}")
         bound = sync.services()
         self.bound = replace(bound, repo=replace(bound.repo, workspace_roots=lambda: []),
-                             traces=replace(bound.traces, withdrawn_logs=set, verification_jobs=lambda: []))
+                             traces=replace(bound.traces, withdrawn_logs=set))
         self.local = self.bound.traces.log_path("s1", self.sha)
         _, self.held = sync.artifacts.ordinary_log_paths(self.sha)
         sync.artifacts.retain_log(self.local, self.held, self.sha)
@@ -1606,7 +1606,7 @@ class Fingerprints(unittest.TestCase):
                         self.assertEqual(json.loads(finding.communicate("\n")[0]), c)
                     self.assertEqual(json.loads(verifier.communicate("\n")[0]), b)
                 self.assertEqual(json.loads(old.communicate("\n")[0]), a)
-    SOURCES = ("sync.py", "redactor.py", "cache_files.py", "verified_bytes.py", "redaction_rules.py", "measure.py", "metrics.py", "loop_stats.py",
+    SOURCES = ("sync.py", "redactor.py", "cache_files.py", "verified_bytes.py", "redaction_rules.py", "measure.py", "metrics.py",
                "trace_uploader.py", "trace_literals.py", "trace_publisher.py", "session_table.py", "trace_publication.py", "repo_context.py", "git_objects.py", "served_logs.py", "trace_store.py", "decisions_store.py", "sync_interfaces.py", "decisions.py", "codex_rollout.py", "agy_transcript.py", "transfers.py", "transfer_budget.py", "artifacts.py", "policy_client.py", "detections.py")
 
     def imports(self, name: str) -> set[str]:
@@ -2094,7 +2094,7 @@ class Rendering(SyncFixture):
         with mock.patch.object(sync, "render_traces_readme", return_value="another overview"), \
                 mock.patch.object(sync, "INDEX", sync.TRACES / "no-index.json"), \
                 mock.patch.object(sync, "metrics_files", return_value=[]), mock.patch.object(sync, "render_rollup", return_value="x"), \
-                mock.patch.object(sync, "render_loops", return_value=("x", "y")), mock.patch.object(sync, "DECISIONS", sync.REPO / "decisions"):
+                mock.patch.object(sync, "DECISIONS", sync.REPO / "decisions"):
             self.assertEqual(sync.check_global_files(manifests, redact, rendered=False), [])
             self.assertIn("llm-dlc/traces/README.md does not match the manifests (run sync)", sync.check_global_files(manifests, redact))
 

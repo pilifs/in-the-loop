@@ -107,8 +107,8 @@ merged-PR campaign and the generation phase as well, before several briefs can r
   ran by name (`engines`, `foundations`, `cleanup`, `application-core`, `example-targets`) or as `FILE.md`, with
   its own loop settings, a Progress section and a status line.
 - **Replaced by:** `/orchestrate-run`. `feature-loop.sh` is kept as the loop under a run and has one kind left,
-  `single-agent`, which `single_run.py` starts; it refuses the other names with a pointer to this page. The loop statistics still count every earlier loop
-  (`llm-dlc/traces/loops.md`).
+  `single-agent`, which `single_run.py` starts; it refuses the other names with a pointer to this page. The [loop statistics](#loop-statistics) count
+  every earlier loop.
 - **Names:** `feature-loop.sh features`, `feature-loop.sh tla`, `feature-loop.sh spring`,
   `feature-loop.sh relational`, `feature-loop.sh prove-examples`, `feature-loop.sh prove-change`
 - **Files:** none: the script is kept
@@ -221,6 +221,33 @@ merged-PR campaign and the generation phase as well, before several briefs can r
 - **Names:** `stall_preview`, `stallPreview`
 - **Files:** none of its own
 - **Removed in:** the change after `zmzoyxmqpyvr` (2026-12-23)
+
+### loop-statistics
+
+- **Status:** retired
+- **What it was:** the code that added up every unattended loop by category, loop, run, cycle and item, with its time,
+  tokens, cost and jobs. Every rendering computed the page and its data again, although no run had been added since
+  18 November 2026: only the default workspace's run records are published, and the queue's runs work in workspaces of
+  their own.
+- **Replaced by:** nothing. [The last page](traces/loops.md) and its data stay as history. For a brief's runs, legs and
+  cycles use `python3 llm-dlc/tools/brief_queue.py report`, and for where a session's time went
+  `python3 llm-dlc/tools/tool_time.py`.
+- **Names:** `loop_stats.py`
+- **Files:** `llm-dlc/tools/loop_stats.py`, `llm-dlc/tools/test_loop_stats.py`
+- **Removed in:** the change after `uxzwwmzyylpw` (2026-12-23)
+
+### rendering-schedules
+
+- **Status:** retired
+- **What it was:** two reports over the commit writer's ledger. One compared schedules for rendering the overview, which
+  the operator used on 15 December 2026 to choose the 30-minute window. The other repeated measurements of the
+  maintenance signals between two fixed commits.
+- **Replaced by:** nothing. The chosen window and its reason are in the
+  [specification](specification.md#change-records).
+- **Names:** `writer_metrics_report.py`, `writer_signals_report.py`, `metrics-schedules.md`
+- **Files:** `llm-dlc/tools/writer_metrics_report.py`, `llm-dlc/tools/test_writer_metrics_report.py`,
+  `llm-dlc/tools/writer_signals_report.py`, `llm-dlc/metrics-schedules.md`
+- **Removed in:** the change after `uxzwwmzyylpw` (2026-12-23)
 
 ### whole-brief-mode
 

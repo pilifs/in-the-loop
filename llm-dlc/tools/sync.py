@@ -11,8 +11,7 @@ Layout (llm-dlc/specification.md has the full spec, llm-dlc/README.md the proced
                                                      model and tool call is built on demand (sync.py events)
   llm-dlc/traces/<session-id>/runs/<record>.md       checked in: a feature-loop.sh run of the session, redacted
   llm-dlc/traces/metrics.json                        checked in: those tables added up over all sessions
-  llm-dlc/traces/loops.json, loops.md                checked in: the loops added up by category, loop, run, cycle
-                                                     and item, as data and as a page (loop_stats.py)
+  llm-dlc/traces/loops.json, loops.md                checked in: the loops up to 2026-11-18 added up, kept as history
   llm-dlc/traces/<session-id>/logs/<sha256>.jsonl.gz gitignored: immutable redacted log snapshots
   llm-dlc/decisions/<name>.md                        checked in: a parallel run's decisions, rendered from its
                                                      record <name>.jsonl (decisions.py, which writes the record)
@@ -48,7 +47,7 @@ Commands:
                                 each -m is one paragraph, as in git; then runs `check` on the result,
                                 counting its notes, and fails if it finds an error
   sync.py regenerate            after a merge: rewrite index.json, traces/README.md, traces/metrics.json,
-                                traces/loops.json, traces/loops.md, README.md's index table and the decision
+                                README.md's index table and the decision
                                 views from the session files and decision records, which settles their
                                 conflicts; lists any other conflict and exits 1 if one is left. It also
                                 takes from the repository's other workspaces the logs of the merged sessions
@@ -213,7 +212,6 @@ import decisions  # llm-dlc/tools/decisions.py
 import detections  # llm-dlc/tools/detections.py: what a scan found, by the content's digest, for the whole machine
 import codex_rollout  # llm-dlc/tools/codex_rollout.py: Codex sessions, read as Claude Code transcripts
 import agy_transcript  # llm-dlc/tools/agy_transcript.py: Antigravity (agy) sessions, read as Claude Code transcripts
-import loop_stats  # llm-dlc/tools/loop_stats.py
 import sync_interfaces
 import trace_literals
 import trace_publisher
@@ -1601,18 +1599,6 @@ def render_rollup(manifests: dict[str, dict] | None = None, found: list[tuple[di
     return trace_publisher.render_rollup(services(), manifests, found)
 
 
-# The loops added up (loop_stats.py): which prompts of which session were a loop's, by the published
-# run records, and what the verification jobs a cycle submitted came to. Paths by function, not by
-# constant, so that a test that points TRACES and REPO elsewhere points these there too.
-
-def loops_data_path() -> Path:
-    return trace_publisher.loops_data_path(services())
-
-
-def loops_page_path() -> Path:
-    return trace_publisher.loops_page_path(services())
-
-
 def proposed_sources() -> list[dict]:
     """The sources this machine's jobs fetched from outside its allow list and no person has answered yet
     (jobs/pipeline.py `proposed_sources`, the user's rule of 2026-11-29): none when the pipeline cannot be read."""
@@ -1633,38 +1619,6 @@ def verification_layout():
     layout = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(layout)
     return layout
-
-
-def verification_jobs() -> list[dict]:
-    """Each verification job (verification/jobs/ID.json) with what its result, if it has one, says
-    it took (verification/results/ID/result.json), as loop_stats reads them. A file that is not
-    JSON, or not a job, is left out: the pipeline's own `validate` is what reports it."""
-    layout = verification_layout()
-    out = []
-    for path in layout.jobs(REPO).values():
-        try:
-            job = json.loads(path.read_text())
-            submitted, links = job.get("submitted") or {}, job.get("links") or {}
-            row = {"id": job["id"], "at": submitted.get("at"), "session": submitted.get("session"),
-                   "supersedes": job.get("supersedes"), "examples": links.get("examples") or []}
-            result = (layout.find_result(REPO, job["id"]) or REPO / layout.result_rel(job["id"])) / "result.json"
-            if result.exists():
-                r = json.loads(result.read_text())
-                usage = r.get("usage") or {}
-                row.update(status=r.get("status"), wall_seconds=usage.get("wallSeconds") or r.get("wallSeconds"),
-                           cpu_seconds=usage.get("cpuSeconds"), peak_memory_bytes=usage.get("peakMemoryBytes"))
-        except (ValueError, KeyError, TypeError, AttributeError, OSError):
-            continue
-        out.append(row)
-    return out
-
-
-def render_loops(manifests: dict[str, dict] | None = None, found: list[tuple[dict, dict]] | None = None) -> tuple[str, str]:
-    return trace_publisher.render_loops(services(), manifests, found)
-
-
-def loops_warnings() -> list[str]:
-    return trace_publisher.loops_warnings(services())
 
 
 def metrics_problems(sid: str, m: dict, data, redact: Redactor, checks: CheckCache | None = None,
@@ -3813,7 +3767,8 @@ LOGS_PUBLISHED = f"(::remote_bookmarks() ~ {ONLY_ON_DEVELOP})"
 
 def checked_files(manifests: dict[str, dict]) -> dict[str, Path]:
     """The tracked files that `check` reads and scans, by repo path: what a push may publish."""
-    paths = [INDEX, TRACES_README, METRICS_ROLLUP, loops_data_path(), loops_page_path(), REVIEWED, ALLOWLIST]
+    # The last loop statistics stay published as they were (llm-dlc/retired.md#loop-statistics).
+    paths = [INDEX, TRACES_README, METRICS_ROLLUP, TRACES / "loops.json", TRACES / "loops.md", REVIEWED, ALLOWLIST]
     for sid in manifests:
         paths += [manifest_path(sid), summary_path(sid), metrics_path(sid), notes_path(sid), *run_copies(sid)]
     return {str(p.relative_to(REPO)): p for p in paths if p.exists()}
@@ -4940,9 +4895,9 @@ def regenerate_projections() -> int:
 
 def cmd_regenerate(args: list[str]) -> int:
     """After a merge: rewrite the files generated from the per-session files (index.json,
-    traces/README.md, traces/metrics.json, traces/loops.json, traces/loops.md, and README.md's
+    traces/README.md, traces/metrics.json, and README.md's
     index table), whether or not they conflict. Two lines that each committed a session conflict in
-    the first four, and in the loops' two when either ran a loop, and a clean textual
+    all of them, and a clean textual
     merge of them can still be wrong; every input (a session's manifest and metrics.json) is in a
     directory of its own, so it merges cleanly and regenerating is always the right resolution.
     The decision views (llm-dlc/decisions/*.md) are rewritten from their records the same way.
@@ -4995,10 +4950,6 @@ def check_global_files(manifests: dict[str, dict], redact: Redactor, rendered: b
         found = metrics_files(manifests)
         if not METRICS_ROLLUP.exists() or METRICS_ROLLUP.read_text() != render_rollup(found=found):
             errors.append("llm-dlc/traces/metrics.json does not match the session metrics (run sync)")
-        for path, text in zip((loops_data_path(), loops_page_path()), render_loops(found=found)):
-            if not path.exists() or path.read_text() != text:
-                errors.append(f"{path.relative_to(REPO)} does not match the session metrics, the run records and "
-                              "the verification jobs (run sync)")
     for listed in (REVIEWED, ALLOWLIST, *sorted(DECISIONS.glob("*.jsonl"))):
         if listed.exists() and (leaks := decision_file_leaks(listed.read_text(), redact)):
             errors.append(f"unredacted {leaks} in {listed.relative_to(REPO)}")
@@ -5158,10 +5109,10 @@ def services() -> sync_interfaces.Services:
             SUMMARY_TEMPLATE=SUMMARY_TEMPLATE, TRACES_README_TEMPLATE=TRACES_README_TEMPLATE, blocks=blocks,
             cmd_upload=cmd_upload, edited_paths=edited_paths, metrics_files=metrics_files,
             promotion_watermark=promotion_watermark, publication_gate=publication_gate, publishes_runs=publishes_runs,
-            put_log=put_log, remote_matches=remote_matches, render_loops=render_loops, render_rollup=render_rollup,
+            put_log=put_log, remote_matches=remote_matches, render_rollup=render_rollup,
             render_traces_readme=render_traces_readme, served=served, session_dir=session_dir,
             session_metrics=session_metrics, store_log=store_log, text_of=text_of, turns_of=turns_of,
-            verification_jobs=verification_jobs, wrangler_get=wrangler_get, wrangler_holds=wrangler_holds,
+            wrangler_get=wrangler_get, wrangler_holds=wrangler_holds,
             wrangler_put=wrangler_put,
             CDN_BUCKET=CDN_BUCKET, CDN_DIR=CDN_DIR, CHANGES_README=CHANGES_README,
             CONFLICT_MARKER_RE=CONFLICT_MARKER_RE, GZIP_LEVEL=GZIP_LEVEL, INDEX=INDEX, INDEX_BEGIN=INDEX_BEGIN,
@@ -5175,8 +5126,8 @@ def services() -> sync_interfaces.Services:
             claude_project_dir=claude_project_dir, commit_logs=commit_logs, end_idle_elsewhere=end_idle_elsewhere,
             fetch_log=fetch_log, hook_unsent=hook_unsent, langfuse_config=langfuse_config,
             langfuse_send=langfuse_send, langfuse_todo=langfuse_todo, load_log=load_log, load_manifest=load_manifest,
-            log_entries=log_entries, log_path=log_path, log_url=log_url, loops_data_path=loops_data_path,
-            loops_page_path=loops_page_path, loops_warnings=loops_warnings, manifest_path=manifest_path,
+            log_entries=log_entries, log_path=log_path, log_url=log_url,
+            manifest_path=manifest_path,
             mark_hook_unsent=mark_hook_unsent, metrics_path=metrics_path, process=process, publish=publish,
             publish_runs=publish_runs, published_as=published_as, purge_url=purge_url, real_cdn=real_cdn,
             record_publication=record_publication, redacted_now=redacted_now, refresh_metrics=refresh_metrics,

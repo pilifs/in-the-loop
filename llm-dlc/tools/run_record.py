@@ -6,7 +6,6 @@ from pathlib import Path
 import re
 import sys
 
-import loop_stats
 import run_common
 
 NAME = re.compile(r"[a-z0-9][a-z0-9-]{0,47}")
@@ -118,9 +117,11 @@ def person_at_terminal() -> bool:
 
 def thread_named(data: dict) -> str | None:
     """The Codex thread a run's last record names (feature-loop.sh writes the line once the thread exists)."""
+    from trace_publisher import RECORD_THREAD
+
     for leg in reversed(data.get("legs") or []):
         try:
-            found = loop_stats.RECORD_THREAD.search(Path(leg.get("record") or "").read_text())
+            found = RECORD_THREAD.search(Path(leg.get("record") or "").read_text())
         except OSError:
             continue
         if found:

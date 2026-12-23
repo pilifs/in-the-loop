@@ -1049,7 +1049,8 @@ The original public `XXHashFactory.safeInstance()` reaches `XXHashFactory.classI
   2. Have `single_run.py land` copy the run's records into the default workspace before its commit (`run_records.collect` does the copying), and decide whether the records already in a workspace are brought in once.
 - **Tracked in**: this entry.
 - **Update 2026-11-28** (the generic-jobs-pipeline run, [results](../llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md)): not addressed by the jobs pipeline, and said where it shows: a result's `timing` reports queue wait, elapsed time, preparation and the requested steps with a state each (`measured`, `derived`, `partial`, `not-run`, `unknown`), and model spend is not in it: it belongs to the run's record, with its existing owner.
-- **Closes when**: a run's reported spend equals the client's total for its session, and a run that worked in a workspace of its own is a row of `llm-dlc/traces/loops.md` after it lands.
+- **Update 2026-12-23**: the loop statistics are no longer computed ([why](../llm-dlc/retired.md#loop-statistics)), so a run's place in them is no longer part of this. The reported spend and the missing record remain.
+- **Closes when**: a run's reported spend equals the client's total for its session, and the record of a run that worked in a workspace of its own is published after it lands.
 
 ### VF-077: the redaction review can't see what is already published, and values leave through encodings, wrapped lines and a person's pane
 

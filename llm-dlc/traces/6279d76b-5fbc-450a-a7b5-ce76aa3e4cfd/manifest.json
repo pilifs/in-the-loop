@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-23T08:24:06.048Z",
-  "duration_seconds": 28905,
+  "ended": "2026-12-23T08:28:00.749Z",
+  "duration_seconds": 29140,
   "stats": {
     "turns": 15,
-    "api_calls": 452,
-    "tool_calls": 957,
+    "api_calls": 458,
+    "tool_calls": 968,
     "tool_errors": 17,
     "compactions": 8,
     "peak_context_tokens": 565625,
     "usage": {
-      "input_tokens": 932,
-      "output_tokens": 1043506,
-      "cache_read_input_tokens": 146949671,
-      "cache_creation_input_tokens": 4105858
+      "input_tokens": 944,
+      "output_tokens": 1052770,
+      "cache_read_input_tokens": 149629406,
+      "cache_creation_input_tokens": 4120706
     }
   },
   "tools": {
-    "Bash": 901,
+    "Bash": 912,
     "Read": 17,
     "Agent": 11,
     "Write": 9,
@@ -163,24 +163,24 @@
     {
       "index": 8,
       "started": "2026-12-23T07:53:59.397Z",
-      "ended": "2026-12-23T08:24:06.048Z",
+      "ended": "2026-12-23T08:28:00.749Z",
       "turns": 0,
-      "api_calls": 42,
+      "api_calls": 48,
       "usage": {
-        "input_tokens": 86,
-        "output_tokens": 77940,
-        "cache_read_input_tokens": 12555957,
-        "cache_creation_input_tokens": 419557
+        "input_tokens": 98,
+        "output_tokens": 87204,
+        "cache_read_input_tokens": 15235692,
+        "cache_creation_input_tokens": 434405
       },
-      "peak_context_tokens": 441108
+      "peak_context_tokens": 455956
     }
   ],
   "log": {
-    "sha256": "73428b5ec1c51041559b6ff20f39464759f5ae20b482fd0f4b9655dc5bf03fe0",
-    "bytes": 9500634,
-    "lines": 6484,
+    "sha256": "90e0adda77e000a416fd084282f2170e11077955e483fd8cd7f8f920033bde98",
+    "bytes": 9550920,
+    "lines": 6547,
     "gzip_bytes": null,
-    "cutId": "977caae0dc111bf9b1536d31b3d4098d1955341d590f473e96fe4120d9379692",
+    "cutId": "cc1c3b7d07fbb8e6b5a7834101514fa6111d16f35b56df64332363f21a60f8be",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -625,6 +625,14 @@
       "summary": "Remove the stall preview from the job runner",
       "body": "The setting [runner.stall_preview] watched steps with an earlier timeout and recorded when that would have stopped them. It was off by default, no committed result carries it, and only the removed review tool read it. The user approved the removal on 2026-12-23.\n\nSteps still record the measurements of their own timeout. The result schemas lose the two optional fields.\n\nVerified by the quick tests that the change reaches (161 of 161 files), three real timeout tests of the runner and 63 saved replays.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "73428b5ec1c51041559b6ff20f39464759f5ae20b482fd0f4b9655dc5bf03fe0"
+    },
+    {
+      "change_id": "msnomrpzmrwzxrklqsxuktvqqtpwpxno",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Stop computing the loop statistics",
+      "body": "Every rendering of the overview added up all unattended loops again, although no run had been added since 18 November: the runs of today work in workspaces whose records are not published. The code goes. The last page and its data, llm-dlc/traces/loops.md and loops.json, stay as history, as the user decided on 2026-12-23. They are still scanned before a push.\n\nA rendering no longer copies about 5,000 job results out of Git or checks out the job files. That saves about 6 seconds each time.\n\nThe comparison of rendering schedules goes too. It borrowed from the statistics' tests, and the 30-minute window it was made for is chosen. The specification keeps the window and its reason. A second report over two fixed commits, which nothing called, goes with it.\n\nVerified by rendering the overview of the real line in a scratch copy with the old and the new code: the index and the metrics are the same, and the statistics page is untouched. The shorter reader of run records agrees with the old one on all 507 real records. The quick tests that the change reaches pass (158 of 158 files), and so do the 13 tests of the review and projection writer.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "90e0adda77e000a416fd084282f2170e11077955e483fd8cd7f8f920033bde98"
     }
   ],
   "logs": {
@@ -823,6 +831,15 @@
       "lines": 6484,
       "gzip_bytes": null,
       "cutId": "977caae0dc111bf9b1536d31b3d4098d1955341d590f473e96fe4120d9379692",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "90e0adda77e000a416fd084282f2170e11077955e483fd8cd7f8f920033bde98": {
+      "url": null,
+      "bytes": 9550920,
+      "lines": 6547,
+      "gzip_bytes": null,
+      "cutId": "cc1c3b7d07fbb8e6b5a7834101514fa6111d16f35b56df64332363f21a60f8be",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     }

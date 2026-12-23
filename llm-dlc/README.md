@@ -37,8 +37,7 @@ llm-dlc/
   session-notes/<session-id>.md     optional hand-written note, shown at the top of that session's summary
   traces/README.md                  every session added up: tokens, tools, commits, logs (generated)
   traces/metrics.json               every session added up as data, for charts (generated)
-  traces/loops.md                   every loop added up: time, tokens and cost by category, loop, run, cycle and item (generated)
-  traces/loops.json                 the same as data, with every cycle and the verification jobs it submitted (generated)
+  traces/loops.md, loops.json       the loops up to 2026-11-18 added up, kept as history (retired.md#loop-statistics)
   traces/<session-id>/
     summary.md                      what was asked, what was done, what was committed (generated)
     manifest.json                   detailed metadata: stats, models, tokens, commits, logs (generated)
@@ -92,8 +91,6 @@ llm-dlc/
   tools/tool_time.py                where loops' time went: blocked time by what the agent ran, by loop and by cargo test
                                     binary, from the redacted logs (`--fetch` for published ones not stored here);
                                     test_tool_time.py tests it
-  tools/loop_stats.py               adds up the loops from the metrics tables, the run records and the verification jobs;
-                                    test_loop_stats.py tests it
   tools/run_records.py              copies a workspace's run records into the default workspace, which alone publishes
                                     them; test_runs.py tests it
   tools/retired.py                  reads retired.md and lists every live file that still names something retired
@@ -231,11 +228,9 @@ An `In-The-Loop-Runtime` trailer identifies an untraced contribution from the
 
 ## Unattended loops
 
-[`tools/feature-loop.sh`](tools/feature-loop.sh) is the loop under a run. It gives one session a text, lets its turn end, asks the run's watcher whether there is another, and compacts the session, cycle after cycle. It has one kind, `single-agent`, which [`tools/single_run.py`](tools/single_run.py) starts for [`/orchestrate-run`](#a-single-agents-run); nobody starts it by hand. Until 2026-11-27 the same script also ran loops by name or from a brief's file: the moonshots of the repo's first days (`features`, `tla`, `spring`, `relational`), templated moonshots over a list of examples (`prove-examples`, and `prove-change` under the proof run), and briefs with their own loop settings. Those kinds are retired, and the script refuses their names: [`retired.md`](retired.md#loops-by-hand) says what each was and where to read it as it was. The loop statistics still count every one of those loops.
+[`tools/feature-loop.sh`](tools/feature-loop.sh) is the loop under a run. It gives one session a text, lets its turn end, asks the run's watcher whether there is another, and compacts the session, cycle after cycle. It has one kind, `single-agent`, which [`tools/single_run.py`](tools/single_run.py) starts for [`/orchestrate-run`](#a-single-agents-run); nobody starts it by hand. Until 2026-11-27 the same script also ran loops by name or from a brief's file: the moonshots of the repo's first days (`features`, `tla`, `spring`, `relational`), templated moonshots over a list of examples (`prove-examples`, and `prove-change` under the proof run), and briefs with their own loop settings. Those kinds are retired, and the script refuses their names: [`retired.md`](retired.md#loops-by-hand) says what each was and where to read it as it was.
 
-Each run keeps a record in `llm-dlc/loop-summaries/`: the instruction, a line for each commit as it lands, so it survives a restart, and how the run ended. The folder is gitignored, because a record holds local paths. `sync.py` publishes each record instead as a copy redacted by the transcripts' rules, at `llm-dlc/traces/<session-id>/runs/<record>.md` beside the session its header names, and lists the runs in that session's `summary.md` (start, end, cycles, how it ended). A record still being written is published as it stands and again as it grows, since a run that is killed never writes its end. `check` scans the copies as it scans an unpublished log. Only the default workspace publishes them. A run that worked in a workspace of its own keeps its records there until they are copied into the default one (`python3 llm-dlc/tools/run_records.py collect WORKSPACE_DIR DEFAULT_DIR`, which replaces a copy only with the record it is a start of); no command of a run does that today, so such a run's record is not published and the loop statistics do not count it. When the run ends, the loop asks the session for one more turn that only reports: a summary of the run's commits, the verification jobs still pending or failed, and the `sync.py check` warnings to judge before pushing. That summary goes at the end of the record.
-
-**Loop statistics.** [`traces/loops.md`](traces/loops.md) adds up every loop, and [`traces/loops.json`](traces/loops.json) holds the same rows as data: moonshots, briefs with their streams, and the verification loop, each by loop, run and cycle, with time, tokens, cost at list price, commits, and the verification jobs each cycle submitted with what they came to. A templated moonshot also gets a row per item: how many cycles took it, what they cost, its commit, and whether its proof passed. `sync.py` writes both on every commit from files in the repo (the sessions' `metrics.json`, the published run records, `verification/jobs/` and `verification/results/`), with [`tools/loop_stats.py`](tools/loop_stats.py), and `check` fails when either is out of date. A record tells which of its session's prompts were the run's, so a record's times are UTC, like a transcript's. The loops with no published record (every run before 2026-11-06: the first four moonshots, `sync-performance`, `build-orchestration` and `sound-verdicts`) are read from their sessions' prompts instead, and marked so. So is `examples-by-hand`, the loop a person ran by hand on 2026-10-31, the evening before the script existed: three typed instructions, each followed by a commit and a typed `/compact`. It is counted with the moonshots under a kind of its own, `moonshot by hand`, and the page says so where it appears. [`specification.md`](specification.md#metrics) defines the tables.
+Each run keeps a record in `llm-dlc/loop-summaries/`: the instruction, a line for each commit as it lands, so it survives a restart, and how the run ended. The folder is gitignored, because a record holds local paths. `sync.py` publishes each record instead as a copy redacted by the transcripts' rules, at `llm-dlc/traces/<session-id>/runs/<record>.md` beside the session its header names, and lists the runs in that session's `summary.md` (start, end, cycles, how it ended). A record still being written is published as it stands and again as it grows, since a run that is killed never writes its end. `check` scans the copies as it scans an unpublished log. Only the default workspace publishes them. A run that worked in a workspace of its own keeps its records there until they are copied into the default one (`python3 llm-dlc/tools/run_records.py collect WORKSPACE_DIR DEFAULT_DIR`, which replaces a copy only with the record it is a start of); no command of a run does that today, so such a run's record is not published. When the run ends, the loop asks the session for one more turn that only reports: a summary of the run's commits, the verification jobs still pending or failed, and the `sync.py check` warnings to judge before pushing. That summary goes at the end of the record.
 
 It runs in a systemd scope capped at 3.5 GB (`single_run.py start --memory SIZE` or `FEATURE_LOOP_MEMORY_MAX` changes that), so a proof that exhausts memory is killed alone and the session sees it fail. The scope is named after the run, `feature-loop-single-NAME.scope`, so different runs can go on at once. A loop won't start if less memory than its cap is available, or while a loop or an agent is at work in its own scope; what an ended loop left there (a build daemon, say) is stopped first.
 
@@ -392,9 +387,6 @@ acknowledgment can repeat a report. A flush alone says nothing about who read it
   develop, clears failed jobs' work folders whose originals are archived, moves the workspace onto the line and
   starts the next run. It records each step, so it resumes after a failure. It never promotes `main` or runs the
   default tests, which stay the user's.
-
-The loop statistics count such a run as a moonshot named `single-NAME`, each text it sent a cycle, once its
-record is in the default workspace (see the run records, above).
 
 [Follow a claim to a qualified verdict](../loops/java-formal-verification/README.md#follow-a-claim-to-a-verdict)
 to see how a Java domain agent connects a prediction to the code that ran.
@@ -568,9 +560,8 @@ cycle, the watcher's verdict, the conductor's questions, the verification queue,
   and `check` verifies it ([specification](specification.md)). A thread that was only asked a question is not a
   session of the checkout.
 - **Statistics.** Codex traces a session under its own thread id, not the id the loop gave it, so a loop's record
-  says which: `Codex thread THREAD carries session SESSION.`, written once the thread exists. The loop statistics
-  (`loop_stats.py`), the published record and the time report (`tool_time.py`) find the run's session by that
-  line. A Codex model call is timed from when the model was handed the turn (its items are written only when it
+  says which: `Codex thread THREAD carries session SESSION.`, written once the thread exists. The published
+  record and the time report (`tool_time.py`) find the run's session by that line. A Codex model call is timed from when the model was handed the turn (its items are written only when it
   ends), a command a tool call ran is the call that is timed and filed by what it ran, and a cost that leaves out
   calls of a model with no price is printed as `?` or `$1.50+?`, with a note naming the runs.
 - **Hooks.** The two hook commands of `.claude/settings.json` (`sync.py hook` at a turn's end, `sync.py
@@ -588,7 +579,7 @@ cycle, the watcher's verdict, the conductor's questions, the verification queue,
 
 ## Sessions
 
-Newest first. Each row links to the session summary. The [traces overview](traces/README.md) adds them all up, and [loop statistics](traces/loops.md) adds up the loops.
+Newest first. Each row links to the session summary. The [traces overview](traces/README.md) adds them all up. The [loop statistics](traces/loops.md) end on 2026-11-18.
 
 <!-- index:begin (generated by llm-dlc/tools/sync.py) -->
 **Standing sessions**, meant to stay open for days in a role (`sync.py standing`):

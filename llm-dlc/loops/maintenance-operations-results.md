@@ -1,3 +1,5 @@
+> **Retired (2026-12-23, change `uxzwwmzy`):** this page names `writer_signals_report.py`, which is no longer in the repository. See [`llm-dlc/retired.md#rendering-schedules`](../retired.md#rendering-schedules) for what replaced it and the last commit that has it.
+
 # Maintenance operations
 
 [Commission](../../briefs/accepted/maintenance-operations.md) · [Contract](../specification.md#maintenance-verification-grant) · [Pilot and rollback](#pilot-and-rollback) · [Limitations](#limits-and-retry-criteria)

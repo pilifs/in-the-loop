@@ -56,9 +56,8 @@
 #
 # Each run keeps a record in llm-dlc/loop-summaries/ (gitignored, never pushed): a line per cycle as it ends, so
 # it survives a restart, and when the run ends the session's own summary of it, written for the person reading
-# it. Its times are UTC, whatever the machine's zone: sync.py publishes the record redacted and reads from it which
-# of the session's prompts were this run's, for the loop statistics (llm-dlc/traces/loops.md), and the session's
-# transcript keeps its times in UTC.
+# it. Its times are UTC, whatever the machine's zone, as the times of the session's transcript are. sync.py
+# publishes the record redacted.
 #
 # Exits 0 when the cycles run out or the watcher ends the run, 1 when a turn or a compaction did not end well, a
 # cycle made no commit and no verdict came, or the scope cannot start, 2 for a bad argument, 4 when the client's
@@ -284,7 +283,7 @@ contain "$@"
 # The run's record: what it was asked, a line per cycle, and how it ended.
 SUMMARIES=llm-dlc/loop-summaries
 mkdir -p "$SUMMARIES" || exit 1
-# The record's clock: UTC, as in the transcripts that loop_stats.py reads it against.
+# The record's clock: UTC, as in the transcripts.
 stamp() { date -u '+%F %T'; }
 SUMMARY=$SUMMARIES/$(date -u +%F-%H%M%S)-$PROMPT.md
 START=$(jj log --no-graph -r @- -T change_id) || exit 1
@@ -319,7 +318,7 @@ if [[ ( "$CLIENT" == codex || "$CLIENT" == agy ) && -n "$FORK_FROM" && -n "$FRES
   exit 2
 fi
 
-# A session carried by Codex or agy is traced under its client's own id, which the record names for loop_stats.py and sync.py.
+# A session carried by Codex or agy is traced under its client's own id, which the record names for sync.py and run_record.py.
 CODEX_THREAD=
 if [[ "$CLIENT" == codex || "$CLIENT" == agy ]]; then
   CODEX_THREAD=$(python3 "$AGENT_CLIENT" thread --session "$SESSION_ID" --cwd "$ROOT" 2>/dev/null) || CODEX_THREAD=

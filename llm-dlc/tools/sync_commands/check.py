@@ -83,7 +83,6 @@ def run(services: Services, args: list[str]=(), redact=None, notes_listed: bool=
     notes += found_notes + unbound_notes
     with perf.phase("global files"):
         errors += services.operations.check_global_files(manifests, redact, rendered)
-        warnings += services.traces.loops_warnings()
         if not rendered:
             notes.append("the summaries, the metrics, the index and the overview are rendered at a promotion or by "
                          "`sync.py sync`, not at each commit: `check --rendered` compares them with the manifests and logs")
