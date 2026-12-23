@@ -12,30 +12,30 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-23T02:11:29.907Z",
-  "duration_seconds": 106306,
+  "ended": "2026-12-23T02:41:25.709Z",
+  "duration_seconds": 108102,
   "stats": {
-    "turns": 38,
-    "api_calls": 669,
-    "tool_calls": 1231,
+    "turns": 41,
+    "api_calls": 714,
+    "tool_calls": 1297,
     "tool_errors": 23,
-    "compactions": 13,
-    "peak_context_tokens": 565225,
+    "compactions": 14,
+    "peak_context_tokens": 565607,
     "usage": {
-      "input_tokens": 1392,
-      "output_tokens": 2091589,
-      "cache_read_input_tokens": 196415086,
-      "cache_creation_input_tokens": 5789768
+      "input_tokens": 1488,
+      "output_tokens": 2178088,
+      "cache_read_input_tokens": 212330466,
+      "cache_creation_input_tokens": 6075794
     }
   },
   "tools": {
-    "Bash": 1181,
+    "Bash": 1246,
     "Write": 17,
     "Read": 14,
     "Agent": 8,
     "ToolSearch": 5,
+    "TaskStop": 3,
     "SendMessage": 2,
-    "TaskStop": 2,
     "WebSearch": 2
   },
   "files_touched": [
@@ -242,24 +242,38 @@
     {
       "index": 13,
       "started": "2026-12-23T01:32:03.179Z",
-      "ended": "2026-12-23T02:11:29.907Z",
-      "turns": 2,
-      "api_calls": 62,
+      "ended": "2026-12-23T02:34:10.709Z",
+      "turns": 5,
+      "api_calls": 88,
       "usage": {
-        "input_tokens": 130,
-        "output_tokens": 143831,
-        "cache_read_input_tokens": 17454086,
-        "cache_creation_input_tokens": 431293
+        "input_tokens": 188,
+        "output_tokens": 192251,
+        "cache_read_input_tokens": 30335886,
+        "cache_creation_input_tokens": 544056
       },
-      "peak_context_tokens": 452844
+      "peak_context_tokens": 565607
+    },
+    {
+      "index": 14,
+      "started": "2026-12-23T02:34:11.983Z",
+      "ended": "2026-12-23T02:41:25.709Z",
+      "turns": 0,
+      "api_calls": 19,
+      "usage": {
+        "input_tokens": 38,
+        "output_tokens": 38079,
+        "cache_read_input_tokens": 3033580,
+        "cache_creation_input_tokens": 173263
+      },
+      "peak_context_tokens": 194814
     }
   ],
   "log": {
-    "sha256": "239dd303a9ce3c00f69e6a78a115707de9f5510575793877222bf095112b5462",
-    "bytes": 12089677,
-    "lines": 8788,
+    "sha256": "c4a263b6d4c1b9eb83ce5cbc67ee58055adda8a90cf38f20ec1f427e590f6ef9",
+    "bytes": 12633652,
+    "lines": 9294,
     "gzip_bytes": null,
-    "cutId": "9ecd46b113260b7827d664b5a46671390ffc64fc726cc0281a0c33e93047d346",
+    "cutId": "6207f720549c42cbfb7745b41f54e4d15eea234d103b9d626a7a4a01f78de490",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -969,6 +983,14 @@
       "summary": "Show when each running session was last heard from",
       "body": "This merges the independent review of the Codex and agy recording (59754e051f84) and adapts it. From the review: itl agents shows the last event of each running Claude Code session instead of calling it recorded, and names disableAllHooks. The queue has a new format number, because the first itl with agent recording would file Codex and agy sessions under Claude Code. Commands of the user in a switched-off agy group stay off. A project path that is not UTF-8 no longer crashes the setup. The message of a project that is off stays unread. Late results load one earlier payload at a time, and the status opens only the payloads that it needs.\n\nChanged on the way: the status counts the sessions without an event since their start, so that a silent one stands out, and a hook that cannot run is named instead of the list. One format number holds for all clients. The lookups are shorter.\n\nNot kept: separate handles for the calls of subagents, because both clients give each call a random ID. Also a rule that only a patch can stand for a shell command. Codex names a parent only for a call that it ran in place of the command, and only if it worked (0.179.0, unified_exec.rs and registry.rs). The size limit for Codex's answer is gone too, because it turned a right answer into an unknown one.\n\nThe 476 direct tests passed, and each of six deliberate mistakes was caught. The review's own reproductions gave the expected results. Peak memory with 40 late results from ten payloads fell from 24 to 18 MB, and a hook call takes as long as before. This settles the first point of the finding on what agent recording can miss. Lost events still leave no mark.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "239dd303a9ce3c00f69e6a78a115707de9f5510575793877222bf095112b5462"
+    },
+    {
+      "change_id": "qoqwouwsvswpqpvywxonkrxmpwpplvnn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the reviewed brief boot-v01-v02-grpc",
+      "body": "Admit revision 1 of boot-v01-v02-grpc with its frozen plan and queue decision.",
+      "log_sha256": "c4a263b6d4c1b9eb83ce5cbc67ee58055adda8a90cf38f20ec1f427e590f6ef9"
     }
   ],
   "logs": {
@@ -1320,6 +1342,15 @@
       "lines": 8788,
       "gzip_bytes": null,
       "cutId": "9ecd46b113260b7827d664b5a46671390ffc64fc726cc0281a0c33e93047d346",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "c4a263b6d4c1b9eb83ce5cbc67ee58055adda8a90cf38f20ec1f427e590f6ef9": {
+      "url": null,
+      "bytes": 12633652,
+      "lines": 9294,
+      "gzip_bytes": null,
+      "cutId": "6207f720549c42cbfb7745b41f54e4d15eea234d103b9d626a7a4a01f78de490",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

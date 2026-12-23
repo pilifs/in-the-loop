@@ -12,27 +12,30 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-23T01:29:02.900Z",
-  "duration_seconds": 4002,
+  "ended": "2026-12-23T02:42:54.583Z",
+  "duration_seconds": 8433,
   "stats": {
-    "turns": 6,
-    "api_calls": 80,
-    "tool_calls": 195,
-    "tool_errors": 4,
-    "compactions": 1,
-    "peak_context_tokens": 541216,
+    "turns": 9,
+    "api_calls": 149,
+    "tool_calls": 325,
+    "tool_errors": 8,
+    "compactions": 2,
+    "peak_context_tokens": 565625,
     "usage": {
-      "input_tokens": 164,
-      "output_tokens": 204038,
-      "cache_read_input_tokens": 24797271,
-      "cache_creation_input_tokens": 960961
+      "input_tokens": 310,
+      "output_tokens": 448881,
+      "cache_read_input_tokens": 49045875,
+      "cache_creation_input_tokens": 1476582
     }
   },
   "tools": {
-    "Bash": 177,
+    "Bash": 301,
     "Read": 12,
     "Agent": 5,
-    "Write": 1
+    "AskUserQuestion": 4,
+    "ToolSearch": 1,
+    "Write": 1,
+    "mcp__easel__chart": 1
   },
   "files_touched": [
     "~/.cache/in-the-loop/reports/itl-parity-plan-2026-12-23.md"
@@ -55,24 +58,38 @@
     {
       "index": 1,
       "started": "2026-12-23T00:36:58.228Z",
-      "ended": "2026-12-23T01:29:02.900Z",
-      "turns": 1,
-      "api_calls": 56,
+      "ended": "2026-12-23T01:36:29.771Z",
+      "turns": 2,
+      "api_calls": 64,
       "usage": {
-        "input_tokens": 116,
-        "output_tokens": 153781,
-        "cache_read_input_tokens": 18506988,
-        "cache_creation_input_tokens": 518284
+        "input_tokens": 134,
+        "output_tokens": 166663,
+        "cache_read_input_tokens": 22918994,
+        "cache_creation_input_tokens": 542693
       },
-      "peak_context_tokens": 541216
+      "peak_context_tokens": 565625
+    },
+    {
+      "index": 2,
+      "started": "2026-12-23T01:36:30.657Z",
+      "ended": "2026-12-23T02:42:54.583Z",
+      "turns": 2,
+      "api_calls": 61,
+      "usage": {
+        "input_tokens": 128,
+        "output_tokens": 231961,
+        "cache_read_input_tokens": 19836598,
+        "cache_creation_input_tokens": 491212
+      },
+      "peak_context_tokens": 512763
     }
   ],
   "log": {
-    "sha256": "07cb17ca414a3dff4fb847793c0d5bf983a378b9c1de2029f6eb7f73ddcac1d1",
-    "bytes": 2366597,
-    "lines": 1328,
+    "sha256": "f75e970399d14dc51c1e33716c92477cbc275c9ad31afa6ad3b994c970a51738",
+    "bytes": 3380908,
+    "lines": 2276,
     "gzip_bytes": null,
-    "cutId": "b0968c6f240b6a6d7b95b040b049520a3727ec5baa2b464f3726296a1b230246",
+    "cutId": "e45b617ca6901f7c04f9822df1aea924e618f8270ed70ff9dc280cc2a0518d18",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -247,6 +264,14 @@
       "summary": "Let only a person take down a public log",
       "body": "The specification leaves taking down a published log to a person, but sync.py unpublish ran for anyone. It now refuses unless a person runs it from their own terminal, with the same check as allow and review accept. A refusal deletes nothing and changes no record.\n\nThe writer's own clean-up after a withdrawal doesn't go through this command and works as before. The test covers the refusal and the take-down.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "07cb17ca414a3dff4fb847793c0d5bf983a378b9c1de2029f6eb7f73ddcac1d1"
+    },
+    {
+      "change_id": "qoqwouwsvswpqpvywxonkrxmpwpplvnn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the reviewed brief boot-v01-v02-grpc",
+      "body": "Admit revision 1 of boot-v01-v02-grpc with its frozen plan and queue decision.",
+      "log_sha256": "f75e970399d14dc51c1e33716c92477cbc275c9ad31afa6ad3b994c970a51738"
     }
   ],
   "logs": {
@@ -310,6 +335,15 @@
       "lines": 1328,
       "gzip_bytes": null,
       "cutId": "b0968c6f240b6a6d7b95b040b049520a3727ec5baa2b464f3726296a1b230246",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "f75e970399d14dc51c1e33716c92477cbc275c9ad31afa6ad3b994c970a51738": {
+      "url": null,
+      "bytes": 3380908,
+      "lines": 2276,
+      "gzip_bytes": null,
+      "cutId": "e45b617ca6901f7c04f9822df1aea924e618f8270ed70ff9dc280cc2a0518d18",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     }
