@@ -1,0 +1,518 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261223-074211-boot-v09-v10-liquiba-v10-82b5b884",
+  "title": "Review https://github.com/spring-projects/spring-boot/pull/52871 on the pinned landed change",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 33.0s, peak 283.5 MiB (estimated 10m00s, 6.0 GiB); 3 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/23/20261223-074211-boot-v09-v10-liquiba-v10-82b5b884.json",
+    "sha256": "2d4c8c383b6eaf89bf18c5bc233c4b76b4653fdac2419f772cbdd554d0a2cdfc",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261223-074211-boot-v09-v10-liquiba-v10-82b5b884",
+      "title": "Review https://github.com/spring-projects/spring-boot/pull/52871 on the pinned landed change",
+      "description": "Spring Boot #52871 · Apply MVC resource customizers in order on both mappings",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "public:jvm"
+        ]
+      },
+      "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+      "case": "pr-spring-boot-52871-b1167263c680",
+      "batch": {
+        "id": "boot-v09-v10-liquibase-mvc-observations",
+        "row": "v10",
+        "work": "82b5b8842f69686229f6d053e57b880eafe27602a848b3aff803059b2d142de7"
+      },
+      "submitted": {
+        "run": "single-boot-v09-v10-liquibase-mvc",
+        "phase": "domain",
+        "at": "2026-12-23T07:42:11Z"
+      },
+      "needs": [
+        {
+          "readiness": "70852c13b0624912d6f13e2ba9eee70aac04b4e2fe21b863b9f28a52198ff48f"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac"
+      ],
+      "resources": {
+        "cpus": 3,
+        "memory": "6G",
+        "duration": "10m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Check registered project claims",
+          "run": "python3 llm-dlc/tools/project_worker.py verification/projects/spring-projects/spring-boot/52871/8fd61afa69e2559a86390f01aff2c17c45f21f52-a0d427d4b53e22dacc61b99efcdedc5243b19366 5194ee8d111d0e57797e68dfadf4abcc915b6f42e0f9108de9ea6b646416d1cc",
+          "phase": "other"
+        }
+      ],
+      "outputs": [
+        "verification/projects/spring-projects/spring-boot/52871/8fd61afa69e2559a86390f01aff2c17c45f21f52-a0d427d4b53e22dacc61b99efcdedc5243b19366/runs"
+      ],
+      "projectWork": {
+        "directory": "verification/projects/spring-projects/spring-boot/52871/8fd61afa69e2559a86390f01aff2c17c45f21f52-a0d427d4b53e22dacc61b99efcdedc5243b19366",
+        "key": "5194ee8d111d0e57797e68dfadf4abcc915b6f42e0f9108de9ea6b646416d1cc",
+        "inputs": {
+          "verification/projects/spring-projects/spring-boot/52871/8fd61afa69e2559a86390f01aff2c17c45f21f52-a0d427d4b53e22dacc61b99efcdedc5243b19366/comparison.json": "06249254e70b2c4f796a9bd76c390ea40073c13d753b35afe5e289afd82063bc",
+          "verification/projects/spring-projects/spring-boot/52871/8fd61afa69e2559a86390f01aff2c17c45f21f52-a0d427d4b53e22dacc61b99efcdedc5243b19366/plan.json": "0f6696d743599ed190727d143f4a483c9226473c603ec41aae4652ce263dc1f8",
+          "verification/projects/spring-projects/spring-boot/52871/8fd61afa69e2559a86390f01aff2c17c45f21f52-a0d427d4b53e22dacc61b99efcdedc5243b19366/handoff.json": "6d107ced5afb657b987f220e272ae177ce971eab62ac453ce12475269430ac29",
+          "llm-dlc/tools/project_worker.py": "482ec8d101ef8d2d1af352545a64dff06bcec706e4ea2680efa2bd3059753b56",
+          "llm-dlc/tools/project_evidence.py": "d3aa70c16b65f84a0f8eadf7c4e5ab7d19c4aeb9e33989cbf33027d718164a8a",
+          "llm-dlc/tools/project_reuse.py": "7fc5e1bee8af446bf888718b5f1f30f11c7f0e0111ccf4b760d19fdcb94dc6f9",
+          "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+          "jobs/project_inputs.py": "5796d7fda8ba8668d296eb31eb5cddb6caf8344996eaac014d730299458a8873",
+          "examples/tools/targets/public_comparison.py": "f4db6d648d235537f7fe9a8d45c3f165e6844cc7926ad010936fd38cc5e21b98",
+          "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+          "llm-dlc/tools/project_environment.py": "70b041f9bb0bc77659e191bded2c27987b7e30da184e7fab246a71873d3769e7",
+          "llm-dlc/tools/project_routing.py": "75e95efa23e54268b7a6a1819d3541155505592b0123f9285fde5da988514b8b",
+          "verification/projects/spring-projects/spring-boot/52871/8fd61afa69e2559a86390f01aff2c17c45f21f52-a0d427d4b53e22dacc61b99efcdedc5243b19366/public/comparison.json": "539635e8112db3c76127b358703df6cc7b8df4efc7faddb15d40fc7cfbe4edb7",
+          "verification/projects/spring-projects/spring-boot/52871/8fd61afa69e2559a86390f01aff2c17c45f21f52-a0d427d4b53e22dacc61b99efcdedc5243b19366/public/runtime.json": "2af1d8679d31c344d7fe6e18cb7154ad3197de397c3194ff6d2a51a2162e4cda",
+          "verification/projects/spring-projects/spring-boot/52871/8fd61afa69e2559a86390f01aff2c17c45f21f52-a0d427d4b53e22dacc61b99efcdedc5243b19366/public/caller/PublicCaller.java": "4eeabbb1f30da59f5d0cc62fc67bee2267edbad37fde3cebd9fc9ff37ad53ec3"
+        }
+      },
+      "format": 6
+    }
+  },
+  "sourceCommit": "94d609159d24d9806fd9efdab31f2a86dd562feb",
+  "runnerRoles": {
+    "source": "94d609159d24d9806fd9efdab31f2a86dd562feb",
+    "requiredLevel": 6,
+    "capabilities": [
+      "projectWork"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "d3b8ad3ca81901c7c7de06ca5a74c962785cecd5",
+        "digest": "564be11bcf7de9136b105d05cc0a2e5eb8693e2eb0e5262eae7cac0901ab6fed",
+        "formatLevel": 11
+      },
+      "inputs": [
+        {
+          "key": "70852c13b0624912d6f13e2ba9eee70aac04b4e2fe21b863b9f28a52198ff48f",
+          "bundleDigest": "04f4c48fc9f7888f010b401a5953c68e50aae0fe17317047ea89468a31b25093",
+          "resolvedBy": {
+            "job": "20261222-145135-resolve-70852c13b062-v10-build-the-jars",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "d3b8ad3ca81901c7c7de06ca5a74c962785cecd5",
+        "digest": "564be11bcf7de9136b105d05cc0a2e5eb8693e2eb0e5262eae7cac0901ab6fed",
+        "formatLevel": 11
+      }
+    }
+  },
+  "startedAt": "2026-12-23T08:00:50+00:00",
+  "finishedAt": "2026-12-23T08:02:03+00:00",
+  "wallSeconds": 73.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3603131,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "fb0e026a9db140cd80a76b89571dd784",
+      "sequence": 8,
+      "active": [
+        7
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 7,
+          "cpus": 3.0,
+          "memoryBytes": 9663676416
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 3.0,
+          "memoryBytes": 9663676416,
+          "availableBytes": 73824866304
+        }
+      ]
+    },
+    "code": {
+      "digest": "564be11bcf7de9136b105d05cc0a2e5eb8693e2eb0e5262eae7cac0901ab6fed",
+      "commit": "d3b8ad3ca81901c7c7de06ca5a74c962785cecd5",
+      "formatLevel": 11
+    }
+  },
+  "limits": {
+    "cpus": 3.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 2400.0
+  },
+  "estimate": {
+    "cpus": 3.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 297316352,
+    "wallSeconds": 33.0,
+    "cpuSeconds": 60.6,
+    "memoryOfEstimate": 0.05,
+    "durationOfEstimate": 0.06
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/spring-projects/spring-boot/52871/8fd61afa69e2559a86390f01aff2c17c45f21f52-a0d427d4b53e22dacc61b99efcdedc5243b19366 5194ee8d111d0e57797e68dfadf4abcc915b6f42e0f9108de9ea6b646416d1cc",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 32.83949204417877,
+        "truncated": false
+      },
+      "timeoutSeconds": 2400.0,
+      "cancelled": false,
+      "wallSeconds": 33.04,
+      "cpuSeconds": 60.645,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 297316352,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-check-registered-project-claim.log",
+        "lines": 20,
+        "bytes": 6545,
+        "sha256": "fd2a731e61a00074cabc0d3e44b0b407290de130f0594ce4e692aa5c73294a19",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "webmvc parent V10.1 {'return': \"failed to start, customize called [], causes [UnsatisfiedDependencyException, BeanCreationException, BeanInstantiationException, NoUniqueBeanDefinitionException], the last says: No qualifying bean of type 'org.springframework.boot.webmvc.autoconfigure.ResourceHandlerR",
+        "webmvc parent V10.2 {'return': \"failed to start, customize called [], causes [UnsatisfiedDependencyException, BeanCreationException, BeanInstantiationException, NoUniqueBeanDefinitionException], the last says: No qualifying bean of type 'org.springframework.boot.webmvc.autoconfigure.ResourceHandlerR",
+        "webmvc parent V10.3 {'return': 'started, customize called [B1, B2], /webjars/** has useLastModified=false and [PathResourceResolver], /** has useLastModified=false and [PathResourceResolver]'}",
+        "webmvc parent V10.4 {'return': \"failed to start, customize called [], causes [UnsatisfiedDependencyException, BeanCreationException, BeanInstantiationException, NoUniqueBeanDefinitionException], the last says: No qualifying bean of type 'org.springframework.boot.webmvc.autoconfigure.ResourceHandlerR",
+        "webmvc parent V10.5 {'return': 'started, customize called [A1, A2], /webjars/** has useLastModified=true and [PathResourceResolver], /** has useLastModified=true and [PathResourceResolver]'}",
+        "webmvc parent V10.6 {'return': 'started, customize called [B1, B2], /webjars/** has useLastModified=false and [PathResourceResolver], /** has useLastModified=false and [PathResourceResolver]'}",
+        "webmvc parent V10.7 {'return': 'started, customize called [C1, C2], /webjars/** has useLastModified=true and [CachingResourceResolver, OwnResolver, PathResourceResolver], /** has useLastModified=true and [CachingResourceResolver, OwnResolver, PathResourceResolver]'}",
+        "webmvc parent V10.8 {'return': 'started, customize called [C1, C2], /webjars/** has useLastModified=true and [CachingResourceResolver, OwnResolver, PathResourceResolver], /** has useLastModified=true and [CachingResourceResolver, OwnResolver, PathResourceResolver]'}",
+        "webmvc parent V10.9 {'return': \"order 10: failed to start, customize called [], causes [UnsatisfiedDependencyException, BeanCreationException, BeanInstantiationException, NoUniqueBeanDefinitionException], the last says: No qualifying bean of type 'org.springframework.boot.webmvc.autoconfigure.Resour",
+        "webmvc parent V10.10 {'return': \"B last: failed to start, customize called [], causes [UnsatisfiedDependencyException, BeanCreationException, BeanInstantiationException, NoUniqueBeanDefinitionException], the last says: No qualifying bean of type 'org.springframework.boot.webmvc.autoconfigure.Resourc",
+        "webmvc fix V10.1 {'return': 'started, customize called [A1, B1, A2, B2], /webjars/** has useLastModified=false and [PathResourceResolver], /** has useLastModified=false and [PathResourceResolver]'}",
+        "webmvc fix V10.2 {'return': 'started, customize called [B1, A1, B2, A2], /webjars/** has useLastModified=true and [PathResourceResolver], /** has useLastModified=true and [PathResourceResolver]'}",
+        "webmvc fix V10.3 {'return': 'started, customize called [B1, B2], /webjars/** has useLastModified=false and [PathResourceResolver], /** has useLastModified=false and [PathResourceResolver]'}",
+        "webmvc fix V10.4 {'return': 'started, customize called [B1, B2], /webjars/** has useLastModified=false and [CachingResourceResolver, PathResourceResolver], /** has useLastModified=false and [CachingResourceResolver, PathResourceResolver]'}",
+        "webmvc fix V10.5 {'return': 'started, customize called [A1, B1, A2, B2], /webjars/** has useLastModified=false and [PathResourceResolver], /** has useLastModified=false and [PathResourceResolver]'}",
+        "webmvc fix V10.6 {'return': 'started, customize called [B1, B2], /webjars/** has useLastModified=false and [CachingResourceResolver, PathResourceResolver], /** has useLastModified=false and [CachingResourceResolver, PathResourceResolver]'}",
+        "webmvc fix V10.7 {'return': 'started, customize called [C1, C2], /webjars/** has useLastModified=true and [CachingResourceResolver, OwnResolver, PathResourceResolver], /** has useLastModified=true and [CachingResourceResolver, OwnResolver, PathResourceResolver]'}",
+        "webmvc fix V10.8 {'return': 'started, customize called [C1, C2], /webjars/** has useLastModified=true and [CachingResourceResolver, PathResourceResolver], /** has useLastModified=true and [CachingResourceResolver, PathResourceResolver]'}",
+        "webmvc fix V10.9 {'return': 'order 10: started, customize called [C1, C2], /webjars/** has useLastModified=true and [CachingResourceResolver, PathResourceResolver], /** has useLastModified=true and [CachingResourceResolver, PathResourceResolver]; lowest precedence: started, customize called [C1, C2]",
+        "webmvc fix V10.10 {'return': \"B last: started, customize called [A1, B1, A2, B2], GET gives 200 'note' with Last-Modified null, and with If-Modified-Since 200; A last: started, customize called [B1, A1, B2, A2], GET gives 200 'note' with Last-Modified Fri, 02 Jan 2026 03:04:05 GMT, and with If-Modif"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/spring-projects/spring-boot/52871/8fd61afa69e2559a86390f01aff2c17c45f21f52-a0d427d4b53e22dacc61b99efcdedc5243b19366/runs/20261223-074211-boot-v09-v10-liquiba-v10-82b5b884/execution.json",
+      "change": "added",
+      "bytes": 50324,
+      "sha256": "1471f0d60ddbf5f0ed2cb652a43f9d1ff93077bb5e54eb17cc5290419880cf87",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/spring-projects/spring-boot/52871/8fd61afa69e2559a86390f01aff2c17c45f21f52-a0d427d4b53e22dacc61b99efcdedc5243b19366/runs/20261223-074211-boot-v09-v10-liquiba-v10-82b5b884/observations.json",
+      "change": "added",
+      "bytes": 10608,
+      "sha256": "a8b23fe4b27a9310aa5667cc6c27d67d72eeeefae5e17d709b51f91c46ddc395",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/spring-projects/spring-boot/52871/8fd61afa69e2559a86390f01aff2c17c45f21f52-a0d427d4b53e22dacc61b99efcdedc5243b19366/runs/20261223-074211-boot-v09-v10-liquiba-v10-82b5b884/runtime.json",
+      "change": "added",
+      "bytes": 28832,
+      "sha256": "deff1be65c7b60eb5c905f3fe555649089114dfbd7b8f4d00c5aefa306bad4d4",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-23T08:03:58+00:00",
+    "applied": [
+      "verification/projects/spring-projects/spring-boot/52871/8fd61afa69e2559a86390f01aff2c17c45f21f52-a0d427d4b53e22dacc61b99efcdedc5243b19366/runs/20261223-074211-boot-v09-v10-liquiba-v10-82b5b884/execution.json",
+      "verification/projects/spring-projects/spring-boot/52871/8fd61afa69e2559a86390f01aff2c17c45f21f52-a0d427d4b53e22dacc61b99efcdedc5243b19366/runs/20261223-074211-boot-v09-v10-liquiba-v10-82b5b884/observations.json",
+      "verification/projects/spring-projects/spring-boot/52871/8fd61afa69e2559a86390f01aff2c17c45f21f52-a0d427d4b53e22dacc61b99efcdedc5243b19366/runs/20261223-074211-boot-v09-v10-liquiba-v10-82b5b884/runtime.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "cfbd9d3797f61b3c6625dbd06c3ccda78bbfc48d563991b7bd1cff230dfc8a84",
+    "disk": {
+      "resultBytes": 135168,
+      "retainedBytes": 4083380224
+    }
+  },
+  "attempt": {
+    "id": "20261223-074211-boot-v09-v10-liquiba-v10-82b5b884.001.6b9b1d",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261223-074211-boot-v09-v10-liquiba-v10-82b5b884/001-6b9b1d",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "70852c13b0624912d6f13e2ba9eee70aac04b4e2fe21b863b9f28a52198ff48f",
+      "view": "/srv/in-the-loop/proof-data/work/20261223-074211-boot-v09-v10-liquiba-v10-82b5b884/20261223-074211-boot-v09-v10-liquiba-v10-82b5b884.001.6b9b1d/readiness/70852c13b0624912",
+      "env": "BOOTV_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261223-074211-boot-v09-v10-liquiba-v10-82b5b884/20261223-074211-boot-v09-v10-liquiba-v10-82b5b884.001.6b9b1d/readiness/70852c13b0624912/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261223-074211-boot-v09-v10-liquiba-v10-82b5b884/20261223-074211-boot-v09-v10-liquiba-v10-82b5b884.001.6b9b1d/readiness/70852c13b0624912/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261223-074211-boot-v09-v10-liquiba-v10-82b5b884/20261223-074211-boot-v09-v10-liquiba-v10-82b5b884.001.6b9b1d/readiness/70852c13b0624912/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_RETAINED_JARS": "/home/filip/.cache/in-the-loop/readiness/produced/19583c6911b0ca0932dc2cc3ca9a154c0ff8236f06deb3b5f1e3fe153fadb526",
+        "ITL_RETAINED_JARS_DIGEST": "19583c6911b0ca0932dc2cc3ca9a154c0ff8236f06deb3b5f1e3fe153fadb526"
+      },
+      "bundleDigest": "04f4c48fc9f7888f010b401a5953c68e50aae0fe17317047ea89468a31b25093",
+      "receiptAt": "2026-12-22T15:10:18+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/spring-boot.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261222-145135-resolve-70852c13b062-v10-build-the-jars",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0.016,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "gradle"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 38.5,
+  "declared": [
+    {
+      "path": "verification/projects/spring-projects/spring-boot/52871/8fd61afa69e2559a86390f01aff2c17c45f21f52-a0d427d4b53e22dacc61b99efcdedc5243b19366/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 3
+      },
+      "producer": "20261223-074211-boot-v09-v10-liquiba-v10-82b5b884.001.6b9b1d"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1119.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 73.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 38.5,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 33.0,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 60.6,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 33.0
+    },
+    "queue": {
+      "writtenAt": "2026-12-23T07:56:56+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-23T07:58:19+00:00",
+      "admittedAt": "2026-12-23T08:00:50+00:00",
+      "startedAt": "2026-12-23T08:00:50+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 151.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 234.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "deferred",
+          "why": "waiting for shared memory capacity",
+          "at": "2026-12-23T07:58:26+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261223T080203Z-193218f668b17516",
+      "outputs": "20261223T080203Z-8700876bc254fcce",
+      "diff": "20261223T080204Z-224111b0cc45e925"
+    }
+  },
+  "storage": {
+    "allocation": "20261223-074211-boot-v09-v10-liquiba-v10-82b5b884.001.6b9b1d",
+    "generation": "d6a525240ed9dd789d6bd84d93828c81",
+    "access": "ordinary",
+    "review": {
+      "members": 86,
+      "bytes": 2661327,
+      "allocation": "29cc879a1521776c066709af5c18cddb",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 240254910464,
+    "peakBytes": 4147625984,
+    "endBytes": 4083355648,
+    "retainedBytes": 4083355648,
+    "samples": 6,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 28672,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4147605504,
+        "bytes": 4083335168,
+        "inodes": 157213
+      }
+    }
+  }
+}
