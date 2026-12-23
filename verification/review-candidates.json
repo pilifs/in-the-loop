@@ -653,6 +653,145 @@
     }
    ]
   },
+  "RC-4f6b74999f": {
+   "assessments": [
+    {
+     "actor": "Claude Code session e589c618-1e7e-4b6d-9896-5ced6fa2c60e",
+     "at": "2026-12-23T08:10:02.835176+00:00",
+     "version": 1,
+     "previous": null,
+     "proposal": {
+      "action": "hold",
+      "assessor": "Claude Opus 5.6, domain session of boot-v01-v02-grpc",
+      "basis": "GrpcChannelFactoryCustomizer is a public extension point, and the landed test channelFactoryCustomizerCanReplaceInProcessTargets replaces the in-process targets with it. That test asks supports alone. Boot already skips the policy when the name or the entry’s target starts with in-process:, which shows the intent to set none on in-process channels.",
+      "checks": [
+       {
+        "detail": "supports is true. createChannel throws IllegalStateException: directServerAddress is set (test), which forbids the use of load-balancing policy. No callback.",
+        "evidence": "verification/projects/spring-projects/spring-boot/52984/05c8ed6977e1f6efe40897da09f94992bee503bf-f28642af3ed7ec3480af952a7eda2eb90e54b7e4/runs/20261223-074130-boot-v01-v02-grpc-ob-v01-7eaadaea/observations.json",
+        "result": "reproduced",
+        "target": "Parent 05c8ed6977e1"
+       },
+       {
+        "detail": "The same two answers. The merge changes neither.",
+        "evidence": "verification/projects/spring-projects/spring-boot/52984/05c8ed6977e1f6efe40897da09f94992bee503bf-f28642af3ed7ec3480af952a7eda2eb90e54b7e4/runs/20261223-074130-boot-v01-v02-grpc-ob-v01-7eaadaea/observations.json",
+        "result": "reproduced",
+        "target": "Merge f28642af3ed7"
+       },
+       {
+        "detail": "With a channel property for the same name whose target is in-process, both pins create an open channel and call the customizer once.",
+        "evidence": "verification/projects/spring-projects/spring-boot/52984/05c8ed6977e1f6efe40897da09f94992bee503bf-f28642af3ed7ec3480af952a7eda2eb90e54b7e4/runs/20261223-074130-boot-v01-v02-grpc-ob-v01-7eaadaea/observations.json",
+        "result": "absent",
+        "target": "Control V01.10 on both pins"
+       },
+       {
+        "detail": "defaultLoadBalancingPolicy requires that no direct server address is set. An in-process builder made for a name always has one.",
+        "evidence": "https://github.com/grpc/grpc-java/blob/c0ba89f3492e448c4a9bb5f43832d1d06422a299/core/src/main/java/io/grpc/internal/ManagedChannelImplBuilder.java",
+        "result": "source-only",
+        "target": "gRPC 1.84.1 builder"
+       },
+       {
+        "detail": "It falls back to the default channel settings and skips the policy only if the name or that target starts with the in-process or unix prefix.",
+        "evidence": "https://github.com/spring-projects/spring-boot/blob/f28642af3ed7ec3480af952a7eda2eb90e54b7e4/module/spring-boot-grpc-client/src/main/java/org/springframework/boot/grpc/client/autoconfigure/PropertiesGrpcChannelBuilderCustomizer.java",
+        "result": "source-only",
+        "target": "Boot property customizer"
+       },
+       {
+        "detail": "It asserts that supports is true for the mapped name and creates no channel.",
+        "evidence": "https://github.com/spring-projects/spring-boot/blob/f28642af3ed7ec3480af952a7eda2eb90e54b7e4/module/spring-boot-grpc-client/src/test/java/org/springframework/boot/grpc/client/autoconfigure/GrpcClientAutoConfigurationTests.java",
+        "result": "source-only",
+        "target": "Landed test of the replaced mapping"
+       }
+      ],
+      "control": "V01.10 adds one property for the same name with an in-process target. Both pins then create the channel and call the builder customizer. V01.3 creates the literal in-process target on both.",
+      "date": "2026-12-23",
+      "fixes": [],
+      "id": "RC-4f6b74999f",
+      "impact": "demonstrated",
+      "inputs": [
+       "verification/projects/spring-projects/spring-boot/52984/05c8ed6977e1f6efe40897da09f94992bee503bf-f28642af3ed7ec3480af952a7eda2eb90e54b7e4/public/caller/PublicCaller.java",
+       "verification/projects/spring-projects/spring-boot/52984/05c8ed6977e1f6efe40897da09f94992bee503bf-f28642af3ed7ec3480af952a7eda2eb90e54b7e4/public/runtime.json",
+       "verification/projects/spring-projects/spring-boot/52984/05c8ed6977e1f6efe40897da09f94992bee503bf-f28642af3ed7ec3480af952a7eda2eb90e54b7e4/original-deployment.json",
+       "verification/projects/spring-projects/spring-boot/52984/05c8ed6977e1f6efe40897da09f94992bee503bf-f28642af3ed7ec3480af952a7eda2eb90e54b7e4/plan.json"
+      ],
+      "interpretation": "ambiguous",
+      "issues": [],
+      "lastTested": "2026-12-23",
+      "limits": "One name and one mapping on snapshot builds. No released archive was run. The property customizer is the same file on both pins, so earlier 4.1 releases are likely to behave the same, which was not tested.",
+      "obligation": "Should a factory that supports a name after an application replaced its mapping also create a channel for it, without a channel property that repeats the target?",
+      "origin": "pre-existing",
+      "prediction": "On both pins supports(\"custom\") is true, createChannel(\"custom\") throws IllegalStateException about the load-balancing policy, and no in-process builder callback runs.",
+      "public": true,
+      "rationale": "The two answers of one factory about one name disagree on a public path, and the cause and a workaround are known. No text promises that a replaced mapping needs no channel property, so the obligation is ambiguous and not a settled breach.",
+      "reach": "Any application that sets virtual targets on InProcessGrpcChannelFactory for a name without a channel property and then creates that channel. No affected project was found. fit4j, which the pull request names, builds its mapping from the channel properties and is not affected.",
+      "review": "reviewed",
+      "revisit": "A maintainer states whether such a name needs a channel property, or an application is found that meets the exception.",
+      "scope": "Spring Boot 4.1.4-SNAPSHOT at the two pins with Spring gRPC 1.1.2 and gRPC 1.84.1. A GrpcChannelFactoryCustomizer sets virtual targets on the in-process factory, and the name has no channel property.",
+      "search": "On 2026-12-23 searched issues and pull requests of spring-projects/spring-boot and spring-projects/spring-grpc for directServerAddress, for in-process with load-balancing policy, and for supportsLoadBalancing and setVirtualTargets. No matching report. Read both pull requests and the mirror history of the property customizer.",
+      "subject": "spring-projects/spring-boot #52984 · V01.9 · RC-4f6b74999f · original · 05c8ed6977e1 → f28642af3ed7",
+      "summary": "On both builds the in-process factory says it supports the name, and createChannel for the same name throws IllegalStateException. Boot sets the default load-balancing policy for a name it finds no entry for, and gRPC refuses a policy on an in-process builder. With an entry whose target is in-process, the channel is created.",
+      "surface": "extension",
+      "title": "A channel name that only an application maps to an in-process target is supported and cannot be created",
+      "upstream": "no-match"
+     },
+     "binding": {
+      "id": "RC-4f6b74999f",
+      "revisions": {
+       "parent": "05c8ed6977e1f6efe40897da09f94992bee503bf",
+       "fix": "f28642af3ed7ec3480af952a7eda2eb90e54b7e4"
+      },
+      "url": "https://github.com/spring-projects/spring-boot/pull/52984",
+      "pullRequest": "landed",
+      "assessment": null,
+      "review": "verification/projects/spring-projects/spring-boot/52984/05c8ed6977e1f6efe40897da09f94992bee503bf-f28642af3ed7ec3480af952a7eda2eb90e54b7e4/review.json",
+      "claim": "V01.9",
+      "kind": "remaining-defect",
+      "statement": "Both answer `true` and then throw `IllegalStateException`: `directServerAddress is set (test), which forbids the use of load-balancing policy`. No callback runs.",
+      "question": null,
+      "domain": "Hide the Netty builder from the context, so that the in-process factory is its only `GrpcChannelFactory`. Register the customizer of V01.4 and no channel property. Ask the injected factory for `supports(\"custom\")`, then `createChannel(\"custom\")`.",
+      "role": "Remaining defect",
+      "expected": {
+       "parent": {
+        "return": "getBean(GrpcChannelFactory) gives InProcessGrpcChannelFactory among {inProcessGrpcChannelFactory=InProcessGrpcChannelFactory}; supports(custom) = true; createChannel(custom) throws java.lang.IllegalStateException: directServerAddress is set (test), which forbids the use of load-balancing policy, without a cause, raised in io.grpc.internal.ManagedChannelImplBuilder.defaultLoadBalancingPolicy; in-process callbacks []"
+       },
+       "fix": {
+        "return": "getBean(GrpcChannelFactory) gives InProcessGrpcChannelFactory among {inProcessGrpcChannelFactory=InProcessGrpcChannelFactory}; supports(custom) = true; createChannel(custom) throws java.lang.IllegalStateException: directServerAddress is set (test), which forbids the use of load-balancing policy, without a cause, raised in io.grpc.internal.ManagedChannelImplBuilder.defaultLoadBalancingPolicy; in-process callbacks []"
+       }
+      },
+      "polarity": "matched-defect",
+      "triggerReason": "matched-defect",
+      "triggerReview": "verification/projects/spring-projects/spring-boot/52984/05c8ed6977e1f6efe40897da09f94992bee503bf-f28642af3ed7ec3480af952a7eda2eb90e54b7e4/review.json",
+      "standing": {
+       "parent": "held",
+       "fix": "held"
+      },
+      "observedSha256": "0876170aca62f9d5ca7ca64530b63198a849db3e91d093a38562a924d2f669c8",
+      "conclusions": {
+       "parent": "matched",
+       "fix": "matched"
+      },
+      "supersededBy": null,
+      "claimSha256": "34a5a09c091a3f8b3eddbcc11a0300fbe8631b916a339d96c9c6b9d69245f8ff",
+      "controlHeld": true,
+      "controls": "fc7811f556f39bd488c2a30d448e7d87c0145f2934259140a1b57b1e9e578240",
+      "deployment": "211c7715d9e9486c97a17ce28442601d7f5143e0c71b75dc2cc59fe02c1403a8",
+      "receipts": {
+       "parent": "verification/projects/spring-projects/spring-boot/52984/05c8ed6977e1f6efe40897da09f94992bee503bf-f28642af3ed7ec3480af952a7eda2eb90e54b7e4/runs/20261223-074130-boot-v01-v02-grpc-ob-v01-7eaadaea/observations.json",
+       "fix": "verification/projects/spring-projects/spring-boot/52984/05c8ed6977e1f6efe40897da09f94992bee503bf-f28642af3ed7ec3480af952a7eda2eb90e54b7e4/runs/20261223-074130-boot-v01-v02-grpc-ob-v01-7eaadaea/observations.json"
+      },
+      "original": "verification/projects/spring-projects/spring-boot/52984/05c8ed6977e1f6efe40897da09f94992bee503bf-f28642af3ed7ec3480af952a7eda2eb90e54b7e4/review.json",
+      "files": {
+       "verification/projects/spring-projects/spring-boot/52984/05c8ed6977e1f6efe40897da09f94992bee503bf-f28642af3ed7ec3480af952a7eda2eb90e54b7e4/original-deployment.json": "8ea87625b9f9a3a171e160c950d6cf1ccce2f315cb85b7bd56a5226693ddf763",
+       "verification/projects/spring-projects/spring-boot/52984/05c8ed6977e1f6efe40897da09f94992bee503bf-f28642af3ed7ec3480af952a7eda2eb90e54b7e4/plan.json": "756b874e8374e7f2f7047af3b8a24ab4e2d200e3e177e55cef4420a72eacfa04",
+       "verification/projects/spring-projects/spring-boot/52984/05c8ed6977e1f6efe40897da09f94992bee503bf-f28642af3ed7ec3480af952a7eda2eb90e54b7e4/public/caller/PublicCaller.java": "2dd0ca9f99bae2788142c3eb41db46911e2f82a622fea1ca4a2814c21ab01ea0",
+       "verification/projects/spring-projects/spring-boot/52984/05c8ed6977e1f6efe40897da09f94992bee503bf-f28642af3ed7ec3480af952a7eda2eb90e54b7e4/public/runtime.json": "feaa6e09d6e26b82b683d0d71a649b52672305a505579b28914f96178bfbdbd9",
+       "verification/projects/spring-projects/spring-boot/52984/05c8ed6977e1f6efe40897da09f94992bee503bf-f28642af3ed7ec3480af952a7eda2eb90e54b7e4/runs/20261223-074130-boot-v01-v02-grpc-ob-v01-7eaadaea/observations.json": "56472958001f5f02666b6d72d1ab254f5d2a591f8468bad7652f9eb53af97b3d"
+      }
+     },
+     "evidenceSha256": "4542ccb74c4e71566baa2d3d266a6dcd0d5a4a0f2afb6b2df121a5dd10ece50e",
+     "revision": "43333963bd03963f877b3d5eb90bc7289b7810fc116318310dda9d4d08bf5f14"
+    }
+   ]
+  },
   "RC-54dc3ee1c3": {
    "classification": "artefact",
    "why": "All three claims of the first assessment, the control among them, threw RuntimeException on both revisions. The later assessment processor-path-1 registers that failure as a missing-dependency control (the processor path without org.jspecify's annotations: RuntimeException caused by NoClassDefFoundError) and observes it on both revisions, while with the path complete the same histories return their values. The failure was the deployment's, not the change's. The first run kept no cause chain, so this rests on the later assessment reproducing it.",
