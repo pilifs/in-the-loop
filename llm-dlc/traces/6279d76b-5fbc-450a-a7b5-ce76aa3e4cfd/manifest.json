@@ -239,6 +239,14 @@
       "summary": "Archive private run records with each commit again",
       "body": "Only sync.py sync archived the private run records in llm-dlc/loop-summaries, and commits stopped running a sync when the writer took over on 13 December. The newest archived record was from 15:08Z that day, and no check had noticed.\n\nsync.py commit and the hook for a plain jj commit now archive the records of their own workspace once the commit is made, as the specification promises. The new test covers both and fails on the old code. The backlog of 3,053 records (395 MB) was put into the archive on 23 December, so the next commits only send what changed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "07cb17ca414a3dff4fb847793c0d5bf983a378b9c1de2029f6eb7f73ddcac1d1"
+    },
+    {
+      "change_id": "ztpxlmzsqntpoonswrktuqzzsnuqquoo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let only a person take down a public log",
+      "body": "The specification leaves taking down a published log to a person, but sync.py unpublish ran for anyone. It now refuses unless a person runs it from their own terminal, with the same check as allow and review accept. A refusal deletes nothing and changes no record.\n\nThe writer's own clean-up after a withdrawal doesn't go through this command and works as before. The test covers the refusal and the take-down.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "07cb17ca414a3dff4fb847793c0d5bf983a378b9c1de2029f6eb7f73ddcac1d1"
     }
   ],
   "logs": {

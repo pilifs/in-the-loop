@@ -20,6 +20,10 @@ def run(services: Services, args: list[str]) -> int:
     except RuntimeError as e:
         print(f"ERROR {e}", file=sys.stderr)
         return 1
+    if not services.state.person_at_terminal():
+        print("refused: a person must take down a public log, from their own terminal. Ask them to run this command.",
+              file=sys.stderr)
+        return 1
     if reason:
         try:
             occurrence = services.traces.withdrawal_occurrence(sid, sha)
