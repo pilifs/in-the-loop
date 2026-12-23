@@ -324,6 +324,9 @@ def run(services: Services, argv: list[str]) -> int:
             integration = queue_state.watcher_root(writer.root).resolve() == writer.root.resolve()
             if not integration and private_phase(writer.root):
                 raise WriterError("a private phase submits through its watcher's scoped landing")
+            # A receipt can short-circuit the request before admission takes its lock.
+            if args.action != "land-candidate" or (integration and not args.dry_run):
+                writer.settle_before_retry()
             if args.action == "land-candidate":
                 from writer_workspace import land_candidate
 

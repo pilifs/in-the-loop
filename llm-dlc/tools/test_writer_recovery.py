@@ -4,6 +4,7 @@ import io
 import json
 import os
 from pathlib import Path
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -119,19 +120,23 @@ class CutOff(unittest.TestCase):
     @cost("tool")
     def test_git_keeps_the_lock_when_only_its_caller_is_killed(self):
         waiting, go = self.root / "waiting", self.root / "go"
-        self.hook(f"touch {waiting}; while [ ! -e {go} ]; do sleep .01; done")
+        self.hook(f"touch {shlex.quote(str(waiting))}; while [ ! -e {shlex.quote(str(go))} ]; do sleep .01; done")
         request = self.authority.request("commit/orphan", *self.candidate("orphan"))
         code = "import sys; from commit_writer import Authority; Authority(sys.argv[1]).admit(sys.argv[2], lambda *_: {})"
-        caller = subprocess.Popen([sys.executable, "-c", code, str(self.root), request["attempt"]],
-                                  env={**os.environ, "PYTHONPATH": str(Path(__file__).parent)})
-        while not waiting.exists():
-            self.assertIsNone(caller.poll())
-            time.sleep(0.01)
-        caller.kill()
-        caller.wait()
-        with (self.authority.directory / "writer.lock").open("ab") as lock, self.assertRaises(BlockingIOError):
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        go.touch()
+        with subprocess.Popen([sys.executable, "-c", code, str(self.root), request["attempt"]],
+                              env={**os.environ, "PYTHONPATH": str(Path(__file__).parent)}) as caller:
+            try:
+                deadline = time.monotonic() + 10
+                while not waiting.exists():
+                    self.assertIsNone(caller.poll())
+                    self.assertLess(time.monotonic(), deadline, "Git did not reach its prepared hook")
+                    time.sleep(0.01)
+                caller.kill()
+                caller.wait()
+                with (self.authority.directory / "writer.lock").open("ab") as lock, self.assertRaises(BlockingIOError):
+                    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            finally:
+                go.touch()
         with contextlib.redirect_stderr(io.StringIO()), self.authority.lock():
             # Git may finish the step or stop at its caller's closed pipe. Either way it has ended by now.
             self.assertSettled(bool(self.authority.receipt("commit/orphan")))
@@ -141,19 +146,90 @@ class CutOff(unittest.TestCase):
     def test_the_lock_file_of_a_git_process_at_work_stays(self):
         lock = self.root / ".git" / (LINE + ".lock")
         lock.touch()
-        found = []
-
-        def wait(_seconds):  # the other process ends while the writer waits for it
-            found.append(lock.exists())
-            lock.unlink()
-
-        clock = SimpleNamespace(time=time.time, monotonic=time.monotonic, sleep=wait)
-        with mock.patch.object(commit_writer, "LEFT_OVER", 10), mock.patch.object(commit_writer, "time", clock):
-            with self.assertRaisesRegex(WriterError, "cannot lock ref"):
-                self.land("beside-it")
-        self.assertEqual(found, [True])
+        os.utime(lock, (1, 1))  # another Git can stay paused for longer than the cleanup grace period
+        with self.assertRaisesRegex(WriterError, "cannot lock ref"):
+            self.land("beside-it")
+        self.assertTrue(lock.exists())
+        self.assertFalse((self.authority.directory / commit_writer.STEP).exists())
+        lock.unlink()
         self.assertEqual(self.land("beside-it")["state"], "accepted")
         self.assertSettled(1)
+
+    @cost("tool")
+    def test_a_replacement_lock_during_recovery_is_left_alone(self):
+        tip, new = self.candidate("interrupted")
+        step = self.authority.directory / commit_writer.STEP
+        step.write_text(json.dumps({"lines": [f"update {LINE} {new} {tip}"]}))
+        lock = self.root / ".git" / (LINE + ".lock")
+        lock.touch()
+        replacement = self.root / "next"
+        replacement.touch()
+
+        def replace(_seconds):
+            replacement.replace(lock)
+
+        clock = SimpleNamespace(time=time.time, monotonic=time.monotonic, sleep=replace)
+        with mock.patch.object(commit_writer, "LEFT_OVER", 10), mock.patch.object(commit_writer, "time", clock):
+            with contextlib.redirect_stderr(io.StringIO()), self.authority.lock():
+                self.assertTrue(lock.exists())
+                self.assertFalse(replacement.exists())
+                self.assertFalse(step.exists())
+
+    @cost("tool")
+    def test_a_ref_that_already_matched_is_not_a_partial_commit(self):
+        tip = self.authority.ref(LINE)
+        with self.authority.lock(), self.assertRaisesRegex(WriterError, "git update-ref failed"):
+            self.authority.transaction([f"create {LINE} {tip}", f"create {CONTROL} {tip}"])
+        self.assertIsNone(self.authority.ref(CONTROL))
+        self.assertSettled(0)
+
+    @cost("tool")
+    def test_retrying_the_same_attempt_first_finishes_its_step(self):
+        for moved in (1, 2):
+            request = self.authority.request(f"commit/retry-{moved}", *self.candidate(f"retry-{moved}"))
+            with cut(moved), self.assertRaises(Killed):
+                self.authority.admit(request["attempt"], lambda *_: {})
+            with contextlib.redirect_stderr(io.StringIO()):
+                receipt = Authority(self.root).admit(request["attempt"], self.fail)
+            self.assertEqual(receipt["state"], "accepted")
+            self.assertEqual(receipt, self.authority.receipt(request["submission"]))
+            self.assertSettled(moved)
+
+    @cost("tool")
+    def test_damaged_steps_cannot_clear_other_locks_or_change_refs(self):
+        step = self.authority.directory / commit_writer.STEP
+        tip = self.authority.ref(LINE)
+        lock = self.root / ".git/index.lock"
+        lock.touch()
+        for data in ("{", "{}", '{"lines": [null]}', json.dumps({"lines": [f"create index {tip}"]}),
+                     json.dumps({"lines": [f"create {commit_writer.PREFIX}../../../../index {tip}"]}),
+                     json.dumps({"lines": [f"update {LINE} {'0' * len(tip)} {tip}"]})):
+            with self.subTest(data=data):
+                step.write_text(data)
+                with self.authority.lock():
+                    pass  # unrelated work can still take the lock
+                with self.assertRaisesRegex(WriterError, "step.json"):
+                    self.authority.set_mode("paused")
+                self.assertTrue(lock.exists())
+                self.assertEqual(step.read_text(), data)
+                self.assertIsNone(self.authority.ref(CONTROL))
+
+    @cost("tool")
+    def test_finishing_a_satisfied_receipt_still_requires_the_verified_line(self):
+        tip, other = self.candidate("other")
+        request = self.authority.request("commit/satisfied", tip, tip)
+        with cut(1), self.assertRaises(Killed):
+            self.authority.admit(request["attempt"], lambda *_: {})
+        journal = self.authority.ref(JOURNAL)
+        self.git("update-ref", LINE, other, tip)
+        with self.assertRaisesRegex(WriterError, "step.json"):
+            self.authority.set_mode("paused")
+        self.assertEqual(self.authority.ref(JOURNAL), journal)
+        self.assertTrue((self.authority.directory / commit_writer.STEP).exists())
+        self.git("update-ref", LINE, tip, other)
+        with contextlib.redirect_stderr(io.StringIO()), self.authority.lock():
+            self.assertSettled(0)
+            self.assertEqual(self.authority.receipt(request["submission"])["descriptor"], self.authority.ref(JOURNAL))
 
     @cost("tool")
     def test_a_step_that_cannot_be_finished_stops_changes_and_says_why(self):
@@ -165,6 +241,16 @@ class CutOff(unittest.TestCase):
         with self.assertRaisesRegex(WriterError, "neither at its old nor at its new value"):
             self.authority.set_mode("paused")
         self.assertIsNone(self.authority.ref(CONTROL))
+        self.assertTrue(step.exists())
+
+        # A descendant of the intended line with the old journal cannot be repaired by installing that journal.
+        journal = self.authority.ref(JOURNAL)
+        later = self.git("commit-tree", new + "^{tree}", "-p", new, "-m", "Later")
+        self.git("update-ref", LINE, later, tip)
+        step.write_text(json.dumps({"lines": [f"update {LINE} {new} {tip}", f"update {JOURNAL} {new} {journal}"]}))
+        with self.assertRaisesRegex(WriterError, "advanced past"):
+            self.authority.set_mode("paused")
+        self.assertEqual(self.authority.ref(JOURNAL), journal)
         self.assertTrue(step.exists())
 
 
