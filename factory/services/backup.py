@@ -21,6 +21,7 @@ from pathlib import Path
 import re
 import shutil
 import sqlite3
+import stat
 import subprocess
 import sys
 import tarfile
@@ -31,6 +32,7 @@ from factory.base.problem import Problem
 from factory.words import home, when
 
 NAME = re.compile(r"itl-((\d{6})\d\dT\d{6}Z)(\.problem)?\.tar\.zst")
+STAGING = ".itl-backup-"
 ID = re.compile("[0-9a-f]{64}")
 DAYS = 14                     # the newest days that keep their copy, besides the first copy of every month
 LATE = timedelta(days=2)
@@ -42,8 +44,21 @@ def state() -> Path:
 
 def known() -> list[str]:
     """The names of the copies on this machine."""
-    folder = state() / "itl-backups"
-    return os.listdir(folder) if folder.is_dir() else []
+    try:
+        return copies_in(state() / "itl-backups")
+    except FileNotFoundError:
+        return []
+
+
+def copies_in(folder: Path) -> list[str]:
+    """Only regular files with actual UTC timestamps can count or be retired."""
+    names = []
+    for path in folder.iterdir():
+        if (match := NAME.fullmatch(path.name)) and not path.is_symlink() and path.is_file():
+            with contextlib.suppress(ValueError):
+                datetime.fromisoformat(match[1])
+                names.append(path.name)
+    return names
 
 
 def good(names) -> list[str]:
@@ -53,9 +68,10 @@ def good(names) -> list[str]:
 
 def spare(names) -> set[str]:
     """The good copies that may go. Each day keeps its last one for a while, and each month its first one for good."""
-    days = {name[:12]: name for name in good(names)}
-    months = {NAME.fullmatch(name)[2]: name for name in reversed(days.values())}
-    return {*good(names)} - {*list(days.values())[-DAYS:], *months.values()}
+    copies = good(names)
+    days = {name[:12]: name for name in copies}
+    months = {NAME.fullmatch(name)[2]: name for name in reversed(copies)}
+    return set(copies) - {*list(days.values())[-DAYS:], *months.values()}
 
 
 def overdue(names, now: datetime) -> str:
@@ -126,8 +142,9 @@ def writer(root: Path, folder: Path) -> None:
 
 
 def journals(copy: Path) -> list[Path]:
-    """The journal of each checkout in an unpacked copy."""
-    return sorted({path.parent for name in ("tip", "events") for path in copy.glob("itl/*/" + name)})
+    """Keep the damaged ID.back after a restore, but only ID is a checkout's journal."""
+    return sorted(folder for folder in (copy / "itl").iterdir()
+                  if ID.fullmatch(folder.name) and ((folder / "tip").exists() or (folder / "events").exists()))
 
 
 def asked(words, where, copy: Path) -> str:
@@ -147,9 +164,9 @@ def unreadable(root: Path, copy: Path) -> list[str]:
                for file in sorted(copy.glob("itl/repositories/*/home"))),
              ("the writer's refs", ["git", "bundle", "verify", "--quiet", str(copy / "writer/refs.bundle")], root)]
     said = [f"{what}: {no}" for what, words, where in parts if (no := asked(words, where, copy))]
-    with contextlib.closing(sqlite3.connect(copy / "writer/events.sqlite")) as ledger:
+    with contextlib.closing(sqlite3.connect((copy / "writer/events.sqlite").as_uri() + "?mode=ro", uri=True)) as ledger:
         no = ledger.execute("PRAGMA integrity_check").fetchone()[0]
-        if no == "ok" and not ledger.execute("SELECT count(*) FROM events").fetchone()[0]:
+        if no == "ok" and not ledger.execute("SELECT 1 FROM events LIMIT 1").fetchone():
             no = "it is empty"
     return said if no == "ok" else [*said, f"the writer's ledger: {no}"]
 
@@ -160,7 +177,7 @@ def shrunk(last: Path, copy: Path) -> list[str]:
     with tarfile.open(last) as tar:
         for part in tar:
             now, what = copy / part.name, Path(part.name).parent.name[:8]
-            grows = Path(part.name).match("itl/*/events")
+            grows = Path(part.name).match("itl/*/events") and ID.fullmatch(now.parent.name)
             if not grows and not Path(part.name).match("itl/repositories/*/home"):
                 continue
             if not now.exists():
@@ -172,15 +189,31 @@ def shrunk(last: Path, copy: Path) -> list[str]:
     return lost
 
 
+@contextlib.contextmanager
+def staging(place: Path):
+    with tempfile.TemporaryDirectory(dir=place, prefix=STAGING) as folder:
+        path = Path(folder)
+        (path / ".unfinished").touch()
+        yield path
+
+
+def publish(file: Path, path: Path) -> None:
+    """The file is already on this disk. Flush it and install it without replacing another backup."""
+    from artifacts import install
+    with file.open("rb") as source:
+        os.fsync(source.fileno())
+    if not install(file, path):
+        raise FileExistsError(f"a backup already exists at {path}")
+
+
 def save(root: Path, itl: Path, places: list[Path], now: datetime) -> tuple[str, list[str]]:
     """Make a copy, try it, and put it in every place. Returns what is in it, and its problems. A copy that nobody could try
     is still better than none, so whatever goes wrong after the journals were read is only one of the problems."""
-    from artifacts import write_durably
     from compression.zstd import CompressionParameter as Set
     first, *others = places
     problems, said = [], "a copy that could not be tried"
-    with tempfile.TemporaryDirectory(dir=first, prefix=".new-") as work:
-        new, copy, own = (Path(work) / part for part in ("new", "copy", "writer"))
+    with staging(first) as work:
+        new, copy, own = (work / part for part in ("new", "copy", "writer"))
         own.mkdir()
         try:
             writer(root, own)
@@ -189,46 +222,53 @@ def save(root: Path, itl: Path, places: list[Path], now: datetime) -> tuple[str,
         with tarfile.open(new, "w:zst", options={Set.compression_level: 10, Set.checksum_flag: 1}) as tar:
             pack(tar, itl)
             tar.add(own, "writer")
-        data = new.read_bytes()
+        size = new.stat().st_size
         try:
             with tarfile.open(new) as tar:
                 tar.extractall(copy, filter="data")
             problems += unreadable(root, copy)
-            for name in good(os.listdir(first))[-1:]:
+            for name in good(copies_in(first))[-1:]:
                 problems += shrunk(first / name, copy)
-            tips = [json.loads(path.read_bytes())["head"]["next"] for path in copy.glob("itl/*/tip")]
+            tips = [json.loads((folder / "tip").read_bytes())["head"]["next"] for folder in journals(copy) if (folder / "tip").exists()]
             said = f"{len(tips)} journals with {sum(tips):,} events"
         except Exception as no:
             problems.append(f"the copy could not be tried: {no!r}")
-    # The first place comes last. So a good copy there says that all of this worked.
-    for place in (*others, first):
-        path = place / f"itl-{now:%Y%m%dT%H%M%SZ}{'.problem' if problems else ''}.tar.zst"
-        try:
-            write_durably(path, data)
-        except OSError as no:
-            problems.append(f"{home(place)}: {no.strerror}")
+        # The first place comes last. Install the verified file itself there, without reading it all into memory.
+        for place in (*others, first):
+            path = place / f"itl-{now:%Y%m%dT%H%M%SZ}{'.problem' if problems else ''}.tar.zst"
+            try:
+                if place == first:
+                    publish(new, path)
+                else:
+                    with staging(place) as other:
+                        publish(shutil.copyfile(new, other / "new"), path)
+            except OSError as no:
+                problems.append(f"{home(place)}: {no.strerror or no}")
     if not problems:
         for place in places:
-            for name in spare(os.listdir(place)):
+            for name in spare(copies_in(place)):
                 (place / name).unlink()
-    return f"{said}, {len(data) / 1e6:.0f} MB", problems
+    return f"{said}, {size / 1e6:.0f} MB", problems
 
 
 def main(folders: list[str]) -> int:
     os.umask(0o077)
-    places = [Path(folder) / "itl-backups" for folder in (state(), *folders)]    # nobody else's files are in there
+    places = [Path(folder) / "itl-backups" for folder in (state(), *folders)]
     for place in places:
         if not place.parent.is_dir():
             raise Problem(f"there is no folder {place.parent}")
         place.mkdir(mode=0o700, exist_ok=True)
-        if place.stat().st_mode & 0o077:
-            raise Problem(f"others can read {place}")
+        info = place.lstat()
+        if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.geteuid() or info.st_mode & 0o077:
+            raise Problem(f"choose a private folder of your own for backups, without a symlink at {place}")
     if len({place.stat().st_dev for place in places}) < len(places):
         raise Problem("two of the places are on the same disk")
     try:
         with held(places[0], fcntl.LOCK_EX | fcntl.LOCK_NB):
-            for left in (path for place in places for name in (".new-*", ".itl-*") for path in place.glob(name)):
-                shutil.rmtree(left) if left.is_dir() else left.unlink()    # by a run that was killed
+            # A destination may also hold other applications' private files.
+            for left in (path for place in places for path in place.glob(STAGING + "????????")):
+                if left.is_dir(follow_symlinks=False) and (left / ".unfinished").is_file(follow_symlinks=False):
+                    shutil.rmtree(left)
             said, problems = save(ROOT, state() / "itl", places, datetime.now(timezone.utc))
     except BlockingIOError:
         raise Problem("another backup is at work") from None

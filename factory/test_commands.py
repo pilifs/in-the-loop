@@ -102,10 +102,14 @@ class Jobs(unittest.TestCase):
         briefs = {"queue": [], "deadLetter": [], "needsAPerson": [{"run": "a", "reason": "sign in"}]}
         with (mock.patch.object(queue, "view", return_value=briefs), mock.patch.object(jobs, "view", return_value=view),
               mock.patch.object(changes, "line", return_value={"last": None, "maintenance": {"state": None}}),
-              mock.patch("factory.services.backup.known", return_value=["itl-20200102T030405Z.tar.zst"]),
+              mock.patch("factory.services.backup.known", return_value=["itl-20200102T030405Z.tar.zst"]) as copies,
               mock.patch.object(runs, "known", return_value=activity) as known):
             answer = now.now()
-        known.assert_called_once_with()
+            known.assert_called_once_with()
+            copies.side_effect = PermissionError("unreadable")
+            unavailable = now.now()
+        self.assertIn("cannot check the daily backup", unavailable.data["backup"])
+        self.assertEqual(answer.data["runs"], unavailable.data["runs"])
         self.assertEqual(answer.data["runs"], activity)
         for key in ("jobs", "runner", "drain", "sources"):
             self.assertEqual(answer.data[key], view[key])

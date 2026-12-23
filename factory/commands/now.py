@@ -14,7 +14,10 @@ def now():
     from . import changes, jobs, queue, runs
     backup = load("factory.services.backup")
     briefs, work, landed, activity = queue.view(), jobs.view(), changes.line(), runs.known()
-    unsaved = backup.overdue(backup.known(), datetime.now(timezone.utc))
+    try:
+        unsaved = backup.overdue(backup.known(), datetime.now(timezone.utc))
+    except OSError as error:
+        unsaved = f"cannot check the daily backup of itl's journals ({error.strerror or error})"
     # A run can appear in both lists. Its own message includes the action to take.
     reported = {row["name"] for row in activity if row.get("needs")}
     remaining = [row for row in briefs["needsAPerson"] if row["run"] not in reported]
