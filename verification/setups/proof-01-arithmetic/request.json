@@ -18,6 +18,11 @@
       "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-core.git"
     },
     {
+      "name": "jackson-bom",
+      "url": "https://github.com/FasterXML/jackson-bom.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-bom.git"
+    },
+    {
       "name": "avro",
       "url": "https://github.com/apache/avro.git",
       "mirror": "~/.cache/in-the-loop/git-mirrors/avro.git"
@@ -191,7 +196,252 @@
       "template": {
         "task": "landed-tests",
         "runtime": true
-      }
+      },
+      "rebuild": [
+        {
+          "source": "jackson-bom",
+          "branch": "2.17",
+          "version": "2.17.0-rc1-SNAPSHOT",
+          "provides": [
+            "com.fasterxml.jackson:jackson-bom",
+            "com.fasterxml.jackson:jackson-base"
+          ],
+          "why": "Both A2 pins (f46b4d5bedf5 and b2e382a73b48, merged 2024-02-14 on branch 2.17) declare parent com.fasterxml.jackson:jackson-base:2.17.0-rc1-SNAPSHOT, an expired 2024 snapshot from FasterXML/jackson-bom."
+        }
+      ],
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-21.0.13-9-LTS",
+        "maven-wrapper-3.9.3-e8ca76cf5a0cc087",
+        "maven-3.10.0"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://central.sonatype.com/repository/maven-snapshots/"
+        ]
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 3600,
+          "title": "A2: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/proof-01-arithmetic/cases/A2.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/proof-01-arithmetic/cases/A2.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            },
+            {
+              "path": "artifacts",
+              "tree": true,
+              "optional": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "15m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "908cfc01429f166d30787259401d9f8c969dd230b7cb1d158d42cd36942996fe",
+            "spec": {
+              "path": "verification/setups/proof-01-arithmetic/cases/A2.json",
+              "sha256": "8642385c6bad4b096a48e5f24f277b4a0b2528bbd1ce893132cea65fd5f08008"
+            },
+            "build": "maven on JDK 21",
+            "snapshots": [
+              {
+                "role": "parent",
+                "version": "2.17.0-rc1-SNAPSHOT",
+                "coordinates": "com.fasterxml.jackson:jackson-base:2.17.0-rc1-SNAPSHOT"
+              }
+            ],
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "fasterxml/jackson-core",
+              "settings": [
+                "package-version-template"
+              ]
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-01-arithmetic/cases/A2.json fix verification/setups/proof-01-arithmetic/out/A2/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/proof-01-arithmetic/out/A2/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-01-arithmetic/cases/A2.json parent verification/setups/proof-01-arithmetic/out/A2/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-01-arithmetic/cases/A2.json transplant verification/setups/proof-01-arithmetic/out/A2/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/proof-01-arithmetic/out/A2/landed-tests/tests-fix.json",
+              "verification/setups/proof-01-arithmetic/out/A2/landed-tests/artifacts-fix.json",
+              "verification/setups/proof-01-arithmetic/out/A2/landed-tests/tests-parent.json",
+              "verification/setups/proof-01-arithmetic/out/A2/landed-tests/artifacts-parent.json",
+              "verification/setups/proof-01-arithmetic/out/A2/landed-tests/tests-transplant.json"
+            ]
+          }
+        },
+        {
+          "name": "rebuilt-inputs",
+          "level": "builds",
+          "timeout": 3600,
+          "tools": [
+            "jdk-21.0.13-9-LTS",
+            "maven-3.10.0"
+          ],
+          "title": "A2: rebuild its unreleased inputs (jackson-bom) from their own repositories",
+          "steps": [
+            {
+              "name": "rebuild",
+              "run": "python3 jobs/rebuild.py verification/setups/proof-01-arithmetic/cases/A2.rebuild.json \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "outputs": [
+            {
+              "path": "rebuilt.json"
+            },
+            {
+              "path": "rebuilt",
+              "tree": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "2G",
+            "duration": "5m"
+          },
+          "operation": {
+            "door": {
+              "tools": [
+                "maven"
+              ]
+            },
+            "repositories": [
+              "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+              "https://repo.maven.apache.org/maven2/",
+              "https://central.sonatype.com/repository/maven-snapshots/"
+            ]
+          },
+          "describes": {
+            "template": "jobs/rebuild.py",
+            "templateSha256": "d0efb768f40c74518976a94c53f860d3ac7f53e254f2197df41a06e7837cbb7a",
+            "recipe": {
+              "schema": "itl-rebuild/v1",
+              "jdk": "jdk-21.0.13-9-LTS",
+              "jdks": [
+                {
+                  "id": "jdk-21.0.13-9-LTS",
+                  "feature": 21,
+                  "version": "21.0.13+9-LTS",
+                  "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem"
+                }
+              ],
+              "maven": "~/.sdkman/candidates/maven/3.10.0",
+              "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+              "viewEnv": "PROOF01_VIEW",
+              "inputs": [
+                {
+                  "source": "jackson-bom",
+                  "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-bom.git",
+                  "version": "2.17.0-rc1-SNAPSHOT",
+                  "branch": "2.17",
+                  "provides": [
+                    "com.fasterxml.jackson:jackson-bom",
+                    "com.fasterxml.jackson:jackson-base"
+                  ]
+                }
+              ]
+            },
+            "spec": {
+              "path": "verification/setups/proof-01-arithmetic/cases/A2.rebuild.json",
+              "sha256": "d21e446658b477f27102bc6315306eba6dcc3cedc8827171086232adf6682653"
+            },
+            "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+            "inputs": [
+              {
+                "source": "jackson-bom",
+                "branch": "2.17",
+                "version": "2.17.0-rc1-SNAPSHOT",
+                "provides": [
+                  "com.fasterxml.jackson:jackson-bom",
+                  "com.fasterxml.jackson:jackson-base"
+                ],
+                "why": "Both A2 pins (f46b4d5bedf5 and b2e382a73b48, merged 2024-02-14 on branch 2.17) declare parent com.fasterxml.jackson:jackson-base:2.17.0-rc1-SNAPSHOT, an expired 2024 snapshot from FasterXML/jackson-bom."
+              }
+            ],
+            "is": "a reconstruction: what the inputs' own repositories build at the chosen revisions, not what their project published"
+          },
+          "consumer": {
+            "steps": [
+              {
+                "name": "verify-rebuilt",
+                "run": "python3 jobs/rebuild.py --verify verification/setups/proof-01-arithmetic/out/A2/rebuilt-inputs",
+                "phase": "build"
+              }
+            ],
+            "outputs": [
+              "verification/setups/proof-01-arithmetic/out/A2/rebuilt-inputs/rebuilt.json"
+            ]
+          }
+        }
+      ]
     },
     {
       "case": "A3",
@@ -857,6 +1107,17 @@
       "id": "jdk-17.0.21-9",
       "kind": "jdk",
       "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem"
+    },
+    {
+      "id": "maven-wrapper-3.9.3-e8ca76cf5a0cc087",
+      "kind": "maven-distribution",
+      "version": "3.9.3",
+      "as": "downloads/maven-wrapper-3.9.3-e8ca76cf5a0cc087/apache-maven-3.9.3-bin.zip",
+      "wrapperOf": {
+        "source": "jackson-core",
+        "revision": "f46b4d5bedf50028bc97d1a9dbea0f2d2db9d366"
+      },
+      "url": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.3/apache-maven-3.9.3-bin.zip"
     }
   ]
 }
