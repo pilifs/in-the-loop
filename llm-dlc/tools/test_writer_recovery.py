@@ -215,12 +215,6 @@ class CutOff(unittest.TestCase):
         request = self.authority.request("commit/beside-it", tip, candidate)
         end = landing_record.ENDED + commit_writer.key(request["attempt"])
         record = self.authority.ref(landing_record.CHAIN)
-        other = landing_record.ENDED + "unrelated"
-        with self.other_git(f"verify {other} {'0' * len(tip)}"):
-            self.authority.lock_file(end).touch()
-            self.authority.record.tend()
-            self.assertTrue(self.authority.lock_file(other).exists())
-            self.assertFalse(self.authority.lock_file(end).exists())
         with self.other_git(f"create {end} {record}"):
             self.authority.record.tend()
             with self.assertRaisesRegex(WriterError, "cannot lock ref"):
@@ -383,48 +377,29 @@ class CutOff(unittest.TestCase):
                         os.close(writer_fd)
 
     @cost("tool")
-    def test_ended_lock_sweep_keeps_held_locks_and_never_wedges_a_settled_step(self):
-        tip, candidate = self.candidate("held-ended")
-        held_ref = landing_record.ENDED + commit_writer.key("held-attempt")
-        with self.other_git(f"verify {held_ref} {'0' * len(tip)}"):
-            held_lock = self.authority.lock_file(held_ref)
-            step = self.authority.directory / commit_writer.STEP
-            step.write_text(json.dumps({
-                "lines": [f"update {LINE} {candidate} {tip}"],
-                "absent": [held_ref],
-                "held": {held_ref: commit_writer.lock_identity(held_lock)},
-            }))
-            with contextlib.redirect_stderr(io.StringIO()):
-                self.authority.settle_before_retry()
-            self.assertFalse(step.exists())
-            self.assertTrue(held_lock.exists())
-
-        unrelated_bad = landing_record.ENDED + commit_writer.key("unreadable-unrelated")
-        unrelated_old = landing_record.ENDED + commit_writer.key("stale-unrelated")
-        bad_lock = self.authority.lock_file(unrelated_bad)
-        old_lock = self.authority.lock_file(unrelated_old)
-        bad_lock.parent.mkdir(parents=True, exist_ok=True)
-        bad_lock.touch()
-        bad_lock.chmod(0o000)
-        old_lock.touch()
-        try:
+    def test_a_landing_leaves_the_locks_of_other_attempts_alone(self):
+        ended = [landing_record.ENDED + commit_writer.key(name) for name in ("living", "unreadable")]
+        living, unreadable = map(self.authority.lock_file, ended)
+        with self.other_git(f"verify {ended[0]} {'0' * 40}"):
+            unreadable.touch()
+            unreadable.chmod(0)
             with cut(1), self.assertRaises(Killed):
-                self.land("repair-with-bad-ended")
+                self.land("cut")
             with contextlib.redirect_stderr(io.StringIO()):
-                self.authority.settle_before_retry()
-            self.assertFalse((self.authority.directory / commit_writer.STEP).exists())
-            self.assertIsNotNone(self.authority.receipt("commit/repair-with-bad-ended"))
-            self.assertFalse(old_lock.exists())
-            self.assertTrue(bad_lock.exists())
-            self.assertEqual(self.land("after-bad-ended")["state"], "accepted")
-            old_lock.touch()
-            with self.assertRaisesRegex(WriterError, "cannot check the lock file"):
-                self.authority.record.tend()
-            self.assertFalse(old_lock.exists())
-        finally:
-            bad_lock.chmod(0o600)
-            bad_lock.unlink(missing_ok=True)
+                self.assertEqual(self.land("next")["state"], "accepted")
+            self.assertEqual(self.authority.record.tend(), 0)
+            self.assertTrue(living.exists() and unreadable.exists())
+        unreadable.unlink()
         self.assertSettled(2)
+
+    @cost("tool")
+    def test_a_landing_clears_what_old_code_left_on_the_name_of_its_own_attempt(self):
+        request = self.authority.request("commit/own", *self.candidate("own"))
+        lock = self.authority.lock_file(landing_record.ENDED + commit_writer.key(request["attempt"]))
+        lock.parent.mkdir(parents=True, exist_ok=True)
+        lock.touch()
+        self.assertEqual(self.authority.admit(request["attempt"], lambda *_: {})["state"], "accepted")
+        self.assertSettled(1)
 
     @cost("tool")
     def test_damaged_steps_cannot_clear_other_locks_or_change_refs(self):

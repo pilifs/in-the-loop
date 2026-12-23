@@ -436,9 +436,6 @@ class Authority:
             repair = "\n".join(["start", *checks, *made, *left, "prepare", "commit", ""]).encode()
             self.call("update-ref", "--stdin", data=repair, pass_fds=(self._holder[1],), timeout=patience(lines))
         step.unlink()
-        # Sweep empty absence locks an older writer can leave behind, without undoing `held` or wedging a finished step.
-        with contextlib.suppress(WriterError):
-            self.record.clear(held=held)
         return "dropped" if not made else "finished" if left else "complete"
 
     def settle_before_retry(self):
