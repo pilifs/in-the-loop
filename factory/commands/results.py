@@ -1,4 +1,5 @@
 """What a proof found, on its way to the people who can repair it."""
+from datetime import date
 import json
 import tempfile
 from pathlib import Path
@@ -34,6 +35,17 @@ def held():
     """The cases that wait for a person because they might be a security problem."""
     rows = waiting()
     return Answer(said(rows) or ["none"], rows)
+
+
+@command("result judge", CHANGE, replaces=["review_candidates.py worklist --case CASE --prepare", "review_candidates.py preview FILE --prepare CASE"])
+def judge(case):
+    """What a case's results still need, and whether the judgments in its judgments.json are complete.
+
+    A result is a refuted claim, or a predicted defect that did happen. Commit the file with the case. Exit code 1 while
+    something is missing."""
+    judged = load("judged_results")
+    answer = judged.judge(ROOT, case, by=load("factory.base.person").session(), on=date.today().isoformat())
+    return Answer(judged.told(answer), {key: answer[key] for key in ("case", "file", "records", "needs")}, code=NO if answer["needs"] else 0)
 
 
 @command("result check", START)

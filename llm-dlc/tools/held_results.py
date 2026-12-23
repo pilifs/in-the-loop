@@ -55,10 +55,14 @@ def answered(value) -> bool:
     return isinstance(value, str) and bool(re.match(r"no\b\W+\w+(\W+\w+){2,}", value.strip(), re.I))
 
 
+def predicted(plan) -> list[dict]:
+    """The claims of PLAN that predict a defect."""
+    return [claim for claim in plan.get("claims") or [] if str(claim.get("role")).strip().lower() == "remaining defect"]
+
+
 def owed(plan) -> list[str]:
     """The predicted defects of PLAN that nobody has answered the question for."""
-    return [str(claim.get("id")) for claim in plan.get("claims") or []
-            if str(claim.get("role")).strip().lower() == "remaining defect" and not answered(claim.get("attack"))]
+    return [str(claim.get("id")) for claim in predicted(plan) if not answered(claim.get("attack"))]
 
 
 def unanswered(reviews, leaving, public) -> dict[str, list[str]]:

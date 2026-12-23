@@ -31,6 +31,25 @@ A push asks the same question and stops at a new finding without an answer. But 
 soon as the job has finished, and the next push publishes it, often before anyone has judged it. So stop a case as soon
 as the question comes up.
 
+## Say three things before the proof
+
+A claim that predicts a defect (`Remaining defect`) answers three questions in `plan.json`. No job runs without them.
+`project_plan.py check` asks for what is missing.
+
+```json
+"promise": {"says": "Returns the configuration of all loggers", "url": "https://docs.example.org/logging", "from": "documentation"},
+"notice": {"who": "Whoever lists the loggers after one was garbage collected", "effect": "exception", "input": "unusual"},
+"attack": "no: the caller only gets an exception, and nothing from outside reaches this call"
+```
+
+- **Who promised otherwise?** Give the sentence, its link and where it stands: `specification`, `documentation`, `test` or
+  `change` (the pull request's own description). If nobody did, write `"none: REASON"`. Then it is a question, not a defect.
+- **Who would notice, and what?** Data that is lost or wrong (`data`), a `hang` or leak, an `exception` nobody expects,
+  or a wrong `message`. With `ordinary`, `unusual` or `contrived` input.
+- **Could somebody use it to harm people?** The question above.
+
+A result nobody predicted gets the same answers when it is judged.
+
 ## Then ask the newest release
 
 A maintainer first wants to know whether it still happens. Run the case's own program on the newest published JARs:

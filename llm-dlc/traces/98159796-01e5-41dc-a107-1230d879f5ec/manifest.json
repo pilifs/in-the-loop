@@ -12,25 +12,25 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-23T23:20:19.258Z",
-  "duration_seconds": 182436,
+  "ended": "2026-12-23T23:33:36.639Z",
+  "duration_seconds": 183233,
   "stats": {
     "turns": 79,
-    "api_calls": 1448,
-    "tool_calls": 2553,
-    "tool_errors": 40,
+    "api_calls": 1474,
+    "tool_calls": 2607,
+    "tool_errors": 42,
     "compactions": 25,
     "peak_context_tokens": 566434,
     "usage": {
-      "input_tokens": 3018,
-      "output_tokens": 3841221,
-      "cache_read_input_tokens": 466327528,
-      "cache_creation_input_tokens": 11534084
+      "input_tokens": 3070,
+      "output_tokens": 3918377,
+      "cache_read_input_tokens": 474756474,
+      "cache_creation_input_tokens": 11756332
     }
   },
   "tools": {
-    "Bash": 2465,
-    "Write": 23,
+    "Bash": 2518,
+    "Write": 24,
     "Read": 22,
     "Agent": 19,
     "ToolSearch": 9,
@@ -61,6 +61,7 @@
     "~/code/in-the-loop-itl-init/engine/release-test/test_run.py",
     "~/code/in-the-loop-itl-init/factory/services/backup.py",
     "~/code/in-the-loop-itl-init/llm-dlc/tools/held_results.py",
+    "~/code/in-the-loop-itl-init/llm-dlc/tools/judged_results.py",
     "~/code/in-the-loop-itl-init/llm-dlc/tools/release_check.py"
   ],
   "context_windows": [
@@ -417,24 +418,24 @@
     {
       "index": 25,
       "started": "2026-12-23T23:14:33.613Z",
-      "ended": "2026-12-23T23:20:19.258Z",
+      "ended": "2026-12-23T23:33:36.639Z",
       "turns": 0,
-      "api_calls": 9,
+      "api_calls": 35,
       "usage": {
-        "input_tokens": 18,
-        "output_tokens": 29382,
-        "cache_read_input_tokens": 1347462,
-        "cache_creation_input_tokens": 176081
+        "input_tokens": 70,
+        "output_tokens": 106538,
+        "cache_read_input_tokens": 9776408,
+        "cache_creation_input_tokens": 398329
       },
-      "peak_context_tokens": 197632
+      "peak_context_tokens": 419880
     }
   ],
   "log": {
-    "sha256": "fb265cccb9155ade6a62c415314f19c3e9fd9dc264d03b2686e228a2c7de8d71",
-    "bytes": 24116805,
-    "lines": 17998,
+    "sha256": "bf8e3591354b14af3ef281246bf402b73bd2ebe801909e950463d14bf71ec966",
+    "bytes": 24732104,
+    "lines": 18327,
     "gzip_bytes": null,
-    "cutId": "02bde1759c642d3a847d1b0b4066b36fe6c761428183ced0a2617de9ad746708",
+    "cutId": "6a1e8b2ca980f6cd6ae2fb70ea7519211647463847d4f36f3461ea28f8217bbb",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -1727,6 +1728,14 @@
       "summary": "Let nothing of a held case leave until a person names it",
       "body": "The review of the first version found four ways past the hold. Git lists only new contents, so a held file with the same bytes as an older one, or one that a later commit takes away, went out unseen. The check now follows every path in every outgoing commit. A record with a damaged repository or case was skipped, and now stops everything. A second session that saw the case was forgotten after a decision, and now keeps its log here too. A nested public/comparison.json counted as mere registration, although it holds the questions and their input.\n\nOne more was my own. I had let everything below runs/ go out once a person kept a case, because I took it for values only. It isn't: many of those files hold statements, inputs or program text, and a job's own record repeats what the program said. Such files may still reach the line, since the collector puts every result there at once. They leave this machine only when the person who keeps the case names them, for example with --may-go runs, and the job's record leaves with them.\n\nVerified by the 9 tests of the hold, one with a real push of a reused file that a later commit removes, by the 139 quick tests this change reaches and by 64 replays. The first commit of this series speaks of 10 new tests. There were 9.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "fb265cccb9155ade6a62c415314f19c3e9fd9dc264d03b2686e228a2c7de8d71"
+    },
+    {
+      "change_id": "zpxpoptqynprlltnuoqmnnmykrlpmrtw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Judge a proof's results in a few answers instead of 27 fields",
+      "body": "Agents wrote every judgment as one long record: 13 texts, 7 choices and a list of checks, most of which only repeated what the case already says. 103 results have none, and one brief skipped the step altogether.\n\nNow a predicted defect answers three questions in plan.json before its job runs: who promised otherwise, who would notice what, and could somebody use it to harm people. After the proof the agent writes judgments.json in the case: an outcome, a title, why, the strongest reason against it and what a search upstream found. python3 factory result judge CASE says what is missing and fills in the rest from the case: revisions, observations, controls, the newest release, files and dates. The stored record keeps its format, so the viewer and the page need no change.\n\nAn outcome has to agree with its evidence. A report needs a promise with a link, a search and the newest release. If that release no longer does it, the outcome is repaired. A judgment is marked with what the program had said, so it can't be recorded for something else later.\n\nVerified by 9 new tests, 149 quick tests and a replay of all 36 judgments recorded so far: shortened to these answers, each comes back with the same status, origin and reading. The short form is stricter for six of them, which had never been searched for upstream.\n\nIncludes the review fixes of the hold and the release check that this builds on.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "bf8e3591354b14af3ef281246bf402b73bd2ebe801909e950463d14bf71ec966"
     }
   ],
   "logs": {
@@ -2429,6 +2438,15 @@
       "lines": 17998,
       "gzip_bytes": null,
       "cutId": "02bde1759c642d3a847d1b0b4066b36fe6c761428183ced0a2617de9ad746708",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "bf8e3591354b14af3ef281246bf402b73bd2ebe801909e950463d14bf71ec966": {
+      "url": null,
+      "bytes": 24732104,
+      "lines": 18327,
+      "gzip_bytes": null,
+      "cutId": "6a1e8b2ca980f6cd6ae2fb70ea7519211647463847d4f36f3461ea28f8217bbb",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

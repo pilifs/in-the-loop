@@ -37,7 +37,7 @@ AREAS = {
         project_formal_predicate project_frame_transfer project_lean project_observations project_permission_history
         project_plan project_pr project_protocol project_qualifiers project_registration project_remote_source project_reuse
         project_review project_routing project_schedule_cover project_selector_domain project_startup_qualification
-        project_worker proof_backlog qualifier_registry receipt_observers release_check review_candidates review_conditions
+        project_worker proof_backlog qualifier_registry receipt_observers release_check judged_results review_candidates review_conditions
         review_findings review_preparation writer_projections writer_review_inputs writer_reviews writer_staging""",
     "briefs": "",
     "tests": "",

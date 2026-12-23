@@ -11,6 +11,7 @@ import sys
 import zlib
 
 import held_results
+import judged_results
 import project_pr
 import project_routing
 
@@ -68,9 +69,12 @@ def registered_plan(directory, pair):
 
 
 def check_answers(root, directory, plan):
-    """No job before each predicted defect says why nobody could use it to harm people (held_results.py)."""
-    if why := held_results.before_a_job(root, directory, plan):
-        raise project_pr.Problem(why[0])
+    """No job before each predicted defect says who promised otherwise, who would notice, and that nobody can use it to
+    harm people (judged_results.py)."""
+    asks = held_results.before_a_job(root, directory, plan) + [
+        f"{claim['id']}: {ask}" for claim in held_results.predicted(plan) for ask in judged_results.unasked(claim)]
+    if asks:
+        raise project_pr.Problem("\n".join(asks))
 
 
 def check_readback_pins(root, plan):

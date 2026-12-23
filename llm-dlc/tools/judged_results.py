@@ -1,0 +1,386 @@
+"""What a proof found, judged in a few answers, and the full record that the register and the viewer read.
+
+Before the proof every predicted defect says in plan.json:
+
+    promise   who said that it should be otherwise: {"says": SENTENCE, "url": LINK, "from": documentation}, or "none: REASON"
+    notice    who would notice: {"who": SENTENCE, "effect": exception, "input": ordinary}
+    attack    that nobody can use it to harm people: "no: REASON" (held_results.py)
+
+After it CASE/judgments.json says for each result what it is, why, and what a search upstream found. All the rest comes
+from the case: revisions, observations, controls, releases, files and dates. `python3 factory result judge CASE` says what
+is still missing.
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+import posixpath
+import re
+from typing import NamedTuple
+
+import finding_confirmation as confirmation
+import finding_reports as reports
+import held_results
+import release_check
+import review_findings
+
+FILE, SCHEMA = "judgments.json", "judgments/v1"
+SOURCES = ("specification", "documentation", "test", "change")
+EFFECTS = {"data": "Data is lost or wrong", "hang": "It hangs or leaks", "exception": "An exception nobody expects", "message": "A wrong message"}
+INPUTS = ("ordinary", "unusual", "contrived")
+PROMISE = ('"promise": who said that it should be otherwise? {"says": THE SENTENCE, "url": LINK, "from": ' + ", ".join(SOURCES) +
+           '}. If nobody did, "none: REASON", and it is a question')
+NOTICE = ('"notice": who would notice, and what? {"who": ONE SENTENCE, "effect": ' + ", ".join(EFFECTS) + ', "input": ' + ", ".join(INPUTS) + "}")
+
+
+class Outcome(NamedTuple):
+    means: str
+    interpretation: str
+    impact: str
+    action: str
+    asks: tuple      # beyond a title and why
+    because: str     # the recommendation, in the record
+
+
+OUTCOMES = {
+    "report": Outcome("a bug: somebody promised otherwise, and nobody has reported it", "breach", "demonstrated", "draft-issue",
+                      ("against", "promise", "notice", "attack", "upstream", "release"), "Worth a report: somebody promised otherwise, and a caller can see it."),
+    "ask": Outcome("nobody promised otherwise, so only the maintainers can say what is right", "ambiguous", "demonstrated", "draft-question",
+                   ("against", "promise", "notice", "attack", "upstream", "release"), "Worth a question: nobody says which behaviour is right."),
+    "repaired": Outcome("a bug, and the project has repaired it: name the fix", "breach", "demonstrated", "link-only",
+                        ("attack", "upstream"), "Nothing to report: the project has repaired it."),
+    "intended": Outcome("the project wants it so: the promise says where", "intended", "demonstrated", "archive",
+                        ("promise", "attack"), "Nothing to report: the project wants it so."),
+    "harmless": Outcome("different from what one would expect, and nobody is worse off", "ambiguous", "not-demonstrated", "archive",
+                        ("against", "attack"), "Nothing to report: nobody is worse off."),
+    "wrong-prediction": Outcome("our claim was wrong and the program is right", "claim-error", "not-demonstrated", "correct-local",
+                                (), "Nothing to report: our own claim was wrong."),
+    "own-setup": Outcome("our own setup caused it", "artefact", "not-demonstrated", "correct-local", (), "Nothing to report: our own setup caused it."),
+    "open": Outcome("cannot be judged yet: next says what is missing", "unresolved", "unknown", "hold", ("attack", "next"), "Cannot be judged yet."),
+}
+CHOOSE = '"outcome": ' + "; ".join(f"{name} ({outcome.means})" for name, outcome in OUTCOMES.items())
+ASKED = ("promise", "notice", "attack")
+KEYS = {"claim", "outcome", "title", "why", "against", "cause", "sameAs", "upstream", "release", "next", "origin", "surface", "seen", *ASKED}
+OURS = {"wrong-prediction": "no: our own claim was wrong, not the program", "own-setup": "no: our own setup caused it, not the program"}
+
+
+NOT_PUBLIC = re.compile(r"file:|/home/|/tmp/|~/|/srv/|://|<[^>]*>")
+
+
+def words(value) -> bool:
+    return bool(reports.filled(value))
+
+
+def a_title(value) -> bool:
+    return words(value) and len(value) <= 120 and "\n" not in value and not NOT_PUBLIC.search(value)
+
+
+def none(value) -> bool:
+    return isinstance(value, str) and bool(re.match(r"none\b\W+\w+", value.strip(), re.I))
+
+
+def a_link(value) -> bool:
+    try:
+        return not reports.link(value)
+    except ValueError:
+        return False
+
+
+# What makes each answer complete, and how to ask for it.
+COMPLETE = {
+    "title": (a_title, '"title": what somebody sees, in one line without links, paths or tags'),
+    "why": (words, '"why": two or three sentences'),
+    "promise": (lambda v: none(v) or isinstance(v, dict) and set(v) == {"says", "url", "from"} and words(v["says"]) and a_link(v["url"])
+                and v["from"] in SOURCES, PROMISE),
+    "notice": (lambda v: isinstance(v, dict) and set(v) == {"who", "effect", "input"} and words(v["who"]) and v["effect"] in EFFECTS
+               and v["input"] in INPUTS, NOTICE),
+    "attack": (held_results.answered, held_results.ASK),
+    "against": (words, '"against": the strongest reason why it is no bug'),
+    "next": (words, '"next": what would settle it'),
+    "upstream": (lambda v: isinstance(v, dict) and set(v) <= {"on", "for", "issues", "fixes"} and words(v.get("for"))
+                 and re.fullmatch(r"\d{4}-\d\d-\d\d", str(v.get("on"))) and all(a_link(u) for key in ("issues", "fixes") for u in v.get(key) or []),
+                 '"upstream": search the issues and pull requests, open and closed: {"on": YYYY-MM-DD, "for": WORDS, "issues": [LINKS], "fixes": [LINKS]}'),
+}
+
+
+def unasked(claim: dict) -> list[str]:
+    """What a predicted defect still has to say before its proof. Its security answer is asked with the job itself."""
+    return [ask for key in ("promise", "notice") for good, ask in [COMPLETE[key]] if not good(claim.get(key))]
+
+
+def own_answers(row: dict, claim: dict, judgment: dict) -> dict:
+    """The judgment with what its claim said before the proof. A claim spoke only for the behaviour it predicted."""
+    foreseen = row["kind"] == review_findings.REMAINING and row["shape"] != review_findings.CONTRADICTED
+    said = {key: claim[key] for key in ASKED if foreseen and key in claim}
+    outcome = judgment.get("outcome")
+    return {**said, **({"attack": OURS[outcome]} if outcome in OURS else {}), **judgment}
+
+
+# -- The newest release.
+
+
+def newest(row: dict, release: dict | None) -> tuple[str, str]:
+    """What the check of the newest release says about this result: a word for the record, and a sentence."""
+    job = (row["evidence"].get("fix") or "").split("runs/")[-1].split("/")[0]
+    if not release or release["of"] != job:
+        return "not-run", "The newest release was not run."
+    if "problem" in release:
+        return "blocked", f"The newest release could not be run: {release['problem']}."
+    standing, version = release["standing"], release["release"]
+    sentence = f"In the newest release: {release_check.worded(standing, row['claim'], version)}."
+    state = standing["claims"].get(row["claim"]) if standing["comparable"] else None
+    if state == "as before the change":
+        return ("not-yet" if standing["hasChange"] is False else "absent"), sentence
+    return {"same": "reproduced"}.get(state, "inconclusive"), sentence
+
+
+def release_missing(case: str, judgment: dict, state: str, sentence: str) -> str | None:
+    """Why a report or a question has to wait for the newest release."""
+    if state == "absent":
+        return f'{sentence} Then the outcome is "repaired", with the fix under "upstream"'
+    if state in ("reproduced", "not-yet") or words(judgment.get("release")):
+        return None
+    first = f"python3 factory result check {case} asks the newest release. " if state == "not-run" else f"{sentence} "
+    return first + 'If it cannot say, tell in "release" what is known about it'
+
+
+# -- The judgment and its record.
+
+
+def missing(case: str, row: dict, claim: dict, judgment: dict, release: dict | None) -> list[str]:
+    """What the judgment of ROW still needs, in words for the agent that judges."""
+    if unknown := sorted(set(judgment) - KEYS):
+        return [f"no such answers: {', '.join(unknown)}"]
+    outcome = OUTCOMES.get(judgment.get("outcome"))
+    if not outcome:
+        return [CHOOSE]
+    answers = own_answers(row, claim, judgment)
+    said = [ask for key in ("title", "why", *outcome.asks) if key in COMPLETE for good, ask in [COMPLETE[key]] if not good(answers.get(key))]
+    for key, choices in (("origin", reports.CHOICES["origin"]), ("surface", reports.CHOICES["surface"])):
+        if key in judgment and judgment[key] not in choices.split():
+            said.append(f'"{key}": one of {choices}')
+    if "cause" in judgment and not a_link(judgment["cause"]):
+        said.append('"cause": a link to the line that causes it')
+    if said:
+        return said
+    if judgment["outcome"] == "repaired" and not answers["upstream"].get("fixes"):
+        said.append('"upstream": name the fix under "fixes"')
+    if judgment["outcome"] == "report" and none(answers["promise"]):
+        said.append('nobody promised otherwise, so the outcome is "ask", or give the promise')
+    if judgment["outcome"] == "intended" and none(answers["promise"]):
+        said.append('"promise": the sentence that says the project wants it so, with its link')
+    if "release" in outcome.asks and row["pullRequest"] == "landed" and (why := release_missing(case, judgment, *newest(row, release))):
+        said.append(why)
+    if judgment.get("seen", row["observedSha256"][:12]) != row["observedSha256"][:12]:
+        said.append('the program has said something else since this was judged. Look again, then take out "seen"')
+    return said
+
+
+def origin(row: dict) -> str:
+    """Whether the change brought it in, as far as the two observations tell."""
+    if row["pullRequest"] != "landed":
+        return "proposal-only"
+    seen = row.get("observed") or {}
+    if set(seen) != set(review_findings.SIDES):
+        return "unknown"
+    return "pre-existing" if seen["parent"] == seen["fix"] else "introduced"
+
+
+def decided(row: dict, answers: dict) -> dict:
+    """The fields that sort a result, from its outcome, what a search found and where it can be seen."""
+    outcome, search = OUTCOMES[answers["outcome"]], answers.get("upstream") or {}
+    came = answers.get("origin") or ("unknown" if answers["outcome"] in OURS and row["pullRequest"] == "landed" else origin(row))
+    surface = answers.get("surface") or ("none" if answers["outcome"] == "own-setup" else "public-api")
+    upstream = ("fix-merged" if answers["outcome"] == "repaired" else "fix-proposed" if search.get("fixes") else
+                "tracked" if search.get("issues") else "no-match" if search else "unchecked")
+    impact = "plausible" if outcome.impact == "demonstrated" and surface == "internal" else outcome.impact
+    action = outcome.action
+    if action in reports.DRAFTS:
+        elsewhere = confirmation.RC.fullmatch(answers.get("sameAs") or "")
+        action = "hold" if came == "proposal-only" or elsewhere else action if upstream == "no-match" else "link-only"
+    return {"review": "blocked" if answers["outcome"] == "open" else "reviewed", "interpretation": outcome.interpretation, "surface": surface,
+            "impact": impact, "origin": came, "upstream": upstream, "action": action}
+
+
+def shown(text: str, limit: int = 300) -> str:
+    """TEXT for a public record, which holds no links, paths or tags. The evidence beside it has the original."""
+    text = " ".join(str(text).split())
+    text = NOT_PUBLIC.sub("…", text)
+    return text if len(text) <= limit else text[:limit].rsplit(" ", 1)[0] + " …"
+
+
+def record(case: str, row: dict, claim: dict, control: dict | None, judgment: dict, release: dict | None, facts: dict) -> dict:
+    """The full record of one judged result. FACTS: `by`, `on`, `jdk`, `tested`, `files` and the `releaseFile`."""
+    answers, held = own_answers(row, claim, judgment), "Control " + control["id"] if control else None
+    names = {"parent": f"Parent {row['revisions']['parent'][:12]}",
+             "fix": ("Merge" if row["pullRequest"] == "landed" else "Submitted revision") + f" {row['revisions']['fix'][:12]}"}
+    fields, (state, newest_says) = decided(row, answers), newest(row, release)
+    pull = "{}/{} #{}".format(*re.fullmatch(r"https://github\.com/([^/]+)/([^/]+)/pull/(\d+)", row["url"]).groups())
+    receipts, seen = confirmation.resolved_receipts(row), row.get("observed") or {}
+    promise, notice, search = answers.get("promise"), answers.get("notice") or {}, answers.get("upstream") or {}
+    says = promise["says"] if isinstance(promise, dict) else None
+    good_before = fields["origin"] == "introduced"
+    checks = [{"target": names[side], "result": ("absent" if side == "parent" and good_before else "reproduced") if side in seen else "not-run",
+               "detail": shown(review_findings.value(seen[side])) if side in seen else "Not observed.", "evidence": receipts[side] or case + "/plan.json"}
+              for side in review_findings.SIDES]
+    if control:
+        checks.append({"target": held, "result": "absent", "detail": shown(control["statement"]), "evidence": receipts["fix"] or case + "/plan.json"})
+    if row["pullRequest"] == "landed":
+        checks.append({"target": f"Release {release['release']}" if release and "release" in release else "Newest release",
+                       "result": {"not-yet": "absent"}.get(state, state), "detail": shown(newest_says),
+                       "evidence": facts["releaseFile"] if state != "not-run" else case + "/plan.json"})
+    if says:
+        checks.append({"target": f"Promised by the {promise['from']}", "result": "source-only", "detail": shown(says), "evidence": promise["url"]})
+    if answers.get("cause"):
+        checks.append({"target": "Cause in the source", "result": "source-only", "detail": "The line that causes it.", "evidence": answers["cause"]})
+    against = f" Against it: {answers['against']}" if words(answers.get("against")) else ""
+    found = [*(search.get("issues") or []), *(search.get("fixes") or [])]
+    ran = f"One program on JDK {facts['jdk']}, on the setup's own builds of both revisions." if facts.get("jdk") else "One program, on the setup's own builds of both revisions."
+    return {
+        "id": row["id"], "date": facts["on"], "lastTested": facts["tested"], "assessor": facts["by"], "public": True, "attack": answers["attack"],
+        "title": answers["title"], "summary": shown(answers["why"], 700), "subject": f"{pull} · {row['claim']} · {row.get('assessment') or 'original'}",
+        "scope": shown(f"{pull}: the same calls on {names['parent']} and {names['fix']}"
+                       + (f", and on the published {release['release']}" if state not in ("not-run", "blocked") else "") + "."),
+        "obligation": shown(says or (promise if words(promise) else "Not asked, because the outcome does not depend on it.")),
+        "prediction": f"{row['statement'] or 'No statement.'} Registered before the run. " + (
+            "Both revisions did as predicted." if set(row["standing"].values()) == {"held"} else "Not everything went as predicted."),
+        "basis": (f"{says} ({promise['from']}, {promise['url']})" if says else promise if words(promise) else answers["why"]) + against,
+        "reach": f"{notice['who'].rstrip('.')}. {EFFECTS[notice['effect']]}, with {notice['input']} input." if notice else "Not asked, because the outcome does not depend on it.",
+        "control": shown(f"{control['id']}: {control['statement']}") if control else "The claim names no control.",
+        "limits": " ".join(filter(None, [ran, newest_says if row["pullRequest"] == "landed" else None, answers.get("release")])),
+        "search": f"Searched on {search['on']} for {search['for']}. " + (f"Found {', '.join(found)}." if found else "Nothing found.") if search else "Not searched.",
+        "rationale": OUTCOMES[answers["outcome"]].because + (f" It has the same cause as {answers['sameAs']}." if answers.get("sameAs") else ""),
+        "revisit": answers.get("next") or "The claim, its evidence or the promise changes, or the maintainers say something about it.",
+        "issues": search.get("issues") or [], "fixes": search.get("fixes") or [], "checks": checks, "inputs": facts["files"], **fields}
+
+
+def without_first(records: dict, judgments: dict) -> dict[str, list[str]]:
+    """The judged results that name another one as their cause, and that one is not judged itself."""
+    return {claim: [f'"sameAs": judge {first} first'] for claim, judgment in judgments.items()
+            if claim in records and (first := judgment.get("sameAs")) and first not in records and not confirmation.RC.fullmatch(first)}
+
+
+def grouped(records: dict[str, dict], judgments: dict[str, dict]) -> dict[str, dict]:
+    """RECORDS by claim, with those of one cause joined under the result the others name in `sameAs`."""
+    groups = {}
+    for claim, judgment in judgments.items():
+        if (first := judgment.get("sameAs")) in records and first != claim:
+            groups.setdefault(first, [first]).append(claim)
+    out = dict(records)
+    for first, claims in groups.items():
+        members = sorted(records[claim]["id"] for claim in claims)
+        for claim in claims:
+            out[claim] = {**records[claim], "primary": records[first]["id"], "members": members, "groupReason": f"One cause: {records[first]['title']}",
+                          **({"action": "hold"} if claim != first and records[claim]["action"] in reports.DRAFTS else {})}
+    return out
+
+
+# -- A case and its file.
+
+
+def load(path: Path):
+    return json.loads(path.read_bytes())
+
+
+def facts_of(root: Path, case: str, row: dict, plan: dict, judged: dict) -> tuple[dict | None, dict]:
+    """The newest release check of CASE, and what else its record takes from the files."""
+    fix = confirmation.resolved_receipts(row)["fix"]
+    run = root / posixpath.dirname(fix) if fix else None
+    found = sorted((root / case / "runs").glob("*/release.json"))
+    release = load(found[-1]) if found else None
+    asset = (plan.get("route") or {}).get("asset")
+    files = [p for p in ("plan.json", "comparison.json", "original-deployment.json") if (root / case / p).is_file()]
+    material = [f"{case}/{p}" for p in files] + ([p.relative_to(root).as_posix() for p in sorted((root / asset).rglob("*")) if p.is_file()] if asset else [])
+    if row.get("supersededBy"):
+        material.append(row["supersededBy"]["review"])
+    day = re.match(r"(\d{4})(\d\d)(\d\d)-", run.name) if run else None
+    return release, {"by": judged["by"], "on": judged["on"], "files": sorted(set(material)),
+                     "jdk": load(run / "runtime.json").get("jdk") if run and (run / "runtime.json").is_file() else None,
+                     "tested": release["at"] if release and release.get("release") else "-".join(day.groups()) if day else judged["on"],
+                     "releaseFile": found[-1].relative_to(root).as_posix() if found else None}
+
+
+def proposals(root: Path, case: str, rows: list[dict], judged: dict) -> tuple[list[dict], dict[str, list[str]]]:
+    """The records of the judged results of CASE, and what every other result still needs. ROWS: its results
+    (review_candidates.candidates). JUDGED: the content of its judgments.json."""
+    plan = load(root / case / "plan.json")
+    claims = {c["id"]: c for c in plan["claims"]}
+    judgments = {str(j.get("claim")): j for j in judged.get("results") or []}
+    records, needs, cache = {}, {claim: ["no result of this case has this claim"] for claim in judgments}, {}
+    for row in rows:
+        name, needs[row["claim"]] = row["claim"], []
+        claim, judgment = claims.get(name, {}), judgments.get(name, {})
+        release, facts = facts_of(root, case, row, plan, judged)
+        if not (lacking := missing(case, row, claim, judgment, release)):
+            full = record(case, row, claim, claims.get(claim.get("control")), judgment, release, facts)
+            try:
+                reports.validate(full)
+                confirmation.inputs_for(root, row, full, cache=cache)
+                records[name] = full
+            except ValueError as error:
+                lacking = [str(error)]
+        needs[name] = lacking
+    needs.update(without_first(records, judgments))
+    records = {claim: full for claim, full in records.items() if not needs[claim]}
+    return list(grouped(records, judgments).values()), {claim: lacking for claim, lacking in needs.items() if lacking}
+
+
+def results_of(root: Path, case: str) -> list[dict]:
+    """The results of CASE that need a judgment: a refuted claim, or a predicted defect that did happen."""
+    import review_candidates
+    return [row for row in review_candidates.joined(root, folder=case)["candidates"] if row["triggered"] and posixpath.dirname(row["review"]) == case]
+
+
+def judge(root: Path, case: str, *, by: str, on: str) -> dict:
+    """Check the judgments of CASE against its newest evidence. A complete one is marked with what the program had said, so
+    that nobody records it for something else later."""
+    import finding_decisions
+    import finding_workflow
+    case = finding_workflow.scope(root, case).as_posix()
+    file = root / case / FILE
+    judged = load(file) if file.is_file() else {}
+    if judged and (judged.get("schema") != SCHEMA or not isinstance(judged.get("results"), list) or not all(isinstance(j, dict) for j in judged["results"])):
+        raise ValueError(f'{case}/{FILE} has to be {{"schema": "{SCHEMA}", "results": [...]}}')
+    judged = {"schema": SCHEMA, "by": judged.get("by") or by, "on": judged.get("on") or on, "results": judged.get("results") or []}
+    asset = (load(root / case / "plan.json").get("route") or {}).get("asset")
+    extra = [p.relative_to(root).as_posix() for p in (root / asset).rglob("*") if p.is_file()] if asset else []
+    with finding_workflow.prepared(root, case, extra=extra) as tree:
+        rows = results_of(tree, case)
+        named = {j.get("claim") for j in judged["results"]}
+        settled = {r["claim"]: r["confirmation"] for r in rows if r["claim"] not in named and r.get("confirmation") and not r["needsReview"]}
+        rows = [r for r in rows if r["claim"] not in settled]
+        records, needs = proposals(tree, case, rows, judged)
+        if records:
+            finding_decisions.prepare(tree, records, rows={r["id"]: r for r in rows}, repo=root, actor=by)
+        plan = load(tree / case / "plan.json")
+        newest_says = {r["claim"]: newest(r, facts_of(tree, case, r, plan, judged)[0]) for r in rows if r["pullRequest"] == "landed"}
+    fresh = [j for j in judged["results"] if j.get("claim") not in needs and "seen" not in j]
+    if fresh:
+        seen = {r["claim"]: r["observedSha256"][:12] for r in rows}
+        for judgment in fresh:
+            judgment["seen"] = seen[judgment["claim"]]
+        file.write_text(json.dumps({**judged, "by": by, "on": on}, ensure_ascii=False, indent=1) + "\n")
+    return {"case": case, "file": f"{case}/{FILE}", "rows": rows, "records": records, "needs": needs, "newest": newest_says, "settled": settled}
+
+
+def told(answer: dict) -> list[str]:
+    """The answer of `judge` for the agent that judges: what each result is by now, and what to write."""
+    judged, lines, open_ = {r["id"]: r for r in answer["records"]}, [], [r for r in answer["rows"] if answer["needs"].get(r["claim"])]
+    lines += [f"{claim}: recorded before, {confirmation.status(d)}" for claim, d in answer["settled"].items()]
+    lines += [f"{r['claim']}: judged, {confirmation.status(judged[r['id']])}: {judged[r['id']]['title']}" for r in answer["rows"] if r["id"] in judged]
+    for row in open_:
+        needs = answer["needs"][row["claim"]]
+        names = {"parent": "before the change", "fix": "with the change"}
+        lines += [f"{row['claim']} ({row['id']}) is not judged yet. {row['statement'] or ''}".rstrip()]
+        lines += [f"  {names[side]}: {review_findings.value(row['observed'][side])}" for side in review_findings.SIDES if side in (row.get("observed") or {})]
+        if row["claim"] in answer["newest"]:
+            state, sentence = answer["newest"][row["claim"]]
+            lines.append(f"  {sentence}" + (f" First: python3 factory result check {answer['case']}" if state == "not-run" else ""))
+        lines += [] if needs == [CHOOSE] else [f"  needs {ask}" for ask in needs]
+    lines += [f"{claim}: {ask}" for claim, asks in answer["needs"].items() if claim not in {r["claim"] for r in answer["rows"]} for ask in asks]
+    if any(answer["needs"][row["claim"]] == [CHOOSE] for row in open_):
+        lines += ["", f'Write {answer["file"]} and ask again: {{"schema": "{SCHEMA}", "results": [{{"claim": ..., "outcome": ..., ...}}]}}', f"  {CHOOSE}",
+                  *(f"  {COMPLETE[key][1]}" for key in ("title", "why", "against", "upstream")),
+                  '  For what the plan has not answered yet: ' + ", ".join(ASKED),
+                  '  If it helps: "cause" (a link to the line), "sameAs" (another claim or RC with the same cause)']
+    return lines or ["nothing to judge here"]
