@@ -11,16 +11,16 @@ The [procedure](../README.md#procedure-for-agents) says how traces are made, and
 | | |
 |---|---|
 | Sessions | 674, plus 643 empty |
-| Period | 2026-10-24 14:07 UTC to 2026-12-22 20:38 UTC |
-| Prompts | 14,173 |
-| Model calls | 200,146 |
-| Tool calls | 309,889 (6,429 failed) |
-| Compactions | 1,543 |
+| Period | 2026-10-24 14:07 UTC to 2026-12-22 23:29 UTC |
+| Prompts | 14,179 |
+| Model calls | 200,506 |
+| Tool calls | 310,603 (6,443 failed) |
+| Compactions | 1,546 |
 | Subagents | 171 |
-| Tokens written | 132,730,900 |
-| Tokens read | 47,215,193,108 (98.8% from cache) |
-| Commits with a trace | 9,227 |
-| Log snapshots | 12,082 (129540.8 MB gzipped, 10,401 uploaded) |
+| Tokens written | 133,048,947 |
+| Tokens read | 47,299,508,045 (98.8% from cache) |
+| Commits with a trace | 9,237 |
+| Log snapshots | 12,091 (129553.1 MB gzipped, 10,401 uploaded) |
 | Rendered when `main` was | `c35673ddba71`, promotion `20261219T214416Z-c35673ddba71` |
 
 ## Sessions
@@ -694,9 +694,9 @@ Oldest first. *Elapsed* is the time from first to last message, so it includes p
 | 2026-12-20 21:54 UTC | [2774e682-ffde-4472-a4e5-b735f1c59d3b](2774e682-ffde-4472-a4e5-b735f1c59d3b/summary.md) | open | 23 h 23 min | `gemini-4-neon` | 29 | 883 | 1,727 | 76 | 10 | 511,156 | 28 |
 | 2026-12-21 16:13 UTC | [01a2995d-f3cc-7890-b85d-45d3b837cbc4](01a2995d-f3cc-7890-b85d-45d3b837cbc4/summary.md) | open | 24 min | `gpt-6.3-astra` | 1 | 145 | 262 | 8 | 0 | 290,329 | 6 |
 | 2026-12-21 18:15 UTC | [01a299d0-80c4-7242-85d3-e73c0f342578](01a299d0-80c4-7242-85d3-e73c0f342578/summary.md) | open | 2 h 56 min | `gpt-6.3-astra` | 5 | 908 | 1,577 | 20 | 4 | 406,070 | 32 |
-| 2026-12-21 20:39 UTC | [Python orchestration scripts cleanup plan](98159796-01e5-41dc-a107-1230d879f5ec/summary.md) | open | 23 h 58 min | `claude-opus-5-6` | 26 | 367 | 715 | 16 | 7 | 565,225 | 47 |
+| 2026-12-21 20:39 UTC | [Python orchestration scripts cleanup plan](98159796-01e5-41dc-a107-1230d879f5ec/summary.md) | open | 1 d 2 h | `claude-opus-5-6` | 30 | 449 | 852 | 17 | 9 | 565,225 | 52 |
 | 2026-12-21 21:50 UTC | [ITL documentation north star fixes](7d663278-cddd-41c6-8982-a4bd1f388931/summary.md) | open | 21 h 10 min | `claude-opus-5-6` | 20 | 868 | 1,451 | 13 | 16 | 566,517 | 44 |
-| 2026-12-21 22:06 UTC | [01a29aa3-1d99-74c3-a09c-1bd86ae8e646](01a29aa3-1d99-74c3-a09c-1bd86ae8e646/summary.md) | open | 51 min | `gpt-6.3-astra` | 1 | 273 | 522 | 6 | 0 | 325,736 | 9 |
+| 2026-12-21 22:06 UTC | [01a29aa3-1d99-74c3-a09c-1bd86ae8e646](01a29aa3-1d99-74c3-a09c-1bd86ae8e646/summary.md) | open | 1 d 1 h | `gpt-6.3-astra` | 3 | 551 | 1,099 | 19 | 1 | 395,822 | 14 |
 | 2026-12-22 01:15 UTC | [48fe74fc-51da-4bb8-ad49-791394cfdd40](48fe74fc-51da-4bb8-ad49-791394cfdd40/summary.md) | open | 45 min | `claude-opus-5-6` | 5 | 31 | 67 | 1 | 1 | 181,530 | 3 |
 | 2026-12-22 03:08 UTC | [1fdad778-5390-44fc-ad06-37c6f0a3db69](1fdad778-5390-44fc-ad06-37c6f0a3db69/summary.md) | open | 49 min | `claude-opus-5-6` | 8 | 35 | 64 | 2 | 2 | 167,396 | 4 |
 | 2026-12-22 04:56 UTC | [ac44509a-0961-42ff-a8f1-ac0e534eff39](ac44509a-0961-42ff-a8f1-ac0e534eff39/summary.md) | open | 50 min | `claude-opus-5-6` | 5 | 34 | 60 | 3 | 1 | 227,310 | 5 |
@@ -1377,9 +1377,9 @@ Each model call re-reads its context, so tokens read far outnumber tokens writte
 | [`2774e682`](2774e682-ffde-4472-a4e5-b735f1c59d3b/summary.md) | 1,221,716 | 7,596,932 | 0 | 242,116,618 | 97.0% | 204 |
 | [`01a2995d`](01a2995d-f3cc-7890-b85d-45d3b837cbc4/summary.md) | 50,809 | 287,684 | 0 | 27,383,426 | 99.0% | 545 |
 | [`01a299d0`](01a299d0-80c4-7242-85d3-e73c0f342578/summary.md) | 315,253 | 2,120,948 | 0 | 201,826,568 | 99.0% | 647 |
-| [`98159796`](98159796-01e5-41dc-a107-1230d879f5ec/summary.md) | 1,244,001 | 768 | 3,337,750 | 113,482,673 | 97.1% | 94 |
+| [`98159796`](98159796-01e5-41dc-a107-1230d879f5ec/summary.md) | 1,461,365 | 938 | 4,034,576 | 133,782,517 | 97.1% | 94 |
 | [`7d663278`](7d663278-cddd-41c6-8982-a4bd1f388931/summary.md) | 1,506,430 | 1,772 | 7,421,226 | 255,890,203 | 97.2% | 175 |
-| [`01a29aa3`](01a29aa3-1d99-74c3-a09c-1bd86ae8e646/summary.md) | 72,038 | 318,141 | 0 | 54,373,268 | 99.4% | 759 |
+| [`01a29aa3`](01a29aa3-1d99-74c3-a09c-1bd86ae8e646/summary.md) | 172,721 | 1,039,912 | 0 | 116,969,594 | 99.1% | 683 |
 | [`48fe74fc`](48fe74fc-51da-4bb8-ad49-791394cfdd40/summary.md) | 38,123 | 64 | 323,237 | 3,760,344 | 92.1% | 107 |
 | [`1fdad778`](1fdad778-5390-44fc-ad06-37c6f0a3db69/summary.md) | 36,346 | 72 | 352,781 | 3,629,576 | 91.1% | 110 |
 | [`ac44509a`](ac44509a-0961-42ff-a8f1-ac0e534eff39/summary.md) | 39,881 | 70 | 269,485 | 4,928,380 | 94.8% | 130 |
@@ -1391,27 +1391,27 @@ Each model call re-reads its context, so tokens read far outnumber tokens writte
 
 | Tool | Calls | Share | Sessions |
 | --- | ---: | ---: | ---: |
-| `Bash` | 194,310 | 62.7% | 420 |
-| `exec` | 88,753 | 28.6% | 136 |
+| `Bash` | 194,713 | 62.7% | 420 |
+| `exec` | 89,026 | 28.7% | 136 |
 | `Read` | 8,430 | 2.7% | 160 |
-| `apply_patch` | 5,905 | 1.9% | 88 |
+| `apply_patch` | 5,939 | 1.9% | 88 |
 | `Edit` | 3,253 | 1.0% | 132 |
 | `Write` | 1,693 | 0.5% | 178 |
 | `wait` | 1,235 | 0.4% | 39 |
 | `spawn_agent` | 1,053 | 0.3% | 67 |
 | `send_message` | 867 | 0.3% | 30 |
 | `manage_task` | 799 | 0.3% | 13 |
-| `SendMessage` | 659 | 0.2% | 14 |
+| `SendMessage` | 660 | 0.2% | 14 |
 | `followup_task` | 553 | 0.2% | 59 |
-| `sleep` | 422 | 0.1% | 17 |
-| `ToolSearch` | 404 | 0.1% | 78 |
+| `sleep` | 423 | 0.1% | 17 |
+| `ToolSearch` | 405 | 0.1% | 78 |
 | `update_steps` | 310 | 0.1% | 11 |
 | `Monitor` | 186 | 0.1% | 66 |
 | `AskUserQuestion` | 171 | 0.1% | 24 |
 | `TaskStop` | 165 | 0.1% | 50 |
 | `Agent` | 163 | 0.1% | 26 |
 | `list_agents` | 60 | 0.0% | 20 |
-| `send_message_to_user_async` | 56 | 0.0% | 18 |
+| `send_message_to_user_async` | 57 | 0.0% | 19 |
 | `ListAgents` | 50 | 0.0% | 7 |
 | `WebFetch` | 45 | 0.0% | 11 |
 | `wait_agent` | 40 | 0.0% | 5 |
@@ -10631,48 +10631,58 @@ Every commit with a trace, oldest first, with the sessions it carries a trace fo
 | 9183 | change `yvzmxlpv` | Explain every itl command with --help | [`98159796`](98159796-01e5-41dc-a107-1230d879f5ec/summary.md) ([log](https://terminalvalue.net/raw-traces/98159796-01e5-41dc-a107-1230d879f5ec/9b9e7e20ebab7d705b1878176bef0fad44be29a46572056bb931086c5ac93587.jsonl.gz)) |
 | 9184 | change `zmutxlmu` | Ask before setup changes the user's machine | [`98159796`](98159796-01e5-41dc-a107-1230d879f5ec/summary.md) ([log](https://terminalvalue.net/raw-traces/98159796-01e5-41dc-a107-1230d879f5ec/9b9e7e20ebab7d705b1878176bef0fad44be29a46572056bb931086c5ac93587.jsonl.gz)) |
 | 9185 | change `nlzprzow` | Let the release test answer an agent's question | [`98159796`](98159796-01e5-41dc-a107-1230d879f5ec/summary.md) ([log](https://terminalvalue.net/raw-traces/98159796-01e5-41dc-a107-1230d879f5ec/9b9e7e20ebab7d705b1878176bef0fad44be29a46572056bb931086c5ac93587.jsonl.gz)) |
-| 9186 | change `vvmtwmqz` | Run only the tests that use a change directly | [`7d663278`](7d663278-cddd-41c6-8982-a4bd1f388931/summary.md) ([log](https://terminalvalue.net/raw-traces/7d663278-cddd-41c6-8982-a4bd1f388931/77af538b73700dea7fc702a93355b5c32e7a95ccc0ee7b090eb7847a7ab454ab.jsonl.gz)) |
-| 9187 | change `korsyzpp` | Record how a turn ended when its reader is gone | [`7d663278`](7d663278-cddd-41c6-8982-a4bd1f388931/summary.md) ([log](https://terminalvalue.net/raw-traces/7d663278-cddd-41c6-8982-a4bd1f388931/c0fdbf86b1b5056bcf4dd1a160579d1cf2608628b3cb9b5972e2ee3505ae93d4.jsonl.gz)) |
-| 9188 | change `npqsmvqw` | Stop flagging a run that has just committed | [`7d663278`](7d663278-cddd-41c6-8982-a4bd1f388931/summary.md) ([log](https://terminalvalue.net/raw-traces/7d663278-cddd-41c6-8982-a4bd1f388931/c0fdbf86b1b5056bcf4dd1a160579d1cf2608628b3cb9b5972e2ee3505ae93d4.jsonl.gz)) |
-| 9189 | change `uxovzzsr` | Close the run that a restarted brief replaces | [`7d663278`](7d663278-cddd-41c6-8982-a4bd1f388931/summary.md) ([log](https://terminalvalue.net/raw-traces/7d663278-cddd-41c6-8982-a4bd1f388931/c0fdbf86b1b5056bcf4dd1a160579d1cf2608628b3cb9b5972e2ee3505ae93d4.jsonl.gz)) |
-| 9190 | change `ptrltzpu` | Open a finding by its number and report a returned root manual | [`7d663278`](7d663278-cddd-41c6-8982-a4bd1f388931/summary.md) ([log](https://terminalvalue.net/raw-traces/7d663278-cddd-41c6-8982-a4bd1f388931/0c9524aa34a7f5188ef47ceee7f82c9907643c20936c67717bb8cae2b454572b.jsonl.gz)) |
-| 9191 | change `lzrmozzp` | Keep a proven answer when a later attempt reaches none | [`7d663278`](7d663278-cddd-41c6-8982-a4bd1f388931/summary.md) ([log](https://terminalvalue.net/raw-traces/7d663278-cddd-41c6-8982-a4bd1f388931/0c9524aa34a7f5188ef47ceee7f82c9907643c20936c67717bb8cae2b454572b.jsonl.gz)) |
-| 9192 | change `motwxokw` | Pass the plan-attempts test in a colour terminal | [`7d663278`](7d663278-cddd-41c6-8982-a4bd1f388931/summary.md) ([log](https://terminalvalue.net/raw-traces/7d663278-cddd-41c6-8982-a4bd1f388931/0c9524aa34a7f5188ef47ceee7f82c9907643c20936c67717bb8cae2b454572b.jsonl.gz)) |
-| 9193 | change `vmvpwkwl` | Correct the guides that the documentation run rewrote | [`7d663278`](7d663278-cddd-41c6-8982-a4bd1f388931/summary.md) ([log](https://terminalvalue.net/raw-traces/7d663278-cddd-41c6-8982-a4bd1f388931/0c9524aa34a7f5188ef47ceee7f82c9907643c20936c67717bb8cae2b454572b.jsonl.gz)) |
-| 9194 | change `zozmvuqz` | Say how retries, renames and findings edits are treated | [`7d663278`](7d663278-cddd-41c6-8982-a4bd1f388931/summary.md) ([log](https://terminalvalue.net/raw-traces/7d663278-cddd-41c6-8982-a4bd1f388931/e5f02b4362162730f3c4a91038385b2d09cf4637c0b7be94b49a8f31720ab3e8.jsonl.gz)) |
-| 9195 | change `nmsktrzl` | Move the machine budget and the flag rule out of the assembly line | [`7d663278`](7d663278-cddd-41c6-8982-a4bd1f388931/summary.md) ([log](https://terminalvalue.net/raw-traces/7d663278-cddd-41c6-8982-a4bd1f388931/f1a58754df736b985e1c1bc0ee8ea76cec9c11147385b906b44d6d8446f409a8.jsonl.gz)) |
-| 9196 | change `workkupu` | Remove whole-brief mode and several agents of one kind | [`7d663278`](7d663278-cddd-41c6-8982-a4bd1f388931/summary.md) ([log](https://terminalvalue.net/raw-traces/7d663278-cddd-41c6-8982-a4bd1f388931/a572fbac2c918c05f62cd5a81c6841d249c3b9f0b5888c3689d6599105a8009e.jsonl.gz)) |
-| 9197 | change `krsqxout` | Read old proof rounds and merge registrations through one module | [`7d663278`](7d663278-cddd-41c6-8982-a4bd1f388931/summary.md) ([log](https://terminalvalue.net/raw-traces/7d663278-cddd-41c6-8982-a4bd1f388931/27547f932af932c0aced3693b7f78e0903fa524be25ac148bb4d679995c709b6.jsonl.gz)) |
-| 9198 | change `zqpnmsmw` | Remove families, rounds, the assembly line and brief generation | [`7d663278`](7d663278-cddd-41c6-8982-a4bd1f388931/summary.md) ([log](https://terminalvalue.net/raw-traces/7d663278-cddd-41c6-8982-a4bd1f388931/b93e318a764a520e212d0f7d3e93e02a540faabbf37fd7e8baabe6d963c5e516.jsonl.gz)) |
-| 9199 | change `lkvtvkxt` | Take the assembly line out of the job runner and the setup tool | [`7d663278`](7d663278-cddd-41c6-8982-a4bd1f388931/summary.md) ([log](https://terminalvalue.net/raw-traces/7d663278-cddd-41c6-8982-a4bd1f388931/9cee2dced3a92b2889d7d1a622ef6eab5d8eb57cb949184acacfd9bbd3898cb2.jsonl.gz)) |
-| 9200 | change `xwopqztn` | Retire the old brief workflows in the guides and the replay | [`7d663278`](7d663278-cddd-41c6-8982-a4bd1f388931/summary.md) ([log](https://terminalvalue.net/raw-traces/7d663278-cddd-41c6-8982-a4bd1f388931/8bf37a212a0c6eb5f0b9c04f6a4813efe39c9d6cec09aaa80477e79905e4e01d.jsonl.gz)) |
-| 9201 | change `vsrnxlxl` | Keep the recorded policy of merge enrollments | [`7d663278`](7d663278-cddd-41c6-8982-a4bd1f388931/summary.md) ([log](https://terminalvalue.net/raw-traces/7d663278-cddd-41c6-8982-a4bd1f388931/d345cc70fbf465fe3b68a73434ae4b12c43ad7e9458c8b7de862614bcf0386a1.jsonl.gz)) |
-| 9202 | change `rvrwxotv` | Replay the queue's recorded starts against its new order | [`7d663278`](7d663278-cddd-41c6-8982-a4bd1f388931/summary.md) ([log](https://terminalvalue.net/raw-traces/7d663278-cddd-41c6-8982-a4bd1f388931/351eaf3ac571e7a90746ac71b9bd92eb50b683698312c6a1f94a936ae01942c6.jsonl.gz)) |
-| 9203 | change `vwznozyw` | Name the last removed queue command in the register | [`7d663278`](7d663278-cddd-41c6-8982-a4bd1f388931/summary.md) ([log](https://terminalvalue.net/raw-traces/7d663278-cddd-41c6-8982-a4bd1f388931/7049e2597135f7731d78a2c9bd48f0ed1d6548fc132abbbefe0caadc0a654a60.jsonl.gz)) |
-| 9204 | change `rzklnoqq` | Merge the landed schedule checks into the queue cleanup | [`7d663278`](7d663278-cddd-41c6-8982-a4bd1f388931/summary.md) ([log](https://terminalvalue.net/raw-traces/7d663278-cddd-41c6-8982-a4bd1f388931/b8865439fa1a2b48d0d7ab3fb475390c3b7a6acafb933eb87e30fd4d44ea8a80.jsonl.gz)) |
-| 9205 | change `ksmvpovm` | Enforce work lease expiry and pauses on retry and replay | [`01a29aa3`](01a29aa3-1d99-74c3-a09c-1bd86ae8e646/summary.md) ([log](https://terminalvalue.net/raw-traces/01a29aa3-1d99-74c3-a09c-1bd86ae8e646/b1ffeea8f1b30c21623f0a23be2c91c4cc0518e3993332d51321f0e2e63902e1.jsonl.gz)) |
-| 9206 | change `nvxyprtm` | Reuse work index rows and skip nonmatching delivery reads | [`01a29aa3`](01a29aa3-1d99-74c3-a09c-1bd86ae8e646/summary.md) ([log](https://terminalvalue.net/raw-traces/01a29aa3-1d99-74c3-a09c-1bd86ae8e646/7b152483877766b866b5164aa58949de8aab1101c98956f9df19cb52bd1b9e09.jsonl.gz)) |
-| 9207 | change `nssvqnlv` | Merge the shared work client with the lease and query fixes | [`01a29aa3`](01a29aa3-1d99-74c3-a09c-1bd86ae8e646/summary.md) ([log](https://terminalvalue.net/raw-traces/01a29aa3-1d99-74c3-a09c-1bd86ae8e646/06ed2de702012131094f1ff451f7f035a47a44b8639ba2f7ecad2afabac4dd0a.jsonl.gz)) |
-| 9208 | change `upooplvm` | Keep Python work retries safe after an unreadable reply | [`01a29aa3`](01a29aa3-1d99-74c3-a09c-1bd86ae8e646/summary.md) ([log](https://terminalvalue.net/raw-traces/01a29aa3-1d99-74c3-a09c-1bd86ae8e646/af2cbe66a1f638099077ede2e8460ce32abab2e6ff682a47a026818516690d3c.jsonl.gz)) |
-| 9209 | change `qylqqrrz` | Validate work recovery and backups before changing stored data | [`01a29aa3`](01a29aa3-1d99-74c3-a09c-1bd86ae8e646/summary.md) ([log](https://terminalvalue.net/raw-traces/01a29aa3-1d99-74c3-a09c-1bd86ae8e646/fbf300cd94c54e2d01542e8031514b02f207d4da542bdc419105cd56430db898.jsonl.gz)) |
-| 9210 | change `msnwroxv` | Merge shared journal write recovery and clock handling | [`01a29aa3`](01a29aa3-1d99-74c3-a09c-1bd86ae8e646/summary.md) ([log](https://terminalvalue.net/raw-traces/01a29aa3-1d99-74c3-a09c-1bd86ae8e646/c8f2c61dda0f3001331d77b6d41637cd4adf07d05d5289625b78c05e9188a28c.jsonl.gz)) |
-| 9211 | change `slrwysln` | Preserve selections and pending work in ledger comparisons | [`01a29aa3`](01a29aa3-1d99-74c3-a09c-1bd86ae8e646/summary.md) ([log](https://terminalvalue.net/raw-traces/01a29aa3-1d99-74c3-a09c-1bd86ae8e646/a505e20a634b739f1de778320082138a052f04c86a27bbc7951cc56e71d74824.jsonl.gz)) |
-| 9212 | change `oktznnsn` | Reap timed-out work probes before retrying | [`01a29aa3`](01a29aa3-1d99-74c3-a09c-1bd86ae8e646/summary.md) ([log](https://terminalvalue.net/raw-traces/01a29aa3-1d99-74c3-a09c-1bd86ae8e646/7b7b8deaa1f0b15fdd39513b9bd9bb644f0a78f4c7b481bd6c1bea21d42da4f4.jsonl.gz)) |
-| 9213 | change `kxmxrymt` | Bound ledger comparison requests across long retry histories | [`01a29aa3`](01a29aa3-1d99-74c3-a09c-1bd86ae8e646/summary.md) ([log](https://terminalvalue.net/raw-traces/01a29aa3-1d99-74c3-a09c-1bd86ae8e646/52587a29956f8584a1819523294e59327c56b26a6ec11ccfdb1d5350ebb5baeb.jsonl.gz)) |
-| 9214 | change `ykqtvknm` | Input lock and task jobs for boot-u21-u25-diagnostics (verification pending) | [`48fe74fc`](48fe74fc-51da-4bb8-ad49-791394cfdd40/summary.md) ([log](https://terminalvalue.net/raw-traces/48fe74fc-51da-4bb8-ad49-791394cfdd40/27b0c512119a1227fdfdffd4870be56eb47f848b06efd33a4a000bf983f5a42b.jsonl.gz)) |
-| 9215 | change `ypwmkkrp` | Complete the setup record for boot-u21-u25-diagnostics | [`48fe74fc`](48fe74fc-51da-4bb8-ad49-791394cfdd40/summary.md) ([log](https://terminalvalue.net/raw-traces/48fe74fc-51da-4bb8-ad49-791394cfdd40/e6fe870c4e07adb2f3b2d05922895efc0925e9802bf62daa44e1366fca41f493.jsonl.gz)) |
-| 9216 | change `ozyrxnqv` | Input lock and task jobs for boot-u26-u30-transactions (verification pending) | [`1fdad778`](1fdad778-5390-44fc-ad06-37c6f0a3db69/summary.md) ([log](https://terminalvalue.net/raw-traces/1fdad778-5390-44fc-ad06-37c6f0a3db69/a3ff95014a631ba3b6e8ca1df9ffad05e84dfdd02a88ffa8eb73b833cb2f6dd5.jsonl.gz)) |
-| 9217 | change `vstspzmx` | Setup record for boot-u26-u30-transactions: all five cases ready | [`1fdad778`](1fdad778-5390-44fc-ad06-37c6f0a3db69/summary.md) ([log](https://terminalvalue.net/raw-traces/1fdad778-5390-44fc-ad06-37c6f0a3db69/b5d5bc6e2944c44671a0090cfcd5d6c778f28c986434e369ecdb9847d014aa80.jsonl.gz)) |
-| 9218 | change `tsspxutl` | Input lock and task jobs for boot-u31-u35-actuator (verification pending) | [`ac44509a`](ac44509a-0961-42ff-a8f1-ac0e534eff39/summary.md) ([log](https://terminalvalue.net/raw-traces/ac44509a-0961-42ff-a8f1-ac0e534eff39/84a6c6397ac9339418d806d02fb87146605411b2a6cee8c76e6a56d0db06ccd5.jsonl.gz)) |
-| 9219 | change `nnxtpnmx` | Propose JDK 17 for the Spring Boot 3.5 line in the build profile (verification pending) | [`ac44509a`](ac44509a-0961-42ff-a8f1-ac0e534eff39/summary.md) ([log](https://terminalvalue.net/raw-traces/ac44509a-0961-42ff-a8f1-ac0e534eff39/c85694abbe8b15e71f5195f0b1ca20c5ceac2279adcf2b24ee525274f26c80e9.jsonl.gz)) |
-| 9220 | change `pvzvwusu` | Setup record for boot-u31-u35-actuator: all five cases ready | [`ac44509a`](ac44509a-0961-42ff-a8f1-ac0e534eff39/summary.md) ([log](https://terminalvalue.net/raw-traces/ac44509a-0961-42ff-a8f1-ac0e534eff39/ee884478661973270808610e21ac08c9514afbf8b8e7db698e0e3d832be6c076.jsonl.gz)) |
-| 9221 | change `wwkqxvto` | Ask for the setup of five Spring Boot loading comparisons (verification pending) | [`b5a69108`](b5a69108-3720-466b-85b1-fca6e5cfed8d/summary.md) ([log](https://terminalvalue.net/raw-traces/b5a69108-3720-466b-85b1-fca6e5cfed8d/5d85431cf76d9f1785966fad52884cab48d93149ba541c10e15dd3852321af7d.jsonl.gz)) |
-| 9222 | change `vtyxquxn` | Pin five Spring Boot loading comparisons (verification pending) | [`b5a69108`](b5a69108-3720-466b-85b1-fca6e5cfed8d/summary.md) ([log](https://terminalvalue.net/raw-traces/b5a69108-3720-466b-85b1-fca6e5cfed8d/0cc2072faf31b8c56909c61c7379a3cd2e80a089f9a73c1955db6582ac5ca0cd.jsonl.gz)) |
-| 9223 | change `vxlvoxvn` | Setup record for boot-u36-u40-loading-tests: all five cases ready | [`b5a69108`](b5a69108-3720-466b-85b1-fca6e5cfed8d/summary.md) ([log](https://terminalvalue.net/raw-traces/b5a69108-3720-466b-85b1-fca6e5cfed8d/d415068b07913c32253012a36bb10997cf944882b83394a3fa6058e2a5d05af4.jsonl.gz)) |
-| 9224 | change `klvmtoqv` | Pin five Spring Boot input comparisons (verification pending) | [`f49ebafa`](f49ebafa-c624-4575-96db-67352407e8d5/summary.md) ([log](https://terminalvalue.net/raw-traces/f49ebafa-c624-4575-96db-67352407e8d5/34939fb52b8c845e5c024fb63792efd46f60fa8483766a92a2c5856c2d5f9fb1.jsonl.gz)) |
-| 9225 | change `wzovownu` | Record the finished setup of five Spring Boot input comparisons | [`f49ebafa`](f49ebafa-c624-4575-96db-67352407e8d5/summary.md) ([log](https://terminalvalue.net/raw-traces/f49ebafa-c624-4575-96db-67352407e8d5/92ea6d559503d8d037d779b99d05808be4abf9ae66cdba7802a5641121e28e25.jsonl.gz)) |
-| 9226 | change `vnozomqq` | Queue five Boot customizer resolutions (verification pending) | [`3bb364d1`](3bb364d1-3782-487e-b6d7-813681bb702a/summary.md) ([log](https://terminalvalue.net/raw-traces/3bb364d1-3782-487e-b6d7-813681bb702a/8980dcc78dbeae5fc00a507a6bd05d4eea98ae3e8da36e4b927bc9ba6b88d9e5.jsonl.gz)) |
-| 9227 | change `rpvomvol` | Record the finished setup of five Boot customizer comparisons | [`3bb364d1`](3bb364d1-3782-487e-b6d7-813681bb702a/summary.md) ([log](https://terminalvalue.net/raw-traces/3bb364d1-3782-487e-b6d7-813681bb702a/60aab1cc0aa80e20e5648eb7f4184996a75a1bfb72fe500f19b23bba6159972f.jsonl.gz)) |
+| 9186 | change `utmnpytr` | Say what agents misread in itl init and itl why | [`98159796`](98159796-01e5-41dc-a107-1230d879f5ec/summary.md) ([log](https://terminalvalue.net/raw-traces/98159796-01e5-41dc-a107-1230d879f5ec/14a559e0f5346df45d4d844b3dd5c01afc666b078dacd8fafe52750fc1d6f841.jsonl.gz)) |
+| 9187 | change `tppxmxuw` | Land logs sealed twice and let the preview try the landing | [`98159796`](98159796-01e5-41dc-a107-1230d879f5ec/summary.md) ([log](https://terminalvalue.net/raw-traces/98159796-01e5-41dc-a107-1230d879f5ec/f4f04984be18b5a5a0362fbea94e1b649a82192ec05b743c8dab9deb1bef4522.jsonl.gz)) |
+| 9188 | change `wnvlsuzl` | Record the landing decision and tag the slower merge test | [`98159796`](98159796-01e5-41dc-a107-1230d879f5ec/summary.md) ([log](https://terminalvalue.net/raw-traces/98159796-01e5-41dc-a107-1230d879f5ec/ef731a54347f14e606a8b0d2223277446b12b4e8579c163c34d90f4025a80146.jsonl.gz)) |
+| 9189 | change `mmylurrs` | Name the source of a link that the user did not make | [`98159796`](98159796-01e5-41dc-a107-1230d879f5ec/summary.md) ([log](https://terminalvalue.net/raw-traces/98159796-01e5-41dc-a107-1230d879f5ec/1d27160568cdf80bf2ef83906a955a75192489cf782edb540e4c6938d994e87d.jsonl.gz)) |
+| 9190 | change `lrvsykzt` | Let the line settle every tied log pointer | [`98159796`](98159796-01e5-41dc-a107-1230d879f5ec/summary.md) ([log](https://terminalvalue.net/raw-traces/98159796-01e5-41dc-a107-1230d879f5ec/1d27160568cdf80bf2ef83906a955a75192489cf782edb540e4c6938d994e87d.jsonl.gz)) |
+| 9191 | change `vvmtwmqz` | Run only the tests that use a change directly | [`7d663278`](7d663278-cddd-41c6-8982-a4bd1f388931/summary.md) ([log](https://terminalvalue.net/raw-traces/7d663278-cddd-41c6-8982-a4bd1f388931/77af538b73700dea7fc702a93355b5c32e7a95ccc0ee7b090eb7847a7ab454ab.jsonl.gz)) |
+| 9192 | change `korsyzpp` | Record how a turn ended when its reader is gone | [`7d663278`](7d663278-cddd-41c6-8982-a4bd1f388931/summary.md) ([log](https://terminalvalue.net/raw-traces/7d663278-cddd-41c6-8982-a4bd1f388931/c0fdbf86b1b5056bcf4dd1a160579d1cf2608628b3cb9b5972e2ee3505ae93d4.jsonl.gz)) |
+| 9193 | change `npqsmvqw` | Stop flagging a run that has just committed | [`7d663278`](7d663278-cddd-41c6-8982-a4bd1f388931/summary.md) ([log](https://terminalvalue.net/raw-traces/7d663278-cddd-41c6-8982-a4bd1f388931/c0fdbf86b1b5056bcf4dd1a160579d1cf2608628b3cb9b5972e2ee3505ae93d4.jsonl.gz)) |
+| 9194 | change `uxovzzsr` | Close the run that a restarted brief replaces | [`7d663278`](7d663278-cddd-41c6-8982-a4bd1f388931/summary.md) ([log](https://terminalvalue.net/raw-traces/7d663278-cddd-41c6-8982-a4bd1f388931/c0fdbf86b1b5056bcf4dd1a160579d1cf2608628b3cb9b5972e2ee3505ae93d4.jsonl.gz)) |
+| 9195 | change `ptrltzpu` | Open a finding by its number and report a returned root manual | [`7d663278`](7d663278-cddd-41c6-8982-a4bd1f388931/summary.md) ([log](https://terminalvalue.net/raw-traces/7d663278-cddd-41c6-8982-a4bd1f388931/0c9524aa34a7f5188ef47ceee7f82c9907643c20936c67717bb8cae2b454572b.jsonl.gz)) |
+| 9196 | change `lzrmozzp` | Keep a proven answer when a later attempt reaches none | [`7d663278`](7d663278-cddd-41c6-8982-a4bd1f388931/summary.md) ([log](https://terminalvalue.net/raw-traces/7d663278-cddd-41c6-8982-a4bd1f388931/0c9524aa34a7f5188ef47ceee7f82c9907643c20936c67717bb8cae2b454572b.jsonl.gz)) |
+| 9197 | change `motwxokw` | Pass the plan-attempts test in a colour terminal | [`7d663278`](7d663278-cddd-41c6-8982-a4bd1f388931/summary.md) ([log](https://terminalvalue.net/raw-traces/7d663278-cddd-41c6-8982-a4bd1f388931/0c9524aa34a7f5188ef47ceee7f82c9907643c20936c67717bb8cae2b454572b.jsonl.gz)) |
+| 9198 | change `vmvpwkwl` | Correct the guides that the documentation run rewrote | [`7d663278`](7d663278-cddd-41c6-8982-a4bd1f388931/summary.md) ([log](https://terminalvalue.net/raw-traces/7d663278-cddd-41c6-8982-a4bd1f388931/0c9524aa34a7f5188ef47ceee7f82c9907643c20936c67717bb8cae2b454572b.jsonl.gz)) |
+| 9199 | change `zozmvuqz` | Say how retries, renames and findings edits are treated | [`7d663278`](7d663278-cddd-41c6-8982-a4bd1f388931/summary.md) ([log](https://terminalvalue.net/raw-traces/7d663278-cddd-41c6-8982-a4bd1f388931/e5f02b4362162730f3c4a91038385b2d09cf4637c0b7be94b49a8f31720ab3e8.jsonl.gz)) |
+| 9200 | change `nmsktrzl` | Move the machine budget and the flag rule out of the assembly line | [`7d663278`](7d663278-cddd-41c6-8982-a4bd1f388931/summary.md) ([log](https://terminalvalue.net/raw-traces/7d663278-cddd-41c6-8982-a4bd1f388931/f1a58754df736b985e1c1bc0ee8ea76cec9c11147385b906b44d6d8446f409a8.jsonl.gz)) |
+| 9201 | change `workkupu` | Remove whole-brief mode and several agents of one kind | [`7d663278`](7d663278-cddd-41c6-8982-a4bd1f388931/summary.md) ([log](https://terminalvalue.net/raw-traces/7d663278-cddd-41c6-8982-a4bd1f388931/a572fbac2c918c05f62cd5a81c6841d249c3b9f0b5888c3689d6599105a8009e.jsonl.gz)) |
+| 9202 | change `krsqxout` | Read old proof rounds and merge registrations through one module | [`7d663278`](7d663278-cddd-41c6-8982-a4bd1f388931/summary.md) ([log](https://terminalvalue.net/raw-traces/7d663278-cddd-41c6-8982-a4bd1f388931/27547f932af932c0aced3693b7f78e0903fa524be25ac148bb4d679995c709b6.jsonl.gz)) |
+| 9203 | change `zqpnmsmw` | Remove families, rounds, the assembly line and brief generation | [`7d663278`](7d663278-cddd-41c6-8982-a4bd1f388931/summary.md) ([log](https://terminalvalue.net/raw-traces/7d663278-cddd-41c6-8982-a4bd1f388931/b93e318a764a520e212d0f7d3e93e02a540faabbf37fd7e8baabe6d963c5e516.jsonl.gz)) |
+| 9204 | change `lkvtvkxt` | Take the assembly line out of the job runner and the setup tool | [`7d663278`](7d663278-cddd-41c6-8982-a4bd1f388931/summary.md) ([log](https://terminalvalue.net/raw-traces/7d663278-cddd-41c6-8982-a4bd1f388931/9cee2dced3a92b2889d7d1a622ef6eab5d8eb57cb949184acacfd9bbd3898cb2.jsonl.gz)) |
+| 9205 | change `xwopqztn` | Retire the old brief workflows in the guides and the replay | [`7d663278`](7d663278-cddd-41c6-8982-a4bd1f388931/summary.md) ([log](https://terminalvalue.net/raw-traces/7d663278-cddd-41c6-8982-a4bd1f388931/8bf37a212a0c6eb5f0b9c04f6a4813efe39c9d6cec09aaa80477e79905e4e01d.jsonl.gz)) |
+| 9206 | change `vsrnxlxl` | Keep the recorded policy of merge enrollments | [`7d663278`](7d663278-cddd-41c6-8982-a4bd1f388931/summary.md) ([log](https://terminalvalue.net/raw-traces/7d663278-cddd-41c6-8982-a4bd1f388931/d345cc70fbf465fe3b68a73434ae4b12c43ad7e9458c8b7de862614bcf0386a1.jsonl.gz)) |
+| 9207 | change `rvrwxotv` | Replay the queue's recorded starts against its new order | [`7d663278`](7d663278-cddd-41c6-8982-a4bd1f388931/summary.md) ([log](https://terminalvalue.net/raw-traces/7d663278-cddd-41c6-8982-a4bd1f388931/351eaf3ac571e7a90746ac71b9bd92eb50b683698312c6a1f94a936ae01942c6.jsonl.gz)) |
+| 9208 | change `vwznozyw` | Name the last removed queue command in the register | [`7d663278`](7d663278-cddd-41c6-8982-a4bd1f388931/summary.md) ([log](https://terminalvalue.net/raw-traces/7d663278-cddd-41c6-8982-a4bd1f388931/7049e2597135f7731d78a2c9bd48f0ed1d6548fc132abbbefe0caadc0a654a60.jsonl.gz)) |
+| 9209 | change `rzklnoqq` | Merge the landed schedule checks into the queue cleanup | [`7d663278`](7d663278-cddd-41c6-8982-a4bd1f388931/summary.md) ([log](https://terminalvalue.net/raw-traces/7d663278-cddd-41c6-8982-a4bd1f388931/b8865439fa1a2b48d0d7ab3fb475390c3b7a6acafb933eb87e30fd4d44ea8a80.jsonl.gz)) |
+| 9210 | change `ksmvpovm` | Enforce work lease expiry and pauses on retry and replay | [`01a29aa3`](01a29aa3-1d99-74c3-a09c-1bd86ae8e646/summary.md) ([log](https://terminalvalue.net/raw-traces/01a29aa3-1d99-74c3-a09c-1bd86ae8e646/b1ffeea8f1b30c21623f0a23be2c91c4cc0518e3993332d51321f0e2e63902e1.jsonl.gz)) |
+| 9211 | change `nvxyprtm` | Reuse work index rows and skip nonmatching delivery reads | [`01a29aa3`](01a29aa3-1d99-74c3-a09c-1bd86ae8e646/summary.md) ([log](https://terminalvalue.net/raw-traces/01a29aa3-1d99-74c3-a09c-1bd86ae8e646/7b152483877766b866b5164aa58949de8aab1101c98956f9df19cb52bd1b9e09.jsonl.gz)) |
+| 9212 | change `nssvqnlv` | Merge the shared work client with the lease and query fixes | [`01a29aa3`](01a29aa3-1d99-74c3-a09c-1bd86ae8e646/summary.md) ([log](https://terminalvalue.net/raw-traces/01a29aa3-1d99-74c3-a09c-1bd86ae8e646/06ed2de702012131094f1ff451f7f035a47a44b8639ba2f7ecad2afabac4dd0a.jsonl.gz)) |
+| 9213 | change `upooplvm` | Keep Python work retries safe after an unreadable reply | [`01a29aa3`](01a29aa3-1d99-74c3-a09c-1bd86ae8e646/summary.md) ([log](https://terminalvalue.net/raw-traces/01a29aa3-1d99-74c3-a09c-1bd86ae8e646/af2cbe66a1f638099077ede2e8460ce32abab2e6ff682a47a026818516690d3c.jsonl.gz)) |
+| 9214 | change `qylqqrrz` | Validate work recovery and backups before changing stored data | [`01a29aa3`](01a29aa3-1d99-74c3-a09c-1bd86ae8e646/summary.md) ([log](https://terminalvalue.net/raw-traces/01a29aa3-1d99-74c3-a09c-1bd86ae8e646/fbf300cd94c54e2d01542e8031514b02f207d4da542bdc419105cd56430db898.jsonl.gz)) |
+| 9215 | change `msnwroxv` | Merge shared journal write recovery and clock handling | [`01a29aa3`](01a29aa3-1d99-74c3-a09c-1bd86ae8e646/summary.md) ([log](https://terminalvalue.net/raw-traces/01a29aa3-1d99-74c3-a09c-1bd86ae8e646/c8f2c61dda0f3001331d77b6d41637cd4adf07d05d5289625b78c05e9188a28c.jsonl.gz)) |
+| 9216 | change `slrwysln` | Preserve selections and pending work in ledger comparisons | [`01a29aa3`](01a29aa3-1d99-74c3-a09c-1bd86ae8e646/summary.md) ([log](https://terminalvalue.net/raw-traces/01a29aa3-1d99-74c3-a09c-1bd86ae8e646/a505e20a634b739f1de778320082138a052f04c86a27bbc7951cc56e71d74824.jsonl.gz)) |
+| 9217 | change `oktznnsn` | Reap timed-out work probes before retrying | [`01a29aa3`](01a29aa3-1d99-74c3-a09c-1bd86ae8e646/summary.md) ([log](https://terminalvalue.net/raw-traces/01a29aa3-1d99-74c3-a09c-1bd86ae8e646/7b7b8deaa1f0b15fdd39513b9bd9bb644f0a78f4c7b481bd6c1bea21d42da4f4.jsonl.gz)) |
+| 9218 | change `kxmxrymt` | Bound ledger comparison requests across long retry histories | [`01a29aa3`](01a29aa3-1d99-74c3-a09c-1bd86ae8e646/summary.md) ([log](https://terminalvalue.net/raw-traces/01a29aa3-1d99-74c3-a09c-1bd86ae8e646/52587a29956f8584a1819523294e59327c56b26a6ec11ccfdb1d5350ebb5baeb.jsonl.gz)) |
+| 9219 | change `lurkzrlz` | Verify trace custody without assembling complete logs | [`01a29aa3`](01a29aa3-1d99-74c3-a09c-1bd86ae8e646/summary.md) ([log](https://terminalvalue.net/raw-traces/01a29aa3-1d99-74c3-a09c-1bd86ae8e646/0a253ea729dbba5622c4a95d834f59be01af581bb21e4f29c10e741cbf4d2bc7.jsonl.gz)) |
+| 9220 | change `lyyyruqp` | Check writer path scope by directory component | [`01a29aa3`](01a29aa3-1d99-74c3-a09c-1bd86ae8e646/summary.md) ([log](https://terminalvalue.net/raw-traces/01a29aa3-1d99-74c3-a09c-1bd86ae8e646/cea395eb57cf8a5dec23fe6a7b5cfa243a270000aa3c5e4af971f6df22e37aef.jsonl.gz)) |
+| 9221 | change `vvynuwuz` | Recheck writer ownership and the selected head after a preview | [`01a29aa3`](01a29aa3-1d99-74c3-a09c-1bd86ae8e646/summary.md) ([log](https://terminalvalue.net/raw-traces/01a29aa3-1d99-74c3-a09c-1bd86ae8e646/e8b29185836916719bcd02de0e4435401fd1c0f5239711839d6e51aac551bd07.jsonl.gz)) |
+| 9222 | change `szplonnx` | Keep landing previews from archiving legacy logs | [`01a29aa3`](01a29aa3-1d99-74c3-a09c-1bd86ae8e646/summary.md) ([log](https://terminalvalue.net/raw-traces/01a29aa3-1d99-74c3-a09c-1bd86ae8e646/c6e9dd156fb869615d7f467ca95682b1c0b924dd62b0d545fa5823cb1532e7b3.jsonl.gz)) |
+| 9223 | change `uupzkuzp` | Keep admitted cuts in full session and subagent references | [`01a29aa3`](01a29aa3-1d99-74c3-a09c-1bd86ae8e646/summary.md) ([log](https://terminalvalue.net/raw-traces/01a29aa3-1d99-74c3-a09c-1bd86ae8e646/6a5ddbe8f3aab1b53288f935b55bc478288af4b72ece4935390ca7464f3d28e9.jsonl.gz)) |
+| 9224 | change `ykqtvknm` | Input lock and task jobs for boot-u21-u25-diagnostics (verification pending) | [`48fe74fc`](48fe74fc-51da-4bb8-ad49-791394cfdd40/summary.md) ([log](https://terminalvalue.net/raw-traces/48fe74fc-51da-4bb8-ad49-791394cfdd40/27b0c512119a1227fdfdffd4870be56eb47f848b06efd33a4a000bf983f5a42b.jsonl.gz)) |
+| 9225 | change `ypwmkkrp` | Complete the setup record for boot-u21-u25-diagnostics | [`48fe74fc`](48fe74fc-51da-4bb8-ad49-791394cfdd40/summary.md) ([log](https://terminalvalue.net/raw-traces/48fe74fc-51da-4bb8-ad49-791394cfdd40/e6fe870c4e07adb2f3b2d05922895efc0925e9802bf62daa44e1366fca41f493.jsonl.gz)) |
+| 9226 | change `ozyrxnqv` | Input lock and task jobs for boot-u26-u30-transactions (verification pending) | [`1fdad778`](1fdad778-5390-44fc-ad06-37c6f0a3db69/summary.md) ([log](https://terminalvalue.net/raw-traces/1fdad778-5390-44fc-ad06-37c6f0a3db69/a3ff95014a631ba3b6e8ca1df9ffad05e84dfdd02a88ffa8eb73b833cb2f6dd5.jsonl.gz)) |
+| 9227 | change `vstspzmx` | Setup record for boot-u26-u30-transactions: all five cases ready | [`1fdad778`](1fdad778-5390-44fc-ad06-37c6f0a3db69/summary.md) ([log](https://terminalvalue.net/raw-traces/1fdad778-5390-44fc-ad06-37c6f0a3db69/b5d5bc6e2944c44671a0090cfcd5d6c778f28c986434e369ecdb9847d014aa80.jsonl.gz)) |
+| 9228 | change `tsspxutl` | Input lock and task jobs for boot-u31-u35-actuator (verification pending) | [`ac44509a`](ac44509a-0961-42ff-a8f1-ac0e534eff39/summary.md) ([log](https://terminalvalue.net/raw-traces/ac44509a-0961-42ff-a8f1-ac0e534eff39/84a6c6397ac9339418d806d02fb87146605411b2a6cee8c76e6a56d0db06ccd5.jsonl.gz)) |
+| 9229 | change `nnxtpnmx` | Propose JDK 17 for the Spring Boot 3.5 line in the build profile (verification pending) | [`ac44509a`](ac44509a-0961-42ff-a8f1-ac0e534eff39/summary.md) ([log](https://terminalvalue.net/raw-traces/ac44509a-0961-42ff-a8f1-ac0e534eff39/c85694abbe8b15e71f5195f0b1ca20c5ceac2279adcf2b24ee525274f26c80e9.jsonl.gz)) |
+| 9230 | change `pvzvwusu` | Setup record for boot-u31-u35-actuator: all five cases ready | [`ac44509a`](ac44509a-0961-42ff-a8f1-ac0e534eff39/summary.md) ([log](https://terminalvalue.net/raw-traces/ac44509a-0961-42ff-a8f1-ac0e534eff39/ee884478661973270808610e21ac08c9514afbf8b8e7db698e0e3d832be6c076.jsonl.gz)) |
+| 9231 | change `wwkqxvto` | Ask for the setup of five Spring Boot loading comparisons (verification pending) | [`b5a69108`](b5a69108-3720-466b-85b1-fca6e5cfed8d/summary.md) ([log](https://terminalvalue.net/raw-traces/b5a69108-3720-466b-85b1-fca6e5cfed8d/5d85431cf76d9f1785966fad52884cab48d93149ba541c10e15dd3852321af7d.jsonl.gz)) |
+| 9232 | change `vtyxquxn` | Pin five Spring Boot loading comparisons (verification pending) | [`b5a69108`](b5a69108-3720-466b-85b1-fca6e5cfed8d/summary.md) ([log](https://terminalvalue.net/raw-traces/b5a69108-3720-466b-85b1-fca6e5cfed8d/0cc2072faf31b8c56909c61c7379a3cd2e80a089f9a73c1955db6582ac5ca0cd.jsonl.gz)) |
+| 9233 | change `vxlvoxvn` | Setup record for boot-u36-u40-loading-tests: all five cases ready | [`b5a69108`](b5a69108-3720-466b-85b1-fca6e5cfed8d/summary.md) ([log](https://terminalvalue.net/raw-traces/b5a69108-3720-466b-85b1-fca6e5cfed8d/d415068b07913c32253012a36bb10997cf944882b83394a3fa6058e2a5d05af4.jsonl.gz)) |
+| 9234 | change `klvmtoqv` | Pin five Spring Boot input comparisons (verification pending) | [`f49ebafa`](f49ebafa-c624-4575-96db-67352407e8d5/summary.md) ([log](https://terminalvalue.net/raw-traces/f49ebafa-c624-4575-96db-67352407e8d5/34939fb52b8c845e5c024fb63792efd46f60fa8483766a92a2c5856c2d5f9fb1.jsonl.gz)) |
+| 9235 | change `wzovownu` | Record the finished setup of five Spring Boot input comparisons | [`f49ebafa`](f49ebafa-c624-4575-96db-67352407e8d5/summary.md) ([log](https://terminalvalue.net/raw-traces/f49ebafa-c624-4575-96db-67352407e8d5/92ea6d559503d8d037d779b99d05808be4abf9ae66cdba7802a5641121e28e25.jsonl.gz)) |
+| 9236 | change `vnozomqq` | Queue five Boot customizer resolutions (verification pending) | [`3bb364d1`](3bb364d1-3782-487e-b6d7-813681bb702a/summary.md) ([log](https://terminalvalue.net/raw-traces/3bb364d1-3782-487e-b6d7-813681bb702a/8980dcc78dbeae5fc00a507a6bd05d4eea98ae3e8da36e4b927bc9ba6b88d9e5.jsonl.gz)) |
+| 9237 | change `rpvomvol` | Record the finished setup of five Boot customizer comparisons | [`3bb364d1`](3bb364d1-3782-487e-b6d7-813681bb702a/summary.md) ([log](https://terminalvalue.net/raw-traces/3bb364d1-3782-487e-b6d7-813681bb702a/60aab1cc0aa80e20e5648eb7f4184996a75a1bfb72fe500f19b23bba6159972f.jsonl.gz)) |
 
 ## Logs
 
@@ -11345,9 +11355,9 @@ Logs are immutable snapshots: each commit points at the log as it stood when the
 | [`2774e682`](2774e682-ffde-4472-a4e5-b735f1c59d3b/summary.md) | 16 | 0 | 30.9 MB | `d9cd42511af8`, not uploaded |
 | [`01a2995d`](01a2995d-f3cc-7890-b85d-45d3b837cbc4/summary.md) | 6 | 0 | 2.5 MB | `1d5e2b370bc7`, not uploaded |
 | [`01a299d0`](01a299d0-80c4-7242-85d3-e73c0f342578/summary.md) | 32 | 0 | 47.8 MB | `ae8deddebb2d`, not uploaded |
-| [`98159796`](98159796-01e5-41dc-a107-1230d879f5ec/summary.md) | 25 | 0 | 21.1 MB | `9b9e7e20ebab`, not uploaded |
+| [`98159796`](98159796-01e5-41dc-a107-1230d879f5ec/summary.md) | 29 | 0 | 29.0 MB | `1d27160568cd`, not uploaded |
 | [`7d663278`](7d663278-cddd-41c6-8982-a4bd1f388931/summary.md) | 28 | 0 | 49.8 MB | `f67ae923a46a`, not uploaded |
-| [`01a29aa3`](01a29aa3-1d99-74c3-a09c-1bd86ae8e646/summary.md) | 9 | 0 | 3.1 MB | `52587a29956f`, not uploaded |
+| [`01a29aa3`](01a29aa3-1d99-74c3-a09c-1bd86ae8e646/summary.md) | 14 | 0 | 7.6 MB | `6a5ddbe8f3aa`, not uploaded |
 | [`48fe74fc`](48fe74fc-51da-4bb8-ad49-791394cfdd40/summary.md) | 3 | 0 | 0.4 MB | `e6fe870c4e07`, not uploaded |
 | [`1fdad778`](1fdad778-5390-44fc-ad06-37c6f0a3db69/summary.md) | 4 | 0 | 0.5 MB | `d801e17590e9`, not uploaded |
 | [`ac44509a`](ac44509a-0961-42ff-a8f1-ac0e534eff39/summary.md) | 5 | 0 | 0.6 MB | `4dd324539fda`, not uploaded |

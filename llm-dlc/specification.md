@@ -588,8 +588,14 @@ against the observed tip and submit a new attempt under the same logical key.
 
 From integration, `sync.py writer land-candidate WORKSPACE|REV [--message TEXT] [--dry-run | --prepare-on-conflict]` selects the committed producer revision.
 A workspace needs one committed head, which can itself be a merge.
-`--dry-run` reports the selection without attempting the merge.
+`--dry-run` merges and runs the admission checks like a landing, then drops the merge and submits nothing.
+It checks a legacy gzip log where it is. Only a real landing archives the log and queues its transfer.
+It exits 1 with the reason if the landing would be refused. Paused intake counts, and so does an owner, a selected head or a writer generation that changed during the checks.
+If the canonical line moves meanwhile, it tries again on the new tip, three times at most like a landing.
 The writer prepares a private merge against the canonical line, joining cut-only bindings even when text merged cleanly.
+If both sides sealed the same public bytes under two cut IDs, as happens to finished logs when the scanner changes, the line's binding stands.
+The same goes for the main and subagent logs that both manifests name as current, if nothing else about them differs.
+If the line knows only a legacy log's digest, its first cut is new and the writer verifies its custody.
 Contradictory metadata and competing edits under one finding heading stop the request.
 The admission fence rechecks the selected head, writer generation and ownership.
 Review, early setup and proof owners require the queue, including when a candidate carries their work as an ancestor.

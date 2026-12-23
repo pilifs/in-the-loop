@@ -212,7 +212,7 @@ stops the entire request.
 linked step once in start order, even if you linked both the step and its whole
 session. Each assertion has its own ID. Withdrawing one leaves the other in
 effect. Later uses of those steps stay in the session view.
-Follow **Check for automatic work** to see the [reactions](#find-what-ran-automatically)
+The last line it prints opens the [reactions](#find-what-ran-automatically)
 connected to all active links in one report.
 Follow a handoff with the printed `itl show` command, check its evidence and link that step too if appropriate.
 For a broader claim see [whole sessions](#connect-a-session-to-work).
@@ -3082,7 +3082,7 @@ itl withdraw ASSERTION
 ```
 
 Use a full commit ID, `HEAD~N`, `HEAD^N` or a saved colocated revision like `jj:@-`.
-The operator assertion covers the session. The report includes later invocations in it as context.
+The link covers the session. The report includes later invocations in it as context.
 Repeat the same link safely or add other sessions. Withdrawal by assertion ID keeps the original evidence.
 A concurrent commit, the state of HEAD and a successful command alone never establish a contribution.
 History retains the original full object ID after a rebase. Even if Git prunes

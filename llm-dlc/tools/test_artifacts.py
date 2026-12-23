@@ -182,6 +182,11 @@ class Capture(Case):
         self.assertNotEqual(other["id"], record["id"])  # another session naming the same bytes: its own occurrence, one object
         self.assertEqual(self.archive.db.execute("SELECT COUNT(*) FROM objects WHERE digest=?", (sha,)).fetchone()[0], 1)
         log.unlink()  # the workspace goes; the log does not
+        with contextlib.closing(artifacts.LogPreview()) as preview:
+            self.assertEqual(preview.check_log(log, sha), len(data))
+            with mock.patch.object(preview, "closed", return_value={"cause": "withdrawn", "at": "now"}):
+                with self.assertRaisesRegex(artifacts.ManifestError, "closed"):
+                    preview.check_log(log, sha)
         self.assertEqual(artifacts.log_from_archive(sha, self.dir / "back.jsonl.gz", remote=False), "spool")
         self.assertEqual(gzip.decompress((self.dir / "back.jsonl.gz").read_bytes()), data)
         # A file that is not the log of its name is never sealed under it, nor handed back as it.
@@ -192,6 +197,13 @@ class Capture(Case):
         self.assertIsNone(artifacts.log_from_archive("a" * 64, self.dir / "no.jsonl.gz", remote=False))
         sealed.chmod(0o600)
         sealed.write_bytes(gzip.compress(b"rotted\n"))  # the spool's copy damaged after it was sealed
+        with contextlib.closing(artifacts.LogPreview()) as preview:
+            log.write_bytes(gzip.compress(data, mtime=1))
+            with self.assertRaisesRegex(artifacts.ManifestError, "encoding"):
+                preview.check_log(log, sha)
+            log.write_bytes(gzip.compress(data, mtime=0))
+            self.assertEqual(preview.check_log(log, sha), len(data))
+            self.assertEqual(gzip.decompress(sealed.read_bytes()), b"rotted\n")
         self.assertIsNone(artifacts.log_from_archive(sha, self.dir / "no.jsonl.gz", remote=False))
         self.assertFalse((self.dir / "no.jsonl.gz").exists())
 

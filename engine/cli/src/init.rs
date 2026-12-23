@@ -98,8 +98,9 @@ fn remaining(root: &Path, store: &Store, out: &mut Vec<u8>) -> Result<()> {
     // The committed line can be in a file that the checkout no longer has.
     let mut places = present.iter().map(String::as_str).chain(INSTRUCTIONS).filter_map(committed);
     let unsaved = FILES.iter().any(|(name, _)| committed(name).is_none()) || !places.any(mentions);
+    let before_commit = steps.len();
     if unsaved {
-        let line = pointer.map_or("that line".into(), |name| format!("the line in {name}"));
+        let line = pointer.map_or("the line that points to the guide".into(), |name| format!("the line in {name}"));
         let tool = match branch {
             Some(branch) => format!("Git, on branch {branch}"),
             None if jj => "jj".into(),
@@ -125,10 +126,11 @@ fn remaining(root: &Path, store: &Store, out: &mut Vec<u8>) -> Result<()> {
         let check = passed().find(|row| details.complete_for(row.id)
             && row.base.as_ref().is_some_and(|base| near.contains(&base.to_string())));
         if check.is_none() {
-            steps.push("Record a quick check, one that passes in seconds:\n     itl run --label \"NAME\" -- COMMAND".into());
+            let step = "Record a quick check, one that passes in seconds:\n     itl run --label \"NAME\" -- COMMAND";
+            steps.insert(before_commit, step.into());
         }
         let (check, id) = check.map_or(("the check".into(), "INVOCATION".into()), |row| (name(row), row.id.to_string()));
-        let note = if jj { ", where HEAD is jj's @-" } else { "" };
+        let note = if jj { ". Type HEAD as shown, it is jj's @-" } else { "" };
         steps.push(format!("Link {check} to the commit it supports{note}:\n     itl link --invocation {id} HEAD"));
     }
 

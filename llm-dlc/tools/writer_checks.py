@@ -19,9 +19,19 @@ from trace_publication import MANIFEST, CUT_FACTS
 SHA = re.compile(r"[0-9a-f]{64}")
 
 
+def _in_scope(path, scope):
+    """Match a whole path or a parent directory, never a partial component."""
+    while path:
+        if path in scope:
+            return True
+        path = path.rpartition("/")[0]
+    return False
+
+
 class Evidence:
-    def __init__(self, authority, services, *, producer_root=None):
+    def __init__(self, authority, services, *, producer_root=None, preview=False):
         self.authority, self.s = authority, services
+        self.preview = preview
         self.producer_root = Path(producer_root or authority.root)
         self.binding_index = authority.baseline().get("bindingIndex") if authority.ref(BASE) else None
 
@@ -141,18 +151,20 @@ class Evidence:
             if archive.closed("ordinary", digest, "gzip"):
                 raise WriterError(f"ordinary custody is closed for {session} {digest}")
             try:
-                restored = CaptureStore().restore(session, digest, row["cutId"])
+                # Restore verifies every segment, the digest and the byte count.
+                # A custody receipt needs only the descriptor.
+                restored = CaptureStore().restore(session, digest, row["cutId"], return_plain=False)
             except (OSError, sqlite3.Error) as exc:
                 raise WriterError(
                     f"local capture custody unavailable for {session} {digest} ({type(exc).__name__})"
                 ) from exc
-            if (not restored or row.get("bytes") != len(restored[1])
+            if (not restored or row.get("bytes") != restored[0]["bytes"]
                     or any(k in row and row[k] != restored[0].get(k) for k in ("stream", "generation"))):
                 raise WriterError(f"missing verified segment custody for {session} {digest}")
             return {
                 "session": session,
                 "sha256": digest,
-                "bytes": len(restored[1]),
+                "bytes": restored[0]["bytes"],
                 "policy": policy,
                 "cutId": row["cutId"],
                 "stream": restored[0]["stream"],
@@ -163,6 +175,11 @@ class Evidence:
         if not path.is_file():
             path = self.producer_root / "llm-dlc" / "traces" / session / "logs" / (digest + ".jsonl.gz")
         try:
+            if self.preview:
+                length = archive.check_log(path, digest)
+                if row.get("bytes") not in (None, length):
+                    raise WriterError(f"trace custody length differs from the binding {session} {digest}")
+                return None  # A preview produces no custody receipt.
             record = archive.seal_log(
                 path, digest, f"traces/{session}/{digest}.jsonl", session=session, source={"commit": candidate}
             )
@@ -197,7 +214,9 @@ class Evidence:
         if issues:
             raise WriterError("altered repository view: " + ", ".join(issues))
         changed = self.authority.changes(old, new)
-        outside = [p for p in changed if not any(p == q or p.startswith(q + "/") for q in request["paths"])]
+        # A full submission names every changed file. Avoid a pairwise scan.
+        scope = set(request["paths"])
+        outside = [p for p in changed if not _in_scope(p, scope)]
         if outside:
             raise WriterError("outside submitted scope: " + ", ".join(outside[:8]))
         commits, blobs = checkpoint.outgoing(self.s, new, [old])
@@ -215,11 +234,14 @@ class Evidence:
         if bindings:
             if artifacts.off():
                 raise WriterError("required local trace custody is switched off")
-            with contextlib.closing(artifacts.Archive()) as archive:
+            with contextlib.closing(artifacts.LogPreview() if self.preview else artifacts.Archive()) as archive:
                 receipts = [self.custody(archive, *b, new) for b in bindings]
+        integrity = {"status": "passed", "errors": 0, "commits": len(commits), "bindings": len(receipts)}
+        if self.preview:
+            return {"integrity": integrity}
         return {
             "checkedBase": old,
-            "integrity": {"status": "passed", "errors": 0, "commits": len(commits), "bindings": len(receipts)},
+            "integrity": integrity,
             "candidate": new,
             "tree": request["tree"],
             "exposure": stats,
@@ -287,10 +309,17 @@ def prepared_cuts(services):
                 session = match[1]
                 current = evidence.manifest(revision, session).get("logs", {})
                 prior = evidence.manifest(before, session).get("logs", {})
-                for sha in current.keys() - prior.keys():
-                    if current[sha].get("cutId"):
-                        found.setdefault(session, {})[sha] = current[sha]
-    return found
+                for sha, row in current.items():
+                    if row.get("cutId") and not prior.get(sha, {}).get("cutId"):
+                        found.setdefault(session, {})[sha] = row
+    # A merge keeps an admitted cut. A legacy digest without a cut ID still
+    # needs its first binding checked, just as in Evidence.bindings.
+    for session in found:
+        admitted = evidence.manifest(tip, session).get("logs", {})
+        for sha in found[session].keys() & admitted.keys():
+            if admitted[sha].get("cutId"):
+                del found[session][sha]
+    return {session: cuts for session, cuts in found.items() if cuts}
 
 
 def verified_cut(session, digest, row):

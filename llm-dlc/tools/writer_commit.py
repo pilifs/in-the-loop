@@ -76,7 +76,7 @@ def preparation(root, parents, *, full=False, sparse=(), abandon=False):
                 abandon_candidate(root, scratch_cid, failed=failed)
 
 
-def _join_manifests(checker, left, right):
+def _join_manifests(checker, left, right, bound=None):
     """Recognize a checkout-relative rendering of the same cut.
 
     Older syncs shortened edited paths by the checkout doing the capture,
@@ -85,7 +85,7 @@ def _join_manifests(checker, left, right):
     let the normal union verify every other field and binding.
     """
     import trace_publication
-    merged = trace_publication.union(left, right, retain_bindings=True)
+    merged = trace_publication.union(left, right, retain_bindings=True, bound=bound)
     if merged is not None:
         return merged
     log = left.get("log") or {}
@@ -104,11 +104,11 @@ def _join_manifests(checker, left, right):
         projected = sorted(p.removeprefix(prefix) for p in paths)
         if projected == local.get("files_touched") and any(p.startswith(prefix) for p in paths):
             return trace_publication.union({**left, "files_touched": paths}, {**right, "files_touched": paths},
-                                           retain_bindings=True)
+                                           retain_bindings=True, bound=bound)
     return None
 
 
-def merge_inputs(authority, checker, parents, active):
+def merge_inputs(authority, checker, parents, active, *, line=None):
     """Join only manifests changed on both sides. The current capture extends their combined inventory."""
     from writer_checks import MANIFEST
 
@@ -126,13 +126,22 @@ def merge_inputs(authority, checker, parents, active):
     for parent in parents:
         for sid in changed(parent):
             sources.setdefault(sid, []).append(parent)
+    # A landing already pinned its line. For a private merge select the
+    # authority once, even when the producer named its own parent first.
+    if line is None and any(len(revisions) > 1 for revisions in sources.values()):
+        line = authority.ref(LINE)
     inputs = {}
     for sid, revisions in sources.items():
         if len(revisions) == 1 and (sid not in active or revisions[0] == parents[0]):
             continue
-        merged = checker.manifest(revisions[0], sid)
+        snapshots = {revision: checker.manifest(revision, sid) for revision in revisions}
+        bound = None
+        if line and len(revisions) > 1:
+            admitted = snapshots[line] if line in snapshots else checker.manifest(line, sid)
+            bound = admitted.get("logs", {})
+        merged = snapshots[revisions[0]]
         for revision in revisions[1:]:
-            merged = _join_manifests(checker, merged, checker.manifest(revision, sid))
+            merged = _join_manifests(checker, merged, snapshots[revision], bound)
             if merged is None:
                 raise WriterError(f"cannot reconcile the parent manifests for {sid}")
         if not merged.get("log"):

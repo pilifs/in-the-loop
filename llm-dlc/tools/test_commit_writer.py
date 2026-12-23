@@ -118,14 +118,15 @@ class Writer(Sandbox):
 
     @cost("tool")
     def test_candidate_scope_size_refusal_and_unrelated_dirty_change(self):
-        a = self.commit("Scoped candidate", {"one": "allowed"})
+        a = self.commit("Scoped candidate", {"one": "allowed", "folder/sub/file": "inside"})
         (self.root / "unrelated").write_text("an uncommitted edit")
         self.assertIn("outside submitted scope", self.send("scope", a, scope=["two"], status=1)["reason"])
+        self.assertIn("folder/sub/file", self.send("prefix", a, scope=["one", "fold"], status=1)["reason"])
         import checkpoint
         with mock.patch.object(checkpoint, "MAX_BLOB", len("allowed") - 1):
             self.assertIn("over the", self.send("size", a, status=1)["reason"])
         with mock.patch.object(checkpoint, "MAX_BLOB", len("allowed")):
-            self.assertEqual(self.send("size", a, scope=["one"])["after"], a)
+            self.assertEqual(self.send("size", a, scope=["one", "folder"])["after"], a)
         self.assertEqual((self.root / "unrelated").read_text(), "an uncommitted edit")
         self.assertNotIn("unrelated", self.authority.changes(self.base, a))
         b = self.commit("Private environment file", {"bad/.env": "synthetic"})
@@ -146,7 +147,25 @@ class Writer(Sandbox):
         path = directory / "logs" / (digest + ".jsonl.gz")
         path.parent.mkdir()
         path.write_bytes(gzip.compress(plain))
+        import writer_workspace
+        def preview():
+            return writer_workspace.land_candidate(sync.services(), self.authority, b, dry_run=True)
+
+        # No archive exists yet. A preview must not create one, even on success.
+        self.assertFalse(self.archive.exists())
+        self.assertEqual(preview()["integrity"]["bindings"], 1)
+        self.assertFalse(self.archive.exists())
+        with contextlib.closing(artifacts.Archive()) as archive:
+            self.assertEqual(preview()["state"], "planned")
+            self.assertFalse(archive.object_path("ordinary", digest, "gzip").exists())
+            self.assertEqual(archive.db.execute("SELECT COUNT(*) FROM occurrences").fetchone()[0], 0)
+        path.write_bytes(gzip.compress(plain + b"changed"))
+        with self.assertRaisesRegex(commit_writer.WriterError, "custody blocked"):
+            preview()
+        path.write_bytes(gzip.compress(plain))
         with mock.patch.object(artifacts.Archive, "headroom", side_effect=artifacts.SpoolFull("test volume full")):
+            with self.assertRaisesRegex(commit_writer.WriterError, "SpoolFull"):
+                preview()
             blocked = self.send("repair", b, status=1)
         self.assertIn("SpoolFull", blocked["reason"])
         self.assertTrue(path.exists())

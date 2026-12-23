@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T21:50:29.434Z",
-  "ended": "2026-12-23T00:32:21.592Z",
-  "duration_seconds": 96112,
+  "ended": "2026-12-23T00:39:07.100Z",
+  "duration_seconds": 96518,
   "stats": {
     "turns": 23,
-    "api_calls": 1111,
-    "tool_calls": 1815,
+    "api_calls": 1126,
+    "tool_calls": 1833,
     "tool_errors": 23,
     "compactions": 20,
     "peak_context_tokens": 566517,
     "usage": {
-      "input_tokens": 2268,
-      "output_tokens": 2018504,
-      "cache_read_input_tokens": 327785320,
-      "cache_creation_input_tokens": 8957775
+      "input_tokens": 2298,
+      "output_tokens": 2039658,
+      "cache_read_input_tokens": 330855709,
+      "cache_creation_input_tokens": 9006878
     }
   },
   "tools": {
-    "Bash": 1769,
+    "Bash": 1787,
     "Read": 18,
     "Write": 8,
     "SendMessage": 4,
@@ -332,24 +332,24 @@
     {
       "index": 20,
       "started": "2026-12-23T00:26:47.375Z",
-      "ended": "2026-12-23T00:32:21.592Z",
+      "ended": "2026-12-23T00:39:07.100Z",
       "turns": 0,
-      "api_calls": 11,
+      "api_calls": 26,
       "usage": {
-        "input_tokens": 22,
-        "output_tokens": 20905,
-        "cache_read_input_tokens": 1487411,
-        "cache_creation_input_tokens": 155497
+        "input_tokens": 52,
+        "output_tokens": 42059,
+        "cache_read_input_tokens": 4557800,
+        "cache_creation_input_tokens": 204600
       },
-      "peak_context_tokens": 177048
+      "peak_context_tokens": 226151
     }
   ],
   "log": {
-    "sha256": "31e339b5b59f07d983a5b5097963ba40e7b869bfa650ac16cebfeb8796a1c669",
-    "bytes": 20891562,
-    "lines": 12573,
+    "sha256": "f8829e0c6b959d44946cf26239789e88d0e913e65e36bec8ec98f90062353eca",
+    "bytes": 21034400,
+    "lines": 12696,
     "gzip_bytes": null,
-    "cutId": "b0f078159cd3e3e3d1fa09b1a9e15633b4912338b34947ae64b004b5d0124928",
+    "cutId": "a48cdc38d0e9263bc87d67dab9ac08c866a9e4152721c3099066d7cad87314e9",
     "generation": 1,
     "stream": "7d663278-cddd-41c6-8982-a4bd1f388931"
   },
@@ -818,6 +818,14 @@
       "summary": "Read a client's turn apart from its process, and replay real turns",
       "body": "What an agent's client says in a turn is now taken in by functions that are given its events: Turn.hear and Turn.ending for Codex, _read_agy_stream for Antigravity. Starting the client, its files and the binding stay where they were. Both clients end a turn through one function, finish, instead of two copies.\n\nThe new component replays/turns asks this code about the turns whose events still lie in the worktrees: 377 agree with what their runs recorded and three differ for a known reason. Those three Antigravity turns were reported as a success although the client had refused a tool and gave no answer (fixed in 1bdf9c0bc6). The five saved cases hold no text of any turn, only stand-ins.\n\nThree tests that started a client eight times are gone, and with them six modes of the stand-ins that nothing else used. In their place are the replays and five unit tests that take milliseconds. The comparison: of 725 deliberate changes to this code the removed tests noticed one that these miss, a time stamp that says nothing, and of 310 changes to the code around it one that the remaining tests miss, the name of the file with the client's error output. That name now has one place.\n\nVerified with the test files of the client, of Antigravity, of sign-in and of questions to Codex, with the 19 run and loop tests that use the stand-ins, and with the commit check (179 of 179 files).\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "31e339b5b59f07d983a5b5097963ba40e7b869bfa650ac16cebfeb8796a1c669"
+    },
+    {
+      "change_id": "rqnuwoxpmxruxotpupxnulusvwlnxryp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the line, and replay the landing it was fixed for",
+      "body": "Brings in the line up to 69008fe0bdfb: a log that two workspaces sealed keeps the binding of the line, previews try the landing, and custody checks read less. No file was in conflict.\n\nThe replays of manifests now pass what the line has bound, as its writer does since c52a080924, and they also say whether a join changed one of these bindings. None of the 193 recorded joins did, and all of them come out as before. The landing that was refused on 22 December (line 7b4c7b4eccd9, series 9c91b9469f30) left no merge behind, so it is named in the component. It is saved with its reason: refused then, joined now, nothing lost.\n\nVerified with the commit check against both parents (195 of 195 files) and with the whole recorded history.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f8829e0c6b959d44946cf26239789e88d0e913e65e36bec8ec98f90062353eca"
     }
   ],
   "logs": {
@@ -1097,6 +1105,15 @@
       "lines": 12573,
       "gzip_bytes": null,
       "cutId": "b0f078159cd3e3e3d1fa09b1a9e15633b4912338b34947ae64b004b5d0124928",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "f8829e0c6b959d44946cf26239789e88d0e913e65e36bec8ec98f90062353eca": {
+      "url": null,
+      "bytes": 21034400,
+      "lines": 12696,
+      "gzip_bytes": null,
+      "cutId": "a48cdc38d0e9263bc87d67dab9ac08c866a9e4152721c3099066d7cad87314e9",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     }

@@ -141,7 +141,7 @@ const HELP: &str = "itl  ·  local agent history
   itl link --invocation ID [--invocation ID ...] [REV]
                                    Confirm selected steps together (default HEAD)
   itl link SESSION [REV]            Assert a contribution to a commit (default HEAD)
-  itl withdraw ASSERTION            Correct an operator link, retaining its history
+  itl withdraw ASSERTION            Take back a link, keeping its history
   itl why [REV] [--tools] [--json]  Show contributions, optionally with tool outcomes
   itl why [REV] --changed           Look for outputs matching files changed since each parent
   itl why [REV] --file PATH         Find possible contributions by committed file bytes
@@ -217,7 +217,7 @@ fn withdraw(root: &Path, assertion: Id) -> Result<()> {
         store.view().record(assertion).map(|r| &r.fact)
     {
         let details = sessions::Details::invocation(&store, *cause)?;
-        let link = details.links.get(&assertion).ok_or("unknown operator assertion")?;
+        let link = details.links.get(&assertion).ok_or("unknown assertion, see itl why")?;
         if link.withdrawn_by.is_none() {
             let bytes = serde_json::to_vec(&sessions::Detail::Withdraw(assertion))?;
             let row = store.attachment(itl_local::DETAIL, fresh()?, link.invocation, &bytes)?;
@@ -227,7 +227,7 @@ fn withdraw(root: &Path, assertion: Id) -> Result<()> {
         return Ok(());
     }
     let claim = store.view().claims().find(|c| c.id == assertion && c.source == Source::Operator)
-        .ok_or("unknown operator assertion")?;
+        .ok_or("unknown assertion, see itl why")?;
     if claim.withdrawn_by.is_none() {
         store.append(vec![Record::new(fresh()?, Source::Operator, Fact::Withdrawn { assertion })])?;
     }

@@ -61,11 +61,22 @@ class ManifestUnion(unittest.TestCase):
         later["logs"][c].update(cutId="one", stream="s", generation=2)
         host, checker = mock.Mock(), mock.Mock()
         host.call.side_effect = [b"base\n", b"llm-dlc/traces/s/manifest.json\0", b"llm-dlc/traces/s/manifest.json\0"]
-        checker.manifest.side_effect = [later, loose]
+        host.ref.return_value = "line"
+        checker.manifest.side_effect = lambda revision, _: {"line": later, "private": loose}[revision]
         merged = writer_commit.merge_inputs(host, checker, ["line", "private"], {})["s"]
+        self.assertEqual(checker.manifest.call_count, 2)
         self.assertEqual(merged["logs"].keys(), loose["logs"].keys() | later["logs"].keys())
         self.assertEqual(merged["logs"][historical], loose["logs"][historical])
         self.assertEqual(merged["logs"][c], later["logs"][c])
+        # A producer that brings the line in names its own commit first. The line's cut stands all the same.
+        loose["logs"][c] = {**later["logs"][c], "cutId": "two"}
+        checker.manifest.reset_mock()
+        host.call.side_effect = [b"base\n", b"llm-dlc/traces/s/manifest.json\0", b"llm-dlc/traces/s/manifest.json\0"]
+        merged = writer_commit.merge_inputs(host, checker, ["private", "line"], {}, line="line")["s"]
+        host.ref.assert_called_once()
+        self.assertEqual(checker.manifest.call_count, 2)
+        self.assertEqual(merged["logs"][c], later["logs"][c])
+        del loose["logs"][c]
         # A change one side saw published is the published entry; a withdrawal on either side stands.
         published = json.loads(json.dumps(earlier))
         published["commits"][0].update(immutable=True, commit_id="f" * 40)
@@ -1230,10 +1241,11 @@ class Workspaces(unittest.TestCase):
             self.assertEqual(manifest["logs"][original]["url"], sync.log_url(sid, original))
             self.assertIsNone(manifest["logs"][current]["url"])
 
+    @cost("tool")
     def test_one_session_synced_from_two_workspaces_is_merged_as_a_union_at_the_landing(self):
         # 2026-12-02: the advisor's commits in its own workspace and the watcher's in the default checkout each
         # added logs to the advisor session's manifest, and every landing left it in conflict.
-        sid, first, ours, theirs = "writer_456", "1" * 64, "2" * 64, "3" * 64
+        sid, first, ours, theirs, shared = "writer_456", "1" * 64, "2" * 64, "3" * 64, "9" * 64
         size = lambda n: {"bytes": n, "lines": n, "gzip_bytes": n, "url": None}
         with self.at(self.a):
             self.add_session(sid, first, "A standing session")
@@ -1252,7 +1264,8 @@ class Workspaces(unittest.TestCase):
                 m.update(log={"sha256": log}, ended=ended, stats={**m["stats"], "turns": turns},
                          commits=m["commits"] + [{"change_id": change, "commit_id": None, "immutable": False,
                                                    "summary": change_summary, "body": "", "log_sha256": log}],
-                         logs={**m["logs"], log: size(turns), str(turns+3) * 64: {**size(turns), "cutId": str(turns)}})
+                         logs={**m["logs"], log: size(turns), str(turns+3) * 64: {**size(turns), "cutId": str(turns)},
+                               shared: {**size(9), "cutId": f"cut {turns}", "stream": sid, "generation": 1}})
                 sync.manifest_path(sid).write_text(json.dumps(m, indent=2) + "\n")
                 return self.traced(change_summary, sid, log)
         line_a = grow(self.a, ours, "2026-01-01T02:00:00Z", 2, "The watcher's commit beside it")
@@ -1260,12 +1273,17 @@ class Workspaces(unittest.TestCase):
         with self.at(self.a):
             self.run_jj("new", line_a, line_b)
             self.assertIn("manifest.json", self.run_jj("resolve", "--list"))  # the conflict as it was met
+            # Both sides sealed one log, each as another cut. Only a writer's line can say which stands.
+            self.assertEqual(self.regenerate()[0], 1)
+            on_line = self.run_jj("log", "--no-graph", "-r", line_a, "-T", "commit_id").strip()
+            subprocess.run(["git", "update-ref", "refs/itl/writer/v1/line", on_line], cwd=self.a, check=True)
             code, out, err = self.regenerate()
             self.assertEqual(code, 0, err)
             m = json.loads(sync.manifest_path(sid).read_text())
             self.assertEqual((m["log"]["sha256"], m["ended"], m["stats"]["turns"]), (theirs, "2026-01-01T03:00:00Z", 3))  # the later snapshot
             self.assertEqual([c["log_sha256"] for c in m["commits"]], [first, ours, theirs])  # both lines' commits
-            self.assertEqual(sorted(m["logs"]), [first, ours, theirs, "5"*64, "6"*64])                        # and every log they name
+            self.assertEqual(sorted(m["logs"]), [first, ours, theirs, "5"*64, "6"*64, shared])                # and every log they name
+            self.assertEqual(m["logs"][shared]["cutId"], "cut 2")
             self.assertEqual(m["logs"][ours], size(2))
             self.assertEqual(sync.check_trailers(sync.all_manifests())[0], [])
 

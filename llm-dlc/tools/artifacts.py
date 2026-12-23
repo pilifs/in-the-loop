@@ -987,7 +987,12 @@ class Archive:
     # ----- capture
 
     def headroom(self, needed: int) -> None:
-        free = shutil.disk_usage(self.root).free
+        # A landing preview can check a new archive before its first write.
+        # Ask the filesystem that would hold it without creating the spool.
+        directory = self.root
+        while not directory.exists() and directory.parent != directory:
+            directory = directory.parent
+        free = shutil.disk_usage(directory).free
         reserve = int(os.environ.get("ITL_ORIGINALS_RESERVE", RESERVE))
         if free - needed < reserve:
             raise SpoolFull(f"the spool's disk has {free:,} bytes free; a capture of {needed:,} would leave less than "
@@ -1224,10 +1229,8 @@ class Archive:
         with trace_lock(self.root, sha):
             return self._seal_log(gz, sha, logical, session, source, notes)
 
-    def _seal_log(self, gz, sha, logical, session, source, notes):
-        had = self.db.execute(
-            "SELECT o.record FROM needs n JOIN occurrences o ON o.id=n.occurrence WHERE n.digest=? AND n.encoding='gzip' "
-            "AND o.kind='trace-log' AND o.access='ordinary' AND o.session IS ? ORDER BY o.id LIMIT 1", (sha, session)).fetchone()
+    def _log_state(self, sha):
+        """Read the closure, chosen encoding and availability for preview or sealing."""
         if (mark := self.closed("ordinary", sha, "gzip")) is not None:
             raise ManifestError(f"log {sha[:12]} is closed in the archive ({mark['cause']}, {mark['at']})")
         dest = self.object_path("ordinary", sha, "gzip")
@@ -1237,7 +1240,15 @@ class Archive:
             owned = held.st_nlink == 1 and not held.st_mode & 0o222
         except FileNotFoundError:
             owned = False
-        if not owned or row is None or sha256_file(dest)[0] != row["stored_sha256"]:
+        reusable = owned and row is not None and sha256_file(dest)[0] == row["stored_sha256"]
+        return dest, row, reusable
+
+    def _seal_log(self, gz, sha, logical, session, source, notes):
+        had = self.db.execute(
+            "SELECT o.record FROM needs n JOIN occurrences o ON o.id=n.occurrence WHERE n.digest=? AND n.encoding='gzip' "
+            "AND o.kind='trace-log' AND o.access='ordinary' AND o.session IS ? ORDER BY o.id LIMIT 1", (sha, session)).fetchone()
+        dest, row, reusable = self._log_state(sha)
+        if not reusable:
             self.headroom(Path(gz).stat().st_size)
             retain_log(Path(gz), dest, sha, row["stored_sha256"] if row else None, replace=dest.exists(), seal_root=self.root)
         if had:
@@ -2133,6 +2144,34 @@ class Archive:
 
 
 # --------------------------------------------------------------------------- reading: the catalog, fetch, analysis
+
+class LogPreview(Archive):
+    """Inspect the local journal without initializing a spool or adding an occurrence."""
+
+    def __init__(self):
+        self.root = home()
+        path = self.root / "journal.sqlite"
+        if path.exists():
+            self.db = sqlite3.connect(path.absolute().as_uri() + "?mode=ro", uri=True, timeout=60)
+        else:
+            self.db = sqlite3.connect(":memory:")
+            self.db.executescript(SCHEMA_SQL)
+        self.db.row_factory = sqlite3.Row
+        self.db.execute("PRAGMA query_only=ON")
+
+    def check_log(self, path: Path, digest: str) -> int:
+        """Check a legacy log without retaining bytes, issuing a receipt or requesting transfer."""
+        if not re.fullmatch(r"[0-9a-f]{64}", digest):
+            raise ManifestError("a trace log requires a full SHA-256")
+        _, row, reusable = self._log_state(digest)
+        if reusable:
+            return row["raw_bytes"]
+        self.headroom(path.stat().st_size)
+        actual, size = self._decode_hash(path, "gzip")
+        if actual != digest or (row and sha256_file(path)[0] != row["stored_sha256"]):
+            raise ManifestError("log differs from its binding or sealed encoding")
+        return size
+
 
 class PinnedInputArchive(Archive):
     """Seal a leased replay tree using at most one large part and one small-file pack

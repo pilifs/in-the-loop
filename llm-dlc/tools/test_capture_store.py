@@ -564,9 +564,32 @@ class Cuts(unittest.TestCase):
         writer_commit.bind_log(logs, latest)
         self.assertEqual(logs, before["logs"])
         self.assertEqual(latest["gzip_bytes"], 75)
+        # Real pointers include the cut identity as well as the public digest.
+        # When the current public log ties, the admitted descriptor settles it.
+        import trace_publication
+        left = dict(before, session_id="fixture", log={**original, "gzip_bytes": latest["gzip_bytes"]})
+        right = dict(left, log=latest)
+        for pair in ((left, right), (right, left)):
+            self.assertIsNone(trace_publication.union(*pair))
+            joined = trace_publication.union(*pair, bound=logs)
+            self.assertIsNotNone(joined)
+            self.assertEqual(joined["log"], left["log"])
+            self.assertEqual(joined["logs"], logs)
+        self.assertIsNone(trace_publication.union(left, dict(right, log={**latest, "lines": 0}), bound=logs))
         for cut in (original, latest):
             self.assertEqual(self.store.restore("fixture", sha, cut["cutId"])[1], plain)
         evidence = Evidence(mock.Mock(root=self.source.parent), mock.Mock())
+        # Admission needs the verified length and origin, never the assembled log.
+        archive = mock.Mock()
+        archive.closed.return_value = None
+        with (mock.patch.object(capture_store, "CaptureStore", return_value=self.store),
+              mock.patch.object(self.store, "restore", wraps=self.store.restore) as restore):
+            receipt = evidence.custody(archive, "fixture", sha, logs[sha], 1, "candidate")
+            self.assertEqual((receipt["bytes"], receipt["cutId"]), (len(plain), original["cutId"]))
+            restore.assert_called_once_with("fixture", sha, original["cutId"], return_plain=False)
+            for wrong in ({"bytes": 0}, {"generation": -1}, {"stream": "another"}):
+                with self.assertRaisesRegex(WriterError, "verified segment custody"):
+                    evidence.custody(archive, "fixture", sha, {**logs[sha], **wrong}, 1, "candidate")
         with (mock.patch.object(evidence, "manifest", side_effect=[before, {"log": latest, "logs": logs}]),
               mock.patch("checkpoint.messages", return_value=[])):
             self.assertEqual(evidence.bindings("before", "after", [], ["llm-dlc/traces/fixture/manifest.json"]),

@@ -78,7 +78,52 @@ LOG_FACTS = ("bytes", "lines", "gzip_bytes", "url", *CUT_FACTS)  # what two mani
 OF_THE_LINE = ("commits", "logs", "status", "redaction_policy")  # what is not derived from the current log alone
 
 
-def union(left, right, *, retain_bindings=False):
+def _shared_cut(entries, prior):
+    """Choose a complete binding for one stream. A cut ID has one generation."""
+    chosen = prior if prior.get("cutId") else entries[0]
+    generations = {}
+    for item in (*entries, chosen):
+        identity, stream, generation = (item[k] for k in CUT_FACTS)
+        if (not isinstance(identity, str) or not identity
+                or not isinstance(stream, str) or not stream or stream != chosen["stream"]
+                or type(generation) is not int or generation < 1
+                or generations.setdefault(identity, generation) != generation):
+            raise ValueError("inconsistent cut binding")
+    return {key: chosen[key] for key in CUT_FACTS}
+
+
+def _current_log(left, right, bound):
+    """One log that both sides name. If only its cut differs, the line's binding stands, as in the inventory.
+
+    Neither side has to name that cut. A pointer keeps its stream's latest one, see writer_commit.bind_log.
+    """
+    if left == right:
+        return left
+    prior = bound.get(left["sha256"]) or {}
+    if not prior.get("cutId"):
+        raise ValueError("the line binds no cut for this log")
+    cut = _shared_cut((left, right), prior)
+    if {**left, **cut} != {**right, **cut}:
+        raise ValueError("different current logs")
+    return {**left, **cut}
+
+
+def _align_current(left, right, bound):
+    """Compare the main and subagent pointers without relaxing any other fields."""
+    log = _current_log(left["log"], right["log"], bound)
+    left, right = {**left, "log": log}, {**right, "log": log}
+    if left.get("subagents") != right.get("subagents"):
+        agents = []
+        for a, b in zip(left["subagents"], right["subagents"], strict=True):
+            log = _current_log(a["log"], b["log"], bound)
+            if {**a, "log": log} != {**b, "log": log}:
+                raise ValueError("different subagent descriptions")
+            agents.append({**a, "log": log})
+        left["subagents"] = right["subagents"] = agents
+    return left, right
+
+
+def union(left, right, *, retain_bindings=False, bound=None):
     """Two snapshots of one session's manifest, each written by a sync in its own workspace, as one: what the
     merge of their lines should hold. A session's log only grows, and so do the commits that name its snapshots
     and the logs a manifest lists for them, so nothing here is a choice between the sides:
@@ -92,13 +137,17 @@ def union(left, right, *, retain_bindings=False):
       withdrawal on either side stands. A published snapshot no commit names is still at its address, and this is
       the record of it (a withdrawal looks for it here): until 2026-12-07 it was dropped, 107 of the watcher's in one
       merge of that day. The local writer passes retain_bindings because its admitted inventory is cumulative,
-      including historical entries which no current commit names.
+      including historical entries which no current commit names;
+    - a log has one binding. Both sides can have sealed the same public bytes, and a scanner change in between gives
+      each its own cut ID. The local writer passes BOUND, what its line binds for this session. That binding stands,
+      because an admitted one never changes. For a log the line has not bound yet, the later snapshot's stands.
 
     None when the sides really disagree, which a person or the session's own sync settles: they are not one
-    session's, they give one log two sizes or two addresses, or they name the same current log and describe it
-    differently. Until 2026-12-03 only a change of URLs alone was reconciled, and a session synced from two
-    workspaces (a standing session's own commits in one, a watcher's commits beside it in another) left its
-    manifest in conflict at every landing, for someone to render again by name."""
+    session's, they give one log two sizes, two streams or two addresses (without BOUND also two cuts), or they
+    name the same current log and describe it differently. Until 2026-12-03 only a change of URLs alone was
+    reconciled, and a session synced from two workspaces (a standing session's own commits in one, a watcher's
+    commits beside it in another) left its manifest in conflict at every landing, for someone to render again by
+    name."""
     def is_manifest(m):
         return (isinstance(m, dict) and isinstance(m.get("log"), dict) and isinstance(m["log"].get("sha256"), str)
                 and isinstance(m.get("logs") or {}, dict) and isinstance(m.get("commits") or [], list)
@@ -114,6 +163,11 @@ def union(left, right, *, retain_bindings=False):
         policy = m.get("redaction_policy")
         return (str(m.get("ended") or ""), policy if isinstance(policy, int) else 0, size)
     if left["log"]["sha256"] == right["log"]["sha256"]:
+        if bound:
+            try:
+                left, right = _align_current(left, right, bound)
+            except (KeyError, ValueError, TypeError, AttributeError):
+                return None
         if any(left.get(k) != right.get(k) for k in left.keys() | right.keys() if k not in OF_THE_LINE):
             return None  # one log, told two ways
         later, earlier = left, right
@@ -150,6 +204,9 @@ def union(left, right, *, retain_bindings=False):
         logs = {}
         for sha in sorted(keep):
             told = [logs_[sha] for logs_ in sides if isinstance(logs_.get(sha), dict)]
+            if bound is not None and len({info["cutId"] for info in told if info.get("cutId")}) > 1:
+                cut = _shared_cut(told, bound.get(sha) or {})
+                told = [{**info, **cut} for info in told]
             for field in CUT_FACTS:
                 if len({info[field] for info in told if info.get(field) is not None}) > 1:
                     return None
@@ -167,7 +224,7 @@ def union(left, right, *, retain_bindings=False):
                     if v is not None or k not in entry:
                         entry[k] = v
             logs[sha] = entry
-    except (KeyError, TypeError, AttributeError):
+    except (KeyError, TypeError, AttributeError, ValueError):
         return None  # not the shape a sync writes: nothing is guessed
     merged["commits"], merged["subagents"], merged["logs"] = commits, subagents, logs
     policies = [m.get("redaction_policy") for m in (left, right) if isinstance(m.get("redaction_policy"), int)]
@@ -177,6 +234,8 @@ def union(left, right, *, retain_bindings=False):
 
 
 def merged_manifests(root, jj, conflicts, expected_url):
+    from commit_writer import LINE
+
     parents = jj("log", "--no-graph", "-r", "parents(@)", "-T", 'commit_id ++ "\\n"').stdout.split()
     if len(parents) != 2:
         return
@@ -186,6 +245,7 @@ def merged_manifests(root, jj, conflicts, expected_url):
     if base.returncode or len(base.stdout.split()) != 1:
         return
     ancestor = base.stdout.decode().strip()
+    line = git("rev-parse", "--verify", "--quiet", LINE).stdout.decode().strip()
     paths = [set(git("diff", "--name-only", ancestor, rev, "--", "llm-dlc/traces").stdout.decode().splitlines())
              for rev in parents]
     for path in sorted(paths[0] & paths[1]):
@@ -199,7 +259,18 @@ def merged_manifests(root, jj, conflicts, expected_url):
                 base = None  # both lines met the session after they parted
             merged = reconcile(base, *sides, expected_url) if base is not None else None
             if merged is None:
-                merged = union(*sides, retain_bindings=True)
+                # With a local writer, its line settles which cut stands, as it does when the writer joins them.
+                bound = None
+                if line in parents:
+                    bound = sides[parents.index(line)].get("logs", {})
+                elif line:
+                    # An unreadable binding cannot break a tie. Distinguish it
+                    # from a session that is genuinely new to the line.
+                    entry = git("ls-tree", "-z", line, "--", path)
+                    if entry.returncode:
+                        continue
+                    bound = json.loads(git("show", line + ":" + path).stdout).get("logs", {}) if entry.stdout else {}
+                merged = union(*sides, retain_bindings=True, bound=bound)
                 if merged is None:
                     continue
                 if path not in conflicts:
@@ -221,5 +292,5 @@ def merged_manifests(root, jj, conflicts, expected_url):
                 if merged == actual:
                     continue
             yield path, merged
-        except (OSError, KeyError, ValueError):
+        except (OSError, KeyError, TypeError, AttributeError, ValueError):
             continue
