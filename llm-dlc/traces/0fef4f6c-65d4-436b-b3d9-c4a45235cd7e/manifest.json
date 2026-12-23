@@ -12,28 +12,29 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-23T22:03:30.993Z",
-  "duration_seconds": 50805,
+  "ended": "2026-12-23T23:26:39.241Z",
+  "duration_seconds": 55793,
   "stats": {
-    "turns": 23,
-    "api_calls": 680,
-    "tool_calls": 917,
-    "tool_errors": 16,
-    "compactions": 5,
-    "peak_context_tokens": 566351,
+    "turns": 25,
+    "api_calls": 869,
+    "tool_calls": 1171,
+    "tool_errors": 23,
+    "compactions": 7,
+    "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 1392,
-      "output_tokens": 1218465,
-      "cache_read_input_tokens": 233493177,
-      "cache_creation_input_tokens": 3067766
+      "input_tokens": 1782,
+      "output_tokens": 1464634,
+      "cache_read_input_tokens": 300012983,
+      "cache_creation_input_tokens": 4023833
     }
   },
   "tools": {
-    "Bash": 904,
-    "TaskStop": 4,
+    "Bash": 1152,
+    "TaskStop": 6,
+    "ToolSearch": 4,
     "Write": 3,
     "ListAgents": 2,
-    "ToolSearch": 2,
+    "SendMessage": 2,
     "AskUserQuestion": 1,
     "Read": 1
   },
@@ -116,24 +117,52 @@
     {
       "index": 5,
       "started": "2026-12-23T18:42:46.881Z",
-      "ended": "2026-12-23T22:03:30.993Z",
+      "ended": "2026-12-23T22:11:54.576Z",
       "turns": 4,
-      "api_calls": 44,
+      "api_calls": 69,
       "usage": {
-        "input_tokens": 90,
-        "output_tokens": 77580,
-        "cache_read_input_tokens": 12252568,
-        "cache_creation_input_tokens": 420441
+        "input_tokens": 146,
+        "output_tokens": 112066,
+        "cache_read_input_tokens": 24919189,
+        "cache_creation_input_tokens": 537153
       },
-      "peak_context_tokens": 442912
+      "peak_context_tokens": 559622
+    },
+    {
+      "index": 6,
+      "started": "2026-12-23T22:11:55.397Z",
+      "ended": "2026-12-23T22:54:04.133Z",
+      "turns": 0,
+      "api_calls": 96,
+      "usage": {
+        "input_tokens": 192,
+        "output_tokens": 153767,
+        "cache_read_input_tokens": 37814348,
+        "cache_creation_input_tokens": 545453
+      },
+      "peak_context_tokens": 567004
+    },
+    {
+      "index": 7,
+      "started": "2026-12-23T22:54:05.445Z",
+      "ended": "2026-12-23T23:26:39.241Z",
+      "turns": 2,
+      "api_calls": 68,
+      "usage": {
+        "input_tokens": 142,
+        "output_tokens": 57916,
+        "cache_read_input_tokens": 16038837,
+        "cache_creation_input_tokens": 293902
+      },
+      "peak_context_tokens": 315998
     }
   ],
   "log": {
-    "sha256": "55a641c983676bd1e3ba3722cb8631a02d3c3da33fbd8c66acf45355fd4cea5b",
-    "bytes": 7555944,
-    "lines": 6471,
+    "sha256": "172f4de028252099cf8356ce64986314e65d903c0d6ea3be178eca82a4200ea8",
+    "bytes": 9801506,
+    "lines": 8154,
     "gzip_bytes": null,
-    "cutId": "eab69de2689c5c1d8160bdafc1a5c985fb1b553e5f77407ee5389f6ce1e94e30",
+    "cutId": "9d4e4164b8be041f22fbdf678f3b32517cf4d3a93e1fe72cf751ecabafd9f4b2",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -370,6 +399,38 @@
       "summary": "Defer measuring the shadow recorder until the machine is quiet",
       "body": "The user deferred the measurement job of the shadow inbox lab, because other work would distort its timings. A queued job cannot be put on hold, and the next runner would have started this one, so its file leaves the queue. It never ran. The new finding says what is still unmeasured and how to queue the job again.\n\nChecked with a dry run that the instructions recreate the same job. The job files are valid, guide links are clean, and 27 tests and 64 saved replays pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "55a641c983676bd1e3ba3722cb8631a02d3c3da33fbd8c66acf45355fd4cea5b"
+    },
+    {
+      "change_id": "usnxrmyyyyqxpoowwzumxklqxrnvpkzq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record why a pin of a shallow mirror has to run twice",
+      "body": "Two setups hit it today. The pin job writes a word that the input lock's schema refuses. The entry names both places and what a fix needs. VF-149 now says how to give the deferred job its priority, since the command it named refuses that job.\n\nChecked in the code, the schema and both setups' reports. Guide links, the affected tests and the saved replays pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "3d61cde23544f2e5a465418b6430fae3a812349aa59ed01f902c696870bbe6e3"
+    },
+    {
+      "change_id": "uoswvnoxsyyyykvlqtzsmkrmnvwrtkyy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 collected",
+      "body": "Collected by the shared verification keeper. Submitted again, because another commit had moved the line during the first attempt.",
+      "log_sha256": "3d61cde23544f2e5a465418b6430fae3a812349aa59ed01f902c696870bbe6e3"
+    },
+    {
+      "change_id": "ssqqztunrnqussslzrtnpwopwvrpqlvy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261223-225553-resolve-56050f6e007c-a7-build-the-jars-a: passed: 1 passed step(s) in 3m35s, peak 1.5 GiB (estimated 15m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "b922bb896a77dd09a4031fd2f1c9cdd3018175531f0012eeb980288eb6a09a0d"
+    },
+    {
+      "change_id": "lkqzmlxqwwwolyoyuunrosposrxmulsm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 4 passed",
+      "body": "Outputs applied for 4 of the 4 job(s). 20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d: passed: 3 passed step(s) in 3m48s, peak 1.0 GiB (estimated 15m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261223-225455-resolve-45c35ca1e42d-i5-build-the-jars-a: passed: 1 passed step(s) in 16m36s, peak 5.5 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261223-225553-resolve-7b4b79db3bee-a3-build-the-jars-a: passed: 1 passed step(s) in 4m38s, peak 2.0 GiB (estimated 15m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261223-225553-resolve-9dfdd154e008-a1-build-the-jars-a: passed: 1 passed step(s) in 4m34s, peak 2.1 GiB (estimated 15m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "172f4de028252099cf8356ce64986314e65d903c0d6ea3be178eca82a4200ea8"
     }
   ],
   "logs": {
@@ -631,6 +692,33 @@
       "lines": 6471,
       "gzip_bytes": null,
       "cutId": "eab69de2689c5c1d8160bdafc1a5c985fb1b553e5f77407ee5389f6ce1e94e30",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "3d61cde23544f2e5a465418b6430fae3a812349aa59ed01f902c696870bbe6e3": {
+      "url": null,
+      "bytes": 9540185,
+      "lines": 7892,
+      "gzip_bytes": null,
+      "cutId": "7dde80d2bfe7aca67ee26399b58daf2dccee63803ae054ec8fa9e765765c092a",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "b922bb896a77dd09a4031fd2f1c9cdd3018175531f0012eeb980288eb6a09a0d": {
+      "url": null,
+      "bytes": 9774079,
+      "lines": 8133,
+      "gzip_bytes": null,
+      "cutId": "d3f87882ddcdde169334ae34d180ac4f27ba0ed3ae3b2140fafabea1888f4c52",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "172f4de028252099cf8356ce64986314e65d903c0d6ea3be178eca82a4200ea8": {
+      "url": null,
+      "bytes": 9801506,
+      "lines": 8154,
+      "gzip_bytes": null,
+      "cutId": "9d4e4164b8be041f22fbdf678f3b32517cf4d3a93e1fe72cf751ecabafd9f4b2",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

@@ -1,0 +1,60 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261223-225455-resolve-58095a198139-i2-build-the-jars-a",
+  "title": "Resolve readiness 58095a198139: I2: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "description": "Makes the operation in verification/readiness/58095a19813963af3316ba90f2d12d0828cfb7b1aa2f7488aaa665c937ff69de.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261223-224500-proof-03-stateful-io-i2-landed-tests-8b39a478.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "58095a19813963af3316ba90f2d12d0828cfb7b1aa2f7488aaa665c937ff69de"
+    ],
+    "download-admission": [
+      "on-miss"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261223-224500-proof-03-stateful-io-i2-landed-tests-8b39a478"
+    ],
+    "paths": [
+      "verification/readiness/58095a19813963af3316ba90f2d12d0828cfb7b1aa2f7488aaa665c937ff69de.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "I2",
+  "submitted": {
+    "at": "2026-12-23T22:54:55+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the proof-03-stateful-io-setup run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "1013d3098d4fd8b1173b43c4ca5ed2bc14dba641"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "15m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/58095a19813963af3316ba90f2d12d0828cfb7b1aa2f7488aaa665c937ff69de.json --receipt verification/readiness/receipts/58095a19813963af3316ba90f2d12d0828cfb7b1aa2f7488aaa665c937ff69de.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/58095a19813963af3316ba90f2d12d0828cfb7b1aa2f7488aaa665c937ff69de.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}

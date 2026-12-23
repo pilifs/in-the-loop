@@ -13,28 +13,28 @@
     "claude-opus-5-6"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-23T22:05:36.885Z",
-  "duration_seconds": 3299890,
+  "ended": "2026-12-23T23:16:12.219Z",
+  "duration_seconds": 3304126,
   "stats": {
-    "turns": 4812,
-    "api_calls": 22601,
-    "tool_calls": 20544,
-    "tool_errors": 207,
+    "turns": 4818,
+    "api_calls": 22649,
+    "tool_calls": 20624,
+    "tool_errors": 212,
     "compactions": 64,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 55350,
-      "output_tokens": 10243772,
-      "cache_read_input_tokens": 7011591226,
-      "cache_creation_input_tokens": 40235309
+      "input_tokens": 55456,
+      "output_tokens": 10306766,
+      "cache_read_input_tokens": 7029499404,
+      "cache_creation_input_tokens": 40470234
     }
   },
   "tools": {
-    "Bash": 19771,
+    "Bash": 19850,
     "SendMessage": 319,
     "Edit": 117,
     "ToolSearch": 70,
-    "Read": 63,
+    "Read": 64,
     "AskUserQuestion": 58,
     "Write": 52,
     "TaskStop": 50,
@@ -1033,24 +1033,24 @@
     {
       "index": 64,
       "started": "2026-12-23T19:53:28.733Z",
-      "ended": "2026-12-23T22:05:36.885Z",
-      "turns": 8,
-      "api_calls": 33,
+      "ended": "2026-12-23T23:16:12.219Z",
+      "turns": 14,
+      "api_calls": 81,
       "usage": {
-        "input_tokens": 78,
-        "output_tokens": 33444,
-        "cache_read_input_tokens": 5524679,
-        "cache_creation_input_tokens": 209720
+        "input_tokens": 184,
+        "output_tokens": 96438,
+        "cache_read_input_tokens": 23432857,
+        "cache_creation_input_tokens": 444645
       },
-      "peak_context_tokens": 225099
+      "peak_context_tokens": 463546
     }
   ],
   "log": {
-    "sha256": "1e220f2abb73701aeae8017ffca274163a389a483bcfd5b8fe34c8f56cc27087",
-    "bytes": 93266044,
-    "lines": 118399,
+    "sha256": "9ce84e15e8d9dcad8baeebc214a40cfed92253fb2f823a44a5adaa4a3603bd4b",
+    "bytes": 94003575,
+    "lines": 118965,
     "gzip_bytes": null,
-    "cutId": "d3eca3970b9195353ddbf167204081898481ae08a58c762929515ce40247660d",
+    "cutId": "1186a1d70e6a7760181dba19b71c92f393a484589b5a955b85d074e89dc08f18",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
@@ -57674,6 +57674,190 @@
       "summary": "Say when the deferred measurement job can still start",
       "body": "Corrects the previous entry of VF-149. The queue also reads jobs from the commits that other workspaces stand on, so three of them still bring the deferred job in until they take in the line. And a job can be kept waiting after all: a runner started with a minimum priority skips everything below it.\n\nChecked against the queue's own answer and the runner's code. Guide links, the affected tests and the saved replays pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "1e220f2abb73701aeae8017ffca274163a389a483bcfd5b8fe34c8f56cc27087"
+    },
+    {
+      "change_id": "stvpxmmpykqsqxzosluszonlkpnquumq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set boot-u36-u40-loading-tests-rerun aside",
+      "body": "boot-u36-u40-loading-tests-rerun leaves its turn on the brief queue with its runs and its place: Moved to the back at the user's word (2026-12-23): the eight proof briefs run first, in two streams. It has a workspace of its own, so its place alone would not keep it from starting beside them. Release it after proof-08.. `brief_queue.py release boot-u36-u40-loading-tests-rerun` returns it.",
+      "log_sha256": "eb0ebfbfec997e68795adf7cdd9d217b1dfed58e35ac1309615c9c338a32c7d6"
+    },
+    {
+      "change_id": "ovrnxzwkkmqkuzwtolslkmwunvmtnyun",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the reviewed brief proof-01-arithmetic",
+      "body": "Admit revision 1 of proof-01-arithmetic with its frozen plan and queue decision.",
+      "log_sha256": "dd21695f690d4743efc5f2b681eb4845f27cc5753c28bc2570af66fea3aa4e5a"
+    },
+    {
+      "change_id": "nkzxxpyksprnorkkrummsmwymvvptlop",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the reviewed brief proof-02-collections",
+      "body": "Admit revision 1 of proof-02-collections with its frozen plan and queue decision.",
+      "log_sha256": "dd21695f690d4743efc5f2b681eb4845f27cc5753c28bc2570af66fea3aa4e5a"
+    },
+    {
+      "change_id": "oxqsxssykuonnwtotrptyvqqlszonlst",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the reviewed brief proof-03-stateful-io",
+      "body": "Admit revision 1 of proof-03-stateful-io with its frozen plan and queue decision.",
+      "log_sha256": "dd21695f690d4743efc5f2b681eb4845f27cc5753c28bc2570af66fea3aa4e5a"
+    },
+    {
+      "change_id": "vuvoqupprlkmnyqmvomxosuxrlwmquvm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the reviewed brief proof-04-unicode-parsing",
+      "body": "Admit revision 1 of proof-04-unicode-parsing with its frozen plan and queue decision.",
+      "log_sha256": "dd21695f690d4743efc5f2b681eb4845f27cc5753c28bc2570af66fea3aa4e5a"
+    },
+    {
+      "change_id": "tvrtkolpvywmmusuyrpznvrywtuvoror",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep the deferred shadow recorder measurement waiting",
+      "body": "The proof briefs start now and need a job runner. Three workspaces still carry this job, so it gets priority -1 and the runner starts with a minimum of 0 (VF-149). The entry is written directly, because pipeline.py prioritize only knows jobs that are on the line, and this one was removed from it.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ad810da860d399d825da53b5ac60a61930c42f1f566afe696c1deaffd689814c"
+    },
+    {
+      "change_id": "uksxpytowtuqwokmqylkltxymvxlsulq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started and the briefs it finished.",
+      "log_sha256": "907d043db34b76828ee1add38444b8ebbbf75eb2fc4ddf7b72e932c9caa49256"
+    },
+    {
+      "change_id": "nukklwrxrozxqvpywsklstossqvrztwv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record advance setup activity",
+      "body": "Record only the selected preparations. The ordinary queue retains its turn.",
+      "log_sha256": "907d043db34b76828ee1add38444b8ebbbf75eb2fc4ddf7b72e932c9caa49256"
+    },
+    {
+      "change_id": "vpvupvllnkkmqokkorlstovxkyxrulqm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 2 passed",
+      "body": "Outputs applied for 2 of the 2 job(s). 20261223-224200-proof-01-arithmetic-pin-d777f601: passed: 1 passed step(s) in 16.6s, peak 262.5 MiB (estimated 5m00s, 2.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261223-224500-proof-03-stateful-io-pin-ec36943f: passed: 1 passed step(s) in 12.2s, peak 1.1 GiB (estimated 30m00s, 4.0 GiB); 2 output file(s) changed Applied 2 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "e078b9aed49590356aa1647ff0d46682bb6561a1ec347327851057c5fc60f057"
+    },
+    {
+      "change_id": "wsrymuuytxsnxzppxwvkqrkzlqrqqvqy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "proof-02-collections-pin pin · 1 job passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261223-224800-proof-02-collections-pin-d623dd91: passed: 1 passed step(s) in 20.1s, peak 949.6 MiB (estimated 1h00m, 4.0 GiB); 2 output file(s) changed Applied 2 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "e078b9aed49590356aa1647ff0d46682bb6561a1ec347327851057c5fc60f057"
+    },
+    {
+      "change_id": "rvzyuoouxnzmkmzpkxpxxwznpvmuynpp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "proof-03-stateful-io-pin · 1 passed",
+      "body": "Outputs applied for 1 of the 1 job(s); 1 with outputs not applied because they changed since the job's commit. 20261223-224959-pin-the-inputs-of-the-setup-proof-03-sta: passed: 1 passed step(s) in 4.4s, peak 692.9 MiB (estimated 30m00s, 4.0 GiB); 2 output file(s) changed Applied 1 output(s). 1 output(s) not applied: changed since the job's commit. Collected by the shared verification keeper.",
+      "log_sha256": "e078b9aed49590356aa1647ff0d46682bb6561a1ec347327851057c5fc60f057"
+    },
+    {
+      "change_id": "mxxqqqwltpqvyvvnkvrlovmwxnznrvuz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "proof-01-arithmetic-pin · 1 passed",
+      "body": "Outputs applied for 1 of the 1 job(s); 1 with outputs not applied because they changed since the job's commit. 20261223-224200-proof-01-arithmetic-pin-742689c0: passed: 1 passed step(s) in 7.6s, peak 652.0 MiB (estimated 5m00s, 2.0 GiB); 2 output file(s) changed Applied 1 output(s). 1 output(s) not applied: changed since the job's commit. Collected by the shared verification keeper.",
+      "log_sha256": "e078b9aed49590356aa1647ff0d46682bb6561a1ec347327851057c5fc60f057"
+    },
+    {
+      "change_id": "ykntvsrvvounzrwsknpytvprtrswvtvl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the resolution of 7 readiness request(s) (verification pending)",
+      "body": "Jobs: 20261223-225455-resolve-0123a6c072d8-i7-build-the-jars-a, 20261223-225455-resolve-45c35ca1e42d-i5-build-the-jars-a, 20261223-225455-resolve-47a515cc9182-i4-rebuild-its-unre, 20261223-225455-resolve-52cff5ff93e4-i1-build-the-jars-a, 20261223-225455-resolve-58095a198139-i2-build-the-jars-a, 20261223-225455-resolve-8f003236ff24-i3-build-the-jars-a, 20261223-225455-resolve-cba08a608b53-i6-build-the-jars-a. Each resolves a waiting request. 0123a6c072d8 for 20261223-224500-proof-03-stateful-io-i7-landed-tests-ca21714e; 45c35ca1e42d for 20261223-224500-proof-03-stateful-io-i5-landed-tests-741386d3; 47a515cc9182 for 20261223-224500-proof-03-stateful-io-i4-rebuilt-inputs-36bb232f; 52cff5ff93e4 for 20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d; 58095a198139 for 20261223-224500-proof-03-stateful-io-i2-landed-tests-8b39a478; 8f003236ff24 for 20261223-224500-proof-03-stateful-io-i3-landed-tests-a30ba935; cba08a608b53 for 20261223-224500-proof-03-stateful-io-i6-landed-tests-376fa34f. Admitted by the watcher of the proof-03-stateful-io-setup run.",
+      "log_sha256": "e078b9aed49590356aa1647ff0d46682bb6561a1ec347327851057c5fc60f057"
+    },
+    {
+      "change_id": "umuuzypzoupxupmssxwmlsrxssvzywvk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the resolution of 7 readiness request(s) (verification pending)",
+      "body": "Jobs: 20261223-225553-resolve-0bd3e7ddd419-a2-rebuild-its-unre, 20261223-225553-resolve-18d1c9086a4a-a4-build-the-jars-a, 20261223-225553-resolve-56050f6e007c-a7-build-the-jars-a, 20261223-225553-resolve-7b4b79db3bee-a3-build-the-jars-a, 20261223-225553-resolve-9dfdd154e008-a1-build-the-jars-a, 20261223-225553-resolve-d9f27e6fa2ad-a5-build-the-jars-a, 20261223-225553-resolve-fa88a8bdb288-a6-build-the-jars-a. Each resolves a waiting request. 0bd3e7ddd419 for 20261223-224200-proof-01-arithmetic-a2-rebuilt-inputs-3a8b9242; 18d1c9086a4a for 20261223-224200-proof-01-arithmetic-a4-landed-tests-363816ac; 56050f6e007c for 20261223-224200-proof-01-arithmetic-a7-landed-tests-c25e66bb; 7b4b79db3bee for 20261223-224200-proof-01-arithmetic-a3-landed-tests-b5e6665f; 9dfdd154e008 for 20261223-224200-proof-01-arithmetic-a1-landed-tests-ee69d3a5; d9f27e6fa2ad for 20261223-224200-proof-01-arithmetic-a5-landed-tests-9d609ceb; fa88a8bdb288 for 20261223-224200-proof-01-arithmetic-a6-landed-tests-be4b5b37. Admitted by the watcher of the proof-01-arithmetic-setup run.",
+      "log_sha256": "e078b9aed49590356aa1647ff0d46682bb6561a1ec347327851057c5fc60f057"
+    },
+    {
+      "change_id": "nrmmmwpopwytsppwnmtyzxznkmrmmqnt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "proof-02-collections-pin · 1 passed",
+      "body": "Outputs applied for 1 of the 1 job(s); 1 with outputs not applied because they changed since the job's commit. 20261223-224800-proof-02-collections-pin-20597eda: passed: 1 passed step(s) in 5.6s, peak 948.9 MiB (estimated 1h00m, 4.0 GiB); 2 output file(s) changed Applied 1 output(s). 1 output(s) not applied: changed since the job's commit. Collected by the shared verification keeper.",
+      "log_sha256": "e078b9aed49590356aa1647ff0d46682bb6561a1ec347327851057c5fc60f057"
+    },
+    {
+      "change_id": "sswtrxkxkyqkqzuvszotlvorqyzskpuq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 failed",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261223-225553-resolve-0bd3e7ddd419-a2-rebuild-its-unre: failed: 1 failed step(s) in 18.3s, peak 202.6 MiB (estimated 5m00s, 2.0 GiB); 1 output file(s) changed Collected by the shared verification keeper.",
+      "log_sha256": "fa3e0163b8447a4ca64d2949e47c5cd89de3e50455f35423c00148be162f9b5d"
+    },
+    {
+      "change_id": "usnxrmyyyyqxpoowwzumxklqxrnvpkzq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record why a pin of a shallow mirror has to run twice",
+      "body": "Two setups hit it today. The pin job writes a word that the input lock's schema refuses. The entry names both places and what a fix needs. VF-149 now says how to give the deferred job its priority, since the command it named refuses that job.\n\nChecked in the code, the schema and both setups' reports. Guide links, the affected tests and the saved replays pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "09d32fce7526333aeaeb9d9e0702aecea04e74332404889a45108dce000ed1c6"
+    },
+    {
+      "change_id": "uoswvnoxsyyyykvlqtzsmkrmnvwrtkyy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 collected",
+      "body": "Collected by the shared verification keeper. Submitted again, because another commit had moved the line during the first attempt.",
+      "log_sha256": "9fb91677954ace06d97b8e7dd858a18b29c6789f32afe10876ccd737283b4c4e"
+    },
+    {
+      "change_id": "sxulvxqromkrkmlkyrrowvnslqtouxnt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 3 passed, 1 failed",
+      "body": "Outputs applied for 3 of the 4 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261223-225455-resolve-0123a6c072d8-i7-build-the-jars-a: failed: 1 failed step(s) in 1m03s, peak 1.3 GiB (estimated 15m00s, 4.0 GiB); 1 output file(s) changed 20261223-225455-resolve-52cff5ff93e4-i1-build-the-jars-a: passed: 1 passed step(s) in 4m45s, peak 2.1 GiB (estimated 15m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261223-225455-resolve-58095a198139-i2-build-the-jars-a: passed: 1 passed step(s) in 4m32s, peak 2.1 GiB (estimated 15m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261223-225455-resolve-8f003236ff24-i3-build-the-jars-a: passed: 1 passed step(s) in 5m09s, peak 1.3 GiB (estimated 15m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "9ce84e15e8d9dcad8baeebc214a40cfed92253fb2f823a44a5adaa4a3603bd4b"
+    },
+    {
+      "change_id": "qynkntlkomyommrtmwmpwyrlnqoyypwt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record advance setup activity",
+      "body": "Record only the selected preparations. The ordinary queue retains its turn.",
+      "log_sha256": "9ce84e15e8d9dcad8baeebc214a40cfed92253fb2f823a44a5adaa4a3603bd4b"
+    },
+    {
+      "change_id": "prlmlklxkknpktzxqrqwvrmxyqwztxxw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 passed, 1 failed",
+      "body": "Outputs applied for 1 of the 2 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261223-224500-proof-03-stateful-io-i4-rebuilt-inputs-36bb232f: passed: 1 passed step(s) in 0.5s, peak 46.7 MiB (estimated 5m00s, 2.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261223-225553-resolve-18d1c9086a4a-a4-build-the-jars-a: failed: 1 failed step(s) in 49.7s, peak 1.1 GiB (estimated 15m00s, 4.0 GiB); 1 output file(s) changed Collected by the shared verification keeper.",
+      "log_sha256": "9ce84e15e8d9dcad8baeebc214a40cfed92253fb2f823a44a5adaa4a3603bd4b"
+    },
+    {
+      "change_id": "ssqqztunrnqussslzrtnpwopwvrpqlvy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261223-225553-resolve-56050f6e007c-a7-build-the-jars-a: passed: 1 passed step(s) in 3m35s, peak 1.5 GiB (estimated 15m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "9ce84e15e8d9dcad8baeebc214a40cfed92253fb2f823a44a5adaa4a3603bd4b"
+    },
+    {
+      "change_id": "lkqzmlxqwwwolyoyuunrosposrxmulsm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 4 passed",
+      "body": "Outputs applied for 4 of the 4 job(s). 20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d: passed: 3 passed step(s) in 3m48s, peak 1.0 GiB (estimated 15m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261223-225455-resolve-45c35ca1e42d-i5-build-the-jars-a: passed: 1 passed step(s) in 16m36s, peak 5.5 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261223-225553-resolve-7b4b79db3bee-a3-build-the-jars-a: passed: 1 passed step(s) in 4m38s, peak 2.0 GiB (estimated 15m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261223-225553-resolve-9dfdd154e008-a1-build-the-jars-a: passed: 1 passed step(s) in 4m34s, peak 2.1 GiB (estimated 15m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "9ce84e15e8d9dcad8baeebc214a40cfed92253fb2f823a44a5adaa4a3603bd4b"
     }
   ],
   "logs": {
@@ -81599,6 +81783,87 @@
       "lines": 118399,
       "gzip_bytes": null,
       "cutId": "d3eca3970b9195353ddbf167204081898481ae08a58c762929515ce40247660d",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "eb0ebfbfec997e68795adf7cdd9d217b1dfed58e35ac1309615c9c338a32c7d6": {
+      "url": null,
+      "bytes": 93651583,
+      "lines": 118613,
+      "gzip_bytes": null,
+      "cutId": "025074606ddc7b0c7453fda18a7833951b30f7dc4c9da22fee796136b9ad16e6",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "dd21695f690d4743efc5f2b681eb4845f27cc5753c28bc2570af66fea3aa4e5a": {
+      "url": null,
+      "bytes": 93670289,
+      "lines": 118636,
+      "gzip_bytes": null,
+      "cutId": "f70f674b3b3f9fa28e61f5aa16513a62c51b67049cb8546441eb4ed217f5945e",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "ad810da860d399d825da53b5ac60a61930c42f1f566afe696c1deaffd689814c": {
+      "url": null,
+      "bytes": 93740439,
+      "lines": 118691,
+      "gzip_bytes": null,
+      "cutId": "489c4887ae3385c7ee3ea9c6b570ae72ce39a1a87582882bf329407b1b83d1f0",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "907d043db34b76828ee1add38444b8ebbbf75eb2fc4ddf7b72e932c9caa49256": {
+      "url": null,
+      "bytes": 93745817,
+      "lines": 118699,
+      "gzip_bytes": null,
+      "cutId": "579c12e22c62ea8f5c1a784707af11b3d0daa3716d37c7ed0e4a641be59f32cb",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "e078b9aed49590356aa1647ff0d46682bb6561a1ec347327851057c5fc60f057": {
+      "url": null,
+      "bytes": 93772327,
+      "lines": 118734,
+      "gzip_bytes": null,
+      "cutId": "570157110fd27915817982a01e572617247319ca2f4ee2e0db480b18ddf7743a",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "fa3e0163b8447a4ca64d2949e47c5cd89de3e50455f35423c00148be162f9b5d": {
+      "url": null,
+      "bytes": 93813410,
+      "lines": 118765,
+      "gzip_bytes": null,
+      "cutId": "badccbfa17511992b2d5729bf164848580c92c643c5cc67f366eab6d6d08a825",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "09d32fce7526333aeaeb9d9e0702aecea04e74332404889a45108dce000ed1c6": {
+      "url": null,
+      "bytes": 93870404,
+      "lines": 118830,
+      "gzip_bytes": null,
+      "cutId": "31f4453a8faba239305739710c40fc2c6c397aba992829999ba15a166a96524e",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "9fb91677954ace06d97b8e7dd858a18b29c6789f32afe10876ccd737283b4c4e": {
+      "url": null,
+      "bytes": 93947070,
+      "lines": 118901,
+      "gzip_bytes": null,
+      "cutId": "c3fe4b21b9a7c58dea10ba73bc05d84d77553f1fcccbd77e6881239c8a1d1bce",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "9ce84e15e8d9dcad8baeebc214a40cfed92253fb2f823a44a5adaa4a3603bd4b": {
+      "url": null,
+      "bytes": 94003575,
+      "lines": 118965,
+      "gzip_bytes": null,
+      "cutId": "1186a1d70e6a7760181dba19b71c92f393a484589b5a955b85d074e89dc08f18",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }

@@ -1,0 +1,441 @@
+--- /dev/null
++++ b/verification/readiness/receipts/0bd3e7ddd419aa0518a185a9fbb113b76e8723a6efa6f44bfbaecbfc5113e580.json
+@@ -0,0 +1,438 @@
++{
++  "schema": "itl-readiness-receipt/v1",
++  "key": "0bd3e7ddd419aa0518a185a9fbb113b76e8723a6efa6f44bfbaecbfc5113e580",
++  "operation": {
++    "base": {
++      "path": "/usr/share/base-files",
++      "why": "No cache of an earlier campaign: each pin's tree comes from its bare mirror by commit id, every Maven artifact through the repository door (this machine's S-batch mirror first, then Maven Central and Sonatype Central snapshots), and each JDK and Maven distribution is pinned by tree digest."
++    },
++    "view": {
++      "env": "PROOF01_VIEW"
++    },
++    "door": {
++      "tools": [
++        "maven"
++      ]
++    },
++    "repositories": [
++      "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
++      "https://repo.maven.apache.org/maven2/",
++      "https://central.sonatype.com/repository/maven-snapshots/"
++    ],
++    "schema": "itl-readiness-operation/v1",
++    "title": "A2: rebuild its unreleased inputs (jackson-bom) from their own repositories",
++    "consumer": "A2",
++    "describes": {
++      "batch": "proof-01-arithmetic",
++      "case": "A2",
++      "project": "https://github.com/FasterXML/jackson-core.git",
++      "pullRequest": "https://github.com/FasterXML/jackson-core/pull/1203",
++      "revisions": {
++        "parent": "f46b4d5bedf50028bc97d1a9dbea0f2d2db9d366",
++        "fix": "b2e382a73b4825644569b52f74ab8631f4782e21"
++      },
++      "task": "rebuilt-inputs",
++      "jdk": "jdk-21.0.13-9-LTS",
++      "platform": "linux-x86_64",
++      "start": "empty dependency caches, the S batch's mirror first",
++      "template": "jobs/rebuild.py",
++      "templateSha256": "d0efb768f40c74518976a94c53f860d3ac7f53e254f2197df41a06e7837cbb7a",
++      "recipe": {
++        "schema": "itl-rebuild/v1",
++        "jdk": "jdk-21.0.13-9-LTS",
++        "jdks": [
++          {
++            "id": "jdk-21.0.13-9-LTS",
++            "feature": 21,
++            "version": "21.0.13+9-LTS",
++            "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem"
++          }
++        ],
++        "maven": "~/.sdkman/candidates/maven/3.10.0",
++        "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
++        "viewEnv": "PROOF01_VIEW",
++        "inputs": [
++          {
++            "source": "jackson-bom",
++            "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-bom.git",
++            "version": "2.17.0-rc1-SNAPSHOT",
++            "branch": "2.17",
++            "provides": [
++              "com.fasterxml.jackson:jackson-bom",
++              "com.fasterxml.jackson:jackson-base"
++            ]
++          }
++        ]
++      },
++      "spec": {
++        "path": "verification/setups/proof-01-arithmetic/cases/A2.rebuild.json",
++        "sha256": "d21e446658b477f27102bc6315306eba6dcc3cedc8827171086232adf6682653"
++      },
++      "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
++      "inputs": [
++        {
++          "source": "jackson-bom",
++          "branch": "2.17",
++          "version": "2.17.0-rc1-SNAPSHOT",
++          "provides": [
++            "com.fasterxml.jackson:jackson-bom",
++            "com.fasterxml.jackson:jackson-base"
++          ],
++          "why": "Both A2 pins (f46b4d5bedf5 and b2e382a73b48, merged 2024-02-14 on branch 2.17) declare parent com.fasterxml.jackson:jackson-base:2.17.0-rc1-SNAPSHOT, an expired 2024 snapshot from FasterXML/jackson-bom."
++        }
++      ],
++      "is": "a reconstruction: what the inputs' own repositories build at the chosen revisions, not what their project published",
++      "chosen": [
++        {
++          "source": "jackson-bom",
++          "commit": "18ba3c93470bb366d11272f814d0d569ac1dc078",
++          "branch": "2.17",
++          "at": "2024-02-15T01:26:21+00:00",
++          "atCommit": "b2e382a73b4825644569b52f74ab8631f4782e21",
++          "commitTime": "2024-02-10T01:25:44+00:00",
++          "walked": 0
++        }
++      ],
++      "revisionInputs": [
++        {
++          "repo": "https://github.com/FasterXML/jackson-bom.git",
++          "commit": "18ba3c93470bb366d11272f814d0d569ac1dc078",
++          "version": "2.17.0-rc1-SNAPSHOT",
++          "coordinates": [
++            "com.fasterxml.jackson:jackson-base",
++            "com.fasterxml.jackson:jackson-bom"
++          ]
++        }
++      ]
++    },
++    "level": "builds",
++    "reads": [
++      {
++        "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
++        "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
++      },
++      {
++        "path": "~/.sdkman/candidates/maven/3.10.0",
++        "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f"
++      },
++      "~/.cache/in-the-loop/git-mirrors/jackson-bom.git"
++    ],
++    "pinned": [
++      {
++        "path": "downloads/apache-maven-3.9.3-bin.zip",
++        "url": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.3/apache-maven-3.9.3-bin.zip",
++        "sha512": "fba80f4bb0429052d558959b1bfbc99984f8cb8ff59a53baae0a0874b71a2601e2805c5e557b7b59d81716a0b4b35d1b2eeccb566c40b23cc575331a4984ef6c"
++      }
++    ],
++    "lock": {
++      "file": "verification/setups/proof-01-arithmetic/input-lock.json",
++      "entries": [
++        "revision:jackson-bom@18ba3c93470bb366d11272f814d0d569ac1dc078",
++        "tool:jdk-21.0.13-9-LTS",
++        "tool:maven-3.10.0",
++        "tool:rebuild-maven-45a2e25688e7f069"
++      ]
++    },
++    "task": {
++      "steps": [
++        {
++          "name": "rebuild",
++          "run": "python3 jobs/rebuild.py verification/setups/proof-01-arithmetic/cases/A2.rebuild.json \"$ITL_READINESS_OUT\""
++        }
++      ],
++      "timeout": 3600
++    },
++    "outputs": [
++      {
++        "path": "rebuilt.json"
++      },
++      {
++        "path": "rebuilt",
++        "tree": true
++      }
++    ],
++    "resources": {
++      "cpus": 2,
++      "memory": "2G",
++      "duration": "5m"
++    }
++  },
++  "level": "builds",
++  "state": "failed",
++  "stage": "fetch",
++  "outcome": "absent",
++  "why": "com.fasterxml.jackson:jackson-parent:2.17-rc1-SNAPSHOT: file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/com/fasterxml/jackson/jackson-parent/2.17-rc1-SNAPSHOT/jackson-parent-2.17-rc1-SNAPSHOT.pom: no such file; https://central.sonatype.com/repository/maven-snapshots/com/fasterxml/jackson/jackson-parent/2.17-rc1-SNAPSHOT/jackson-parent-2.17-rc1-SNAPSHOT.pom: HTTP 404",
++  "bundle": null,
++  "offline": {
++    "network": {
++      "mode": "none",
++      "enforced": true,
++      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
++      "probe": {
++        "interfaces": [
++          "lo"
++        ],
++        "connect": "OSError: Network is unreachable",
++        "lookup": "gaierror: Temporary failure in name resolution",
++        "processes": 2,
++        "sockets": []
++      },
++      "alone": {
++        "home": "empty, of this run",
++        "tmp": "empty, of this run",
++        "reads": [
++          "/usr/share/base-files",
++          "/home/filip/.cache/in-the-loop/readiness/staging/0bd3e7ddd419aa05-8b794cd6",
++          "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
++          "/home/filip/.sdkman/candidates/maven/3.10.0",
++          "/home/filip/.cache/in-the-loop/git-mirrors/jackson-bom.git"
++        ],
++        "workTree": "the task's own, as each round leaves it for the next"
++      },
++      "door": {
++        "state": "closed",
++        "address": "http://127.0.0.1:18480/",
++        "probe": {
++          "interfaces": [
++            "lo"
++          ],
++          "door": "closed",
++          "connect": "OSError: Network is unreachable"
++        },
++        "enforced": true
++      }
++    },
++    "steps": [
++      {
++        "name": "rebuild",
++        "run": "python3 jobs/rebuild.py verification/setups/proof-01-arithmetic/cases/A2.rebuild.json \"$ITL_READINESS_OUT\"",
++        "exitCode": 2,
++        "seconds": 6.2,
++        "logStart": 12,
++        "logEnd": 13863
++      }
++    ],
++    "round": 1,
++    "log": "/srv/in-the-loop/proof-data/work/20261223-225553-resolve-0bd3e7ddd419-a2-rebuild-its-unre/20261223-225553-resolve-0bd3e7ddd419-a2-rebuild-its-unre.001.84ee42/resolution/0bd3e7ddd419aa05-bc18da1d/consumer-1.log"
++  },
++  "rounds": [
++    {
++      "n": 1,
++      "fetched": [],
++      "missing": [
++        "com.fasterxml.jackson:jackson-parent:2.17-rc1-SNAPSHOT"
++      ],
++      "result": "failed",
++      "offlineSeconds": 6.8,
++      "askedNew": 1,
++      "door": {
++        "paths": 2,
++        "held": 0,
++        "staged": 0,
++        "notFound": 2
++      },
++      "upstream": {
++        "asked": 0,
++        "fetched": 0,
++        "reused": 0,
++        "absent": 0,
++        "cachedAbsent": 0,
++        "outside": []
++      }
++    },
++    {
++      "n": 2,
++      "fetched": [],
++      "missing": [],
++      "result": null,
++      "offlineSeconds": null,
++      "askedNew": 0,
++      "absent": [
++        "com.fasterxml.jackson:jackson-parent:2.17-rc1-SNAPSHOT: file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/com/fasterxml/jackson/jackson-parent/2.17-rc1-SNAPSHOT/jackson-parent-2.17-rc1-SNAPSHOT.pom: no such file; https://central.sonatype.com/repository/maven-snapshots/com/fasterxml/jackson/jackson-parent/2.17-rc1-SNAPSHOT/jackson-parent-2.17-rc1-SNAPSHOT.pom: HTTP 404"
++      ]
++    }
++  ],
++  "fetch": {
++    "files": 1,
++    "bytes": 9361219,
++    "seconds": 0.586,
++    "reused": 0,
++    "reusedBytes": 0,
++    "outside": {
++      "files": 1,
++      "bytes": 9361219
++    },
++    "doorAsked": {
++      "questions": 4,
++      "outside": 2
++    },
++    "unlistedMode": "warn",
++    "unlisted": [],
++    "redirects": [],
++    "downloadWaitSeconds": 0.41
++  },
++  "base": {
++    "path": "/usr/share/base-files",
++    "without": [],
++    "reconstructed": false,
++    "why": "No cache of an earlier campaign: each pin's tree comes from its bare mirror by commit id, every Maven artifact through the repository door (this machine's S-batch mirror first, then Maven Central and Sonatype Central snapshots), and each JDK and Maven distribution is pinned by tree digest."
++  },
++  "reads": [
++    {
++      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
++      "verified": true,
++      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
++      "files": 454,
++      "bytes": 361757417
++    },
++    {
++      "path": "~/.sdkman/candidates/maven/3.10.0",
++      "verified": true,
++      "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
++      "files": 113,
++      "bytes": 11784219
++    },
++    {
++      "path": "~/.cache/in-the-loop/git-mirrors/jackson-bom.git",
++      "verified": false
++    }
++  ],
++  "resolvedBy": {
++    "job": "20261223-225553-resolve-0bd3e7ddd419-a2-rebuild-its-unre",
++    "host": "claude-vm"
++  },
++  "startedAt": "2026-12-23T22:58:13+00:00",
++  "at": "2026-12-23T22:58:31+00:00",
++  "attempts": [],
++  "lock": {
++    "file": "verification/setups/proof-01-arithmetic/input-lock.json",
++    "entries": [
++      "revision:jackson-bom@18ba3c93470bb366d11272f814d0d569ac1dc078",
++      "tool:jdk-21.0.13-9-LTS",
++      "tool:maven-3.10.0",
++      "tool:rebuild-maven-45a2e25688e7f069"
++    ]
++  },
++  "fetchRun": {
++    "exitedZero": false,
++    "seconds": 9.9,
++    "slot": {
++      "slot": 5,
++      "of": 10,
++      "waitedSeconds": 0.0
++    },
++    "steps": [
++      {
++        "name": "rebuild",
++        "run": "python3 jobs/rebuild.py verification/setups/proof-01-arithmetic/cases/A2.rebuild.json \"$ITL_READINESS_OUT\"",
++        "exitCode": 2,
++        "seconds": 6.9,
++        "logStart": 12,
++        "logEnd": 13885
++      }
++    ],
++    "network": {
++      "mode": "none",
++      "enforced": true,
++      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
++      "probe": {
++        "interfaces": [
++          "lo"
++        ],
++        "connect": "OSError: Network is unreachable",
++        "lookup": "gaierror: Temporary failure in name resolution",
++        "processes": 2,
++        "sockets": []
++      },
++      "alone": {
++        "home": "empty, of this run",
++        "tmp": "empty, of this run",
++        "reads": [
++          "/usr/share/base-files",
++          "/home/filip/.cache/in-the-loop/readiness/staging/0bd3e7ddd419aa05-8b794cd6",
++          "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
++          "/home/filip/.sdkman/candidates/maven/3.10.0",
++          "/home/filip/.cache/in-the-loop/git-mirrors/jackson-bom.git"
++        ],
++        "workTree": "read as it is: what this run wrote in it went to a folder that was thrown away"
++      },
++      "door": {
++        "state": "open",
++        "address": "http://127.0.0.1:18480/",
++        "probe": {
++          "interfaces": [
++            "lo"
++          ],
++          "door": "open",
++          "connect": "OSError: Network is unreachable"
++        },
++        "enforced": true
++      }
++    },
++    "log": "/srv/in-the-loop/proof-data/work/20261223-225553-resolve-0bd3e7ddd419-a2-rebuild-its-unre/20261223-225553-resolve-0bd3e7ddd419-a2-rebuild-its-unre.001.84ee42/resolution/0bd3e7ddd419aa05-bc18da1d/consumer-fetch.log",
++    "door": {
++      "requests": 2,
++      "paths": 2,
++      "served": {
++        "held": 0,
++        "staged": 0,
++        "upstream": 0,
++        "unverified": 0
++      },
++      "unverifiable": [],
++      "refused": [],
++      "notFound": 2
++    },
++    "upstream": {
++      "asked": 4,
++      "fetched": 0,
++      "reused": 0,
++      "absent": 4,
++      "cachedAbsent": 0,
++      "outside": [
++        {
++          "url": "https://central.sonatype.com/repository/maven-snapshots/com/fasterxml/jackson/jackson-parent/2.17-rc1-SNAPSHOT/maven-metadata.xml",
++          "outcome": "absent"
++        },
++        {
++          "url": "https://central.sonatype.com/repository/maven-snapshots/com/fasterxml/jackson/jackson-parent/2.17-rc1-SNAPSHOT/jackson-parent-2.17-rc1-SNAPSHOT.pom",
++          "outcome": "absent"
++        }
++      ]
++    },
++    "fetched": [
++      {
++        "path": "downloads/apache-maven-3.9.3-bin.zip",
++        "source": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.3/apache-maven-3.9.3-bin.zip",
++        "bytes": 9361219,
++        "verifiedBy": "the operation's sha512",
++        "seconds": 0.586,
++        "phase": "pinned"
++      }
++    ]
++  },
++  "starts": {
++    "fetchRun": 1,
++    "offline": 2
++  },
++  "resolution": {
++    "rounds": 2,
++    "fetchRuns": 1,
++    "ceiling": 50,
++    "ceilingFrom": "the resolver's backstop",
++    "askedNew": [
++      1,
++      0
++    ],
++    "stopped": "nothing-new",
++    "why": "round 2 failed and asked for nothing a repository of the operation could still bring"
++  },
++  "disk": {
++    "peakBytes": 21204992,
++    "endBytes": 11096064,
++    "samples": 3,
++    "seconds": 15.0,
++    "of": "the resolution's work folder and what it staged",
++    "bundleBytes": 0
++  }
++}

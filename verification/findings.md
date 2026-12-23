@@ -21,6 +21,16 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
+### VF-150: a pin job that completes a shallow mirror writes a word the input lock refuses
+
+- **Importance**: 3
+- **Status**: open. The setups get past it by pinning again, so nothing is blocked. For whoever next changes [`jobs/setup.py`](../jobs/setup.py). Not while a setup is running.
+- **Raised**: 2026-12-23 on `claude-vm` by the queue's watcher (session `6c5c7798…`), from the setups of `proof-02-collections` and `proof-03-stateful-io`.
+- **Found**: when a mirror on this machine is shallow, the pin job fetches the rest and records `"how": "unshallowed"` (`jobs/setup.py`, and [`test_setup.py`](../jobs/test_setup.py) expects it). [The lock's schema](../jobs/schema/input-lock.schema.json) allows only `held`, `cloned` and `fetched` for a mirror. So the pin job passes, and then `setup.py lock` refuses its output.
+- **Cost**: brief 03 needed two pin jobs and brief 02 three, each with a commit and a wait. The next pin passes, because the mirror is complete by then and counts as `held`. The lock then no longer says that this setup had fetched anything.
+- **Needs**: `unshallowed` in the schema's list, with its meaning, and a test that takes such a pin through `setup.py lock`. Check whether the job format needs a new level for the added word.
+- **Closes when**: a setup with a shallow mirror gets its lock from its first pin job.
+
 ### VF-149: the speed of the shadow recorder has not been measured yet
 
 - **Importance**: 4
@@ -29,7 +39,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 - **Found**:
   - The lab landed as `f1fca15f3848`, behind the build option `inbox-lab`, which is off by default. Its tests pass, but there are no release timings yet: time per hook, bulk writes, the SQLite view and compression.
   - Its measurement job `20261223-210626-measure-the-opt-in-itl-shadow-writer-and-73ea08ffc781` was queued at `a58be4d57cce`, before the two later fixes. It never ran. Its file is removed from the line, so that the next runner doesn't start it beside other work.
-  - A workspace that still stands on an earlier commit keeps the job in the queue until it takes in the line. On 2026-12-23 these were `write-foundation`, `phase-0` and `main2-storage-review`. If `python3 jobs/pipeline.py status` still lists it when a runner has to start, give it priority -1 (`pipeline.py prioritize`, then commit) and start the runner with `--min-priority 0`, which leaves it waiting.
+  - A workspace that still stands on an earlier commit keeps the job in the queue until it takes in the line. On 2026-12-23 these were `write-foundation`, `phase-0` and `main2-storage-review`. If `python3 jobs/pipeline.py status` still lists it when a runner has to start, give it priority -1 and start the runner with `--min-priority 0`, which leaves it waiting. `pipeline.py prioritize` refuses a job whose file isn't on the line, so write its entry into `verification/priorities.json` yourself and commit it. Done on 2026-12-23 before the proof briefs started. An earlier runner had begun the job for about a minute and was stopped. It left no result.
 - **Needs**: a quiet machine for about 4 minutes, with no brief, job or test run beside it (8 CPUs, 4 GB). Then queue the job again at the revision to measure, commit it and start the runner:
 
   ```sh

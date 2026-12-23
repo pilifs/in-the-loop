@@ -1,0 +1,874 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d",
+  "title": "I1: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 3m48s, peak 1.0 GiB (estimated 15m00s, 4.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/23/20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d.json",
+    "sha256": "6d33bf0e05411134c81c87657ed7325ae882b07738a2458953cd7cceb4775262",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d",
+      "title": "I1: landed-tests on the prepared inputs",
+      "description": "A task of the setup proof-03-stateful-io (request verification/setups/proof-03-stateful-io/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/52cff5ff93e426ea57a3c642fd781807655ad01be4a062b4b92d9941deeb3bdb.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "proof-03-stateful-io"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "I1",
+      "batch": {
+        "id": "proof-03-stateful-io",
+        "row": "I1-landed-tests",
+        "work": "286be86d9ace5cb2b7e78cb25f736c388ef3d64edb4f60efafab06c19e916d28"
+      },
+      "submitted": {
+        "by": "the setup agent of briefs/accepted/proof-03-stateful-io.md, following the /run-setup skill",
+        "at": "2026-12-23T22:45:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "52cff5ff93e426ea57a3c642fd781807655ad01be4a062b4b92d9941deeb3bdb"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "15m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I1.json fix verification/setups/proof-03-stateful-io/out/I1/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/proof-03-stateful-io/out/I1/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I1.json parent verification/setups/proof-03-stateful-io/out/I1/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I1.json transplant verification/setups/proof-03-stateful-io/out/I1/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/proof-03-stateful-io/out/I1/landed-tests/tests-fix.json",
+        "verification/setups/proof-03-stateful-io/out/I1/landed-tests/artifacts-fix.json",
+        "verification/setups/proof-03-stateful-io/out/I1/landed-tests/tests-parent.json",
+        "verification/setups/proof-03-stateful-io/out/I1/landed-tests/artifacts-parent.json",
+        "verification/setups/proof-03-stateful-io/out/I1/landed-tests/tests-transplant.json"
+      ]
+    }
+  },
+  "sourceCommit": "1013d3098d4fd8b1173b43c4ca5ed2bc14dba641",
+  "runnerRoles": {
+    "source": "1013d3098d4fd8b1173b43c4ca5ed2bc14dba641",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "dfa775779bf441ff207ddbcd5b0ca2e452257b5c",
+        "digest": "a7666ad9a1585f3d6f9c1299a9885abb585f8c5ad27c8caa298c0a100d8a00c1",
+        "formatLevel": 11
+      },
+      "inputs": [
+        {
+          "key": "52cff5ff93e426ea57a3c642fd781807655ad01be4a062b4b92d9941deeb3bdb",
+          "bundleDigest": "0c3f6deb24172b1cb01d28d5a7da4724bac6bc3ad80617a1351b0bf27f25efab",
+          "resolvedBy": {
+            "job": "20261223-225455-resolve-52cff5ff93e4-i1-build-the-jars-a",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "dfa775779bf441ff207ddbcd5b0ca2e452257b5c",
+        "digest": "a7666ad9a1585f3d6f9c1299a9885abb585f8c5ad27c8caa298c0a100d8a00c1",
+        "formatLevel": 11
+      }
+    }
+  },
+  "startedAt": "2026-12-23T23:10:51+00:00",
+  "finishedAt": "2026-12-23T23:16:11+00:00",
+  "wallSeconds": 320.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "1c6de91d4ebd466fa78c42724110a99c",
+      "sequence": 19,
+      "active": [
+        8,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 8,
+          "cpus": 4.0,
+          "memoryBytes": 9663676416
+        },
+        {
+          "sequence": 14,
+          "cpus": 4.0,
+          "memoryBytes": 9663676416
+        },
+        {
+          "sequence": 15,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        },
+        {
+          "sequence": 16,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        },
+        {
+          "sequence": 17,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        },
+        {
+          "sequence": 18,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 2.0,
+          "memoryBytes": 6442450944,
+          "availableBytes": 77001039872
+        }
+      ]
+    },
+    "code": {
+      "digest": "a7666ad9a1585f3d6f9c1299a9885abb585f8c5ad27c8caa298c0a100d8a00c1",
+      "commit": "dfa775779bf441ff207ddbcd5b0ca2e452257b5c",
+      "formatLevel": 11
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 3600.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 900.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1122480128,
+    "wallSeconds": 228.3,
+    "cpuSeconds": 214.0,
+    "memoryOfEstimate": 0.26,
+    "durationOfEstimate": 0.25
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I1.json fix verification/setups/proof-03-stateful-io/out/I1/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 99.25117363200116,
+        "truncated": false
+      },
+      "timeoutSeconds": 3600.0,
+      "cancelled": false,
+      "wallSeconds": 99.452,
+      "cpuSeconds": 79.146,
+      "cpuThrottledSeconds": 0.017,
+      "peakMemoryBytes": 1122480128,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 128,
+        "bytes": 15938,
+        "sha256": "6ec60c73be45a6b631231a36f21283103b5dab4c343745335dc4d757a25c0b67",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:jar (default-jar) @ commons-io ---",
+        "[INFO] Building jar: /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d/20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d.001.899622/work/verification/setups/proof-03-stateful-io/out/I1/landed-tests/.build-I1-fix-lwqdv3zb/tree/target/commons-io",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:test-jar (default) @ commons-io ---",
+        "[INFO] Building jar: /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d/20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d.001.899622/work/verification/setups/proof-03-stateful-io/out/I1/landed-tests/.build-I1-fix-lwqdv3zb/tree/target/commons-io",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:jar-no-fork (attach-sources) @ commons-io ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:test-jar-no-fork (attach-sources) @ commons-io ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.1:makeAggregateBom (build-sbom-cyclonedx) @ commons-io ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- spdx:1.0.3:createSPDX (build-sbom-spdx) @ commons-io ---",
+        "[INFO] Skipping SPDX",
+        "[INFO] ",
+        "[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ commons-io ---",
+        "[INFO] Running jdeps --generate-module-info /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d/20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d.001.899622/work/verification/setups/proof-03-stateful-io/out/I1/landed-tests/.build-I1-fix-lwqdv3zb",
+        "writing to /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d/20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d.001.899622/work/verification/setups/proof-03-stateful-io/out/I1/landed-tests/.build-I1-fix-lwqdv3zb/tree/target/moditect/org.apache.",
+        "[INFO] Created module descriptor at /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d/20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d.001.899622/work/verification/setups/proof-03-stateful-io/out/I1/landed-tests/.build-I1-fix-lwqdv3zb/tree/ta",
+        "[INFO] ",
+        "[INFO] --- site:3.22.0:attach-descriptor (attach-descriptor) @ commons-io ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- dependency:3.10.0:build-classpath (default-cli) @ commons-io ---",
+        "[INFO] No dependencies found.",
+        "[INFO] Wrote classpath file '/srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d/20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d.001.899622/work/verification/setups/proof-03-stateful-io/out/I1/landed-tests/.build-I1-fix-lwqdv3zb/tree/target/it",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  01:32 min",
+        "[INFO] Finished at: 2026-12-23T23:13:50Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"I1\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.18.8.jar\", \"sha256\": \"e303594d597de090abcb54580aa788478fc5e58f259e6ae914a1115f207c43af\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the ",
+        "binding control on commons-io-2.23.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/commons/io/input/BoundedReader.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 1"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 1,
+          "suites": [
+            "org.apache.commons.io.input.BoundedReaderTest"
+          ],
+          "executed": 19,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I1.json parent verification/setups/proof-03-stateful-io/out/I1/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 68.75181228599831,
+        "truncated": false
+      },
+      "timeoutSeconds": 3600.0,
+      "cancelled": false,
+      "wallSeconds": 68.953,
+      "cpuSeconds": 69.209,
+      "cpuThrottledSeconds": 0.727,
+      "peakMemoryBytes": 1023590400,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 128,
+        "bytes": 16066,
+        "sha256": "3b7b4c1d02bc34521d4be957c0b2dacf493302450bfc886ea2dad092075bd9e1",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:jar (default-jar) @ commons-io ---",
+        "[INFO] Building jar: /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d/20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d.001.899622/work/verification/setups/proof-03-stateful-io/out/I1/landed-tests/.build-I1-parent-oj_xpwb5/tree/target/commons",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:test-jar (default) @ commons-io ---",
+        "[INFO] Building jar: /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d/20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d.001.899622/work/verification/setups/proof-03-stateful-io/out/I1/landed-tests/.build-I1-parent-oj_xpwb5/tree/target/commons",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:jar-no-fork (attach-sources) @ commons-io ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:test-jar-no-fork (attach-sources) @ commons-io ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.1:makeAggregateBom (build-sbom-cyclonedx) @ commons-io ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- spdx:1.0.3:createSPDX (build-sbom-spdx) @ commons-io ---",
+        "[INFO] Skipping SPDX",
+        "[INFO] ",
+        "[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ commons-io ---",
+        "[INFO] Running jdeps --generate-module-info /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d/20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d.001.899622/work/verification/setups/proof-03-stateful-io/out/I1/landed-tests/.build-I1-parent-oj_xp",
+        "writing to /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d/20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d.001.899622/work/verification/setups/proof-03-stateful-io/out/I1/landed-tests/.build-I1-parent-oj_xpwb5/tree/target/moditect/org.apac",
+        "[INFO] Created module descriptor at /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d/20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d.001.899622/work/verification/setups/proof-03-stateful-io/out/I1/landed-tests/.build-I1-parent-oj_xpwb5/tree",
+        "[INFO] ",
+        "[INFO] --- site:3.22.0:attach-descriptor (attach-descriptor) @ commons-io ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- dependency:3.10.0:build-classpath (default-cli) @ commons-io ---",
+        "[INFO] No dependencies found.",
+        "[INFO] Wrote classpath file '/srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d/20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d.001.899622/work/verification/setups/proof-03-stateful-io/out/I1/landed-tests/.build-I1-parent-oj_xpwb5/tree/target",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  01:02 min",
+        "[INFO] Finished at: 2026-12-23T23:15:01Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"I1\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.18.8.jar\", \"sha256\": \"e303594d597de090abcb54580aa788478fc5e58f259e6ae914a1115f207c43af\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the ",
+        "binding control on commons-io-2.23.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/commons/io/input/BoundedReader.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 1"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I1.json transplant verification/setups/proof-03-stateful-io/out/I1/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 59.72666447099982,
+        "truncated": false
+      },
+      "timeoutSeconds": 3600.0,
+      "cancelled": false,
+      "wallSeconds": 59.928,
+      "cpuSeconds": 65.663,
+      "cpuThrottledSeconds": 2.402,
+      "peakMemoryBytes": 963944448,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 171,
+        "bytes": 19356,
+        "sha256": "1439b7fce38642edc90fb3722e485314ebd7c3949aa2f51e503614ddc0c38513",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[ERROR] Tests run: 19, Failures: 3, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[ERROR] There are test failures.",
+        "",
+        "See /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d/20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d.001.899622/work/verification/setups/proof-03-stateful-io/out/I1/landed-tests/.build-I1-transplant-poh3a4p4/tree/target/surefire-reports for",
+        "See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:jar (default-jar) @ commons-io ---",
+        "[INFO] Building jar: /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d/20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d.001.899622/work/verification/setups/proof-03-stateful-io/out/I1/landed-tests/.build-I1-transplant-poh3a4p4/tree/target/com",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:test-jar (default) @ commons-io ---",
+        "[INFO] Building jar: /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d/20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d.001.899622/work/verification/setups/proof-03-stateful-io/out/I1/landed-tests/.build-I1-transplant-poh3a4p4/tree/target/com",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:jar-no-fork (attach-sources) @ commons-io ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:test-jar-no-fork (attach-sources) @ commons-io ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.1:makeAggregateBom (build-sbom-cyclonedx) @ commons-io ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- spdx:1.0.3:createSPDX (build-sbom-spdx) @ commons-io ---",
+        "[INFO] Skipping SPDX",
+        "[INFO] ",
+        "[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ commons-io ---",
+        "[INFO] Running jdeps --generate-module-info /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d/20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d.001.899622/work/verification/setups/proof-03-stateful-io/out/I1/landed-tests/.build-I1-transplant-p",
+        "writing to /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d/20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d.001.899622/work/verification/setups/proof-03-stateful-io/out/I1/landed-tests/.build-I1-transplant-poh3a4p4/tree/target/moditect/org.",
+        "[INFO] Created module descriptor at /srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d/20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d.001.899622/work/verification/setups/proof-03-stateful-io/out/I1/landed-tests/.build-I1-transplant-poh3a4p4/",
+        "[INFO] ",
+        "[INFO] --- site:3.22.0:attach-descriptor (attach-descriptor) @ commons-io ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  55.116 s",
+        "[INFO] Finished at: 2026-12-23T23:16:07Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"I1\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.18.8.jar\", \"sha256\": \"e303594d597de090abcb54580aa788478fc5e58f259e6ae914a1115f207c43af\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the "
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/proof-03-stateful-io/out/I1/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 778,
+      "sha256": "d1723c08b91f36c270f44e3c31d1831ab5b588e2d370b6bd64665cbe72934120",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-03-stateful-io/out/I1/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 60799,
+      "sha256": "8270bfc106a4cdf091eb53a01b0aa009e42b7d4ee49ac41fc9720960d1c3702c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-03-stateful-io/out/I1/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 825,
+      "sha256": "532bea5194e91f10da91df6ee927b2ee58f3935396c87ccce5735c6baff1fe25",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-03-stateful-io/out/I1/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 60802,
+      "sha256": "2843c35a081a04f165ed01b6c601620241782b5ad942b5f5565f5ec406883dfc",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/proof-03-stateful-io/out/I1/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 991,
+      "sha256": "2328e5ecf9af33a90d3799a1155080da1f1a9042804873405d78c089203ab958",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-23T23:26:09+00:00",
+    "applied": [
+      "verification/setups/proof-03-stateful-io/out/I1/landed-tests/tests-fix.json",
+      "verification/setups/proof-03-stateful-io/out/I1/landed-tests/artifacts-fix.json",
+      "verification/setups/proof-03-stateful-io/out/I1/landed-tests/tests-parent.json",
+      "verification/setups/proof-03-stateful-io/out/I1/landed-tests/artifacts-parent.json",
+      "verification/setups/proof-03-stateful-io/out/I1/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "64ec33763360fc6a32817edcf30ebe2d80829b47e3314bd16aa36e83edb143e4",
+    "disk": {
+      "resultBytes": 225280,
+      "retainedBytes": 4087697408
+    }
+  },
+  "attempt": {
+    "id": "20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d.001.899622",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d/001-899622",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "52cff5ff93e426ea57a3c642fd781807655ad01be4a062b4b92d9941deeb3bdb",
+      "view": "/srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d/20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d.001.899622/readiness/52cff5ff93e426ea",
+      "env": "PROOF03_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d/20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d.001.899622/readiness/52cff5ff93e426ea/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d/20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d.001.899622/readiness/52cff5ff93e426ea/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d/20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d.001.899622/readiness/52cff5ff93e426ea/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml",
+        "ITL_RETAINED_JARS": "/home/filip/.cache/in-the-loop/readiness/produced/b013ff0fed1c21adfd5674af4064e97a6096e482428421196fb10604b99f3051",
+        "ITL_RETAINED_JARS_DIGEST": "b013ff0fed1c21adfd5674af4064e97a6096e482428421196fb10604b99f3051"
+      },
+      "bundleDigest": "0c3f6deb24172b1cb01d28d5a7da4724bac6bc3ad80617a1351b0bf27f25efab",
+      "receiptAt": "2026-12-23T23:02:14+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/commons-io.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261223-225455-resolve-52cff5ff93e4-i1-build-the-jars-a",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 79.3,
+  "declared": [
+    {
+      "path": "verification/setups/proof-03-stateful-io/out/I1/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d.001.899622"
+    },
+    {
+      "path": "verification/setups/proof-03-stateful-io/out/I1/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d.001.899622"
+    },
+    {
+      "path": "verification/setups/proof-03-stateful-io/out/I1/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d.001.899622"
+    },
+    {
+      "path": "verification/setups/proof-03-stateful-io/out/I1/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d.001.899622"
+    },
+    {
+      "path": "verification/setups/proof-03-stateful-io/out/I1/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d.001.899622"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1551.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 320.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 79.3,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 228.3,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 214.0,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 228.4
+    },
+    "queue": {
+      "writtenAt": "2026-12-23T22:53:03+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-23T22:54:08+00:00",
+      "admittedAt": "2026-12-23T23:10:50+00:00",
+      "startedAt": "2026-12-23T23:10:51+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 1002.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 1.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 1068.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "readiness 52cff5ff93e4 has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)",
+          "at": "2026-12-23T22:54:08+00:00"
+        },
+        {
+          "state": "deferred",
+          "why": "waiting for shared memory capacity",
+          "at": "2026-12-23T23:10:36+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261223T231611Z-713300bf1c7ecb76",
+      "outputs": "20261223T231612Z-0738132d079dbfba",
+      "diff": "20261223T231612Z-72012434c142eea8"
+    }
+  },
+  "storage": {
+    "allocation": "20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d.001.899622",
+    "generation": "57bbd1702ffa428855df2711d735d3cf",
+    "access": "ordinary",
+    "review": {
+      "members": 45,
+      "bytes": 215778,
+      "allocation": "8023d20ed60198475d95d2c4eb03cfac",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 46713126912,
+    "peakBytes": 4224937984,
+    "endBytes": 4087660544,
+    "retainedBytes": 4087660544,
+    "samples": 16,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4224917504,
+        "bytes": 4087640064,
+        "inodes": 156334
+      }
+    }
+  }
+}
