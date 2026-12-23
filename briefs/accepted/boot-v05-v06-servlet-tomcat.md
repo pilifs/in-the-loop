@@ -408,6 +408,7 @@ Not yet executed.
 | Phase | Attempt | Kind | Status | Model / Effort | Session | Usage | Revision |
 |---|---|---|---|---|---|---|---|
 | domain | 1 | original | running | claude / claude-opus-5-6 (xhigh) | `8e455ee3-853` | unknown | `wzqyrzvyywny` |
+| review | 1 | original | running | agy / gemini-4-neon (high) | `a2e481a2-02a` | unknown | `yvtukrkrtwvu` |
 
 ### Runtime Bindings
 
@@ -416,7 +417,7 @@ Not yet executed.
 | generate | inactive | disabled | admission | `—` | — |
 | setup | inactive | disabled | admission | `—` | — |
 | domain | running | new | phase-start | `8e455ee3-8534-4daf-bc02-a211ba141a74` | — |
-| review | deferred | new | phase-start | `new` | — |
+| review | running | new | phase-start | `a2e481a2-02a8-4425-b030-d85486b2aa24` | — |
 
 ### Durable Changelog
 
@@ -445,6 +446,15 @@ Not yet executed.
       "at": "2026-12-23T02:45:38Z",
       "kind": "created"
     },
+    "launch-bind-23f0e340b94130": {
+      "at": "2026-12-23T09:07:54Z",
+      "causalOrder": [
+        "2026-12-23T09:07:54Z",
+        "0-launch",
+        "23f0e340b94130"
+      ],
+      "kind": "runtime-binding"
+    },
     "launch-bind-59acc5cc9a94a1": {
       "at": "2026-12-23T07:40:27Z",
       "causalOrder": [
@@ -453,6 +463,15 @@ Not yet executed.
         "59acc5cc9a94a1"
       ],
       "kind": "runtime-binding"
+    },
+    "launch-run-23f0e340b94130": {
+      "at": "2026-12-23T09:07:54Z",
+      "causalOrder": [
+        "2026-12-23T09:07:54Z",
+        "0-launch",
+        "23f0e340b94130"
+      ],
+      "kind": "run-recorded"
     },
     "launch-run-59acc5cc9a94a1": {
       "at": "2026-12-23T07:40:27Z",
@@ -589,6 +608,29 @@ Not yet executed.
       "startedAt": "2026-12-23T07:40:27Z",
       "status": "running",
       "workspace": "stream-3"
+    },
+    {
+      "at": "2026-12-23T09:07:54Z",
+      "attempt": 1,
+      "attemptKind": "original",
+      "baseRevision": "yvtukrkrtwvuowwlnytppxylvuvuszss",
+      "briefRevision": 3,
+      "causalOrder": [
+        "2026-12-23T09:07:54Z",
+        "0-launch",
+        "23f0e340b94130"
+      ],
+      "client": "agy",
+      "definitionSha256": "64bea36d3c54d230c7f11289924488db754690ca67429a8cb764f6e8b05e0891",
+      "effort": "high",
+      "eventId": "launch-run-23f0e340b94130",
+      "model": "gemini-4-neon",
+      "phase": "review",
+      "runId": "boot-v05-v06-servlet-tomcat-review",
+      "session": "a2e481a2-02a8-4425-b030-d85486b2aa24",
+      "startedAt": "2026-12-23T09:07:54Z",
+      "status": "running",
+      "workspace": "stream-3"
     }
   ],
   "runtimeBindings": [
@@ -644,14 +686,43 @@ Not yet executed.
       "workspace": "stream-3"
     },
     {
+      "at": "2026-12-23T09:07:54Z",
+      "attempt": 1,
+      "baseRevision": "yvtukrkrtwvuowwlnytppxylvuvuszss",
       "bindingPoint": "phase-start",
+      "causalOrder": [
+        "2026-12-23T09:07:54Z",
+        "0-launch",
+        "23f0e340b94130"
+      ],
       "client": "agy",
+      "definitionSha256": "64bea36d3c54d230c7f11289924488db754690ca67429a8cb764f6e8b05e0891",
       "effort": "high",
+      "eventId": "launch-bind-23f0e340b94130",
+      "hostAdmission": {
+        "admitted": {
+          "cycles": 1,
+          "memory": "12G"
+        },
+        "decision": "admitted",
+        "requested": {
+          "cycles": "1",
+          "memory": "12G"
+        }
+      },
       "model": "gemini-4-neon",
       "phase": "review",
       "requestedSession": "new",
+      "resolvedSession": {
+        "availableOnHost": false,
+        "client": "agy",
+        "session": "a2e481a2-02a8-4425-b030-d85486b2aa24"
+      },
+      "revision": 3,
+      "run": "boot-v05-v06-servlet-tomcat-review",
       "selectionRule": "new",
-      "state": "deferred"
+      "state": "running",
+      "workspace": "stream-3"
     }
   ],
   "schema": "durable-brief-delivery/v1"
