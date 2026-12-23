@@ -12,26 +12,26 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-23T11:01:44.154Z",
-  "duration_seconds": 138121,
+  "ended": "2026-12-23T14:17:28.572Z",
+  "duration_seconds": 149865,
   "stats": {
-    "turns": 55,
-    "api_calls": 1033,
-    "tool_calls": 1809,
-    "tool_errors": 28,
-    "compactions": 18,
+    "turns": 58,
+    "api_calls": 1080,
+    "tool_calls": 1893,
+    "tool_errors": 29,
+    "compactions": 19,
     "peak_context_tokens": 566233,
     "usage": {
-      "input_tokens": 2154,
-      "output_tokens": 2954412,
-      "cache_read_input_tokens": 322333705,
-      "cache_creation_input_tokens": 8289531
+      "input_tokens": 2252,
+      "output_tokens": 3038441,
+      "cache_read_input_tokens": 334007314,
+      "cache_creation_input_tokens": 8536566
     }
   },
   "tools": {
-    "Bash": 1749,
+    "Bash": 1832,
     "Read": 21,
-    "Write": 18,
+    "Write": 19,
     "Agent": 9,
     "ToolSearch": 5,
     "TaskStop": 3,
@@ -44,6 +44,7 @@
     "~/.cache/in-the-loop/itl-init/clean/image/project.sh",
     "~/.cache/in-the-loop/itl-init/clean/sam",
     "~/.cache/in-the-loop/itl-init/clean/serve.sh",
+    "~/.cache/in-the-loop/itl-init/switch-on/once.py",
     "~/.cache/in-the-loop/itl-init/tmp/interactive.py",
     "~/.cache/in-the-loop/itl-init/tmp/repair/replay.py",
     "~/.cache/in-the-loop/itl-init/tmp/review/fix_release_test.py",
@@ -313,24 +314,38 @@
     {
       "index": 18,
       "started": "2026-12-23T08:23:34.102Z",
-      "ended": "2026-12-23T11:01:44.154Z",
-      "turns": 5,
-      "api_calls": 68,
+      "ended": "2026-12-23T11:54:27.799Z",
+      "turns": 6,
+      "api_calls": 82,
       "usage": {
-        "input_tokens": 146,
-        "output_tokens": 169084,
-        "cache_read_input_tokens": 20692500,
-        "cache_creation_input_tokens": 558444
+        "input_tokens": 176,
+        "output_tokens": 195759,
+        "cache_read_input_tokens": 27581570,
+        "cache_creation_input_tokens": 605402
       },
-      "peak_context_tokens": 473392
+      "peak_context_tokens": 521903
+    },
+    {
+      "index": 19,
+      "started": "2026-12-23T12:50:07.645Z",
+      "ended": "2026-12-23T14:17:28.572Z",
+      "turns": 2,
+      "api_calls": 33,
+      "usage": {
+        "input_tokens": 68,
+        "output_tokens": 57354,
+        "cache_read_input_tokens": 4784539,
+        "cache_creation_input_tokens": 200077
+      },
+      "peak_context_tokens": 225863
     }
   ],
   "log": {
-    "sha256": "4be8aa468dd43ad781cb19d147a9420116d864174842c82897c52daa90a1f695",
-    "bytes": 17084882,
-    "lines": 12914,
+    "sha256": "d7491a7239520397d9dc2ed6c606b117fc806b9a83aa594c3b2007821427bf9e",
+    "bytes": 17708289,
+    "lines": 13512,
     "gzip_bytes": null,
-    "cutId": "c30f0231a8425310340c959de4437a064e95ca91fb33fba06dc57b16d69cfdb6",
+    "cutId": "e785969fa8cc2fd286d61256147aeb198d694a1e31ece92d1661d27585610882",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -1245,6 +1260,14 @@
       "summary": "Let Python end quietly when nobody reads",
       "body": "This goes on top of the review of b005c214f73d, whose three commits are taken over whole. Its main find was a mistake in that revision: if Python stopped before it had read the questions program, itl init --history reported success although the questions were missing. The message now names the cause. Before, it was only a broken pipe.\n\nFor help and setup, the review led Python's output through itl, with a second thread to keep both pipes moving. The Python launcher now does this by itself. At its end it writes out what is left, and a reader that has gone is no failure. That takes a few lines instead, costs no measurable time, and also covers queries such as itl questions list.\n\nEvery Python command was tried with readers that stop at once, after 10 and after 9,000 bytes. The tests noticed all eight mistakes that were put into the code of both fixes and the review for a check.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "4be8aa468dd43ad781cb19d147a9420116d864174842c82897c52daa90a1f695"
+    },
+    {
+      "change_id": "rlrluvtumwpvpmpwvoqplvptwypvtlzu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say correctly how Codex sessions join the recording",
+      "body": "After itl agents on, the status told the user to type /hooks in Codex. In a window that was already open, that page does not list the new hook yet, so nobody could approve it there. The status now names only the way that works: Codex asks when it next starts.\n\nIt also said that an open Codex window joins once it is reopened. With Codex 0.180.0 it joins as soon as the hook is approved in any window. Older versions may still need to be reopened, so the text now says: if it doesn't join, reopen it. The guide says the same.\n\nChecked with the real Codex 0.180.0 in a sealed sandbox with a stand-in model: two open windows, approval in a third one, and a restart of the shared process before and after the approval. The tests that the change reaches pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d7491a7239520397d9dc2ed6c606b117fc806b9a83aa594c3b2007821427bf9e"
     }
   ],
   "logs": {
@@ -1758,6 +1781,15 @@
       "lines": 12914,
       "gzip_bytes": null,
       "cutId": "c30f0231a8425310340c959de4437a064e95ca91fb33fba06dc57b16d69cfdb6",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "d7491a7239520397d9dc2ed6c606b117fc806b9a83aa594c3b2007821427bf9e": {
+      "url": null,
+      "bytes": 17708289,
+      "lines": 13512,
+      "gzip_bytes": null,
+      "cutId": "e785969fa8cc2fd286d61256147aeb198d694a1e31ece92d1661d27585610882",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

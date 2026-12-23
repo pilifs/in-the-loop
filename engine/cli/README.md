@@ -73,8 +73,8 @@ A run with [`itl run --tools`](#record-tools-while-a-command-runs) is recorded f
 |---|---|---|---|
 | Oldest version | 2.1.335 | 0.150.0 | 1.5.22 |
 | Settings | `~/.claude/settings.json` | `~/.codex/hooks.json` | `~/.gemini/config/hooks.json`, which the Antigravity apps read too |
-| Your approval | not needed | Codex asks when it next starts, or type `/hooks` | not needed |
-| A session that is open | joins | joins once you reopen it | joins |
+| Your approval | not needed | Codex asks when it next starts | not needed |
+| A session that is open | joins | joins after your approval, or once you reopen it | joins |
 | Leave one session out | `ITL_HOOKS=off claude` | `ITL_HOOKS=off codex --no-daemon` | `ITL_HOOKS=off agy` |
 | A shell command that ends | completed or failed | `finished, result not reported` | completed or failed |
 | Another call that fails | failed | `no recorded finish` | failed |
