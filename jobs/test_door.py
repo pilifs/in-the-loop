@@ -170,6 +170,28 @@ NESTED = ["m2/g/nested-tool/2.0/nested-tool-2.0.jar", "m2/g/nested-tool/2.0/nest
 
 
 class Paths(unittest.TestCase):
+    def test_the_runner_prepares_trust_stores_with_its_own_keytool(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        jdk = root / "input"
+        (jdk / "bin").mkdir(parents=True)
+        (jdk / "bin/keytool").touch()
+        store = jdk / "lib/security/cacerts"
+        store.parent.mkdir(parents=True)
+        store.write_bytes(b"original")
+        operation = {"reads": [str(jdk)], "door": {"names": ["https://repo.example.org/"]}}
+        self.enterContext(unittest.mock.patch.object(door, "certify", return_value={"ca": "test-ca"}))
+        which = self.enterContext(unittest.mock.patch.object(shutil, "which", return_value="/runner/bin/keytool"))
+        run = self.enterContext(unittest.mock.patch.object(readiness.subprocess, "run"))
+        run.return_value.returncode = 0
+        readiness.own_names(["--unshare-net", "--"], root, [operation])
+        command = run.call_args.args[0]
+        self.assertEqual(command[0], "/runner/bin/keytool")
+        self.assertEqual(command[command.index("-keystore") + 1], str(root / "cacerts-0"))
+        which.return_value = None
+        with self.assertRaisesRegex(ValueError, "runner needs keytool"):
+            readiness.own_names(["--unshare-net", "--"], root, [operation])
+        run.assert_called_once()
+
     def test_local_hits_and_another_path_progress_while_a_download_is_blocked(self):
         from concurrent.futures import ThreadPoolExecutor
         started, release = threading.Event(), threading.Event()

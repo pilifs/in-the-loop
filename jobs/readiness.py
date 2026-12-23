@@ -2372,9 +2372,13 @@ def own_names(box: list[str], folder: Path, operations: list[dict]) -> tuple[lis
         own = next((home / rel for rel in ("lib/security/cacerts", "jre/lib/security/cacerts") if (home / rel).is_file()), None)
         if own is None or not (home / "bin/keytool").is_file():
             continue
+        # This preparation runs on the host. Only use the runner's own tool here.
+        keytool = shutil.which("keytool")
+        if not keytool or not Path(keytool).is_absolute():
+            raise ValueError("the runner needs keytool on its own PATH to prepare repository certificates")
         trusted = folder / f"cacerts-{index}"
         shutil.copyfile(own, trusted)
-        done = subprocess.run([str(home / "bin/keytool"), "-importcert", "-noprompt", "-alias", "itl-door", "-file", made["ca"], "-keystore", str(trusted),
+        done = subprocess.run([keytool, "-importcert", "-noprompt", "-alias", "itl-door", "-file", made["ca"], "-keystore", str(trusted),
                                "-storepass", "changeit"], capture_output=True, text=True, timeout=120)
         if done.returncode:
             raise ValueError(f"the JDK at {declared} could not be given the door's certificate: {(done.stdout + done.stderr).strip()[-200:]}")

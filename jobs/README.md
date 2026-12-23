@@ -632,7 +632,8 @@ A task's tests run where only its door answers. A run with a network is never ev
 
 - **A test that asks a repository itself**, from its own JVM and past the build tool, is answered too. The door also
   stands for the repositories of `door.names` under their own names, over TLS, and the JDKs the operation reads trust
-  the certificate made for that one run. The template names Maven Central and the case's `https` repositories. A JDK
+  the certificate made for that one run. The runner uses its own `keytool` on a copy of each trust store.
+  The template names Maven Central and the case's `https` repositories. A JDK
   that the step unpacks from an archive doesn't trust it. A named address doesn't open anything: the door gives what
   the operation's repositories have, in a fetch run, and what was staged, in every other.
 - **Any other test that needs a name, a route or a container engine is set aside** by the template's step
