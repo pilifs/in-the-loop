@@ -108,6 +108,13 @@ class OneLine(unittest.TestCase):
             self.assertEqual((rules().string(once), redaction_rules.Rules(PAIRS, USER).hits_of_line(once)[0], address in once), (once, [], False))
         for text in ("curl -u name:" + "pass" + "word1 x", f"curl -u {address}:" + "pass" + "word1 x"):
             self.assertEqual(rules().string(text), "curl -u [REDACTED:curl-user] x")
+        # Another rule can have put its marker into the user's name first. The password behind it goes all the same.
+        word = "pass" + "word1"
+        for user in ("x-" + self.AWS, self.AWS, "x[REDACTED:masked]", "[REDACTED:masked]", "[REDACTED:public-ip#0123456789abcdef]", "a[REDACTED:x]b[REDACTED:y]"):
+            for switch in ("-u ", "--user=", "-u=", "--user "):
+                once = rules().string(f"curl {switch}{user}:{word} x")
+                self.assertEqual(once, f"curl {switch}[REDACTED:curl-user] x")
+                self.assertEqual(rules().string(once), once)
 
 
 class Markers(unittest.TestCase):

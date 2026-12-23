@@ -86,7 +86,8 @@ SECRET_PATTERNS = [
     # Credentials in URLs and curl arguments: scheme://user:password@host, -u user:password
     ("url-password", r"\b([a-z][a-z0-9+.\-]*://[^/\s:@\"'\\]+):([^@\s/\"'\\\[\$<{%][^@\s/\"'\\]*)@",
      r"\1:[REDACTED:url-password]@"),
-    ("curl-user", r"((?:^|\s)(?:-u|--user)[ =])(?![\[\$])((?:(?!\[REDACTED:)[^\s:\"'])+:[^\s\"']+)", r"\1[REDACTED:curl-user]"),
+    # A marker in the user's name is one piece of it: its own colon separates nothing, and a password after it still goes.
+    ("curl-user", r"((?:^|\s)(?:-u|--user)[ =])(?!\$|\[(?!REDACTED:))((?:\[REDACTED:[\w.#-]+\]|[^\s:\"'])++:[^\s\"']+)", r"\1[REDACTED:curl-user]"),
     # The credentials of a signed or presigned URL, in its query: AWS S3 (SigV4 and SigV2), Google Cloud Storage,
     # Azure SAS, CloudFront. A storage host that a repository redirects a download to hands them out (VF-088:
     # repo.spring.io's redirect to its S3 store), short-lived and anonymous, but a credential all the same. The
@@ -964,6 +965,6 @@ RULES_STAMP = f"{{RULES_HASH}}@{{RULES_GENERATED}}"
 
 _STAMP_MARK = "# --- " + "stamp"
 # --- stamp: written by `sync.py stamp`; the hash covers everything above this line.
-RULES_HASH = "848957b66e8bac32987e6e3bb87dc82abd214f2172db9a9577ac8698ee287105"
-RULES_GENERATED = "2026-12-23T22:25:28+00:00"
+RULES_HASH = "b60f33a969259ceec18b6bbda99868fd0e682946ba98e3f556683695ab09c80e"
+RULES_GENERATED = "2026-12-23T23:37:18+00:00"
 RULES_STAMP = f"{RULES_HASH}@{RULES_GENERATED}"
