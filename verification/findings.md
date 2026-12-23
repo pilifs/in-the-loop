@@ -18,7 +18,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
-### VF-NEW-itl-agent-recording-status-and-loss: `itl agents` can report a recording that has stopped, and lost events leave no mark
+### VF-143: `itl agents` can report a recording that has stopped, and lost events leave no mark
 
 - **Status**: open. For the owner of the `itl` command line ([`engine/`](../engine/README.md)). The user asked for these four points to be recorded together (2026-12-23). Nothing is recorded through these hooks until someone runs `itl agents on`, so they affect no history yet.
 - **Raised**: 2026-12-23 on `claude-vm` by the queue advisor (session `e61d882b…`), from reading the Claude Code integration that landed as `aa3b502e79c0` (series tip `25ae08536e53`) and its independent review. No test was run. Points 1 and 2 come from the code and have not been reproduced. Points 3 and 4 are measured.
