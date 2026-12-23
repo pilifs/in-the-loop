@@ -145,8 +145,16 @@ fn a_plain_claude_session_is_recorded_once_and_found_again_after_a_resume() {
     let waiting = || machine.state().into_iter().filter(|(path, _)| path.parent().unwrap().ends_with("queue")).collect::<Vec<_>>();
     let queued = waiting();
     assert_eq!(queued.len(), 5);
-    assert_eq!(machine.json(&repo, &["sessions", "--json", "--at", pinned["head"].as_str().unwrap()]), pinned);
+    let cursor = pinned["head"].as_str().unwrap();
+    assert_eq!(machine.json(&repo, &["sessions", "--json", "--at", cursor]), pinned);
+    // Filtered Python reads use the paged view. Only a live page may drain the queue.
+    let at = machine.json(&repo, &["events", "changes", "--at", cursor, "--source", "hook/claude"]);
+    assert_eq!((&at["head"], at["events"].as_array().unwrap().len()), (&pinned["head"], 1));
     assert_eq!(waiting(), queued);
+    let page = machine.json(&repo, &["events", "changes", "--after", cursor, "--stream", "--source", "hook/claude"]);
+    assert_eq!(page["events"].as_array().unwrap().len(), queued.len());
+    assert_eq!(page["through"], page["head"]);
+    assert!(waiting().is_empty());
     assert_eq!((&sessions()[0]["invocations"][0]["agent"]["tools"], waiting().len()), (&json!(2), 0));
     // A write that broke off before it emptied the queue adds nothing twice. The first itl with a queue
     // used format 1, and that is still read.

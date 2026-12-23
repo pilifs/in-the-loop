@@ -788,7 +788,7 @@ fn changes(mut args: &[&str]) -> Result<()> {
     }
     let (store, history) = match offline {
         Some(path) => Store::offline_with_history(path.into())?,
-        None => Store::read_with_history(&git::root(&env::current_dir()?)?)?,
+        None => Store::read_with_history(&crate::report::live(at.is_none())?)?,
     };
     let Some(history) = history else {
         if after.is_some() || at.is_some() { return Err("unknown revision in empty history".into()); }

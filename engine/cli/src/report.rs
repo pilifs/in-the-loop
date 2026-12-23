@@ -83,7 +83,7 @@ impl<'a> Selection<'a> {
 }
 
 /// This checkout. A view of the present first adds the agent events that still wait.
-fn live(present: bool) -> Result<std::path::PathBuf> {
+pub(crate) fn live(present: bool) -> Result<std::path::PathBuf> {
     let root = itl_adapters::git::root(&std::env::current_dir()?)?;
     if present { crate::events::hooks::catch_up(&root); }
     Ok(root)

@@ -386,6 +386,8 @@ inspection or tracing. Each method also accepts `offline=copy`.
 
 From a shell, `itl events changes` returns a JSON object. Use `--after HEAD`,
 `--at HEAD`, `--groups N` and `--offline DIRECTORY` as needed.
+Like a live `itl events` view, it tries to write queued agent events before
+choosing the head for the first page. A pinned or offline read leaves the queue alone.
 Repeat `--source NAME` or `--source-prefix TEXT` to include more sources.
 Repeat `--kind NAME` to include more kinds.
 Add `--stream` to get every page as a separate line of JSON. For example,
