@@ -21,7 +21,7 @@ FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef)
 VALUES = {"class", "const", "import"}  # what no record of running code shows
 LOAD, IMPORTS, SCRIPT = "<load>", "<imports>", "<script>"  # other top-level statements, import lines, `if __name__ == ...`
 DOCS = "<docs>"  # the docstrings of functions and classes, for the few places that show them
-FORMAT = 21  # Older records can miss that a test asked whether a file is there, or read it through a link or a loader.
+FORMAT = 22  # Older records don't say which test loaded a file first.
 DOTTED = re.compile(r"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*")
 BY_NAME = {"object", "multiple", "getattr", "setattr", "hasattr", "delattr"}  # patch.object(x, "name"), getattr(x, "name")
 
@@ -248,6 +248,7 @@ class Code:
         for path in self.files:
             self.stems[self._module(path)].append(path)
         self.resolved = functools.cache(self._resolved)
+        self.importing = functools.cache(self.importing)
         self.links = defaultdict(set)  # (file, name) -> the units that mention it
         self.anywhere = defaultdict(set)  # x.NAME, where the text doesn't say what x is -> the units
         self.words = {}  # every word of a file's code
@@ -387,6 +388,13 @@ class Code:
                 for who in self._mentioning(file, name, "changed", kind):
                     reach(who)
         return seen
+
+    def importing(self, path):
+        """The functions that import a file or name it. It is gone, so only its name can say which."""
+        module, file = self._module(path), path.rpartition("/")[2]
+        return {(where, name) for where, found in self.files.items() for name, unit in found.items() if unit["kind"] == "def"
+                and (any(module in re.split(r"[.:]", target) for target in unit["imports"].values())
+                     or any(text.rpartition("/")[2] == file for text in unit["files"]))}
 
     def _mentioning(self, path, name, how, kind):
         yield from self.links.get((path, name), ())

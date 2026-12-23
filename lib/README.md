@@ -1642,6 +1642,9 @@ python3 lib/tools/case_selection.py report
 
 The records are in `~/.cache/in-the-loop/test-uses`. Set `ITL_TEST_USES=0` to run without the recorder.
 
+If only the import lines of a file changed, or a file is gone that a test merely loaded, one test of each test file checks
+that everything still loads. It is the test that loaded the file first.
+
 A test without a complete record always runs. A record is not complete if the test
 
 - was skipped, or the recorder saw nothing of it
@@ -1657,7 +1660,7 @@ The recorder can miss these:
   a change inside a kept item doesn't. Of a file in the state folder that all tests of a run share, only the test that
   creates it is seen using it.
 - What runs only sometimes, because it depends on timing.
-- A new file that Python then imports in place of another module of the same name.
+- A new file that Python then imports, in place of another module of the same name or where an import failed before.
 
 Some tests copy our Python files into a repository of their own. What runs or is read there counts as the original if the copy
 keeps its folder and file name. Otherwise the copying counts as a use of the whole file.

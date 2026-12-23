@@ -86,6 +86,14 @@ class Choosing(unittest.TestCase):
             self.records.add("tools/test_a.py", Made("/repo", {**self.FILES, "tools/shop.py": other + f"0{n}".replace("0", "")}), self.CASES, {"T.test_other"})
         self.assertEqual(set(self.chosen()), {"other"})
 
+    def test_the_case_that_loaded_a_file_first_checks_its_import_lines(self):
+        shared, loads = {"": {("loads", "tools/shop.py", case_selection.MAIN)}}, ("loads", "tools/shop.py", case_selection.MAIN, case_selection.FIRST)
+        cases = {**self.CASES, "T.test_data": self.CASES["T.test_data"] | {loads}}
+        # The newest run was on another line of work. It alone says who loaded the file.
+        self.records.add("tools/test_a.py", Made("/repo", {**self.FILES, "data/prices.json": "[]"}), {**shared, **cases}, set(cases))
+        self.assertEqual(self.chosen(shop="import os\n" + self.FILES["tools/shop.py"]),
+                         dict.fromkeys(("data", "script"), "it loads tools/shop.py, whose import lines changed"))
+
     def test_a_file_that_becomes_a_folder_is_another_entry(self):
         before, after = Made("/repo", {"data/a": "x"}), Made("/repo", {"data/a/b": "x"})
         for thing in ("data/", "data/a?"):
@@ -143,7 +151,7 @@ class Recording(unittest.TestCase):
                         "NAMES = {'x': 1}\ndef reads():\n    out = []\n    out.append(NAMES['x'])\n    return own()\ndef own(): return 1\n"
                         "MODE = 1\ndef switch():\n    global MODE\n    MODE = 2\n"
                         "import os\n@functools.cache\ndef asks(): return os.path.exists(os.path.join(os.path.dirname(__file__), 'kept.txt'))",
-             "lone.py": "print('alone')", "given.txt": "x", "../top.py": "# top",
+             "lone.py": "print('alone')", "only.py": "import json\nVALUE = 1", "given.txt": "x", "../top.py": "# top",
              "linked.json": "[1]", "early.py": "def step(): return 1\nstep()",
              "runner.py": "from sitecustomize import case\ndef step(): return 1\ncase('Made.test_up')\nstep()\ncase('')",
              "setup_runner.py": "from sitecustomize import case\ndef prepare(): return 1\ncase('Made.test_setup')\nprepare()\ncase('')",
@@ -246,6 +254,8 @@ class Recording(unittest.TestCase):
                         late.populate()
                         self.assertEqual(late.once() + late.by_hand() + late.looked_up("a"), 3)
                     test_late_2 = late
+                    def test_imports_1(self): import only
+                    def test_imports_2(self): import only
                     def test_late_1(self):
                         import tables
                         import late
@@ -421,12 +431,15 @@ class Recording(unittest.TestCase):
         self.assertEqual(chosen("stock/b.txt", "", "b"), ["asks_entries", "lists"])
         self.assertEqual(chosen("../b.txt", "", "b"), ["lists_the_root"])
         # What runs only for the first case that needs it serves the others too: loading a module, and results that are kept.
-        recorded = ["an_early_copy_of_the_environment", *(f"asks_{what}" for what in ("access", "entries", "exists", "is_dir", "is_file", "path", "resolved", "size", "stat")), "copy", "copy_cat", "copy_elsewhere", "copy_hashed", "copy_local", "copy_read", "copy_top", "copy_unused", "given", "here", "here_too",
+        recorded = ["an_early_copy_of_the_environment", *(f"asks_{what}" for what in ("access", "entries", "exists", "is_dir", "is_file", "path", "resolved", "size", "stat")), "copy", "copy_cat", "copy_elsewhere", "copy_hashed", "copy_local", "copy_read", "copy_top", "copy_unused", "given", "here", "here_too", "imports_1", "imports_2",
                     "late_1", "late_2", "late_3", "late_4", "late_5", "late_6", "linked_file", "linked_folder", "lists", "lists_the_root", "loader", "reads", "relative", "runs_a_runner", "script", "shell"]
         for file, name in (("tables", "table"), ("late", "once"), ("late", "inner"), ("late", "made"),
                            ("late", "filled"), ("late", "more"), ("late", "slot"), ("late", "zero")):
             self.assertEqual(chosen(f"{file}.py", f"def {name}(): return", f"def {name}(): return 0 *"), recorded, name)
         self.assertEqual(chosen("kept.txt", "", "x"), recorded)
+        # Whoever loaded it first checks that it still loads. The others found it loaded.
+        self.assertEqual(chosen("only.py", "import json", "import json, os"), ["imports_1"])
+        self.assertEqual(chosen("only.py", "", None), ["imports_1", "imports_2"])
         self.assertEqual(chosen("runner.py", "return 1", "return 2"), ["runs_a_runner"])
         self.assertEqual(chosen("setup_runner.py", "return 1", "return 2"), recorded)
         self.assertEqual(chosen("early.py", "return 1", "return 2"), recorded)

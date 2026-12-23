@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-23T13:09:27.547Z",
-  "duration_seconds": 18761,
+  "ended": "2026-12-23T13:40:52.539Z",
+  "duration_seconds": 20646,
   "stats": {
     "turns": 6,
-    "api_calls": 366,
-    "tool_calls": 483,
-    "tool_errors": 7,
+    "api_calls": 422,
+    "tool_calls": 550,
+    "tool_errors": 9,
     "compactions": 3,
     "peak_context_tokens": 566351,
     "usage": {
-      "input_tokens": 740,
-      "output_tokens": 754426,
-      "cache_read_input_tokens": 125448165,
-      "cache_creation_input_tokens": 1811977
+      "input_tokens": 852,
+      "output_tokens": 838270,
+      "cache_read_input_tokens": 140774303,
+      "cache_creation_input_tokens": 1958325
     }
   },
   "tools": {
-    "Bash": 475,
+    "Bash": 542,
     "TaskStop": 4,
     "ToolSearch": 2,
     "ListAgents": 1,
@@ -84,24 +84,24 @@
     {
       "index": 3,
       "started": "2026-12-23T13:02:00.733Z",
-      "ended": "2026-12-23T13:09:27.547Z",
+      "ended": "2026-12-23T13:40:52.539Z",
       "turns": 0,
-      "api_calls": 19,
+      "api_calls": 75,
       "usage": {
-        "input_tokens": 38,
-        "output_tokens": 39774,
-        "cache_read_input_tokens": 3032471,
-        "cache_creation_input_tokens": 182950
+        "input_tokens": 150,
+        "output_tokens": 123618,
+        "cache_read_input_tokens": 18358609,
+        "cache_creation_input_tokens": 329298
       },
-      "peak_context_tokens": 204501
+      "peak_context_tokens": 350849
     }
   ],
   "log": {
-    "sha256": "773d31b825b06b33e3f19b141f2d9725d94c157c370b45fde968a0d0a785aa6a",
-    "bytes": 4104401,
-    "lines": 3398,
+    "sha256": "39442aa496f3e562ad90c8952ebc527f26fbd85e434c5a7e7347477e8a8476ab",
+    "bytes": 4548303,
+    "lines": 3867,
     "gzip_bytes": null,
-    "cutId": "676b934d3bfa4548f4cb0f7c400f3d49ecf5f7734a620468892123734ea918dd",
+    "cutId": "ed2b81c27f8a6a28476f32fdd94aa7d2ae8632c76183578368218f3441018efb",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -218,6 +218,14 @@
       "summary": "Notice when a test asks about a file without reading it",
       "body": "The recorder of the choice by use noted which files a test reads and which folders it lists. It did not note a test that only asks whether a file is there, how large it is or whether it can be run. If such a file appeared, went away or changed, the choice by use would have left that test out. The review of this series reproduced three failures that it would have missed this way.\n\nThe recorder now notes these questions, whether they are asked through Python's library or directly. It also notes what a test reads through a module's loader, or through a link from its own folder into the repository. A test always runs if it uses a symbolic link of the repository, opens one of its folders as a descriptor, hands a folder to a program other than Python and Git, or applies a patch to the checkout. A change of a file's mode now counts, and so does the removal of a script that a test starts.\n\nTo find these gaps, every default test file ran once with the recorder and with a library that logs each file access of every program. The two notes were then compared for each test. The records have a new format, so they start anew. The choice by use still leaves nothing out.\n\nVerified with the tests of the changed files, with 23 deliberate faults in the new rules that the tests all notice, and with the quick check: 51 of 51 test files pass and 63 replays agree.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "773d31b825b06b33e3f19b141f2d9725d94c157c370b45fde968a0d0a785aa6a"
+    },
+    {
+      "change_id": "rvnrkzuruzqsmkomuzmqmwvqkpnqxsvt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let the test that loaded a file first check that it still loads",
+      "body": "If only the import lines of a file change, or a file is gone that tests merely loaded, the choice by use runs one test of each test file to see whether everything still loads. It took the quickest test of the file. If the file is loaded inside certain tests only, that one can pass without ever loading it.\n\nDeleting jobs/admission_history.py showed this. In nine test files, among them test_build.py, tests failed and none of them was chosen. Other test files did notice the deletion.\n\nThe records now say which test loaded a file first, and that one does the check. The others found the file loaded, so they say nothing about it. If a file is gone, every function that imports it by itself or names it counts as changed too, because each of them can break on its own. The records have a new format, so they start anew. The choice by use still leaves nothing out.\n\nThis was found with 60 changes to files, one at a time, each in an overlay of the checkout in which all quick tests ran.\n\nVerified with the tests of both files, which notice when any part of the new rule is taken out, and with the quick check.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "39442aa496f3e562ad90c8952ebc527f26fbd85e434c5a7e7347477e8a8476ab"
     }
   ],
   "logs": {
@@ -344,6 +352,15 @@
       "lines": 3398,
       "gzip_bytes": null,
       "cutId": "676b934d3bfa4548f4cb0f7c400f3d49ecf5f7734a620468892123734ea918dd",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "39442aa496f3e562ad90c8952ebc527f26fbd85e434c5a7e7347477e8a8476ab": {
+      "url": null,
+      "bytes": 4548303,
+      "lines": 3867,
+      "gzip_bytes": null,
+      "cutId": "ed2b81c27f8a6a28476f32fdd94aa7d2ae8632c76183578368218f3441018efb",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

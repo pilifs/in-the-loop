@@ -99,6 +99,10 @@ class Concerned(unittest.TestCase):
         self.assertEqual(self.concerned(files, "shop.py", {"price": "changed"}), [])
         self.assertEqual(self.concerned(files, "shop.py", {"price": "gone"}), ["shop:total"])
 
+    def test_what_imports_a_file_that_is_gone_is_known_by_its_name(self):
+        code = code_units.Code({"a.py": read("import gone\ndef late():\n    from tools import gone\ndef by_path(): return load('x', HERE / 'gone.py')\ndef other(): return 1")})
+        self.assertEqual(code.importing("tools/gone.py"), {("a.py", "late"), ("a.py", "by_path")})
+
     def test_the_text_a_script_shows_as_its_help_concerns_who_shows_it(self):
         files = {"tool.py": '"""Does it."""\ndef main(): return __doc__\ndef other(): """Not this."""', "test_tool.py": "import tool\ndef shown(): return tool.__doc__"}
         self.assertEqual(code_units.difference(read(files["tool.py"]), read(files["tool.py"].replace("Does", "Did"))), {"__doc__": "changed"})

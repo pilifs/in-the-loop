@@ -13,7 +13,8 @@ compared with it. A case runs again when one of these has changed since it passe
 - a file it read, or the names in a folder it listed
 
 If only the import lines of a file changed, one quick case of each test file and script that loads it checks that this
-still works. A case without a complete record always runs.
+still works. If a test file loads it only inside a case, that is the first case that did. A case without a complete
+record always runs.
 """
 import argparse
 from collections import Counter, defaultdict
@@ -52,6 +53,7 @@ ABOUT_HISTORY = {"log", "rev-list", "rev-parse", "show", "ls-tree", "for-each-re
 TAKES_ALL = {"clone", "fetch", "ls-remote", "pull", "remote", "bundle"}  # from a repository that an argument names
 FIXED = re.compile(r"[0-9a-f]{40}(?:\^\{\w*\}|:.+|\.\.\.?[0-9a-f]{40})?")
 MAIN = "main"  # the test process itself, among what loads a file
+FIRST = "first"  # this case loaded a file, and those after it found it loaded
 LINK = "120000"  # Git's mode of a symbolic link
 RECORDING_ENV = {"ITL_TEST_USES", "ITL_TEST_CASE", "PYTHONPATH"}
 
@@ -188,6 +190,8 @@ def rows(folder):
                 case = fields[0]
             elif len(fields) == {"F": 3, "R": 1, "L": 1, "E": 1, "T": 1, "S": 3, "X": 1}.get(kind.upper()):
                 yield "" if kind.islower() else case, entry, kind.upper(), fields
+                if kind == "f" and case and fields[2] == "<module>":
+                    yield case, entry, FIRST, fields
             elif kind not in "PC":  # cut off, as its process was killed
                 continue
 
@@ -216,6 +220,9 @@ class Reader:
                     found[case].add(("ran", file, unit))
                     if fields[2] == "<module>":
                         found[case].add(("loads", file, entry if entry in (MAIN, "-c") else self.ours(entry) or "-c"))
+            elif kind == FIRST:
+                if file := self.ours(fields[0]):
+                    found[case].add(("loads", file, MAIN, FIRST))
             elif kind in "RLET":
                 path = self.input_path(fields[0])
                 # A missing input can appear together with its parent directory.
@@ -404,7 +411,8 @@ class Choice:
                 units.add((file, SCRIPT))
             return units | {(file, LOAD)} if LOAD in changes else units - {(file, LOAD)}, IMPORTS in changes
 
-        chosen, checks = {}, defaultdict(dict)  # checks: what loads a file with other import lines -> {(target, case)}
+        # What loads a file with other import lines -> {(target, case): whether it loaded that first}
+        chosen, checks = {}, defaultdict(lambda: defaultdict(bool))
         for target in targets:
             answers = chosen[target] = {}
             for run in self.records.read(target):
@@ -415,6 +423,7 @@ class Choice:
                         found, lines = concerned(thing, old)
                         if found is None:
                             whole[thing] = "it ran code of " + thing + (", which is gone" if thing not in self.tree.files else "")
+                            units |= code.importing(thing) if lines else set()
                         else:
                             units |= found
                         if lines:
@@ -430,7 +439,7 @@ class Choice:
                     elif kind == "loads" and thing in whole and more[0] == thing:
                         why[number] = whole[thing]  # no process can do without the script it was started with
                     elif kind == "loads" and thing in imports:
-                        loads[number] = (thing, target if more[0] == MAIN else more[0])
+                        loads[number] = (thing, target if more[0] == MAIN else more[0]), FIRST in more
                 shared = next((why[n] for n in run["all"] if n in why), None)
                 for case, used in run["cases"].items():
                     if case in answers and answers[case] is None:
@@ -438,8 +447,10 @@ class Choice:
                     answers[case] = shared or next((why[n] for n in used if n in why), None)
                     for number in (*run["all"], *used):
                         if number in loads:
-                            checks[loads[number]][target, case] = True
+                            group, first = loads[number]
+                            checks[group][target, case] |= first
         for (file, _), cases in checks.items():
+            cases = [case for case, first in cases.items() if first] or cases
             if all(chosen[target][case] is None for target, case in cases):
                 target, case = min(cases, key=lambda c: (min(seconds.get(c[0], {}).get(c[1]) or [9e9]), c))
                 chosen[target][case] = f"it loads {file}, whose import lines changed"
