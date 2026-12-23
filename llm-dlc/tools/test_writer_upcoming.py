@@ -193,7 +193,15 @@ class Projection(unittest.TestCase):
                                    (files, {applied: {}}), (files, {folder + "/outputs/" + mutable: {}})]:
                 with mock.patch.dict(target, change):
                     self.assertEqual(observe()["group"], "attention")
-            del files[applied]
+            with mock.patch.dict(files):
+                del files[applied]
+                self.assertEqual(observe()["group"], "attention")
+            # Even matching pins and lock entries cannot establish a non-finite measurement.
+            pin["entries"][0]["size"] = json.loads("1e999")
+            changed = hashlib.sha256(json.dumps(pin).encode()).hexdigest()
+            lock["from"][0]["sha256"] = changed
+            for output in receipt["outputs"]:
+                output["sha256"] = changed
             self.assertEqual(observe()["group"], "attention")
             import queue_events
             for args in ((None, "a"), (landing, Path("a"))):
