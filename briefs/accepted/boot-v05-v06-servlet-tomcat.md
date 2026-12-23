@@ -1,9 +1,9 @@
 ---
 format: durable-brief/v1
 briefId: boot-v05-v06-servlet-tomcat
-revision: 2
-definitionSha256: 9629b8b4f1f33cc1edbd55d117cde89cf96c8bdda1b472a90ebddb2d5814210e
-predecessor: f934f1b5683a54658c40330b4258f271479f6d1d06826b8a89e806d873193d90
+revision: 3
+definitionSha256: 64bea36d3c54d230c7f11289924488db754690ca67429a8cb764f6e8b05e0891
+predecessor: 9629b8b4f1f33cc1edbd55d117cde89cf96c8bdda1b472a90ebddb2d5814210e
 recordKind: runnable
 ---
 
@@ -167,9 +167,9 @@ Account for both cases and all 10 rows. For each, state what was expected to cha
     "lineage": {
       "kind": "amendment"
     },
-    "predecessor": "f934f1b5683a54658c40330b4258f271479f6d1d06826b8a89e806d873193d90",
+    "predecessor": "9629b8b4f1f33cc1edbd55d117cde89cf96c8bdda1b472a90ebddb2d5814210e",
     "queueName": "boot-v05-v06-servlet-tomcat",
-    "revision": 2
+    "revision": 3
   },
   "members": {},
   "prompts": {
@@ -295,7 +295,7 @@ Account for both cases and all 10 rows. For each, state what was expected to cha
       "ending": "bounded",
       "holdAfter": "no",
       "kind": "pull-requests",
-      "memory": "20G",
+      "memory": "12G",
       "placement": {
         "other": "boot-u36-u40-loading-tests-rerun",
         "position": "before"
@@ -315,7 +315,7 @@ Account for both cases and all 10 rows. For each, state what was expected to cha
       "handoverCompactAt": "kind pull-requests",
       "holdAfter": "built-in",
       "kind": "review override",
-      "memory": "built-in",
+      "memory": "amended",
       "model": "review override",
       "prompt": "kind pull-requests",
       "proofMode": "built-in",
@@ -382,7 +382,7 @@ Account for both cases and all 10 rows. For each, state what was expected to cha
     },
     "requestedEnvelope": {
       "cycles": 0,
-      "memory": "20G",
+      "memory": "12G",
       "reviewCycles": 1
     }
   },
@@ -396,14 +396,19 @@ Account for both cases and all 10 rows. For each, state what was expected to cha
 <!-- durable-brief:delivery:start -->
 ## Durable Brief Record
 
-- **Brief ID:** `boot-v05-v06-servlet-tomcat` · **Revision:** `2` · **Record kind:** `runnable`
-- **Definition SHA-256:** `9629b8b4f1f33cc1edbd55d117cde89cf96c8bdda1b472a90ebddb2d5814210e` · **Predecessor:** `f934f1b5683a54658c40330b4258f271479f6d1d06826b8a89e806d873193d90`
+- **Brief ID:** `boot-v05-v06-servlet-tomcat` · **Revision:** `3` · **Record kind:** `runnable`
+- **Definition SHA-256:** `64bea36d3c54d230c7f11289924488db754690ca67429a8cb764f6e8b05e0891` · **Predecessor:** `9629b8b4f1f33cc1edbd55d117cde89cf96c8bdda1b472a90ebddb2d5814210e`
 
 ### Runs and Results
 
-**Status:** `open` · **Publication:** `pending-publication`
+**Status:** `completed` · **Publication:** `pending-publication` · **Result revision:** `0230a42a7c5a06f2cc1e858b4c80fd39c52f27f7`
 
-Not yet executed.
+Domain run boot-v05-v06-servlet-tomcat landed at 0230a42a7c5a06f2cc1e858b4c80fd39c52f27f7.
+
+| Phase | Attempt | Kind | Status | Model / Effort | Session | Usage | Revision |
+|---|---|---|---|---|---|---|---|
+| domain | 1 | original | established | claude / claude-opus-5-6 (xhigh) | `8e455ee3-853` | $8.86 | `0230a42a7c5a` |
+| review | 1 | original | established | agy / gemini-4-neon (high) | `a2e481a2-02a` | $2.61 | `0230a42a7c5a` |
 
 ### Runtime Bindings
 
@@ -411,8 +416,8 @@ Not yet executed.
 |---|---|---|---|---|---|
 | generate | inactive | disabled | admission | `—` | — |
 | setup | inactive | disabled | admission | `—` | — |
-| domain | deferred | new | phase-start | `new` | — |
-| review | deferred | new | phase-start | `new` | — |
+| domain | completed | new | phase-start | `8e455ee3-8534-4daf-bc02-a211ba141a74` | — |
+| review | completed | new | phase-start | `a2e481a2-02a8-4425-b030-d85486b2aa24` | — |
 
 ### Durable Changelog
 
@@ -420,21 +425,129 @@ Not yet executed.
 |---|---|---|---|---|---|
 | 2026-12-23T02:45:38Z | — → 1 | created | Claude Code session e61d882b-5ef7-428e-90df-ffe709ac6962 | definition, body | One of five independent parts of the Boot V01-V10 brief, to try briefs side by side |
 | 2026-12-23T07:29:21Z | 1 → 2 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | identity.lineage.kind, settings.execution.workspace, settings.origins.workspace | run beside the other four |
+| 2026-12-23T07:39:16Z | 2 → 3 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | settings.execution.memory, settings.origins.memory, settings.requestedEnvelope.memory | five runs side by side share the memory |
+| 2026-12-23T09:13:59Z | 3 → 3 | review-notes | boot-v05-v06-servlet-tomcat-review | annotations.reviewNotes | Recorded pre-landing review & fixer notes from boot-v05-v06-servlet-tomcat-review |
+| 2026-12-23T09:24:51Z | 3 → 3 | result-recorded | brief_queue.py | result-recorded | Landed boot-v05-v06-servlet-tomcat at 0230a42a7c5a06f2cc1e858b4c80fd39c52f27f7 |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
 
 ```json
 {
-  "annotations": [],
+  "annotations": [
+    {
+      "at": "2026-12-23T09:13:59Z",
+      "causalOrder": [
+        "2026-12-23T09:13:59Z",
+        "review-notes-boot-v05-v06-servlet-tomcat-review-eba3a6147e2d"
+      ],
+      "eventId": "review-notes-boot-v05-v06-servlet-tomcat-review-eba3a6147e2d",
+      "kind": "review-notes",
+      "reviewRun": "boot-v05-v06-servlet-tomcat-review",
+      "sha256": "eba3a6147e2d13c5e96acc587c57c006f93577f2fccd6a7728019d74a21794b7",
+      "text": "## Review & Fixer Notes\n\n- **Fixes applied:** None. Reviewed commits `b1dedc72c398..bc46457a5396` (`04d98d99caee`, `4893227b5c77`, `bc46457a5396`) against the brief, verified both plans with `project_plan.py check`, confirmed `verification/experiments/boot-v05-v06-servlet-tomcat/source_checks.py` reproduces `source-checks.json` byte for byte, cross-checked all 36 collected observations, receipt digests, timings, peak memory, and staged `review.md` SHA-256 digests against commit `1c368c42a411`, verified `doc_links.py --from b1dedc72c398` (218 guides, 0 unresolved links, 0 prompt errors), ran `python3 lib/tools/test_costs.py run --changed --from b1dedc72c398 --slow` (clean pass, 14 of 14 targets, 270 tests, run `7d35ed4f6b3446b2ab123366dadfe75d`), and checked `python3 lib/tools/replay.py review --from b1dedc72c398` (63 saved cases of 7 components agree).\n- **Notes / follow-ups:**\n  - **V06 tenth value on an unstarted connector** (`llm-dlc/loops/boot-v05-v06-servlet-tomcat-results.md`, `verification/projects/spring-projects/spring-boot/52925/685e40924f3df4340d4e2e868baa8b39e245e090-891261b19b118605bb91bd5d279c21392ed0beb8/public/caller/PublicCaller.java`): Tomcat 11.0.27's `AbstractEndpoint.getMaxKeepAliveRequests()` returns `1` until the socket is bound, so the registered plans accurately predict `1` for V06.1–V06.4 alongside the stored `31` field (via reflection) and confirm `31` from the public getter when bound in V06.6. Worth noting if reusing this brief scenario as a template.\n  - **Upstream Checkstyle regex candidate** (`llm-dlc/loops/boot-v05-v06-servlet-tomcat-results.md`, `verification/experiments/boot-v05-v06-servlet-tomcat/source-checks.json`): Spring Boot `#52994`'s added `RegexpSinglelineJavaCheck` in `config/checkstyle/checkstyle.xml` uses `(\\&amp;lt.+\\&amp;gt)?` and therefore misses generic array creations (`new Class<?>[]`). As noted on the results page, this is a source/regex check only and needs a Checkstyle 10.12.4 run before any upstream report.\n  - **Unreleased scratch allocation** (`llm-dlc/loops/boot-v05-v06-servlet-tomcat-results.md`): scratch allocation `75e28694d8eb3b71f7ae729a793305a9` under `/srv/in-the-loop/proof-data/scratch/boot-v05-v06-servlet-tomcat/` remains unreleased; no evidence depends on it."
+    }
+  ],
   "appliedEvents": {
     "ev-4c75dc72eeb2ed2d": {
       "at": "2026-12-23T07:29:21Z",
       "kind": "settings-change"
     },
+    "ev-a6c5c0506dc68827": {
+      "at": "2026-12-23T07:39:16Z",
+      "kind": "settings-change"
+    },
     "ev-b5a07c3c1be96637": {
       "at": "2026-12-23T02:45:38Z",
       "kind": "created"
+    },
+    "land-bind-1dafce412f65c2": {
+      "at": "2026-12-23T09:24:51Z",
+      "causalOrder": [
+        "2026-12-23T09:24:51Z",
+        "1-land",
+        "1dafce412f65c2"
+      ],
+      "kind": "runtime-binding"
+    },
+    "land-bind-261a59cf318fab": {
+      "at": "2026-12-23T09:24:51Z",
+      "causalOrder": [
+        "2026-12-23T09:24:51Z",
+        "1-land",
+        "261a59cf318fab"
+      ],
+      "kind": "runtime-binding"
+    },
+    "land-res-261a59cf318fab": {
+      "at": "2026-12-23T09:24:51Z",
+      "causalOrder": [
+        "2026-12-23T09:24:51Z",
+        "land-res-261a59cf318fab"
+      ],
+      "kind": "result-recorded"
+    },
+    "land-run-1dafce412f65c2": {
+      "at": "2026-12-23T09:24:51Z",
+      "causalOrder": [
+        "2026-12-23T09:24:51Z",
+        "1-land",
+        "1dafce412f65c2"
+      ],
+      "kind": "run-recorded"
+    },
+    "land-run-261a59cf318fab": {
+      "at": "2026-12-23T09:24:51Z",
+      "causalOrder": [
+        "2026-12-23T09:24:51Z",
+        "1-land",
+        "261a59cf318fab"
+      ],
+      "kind": "run-recorded"
+    },
+    "launch-bind-23f0e340b94130": {
+      "at": "2026-12-23T09:07:54Z",
+      "causalOrder": [
+        "2026-12-23T09:07:54Z",
+        "0-launch",
+        "23f0e340b94130"
+      ],
+      "kind": "runtime-binding"
+    },
+    "launch-bind-59acc5cc9a94a1": {
+      "at": "2026-12-23T07:40:27Z",
+      "causalOrder": [
+        "2026-12-23T07:40:27Z",
+        "0-launch",
+        "59acc5cc9a94a1"
+      ],
+      "kind": "runtime-binding"
+    },
+    "launch-run-23f0e340b94130": {
+      "at": "2026-12-23T09:07:54Z",
+      "causalOrder": [
+        "2026-12-23T09:07:54Z",
+        "0-launch",
+        "23f0e340b94130"
+      ],
+      "kind": "run-recorded"
+    },
+    "launch-run-59acc5cc9a94a1": {
+      "at": "2026-12-23T07:40:27Z",
+      "causalOrder": [
+        "2026-12-23T07:40:27Z",
+        "0-launch",
+        "59acc5cc9a94a1"
+      ],
+      "kind": "run-recorded"
+    },
+    "review-notes-boot-v05-v06-servlet-tomcat-review-eba3a6147e2d": {
+      "at": "2026-12-23T09:13:59Z",
+      "causalOrder": [
+        "2026-12-23T09:13:59Z",
+        "review-notes-boot-v05-v06-servlet-tomcat-review-eba3a6147e2d"
+      ],
+      "kind": "annotation"
     }
   },
   "briefId": "boot-v05-v06-servlet-tomcat",
@@ -489,23 +602,184 @@ Not yet executed.
       "priorDefinitionSha256": "f934f1b5683a54658c40330b4258f271479f6d1d06826b8a89e806d873193d90",
       "priorRevision": 1,
       "reason": "run beside the other four"
+    },
+    {
+      "actor": "Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "affected": [
+        "settings.execution.memory",
+        "settings.origins.memory",
+        "settings.requestedEnvelope.memory"
+      ],
+      "at": "2026-12-23T07:39:16Z",
+      "changes": [
+        {
+          "after": "12G",
+          "before": "20G",
+          "field": "settings.execution.memory"
+        },
+        {
+          "after": "amended",
+          "before": "built-in",
+          "field": "settings.origins.memory"
+        },
+        {
+          "after": "12G",
+          "before": "20G",
+          "field": "settings.requestedEnvelope.memory"
+        }
+      ],
+      "eventId": "ev-a6c5c0506dc68827",
+      "eventRef": null,
+      "kind": "settings-change",
+      "newDefinitionSha256": "64bea36d3c54d230c7f11289924488db754690ca67429a8cb764f6e8b05e0891",
+      "newRevision": 3,
+      "priorDefinitionSha256": "9629b8b4f1f33cc1edbd55d117cde89cf96c8bdda1b472a90ebddb2d5814210e",
+      "priorRevision": 2,
+      "reason": "five runs side by side share the memory"
+    },
+    {
+      "actor": "boot-v05-v06-servlet-tomcat-review",
+      "affected": [
+        "annotations.reviewNotes"
+      ],
+      "at": "2026-12-23T09:13:59Z",
+      "causalOrder": [
+        "2026-12-23T09:13:59Z",
+        "review-notes-boot-v05-v06-servlet-tomcat-review-eba3a6147e2d"
+      ],
+      "changes": [],
+      "eventId": "review-notes-boot-v05-v06-servlet-tomcat-review-eba3a6147e2d",
+      "eventRef": "boot-v05-v06-servlet-tomcat-review",
+      "kind": "review-notes",
+      "newDefinitionSha256": "64bea36d3c54d230c7f11289924488db754690ca67429a8cb764f6e8b05e0891",
+      "newRevision": 3,
+      "priorDefinitionSha256": "64bea36d3c54d230c7f11289924488db754690ca67429a8cb764f6e8b05e0891",
+      "priorRevision": 3,
+      "reason": "Recorded pre-landing review & fixer notes from boot-v05-v06-servlet-tomcat-review"
+    },
+    {
+      "actor": "brief_queue.py",
+      "affected": [
+        "result-recorded"
+      ],
+      "at": "2026-12-23T09:24:51Z",
+      "causalOrder": [
+        "2026-12-23T09:24:51Z",
+        "land-res-261a59cf318fab"
+      ],
+      "changes": [],
+      "eventId": "land-res-261a59cf318fab",
+      "eventRef": "land-res-261a59cf318fab",
+      "kind": "result-recorded",
+      "newDefinitionSha256": "64bea36d3c54d230c7f11289924488db754690ca67429a8cb764f6e8b05e0891",
+      "newRevision": 3,
+      "priorDefinitionSha256": "64bea36d3c54d230c7f11289924488db754690ca67429a8cb764f6e8b05e0891",
+      "priorRevision": 3,
+      "reason": "Landed boot-v05-v06-servlet-tomcat at 0230a42a7c5a06f2cc1e858b4c80fd39c52f27f7"
     }
   ],
-  "definitionSha256": "9629b8b4f1f33cc1edbd55d117cde89cf96c8bdda1b472a90ebddb2d5814210e",
+  "definitionSha256": "64bea36d3c54d230c7f11289924488db754690ca67429a8cb764f6e8b05e0891",
   "results": {
+    "_fieldCausalOrder": {
+      "consumedDefinitionSha256": [
+        "2026-12-23T09:24:51Z",
+        "land-res-261a59cf318fab"
+      ],
+      "consumedRevision": [
+        "2026-12-23T09:24:51Z",
+        "land-res-261a59cf318fab"
+      ],
+      "publicationState": [
+        "2026-12-23T09:24:51Z",
+        "land-res-261a59cf318fab"
+      ],
+      "resultRevision": [
+        "2026-12-23T09:24:51Z",
+        "land-res-261a59cf318fab"
+      ],
+      "status": [
+        "2026-12-23T09:24:51Z",
+        "land-res-261a59cf318fab"
+      ],
+      "summary": [
+        "2026-12-23T09:24:51Z",
+        "land-res-261a59cf318fab"
+      ]
+    },
     "bootstrapRecovered": false,
     "caveats": [],
-    "consumedDefinitionSha256": null,
-    "consumedRevision": null,
+    "consumedDefinitionSha256": "64bea36d3c54d230c7f11289924488db754690ca67429a8cb764f6e8b05e0891",
+    "consumedRevision": 3,
     "evidenceLinks": [],
     "items": [],
     "publicationState": "pending-publication",
-    "resultRevision": null,
+    "resultRevision": "0230a42a7c5a06f2cc1e858b4c80fd39c52f27f7",
     "scope": null,
-    "status": "open",
-    "summary": "Not yet executed."
+    "status": "completed",
+    "summary": "Domain run boot-v05-v06-servlet-tomcat landed at 0230a42a7c5a06f2cc1e858b4c80fd39c52f27f7."
   },
-  "runs": [],
+  "runs": [
+    {
+      "at": "2026-12-23T09:24:51Z",
+      "attempt": 1,
+      "attemptKind": "original",
+      "baseRevision": "wzqyrzvyywnyxlppuuqyvmvxsrwwkqyw",
+      "briefRevision": 3,
+      "causalOrder": [
+        "2026-12-23T09:24:51Z",
+        "1-land",
+        "261a59cf318fab"
+      ],
+      "client": "claude",
+      "definitionSha256": "64bea36d3c54d230c7f11289924488db754690ca67429a8cb764f6e8b05e0891",
+      "effort": "xhigh",
+      "endedAt": "2026-12-23T08:47:48Z",
+      "eventId": "land-run-261a59cf318fab",
+      "landedRevision": "0230a42a7c5a06f2cc1e858b4c80fd39c52f27f7",
+      "model": "claude-opus-5-6",
+      "phase": "domain",
+      "runId": "boot-v05-v06-servlet-tomcat",
+      "session": "8e455ee3-8534-4daf-bc02-a211ba141a74",
+      "startedAt": "2026-12-23T07:40:27Z",
+      "status": "established",
+      "usage": {
+        "source": "single-boot-v05-v06-servlet-tomcat/turns.jsonl",
+        "unknownTurns": 0,
+        "usd": 8.8634
+      },
+      "workspace": "stream-3"
+    },
+    {
+      "at": "2026-12-23T09:24:51Z",
+      "attempt": 1,
+      "attemptKind": "original",
+      "baseRevision": "yvtukrkrtwvuowwlnytppxylvuvuszss",
+      "briefRevision": 3,
+      "causalOrder": [
+        "2026-12-23T09:24:51Z",
+        "1-land",
+        "1dafce412f65c2"
+      ],
+      "client": "agy",
+      "definitionSha256": "64bea36d3c54d230c7f11289924488db754690ca67429a8cb764f6e8b05e0891",
+      "effort": "high",
+      "endedAt": "2026-12-23T09:19:32Z",
+      "eventId": "land-run-1dafce412f65c2",
+      "landedRevision": "0230a42a7c5a06f2cc1e858b4c80fd39c52f27f7",
+      "model": "gemini-4-neon",
+      "phase": "review",
+      "runId": "boot-v05-v06-servlet-tomcat-review",
+      "session": "a2e481a2-02a8-4425-b030-d85486b2aa24",
+      "startedAt": "2026-12-23T09:07:54Z",
+      "status": "established",
+      "usage": {
+        "source": "single-boot-v05-v06-servlet-tomcat-review/turns.jsonl",
+        "unknownTurns": 0,
+        "usd": 2.6141
+      },
+      "workspace": "stream-3"
+    }
+  ],
   "runtimeBindings": [
     {
       "bindingPoint": "admission",
@@ -520,24 +794,84 @@ Not yet executed.
       "state": "inactive"
     },
     {
+      "at": "2026-12-23T09:24:51Z",
+      "attempt": 1,
+      "baseRevision": "wzqyrzvyywnyxlppuuqyvmvxsrwwkqyw",
       "bindingPoint": "phase-start",
+      "causalOrder": [
+        "2026-12-23T09:24:51Z",
+        "1-land",
+        "261a59cf318fab"
+      ],
       "client": "claude",
+      "definitionSha256": "64bea36d3c54d230c7f11289924488db754690ca67429a8cb764f6e8b05e0891",
       "effort": "xhigh",
+      "eventId": "land-bind-261a59cf318fab",
+      "hostAdmission": {
+        "admitted": {
+          "cycles": null,
+          "memory": "12G"
+        },
+        "decision": "admitted",
+        "requested": {
+          "cycles": "0",
+          "memory": "12G"
+        }
+      },
+      "landedRevision": "0230a42a7c5a06f2cc1e858b4c80fd39c52f27f7",
       "model": "claude-opus-5-6",
       "phase": "domain",
       "requestedSession": "new",
+      "resolvedSession": {
+        "availableOnHost": false,
+        "client": "claude",
+        "session": "8e455ee3-8534-4daf-bc02-a211ba141a74"
+      },
+      "revision": 3,
+      "run": "boot-v05-v06-servlet-tomcat",
       "selectionRule": "new",
-      "state": "deferred"
+      "state": "completed",
+      "workspace": "stream-3"
     },
     {
+      "at": "2026-12-23T09:24:51Z",
+      "attempt": 1,
+      "baseRevision": "yvtukrkrtwvuowwlnytppxylvuvuszss",
       "bindingPoint": "phase-start",
+      "causalOrder": [
+        "2026-12-23T09:24:51Z",
+        "1-land",
+        "1dafce412f65c2"
+      ],
       "client": "agy",
+      "definitionSha256": "64bea36d3c54d230c7f11289924488db754690ca67429a8cb764f6e8b05e0891",
       "effort": "high",
+      "eventId": "land-bind-1dafce412f65c2",
+      "hostAdmission": {
+        "admitted": {
+          "cycles": 1,
+          "memory": "12G"
+        },
+        "decision": "admitted",
+        "requested": {
+          "cycles": "1",
+          "memory": "12G"
+        }
+      },
+      "landedRevision": "0230a42a7c5a06f2cc1e858b4c80fd39c52f27f7",
       "model": "gemini-4-neon",
       "phase": "review",
       "requestedSession": "new",
+      "resolvedSession": {
+        "availableOnHost": false,
+        "client": "agy",
+        "session": "a2e481a2-02a8-4425-b030-d85486b2aa24"
+      },
+      "revision": 3,
+      "run": "boot-v05-v06-servlet-tomcat-review",
       "selectionRule": "new",
-      "state": "deferred"
+      "state": "completed",
+      "workspace": "stream-3"
     }
   ],
   "schema": "durable-brief-delivery/v1"

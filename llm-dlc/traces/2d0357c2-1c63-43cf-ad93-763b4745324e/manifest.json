@@ -1,0 +1,87 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "2d0357c2-1c63-43cf-ad93-763b4745324e",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the pre-landing FIXER / REVIEW AGENT for `briefs/accepted/boot-v05-v06-servlet-tomcat.md`. You are reviewing the unlanded commits `b1dedc72c398..bc46457a5396` produced by `boot-v05-v06-servlet",
+  "client": {
+    "tool": "agy",
+    "version": null
+  },
+  "models": [
+    "gemini-4-neon"
+  ],
+  "started": "2026-12-23T09:07:59Z",
+  "ended": "2026-12-23T09:17:27Z",
+  "duration_seconds": 568,
+  "stats": {
+    "turns": 1,
+    "api_calls": 43,
+    "tool_calls": 72,
+    "tool_errors": 13,
+    "compactions": 0,
+    "peak_context_tokens": 194509,
+    "usage": {
+      "input_tokens": 243727,
+      "output_tokens": 30745,
+      "cache_read_input_tokens": 6338810,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 41,
+    "Read": 26,
+    "manage_task": 5
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-23T09:07:59Z",
+      "ended": "2026-12-23T09:17:27Z",
+      "turns": 1,
+      "api_calls": 43,
+      "usage": {
+        "input_tokens": 243727,
+        "output_tokens": 30745,
+        "cache_read_input_tokens": 6338810,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 194509
+    }
+  ],
+  "log": {
+    "sha256": "ffa8143a994c5aa338c475def2a34f270036e4dbce6ec823a0ebfce57151ecd4",
+    "bytes": 532044,
+    "lines": 124,
+    "gzip_bytes": null,
+    "cutId": "206b9e2a43f4c651dbd40f25f5b0dbaeb0f84217fe5e809f424732b43a6da7bf",
+    "generation": 1,
+    "stream": "2d0357c2-1c63-43cf-ad93-763b4745324e"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "qxxntllzuyoplyylqknxvztlvoprvpkv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record pre-landing review notes for Boot V05 and V06 brief",
+      "body": "Pre-landing review of b1dedc72c398..bc46457a5396 found no defects requiring code or document fixes. Both plans pass project_plan.py check, source_checks.py reproduces source-checks.json byte for byte, and all 36 collected observations, receipt digests, timings, peak memory figures, and staged review SHA-256 digests match commit 1c368c42a411.\n\nVerified with python3 lib/tools/test_costs.py run --changed --from b1dedc72c398 --slow (14 targets, 270 tests, run 7d35ed4f6b3446b2ab123366dadfe75d), python3 lib/tools/replay.py review --from b1dedc72c398 (63 saved cases of 7 components agree), python3 llm-dlc/tools/doc_links.py --from b1dedc72c398 (0 unresolved links), and python3 lib/tools/test_costs.py run --changed after updating briefs/accepted/boot-v05-v06-servlet-tomcat.md via brief_records.py review-notes (3 targets, 37 tests, run 0ad26b1b4e8b4bc085cb45b0e1a53ffb).",
+      "log_sha256": "ffa8143a994c5aa338c475def2a34f270036e4dbce6ec823a0ebfce57151ecd4"
+    }
+  ],
+  "logs": {
+    "ffa8143a994c5aa338c475def2a34f270036e4dbce6ec823a0ebfce57151ecd4": {
+      "url": null,
+      "bytes": 532044,
+      "lines": 124,
+      "gzip_bytes": null,
+      "cutId": "206b9e2a43f4c651dbd40f25f5b0dbaeb0f84217fe5e809f424732b43a6da7bf",
+      "stream": "2d0357c2-1c63-43cf-ad93-763b4745324e",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-stream-3"
+}

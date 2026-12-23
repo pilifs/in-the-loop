@@ -1,0 +1,245 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-boot/pull/52925",
+  "revisions": {
+    "parent": "685e40924f3df4340d4e2e868baa8b39e245e090",
+    "fix": "891261b19b118605bb91bd5d279c21392ed0beb8"
+  },
+  "entry": "org.springframework.boot.tomcat.autoconfigure.TomcatWebServerFactoryCustomizer",
+  "questions": [
+    {
+      "id": "V06.1",
+      "role": "Intent",
+      "basis": "The independently chosen settings use distinct values. Header and swallow limits are bytes and the connection timeout uses milliseconds.",
+      "deployment": "runtime",
+      "control": "V06.3",
+      "expected": {
+        "parent": {
+          "return": "16 callbacks; getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; connector NEW"
+        },
+        "fix": {
+          "return": "16 callbacks; getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; connector NEW"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.tomcat.autoconfigure.TomcatWebServerFactoryCustomizer",
+        "org.apache.coyote.http11.Http11NioProtocol",
+        "org.apache.tomcat.util.net.AbstractEndpoint"
+      ],
+      "args": [
+        "eleven settings"
+      ],
+      "history": "Read the complete handler tuple after applying all callbacks once.",
+      "prediction": "Both give `[4097,6145,41,5,73,17,29,127,1501,1,8193]` through the getters in the stated order, with 31 stored as the keep-alive limit. The brief predicts 31 for the tenth getter. Tomcat answers 1 there until its socket is bound, on either revision.",
+      "refutation": "Any missing or swapped setter, rounding of the timeout, or a protocol type error on either revision."
+    },
+    {
+      "id": "V06.2",
+      "role": "Variation",
+      "basis": "Tomcat reports the lesser of the requested spare count and the current maximum.",
+      "deployment": "runtime",
+      "control": "V06.3",
+      "expected": {
+        "parent": {
+          "return": "16 callbacks; getters [4097, 6145, 3, 3, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; connector NEW"
+        },
+        "fix": {
+          "return": "16 callbacks; getters [4097, 6145, 3, 3, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; connector NEW"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.tomcat.autoconfigure.TomcatWebServerFactoryCustomizer",
+        "org.apache.coyote.http11.Http11NioProtocol",
+        "org.apache.tomcat.util.net.AbstractEndpoint"
+      ],
+      "args": [
+        "thread maximum 3"
+      ],
+      "history": "Change only the configured thread maximum from 41 to 3 while retaining five requested spare threads.",
+      "prediction": "Both show `(maxThreads,minSpareThreads) = (3,3)`. The other nine values stay fixed. As in V06.1, the tenth getter reads 1 on the unbound endpoint and 31 is stored.",
+      "refutation": "The readback is `(3,5)`, the maximum remains 41 or an unrelated setting changes."
+    },
+    {
+      "id": "V06.3",
+      "role": "Control",
+      "basis": "The upstream zero-limit test supports skipping the response override. A sentinel distinguishes skipping from writing the ordinary default.",
+      "deployment": "runtime",
+      "control": "V06.3",
+      "expected": {
+        "parent": {
+          "return": "15 callbacks; getters [4097, 3333, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; connector NEW"
+        },
+        "fix": {
+          "return": "15 callbacks; getters [4097, 3333, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; connector NEW"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.tomcat.autoconfigure.TomcatWebServerFactoryCustomizer",
+        "org.apache.coyote.http11.Http11NioProtocol",
+        "org.apache.tomcat.util.net.AbstractEndpoint"
+      ],
+      "args": [
+        "response limit zero over 3333"
+      ],
+      "history": "With the original positive thread settings, seed the handler’s response header limit to 3333 before applying callbacks and set the requested response limit to zero.",
+      "prediction": "Both preserve 3333 for the response, still set the request limit to 4097 and keep the other nine original results. As in V06.1, the tenth getter reads 1 on the unbound endpoint and 31 is stored.",
+      "refutation": "Zero, a default or the request setting replaces 3333, or the request stops being customized."
+    },
+    {
+      "id": "V06.4",
+      "role": "Challenge",
+      "basis": "The underlying endpoint retains the requested minimum even while its getter caps the displayed value. An implementation storing only three would have passed the variation.",
+      "deployment": "runtime",
+      "control": "V06.3",
+      "expected": {
+        "parent": {
+          "return": "capped: getters [4097, 6145, 3, 3, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; after setMaxThreads(41) alone: getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31"
+        },
+        "fix": {
+          "return": "capped: getters [4097, 6145, 3, 3, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; after setMaxThreads(41) alone: getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.tomcat.autoconfigure.TomcatWebServerFactoryCustomizer",
+        "org.apache.coyote.http11.Http11NioProtocol",
+        "org.apache.tomcat.util.net.AbstractEndpoint"
+      ],
+      "args": [
+        "thread maximum raised on the capped handler"
+      ],
+      "history": "On the same handler as the capped variation, call `setMaxThreads(41)` directly and read all settings again without reapplying Boot.",
+      "prediction": "Both return the complete original tuple, including five spare threads. As in V06.1, the tenth getter reads 1 on the unbound endpoint and 31 is stored.",
+      "refutation": "The minimum remains three, reverts to an unrelated default or another property changes."
+    },
+    {
+      "id": "V06.5",
+      "role": "Challenge",
+      "basis": "Each configured value differs from Tomcat’s own default, so each arrival shows as a change. The order is the order in which `customize` registers the callbacks.",
+      "deployment": "runtime",
+      "control": "V06.3",
+      "expected": {
+        "parent": {
+          "return": "fresh handler: getters [8192, 8192, 200, 10, 2147483647, 100, 200, 8192, 60000, 1, 2097152], stored maxKeepAliveRequests 100 | 1 maxThreads 200 to 41 | 2 minSpareThreads 10 to 5 | 3 maxQueueSize 2147483647 to 73 | 4 maxHttpRequestHeaderSize 8192 to 4097 | 5 maxHttpResponseHeaderSize 8192 to 6145 | 6 maxSwallowSize 2097152 to 8193 | 7 none of them | 8 none of them | 9 none of them | 10 none of them | 11 none of them | 12 connectionTimeout 60000 to 1501 | 13 maxConnections 8192 to 127 | 14 acceptCount 100 to 17 | 15 processorCache 200 to 29 | 16 stored maxKeepAliveRequests 100 to 31"
+        },
+        "fix": {
+          "return": "fresh handler: getters [8192, 8192, 200, 10, 2147483647, 100, 200, 8192, 60000, 1, 2097152], stored maxKeepAliveRequests 100 | 1 maxThreads 200 to 41 | 2 minSpareThreads 10 to 5 | 3 maxQueueSize 2147483647 to 73 | 4 maxHttpRequestHeaderSize 8192 to 4097 | 5 maxHttpResponseHeaderSize 8192 to 6145 | 6 maxSwallowSize 2097152 to 8193 | 7 none of them | 8 none of them | 9 none of them | 10 none of them | 11 none of them | 12 connectionTimeout 60000 to 1501 | 13 maxConnections 8192 to 127 | 14 acceptCount 100 to 17 | 15 processorCache 200 to 29 | 16 stored maxKeepAliveRequests 100 to 31"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.tomcat.autoconfigure.TomcatWebServerFactoryCustomizer",
+        "org.apache.coyote.http11.Http11NioProtocol",
+        "org.apache.tomcat.util.net.AbstractEndpoint"
+      ],
+      "args": [
+        "one callback at a time"
+      ],
+      "history": "Read the fresh handler, then apply the callbacks of V06.1 one at a time and record which of the eleven readings, and whether the stored keep-alive limit, changed after each.",
+      "prediction": "On both, eleven of the 16 callbacks change exactly one setting each, in the order of `customize`, and the five that set connector properties change none of them.",
+      "refutation": "A callback changes another reading than its own, changes two, or a setting arrives at another turn."
+    },
+    {
+      "id": "V06.6",
+      "role": "Variation",
+      "basis": "Tomcat’s endpoint turns keep-alive off while its socket is not bound: its getter then answers 1. The stored limit is unaffected.",
+      "deployment": "runtime",
+      "control": "V06.3",
+      "expected": {
+        "parent": {
+          "return": "getters before [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193]; bound to a local port true, getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 31, 8193]; after destroy [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193]; connector NEW"
+        },
+        "fix": {
+          "return": "getters before [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193]; bound to a local port true, getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 31, 8193]; after destroy [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193]; connector NEW"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.tomcat.autoconfigure.TomcatWebServerFactoryCustomizer",
+        "org.apache.coyote.http11.Http11NioProtocol",
+        "org.apache.tomcat.util.net.AbstractEndpoint"
+      ],
+      "args": [
+        "the socket bound and released"
+      ],
+      "history": "After the callbacks of V06.1 bind the handler’s socket to a free loopback port with `init()`, read the eleven getters, release it with `destroy()` and read them again.",
+      "prediction": "On both the tenth getter reads 1, then 31 while bound, then 1 again. The other ten do not change, and the connector stays new.",
+      "refutation": "The getter shows 31 before the socket is bound, another number while it is bound, or another reading changes."
+    },
+    {
+      "id": "V06.7",
+      "role": "Variation",
+      "basis": "Seven of the eleven references name `AbstractProtocol` and four name `AbstractHttp11Protocol`. A callback checks the handler’s type before it calls the setter.",
+      "deployment": "runtime",
+      "control": "V06.3",
+      "expected": {
+        "parent": {
+          "return": "AjpNioProtocol fresh [200, 10, 2147483647, 100, 200, 8192, -1], stored maxKeepAliveRequests 100; after 16 callbacks [41, 5, 73, 17, 29, 127, 1501], stored maxKeepAliveRequests 100; connector NEW"
+        },
+        "fix": {
+          "return": "AjpNioProtocol fresh [200, 10, 2147483647, 100, 200, 8192, -1], stored maxKeepAliveRequests 100; after 16 callbacks [41, 5, 73, 17, 29, 127, 1501], stored maxKeepAliveRequests 100; connector NEW"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.tomcat.autoconfigure.TomcatWebServerFactoryCustomizer",
+        "org.apache.coyote.ajp.AjpNioProtocol",
+        "org.apache.tomcat.util.net.AbstractEndpoint"
+      ],
+      "args": [
+        "an AJP handler"
+      ],
+      "history": "Apply the callbacks of V06.1 to a connector around a fresh `AjpNioProtocol` and read the seven settings that every Tomcat protocol has, and the stored keep-alive limit.",
+      "prediction": "On both the seven change from Tomcat’s AJP defaults to `[41,5,73,17,29,127,1501]`, the stored keep-alive limit stays at Tomcat’s default of 100, and no callback throws.",
+      "refutation": "A `ClassCastException`, one of the seven settings missing, or the HTTP/1.1 keep-alive limit written to an AJP handler."
+    },
+    {
+      "id": "V06.8",
+      "role": "Variation",
+      "basis": "`customize` registers a callback for seven of the settings only when the value is positive. The other four have no guard, and minus one is Tomcat’s way to say unlimited or infinite.",
+      "deployment": "runtime",
+      "control": "V06.3",
+      "expected": {
+        "parent": {
+          "return": "9 callbacks; getters [3331, 3333, 47, 7, 79, 19, -1, 131, -1, 1, -1], stored maxKeepAliveRequests -1; connector NEW"
+        },
+        "fix": {
+          "return": "9 callbacks; getters [3331, 3333, 47, 7, 79, 19, -1, 131, -1, 1, -1], stored maxKeepAliveRequests -1; connector NEW"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.tomcat.autoconfigure.TomcatWebServerFactoryCustomizer",
+        "org.apache.coyote.http11.Http11NioProtocol",
+        "org.apache.tomcat.util.net.AbstractEndpoint"
+      ],
+      "args": [
+        "zero and negative settings"
+      ],
+      "history": "Seed all eleven properties of a fresh handler with values of their own. Set the seven settings that Boot guards to zero and the processor cache, connection timeout, keep-alive limit and swallow size to minus one. Apply the callbacks once.",
+      "prediction": "On both 9 callbacks are registered, the seven guarded properties keep their seeds, and the other four read, or for the keep-alive limit store, minus one.",
+      "refutation": "A zero reaches a guarded property, or a minus one is dropped."
+    },
+    {
+      "id": "V06.9",
+      "role": "Challenge",
+      "basis": "The faulty writes are the caller’s own code and run no callback of Boot. What each must read follows from Tomcat’s setters.",
+      "deployment": "runtime",
+      "control": "V06.3",
+      "expected": {
+        "parent": {
+          "return": "Boot: complete getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; zero response limit 3333; capped [3, 3], then raised [41, 5] | no fault: complete getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; zero response limit 3333; capped [3, 3], then raised [41, 5] | accept count and connections swapped: complete getters [4097, 6145, 41, 5, 73, 127, 29, 17, 1501, 1, 8193], stored maxKeepAliveRequests 31; zero response limit 3333; capped [3, 3], then raised [41, 5] | keep-alive limit left out: complete getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 100; zero response limit 3333; capped [3, 3], then raised [41, 5] | zero limit written: complete getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; zero response limit 0; capped [3, 3], then raised [41, 5] | capped spare count stored: complete getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; zero response limit 3333; capped [3, 3], then raised [41, 3]"
+        },
+        "fix": {
+          "return": "Boot: complete getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; zero response limit 3333; capped [3, 3], then raised [41, 5] | no fault: complete getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; zero response limit 3333; capped [3, 3], then raised [41, 5] | accept count and connections swapped: complete getters [4097, 6145, 41, 5, 73, 127, 29, 17, 1501, 1, 8193], stored maxKeepAliveRequests 31; zero response limit 3333; capped [3, 3], then raised [41, 5] | keep-alive limit left out: complete getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 100; zero response limit 3333; capped [3, 3], then raised [41, 5] | zero limit written: complete getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; zero response limit 0; capped [3, 3], then raised [41, 5] | capped spare count stored: complete getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; zero response limit 3333; capped [3, 3], then raised [41, 3]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.tomcat.autoconfigure.TomcatWebServerFactoryCustomizer",
+        "org.apache.coyote.http11.Http11NioProtocol",
+        "org.apache.tomcat.util.net.AbstractEndpoint"
+      ],
+      "args": [
+        "four faulty writers"
+      ],
+      "history": "Take the readings of V06.1 to V06.4 from Boot’s callbacks, and from the caller’s own direct writes: once right, and once with each of four faults.",
+      "prediction": "On both, Boot’s readings equal those of the right writes. Each fault changes a reading, and the keep-alive limit left out changes only the stored number.",
+      "refutation": "A fault gives the readings of the right writes, or Boot’s differ from them."
+    }
+  ]
+}

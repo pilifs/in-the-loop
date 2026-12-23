@@ -1,0 +1,859 @@
+--- /dev/null
++++ b/verification/projects/spring-projects/spring-boot/53001/9c0ca3fc0a7264c729d6f305243b5b16dfd8eed2-d93dbb17cbffa7d5e76f27efcb7cd79a009250cd/runs/20261223-074150-boot-v03-v04-mongodb-v04-7987edbf/execution.json
+@@ -0,0 +1,553 @@
++{
++  "schema": "project-execution/v1",
++  "url": "https://github.com/spring-projects/spring-boot/pull/53001",
++  "revisions": {
++    "parent": "9c0ca3fc0a7264c729d6f305243b5b16dfd8eed2",
++    "fix": "d93dbb17cbffa7d5e76f27efcb7cd79a009250cd"
++  },
++  "job": "20261223-074150-boot-v03-v04-mongodb-v04-7987edbf",
++  "planSha256": "21bf00920814f9c2f93b6fc88dae7b512be888029526948f09f24c7204fc6eaa",
++  "handoffSha256": "13309a27e482a244f783b64f90da357b6e2d57d790cbdeace43f82b5626f489d",
++  "rows": [
++    {
++      "claim": "V04.1",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "groups [data: probe.Options of probe.Options]; properties [data.defaults: java.util.List<java.lang.String> of probe.Options, data.items: java.util.List<java.lang.String> of probe.Options, data.name: java.lang.String of probe.Options]"
++      }
++    },
++    {
++      "claim": "V04.2",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "groups [data: probe.Options of probe.Options]; properties [data.defaults: java.util.List<java.lang.String> of probe.Options, data.items: java.util.List<java.lang.String> of probe.Options, data.name: java.lang.String of probe.Options]"
++      }
++    },
++    {
++      "claim": "V04.3",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "groups [data: probe.Options of probe.Options]; properties [data.defaults: java.util.List<java.lang.String> of probe.Options, data.items: java.util.List<java.lang.String> of probe.Options, data.name: java.lang.String of probe.Options]"
++      }
++    },
++    {
++      "claim": "V04.4",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "Lombok's class: [getDefaults absent, getItems present, getName present]; Boot advertises [defaults, items, name]; advertised without an accessor [defaults]; accessor without an entry []"
++      }
++    },
++    {
++      "claim": "V04.5",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "data.defaults[0] refused, left unbound [data.defaults[0]], and ignored without the strict handler | data.items[0] bound, getItems() gives [7] | data.name bound, getName() gives 7"
++      }
++    },
++    {
++      "claim": "V04.6",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "groups [data: probe.Options of probe.Options, data.nested: probe.Options$Nested of probe.Options]; properties [data.items: java.util.List<java.lang.String> of probe.Options, data.lookup: java.util.Map<java.lang.String,java.lang.String> of probe.Options, data.name: java.lang.String of probe.Options, data.nested.depth: java.lang.Integer of probe.Options$Nested, default 2, data.shared: java.lang.String of probe.Options, default \"s\"]"
++      }
++    },
++    {
++      "claim": "V04.7",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "Boot first: properties [data.defaults: java.util.List<java.lang.String> of probe.Options, data.items: java.util.List<java.lang.String> of probe.Options, data.name: java.lang.String of probe.Options], [getDefaults absent, getItems present, getName present] | Lombok first: properties [data.defaults: java.util.List<java.lang.String> of probe.Options, data.items: java.util.List<java.lang.String> of probe.Options, data.name: java.lang.String of probe.Options], [getDefaults absent, getItems present, getName present]"
++      }
++    },
++    {
++      "claim": "V04.8",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "properties [data.attempts: java.lang.Integer of probe.Options, default 3, described \"Attempts before giving up.\", data.defaults: java.util.List<java.lang.String> of probe.Options, described \"Names tried first.\"]; data.attempts bound, getAttempts() gives 7 | data.defaults[0] bound, getDefaults() gives [7]"
++      }
++    },
++    {
++      "claim": "V04.9",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "Lombok's class: [getDefaults present and static, getItems present, getName present]; Boot advertises [defaults, items, name]; data.defaults[0] refused, left unbound [data.defaults[0]], and ignored without the strict handler"
++      }
++    },
++    {
++      "claim": "V04.1",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "groups [data: probe.Options of probe.Options]; properties [data.items: java.util.List<java.lang.String> of probe.Options, data.name: java.lang.String of probe.Options]"
++      }
++    },
++    {
++      "claim": "V04.2",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "groups [data: probe.Options of probe.Options]; properties [data.items: java.util.List<java.lang.String> of probe.Options, data.name: java.lang.String of probe.Options]"
++      }
++    },
++    {
++      "claim": "V04.3",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "groups [data: probe.Options of probe.Options]; properties [data.defaults: java.util.List<java.lang.String> of probe.Options, data.items: java.util.List<java.lang.String> of probe.Options, data.name: java.lang.String of probe.Options]"
++      }
++    },
++    {
++      "claim": "V04.4",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "Lombok's class: [getDefaults absent, getItems present, getName present]; Boot advertises [items, name]; advertised without an accessor []; accessor without an entry []"
++      }
++    },
++    {
++      "claim": "V04.5",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "data.items[0] bound, getItems() gives [7] | data.name bound, getName() gives 7"
++      }
++    },
++    {
++      "claim": "V04.6",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "groups [data: probe.Options of probe.Options]; properties [data.items: java.util.List<java.lang.String> of probe.Options, data.name: java.lang.String of probe.Options]"
++      }
++    },
++    {
++      "claim": "V04.7",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "Boot first: properties [data.items: java.util.List<java.lang.String> of probe.Options, data.name: java.lang.String of probe.Options], [getDefaults absent, getItems present, getName present] | Lombok first: properties [data.items: java.util.List<java.lang.String> of probe.Options, data.name: java.lang.String of probe.Options], [getDefaults absent, getItems present, getName present]"
++      }
++    },
++    {
++      "claim": "V04.8",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "properties [data.attempts: java.lang.Integer of probe.Options, data.defaults: java.util.List<java.lang.String> of probe.Options]; data.attempts bound, getAttempts() gives 7 | data.defaults[0] bound, getDefaults() gives [7]"
++      }
++    },
++    {
++      "claim": "V04.9",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "Lombok's class: [getDefaults present and static, getItems present, getName present]; Boot advertises [items, name]; data.defaults[0] refused, left unbound [data.defaults[0]], and ignored without the strict handler"
++      }
++    }
++  ],
++  "roleAdmission": {
++    "eligible": [
++      "V04.1",
++      "V04.2",
++      "V04.3",
++      "V04.4",
++      "V04.5",
++      "V04.6",
++      "V04.7",
++      "V04.8",
++      "V04.9"
++    ],
++    "blocked": {},
++    "prepared": {
++      "compile": {
++        "requested": {
++          "task": "landed-tests",
++          "match": "exact",
++          "version": "25.0.5+8-LTS",
++          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
++          "vendor": "Eclipse Adoptium"
++        },
++        "resolved": {
++          "version": "25.0.5+8-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
++        },
++        "receiptKey": "3fc6454a32a270f5c4ff3539723e4e4b4dca99178bfaeeed24473789fbb89b9e",
++        "jobReceiptSha256": "66a3c07f388a402f50d992e194995f213bc47d876590372cca3c76e56d65e7f5",
++        "revisions": {
++          "parent": "9c0ca3fc0a7264c729d6f305243b5b16dfd8eed2",
++          "fix": "d93dbb17cbffa7d5e76f27efcb7cd79a009250cd"
++        }
++      },
++      "observation": {
++        "requested": {
++          "task": "landed-tests",
++          "match": "exact",
++          "version": "25.0.5+8-LTS",
++          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
++          "vendor": "Eclipse Adoptium"
++        },
++        "resolved": {
++          "version": "25.0.5+8-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
++        },
++        "receiptKey": "3fc6454a32a270f5c4ff3539723e4e4b4dca99178bfaeeed24473789fbb89b9e",
++        "jobReceiptSha256": "66a3c07f388a402f50d992e194995f213bc47d876590372cca3c76e56d65e7f5",
++        "revisions": {
++          "parent": "9c0ca3fc0a7264c729d6f305243b5b16dfd8eed2",
++          "fix": "d93dbb17cbffa7d5e76f27efcb7cd79a009250cd"
++        }
++      }
++    },
++    "roleStops": {}
++  },
++  "classpathFrom": {
++    "runtime": {
++      "receipt": "3fc6454a32a270f5c4ff3539723e4e4b4dca99178bfaeeed24473789fbb89b9e",
++      "module": "configuration-metadata/spring-boot-configuration-processor",
++      "modules": [
++        "configuration-metadata/spring-boot-configuration-processor",
++        "core/spring-boot"
++      ],
++      "exceptions": [
++        {
++          "how": "extra",
++          "what": "m2/org/projectlombok/lombok/1.18.48/lombok-1.18.48.jar",
++          "sha256": "85477a4655ebb2c074a9099cfb749be454449fee564d4282610df1b85f7c508b",
++          "why": "The brief puts Lombok on the compile class path of every run and alone on the processor path of its challenge. The compiler runs in the observation JVM and takes both paths from this launch, so the one Lombok archive of the setup’s own `lombok` scope is its last entry. Boot’s processor is handed to the compiler as an instance, so nothing is discovered on the class path."
++        }
++      ]
++    }
++  },
++  "retainedArtifacts": {
++    "reused": true,
++    "digest": "0bad3f55d01acd130e2228a2691aa0c64e564238078d750051ba329cd064ae8f"
++  },
++  "measurement": {
++    "schema": "project-measurement/v1",
++    "key": "46879ff14d769d5b2f9c124a6f0e1b3d1ab81e9329a5c5ba55682cb319cc20ea",
++    "fields": {
++      "plan": "0a7b80a699819ed586543f037eb9bd2b9fc11d427a70e32da237fa5b9f60e0b3",
++      "handoff": "877d57ae5b9995869cc09141d99f2168947892f3ddad8145095ed9e7f74308a9",
++      "jdk": "01388e3c529b7c7315e1337653b56a338777a87bea8b420c83ddef0489d740b1",
++      "orderedClasspaths": "b9b6a7d79b8f89e7e5a09b6ed214fb37d97f1961f947b5cd129eb1fab7e6e776",
++      "caller": "b0be3815c6973a780a3a03f7895eafee1430a07a1338df5b530ed665d7bdbd85",
++      "inputs": "8c15b297c3d46e59fa6e39162b04f47c8b5feff4f151d4f23cf705c64f677182",
++      "runtime": "8df1b66810cfe7582a81a67be9f9cea52a406743100b15ab67b62893aa22977d",
++      "classOrigins": "e7497ef4cdbc4f9808f29587c25fc007f6bf84d41e7b3f3095e4c6e1a0d75f6f",
++      "measurement": "db6bd1c0b685ccb583434092dc835bbcb1b4c5b113d2da48fa9ceb7a7f9cbd72"
++    },
++    "records": {
++      "observations.json": "c0bfc4517283c8734700beebc488302c59c2e71e0b103da160f127d54f310634",
++      "runtime.json": "4f664e6d359f13581ab26152a53c22bebc4835fb5ad070a81ca45e9913927092"
++    }
++  },
++  "classpath": {
++    "runtime": {
++      "fix": [
++        {
++          "file": "fix/spring-boot-configuration-processor-4.0.11-SNAPSHOT.jar",
++          "sha256": "b7a14efec31631411027f445d3afed1897699847b87852330def71712494ff2b"
++        },
++        {
++          "file": "fix/spring-boot-4.0.11-SNAPSHOT.jar",
++          "sha256": "b5822118fc2741910a1a385a1ec3afb8312c848dc8fb8390fa5264782f71b5fb"
++        },
++        {
++          "file": "dependencies/spring-context-7.0.11.jar",
++          "sha256": "23a1e8889b4e17acdac8b56011abe6bb760e5450fe6e2e6954cbeca7d1a2a09d"
++        },
++        {
++          "file": "dependencies/spring-test-7.0.11.jar",
++          "sha256": "a85d0f72ab6a6c21f2268e9d29c785f6f129a5c7b90a3ebe7f63da93972e2f46"
++        },
++        {
++          "file": "dependencies/spring-web-7.0.11.jar",
++          "sha256": "04844c4992ea921b9da879fbdcab93de2936a69c89682d840c115d4a6bb45fb7"
++        },
++        {
++          "file": "dependencies/spring-aop-7.0.11.jar",
++          "sha256": "28d59e3ae4a1ee80732afec263e5d8f491e7afd3e4a99afeadba01ff912dc211"
++        },
++        {
++          "file": "dependencies/spring-beans-7.0.11.jar",
++          "sha256": "3e9e2d03bae9f4b728e776ce08e5a17dcdf88cf6b1dcd0ce2a9ecd98f36bac68"
++        },
++        {
++          "file": "dependencies/spring-expression-7.0.11.jar",
++          "sha256": "a01dcd8612b8312bcc11eddfa55c0ef8f099b3e85604797d426cfd1d226eb9bc"
++        },
++        {
++          "file": "dependencies/spring-core-7.0.11.jar",
++          "sha256": "0a062b6d1a31b75edb016f79ddb0c70387aa3b5331de0a3b768a70ed3e3aaf26"
++        },
++        {
++          "file": "dependencies/logback-classic-1.5.38.jar",
++          "sha256": "afb439c61fa287c9e1925523b13baab03617e724406a389d48b61c2c3e46b700"
++        },
++        {
++          "file": "dependencies/gson-2.13.2.jar",
++          "sha256": "dd0ce1b55a3ed2080cb70f9c655850cda86c206862310009dcb5e5c95265a5e0"
++        },
++        {
++          "file": "dependencies/reactor-core-3.8.9.jar",
++          "sha256": "e5b376048e4458a19bac9d67e976ef235370100aa008a01b93d7a957e71af0f9"
++        },
++        {
++          "file": "dependencies/jakarta.servlet-api-6.1.0.jar",
++          "sha256": "8a31f465f3593bf2351531a5c952014eb839da96a605b5825b93dd54714c48c4"
++        },
++        {
++          "file": "dependencies/jakarta.validation-api-3.1.1.jar",
++          "sha256": "63ce00156388c365f3ac1be71fcfaf114682fc0c452020b5df6e7ec236e142ab"
++        },
++        {
++          "file": "dependencies/groovy-5.0.8.jar",
++          "sha256": "942993eee2a6a8f5fcbc1bc76c1ab18d179d598c9b29c8fc96a0138b162e0fa8"
++        },
++        {
++          "file": "dependencies/log4j-core-2.25.5.jar",
++          "sha256": "050c4f85deb48b055e9c041ac39043fbb79ce477841a11a1eb2969c86c6a0072"
++        },
++        {
++          "file": "dependencies/log4j-jul-2.25.5.jar",
++          "sha256": "23c0b34c3c31811bea7716a33137d1e9e8e228f9f8c240b69f30cdca9afe9a7a"
++        },
++        {
++          "file": "dependencies/log4j-api-2.25.5.jar",
++          "sha256": "64777f73ea0b3104c04eb82befbdccc30a425a19e83ad06cb2f93aa303511863"
++        },
++        {
++          "file": "dependencies/crac-1.5.0.jar",
++          "sha256": "f4426e1641c8f0fa2f025a4cd7c40c285abaf265930e6717adfcaef03d034850"
++        },
++        {
++          "file": "dependencies/kotlin-reflect-2.2.21.jar",
++          "sha256": "44380abf37d245ce5c0f294f43512d1c39a59642bfa463922c74e96877cf49f8"
++        },
++        {
++          "file": "dependencies/kotlin-stdlib-2.2.21.jar",
++          "sha256": "6558a3d233da56a20934b32159f9db5f86ed5816ef098f78a2c223dc6abb79dd"
++        },
++        {
++          "file": "dependencies/jul-to-slf4j-2.0.20.jar",
++          "sha256": "062249d0677a0e08039120a2292a8db064c69d04282bf562af2e54c53ff06976"
++        },
++        {
++          "file": "dependencies/snakeyaml-2.5.jar",
++          "sha256": "e6682acf1ace77508ef13649cbf4f8d09d2cf5457bdb61d25ffb6ac0233d78dd"
++        },
++        {
++          "file": "dependencies/jackson-core-3.1.9.jar",
++          "sha256": "dc6e0d853415795ada57874748af9bbe48ac20d402f8d327368569fa1732ddb6"
++        },
++        {
++          "file": "dependencies/jackson-databind-3.1.9.jar",
++          "sha256": "925583a256e5be730f9b58b86c76f63ab25f26e1a43ff52544de60418653a229"
++        },
++        {
++          "file": "dependencies/annotations-13.0.jar",
++          "sha256": "ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478"
++        },
++        {
++          "file": "dependencies/commons-logging-1.3.6.jar",
++          "sha256": "f8ead8943401081dea0aa824b5b1ba40a0e4ed297a572a0f02258150a0b62357"
++        },
++        {
++          "file": "dependencies/micrometer-observation-1.16.9.jar",
++          "sha256": "68f23f0b3f0b1504dbe0f38e0b0a9490a482c529898ba7b9a0af571d4ef77982"
++        },
++        {
++          "file": "dependencies/micrometer-commons-1.16.9.jar",
++          "sha256": "3ea89e8df962ff2d87dd831558df6fc58fb084c8ef9e1230928033772eb623c5"
++        },
++        {
++          "file": "dependencies/jspecify-1.0.1.jar",
++          "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66"
++        },
++        {
++          "file": "dependencies/logback-core-1.5.38.jar",
++          "sha256": "a855a0fc97b1d06f4efb1c3bba5ebd0eb508d8b58e68e89e4bbc23a85135c883"
++        },
++        {
++          "file": "dependencies/reactive-streams-1.0.4.jar",
++          "sha256": "f75ca597789b3dac58f61857b9ac2e1034a68fa672db35055a8fb4509e325f28"
++        },
++        {
++          "file": "dependencies/slf4j-api-2.0.20.jar",
++          "sha256": "7e1446499b359675d8aabe6af2de86b85e72ae8a2a932c0b40d0e5ba57097439"
++        },
++        {
++          "file": "dependencies/error_prone_annotations-2.41.0.jar",
++          "sha256": "a56e782b5b50811ac204073a355a21d915a2107fce13ec711331ad036f660fcc"
++        },
++        {
++          "file": "dependencies/jackson-annotations-2.21.jar",
++          "sha256": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b"
++        },
++        {
++          "file": "dependencies/lombok-1.18.48.jar",
++          "sha256": "85477a4655ebb2c074a9099cfb749be454449fee564d4282610df1b85f7c508b"
++        }
++      ],
++      "parent": [
++        {
++          "file": "parent/spring-boot-configuration-processor-4.0.11-SNAPSHOT.jar",
++          "sha256": "c74383232e45df703a4c12dc531352876d3bef2443a4ccf3d572127e3e503ef5"
++        },
++        {
++          "file": "parent/spring-boot-4.0.11-SNAPSHOT.jar",
++          "sha256": "b5822118fc2741910a1a385a1ec3afb8312c848dc8fb8390fa5264782f71b5fb"
++        },
++        {
++          "file": "dependencies/spring-context-7.0.11.jar",
++          "sha256": "23a1e8889b4e17acdac8b56011abe6bb760e5450fe6e2e6954cbeca7d1a2a09d"
++        },
++        {
++          "file": "dependencies/spring-test-7.0.11.jar",
++          "sha256": "a85d0f72ab6a6c21f2268e9d29c785f6f129a5c7b90a3ebe7f63da93972e2f46"
++        },
++        {
++          "file": "dependencies/spring-web-7.0.11.jar",
++          "sha256": "04844c4992ea921b9da879fbdcab93de2936a69c89682d840c115d4a6bb45fb7"
++        },
++        {
++          "file": "dependencies/spring-aop-7.0.11.jar",
++          "sha256": "28d59e3ae4a1ee80732afec263e5d8f491e7afd3e4a99afeadba01ff912dc211"
++        },
++        {
++          "file": "dependencies/spring-beans-7.0.11.jar",
++          "sha256": "3e9e2d03bae9f4b728e776ce08e5a17dcdf88cf6b1dcd0ce2a9ecd98f36bac68"
++        },
++        {
++          "file": "dependencies/spring-expression-7.0.11.jar",
++          "sha256": "a01dcd8612b8312bcc11eddfa55c0ef8f099b3e85604797d426cfd1d226eb9bc"
++        },
++        {
++          "file": "dependencies/spring-core-7.0.11.jar",
++          "sha256": "0a062b6d1a31b75edb016f79ddb0c70387aa3b5331de0a3b768a70ed3e3aaf26"
++        },
++        {
++          "file": "dependencies/logback-classic-1.5.38.jar",
++          "sha256": "afb439c61fa287c9e1925523b13baab03617e724406a389d48b61c2c3e46b700"
++        },
++        {
++          "file": "dependencies/gson-2.13.2.jar",
++          "sha256": "dd0ce1b55a3ed2080cb70f9c655850cda86c206862310009dcb5e5c95265a5e0"
++        },
++        {
++          "file": "dependencies/reactor-core-3.8.9.jar",
++          "sha256": "e5b376048e4458a19bac9d67e976ef235370100aa008a01b93d7a957e71af0f9"
++        },
++        {
++          "file": "dependencies/jakarta.servlet-api-6.1.0.jar",
++          "sha256": "8a31f465f3593bf2351531a5c952014eb839da96a605b5825b93dd54714c48c4"
++        },
++        {
++          "file": "dependencies/jakarta.validation-api-3.1.1.jar",
++          "sha256": "63ce00156388c365f3ac1be71fcfaf114682fc0c452020b5df6e7ec236e142ab"
++        },
++        {
++          "file": "dependencies/groovy-5.0.8.jar",
++          "sha256": "942993eee2a6a8f5fcbc1bc76c1ab18d179d598c9b29c8fc96a0138b162e0fa8"
++        },
++        {
++          "file": "dependencies/log4j-core-2.25.5.jar",
++          "sha256": "050c4f85deb48b055e9c041ac39043fbb79ce477841a11a1eb2969c86c6a0072"
++        },
++        {
++          "file": "dependencies/log4j-jul-2.25.5.jar",
++          "sha256": "23c0b34c3c31811bea7716a33137d1e9e8e228f9f8c240b69f30cdca9afe9a7a"
++        },
++        {
++          "file": "dependencies/log4j-api-2.25.5.jar",
++          "sha256": "64777f73ea0b3104c04eb82befbdccc30a425a19e83ad06cb2f93aa303511863"
++        },
++        {
++          "file": "dependencies/crac-1.5.0.jar",
++          "sha256": "f4426e1641c8f0fa2f025a4cd7c40c285abaf265930e6717adfcaef03d034850"
++        },
++        {
++          "file": "dependencies/kotlin-reflect-2.2.21.jar",
++          "sha256": "44380abf37d245ce5c0f294f43512d1c39a59642bfa463922c74e96877cf49f8"
++        },
++        {
++          "file": "dependencies/kotlin-stdlib-2.2.21.jar",
++          "sha256": "6558a3d233da56a20934b32159f9db5f86ed5816ef098f78a2c223dc6abb79dd"
++        },
++        {
++          "file": "dependencies/jul-to-slf4j-2.0.20.jar",
++          "sha256": "062249d0677a0e08039120a2292a8db064c69d04282bf562af2e54c53ff06976"
++        },
++        {
++          "file": "dependencies/snakeyaml-2.5.jar",
++          "sha256": "e6682acf1ace77508ef13649cbf4f8d09d2cf5457bdb61d25ffb6ac0233d78dd"
++        },
++        {
++          "file": "dependencies/jackson-core-3.1.9.jar",
++          "sha256": "dc6e0d853415795ada57874748af9bbe48ac20d402f8d327368569fa1732ddb6"
++        },
++        {
++          "file": "dependencies/jackson-databind-3.1.9.jar",
++          "sha256": "925583a256e5be730f9b58b86c76f63ab25f26e1a43ff52544de60418653a229"
++        },
++        {
++          "file": "dependencies/annotations-13.0.jar",
++          "sha256": "ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478"
++        },
++        {
++          "file": "dependencies/commons-logging-1.3.6.jar",
++          "sha256": "f8ead8943401081dea0aa824b5b1ba40a0e4ed297a572a0f02258150a0b62357"
++        },
++        {
++          "file": "dependencies/micrometer-observation-1.16.9.jar",
++          "sha256": "68f23f0b3f0b1504dbe0f38e0b0a9490a482c529898ba7b9a0af571d4ef77982"
++        },
++        {
++          "file": "dependencies/micrometer-commons-1.16.9.jar",
++          "sha256": "3ea89e8df962ff2d87dd831558df6fc58fb084c8ef9e1230928033772eb623c5"
++        },
++        {
++          "file": "dependencies/jspecify-1.0.1.jar",
++          "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66"
++        },
++        {
++          "file": "dependencies/logback-core-1.5.38.jar",
++          "sha256": "a855a0fc97b1d06f4efb1c3bba5ebd0eb508d8b58e68e89e4bbc23a85135c883"
++        },
++        {
++          "file": "dependencies/reactive-streams-1.0.4.jar",
++          "sha256": "f75ca597789b3dac58f61857b9ac2e1034a68fa672db35055a8fb4509e325f28"
++        },
++        {
++          "file": "dependencies/slf4j-api-2.0.20.jar",
++          "sha256": "7e1446499b359675d8aabe6af2de86b85e72ae8a2a932c0b40d0e5ba57097439"
++        },
++        {
++          "file": "dependencies/error_prone_annotations-2.41.0.jar",
++          "sha256": "a56e782b5b50811ac204073a355a21d915a2107fce13ec711331ad036f660fcc"
++        },
++        {
++          "file": "dependencies/jackson-annotations-2.21.jar",
++          "sha256": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b"
++        },
++        {
++          "file": "dependencies/lombok-1.18.48.jar",
++          "sha256": "85477a4655ebb2c074a9099cfb749be454449fee564d4282610df1b85f7c508b"
++        }
++      ]
++    }
++  },
++  "observations": "observations.json",
++  "jdk": "25.0.5"
++}
+--- /dev/null
++++ b/verification/projects/spring-projects/spring-boot/53001/9c0ca3fc0a7264c729d6f305243b5b16dfd8eed2-d93dbb17cbffa7d5e76f27efcb7cd79a009250cd/runs/20261223-074150-boot-v03-v04-mongodb-v04-7987edbf/observations.json
+@@ -0,0 +1,163 @@
++{
++  "schema": "public-observations/v1",
++  "comparisonSha256": "79b61b7cfe53b5d93d897b0956bc3e6b357cedf998b13f69c96091052c14dcb0",
++  "runtimeSha256": "4f664e6d359f13581ab26152a53c22bebc4835fb5ad070a81ca45e9913927092",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "inputs": {
++    "caller/PublicCaller.java": "1e0cdec149c4964e8ed7c1978e8e8fcb204093d3c4df1654ed7f81ad41bc021b"
++  },
++  "deployments": {
++    "runtime": {
++      "callerClasses": {
++        "PublicCaller.class": "593e987d0750a2c34ae17123e1ee9535c2821a867907849a0b1473aea845c3fd",
++        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
++      },
++      "observations": [
++        {
++          "side": "parent",
++          "id": "V04.1",
++          "outcome": {
++            "return": "groups [data: probe.Options of probe.Options]; properties [data.defaults: java.util.List<java.lang.String> of probe.Options, data.items: java.util.List<java.lang.String> of probe.Options, data.name: java.lang.String of probe.Options]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "V04.2",
++          "outcome": {
++            "return": "groups [data: probe.Options of probe.Options]; properties [data.defaults: java.util.List<java.lang.String> of probe.Options, data.items: java.util.List<java.lang.String> of probe.Options, data.name: java.lang.String of probe.Options]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "V04.3",
++          "outcome": {
++            "return": "groups [data: probe.Options of probe.Options]; properties [data.defaults: java.util.List<java.lang.String> of probe.Options, data.items: java.util.List<java.lang.String> of probe.Options, data.name: java.lang.String of probe.Options]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "V04.4",
++          "outcome": {
++            "return": "Lombok's class: [getDefaults absent, getItems present, getName present]; Boot advertises [defaults, items, name]; advertised without an accessor [defaults]; accessor without an entry []"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "V04.5",
++          "outcome": {
++            "return": "data.defaults[0] refused, left unbound [data.defaults[0]], and ignored without the strict handler | data.items[0] bound, getItems() gives [7] | data.name bound, getName() gives 7"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "V04.6",
++          "outcome": {
++            "return": "groups [data: probe.Options of probe.Options, data.nested: probe.Options$Nested of probe.Options]; properties [data.items: java.util.List<java.lang.String> of probe.Options, data.lookup: java.util.Map<java.lang.String,java.lang.String> of probe.Options, data.name: java.lang.String of probe.Options, data.nested.depth: java.lang.Integer of probe.Options$Nested, default 2, data.shared: java.lang.String of probe.Options, default \"s\"]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "V04.7",
++          "outcome": {
++            "return": "Boot first: properties [data.defaults: java.util.List<java.lang.String> of probe.Options, data.items: java.util.List<java.lang.String> of probe.Options, data.name: java.lang.String of probe.Options], [getDefaults absent, getItems present, getName present] | Lombok first: properties [data.defaults: java.util.List<java.lang.String> of probe.Options, data.items: java.util.List<java.lang.String> of probe.Options, data.name: java.lang.String of probe.Options], [getDefaults absent, getItems present, getName present]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "V04.8",
++          "outcome": {
++            "return": "properties [data.attempts: java.lang.Integer of probe.Options, default 3, described \"Attempts before giving up.\", data.defaults: java.util.List<java.lang.String> of probe.Options, described \"Names tried first.\"]; data.attempts bound, getAttempts() gives 7 | data.defaults[0] bound, getDefaults() gives [7]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "V04.9",
++          "outcome": {
++            "return": "Lombok's class: [getDefaults present and static, getItems present, getName present]; Boot advertises [defaults, items, name]; data.defaults[0] refused, left unbound [data.defaults[0]], and ignored without the strict handler"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "V04.1",
++          "outcome": {
++            "return": "groups [data: probe.Options of probe.Options]; properties [data.items: java.util.List<java.lang.String> of probe.Options, data.name: java.lang.String of probe.Options]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "V04.2",
++          "outcome": {
++            "return": "groups [data: probe.Options of probe.Options]; properties [data.items: java.util.List<java.lang.String> of probe.Options, data.name: java.lang.String of probe.Options]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "V04.3",
++          "outcome": {
++            "return": "groups [data: probe.Options of probe.Options]; properties [data.defaults: java.util.List<java.lang.String> of probe.Options, data.items: java.util.List<java.lang.String> of probe.Options, data.name: java.lang.String of probe.Options]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "V04.4",
++          "outcome": {
++            "return": "Lombok's class: [getDefaults absent, getItems present, getName present]; Boot advertises [items, name]; advertised without an accessor []; accessor without an entry []"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "V04.5",
++          "outcome": {
++            "return": "data.items[0] bound, getItems() gives [7] | data.name bound, getName() gives 7"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "V04.6",
++          "outcome": {
++            "return": "groups [data: probe.Options of probe.Options]; properties [data.items: java.util.List<java.lang.String> of probe.Options, data.name: java.lang.String of probe.Options]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "V04.7",
++          "outcome": {
++            "return": "Boot first: properties [data.items: java.util.List<java.lang.String> of probe.Options, data.name: java.lang.String of probe.Options], [getDefaults absent, getItems present, getName present] | Lombok first: properties [data.items: java.util.List<java.lang.String> of probe.Options, data.name: java.lang.String of probe.Options], [getDefaults absent, getItems present, getName present]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "V04.8",
++          "outcome": {
++            "return": "properties [data.attempts: java.lang.Integer of probe.Options, data.defaults: java.util.List<java.lang.String> of probe.Options]; data.attempts bound, getAttempts() gives 7 | data.defaults[0] bound, getDefaults() gives [7]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "V04.9",
++          "outcome": {
++            "return": "Lombok's class: [getDefaults present and static, getItems present, getName present]; Boot advertises [items, name]; data.defaults[0] refused, left unbound [data.defaults[0]], and ignored without the strict handler"
++          },
++          "prediction": "matched"
++        }
++      ]
++    }
++  }
++}
+--- /dev/null
++++ b/verification/projects/spring-projects/spring-boot/53001/9c0ca3fc0a7264c729d6f305243b5b16dfd8eed2-d93dbb17cbffa7d5e76f27efcb7cd79a009250cd/runs/20261223-074150-boot-v03-v04-mongodb-v04-7987edbf/runtime.json
+@@ -0,0 +1,134 @@
++{
++  "cache": "prepared",
++  "jdk": "25.0.5.0+8-tem",
++  "jdkReleaseSha256": "8545053a54a73969a65db2c8157f40f89bcdcf7526ae90a7ce9b3061c01bc34a",
++  "sha256": {
++    "fix/spring-boot-configuration-processor-4.0.11-SNAPSHOT.jar": "b7a14efec31631411027f445d3afed1897699847b87852330def71712494ff2b",
++    "fix/spring-boot-4.0.11-SNAPSHOT.jar": "b5822118fc2741910a1a385a1ec3afb8312c848dc8fb8390fa5264782f71b5fb",
++    "dependencies/spring-context-7.0.11.jar": "23a1e8889b4e17acdac8b56011abe6bb760e5450fe6e2e6954cbeca7d1a2a09d",
++    "dependencies/spring-test-7.0.11.jar": "a85d0f72ab6a6c21f2268e9d29c785f6f129a5c7b90a3ebe7f63da93972e2f46",
++    "dependencies/spring-web-7.0.11.jar": "04844c4992ea921b9da879fbdcab93de2936a69c89682d840c115d4a6bb45fb7",
++    "dependencies/spring-aop-7.0.11.jar": "28d59e3ae4a1ee80732afec263e5d8f491e7afd3e4a99afeadba01ff912dc211",
++    "dependencies/spring-beans-7.0.11.jar": "3e9e2d03bae9f4b728e776ce08e5a17dcdf88cf6b1dcd0ce2a9ecd98f36bac68",
++    "dependencies/spring-expression-7.0.11.jar": "a01dcd8612b8312bcc11eddfa55c0ef8f099b3e85604797d426cfd1d226eb9bc",
++    "dependencies/spring-core-7.0.11.jar": "0a062b6d1a31b75edb016f79ddb0c70387aa3b5331de0a3b768a70ed3e3aaf26",
++    "dependencies/logback-classic-1.5.38.jar": "afb439c61fa287c9e1925523b13baab03617e724406a389d48b61c2c3e46b700",
++    "dependencies/gson-2.13.2.jar": "dd0ce1b55a3ed2080cb70f9c655850cda86c206862310009dcb5e5c95265a5e0",
++    "dependencies/reactor-core-3.8.9.jar": "e5b376048e4458a19bac9d67e976ef235370100aa008a01b93d7a957e71af0f9",
++    "dependencies/jakarta.servlet-api-6.1.0.jar": "8a31f465f3593bf2351531a5c952014eb839da96a605b5825b93dd54714c48c4",
++    "dependencies/jakarta.validation-api-3.1.1.jar": "63ce00156388c365f3ac1be71fcfaf114682fc0c452020b5df6e7ec236e142ab",
++    "dependencies/groovy-5.0.8.jar": "942993eee2a6a8f5fcbc1bc76c1ab18d179d598c9b29c8fc96a0138b162e0fa8",
++    "dependencies/log4j-core-2.25.5.jar": "050c4f85deb48b055e9c041ac39043fbb79ce477841a11a1eb2969c86c6a0072",
++    "dependencies/log4j-jul-2.25.5.jar": "23c0b34c3c31811bea7716a33137d1e9e8e228f9f8c240b69f30cdca9afe9a7a",
++    "dependencies/log4j-api-2.25.5.jar": "64777f73ea0b3104c04eb82befbdccc30a425a19e83ad06cb2f93aa303511863",
++    "dependencies/crac-1.5.0.jar": "f4426e1641c8f0fa2f025a4cd7c40c285abaf265930e6717adfcaef03d034850",
++    "dependencies/kotlin-reflect-2.2.21.jar": "44380abf37d245ce5c0f294f43512d1c39a59642bfa463922c74e96877cf49f8",
++    "dependencies/kotlin-stdlib-2.2.21.jar": "6558a3d233da56a20934b32159f9db5f86ed5816ef098f78a2c223dc6abb79dd",
++    "dependencies/jul-to-slf4j-2.0.20.jar": "062249d0677a0e08039120a2292a8db064c69d04282bf562af2e54c53ff06976",
++    "dependencies/snakeyaml-2.5.jar": "e6682acf1ace77508ef13649cbf4f8d09d2cf5457bdb61d25ffb6ac0233d78dd",
++    "dependencies/jackson-core-3.1.9.jar": "dc6e0d853415795ada57874748af9bbe48ac20d402f8d327368569fa1732ddb6",
++    "dependencies/jackson-databind-3.1.9.jar": "925583a256e5be730f9b58b86c76f63ab25f26e1a43ff52544de60418653a229",
++    "dependencies/annotations-13.0.jar": "ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478",
++    "dependencies/commons-logging-1.3.6.jar": "f8ead8943401081dea0aa824b5b1ba40a0e4ed297a572a0f02258150a0b62357",
++    "dependencies/micrometer-observation-1.16.9.jar": "68f23f0b3f0b1504dbe0f38e0b0a9490a482c529898ba7b9a0af571d4ef77982",
++    "dependencies/micrometer-commons-1.16.9.jar": "3ea89e8df962ff2d87dd831558df6fc58fb084c8ef9e1230928033772eb623c5",
++    "dependencies/jspecify-1.0.1.jar": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66",
++    "dependencies/logback-core-1.5.38.jar": "a855a0fc97b1d06f4efb1c3bba5ebd0eb508d8b58e68e89e4bbc23a85135c883",
++    "dependencies/reactive-streams-1.0.4.jar": "f75ca597789b3dac58f61857b9ac2e1034a68fa672db35055a8fb4509e325f28",
++    "dependencies/slf4j-api-2.0.20.jar": "7e1446499b359675d8aabe6af2de86b85e72ae8a2a932c0b40d0e5ba57097439",
++    "dependencies/error_prone_annotations-2.41.0.jar": "a56e782b5b50811ac204073a355a21d915a2107fce13ec711331ad036f660fcc",
++    "dependencies/jackson-annotations-2.21.jar": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b",
++    "dependencies/lombok-1.18.48.jar": "85477a4655ebb2c074a9099cfb749be454449fee564d4282610df1b85f7c508b",
++    "parent/spring-boot-configuration-processor-4.0.11-SNAPSHOT.jar": "c74383232e45df703a4c12dc531352876d3bef2443a4ccf3d572127e3e503ef5",
++    "parent/spring-boot-4.0.11-SNAPSHOT.jar": "b5822118fc2741910a1a385a1ec3afb8312c848dc8fb8390fa5264782f71b5fb"
++  },
++  "deployments": {
++    "runtime": {
++      "classpath": {
++        "fix": [
++          "fix/spring-boot-configuration-processor-4.0.11-SNAPSHOT.jar",
++          "fix/spring-boot-4.0.11-SNAPSHOT.jar",
++          "dependencies/spring-context-7.0.11.jar",
++          "dependencies/spring-test-7.0.11.jar",
++          "dependencies/spring-web-7.0.11.jar",
++          "dependencies/spring-aop-7.0.11.jar",
++          "dependencies/spring-beans-7.0.11.jar",
++          "dependencies/spring-expression-7.0.11.jar",
++          "dependencies/spring-core-7.0.11.jar",
++          "dependencies/logback-classic-1.5.38.jar",
++          "dependencies/gson-2.13.2.jar",
++          "dependencies/reactor-core-3.8.9.jar",
++          "dependencies/jakarta.servlet-api-6.1.0.jar",
++          "dependencies/jakarta.validation-api-3.1.1.jar",
++          "dependencies/groovy-5.0.8.jar",
++          "dependencies/log4j-core-2.25.5.jar",
++          "dependencies/log4j-jul-2.25.5.jar",
++          "dependencies/log4j-api-2.25.5.jar",
++          "dependencies/crac-1.5.0.jar",
++          "dependencies/kotlin-reflect-2.2.21.jar",
++          "dependencies/kotlin-stdlib-2.2.21.jar",
++          "dependencies/jul-to-slf4j-2.0.20.jar",
++          "dependencies/snakeyaml-2.5.jar",
++          "dependencies/jackson-core-3.1.9.jar",
++          "dependencies/jackson-databind-3.1.9.jar",
++          "dependencies/annotations-13.0.jar",
++          "dependencies/commons-logging-1.3.6.jar",
++          "dependencies/micrometer-observation-1.16.9.jar",
++          "dependencies/micrometer-commons-1.16.9.jar",
++          "dependencies/jspecify-1.0.1.jar",
++          "dependencies/logback-core-1.5.38.jar",
++          "dependencies/reactive-streams-1.0.4.jar",
++          "dependencies/slf4j-api-2.0.20.jar",
++          "dependencies/error_prone_annotations-2.41.0.jar",
++          "dependencies/jackson-annotations-2.21.jar",
++          "dependencies/lombok-1.18.48.jar"
++        ],
++        "parent": [
++          "parent/spring-boot-configuration-processor-4.0.11-SNAPSHOT.jar",
++          "parent/spring-boot-4.0.11-SNAPSHOT.jar",
++          "dependencies/spring-context-7.0.11.jar",
++          "dependencies/spring-test-7.0.11.jar",
++          "dependencies/spring-web-7.0.11.jar",
++          "dependencies/spring-aop-7.0.11.jar",
++          "dependencies/spring-beans-7.0.11.jar",
++          "dependencies/spring-expression-7.0.11.jar",
++          "dependencies/spring-core-7.0.11.jar",
++          "dependencies/logback-classic-1.5.38.jar",
++          "dependencies/gson-2.13.2.jar",
++          "dependencies/reactor-core-3.8.9.jar",
++          "dependencies/jakarta.servlet-api-6.1.0.jar",
++          "dependencies/jakarta.validation-api-3.1.1.jar",
++          "dependencies/groovy-5.0.8.jar",
++          "dependencies/log4j-core-2.25.5.jar",
++          "dependencies/log4j-jul-2.25.5.jar",
++          "dependencies/log4j-api-2.25.5.jar",
++          "dependencies/crac-1.5.0.jar",
++          "dependencies/kotlin-reflect-2.2.21.jar",
++          "dependencies/kotlin-stdlib-2.2.21.jar",
++          "dependencies/jul-to-slf4j-2.0.20.jar",
++          "dependencies/snakeyaml-2.5.jar",
++          "dependencies/jackson-core-3.1.9.jar",
++          "dependencies/jackson-databind-3.1.9.jar",
++          "dependencies/annotations-13.0.jar",
++          "dependencies/commons-logging-1.3.6.jar",
++          "dependencies/micrometer-observation-1.16.9.jar",
++          "dependencies/micrometer-commons-1.16.9.jar",
++          "dependencies/jspecify-1.0.1.jar",
++          "dependencies/logback-core-1.5.38.jar",
++          "dependencies/reactive-streams-1.0.4.jar",
++          "dependencies/slf4j-api-2.0.20.jar",
++          "dependencies/error_prone_annotations-2.41.0.jar",
++          "dependencies/jackson-annotations-2.21.jar",
++          "dependencies/lombok-1.18.48.jar"
++        ]
++      },
++      "providers": {
++        "org.springframework.boot.configurationprocessor.ConfigurationMetadataAnnotationProcessor": 0,
++        "org.springframework.boot.context.properties.bind.Binder": 1,
++        "tools.jackson.databind.json.JsonMapper": 24,
++        "lombok.launch.AnnotationProcessorHider$AnnotationProcessor": 35
++      },
++      "compileAgainst": "fix"
++    }
++  }
++}

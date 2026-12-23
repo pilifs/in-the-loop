@@ -304,7 +304,7 @@ class WriterUnblock(unittest.TestCase):
         # somebody's only work. Neither is disposable, even without a description.
         def blocked(attempt, evaluate, *, fence=None):
             req = host.authority.saved_attempt(attempt)
-            return host.authority.pending(req, "blocked", reason="review")
+            return host.authority.pending(req, "blocked", why="fence", reason="review")
 
         with mock.patch.object(host.authority, "admit", side_effect=blocked):
             with self.assertRaisesRegex(WriterError, '"state": "blocked"'):

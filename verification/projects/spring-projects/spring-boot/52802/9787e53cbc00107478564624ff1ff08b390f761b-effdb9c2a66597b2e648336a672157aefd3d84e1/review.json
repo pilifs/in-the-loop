@@ -1,0 +1,1402 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-boot/pull/52802",
+  "kind": "landed",
+  "summary": "Spring Boot #52802 · Apply inbound size limits before Netty builds a gRPC server",
+  "revisions": {
+    "parent": "9787e53cbc00107478564624ff1ff08b390f761b",
+    "fix": "effdb9c2a66597b2e648336a672157aefd3d84e1"
+  },
+  "compare": "https://github.com/spring-projects/spring-boot/compare/9787e53cbc00107478564624ff1ff08b390f761b...effdb9c2a66597b2e648336a672157aefd3d84e1",
+  "submittedHead": "0d57115144e366c8741b17b389c7d7eeab153000",
+  "targetTip": null,
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "V02.1",
+      "role": "Intent",
+      "basis": "The documented sentinel means the highest possible limit. Netty rejects negative message sizes before subsequent customizers run.",
+      "deployment": "runtime",
+      "control": "V02.3",
+      "expected": {
+        "parent": {
+          "return": "bound message -1 and metadata 8192; NettyGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: bytes must be non-negative: -1, without a cause, raised in io.grpc.netty.NettyServerBuilder.maxInboundMessageSize; 0 application callback(s)"
+        },
+        "fix": {
+          "return": "bound message -1 and metadata 8192; NettyGrpcServerFactory.createServer() returns a server that says: Not started; 1 application callback(s) on [a genuine NettyServerBuilder]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.grpc.server.autoconfigure.GrpcServerAutoConfiguration",
+        "org.springframework.boot.grpc.server.autoconfigure.PropertiesServerBuilderCustomizer",
+        "org.springframework.grpc.server.NettyGrpcServerFactory",
+        "io.grpc.netty.NettyServerBuilder"
+      ],
+      "domain": "Set message to `-1` and metadata to `8192`.",
+      "statement": "Parent throws `IllegalArgumentException` from the message setter with `-1` and zero callbacks → merge builds an unstarted server with one callback.",
+      "falsifier": "The merged factory fails or skips the application callback.",
+      "observerChallenge": {
+        "alternative": "The merged factory fails or skips the application callback.",
+        "observation": "Set message to `-1` and metadata to `8192`. Parent throws `IllegalArgumentException` from the message setter with `-1` and zero callbacks → merge builds an unstarted server with one callback.",
+        "independentControl": "V02.3 — The largest representable count needs no special conversion and meets the transport’s input check."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "V02.1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "bound message -1 and metadata 8192; NettyGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: bytes must be non-negative: -1, without a cause, raised in io.grpc.netty.NettyServerBuilder.maxInboundMessageSize; 0 application callback(s)"
+          },
+          "receipt": "runs/20261223-074130-boot-v01-v02-grpc-ob-v02-3eedad35/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "V02.1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "bound message -1 and metadata 8192; NettyGrpcServerFactory.createServer() returns a server that says: Not started; 1 application callback(s) on [a genuine NettyServerBuilder]"
+          },
+          "receipt": "runs/20261223-074130-boot-v01-v02-grpc-ob-v02-3eedad35/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "V02.2",
+      "role": "Variation",
+      "basis": "The first count above the positive int range has only the sign bit set when narrowed. Saturation should instead allow construction.",
+      "deployment": "runtime",
+      "control": "V02.3",
+      "expected": {
+        "parent": {
+          "return": "bound message 2147483648 and metadata 8192; NettyGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: bytes must be non-negative: -2147483648, without a cause, raised in io.grpc.netty.NettyServerBuilder.maxInboundMessageSize; 0 application callback(s)"
+        },
+        "fix": {
+          "return": "bound message 2147483648 and metadata 8192; NettyGrpcServerFactory.createServer() returns a server that says: Not started; 1 application callback(s) on [a genuine NettyServerBuilder]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.grpc.server.autoconfigure.GrpcServerAutoConfiguration",
+        "org.springframework.boot.grpc.server.autoconfigure.PropertiesServerBuilderCustomizer",
+        "org.springframework.grpc.server.NettyGrpcServerFactory",
+        "io.grpc.netty.NettyServerBuilder"
+      ],
+      "domain": "Change only the message count to `2147483648`.",
+      "statement": "Parent throws `IllegalArgumentException` with `-2147483648` and zero callbacks → merge builds with one callback.",
+      "falsifier": "The merge still throws, the parent accepts the count, or the callback runs on a failed conversion.",
+      "observerChallenge": {
+        "alternative": "The merge still throws, the parent accepts the count, or the callback runs on a failed conversion.",
+        "observation": "Change only the message count to `2147483648`. Parent throws `IllegalArgumentException` with `-2147483648` and zero callbacks → merge builds with one callback.",
+        "independentControl": "V02.3 — The largest representable count needs no special conversion and meets the transport’s input check."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "V02.2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "bound message 2147483648 and metadata 8192; NettyGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: bytes must be non-negative: -2147483648, without a cause, raised in io.grpc.netty.NettyServerBuilder.maxInboundMessageSize; 0 application callback(s)"
+          },
+          "receipt": "runs/20261223-074130-boot-v01-v02-grpc-ob-v02-3eedad35/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "V02.2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "bound message 2147483648 and metadata 8192; NettyGrpcServerFactory.createServer() returns a server that says: Not started; 1 application callback(s) on [a genuine NettyServerBuilder]"
+          },
+          "receipt": "runs/20261223-074130-boot-v01-v02-grpc-ob-v02-3eedad35/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "V02.3",
+      "role": "Control",
+      "basis": "The largest representable count needs no special conversion and meets the transport’s input check.",
+      "deployment": "runtime",
+      "control": "V02.3",
+      "expected": {
+        "parent": {
+          "return": "bound message 2147483647 and metadata 8192; NettyGrpcServerFactory.createServer() returns a server that says: Not started; 1 application callback(s) on [a genuine NettyServerBuilder]"
+        },
+        "fix": {
+          "return": "bound message 2147483647 and metadata 8192; NettyGrpcServerFactory.createServer() returns a server that says: Not started; 1 application callback(s) on [a genuine NettyServerBuilder]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.grpc.server.autoconfigure.GrpcServerAutoConfiguration",
+        "org.springframework.boot.grpc.server.autoconfigure.PropertiesServerBuilderCustomizer",
+        "org.springframework.grpc.server.NettyGrpcServerFactory",
+        "io.grpc.netty.NettyServerBuilder"
+      ],
+      "domain": "Use message `2147483647` and metadata `8192`.",
+      "statement": "Both build with one callback on the Netty builder.",
+      "falsifier": "An exception or a callback count other than one.",
+      "observerChallenge": {
+        "alternative": "An exception or a callback count other than one.",
+        "observation": "Use message `2147483647` and metadata `8192`. Both build with one callback on the Netty builder.",
+        "independentControl": "The largest representable count needs no special conversion and meets the transport’s input check."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "V02.3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "bound message 2147483647 and metadata 8192; NettyGrpcServerFactory.createServer() returns a server that says: Not started; 1 application callback(s) on [a genuine NettyServerBuilder]"
+          },
+          "receipt": "runs/20261223-074130-boot-v01-v02-grpc-ob-v02-3eedad35/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "V02.3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "bound message 2147483647 and metadata 8192; NettyGrpcServerFactory.createServer() returns a server that says: Not started; 1 application callback(s) on [a genuine NettyServerBuilder]"
+          },
+          "receipt": "runs/20261223-074130-boot-v01-v02-grpc-ob-v02-3eedad35/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "V02.4",
+      "role": "Challenge",
+      "basis": "The message count is 4,294,967,296 plus seven. Simply accepting the request could hide a positive truncated value. The second setter checks the independent metadata path.",
+      "deployment": "runtime",
+      "control": "V02.3",
+      "expected": {
+        "parent": {
+          "return": "genuine: bound message 4294967303 and metadata -1; NettyGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: maxInboundMetadataSize must be positive: -1, without a cause, raised in io.grpc.netty.NettyServerBuilder.maxInboundMetadataSize; 0 application callback(s) | recorder: createServer() returns the recorder's server; substituted [forPort(0, InsecureServerCredentials)]; trace [message(7), metadata(-1), callback, build]"
+        },
+        "fix": {
+          "return": "genuine: bound message 4294967303 and metadata -1; NettyGrpcServerFactory.createServer() returns a server that says: Not started; 1 application callback(s) on [a genuine NettyServerBuilder] | recorder: createServer() returns the recorder's server; substituted [forPort(0, InsecureServerCredentials)]; trace [message(2147483647), metadata(2147483647), callback, build]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.grpc.server.autoconfigure.GrpcServerAutoConfiguration",
+        "org.springframework.boot.grpc.server.autoconfigure.PropertiesServerBuilderCustomizer",
+        "org.springframework.grpc.server.NettyGrpcServerFactory",
+        "io.grpc.netty.NettyServerBuilder"
+      ],
+      "domain": "Set message to `4294967303` and metadata to `-1`. Repeat the factory call on a fresh context with a recording Netty builder substituted at its public factory method. Trace only the message setter, metadata setter, application callback and build.",
+      "statement": "With a non-validating recorder, `[message(7), metadata(-1), callback, build]` → `[message(2147483647), metadata(2147483647), callback, build]`.",
+      "falsifier": "A successful merge that forwards seven, forwards a negative number, omits a setter or changes the sequence.",
+      "observerChallenge": {
+        "alternative": "An overflowing count could wrap to seven and still build. The recorder shows the number that arrives. Two setters show that the metadata limit has a path of its own.",
+        "observation": "Bind message `4294967303` and metadata `-1`. Call the factory with real Netty. On a fresh context call it again while `NettyServerBuilder.forPort(int, ServerCredentials)` returns a recorder that checks nothing, and read the order and arguments of the two size setters, the application callback and `build`.",
+        "independentControl": "V02.3 — The largest representable count needs no special conversion and meets the transport’s input check."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "V02.4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "genuine: bound message 4294967303 and metadata -1; NettyGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: maxInboundMetadataSize must be positive: -1, without a cause, raised in io.grpc.netty.NettyServerBuilder.maxInboundMetadataSize; 0 application callback(s) | recorder: createServer() returns the recorder's server; substituted [forPort(0, InsecureServerCredentials)]; trace [message(7), metadata(-1), callback, build]"
+          },
+          "receipt": "runs/20261223-074130-boot-v01-v02-grpc-ob-v02-3eedad35/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "V02.4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "genuine: bound message 4294967303 and metadata -1; NettyGrpcServerFactory.createServer() returns a server that says: Not started; 1 application callback(s) on [a genuine NettyServerBuilder] | recorder: createServer() returns the recorder's server; substituted [forPort(0, InsecureServerCredentials)]; trace [message(2147483647), metadata(2147483647), callback, build]"
+          },
+          "receipt": "runs/20261223-074130-boot-v01-v02-grpc-ob-v02-3eedad35/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "V02.5",
+      "role": "Boundary",
+      "basis": "Only `-1` is a sentinel. Other negatives must be rejected before the merged configuration calls the transport setter.",
+      "deployment": "runtime",
+      "control": "V02.3",
+      "expected": {
+        "parent": {
+          "return": "bound message 1024 and metadata -2; NettyGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: maxInboundMetadataSize must be positive: -2, without a cause, raised in io.grpc.netty.NettyServerBuilder.maxInboundMetadataSize; 0 application callback(s)"
+        },
+        "fix": {
+          "return": "bound message 1024 and metadata -2; NettyGrpcServerFactory.createServer() throws java.lang.IllegalStateException: Unsupported max size value -2B, without a cause, raised in org.springframework.boot.grpc.server.autoconfigure.PropertiesServerBuilderCustomizer.maxSize; 0 application callback(s)"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.grpc.server.autoconfigure.GrpcServerAutoConfiguration",
+        "org.springframework.boot.grpc.server.autoconfigure.PropertiesServerBuilderCustomizer",
+        "org.springframework.grpc.server.NettyGrpcServerFactory",
+        "io.grpc.netty.NettyServerBuilder"
+      ],
+      "domain": "With real Netty, use message `1024` and metadata `-2`.",
+      "statement": "Parent throws `IllegalArgumentException` at Netty’s metadata setter → merge throws `IllegalStateException` with `Unsupported max size value -2B`. No application callback on either.",
+      "falsifier": "Construction succeeds or the merge still relies on Netty to reject the value.",
+      "observerChallenge": {
+        "alternative": "Construction succeeds or the merge still relies on Netty to reject the value.",
+        "observation": "With real Netty, use message `1024` and metadata `-2`. Parent throws `IllegalArgumentException` at Netty’s metadata setter → merge throws `IllegalStateException` with `Unsupported max size value -2B`. No application callback on either.",
+        "independentControl": "V02.3 — The largest representable count needs no special conversion and meets the transport’s input check."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "V02.5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "bound message 1024 and metadata -2; NettyGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: maxInboundMetadataSize must be positive: -2, without a cause, raised in io.grpc.netty.NettyServerBuilder.maxInboundMetadataSize; 0 application callback(s)"
+          },
+          "receipt": "runs/20261223-074130-boot-v01-v02-grpc-ob-v02-3eedad35/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "V02.5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "bound message 1024 and metadata -2; NettyGrpcServerFactory.createServer() throws java.lang.IllegalStateException: Unsupported max size value -2B, without a cause, raised in org.springframework.boot.grpc.server.autoconfigure.PropertiesServerBuilderCustomizer.maxSize; 0 application callback(s)"
+          },
+          "receipt": "runs/20261223-074130-boot-v01-v02-grpc-ob-v02-3eedad35/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "V02.6",
+      "role": "Variation",
+      "basis": "The rule is the same for both limits. V02.5 shows it on the metadata path only.",
+      "deployment": "runtime",
+      "control": "V02.3",
+      "expected": {
+        "parent": {
+          "return": "bound message -2 and metadata 8192; NettyGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: bytes must be non-negative: -2, without a cause, raised in io.grpc.netty.NettyServerBuilder.maxInboundMessageSize; 0 application callback(s)"
+        },
+        "fix": {
+          "return": "bound message -2 and metadata 8192; NettyGrpcServerFactory.createServer() throws java.lang.IllegalStateException: Unsupported max size value -2B, without a cause, raised in org.springframework.boot.grpc.server.autoconfigure.PropertiesServerBuilderCustomizer.maxSize; 0 application callback(s)"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.grpc.server.autoconfigure.GrpcServerAutoConfiguration",
+        "org.springframework.boot.grpc.server.autoconfigure.PropertiesServerBuilderCustomizer",
+        "org.springframework.grpc.server.NettyGrpcServerFactory",
+        "io.grpc.netty.NettyServerBuilder"
+      ],
+      "domain": "With real Netty, use message `-2` and metadata `8192`.",
+      "statement": "Parent throws `IllegalArgumentException` at Netty’s message setter → merge throws `IllegalStateException` with `Unsupported max size value -2B`. No application callback on either.",
+      "falsifier": "The merge passes the value to Netty or accepts it.",
+      "observerChallenge": {
+        "alternative": "The merge could check one of the two limits and leave the other to the transport.",
+        "observation": "With real Netty, use message `-2` and metadata `8192`. Parent throws `IllegalArgumentException` at Netty’s message setter → merge throws `IllegalStateException` with `Unsupported max size value -2B`. No application callback on either.",
+        "independentControl": "V02.3 — The largest representable count needs no special conversion and meets the transport’s input check."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "V02.6",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "bound message -2 and metadata 8192; NettyGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: bytes must be non-negative: -2, without a cause, raised in io.grpc.netty.NettyServerBuilder.maxInboundMessageSize; 0 application callback(s)"
+          },
+          "receipt": "runs/20261223-074130-boot-v01-v02-grpc-ob-v02-3eedad35/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "V02.6",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "bound message -2 and metadata 8192; NettyGrpcServerFactory.createServer() throws java.lang.IllegalStateException: Unsupported max size value -2B, without a cause, raised in org.springframework.boot.grpc.server.autoconfigure.PropertiesServerBuilderCustomizer.maxSize; 0 application callback(s)"
+          },
+          "receipt": "runs/20261223-074130-boot-v01-v02-grpc-ob-v02-3eedad35/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "V02.7",
+      "role": "Variation",
+      "basis": "The rule refuses negatives other than `-1`. Zero is a representable count and is passed on, and Netty requires a positive metadata size.",
+      "deployment": "runtime",
+      "control": "V02.3",
+      "expected": {
+        "parent": {
+          "return": "bound message 1024 and metadata 0; NettyGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: maxInboundMetadataSize must be positive: 0, without a cause, raised in io.grpc.netty.NettyServerBuilder.maxInboundMetadataSize; 0 application callback(s)"
+        },
+        "fix": {
+          "return": "bound message 1024 and metadata 0; NettyGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: maxInboundMetadataSize must be positive: 0, without a cause, raised in io.grpc.netty.NettyServerBuilder.maxInboundMetadataSize; 0 application callback(s)"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.grpc.server.autoconfigure.GrpcServerAutoConfiguration",
+        "org.springframework.boot.grpc.server.autoconfigure.PropertiesServerBuilderCustomizer",
+        "org.springframework.grpc.server.NettyGrpcServerFactory",
+        "io.grpc.netty.NettyServerBuilder"
+      ],
+      "domain": "With real Netty, use message `1024` and metadata `0`.",
+      "statement": "Both throw Netty’s `IllegalArgumentException`: `maxInboundMetadataSize must be positive: 0`. No application callback on either.",
+      "falsifier": "The merge replaces zero, or refuses it before Netty does.",
+      "observerChallenge": {
+        "alternative": "The merge could treat zero as unlimited, as some settings do.",
+        "observation": "With real Netty, use message `1024` and metadata `0`. Both throw Netty’s `IllegalArgumentException`: `maxInboundMetadataSize must be positive: 0`. No application callback on either.",
+        "independentControl": "V02.3 — The largest representable count needs no special conversion and meets the transport’s input check."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "V02.7",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "bound message 1024 and metadata 0; NettyGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: maxInboundMetadataSize must be positive: 0, without a cause, raised in io.grpc.netty.NettyServerBuilder.maxInboundMetadataSize; 0 application callback(s)"
+          },
+          "receipt": "runs/20261223-074130-boot-v01-v02-grpc-ob-v02-3eedad35/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "V02.7",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "bound message 1024 and metadata 0; NettyGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: maxInboundMetadataSize must be positive: 0, without a cause, raised in io.grpc.netty.NettyServerBuilder.maxInboundMetadataSize; 0 application callback(s)"
+          },
+          "receipt": "runs/20261223-074130-boot-v01-v02-grpc-ob-v02-3eedad35/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "V02.8",
+      "role": "Challenge",
+      "basis": "4 GB is 4,294,967,296 bytes, whose low 32 bits are zero. Netty’s setter accepts zero, and its connection handler requires a positive message size.",
+      "deployment": "runtime",
+      "control": "V02.3",
+      "expected": {
+        "parent": {
+          "return": "bound message 4294967296 and metadata 8192; the server starts; 0 byte(s): ended with UNAVAILABLE; 1 byte(s): ended with UNAVAILABLE"
+        },
+        "fix": {
+          "return": "bound message 4294967296 and metadata 8192; the server starts; 0 byte(s): answered by the server after 0 byte(s); 1 byte(s): answered by the server after 1 byte(s)"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.grpc.server.autoconfigure.GrpcServerAutoConfiguration",
+        "org.springframework.boot.grpc.server.autoconfigure.PropertiesServerBuilderCustomizer",
+        "org.springframework.grpc.server.NettyGrpcServerFactory",
+        "io.grpc.netty.NettyServerBuilder"
+      ],
+      "domain": "Set message to `4GB` and metadata to `8192`. Start the created server on a free local port and make one call without a byte and one with a single byte.",
+      "statement": "The server starts and both calls end with `UNAVAILABLE` → both calls are answered.",
+      "falsifier": "The parent answers a call, or the merge fails one.",
+      "observerChallenge": {
+        "alternative": "A server that is created and started without an error could be taken to have the configured limit.",
+        "observation": "Set message to `4GB` and metadata to `8192`. Start the created server on a free local port and make one call without a byte and one with a single byte. The server starts and both calls end with `UNAVAILABLE` → both calls are answered.",
+        "independentControl": "V02.3 — The largest representable count needs no special conversion and meets the transport’s input check."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "V02.8",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "bound message 4294967296 and metadata 8192; the server starts; 0 byte(s): ended with UNAVAILABLE; 1 byte(s): ended with UNAVAILABLE"
+          },
+          "receipt": "runs/20261223-074130-boot-v01-v02-grpc-ob-v02-3eedad35/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "V02.8",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "bound message 4294967296 and metadata 8192; the server starts; 0 byte(s): answered by the server after 0 byte(s); 1 byte(s): answered by the server after 1 byte(s)"
+          },
+          "receipt": "runs/20261223-074130-boot-v01-v02-grpc-ob-v02-3eedad35/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "V02.9",
+      "role": "Variation",
+      "basis": "V02.4 records the argument seven at the builder. The size at which a call is refused is where a client meets it.",
+      "deployment": "runtime",
+      "control": "V02.3",
+      "expected": {
+        "parent": {
+          "return": "bound message 4294967303 and metadata 8192; the server starts; 7 byte(s): answered by the server after 7 byte(s); 8 byte(s): ended with RESOURCE_EXHAUSTED: gRPC message exceeds maximum size 7: 8"
+        },
+        "fix": {
+          "return": "bound message 4294967303 and metadata 8192; the server starts; 7 byte(s): answered by the server after 7 byte(s); 8 byte(s): answered by the server after 8 byte(s)"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.grpc.server.autoconfigure.GrpcServerAutoConfiguration",
+        "org.springframework.boot.grpc.server.autoconfigure.PropertiesServerBuilderCustomizer",
+        "org.springframework.grpc.server.NettyGrpcServerFactory",
+        "io.grpc.netty.NettyServerBuilder"
+      ],
+      "domain": "Set message to `4294967303`, as in V02.4, and metadata to `8192`. Start the created server on a free local port and make calls with seven and eight bytes.",
+      "statement": "Seven bytes are answered and eight end with `RESOURCE_EXHAUSTED`: `gRPC message exceeds maximum size 7: 8` → both calls are answered.",
+      "falsifier": "The parent answers eight bytes, or the merge refuses either call.",
+      "observerChallenge": {
+        "alternative": "The setter’s argument might not be the limit that is enforced.",
+        "observation": "Set message to `4294967303`, as in V02.4, and metadata to `8192`. Start the created server on a free local port and make calls with seven and eight bytes. Seven bytes are answered and eight end with `RESOURCE_EXHAUSTED`: `gRPC message exceeds maximum size 7: 8` → both calls are answered.",
+        "independentControl": "V02.3 — The largest representable count needs no special conversion and meets the transport’s input check."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "V02.9",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "bound message 4294967303 and metadata 8192; the server starts; 7 byte(s): answered by the server after 7 byte(s); 8 byte(s): ended with RESOURCE_EXHAUSTED: gRPC message exceeds maximum size 7: 8"
+          },
+          "receipt": "runs/20261223-074130-boot-v01-v02-grpc-ob-v02-3eedad35/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "V02.9",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "bound message 4294967303 and metadata 8192; the server starts; 7 byte(s): answered by the server after 7 byte(s); 8 byte(s): answered by the server after 8 byte(s)"
+          },
+          "receipt": "runs/20261223-074130-boot-v01-v02-grpc-ob-v02-3eedad35/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "V02.10",
+      "role": "Challenge",
+      "basis": "The rule: `-1` is 2147483647, other negatives are refused, and every other count is the smaller of itself and 2147483647. The parent keeps the low 32 bits.",
+      "deployment": "runtime",
+      "control": "V02.3",
+      "expected": {
+        "parent": {
+          "return": "message: 91 of 373 counts arrive as the rule says; otherwise -1: 1, below -1: 185, above 2147483647: 96, of which 62 arrive as a count that is not negative | metadata: 91 of 373 counts arrive as the rule says; otherwise -1: 1, below -1: 185, above 2147483647: 96, of which 62 arrive as a count that is not negative"
+        },
+        "fix": {
+          "return": "message: 373 of 373 counts arrive as the rule says; otherwise -1: 0, below -1: 0, above 2147483647: 0, of which 0 arrive as a count that is not negative | metadata: 373 of 373 counts arrive as the rule says; otherwise -1: 0, below -1: 0, above 2147483647: 0, of which 0 arrive as a count that is not negative"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.grpc.server.autoconfigure.GrpcServerAutoConfiguration",
+        "org.springframework.boot.grpc.server.autoconfigure.PropertiesServerBuilderCustomizer",
+        "org.springframework.grpc.server.NettyGrpcServerFactory",
+        "io.grpc.netty.NettyServerBuilder"
+      ],
+      "domain": "For 373 counts, compare what the recorder receives with the documented rule in arbitrary precision, once on the message path and once on the metadata path. The counts are each power of two up to 2^62 with its two neighbours, the negatives of these and the two ends of `long`.",
+      "statement": "On each path 91 counts arrive as the rule says, and 62 of the 96 counts above the int range arrive as zero or more → all 373 arrive as the rule says on each path.",
+      "falsifier": "One count that the merge does not treat as the rule says, on either path.",
+      "observerChallenge": {
+        "alternative": "The merge could handle only the overflows that narrow to a negative number, or only counts up to a certain width. The rows above meet three counts beyond the int range.",
+        "observation": "For 373 counts, compare what the recorder receives with the documented rule in arbitrary precision, once on the message path and once on the metadata path. The counts are each power of two up to 2^62 with its two neighbours, the negatives of these and the two ends of `long`. On each path 91 counts arrive as the rule says, and 62 of the 96 counts above the int range arrive as zero or more → all 373 arrive as the rule says on each path.",
+        "independentControl": "V02.3 — The largest representable count needs no special conversion and meets the transport’s input check."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "V02.10",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "message: 91 of 373 counts arrive as the rule says; otherwise -1: 1, below -1: 185, above 2147483647: 96, of which 62 arrive as a count that is not negative | metadata: 91 of 373 counts arrive as the rule says; otherwise -1: 1, below -1: 185, above 2147483647: 96, of which 62 arrive as a count that is not negative"
+          },
+          "receipt": "runs/20261223-074130-boot-v01-v02-grpc-ob-v02-3eedad35/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "V02.10",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "message: 373 of 373 counts arrive as the rule says; otherwise -1: 0, below -1: 0, above 2147483647: 0, of which 0 arrive as a count that is not negative | metadata: 373 of 373 counts arrive as the rule says; otherwise -1: 0, below -1: 0, above 2147483647: 0, of which 0 arrive as a count that is not negative"
+          },
+          "receipt": "runs/20261223-074130-boot-v01-v02-grpc-ob-v02-3eedad35/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "V02.11",
+      "role": "Variation",
+      "basis": "Both factories receive their settings through the same property customizer.",
+      "deployment": "runtime",
+      "control": "V02.3",
+      "expected": {
+        "parent": {
+          "return": "bound message -1 and metadata -1; InProcessGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: bytes must be >= 0, without a cause, raised in io.grpc.ServerBuilder.maxInboundMessageSize; 0 application callback(s)"
+        },
+        "fix": {
+          "return": "bound message -1 and metadata -1; InProcessGrpcServerFactory.createServer() returns a server that says: Not started; 1 application callback(s) on [a genuine InProcessServerBuilder]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.grpc.server.autoconfigure.GrpcServerAutoConfiguration",
+        "org.springframework.boot.grpc.server.autoconfigure.PropertiesServerBuilderCustomizer",
+        "org.springframework.grpc.server.InProcessGrpcServerFactory",
+        "io.grpc.inprocess.InProcessServerBuilder"
+      ],
+      "domain": "Add `spring.grpc.server.inprocess.name=probe` and set both limits to `-1`. Call `createServer()` on the context’s in-process factory, with the application’s customizer typed for the in-process builder.",
+      "statement": "Parent throws `IllegalArgumentException`: `bytes must be >= 0` and zero callbacks → merge builds an unstarted server with one callback.",
+      "falsifier": "The merge fails, or the parent accepts the value.",
+      "observerChallenge": {
+        "alternative": "The merge could special-case the Netty builder.",
+        "observation": "Add `spring.grpc.server.inprocess.name=probe` and set both limits to `-1`. Call `createServer()` on the context’s in-process factory, with the application’s customizer typed for the in-process builder. Parent throws `IllegalArgumentException`: `bytes must be >= 0` and zero callbacks → merge builds an unstarted server with one callback.",
+        "independentControl": "V02.3 — The largest representable count needs no special conversion and meets the transport’s input check."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "V02.11",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "bound message -1 and metadata -1; InProcessGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: bytes must be >= 0, without a cause, raised in io.grpc.ServerBuilder.maxInboundMessageSize; 0 application callback(s)"
+          },
+          "receipt": "runs/20261223-074130-boot-v01-v02-grpc-ob-v02-3eedad35/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "V02.11",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "bound message -1 and metadata -1; InProcessGrpcServerFactory.createServer() returns a server that says: Not started; 1 application callback(s) on [a genuine InProcessServerBuilder]"
+          },
+          "receipt": "runs/20261223-074130-boot-v01-v02-grpc-ob-v02-3eedad35/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261223-074130-boot-v01-v02-grpc-ob-v02-3eedad35",
+      "state": "collected",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "b97f288caba54a8058ad826deb244c861aa16315",
+      "finishedAt": "2026-12-23T08:05:37+00:00",
+      "receiptSha256": "c751d0e7c533aadec7823f0c1e0f6cd36beec9fb800d3a3384e2fecda482024d",
+      "specification": "../../../../../jobs/2026/12/23/20261223-074130-boot-v01-v02-grpc-ob-v02-3eedad35.json",
+      "wallSeconds": 71.4,
+      "evidence": "runs/20261223-074130-boot-v01-v02-grpc-ob-v02-3eedad35/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/boot-v01-v10-organic/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25.0.5-8-LTS",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/4442145b60ac075525450e4b936574966e9d74ccc487a3cb1e80f04450e7902f.json",
+        "job": "20261222-143843-boot-v01-v10-organic-v02-landed-tests-700d1251",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "V02.3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 22
+    },
+    "timeToFirstUsefulSeconds": 1447.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "examples/607-boot-webserver-restart-drain/caller/PublicCaller.java (as of c679a48e3aac), the fixture the brief names, makes a web server and controls its start, stop and drain itself. What is kept is that separation: creating the server is one step and its lifecycle another, and the context starts nothing. No observation or verdict of it is reused. Recorder.java is reused byte for byte from verification/projects/spring-projects/spring-boot/52179/686fa06c0e1d285a87dc13c8669f04b1fb7716f3-a6332d94a1f07bbe302db96c7e03022f95f238c9/public/caller/Recorder.java (registered at 94c1a335194c, SHA-256 b68e670b1c15). Starts.java, which writes a failed context start as its chain of causes, is reused byte for byte from verification/projects/spring-projects/spring-boot/52562/5d159c7acd57ea5ee9caf4a7be7274c6d5cd8153-ab3e42a3ea45fa3b8291325e181c980ac8aea789/public/caller/Starts.java (registered at 47c473de4d, SHA-256 e8e2f75d597a). No row predicts such a failure. Outcome.java and Probe.java are new and are the same bytes in V01 and V02. The Spring Boot build profile (jobs/profiles/spring-projects/spring-boot.json) supplied the conditional buildSrc rule at setup.",
+  "planSha256": "3025b3083fe4bbe2c468d6bcdfcece8e9a98c02eda30ff011ca45af747d38bd9",
+  "assessment": null,
+  "originalDeployment": "original-deployment.json",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/spring-projects/spring-boot/pull/52802",
+    "revisions": {
+      "parent": "9787e53cbc00107478564624ff1ff08b390f761b",
+      "fix": "effdb9c2a66597b2e648336a672157aefd3d84e1"
+    },
+    "trees": {
+      "parent": "da4289cf13c1741712a79d1da618c224ffb7abb5",
+      "fix": "4edcbd8e046bfac58ae787e67f434fe12db05fdd"
+    },
+    "changedFiles": 3,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-4ad396ecf24c",
+        "subject": "documentation",
+        "consumer": "API readers",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "changed source blobs",
+        "rationale": [
+          "The complete Java sources have identical code after lexing comments."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "module/spring-boot-grpc-server/src/main/java/org/springframework/boot/grpc/server/autoconfigure/GrpcServerProperties.java",
+            "blob": "56dc63d4857cdfe09654f2b13840277beda02699",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "module/spring-boot-grpc-server/src/main/java/org/springframework/boot/grpc/server/autoconfigure/GrpcServerProperties.java",
+            "blob": "b780236617abea88106f71135ea92023ceb93bcc",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "sourceChecks": [
+          {
+            "observation": "identical Java tokens outside comments",
+            "path": "module/spring-boot-grpc-server/src/main/java/org/springframework/boot/grpc/server/autoconfigure/GrpcServerProperties.java",
+            "scope": "source or Javadoc example; execution of a snippet needs a separate check"
+          }
+        ],
+        "changedDocumentation": [
+          "-\t\t\t * suffix is not specified, bytes will be used.",
+          "+\t\t\t * suffix is not specified, bytes will be used. Set to '-1' to use the highest",
+          "+\t\t\t * possible limit (not recommended).",
+          "-\t\t\t * suffix is not specified, bytes will be used.",
+          "+\t\t\t * suffix is not specified, bytes will be used. Set to '-1' to use the highest",
+          "+\t\t\t * possible limit (not recommended)."
+        ],
+        "question": "Which source contract or test invocation changed?"
+      },
+      {
+        "id": "subject-af0190bfc1b8",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "module/spring-boot-grpc-server/src/main/java/org/springframework/boot/grpc/server/autoconfigure/PropertiesServerBuilderCustomizer.java",
+            "blob": "156fc14d5bd600f4fd7016b3d3de6a00a528fe8b",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "module/spring-boot-grpc-server/src/main/java/org/springframework/boot/grpc/server/autoconfigure/PropertiesServerBuilderCustomizer.java",
+            "blob": "f72194e6e783a08acf1773b6671c977db8fcebab",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-c40c0dab7f39",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "module/spring-boot-grpc-server/src/test/java/org/springframework/boot/grpc/server/autoconfigure/PropertiesServerBuilderCustomizerTests.java",
+            "blob": "ea3369dec0bbb3bad0c0afcfcbd897915bcb9666",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "module/spring-boot-grpc-server/src/test/java/org/springframework/boot/grpc/server/autoconfigure/PropertiesServerBuilderCustomizerTests.java",
+            "blob": "5b994700d405ac9e3b61823ae6cadea75b91b2a7",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "V02.1",
+      "domain": "Set message to `-1` and metadata to `8192`.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Parent throws `IllegalArgumentException` from the message setter with `-1` and zero callbacks → merge builds an unstarted server with one callback.",
+      "basis": "The documented sentinel means the highest possible limit. Netty rejects negative message sizes before subsequent customizers run.",
+      "falsifier": "The merged factory fails or skips the application callback.",
+      "control": "V02.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "bound message -1 and metadata 8192; NettyGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: bytes must be non-negative: -1, without a cause, raised in io.grpc.netty.NettyServerBuilder.maxInboundMessageSize; 0 application callback(s)"
+        },
+        "fix": {
+          "return": "bound message -1 and metadata 8192; NettyGrpcServerFactory.createServer() returns a server that says: Not started; 1 application callback(s) on [a genuine NettyServerBuilder]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074130-boot-v01-v02-grpc-ob-v02-3eedad35/observations.json",
+          "observed": {
+            "return": "bound message -1 and metadata 8192; NettyGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: bytes must be non-negative: -1, without a cause, raised in io.grpc.netty.NettyServerBuilder.maxInboundMessageSize; 0 application callback(s)"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074130-boot-v01-v02-grpc-ob-v02-3eedad35/observations.json",
+          "observed": {
+            "return": "bound message -1 and metadata 8192; NettyGrpcServerFactory.createServer() returns a server that says: Not started; 1 application callback(s) on [a genuine NettyServerBuilder]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "V02.2",
+      "domain": "Change only the message count to `2147483648`.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Parent throws `IllegalArgumentException` with `-2147483648` and zero callbacks → merge builds with one callback.",
+      "basis": "The first count above the positive int range has only the sign bit set when narrowed. Saturation should instead allow construction.",
+      "falsifier": "The merge still throws, the parent accepts the count, or the callback runs on a failed conversion.",
+      "control": "V02.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "bound message 2147483648 and metadata 8192; NettyGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: bytes must be non-negative: -2147483648, without a cause, raised in io.grpc.netty.NettyServerBuilder.maxInboundMessageSize; 0 application callback(s)"
+        },
+        "fix": {
+          "return": "bound message 2147483648 and metadata 8192; NettyGrpcServerFactory.createServer() returns a server that says: Not started; 1 application callback(s) on [a genuine NettyServerBuilder]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074130-boot-v01-v02-grpc-ob-v02-3eedad35/observations.json",
+          "observed": {
+            "return": "bound message 2147483648 and metadata 8192; NettyGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: bytes must be non-negative: -2147483648, without a cause, raised in io.grpc.netty.NettyServerBuilder.maxInboundMessageSize; 0 application callback(s)"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074130-boot-v01-v02-grpc-ob-v02-3eedad35/observations.json",
+          "observed": {
+            "return": "bound message 2147483648 and metadata 8192; NettyGrpcServerFactory.createServer() returns a server that says: Not started; 1 application callback(s) on [a genuine NettyServerBuilder]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "V02.3",
+      "domain": "Use message `2147483647` and metadata `8192`.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both build with one callback on the Netty builder.",
+      "basis": "The largest representable count needs no special conversion and meets the transport’s input check.",
+      "falsifier": "An exception or a callback count other than one.",
+      "control": "V02.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "bound message 2147483647 and metadata 8192; NettyGrpcServerFactory.createServer() returns a server that says: Not started; 1 application callback(s) on [a genuine NettyServerBuilder]"
+        },
+        "fix": {
+          "return": "bound message 2147483647 and metadata 8192; NettyGrpcServerFactory.createServer() returns a server that says: Not started; 1 application callback(s) on [a genuine NettyServerBuilder]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074130-boot-v01-v02-grpc-ob-v02-3eedad35/observations.json",
+          "observed": {
+            "return": "bound message 2147483647 and metadata 8192; NettyGrpcServerFactory.createServer() returns a server that says: Not started; 1 application callback(s) on [a genuine NettyServerBuilder]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074130-boot-v01-v02-grpc-ob-v02-3eedad35/observations.json",
+          "observed": {
+            "return": "bound message 2147483647 and metadata 8192; NettyGrpcServerFactory.createServer() returns a server that says: Not started; 1 application callback(s) on [a genuine NettyServerBuilder]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "V02.4",
+      "domain": "Set message to `4294967303` and metadata to `-1`. Repeat the factory call on a fresh context with a recording Netty builder substituted at its public factory method. Trace only the message setter, metadata setter, application callback and build.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "With a non-validating recorder, `[message(7), metadata(-1), callback, build]` → `[message(2147483647), metadata(2147483647), callback, build]`.",
+      "basis": "The message count is 4,294,967,296 plus seven. Simply accepting the request could hide a positive truncated value. The second setter checks the independent metadata path.",
+      "falsifier": "A successful merge that forwards seven, forwards a negative number, omits a setter or changes the sequence.",
+      "control": "V02.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "genuine: bound message 4294967303 and metadata -1; NettyGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: maxInboundMetadataSize must be positive: -1, without a cause, raised in io.grpc.netty.NettyServerBuilder.maxInboundMetadataSize; 0 application callback(s) | recorder: createServer() returns the recorder's server; substituted [forPort(0, InsecureServerCredentials)]; trace [message(7), metadata(-1), callback, build]"
+        },
+        "fix": {
+          "return": "genuine: bound message 4294967303 and metadata -1; NettyGrpcServerFactory.createServer() returns a server that says: Not started; 1 application callback(s) on [a genuine NettyServerBuilder] | recorder: createServer() returns the recorder's server; substituted [forPort(0, InsecureServerCredentials)]; trace [message(2147483647), metadata(2147483647), callback, build]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074130-boot-v01-v02-grpc-ob-v02-3eedad35/observations.json",
+          "observed": {
+            "return": "genuine: bound message 4294967303 and metadata -1; NettyGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: maxInboundMetadataSize must be positive: -1, without a cause, raised in io.grpc.netty.NettyServerBuilder.maxInboundMetadataSize; 0 application callback(s) | recorder: createServer() returns the recorder's server; substituted [forPort(0, InsecureServerCredentials)]; trace [message(7), metadata(-1), callback, build]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074130-boot-v01-v02-grpc-ob-v02-3eedad35/observations.json",
+          "observed": {
+            "return": "genuine: bound message 4294967303 and metadata -1; NettyGrpcServerFactory.createServer() returns a server that says: Not started; 1 application callback(s) on [a genuine NettyServerBuilder] | recorder: createServer() returns the recorder's server; substituted [forPort(0, InsecureServerCredentials)]; trace [message(2147483647), metadata(2147483647), callback, build]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "V02.5",
+      "domain": "With real Netty, use message `1024` and metadata `-2`.",
+      "role": "Boundary",
+      "population": "new",
+      "statement": "Parent throws `IllegalArgumentException` at Netty’s metadata setter → merge throws `IllegalStateException` with `Unsupported max size value -2B`. No application callback on either.",
+      "basis": "Only `-1` is a sentinel. Other negatives must be rejected before the merged configuration calls the transport setter.",
+      "falsifier": "Construction succeeds or the merge still relies on Netty to reject the value.",
+      "control": "V02.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "bound message 1024 and metadata -2; NettyGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: maxInboundMetadataSize must be positive: -2, without a cause, raised in io.grpc.netty.NettyServerBuilder.maxInboundMetadataSize; 0 application callback(s)"
+        },
+        "fix": {
+          "return": "bound message 1024 and metadata -2; NettyGrpcServerFactory.createServer() throws java.lang.IllegalStateException: Unsupported max size value -2B, without a cause, raised in org.springframework.boot.grpc.server.autoconfigure.PropertiesServerBuilderCustomizer.maxSize; 0 application callback(s)"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074130-boot-v01-v02-grpc-ob-v02-3eedad35/observations.json",
+          "observed": {
+            "return": "bound message 1024 and metadata -2; NettyGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: maxInboundMetadataSize must be positive: -2, without a cause, raised in io.grpc.netty.NettyServerBuilder.maxInboundMetadataSize; 0 application callback(s)"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074130-boot-v01-v02-grpc-ob-v02-3eedad35/observations.json",
+          "observed": {
+            "return": "bound message 1024 and metadata -2; NettyGrpcServerFactory.createServer() throws java.lang.IllegalStateException: Unsupported max size value -2B, without a cause, raised in org.springframework.boot.grpc.server.autoconfigure.PropertiesServerBuilderCustomizer.maxSize; 0 application callback(s)"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "V02.6",
+      "domain": "With real Netty, use message `-2` and metadata `8192`.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Parent throws `IllegalArgumentException` at Netty’s message setter → merge throws `IllegalStateException` with `Unsupported max size value -2B`. No application callback on either.",
+      "basis": "The rule is the same for both limits. V02.5 shows it on the metadata path only.",
+      "falsifier": "The merge passes the value to Netty or accepts it.",
+      "control": "V02.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "bound message -2 and metadata 8192; NettyGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: bytes must be non-negative: -2, without a cause, raised in io.grpc.netty.NettyServerBuilder.maxInboundMessageSize; 0 application callback(s)"
+        },
+        "fix": {
+          "return": "bound message -2 and metadata 8192; NettyGrpcServerFactory.createServer() throws java.lang.IllegalStateException: Unsupported max size value -2B, without a cause, raised in org.springframework.boot.grpc.server.autoconfigure.PropertiesServerBuilderCustomizer.maxSize; 0 application callback(s)"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074130-boot-v01-v02-grpc-ob-v02-3eedad35/observations.json",
+          "observed": {
+            "return": "bound message -2 and metadata 8192; NettyGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: bytes must be non-negative: -2, without a cause, raised in io.grpc.netty.NettyServerBuilder.maxInboundMessageSize; 0 application callback(s)"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074130-boot-v01-v02-grpc-ob-v02-3eedad35/observations.json",
+          "observed": {
+            "return": "bound message -2 and metadata 8192; NettyGrpcServerFactory.createServer() throws java.lang.IllegalStateException: Unsupported max size value -2B, without a cause, raised in org.springframework.boot.grpc.server.autoconfigure.PropertiesServerBuilderCustomizer.maxSize; 0 application callback(s)"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "V02.7",
+      "domain": "With real Netty, use message `1024` and metadata `0`.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Both throw Netty’s `IllegalArgumentException`: `maxInboundMetadataSize must be positive: 0`. No application callback on either.",
+      "basis": "The rule refuses negatives other than `-1`. Zero is a representable count and is passed on, and Netty requires a positive metadata size.",
+      "falsifier": "The merge replaces zero, or refuses it before Netty does.",
+      "control": "V02.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "bound message 1024 and metadata 0; NettyGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: maxInboundMetadataSize must be positive: 0, without a cause, raised in io.grpc.netty.NettyServerBuilder.maxInboundMetadataSize; 0 application callback(s)"
+        },
+        "fix": {
+          "return": "bound message 1024 and metadata 0; NettyGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: maxInboundMetadataSize must be positive: 0, without a cause, raised in io.grpc.netty.NettyServerBuilder.maxInboundMetadataSize; 0 application callback(s)"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074130-boot-v01-v02-grpc-ob-v02-3eedad35/observations.json",
+          "observed": {
+            "return": "bound message 1024 and metadata 0; NettyGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: maxInboundMetadataSize must be positive: 0, without a cause, raised in io.grpc.netty.NettyServerBuilder.maxInboundMetadataSize; 0 application callback(s)"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074130-boot-v01-v02-grpc-ob-v02-3eedad35/observations.json",
+          "observed": {
+            "return": "bound message 1024 and metadata 0; NettyGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: maxInboundMetadataSize must be positive: 0, without a cause, raised in io.grpc.netty.NettyServerBuilder.maxInboundMetadataSize; 0 application callback(s)"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "V02.8",
+      "domain": "Set message to `4GB` and metadata to `8192`. Start the created server on a free local port and make one call without a byte and one with a single byte.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "The server starts and both calls end with `UNAVAILABLE` → both calls are answered.",
+      "basis": "4 GB is 4,294,967,296 bytes, whose low 32 bits are zero. Netty’s setter accepts zero, and its connection handler requires a positive message size.",
+      "falsifier": "The parent answers a call, or the merge fails one.",
+      "control": "V02.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "bound message 4294967296 and metadata 8192; the server starts; 0 byte(s): ended with UNAVAILABLE; 1 byte(s): ended with UNAVAILABLE"
+        },
+        "fix": {
+          "return": "bound message 4294967296 and metadata 8192; the server starts; 0 byte(s): answered by the server after 0 byte(s); 1 byte(s): answered by the server after 1 byte(s)"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074130-boot-v01-v02-grpc-ob-v02-3eedad35/observations.json",
+          "observed": {
+            "return": "bound message 4294967296 and metadata 8192; the server starts; 0 byte(s): ended with UNAVAILABLE; 1 byte(s): ended with UNAVAILABLE"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074130-boot-v01-v02-grpc-ob-v02-3eedad35/observations.json",
+          "observed": {
+            "return": "bound message 4294967296 and metadata 8192; the server starts; 0 byte(s): answered by the server after 0 byte(s); 1 byte(s): answered by the server after 1 byte(s)"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "V02.9",
+      "domain": "Set message to `4294967303`, as in V02.4, and metadata to `8192`. Start the created server on a free local port and make calls with seven and eight bytes.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Seven bytes are answered and eight end with `RESOURCE_EXHAUSTED`: `gRPC message exceeds maximum size 7: 8` → both calls are answered.",
+      "basis": "V02.4 records the argument seven at the builder. The size at which a call is refused is where a client meets it.",
+      "falsifier": "The parent answers eight bytes, or the merge refuses either call.",
+      "control": "V02.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "bound message 4294967303 and metadata 8192; the server starts; 7 byte(s): answered by the server after 7 byte(s); 8 byte(s): ended with RESOURCE_EXHAUSTED: gRPC message exceeds maximum size 7: 8"
+        },
+        "fix": {
+          "return": "bound message 4294967303 and metadata 8192; the server starts; 7 byte(s): answered by the server after 7 byte(s); 8 byte(s): answered by the server after 8 byte(s)"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074130-boot-v01-v02-grpc-ob-v02-3eedad35/observations.json",
+          "observed": {
+            "return": "bound message 4294967303 and metadata 8192; the server starts; 7 byte(s): answered by the server after 7 byte(s); 8 byte(s): ended with RESOURCE_EXHAUSTED: gRPC message exceeds maximum size 7: 8"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074130-boot-v01-v02-grpc-ob-v02-3eedad35/observations.json",
+          "observed": {
+            "return": "bound message 4294967303 and metadata 8192; the server starts; 7 byte(s): answered by the server after 7 byte(s); 8 byte(s): answered by the server after 8 byte(s)"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "V02.10",
+      "domain": "For 373 counts, compare what the recorder receives with the documented rule in arbitrary precision, once on the message path and once on the metadata path. The counts are each power of two up to 2^62 with its two neighbours, the negatives of these and the two ends of `long`.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "On each path 91 counts arrive as the rule says, and 62 of the 96 counts above the int range arrive as zero or more → all 373 arrive as the rule says on each path.",
+      "basis": "The rule: `-1` is 2147483647, other negatives are refused, and every other count is the smaller of itself and 2147483647. The parent keeps the low 32 bits.",
+      "falsifier": "One count that the merge does not treat as the rule says, on either path.",
+      "control": "V02.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "message: 91 of 373 counts arrive as the rule says; otherwise -1: 1, below -1: 185, above 2147483647: 96, of which 62 arrive as a count that is not negative | metadata: 91 of 373 counts arrive as the rule says; otherwise -1: 1, below -1: 185, above 2147483647: 96, of which 62 arrive as a count that is not negative"
+        },
+        "fix": {
+          "return": "message: 373 of 373 counts arrive as the rule says; otherwise -1: 0, below -1: 0, above 2147483647: 0, of which 0 arrive as a count that is not negative | metadata: 373 of 373 counts arrive as the rule says; otherwise -1: 0, below -1: 0, above 2147483647: 0, of which 0 arrive as a count that is not negative"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074130-boot-v01-v02-grpc-ob-v02-3eedad35/observations.json",
+          "observed": {
+            "return": "message: 91 of 373 counts arrive as the rule says; otherwise -1: 1, below -1: 185, above 2147483647: 96, of which 62 arrive as a count that is not negative | metadata: 91 of 373 counts arrive as the rule says; otherwise -1: 1, below -1: 185, above 2147483647: 96, of which 62 arrive as a count that is not negative"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074130-boot-v01-v02-grpc-ob-v02-3eedad35/observations.json",
+          "observed": {
+            "return": "message: 373 of 373 counts arrive as the rule says; otherwise -1: 0, below -1: 0, above 2147483647: 0, of which 0 arrive as a count that is not negative | metadata: 373 of 373 counts arrive as the rule says; otherwise -1: 0, below -1: 0, above 2147483647: 0, of which 0 arrive as a count that is not negative"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "V02.11",
+      "domain": "Add `spring.grpc.server.inprocess.name=probe` and set both limits to `-1`. Call `createServer()` on the context’s in-process factory, with the application’s customizer typed for the in-process builder.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Parent throws `IllegalArgumentException`: `bytes must be >= 0` and zero callbacks → merge builds an unstarted server with one callback.",
+      "basis": "Both factories receive their settings through the same property customizer.",
+      "falsifier": "The merge fails, or the parent accepts the value.",
+      "control": "V02.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "bound message -1 and metadata -1; InProcessGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: bytes must be >= 0, without a cause, raised in io.grpc.ServerBuilder.maxInboundMessageSize; 0 application callback(s)"
+        },
+        "fix": {
+          "return": "bound message -1 and metadata -1; InProcessGrpcServerFactory.createServer() returns a server that says: Not started; 1 application callback(s) on [a genuine InProcessServerBuilder]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074130-boot-v01-v02-grpc-ob-v02-3eedad35/observations.json",
+          "observed": {
+            "return": "bound message -1 and metadata -1; InProcessGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: bytes must be >= 0, without a cause, raised in io.grpc.ServerBuilder.maxInboundMessageSize; 0 application callback(s)"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074130-boot-v01-v02-grpc-ob-v02-3eedad35/observations.json",
+          "observed": {
+            "return": "bound message -1 and metadata -1; InProcessGrpcServerFactory.createServer() returns a server that says: Not started; 1 application callback(s) on [a genuine InProcessServerBuilder]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 11
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "V02.1",
+      "V02.2",
+      "V02.3",
+      "V02.4",
+      "V02.5",
+      "V02.6",
+      "V02.7",
+      "V02.8",
+      "V02.9",
+      "V02.10",
+      "V02.11"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "4442145b60ac075525450e4b936574966e9d74ccc487a3cb1e80f04450e7902f",
+        "jobReceiptSha256": "d56ef0cca62ddb64d42bf5a260f6bd6d86a4bf926daa4172a2adb10fc4e55420",
+        "revisions": {
+          "parent": "9787e53cbc00107478564624ff1ff08b390f761b",
+          "fix": "effdb9c2a66597b2e648336a672157aefd3d84e1"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "4442145b60ac075525450e4b936574966e9d74ccc487a3cb1e80f04450e7902f",
+        "jobReceiptSha256": "d56ef0cca62ddb64d42bf5a260f6bd6d86a4bf926daa4172a2adb10fc4e55420",
+        "revisions": {
+          "parent": "9787e53cbc00107478564624ff1ff08b390f761b",
+          "fix": "effdb9c2a66597b2e648336a672157aefd3d84e1"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "Rows V02.1 to V02.5 are the brief’s. Rows V02.6 to V02.11 were added by this run and registered with them, before any measurement. The observations are of `GrpcServerAutoConfiguration` in the two pinned module/spring-boot-grpc-server archives (4.2.1-SNAPSHOT) with Spring gRPC 1.1.2, gRPC 1.84.1, Spring Framework 7.1.1 build 20261210.175743-14, Micrometer 1.18.1 build 20261211.190246-14, Spring Security 7.2.1 build 20261210.102520-58 and Reactor Core 3.9.1 build 20261209.070611-1 on Temurin 25.0.5+8. The class path is the module’s testRuntimeClasspath as setup recorded it, without `io.grpc:grpc-netty-shaded`: the brief asks for unshaded Netty alone. The same names stand in the same order on both sides, and the changed module’s own jar is first and the only one that differs. Mockito 5.24.0 supplies the lifecycle bean in every row, and in V02.4 and V02.10 the recorder and the static stub of `forPort`, which is confirmed and closed. It attaches its agent to the observation JVM. An answer says whether the builder that reached the application callback was genuine. V02.10 sets each count on the bound `GrpcServerProperties` of one running context. It is a named finite set and no statement about the counts between them. V02.8 and V02.9 start the created server on the loopback address and call it with zero, one, seven and eight bytes, which the brief leaves outside. They say nothing about large messages or about metadata in a real call. `UNAVAILABLE` is reported without its text, which depends on when the connection is lost. TLS, shaded Netty, the servlet transport and keep-alive settings are outside the rows.",
+  "findings": []
+}

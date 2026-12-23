@@ -1,0 +1,171 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "1a460a42-1e34-438d-b713-9fcb3b2588b8",
+  "status": "open",
+  "title": "Landing record plan 2026-12-23",
+  "first_prompt": "Execute work as defined here: ~/.cache/in-the-loop/reports/plan-landing-record-2026-12-23.md",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.357"
+  },
+  "models": [
+    "claude-opus-5-6"
+  ],
+  "started": "2026-12-23T07:55:06.840Z",
+  "ended": "2026-12-23T10:07:10.208Z",
+  "duration_seconds": 7923,
+  "stats": {
+    "turns": 7,
+    "api_calls": 114,
+    "tool_calls": 183,
+    "tool_errors": 1,
+    "compactions": 1,
+    "peak_context_tokens": 567191,
+    "usage": {
+      "input_tokens": 256,
+      "output_tokens": 280269,
+      "cache_read_input_tokens": 36402063,
+      "cache_creation_input_tokens": 796236
+    }
+  },
+  "tools": {
+    "Bash": 169,
+    "SendMessage": 8,
+    "ToolSearch": 3,
+    "Agent": 1,
+    "TaskStop": 1,
+    "Write": 1
+  },
+  "files_touched": [
+    "llm-dlc/tools/landing_record.py"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-23T07:55:06.840Z",
+      "ended": "2026-12-23T09:20:43.376Z",
+      "turns": 3,
+      "api_calls": 68,
+      "usage": {
+        "input_tokens": 150,
+        "output_tokens": 225776,
+        "cache_read_input_tokens": 26905286,
+        "cache_creation_input_tokens": 544829
+      },
+      "peak_context_tokens": 567191
+    },
+    {
+      "index": 1,
+      "started": "2026-12-23T09:20:44.740Z",
+      "ended": "2026-12-23T10:07:10.208Z",
+      "turns": 4,
+      "api_calls": 46,
+      "usage": {
+        "input_tokens": 106,
+        "output_tokens": 54493,
+        "cache_read_input_tokens": 9496777,
+        "cache_creation_input_tokens": 251407
+      },
+      "peak_context_tokens": 272958
+    }
+  ],
+  "log": {
+    "sha256": "512bd1574fff20704021a7cbea3809b826cdd350fb6930d8247e067ec947ff15",
+    "bytes": 1843770,
+    "lines": 1330,
+    "gzip_bytes": null,
+    "cutId": "7053bd47c9b6c3d5fdd079131bef013ad2242c799539e03b4841410a2a5fe81c",
+    "generation": 1,
+    "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8"
+  },
+  "subagents": [
+    {
+      "agent": "agent-a03ec90d279b73948",
+      "models": [
+        "claude-opus-5-6"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 58,
+        "tool_calls": 87,
+        "tool_errors": 3,
+        "compactions": 0,
+        "peak_context_tokens": 440557,
+        "usage": {
+          "input_tokens": 122,
+          "output_tokens": 167332,
+          "cache_read_input_tokens": 14972129,
+          "cache_creation_input_tokens": 1102310
+        }
+      },
+      "log": {
+        "sha256": "c3fca168ddd3fc454709828fea07afd401b2a4f49a162d2198775fe88acbd773",
+        "bytes": 1005490,
+        "lines": 466,
+        "gzip_bytes": null,
+        "cutId": "b3bbfb33c93b9137374dd09f7a9f33e3880857bf42b70be80e03ce46895eb505",
+        "generation": 1,
+        "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8/agent-a03ec90d279b73948"
+      }
+    }
+  ],
+  "commits": [
+    {
+      "change_id": "vyrolpyxkyrwurxnumtvppzksynzprnp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for boot-v03-v04-mongodb...",
+      "body": "Record the watcher’s progress on the single-agent run boot-v03-v04-mongodb-lombok and its pre-landing review run boot-v03-v04-mongodb-lombok-review before landing its work.",
+      "log_sha256": "10b86df32fd7994850459cbcdae52b2c26c4a4c9f672d1ca403dde060f94b878"
+    },
+    {
+      "change_id": "msmqtylnlsztuwtmysloyuolsnryylts",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record every request to land, and how it ended",
+      "body": "Until now a refused or repeated request to land a commit left no lasting trace. Only the writer's private ledger knew about it, and that file was damaged on 22 December. Now refs/itl/writer/v1/record is one chain in Git that says who asked, when, and how it ended. ITL can read it once landings move there.\n\nEach record is written in the same Git step as what it describes. An attempt has one final outcome, in accepted/ or ended/, and Git refuses a second one from this code. An attempt is given up only once every process that asked for it has ended, never because of its age. An agent that was only paused is told so and starts over. Records hold no free text: a refusal has one word for its reason and says where the full text is.\n\nTools without this change keep working beside it. Their landings are added afterwards and marked late. They can still land an attempt that was given up, and then the landing counts. Requests of theirs that never landed are missing.\n\nLanding never depends on old records being readable. If the newest one can't be read, the chain starts again and names the place in `lost`. The clean-up and the backup know the new refs.\n\nRestoring a backup of today's size used to fail after 120 seconds, with no ref restored. The time limit now grows with the number of refs. A copy of all 15,881 refs came back in about three minutes.\n\nVerified in throwaway repositories: Git killed at all 38 cut points, 156 random kills with eight agents, old and new code in turns, and backup, clean-up and restore on a copy of the real refs. An ordinary landing takes about 17 ms longer (95%: -4 to 31), or 18 ms on copies of the real refs (5 to 47, busy disk). Two independent reviews found 27 problems. 24 are fixed. The specification or the code names the other three: older tools, a request that is answered after a pause, and several objects for one attempt in one process.\n\nThis is the first landing for which a record can exist. The maintenance service has to restart after it.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "512bd1574fff20704021a7cbea3809b826cdd350fb6930d8247e067ec947ff15"
+    }
+  ],
+  "logs": {
+    "10b86df32fd7994850459cbcdae52b2c26c4a4c9f672d1ca403dde060f94b878": {
+      "bytes": 1340932,
+      "lines": 855,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "3ae2b82a732c729c6f3a2371992af00902fa74cd0c107b0755cd5d2cbe6d139d",
+      "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8",
+      "generation": 1
+    },
+    "512bd1574fff20704021a7cbea3809b826cdd350fb6930d8247e067ec947ff15": {
+      "bytes": 1843770,
+      "lines": 1330,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "7053bd47c9b6c3d5fdd079131bef013ad2242c799539e03b4841410a2a5fe81c",
+      "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8",
+      "generation": 1
+    },
+    "aba384ccc9895878dcbc087aaa13f7b4123ab3bf5f17576493bb6c7ee773759f": {
+      "bytes": 744842,
+      "lines": 298,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "07a47fb84f7d9905d7594707997e56b92f615bd7c0520913a0a952d9d5d1e9f5",
+      "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8/agent-a03ec90d279b73948",
+      "generation": 1
+    },
+    "c3fca168ddd3fc454709828fea07afd401b2a4f49a162d2198775fe88acbd773": {
+      "bytes": 1005490,
+      "lines": 466,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "b3bbfb33c93b9137374dd09f7a9f33e3880857bf42b70be80e03ce46895eb505",
+      "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8/agent-a03ec90d279b73948",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-landing-record"
+}

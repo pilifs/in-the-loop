@@ -18,9 +18,44 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
+### VF-146: two kinds of Claude Code log entries are left out of the session logs
+
+- **Status**: open, not urgent. Nobody is working on it (checked 2026-12-23: no unlanded commit changes the filter). For whoever next changes the session logs' redaction.
+- **Raised**: 2026-12-23 on `claude-vm` by the queue advisor (session `e61d882b…`), at the user's request. Known since 20 December from the warning that every commit prints: `trace_cut: skipped unreviewed claude record type(s): call-started, continued-in`.
+- **Found**:
+  - [`trace_cut.py`](../llm-dlc/tools/trace_cut.py) doesn't know these two types. `normalize` drops such entries and warns. That is the safe side: nothing unreviewed gets into a stored or published log.
+  - Counted in one session's log of 291 MB, by field names only. No contents were read:
+
+    | Type | Entries | Fields besides `type`, `timestamp` and `sessionId` |
+    |---|---|---|
+    | `call-started` | 1,201, from 2026-12-21 on | `toolUseId`, `name`, `input`, `promptUuid`, `lastRowUuid` |
+    | `continued-in` | 1 | `continuedInSessionId` |
+
+  - `input` is presumably the full input of the tool call, such as a command. The log should have it once already, in the assistant's message. Letting it through would repeat it and give redaction more to cover.
+  - What is lost today: when a tool call started, and which session continued this one.
+- **Needs**:
+  - Somebody reviews what both types hold, then adds them to the filter. A suggestion: keep the type and the time through `CLAUDE_METADATA`, and never `input`. Keeping `toolUseId`, `name` or `continuedInSessionId` as well needs a rule of its own and a reader that uses it.
+  - A good moment to land it. Any change to `trace_cut.py` changes the version its results are filed under (`NORMALIZER` in [`capture_store.py`](../llm-dlc/tools/capture_store.py)), so every session's log is processed from the start once. Not while briefs run, and best together with other changes to the redaction of session logs.
+- **Closes when**: a test with made-up entries of both types shows what is kept and that `input` is not, and a commit no longer prints the warning for them.
+
+### VF-145: the old recording hooks stay until this repository has fully moved to `itl agents`
+
+- **Status**: open, deferred on purpose. The user decided on 2026-12-23 to keep the old hooks until the migration is complete. For the owner of the `itl` command line ([`engine/`](../engine/README.md)).
+- **Raised**: 2026-12-23 on `claude-vm` by the queue advisor (session `e61d882b…`), at the user's request. The plan for moving this repository to `itl agents` removed these hooks right after switching the new recording on. Read from the code at `ae8fc2104b8e`. No test was run.
+- **Found**:
+  - **What is meant.** The entries that call [`native_session.py`](../llm-dlc/tools/native_session.py): 13 in `.claude/settings.json`, 13 in `.codex/hooks.json` and the `itl-native` block with 6 in `.agents/hooks.json`. They act only in a session started through [the launcher](../llm-dlc/native-sessions.md), the only place that sets `ITL_EVENT_NATIVE`.
+  - **Both can stay side by side.** The new hook does nothing when `ITL_EVENT_NATIVE` or `ITL_EVENT_INPUT` is set (`left_out` in [`hooks.rs`](../engine/cli/src/events/hooks.rs)). So a session from the launcher is recorded by the old hooks only, and one opened by its plain name by the new hook only.
+  - **Codex is the exception to watch.** Its windows share one background process with the variables of the window that started it. If that was the launcher, the new hook also stays silent in windows opened later by the plain name.
+  - **The launcher needs them.** Without these entries it still records that a client started and ended, but no prompts or tool calls.
+- **Needs**:
+  - Until then: leave the entries and the launcher in place. As the old hooks stay longer, their guide should say that they store most Claude Code results as `unknown` (point 3 of [VF-143](#vf-143-itl-agents-can-report-a-recording-that-has-stopped-and-lost-events-leave-no-mark)). It does since 2026-12-23.
+  - Before the removal: the new recording is on here, and a check shows every session, command and job recorded exactly once, for Claude Code, Codex and agy. Nobody starts sessions through the launcher any more. The user confirms that the migration is complete.
+  - The removal: take out the entries in all three files, together with the launcher and the test that requires them (`test_hook_matrix_is_guarded_and_does_not_bypass_existing_hooks`). Keep the hooks for commit and turn traces (`sync.py hook` and `hook-commit`) and agy's safety hook (`agy_guard.py`). [`evidence_coverage.py`](../llm-dlc/tools/evidence_coverage.py) and [`evidence_match.py`](../llm-dlc/tools/evidence_match.py) read the events already recorded through the same module, so that reader stays or gets a replacement.
+- **Closes when**: the user has confirmed the migration, no hook file calls `native_session.py` any more, the trace and safety hooks still run, and a new session of each client is recorded exactly once.
+
 ### VF-143: `itl agents` can report a recording that has stopped, and lost events leave no mark
 
-- **Status**: open. For the owner of the `itl` command line ([`engine/`](../engine/README.md)). The user asked for these four points to be recorded together (2026-12-23). Nothing is recorded through these hooks until someone runs `itl agents on`, so they affect no history yet.
+- **Status**: open. Points 1 to 3 are settled (2026-12-23), 4 remains. `itl agents` shows when each running session was last heard from, and names `disableAllHooks`. A lost event now leaves a mark, whatever the cause: `itl agents` shows it, and the history gets an `EventLost` and a gap. The [agent tests](../engine/cli/tests/agents.rs) cover both. The [guide of the old hooks](../llm-dlc/native-sessions.md#what-each-provider-can-report) says what their results are worth. For the owner of the `itl` command line ([`engine/`](../engine/README.md)). The user asked for these four points to be recorded together (2026-12-23). Nothing is recorded through these hooks until someone runs `itl agents on`, so they affect no history yet.
 - **Raised**: 2026-12-23 on `claude-vm` by the queue advisor (session `e61d882b…`), from reading the Claude Code integration that landed as `aa3b502e79c0` (series tip `25ae08536e53`) and its independent review. No test was run. Points 1 and 2 come from the code and have not been reproduced. Points 3 and 4 are measured.
 - **Found**:
   1. **The status can say "all recorded" when nothing arrives any more.**
@@ -1474,6 +1509,33 @@ The original public `XXHashFactory.safeInstance()` reaches `XXHashFactory.classI
 - **Status**: open: a register. The user asked on 2026-11-24 for every real-world bug a run finds in another project, a defect in released or merged upstream code shown by a replayed JVM witness, to be kept here until it is followed up. An entry is done when it has been confirmed and either reported upstream by the user or dismissed with a reason. The finding closes when every entry is done. Runs and watchers add new entries here, not elsewhere.
 - **Raised**: 2026-11-24 by the watcher, at the user's request (relayed by the advisor), after the queued run `organic-pr-20-additional-cases` (Astra 6.2 at max effort, session `c3caedf3`).
 - **Nothing outward-facing from an agent**: an agent prepares a report and its reproduction. The user files it, or decides not to.
+
+#### For the user: questions and possible reports
+
+What the maintainers of another project could be asked or told, collected for the user to go through (asked for on 2026-12-23).
+It also holds what is not confirmed yet, and questions of intent. A confirmed bug gets an entry below as well.
+**The watcher adds to this list with every proof brief.** Only the user contacts maintainers. A row goes once the user has filed or dismissed it, with the decision recorded.
+
+| Item | What to raise | Kind, and what comes first | Evidence |
+|---|---|---|---|
+| **U17.8** [#52826](https://github.com/spring-projects/spring-boot/pull/52826) `RC-096bb4d998` | Listing JUL loggers throws `NullPointerException` once after a logger was garbage collected. Introduced by this change ([entry 38](#entries)). | **Report.** First run the reproduction on a released version. By reading, 4.0.11, 4.1.4 and 4.2.1 have the same code. | [notes](projects/spring-projects/spring-boot/52826/15845e127061aeb72719ea9dbbd6680a8718c809-5367599f12c19caa933e79ccaf1a6dd296219aa0/evidence-notes.md) |
+| **U44.5** [#53002](https://github.com/spring-projects/spring-boot/pull/53002) `RC-6c3e89a91f` | `toString()`, `hashCode()` and `equals` on a `MappedObject` projection never return. They recurse until the stack is full. Older than this change. | **Report** of small weight. Nothing in Boot was seen to call them. | [notes](projects/spring-projects/spring-boot/53002/d93dbb17cbffa7d5e76f27efcb7cd79a009250cd-e27cc0d10a1d2ae929429e8c0b690a74c4229078/evidence-notes.md) |
+| **V10.8** [#52871](https://github.com/spring-projects/spring-boot/pull/52871) `RC-576af1b270` | An application marked its resource handler customizer `@Primary` and adds a resolver of its own. With the resource chain switched on, that resolver is now dropped without a message. Introduced by this change, which is planned for 4.2.1. | **Question,** the strongest of them. The other reading: the chain belongs to Boot once the property is on. 4.2.1 was not run. | [results](../llm-dlc/loops/boot-v09-v10-liquibase-mvc-results.md) |
+| **V08.10** [#52819](https://github.com/spring-projects/spring-boot/pull/52819) `RC-7b033464ba` | `amqp://mq.example/team@west` is read as host `west`. RabbitMQ’s URI rules allow an `@` in the virtual host. The same before and after this change. | **Question.** No text found promises that Boot accepts every AMQP URI. | [results](../llm-dlc/loops/boot-v07-v08-redis-amqp-results.md) |
+| **V08.8** [#52819](https://github.com/spring-projects/spring-boot/pull/52819) | `amqp://mq.example/100%` worked while the port was left out. Now every read throws `IllegalArgumentException`, as it already did with a port. | **Mention at most,** for example with V08.10. The address is no legal URI. | [results](../llm-dlc/loops/boot-v07-v08-redis-amqp-results.md) |
+| **V04.8** [#53001](https://github.com/spring-projects/spring-boot/pull/53001) | If a property’s instance getter reads a static field, the configuration metadata loses its description and default value. The property still binds. Introduced by this change. | **Report or question** of low weight. A text search found no such case in Boot’s own classes. | [results](../llm-dlc/loops/boot-v03-v04-mongodb-lombok-results.md) |
+| **V05** [#52994](https://github.com/spring-projects/spring-boot/pull/52994) | The new Checkstyle rule against `new T[]` in a declaration is escaped twice in the XML, so it misses `new Class<?>[]`. | **Report** of low weight. Only read so far. First run Checkstyle 10.12.4 with the landed file on one such line. | [results](../llm-dlc/loops/boot-v05-v06-servlet-tomcat-results.md) |
+| **U49, outside the rows** | `spring.task.execution.pool.keep-alive` under one second is cut to zero, which `ThreadPoolExecutor` refuses. So the application’s executor would fail at the start. | **Possible report.** Only read and tried on the JDK alone. First run it on Boot. | [results](../llm-dlc/loops/boot-u46-u50-customization-results.md) |
+| **V09.5** [#52810](https://github.com/spring-projects/spring-boot/pull/52810) `RC-feff4f90fb` | If one property source sets both `spring.liquibase.labels` and its replacement, the properties migrator lets the old value win over the explicit new one. The rule is older. This change brings the pair under it. | **Question:** should an explicit new value win? | [results](../llm-dlc/loops/boot-v09-v10-liquibase-mvc-results.md) |
+| **V09.10** [#52810](https://github.com/spring-projects/spring-boot/pull/52810) `RC-413dccbf96` | A deprecated key written as a YAML list is neither migrated nor reported. Older than this change. Issue #27854 fixed the same gap for maps. | **Question** or small report. | [results](../llm-dlc/loops/boot-v09-v10-liquibase-mvc-results.md) |
+| **V01.9** [#52984](https://github.com/spring-projects/spring-boot/pull/52984) `RC-4f6b74999f` | A channel name that an application maps itself is reported as supported, but creating the channel throws. Boot sets a load-balancing policy, which gRPC refuses on an in-process channel. Older than this change. One channel property avoids it. | **Question:** should such a name need a channel property? | [results](../llm-dlc/loops/boot-v01-v02-grpc-results.md) |
+| **U35.5** [#50799](https://github.com/spring-projects/spring-boot/pull/50799) `RC-d45a747ada` | With overall gRPC health disabled, `check("")` always answers `SERVING`, also when an indicator is down. | **Question:** what should the overall name answer when it is disabled? | [notes](projects/spring-projects/spring-boot/50799/d107f342f06ba4cc6b95cacc0e1bf91d646406d1-ace30667b88cb92237105522fc48e8d9fbe1ca5c/evidence-notes.md) |
+| **U13.5** [#52829](https://github.com/spring-projects/spring-boot/pull/52829) `RC-1962e6ae62` | A second `configure` call with `common-messages` unset now keeps the earlier common messages. Before, it cleared them. | **Question:** is that intended? | [notes](projects/spring-projects/spring-boot/52829/bab1d6ef59066459ced0ed18b5620d5d13374fc8-00eb79cfdf1e23790a25f63ecfd64ff4123bd8de/evidence-notes.md) |
+| **U30.5** [#50432](https://github.com/spring-projects/spring-boot/pull/50432) `RC-7573bff741` | With `leave-group-on-close` unset, Boot now assigns `false` and can override an application’s `true`. The pull request says nothing changes unless the property is set. | **Question.** Reaches only a configurer that runs before Boot’s. | [notes](projects/spring-projects/spring-boot/50432/42e725db10c06054db8960b587e891fea0add6ae-66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4/evidence-notes.md) |
+| **U25.6** [#52509](https://github.com/spring-projects/spring-boot/pull/52509) `RC-19e660450e` | A notified thread that waits to get its monitor back is printed as `waiting on`, without the owner. The JDK prints `waiting to re-lock in wait()`. | **Suggestion at most.** The run recommends no report. | [notes](projects/spring-projects/spring-boot/52509/5ee8f7edb16522881c9b37ae06bdda3d7ddd173b-fc1dc39b342644ada72cc43f39ad7abde976ac67/evidence-notes.md) |
+
+All of them concern Spring Boot and come from the briefs U06 to U50 and V01 to V10.
+Older candidates are not repeated here. They are in the [generated index](review-candidates.md) and under [Candidates to sort](#candidates-to-sort).
 
 #### Entries
 

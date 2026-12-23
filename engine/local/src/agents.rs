@@ -16,8 +16,8 @@ pub fn checkout(start: &Path) -> Result<(PathBuf, PathBuf)> {
     Ok((root, git))
 }
 
-/// Write beside the folder, then rename into it, so that nobody sees half an event or a switch that was
-/// not installed. An ordinary rename also works on NFS, and an event's name is never used twice.
+/// Write beside the folder, then rename into it, so that nobody sees a switch that was not installed. An
+/// ordinary rename also works on NFS.
 fn publish(temp: &Path, path: &Path, bytes: &[u8]) -> io::Result<()> {
     let mut file = File::options().write(true).create_new(true).mode(0o600).open(temp)?;
     file.write_all(bytes).and_then(|()| fs::rename(temp, path)).inspect_err(|_| { let _ = fs::remove_file(temp); })
@@ -88,6 +88,25 @@ impl Switch {
 /// Events of one worktree that its journal does not have yet: one small file each, oldest first.
 pub struct Queue { root: PathBuf, dir: PathBuf }
 
+/// What the name of a file in the queue says about its event: when it came, an ID of its own, whose it is,
+/// and whether its hook gave it up.
+pub struct Place<'a> { pub at_ms: u64, pub id: &'a str, pub owner: &'a str, pub lost: bool }
+
+impl<'a> Place<'a> {
+    pub fn of(file: &'a Path) -> Option<Self> {
+        let name = file.file_name()?.to_str()?;
+        let place = name.strip_suffix(".lost");
+        let mut parts = place.unwrap_or(name).splitn(3, '-');
+        let stamp = parts.next()?;
+        if stamp.len() != 20 || !stamp.bytes().all(|b| b.is_ascii_digit()) { return None; }
+        let at = stamp.parse::<u128>().ok()?;
+        // A lost event takes its key from here. Never copy arbitrary filename text into history.
+        let id = parts.next()?;
+        id.parse::<itl_standard::Id>().ok()?;
+        Some(Self { at_ms: (at / 1_000_000).try_into().ok()?, id, owner: parts.next()?, lost: place.is_some() })
+    }
+}
+
 impl Queue {
     pub fn of(root: &Path) -> Result<Self> {
         let stream = location(root, false)?;
@@ -97,17 +116,31 @@ impl Queue {
         Ok(Self { root: root.to_owned(), dir })
     }
 
-    /// Without a sync, because an agent waits for this. The event survives the end of the agent and of
+    /// Take a place for an event before anything can go wrong with it. The caller then writes the event into
+    /// the file. If that never happens, whatever the reason, the name still says what is missing. An empty
+    /// file mostly fits even on a full disk.
+    ///
+    /// Nothing is synced, because an agent waits for this. The event survives the end of the agent and of
     /// itl. A power loss can take the last ones.
-    pub fn add(&self, event: &[u8]) -> Result<()> {
+    pub fn place(&self, owner: &str) -> Result<(PathBuf, File)> {
         if !private(&self.dir, true)? {
             location(&self.root, true)?;
             folder(&self.dir)?;
         }
         let now = SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos();
-        let id = fresh()?;
-        let temp = self.dir.parent().expect("worktree history").join(format!("new-event-{id}"));
-        Ok(publish(&temp, &self.dir.join(format!("{now:020}-{id}")), event)?)
+        let path = self.dir.join(format!("{now:020}-{}-{owner}", fresh()?));
+        let file = File::options().write(true).create_new(true).mode(0o600).open(&path)?;
+        Ok((path, file))
+    }
+
+    /// Say in the name of a place that its event will not come. The losses of an owner in a row share one, so
+    /// that a full queue stops growing. An empty place without that word can still have a writer.
+    pub fn give_up(&self, own: &Path) -> Result<()> {
+        let owner = Place::of(own).map(|place| place.owner);
+        let before = fs::read_dir(&self.dir)?.filter_map(|entry| Some(entry.ok()?.path()))
+            .filter(|file| file.as_path() < own && Place::of(file).map(|place| place.owner) == owner).max();
+        let marked = before.is_some_and(|file| Place::of(&file).is_some_and(|place| place.lost));
+        Ok(if marked { fs::remove_file(own) } else { fs::rename(own, own.with_extension("lost")) }?)
     }
 
     /// Each hook call asks for this, so it sorts nothing.

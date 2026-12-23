@@ -1,0 +1,165 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "51cc55e34df853a9b4190713934c4a637864c956502bcfaae76bcd72fab5a894",
+  "runtimeSha256": "80ae5fbb86dd48a75a61b1df884277abc906ab9d357da8e5b0eafda99e674b8e",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "abce419cebb664917e087071472e316178d8cbc3e37d6ac7a06e1977394799b8",
+    "caller/Recorder.java": "b68e670b1c1563240fccf7fde9e5402230259c2cc694ba4f34523ef4fb4b50da"
+  },
+  "deployments": {
+    "runtime": {
+      "callerClasses": {
+        "PublicCaller.class": "d4c9184f7f75dfeb120a2fcca1c3db2deb55c0835f7459803599a7c3796cb6e2",
+        "Recorder.class": "6490dc4381095863ea7154e2a7b4181e9ba284dee1818c1eeccb26cf1b02f469",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "V03.1",
+          "outcome": {
+            "return": "text String(28)=mongodb://db.example/orders?; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V03.2",
+          "outcome": {
+            "return": "text String(28)=mongodb://db.example/orders?; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V03.3",
+          "outcome": {
+            "return": "text String(42)=mongodb://db.example/orders?replicaSet=rs0; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set String(3)=rs0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V03.4",
+          "outcome": {
+            "return": "A: text String(42)=mongodb://db.example/orders?replicaSet=rs0; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set String(3)=rs0 | B after setReplicaSetName(null): text String(28)=mongodb://db.example/orders?; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null | A read again is unchanged: true | raw query of A String(14)=replicaSet=rs0, of B String(0)="
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V03.5",
+          "outcome": {
+            "return": "text String(52)=mongodb://user:@db.example/orders?&authSource=authdb; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null; credential of String(4)=user from String(6)=authdb; raw query String(18)=&authSource=authdb"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V03.6",
+          "outcome": {
+            "return": "text String(66)=mongodb://user:@db.example/orders?replicaSet=rs0&authSource=authdb; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set String(3)=rs0; credential of String(4)=user from String(6)=authdb; raw query String(32)=replicaSet=rs0&authSource=authdb"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V03.7",
+          "outcome": {
+            "return": "text String(28)=mongodb://db.example/orders?; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V03.8",
+          "outcome": {
+            "return": "without a replica set, against the text without a query: same text false, equal driver objects true, equal client settings true | with rs0, against the same: same text false, equal driver objects false, equal client settings false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V03.9",
+          "outcome": {
+            "return": "20 inputs; text as assembled from them 4, a question mark and nothing after it 12, an empty option before the first 4, anything else []; database, host and replica set parsed as given 20"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V03.1",
+          "outcome": {
+            "return": "text String(27)=mongodb://db.example/orders; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V03.2",
+          "outcome": {
+            "return": "text String(27)=mongodb://db.example/orders; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V03.3",
+          "outcome": {
+            "return": "text String(42)=mongodb://db.example/orders?replicaSet=rs0; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set String(3)=rs0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V03.4",
+          "outcome": {
+            "return": "A: text String(42)=mongodb://db.example/orders?replicaSet=rs0; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set String(3)=rs0 | B after setReplicaSetName(null): text String(27)=mongodb://db.example/orders; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null | A read again is unchanged: true | raw query of A String(14)=replicaSet=rs0, of B null"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V03.5",
+          "outcome": {
+            "return": "text String(51)=mongodb://user:@db.example/orders?authSource=authdb; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null; credential of String(4)=user from String(6)=authdb; raw query String(17)=authSource=authdb"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V03.6",
+          "outcome": {
+            "return": "text String(66)=mongodb://user:@db.example/orders?replicaSet=rs0&authSource=authdb; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set String(3)=rs0; credential of String(4)=user from String(6)=authdb; raw query String(32)=replicaSet=rs0&authSource=authdb"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V03.7",
+          "outcome": {
+            "return": "text String(28)=mongodb://db.example/orders?; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V03.8",
+          "outcome": {
+            "return": "without a replica set, against the text without a query: same text true, equal driver objects true, equal client settings true | with rs0, against the same: same text false, equal driver objects false, equal client settings false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V03.9",
+          "outcome": {
+            "return": "20 inputs; text as assembled from them 20, a question mark and nothing after it 0, an empty option before the first 0, anything else []; database, host and replica set parsed as given 20"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

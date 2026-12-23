@@ -1,0 +1,1955 @@
+--- /dev/null
++++ b/verification/projects/spring-projects/spring-boot/52802/9787e53cbc00107478564624ff1ff08b390f761b-effdb9c2a66597b2e648336a672157aefd3d84e1/runs/20261223-074130-boot-v01-v02-grpc-ob-v02-3eedad35/execution.json
+@@ -0,0 +1,1319 @@
++{
++  "schema": "project-execution/v1",
++  "url": "https://github.com/spring-projects/spring-boot/pull/52802",
++  "revisions": {
++    "parent": "9787e53cbc00107478564624ff1ff08b390f761b",
++    "fix": "effdb9c2a66597b2e648336a672157aefd3d84e1"
++  },
++  "job": "20261223-074130-boot-v01-v02-grpc-ob-v02-3eedad35",
++  "planSha256": "3025b3083fe4bbe2c468d6bcdfcece8e9a98c02eda30ff011ca45af747d38bd9",
++  "handoffSha256": "abcc650e9d25969572e7a8d244340cd3ccfb5f6682e2a3b05a2a7b9310b775aa",
++  "rows": [
++    {
++      "claim": "V02.1",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "bound message -1 and metadata 8192; NettyGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: bytes must be non-negative: -1, without a cause, raised in io.grpc.netty.NettyServerBuilder.maxInboundMessageSize; 0 application callback(s)"
++      }
++    },
++    {
++      "claim": "V02.2",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "bound message 2147483648 and metadata 8192; NettyGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: bytes must be non-negative: -2147483648, without a cause, raised in io.grpc.netty.NettyServerBuilder.maxInboundMessageSize; 0 application callback(s)"
++      }
++    },
++    {
++      "claim": "V02.3",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "bound message 2147483647 and metadata 8192; NettyGrpcServerFactory.createServer() returns a server that says: Not started; 1 application callback(s) on [a genuine NettyServerBuilder]"
++      }
++    },
++    {
++      "claim": "V02.4",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "genuine: bound message 4294967303 and metadata -1; NettyGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: maxInboundMetadataSize must be positive: -1, without a cause, raised in io.grpc.netty.NettyServerBuilder.maxInboundMetadataSize; 0 application callback(s) | recorder: createServer() returns the recorder's server; substituted [forPort(0, InsecureServerCredentials)]; trace [message(7), metadata(-1), callback, build]"
++      }
++    },
++    {
++      "claim": "V02.5",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "bound message 1024 and metadata -2; NettyGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: maxInboundMetadataSize must be positive: -2, without a cause, raised in io.grpc.netty.NettyServerBuilder.maxInboundMetadataSize; 0 application callback(s)"
++      }
++    },
++    {
++      "claim": "V02.6",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "bound message -2 and metadata 8192; NettyGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: bytes must be non-negative: -2, without a cause, raised in io.grpc.netty.NettyServerBuilder.maxInboundMessageSize; 0 application callback(s)"
++      }
++    },
++    {
++      "claim": "V02.7",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "bound message 1024 and metadata 0; NettyGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: maxInboundMetadataSize must be positive: 0, without a cause, raised in io.grpc.netty.NettyServerBuilder.maxInboundMetadataSize; 0 application callback(s)"
++      }
++    },
++    {
++      "claim": "V02.8",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "bound message 4294967296 and metadata 8192; the server starts; 0 byte(s): ended with UNAVAILABLE; 1 byte(s): ended with UNAVAILABLE"
++      }
++    },
++    {
++      "claim": "V02.9",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "bound message 4294967303 and metadata 8192; the server starts; 7 byte(s): answered by the server after 7 byte(s); 8 byte(s): ended with RESOURCE_EXHAUSTED: gRPC message exceeds maximum size 7: 8"
++      }
++    },
++    {
++      "claim": "V02.10",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "message: 91 of 373 counts arrive as the rule says; otherwise -1: 1, below -1: 185, above 2147483647: 96, of which 62 arrive as a count that is not negative | metadata: 91 of 373 counts arrive as the rule says; otherwise -1: 1, below -1: 185, above 2147483647: 96, of which 62 arrive as a count that is not negative"
++      }
++    },
++    {
++      "claim": "V02.11",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "bound message -1 and metadata -1; InProcessGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: bytes must be >= 0, without a cause, raised in io.grpc.ServerBuilder.maxInboundMessageSize; 0 application callback(s)"
++      }
++    },
++    {
++      "claim": "V02.1",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "bound message -1 and metadata 8192; NettyGrpcServerFactory.createServer() returns a server that says: Not started; 1 application callback(s) on [a genuine NettyServerBuilder]"
++      }
++    },
++    {
++      "claim": "V02.2",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "bound message 2147483648 and metadata 8192; NettyGrpcServerFactory.createServer() returns a server that says: Not started; 1 application callback(s) on [a genuine NettyServerBuilder]"
++      }
++    },
++    {
++      "claim": "V02.3",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "bound message 2147483647 and metadata 8192; NettyGrpcServerFactory.createServer() returns a server that says: Not started; 1 application callback(s) on [a genuine NettyServerBuilder]"
++      }
++    },
++    {
++      "claim": "V02.4",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "genuine: bound message 4294967303 and metadata -1; NettyGrpcServerFactory.createServer() returns a server that says: Not started; 1 application callback(s) on [a genuine NettyServerBuilder] | recorder: createServer() returns the recorder's server; substituted [forPort(0, InsecureServerCredentials)]; trace [message(2147483647), metadata(2147483647), callback, build]"
++      }
++    },
++    {
++      "claim": "V02.5",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "bound message 1024 and metadata -2; NettyGrpcServerFactory.createServer() throws java.lang.IllegalStateException: Unsupported max size value -2B, without a cause, raised in org.springframework.boot.grpc.server.autoconfigure.PropertiesServerBuilderCustomizer.maxSize; 0 application callback(s)"
++      }
++    },
++    {
++      "claim": "V02.6",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "bound message -2 and metadata 8192; NettyGrpcServerFactory.createServer() throws java.lang.IllegalStateException: Unsupported max size value -2B, without a cause, raised in org.springframework.boot.grpc.server.autoconfigure.PropertiesServerBuilderCustomizer.maxSize; 0 application callback(s)"
++      }
++    },
++    {
++      "claim": "V02.7",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "bound message 1024 and metadata 0; NettyGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: maxInboundMetadataSize must be positive: 0, without a cause, raised in io.grpc.netty.NettyServerBuilder.maxInboundMetadataSize; 0 application callback(s)"
++      }
++    },
++    {
++      "claim": "V02.8",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "bound message 4294967296 and metadata 8192; the server starts; 0 byte(s): answered by the server after 0 byte(s); 1 byte(s): answered by the server after 1 byte(s)"
++      }
++    },
++    {
++      "claim": "V02.9",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "bound message 4294967303 and metadata 8192; the server starts; 7 byte(s): answered by the server after 7 byte(s); 8 byte(s): answered by the server after 8 byte(s)"
++      }
++    },
++    {
++      "claim": "V02.10",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "message: 373 of 373 counts arrive as the rule says; otherwise -1: 0, below -1: 0, above 2147483647: 0, of which 0 arrive as a count that is not negative | metadata: 373 of 373 counts arrive as the rule says; otherwise -1: 0, below -1: 0, above 2147483647: 0, of which 0 arrive as a count that is not negative"
++      }
++    },
++    {
++      "claim": "V02.11",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "bound message -1 and metadata -1; InProcessGrpcServerFactory.createServer() returns a server that says: Not started; 1 application callback(s) on [a genuine InProcessServerBuilder]"
++      }
++    }
++  ],
++  "roleAdmission": {
++    "eligible": [
++      "V02.1",
++      "V02.2",
++      "V02.3",
++      "V02.4",
++      "V02.5",
++      "V02.6",
++      "V02.7",
++      "V02.8",
++      "V02.9",
++      "V02.10",
++      "V02.11"
++    ],
++    "blocked": {},
++    "prepared": {
++      "compile": {
++        "requested": {
++          "task": "landed-tests",
++          "match": "exact",
++          "version": "25.0.5+8-LTS",
++          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
++          "vendor": "Eclipse Adoptium"
++        },
++        "resolved": {
++          "version": "25.0.5+8-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
++        },
++        "receiptKey": "4442145b60ac075525450e4b936574966e9d74ccc487a3cb1e80f04450e7902f",
++        "jobReceiptSha256": "d56ef0cca62ddb64d42bf5a260f6bd6d86a4bf926daa4172a2adb10fc4e55420",
++        "revisions": {
++          "parent": "9787e53cbc00107478564624ff1ff08b390f761b",
++          "fix": "effdb9c2a66597b2e648336a672157aefd3d84e1"
++        }
++      },
++      "observation": {
++        "requested": {
++          "task": "landed-tests",
++          "match": "exact",
++          "version": "25.0.5+8-LTS",
++          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
++          "vendor": "Eclipse Adoptium"
++        },
++        "resolved": {
++          "version": "25.0.5+8-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
++        },
++        "receiptKey": "4442145b60ac075525450e4b936574966e9d74ccc487a3cb1e80f04450e7902f",
++        "jobReceiptSha256": "d56ef0cca62ddb64d42bf5a260f6bd6d86a4bf926daa4172a2adb10fc4e55420",
++        "revisions": {
++          "parent": "9787e53cbc00107478564624ff1ff08b390f761b",
++          "fix": "effdb9c2a66597b2e648336a672157aefd3d84e1"
++        }
++      }
++    },
++    "roleStops": {}
++  },
++  "classpathFrom": {
++    "runtime": {
++      "receipt": "4442145b60ac075525450e4b936574966e9d74ccc487a3cb1e80f04450e7902f",
++      "module": "module/spring-boot-grpc-server",
++      "scope": "testRuntimeClasspath",
++      "exceptions": [
++        {
++          "how": "without",
++          "what": "io.grpc:grpc-netty-shaded",
++          "why": "The brief asks for unshaded Netty alone, and this test scope holds both Netty transports."
++        }
++      ]
++    }
++  },
++  "retainedArtifacts": {
++    "reused": true,
++    "digest": "8e4432522eed7974e970bbe1c5214b77a620b275ea51413cac2175bce2293e88"
++  },
++  "measurement": {
++    "schema": "project-measurement/v1",
++    "key": "ce9e695b6345e47c57e35d68dc49c5aa5876914709342131eedf851788a58af0",
++    "fields": {
++      "plan": "984f3d5b33c326c5b44ff675466924af7c87fe9b8f314241821f4f6cc4da42f1",
++      "handoff": "10a9d73261cfe42c8befed125f7ab6ef74b9fcb2aa3932e23be9c49331252d7c",
++      "jdk": "01388e3c529b7c7315e1337653b56a338777a87bea8b420c83ddef0489d740b1",
++      "orderedClasspaths": "f6f3dc9e240601e5850607b01530dc13908250d90669ff61d401795790d70fce",
++      "caller": "27123a0a88b25e0cdb5e0b3eda6cab290c270fa60de5d82f2a488b2758e2b847",
++      "inputs": "2719827c1947fd39f5aacd90ba45c70e936656abb5b0e118738eba34744fb32a",
++      "runtime": "d6ff97a1bc6e2e24a6290d207f686f6a23d5027286453a32257590443e6a7de5",
++      "classOrigins": "bcef3756357923698c5b4f4cc994c09f274e8757e637f5d40eb0a9a112488833",
++      "measurement": "db6bd1c0b685ccb583434092dc835bbcb1b4c5b113d2da48fa9ceb7a7f9cbd72"
++    },
++    "records": {
++      "observations.json": "1c79748de4bb3d0d706932e7094365a253981a582985ec124cfd2a1592d65d04",
++      "runtime.json": "022f5ea8d8a3ed4eed8b2d7ee5ead7aa19865851e9f115fac5b7a90d072fe0c5"
++    }
++  },
++  "classpath": {
++    "runtime": {
++      "fix": [
++        {
++          "file": "fix/spring-boot-grpc-server-4.2.1-SNAPSHOT.jar",
++          "sha256": "853ecce17570ee6818f3da12acaf9715fc5c3de65cfe705d71ab6572aabbfa2b"
++        },
++        {
++          "file": "fix/spring-boot-test-support-4.2.1-SNAPSHOT.jar",
++          "sha256": "64fbf07cd9f13b0d37adcc82b8f2ae7b575a3383d5ce13dd7060231adb14793e"
++        },
++        {
++          "file": "fix/spring-boot-autoconfigure-4.2.1-SNAPSHOT.jar",
++          "sha256": "1696d2606fa44f5fe5a2da33d3e99aec0ce4ad48f66854de39782e0ed72cf445"
++        },
++        {
++          "file": "fix/spring-boot-autoconfigure-4.2.1-SNAPSHOT-test-fixtures.jar",
++          "sha256": "8db51e407192662a7215f283da596659c7d888cdaf37c1af4b95864d756b5f6e"
++        },
++        {
++          "file": "fix/spring-boot-health-4.2.1-SNAPSHOT.jar",
++          "sha256": "680507c167afd693c49ee3b29d477331c9adda56b219342d07ee41e8fed51b34"
++        },
++        {
++          "file": "fix/spring-boot-micrometer-observation-4.2.1-SNAPSHOT.jar",
++          "sha256": "75206ecb147aa901195ce1507338ff5cb147425418563eeae0b251529a17911e"
++        },
++        {
++          "file": "fix/spring-boot-security-oauth2-resource-server-4.2.1-SNAPSHOT.jar",
++          "sha256": "d50d5ccce2ba0a0593725248cf90853a0d0f025001b2bbc0c9ebf9d2606b0e0e"
++        },
++        {
++          "file": "fix/spring-boot-security-4.2.1-SNAPSHOT.jar",
++          "sha256": "5cfcac9bb10b5a184039cdd2a9e9713526c6fee81695558f5a1cbd0bec913ec0"
++        },
++        {
++          "file": "fix/spring-boot-test-4.2.1-SNAPSHOT.jar",
++          "sha256": "93b9e2dc61f8edd63f8c7c2c5b73cd2fb6dfc2f275e091280ce459ae533c377a"
++        },
++        {
++          "file": "fix/spring-boot-4.2.1-SNAPSHOT.jar",
++          "sha256": "f279b07af6ec2ced6a61567b57c4ffb69cbe99a025dd7d223e66712c0acccf4d"
++        },
++        {
++          "file": "fix/spring-boot-4.2.1-SNAPSHOT-test-fixtures.jar",
++          "sha256": "bbf7c1750618d977813cc5b8c1d9aa857d6ed186991d6edb52c2fe7593b4c758"
++        },
++        {
++          "file": "dependencies/spring-grpc-core-1.1.2.jar",
++          "sha256": "9d1a3e4669256e4a76fd8eb8f726449ee62fdeee2215b48360d5727dba888ae0"
++        },
++        {
++          "file": "dependencies/jackson-annotations-2.21.jar",
++          "sha256": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b"
++        },
++        {
++          "file": "dependencies/reactor-core-3.9.1-SNAPSHOT.jar",
++          "sha256": "2d89182e52df708c7a7b784ef46aee5fcd98317c7db789a54e8748c871c14f28"
++        },
++        {
++          "file": "dependencies/grpc-servlet-jakarta-1.84.1.jar",
++          "sha256": "79925b580e361a8a992ad0cf3df664b8da6c5e3c93b0878f61628b6255eab747"
++        },
++        {
++          "file": "dependencies/grpc-services-1.84.1.jar",
++          "sha256": "46ec0386d456099a1b66cb366f224bafcca865f3da6157a21a24c051bcd401f1"
++        },
++        {
++          "file": "dependencies/grpc-netty-1.84.1.jar",
++          "sha256": "50d5489bf248f639d4dcf1ac571e76d6fa347c6432f0bcdc0a03f0b8faa2666a"
++        },
++        {
++          "file": "dependencies/grpc-inprocess-1.84.1.jar",
++          "sha256": "7c94fb96471cf3359b4ca49f214f50c20b82107c2bbbc690e11be6db4c6b6d5b"
++        },
++        {
++          "file": "dependencies/grpc-kotlin-stub-1.5.0.jar",
++          "sha256": "cc482c0e2f6b588ba90c7152d4aeee27cfee4bde1688326327dc74c6284477f0"
++        },
++        {
++          "file": "dependencies/micrometer-core-1.18.1-SNAPSHOT.jar",
++          "sha256": "71c3cb1fedfa4902e5b0059185e7875c0f88ae29865d7d13f1131b3451f1a0bf"
++        },
++        {
++          "file": "dependencies/context-propagation-1.2.1.jar",
++          "sha256": "5b69e2100640879ccf4b20673ced86de560b8e217b55542f85a53d3563b72aaa"
++        },
++        {
++          "file": "dependencies/jakarta.servlet-api-6.1.0.jar",
++          "sha256": "8a31f465f3593bf2351531a5c952014eb839da96a605b5825b93dd54714c48c4"
++        },
++        {
++          "file": "dependencies/spring-security-oauth2-resource-server-7.2.1-SNAPSHOT.jar",
++          "sha256": "b2d4a30ab809f73eaa8012365dabb2698f28b90e1d3893fd6dbed20ccc7a6fa6"
++        },
++        {
++          "file": "dependencies/spring-security-web-7.2.1-SNAPSHOT.jar",
++          "sha256": "df8452cb6850595c946c55c470157a0947d1f96225f47bd166cfb22e134b6cf5"
++        },
++        {
++          "file": "dependencies/spring-security-oauth2-jose-7.2.1-SNAPSHOT.jar",
++          "sha256": "a6f47adb57b572a86e66c76cf900fd8c622173b7a30787e17329c00cfa1dcea4"
++        },
++        {
++          "file": "dependencies/spring-security-oauth2-core-7.2.1-SNAPSHOT.jar",
++          "sha256": "3824be03650982e07174240514457bea693ebaff917dcda8ed43e95c62e17499"
++        },
++        {
++          "file": "dependencies/spring-web-7.1.1-SNAPSHOT.jar",
++          "sha256": "2462222b04b6cf6f2d28f541704b8ad0f263e2b20f70ea96bdb03f0e7901e39a"
++        },
++        {
++          "file": "dependencies/junit-jupiter-6.1.3.jar",
++          "sha256": "6b0a14075c74221de53047e363860b7d19fce802bebc152df2c35c4089c6c379"
++        },
++        {
++          "file": "dependencies/junit-jupiter-engine-6.1.3.jar",
++          "sha256": "414559e78bbfa3bdb2eab009ac3ab1e22369ac31117c270a0bd666da115c5c6c"
++        },
++        {
++          "file": "dependencies/mockito-junit-jupiter-5.24.0.jar",
++          "sha256": "904d4ba9769284739dd720eceffe3792a67e9c0e78d8a50ad46925283386e048"
++        },
++        {
++          "file": "dependencies/junit-jupiter-params-6.1.3.jar",
++          "sha256": "05c51cedba2c06a9770707391e006cee825876937dea580b94a265ce145d4939"
++        },
++        {
++          "file": "dependencies/junit-jupiter-api-6.1.3.jar",
++          "sha256": "555d6cf20fa1710884dd01b86cc5785397ba73e21ada2d4b784f5f1a14dcafc4"
++        },
++        {
++          "file": "dependencies/junit-platform-engine-6.1.3.jar",
++          "sha256": "21ad7ad3a35beda16387979317be1833a72a71d812f9a66ee4b9a7bafb56334c"
++        },
++        {
++          "file": "dependencies/junit-platform-commons-6.1.3.jar",
++          "sha256": "a4774ae923c109544034aeae7c762cf017fbcdd1342403ba90e0921984b608c3"
++        },
++        {
++          "file": "dependencies/junit-platform-launcher-6.1.3.jar",
++          "sha256": "1dec64b1fc0b7c47a11302aa5b4d37d8160c041b396e27067709ce775601a7b6"
++        },
++        {
++          "file": "dependencies/logback-classic-1.6.8.jar",
++          "sha256": "3fb623a3dd20bcc00790616165a0d53b40b3a7407d78e56d985ad3a7bd1d2ef0"
++        },
++        {
++          "file": "dependencies/spring-security-config-7.2.1-SNAPSHOT.jar",
++          "sha256": "04363b57b0979c6f327e9c52ea46b8de271811710a07827d88019bced140e0d4"
++        },
++        {
++          "file": "dependencies/spring-security-core-7.2.1-SNAPSHOT.jar",
++          "sha256": "a0ded590a415ddb3d7d7e21ff83ce23a209584a257f134ca283dcdb36f155eb8"
++        },
++        {
++          "file": "dependencies/spring-context-7.1.1-SNAPSHOT.jar",
++          "sha256": "dec067af02a492653d65dc9bb74a47a86ecce8913bec9b41cb4ce8cb87d9e2f3"
++        },
++        {
++          "file": "dependencies/spring-core-test-7.1.1-SNAPSHOT.jar",
++          "sha256": "20421b76d8d6685249284512e374255b6f1779d85a10d64e77e86adf16e0f17e"
++        },
++        {
++          "file": "dependencies/spring-test-7.1.1-SNAPSHOT.jar",
++          "sha256": "d618837393cdaebc5b1f012e60204429aad0374612f8079bd70ce891c68af75a"
++        },
++        {
++          "file": "dependencies/spring-aop-7.1.1-SNAPSHOT.jar",
++          "sha256": "e71a12ee01b7db4edc46237a0bfa27a9d85b502a8b9c80fad9fbb19aa71e9d67"
++        },
++        {
++          "file": "dependencies/spring-beans-7.1.1-SNAPSHOT.jar",
++          "sha256": "cec6a943392803a99a93ac16b3a64bb32ba56f8559ddf46c4fb9a80d9e52b59c"
++        },
++        {
++          "file": "dependencies/spring-expression-7.1.1-SNAPSHOT.jar",
++          "sha256": "462ffbdd91f01f9fc782da18acc1a2842028e11ffbc6dfbde050afdb6510c6d9"
++        },
++        {
++          "file": "dependencies/spring-core-7.1.1-SNAPSHOT.jar",
++          "sha256": "ec26465f1a668389502ee0831af383ef6663ebf3dab5d860c14d871749cc9809"
++        },
++        {
++          "file": "dependencies/grpc-protobuf-1.84.1.jar",
++          "sha256": "bc9b0d511eba849d85a80bd35590d2981fc9f0db7a687b79e1851a8e7dc2d34d"
++        },
++        {
++          "file": "dependencies/grpc-util-1.84.1.jar",
++          "sha256": "5e8e9d5d29b15a32639572e87f23fa010c131dfc81429464f33f67eca25696dc"
++        },
++        {
++          "file": "dependencies/grpc-core-1.84.1.jar",
++          "sha256": "0bde70d1ddd2cca2cfef936ca672f9e05e5ecef3a24a560f0fe94a943e612277"
++        },
++        {
++          "file": "dependencies/grpc-stub-1.84.1.jar",
++          "sha256": "005473c94328005f2ea17e111e771bc47113c7ac1a33c63dd9cac78aae800014"
++        },
++        {
++          "file": "dependencies/grpc-context-1.84.1.jar",
++          "sha256": "614e600d1aa155d3f8ba913d3b403d7fc7f1143d8e6017985f864397e9dbd8f9"
++        },
++        {
++          "file": "dependencies/grpc-protobuf-lite-1.84.1.jar",
++          "sha256": "c7f367c5323653207736748aef35fe1f0f5e0dd9c8cdf3a9798c53a58fd14942"
++        },
++        {
++          "file": "dependencies/grpc-api-1.84.1.jar",
++          "sha256": "1b81e8c74e0eff61cc032f127120d8c05d0e1a47d3fedbfe8c832e8b30a5fba2"
++        },
++        {
++          "file": "dependencies/protobuf-java-util-4.36.2.jar",
++          "sha256": "b67a109066cf06f60bb447a6cbcc6709b94d1a5a41ced84330d68e8023e8e0c5"
++        },
++        {
++          "file": "dependencies/jsr305-3.0.2.jar",
++          "sha256": "766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7"
++        },
++        {
++          "file": "dependencies/maven-resolver-supplier-mvn3-2.0.24.jar",
++          "sha256": "d25fafd27b2ae992128aba8dc73537c06451890e6f907a4057a64b25f8b13362"
++        },
++        {
++          "file": "dependencies/maven-resolver-provider-3.10.0.jar",
++          "sha256": "93f8d834d24a8866054a9544f9b088b6300e3dd0ee1966dbd28dd122a3d9d4f9"
++        },
++        {
++          "file": "dependencies/maven-model-builder-3.10.0.jar",
++          "sha256": "581a3b95631cfd547a0221ee17a94b3d9a478b24a82c042684a1897c1a7f416e"
++        },
++        {
++          "file": "dependencies/maven-resolver-impl-2.0.24.jar",
++          "sha256": "1be79f951f68764ecdd46f651c008287e2e925763cd51fa97a33d7d8b9b97bd0"
++        },
++        {
++          "file": "dependencies/maven-resolver-connector-basic-2.0.24.jar",
++          "sha256": "90686efd19999cf9eb6c1dfe06be550d090702c2e47a3ec3a29a876b5b120509"
++        },
++        {
++          "file": "dependencies/maven-resolver-transport-apache-2.0.24.jar",
++          "sha256": "87d5e2321b424bb6b67afa04ffde5297fd3fffb03f23b636fddacad77a6f17b8"
++        },
++        {
++          "file": "dependencies/maven-resolver-util-2.0.24.jar",
++          "sha256": "3fb490e1799f18aa22a05babdc57a74a3a1020c924890865a4cab7a7a34cd286"
++        },
++        {
++          "file": "dependencies/maven-resolver-transport-file-2.0.24.jar",
++          "sha256": "91121fd03ae8cbd08599aedf6dc2c58119b2d7cc6f3b6f9cdc78562ab6536de3"
++        },
++        {
++          "file": "dependencies/maven-resolver-spi-2.0.24.jar",
++          "sha256": "c2e3e1075b49cfa9fcb14f36398ff3d8808b5aba189f4a5bcda1b0fe1aceb11e"
++        },
++        {
++          "file": "dependencies/maven-resolver-api-2.0.24.jar",
++          "sha256": "1ec0c3370158fd631dc3dcfc8b8f24041e6081f34f329dab1b8fe75c1007ca33"
++        },
++        {
++          "file": "dependencies/micrometer-observation-1.18.1-SNAPSHOT.jar",
++          "sha256": "5a31c163ec4341c6db899fc501913bd88a78bbe0ac386ded534e1bcd2bd7ba21"
++        },
++        {
++          "file": "dependencies/json-path-3.0.0.jar",
++          "sha256": "e4e49440701674ace75af44a98840d9e13f53b34aab280446707661318405dc8"
++        },
++        {
++          "file": "dependencies/assertj-core-3.27.7.jar",
++          "sha256": "c4a445426c3c2861666863b842cc4ec7bbb1c4226fefd370b6d2fe83d6c4ff0f"
++        },
++        {
++          "file": "dependencies/awaitility-4.3.0.jar",
++          "sha256": "ee58568ea5945dcf988551501655183dc184e23e45a8e013fdfd9036194e6f7b"
++        },
++        {
++          "file": "dependencies/hamcrest-library-3.0.jar",
++          "sha256": "9d084005ad1dfbb3b020039c89f496e66d3fc0431e8eab6b5a497406013d09bb"
++        },
++        {
++          "file": "dependencies/hamcrest-core-3.0.jar",
++          "sha256": "b78a3a81692f421cc01fc17ded9a45e9fb6f3949c712f8ec4d01da6b8c06bc6e"
++        },
++        {
++          "file": "dependencies/mockito-core-5.24.0.jar",
++          "sha256": "97a1f835ad84075255aa37809e4379eff541273c02c6201cbad49bd5950932cd"
++        },
++        {
++          "file": "dependencies/jsonassert-1.5.3.jar",
++          "sha256": "719095c07d4203961320da593441d8b3b643c18eb1d81aa98ea933bb7eb351ba"
++        },
++        {
++          "file": "dependencies/jakarta.inject-api-2.0.1.jar",
++          "sha256": "f7dc98062fccf14126abb751b64fab12c312566e8cbdc8483598bffcea93af7c"
++        },
++        {
++          "file": "dependencies/kotlinx-coroutines-core-jvm-1.11.0.jar",
++          "sha256": "d1d75aa01dffbb4d1c520e67e4c4e7f5f6174718e7cb4632412503f2f0e604fa"
++        },
++        {
++          "file": "dependencies/byte-buddy-1.18.17.jar",
++          "sha256": "bb78cc9d290d13e27e86fe89fb171521516a33c9822a528c0f151bece5790276"
++        },
++        {
++          "file": "dependencies/byte-buddy-agent-1.18.17.jar",
++          "sha256": "4d72f491b272f461d9476018aada019fa366ddb07a6feece9340bb5b5ab64bdd"
++        },
++        {
++          "file": "dependencies/commons-codec-1.22.1.jar",
++          "sha256": "78a5d732fbd715e2d10bd7150d2f8030bae57267f8aacc5c88f642cb6c2e5d3f"
++        },
++        {
++          "file": "dependencies/commons-logging-1.4.0.jar",
++          "sha256": "d175dbd751dd782a63bde28c7a039520e971f25e84b79c19b8435edc3603e0dc"
++        },
++        {
++          "file": "dependencies/gson-2.14.0.jar",
++          "sha256": "2cbd119bf1961c28788310963dc80ba65f58cdeec1dd139c8bdb1240faa2c36f"
++        },
++        {
++          "file": "dependencies/hamcrest-3.0.jar",
++          "sha256": "5d66b6a4a680755cb6ed7cb104fa7835ef644667586ff0737adeb977c39ecdbc"
++        },
++        {
++          "file": "dependencies/httpclient-4.5.14.jar",
++          "sha256": "c8bc7e1c51a6d4ce72f40d2ebbabf1c4b68bfe76e732104b04381b493478e9d6"
++        },
++        {
++          "file": "dependencies/httpcore-4.4.16.jar",
++          "sha256": "6c9b3dd142a09dc468e23ad39aad6f75a0f2b85125104469f026e52a474e464f"
++        },
++        {
++          "file": "dependencies/json-smart-2.6.1.jar",
++          "sha256": "30f83e94e2ed0fe0e090b5d00fcae8bc0c95aa6883d3b9601ea67fc51418237e"
++        },
++        {
++          "file": "dependencies/guava-33.6.0-jre.jar",
++          "sha256": "dc573e1fca4fd5454f4a5fd3d7da2df03002876a4175bafc14a95980dd7713b3"
++        },
++        {
++          "file": "dependencies/micrometer-commons-1.18.1-SNAPSHOT.jar",
++          "sha256": "49d63ab2a871edd27663f6ceba7dcf31dfdf40c13f6aa037955a3d7087b10746"
++        },
++        {
++          "file": "dependencies/jspecify-1.0.1.jar",
++          "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66"
++        },
++        {
++          "file": "dependencies/logback-core-1.6.8.jar",
++          "sha256": "dc59a732c3fcb60b9a5df01c459a705fccf7dbe3b4858267265ffc72706685fa"
++        },
++        {
++          "file": "dependencies/reactive-streams-1.0.4.jar",
++          "sha256": "f75ca597789b3dac58f61857b9ac2e1034a68fa672db35055a8fb4509e325f28"
++        },
++        {
++          "file": "dependencies/maven-resolver-named-locks-2.0.24.jar",
++          "sha256": "227d2bb177b914c0cedca190ba021b48986dcd66634b3774dfd0656e45e9c4d5"
++        },
++        {
++          "file": "dependencies/slf4j-api-2.0.20.jar",
++          "sha256": "7e1446499b359675d8aabe6af2de86b85e72ae8a2a932c0b40d0e5ba57097439"
++        },
++        {
++          "file": "dependencies/kotlin-stdlib-2.4.21.jar",
++          "sha256": "bd8250210584cb659847dce9cda660f8e9906e5def7fbebcea93dc6dcb6a88a3"
++        },
++        {
++          "file": "dependencies/android-json-0.0.20131108.vaadin1.jar",
++          "sha256": "dfb7bae2f404cfe0b72b4d23944698cb716b7665171812a0a4d0f5926c0fac79"
++        },
++        {
++          "file": "dependencies/netty-codec-http2-4.2.22.Final.jar",
++          "sha256": "de49e603ac2151047bfce792d882320717d20ba4682bff120c657e7d6351fd72"
++        },
++        {
++          "file": "dependencies/netty-handler-proxy-4.2.22.Final.jar",
++          "sha256": "8516fa7406cae7d685c8600cfe42f0d23fe6e39cf98e2159844d497621128790"
++        },
++        {
++          "file": "dependencies/netty-codec-http-4.2.22.Final.jar",
++          "sha256": "be008962f14c6f6f632c36912a4b39acbd82cb3821267dea23c32ce053ff5470"
++        },
++        {
++          "file": "dependencies/netty-handler-4.2.22.Final.jar",
++          "sha256": "e5c6bafaecba61ed79ef372d2d2b4e4a9615a7e0119f30b6d08338ca506f4b7a"
++        },
++        {
++          "file": "dependencies/netty-transport-native-unix-common-4.2.22.Final.jar",
++          "sha256": "f64e09f8641adaad8bddf9276b359e6574cb51d7f87221fa0f999cae879932bf"
++        },
++        {
++          "file": "dependencies/netty-codec-socks-4.2.22.Final.jar",
++          "sha256": "cdd3b4f4c282b863d02eea57f980dafcfcf6c94bea67bf6913122bb7cddf692b"
++        },
++        {
++          "file": "dependencies/netty-codec-compression-4.2.22.Final.jar",
++          "sha256": "ce2d244de344c5e15e9215f29db62f511373d12a363a5e625f518c45bf1ab321"
++        },
++        {
++          "file": "dependencies/netty-codec-base-4.2.22.Final.jar",
++          "sha256": "4104e942e8994741a591f2fc7b31dbbc93e005bd6cce04b66ef710f2a78221dd"
++        },
++        {
++          "file": "dependencies/netty-transport-4.2.22.Final.jar",
++          "sha256": "984bbce43cc44c5af00d74b67352d8876900460d7b9c1dde3e95325d0e57af44"
++        },
++        {
++          "file": "dependencies/netty-buffer-4.2.22.Final.jar",
++          "sha256": "b87a94d774976f7e72bc4b4487343b5cdef992ff92364407e5559466414e2777"
++        },
++        {
++          "file": "dependencies/netty-resolver-4.2.22.Final.jar",
++          "sha256": "669ac9e6f4ffbad845f43fdf91a9a0bfde7ae25b38c937de689d6f15b0f089c6"
++        },
++        {
++          "file": "dependencies/netty-common-4.2.22.Final.jar",
++          "sha256": "89899df1c280adbc22199d1c3434275a76de449ca168dd4bb6c7d4c81305bf93"
++        },
++        {
++          "file": "dependencies/proto-google-common-protos-2.64.1.jar",
++          "sha256": "beb8107f340dc0bb04bf40d1a61631a21e450c58aad93c160959f0292136d99f"
++        },
++        {
++          "file": "dependencies/protobuf-java-4.36.2.jar",
++          "sha256": "0773e72eaf375e1285df330575bfec5bda5da674d544d0e142a17f89c8f754da"
++        },
++        {
++          "file": "dependencies/spring-security-crypto-7.2.1-SNAPSHOT.jar",
++          "sha256": "13c1fe1232acf8473e3a5fba60bd63c7a415dfb798cb17240d6d77aa3414d601"
++        },
++        {
++          "file": "dependencies/maven-model-3.10.0.jar",
++          "sha256": "a958d15168ffba8fe3a2e936c1bc43604ccfbc46d117dfc0ead58e724badf08f"
++        },
++        {
++          "file": "dependencies/maven-repository-metadata-3.10.0.jar",
++          "sha256": "5220a29c803995f5a57d6238184111761ba30d4e5f395ab059c17c708627e4d8"
++        },
++        {
++          "file": "dependencies/maven-artifact-3.10.0.jar",
++          "sha256": "5f97d58b507cd49887ce5f50e41832573ea204e9cf6705c9187a51b8ade9b543"
++        },
++        {
++          "file": "dependencies/plexus-utils-3.6.2.jar",
++          "sha256": "7c2cdf8b4a02a2ee3f0514b8d74ad5eb6e2365eeb073a5cabd6f2d61d8f871df"
++        },
++        {
++          "file": "dependencies/plexus-interpolation-1.30.0.jar",
++          "sha256": "457307267f6d2ea2582f5449df9350b86728f46c23ccd486341087ace473e9a1"
++        },
++        {
++          "file": "dependencies/maven-builder-support-3.10.0.jar",
++          "sha256": "ff90d659e923d250464213b89fd452bd3591d5e40c86ad33c389f6894b3796a0"
++        },
++        {
++          "file": "dependencies/accessors-smart-2.6.1.jar",
++          "sha256": "05d0bbc1ca20163b8ed60a45596d95ed526a71732c47e5cc58e6454d6a5c9694"
++        },
++        {
++          "file": "dependencies/asm-9.11.1.jar",
++          "sha256": "ae4e6e10d59d0a1500317764b21881ad883f8550e33c66e6142f7032c6fb566c"
++        },
++        {
++          "file": "dependencies/annotations-4.1.1.4.jar",
++          "sha256": "ba734e1e84c09d615af6a09d33034b4f0442f8772dec120efb376d86a565ae15"
++        },
++        {
++          "file": "dependencies/animal-sniffer-annotations-1.27.jar",
++          "sha256": "cfd7e51a828fe6b98bc0dbb99e34900c9e9012322cb9ddd57fd8dd0b02da5e27"
++        },
++        {
++          "file": "dependencies/error_prone_annotations-2.50.0.jar",
++          "sha256": "4667724877f1d37a689202da191e23efa7657c62eef93ccdac406eccfe5cdd0a"
++        },
++        {
++          "file": "dependencies/perfmark-api-0.27.0.jar",
++          "sha256": "c7b478503ec524e55df19b424d46d27c8a68aeb801664fadd4f069b71f52d0f6"
++        },
++        {
++          "file": "dependencies/annotations-23.0.0.jar",
++          "sha256": "7b0f19724082cbfcbc66e5abea2b9bc92cf08a1ea11e191933ed43801eb3cd05"
++        },
++        {
++          "file": "dependencies/HdrHistogram-2.2.2.jar",
++          "sha256": "22d1d4316c4ec13a68b559e98c8256d69071593731da96136640f864fa14fad8"
++        },
++        {
++          "file": "dependencies/objenesis-3.3.jar",
++          "sha256": "02dfd0b0439a5591e35b708ed2f5474eb0948f53abf74637e959b8e4ef69bfeb"
++        },
++        {
++          "file": "dependencies/qdox-2.2.0.jar",
++          "sha256": "c260c3230b2340af97d54bf01f7f67ebc57c901922736c881bb11cb981302be2"
++        },
++        {
++          "file": "dependencies/nimbus-jose-jwt-10.9.1.jar",
++          "sha256": "33152ea83ec50d22706fdaf3b07acbcd716f9a68edcabdd7c4d02843cbdcdcf6"
++        },
++        {
++          "file": "dependencies/failureaccess-1.0.3.jar",
++          "sha256": "cbfc3906b19b8f55dd7cfd6dfe0aa4532e834250d7f080bd8d211a3e246b59cb"
++        },
++        {
++          "file": "dependencies/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
++          "sha256": "b372a037d4230aa57fbeffdef30fd6123f9c0c2db85d0aced00c91b974f33f99"
++        },
++        {
++          "file": "dependencies/j2objc-annotations-3.1.jar",
++          "sha256": "84d3a150518485f8140ea99b8a985656749629f6433c92b80c75b36aba3b099b"
++        },
++        {
++          "file": "dependencies/opentest4j-1.3.0.jar",
++          "sha256": "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b"
++        }
++      ],
++      "parent": [
++        {
++          "file": "parent/spring-boot-grpc-server-4.2.1-SNAPSHOT.jar",
++          "sha256": "f2161585fc58ea8e716f0c95219e81ccf41acbd59caf6a274c09a2afd999c3b6"
++        },
++        {
++          "file": "parent/spring-boot-test-support-4.2.1-SNAPSHOT.jar",
++          "sha256": "64fbf07cd9f13b0d37adcc82b8f2ae7b575a3383d5ce13dd7060231adb14793e"
++        },
++        {
++          "file": "parent/spring-boot-autoconfigure-4.2.1-SNAPSHOT.jar",
++          "sha256": "1696d2606fa44f5fe5a2da33d3e99aec0ce4ad48f66854de39782e0ed72cf445"
++        },
++        {
++          "file": "parent/spring-boot-autoconfigure-4.2.1-SNAPSHOT-test-fixtures.jar",
++          "sha256": "8db51e407192662a7215f283da596659c7d888cdaf37c1af4b95864d756b5f6e"
++        },
++        {
++          "file": "parent/spring-boot-health-4.2.1-SNAPSHOT.jar",
++          "sha256": "680507c167afd693c49ee3b29d477331c9adda56b219342d07ee41e8fed51b34"
++        },
++        {
++          "file": "parent/spring-boot-micrometer-observation-4.2.1-SNAPSHOT.jar",
++          "sha256": "75206ecb147aa901195ce1507338ff5cb147425418563eeae0b251529a17911e"
++        },
++        {
++          "file": "parent/spring-boot-security-oauth2-resource-server-4.2.1-SNAPSHOT.jar",
++          "sha256": "d50d5ccce2ba0a0593725248cf90853a0d0f025001b2bbc0c9ebf9d2606b0e0e"
++        },
++        {
++          "file": "parent/spring-boot-security-4.2.1-SNAPSHOT.jar",
++          "sha256": "5cfcac9bb10b5a184039cdd2a9e9713526c6fee81695558f5a1cbd0bec913ec0"
++        },
++        {
++          "file": "parent/spring-boot-test-4.2.1-SNAPSHOT.jar",
++          "sha256": "93b9e2dc61f8edd63f8c7c2c5b73cd2fb6dfc2f275e091280ce459ae533c377a"
++        },
++        {
++          "file": "parent/spring-boot-4.2.1-SNAPSHOT.jar",
++          "sha256": "f279b07af6ec2ced6a61567b57c4ffb69cbe99a025dd7d223e66712c0acccf4d"
++        },
++        {
++          "file": "parent/spring-boot-4.2.1-SNAPSHOT-test-fixtures.jar",
++          "sha256": "bbf7c1750618d977813cc5b8c1d9aa857d6ed186991d6edb52c2fe7593b4c758"
++        },
++        {
++          "file": "dependencies/spring-grpc-core-1.1.2.jar",
++          "sha256": "9d1a3e4669256e4a76fd8eb8f726449ee62fdeee2215b48360d5727dba888ae0"
++        },
++        {
++          "file": "dependencies/jackson-annotations-2.21.jar",
++          "sha256": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b"
++        },
++        {
++          "file": "dependencies/reactor-core-3.9.1-SNAPSHOT.jar",
++          "sha256": "2d89182e52df708c7a7b784ef46aee5fcd98317c7db789a54e8748c871c14f28"
++        },
++        {
++          "file": "dependencies/grpc-servlet-jakarta-1.84.1.jar",
++          "sha256": "79925b580e361a8a992ad0cf3df664b8da6c5e3c93b0878f61628b6255eab747"
++        },
++        {
++          "file": "dependencies/grpc-services-1.84.1.jar",
++          "sha256": "46ec0386d456099a1b66cb366f224bafcca865f3da6157a21a24c051bcd401f1"
++        },
++        {
++          "file": "dependencies/grpc-netty-1.84.1.jar",
++          "sha256": "50d5489bf248f639d4dcf1ac571e76d6fa347c6432f0bcdc0a03f0b8faa2666a"
++        },
++        {
++          "file": "dependencies/grpc-inprocess-1.84.1.jar",
++          "sha256": "7c94fb96471cf3359b4ca49f214f50c20b82107c2bbbc690e11be6db4c6b6d5b"
++        },
++        {
++          "file": "dependencies/grpc-kotlin-stub-1.5.0.jar",
++          "sha256": "cc482c0e2f6b588ba90c7152d4aeee27cfee4bde1688326327dc74c6284477f0"
++        },
++        {
++          "file": "dependencies/micrometer-core-1.18.1-SNAPSHOT.jar",
++          "sha256": "71c3cb1fedfa4902e5b0059185e7875c0f88ae29865d7d13f1131b3451f1a0bf"
++        },
++        {
++          "file": "dependencies/context-propagation-1.2.1.jar",
++          "sha256": "5b69e2100640879ccf4b20673ced86de560b8e217b55542f85a53d3563b72aaa"
++        },
++        {
++          "file": "dependencies/jakarta.servlet-api-6.1.0.jar",
++          "sha256": "8a31f465f3593bf2351531a5c952014eb839da96a605b5825b93dd54714c48c4"
++        },
++        {
++          "file": "dependencies/spring-security-oauth2-resource-server-7.2.1-SNAPSHOT.jar",
++          "sha256": "b2d4a30ab809f73eaa8012365dabb2698f28b90e1d3893fd6dbed20ccc7a6fa6"
++        },
++        {
++          "file": "dependencies/spring-security-web-7.2.1-SNAPSHOT.jar",
++          "sha256": "df8452cb6850595c946c55c470157a0947d1f96225f47bd166cfb22e134b6cf5"
++        },
++        {
++          "file": "dependencies/spring-security-oauth2-jose-7.2.1-SNAPSHOT.jar",
++          "sha256": "a6f47adb57b572a86e66c76cf900fd8c622173b7a30787e17329c00cfa1dcea4"
++        },
++        {
++          "file": "dependencies/spring-security-oauth2-core-7.2.1-SNAPSHOT.jar",
++          "sha256": "3824be03650982e07174240514457bea693ebaff917dcda8ed43e95c62e17499"
++        },
++        {
++          "file": "dependencies/spring-web-7.1.1-SNAPSHOT.jar",
++          "sha256": "2462222b04b6cf6f2d28f541704b8ad0f263e2b20f70ea96bdb03f0e7901e39a"
++        },
++        {
++          "file": "dependencies/junit-jupiter-6.1.3.jar",
++          "sha256": "6b0a14075c74221de53047e363860b7d19fce802bebc152df2c35c4089c6c379"
++        },
++        {
++          "file": "dependencies/junit-jupiter-engine-6.1.3.jar",
++          "sha256": "414559e78bbfa3bdb2eab009ac3ab1e22369ac31117c270a0bd666da115c5c6c"
++        },
++        {
++          "file": "dependencies/mockito-junit-jupiter-5.24.0.jar",
++          "sha256": "904d4ba9769284739dd720eceffe3792a67e9c0e78d8a50ad46925283386e048"
++        },
++        {
++          "file": "dependencies/junit-jupiter-params-6.1.3.jar",
++          "sha256": "05c51cedba2c06a9770707391e006cee825876937dea580b94a265ce145d4939"
++        },
++        {
++          "file": "dependencies/junit-jupiter-api-6.1.3.jar",
++          "sha256": "555d6cf20fa1710884dd01b86cc5785397ba73e21ada2d4b784f5f1a14dcafc4"
++        },
++        {
++          "file": "dependencies/junit-platform-engine-6.1.3.jar",
++          "sha256": "21ad7ad3a35beda16387979317be1833a72a71d812f9a66ee4b9a7bafb56334c"
++        },
++        {
++          "file": "dependencies/junit-platform-commons-6.1.3.jar",
++          "sha256": "a4774ae923c109544034aeae7c762cf017fbcdd1342403ba90e0921984b608c3"
++        },
++        {
++          "file": "dependencies/junit-platform-launcher-6.1.3.jar",
++          "sha256": "1dec64b1fc0b7c47a11302aa5b4d37d8160c041b396e27067709ce775601a7b6"
++        },
++        {
++          "file": "dependencies/logback-classic-1.6.8.jar",
++          "sha256": "3fb623a3dd20bcc00790616165a0d53b40b3a7407d78e56d985ad3a7bd1d2ef0"
++        },
++        {
++          "file": "dependencies/spring-security-config-7.2.1-SNAPSHOT.jar",
++          "sha256": "04363b57b0979c6f327e9c52ea46b8de271811710a07827d88019bced140e0d4"
++        },
++        {
++          "file": "dependencies/spring-security-core-7.2.1-SNAPSHOT.jar",
++          "sha256": "a0ded590a415ddb3d7d7e21ff83ce23a209584a257f134ca283dcdb36f155eb8"
++        },
++        {
++          "file": "dependencies/spring-context-7.1.1-SNAPSHOT.jar",
++          "sha256": "dec067af02a492653d65dc9bb74a47a86ecce8913bec9b41cb4ce8cb87d9e2f3"
++        },
++        {
++          "file": "dependencies/spring-core-test-7.1.1-SNAPSHOT.jar",
++          "sha256": "20421b76d8d6685249284512e374255b6f1779d85a10d64e77e86adf16e0f17e"
++        },
++        {
++          "file": "dependencies/spring-test-7.1.1-SNAPSHOT.jar",
++          "sha256": "d618837393cdaebc5b1f012e60204429aad0374612f8079bd70ce891c68af75a"
++        },
++        {
++          "file": "dependencies/spring-aop-7.1.1-SNAPSHOT.jar",
++          "sha256": "e71a12ee01b7db4edc46237a0bfa27a9d85b502a8b9c80fad9fbb19aa71e9d67"
++        },
++        {
++          "file": "dependencies/spring-beans-7.1.1-SNAPSHOT.jar",
++          "sha256": "cec6a943392803a99a93ac16b3a64bb32ba56f8559ddf46c4fb9a80d9e52b59c"
++        },
++        {
++          "file": "dependencies/spring-expression-7.1.1-SNAPSHOT.jar",
++          "sha256": "462ffbdd91f01f9fc782da18acc1a2842028e11ffbc6dfbde050afdb6510c6d9"
++        },
++        {
++          "file": "dependencies/spring-core-7.1.1-SNAPSHOT.jar",
++          "sha256": "ec26465f1a668389502ee0831af383ef6663ebf3dab5d860c14d871749cc9809"
++        },
++        {
++          "file": "dependencies/grpc-protobuf-1.84.1.jar",
++          "sha256": "bc9b0d511eba849d85a80bd35590d2981fc9f0db7a687b79e1851a8e7dc2d34d"
++        },
++        {
++          "file": "dependencies/grpc-util-1.84.1.jar",
++          "sha256": "5e8e9d5d29b15a32639572e87f23fa010c131dfc81429464f33f67eca25696dc"
++        },
++        {
++          "file": "dependencies/grpc-core-1.84.1.jar",
++          "sha256": "0bde70d1ddd2cca2cfef936ca672f9e05e5ecef3a24a560f0fe94a943e612277"
++        },
++        {
++          "file": "dependencies/grpc-stub-1.84.1.jar",
++          "sha256": "005473c94328005f2ea17e111e771bc47113c7ac1a33c63dd9cac78aae800014"
++        },
++        {
++          "file": "dependencies/grpc-context-1.84.1.jar",
++          "sha256": "614e600d1aa155d3f8ba913d3b403d7fc7f1143d8e6017985f864397e9dbd8f9"
++        },
++        {
++          "file": "dependencies/grpc-protobuf-lite-1.84.1.jar",
++          "sha256": "c7f367c5323653207736748aef35fe1f0f5e0dd9c8cdf3a9798c53a58fd14942"
++        },
++        {
++          "file": "dependencies/grpc-api-1.84.1.jar",
++          "sha256": "1b81e8c74e0eff61cc032f127120d8c05d0e1a47d3fedbfe8c832e8b30a5fba2"
++        },
++        {
++          "file": "dependencies/protobuf-java-util-4.36.2.jar",
++          "sha256": "b67a109066cf06f60bb447a6cbcc6709b94d1a5a41ced84330d68e8023e8e0c5"
++        },
++        {
++          "file": "dependencies/jsr305-3.0.2.jar",
++          "sha256": "766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7"
++        },
++        {
++          "file": "dependencies/maven-resolver-supplier-mvn3-2.0.24.jar",
++          "sha256": "d25fafd27b2ae992128aba8dc73537c06451890e6f907a4057a64b25f8b13362"
++        },
++        {
++          "file": "dependencies/maven-resolver-provider-3.10.0.jar",
++          "sha256": "93f8d834d24a8866054a9544f9b088b6300e3dd0ee1966dbd28dd122a3d9d4f9"
++        },
++        {
++          "file": "dependencies/maven-model-builder-3.10.0.jar",
++          "sha256": "581a3b95631cfd547a0221ee17a94b3d9a478b24a82c042684a1897c1a7f416e"
++        },
++        {
++          "file": "dependencies/maven-resolver-impl-2.0.24.jar",
++          "sha256": "1be79f951f68764ecdd46f651c008287e2e925763cd51fa97a33d7d8b9b97bd0"
++        },
++        {
++          "file": "dependencies/maven-resolver-connector-basic-2.0.24.jar",
++          "sha256": "90686efd19999cf9eb6c1dfe06be550d090702c2e47a3ec3a29a876b5b120509"
++        },
++        {
++          "file": "dependencies/maven-resolver-transport-apache-2.0.24.jar",
++          "sha256": "87d5e2321b424bb6b67afa04ffde5297fd3fffb03f23b636fddacad77a6f17b8"
++        },
++        {
++          "file": "dependencies/maven-resolver-util-2.0.24.jar",
++          "sha256": "3fb490e1799f18aa22a05babdc57a74a3a1020c924890865a4cab7a7a34cd286"
++        },
++        {
++          "file": "dependencies/maven-resolver-transport-file-2.0.24.jar",
++          "sha256": "91121fd03ae8cbd08599aedf6dc2c58119b2d7cc6f3b6f9cdc78562ab6536de3"
++        },
++        {
++          "file": "dependencies/maven-resolver-spi-2.0.24.jar",
++          "sha256": "c2e3e1075b49cfa9fcb14f36398ff3d8808b5aba189f4a5bcda1b0fe1aceb11e"
++        },
++        {
++          "file": "dependencies/maven-resolver-api-2.0.24.jar",
++          "sha256": "1ec0c3370158fd631dc3dcfc8b8f24041e6081f34f329dab1b8fe75c1007ca33"
++        },
++        {
++          "file": "dependencies/micrometer-observation-1.18.1-SNAPSHOT.jar",
++          "sha256": "5a31c163ec4341c6db899fc501913bd88a78bbe0ac386ded534e1bcd2bd7ba21"
++        },
++        {
++          "file": "dependencies/json-path-3.0.0.jar",
++          "sha256": "e4e49440701674ace75af44a98840d9e13f53b34aab280446707661318405dc8"
++        },
++        {
++          "file": "dependencies/assertj-core-3.27.7.jar",
++          "sha256": "c4a445426c3c2861666863b842cc4ec7bbb1c4226fefd370b6d2fe83d6c4ff0f"
++        },
++        {
++          "file": "dependencies/awaitility-4.3.0.jar",
++          "sha256": "ee58568ea5945dcf988551501655183dc184e23e45a8e013fdfd9036194e6f7b"
++        },
++        {
++          "file": "dependencies/hamcrest-library-3.0.jar",
++          "sha256": "9d084005ad1dfbb3b020039c89f496e66d3fc0431e8eab6b5a497406013d09bb"
++        },
++        {
++          "file": "dependencies/hamcrest-core-3.0.jar",
++          "sha256": "b78a3a81692f421cc01fc17ded9a45e9fb6f3949c712f8ec4d01da6b8c06bc6e"
++        },
++        {
++          "file": "dependencies/mockito-core-5.24.0.jar",
++          "sha256": "97a1f835ad84075255aa37809e4379eff541273c02c6201cbad49bd5950932cd"
++        },
++        {
++          "file": "dependencies/jsonassert-1.5.3.jar",
++          "sha256": "719095c07d4203961320da593441d8b3b643c18eb1d81aa98ea933bb7eb351ba"
++        },
++        {
++          "file": "dependencies/jakarta.inject-api-2.0.1.jar",
++          "sha256": "f7dc98062fccf14126abb751b64fab12c312566e8cbdc8483598bffcea93af7c"
++        },
++        {
++          "file": "dependencies/kotlinx-coroutines-core-jvm-1.11.0.jar",
++          "sha256": "d1d75aa01dffbb4d1c520e67e4c4e7f5f6174718e7cb4632412503f2f0e604fa"
++        },
++        {
++          "file": "dependencies/byte-buddy-1.18.17.jar",
++          "sha256": "bb78cc9d290d13e27e86fe89fb171521516a33c9822a528c0f151bece5790276"
++        },
++        {
++          "file": "dependencies/byte-buddy-agent-1.18.17.jar",
++          "sha256": "4d72f491b272f461d9476018aada019fa366ddb07a6feece9340bb5b5ab64bdd"
++        },
++        {
++          "file": "dependencies/commons-codec-1.22.1.jar",
++          "sha256": "78a5d732fbd715e2d10bd7150d2f8030bae57267f8aacc5c88f642cb6c2e5d3f"
++        },
++        {
++          "file": "dependencies/commons-logging-1.4.0.jar",
++          "sha256": "d175dbd751dd782a63bde28c7a039520e971f25e84b79c19b8435edc3603e0dc"
++        },
++        {
++          "file": "dependencies/gson-2.14.0.jar",
++          "sha256": "2cbd119bf1961c28788310963dc80ba65f58cdeec1dd139c8bdb1240faa2c36f"
++        },
++        {
++          "file": "dependencies/hamcrest-3.0.jar",
++          "sha256": "5d66b6a4a680755cb6ed7cb104fa7835ef644667586ff0737adeb977c39ecdbc"
++        },
++        {
++          "file": "dependencies/httpclient-4.5.14.jar",
++          "sha256": "c8bc7e1c51a6d4ce72f40d2ebbabf1c4b68bfe76e732104b04381b493478e9d6"
++        },
++        {
++          "file": "dependencies/httpcore-4.4.16.jar",
++          "sha256": "6c9b3dd142a09dc468e23ad39aad6f75a0f2b85125104469f026e52a474e464f"
++        },
++        {
++          "file": "dependencies/json-smart-2.6.1.jar",
++          "sha256": "30f83e94e2ed0fe0e090b5d00fcae8bc0c95aa6883d3b9601ea67fc51418237e"
++        },
++        {
++          "file": "dependencies/guava-33.6.0-jre.jar",
++          "sha256": "dc573e1fca4fd5454f4a5fd3d7da2df03002876a4175bafc14a95980dd7713b3"
++        },
++        {
++          "file": "dependencies/micrometer-commons-1.18.1-SNAPSHOT.jar",
++          "sha256": "49d63ab2a871edd27663f6ceba7dcf31dfdf40c13f6aa037955a3d7087b10746"
++        },
++        {
++          "file": "dependencies/jspecify-1.0.1.jar",
++          "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66"
++        },
++        {
++          "file": "dependencies/logback-core-1.6.8.jar",
++          "sha256": "dc59a732c3fcb60b9a5df01c459a705fccf7dbe3b4858267265ffc72706685fa"
++        },
++        {
++          "file": "dependencies/reactive-streams-1.0.4.jar",
++          "sha256": "f75ca597789b3dac58f61857b9ac2e1034a68fa672db35055a8fb4509e325f28"
++        },
++        {
++          "file": "dependencies/maven-resolver-named-locks-2.0.24.jar",
++          "sha256": "227d2bb177b914c0cedca190ba021b48986dcd66634b3774dfd0656e45e9c4d5"
++        },
++        {
++          "file": "dependencies/slf4j-api-2.0.20.jar",
++          "sha256": "7e1446499b359675d8aabe6af2de86b85e72ae8a2a932c0b40d0e5ba57097439"
++        },
++        {
++          "file": "dependencies/kotlin-stdlib-2.4.21.jar",
++          "sha256": "bd8250210584cb659847dce9cda660f8e9906e5def7fbebcea93dc6dcb6a88a3"
++        },
++        {
++          "file": "dependencies/android-json-0.0.20131108.vaadin1.jar",
++          "sha256": "dfb7bae2f404cfe0b72b4d23944698cb716b7665171812a0a4d0f5926c0fac79"
++        },
++        {
++          "file": "dependencies/netty-codec-http2-4.2.22.Final.jar",
++          "sha256": "de49e603ac2151047bfce792d882320717d20ba4682bff120c657e7d6351fd72"
++        },
++        {
++          "file": "dependencies/netty-handler-proxy-4.2.22.Final.jar",
++          "sha256": "8516fa7406cae7d685c8600cfe42f0d23fe6e39cf98e2159844d497621128790"
++        },
++        {
++          "file": "dependencies/netty-codec-http-4.2.22.Final.jar",
++          "sha256": "be008962f14c6f6f632c36912a4b39acbd82cb3821267dea23c32ce053ff5470"
++        },
++        {
++          "file": "dependencies/netty-handler-4.2.22.Final.jar",
++          "sha256": "e5c6bafaecba61ed79ef372d2d2b4e4a9615a7e0119f30b6d08338ca506f4b7a"
++        },
++        {
++          "file": "dependencies/netty-transport-native-unix-common-4.2.22.Final.jar",
++          "sha256": "f64e09f8641adaad8bddf9276b359e6574cb51d7f87221fa0f999cae879932bf"
++        },
++        {
++          "file": "dependencies/netty-codec-socks-4.2.22.Final.jar",
++          "sha256": "cdd3b4f4c282b863d02eea57f980dafcfcf6c94bea67bf6913122bb7cddf692b"
++        },
++        {
++          "file": "dependencies/netty-codec-compression-4.2.22.Final.jar",
++          "sha256": "ce2d244de344c5e15e9215f29db62f511373d12a363a5e625f518c45bf1ab321"
++        },
++        {
++          "file": "dependencies/netty-codec-base-4.2.22.Final.jar",
++          "sha256": "4104e942e8994741a591f2fc7b31dbbc93e005bd6cce04b66ef710f2a78221dd"
++        },
++        {
++          "file": "dependencies/netty-transport-4.2.22.Final.jar",
++          "sha256": "984bbce43cc44c5af00d74b67352d8876900460d7b9c1dde3e95325d0e57af44"
++        },
++        {
++          "file": "dependencies/netty-buffer-4.2.22.Final.jar",
++          "sha256": "b87a94d774976f7e72bc4b4487343b5cdef992ff92364407e5559466414e2777"
++        },
++        {
++          "file": "dependencies/netty-resolver-4.2.22.Final.jar",
++          "sha256": "669ac9e6f4ffbad845f43fdf91a9a0bfde7ae25b38c937de689d6f15b0f089c6"
++        },
++        {
++          "file": "dependencies/netty-common-4.2.22.Final.jar",
++          "sha256": "89899df1c280adbc22199d1c3434275a76de449ca168dd4bb6c7d4c81305bf93"
++        },
++        {
++          "file": "dependencies/proto-google-common-protos-2.64.1.jar",
++          "sha256": "beb8107f340dc0bb04bf40d1a61631a21e450c58aad93c160959f0292136d99f"
++        },
++        {
++          "file": "dependencies/protobuf-java-4.36.2.jar",
++          "sha256": "0773e72eaf375e1285df330575bfec5bda5da674d544d0e142a17f89c8f754da"
++        },
++        {
++          "file": "dependencies/spring-security-crypto-7.2.1-SNAPSHOT.jar",
++          "sha256": "13c1fe1232acf8473e3a5fba60bd63c7a415dfb798cb17240d6d77aa3414d601"
++        },
++        {
++          "file": "dependencies/maven-model-3.10.0.jar",
++          "sha256": "a958d15168ffba8fe3a2e936c1bc43604ccfbc46d117dfc0ead58e724badf08f"
++        },
++        {
++          "file": "dependencies/maven-repository-metadata-3.10.0.jar",
++          "sha256": "5220a29c803995f5a57d6238184111761ba30d4e5f395ab059c17c708627e4d8"
++        },
++        {
++          "file": "dependencies/maven-artifact-3.10.0.jar",
++          "sha256": "5f97d58b507cd49887ce5f50e41832573ea204e9cf6705c9187a51b8ade9b543"
++        },
++        {
++          "file": "dependencies/plexus-utils-3.6.2.jar",
++          "sha256": "7c2cdf8b4a02a2ee3f0514b8d74ad5eb6e2365eeb073a5cabd6f2d61d8f871df"
++        },
++        {
++          "file": "dependencies/plexus-interpolation-1.30.0.jar",
++          "sha256": "457307267f6d2ea2582f5449df9350b86728f46c23ccd486341087ace473e9a1"
++        },
++        {
++          "file": "dependencies/maven-builder-support-3.10.0.jar",
++          "sha256": "ff90d659e923d250464213b89fd452bd3591d5e40c86ad33c389f6894b3796a0"
++        },
++        {
++          "file": "dependencies/accessors-smart-2.6.1.jar",
++          "sha256": "05d0bbc1ca20163b8ed60a45596d95ed526a71732c47e5cc58e6454d6a5c9694"
++        },
++        {
++          "file": "dependencies/asm-9.11.1.jar",
++          "sha256": "ae4e6e10d59d0a1500317764b21881ad883f8550e33c66e6142f7032c6fb566c"
++        },
++        {
++          "file": "dependencies/annotations-4.1.1.4.jar",
++          "sha256": "ba734e1e84c09d615af6a09d33034b4f0442f8772dec120efb376d86a565ae15"
++        },
++        {
++          "file": "dependencies/animal-sniffer-annotations-1.27.jar",
++          "sha256": "cfd7e51a828fe6b98bc0dbb99e34900c9e9012322cb9ddd57fd8dd0b02da5e27"
++        },
++        {
++          "file": "dependencies/error_prone_annotations-2.50.0.jar",
++          "sha256": "4667724877f1d37a689202da191e23efa7657c62eef93ccdac406eccfe5cdd0a"
++        },
++        {
++          "file": "dependencies/perfmark-api-0.27.0.jar",
++          "sha256": "c7b478503ec524e55df19b424d46d27c8a68aeb801664fadd4f069b71f52d0f6"
++        },
++        {
++          "file": "dependencies/annotations-23.0.0.jar",
++          "sha256": "7b0f19724082cbfcbc66e5abea2b9bc92cf08a1ea11e191933ed43801eb3cd05"
++        },
++        {
++          "file": "dependencies/HdrHistogram-2.2.2.jar",
++          "sha256": "22d1d4316c4ec13a68b559e98c8256d69071593731da96136640f864fa14fad8"
++        },
++        {
++          "file": "dependencies/objenesis-3.3.jar",
++          "sha256": "02dfd0b0439a5591e35b708ed2f5474eb0948f53abf74637e959b8e4ef69bfeb"
++        },
++        {
++          "file": "dependencies/qdox-2.2.0.jar",
++          "sha256": "c260c3230b2340af97d54bf01f7f67ebc57c901922736c881bb11cb981302be2"
++        },
++        {
++          "file": "dependencies/nimbus-jose-jwt-10.9.1.jar",
++          "sha256": "33152ea83ec50d22706fdaf3b07acbcd716f9a68edcabdd7c4d02843cbdcdcf6"
++        },
++        {
++          "file": "dependencies/failureaccess-1.0.3.jar",
++          "sha256": "cbfc3906b19b8f55dd7cfd6dfe0aa4532e834250d7f080bd8d211a3e246b59cb"
++        },
++        {
++          "file": "dependencies/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
++          "sha256": "b372a037d4230aa57fbeffdef30fd6123f9c0c2db85d0aced00c91b974f33f99"
++        },
++        {
++          "file": "dependencies/j2objc-annotations-3.1.jar",
++          "sha256": "84d3a150518485f8140ea99b8a985656749629f6433c92b80c75b36aba3b099b"
++        },
++        {
++          "file": "dependencies/opentest4j-1.3.0.jar",
++          "sha256": "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b"
++        }
++      ]
++    }
++  },
++  "observations": "observations.json",
++  "jdk": "25.0.5"
++}
+--- /dev/null
++++ b/verification/projects/spring-projects/spring-boot/52802/9787e53cbc00107478564624ff1ff08b390f761b-effdb9c2a66597b2e648336a672157aefd3d84e1/runs/20261223-074130-boot-v01-v02-grpc-ob-v02-3eedad35/observations.json
+@@ -0,0 +1,206 @@
++{
++  "schema": "public-observations/v1",
++  "comparisonSha256": "5411045d6694f4fc73a7f88581c4b0a78392935ad53ffd327be012dad616ef00",
++  "runtimeSha256": "022f5ea8d8a3ed4eed8b2d7ee5ead7aa19865851e9f115fac5b7a90d072fe0c5",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "inputs": {
++    "caller/Outcome.java": "19d4d153cc5aaabfe02478bd283ab54c791811f30ed313923b02a55bd4f07b82",
++    "caller/Probe.java": "91020c7764755845b76da4efba2ba6a4b6ce6eca9de93da6fc720dbd07430c3a",
++    "caller/PublicCaller.java": "fbad4ee79bfc35c23d2fc201a43eedf3dbdfeb3b5e7f340ed8f0d54e9d23e479",
++    "caller/Recorder.java": "b68e670b1c1563240fccf7fde9e5402230259c2cc694ba4f34523ef4fb4b50da",
++    "caller/Starts.java": "e8e2f75d597a5de676fc628ac8ae8e0841b828b72ece8c61f0940b2a61a3a289"
++  },
++  "deployments": {
++    "runtime": {
++      "callerClasses": {
++        "Outcome.class": "fa00a0aee6002d0265bb888d9c58d35c0a015cdded312616e301e05b1801b14e",
++        "Probe$Bytes.class": "ca4f1e6612224cf6ad388d950f5e495732b0d2373f1f5c008c5e4f33af10feee",
++        "Probe.class": "592a11ad6373797cba58d0bc95905d1060e2f5e91768e1a675e5a1a076186178",
++        "PublicCaller$InProcessCallback.class": "624f96223dc57ac3d90561cea821169484f773f78e970d8a01f7eeaa989eb9d8",
++        "PublicCaller$NettyCallback.class": "8c4ce5804e8df9a13a306ec4d973a295ee8bbc0285e94780a2e9f92cba75b341",
++        "PublicCaller.class": "dacb670690507ba775450b35dbdf0188df28ef38b24c88f1c45fd2b55c98342b",
++        "Recorder.class": "6490dc4381095863ea7154e2a7b4181e9ba284dee1818c1eeccb26cf1b02f469",
++        "Starts.class": "ae1b7a00ef1b6828e86c786737b60caea21101264eae5ef83b2f0f83731168ac",
++        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
++      },
++      "observations": [
++        {
++          "side": "parent",
++          "id": "V02.1",
++          "outcome": {
++            "return": "bound message -1 and metadata 8192; NettyGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: bytes must be non-negative: -1, without a cause, raised in io.grpc.netty.NettyServerBuilder.maxInboundMessageSize; 0 application callback(s)"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "V02.2",
++          "outcome": {
++            "return": "bound message 2147483648 and metadata 8192; NettyGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: bytes must be non-negative: -2147483648, without a cause, raised in io.grpc.netty.NettyServerBuilder.maxInboundMessageSize; 0 application callback(s)"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "V02.3",
++          "outcome": {
++            "return": "bound message 2147483647 and metadata 8192; NettyGrpcServerFactory.createServer() returns a server that says: Not started; 1 application callback(s) on [a genuine NettyServerBuilder]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "V02.4",
++          "outcome": {
++            "return": "genuine: bound message 4294967303 and metadata -1; NettyGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: maxInboundMetadataSize must be positive: -1, without a cause, raised in io.grpc.netty.NettyServerBuilder.maxInboundMetadataSize; 0 application callback(s) | recorder: createServer() returns the recorder's server; substituted [forPort(0, InsecureServerCredentials)]; trace [message(7), metadata(-1), callback, build]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "V02.5",
++          "outcome": {
++            "return": "bound message 1024 and metadata -2; NettyGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: maxInboundMetadataSize must be positive: -2, without a cause, raised in io.grpc.netty.NettyServerBuilder.maxInboundMetadataSize; 0 application callback(s)"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "V02.6",
++          "outcome": {
++            "return": "bound message -2 and metadata 8192; NettyGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: bytes must be non-negative: -2, without a cause, raised in io.grpc.netty.NettyServerBuilder.maxInboundMessageSize; 0 application callback(s)"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "V02.7",
++          "outcome": {
++            "return": "bound message 1024 and metadata 0; NettyGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: maxInboundMetadataSize must be positive: 0, without a cause, raised in io.grpc.netty.NettyServerBuilder.maxInboundMetadataSize; 0 application callback(s)"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "V02.8",
++          "outcome": {
++            "return": "bound message 4294967296 and metadata 8192; the server starts; 0 byte(s): ended with UNAVAILABLE; 1 byte(s): ended with UNAVAILABLE"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "V02.9",
++          "outcome": {
++            "return": "bound message 4294967303 and metadata 8192; the server starts; 7 byte(s): answered by the server after 7 byte(s); 8 byte(s): ended with RESOURCE_EXHAUSTED: gRPC message exceeds maximum size 7: 8"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "V02.10",
++          "outcome": {
++            "return": "message: 91 of 373 counts arrive as the rule says; otherwise -1: 1, below -1: 185, above 2147483647: 96, of which 62 arrive as a count that is not negative | metadata: 91 of 373 counts arrive as the rule says; otherwise -1: 1, below -1: 185, above 2147483647: 96, of which 62 arrive as a count that is not negative"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "V02.11",
++          "outcome": {
++            "return": "bound message -1 and metadata -1; InProcessGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: bytes must be >= 0, without a cause, raised in io.grpc.ServerBuilder.maxInboundMessageSize; 0 application callback(s)"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "V02.1",
++          "outcome": {
++            "return": "bound message -1 and metadata 8192; NettyGrpcServerFactory.createServer() returns a server that says: Not started; 1 application callback(s) on [a genuine NettyServerBuilder]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "V02.2",
++          "outcome": {
++            "return": "bound message 2147483648 and metadata 8192; NettyGrpcServerFactory.createServer() returns a server that says: Not started; 1 application callback(s) on [a genuine NettyServerBuilder]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "V02.3",
++          "outcome": {
++            "return": "bound message 2147483647 and metadata 8192; NettyGrpcServerFactory.createServer() returns a server that says: Not started; 1 application callback(s) on [a genuine NettyServerBuilder]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "V02.4",
++          "outcome": {
++            "return": "genuine: bound message 4294967303 and metadata -1; NettyGrpcServerFactory.createServer() returns a server that says: Not started; 1 application callback(s) on [a genuine NettyServerBuilder] | recorder: createServer() returns the recorder's server; substituted [forPort(0, InsecureServerCredentials)]; trace [message(2147483647), metadata(2147483647), callback, build]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "V02.5",
++          "outcome": {
++            "return": "bound message 1024 and metadata -2; NettyGrpcServerFactory.createServer() throws java.lang.IllegalStateException: Unsupported max size value -2B, without a cause, raised in org.springframework.boot.grpc.server.autoconfigure.PropertiesServerBuilderCustomizer.maxSize; 0 application callback(s)"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "V02.6",
++          "outcome": {
++            "return": "bound message -2 and metadata 8192; NettyGrpcServerFactory.createServer() throws java.lang.IllegalStateException: Unsupported max size value -2B, without a cause, raised in org.springframework.boot.grpc.server.autoconfigure.PropertiesServerBuilderCustomizer.maxSize; 0 application callback(s)"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "V02.7",
++          "outcome": {
++            "return": "bound message 1024 and metadata 0; NettyGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: maxInboundMetadataSize must be positive: 0, without a cause, raised in io.grpc.netty.NettyServerBuilder.maxInboundMetadataSize; 0 application callback(s)"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "V02.8",
++          "outcome": {
++            "return": "bound message 4294967296 and metadata 8192; the server starts; 0 byte(s): answered by the server after 0 byte(s); 1 byte(s): answered by the server after 1 byte(s)"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "V02.9",
++          "outcome": {
++            "return": "bound message 4294967303 and metadata 8192; the server starts; 7 byte(s): answered by the server after 7 byte(s); 8 byte(s): answered by the server after 8 byte(s)"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "V02.10",
++          "outcome": {
++            "return": "message: 373 of 373 counts arrive as the rule says; otherwise -1: 0, below -1: 0, above 2147483647: 0, of which 0 arrive as a count that is not negative | metadata: 373 of 373 counts arrive as the rule says; otherwise -1: 0, below -1: 0, above 2147483647: 0, of which 0 arrive as a count that is not negative"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "V02.11",
++          "outcome": {
++            "return": "bound message -1 and metadata -1; InProcessGrpcServerFactory.createServer() returns a server that says: Not started; 1 application callback(s) on [a genuine InProcessServerBuilder]"
++          },
++          "prediction": "matched"
++        }
++      ]
++    }
++  }
++}
+--- /dev/null
++++ b/verification/projects/spring-projects/spring-boot/52802/9787e53cbc00107478564624ff1ff08b390f761b-effdb9c2a66597b2e648336a672157aefd3d84e1/runs/20261223-074130-boot-v01-v02-grpc-ob-v02-3eedad35/runtime.json
+@@ -0,0 +1,421 @@
++{
++  "cache": "prepared",
++  "jdk": "25.0.5.0+8-tem",
++  "jdkReleaseSha256": "8545053a54a73969a65db2c8157f40f89bcdcf7526ae90a7ce9b3061c01bc34a",
++  "sha256": {
++    "fix/spring-boot-grpc-server-4.2.1-SNAPSHOT.jar": "853ecce17570ee6818f3da12acaf9715fc5c3de65cfe705d71ab6572aabbfa2b",
++    "fix/spring-boot-test-support-4.2.1-SNAPSHOT.jar": "64fbf07cd9f13b0d37adcc82b8f2ae7b575a3383d5ce13dd7060231adb14793e",
++    "fix/spring-boot-autoconfigure-4.2.1-SNAPSHOT.jar": "1696d2606fa44f5fe5a2da33d3e99aec0ce4ad48f66854de39782e0ed72cf445",
++    "fix/spring-boot-autoconfigure-4.2.1-SNAPSHOT-test-fixtures.jar": "8db51e407192662a7215f283da596659c7d888cdaf37c1af4b95864d756b5f6e",
++    "fix/spring-boot-health-4.2.1-SNAPSHOT.jar": "680507c167afd693c49ee3b29d477331c9adda56b219342d07ee41e8fed51b34",
++    "fix/spring-boot-micrometer-observation-4.2.1-SNAPSHOT.jar": "75206ecb147aa901195ce1507338ff5cb147425418563eeae0b251529a17911e",
++    "fix/spring-boot-security-oauth2-resource-server-4.2.1-SNAPSHOT.jar": "d50d5ccce2ba0a0593725248cf90853a0d0f025001b2bbc0c9ebf9d2606b0e0e",
++    "fix/spring-boot-security-4.2.1-SNAPSHOT.jar": "5cfcac9bb10b5a184039cdd2a9e9713526c6fee81695558f5a1cbd0bec913ec0",
++    "fix/spring-boot-test-4.2.1-SNAPSHOT.jar": "93b9e2dc61f8edd63f8c7c2c5b73cd2fb6dfc2f275e091280ce459ae533c377a",
++    "fix/spring-boot-4.2.1-SNAPSHOT.jar": "f279b07af6ec2ced6a61567b57c4ffb69cbe99a025dd7d223e66712c0acccf4d",
++    "fix/spring-boot-4.2.1-SNAPSHOT-test-fixtures.jar": "bbf7c1750618d977813cc5b8c1d9aa857d6ed186991d6edb52c2fe7593b4c758",
++    "dependencies/spring-grpc-core-1.1.2.jar": "9d1a3e4669256e4a76fd8eb8f726449ee62fdeee2215b48360d5727dba888ae0",
++    "dependencies/jackson-annotations-2.21.jar": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b",
++    "dependencies/reactor-core-3.9.1-SNAPSHOT.jar": "2d89182e52df708c7a7b784ef46aee5fcd98317c7db789a54e8748c871c14f28",
++    "dependencies/grpc-servlet-jakarta-1.84.1.jar": "79925b580e361a8a992ad0cf3df664b8da6c5e3c93b0878f61628b6255eab747",
++    "dependencies/grpc-services-1.84.1.jar": "46ec0386d456099a1b66cb366f224bafcca865f3da6157a21a24c051bcd401f1",
++    "dependencies/grpc-netty-1.84.1.jar": "50d5489bf248f639d4dcf1ac571e76d6fa347c6432f0bcdc0a03f0b8faa2666a",
++    "dependencies/grpc-inprocess-1.84.1.jar": "7c94fb96471cf3359b4ca49f214f50c20b82107c2bbbc690e11be6db4c6b6d5b",
++    "dependencies/grpc-kotlin-stub-1.5.0.jar": "cc482c0e2f6b588ba90c7152d4aeee27cfee4bde1688326327dc74c6284477f0",
++    "dependencies/micrometer-core-1.18.1-SNAPSHOT.jar": "71c3cb1fedfa4902e5b0059185e7875c0f88ae29865d7d13f1131b3451f1a0bf",
++    "dependencies/context-propagation-1.2.1.jar": "5b69e2100640879ccf4b20673ced86de560b8e217b55542f85a53d3563b72aaa",
++    "dependencies/jakarta.servlet-api-6.1.0.jar": "8a31f465f3593bf2351531a5c952014eb839da96a605b5825b93dd54714c48c4",
++    "dependencies/spring-security-oauth2-resource-server-7.2.1-SNAPSHOT.jar": "b2d4a30ab809f73eaa8012365dabb2698f28b90e1d3893fd6dbed20ccc7a6fa6",
++    "dependencies/spring-security-web-7.2.1-SNAPSHOT.jar": "df8452cb6850595c946c55c470157a0947d1f96225f47bd166cfb22e134b6cf5",
++    "dependencies/spring-security-oauth2-jose-7.2.1-SNAPSHOT.jar": "a6f47adb57b572a86e66c76cf900fd8c622173b7a30787e17329c00cfa1dcea4",
++    "dependencies/spring-security-oauth2-core-7.2.1-SNAPSHOT.jar": "3824be03650982e07174240514457bea693ebaff917dcda8ed43e95c62e17499",
++    "dependencies/spring-web-7.1.1-SNAPSHOT.jar": "2462222b04b6cf6f2d28f541704b8ad0f263e2b20f70ea96bdb03f0e7901e39a",
++    "dependencies/junit-jupiter-6.1.3.jar": "6b0a14075c74221de53047e363860b7d19fce802bebc152df2c35c4089c6c379",
++    "dependencies/junit-jupiter-engine-6.1.3.jar": "414559e78bbfa3bdb2eab009ac3ab1e22369ac31117c270a0bd666da115c5c6c",
++    "dependencies/mockito-junit-jupiter-5.24.0.jar": "904d4ba9769284739dd720eceffe3792a67e9c0e78d8a50ad46925283386e048",
++    "dependencies/junit-jupiter-params-6.1.3.jar": "05c51cedba2c06a9770707391e006cee825876937dea580b94a265ce145d4939",
++    "dependencies/junit-jupiter-api-6.1.3.jar": "555d6cf20fa1710884dd01b86cc5785397ba73e21ada2d4b784f5f1a14dcafc4",
++    "dependencies/junit-platform-engine-6.1.3.jar": "21ad7ad3a35beda16387979317be1833a72a71d812f9a66ee4b9a7bafb56334c",
++    "dependencies/junit-platform-commons-6.1.3.jar": "a4774ae923c109544034aeae7c762cf017fbcdd1342403ba90e0921984b608c3",
++    "dependencies/junit-platform-launcher-6.1.3.jar": "1dec64b1fc0b7c47a11302aa5b4d37d8160c041b396e27067709ce775601a7b6",
++    "dependencies/logback-classic-1.6.8.jar": "3fb623a3dd20bcc00790616165a0d53b40b3a7407d78e56d985ad3a7bd1d2ef0",
++    "dependencies/spring-security-config-7.2.1-SNAPSHOT.jar": "04363b57b0979c6f327e9c52ea46b8de271811710a07827d88019bced140e0d4",
++    "dependencies/spring-security-core-7.2.1-SNAPSHOT.jar": "a0ded590a415ddb3d7d7e21ff83ce23a209584a257f134ca283dcdb36f155eb8",
++    "dependencies/spring-context-7.1.1-SNAPSHOT.jar": "dec067af02a492653d65dc9bb74a47a86ecce8913bec9b41cb4ce8cb87d9e2f3",
++    "dependencies/spring-core-test-7.1.1-SNAPSHOT.jar": "20421b76d8d6685249284512e374255b6f1779d85a10d64e77e86adf16e0f17e",
++    "dependencies/spring-test-7.1.1-SNAPSHOT.jar": "d618837393cdaebc5b1f012e60204429aad0374612f8079bd70ce891c68af75a",
++    "dependencies/spring-aop-7.1.1-SNAPSHOT.jar": "e71a12ee01b7db4edc46237a0bfa27a9d85b502a8b9c80fad9fbb19aa71e9d67",
++    "dependencies/spring-beans-7.1.1-SNAPSHOT.jar": "cec6a943392803a99a93ac16b3a64bb32ba56f8559ddf46c4fb9a80d9e52b59c",
++    "dependencies/spring-expression-7.1.1-SNAPSHOT.jar": "462ffbdd91f01f9fc782da18acc1a2842028e11ffbc6dfbde050afdb6510c6d9",
++    "dependencies/spring-core-7.1.1-SNAPSHOT.jar": "ec26465f1a668389502ee0831af383ef6663ebf3dab5d860c14d871749cc9809",
++    "dependencies/grpc-protobuf-1.84.1.jar": "bc9b0d511eba849d85a80bd35590d2981fc9f0db7a687b79e1851a8e7dc2d34d",
++    "dependencies/grpc-util-1.84.1.jar": "5e8e9d5d29b15a32639572e87f23fa010c131dfc81429464f33f67eca25696dc",
++    "dependencies/grpc-core-1.84.1.jar": "0bde70d1ddd2cca2cfef936ca672f9e05e5ecef3a24a560f0fe94a943e612277",
++    "dependencies/grpc-stub-1.84.1.jar": "005473c94328005f2ea17e111e771bc47113c7ac1a33c63dd9cac78aae800014",
++    "dependencies/grpc-context-1.84.1.jar": "614e600d1aa155d3f8ba913d3b403d7fc7f1143d8e6017985f864397e9dbd8f9",
++    "dependencies/grpc-protobuf-lite-1.84.1.jar": "c7f367c5323653207736748aef35fe1f0f5e0dd9c8cdf3a9798c53a58fd14942",
++    "dependencies/grpc-api-1.84.1.jar": "1b81e8c74e0eff61cc032f127120d8c05d0e1a47d3fedbfe8c832e8b30a5fba2",
++    "dependencies/protobuf-java-util-4.36.2.jar": "b67a109066cf06f60bb447a6cbcc6709b94d1a5a41ced84330d68e8023e8e0c5",
++    "dependencies/jsr305-3.0.2.jar": "766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7",
++    "dependencies/maven-resolver-supplier-mvn3-2.0.24.jar": "d25fafd27b2ae992128aba8dc73537c06451890e6f907a4057a64b25f8b13362",
++    "dependencies/maven-resolver-provider-3.10.0.jar": "93f8d834d24a8866054a9544f9b088b6300e3dd0ee1966dbd28dd122a3d9d4f9",
++    "dependencies/maven-model-builder-3.10.0.jar": "581a3b95631cfd547a0221ee17a94b3d9a478b24a82c042684a1897c1a7f416e",
++    "dependencies/maven-resolver-impl-2.0.24.jar": "1be79f951f68764ecdd46f651c008287e2e925763cd51fa97a33d7d8b9b97bd0",
++    "dependencies/maven-resolver-connector-basic-2.0.24.jar": "90686efd19999cf9eb6c1dfe06be550d090702c2e47a3ec3a29a876b5b120509",
++    "dependencies/maven-resolver-transport-apache-2.0.24.jar": "87d5e2321b424bb6b67afa04ffde5297fd3fffb03f23b636fddacad77a6f17b8",
++    "dependencies/maven-resolver-util-2.0.24.jar": "3fb490e1799f18aa22a05babdc57a74a3a1020c924890865a4cab7a7a34cd286",
++    "dependencies/maven-resolver-transport-file-2.0.24.jar": "91121fd03ae8cbd08599aedf6dc2c58119b2d7cc6f3b6f9cdc78562ab6536de3",
++    "dependencies/maven-resolver-spi-2.0.24.jar": "c2e3e1075b49cfa9fcb14f36398ff3d8808b5aba189f4a5bcda1b0fe1aceb11e",
++    "dependencies/maven-resolver-api-2.0.24.jar": "1ec0c3370158fd631dc3dcfc8b8f24041e6081f34f329dab1b8fe75c1007ca33",
++    "dependencies/micrometer-observation-1.18.1-SNAPSHOT.jar": "5a31c163ec4341c6db899fc501913bd88a78bbe0ac386ded534e1bcd2bd7ba21",
++    "dependencies/json-path-3.0.0.jar": "e4e49440701674ace75af44a98840d9e13f53b34aab280446707661318405dc8",
++    "dependencies/assertj-core-3.27.7.jar": "c4a445426c3c2861666863b842cc4ec7bbb1c4226fefd370b6d2fe83d6c4ff0f",
++    "dependencies/awaitility-4.3.0.jar": "ee58568ea5945dcf988551501655183dc184e23e45a8e013fdfd9036194e6f7b",
++    "dependencies/hamcrest-library-3.0.jar": "9d084005ad1dfbb3b020039c89f496e66d3fc0431e8eab6b5a497406013d09bb",
++    "dependencies/hamcrest-core-3.0.jar": "b78a3a81692f421cc01fc17ded9a45e9fb6f3949c712f8ec4d01da6b8c06bc6e",
++    "dependencies/mockito-core-5.24.0.jar": "97a1f835ad84075255aa37809e4379eff541273c02c6201cbad49bd5950932cd",
++    "dependencies/jsonassert-1.5.3.jar": "719095c07d4203961320da593441d8b3b643c18eb1d81aa98ea933bb7eb351ba",
++    "dependencies/jakarta.inject-api-2.0.1.jar": "f7dc98062fccf14126abb751b64fab12c312566e8cbdc8483598bffcea93af7c",
++    "dependencies/kotlinx-coroutines-core-jvm-1.11.0.jar": "d1d75aa01dffbb4d1c520e67e4c4e7f5f6174718e7cb4632412503f2f0e604fa",
++    "dependencies/byte-buddy-1.18.17.jar": "bb78cc9d290d13e27e86fe89fb171521516a33c9822a528c0f151bece5790276",
++    "dependencies/byte-buddy-agent-1.18.17.jar": "4d72f491b272f461d9476018aada019fa366ddb07a6feece9340bb5b5ab64bdd",
++    "dependencies/commons-codec-1.22.1.jar": "78a5d732fbd715e2d10bd7150d2f8030bae57267f8aacc5c88f642cb6c2e5d3f",
++    "dependencies/commons-logging-1.4.0.jar": "d175dbd751dd782a63bde28c7a039520e971f25e84b79c19b8435edc3603e0dc",
++    "dependencies/gson-2.14.0.jar": "2cbd119bf1961c28788310963dc80ba65f58cdeec1dd139c8bdb1240faa2c36f",
++    "dependencies/hamcrest-3.0.jar": "5d66b6a4a680755cb6ed7cb104fa7835ef644667586ff0737adeb977c39ecdbc",
++    "dependencies/httpclient-4.5.14.jar": "c8bc7e1c51a6d4ce72f40d2ebbabf1c4b68bfe76e732104b04381b493478e9d6",
++    "dependencies/httpcore-4.4.16.jar": "6c9b3dd142a09dc468e23ad39aad6f75a0f2b85125104469f026e52a474e464f",
++    "dependencies/json-smart-2.6.1.jar": "30f83e94e2ed0fe0e090b5d00fcae8bc0c95aa6883d3b9601ea67fc51418237e",
++    "dependencies/guava-33.6.0-jre.jar": "dc573e1fca4fd5454f4a5fd3d7da2df03002876a4175bafc14a95980dd7713b3",
++    "dependencies/micrometer-commons-1.18.1-SNAPSHOT.jar": "49d63ab2a871edd27663f6ceba7dcf31dfdf40c13f6aa037955a3d7087b10746",
++    "dependencies/jspecify-1.0.1.jar": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66",
++    "dependencies/logback-core-1.6.8.jar": "dc59a732c3fcb60b9a5df01c459a705fccf7dbe3b4858267265ffc72706685fa",
++    "dependencies/reactive-streams-1.0.4.jar": "f75ca597789b3dac58f61857b9ac2e1034a68fa672db35055a8fb4509e325f28",
++    "dependencies/maven-resolver-named-locks-2.0.24.jar": "227d2bb177b914c0cedca190ba021b48986dcd66634b3774dfd0656e45e9c4d5",
++    "dependencies/slf4j-api-2.0.20.jar": "7e1446499b359675d8aabe6af2de86b85e72ae8a2a932c0b40d0e5ba57097439",
++    "dependencies/kotlin-stdlib-2.4.21.jar": "bd8250210584cb659847dce9cda660f8e9906e5def7fbebcea93dc6dcb6a88a3",
++    "dependencies/android-json-0.0.20131108.vaadin1.jar": "dfb7bae2f404cfe0b72b4d23944698cb716b7665171812a0a4d0f5926c0fac79",
++    "dependencies/netty-codec-http2-4.2.22.Final.jar": "de49e603ac2151047bfce792d882320717d20ba4682bff120c657e7d6351fd72",
++    "dependencies/netty-handler-proxy-4.2.22.Final.jar": "8516fa7406cae7d685c8600cfe42f0d23fe6e39cf98e2159844d497621128790",
++    "dependencies/netty-codec-http-4.2.22.Final.jar": "be008962f14c6f6f632c36912a4b39acbd82cb3821267dea23c32ce053ff5470",
++    "dependencies/netty-handler-4.2.22.Final.jar": "e5c6bafaecba61ed79ef372d2d2b4e4a9615a7e0119f30b6d08338ca506f4b7a",
++    "dependencies/netty-transport-native-unix-common-4.2.22.Final.jar": "f64e09f8641adaad8bddf9276b359e6574cb51d7f87221fa0f999cae879932bf",
++    "dependencies/netty-codec-socks-4.2.22.Final.jar": "cdd3b4f4c282b863d02eea57f980dafcfcf6c94bea67bf6913122bb7cddf692b",
++    "dependencies/netty-codec-compression-4.2.22.Final.jar": "ce2d244de344c5e15e9215f29db62f511373d12a363a5e625f518c45bf1ab321",
++    "dependencies/netty-codec-base-4.2.22.Final.jar": "4104e942e8994741a591f2fc7b31dbbc93e005bd6cce04b66ef710f2a78221dd",
++    "dependencies/netty-transport-4.2.22.Final.jar": "984bbce43cc44c5af00d74b67352d8876900460d7b9c1dde3e95325d0e57af44",
++    "dependencies/netty-buffer-4.2.22.Final.jar": "b87a94d774976f7e72bc4b4487343b5cdef992ff92364407e5559466414e2777",
++    "dependencies/netty-resolver-4.2.22.Final.jar": "669ac9e6f4ffbad845f43fdf91a9a0bfde7ae25b38c937de689d6f15b0f089c6",
++    "dependencies/netty-common-4.2.22.Final.jar": "89899df1c280adbc22199d1c3434275a76de449ca168dd4bb6c7d4c81305bf93",
++    "dependencies/proto-google-common-protos-2.64.1.jar": "beb8107f340dc0bb04bf40d1a61631a21e450c58aad93c160959f0292136d99f",
++    "dependencies/protobuf-java-4.36.2.jar": "0773e72eaf375e1285df330575bfec5bda5da674d544d0e142a17f89c8f754da",
++    "dependencies/spring-security-crypto-7.2.1-SNAPSHOT.jar": "13c1fe1232acf8473e3a5fba60bd63c7a415dfb798cb17240d6d77aa3414d601",
++    "dependencies/maven-model-3.10.0.jar": "a958d15168ffba8fe3a2e936c1bc43604ccfbc46d117dfc0ead58e724badf08f",
++    "dependencies/maven-repository-metadata-3.10.0.jar": "5220a29c803995f5a57d6238184111761ba30d4e5f395ab059c17c708627e4d8",
++    "dependencies/maven-artifact-3.10.0.jar": "5f97d58b507cd49887ce5f50e41832573ea204e9cf6705c9187a51b8ade9b543",
++    "dependencies/plexus-utils-3.6.2.jar": "7c2cdf8b4a02a2ee3f0514b8d74ad5eb6e2365eeb073a5cabd6f2d61d8f871df",
++    "dependencies/plexus-interpolation-1.30.0.jar": "457307267f6d2ea2582f5449df9350b86728f46c23ccd486341087ace473e9a1",
++    "dependencies/maven-builder-support-3.10.0.jar": "ff90d659e923d250464213b89fd452bd3591d5e40c86ad33c389f6894b3796a0",
++    "dependencies/accessors-smart-2.6.1.jar": "05d0bbc1ca20163b8ed60a45596d95ed526a71732c47e5cc58e6454d6a5c9694",
++    "dependencies/asm-9.11.1.jar": "ae4e6e10d59d0a1500317764b21881ad883f8550e33c66e6142f7032c6fb566c",
++    "dependencies/annotations-4.1.1.4.jar": "ba734e1e84c09d615af6a09d33034b4f0442f8772dec120efb376d86a565ae15",
++    "dependencies/animal-sniffer-annotations-1.27.jar": "cfd7e51a828fe6b98bc0dbb99e34900c9e9012322cb9ddd57fd8dd0b02da5e27",
++    "dependencies/error_prone_annotations-2.50.0.jar": "4667724877f1d37a689202da191e23efa7657c62eef93ccdac406eccfe5cdd0a",
++    "dependencies/perfmark-api-0.27.0.jar": "c7b478503ec524e55df19b424d46d27c8a68aeb801664fadd4f069b71f52d0f6",
++    "dependencies/annotations-23.0.0.jar": "7b0f19724082cbfcbc66e5abea2b9bc92cf08a1ea11e191933ed43801eb3cd05",
++    "dependencies/HdrHistogram-2.2.2.jar": "22d1d4316c4ec13a68b559e98c8256d69071593731da96136640f864fa14fad8",
++    "dependencies/objenesis-3.3.jar": "02dfd0b0439a5591e35b708ed2f5474eb0948f53abf74637e959b8e4ef69bfeb",
++    "dependencies/qdox-2.2.0.jar": "c260c3230b2340af97d54bf01f7f67ebc57c901922736c881bb11cb981302be2",
++    "dependencies/nimbus-jose-jwt-10.9.1.jar": "33152ea83ec50d22706fdaf3b07acbcd716f9a68edcabdd7c4d02843cbdcdcf6",
++    "dependencies/failureaccess-1.0.3.jar": "cbfc3906b19b8f55dd7cfd6dfe0aa4532e834250d7f080bd8d211a3e246b59cb",
++    "dependencies/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar": "b372a037d4230aa57fbeffdef30fd6123f9c0c2db85d0aced00c91b974f33f99",
++    "dependencies/j2objc-annotations-3.1.jar": "84d3a150518485f8140ea99b8a985656749629f6433c92b80c75b36aba3b099b",
++    "dependencies/opentest4j-1.3.0.jar": "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b",
++    "parent/spring-boot-grpc-server-4.2.1-SNAPSHOT.jar": "f2161585fc58ea8e716f0c95219e81ccf41acbd59caf6a274c09a2afd999c3b6",
++    "parent/spring-boot-test-support-4.2.1-SNAPSHOT.jar": "64fbf07cd9f13b0d37adcc82b8f2ae7b575a3383d5ce13dd7060231adb14793e",
++    "parent/spring-boot-autoconfigure-4.2.1-SNAPSHOT.jar": "1696d2606fa44f5fe5a2da33d3e99aec0ce4ad48f66854de39782e0ed72cf445",
++    "parent/spring-boot-autoconfigure-4.2.1-SNAPSHOT-test-fixtures.jar": "8db51e407192662a7215f283da596659c7d888cdaf37c1af4b95864d756b5f6e",
++    "parent/spring-boot-health-4.2.1-SNAPSHOT.jar": "680507c167afd693c49ee3b29d477331c9adda56b219342d07ee41e8fed51b34",
++    "parent/spring-boot-micrometer-observation-4.2.1-SNAPSHOT.jar": "75206ecb147aa901195ce1507338ff5cb147425418563eeae0b251529a17911e",
++    "parent/spring-boot-security-oauth2-resource-server-4.2.1-SNAPSHOT.jar": "d50d5ccce2ba0a0593725248cf90853a0d0f025001b2bbc0c9ebf9d2606b0e0e",
++    "parent/spring-boot-security-4.2.1-SNAPSHOT.jar": "5cfcac9bb10b5a184039cdd2a9e9713526c6fee81695558f5a1cbd0bec913ec0",
++    "parent/spring-boot-test-4.2.1-SNAPSHOT.jar": "93b9e2dc61f8edd63f8c7c2c5b73cd2fb6dfc2f275e091280ce459ae533c377a",
++    "parent/spring-boot-4.2.1-SNAPSHOT.jar": "f279b07af6ec2ced6a61567b57c4ffb69cbe99a025dd7d223e66712c0acccf4d",
++    "parent/spring-boot-4.2.1-SNAPSHOT-test-fixtures.jar": "bbf7c1750618d977813cc5b8c1d9aa857d6ed186991d6edb52c2fe7593b4c758"
++  },
++  "deployments": {
++    "runtime": {
++      "classpath": {
++        "fix": [
++          "fix/spring-boot-grpc-server-4.2.1-SNAPSHOT.jar",
++          "fix/spring-boot-test-support-4.2.1-SNAPSHOT.jar",
++          "fix/spring-boot-autoconfigure-4.2.1-SNAPSHOT.jar",
++          "fix/spring-boot-autoconfigure-4.2.1-SNAPSHOT-test-fixtures.jar",
++          "fix/spring-boot-health-4.2.1-SNAPSHOT.jar",
++          "fix/spring-boot-micrometer-observation-4.2.1-SNAPSHOT.jar",
++          "fix/spring-boot-security-oauth2-resource-server-4.2.1-SNAPSHOT.jar",
++          "fix/spring-boot-security-4.2.1-SNAPSHOT.jar",
++          "fix/spring-boot-test-4.2.1-SNAPSHOT.jar",
++          "fix/spring-boot-4.2.1-SNAPSHOT.jar",
++          "fix/spring-boot-4.2.1-SNAPSHOT-test-fixtures.jar",
++          "dependencies/spring-grpc-core-1.1.2.jar",
++          "dependencies/jackson-annotations-2.21.jar",
++          "dependencies/reactor-core-3.9.1-SNAPSHOT.jar",
++          "dependencies/grpc-servlet-jakarta-1.84.1.jar",
++          "dependencies/grpc-services-1.84.1.jar",
++          "dependencies/grpc-netty-1.84.1.jar",
++          "dependencies/grpc-inprocess-1.84.1.jar",
++          "dependencies/grpc-kotlin-stub-1.5.0.jar",
++          "dependencies/micrometer-core-1.18.1-SNAPSHOT.jar",
++          "dependencies/context-propagation-1.2.1.jar",
++          "dependencies/jakarta.servlet-api-6.1.0.jar",
++          "dependencies/spring-security-oauth2-resource-server-7.2.1-SNAPSHOT.jar",
++          "dependencies/spring-security-web-7.2.1-SNAPSHOT.jar",
++          "dependencies/spring-security-oauth2-jose-7.2.1-SNAPSHOT.jar",
++          "dependencies/spring-security-oauth2-core-7.2.1-SNAPSHOT.jar",
++          "dependencies/spring-web-7.1.1-SNAPSHOT.jar",
++          "dependencies/junit-jupiter-6.1.3.jar",
++          "dependencies/junit-jupiter-engine-6.1.3.jar",
++          "dependencies/mockito-junit-jupiter-5.24.0.jar",
++          "dependencies/junit-jupiter-params-6.1.3.jar",
++          "dependencies/junit-jupiter-api-6.1.3.jar",
++          "dependencies/junit-platform-engine-6.1.3.jar",
++          "dependencies/junit-platform-commons-6.1.3.jar",
++          "dependencies/junit-platform-launcher-6.1.3.jar",
++          "dependencies/logback-classic-1.6.8.jar",
++          "dependencies/spring-security-config-7.2.1-SNAPSHOT.jar",
++          "dependencies/spring-security-core-7.2.1-SNAPSHOT.jar",
++          "dependencies/spring-context-7.1.1-SNAPSHOT.jar",
++          "dependencies/spring-core-test-7.1.1-SNAPSHOT.jar",
++          "dependencies/spring-test-7.1.1-SNAPSHOT.jar",
++          "dependencies/spring-aop-7.1.1-SNAPSHOT.jar",
++          "dependencies/spring-beans-7.1.1-SNAPSHOT.jar",
++          "dependencies/spring-expression-7.1.1-SNAPSHOT.jar",
++          "dependencies/spring-core-7.1.1-SNAPSHOT.jar",
++          "dependencies/grpc-protobuf-1.84.1.jar",
++          "dependencies/grpc-util-1.84.1.jar",
++          "dependencies/grpc-core-1.84.1.jar",
++          "dependencies/grpc-stub-1.84.1.jar",
++          "dependencies/grpc-context-1.84.1.jar",
++          "dependencies/grpc-protobuf-lite-1.84.1.jar",
++          "dependencies/grpc-api-1.84.1.jar",
++          "dependencies/protobuf-java-util-4.36.2.jar",
++          "dependencies/jsr305-3.0.2.jar",
++          "dependencies/maven-resolver-supplier-mvn3-2.0.24.jar",
++          "dependencies/maven-resolver-provider-3.10.0.jar",
++          "dependencies/maven-model-builder-3.10.0.jar",
++          "dependencies/maven-resolver-impl-2.0.24.jar",
++          "dependencies/maven-resolver-connector-basic-2.0.24.jar",
++          "dependencies/maven-resolver-transport-apache-2.0.24.jar",
++          "dependencies/maven-resolver-util-2.0.24.jar",
++          "dependencies/maven-resolver-transport-file-2.0.24.jar",
++          "dependencies/maven-resolver-spi-2.0.24.jar",
++          "dependencies/maven-resolver-api-2.0.24.jar",
++          "dependencies/micrometer-observation-1.18.1-SNAPSHOT.jar",
++          "dependencies/json-path-3.0.0.jar",
++          "dependencies/assertj-core-3.27.7.jar",
++          "dependencies/awaitility-4.3.0.jar",
++          "dependencies/hamcrest-library-3.0.jar",
++          "dependencies/hamcrest-core-3.0.jar",
++          "dependencies/mockito-core-5.24.0.jar",
++          "dependencies/jsonassert-1.5.3.jar",
++          "dependencies/jakarta.inject-api-2.0.1.jar",
++          "dependencies/kotlinx-coroutines-core-jvm-1.11.0.jar",
++          "dependencies/byte-buddy-1.18.17.jar",
++          "dependencies/byte-buddy-agent-1.18.17.jar",
++          "dependencies/commons-codec-1.22.1.jar",
++          "dependencies/commons-logging-1.4.0.jar",
++          "dependencies/gson-2.14.0.jar",
++          "dependencies/hamcrest-3.0.jar",
++          "dependencies/httpclient-4.5.14.jar",
++          "dependencies/httpcore-4.4.16.jar",
++          "dependencies/json-smart-2.6.1.jar",
++          "dependencies/guava-33.6.0-jre.jar",
++          "dependencies/micrometer-commons-1.18.1-SNAPSHOT.jar",
++          "dependencies/jspecify-1.0.1.jar",
++          "dependencies/logback-core-1.6.8.jar",
++          "dependencies/reactive-streams-1.0.4.jar",
++          "dependencies/maven-resolver-named-locks-2.0.24.jar",
++          "dependencies/slf4j-api-2.0.20.jar",
++          "dependencies/kotlin-stdlib-2.4.21.jar",
++          "dependencies/android-json-0.0.20131108.vaadin1.jar",
++          "dependencies/netty-codec-http2-4.2.22.Final.jar",
++          "dependencies/netty-handler-proxy-4.2.22.Final.jar",
++          "dependencies/netty-codec-http-4.2.22.Final.jar",
++          "dependencies/netty-handler-4.2.22.Final.jar",
++          "dependencies/netty-transport-native-unix-common-4.2.22.Final.jar",
++          "dependencies/netty-codec-socks-4.2.22.Final.jar",
++          "dependencies/netty-codec-compression-4.2.22.Final.jar",
++          "dependencies/netty-codec-base-4.2.22.Final.jar",
++          "dependencies/netty-transport-4.2.22.Final.jar",
++          "dependencies/netty-buffer-4.2.22.Final.jar",
++          "dependencies/netty-resolver-4.2.22.Final.jar",
++          "dependencies/netty-common-4.2.22.Final.jar",
++          "dependencies/proto-google-common-protos-2.64.1.jar",
++          "dependencies/protobuf-java-4.36.2.jar",
++          "dependencies/spring-security-crypto-7.2.1-SNAPSHOT.jar",
++          "dependencies/maven-model-3.10.0.jar",
++          "dependencies/maven-repository-metadata-3.10.0.jar",
++          "dependencies/maven-artifact-3.10.0.jar",
++          "dependencies/plexus-utils-3.6.2.jar",
++          "dependencies/plexus-interpolation-1.30.0.jar",
++          "dependencies/maven-builder-support-3.10.0.jar",
++          "dependencies/accessors-smart-2.6.1.jar",
++          "dependencies/asm-9.11.1.jar",
++          "dependencies/annotations-4.1.1.4.jar",
++          "dependencies/animal-sniffer-annotations-1.27.jar",
++          "dependencies/error_prone_annotations-2.50.0.jar",
++          "dependencies/perfmark-api-0.27.0.jar",
++          "dependencies/annotations-23.0.0.jar",
++          "dependencies/HdrHistogram-2.2.2.jar",
++          "dependencies/objenesis-3.3.jar",
++          "dependencies/qdox-2.2.0.jar",
++          "dependencies/nimbus-jose-jwt-10.9.1.jar",
++          "dependencies/failureaccess-1.0.3.jar",
++          "dependencies/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
++          "dependencies/j2objc-annotations-3.1.jar",
++          "dependencies/opentest4j-1.3.0.jar"
++        ],
++        "parent": [
++          "parent/spring-boot-grpc-server-4.2.1-SNAPSHOT.jar",
++          "parent/spring-boot-test-support-4.2.1-SNAPSHOT.jar",
++          "parent/spring-boot-autoconfigure-4.2.1-SNAPSHOT.jar",
++          "parent/spring-boot-autoconfigure-4.2.1-SNAPSHOT-test-fixtures.jar",
++          "parent/spring-boot-health-4.2.1-SNAPSHOT.jar",
++          "parent/spring-boot-micrometer-observation-4.2.1-SNAPSHOT.jar",
++          "parent/spring-boot-security-oauth2-resource-server-4.2.1-SNAPSHOT.jar",
++          "parent/spring-boot-security-4.2.1-SNAPSHOT.jar",
++          "parent/spring-boot-test-4.2.1-SNAPSHOT.jar",
++          "parent/spring-boot-4.2.1-SNAPSHOT.jar",
++          "parent/spring-boot-4.2.1-SNAPSHOT-test-fixtures.jar",
++          "dependencies/spring-grpc-core-1.1.2.jar",
++          "dependencies/jackson-annotations-2.21.jar",
++          "dependencies/reactor-core-3.9.1-SNAPSHOT.jar",
++          "dependencies/grpc-servlet-jakarta-1.84.1.jar",
++          "dependencies/grpc-services-1.84.1.jar",
++          "dependencies/grpc-netty-1.84.1.jar",
++          "dependencies/grpc-inprocess-1.84.1.jar",
++          "dependencies/grpc-kotlin-stub-1.5.0.jar",
++          "dependencies/micrometer-core-1.18.1-SNAPSHOT.jar",
++          "dependencies/context-propagation-1.2.1.jar",
++          "dependencies/jakarta.servlet-api-6.1.0.jar",
++          "dependencies/spring-security-oauth2-resource-server-7.2.1-SNAPSHOT.jar",
++          "dependencies/spring-security-web-7.2.1-SNAPSHOT.jar",
++          "dependencies/spring-security-oauth2-jose-7.2.1-SNAPSHOT.jar",
++          "dependencies/spring-security-oauth2-core-7.2.1-SNAPSHOT.jar",
++          "dependencies/spring-web-7.1.1-SNAPSHOT.jar",
++          "dependencies/junit-jupiter-6.1.3.jar",
++          "dependencies/junit-jupiter-engine-6.1.3.jar",
++          "dependencies/mockito-junit-jupiter-5.24.0.jar",
++          "dependencies/junit-jupiter-params-6.1.3.jar",
++          "dependencies/junit-jupiter-api-6.1.3.jar",
++          "dependencies/junit-platform-engine-6.1.3.jar",
++          "dependencies/junit-platform-commons-6.1.3.jar",
++          "dependencies/junit-platform-launcher-6.1.3.jar",
++          "dependencies/logback-classic-1.6.8.jar",
++          "dependencies/spring-security-config-7.2.1-SNAPSHOT.jar",
++          "dependencies/spring-security-core-7.2.1-SNAPSHOT.jar",
++          "dependencies/spring-context-7.1.1-SNAPSHOT.jar",
++          "dependencies/spring-core-test-7.1.1-SNAPSHOT.jar",
++          "dependencies/spring-test-7.1.1-SNAPSHOT.jar",
++          "dependencies/spring-aop-7.1.1-SNAPSHOT.jar",
++          "dependencies/spring-beans-7.1.1-SNAPSHOT.jar",
++          "dependencies/spring-expression-7.1.1-SNAPSHOT.jar",
++          "dependencies/spring-core-7.1.1-SNAPSHOT.jar",
++          "dependencies/grpc-protobuf-1.84.1.jar",
++          "dependencies/grpc-util-1.84.1.jar",
++          "dependencies/grpc-core-1.84.1.jar",
++          "dependencies/grpc-stub-1.84.1.jar",
++          "dependencies/grpc-context-1.84.1.jar",
++          "dependencies/grpc-protobuf-lite-1.84.1.jar",
++          "dependencies/grpc-api-1.84.1.jar",
++          "dependencies/protobuf-java-util-4.36.2.jar",
++          "dependencies/jsr305-3.0.2.jar",
++          "dependencies/maven-resolver-supplier-mvn3-2.0.24.jar",
++          "dependencies/maven-resolver-provider-3.10.0.jar",
++          "dependencies/maven-model-builder-3.10.0.jar",
++          "dependencies/maven-resolver-impl-2.0.24.jar",
++          "dependencies/maven-resolver-connector-basic-2.0.24.jar",
++          "dependencies/maven-resolver-transport-apache-2.0.24.jar",
++          "dependencies/maven-resolver-util-2.0.24.jar",
++          "dependencies/maven-resolver-transport-file-2.0.24.jar",
++          "dependencies/maven-resolver-spi-2.0.24.jar",
++          "dependencies/maven-resolver-api-2.0.24.jar",
++          "dependencies/micrometer-observation-1.18.1-SNAPSHOT.jar",
++          "dependencies/json-path-3.0.0.jar",
++          "dependencies/assertj-core-3.27.7.jar",
++          "dependencies/awaitility-4.3.0.jar",
++          "dependencies/hamcrest-library-3.0.jar",
++          "dependencies/hamcrest-core-3.0.jar",
++          "dependencies/mockito-core-5.24.0.jar",
++          "dependencies/jsonassert-1.5.3.jar",
++          "dependencies/jakarta.inject-api-2.0.1.jar",
++          "dependencies/kotlinx-coroutines-core-jvm-1.11.0.jar",
++          "dependencies/byte-buddy-1.18.17.jar",
++          "dependencies/byte-buddy-agent-1.18.17.jar",
++          "dependencies/commons-codec-1.22.1.jar",
++          "dependencies/commons-logging-1.4.0.jar",
++          "dependencies/gson-2.14.0.jar",
++          "dependencies/hamcrest-3.0.jar",
++          "dependencies/httpclient-4.5.14.jar",
++          "dependencies/httpcore-4.4.16.jar",
++          "dependencies/json-smart-2.6.1.jar",
++          "dependencies/guava-33.6.0-jre.jar",
++          "dependencies/micrometer-commons-1.18.1-SNAPSHOT.jar",
++          "dependencies/jspecify-1.0.1.jar",
++          "dependencies/logback-core-1.6.8.jar",
++          "dependencies/reactive-streams-1.0.4.jar",
++          "dependencies/maven-resolver-named-locks-2.0.24.jar",
++          "dependencies/slf4j-api-2.0.20.jar",
++          "dependencies/kotlin-stdlib-2.4.21.jar",
++          "dependencies/android-json-0.0.20131108.vaadin1.jar",
++          "dependencies/netty-codec-http2-4.2.22.Final.jar",
++          "dependencies/netty-handler-proxy-4.2.22.Final.jar",
++          "dependencies/netty-codec-http-4.2.22.Final.jar",
++          "dependencies/netty-handler-4.2.22.Final.jar",
++          "dependencies/netty-transport-native-unix-common-4.2.22.Final.jar",
++          "dependencies/netty-codec-socks-4.2.22.Final.jar",
++          "dependencies/netty-codec-compression-4.2.22.Final.jar",
++          "dependencies/netty-codec-base-4.2.22.Final.jar",
++          "dependencies/netty-transport-4.2.22.Final.jar",
++          "dependencies/netty-buffer-4.2.22.Final.jar",
++          "dependencies/netty-resolver-4.2.22.Final.jar",
++          "dependencies/netty-common-4.2.22.Final.jar",
++          "dependencies/proto-google-common-protos-2.64.1.jar",
++          "dependencies/protobuf-java-4.36.2.jar",
++          "dependencies/spring-security-crypto-7.2.1-SNAPSHOT.jar",
++          "dependencies/maven-model-3.10.0.jar",
++          "dependencies/maven-repository-metadata-3.10.0.jar",
++          "dependencies/maven-artifact-3.10.0.jar",
++          "dependencies/plexus-utils-3.6.2.jar",
++          "dependencies/plexus-interpolation-1.30.0.jar",
++          "dependencies/maven-builder-support-3.10.0.jar",
++          "dependencies/accessors-smart-2.6.1.jar",
++          "dependencies/asm-9.11.1.jar",
++          "dependencies/annotations-4.1.1.4.jar",
++          "dependencies/animal-sniffer-annotations-1.27.jar",
++          "dependencies/error_prone_annotations-2.50.0.jar",
++          "dependencies/perfmark-api-0.27.0.jar",
++          "dependencies/annotations-23.0.0.jar",
++          "dependencies/HdrHistogram-2.2.2.jar",
++          "dependencies/objenesis-3.3.jar",
++          "dependencies/qdox-2.2.0.jar",
++          "dependencies/nimbus-jose-jwt-10.9.1.jar",
++          "dependencies/failureaccess-1.0.3.jar",
++          "dependencies/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
++          "dependencies/j2objc-annotations-3.1.jar",
++          "dependencies/opentest4j-1.3.0.jar"
++        ]
++      },
++      "providers": {
++        "io.grpc.inprocess.InProcessServerBuilder": 17,
++        "io.grpc.netty.NettyServerBuilder": 16,
++        "org.springframework.boot.grpc.server.autoconfigure.GrpcServerAutoConfiguration": 0,
++        "org.springframework.boot.grpc.server.autoconfigure.PropertiesServerBuilderCustomizer": 0,
++        "org.springframework.grpc.server.InProcessGrpcServerFactory": 11,
++        "org.springframework.grpc.server.NettyGrpcServerFactory": 11
++      },
++      "compileAgainst": "fix"
++    }
++  }
++}

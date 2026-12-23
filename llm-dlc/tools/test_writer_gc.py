@@ -73,7 +73,7 @@ class Retention(unittest.TestCase):
         self.prepared = self.prepare(self.live)
         writer.request("open", self.tip, self.live, attempt="recorded")
         writer.request("hold", self.tip, self.live, attempt="blocked")
-        writer.pending(writer.saved_attempt("blocked"), "blocked", reason="retained")
+        writer.pending(writer.saved_attempt("blocked"), "blocked", why="checks", reason="retained")
         writer.request("visible", self.base, self.live, attempt="visible-stale")
         writer.admit("visible-stale", None)
         writer.set_mode("paused")
@@ -100,7 +100,7 @@ class Retention(unittest.TestCase):
         self.assertEqual(files(), before)
         self.assertFalse(archive.exists())
         self.assertEqual(writer_recovery.refs(writer), baseline)
-        self.assertEqual(preview["count"], 5)
+        self.assertEqual(preview["count"], 6)  # a stale attempt has four aliases, its latest record among them
         self.assertEqual(preview["pruned"][self.admitted]["reason"], "admitted")
         self.assertEqual(preview["pruned"][self.abandoned]["reason"], "abandoned")
         self.assertNotIn(self.prepared, preview["pruned"])
@@ -135,6 +135,14 @@ class Retention(unittest.TestCase):
         self.assertEqual(recovered.saved_attempt("blocked")["candidate"], self.live)
         self.assertEqual(recovered.saved_attempt("recorded")["candidate"], self.live)
         self.assertEqual(recovered.ref(LINE), self.tip)
+        # The chain is whole. Whoever had asked is at work elsewhere, if at all.
+        before = writer.record.read()
+        self.assertEqual(recovered.record.read(), before)
+        self.assertEqual([r["data"]["attempt"] for r in before["open"]], ["recorded"])
+        self.assertEqual(recovered.record.tend(), 0)
+        recovered.set_mode("active")
+        self.assertEqual(recovered.record.tend(), 1)
+        self.assertEqual(recovered.record.read(before["head"])["records"][0]["data"]["evidence"], "restored")
         self.assertNotEqual(recovered.command("cat-file", "-e", old).returncode, 0)
 
     @cost("tool")
@@ -145,9 +153,9 @@ class Retention(unittest.TestCase):
             self.assertEqual(self.cli()["count"], 0)
             self.assertEqual(self.cli("--dry-run")["count"], 0)
         with mock.patch("writer_gc.time.time", return_value=1000000 + 7 * 86400):
-            self.assertEqual(self.cli("--dry-run")["count"], 5)
+            self.assertEqual(self.cli("--dry-run")["count"], 6)
         writer.set_mode("active")
-        self.assertEqual(self.cli("--dry-run", "--keep-days", "0")["count"], 5)
+        self.assertEqual(self.cli("--dry-run", "--keep-days", "0")["count"], 6)
         with self.assertRaisesRegex(WriterError, "pause the local writer"):
             writer_gc.collect(writer, sync.STATE, keep_days=0)
         jj(self.root, "workspace", "add", "--name", "active", "-r", old, str(self.root.parent / "active"), snapshot=True)
@@ -169,6 +177,9 @@ class Retention(unittest.TestCase):
         with self.assertRaisesRegex(WriterError, "missing or inconsistent writer alias"):
             writer_gc.collect(writer, sync.STATE, keep_days=0)
         writer.call("update-ref", alias, before[alias])
+        latest = writer_gc.ENDED + key("lost-race")
+        with self.assertRaisesRegex(WriterError, "lost its ending ref"):
+            writer_gc.descriptors(writer, {ref: oid for ref, oid in before.items() if ref != latest})
         with mock.patch.object(writer_recovery, "verify_backup", side_effect=WriterError("damaged backup")):
             with self.assertRaisesRegex(WriterError, "damaged backup"):
                 writer_gc.collect(writer, sync.STATE, keep_days=0)

@@ -1,9 +1,9 @@
 ---
 format: durable-brief/v1
 briefId: boot-v03-v04-mongodb-lombok
-revision: 2
-definitionSha256: 6deb3929908c75d8f3a9880333ac94b31b9a5a82aef2bdd5a808c5fd857d760e
-predecessor: ab59036424efd9cd0d26379e9fe200929306044d28e665faf59917c5cdf4566b
+revision: 3
+definitionSha256: 6f48c93a8723c36a5f8683b5408baad4627eb7b57d4b194707ef5c4ae71bb9b2
+predecessor: 6deb3929908c75d8f3a9880333ac94b31b9a5a82aef2bdd5a808c5fd857d760e
 recordKind: runnable
 ---
 
@@ -165,9 +165,9 @@ Account for both cases and all 8 rows. For each, state what was expected to chan
     "lineage": {
       "kind": "amendment"
     },
-    "predecessor": "ab59036424efd9cd0d26379e9fe200929306044d28e665faf59917c5cdf4566b",
+    "predecessor": "6deb3929908c75d8f3a9880333ac94b31b9a5a82aef2bdd5a808c5fd857d760e",
     "queueName": "boot-v03-v04-mongodb-lombok",
-    "revision": 2
+    "revision": 3
   },
   "members": {},
   "prompts": {
@@ -293,7 +293,7 @@ Account for both cases and all 8 rows. For each, state what was expected to chan
       "ending": "bounded",
       "holdAfter": "no",
       "kind": "pull-requests",
-      "memory": "20G",
+      "memory": "12G",
       "placement": {
         "other": "boot-u36-u40-loading-tests-rerun",
         "position": "before"
@@ -313,7 +313,7 @@ Account for both cases and all 8 rows. For each, state what was expected to chan
       "handoverCompactAt": "kind pull-requests",
       "holdAfter": "built-in",
       "kind": "review override",
-      "memory": "built-in",
+      "memory": "amended",
       "model": "review override",
       "prompt": "kind pull-requests",
       "proofMode": "built-in",
@@ -380,7 +380,7 @@ Account for both cases and all 8 rows. For each, state what was expected to chan
     },
     "requestedEnvelope": {
       "cycles": 0,
-      "memory": "20G",
+      "memory": "12G",
       "reviewCycles": 1
     }
   },
@@ -394,14 +394,19 @@ Account for both cases and all 8 rows. For each, state what was expected to chan
 <!-- durable-brief:delivery:start -->
 ## Durable Brief Record
 
-- **Brief ID:** `boot-v03-v04-mongodb-lombok` · **Revision:** `2` · **Record kind:** `runnable`
-- **Definition SHA-256:** `6deb3929908c75d8f3a9880333ac94b31b9a5a82aef2bdd5a808c5fd857d760e` · **Predecessor:** `ab59036424efd9cd0d26379e9fe200929306044d28e665faf59917c5cdf4566b`
+- **Brief ID:** `boot-v03-v04-mongodb-lombok` · **Revision:** `3` · **Record kind:** `runnable`
+- **Definition SHA-256:** `6f48c93a8723c36a5f8683b5408baad4627eb7b57d4b194707ef5c4ae71bb9b2` · **Predecessor:** `6deb3929908c75d8f3a9880333ac94b31b9a5a82aef2bdd5a808c5fd857d760e`
 
 ### Runs and Results
 
-**Status:** `open` · **Publication:** `pending-publication`
+**Status:** `completed` · **Publication:** `pending-publication` · **Result revision:** `e2e866c5ec75f02cab07731e8e478783e652598c`
 
-Not yet executed.
+Domain run boot-v03-v04-mongodb-lombok landed at e2e866c5ec75f02cab07731e8e478783e652598c.
+
+| Phase | Attempt | Kind | Status | Model / Effort | Session | Usage | Revision |
+|---|---|---|---|---|---|---|---|
+| domain | 1 | original | established | claude / claude-opus-5-6 (xhigh) | `40969433-9db` | $7.41 | `e2e866c5ec75` |
+| review | 1 | original | established | agy / gemini-4-neon (high) | `f0a94ab1-a23` | $1.97 | `e2e866c5ec75` |
 
 ### Runtime Bindings
 
@@ -409,8 +414,8 @@ Not yet executed.
 |---|---|---|---|---|---|
 | generate | inactive | disabled | admission | `—` | — |
 | setup | inactive | disabled | admission | `—` | — |
-| domain | deferred | new | phase-start | `new` | — |
-| review | deferred | new | phase-start | `new` | — |
+| domain | completed | new | phase-start | `40969433-9db9-4bd2-8687-1762e4da6ac9` | — |
+| review | completed | new | phase-start | `f0a94ab1-a237-4ca6-98cc-887751dc3fb1` | — |
 
 ### Durable Changelog
 
@@ -418,13 +423,29 @@ Not yet executed.
 |---|---|---|---|---|---|
 | 2026-12-23T02:45:17Z | — → 1 | created | Claude Code session e61d882b-5ef7-428e-90df-ffe709ac6962 | definition, body | One of five independent parts of the Boot V01-V10 brief, to try briefs side by side |
 | 2026-12-23T07:29:08Z | 1 → 2 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | identity.lineage.kind, settings.execution.workspace, settings.origins.workspace | run beside the other four |
+| 2026-12-23T07:39:01Z | 2 → 3 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | settings.execution.memory, settings.origins.memory, settings.requestedEnvelope.memory | five runs side by side share the memory |
+| 2026-12-23T09:11:44Z | 3 → 3 | review-notes | boot-v03-v04-mongodb-lombok-review | annotations.reviewNotes | Recorded pre-landing review & fixer notes from boot-v03-v04-mongodb-lombok-review |
+| 2026-12-23T09:21:04Z | 3 → 3 | result-recorded | brief_queue.py | result-recorded | Landed boot-v03-v04-mongodb-lombok at e2e866c5ec75f02cab07731e8e478783e652598c |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
 
 ```json
 {
-  "annotations": [],
+  "annotations": [
+    {
+      "at": "2026-12-23T09:11:44Z",
+      "causalOrder": [
+        "2026-12-23T09:11:44Z",
+        "review-notes-boot-v03-v04-mongodb-lombok-review-9512d0277b97"
+      ],
+      "eventId": "review-notes-boot-v03-v04-mongodb-lombok-review-9512d0277b97",
+      "kind": "review-notes",
+      "reviewRun": "boot-v03-v04-mongodb-lombok-review",
+      "sha256": "9512d0277b97c7b8e788932e528f926f1891b32207d5e5f16744af7c509b0e3e",
+      "text": "## Review & Fixer Notes\n\n- **Fixes applied:** None. Reviewed `b1dedc72c398..97913dc69230` (`uwskrrvl` `59b754cda3da`, `zsxxnoyn` `97913dc69230`) against the brief, both `PublicCaller.java` files, both `plan.json` / `public/comparison.json` / `public/runtime.json` files, the staged reviews in `verification/.state/staged-reviews/`, the job receipts on `9a48eb9b25a2`, and `llm-dlc/loops/boot-v03-v04-mongodb-lombok-results.md`. All 36 original-JVM observations across the 8 brief rows and 10 added rows match their pre-registered predictions, all reported digests, timings, memory figures, and classpath counts match the collected receipts, `verification/setups/boot-v01-v10-organic/` is untouched, and no shared code was modified.\n  - Verification run:\n    - `python3 lib/tools/test_costs.py run --changed --from b1dedc72c398 --slow` — clean pass (14 of 14 test files, 270 executed, 0 skipped; 63 saved replay cases of 7 components agree).\n    - `python3 lib/tools/replay.py review --from b1dedc72c398` — 63 saved cases of 7 components agree (no differing replays, accepted answers, or removed tests).\n    - `python3 llm-dlc/tools/doc_links.py --from b1dedc72c398` — 218 guides scanned, 0 unresolved links, 0 prompt errors.\n- **Notes / follow-ups:**\n  - `llm-dlc/loops/boot-v03-v04-mongodb-lombok-results.md` (V04.8) and `verification/projects/spring-projects/spring-boot/53001/9c0ca3fc0a7264c729d6f305243b5b16dfd8eed2-d93dbb17cbffa7d5e76f27efcb7cd79a009250cd/plan.json`: V04.8 observes a genuine side effect of `#53001` (hand-written instance accessors backed by static fields lose their Javadoc description and default value in generated metadata) and is registered as `Challenge` rather than `Remaining defect`, so the generated review does not flag it as a defect candidate. As noted on the results page, whether to report this upstream or re-register under `Remaining defect` in a successor assessment is left to the user.\n  - `verification/projects/spring-projects/spring-boot/53003/e27cc0d10a1d2ae929429e8c0b690a74c4229078-aaae5bb09c4f38c0038c9390c1f51727cbd9ee04/public/caller/Recorder.java`: line 4 retains the Javadoc comment referencing \"U06 to U09 callers (EW-1 and EW-2 of the brief)\" because the file was reused byte-for-byte from Spring Boot `#52179` (`94c1a335194c`). Left untouched to preserve the byte-identical reuse and the registered job input digest."
+    }
+  ],
   "appliedEvents": {
     "ev-885b971fdfd266a6": {
       "at": "2026-12-23T02:45:17Z",
@@ -433,6 +454,98 @@ Not yet executed.
     "ev-90df825e33c15fc3": {
       "at": "2026-12-23T07:29:08Z",
       "kind": "settings-change"
+    },
+    "ev-9575838711441835": {
+      "at": "2026-12-23T07:39:01Z",
+      "kind": "settings-change"
+    },
+    "land-bind-c459bb963892fe": {
+      "at": "2026-12-23T09:21:04Z",
+      "causalOrder": [
+        "2026-12-23T09:21:04Z",
+        "1-land",
+        "c459bb963892fe"
+      ],
+      "kind": "runtime-binding"
+    },
+    "land-bind-d5827f44ea8760": {
+      "at": "2026-12-23T09:21:04Z",
+      "causalOrder": [
+        "2026-12-23T09:21:04Z",
+        "1-land",
+        "d5827f44ea8760"
+      ],
+      "kind": "runtime-binding"
+    },
+    "land-res-c459bb963892fe": {
+      "at": "2026-12-23T09:21:04Z",
+      "causalOrder": [
+        "2026-12-23T09:21:04Z",
+        "land-res-c459bb963892fe"
+      ],
+      "kind": "result-recorded"
+    },
+    "land-run-c459bb963892fe": {
+      "at": "2026-12-23T09:21:04Z",
+      "causalOrder": [
+        "2026-12-23T09:21:04Z",
+        "1-land",
+        "c459bb963892fe"
+      ],
+      "kind": "run-recorded"
+    },
+    "land-run-d5827f44ea8760": {
+      "at": "2026-12-23T09:21:04Z",
+      "causalOrder": [
+        "2026-12-23T09:21:04Z",
+        "1-land",
+        "d5827f44ea8760"
+      ],
+      "kind": "run-recorded"
+    },
+    "launch-bind-5c0bfee68d3892": {
+      "at": "2026-12-23T07:40:22Z",
+      "causalOrder": [
+        "2026-12-23T07:40:22Z",
+        "0-launch",
+        "5c0bfee68d3892"
+      ],
+      "kind": "runtime-binding"
+    },
+    "launch-bind-ba6bffe5ae0a1f": {
+      "at": "2026-12-23T09:06:53Z",
+      "causalOrder": [
+        "2026-12-23T09:06:53Z",
+        "0-launch",
+        "ba6bffe5ae0a1f"
+      ],
+      "kind": "runtime-binding"
+    },
+    "launch-run-5c0bfee68d3892": {
+      "at": "2026-12-23T07:40:22Z",
+      "causalOrder": [
+        "2026-12-23T07:40:22Z",
+        "0-launch",
+        "5c0bfee68d3892"
+      ],
+      "kind": "run-recorded"
+    },
+    "launch-run-ba6bffe5ae0a1f": {
+      "at": "2026-12-23T09:06:53Z",
+      "causalOrder": [
+        "2026-12-23T09:06:53Z",
+        "0-launch",
+        "ba6bffe5ae0a1f"
+      ],
+      "kind": "run-recorded"
+    },
+    "review-notes-boot-v03-v04-mongodb-lombok-review-9512d0277b97": {
+      "at": "2026-12-23T09:11:44Z",
+      "causalOrder": [
+        "2026-12-23T09:11:44Z",
+        "review-notes-boot-v03-v04-mongodb-lombok-review-9512d0277b97"
+      ],
+      "kind": "annotation"
     }
   },
   "briefId": "boot-v03-v04-mongodb-lombok",
@@ -487,23 +600,184 @@ Not yet executed.
       "priorDefinitionSha256": "ab59036424efd9cd0d26379e9fe200929306044d28e665faf59917c5cdf4566b",
       "priorRevision": 1,
       "reason": "run beside the other four"
+    },
+    {
+      "actor": "Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "affected": [
+        "settings.execution.memory",
+        "settings.origins.memory",
+        "settings.requestedEnvelope.memory"
+      ],
+      "at": "2026-12-23T07:39:01Z",
+      "changes": [
+        {
+          "after": "12G",
+          "before": "20G",
+          "field": "settings.execution.memory"
+        },
+        {
+          "after": "amended",
+          "before": "built-in",
+          "field": "settings.origins.memory"
+        },
+        {
+          "after": "12G",
+          "before": "20G",
+          "field": "settings.requestedEnvelope.memory"
+        }
+      ],
+      "eventId": "ev-9575838711441835",
+      "eventRef": null,
+      "kind": "settings-change",
+      "newDefinitionSha256": "6f48c93a8723c36a5f8683b5408baad4627eb7b57d4b194707ef5c4ae71bb9b2",
+      "newRevision": 3,
+      "priorDefinitionSha256": "6deb3929908c75d8f3a9880333ac94b31b9a5a82aef2bdd5a808c5fd857d760e",
+      "priorRevision": 2,
+      "reason": "five runs side by side share the memory"
+    },
+    {
+      "actor": "boot-v03-v04-mongodb-lombok-review",
+      "affected": [
+        "annotations.reviewNotes"
+      ],
+      "at": "2026-12-23T09:11:44Z",
+      "causalOrder": [
+        "2026-12-23T09:11:44Z",
+        "review-notes-boot-v03-v04-mongodb-lombok-review-9512d0277b97"
+      ],
+      "changes": [],
+      "eventId": "review-notes-boot-v03-v04-mongodb-lombok-review-9512d0277b97",
+      "eventRef": "boot-v03-v04-mongodb-lombok-review",
+      "kind": "review-notes",
+      "newDefinitionSha256": "6f48c93a8723c36a5f8683b5408baad4627eb7b57d4b194707ef5c4ae71bb9b2",
+      "newRevision": 3,
+      "priorDefinitionSha256": "6f48c93a8723c36a5f8683b5408baad4627eb7b57d4b194707ef5c4ae71bb9b2",
+      "priorRevision": 3,
+      "reason": "Recorded pre-landing review & fixer notes from boot-v03-v04-mongodb-lombok-review"
+    },
+    {
+      "actor": "brief_queue.py",
+      "affected": [
+        "result-recorded"
+      ],
+      "at": "2026-12-23T09:21:04Z",
+      "causalOrder": [
+        "2026-12-23T09:21:04Z",
+        "land-res-c459bb963892fe"
+      ],
+      "changes": [],
+      "eventId": "land-res-c459bb963892fe",
+      "eventRef": "land-res-c459bb963892fe",
+      "kind": "result-recorded",
+      "newDefinitionSha256": "6f48c93a8723c36a5f8683b5408baad4627eb7b57d4b194707ef5c4ae71bb9b2",
+      "newRevision": 3,
+      "priorDefinitionSha256": "6f48c93a8723c36a5f8683b5408baad4627eb7b57d4b194707ef5c4ae71bb9b2",
+      "priorRevision": 3,
+      "reason": "Landed boot-v03-v04-mongodb-lombok at e2e866c5ec75f02cab07731e8e478783e652598c"
     }
   ],
-  "definitionSha256": "6deb3929908c75d8f3a9880333ac94b31b9a5a82aef2bdd5a808c5fd857d760e",
+  "definitionSha256": "6f48c93a8723c36a5f8683b5408baad4627eb7b57d4b194707ef5c4ae71bb9b2",
   "results": {
+    "_fieldCausalOrder": {
+      "consumedDefinitionSha256": [
+        "2026-12-23T09:21:04Z",
+        "land-res-c459bb963892fe"
+      ],
+      "consumedRevision": [
+        "2026-12-23T09:21:04Z",
+        "land-res-c459bb963892fe"
+      ],
+      "publicationState": [
+        "2026-12-23T09:21:04Z",
+        "land-res-c459bb963892fe"
+      ],
+      "resultRevision": [
+        "2026-12-23T09:21:04Z",
+        "land-res-c459bb963892fe"
+      ],
+      "status": [
+        "2026-12-23T09:21:04Z",
+        "land-res-c459bb963892fe"
+      ],
+      "summary": [
+        "2026-12-23T09:21:04Z",
+        "land-res-c459bb963892fe"
+      ]
+    },
     "bootstrapRecovered": false,
     "caveats": [],
-    "consumedDefinitionSha256": null,
-    "consumedRevision": null,
+    "consumedDefinitionSha256": "6f48c93a8723c36a5f8683b5408baad4627eb7b57d4b194707ef5c4ae71bb9b2",
+    "consumedRevision": 3,
     "evidenceLinks": [],
     "items": [],
     "publicationState": "pending-publication",
-    "resultRevision": null,
+    "resultRevision": "e2e866c5ec75f02cab07731e8e478783e652598c",
     "scope": null,
-    "status": "open",
-    "summary": "Not yet executed."
+    "status": "completed",
+    "summary": "Domain run boot-v03-v04-mongodb-lombok landed at e2e866c5ec75f02cab07731e8e478783e652598c."
   },
-  "runs": [],
+  "runs": [
+    {
+      "at": "2026-12-23T09:21:04Z",
+      "attempt": 1,
+      "attemptKind": "original",
+      "baseRevision": "wzqyrzvyywnyxlppuuqyvmvxsrwwkqyw",
+      "briefRevision": 3,
+      "causalOrder": [
+        "2026-12-23T09:21:04Z",
+        "1-land",
+        "c459bb963892fe"
+      ],
+      "client": "claude",
+      "definitionSha256": "6f48c93a8723c36a5f8683b5408baad4627eb7b57d4b194707ef5c4ae71bb9b2",
+      "effort": "xhigh",
+      "endedAt": "2026-12-23T08:36:24Z",
+      "eventId": "land-run-c459bb963892fe",
+      "landedRevision": "e2e866c5ec75f02cab07731e8e478783e652598c",
+      "model": "claude-opus-5-6",
+      "phase": "domain",
+      "runId": "boot-v03-v04-mongodb-lombok",
+      "session": "40969433-9db9-4bd2-8687-1762e4da6ac9",
+      "startedAt": "2026-12-23T07:40:22Z",
+      "status": "established",
+      "usage": {
+        "source": "single-boot-v03-v04-mongodb-lombok/turns.jsonl",
+        "unknownTurns": 1,
+        "usd": 7.4078
+      },
+      "workspace": "stream-2"
+    },
+    {
+      "at": "2026-12-23T09:21:04Z",
+      "attempt": 1,
+      "attemptKind": "original",
+      "baseRevision": "zsxxnoynxkklyyrwmqzqwulukzmzlrtu",
+      "briefRevision": 3,
+      "causalOrder": [
+        "2026-12-23T09:21:04Z",
+        "1-land",
+        "d5827f44ea8760"
+      ],
+      "client": "agy",
+      "definitionSha256": "6f48c93a8723c36a5f8683b5408baad4627eb7b57d4b194707ef5c4ae71bb9b2",
+      "effort": "high",
+      "endedAt": "2026-12-23T09:17:33Z",
+      "eventId": "land-run-d5827f44ea8760",
+      "landedRevision": "e2e866c5ec75f02cab07731e8e478783e652598c",
+      "model": "gemini-4-neon",
+      "phase": "review",
+      "runId": "boot-v03-v04-mongodb-lombok-review",
+      "session": "f0a94ab1-a237-4ca6-98cc-887751dc3fb1",
+      "startedAt": "2026-12-23T09:06:53Z",
+      "status": "established",
+      "usage": {
+        "source": "single-boot-v03-v04-mongodb-lombok-review/turns.jsonl",
+        "unknownTurns": 0,
+        "usd": 1.9709
+      },
+      "workspace": "stream-2"
+    }
+  ],
   "runtimeBindings": [
     {
       "bindingPoint": "admission",
@@ -518,24 +792,84 @@ Not yet executed.
       "state": "inactive"
     },
     {
+      "at": "2026-12-23T09:21:04Z",
+      "attempt": 1,
+      "baseRevision": "wzqyrzvyywnyxlppuuqyvmvxsrwwkqyw",
       "bindingPoint": "phase-start",
+      "causalOrder": [
+        "2026-12-23T09:21:04Z",
+        "1-land",
+        "c459bb963892fe"
+      ],
       "client": "claude",
+      "definitionSha256": "6f48c93a8723c36a5f8683b5408baad4627eb7b57d4b194707ef5c4ae71bb9b2",
       "effort": "xhigh",
+      "eventId": "land-bind-c459bb963892fe",
+      "hostAdmission": {
+        "admitted": {
+          "cycles": null,
+          "memory": "12G"
+        },
+        "decision": "admitted",
+        "requested": {
+          "cycles": "0",
+          "memory": "12G"
+        }
+      },
+      "landedRevision": "e2e866c5ec75f02cab07731e8e478783e652598c",
       "model": "claude-opus-5-6",
       "phase": "domain",
       "requestedSession": "new",
+      "resolvedSession": {
+        "availableOnHost": false,
+        "client": "claude",
+        "session": "40969433-9db9-4bd2-8687-1762e4da6ac9"
+      },
+      "revision": 3,
+      "run": "boot-v03-v04-mongodb-lombok",
       "selectionRule": "new",
-      "state": "deferred"
+      "state": "completed",
+      "workspace": "stream-2"
     },
     {
+      "at": "2026-12-23T09:21:04Z",
+      "attempt": 1,
+      "baseRevision": "zsxxnoynxkklyyrwmqzqwulukzmzlrtu",
       "bindingPoint": "phase-start",
+      "causalOrder": [
+        "2026-12-23T09:21:04Z",
+        "1-land",
+        "d5827f44ea8760"
+      ],
       "client": "agy",
+      "definitionSha256": "6f48c93a8723c36a5f8683b5408baad4627eb7b57d4b194707ef5c4ae71bb9b2",
       "effort": "high",
+      "eventId": "land-bind-d5827f44ea8760",
+      "hostAdmission": {
+        "admitted": {
+          "cycles": 1,
+          "memory": "12G"
+        },
+        "decision": "admitted",
+        "requested": {
+          "cycles": "1",
+          "memory": "12G"
+        }
+      },
+      "landedRevision": "e2e866c5ec75f02cab07731e8e478783e652598c",
       "model": "gemini-4-neon",
       "phase": "review",
       "requestedSession": "new",
+      "resolvedSession": {
+        "availableOnHost": false,
+        "client": "agy",
+        "session": "f0a94ab1-a237-4ca6-98cc-887751dc3fb1"
+      },
+      "revision": 3,
+      "run": "boot-v03-v04-mongodb-lombok-review",
       "selectionRule": "new",
-      "state": "deferred"
+      "state": "completed",
+      "workspace": "stream-2"
     }
   ],
   "schema": "durable-brief-delivery/v1"

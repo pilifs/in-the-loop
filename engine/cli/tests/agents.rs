@@ -88,6 +88,23 @@ impl Machine {
         groups[1]["hooks"][0]["command"].as_str().unwrap().into()
     }
 
+    /// What waits to be written, in any worktree.
+    fn queue(&self) -> Vec<PathBuf> {
+        self.state().into_keys().filter(|path| path.parent().unwrap().ends_with("queue")).collect()
+    }
+
+    /// As if ten seconds had passed.
+    fn later(&self) { self.clock(10); }
+
+    /// Set the clock forward, as seen by what is in the queue. Each file has its time in the name.
+    fn clock(&self, seconds: i64) {
+        for path in self.queue() {
+            let (time, rest) = path.file_name().unwrap().to_str().unwrap().split_once('-').unwrap();
+            let time = time.parse::<i64>().unwrap() - seconds * 1_000_000_000;
+            fs::rename(&path, path.with_file_name(format!("{time:020}-{rest}"))).unwrap();
+        }
+    }
+
     fn files(&self, dir: &Path) -> BTreeMap<PathBuf, Vec<u8>> {
         let mut files = BTreeMap::new();
         for entry in fs::read_dir(dir).into_iter().flatten() {
@@ -239,6 +256,10 @@ fn a_plain_claude_session_is_recorded_once_and_found_again_after_a_resume() {
     assert_eq!(sessions().as_array().unwrap().len(), 1);
     machine.hook(&line, &repo, "conversation-2", "Stop", json!({}));
     assert_eq!(sessions()[0]["invocations"][0]["gap"], true);
+    // A later launch does not make the first one's missing start disappear.
+    machine.hook(&line, &repo, "conversation-2", "SessionStart", json!({"source": "resume"}));
+    let resumed = machine.read(&repo, &["sessions"]);
+    assert!(resumed.lines().next().unwrap().contains("step 1 recorded from the middle on"), "{resumed}");
 
     for (path, bytes) in machine.state() {
         for secret in ["a private word", "conversation-1", "payments/src"] {
@@ -264,16 +285,9 @@ fn a_project_that_is_off_and_an_itl_that_fails_cost_the_agent_nothing() {
     for elsewhere in [&off, &nested, &machine.path(""), &machine.path("gone")] { start(elsewhere, &line); }
     // The user can leave out one session.
     start(&on, &format!("export ITL_HOOKS=off; {line}"));
-    // Even an empty file can look like an enabled switch. Induce write
-    // failures in the child alone, with the shared hook already installed.
-    let limited = |dir: &Path, args: &[&str]| {
-        machine.command(dir, "sh").args(["-c", r#"trap '' XFSZ && ulimit -f 0 && exec itl "$@""#, "sh"])
-            .args(args).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap()
-    };
-    let mut child = limited(&on, &["hook", "claude"]);
-    child.stdin.take().unwrap().write_all(br#"{"session_id":"one","hook_event_name":"UserPromptSubmit"}"#).unwrap();
-    assert!(child.wait().unwrap().success());
-    assert!(!limited(&off, &["agents", "on"]).wait().unwrap().success());
+    // Even an empty file can look like an enabled switch.
+    let full = machine.command(&off, "sh").args(["-c", &format!("{FULL_DISK} itl agents on")]).output().unwrap();
+    assert!(!full.status.success());
     assert_eq!(machine.state(), before);
     // Another program, a missing one, and an itl from before there were hooks, which answers with status 2.
     fs::remove_file(machine.path("bin/itl")).unwrap();
@@ -296,8 +310,118 @@ fn a_project_that_is_off_and_an_itl_that_fails_cost_the_agent_nothing() {
     for name in ["UserPromptSubmit", "Stop"] { machine.hook(&line, &linked, "conversation", name, json!({})); }
     fs::write(machine.path("running"), json!([{"cwd": linked, "sessionId": "conversation", "startedAt": 1}]).to_string()).unwrap();
     let shown = machine.read(&linked, &["agents"]);
-    assert!(shown.contains(&format!("Events still wait to be written: 2 in {} (", history.join("queue").display())), "{shown}");
+    assert!(shown.contains(&format!("Events that wait for it: 2 in {}\n", history.join("queue").display())), "{shown}");
     assert!(shown.contains("1 running\n") && shown.contains("cannot read what has arrived ("), "{shown}");
+}
+
+/// No file can get a single byte, but there can be new ones.
+const FULL_DISK: &str = "trap '' XFSZ; ulimit -f 0;";
+
+#[test]
+fn an_event_that_gets_lost_leaves_a_gap_whatever_the_cause() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let machine = machine();
+    let (repo, linked) = (machine.repository("payments"), machine.path("linked"));
+    machine.git(&repo, &["worktree", "add", "-q", linked.to_str().unwrap()]);
+    machine.read(&repo, &["agents", "on"]);
+    let line = machine.line();
+    let sessions = [("disk", &linked), ("message", &repo), ("stopped", &repo)];
+    let running: Vec<_> = sessions.iter().chain(&[("middle", &repo), ("new", &repo)])
+        .map(|(id, dir)| json!({"cwd": dir, "sessionId": id, "startedAt": 1})).collect();
+    fs::write(machine.path("running"), json!(running).to_string()).unwrap();
+    let hook = |line: &str, dir: &Path, session: &str, name: &str| machine.hook(line, dir, session, name, json!({}));
+    for (session, dir) in sessions { hook(&line, dir, session, "SessionStart"); }
+    // Neither a call with nothing to keep nor a session that was running before has lost anything.
+    machine.hook(&line, &repo, "message", "SessionStart", json!({"source": "compact"}));
+    hook(&line, &repo, "middle", "Stop");
+
+    hook(&format!("{FULL_DISK} {line}"), &linked, "disk", "UserPromptSubmit");
+    let truncated = || {
+        let mut child = machine.command(&repo, "sh").env("CLAUDE_PROJECT_DIR", &repo).args(["-c", &line]).stdin(Stdio::piped()).spawn().unwrap();
+        child.stdin.take().unwrap().write_all(br#"{"session_id":"message","hook_event_name":"PostToolUse","tool_response":"brea"#).unwrap();
+        assert!(child.wait().unwrap().success());
+    };
+    truncated();
+    // The client ends a hook that takes too long, here while it asks Git for the commit.
+    machine.script("git", "#!/bin/sh\nkill -9 $PPID");
+    hook(&line, &repo, "stopped", "SessionStart");
+    machine.shell("rm bin/git", &[]);
+
+    // For ten seconds, each of them could still arrive.
+    let steps = |dir: &Path, session: &str| {
+        let id = good(machine.command(dir, "claude").env("CLAUDE_CODE_SESSION_ID", session).args(["run", "itl", "agents", "session"]).output().unwrap());
+        let list = machine.json(dir, &["sessions", "--json"])["sessions"].clone();
+        let steps = list.as_array().unwrap().iter().find(|row| row["id"] == id.trim()).unwrap()["invocations"].clone();
+        steps.as_array().unwrap().iter().map(|step| (step["gap"].as_bool().unwrap(), step["agent"]["lost"].as_u64().unwrap())).collect::<Vec<_>>()
+    };
+    for (session, dir) in sessions { assert_eq!(steps(dir, session), [(false, 0)], "{session}"); }
+    let shown = machine.read(&repo, &["agents"]);
+    assert!(shown.contains("5 running, 1 without an event") && !shown.contains("lost") && !shown.contains("damaged"), "{shown}");
+    assert_eq!(machine.queue().len(), 3);
+
+    machine.later();
+    let tip = PathBuf::from(machine.read(&repo, &["path"]).trim()).join("tip");
+    let healthy = fs::read(&tip).unwrap();
+    fs::write(&tip, "?").unwrap();
+    let shown = machine.read(&repo, &["agents"]);
+    assert!(shown.contains("The history cannot be written (") && !shown.contains("Events that wait for it"), "{shown}");
+    assert!(shown.contains("  Some events were lost, the first at 2"), "{shown}");
+    // Once it can be written, it has them for good. The queue of the other worktree still waits.
+    fs::write(&tip, &healthy).unwrap();
+    assert_eq!(machine.read(&repo, &["agents"]).matches(", some events were lost, the last at 2").count(), 3);
+    assert_eq!(machine.queue().len(), 1);
+    for (session, dir) in sessions {
+        assert_eq!(steps(dir, session), [(true, 1)], "{session}");
+        assert!(machine.read(dir, &["sessions"]).contains("  some events were lost"));
+    }
+
+    // A full queue takes no more events, and one place for each session that loses some, also for a new one.
+    let queue = tip.with_file_name("queue");
+    // The last available place is still being written. Its empty file cannot stand for a later loss.
+    hook(&line, &repo, "message", "UserPromptSubmit");
+    let [writing]: [PathBuf; 1] = machine.queue().try_into().unwrap();
+    let contents = fs::read(&writing).unwrap();
+    fs::write(&writing, "").unwrap();
+    for i in 0..9_999 { symlink("gone", queue.join(i.to_string())).unwrap(); }
+    for session in ["message", "message", "new", "message", "new"] { hook(&line, &repo, session, "UserPromptSubmit"); }
+    truncated();
+    fs::write(&writing, contents).unwrap();
+    for i in 0..9_999 { fs::remove_file(queue.join(i.to_string())).unwrap(); }
+    assert_eq!(machine.queue().len(), 3);
+    // Nobody has to wait for these, since their hooks gave up. A session was heard of even if nothing else arrived.
+    assert_eq!((steps(&repo, "message"), steps(&repo, "new")), (vec![(true, 2)], vec![(true, 1)]));
+    let shown = machine.read(&repo, &["agents"]);
+    assert!(shown.contains("5 running\n") && shown.matches(", some events were lost, the last at 2").count() == 4, "{shown}");
+
+    // A resume cannot overtake an earlier reservation. Other sessions still progress.
+    hook(&line, &repo, "first", "SessionStart");
+    hook(&format!("{FULL_DISK} {line}"), &repo, "first", "UserPromptSubmit");
+    hook(&line, &repo, "first", "SessionStart");
+    hook(&line, &repo, "second", "SessionStart");
+    assert_eq!(steps(&repo, "second"), [(false, 0)]);
+    assert_eq!(steps(&repo, "first"), [(false, 0)]);
+    machine.later();
+    assert_eq!(steps(&repo, "first"), [(true, 1), (false, 0)]);
+    // Nor does one hold up its session for an hour after the clock was set back by that much.
+    hook(&format!("{FULL_DISK} {line}"), &repo, "second", "UserPromptSubmit");
+    machine.clock(-3600);
+    hook(&line, &repo, "second", "Stop");
+    assert_eq!((steps(&repo, "second"), machine.queue().len()), (vec![(true, 1)], 0));
+
+    // Neither a stray filename nor an unusable event key can hold up a healthy hook.
+    hook(&line, &repo, "first", "UserPromptSubmit");
+    machine.later();
+    let [path]: [PathBuf; 1] = machine.queue().try_into().unwrap();
+    let name = path.file_name().unwrap().to_str().unwrap();
+    let stray = path.with_file_name(name.replacen(name.split('-').nth(1).unwrap(), "unrelated", 1));
+    fs::write(&stray, "").unwrap();
+    let mut invalid: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    invalid["event"]["key"] = json!("");
+    fs::write(&path, invalid.to_string()).unwrap();
+    hook(&line, &repo, "healthy", "SessionStart");
+    assert_eq!(steps(&repo, "healthy"), [(false, 0)]);
+    assert!(path.exists() && stray.exists());
+    assert!(machine.read(&repo, &["agents"]).contains("Events damaged or from a newer itl: 2"));
 }
 
 #[test]
@@ -496,15 +620,38 @@ fn codex_and_agy_are_recorded_the_same_way_and_a_failed_command_never_looks_fine
     assert_eq!((turns.as_array().unwrap().len(), &turns[0]["tools"][0]["status"], &turns[1]["tools"]), (2, &json!("failed"), &json!([])));
     assert!(machine.read(&repo, &["sessions"]).contains("agy  2 turns, 1 tool call (1 failed), last active 2"));
 
+    // One flush holds A, B, A. The last event of A is the last one for the client.
+    hook("PreInvocation", json!({"invocationNum": 0}));
+    hook("PreInvocation", json!({"invocationNum": 0, "conversationId": "private-9", "rootConversationId": "private-9"}));
+    hook("Stop", json!({"terminationReason": "NO_TOOL_CALL"}));
     let shown = machine.read(&repo, &["agents"]);
-    assert_eq!(shown.matches("last event in this worktree 2").count(), 2, "{shown}");
+    let events = machine.json(&repo, &["events", "--source", "hook/agy", "--json"]);
+    let last = events.as_array().unwrap().iter().rev().find(|e| e["kind"] == "TurnStopped").unwrap();
+    assert!(shown.lines().any(|line| line.contains("agy ") && line.ends_with(last["occurred"].as_str().unwrap())), "{shown}");
+
+    // Its project is known only from the message, so what there is of one has to do.
+    let broken = format!(r#"printf %s '{{"conversationId":"private-7","cwd":"{}","result":"a private wo' | {{ {agy}; }}"#, repo.display());
+    for _ in 0..2 { machine.call(&mut machine.command(Path::new("/"), "sh"), &broken, json!({}), json!({})); }
+    // The row has all conversations with agy. Whether another one reports before the loss is known or after, its
+    // event is the last one, and the loss keeps a time of its own.
+    for conversation in ["private-10", "private-11"] {
+        hook("SessionStart", json!({"conversationId": conversation, "rootConversationId": conversation}));
+        machine.later();
+        let shown = machine.read(&repo, &["agents"]);
+        assert_eq!(shown.matches("last event in this worktree 2").count(), 2, "{shown}");
+        let events = machine.json(&repo, &["events", "--source", "hook/agy", "--json"]);
+        let last = |kind: &str| events.as_array().unwrap().iter().rev().find(|e| e["kind"] == kind).unwrap()["occurred"].clone();
+        let row = format!("last event in this worktree {}, some events were lost, the last at {}\n",
+                          last("SessionStarted").as_str().unwrap(), last("EventLost").as_str().unwrap());
+        assert!(shown.contains(&row), "{row}{shown}");
+    }
     // Each row in the status uses its own last event. A missing payload in
     // one session leaves the other session and the other clients readable.
     let directory = PathBuf::from(machine.read(&repo, &["path"]).trim());
     let claude = machine.line();
     machine.hook(&claude, &repo, "healthy", "SessionStart", json!({}));
     let before = machine.state();
-    machine.hook(&claude, &repo, "missing", "SessionStart", json!({}));
+    machine.hook(&claude, &repo, "missing", "Stop", json!({}));
     let added = machine.state();
     let payload = added.keys().find(|path| path.parent() == Some(directory.as_path())
         && path.file_name().unwrap().to_string_lossy().starts_with("data-") && !before.contains_key(*path)).unwrap();
@@ -514,6 +661,10 @@ fn codex_and_agy_are_recorded_the_same_way_and_a_failed_command_never_looks_fine
     let shown = machine.read(&repo, &["agents"]);
     assert_eq!(shown.matches("cannot read what has arrived").count(), 1, "{shown}");
     assert_eq!(shown.matches("last event ").count(), 3, "{shown}");
+    // Once that session goes on, its row is back, and what cannot be read counts as lost.
+    machine.hook(&claude, &repo, "missing", "Stop", json!({}));
+    let shown = machine.read(&repo, &["agents"]);
+    assert_eq!(shown.matches(", some events were lost, the last at an unknown time\n").count(), 1, "{shown}");
     for (path, bytes) in machine.state() {
         for secret in ["private", "payments/src"] {
             assert!(!bytes.windows(secret.len()).any(|part| part == secret.as_bytes()), "{secret} in {path:?}");

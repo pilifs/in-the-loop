@@ -77,14 +77,23 @@ A tip beside the journal detects mismatches between them. Rolling back both toge
 ## The queue for agents
 
 An agent waits while a [hook](../cli/README.md#record-the-agents-in-a-project) runs, so a hook only puts its event into the
-`queue` folder of the worktree's history. It writes one small file beside that folder and renames it into place without
-a sync, about 1.5 ms with the shell that starts it. A crash can leave such a file behind, unused.
+`queue` folder of the worktree's history: one small file without a sync, about 1.5 ms with the shell that starts it.
 The events enter the journal when a session starts, after each turn, after 200 of them and before a live view.
 A view with `--at` or `--offline` leaves them alone.
 Each file has a format number, so an older `itl` leaves alone what it would misread.
 Each file is removed once its event is committed. A repeated event adds nothing, so a write can break off at any point.
-A power loss can take the last events. If a file is unreadable or the history cannot be written, the events stay in
-the queue, up to 10,000 of them, and `itl agents` says why.
+If the history cannot be written, up to 10,000 events wait in the queue, and `itl agents` says why.
+
+**A lost event leaves a mark.** The hook first creates its file empty, with the time, the client and the session in the name.
+Until the event is in there, later events of that session wait. So no result passes its call, and no resume passes a
+loss before it. Other sessions go on.
+
+If there is no whole event after ten seconds, the next write records an `EventLost` and a gap in that invocation. The
+disk or the queue can have been full, the message can break off or have more than 64 MiB, or the client ended the hook.
+In a full queue the name gets the ending `.lost`, and the losses of a session in a row share one file.
+
+There is no mark if the hook ends before it has read the project and the session, if not even an empty file can be
+created, or if a power loss takes the file as well. A file that `itl` cannot read stays, and `itl agents` counts it.
 
 **Before any serious release this write must get much cheaper.** It replays the whole history first,
 about 6 ms per MB or 2 ms per 1,000 events, and each turn adds a payload file. The queue only moves that wait

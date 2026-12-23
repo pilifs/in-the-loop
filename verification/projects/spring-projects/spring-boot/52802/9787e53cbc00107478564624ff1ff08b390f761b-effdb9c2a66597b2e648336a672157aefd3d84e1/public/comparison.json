@@ -1,0 +1,332 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-boot/pull/52802",
+  "revisions": {
+    "parent": "9787e53cbc00107478564624ff1ff08b390f761b",
+    "fix": "effdb9c2a66597b2e648336a672157aefd3d84e1"
+  },
+  "entry": "org.springframework.boot.grpc.server.autoconfigure.GrpcServerAutoConfiguration",
+  "questions": [
+    {
+      "id": "V02.1",
+      "role": "Intent",
+      "basis": "The documented sentinel means the highest possible limit. Netty rejects negative message sizes before subsequent customizers run.",
+      "deployment": "runtime",
+      "control": "V02.3",
+      "expected": {
+        "parent": {
+          "return": "bound message -1 and metadata 8192; NettyGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: bytes must be non-negative: -1, without a cause, raised in io.grpc.netty.NettyServerBuilder.maxInboundMessageSize; 0 application callback(s)"
+        },
+        "fix": {
+          "return": "bound message -1 and metadata 8192; NettyGrpcServerFactory.createServer() returns a server that says: Not started; 1 application callback(s) on [a genuine NettyServerBuilder]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.grpc.server.autoconfigure.GrpcServerAutoConfiguration",
+        "org.springframework.boot.grpc.server.autoconfigure.PropertiesServerBuilderCustomizer",
+        "org.springframework.grpc.server.NettyGrpcServerFactory",
+        "io.grpc.netty.NettyServerBuilder"
+      ],
+      "args": [
+        "genuine Netty",
+        "-1",
+        "8192"
+      ],
+      "history": "Set message to `-1` and metadata to `8192`.",
+      "prediction": "Parent throws `IllegalArgumentException` from the message setter with `-1` and zero callbacks → merge builds an unstarted server with one callback.",
+      "refutation": "The merged factory fails or skips the application callback."
+    },
+    {
+      "id": "V02.2",
+      "role": "Variation",
+      "basis": "The first count above the positive int range has only the sign bit set when narrowed. Saturation should instead allow construction.",
+      "deployment": "runtime",
+      "control": "V02.3",
+      "expected": {
+        "parent": {
+          "return": "bound message 2147483648 and metadata 8192; NettyGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: bytes must be non-negative: -2147483648, without a cause, raised in io.grpc.netty.NettyServerBuilder.maxInboundMessageSize; 0 application callback(s)"
+        },
+        "fix": {
+          "return": "bound message 2147483648 and metadata 8192; NettyGrpcServerFactory.createServer() returns a server that says: Not started; 1 application callback(s) on [a genuine NettyServerBuilder]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.grpc.server.autoconfigure.GrpcServerAutoConfiguration",
+        "org.springframework.boot.grpc.server.autoconfigure.PropertiesServerBuilderCustomizer",
+        "org.springframework.grpc.server.NettyGrpcServerFactory",
+        "io.grpc.netty.NettyServerBuilder"
+      ],
+      "args": [
+        "genuine Netty",
+        "2147483648",
+        "8192"
+      ],
+      "history": "Change only the message count to `2147483648`.",
+      "prediction": "Parent throws `IllegalArgumentException` with `-2147483648` and zero callbacks → merge builds with one callback.",
+      "refutation": "The merge still throws, the parent accepts the count, or the callback runs on a failed conversion."
+    },
+    {
+      "id": "V02.3",
+      "role": "Control",
+      "basis": "The largest representable count needs no special conversion and meets the transport’s input check.",
+      "deployment": "runtime",
+      "control": "V02.3",
+      "expected": {
+        "parent": {
+          "return": "bound message 2147483647 and metadata 8192; NettyGrpcServerFactory.createServer() returns a server that says: Not started; 1 application callback(s) on [a genuine NettyServerBuilder]"
+        },
+        "fix": {
+          "return": "bound message 2147483647 and metadata 8192; NettyGrpcServerFactory.createServer() returns a server that says: Not started; 1 application callback(s) on [a genuine NettyServerBuilder]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.grpc.server.autoconfigure.GrpcServerAutoConfiguration",
+        "org.springframework.boot.grpc.server.autoconfigure.PropertiesServerBuilderCustomizer",
+        "org.springframework.grpc.server.NettyGrpcServerFactory",
+        "io.grpc.netty.NettyServerBuilder"
+      ],
+      "args": [
+        "genuine Netty",
+        "2147483647",
+        "8192"
+      ],
+      "history": "Use message `2147483647` and metadata `8192`.",
+      "prediction": "Both build with one callback on the Netty builder.",
+      "refutation": "An exception or a callback count other than one."
+    },
+    {
+      "id": "V02.4",
+      "role": "Challenge",
+      "basis": "The message count is 4,294,967,296 plus seven. Simply accepting the request could hide a positive truncated value. The second setter checks the independent metadata path.",
+      "deployment": "runtime",
+      "control": "V02.3",
+      "expected": {
+        "parent": {
+          "return": "genuine: bound message 4294967303 and metadata -1; NettyGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: maxInboundMetadataSize must be positive: -1, without a cause, raised in io.grpc.netty.NettyServerBuilder.maxInboundMetadataSize; 0 application callback(s) | recorder: createServer() returns the recorder's server; substituted [forPort(0, InsecureServerCredentials)]; trace [message(7), metadata(-1), callback, build]"
+        },
+        "fix": {
+          "return": "genuine: bound message 4294967303 and metadata -1; NettyGrpcServerFactory.createServer() returns a server that says: Not started; 1 application callback(s) on [a genuine NettyServerBuilder] | recorder: createServer() returns the recorder's server; substituted [forPort(0, InsecureServerCredentials)]; trace [message(2147483647), metadata(2147483647), callback, build]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.grpc.server.autoconfigure.GrpcServerAutoConfiguration",
+        "org.springframework.boot.grpc.server.autoconfigure.PropertiesServerBuilderCustomizer",
+        "org.springframework.grpc.server.NettyGrpcServerFactory",
+        "io.grpc.netty.NettyServerBuilder"
+      ],
+      "args": [
+        "genuine Netty, then a recorder",
+        "4294967303",
+        "-1"
+      ],
+      "history": "Set message to `4294967303` and metadata to `-1`. Repeat the factory call on a fresh context with a recording Netty builder substituted at its public factory method. Trace only the message setter, metadata setter, application callback and build.",
+      "prediction": "With a non-validating recorder, `[message(7), metadata(-1), callback, build]` → `[message(2147483647), metadata(2147483647), callback, build]`.",
+      "refutation": "A successful merge that forwards seven, forwards a negative number, omits a setter or changes the sequence."
+    },
+    {
+      "id": "V02.5",
+      "role": "Boundary",
+      "basis": "Only `-1` is a sentinel. Other negatives must be rejected before the merged configuration calls the transport setter.",
+      "deployment": "runtime",
+      "control": "V02.3",
+      "expected": {
+        "parent": {
+          "return": "bound message 1024 and metadata -2; NettyGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: maxInboundMetadataSize must be positive: -2, without a cause, raised in io.grpc.netty.NettyServerBuilder.maxInboundMetadataSize; 0 application callback(s)"
+        },
+        "fix": {
+          "return": "bound message 1024 and metadata -2; NettyGrpcServerFactory.createServer() throws java.lang.IllegalStateException: Unsupported max size value -2B, without a cause, raised in org.springframework.boot.grpc.server.autoconfigure.PropertiesServerBuilderCustomizer.maxSize; 0 application callback(s)"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.grpc.server.autoconfigure.GrpcServerAutoConfiguration",
+        "org.springframework.boot.grpc.server.autoconfigure.PropertiesServerBuilderCustomizer",
+        "org.springframework.grpc.server.NettyGrpcServerFactory",
+        "io.grpc.netty.NettyServerBuilder"
+      ],
+      "args": [
+        "genuine Netty",
+        "1024",
+        "-2"
+      ],
+      "history": "With real Netty, use message `1024` and metadata `-2`.",
+      "prediction": "Parent throws `IllegalArgumentException` at Netty’s metadata setter → merge throws `IllegalStateException` with `Unsupported max size value -2B`. No application callback on either.",
+      "refutation": "Construction succeeds or the merge still relies on Netty to reject the value."
+    },
+    {
+      "id": "V02.6",
+      "role": "Variation",
+      "basis": "The rule is the same for both limits. V02.5 shows it on the metadata path only.",
+      "deployment": "runtime",
+      "control": "V02.3",
+      "expected": {
+        "parent": {
+          "return": "bound message -2 and metadata 8192; NettyGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: bytes must be non-negative: -2, without a cause, raised in io.grpc.netty.NettyServerBuilder.maxInboundMessageSize; 0 application callback(s)"
+        },
+        "fix": {
+          "return": "bound message -2 and metadata 8192; NettyGrpcServerFactory.createServer() throws java.lang.IllegalStateException: Unsupported max size value -2B, without a cause, raised in org.springframework.boot.grpc.server.autoconfigure.PropertiesServerBuilderCustomizer.maxSize; 0 application callback(s)"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.grpc.server.autoconfigure.GrpcServerAutoConfiguration",
+        "org.springframework.boot.grpc.server.autoconfigure.PropertiesServerBuilderCustomizer",
+        "org.springframework.grpc.server.NettyGrpcServerFactory",
+        "io.grpc.netty.NettyServerBuilder"
+      ],
+      "args": [
+        "genuine Netty",
+        "-2",
+        "8192"
+      ],
+      "history": "With real Netty, use message `-2` and metadata `8192`.",
+      "prediction": "Parent throws `IllegalArgumentException` at Netty’s message setter → merge throws `IllegalStateException` with `Unsupported max size value -2B`. No application callback on either.",
+      "refutation": "The merge passes the value to Netty or accepts it."
+    },
+    {
+      "id": "V02.7",
+      "role": "Variation",
+      "basis": "The rule refuses negatives other than `-1`. Zero is a representable count and is passed on, and Netty requires a positive metadata size.",
+      "deployment": "runtime",
+      "control": "V02.3",
+      "expected": {
+        "parent": {
+          "return": "bound message 1024 and metadata 0; NettyGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: maxInboundMetadataSize must be positive: 0, without a cause, raised in io.grpc.netty.NettyServerBuilder.maxInboundMetadataSize; 0 application callback(s)"
+        },
+        "fix": {
+          "return": "bound message 1024 and metadata 0; NettyGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: maxInboundMetadataSize must be positive: 0, without a cause, raised in io.grpc.netty.NettyServerBuilder.maxInboundMetadataSize; 0 application callback(s)"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.grpc.server.autoconfigure.GrpcServerAutoConfiguration",
+        "org.springframework.boot.grpc.server.autoconfigure.PropertiesServerBuilderCustomizer",
+        "org.springframework.grpc.server.NettyGrpcServerFactory",
+        "io.grpc.netty.NettyServerBuilder"
+      ],
+      "args": [
+        "genuine Netty",
+        "1024",
+        "0"
+      ],
+      "history": "With real Netty, use message `1024` and metadata `0`.",
+      "prediction": "Both throw Netty’s `IllegalArgumentException`: `maxInboundMetadataSize must be positive: 0`. No application callback on either.",
+      "refutation": "The merge replaces zero, or refuses it before Netty does."
+    },
+    {
+      "id": "V02.8",
+      "role": "Challenge",
+      "basis": "4 GB is 4,294,967,296 bytes, whose low 32 bits are zero. Netty’s setter accepts zero, and its connection handler requires a positive message size.",
+      "deployment": "runtime",
+      "control": "V02.3",
+      "expected": {
+        "parent": {
+          "return": "bound message 4294967296 and metadata 8192; the server starts; 0 byte(s): ended with UNAVAILABLE; 1 byte(s): ended with UNAVAILABLE"
+        },
+        "fix": {
+          "return": "bound message 4294967296 and metadata 8192; the server starts; 0 byte(s): answered by the server after 0 byte(s); 1 byte(s): answered by the server after 1 byte(s)"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.grpc.server.autoconfigure.GrpcServerAutoConfiguration",
+        "org.springframework.boot.grpc.server.autoconfigure.PropertiesServerBuilderCustomizer",
+        "org.springframework.grpc.server.NettyGrpcServerFactory",
+        "io.grpc.netty.NettyServerBuilder"
+      ],
+      "args": [
+        "a started server",
+        "4GB",
+        "8192",
+        "0",
+        "1"
+      ],
+      "history": "Set message to `4GB` and metadata to `8192`. Start the created server on a free local port and make one call without a byte and one with a single byte.",
+      "prediction": "The server starts and both calls end with `UNAVAILABLE` → both calls are answered.",
+      "refutation": "The parent answers a call, or the merge fails one."
+    },
+    {
+      "id": "V02.9",
+      "role": "Variation",
+      "basis": "V02.4 records the argument seven at the builder. The size at which a call is refused is where a client meets it.",
+      "deployment": "runtime",
+      "control": "V02.3",
+      "expected": {
+        "parent": {
+          "return": "bound message 4294967303 and metadata 8192; the server starts; 7 byte(s): answered by the server after 7 byte(s); 8 byte(s): ended with RESOURCE_EXHAUSTED: gRPC message exceeds maximum size 7: 8"
+        },
+        "fix": {
+          "return": "bound message 4294967303 and metadata 8192; the server starts; 7 byte(s): answered by the server after 7 byte(s); 8 byte(s): answered by the server after 8 byte(s)"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.grpc.server.autoconfigure.GrpcServerAutoConfiguration",
+        "org.springframework.boot.grpc.server.autoconfigure.PropertiesServerBuilderCustomizer",
+        "org.springframework.grpc.server.NettyGrpcServerFactory",
+        "io.grpc.netty.NettyServerBuilder"
+      ],
+      "args": [
+        "a started server",
+        "4294967303",
+        "8192",
+        "7",
+        "8"
+      ],
+      "history": "Set message to `4294967303`, as in V02.4, and metadata to `8192`. Start the created server on a free local port and make calls with seven and eight bytes.",
+      "prediction": "Seven bytes are answered and eight end with `RESOURCE_EXHAUSTED`: `gRPC message exceeds maximum size 7: 8` → both calls are answered.",
+      "refutation": "The parent answers eight bytes, or the merge refuses either call."
+    },
+    {
+      "id": "V02.10",
+      "role": "Challenge",
+      "basis": "The rule: `-1` is 2147483647, other negatives are refused, and every other count is the smaller of itself and 2147483647. The parent keeps the low 32 bits.",
+      "deployment": "runtime",
+      "control": "V02.3",
+      "expected": {
+        "parent": {
+          "return": "message: 91 of 373 counts arrive as the rule says; otherwise -1: 1, below -1: 185, above 2147483647: 96, of which 62 arrive as a count that is not negative | metadata: 91 of 373 counts arrive as the rule says; otherwise -1: 1, below -1: 185, above 2147483647: 96, of which 62 arrive as a count that is not negative"
+        },
+        "fix": {
+          "return": "message: 373 of 373 counts arrive as the rule says; otherwise -1: 0, below -1: 0, above 2147483647: 0, of which 0 arrive as a count that is not negative | metadata: 373 of 373 counts arrive as the rule says; otherwise -1: 0, below -1: 0, above 2147483647: 0, of which 0 arrive as a count that is not negative"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.grpc.server.autoconfigure.GrpcServerAutoConfiguration",
+        "org.springframework.boot.grpc.server.autoconfigure.PropertiesServerBuilderCustomizer",
+        "org.springframework.grpc.server.NettyGrpcServerFactory",
+        "io.grpc.netty.NettyServerBuilder"
+      ],
+      "args": [
+        "every power of two"
+      ],
+      "history": "For 373 counts, compare what the recorder receives with the documented rule in arbitrary precision, once on the message path and once on the metadata path. The counts are each power of two up to 2^62 with its two neighbours, the negatives of these and the two ends of `long`.",
+      "prediction": "On each path 91 counts arrive as the rule says, and 62 of the 96 counts above the int range arrive as zero or more → all 373 arrive as the rule says on each path.",
+      "refutation": "One count that the merge does not treat as the rule says, on either path."
+    },
+    {
+      "id": "V02.11",
+      "role": "Variation",
+      "basis": "Both factories receive their settings through the same property customizer.",
+      "deployment": "runtime",
+      "control": "V02.3",
+      "expected": {
+        "parent": {
+          "return": "bound message -1 and metadata -1; InProcessGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: bytes must be >= 0, without a cause, raised in io.grpc.ServerBuilder.maxInboundMessageSize; 0 application callback(s)"
+        },
+        "fix": {
+          "return": "bound message -1 and metadata -1; InProcessGrpcServerFactory.createServer() returns a server that says: Not started; 1 application callback(s) on [a genuine InProcessServerBuilder]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.grpc.server.autoconfigure.GrpcServerAutoConfiguration",
+        "org.springframework.boot.grpc.server.autoconfigure.PropertiesServerBuilderCustomizer",
+        "org.springframework.grpc.server.InProcessGrpcServerFactory",
+        "io.grpc.inprocess.InProcessServerBuilder"
+      ],
+      "args": [
+        "in-process",
+        "-1",
+        "-1"
+      ],
+      "history": "Add `spring.grpc.server.inprocess.name=probe` and set both limits to `-1`. Call `createServer()` on the context’s in-process factory, with the application’s customizer typed for the in-process builder.",
+      "prediction": "Parent throws `IllegalArgumentException`: `bytes must be >= 0` and zero callbacks → merge builds an unstarted server with one callback.",
+      "refutation": "The merge fails, or the parent accepts the value."
+    }
+  ]
+}

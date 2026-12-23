@@ -1,0 +1,185 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "539635e8112db3c76127b358703df6cc7b8df4efc7faddb15d40fc7cfbe4edb7",
+  "runtimeSha256": "deff1be65c7b60eb5c905f3fe555649089114dfbd7b8f4d00c5aefa306bad4d4",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "4eeabbb1f30da59f5d0cc62fc67bee2267edbad37fde3cebd9fc9ff37ad53ec3"
+  },
+  "deployments": {
+    "webmvc": {
+      "callerClasses": {
+        "PublicCaller$Flag.class": "958efcfce1081fc4b772b7e8ed014932d665123c9c495fac166683dbf0740844",
+        "PublicCaller$MockServletFactory.class": "03816f74139f9a8bca5a8406abb071c5088a850a388002bf78d11bf079fc5997",
+        "PublicCaller$OwnChain.class": "03baef7c6c8303780b103de26471179eaa125eb590aae1fcdb09abeeb0af3171",
+        "PublicCaller$OwnResolver.class": "03581c3429298f87b3e8fdcdaf473681fde4f612f5036e65b2e08211a4a6dcb7",
+        "PublicCaller$Reading.class": "ad24268cad91d56b02f22cde5311235c5b47668007d7a426405ac974f11da46f",
+        "PublicCaller$Trace.class": "a37b6e5d0f08b349b87e5779c86fdcd191634a1c6a00be5ca70b55d5b6a7e845",
+        "PublicCaller.class": "3dab3ccc33af1c40129e63d2fe94ea4a3ffbb21ec2884de55b62028cc2c3cdbd",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "V10.1",
+          "outcome": {
+            "return": "failed to start, customize called [], causes [UnsatisfiedDependencyException, BeanCreationException, BeanInstantiationException, NoUniqueBeanDefinitionException], the last says: No qualifying bean of type 'org.springframework.boot.webmvc.autoconfigure.ResourceHandlerRegistrationCustomizer' available: expected single matching bean but found 2: customizerB,customizerA"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V10.2",
+          "outcome": {
+            "return": "failed to start, customize called [], causes [UnsatisfiedDependencyException, BeanCreationException, BeanInstantiationException, NoUniqueBeanDefinitionException], the last says: No qualifying bean of type 'org.springframework.boot.webmvc.autoconfigure.ResourceHandlerRegistrationCustomizer' available: expected single matching bean but found 2: customizerB,customizerA"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V10.3",
+          "outcome": {
+            "return": "started, customize called [B1, B2], /webjars/** has useLastModified=false and [PathResourceResolver], /** has useLastModified=false and [PathResourceResolver]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V10.4",
+          "outcome": {
+            "return": "failed to start, customize called [], causes [UnsatisfiedDependencyException, BeanCreationException, BeanInstantiationException, NoUniqueBeanDefinitionException], the last says: No qualifying bean of type 'org.springframework.boot.webmvc.autoconfigure.ResourceHandlerRegistrationCustomizer' available: expected single matching bean but found 2: customizerB,resourceHandlerRegistrationCustomizer"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V10.5",
+          "outcome": {
+            "return": "started, customize called [A1, A2], /webjars/** has useLastModified=true and [PathResourceResolver], /** has useLastModified=true and [PathResourceResolver]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V10.6",
+          "outcome": {
+            "return": "started, customize called [B1, B2], /webjars/** has useLastModified=false and [PathResourceResolver], /** has useLastModified=false and [PathResourceResolver]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V10.7",
+          "outcome": {
+            "return": "started, customize called [C1, C2], /webjars/** has useLastModified=true and [CachingResourceResolver, OwnResolver, PathResourceResolver], /** has useLastModified=true and [CachingResourceResolver, OwnResolver, PathResourceResolver]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V10.8",
+          "outcome": {
+            "return": "started, customize called [C1, C2], /webjars/** has useLastModified=true and [CachingResourceResolver, OwnResolver, PathResourceResolver], /** has useLastModified=true and [CachingResourceResolver, OwnResolver, PathResourceResolver]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V10.9",
+          "outcome": {
+            "return": "order 10: failed to start, customize called [], causes [UnsatisfiedDependencyException, BeanCreationException, BeanInstantiationException, NoUniqueBeanDefinitionException], the last says: No qualifying bean of type 'org.springframework.boot.webmvc.autoconfigure.ResourceHandlerRegistrationCustomizer' available: expected single matching bean but found 2: customizerC,resourceHandlerRegistrationCustomizer; lowest precedence: failed to start, customize called [], causes [UnsatisfiedDependencyException, BeanCreationException, BeanInstantiationException, NoUniqueBeanDefinitionException], the last says: No qualifying bean of type 'org.springframework.boot.webmvc.autoconfigure.ResourceHandlerRegistrationCustomizer' available: expected single matching bean but found 2: customizerC,resourceHandlerRegistrationCustomizer"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V10.10",
+          "outcome": {
+            "return": "B last: failed to start, customize called [], causes [UnsatisfiedDependencyException, BeanCreationException, BeanInstantiationException, NoUniqueBeanDefinitionException], the last says: No qualifying bean of type 'org.springframework.boot.webmvc.autoconfigure.ResourceHandlerRegistrationCustomizer' available: expected single matching bean but found 2: customizerB,customizerA; A last: failed to start, customize called [], causes [UnsatisfiedDependencyException, BeanCreationException, BeanInstantiationException, NoUniqueBeanDefinitionException], the last says: No qualifying bean of type 'org.springframework.boot.webmvc.autoconfigure.ResourceHandlerRegistrationCustomizer' available: expected single matching bean but found 2: customizerB,customizerA"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V10.1",
+          "outcome": {
+            "return": "started, customize called [A1, B1, A2, B2], /webjars/** has useLastModified=false and [PathResourceResolver], /** has useLastModified=false and [PathResourceResolver]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V10.2",
+          "outcome": {
+            "return": "started, customize called [B1, A1, B2, A2], /webjars/** has useLastModified=true and [PathResourceResolver], /** has useLastModified=true and [PathResourceResolver]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V10.3",
+          "outcome": {
+            "return": "started, customize called [B1, B2], /webjars/** has useLastModified=false and [PathResourceResolver], /** has useLastModified=false and [PathResourceResolver]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V10.4",
+          "outcome": {
+            "return": "started, customize called [B1, B2], /webjars/** has useLastModified=false and [CachingResourceResolver, PathResourceResolver], /** has useLastModified=false and [CachingResourceResolver, PathResourceResolver]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V10.5",
+          "outcome": {
+            "return": "started, customize called [A1, B1, A2, B2], /webjars/** has useLastModified=false and [PathResourceResolver], /** has useLastModified=false and [PathResourceResolver]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V10.6",
+          "outcome": {
+            "return": "started, customize called [B1, B2], /webjars/** has useLastModified=false and [CachingResourceResolver, PathResourceResolver], /** has useLastModified=false and [CachingResourceResolver, PathResourceResolver]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V10.7",
+          "outcome": {
+            "return": "started, customize called [C1, C2], /webjars/** has useLastModified=true and [CachingResourceResolver, OwnResolver, PathResourceResolver], /** has useLastModified=true and [CachingResourceResolver, OwnResolver, PathResourceResolver]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V10.8",
+          "outcome": {
+            "return": "started, customize called [C1, C2], /webjars/** has useLastModified=true and [CachingResourceResolver, PathResourceResolver], /** has useLastModified=true and [CachingResourceResolver, PathResourceResolver]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V10.9",
+          "outcome": {
+            "return": "order 10: started, customize called [C1, C2], /webjars/** has useLastModified=true and [CachingResourceResolver, PathResourceResolver], /** has useLastModified=true and [CachingResourceResolver, PathResourceResolver]; lowest precedence: started, customize called [C1, C2], /webjars/** has useLastModified=true and [CachingResourceResolver, PathResourceResolver], /** has useLastModified=true and [CachingResourceResolver, PathResourceResolver]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V10.10",
+          "outcome": {
+            "return": "B last: started, customize called [A1, B1, A2, B2], GET gives 200 'note' with Last-Modified null, and with If-Modified-Since 200; A last: started, customize called [B1, A1, B2, A2], GET gives 200 'note' with Last-Modified Fri, 02 Jan 2026 03:04:05 GMT, and with If-Modified-Since 304"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}
