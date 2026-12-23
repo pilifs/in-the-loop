@@ -441,6 +441,21 @@ def ending_warnings(body, ending):
     return []
 
 
+def index_warnings(body, plan, *, refuse):
+    """Compare a brief's index with the pinned commits before anything is set up on it. Registration checks the same
+    after the setup, and a wrong digest then ends the whole brief without a measurement."""
+    from factory.briefs import project_register
+
+    if not project_register.registers(plan) or not project_register.has_index(body):
+        return []
+    wrong, unknown = project_register.index_check(body)
+    if wrong and refuse:
+        raise Problem("the comparison index is wrong, so no case could be registered. " + "; ".join(wrong))
+    return ([f"The comparison index is wrong and stops registration. Correct it with --body: {'; '.join(wrong)}"] if wrong else []) + (
+        [f"The comparison index can't be checked here yet for {', '.join(unknown)}. The queue checks it again before the "
+         "domain run"] if unknown else [])
+
+
 def prepare(api, root, data, args, *, confirming=False):
     """Build on a fresh in-memory queue. Never writes inputs, reserves work or creates a session."""
     updating = args.operation == "update"
@@ -546,6 +561,7 @@ def prepare(api, root, data, args, *, confirming=False):
     fingerprint = db.sha256_bytes(raw)
     warnings = list(entry.get("warnings", []))
     warnings.extend(ending_warnings(body, view["ending"]))
+    warnings.extend(index_warnings(body, view["settings"], refuse=not updating or bool(args.body)))
     if not updating and source.with_suffix(".artifacts").exists() and not view["artifacts"]["enabled"]:
         warnings.append("Files are present but excluded. Select --artifacts yes to include them")
     view.update(mode=mode, revision=doc["header"]["revision"], definitionSha256=doc["definitionSha256"],

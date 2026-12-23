@@ -242,11 +242,12 @@ def replay(router, ref, repo, command, scratch, reader, *, hidden=()):
         for _, row in storage.members(root / "harness") if (root / "harness").is_dir() else []:
             if row["type"] == "file":
                 aliases += ["--ro-bind", str(root / "harness" / row["path"]), str(repo / row["path"])]
-        enter = []
+        prefix, enter = prefix[:-1] + aliases + ["--"], []
         if door:
             readiness.furnish(box / "home", op)
-            enter = readiness.door_enter(door["port"], "--closed", str(settings))
-        prefix = prefix[:-1] + aliases + ["--"] + enter
+            prefix, names, _ = readiness.own_names(prefix, scratch / "names", [op])
+            enter = readiness.door_enter(door["port"], *names, "--closed", str(settings))
+        prefix = prefix + enter
         env = {**sandbox.clean(os.environ, Path("/tmp")), **tools, op["view"]["env"]: str(view),
                "ITL_READINESS_VIEW": str(view), "ITL_READINESS_KEY": ref["operation"], "ITL_READINESS_SCRATCH": str(build)}
         # The negative control examines the same namespace and mounts that run the comparison.

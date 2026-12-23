@@ -3,6 +3,8 @@ import copy
 import hashlib
 import json
 from pathlib import Path
+import re
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -810,6 +812,63 @@ class AsBriefed(unittest.TestCase):
         self.assertEqual([row["setup"]["case"] for row in rows], ["P1", "P2", "P3", "P4", "P5"])
         parent, = brief_queue.read(self.home)["entries"]
         self.assertEqual(parent["ownedCases"], [str(project_pr.folder(pair)) for pair in self.pairs])
+
+    def test_a_wrong_index_is_found_before_anything_is_set_up_and_again_before_the_domain_run(self):
+        """boot-u36 to u40 ended without a measurement on 2026-12-22: one digest of its index was wrong, and only its
+        domain run was told, after the setup."""
+        from factory.briefs import project_register
+        pin = PAIR["before"], PAIR["after"]
+        section = "\n\n## {0} · library\n\n[Merged](https://github.com/{1}/pull/{2}) [Full](https://github.com/{1}/compare/{3}...{4})"
+        where = "/".join(URL.split("/")[3:5])
+        sections = "".join(section.format(f"P{i}", where, URL.split("/")[-1][:-1] + str(i), *pin) for i in range(1, 6))
+        self.index["body"] += sections
+        right = self.index["body"]
+        self.assertEqual(project_register.index_check(right), ([], []))
+        digest = re.search(r"\| P2 .*`(.+)`", right)[1]
+        wrong = right.replace(digest, "d" * 64)
+        self.assertEqual(project_register.index_check(wrong),
+                         ([f"P2: the pinned trees give decision {digest} and the index names {'d' * 64}"], []))
+        # What can't be judged here yet is said, and nothing else: a case with no pins, commits the mirror lacks, no mirror.
+        self.assertEqual(project_register.index_check(wrong.replace("## P2 ·", "## P22 ·")), ([], ["P2"]))
+        with patch.object(routing, "tree_packet", side_effect=lambda pair, _: dict(packet(change("a", "b", "c")), url=pair["url"], unknown="x")):
+            self.assertEqual(project_register.index_check(wrong), ([], [f"P{i}" for i in range(1, 6)]))
+        with patch.object(routing, "mirror_for", return_value=None):
+            self.assertEqual(project_register.index_check(wrong), ([], [f"P{i}" for i in range(1, 6)]))
+        with patch.object(routing, "mirror_for", side_effect=subprocess.TimeoutExpired("git", 30)):
+            with self.assertRaisesRegex(brief_queue.Problem, "P1: reading the project mirror timed out"):
+                project_register.index_check(wrong)
+
+        plan = dict(kind="pull-requests", proofMode="as-briefed", workspace="x", memory="1G", cycles="1")
+        (self.root / "page.md").write_text(f"## Setup record\n\nWritten by `jobs/setup.py record` from `{self.path}`, its input lock\n")
+        setup = brief_queue.single_run.Run(self.root, "campaign-setup")
+        setup.update(name="campaign-setup", setup={"record": "page.md"})
+        entry = dict(brief_queue.queue_state.new_entry("campaign"), copy="brief.md", runs={"setup": "campaign-setup"}, done=["notes"],
+                     durableBrief={"definitionSha256": "c" * 64})
+        start = lambda: brief_queue.step(self.root, {}, dict(entry, runs=dict(entry["runs"])), plan, "domain-start", False)   # noqa: E731
+        with patch.object(brief_queue, "run_state", return_value="none"), patch.object(
+                brief_queue, "onto_line", side_effect=RuntimeError("started")):
+            with self.assertRaisesRegex(RuntimeError, "started"):
+                start()
+            asked = project_evidence.load(self.root / self.path)
+            for case in ("a digest", "a digest without a setup of its own", "a list of cases the registration refuses"):
+                with self.subTest(case=case):
+                    self.index["body"] = wrong if "digest" in case else right
+                    entry["runs"] = {} if "without" in case else {"setup": "campaign-setup"}
+                    if "list" in case:
+                        project_evidence.write(self.root / self.path, dict(asked, cases=asked["cases"][:-1]))
+                    said = start()
+                    self.assertEqual(said["waitingFor"], "registration")
+                    self.assertIn("in order" if "list" in case else "the index names", said["why"])
+                    self.assertNotIn("intake update", said["next"])
+                    self.assertIn("successor brief", said["next"])
+            # Briefs that register nothing start as before.
+            self.index["body"] = wrong
+            queued = dict(entry, state="queued", runs={}, done=[])
+            self.assertIn("intake update campaign", project_register.before_domain(self.root, queued, plan)["next"])
+            for other in (dict(plan, kind="product"), dict(plan, proofMode="single-parent")):
+                self.assertIsNone(project_register.before_domain(self.root, entry, other))
+            self.index["body"] = "# A brief without an index"
+            self.assertIsNone(project_register.before_domain(self.root, entry, plan))
 
     def test_two_briefs_register_their_parts_of_one_setup(self):
         whole = self.index["body"]

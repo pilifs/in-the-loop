@@ -1220,13 +1220,11 @@ mod tests {
     /// JBMC prints under `--json-ui` for a proof of three properties.
     #[cfg(unix)]
     fn stand_in(dir: &Path, name: &str, body: &str) -> JbmcResult {
-        use std::os::unix::fs::PermissionsExt;
         let ok = (1..=3).map(|n| property(&format!("java::PropertyHarness.check:(I)V.assertion.{n}"), "SUCCESS", None)).collect::<Vec<_>>().join(", ");
         std::fs::write(dir.join("proved.json"), json_run(&ok, Some("success"))).unwrap();
         let executable = dir.join(name);
         let body = body.replace("$PROVED", &format!("cat '{}'", dir.join("proved.json").display()));
-        std::fs::write(&executable, format!("#!/bin/sh\n[ \"$1\" = --version ] && exit 0\n{body}\n")).unwrap();
-        std::fs::set_permissions(&executable, std::fs::Permissions::from_mode(0o755)).unwrap();
+        crate::test_tier::program(&executable, &format!("#!/bin/sh\n[ \"$1\" = --version ] && exit 0\n{body}\n"));
         let request = JbmcRun {
             executable: executable.to_string_lossy().into_owned(),
             class: "PropertyHarness".into(),
@@ -1250,7 +1248,6 @@ mod tests {
     /// notes that it started and runs `sat_run`. The stand-in for Z3 answers `unsat` to a file with the lemmas.
     #[cfg(unix)]
     fn held(dir: &Path, sat_run: &str, z3_answer: Option<&str>, formula: &str) -> JbmcResult {
-        use std::os::unix::fs::PermissionsExt;
         let ok = property("java::PropertyHarness.check:(I)V.assertion.1", "SUCCESS", None);
         let failed = property("java::PropertyHarness.check:(I)V.assertion.1", "FAILURE", Some("[]"));
         std::fs::write(dir.join("proved.json"), json_run(&ok, Some("success"))).unwrap();
@@ -1265,8 +1262,7 @@ mod tests {
         );
         let z3 = format!("#!/bin/sh\n[ \"$1\" = --version ] && {{ echo 'Z3 version 9.9.9 - 64 bit'; exit 0; }}\nfor f; do :; done\ngrep -q 'multiplication congruence lemma' \"$f\" && echo {} || echo unknown\n", z3_answer.unwrap_or("unknown"));
         for (name, body) in [("jbmc", jbmc), ("z3", z3)] {
-            std::fs::write(dir.join(name), body).unwrap();
-            std::fs::set_permissions(dir.join(name), std::fs::Permissions::from_mode(0o755)).unwrap();
+            crate::test_tier::program(&dir.join(name), &body);
         }
         let run = JbmcRun {
             executable: dir.join("jbmc").to_string_lossy().into_owned(),
