@@ -329,6 +329,104 @@ class CutOff(unittest.TestCase):
         self.assertSettled(1)
 
     @cost("tool")
+    def test_lock_swapped_between_stat_and_open_is_left_alone(self):
+        tip, candidate = self.candidate("swapped")
+        lock = self.authority.lock_file(LINE)
+        step = self.authority.directory / commit_writer.STEP
+        real_open = os.open
+
+        for kind in ("fifo-writer", "fifo-empty", "dir", "symlink", "rewritten"):
+            with self.subTest(kind=kind):
+                lock.touch()
+                step.write_text(json.dumps({"lines": [f"update {LINE} {candidate} {tip}"]}))
+                writer_fd = None
+                target = self.root / f"target-{kind}"
+                target.touch()
+
+                def swap(path, flags, *args, **kwargs):
+                    nonlocal writer_fd
+                    if Path(path) == lock:
+                        if kind == "rewritten":
+                            lock.write_text(candidate + "\n")
+                        else:
+                            lock.unlink()
+                            if kind == "fifo-writer":
+                                os.mkfifo(lock)
+                                writer_fd = real_open(lock, os.O_RDWR | os.O_NONBLOCK)
+                            elif kind == "fifo-empty":
+                                os.mkfifo(lock)
+                            elif kind == "dir":
+                                lock.mkdir()
+                            elif kind == "symlink":
+                                lock.symlink_to(target)
+                    return real_open(path, flags, *args, **kwargs)
+
+                try:
+                    with mock.patch.object(commit_writer.os, "open", side_effect=swap):
+                        with contextlib.redirect_stderr(io.StringIO()):
+                            self.authority.settle_before_retry()
+                    self.assertFalse(step.exists())
+                    if kind == "dir":
+                        self.assertTrue(lock.is_dir())
+                        lock.rmdir()
+                    elif kind == "symlink":
+                        self.assertTrue(lock.is_symlink())
+                        lock.unlink()
+                    elif kind.startswith("fifo"):
+                        self.assertTrue(lock.is_fifo())
+                        lock.unlink()
+                    else:
+                        self.assertTrue(lock.is_file())
+                        lock.unlink()
+                finally:
+                    if writer_fd is not None:
+                        os.close(writer_fd)
+
+    @cost("tool")
+    def test_ended_lock_sweep_keeps_held_locks_and_never_wedges_a_settled_step(self):
+        tip, candidate = self.candidate("held-ended")
+        held_ref = landing_record.ENDED + commit_writer.key("held-attempt")
+        with self.other_git(f"verify {held_ref} {'0' * len(tip)}"):
+            held_lock = self.authority.lock_file(held_ref)
+            step = self.authority.directory / commit_writer.STEP
+            step.write_text(json.dumps({
+                "lines": [f"update {LINE} {candidate} {tip}"],
+                "absent": [held_ref],
+                "held": {held_ref: commit_writer.lock_identity(held_lock)},
+            }))
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.authority.settle_before_retry()
+            self.assertFalse(step.exists())
+            self.assertTrue(held_lock.exists())
+
+        unrelated_bad = landing_record.ENDED + commit_writer.key("unreadable-unrelated")
+        unrelated_old = landing_record.ENDED + commit_writer.key("stale-unrelated")
+        bad_lock = self.authority.lock_file(unrelated_bad)
+        old_lock = self.authority.lock_file(unrelated_old)
+        bad_lock.parent.mkdir(parents=True, exist_ok=True)
+        bad_lock.touch()
+        bad_lock.chmod(0o000)
+        old_lock.touch()
+        try:
+            with cut(1), self.assertRaises(Killed):
+                self.land("repair-with-bad-ended")
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.authority.settle_before_retry()
+            self.assertFalse((self.authority.directory / commit_writer.STEP).exists())
+            self.assertIsNotNone(self.authority.receipt("commit/repair-with-bad-ended"))
+            self.assertFalse(old_lock.exists())
+            self.assertTrue(bad_lock.exists())
+            self.assertEqual(self.land("after-bad-ended")["state"], "accepted")
+            old_lock.touch()
+            with self.assertRaisesRegex(WriterError, "cannot check the lock file"):
+                self.authority.record.tend()
+            self.assertFalse(old_lock.exists())
+        finally:
+            bad_lock.chmod(0o600)
+            bad_lock.unlink(missing_ok=True)
+        self.assertSettled(2)
+
+    @cost("tool")
     def test_damaged_steps_cannot_clear_other_locks_or_change_refs(self):
         step = self.authority.directory / commit_writer.STEP
         tip = self.authority.ref(LINE)

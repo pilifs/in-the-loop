@@ -522,29 +522,38 @@ class Record:
     def tend(self):
         """Add the outcomes that no process is left to record. For the maintenance service, between landings."""
         authority = self.authority
+        trouble, added = None, 0
         if self._leftovers():  # old code settles an interrupted step without knowing these refs
             with authority.lock():
-                self.clear()
+                try:
+                    self.clear()
+                except WriterError as exc:
+                    trouble = exc
         chain, journal = authority.look(CHAIN, JOURNAL).values()
         if not (chain and journal) or chain[1]["schema"] != SCHEMA or authority.mode()["mode"] != "active":
+            if trouble:
+                raise trouble
             return 0
         if chain[1]["journal"] != journal[0]:
             with authority.lock():
                 if authority.mode()["mode"] != "active":
+                    if trouble:
+                        raise trouble
                     return 0
                 if lines := self.step().lines():
                     authority.transaction(lines)
         self._follow()
         found = [(rows, GIVEN_UP, {"evidence": why}, []) for rows in self._state.values() if (why := self.gone(rows))]
-        trouble, added = None, 0
         try:
             if len(found) < BATCH:
                 found += self._brought_in(self._waiting(PREPARED), BATCH - len(found))
         except WriterError as exc:  # the others still get their answer
-            trouble = exc
+            trouble = trouble or exc
         if found := found[:BATCH]:
             with authority.lock():
                 if authority.mode()["mode"] != "active":
+                    if trouble:
+                        raise trouble
                     return 0
                 last = [rows[-1]["data"] for rows, *_ in found]
                 step = self.step(*(row["attempt"] for row in last), also={ACCEPTED + key(row["submission"]) for row in last})
@@ -574,11 +583,19 @@ class Record:
         return [ENDED + lock.stem for lock in (self.authority.directory.parent / ENDED).glob("*.lock")
                 if re.fullmatch(r"[0-9a-f]{64}", lock.stem)]
 
-    def clear(self, names=None):
+    def clear(self, names=None, *, held=None):
         """An old writer can finish a step without clearing the empty locks of its absence checks."""
+        trouble = None
         for name in self._leftovers() if names is None else names:
-            if name.startswith(ENDED):
-                self.authority.clear_lock(name, absent=True)
+            if name.startswith(ENDED) and re.fullmatch(r"[0-9a-f]{64}", name.removeprefix(ENDED)):
+                try:
+                    self.authority.clear_lock(name, held=(held or {}).get(name), absent=True)
+                except WriterError as exc:
+                    if names is not None:
+                        raise
+                    trouble = trouble or exc
+        if trouble:
+            raise trouble
 
     def _ended(self, row):
         if why := gone(row["data"]["process"]):
