@@ -127,8 +127,7 @@ def _backup(authority, destination, state_root, witness, version):
         for binding in bindings:
             sid, sha = binding["session"], binding["sha256"]
             if binding.get("cutId"):
-                restored = capture.restore(sid, sha, binding["cutId"])
-                if not restored:
+                if not capture.restore(sid, sha, binding["cutId"], return_plain=False):
                     raise WriterError("cannot back up missing accepted cut " + sha)
             elif binding.get("access") == "ordinary":
                 obj = artifacts.home() / "spool/ordinary" / sha[:2] / (sha + ".gz")
@@ -344,7 +343,7 @@ def restore(authority, directory, state_root=None):
         for binding in descriptor["bindings"]:
             sid, sha = binding["session"], binding["sha256"]
             if binding.get("cutId"):
-                if not capture.restore(sid, sha, binding["cutId"]):
+                if not capture.restore(sid, sha, binding["cutId"], return_plain=False):
                     raise WriterError("restored cut is missing " + sha)
             elif binding.get("access") == "ordinary":
                 with contextlib.closing(artifacts.Archive()) as archive:

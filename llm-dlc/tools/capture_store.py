@@ -440,7 +440,7 @@ class CaptureStore:
         policy = key(sorted(set(redact.approved_ids()) | set(redact.reviewed)))
         row = load(self.root / "renditions" / key([session, named, redact.fingerprint(), policy]))
         if row:
-            held = self.restore(session, row["sha256"], row["cutId"])
+            held = self.restore(session, row["sha256"], row["cutId"], return_plain=False)
             if not held:
                 raise WriterError("the qualified successor cut needs restoration")
             cut, _ = held
