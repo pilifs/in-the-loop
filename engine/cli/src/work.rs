@@ -225,6 +225,14 @@ fn call() -> Option<Call> {
     run.or_else(tool).map(|id| Call { id: id.to_string() })
 }
 
+/// This program, as every entry names it, so that a mistake can be traced to
+/// one version of it. A development build knows no commit.
+fn version() -> Option<String> {
+    let source = env!("ITL_SOURCE");
+    let commit = source.split([',', ' ']).next()?;
+    Some(if source.ends_with("with local changes") { format!("{commit}-changed") } else { commit.into() })
+}
+
 fn now() -> u64 { SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |time| time.as_millis() as u64) }
 
 fn shared() -> Result<Shared> { Ok(Shared::find(&env::current_dir()?).map_err(trouble)?) }
@@ -248,7 +256,7 @@ fn again(id: &str, failure: Failure) -> Failure {
 }
 
 fn record(mut request: Request) -> Result<Applied> {
-    request.call = call();
+    (request.call, request.itl) = (call(), version());
     let mut applied = shared()?.apply_with_clock(&request, now).map_err(|failed| again(&request.id, refused(failed)))?;
     warn(applied.warning.take());
     Ok(applied)
@@ -448,7 +456,10 @@ pub fn run(args: &[&str]) -> Result<()> {
         }
         "audit" => {
             if !rest.is_empty() { return usage("audit takes nothing"); }
-            print(&shared()?.audit().map_err(trouble)?)
+            let shared = shared()?;
+            // Another version of itl may have gone on, so catch up with it first. What is wrong with the rows then is damage.
+            warn(shared.read(|draft, _| draft.count()).map_err(refused)?.1);
+            print(&shared.audit().map_err(trouble)?)
         }
         "backup" | "verify" | "restore" => {
             let args = parse(if command == "restore" { &["--by"] } else { &[] }, &[])?;
@@ -458,7 +469,7 @@ pub fn run(args: &[&str]) -> Result<()> {
                 "backup" => print(&shared()?.backup(path).map_err(trouble)?),
                 "verify" => print(&verify(path).map_err(trouble)?),
                 _ => {
-                    let (shared, audited) = Shared::restore(&here()?, path, by(args.get("--by"))?, now()).map_err(trouble)?;
+                    let (shared, audited) = Shared::restore(&here()?, path, by(args.get("--by"))?, version(), now()).map_err(trouble)?;
                     print(&json!({"id": shared.id(), "path": shared.path().to_string_lossy(), "paused": true, "restored": audited}))
                 }
             }

@@ -16,7 +16,7 @@ mod rules;
 mod view;
 
 pub use json::Json;
-pub use model::{Actor, Basis, Call, Change, Entry, Event, Input, Kind, Outcome, Plain, Role, Target, There, Who};
+pub use model::{FORMAT, Actor, Basis, Call, Change, Entry, Event, Input, Kind, Outcome, Plain, Role, Target, There, Who};
 pub use request::{Answer, Ask, Check, Claim, Cover, Declare, Inputs, Issue, Put, Record, Release, Renew, Request, Retry, Settle};
 pub use rows::{Draft, Memory, Row, Rows, State};
 pub use rules::{Decision, Failed, Fault, Reason, Reply, Work};

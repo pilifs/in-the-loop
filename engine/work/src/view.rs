@@ -55,6 +55,8 @@ pub struct Recorded {
     pub code: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub call: Option<Call>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub itl: Option<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -221,7 +223,7 @@ impl<S: Rows> Draft<S> {
         if !filter.data { event.data = Json::nothing(); }
         let entry = self.entry(known.place.0)?;
         let recorded = Recorded {
-            at: entry.at, request: entry.request.clone(), by: entry.by.clone(), code: entry.code.clone(), call: entry.call.clone(),
+            at: entry.at, request: entry.request.clone(), by: entry.by.clone(), code: entry.code.clone(), call: entry.call.clone(), itl: entry.itl.clone(),
         };
         let command = match command {
             Some(row) => Some(Answered {
@@ -307,7 +309,7 @@ impl<S: Rows> Draft<S> {
         let known = match name {
             "item" | "input" | "actor" => true,
             "kind" => { let versions = keys::versions(value); self.after(&versions, &versions)?.is_some() }
-            _ => name.starts_with("input ") || self.kinds()?.iter().any(|kind| kind.keys.contains_key(name)),
+            _ => self.kinds()?.iter().any(|kind| kind.keys.contains_key(name)),
         };
         if known { return Ok(()); }
         let what = if name == "kind" { format!("a kind {value}") } else { format!("a key {name}") };

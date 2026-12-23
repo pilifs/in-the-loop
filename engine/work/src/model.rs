@@ -2,15 +2,22 @@
 //!
 //! A reader skips a field it does not know, and keeps a word it does not know.
 //! So a field may be added if older versions can do without it, such as one
-//! that only people read. A new kind of change, or a field that a rule needs,
-//! takes a new `FORMAT` in the store. A request is stricter than this.
+//! that only people read. They stop at a new kind of change. For anything else
+//! that they must not miss, raise [FORMAT] and set `needs` in each entry that
+//! has it. A request is stricter than this.
 use crate::Json;
-use serde::{Deserialize, Serialize};
+use serde::{de::Error, Deserialize, Deserializer, Serialize};
 use std::collections::BTreeMap;
+
+/// The newest form of entries that this version of itl can go by.
+pub const FORMAT: u32 = 2;
 
 /// One request that changed something. Its changes took effect together.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Entry {
+    /// The [FORMAT] it takes to go by this entry. Missing if every version can.
+    #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "readable")]
+    pub needs: Option<u32>,
     /// Unix milliseconds. Never a little earlier than the entry before.
     pub at: u64,
     /// The caller's ID for the request. It also names any work claimed by it.
@@ -25,8 +32,18 @@ pub struct Entry {
     /// The command that asked. Found by itl, not told to it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub call: Option<Call>,
-    /// One per change asked for, in order. None if nothing had to change.
+    /// The itl that wrote this.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub itl: Option<String>,
+    /// One per change asked for, in order, without the checks. None if nothing had to change.
     pub changes: Vec<Option<Change>>,
+}
+
+fn readable<'de, D: Deserializer<'de>>(d: D) -> Result<Option<u32>, D::Error> {
+    match u32::deserialize(d)? {
+        needs @ ..=FORMAT => Ok(Some(needs)),
+        needs => Err(D::Error::custom(format!("it needs format {needs}, and this itl knows up to {FORMAT}"))),
+    }
 }
 
 /// The event that starts an agent's tool call or an `itl run`. It is in the

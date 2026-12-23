@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "llm-dlc/tools"))
 from writer_ledger import Ledger, encoded  # noqa: E402
 
 FACTS, COMMANDS = ("AgentLegEnded", "ViewPublished", "Note"), ("ContinueRun", "PrepareReview")
-CONSUMERS, ITEMS = ("launch", "review", "public-transfer"), ("run/a", "run/b", "é/😀c")
+CONSUMERS, ITEMS = ("launch", "review", "public-transfer"), ("run/a", "run/b", "~/{c}")
 # Equal in Python, or alike on screen, but different when saved.
 VALUES = (None, True, 1, 1.0, 0, 0.0, -0.0, 0.1, 1e16, 10**16, 1e-7, 5e-324, 2**63 - 1, -(2**63), "", "1", "é", "e\u0301",
           "\0\x1f\x7f\u2028\U0001f600", [], [[]], {}, {"b": 1, "a": {"é": 2, "z": [1.5]}})

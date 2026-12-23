@@ -2,11 +2,11 @@
 //! every fact and its type. No type takes free text, so content can only get
 //! in where somebody declared a place for it.
 use crate::{
-    model::{Actor, Basis, Input, Kind, Role, Who},
-    request::{name, Given},
+    model::{Actor, Basis, Input, Kind, Role, There, Who},
+    request::name,
     Json,
 };
-use serde_json::{value::RawValue, Map, Value};
+use serde_json::{json, value::RawValue, Map, Value};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 /// The type of one fact.
@@ -26,7 +26,7 @@ enum Type {
     Map(Box<Type>, Box<Type>),
     Object(Facts),
     /// Something left out, and where it is kept instead.
-    Elsewhere,
+    Elsewhere(String),
 }
 
 /// Facts by name, and whether each has to be there.
@@ -48,10 +48,15 @@ fn hex(value: &str, sizes: &[usize]) -> bool {
     sizes.contains(&value.len()) && value.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
 }
 
-/// A file within some folder that is never left, also not by the way of a link's name.
+/// A file within some folder that is never left, also not by the way of a
+/// link's name. Without spaces, so that it is no sentence.
 fn path(value: &str) -> bool {
-    value.len() <= 4096 && !value.chars().any(char::is_control) && value.split('/').all(|part| !matches!(part, "" | "." | ".."))
+    value.len() <= 4096 && !value.chars().any(|c| c.is_control() || c.is_whitespace())
+        && value.split('/').all(|part| part.len() <= 255 && !matches!(part, "" | "." | ".."))
 }
+
+/// Equal types as equal text. A type that this itl does not know stays as it is.
+pub(crate) fn one_form(value: &Value) -> Json { Json::from(&Type::read(value, 1).map_or_else(|_| value.clone(), |known| known.write())) }
 
 /// UTC in one form, as in 2026-12-23T03:33:20.125Z, so that text sorts by time.
 pub(crate) fn time(value: &str) -> bool {
@@ -91,7 +96,8 @@ impl Type {
                     name("a word of a choice", word)?;
                     if words[..i].contains(word) { return Err("a choice needs different words".into()); }
                 }
-                Ok(Self::Choice(words))
+                // Their order means nothing.
+                Ok(Self::Choice(words.into_iter().collect::<BTreeSet<_>>().into_iter().collect()))
             }
             Value::Object(parts) if parts.contains_key("facts") || parts.contains_key("optional") => {
                 let part = |name| match parts.get(name) {
@@ -113,7 +119,7 @@ impl Type {
                         }
                         Ok(Self::Map(key, inner(&of[1])?))
                     }
-                    ("elsewhere", Value::String(what)) => word("what is kept elsewhere", what).map(|()| Self::Elsewhere),
+                    ("elsewhere", Value::String(what)) => word("what is kept elsewhere", what).map(|()| Self::Elsewhere(what.clone())),
                     _ => Err("this itl does not know the type".into()),
                 },
                 _ => Err("a type is a name, a list of words or a table with one entry".into()),
@@ -122,31 +128,54 @@ impl Type {
         }
     }
 
+    fn write(&self) -> Value {
+        match self {
+            Self::Name => "name".into(),
+            Self::Path => "path".into(),
+            Self::Git => "git".into(),
+            Self::Digest => "digest".into(),
+            Self::Time => "time".into(),
+            Self::Number => "number".into(),
+            Self::Flag => "flag".into(),
+            Self::Event => "event".into(),
+            Self::Choice(words) => words.clone().into(),
+            Self::List(of) => json!({"list": of.write()}),
+            Self::Map(key, of) => json!({"map": [key.write(), of.write()]}),
+            Self::Object(Facts(all)) => {
+                let part = |wanted: bool| all.iter().filter(|(_, (_, needed))| *needed == wanted)
+                    .map(|(name, (kind, _))| (name.clone(), kind.write())).collect::<Map<_, _>>();
+                let (facts, optional) = (part(true), part(false));
+                let mut parts = Map::new();
+                if !facts.is_empty() || optional.is_empty() { parts.insert("facts".into(), facts.into()); }
+                if !optional.is_empty() { parts.insert("optional".into(), optional.into()); }
+                parts.into()
+            }
+            Self::Elsewhere(what) => json!({"elsewhere": what}),
+        }
+    }
+
     /// Whether an event can be found by a fact of this type.
     fn finds(&self) -> bool {
-        !matches!(self, Self::Flag | Self::List(_) | Self::Map(..) | Self::Object(_) | Self::Elsewhere)
+        !matches!(self, Self::Flag | Self::List(_) | Self::Map(..) | Self::Object(_) | Self::Elsewhere(_))
     }
 
     fn check<'a>(&self, value: &'a Value, at: &str, named: &mut Named<'a>) -> Result<(), String> {
         let expected = |what: &str| Err(format!("{at} is not {what}"));
         let text = |good: &dyn Fn(&str) -> bool| value.as_str().is_some_and(good);
         match self {
-            Self::Name if !text(&|text| name("", text).is_ok()) => expected("a name of 1 to 1024 bytes without spaces"),
-            Self::Path if !text(&path) => expected("a relative path that stays in its folder"),
+            Self::Name if !text(&|text| name("", text).is_ok()) => expected("a name of 1 to 1024 ASCII characters without spaces"),
+            Self::Path if !text(&path) => expected("a relative path without spaces that stays in its folder"),
             Self::Git if !text(&|text| hex(text, &[40, 64])) => expected("a Git object"),
             Self::Digest if !text(&|text| hex(text, &[64])) => expected("a SHA-256"),
             Self::Time if !text(&time) => expected("a time like 2026-12-23T03:33:20.125Z"),
             Self::Number if value.as_i64().is_none() => expected("a whole number"),
             Self::Flag if !value.is_boolean() => expected("true or false"),
             Self::Choice(words) if !text(&|text| words.iter().any(|word| word == text)) => expected("one of its words"),
-            Self::Event => match serde_json::from_value::<Given>(value.clone()) {
-                Ok(input) => {
-                    if Input::from(input).check().is_err() { return expected("an event"); }
-                    named.extend(value.as_str());
-                    Ok(())
-                }
-                Err(_) => expected("an event"),
-            },
+            Self::Event => {
+                if Input::read(value).and_then(|input| input.check()).is_err() { return expected("an event"); }
+                named.extend(value.as_str());
+                Ok(())
+            }
             Self::List(of) => {
                 let Value::Array(values) = value else { return expected("a list") };
                 values.iter().enumerate().try_for_each(|(i, value)| of.check(value, &format!("{at}[{i}]"), named))
@@ -164,7 +193,7 @@ impl Type {
                 let Value::Object(values) = value else { return expected("an object") };
                 facts.check(values, at, named)
             }
-            Self::Elsewhere => {
+            Self::Elsewhere(_) => {
                 let Value::Object(place) = value else { return expected("a place, as in {\"in\": \"ledger\", \"id\": \"...\"}") };
                 let good = place.contains_key("in") && place.iter().all(|(part, value)| {
                     matches!(part.as_str(), "in" | "id") && value.as_str().is_some_and(|value| name("", value).is_ok())
@@ -250,7 +279,8 @@ impl Kind {
             match text.as_bytes()[0] {
                 b'"' => Some(serde_json::from_str(text).map(|text| (key, text)).map_err(|e| e.to_string())),
                 b'-' | b'0'..=b'9' => Some(Ok((key, text.to_owned()))),
-                // An event of another journal.
+                // An event of another journal is found by its ID too.
+                b'{' => Some(serde_json::from_str::<There>(text).map(|there| (key, there.id)).map_err(|e| e.to_string())),
                 _ => None,
             }
         }).collect()
@@ -295,4 +325,4 @@ pub(crate) fn here(inputs: &[Input]) -> impl Iterator<Item = &str> {
 }
 
 /// Sort, and keep each once, so that equal causes are equal text.
-pub(crate) fn in_order(inputs: impl Iterator<Item = Input>) -> Vec<Input> { inputs.collect::<BTreeSet<_>>().into_iter().collect() }
+pub(crate) fn in_order(inputs: Vec<Input>) -> Vec<Input> { inputs.into_iter().collect::<BTreeSet<_>>().into_iter().collect() }

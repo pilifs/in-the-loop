@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-23T11:21:18.156Z",
-  "duration_seconds": 12333,
+  "ended": "2026-12-23T11:29:11.125Z",
+  "duration_seconds": 12806,
   "stats": {
     "turns": 7,
-    "api_calls": 305,
-    "tool_calls": 451,
+    "api_calls": 319,
+    "tool_calls": 465,
     "tool_errors": 6,
     "compactions": 3,
     "peak_context_tokens": 565992,
     "usage": {
-      "input_tokens": 636,
-      "output_tokens": 784315,
-      "cache_read_input_tokens": 108597989,
-      "cache_creation_input_tokens": 2050689
+      "input_tokens": 664,
+      "output_tokens": 822434,
+      "cache_read_input_tokens": 115311372,
+      "cache_creation_input_tokens": 2103513
     }
   },
   "tools": {
-    "Bash": 425,
+    "Bash": 439,
     "SendMessage": 8,
     "Agent": 4,
     "AskUserQuestion": 4,
@@ -89,24 +89,24 @@
     {
       "index": 3,
       "started": "2026-12-23T10:08:40.486Z",
-      "ended": "2026-12-23T11:21:18.156Z",
+      "ended": "2026-12-23T11:29:11.125Z",
       "turns": 1,
-      "api_calls": 58,
+      "api_calls": 72,
       "usage": {
-        "input_tokens": 120,
-        "output_tokens": 144439,
-        "cache_read_input_tokens": 16429411,
-        "cache_creation_input_tokens": 429306
+        "input_tokens": 148,
+        "output_tokens": 182558,
+        "cache_read_input_tokens": 23142794,
+        "cache_creation_input_tokens": 482130
       },
-      "peak_context_tokens": 450857
+      "peak_context_tokens": 503681
     }
   ],
   "log": {
-    "sha256": "6b3826d9248e7f4bafef2f3c06f12d1d42a2b2afd51f29bbe08ecae9972a5078",
-    "bytes": 4585913,
-    "lines": 3174,
+    "sha256": "a5d8b5c22e5f39415c57d3d229db3678ff423b05a848cf6c432d3faee487bc41",
+    "bytes": 4726836,
+    "lines": 3271,
     "gzip_bytes": null,
-    "cutId": "5cd364b6467c2f246cbbc0cae54123aaa9f00f9935baa8827b6fc845090e8e0a",
+    "cutId": "b3ec7387240e02af04cf8d695836804b780cb4143f2529c3e758fcfcee9f647f",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -284,6 +284,14 @@
       "summary": "Never lose or deny what the shared journal confirmed",
       "body": "An independent review found that one flipped bit could make confirmed events vanish. If the length of an entry became too large, `itl work` took that entry and everything after it for one unfinished write. The next question dropped all of it, and the audit was content afterwards. This was so from the start. The engine now tells an unfinished last write from damage exactly: no other group begins after it, it is not a whole group with a wrong length, and it is not longer than its length says. A test flips every bit of two finished groups, one at a time, and each is refused. Zeros before the text of the last write now also count as unfinished, which a power cut could leave.\n\nA repeat is never refused any more. A worker that renewed its claim, said why it failed and settled its work in one request got `leaseLost` when it repeated that request after a lost reply, although all of it was recorded. The claim or renewal now answers with an empty list.\n\nThe message for a missing journal advised `itl work init --separate`. In a sandbox with another state folder that would have taken every checkout away from the real journal. It now names the folder it looked in, and `--separate` works only for the copy of another repository. `init` finds a journal that belongs to this repository if its ID got lost or a restore stopped right before writing it. If only the path or the inode matches, it asks.\n\nA request that makes more than 15 MiB to record is refused as too large and no longer called a damaged journal. The guide says that `itl work` also names an agent whose own recording is off.\n\nAll 546 changed checks passed. The reviewer's trials for these findings behave as intended. In five simulated power cuts with 4,395 disks nothing confirmed was lost, and only one was refused.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "6b3826d9248e7f4bafef2f3c06f12d1d42a2b2afd51f29bbe08ecae9972a5078"
+    },
+    {
+      "change_id": "vzmslprlunnyroykopnrtqnxmwrnlolt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Settle what a shared journal keeps for good",
+      "body": "One number stood for two things, how rows are made and what entries hold. The first command of a later `itl` that only makes its rows in another way would have stopped every older one in every checkout. Yet an older one that had lost its rows went on without a word, whatever was recorded. Now each version keeps its rows in a folder with its own number, and the journal is all they share. An entry that older versions must not miss says so in `needs`. They stop at it and name the version that wrote it. That name is in every entry now.\n\nDeclarations are kept in one form. The order of the words of a choice, or an empty table, no longer makes a declaration count as different or as damage. An event in another journal has one form too, and is found by its ID like any other.\n\nA repeat has to ask for the same changes, but no longer to expect or check the same. Whoever repeats a step after a restart reads again first, and was then told never to retry.\n\nNames take only ASCII, since a sentence in Japanese or Chinese has no spaces. Paths take no spaces. The whole real history fits, 14,123 events with no difference from the ledger.\n\nAn independent review found these before any real journal exists, so nothing has to be converted. I built a pretended later version and let both write to one journal, 1,200 times and with 48 killed commands. Both had all events afterwards, and both audits agreed. All 380 changed checks passed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "a5d8b5c22e5f39415c57d3d229db3678ff423b05a848cf6c432d3faee487bc41"
     }
   ],
   "logs": {
@@ -411,6 +419,15 @@
       "gzip_bytes": null,
       "cutId": "05d3e722a9c597e0c52abc00c5cf4caaffe7df0f26e7bf61bf01a8525a6ce225",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-ad1393a67d2d5eaa9",
+      "generation": 1
+    },
+    "a5d8b5c22e5f39415c57d3d229db3678ff423b05a848cf6c432d3faee487bc41": {
+      "url": null,
+      "bytes": 4726836,
+      "lines": 3271,
+      "gzip_bytes": null,
+      "cutId": "b3ec7387240e02af04cf8d695836804b780cb4143f2529c3e758fcfcee9f647f",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }
   },

@@ -239,9 +239,11 @@ impl<S: Rows> Draft<S> {
                 return Err(Fault::Conflict(format!("request {} already asked for something else", request.id)).into());
             }
             let entry = self.entry(past.entry).map_err(Fault::Storage)?;
-            let replies = request.changes.iter().zip(&entry.changes).enumerate()
-                .map(|(i, (ask, change))| self.reply(ask, change.as_ref(), &request.id, now).map_err(at(i)))
-                .collect::<Result<_, _>>()?;
+            let mut changes = entry.changes.iter();
+            let replies = request.changes.iter().enumerate().map(|(i, ask)| {
+                let change = if let Ask::Check(_) = ask { None } else { changes.next().and_then(Option::as_ref) };
+                self.reply(ask, change, &request.id, now).map_err(at(i))
+            }).collect::<Result<_, _>>()?;
             return Ok(Decision { entry: None, replies, repeated: Some(past.entry) });
         }
         if request.expect.as_ref().is_some_and(|expect| expect != head) {
@@ -261,8 +263,8 @@ impl<S: Rows> Draft<S> {
         }
         let changes = draft.current;
         let entry = changes.iter().any(Option::is_some).then(|| Entry {
-            at: now, request: request.id.clone(), asked, by, code: request.code.clone(),
-            call: request.call.clone(), changes,
+            needs: None, at: now, request: request.id.clone(), asked, by, code: request.code.clone(),
+            call: request.call.clone(), itl: request.itl.clone(), changes,
         });
         Ok(Decision { entry, replies, repeated: None })
     }
@@ -273,8 +275,11 @@ impl<S: Rows> Draft<S> {
         if let Some(change) = &change {
             self.change(change, Place(HERE, self.current.len()), claim, now)?;
         }
-        self.current.push(change);
-        self.reply(ask, self.current.last().unwrap().as_ref(), claim, now)
+        let change = if let Ask::Check(_) = ask { None } else {
+            self.current.push(change);
+            self.current.last().unwrap().as_ref()
+        };
+        self.reply(ask, change, claim, now)
     }
 
     fn consider(&self, ask: &Ask, now: u64) -> Checked<Option<Change>, S> {

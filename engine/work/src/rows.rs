@@ -112,13 +112,10 @@ pub mod keys {
     pub fn declared(kind: &str, version: u32) -> String { format!("t\t{kind}\t{version:08x}") }
     pub fn seq(n: u64) -> String { format!("s\t{n:016x}") }
     pub fn index(name: &str, value: &str) -> String { format!("k\t{name}\t{value}\t") }
-    /// The events based on this one. No declared key has a space, so an event
-    /// of another journal is never taken for one of this.
+    /// The events based on this one, whichever journal it is in.
     pub fn input(input: &Input) -> String {
-        match input {
-            Input::Here(id) => index("input", id),
-            Input::There(There { journal, id }) => index(&format!("input {journal}"), id),
-        }
+        let (Input::Here(id) | Input::There(There { id, .. })) = input;
+        index("input", id)
     }
     pub fn deliveries(id: &str) -> String { format!("d\t{id}\t") }
     pub fn delivery(id: &str, consumer: &str) -> String { format!("d\t{id}\t{consumer}") }

@@ -150,7 +150,7 @@ pub(super) fn run(command: Option<&str>, by: impl FnOnce() -> Result<Actor>) -> 
     }
     if news.is_empty() { println!("The journal has all {} already.", count(files.len(), "kind")); return Ok(()); }
     let changes = news.iter().map(|(ask, _)| Ask::Declare((*ask).clone())).collect();
-    let request = Request { id: format!("kinds-{}", itl_local::fresh()?), by: Some(by()?), code: None, call: None, expect: None, changes };
+    let request = Request { id: format!("kinds-{}", itl_local::fresh()?), by: Some(by()?), code: None, call: None, itl: None, expect: None, changes };
     super::record(request)?;
     println!("Copied {} into the journal.", count(news.len(), "kind"));
     Ok(())

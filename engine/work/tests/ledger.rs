@@ -18,7 +18,7 @@ fn agrees(expected: &Value, reply: &Reply) -> bool {
 fn play<S: Rows<Error = Infallible>>(draft: &mut Draft<S>, steps: &[Step], history: &mut Vec<String>) {
     for (now, request, expected) in steps {
         let decided = draft.decide(request, "", *now);
-        let why = || format!("{}\nledger {expected:?}\nrules {decided:?}", serde_json::to_string(request).unwrap());
+        let why = || format!("{request:?}\nledger {expected:?}\nrules {decided:?}");
         assert_eq!(decided.is_ok(), expected.is_some(), "{}", why());
         assert!(!matches!(&decided, Err(Failed { fault: Fault::Damaged(_) | Fault::Invalid(_), .. })), "{}", why());
         let (Ok(decision), Some(expected)) = (&decided, expected) else { continue };

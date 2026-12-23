@@ -1,7 +1,7 @@
 //! What the rules promise beyond the writer's ledger: events that hold only
 //! declared facts, safe repeats, pauses, recorded time and refusal of a history
 //! that could not have happened.
-use itl_work::{Draft, Entry, Failed, Fault, Filter, Input, Memory, Names, Plain, Question, Reason, Request, Shown, State};
+use itl_work::{FORMAT, Draft, Entry, Failed, Fault, Filter, Input, Memory, Names, Plain, Question, Reason, Request, Shown, State};
 use serde_json::{json, Value};
 use std::{convert::Infallible, rc::Rc};
 
@@ -189,6 +189,25 @@ fn a_request_can_depend_on_what_its_caller_read() {
     assert_eq!(j.send("r2", 0, put(0, 7)).unwrap(), json!({"changed": false, "name": "cursor", "generation": 1}));
     refused!(j.send("r3", 0, put(0, 8)), GenerationMoved);
     assert_eq!(j.send("r4", 0, put(1, 8)).unwrap()["generation"], 2);
+    // Whoever repeats a step reads again first. What they expect or check then is not what makes it the same step.
+    let step = |expect: &str, checks: &[u64]| {
+        let mut changes: Vec<_> = checks.iter().map(|generation| json!({"check": {"name": "cursor", "generation": generation}})).collect();
+        changes.extend([record("step", json!({})), json!({"claim": {"consumer": "c", "seconds": 9}})]);
+        serde_json::from_value::<Request>(json!({"id": "step", "by": SOMEBODY(), "expect": expect, "changes": changes})).unwrap()
+    };
+    let first = j.0.decide(&step("head", &[2]), "head", 0).unwrap();
+    let entry = first.entry.unwrap();
+    // A check leaves nothing behind.
+    assert_eq!(entry.changes.len(), 2);
+    j.0.enter(j.1, &entry).unwrap();
+    j.0.keep(j.1, Rc::new(entry));
+    j.1 += 1;
+    for (expect, checks) in [("later", vec![9]), ("later", vec![]), ("head", vec![1, 2, 3])] {
+        let again = j.0.decide(&step(expect, &checks), "head", 0).unwrap();
+        let replies = serde_json::to_value(&again.replies).unwrap();
+        assert!(again.repeated.is_some() && replies[checks.len()]["event"] == "step" && replies[checks.len() + 1]["work"][0]["event"]["id"] == "step", "{replies}");
+        assert!(replies.as_array().unwrap()[..checks.len()].iter().all(|reply| *reply == json!({"changed": false})));
+    }
     // Whoever repeats the first one is not told of a value that they never read.
     assert_eq!(j.send("r1", 0, put(0, 7)).unwrap(), json!({"changed": true, "name": "cursor", "generation": 1}));
     assert_eq!(j.0.named("cursor").unwrap(), (2, Plain::Number(8)));
@@ -434,8 +453,9 @@ fn a_kind_decides_what_its_events_may_hold() {
     j.send("r1", 0, json!([record("e", json!({})), declare("All", 1, "input", json!({"optional": types}))])).unwrap();
     let there = json!({"in": "another", "id": "x"});
     let cases = json!({
-        "name": [["run/a", "é"], ["", "two words", "a\tb", 1, null, "x".repeat(1025)]],
-        "path": [["a/b c.md"], ["", "/a", "a/../b", "./a", "a//b", "a\n", 1]],
+        // A sentence in Japanese has no spaces, so a name takes only ASCII. A file can have any name but one with spaces.
+        "name": [["run/a", "~{x}"], ["", "two words", "a\tb", "é", "パスワードは秘密です", "a\u{200b}b", 1, null, "x".repeat(1025)]],
+        "path": [["a/b-c.md", "é/ü.md", "x".repeat(255)], ["", "/a", "a/../b", "./a", "a//b", "a\n", "a b.md", "a\u{a0}b", "x".repeat(256), 1]],
         "git": [[oid, digest], ["0a", "0A".repeat(20), "zz".repeat(20), 1]],
         "digest": [[digest], [oid, 1]],
         "time": [["2026-12-23T03:33:20.125Z", "2024-02-29T00:00:00.000Z"], [
@@ -443,7 +463,7 @@ fn a_kind_decides_what_its_events_may_hold() {
             "2026-12-23T24:00:00.000Z", "2026-12-00T00:00:00.000Z", 1766460800]],
         "number": [[0, -3, i64::MAX], [1.0, 1.5, "1", u64::MAX]],
         "flag": [[true, false], [0, "perhaps"]],
-        "event": [["e", there], ["two words", 1, {"in": "another"}, {"in": "another", "id": "x", "text": "y"}]],
+        "event": [["e", there], ["two words", 1, {"in": "another"}, {"in": "another", "id": "x", "text": "y"}, ["another", "x"], []]],
         "choice": [["yes", "not-yet"], ["no", "", 1]],
         "list": [[[], [1, 2]], [["1"], 1, {}]],
         "map": [[{}, {"a/b": digest}], [{"/a": digest}, {"a": "b"}, []]],
@@ -481,6 +501,15 @@ fn a_declared_version_never_changes() {
     let first = json!({"facts": {"n": "number", "run": "name"}, "keys": {"run": "run"}, "says": "One thing"});
     assert_eq!(j.send("r1", 0, kind(1, first.clone())).unwrap(), json!({"changed": true, "kind": "N", "version": 1}));
     assert_eq!(j.send("r2", 0, kind(1, first.clone())).unwrap()["changed"], false);
+    // What means the same is the same, however somebody wrote it. It is kept in one form.
+    let form = |words: Value, more: Value| json!([declare("Form", 1, "input", merged(json!({"facts": {"a": words, "b": {"list": more}}}), json!({})))]);
+    let one = j.send("f1", 0, form(json!(["b", "a"]), json!({"optional": {"x": ["z", "y"]}, "facts": {}}))).unwrap();
+    assert_eq!(one["changed"], true);
+    for (words, more) in [(json!(["a", "b"]), json!({"optional": {"x": ["y", "z"]}})), (json!(["b", "a"]), json!({"facts": {}, "optional": {"x": ["z", "y"]}}))] {
+        assert_eq!(j.send("f2", 0, form(words, more)).unwrap()["changed"], false);
+    }
+    let kept = j.0.kinds().unwrap().into_iter().find(|kind| kind.kind == "Form").unwrap();
+    assert_eq!(serde_json::to_value(&kept.facts).unwrap(), json!({"a": ["a", "b"], "b": {"list": {"optional": {"x": ["y", "z"]}}}}));
     // Only its sentence for people may get better.
     assert_eq!(j.send("r3", 0, kind(1, merged(first.clone(), json!({"says": "One better thing"})))).unwrap()["changed"], true);
     for more in [json!({"facts": {"run": "name"}}), json!({"optional": {"m": "name"}}), json!({"keys": {}}), json!({"latest": true})] {
@@ -495,8 +524,8 @@ fn a_declared_version_never_changes() {
     j.send("r8", 0, use_of("b", 3, json!({"m": true}))).unwrap();
     assert!(matches!(j.send("r9", 0, use_of("c", 3, json!({"n": 1, "run": "x"}))), Err(Fault::Invalid(_))));
     let kinds = j.0.kinds().unwrap();
-    assert_eq!(kinds.iter().map(|k| (k.kind.as_str(), k.version)).collect::<Vec<_>>(), [("K", 1), ("L", 1), ("N", 1), ("N", 3), ("N", 7)]);
-    assert_eq!(kinds[2].says.as_deref(), Some("One better thing"));
+    assert_eq!(kinds.iter().map(|k| (k.kind.as_str(), k.version)).collect::<Vec<_>>(), [("Form", 1), ("K", 1), ("L", 1), ("N", 1), ("N", 3), ("N", 7)]);
+    assert_eq!(kinds[3].says.as_deref(), Some("One better thing"));
 
     let bad = [
         json!({"version": 0}), json!({"facts": {"two words": "name"}}), json!({"facts": {"a": "text"}}), json!({"facts": {"a": "redacted"}}),
@@ -532,7 +561,11 @@ fn an_event_stays_what_it_was_first() {
         let filter = Filter { keys: [(name.to_owned(), value.to_owned())].into(), limit: 9, ..Filter::default() };
         j.0.list(&filter).unwrap().into_iter().map(|e| e.event.id).collect()
     };
-    assert_eq!((find(&j, "input", "a"), find(&j, "input z", "a"), find(&j, "run", "x")), (vec!["e".into()], vec!["e".into()], vec!["e".into()]));
+    assert_eq!((find(&j, "input", "a"), find(&j, "run", "x")), (vec!["e".into()], vec!["e".into()]));
+    // An event of another journal is found by its ID too, as an input and as a fact.
+    j.send("k", 0, json!([declare("Seen", 1, "input", json!({"facts": {"of": "event"}, "keys": {"of": "of"}}))])).unwrap();
+    j.send("s", 0, json!([record("s", json!({"kind": "Seen", "inputs": [{"in": "z", "id": "far"}], "data": {"of": {"in": "z", "id": "away"}}}))])).unwrap();
+    assert_eq!((find(&j, "input", "far"), find(&j, "of", "away")), (vec!["s".into()], vec!["s".into()]));
 
     // A decision names what it is based on, and that has to be there.
     let decide = |more: Value| json!([record("d", merged(json!({"kind": "D"}), more))]);
@@ -626,6 +659,10 @@ fn an_older_itl_reads_past_what_it_does_not_know() {
     // A declaration of its own has only what this version knows.
     let own = Journal::new().send("r", 0, json!([declare("M", 1, "remark", json!({}))]));
     assert!(matches!(&own, Err(Fault::Invalid(why)) if why.contains("roles")), "{own:?}");
+    // An entry can say that an older version would get it wrong.
+    let needs = |format: u32| serde_json::from_value::<Entry>(merged(serde_json::to_value(entry("n", 0, json!([]))).unwrap(), json!({"needs": format})));
+    assert_eq!(needs(FORMAT).unwrap().needs, Some(FORMAT));
+    assert!(needs(FORMAT + 1).unwrap_err().to_string().contains(&format!("needs format {}", FORMAT + 1)));
     // A new sort of change could mean anything.
     assert!(serde_json::from_value::<Entry>(json!({"at": 1, "request": "r", "asked": "0", "by": SOMEBODY(), "changes": [{"later": {}}]})).is_err());
 }

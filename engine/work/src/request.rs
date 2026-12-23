@@ -1,35 +1,38 @@
 //! What a caller may ask for. Unknown fields are errors, so a misspelled
 //! option can never be ignored.
 //!
-//! The encoding of a request is what a repeat has to match. It leaves out who
+//! The encoding of its changes is what a repeat has to match. It leaves out who
 //! asks, from where and when something happened, since somebody else may have
-//! to repeat an unfinished step. A later version may do so too. So leave out a
-//! new option unless it was given, or old requests would no longer match.
+//! to repeat an unfinished step. They may also read again first, so it leaves
+//! out what was checked. A later version can be the one to repeat it. So leave
+//! out a new option unless it was given, or old requests would not match.
 use crate::{
-    facts::{in_order, time}, json::digest, model::{Actor, Basis, Call, Input, Kind, Outcome, Plain, Role, There, Who}, rows::State, Json,
+    facts::{in_order, one_form, time}, json::digest, model::{Actor, Basis, Call, Input, Kind, Outcome, Plain, Role, There, Who}, rows::State,
 };
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::{Map, Value};
 use std::collections::BTreeMap;
 
 /// Changes to make together, or not at all.
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Request {
     /// Repeat the same ID after a lost reply. The request then acts only once.
     #[serde(default)]
     pub id: String,
     /// Who asks. The command looks for itself if a caller leaves it out.
-    #[serde(default, skip_serializing, deserialize_with = "stated")]
+    #[serde(default, deserialize_with = "stated")]
     pub by: Option<Actor>,
     /// The version of the program that asks.
-    #[serde(default, skip_serializing)]
+    #[serde(default)]
     pub code: Option<String>,
-    /// Only itl itself sets this.
+    /// Only itl itself sets this and the next.
     #[serde(skip)]
     pub call: Option<Call>,
+    #[serde(skip)]
+    pub itl: Option<String>,
     /// The head the caller read before deciding. Refused if anything was recorded since.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(default)]
     pub expect: Option<String>,
     pub changes: Vec<Ask>,
 }
@@ -48,25 +51,18 @@ struct Strict {
     known: Option<Basis>,
 }
 
-/// An [Input] of which every part has to be known, or anything could be in it.
-#[derive(Deserialize)]
-#[serde(untagged, expecting = "expected an event's ID, or {\"in\": JOURNAL, \"id\": EVENT}")]
-pub(crate) enum Given { Here(String), There(Place) }
-
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-pub(crate) struct Place {
-    #[serde(rename = "in")]
-    journal: String,
-    id: String,
-}
-
-impl From<Given> for Input {
-    fn from(given: Given) -> Self {
-        match given {
-            Given::Here(id) => Self::Here(id),
-            Given::There(Place { journal, id }) => Self::There(There { journal, id }),
-        }
+impl Input {
+    /// Take only these two forms, since anything could be in another part.
+    pub(crate) fn read(value: &Value) -> Result<Self, String> {
+        let there = |place: &Map<String, Value>| match (place.len(), place.get("in")?, place.get("id")?) {
+            (2, Value::String(journal), Value::String(id)) => Some(Self::There(There { journal: journal.clone(), id: id.clone() })),
+            _ => None,
+        };
+        match value {
+            Value::String(id) => Some(Self::Here(id.clone())),
+            Value::Object(place) => there(place),
+            _ => None,
+        }.ok_or_else(|| "expected an event's ID, or {\"in\": JOURNAL, \"id\": EVENT}".into())
     }
 }
 
@@ -125,11 +121,12 @@ pub struct Declare {
 
 /// The events something is based on, in order and each once.
 #[derive(Clone, Debug, Serialize, Deserialize)]
-#[serde(from = "Vec<Given>")]
+#[serde(try_from = "Vec<Value>")]
 pub struct Inputs(pub Vec<Input>);
 
-impl From<Vec<Given>> for Inputs {
-    fn from(inputs: Vec<Given>) -> Self { Self(in_order(inputs.into_iter().map(Input::from))) }
+impl TryFrom<Vec<Value>> for Inputs {
+    type Error = String;
+    fn try_from(inputs: Vec<Value>) -> Result<Self, String> { inputs.iter().map(Input::read).collect::<Result<Vec<_>, _>>().map(in_order).map(Self) }
 }
 
 /// Save an event and hand it to its consumers. Recording it again adds only
@@ -297,10 +294,11 @@ const WAIT: f64 = 315_360_000.0;
 /// Changes in one request, events in one renewal, or work in one claim without a group.
 pub const MANY: usize = 4096;
 
-/// Without spaces no sentence fits in. Tabs also separate the parts of a row's key.
+/// Without spaces no sentence fits in. Some languages have none, so take only
+/// ASCII. A tab also separates the parts of a row's key.
 pub(crate) fn name(what: &str, value: &str) -> Result<(), String> {
-    if value.is_empty() || value.len() > NAME || value.chars().any(|c| c.is_control() || c.is_whitespace()) {
-        return Err(format!("{what} needs 1 to {NAME} bytes without spaces or control characters"));
+    if value.is_empty() || value.len() > NAME || !value.bytes().all(|byte| byte.is_ascii_graphic()) {
+        return Err(format!("{what} needs 1 to {NAME} ASCII characters without spaces"));
     }
     Ok(())
 }
@@ -400,7 +398,8 @@ impl Request {
     }
 
     pub(crate) fn digest(&self) -> String {
-        digest(&[&serde_json::to_string(self).expect("a request always encodes")])
+        let changes: Vec<_> = self.changes.iter().filter(|ask| !matches!(ask, Ask::Check(_))).collect();
+        digest(&[&self.id, &serde_json::to_string(&changes).expect("a request always encodes")])
     }
 }
 
@@ -411,7 +410,7 @@ impl Declare {
 
 impl From<&Declare> for Kind {
     fn from(ask: &Declare) -> Self {
-        let all = |facts: &BTreeMap<String, Value>| facts.iter().map(|(name, kind)| (name.clone(), Json::from(kind))).collect();
+        let all = |facts: &BTreeMap<String, Value>| facts.iter().map(|(name, kind)| (name.clone(), one_form(kind))).collect();
         Self {
             kind: ask.kind.clone(), version: ask.version, role: ask.role.clone(), says: ask.says.clone(),
             facts: all(&ask.facts), optional: all(&ask.optional), keys: ask.keys.clone(), latest: ask.latest,

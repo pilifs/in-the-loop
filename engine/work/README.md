@@ -87,7 +87,7 @@ A second event with the same ID has to have the same kind, version, item, inputs
 
 Each request also says who asks. `itl` recognizes an agent by the client that runs the command, and a person by the terminal.
 An agent is named by its client and session ID even if its own recording is off, as with `ITL_HOOKS=off`. Factory runs set that too.
-Everyone else gives `--by service:NAME`, `person` or `unknown`. `itl work show EVENT` prints this under `recorded`, with the time.
+Everyone else gives `--by service:NAME`, `person` or `unknown`. `itl work show EVENT` prints this under `recorded`, with the time and the version of `itl` that wrote it.
 `call` there is the event that starts the agent's tool call or the `itl run` around the command. That event is in the journal of some checkout.
 It is missing if the client gives its commands no ID, as Claude Code does.
 
@@ -118,8 +118,8 @@ keys = { run = "run" }
 
 | Type | A value |
 |---|---|
-| `name` | Up to 1,024 bytes without spaces |
-| `path` | A file within some folder |
+| `name` | Up to 1,024 ASCII characters without spaces |
+| `path` | A file within some folder. Its name has no spaces |
 | `git`, `digest` | A Git object ID, a SHA-256 |
 | `time` | `2026-12-23T03:33:20.125Z` |
 | `number`, `flag` | A whole number, true or false |
@@ -130,6 +130,7 @@ keys = { run = "run" }
 | `{ elsewhere = "error-text" }` | `{"in": PLACE, "id": NAME}` for something that is kept in another place |
 
 **No type takes free text.** What is recorded here can never be removed. Keep an error message or an answer where it can still be redacted, and say where with `elsewhere`.
+Only a `path` can have letters of any language, so a sentence in one that uses no spaces would pass as a file name.
 
 The journal keeps a copy of each version, and the copy counts. Checkouts can have different files.
 
@@ -149,6 +150,7 @@ Run `update` once a change has landed. A version in the journal never changes. F
   Three things are told as they are now instead: the work a claim still holds, a command's state and whether work is paused.
   A claim or a renewal that holds nothing any more then has an empty list. So look at `work` or `events` before you go on.
 - A repeat needs the same ID and the same changes. Somebody else can send it, from a newer program and with another time or actor in its events.
+  Whoever repeats a step reads again first, so what it expects or checks can differ too.
 - A request that changed nothing leaves no entry, so a repeat is decided anew. A claim can then find work.
 - A refused request records nothing.
 - A worker whose time ran out cannot finish the work without a new claim. The CLI checks the time after waiting for the lock and loading the journal.
@@ -163,7 +165,7 @@ The journal is in `$XDG_STATE_HOME/itl/repositories/ID`, or the same path under 
 | Path | Content |
 |---|---|
 | `journal/` | The only truth. One synced write per request, in [segments](../README.md#bound-writable-restart-by-rotating-segments) that are sealed and never removed |
-| `tip`, `rows/` | Tables and a log for fast lookups. Made again from the journal if they are damaged or missing |
+| `rows-2/` | Tables, a log and a list of both, for fast lookups. Made again from the journal if they are damaged or missing. Another version of `itl` can have rows with another number |
 | `home` | The Git folder this journal belongs to. It lets a moved repository in and keeps a copied one out |
 
 Damage to `journal/` is never repaired, and `itl` stops instead of leaving out what it cannot read. Restore a backup, which starts paused.
@@ -174,10 +176,12 @@ The ID is not secret. Events can be, so keep the journal and its backups private
 
 [The rules](src/rules.rs) decide what a request changes, without files or a clock.
 [The store](../local/src/work.rs) saves the result, and [the command](../cli/src/work.rs) reads and prints JSON.
-Recorded entries in [the model](src/model.rs) are a stable format. The rows are not. Raise `FORMAT` in the store when they change, and they are made again.
+Checkouts can have different versions of `itl`, so two numbers say what they share:
 
-An older `itl` skips a field that it does not know, and refuses only to record events whose types it cannot check.
-So types and fields that only inform can be added at any time. A change that an older `itl` must not miss needs a higher `FORMAT`. It then stops with a message that names the newer version.
+- **Rows** are made from the journal in whatever way is fast. Raise `ROWS` in the store when that changes. Each version then has a folder of its own, and an older one goes on beside it.
+  If both write, each makes its rows again after the other has begun a new segment, which takes some seconds with 100,000 events. Folders that no installed version uses can be deleted.
+- **Entries** in [the model](src/model.rs) are there for good. An older `itl` skips a field that it does not know, and refuses only to record events whose types it cannot check. So types and fields that only inform can be added at any time.
+  It stops at a new kind of change. For anything else that it must not miss, raise `FORMAT` in the model and set `needs` in each entry that has it. Older versions stop at the first of these and say so.
 
 ```sh
 cargo test --manifest-path engine/Cargo.toml --locked -p itl-work -p itl-local

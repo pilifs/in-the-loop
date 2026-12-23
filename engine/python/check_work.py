@@ -123,7 +123,7 @@ def run(program, base):
     assert [(kind["kind"], kind["version"]) for kind in one._call("kinds")["kinds"]] == [("Note", 1), ("Note", 2), ("Run", 1)]
 
     # Every change, seen from the other checkout. Text and numbers survive as they are.
-    data = {"counts": {"é/😀": 2**63 - 1, "a": -(2**63)}, "run": "a", "text": {"in": "nowhere"}}
+    data = {"counts": {"~/{b}": 2**63 - 1, "a": -(2**63)}, "run": "a", "text": {"in": "nowhere"}}
     changes = (record("e", "Note", 1, "run/a", data, actor=agent("claude", "s-1"), inputs=[there("j", "x")], occurred="2026-12-23T03:33:20.125Z",
                       consumers=["c", {"name": "late", "after": 3600}]),
                issue("x", "Run", 1, "run/a", actor=me, inputs=["e"], consumers=["launch"], expect=0), put("mark", 1, 0))

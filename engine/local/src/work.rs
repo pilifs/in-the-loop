@@ -90,50 +90,25 @@ fn reached(_point: &str) -> Result<()> {
     Ok(())
 }
 
-/// Raise it for anything that an earlier version of itl would get wrong: a
-/// new kind of change, a field that a rule needs, or rows made in another way.
-const FORMAT: u32 = 2;
-/// The first one for real journals. The rows of any later one can be made again.
-const FIRST: u32 = 2;
+/// Raise it when the rows, the tables or the tip are made in another way. Each
+/// version of itl keeps those of its own number, so none stands in the way of
+/// another. What entries hold has a number of its own, [itl_work::FORMAT].
+const ROWS: u32 = 2;
 
-/// Another version can have other parts beside its number, so look at that alone.
-fn format(text: &[u8]) -> Option<u64> { serde_json::from_slice::<serde_json::Value>(text).ok()?["format"].as_u64() }
+/// Everything that this version made from the journal.
+fn made(dir: &Path) -> PathBuf { dir.join(format!("rows-{ROWS}")) }
 
-/// Whether the version of itl that writes `mine` can go on from what this number stands for.
-fn usable(what: &str, format: u64, mine: u32) -> Result<()> {
-    if format > mine.into() { return Err(Trouble::Setup(format!("a newer itl wrote this {what}. Use that version"))); }
-    if format < FIRST.into() {
-        return Err(Trouble::Setup(format!("a trial version of itl wrote this {what}, and this one cannot read it. `itl work init --separate` starts an empty journal")));
-    }
-    Ok(())
-}
-
-/// A tip in its file. Every version of itl has to keep these three parts, so
-/// that each can tell whether another one wrote it.
+/// A tip in its file.
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Sealed {
-    format: u32,
-    /// Covers the other two. A part that got lost would hide recorded work.
+    /// Covers the tip. A part that got lost would hide recorded work.
     sha256: String,
     tip: Box<RawValue>,
 }
 
 impl Sealed {
-    fn digest(&self) -> String { digest_hex(sha256(format!("{} {}", self.format, self.tip.get()).as_bytes())) }
-
-    /// Read a tip as the version of itl does that writes `mine`.
-    fn read(text: &[u8], mine: u32) -> Result<Self> {
-        let bad = |why: String| Trouble::Rows(format!("cannot read the tip: {why}"));
-        let sealed = serde_json::from_slice::<Self>(text);
-        let format = match &sealed { Ok(sealed) => Some(sealed.format.into()), Err(_) => format(text) };
-        // Never make rows over those of a newer version, whatever else is wrong.
-        if let Some(format) = format { usable("journal", format, mine)?; }
-        let sealed = sealed.map_err(|e| bad(e.to_string()))?;
-        if sealed.digest() != sealed.sha256 { return Err(bad("wrong digest".into())); }
-        if sealed.format < mine { return Err(bad("an older itl wrote it".into())); }
-        Ok(sealed)
-    }
+    fn digest(&self) -> String { digest_hex(sha256(self.tip.get().as_bytes())) }
 }
 
 /// Everything about the past that the active segment does not hold.
@@ -154,7 +129,9 @@ struct Tip {
 impl Tip {
     fn load(dir: &Path) -> Result<Self> {
         let bad = |why: String| Trouble::Rows(format!("cannot read the tip: {why}"));
-        let sealed = Sealed::read(&fs::read(dir.join("tip")).map_err(|e| bad(e.to_string()))?, FORMAT)?;
+        let text = fs::read(made(dir).join("tip")).map_err(|e| bad(e.to_string()))?;
+        let sealed: Sealed = serde_json::from_slice(&text).map_err(|e| bad(e.to_string()))?;
+        if sealed.digest() != sealed.sha256 { return Err(bad("wrong digest".into())); }
         let tip: Self = serde_json::from_str(sealed.tip.get()).map_err(|e| bad(e.to_string()))?;
         let active = segments::active(dir.join("journal"))?;
         let fits = |tip: &Self| tip.segments.last().is_some_and(|(_, pin)| *pin == active);
@@ -171,11 +148,11 @@ impl Tip {
     }
 
     fn save(&self, dir: &Path) -> Result<()> {
-        let mut sealed = Sealed { format: FORMAT, sha256: String::new(), tip: to_raw_value(self).map_err(io::Error::from)? };
+        let mut sealed = Sealed { sha256: String::new(), tip: to_raw_value(self).map_err(io::Error::from)? };
         sealed.sha256 = sealed.digest();
-        let text = serde_json::to_vec(&sealed).map_err(io::Error::from)?;
-        payload::install(&dir.join(format!("new-{}", fresh()?)), &dir.join("tip"), |file| file.write_all(&text))?;
-        Ok(File::open(dir)?.sync_all()?)
+        let (text, rows) = (serde_json::to_vec(&sealed).map_err(io::Error::from)?, made(dir));
+        payload::install(&rows.join(format!("new-{}", fresh()?)), &rows.join("tip"), |file| file.write_all(&text))?;
+        Ok(File::open(rows)?.sync_all()?)
     }
 
     fn active(&self) -> &(u64, Pin) { self.segments.last().expect("a tip lists its active segment") }
@@ -224,7 +201,7 @@ impl View {
     }
 
     fn from_tip(dir: &Path, tip: Tip, rebuild: bool) -> Result<Self> {
-        let rows = dir.join("rows");
+        let rows = made(dir);
         if !private(&rows, true)? { return Err(Trouble::Rows("missing rows folder".into())); }
         let tables = tip.tables.iter().map(|listing| Table::open(&rows, listing)).collect::<Result<_>>()?;
         let log = match fs::read(rows.join(tip.log())) {
@@ -285,7 +262,7 @@ impl View {
     /// Write down the rows the log lacks. Never synced, since the journal can
     /// give them again.
     fn log(&mut self) -> Result<()> {
-        let path = self.dir.join("rows").join(self.tip.log());
+        let path = made(&self.dir).join(self.tip.log());
         let mut file = File::options().write(true).create(true).truncate(false).mode(0o600).open(path)?;
         file.set_len(self.logged)?;
         file.seek(io::SeekFrom::End(0))?;
@@ -348,8 +325,8 @@ impl View {
             Ok((key, None)) => hides(&key).map(|hides| hides.then_some((key, None))).transpose(),
             row => Some(row),
         });
-        let made = table::write(&self.dir.join("rows"), format!("{}.table", fresh()?), rows)?;
-        Ok(self.tip.tables[..kept].iter().cloned().chain(made).collect())
+        let new = table::write(&made(&self.dir), format!("{}.table", fresh()?), rows)?;
+        Ok(self.tip.tables[..kept].iter().cloned().chain(new).collect())
     }
 }
 
@@ -365,9 +342,10 @@ fn only(at: u64, events: Vec<Event<Json>>) -> Result<Entry> {
         return Err(Trouble::Journal("a group must hold one entry".into()));
     };
     // Its digest was right, so these are the bytes that some itl wrote.
-    serde_json::from_str(input.text()).map_err(|e| Trouble::Setup(format!(
-        "this itl cannot read what was recorded at {at}. A newer one may have written it, so use that version ({e})",
-    )))
+    serde_json::from_str(input.text()).map_err(|e| {
+        let writer = input.value()["itl"].as_str().map_or(String::new(), |itl| format!(", {itl},"));
+        Trouble::Setup(format!("this itl cannot go on from what was recorded at {at}. Another version{writer} wrote it, so use that or a newer one ({e})"))
+    })
 }
 
 impl View {
@@ -457,7 +435,7 @@ impl Shared {
     pub fn create(dir: &Path) -> Result<Self> {
         let id = dir.file_name().and_then(|name| name.to_str()).ok_or_else(|| Trouble::Setup("missing repository ID".into()))?;
         DirBuilder::new().mode(0o700).create(dir)?;
-        DirBuilder::new().mode(0o700).create(dir.join("rows"))?;
+        DirBuilder::new().mode(0o700).create(made(dir))?;
         let writer = segments::create(dir.join("journal"), Entries::identity(id), Entries)?;
         let segments = vec![(writer.committed_bytes(), writer.generation().clone())];
         Tip { segments, head: writer.head().clone(), tables: vec![], next: None }.save(dir)?;
@@ -541,23 +519,21 @@ impl Shared {
         Ok(writer)
     }
 
-    /// Remove what follows from the journal and is no longer in use. Only names
-    /// that this module makes, so nothing a person left here is lost.
+    /// Remove what this version made from the journal and no longer uses. Only
+    /// names that this module makes, so nothing a person left here is lost.
     fn sweep(&self, tip: &Tip) -> Result<()> {
-        let made = |part: Option<&str>, size| part.is_some_and(|part| {
+        let hex = |part: Option<&str>, size| part.is_some_and(|part| {
             part.len() == size && part.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
         });
         let log = tip.log();
-        for file in fs::read_dir(self.dir.join("rows"))? {
-            let file = file?;
-            let name = file.file_name().to_string_lossy().into_owned();
-            let used = name == log || tip.tables.iter().any(|listing| listing.name == name);
-            let ours = made(name.strip_suffix(".log"), 16) || made(name.strip_suffix(".table"), 32);
-            if ours && !used { fs::remove_file(file.path())?; }
-        }
-        for file in fs::read_dir(&self.dir)? {
-            let file = file?;
-            if made(file.file_name().to_string_lossy().strip_prefix("new-"), 32) { fs::remove_file(file.path())?; }
+        for (dir, rows) in [(made(&self.dir), true), (self.dir.clone(), false)] {
+            for file in fs::read_dir(dir)? {
+                let file = file?;
+                let name = file.file_name().to_string_lossy().into_owned();
+                let used = name == log || tip.tables.iter().any(|listing| listing.name == name);
+                let ours = hex(name.strip_prefix("new-"), 32) || rows && (hex(name.strip_suffix(".log"), 16) || hex(name.strip_suffix(".table"), 32));
+                if ours && !used { fs::remove_file(file.path())?; }
+            }
         }
         Ok(())
     }
@@ -570,11 +546,11 @@ impl Shared {
         let mut draft = Draft::new(Memory);
         // Replay the sealed segments. Loading the view replays the active one.
         let head = walk(&journal, &segments, segments[segments.len() - 1].0, |at, entry| draft.enter(at, entry).map_err(certain))?;
-        let rows = self.dir.join("rows");
+        let rows = made(&self.dir);
         folder(&rows)?;
-        let made = table::write(&rows, format!("{}.table", fresh()?), present(&draft).map(Ok))?;
-        let staged = made.as_ref().map(|table| rows.join(&table.name));
-        let tip = Tip { segments, head, tables: made.into_iter().collect(), next: None };
+        let table = table::write(&rows, format!("{}.table", fresh()?), present(&draft).map(Ok))?;
+        let staged = table.as_ref().map(|table| rows.join(&table.name));
+        let tip = Tip { segments, head, tables: table.into_iter().collect(), next: None };
         let mut view = View::from_tip(&self.dir, tip, true).inspect_err(|_| {
             if let Some(path) = staged { let _ = fs::remove_file(path); }
         })?;

@@ -44,6 +44,11 @@ fn ask(id: String, changes: Value) -> Request {
 
 fn request(id: usize, changes: Value) -> Request { ask(format!("r{id}"), changes) }
 
+fn merge(mut value: Value, more: Value) -> Value {
+    value.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+    value
+}
+
 fn kinds() -> Value {
     json!([{"declare": {"kind": "K", "version": 1, "role": "input", "optional": {"run": "name"}, "keys": {"run": "run"}, "latest": true}},
         {"declare": {"kind": "Run", "version": 1, "role": "decision"}}])
@@ -143,14 +148,14 @@ fn unfinished_writes_are_redone_and_lost_entries_are_noticed() {
     let shared = temp.journal().limited(Limits { entries: 99, bytes: 1 << 20 });
     let script = script();
     for request in &script[..4] { shared.apply(request, 0).unwrap(); }
-    let sizes = |shared: &Shared| (fs::read(active(shared)).unwrap(), fs::read(&named(&shared.path().join("rows"), ".log")[0]).unwrap());
+    let sizes = |shared: &Shared| (fs::read(active(shared)).unwrap(), fs::read(&named(&made(shared.path()), ".log")[0]).unwrap());
     let before = sizes(&shared);
     let applied = shared.apply(&script[4], 0).unwrap();
     let after = sizes(&shared);
     let next = shared.apply(&script[5], 0).unwrap().head;
     // A repeat names the head it left behind, never one its caller has not read.
     assert_eq!(shared.apply(&script[4], 0).unwrap().head, applied.head);
-    let (events, log) = (active(&shared), named(&shared.path().join("rows"), ".log").remove(0));
+    let (events, log) = (active(&shared), named(&made(shared.path()), ".log").remove(0));
     let restore = |cut: usize, rows: usize, zeros: usize| {
         for (file, whole, start, cut) in [(&events, &after.0, before.0.len(), cut), (&log, &after.1, before.1.len(), rows)] {
             let zero = |from: usize, to: usize| [&whole[..from], &vec![0; to - from], &whole[to..]].concat();
@@ -189,7 +194,7 @@ fn unfinished_writes_are_redone_and_lost_entries_are_noticed() {
         assert!(shared.read(|draft, _| draft.consumers()).is_err());
     }
     // A rebuild must not discard the log that proves the journal was cut.
-    fs::remove_file(shared.path().join("tip")).unwrap();
+    fs::remove_file(made(shared.path()).join("tip")).unwrap();
     let lost = shared.apply(&script[5], 0).unwrap_err();
     assert!(matches!(lost.fault, Fault::Storage(Trouble::Journal(_))), "{lost:?}");
     assert_eq!(fs::read(&log).unwrap(), after.1);
@@ -203,7 +208,7 @@ fn a_damaged_length_drops_nothing() {
     let shared = temp.journal().limited(Limits { entries: 99, bytes: 1 << 20 });
     let script = script();
     for request in &script[..6] { shared.apply(request, 0).unwrap(); }
-    let (good, events, rows) = (shared.audit().unwrap(), active(&shared), shared.path().join("rows"));
+    let (good, events, rows) = (shared.audit().unwrap(), active(&shared), made(shared.path()));
     let whole = fs::read(&events).unwrap();
     let places = shared.read(|_, view| {
         let (mut places, mut at) = (vec![], view.tip.active().0);
@@ -219,9 +224,12 @@ fn a_damaged_length_drops_nothing() {
             if without_rows { fs::remove_dir_all(&rows).unwrap(); }
             let journal = |trouble: &Trouble| matches!(trouble, Trouble::Journal(_));
             assert!(shared.audit().is_err_and(|trouble| journal(&trouble) || without_rows));
-            let read = shared.read(|draft, _| { for id in ["e1", "x", "e2"] { draft.show(id)?.unwrap(); } Ok(()) }).unwrap_err();
-            let write = shared.apply(&script[6], 0).unwrap_err();
-            for error in [read, write] { assert!(matches!(&error.fault, Fault::Storage(trouble) if journal(trouble)), "{place} {byte}: {error:?}"); }
+            let read = shared.read(|draft, _| { for id in ["e1", "x", "e2"] { draft.show(id)?.unwrap(); } Ok(()) });
+            // The rows can still answer what does not need the damaged entry. Nothing is ever missing from an answer.
+            assert_eq!(read.is_err(), without_rows || [places[0], places[2]].contains(place), "{place} {byte}");
+            for error in read.err().into_iter().chain([shared.apply(&script[6], 0).unwrap_err()]) {
+                assert!(matches!(&error.fault, Fault::Storage(trouble) if journal(trouble)), "{place} {byte}: {error:?}");
+            }
             assert_eq!(fs::read(&events).unwrap(), damaged);
             fs::write(&events, &whole).unwrap();
             shared.read(|draft, _| draft.consumers()).unwrap();
@@ -234,7 +242,7 @@ fn a_damaged_length_drops_nothing() {
 fn damaged_rows_are_made_again_and_a_damaged_journal_is_refused() {
     let temp = Temp::new();
     let shared = temp.journal();
-    let rows = shared.path().join("rows");
+    let rows = made(shared.path());
     let script = script();
     shared.apply(&script[0], 0).unwrap();
     // Before the first rotation no table points into the missing folder.
@@ -262,21 +270,6 @@ fn damaged_rows_are_made_again_and_a_damaged_journal_is_refused() {
     assert!(matches!(shared.audit(), Err(Trouble::Journal(_))));
     shared.rebuild().unwrap();
     assert_eq!(shared.audit().unwrap(), good);
-    let tip = shared.path().join("tip");
-    let original = fs::read(&tip).unwrap();
-    // Never rebuild the rows of another version, even if we cannot read them.
-    for (format, says) in [(FORMAT + 1, "newer"), (FORMAT - 1, "trial")] {
-        for other in [json!({"format": format}), json!({"format": format, "sha256": "", "tip": {}, "more": true})] {
-            let bytes = serde_json::to_vec(&other).unwrap();
-            fs::write(&tip, &bytes).unwrap();
-            let error = shared.apply(&script[0], 0).unwrap_err();
-            assert!(matches!(&error.fault, Fault::Storage(Trouble::Setup(why)) if why.contains(says)), "{error:?}");
-            assert_eq!(fs::read(&tip).unwrap(), bytes);
-        }
-    }
-    // The version after this one makes them again instead, as for any other damage.
-    assert!(matches!(Sealed::read(&original, FORMAT + 1), Err(Trouble::Rows(why)) if why.contains("older itl")));
-    fs::write(tip, original).unwrap();
     let flip = |path: &Path, at: usize| {
         let bytes = fs::read(path).unwrap();
         let mut other = bytes.clone();
@@ -288,9 +281,9 @@ fn damaged_rows_are_made_again_and_a_damaged_journal_is_refused() {
     for (what, damage) in [
         ("table", Box::new(|| { for table in named(&rows, ".table") { flip(&table, 40); } }) as Box<dyn Fn()>),
         ("missing table", Box::new(|| for table in named(&rows, ".table") { fs::remove_file(table).unwrap() })),
-        ("tip", Box::new(|| { flip(&shared.path().join("tip"), 0); })),
-        ("missing tip", Box::new(|| fs::remove_file(shared.path().join("tip")).unwrap())),
-        ("everything but the journal", Box::new(|| { fs::remove_file(shared.path().join("tip")).unwrap(); fs::remove_dir_all(&rows).unwrap(); })),
+        ("tip", Box::new(|| { flip(&made(shared.path()).join("tip"), 0); })),
+        ("missing tip", Box::new(|| fs::remove_file(made(shared.path()).join("tip")).unwrap())),
+        ("everything but the journal", Box::new(|| fs::remove_dir_all(&rows).unwrap())),
     ] {
         damage();
         let (answer, warning) = ask();
@@ -321,7 +314,7 @@ fn a_tip_that_lost_one_of_its_tables_is_noticed() {
     let first = request(0, kinds().as_array().unwrap().iter().cloned().chain(many).collect());
     shared.apply(&first, 0).unwrap();
     for i in 1..6 { shared.apply(&request(i, json!([{"put": {"name": "n", "value": i, "expect": i - 1}}])), 0).unwrap(); }
-    let (tip, good) = (shared.path().join("tip"), shared.audit().unwrap());
+    let (tip, good) = (made(shared.path()).join("tip"), shared.audit().unwrap());
     let mut whole: Value = serde_json::from_slice(&fs::read(&tip).unwrap()).unwrap();
     assert_eq!(whole["tip"]["tables"].as_array().unwrap().len(), 2);
     whole["tip"]["tables"].as_array_mut().unwrap().remove(0);
@@ -380,10 +373,10 @@ fn upkeep_keeps_few_files_and_hidden_rows_disappear() {
     let keep = [
         shared.path().join("operator.log"), shared.path().join("new-notes"),
         shared.path().join("1234567890abcdef.log"), shared.path().join(format!("{}.table", fresh().unwrap())),
-        shared.path().join(format!("rows/new-{}", fresh().unwrap())),
+        made(shared.path()).join("new-notes"),
     ];
-    let unfinished = shared.path().join(format!("new-{}", fresh().unwrap()));
-    for path in keep.iter().chain([&unfinished]) { fs::write(path, b"keep").unwrap(); }
+    let unfinished = [shared.path().to_owned(), made(shared.path())].map(|dir| dir.join(format!("new-{}", fresh().unwrap())));
+    for path in keep.iter().chain(&unfinished) { fs::write(path, b"keep").unwrap(); }
     for i in 0..60 {
         let id = format!("e{i}");
         shared.apply(&request(3 * i, json!([kinds()[0], {"record": event("K", &id, json!([]), json!(["c"]))}])), 0).unwrap();
@@ -392,10 +385,11 @@ fn upkeep_keeps_few_files_and_hidden_rows_disappear() {
     }
     assert_eq!(shared.audit().unwrap().segments, 61);
     for path in &keep { assert_eq!(fs::read(path).unwrap(), b"keep"); }
-    assert!(!unfinished.exists());
+    assert!(!unfinished.iter().any(|path| path.exists()));
     let view = shared.read(|_, view| Ok((view.tables.len(), view.recent.len()))).unwrap().0;
     assert!(view.0 <= 4 && view.1 == 0, "{view:?}");
-    assert_eq!(fs::read_dir(shared.path().join("rows")).unwrap().count(), view.0 + 1);
+    // The tables, the tip and the notes. A new segment has no log yet.
+    assert_eq!(fs::read_dir(made(shared.path())).unwrap().count(), view.0 + 2);
     // Work opened and finished in one segment never reaches a table as open.
     let open = shared.read(|_, view| {
         let rows = view.tables.iter().map(|table| table.scan().map(|rows| rows.filter(|r| r.as_ref().unwrap().0.starts_with("o\t")).count()));
@@ -430,15 +424,11 @@ fn a_backup_needs_the_requested_head_and_its_snapshots() {
         fs::write(&snapshot, whole).unwrap();
     }
     assert_eq!(verify(&full.path).unwrap().head, full.audited.head);
-    // Its label tells which version of itl can read it.
+    // A later version can say more on the label.
     let label = full.path.join("backup.json");
     let text = fs::read_to_string(&label).unwrap();
-    for (format, says) in [(FORMAT + 1, "newer"), (FIRST - 1, "trial")] {
-        fs::write(&label, json!({"format": format, "later": 1}).to_string()).unwrap();
-        assert!(matches!(verify(&full.path), Err(Trouble::Setup(why)) if why.contains(says)));
-    }
-    fs::write(&label, text).unwrap();
-    assert!(usable("backup", FORMAT.into(), FORMAT + 1).is_ok(), "a later version can restore it");
+    fs::write(&label, text.replacen('{', "{\"later\":1,", 1)).unwrap();
+    assert_eq!(verify(&full.path).unwrap().head, full.audited.head);
 }
 
 #[test]
@@ -470,12 +460,51 @@ fn what_a_newer_itl_wrote_is_passed_on_or_refused_but_never_called_damage() {
     assert_eq!((shared.audit().unwrap().head, shared.backup(&into.0).unwrap().audited.head), (seen.1.clone(), seen.1));
     shared.apply(&script[1], 0).unwrap();
 
-    write(entry("strange", json!({"later": {}})));
-    let before = fs::read(active(&shared)).unwrap();
-    let error = shared.apply(&script[2], 0).unwrap_err();
-    assert!(matches!(&error.fault, Fault::Storage(Trouble::Setup(why)) if why.contains("newer")), "{error:?}");
-    assert!(matches!(shared.rebuild(), Err(Trouble::Setup(_))) && matches!(shared.audit(), Err(Trouble::Setup(_))));
-    assert_eq!(fs::read(active(&shared)).unwrap(), before);
+    // It stops at a change it does not know, or an entry that says it takes a newer version.
+    let whole = Temp::new();
+    copy(shared.path(), &whole.0.join("j"));
+    let newer = merge(entry("strange", json!({"paused": {"generation": 1}})), json!({"needs": itl_work::FORMAT + 1, "itl": "4c1d"}));
+    for (strange, says) in [(entry("strange", json!({"later": {}})), "Another version wrote it"), (newer, "Another version, 4c1d, wrote it")] {
+        fs::remove_dir_all(shared.path()).unwrap();
+        copy(&whole.0.join("j"), shared.path());
+        write(strange);
+        let before = fs::read(active(&shared)).unwrap();
+        // Also if it has to make its rows again.
+        for _ in 0..2 {
+            let error = shared.apply(&script[2], 0).unwrap_err();
+            assert!(matches!(&error.fault, Fault::Storage(Trouble::Setup(why)) if why.contains(says)), "{error:?}");
+            assert!(matches!(shared.audit(), Err(Trouble::Setup(_) | Trouble::Rows(_))) && matches!(shared.rebuild(), Err(Trouble::Setup(_))));
+            assert_eq!(fs::read(active(&shared)).unwrap(), before);
+            let _ = fs::remove_dir_all(made(shared.path()));
+        }
+    }
+}
+
+/// Another version of itl has rows with another number. So each finds the
+/// journal as the other left it, and its own rows as it left them itself.
+#[test]
+fn versions_take_turns_on_one_journal_with_rows_of_their_own() {
+    let (temp, alone) = (Temp::new(), Temp::new());
+    let (shared, control) = (temp.journal(), alone.journal());
+    let rows = made(shared.path());
+    let turn = |from: usize, to: usize| {
+        let aside = |version: usize| shared.path().join(format!("rows-1{version}"));
+        fs::rename(&rows, aside(from)).unwrap();
+        if aside(to).exists() { fs::rename(aside(to), &rows).unwrap(); }
+    };
+    let mut again = 0;
+    for (n, request) in script().iter().enumerate() {
+        let applied = shared.apply(request, 0).unwrap();
+        assert_eq!((applied.repeated, replies(&applied), &applied.head), (false, replies(&control.apply(request, 0).unwrap()), &control.audit().unwrap().head));
+        again += usize::from(applied.warning.is_some());
+        assert!(shared.apply(request, 0).unwrap().repeated);
+        turn(n % 2, (n + 1) % 2);
+    }
+    // One makes its rows again only at first, and when the other began a new segment.
+    assert!((2..=6).contains(&again), "{again}");
+    // An audit does not make rows, so somebody has to ask first.
+    shared.read(|draft, _| draft.consumers()).unwrap();
+    assert_eq!(shared.audit().unwrap(), control.audit().unwrap());
 }
 
 #[test]
@@ -486,7 +515,7 @@ fn a_lease_can_expire_while_the_writer_waits_or_rebuilds() {
     for request in &script[..3] { shared.apply(request, 0).unwrap(); }
     let before = shared.audit().unwrap();
     // Force a read failure during the decision, after the first clock reading.
-    let table = named(&shared.path().join("rows"), ".table").remove(0);
+    let table = named(&made(shared.path()), ".table").remove(0);
     fs::write(table, b"damaged").unwrap();
     let reads = std::cell::Cell::new(0);
     let finish = shared.apply_with_clock(&script[3], || {
