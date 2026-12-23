@@ -1640,8 +1640,9 @@ python3 lib/tools/case_selection.py report
 
 The records are in `~/.cache/in-the-loop/test-uses`. Set `ITL_TEST_USES=0` to run without the recorder.
 
-If only the import lines of a file changed, or a file is gone that a test merely loaded, one test of each test file checks
-that everything still loads. It is the quickest of those that surely need the file.
+If only the import lines changed, or a file is gone that a test merely loaded, the quickest available case that first
+loaded the module or ran a function in it checks that it still loads. If a quick run omits all those cases, it keeps
+the other possible callers. Commands without a script name can run different code, so each gets its own check.
 
 A test without a complete record always runs. A record is not complete if the test
 

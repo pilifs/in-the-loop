@@ -47,6 +47,7 @@ _lines = None  # in the test runner: what it writes when it ends
 _known = {}  # id of a code object -> [itself, its line or "" if it isn't ours, the names of its module it may fill, or KEPT, its ASK]
 _watched = {}  # id of a code object -> (its module globals, their state on entry)
 _real = {}  # a folder outside this repository -> where it really is
+_asked_paths = set()  # absolute metadata queries since the last change to a link or directory
 KEPT = "what it does serves later cases too"
 MACHINERY = "<frozen importlib", "<frozen zipimport"
 
@@ -117,6 +118,7 @@ def case(name):
         _now, _keeping = name, False
         _seen.clear()
         _real.clear()
+        _asked_paths.clear()
         os.environ["ITL_TEST_CASE"] = name
         _write("C", name)
         if _watching:
@@ -136,6 +138,8 @@ def _open():
     _file, _now, _keeping, _lines = None, "", False, None  # also in a fork of the test runner
     _seen.clear()
     _watched.clear()
+    _real.clear()
+    _asked_paths.clear()
     arguments = "\x1f".join(sys.orig_argv)
     # One server starts processes for many cases.
     _outer = os.environ.get("ITL_TEST_CASE")
@@ -211,15 +215,23 @@ def _meet(code):
 
 
 def _asked(kind, given):
-    if not isinstance(given, (str, bytes, os.PathLike)):
+    cls = type(given)
+    if cls is int:
         return  # a descriptor
+    if cls is not str and cls is not bytes and cls is not os.DirEntry:
+        # Calling a custom __fspath__ a second time can change the result or raise.
+        # Avoid importing pathlib at the start of every child process.
+        paths = sys.modules.get("pathlib")
+        if paths is None or (cls is not paths.PosixPath and cls is not paths.PurePosixPath):
+            _write("X", "custom path")
+            return
     given = os.fsdecode(given)
-    if (kind, given) in _seen and not _keeping and not _watched:
+    if (kind, given) in _asked_paths and not _keeping and not _watched:
         return
     if path := _path(given, relative_to_cwd=True, copies=kind == "T"):
         _write(kind, path)
     if given.startswith("/"):
-        _seen.add((kind, given))
+        _asked_paths.add((kind, given))
 
 
 def _called(code, _, what, given):
@@ -349,6 +361,10 @@ def _event(event, args):
         elif event in ("os.listdir", "os.scandir"):
             if not isinstance(args[0], int) and (path := _path(args[0] or ".", relative_to_cwd=True)) and not _of_no_use(None):
                 _write("L", path)
+        elif event in ("os.symlink", "os.rename", "os.remove"):
+            # A temporary link can be replaced between two observations in the same case.
+            _real.clear()
+            _asked_paths.clear()
         elif event == "subprocess.Popen":
             _started(args[1], args[2], args[3])
         elif event == "os.system":
@@ -359,7 +375,8 @@ def _event(event, args):
         _write("X", f"{event}: {type(error).__name__}")
 
 
-EVENTS = {"open", "os.listdir", "os.scandir", "subprocess.Popen", "os.system", "os.exec", "os.posix_spawn"}
+EVENTS = {"open", "os.listdir", "os.scandir", "os.symlink", "os.rename", "os.remove",
+          "subprocess.Popen", "os.system", "os.exec", "os.posix_spawn"}
 
 
 def _begin():

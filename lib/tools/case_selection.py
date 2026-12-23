@@ -12,9 +12,9 @@ compared with it. A case runs again when one of these has changed since it passe
 - another statement that a file it loaded runs when it is loaded
 - a file it read, or the names in a folder it listed
 
-If only the import lines of a file changed, one case of each test file and script that loads it checks that this still
-works: the quickest that ran a function of it or loaded it first, as others may not need it at all. A case without a
-complete record always runs.
+If only the import lines of a file changed, prefer the quickest available case that ran a function of it or loaded it
+first. Keep the possible callers if those cases are absent from the run or the command has no script name. A case
+without a complete record always runs.
 """
 import argparse
 from collections import Counter, defaultdict
@@ -55,6 +55,7 @@ FIXED = re.compile(r"[0-9a-f]{40}(?:\^\{\w*\}|:.+|\.\.\.?[0-9a-f]{40})?")
 MAIN = "main"  # the test process itself, among what loads a file
 SURE = "sure"  # a case that surely needs a file: it loaded it, or ran a function of it. Those after it find it loaded
 LINK = "120000"  # Git's mode of a symbolic link
+LOOK = "\0"  # a suffix that cannot be part of a Git path, even one ending in '?'
 RECORDING_ENV = {"ITL_TEST_USES", "ITL_TEST_CASE", "PYTHONPATH"}
 
 
@@ -117,13 +118,19 @@ class Tree:
         return max((p for p in self.tails.get(path.rpartition("/")[2], ()) if path.endswith("/" + p)), key=len, default=None)
 
     def _version(self, thing):
-        """What a file contains and whether it can be run, the names in a folder (`folder/`), what a path is whatever it
-        contains (`path?`), or None."""
-        path = thing.rstrip("/?")
-        if thing.endswith("?"):
+        """File content and mode, directory entries, or just the kind of path for a metadata check."""
+        if thing.endswith(LOOK):
+            path = thing[:-1]
             return "folder" if path in self.folders else self.modes.get(path, "file") if path in self.files else None
         if not thing.endswith("/"):
-            return self.files[path] + self.modes.get(path, "") if path in self.files else None
+            if thing not in self.files:
+                return "\0folder" if thing in self.folders else None
+            # Keep the mode separate from the object ID that cat-file needs.
+            mode = self.modes.get(thing)
+            return self.files[thing] + ("\0" + mode if mode else "")
+        path = thing[:-1]
+        if path in self.files:
+            return "file"  # listing a file fails differently from listing a missing directory
         names = sorted(name + "/" if f"{path}/{name}".lstrip("/") in self.folders else name for name in self.folders.get(path, ()))
         return hashlib.blake2b("\n".join(names).encode(), digest_size=8).hexdigest() if names else None
 
@@ -197,7 +204,7 @@ def rows(folder):
 
 
 class Reader:
-    """Turns raw rows into uses: ("ran", file, unit), ("loads", file, by what), ("reads", file or `folder/`), ("looks", `path?`)."""
+    """Turns raw rows into uses: ("ran", file, unit), ("loads", file, by what), ("reads", file or `folder/`), ("looks", path + LOOK)."""
 
     def __init__(self, tree, units):
         self.tree, self.units = tree, units
@@ -232,7 +239,7 @@ class Reader:
                     if kind == "R" and path in self.tree.folders or self.linked(path):
                         unsure.add(case)  # what is read through an open folder has no path, and a link can lead elsewhere
                     whole = kind in "RT" and path not in self.tree.folders  # another content can have another size
-                    found[case].add(("reads", path + "/" if kind == "L" else path) if whole or kind == "L" else ("looks", path + "?"))
+                    found[case].add(("reads", path + "/" if kind == "L" else path) if whole or kind == "L" else ("looks", path + LOOK))
             elif kind == "X":
                 unsure.add(case)
             else:
@@ -392,18 +399,21 @@ class Choice:
         """Every Python file that a record of TARGETS mentions, as it is now."""
         runs = [run for target in targets for run in self.records.read(target)]
         files = {f for run in runs for f in run["versions"] if f.endswith(".py")}
-        old = {(f, run["versions"][f]) for run in runs for f in run["versions"] if f in files}
+        old = {(f, version.partition("\0")[0]) for run in runs for f, version in run["versions"].items() if f in files and version}
         self.units.load(self.tree, {self.tree.files.get(f) for f in files} | {blob for f, blob in old if blob != self.tree.files.get(f)})
         return code_units.Code({f: self.units.of(self.tree.files[f]) for f in files if f in self.tree.files})
 
-    def of(self, targets, seconds):
-        """{target: {case: why it runs, or None if it needn't}} for every case with a record. SECONDS are known times."""
+    def of(self, targets, seconds, *, eligible=None):
+        """Reasons for recorded cases. Only cases in ELIGIBLE can check imports on behalf of others in this run."""
         code = self.code(targets)
 
         @functools.cache
         def concerned(file, old):
             """(the units a change concerns or None for the whole file, whether loading it needs a check)"""
+            old, _, mode = old.partition("\0")
             new = self.tree.files.get(file)
+            if new is not None and mode != self.tree.modes.get(file, ""):
+                return None, False  # changing executable permission can prevent launching the same code
             if not self.units.of(old) or not self.units.of(new):
                 return None, new is None  # whoever only loaded a file that is gone may do without it now
             changes = code_units.difference(self.units.of(old), self.units.of(new))
@@ -435,7 +445,7 @@ class Choice:
                     if kind == "ran" and (thing in whole and (more[0] != LOAD or thing not in imports) or (thing, more[0]) in units):
                         why[number] = whole.get(thing) or f"it ran {thing}: {more[0]}"
                     elif kind in ("reads", "looks") and thing in changed:
-                        why[number] = f"it {'listed' if thing.endswith('/') else 'read' if kind == 'reads' else 'looked for'} {thing.rstrip('?')}"
+                        why[number] = f"it {'listed' if thing.endswith('/') else 'read' if kind == 'reads' else 'looked for'} {thing.removesuffix(LOOK)}"
                     elif kind == "loads" and (thing, SCRIPT) in units and more[0] != MAIN:
                         why[number] = f"it ran a process that loaded {thing}, whose script changed"
                     elif kind == "loads" and thing in whole and more[0] == thing:
@@ -451,11 +461,22 @@ class Choice:
                         if number in loads:
                             group, sure = loads[number]
                             checks[group][target, case] |= sure
-        for (file, _), cases in checks.items():
-            cases = [case for case, sure in cases.items() if sure] or cases
-            if all(chosen[target][case] is None for target, case in cases):
-                target, case = min(cases, key=lambda c: (min(seconds.get(c[0], {}).get(c[1]) or [9e9]), c))
-                chosen[target][case] = f"it loads {file}, whose import lines changed"
+        for (file, entry), cases in checks.items():
+            available = [pair for pair in cases if eligible is None or pair[1] in eligible[pair[0]]]
+            if not available:
+                continue
+            sure = [pair for pair in available if cases[pair]]
+            # A slow or skipped loader cannot cover this run. Anonymous children (-c, -m)
+            # can be entirely different commands, even when they load the same file.
+            if entry == "-c" or (not sure and any(cases.values())):
+                needed = available
+            elif any(chosen[t][c] for t, c in (sure or available)):
+                continue
+            else:
+                needed = [min(sure or available, key=lambda c: (min(seconds.get(c[0], {}).get(c[1]) or [9e9]), c))]
+            for target, case in needed:
+                if chosen[target][case] is None:
+                    chosen[target][case] = f"it loads {file}, whose import lines changed"
         return chosen
 
 
@@ -472,7 +493,8 @@ def wait(parts, jobs):
 def compare(run, attempts, choice, seconds):
     """What the choice by use would have left out of a run, and which of that failed."""
     firsts = {a["target"]: a for a in attempts if a["number"] == 1 and a["cases"]}
-    chosen = choice.of(list(firsts), seconds)
+    eligible = {t: {case_name(c["name"]) for c in a["cases"] if c["status"] != "skipped"} for t, a in firsts.items()}
+    chosen = choice.of(list(firsts), seconds, eligible=eligible)
     passed_again = {a["target"]: {c["name"] for c in a["cases"] if c["status"] == "passed"}
                     for a in attempts if a["number"] == 2 and a.get("complete", True)}
     kept, left, failed, unknown = Counter(), Counter(), [], 0
