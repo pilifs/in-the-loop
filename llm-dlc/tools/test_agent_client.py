@@ -5,6 +5,8 @@ way a turn can end is told, compaction through the app server, a session that st
 check that Codex is given this checkout's instructions. Run: python3 llm-dlc/tools/test_agent_client.py"""
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 import os
 import shutil
@@ -151,7 +153,7 @@ class HowATurnEnds(unittest.TestCase):
         turn.stderr = Path(self.enterContext(tempfile.TemporaryDirectory())) / "turn.stderr"
         turn.stderr.write_text("Not logged in. Run agy login.\n")
         results, observed = [], []
-        with mock.patch.object(turn.log, "measure", return_value=(None, None)), mock.patch("sys.stderr"), mock.patch.object(
+        with mock.patch.object(turn.log, "measure", return_value=(None, None)), contextlib.redirect_stderr(io.StringIO()) as shown, mock.patch.object(
                 agent_client, "emit", results.append):
             status = agent_client.finish(turn, "m", 7, "", mismatch=None, cancelled=[],
                                          observe=lambda *args: observed.append(args))
@@ -159,6 +161,7 @@ class HowATurnEnds(unittest.TestCase):
             self.assertEqual(observed, [("finished", 7, agent_client.SIGN_IN_SUBTYPE)])
             self.assertTrue(results[-1]["is_error"])
             self.assertIn("Not logged in", results[-1]["result"])
+            self.assertIn("agent_client.py: the client is not signed in: Not logged in", shown.getvalue())  # and tells whoever started it
             turn.ended = True
             with mock.patch.object(Path, "read_text") as read:
                 self.assertEqual(agent_client.finish(turn, "m", 0, "done", mismatch=None, cancelled=[],

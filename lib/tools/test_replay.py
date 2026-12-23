@@ -153,43 +153,43 @@ class Replays(unittest.TestCase):
         missed = replay.unnoticed(self.shop, ["receipt"])[1]
         self.assertEqual([c.function.__name__ for c in missed], ["price", "receipt", "receipt", "receipt"])
         first, second, *_ = missed
-        a = ("test_shop.py::Bills.test_a", "Bills.test_a")
-        b = ("test_shop.py", "Bills.test_b")
-        c = ("test_receipts.py", "Orders.test_receipt")
-        with mock.patch.object(replay, "tests_that_notice", side_effect=[{a: [first, second], b: [second]}, {c: [second]}]) as run:
-            self.assertEqual(replay.only_these([a[0], b[0]], [c[0]], missed), {a: [first], b: []})
-            self.assertEqual(list(run.call_args.args[1]), [first, second])
-        same = ("./test_shop.py::Bills", "Bills.test_a")
-        with mock.patch.object(replay, "tests_that_notice", side_effect=[{a: [first]}, {same: [first]}]):
-            with self.assertRaisesRegex(SystemExit, "both --tests and --kept"):
-                replay.only_these([a[0]], [same[0]], missed)
+        a, b = ("test_shop.py::Bills.test_a", "Bills.test_a"), ("test_shop.py", "Bills.test_b")
+        c, d = ("test_receipts.py", "Orders.test_it"), ("test_slow.py", "Till.test_all")
+        noticed = [{a: [], b: []}, {c: [], d: []}, {a: [first, second], b: [second]}, {c: [second]}, {d: []}]  # both groups first run unchanged
+        with mock.patch.object(replay, "tests_that_notice", side_effect=noticed) as run:
+            self.assertEqual(replay.only_these([a[0], b[0]], ["test_receipts.py", "test_slow.py"], missed), {a: [first], b: []})
+        self.assertEqual([call.args[1] for call in run.call_args_list], [[], [], missed, [first, second], [first]])  # then each on what is left
+        with mock.patch.object(replay, "tests_that_notice", side_effect=[{a: []}, {("./test_shop.py::Bills", "Bills.test_a"): []}]):
+            with self.assertRaisesRegex(SystemExit, "to remove and as one to keep"):
+                replay.only_these([a[0]], ["./test_shop.py::Bills"], missed)
 
-    def test_only_completed_tests_with_a_clean_baseline_can_be_compared(self):
+    def test_a_test_that_fails_hangs_or_no_longer_runs_on_a_change_has_noticed_it(self):
         owner = threading.get_ident()
 
         def render():
-            self.assertEqual(threading.get_ident(), owner)
+            self.assertEqual(threading.get_ident(), owner)  # it edits a syntax tree that the changes share
             return "def ask(): pass"
 
-        change = SimpleNamespace(file=self.folder / "asked.py", module=render, line=1)
-        seen = []
+        change, runs = SimpleNamespace(file=self.folder / "asked.py", module=render, line=1), []
 
-        def trial(argv, **kwargs):
-            status = seen.pop(0) if seen else "passed"
-            rows = [{"name": "test_m.C.test_it", "status": status}, {"name": "test_m.C.test_later", "status": "skipped"}]
-            if status == "timeout":
-                return SimpleNamespace(returncode=124, stderr="")
-            self.assertEqual(Path(argv[-2]).name, "results.json")
-            Path(argv[-2]).write_text(json.dumps({"cases": rows, "fixtureErrors": []}))
-            return SimpleNamespace(returncode=int(status == "failed"), stderr="")
+        def run(argv, **_):
+            code, *statuses = runs.pop(0)
+            if statuses != ["never started"]:
+                Path(argv[-2]).with_name("events.jsonl").write_text("".join(
+                    json.dumps({"end": {"name": f"test_m.C.test_{n}", "status": status}}) + "\n" for n, status in enumerate(statuses, 1)))
+            return SimpleNamespace(returncode=code, stderr="no sandbox")
 
-        with mock.patch.object(replay.subprocess, "run", side_effect=trial):
-            for trials in (["failed"], ["skipped"], ["passed", "timeout"], ["passed", "skipped"]):
-                seen[:] = trials
-                with self.subTest(trials=trials), self.assertRaises(SystemExit):
+        with mock.patch.object(replay.subprocess, "run", side_effect=run):
+            for result, names in (((0, "passed", "passed"), []), ((1, "failed", "passed"), ["C.test_1"]), ((124, "passed"), ["C.test_2"]),
+                                  ((1,), ["C.test_1", "C.test_2"]), ((0, "skipped", "passed"), [])):
+                runs[:] = [(0, "passed", "passed"), result]
+                with self.subTest(result=result):
+                    found = replay.tests_that_notice(["test_m.py"], [change], jobs=1)
+                    self.assertEqual(found, {("test_m.py", name): [change] * (name in names) for name in ("C.test_1", "C.test_2")})
+            for unchanged in ((1, "failed"), (0, "skipped"), (0,), (1, "never started")):
+                runs[:] = [unchanged]
+                with self.subTest(unchanged=unchanged), self.assertRaises(SystemExit):
                     replay.tests_that_notice(["test_m.py"], [change], jobs=1)
-            seen[:] = ["passed", "failed"]
-            self.assertEqual(replay.tests_that_notice(["test_m.py"], [change], jobs=1), {("test_m.py", "C.test_it"): [change]})
 
     def test_a_replay_may_not_act_and_code_that_never_ends_is_given_up(self):
         for given in ({"count": 1, "each": 1, "start": True}, {"count": 1, "each": 1, "write": str(self.folder / "shop.py")}):

@@ -7,7 +7,8 @@ Each folder of `replays/` is one component. Its `component.py` has:
     history()       every record on this machine, as (id, input, recorded answer)
     answer(input)   what today's code answers. It may say more than was recorded.
     public(input)   only where records hold what people or agents wrote: the same input without it, for a saved case.
-                    Such a case may also be shortened, so its answer is today's and not the recorded one.
+                    Such a case may also be shortened, so its answer is today's and not the recorded one. KEEP then
+                    names the parts of the answer that must stay.
 
 The JSON files beside it are saved cases: real records, cut down to what the code uses. A record is worth saving when it
 takes a branch that no saved case takes, so nobody keeps a list of kinds. A case holds the `answer` that was recorded.
@@ -286,7 +287,7 @@ class Branches:
                 if not same(answer, case["answer"]):
                     if not hasattr(self.component, "public") or not isinstance(answer, dict) or "raises" in answer:
                         return False
-                    if isinstance(case["answer"], dict) and "subtype" in case["answer"] and answer.get("subtype") != case["answer"]["subtype"]:
+                    if any(not same(answer.get(key), case["answer"].get(key)) for key in getattr(self.component, "KEEP", ())):
                         return False
                 return also({**case, "input": given, "answer": answer})
             except Refused:
@@ -620,11 +621,13 @@ def unnoticed(component, also=()):
 
 
 def tests_that_notice(files, missed, jobs=12):
-    """The changes among MISSED that each test of FILES notices. A changed module is shown to the test's own sandbox
-    (bwrap), so the checkout stays as it is."""
+    """The changes among MISSED that each test of FILES (FILE, or FILE::Class.test) notices. A changed module is shown to
+    the tests' own sandbox (bwrap), so the checkout stays as it is. A test that fails on a change has noticed it, and so has
+    one that hangs or no longer gets to run."""
     import test_costs
 
-    def trial(test, change=None, source=None):
+    def trial(test, change=None, source=None, limit=300):
+        """The exit status, how each finished test ended, and the seconds."""
         file, _, one = test.partition("::")
         top, here, module = test_costs._module_for(ROOT / file)
         with tempfile.TemporaryDirectory() as folder:
@@ -632,67 +635,56 @@ def tests_that_notice(files, missed, jobs=12):
             if change:
                 Path(folder, "changed.py").write_text(source)
                 show = ["--ro-bind", folder + "/changed.py", str(change.file)]
-            result = Path(folder) / "results.json"
+            began = time.monotonic()
             done = subprocess.run(
                 ["bwrap", "--dev-bind", "/", "/", "--ro-bind", str(ROOT), str(ROOT), *show, "--chdir", str(ROOT),
-                 "--die-with-parent", "timeout", "120", sys.executable, "-B", str(ROOT / "lib/tools/unittest_evidence.py"),
-                 str(result), f"{module}.{one}".rstrip(".")],
+                 "--unshare-pid", "--proc", "/proc", "--die-with-parent",  # whatever a trial started ends with it
+                 "timeout", str(limit), sys.executable, "-B", str(ROOT / "lib/tools/unittest_evidence.py"),
+                 folder + "/results.json", f"{module}.{one}".rstrip(".")],
                 env={**os.environ, **test_costs.tests_own(folder + "/own"), "TEST_COST": "tool", "JVMCONTRACT_TEST_TIER": "tool",
                      "ITL_TESTS_LEFT_OUT": "", "VERIFY_MACHINE_CONFIG": "", "ITL_ORIGINALS_OFF": "1", "PYTHONPATH": f"{top}{os.pathsep}{here}"},
-                capture_output=True)
-            where = f"{change.file.name}:{change.line}" if change else "unchanged code"
-            if done.returncode == 124:
-                raise SystemExit(f"{file}: timed out on {where}, comparison incomplete")
-            if not result.is_file():
-                raise SystemExit(f"{file}: no test results on {where} (exit {done.returncode})")
-            report = json.loads(result.read_bytes())
-        rows = [(c["name"].removeprefix(module + "."), c["status"]) for c in report["cases"]]
-        ran = sorted(name for name, status in rows if status != "skipped")
-        failures = {name for name, status in rows if status in ("failed", "error")}
-        if not ran or report["fixtureErrors"] or done.returncode != int(bool(failures)) or (change is None and failures):
-            raise SystemExit(f"{file}: need a passing baseline and complete test results. Check {where}")
-        return ran, failures
+                capture_output=True, text=True, errors="replace")
+            events = Path(folder, "events.jsonl")
+            if not events.is_file():
+                raise SystemExit(f"{file}: its tests could not be started: {done.stderr[-300:]}")
+            ended = [row["end"] for row in map(json.loads, events.read_text().splitlines()) if "end" in row]
+        return done.returncode, {case["name"].removeprefix(module + "."): case["status"] for case in ended}, time.monotonic() - began
 
-    def comparisons():
-        # module() temporarily edits a shared syntax tree. Render once on this thread, then share immutable text.
+    def trials():
         for change in missed:
-            source = change.module()
+            source = change.module()  # rendered on this one thread, because it edits a shared syntax tree for a moment
             for file in files:
                 yield file, change, source
 
-    def compare(args):
-        file, change, source = args
-        return file, change, trial(file, change, source)
-
     with ThreadPoolExecutor(jobs) as pool:
-        # A skipped or undiscovered test supplies no evidence that it can be removed.
-        before = {file: ran for file, (ran, _) in zip(files, pool.map(trial, files))}
-        found = {(file, name): [] for file, ran in before.items() for name in ran}
-        for file, change, (ran, failures) in pool.map(compare, comparisons(), buffersize=jobs * 2):
-            if ran != before[file]:
-                raise SystemExit(f"{file}: different tests ran on {change.file.name}:{change.line}")
-            for name in failures:
-                found[file, name].append(change)
+        before = {}
+        for file, (failed, ended, took) in zip(files, pool.map(trial, files)):
+            before[file] = {name for name, status in ended.items() if status != "skipped"}, 10 + 10 * took
+            if failed or not before[file][0]:
+                raise SystemExit(f"{file}: its tests must run and pass on the unchanged code")
+        found = {(file, name): [] for file, (ran, _) in before.items() for name in ran}
+        after = pool.map(lambda some: (*some[:2], trial(*some, before[some[0]][1])), trials(), buffersize=jobs * 2)
+        for file, change, (failed, ended, _) in after:
+            if failed:
+                ran = before[file][0]
+                for name in ran - {name for name, status in ended.items() if status in ("passed", "skipped")} or ran:
+                    found[file, name].append(change)
     return found
 
 
 def only_these(tests, kept, missed):
-    """Keep an entry for each executed candidate. Compare retained tests only on changes the candidates noticed."""
+    """The changes among MISSED that each of TESTS notices and none of the tests KEPT."""
+    def named(files):  # after a run on the unchanged code. A class and one of its tests can be named, and a path in two ways
+        return {((ROOT / path.partition("::")[0]).resolve(), name) for path, name in tests_that_notice(files, [])}
+
+    if both := named(tests) & named(kept):
+        raise SystemExit(f"{min(name for _, name in both)} is named both as a test to remove and as one to keep")
     found = tests_that_notice(tests, missed)
-    if not kept:
-        return found
-    seen = {id(change): change for some in found.values() for change in some}
-    retained = tests_that_notice(kept, seen.values())
-
-    def identities(results):
-        # A class selector and a method selector can name the same test, as can two spellings of its path.
-        return {((ROOT / path.partition("::")[0]).resolve(), name) for path, name in results}
-
-    if overlap := identities(found) & identities(retained):
-        file, name = min(overlap)
-        raise SystemExit(f"{file.name}::{name} occurs in both --tests and --kept. Choose disjoint tests")
-    others = {id(change) for some in retained.values() for change in some}
-    return {test: [change for change in some if id(change) not in others] for test, some in found.items()}
+    left = {id(change): change for some in found.values() for change in some}
+    for file in kept:  # one after another, each only on what is left: name the quick ones first
+        for change in [change for some in tests_that_notice([file], list(left.values())).values() for change in some]:
+            left.pop(id(change), None)
+    return {test: [change for change in some if id(change) in left] for test, some in found.items()}
 
 
 def test_names(text):

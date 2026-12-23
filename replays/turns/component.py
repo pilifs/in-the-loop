@@ -14,6 +14,7 @@ import agent_client
 import agy_client
 
 WATCH = [agent_client, agy_client]
+KEEP = ("subtype",)  # a shortened turn still ends in the same way
 
 
 def lines(path):
