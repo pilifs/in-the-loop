@@ -564,6 +564,18 @@ Verified: test_costs.py run --changed --slow passed all 200 test files (3,045 te
 
 Co-Authored-By: Claude Opus 5.6 &lt;noreply@anthropic.com>
 
+### Correct every earlier cut of a session log in one pass
+
+change `ytmsunyszmuk` · [log `76bd3c63cf85`](https://terminalvalue.net/raw-traces/7d663278-cddd-41c6-8982-a4bd1f388931/76bd3c63cf856a7cd2a89903a4eadba3d42e7b9273d543a5490b75539dacca16.jsonl.gz)
+
+When the redaction policy, one of its literals or an approval changes, a save gives each earlier cut of the log its corrected successor. Each successor was put together again from the log's first record. On 2026-12-23 that took 51 minutes for the watcher's log with 1,732 earlier cuts, of which redacting the whole current log took 56 seconds. Five finished runs, and another session's commit for 41 minutes, waited for the same lock.
+
+All of those cuts are prefixes of one text. A single pass over the new text now gives the digest of each, and the chain of each earlier policy is read once instead of once for each cut. A cut whose digest stays the same gets no successor, as before, and its chain is no longer read here. Restoring, transferring or publishing that cut still verifies it.
+
+Verified on a copy of that log: 97 corrected cuts, their bindings and 193 successor records, all equal to what the earlier code had written that morning, with none missing in either direction, in 53 seconds on a loaded machine. A new unit test compares each successor with a fresh redaction of its records. The earlier code gives the same results there and reads nine chains instead of two. Quick tests: 176 of 176 files, 63 replays agree.
+
+Co-Authored-By: Claude Opus 5.6 &lt;noreply@anthropic.com>
+
 ### Add a temporary tool that saves the raw logs no commit saves
 
 change `skrrnmlxvmup` · [log `0021c3224438`](https://terminalvalue.net/raw-traces/7d663278-cddd-41c6-8982-a4bd1f388931/0021c3224438b5c84da97b8641cf5ac1586f3226f6627e99ec9dc63445af0a62.jsonl.gz)
