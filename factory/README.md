@@ -6,6 +6,7 @@ The one command for agents in this repository. It answers questions about briefs
 python3 factory                    # every command, by what it does
 python3 factory now                # what is running, what waits, and what needs somebody
 python3 factory job show ID        # one job
+python3 factory finding show 92    # opens VF-092, including after it closes
 python3 factory change check       # what would stop a commit
 python3 factory change commit -m "Summary line" -m "What changed, why, and how it was verified."
 python3 factory job show --help    # one command explained
