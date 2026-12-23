@@ -610,14 +610,19 @@ class ARunnerInAnotherWorkspace(View):
     @cost("tool")
     def test_a_runner_started_here_does_not_run_again_what_waits_for_a_collect_there_and_keeps_the_way_to_it(self):
         repo = self.repo()
-        ended = repo.submit2("Ran in the default workspace", "build", "--run", "true")
+        original = repo.submit2("First request", "build", "--run", "true")
+        repo.commit("original request")
+        ended = Path(repo.pipeline("resubmit", original).stdout.split("wrote ")[1].split(",")[0]).stem
         fresh = repo.submit2("Not run anywhere yet", "build", "--run", "true")
         repo.commit("jobs")
         env, runner, root = self.another_workspace(staged={ended: "passed"})
+        jobs = {job["id"]: job for job in json.loads(repo.pipeline("view", "--rev", "HEAD", env=env).stdout)["jobs"]}
+        self.assertEqual(jobs[original]["state"], "superseded")
         runner.kill()        # that workspace's runner has ended; its result is staged there, and nobody collected it
         runner.wait()
         out = repo.pipeline("run", "--rev", "HEAD", env=env).stdout
         self.assertIn(f"{fresh}: passed", out)
+        self.assertNotIn(f"{original}: started", out)
         self.assertNotIn(f"{ended}: started", out)
         self.assertIn(f"note  {ended}: its result is staged in the workspace {root} and not collected there yet; not run again", out)
         self.assertFalse((repo.dir / "verification/.state/results" / ended).exists())
@@ -627,6 +632,7 @@ class ARunnerInAnotherWorkspace(View):
         self.assertEqual(json.loads((store / "verification-staged.json").read_text()), {"roots": [str(root)]})
         jobs = {job["id"]: job for job in json.loads(repo.pipeline("view", "--rev", "HEAD", env=env).stdout)["jobs"]}
         self.assertEqual((jobs[ended]["state"], jobs[ended]["result"]["where"], jobs[ended]["result"]["root"]), ("finished", "staged-elsewhere", str(root)))
+        self.assertEqual((jobs[original]["state"], jobs[original]["closedBy"]), ("superseded", ended))
         self.assertEqual(jobs[fresh]["state"], "finished")
         # Once it is collected there, the next runner here keeps no way to a workspace that holds nothing.
         shutil.rmtree(root / "verification/.state/results" / ended)
@@ -743,6 +749,10 @@ class ClosedByALaterJob(unittest.TestCase):
                                  {"a-new": "passed", "b-new": "failed"})
         self.assertEqual({i: known.closed_by(i) for i in later},
                          {"a-old": "a-new", "a-mid": "a-new", "a-new": None, "b-old": None, "b-new": None, "c-old": None, "c-new": None})
+        away = scheduling.Known(known.specs, {}, staged_away={"a-new": {"status": "passed"}, "b-new": {"status": "failed"}})
+        self.assertEqual(away.closed_by("a-old"), "a-new")
+        self.assertIsNone(away.closed_by("b-old"))
+        self.assertEqual(away.outcome("a-old")["state"], "pending")  # no usable outputs here yet
 
     def test_status_counts_what_is_closed_and_lists_it_when_asked(self):
         import contextlib

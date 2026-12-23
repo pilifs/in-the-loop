@@ -1507,6 +1507,9 @@ then it is `recorded-elsewhere` until the result is on the checkout’s line. A 
 `queued` again between its start and its merge. The attempt and the logs stay in that workspace's state. `wait` in a workspace with no runner still answers `no-runner` at
 once, and names the one elsewhere: it has nothing here to wait for.
 
+A passing replacement staged in another workspace also closes the original job, even when the runner changes
+workspaces before collection. Jobs that need its outputs still wait for the result to become available here.
+
 ### The job format has levels, and the runner records its code
 
 The runner at work is the watcher's, in the default workspace, and it runs the line that workspace is on: the one

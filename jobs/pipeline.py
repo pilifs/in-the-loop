@@ -1975,7 +1975,8 @@ class Runner:
             done.add(job_id)
         # A result staged in another workspace of this repository and not collected there yet: done as well. Its
         # collect is made there, and running the job here would give it a second result.
-        for job_id, row in sorted(((workspace_elsewhere() or {}).get("finished") or {}).items()):
+        self.staged_away = (workspace_elsewhere() or {}).get("finished") or {}
+        for job_id, row in sorted(self.staged_away.items()):
             if job_id not in done and job_id not in self.told_elsewhere:
                 self.told_elsewhere.add(job_id)
                 print(f"note  {job_id}: its result is staged in the workspace {row.get('root') or 'of another runner'} and not collected "
@@ -2011,7 +2012,7 @@ class Runner:
                 continue
             out.append((job, path, source))
         # A named run explicitly asks for the original job, even after a replacement passed.
-        self.scan = None if wanted else self.known()
+        self.scan = None if wanted else self.known(staged_away=self.staged_away)
         if self.scan:
             out = [t for t in out if not self.scan.closed_by(t[0].get("id") or Path(t[1]).stem)]
         out.sort(key=queue_order(priorities))
@@ -2020,9 +2021,9 @@ class Runner:
     def reservation(self, job, job_plan, source):
         return workload_of(job).reservation(self, job, job_plan, source)
 
-    def known(self):
+    def known(self, *, staged_away=None):
         """What is known of every job right now, for the prerequisites of the ones that wait."""
-        return scheduling.Known(getattr(self, "specs", {}), Statuses(self.state), self.running)
+        return scheduling.Known(getattr(self, "specs", {}), Statuses(self.state), self.running, staged_away=staged_away)
 
     def early_observations(self, decisions):
         """Current counts, grouped by setup run. A concurrent wait is not a causal estimate."""
@@ -4282,7 +4283,7 @@ def lifecycle_view(config, revs, full=()):
     permits = permits_now(state)
     priorities = load_priorities(rev) if available["queue"] == "available" else {}
     specs = {job.get("id") or Path(path).stem: job for job, path, _ in queue}
-    known = scheduling.Known(specs, Statuses(state), set(claims) | away)
+    known = scheduling.Known(specs, Statuses(state), set(claims) | away, staged_away=staged_away)
     ordered_queue, _, urgent = setup_order(permits, sorted(queue, key=queue_order(priorities)))
     capture = originals()
     try:    # when each job was written, announced, first seen by a runner and admitted, as recorded (jobs/job_times.py)

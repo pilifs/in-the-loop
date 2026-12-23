@@ -12,31 +12,41 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-23T10:34:55.924Z",
-  "duration_seconds": 4595,
+  "ended": "2026-12-23T10:46:12.603Z",
+  "duration_seconds": 5272,
   "stats": {
     "turns": 2,
-    "api_calls": 280,
-    "tool_calls": 556,
+    "api_calls": 358,
+    "tool_calls": 724,
     "tool_errors": 7,
     "compactions": 1,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 596190,
-      "output_tokens": 101457,
-      "cache_read_input_tokens": 86587942,
+      "input_tokens": 665870,
+      "output_tokens": 123354,
+      "cache_read_input_tokens": 94146249,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 278,
-    "Bash": 252,
-    "apply_patch": 26
+    "exec": 356,
+    "Bash": 330,
+    "apply_patch": 38
   },
   "files_touched": [
+    "jobs/README.md",
     "jobs/pipeline.py",
+    "jobs/scheduling.py",
     "jobs/test_storage.py",
     "jobs/test_view.py",
+    "~/.cache/in-the-loop/codex-main8/followup/draft/factory/__main__.py",
+    "~/.cache/in-the-loop/codex-main8/followup/draft/factory/commands/changes.py",
+    "~/.cache/in-the-loop/codex-main8/followup/draft/factory/commands/now.py",
+    "~/.cache/in-the-loop/codex-main8/followup/draft/factory/commands/queue.py",
+    "~/.cache/in-the-loop/codex-main8/followup/draft/factory/commands/runs.py",
+    "~/.cache/in-the-loop/codex-main8/followup/draft/factory/install.sh",
+    "~/.cache/in-the-loop/codex-main8/followup/draft/factory/test_commands.py",
+    "~/.cache/in-the-loop/codex-main8/followup/draft/factory/test_install.py",
     "~/.cache/in-the-loop/codex-main8/followup/draft/jobs/README.md",
     "~/.cache/in-the-loop/codex-main8/followup/draft/jobs/job_attention.py",
     "~/.cache/in-the-loop/codex-main8/followup/draft/jobs/pipeline.py",
@@ -44,6 +54,10 @@
     "~/.cache/in-the-loop/codex-main8/followup/draft/jobs/storage.py",
     "~/.cache/in-the-loop/codex-main8/followup/draft/jobs/test_storage.py",
     "~/.cache/in-the-loop/codex-main8/followup/draft/jobs/test_view.py",
+    "~/.cache/in-the-loop/codex-main8/followup/report.md",
+    "~/code/in-the-loop-main8-factory-review/factory/README.md",
+    "~/code/in-the-loop-main8-factory-review/factory/commands/changes.py",
+    "~/code/in-the-loop-main8-factory-review/factory/commands/now.py",
     "~/code/in-the-loop-main8-followup/llm-dlc/tools/sync.py",
     "~/code/in-the-loop-main8-followup/llm-dlc/tools/test_performance.py",
     "~/code/in-the-loop-main8-migration-review/llm-dlc/tools/brief_intake.py",
@@ -75,24 +89,24 @@
     {
       "index": 1,
       "started": "2026-12-23T10:32:38.244Z",
-      "ended": "2026-12-23T10:34:55.924Z",
+      "ended": "2026-12-23T10:46:12.603Z",
       "turns": 0,
-      "api_calls": 20,
+      "api_calls": 98,
       "usage": {
-        "input_tokens": 55291,
-        "output_tokens": 4251,
-        "cache_read_input_tokens": 801489,
+        "input_tokens": 124971,
+        "output_tokens": 26148,
+        "cache_read_input_tokens": 8359796,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 59056
+      "peak_context_tokens": 128015
     }
   ],
   "log": {
-    "sha256": "e986db565eaafb5784ecd07f649de557c31d3f34c408cf19a9d79a0e7c44cdb1",
-    "bytes": 5030691,
-    "lines": 2252,
+    "sha256": "8512019a9b0ea6dd87deb92da7d65ba1fe31edfdcc407da3a7d25575b1edd73e",
+    "bytes": 5672941,
+    "lines": 2884,
     "gzip_bytes": null,
-    "cutId": "2894f243283ad6710374023849b8c63e110f6035a580cf47b5f2f5f65b714a53",
+    "cutId": "8621ec19a7841ca214279f3ddf8660cc55e297c79f521804fc26583283d138fa",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -121,6 +135,14 @@
       "summary": "Check both sides of a rename before runner handover",
       "body": "Ask Git to report paths individually. Otherwise filtering out a renamed test can also hide a live module added to or removed from the runner. A disposable checkout reproduced both false clean results. The extended handover test, all 154 affected quick suites and 63 saved cases passed.",
       "log_sha256": "e986db565eaafb5784ecd07f649de557c31d3f34c408cf19a9d79a0e7c44cdb1"
+    },
+    {
+      "change_id": "wzyxkymwnzorurnwrxmqvlprtorqttnk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep a replacement closed across runner handover",
+      "body": "The earlier job restarted after its replacement passed in another workspace but before collection. Reuse the staged results already read by the runner and the view to suppress that duplicate. Keep prerequisite checks independent because the downstream workspace cannot use the staged outputs.\n\nA two-workspace regression checks the view and the new runner. A failed replacement leaves the original open. All 13 focused tests, 40,000 local closure comparisons, 158 affected quick suites, 63 saved cases and guide links passed.",
+      "log_sha256": "8512019a9b0ea6dd87deb92da7d65ba1fe31edfdcc407da3a7d25575b1edd73e"
     }
   ],
   "logs": {
@@ -148,6 +170,15 @@
       "lines": 2252,
       "gzip_bytes": null,
       "cutId": "2894f243283ad6710374023849b8c63e110f6035a580cf47b5f2f5f65b714a53",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "8512019a9b0ea6dd87deb92da7d65ba1fe31edfdcc407da3a7d25575b1edd73e": {
+      "url": null,
+      "bytes": 5672941,
+      "lines": 2884,
+      "gzip_bytes": null,
+      "cutId": "8621ec19a7841ca214279f3ddf8660cc55e297c79f521804fc26583283d138fa",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }
