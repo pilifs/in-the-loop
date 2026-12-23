@@ -309,6 +309,7 @@ class SingleRunTest(unittest.TestCase):
         tools.mkdir(parents=True)
         for name in ("feature-loop.sh", "loop-common.sh", "conductor.py", "agent_client.py", "unstale.py", "session_costs.py"):
             shutil.copy(TOOLS / name, tools / name)
+        shutil.copytree(TOOLS.parents[1] / "factory/base", tools / "factory/base")
         # These loops wait on the agent alone. A missing pipeline would
         # correctly raise a watcher alert before the first agent question.
         (self.root / "jobs").mkdir()
@@ -317,7 +318,7 @@ class SingleRunTest(unittest.TestCase):
             "assert sys.argv[1:] == ['view']\n"
             "print(json.dumps({'schema': 'itl-job-lifecycle/v1', 'idle': True, 'jobs': [], "
             "'runner': {'atWork': False}, 'readiness': []}))\n")
-        (self.root / ".gitignore").write_text("llm-dlc/loop-summaries/\n")
+        (self.root / ".gitignore").write_text("llm-dlc/loop-summaries/\n__pycache__/\n")
         # the checkout's instructions, which a Codex run is checked to be given whole before it starts
         (self.root / "CLAUDE.md").write_text("".join(f"- A made-up rule of this checkout, number {i}, long enough to be a marker.\n" for i in range(8)))
         (self.root / "notes").mkdir()

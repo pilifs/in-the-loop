@@ -1687,6 +1687,7 @@ class Fingerprints(unittest.TestCase):
     def fingerprints(self, edited: str | None) -> tuple[str, str]:
         with tempfile.TemporaryDirectory() as d:
             shutil.copytree(self.TOOLS / "sync_commands", Path(d) / "sync_commands")
+            shutil.copytree(self.TOOLS.parents[1] / "factory/base", Path(d) / "factory/base")
             for name in self.SOURCES:
                 shutil.copy(self.TOOLS / name, d)
             if edited:

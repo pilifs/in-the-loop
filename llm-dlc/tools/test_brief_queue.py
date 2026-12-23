@@ -331,12 +331,10 @@ class ANextThatLandsTheQueuesOwnCode(unittest.TestCase):
         self.tmp = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
         self.root, self.made = self.tmp / "checkout", self.tmp / "made"
         self.made.mkdir()
-        for folder, pattern in (("llm-dlc/tools", "*.py"), ("llm-dlc/tools", "queue.schema.json"), ("llm-dlc/tools/sync_commands", "*.py"),
-                                ("jobs", "*.py"), ("verification", "layout.py"), ("verification", "capture.py")):
-            (self.root / folder).mkdir(parents=True, exist_ok=True)
-            for path in (TOOLS.parents[1] / folder).glob(pattern):
-                if not path.name.startswith("test_"):
-                    shutil.copy(path, self.root / folder / path.name)
+        for path in brief_queue.own_code_files():
+            copy = self.root / path.relative_to(brief_queue.CODE_ROOT)
+            copy.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(path, copy)
         own = self.root / "llm-dlc/tools/brief_queue.py"
         shutil.copy(own, self.made / "landed-brief_queue.py")
         rule, text = 's.get("holdAfter") == "yes" and not data.get("hold")', own.read_text()
@@ -780,7 +778,7 @@ class Checkout(unittest.TestCase):
                "XDG_STATE_HOME": str(self.tmp / "state")}
         self.enterContext(mock.patch.dict(os.environ, env))
         (self.root / "llm-dlc/loops").mkdir(parents=True)
-        (self.root / ".gitignore").write_text("llm-dlc/loop-summaries/\n")
+        (self.root / ".gitignore").write_text("llm-dlc/loop-summaries/\n__pycache__/\n")
         (self.root / "llm-dlc/loops/thing.md").write_text("# A thing\n")
         shutil.copy(TOOLS.parent / "loops/domain-prompt-aspirational.md", self.root / "llm-dlc/loops")
         self.jj("git", "init", "--colocate", str(self.root), cwd=self.tmp)

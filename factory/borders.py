@@ -99,8 +99,11 @@ def modules(root: Path = ROOT) -> dict[str, tuple[str | None, Path]]:
 
 def links(root: Path = ROOT) -> set[tuple[str, str]]:
     """Who uses whom."""
-    known, found = modules(root), set()
-    for name, (_, path) in known.items():
+    # A launcher and a package can share an import name (viewer_export).
+    # Keep every source file until we have read its imports.
+    files = list(_names(root))
+    known, found = {name for name, _, _ in files}, set()
+    for name, _, path in files:
         home = name if path.stem == "__init__" else name.rpartition(".")[0]
         found |= {(name, other) for other in used(path.read_text(), home) if other in known and other != name}
     return found

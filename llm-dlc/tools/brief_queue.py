@@ -127,6 +127,7 @@ import time
 from pathlib import Path
 
 import conductor
+from factory.base import own_code
 import brief_records
 import brief_inbox
 import brief_intake
@@ -1908,7 +1909,7 @@ START_STEPS = ("setup-start", "domain-start", "review-start", "final-start")
 CODE_ROOT = REPO  # the checkout this code is in: a landing into it changes the code a later step should run
 # What `next` runs, its imports included: the run tools, and the pipeline's modules they load by path.
 OWN_CODE = (("llm-dlc/tools", "queue.schema.json"), ("llm-dlc/tools", "*.py"), ("llm-dlc/tools", "*.sh"), ("llm-dlc/tools/sync_commands", "*.py"),
-            ("jobs", "*.py"), ("factory/base", "*.py"), ("verification", "layout.py"), ("verification", "capture.py"))
+            ("jobs", "*.py"), ("verification", "layout.py"), ("verification", "capture.py"), *own_code.SHARED)
 HANDOVER_ENV = "ITL_QUEUE_NEXT_CARRY"  # where the call that handed over left what it had done, for the one it became
 HANDOVER_LIMIT = 8
 AS_COMMAND = False  # this file is the command at work (set under __main__): only a command can become another
@@ -1919,8 +1920,7 @@ WORK = None  # the queue as this `next` works on it (Working)
 
 
 def own_code_files(root: Path | None = None) -> list[Path]:
-    root = Path(root or CODE_ROOT)
-    return sorted({p for folder, pattern in OWN_CODE for p in (root / folder).glob(pattern) if not p.name.startswith("test_")})
+    return own_code.files(root or CODE_ROOT, OWN_CODE)
 
 
 def own_code_digest(root: Path | None = None) -> str | None:
@@ -1932,15 +1932,9 @@ def own_code_digest(root: Path | None = None) -> str | None:
 
 
 def own_code_committed(root: Path | None = None) -> bool | None:
-    """Whether the queue's code in the checkout is its last commit's: none of its files changed or new in the working
-    copy (an edit under way there is not a landing). None where git cannot say."""
-    root = Path(root or CODE_ROOT)
-    asked = subprocess.run(["git", "-C", str(root), "status", "--porcelain", "--untracked-files=all", "--", *sorted({f for f, _ in OWN_CODE})],  # the folders: a new file counts
-                           capture_output=True, text=True, stdin=subprocess.DEVNULL)
-    if asked.returncode != 0:
-        return None
-    mine = {p.relative_to(root).as_posix() for p in own_code_files(root)}
-    return not [line for line in asked.stdout.splitlines() if line[3:].strip().strip('"').split(" -> ")[-1] in mine]
+    """Whether the queue's code in the checkout is its last commit's (an edit under way there is not a landing). None
+    where git cannot say."""
+    return own_code.committed(root or CODE_ROOT, OWN_CODE)
 
 
 def own_code_starts(entry: Path, root: Path) -> str | None:

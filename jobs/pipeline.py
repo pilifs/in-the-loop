@@ -113,6 +113,7 @@ worker_slots = records.load("jobs_worker_slots", Path(__file__).resolve().parent
 runner_capacity = records.load("jobs_runner_capacity", Path(__file__).resolve().parent / "runner_capacity.py")
 # A manifest's rows as ordinary jobs, and the map from rows to jobs.
 batch = records.load("jobs_batch", Path(__file__).resolve().parent / "batch.py")
+from factory.base import own_code
 from factory.base.person import at_terminal as person_at_terminal
 import storage
 import storage_cli
@@ -391,17 +392,13 @@ def stamp_format(job, keep=True):
 RUNNER_TOOLS = ("writer_staging.py", "writer_reviews.py", "review_preparation.py", "project_lean.py")
 
 
+CODE_PARTS = (("jobs", "*.py"), ("jobs/workloads", "*.py"), ("jobs/schema", "*.json"), ("verification", "pipeline.py"), ("verification", "layout.py"),
+              ("verification", "capture.py"), ("verification/schema", "*.json"), *(("llm-dlc/tools", name) for name in RUNNER_TOOLS), *own_code.SHARED)
+
+
 def code_files(root=None):
     """The files a runner's behaviour is made of: the pipeline's own modules, its workloads and the schemas."""
-    root = Path(root or CODE)
-    found = [p for folder, pattern in (("jobs", "*.py"), ("jobs/workloads", "*.py"), ("jobs/schema", "*.json"), ("factory/base", "*.py"), ("verification", "pipeline.py"),
-                                       ("verification", "layout.py"), ("verification", "capture.py"), ("verification/schema", "*.json"))
-             for p in sorted((root / folder).glob(pattern)) if not p.name.startswith("test_")]
-    for name in RUNNER_TOOLS:
-        path = root / "llm-dlc/tools" / name
-        if path.is_file():
-            found.append(path)
-    return sorted(set(found))
+    return own_code.files(root or CODE, CODE_PARTS)
 
 
 def code_digest(root=None, files=None):
@@ -3789,16 +3786,8 @@ def cmd_resolve(args):
 
 
 def code_committed(root=None):
-    """Whether the code a runner's checkout holds is its last commit's: nothing of it changed or new in the working
-    copy. None where git cannot say (no repository of git's there)."""
-    root = Path(root or CODE)
-    # Inspect the two paths separately. A move into or out of test_ files changes the runner.
-    proc = run_quiet(["git", "-C", str(root), "status", "--porcelain", "--no-renames", "--untracked-files=all", "--", "jobs", "factory/base", "verification/pipeline.py",
-                      "verification/layout.py", "verification/capture.py", "verification/schema",
-                      *(f"llm-dlc/tools/{name}" for name in RUNNER_TOOLS)], cwd=root)
-    if proc.returncode != 0:
-        return None
-    return not [line for line in proc.stdout.splitlines() if line.strip() and "/test_" not in line and "__pycache__" not in line]
+    """Whether the code a runner's checkout holds is its last commit's. None where git cannot say (no repository of git's there)."""
+    return own_code.committed(root or CODE, CODE_PARTS)
 
 
 def handed_over(runner, landed):

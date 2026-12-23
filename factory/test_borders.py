@@ -1,5 +1,6 @@
 """No area uses one that comes after it (borders.py)."""
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -19,6 +20,16 @@ class Borders(unittest.TestCase):
         self.assertEqual(sorted(wrong - borders.KNOWN), [], f"an area uses one that comes after it. The order: {order}. Pass what you need in, or "
                          "move a small helper to factory/base")
         self.assertEqual(sorted(borders.KNOWN - wrong), [], "these links are gone: take them out of KNOWN in factory/borders.py")
+        # The viewer package and the CLI file have the same name. Check both.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            tools = root / borders.FLAT
+            (tools / "viewer_export").mkdir(parents=True)
+            (tools / "viewer_export/__init__.py").write_text("import sync\n")
+            (tools / "viewer_export.py").write_text("import retired\n")
+            (tools / "sync.py").touch()
+            (tools / "retired.py").touch()
+            self.assertEqual(borders.wrong(root), {("viewer_export", "sync"), ("viewer_export", "retired")})
 
     def test_every_form_of_an_import_is_seen(self):
         text = ("import a, b.c as d\nfrom e import (f,\n    g as h)\n    import later  # inside a function\nfrom . import near\nfrom .near import x\n"

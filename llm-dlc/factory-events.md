@@ -494,10 +494,10 @@ assigning the client turns to that leg. Use `turns` to inspect them separately.
 
 A rejected worker observation also removes judgments that rely on it from
 the report. The job receipt and independent sides remain visible. An invalid
-review publication supplies no acceptance link. If two admissions both
-match the same registered plan, the reader reports both links and leaves
-the plan unassigned. You can still follow the IDs in the original history.
-An inconsistent collector, setup or plan registration can
+review publication supplies no acceptance link. You can still follow the
+IDs in the original history. `claims` lists every claim recorded for a plan,
+even one that its registration doesn't name. `turns` compares the two. An
+inconsistent collector, setup or plan registration can
 still stop a report. Python readers such as `factory_events.job_activity(rows)`
 remain strict by default. Pass `on_gap=gaps.append` with an empty list to
 receive skipped rows alongside the usable activity.

@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-23T11:47:15.351Z",
-  "duration_seconds": 41094,
+  "ended": "2026-12-23T11:53:07.722Z",
+  "duration_seconds": 41447,
   "stats": {
     "turns": 16,
-    "api_calls": 893,
-    "tool_calls": 1604,
+    "api_calls": 903,
+    "tool_calls": 1614,
     "tool_errors": 29,
     "compactions": 13,
     "peak_context_tokens": 566617,
     "usage": {
-      "input_tokens": 1824,
-      "output_tokens": 1734010,
-      "cache_read_input_tokens": 303382758,
-      "cache_creation_input_tokens": 6651068
+      "input_tokens": 1844,
+      "output_tokens": 1748363,
+      "cache_read_input_tokens": 306303165,
+      "cache_creation_input_tokens": 6675979
     }
   },
   "tools": {
-    "Bash": 1537,
+    "Bash": 1547,
     "Read": 17,
     "Agent": 11,
     "Write": 11,
@@ -235,24 +235,24 @@
     {
       "index": 13,
       "started": "2026-12-23T11:28:32.518Z",
-      "ended": "2026-12-23T11:47:15.351Z",
+      "ended": "2026-12-23T11:53:07.722Z",
       "turns": 0,
-      "api_calls": 51,
+      "api_calls": 61,
       "usage": {
-        "input_tokens": 104,
-        "output_tokens": 45939,
-        "cache_read_input_tokens": 10489161,
-        "cache_creation_input_tokens": 256272
+        "input_tokens": 124,
+        "output_tokens": 60292,
+        "cache_read_input_tokens": 13409568,
+        "cache_creation_input_tokens": 281183
       },
-      "peak_context_tokens": 277823
+      "peak_context_tokens": 302734
     }
   ],
   "log": {
-    "sha256": "e92bb2296a21600c60801472cc35cf8a529b44538428e7e09a1c651719628d4c",
-    "bytes": 15574336,
-    "lines": 10925,
+    "sha256": "d6ad00ec06c35b40a873728b1542c5635fa510d7cc43f8e57f38237da4c5cac5",
+    "bytes": 15648339,
+    "lines": 10990,
     "gzip_bytes": null,
-    "cutId": "352974adab6db59fe8d76c84b1bb7fc4bd626e6480ca706d9e28e8c9a9e0526c",
+    "cutId": "1016ceb952e1fb199a29a0057cfee8f209134af890f5346ac8ac3755e758c591",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -881,6 +881,14 @@
       "summary": "Take in the fix for how failed jobs are shown",
       "body": "factory job show read a job's state and its failed steps in two separate reads, so the second one could belong to another attempt. Both now come from one receipt, whose ID is checked. A step without a log path no longer ends in an error.\n\nThe reviewer's two later commits on lock files are left out. The landing record's own fix, d8578d80c46a, covers the same cases: the reviewer's three scripts for them pass on it.\n\nThe quick tests of this merge pass. The isolated tests that still fail lack the new folder factory/base, which the next change repairs.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "e92bb2296a21600c60801472cc35cf8a529b44538428e7e09a1c651719628d4c"
+    },
+    {
+      "change_id": "poxqmmrmvxoqtswtrxkusyqqtrxutrrm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Take in the review of the code areas and mend the isolated tests",
+      "body": "The review of the areas found three things, all taken in: a list of paths given as an iterator lost its names, a file name with a line break mixed up the answers for a pinned commit, and the border test read only one of two files that share the name viewer_export.\n\nThe job runner and the brief queue each had their own answer to two questions: which files am I made of, and are they committed. The review found the same gap in both, a deleted file or the old name of a moved one didn't count. factory/base/own_code.py answers both now. An uncommitted guide in jobs/ no longer holds up the runner's handover, because it isn't code.\n\nThe slow tests showed what the first commit of this step had missed. Tests that build a small checkout of a few tools need factory/base there too, and two files of tests replaced the check for a person under its old name. The rules themselves were unchanged. The guide to recorded events described links between plans and rounds, which went with the rounds.\n\nVerified: 173 of 173 quick test files, and alone the complete files that had failed in the slow run: runs, queue, job view, disclosure, viewer, performance and agy. The complete slow run follows on this commit.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d6ad00ec06c35b40a873728b1542c5635fa510d7cc43f8e57f38237da4c5cac5"
     }
   ],
   "logs": {
@@ -1286,6 +1294,15 @@
       "lines": 10925,
       "gzip_bytes": null,
       "cutId": "352974adab6db59fe8d76c84b1bb7fc4bd626e6480ca706d9e28e8c9a9e0526c",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "d6ad00ec06c35b40a873728b1542c5635fa510d7cc43f8e57f38237da4c5cac5": {
+      "url": null,
+      "bytes": 15648339,
+      "lines": 10990,
+      "gzip_bytes": null,
+      "cutId": "1016ceb952e1fb199a29a0057cfee8f209134af890f5346ac8ac3755e758c591",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     }

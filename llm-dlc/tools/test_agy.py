@@ -744,6 +744,7 @@ class AgyFeatureLoopTests(unittest.TestCase):
                          "codex_rollout.py", "conductor.py", "session_costs.py", "tool_time.py",
                          "metrics.py", "agy_standin.py"):
                 shutil.copy2(TOOLS / name, tools_dst / name)
+            shutil.copytree(ROOT / "factory/base", tools_dst / "factory/base")
             (repo / "llm-dlc" / "pricing.json").write_text('{"models": {}}')
             subprocess.run(["jj", "git", "init", "--colocate"], cwd=repo, check=True, capture_output=True)
             subprocess.run(["jj", "config", "set", "--repo", "user.name", "Test"], cwd=repo, check=True, capture_output=True)
@@ -809,6 +810,7 @@ class AgyFeatureLoopTests(unittest.TestCase):
                          "codex_rollout.py", "conductor.py", "session_costs.py", "tool_time.py",
                          "metrics.py", "agy_standin.py"):
                 shutil.copy2(TOOLS / name, tools_dst / name)
+            shutil.copytree(ROOT / "factory/base", tools_dst / "factory/base")
             (repo / "llm-dlc" / "pricing.json").write_text('{"models": {}}')
             subprocess.run(["jj", "git", "init", "--colocate"], cwd=repo, check=True, capture_output=True)
             subprocess.run(["jj", "config", "set", "--repo", "user.name", "Test"], cwd=repo, check=True, capture_output=True)
