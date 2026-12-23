@@ -1,0 +1,327 @@
+# Every action, and what itl records of it
+
+An action changes something: a file, a store, a process or something outside this machine. `itl` is meant to record every one of them.
+`python3 factory parity show` counts this list, and `python3 factory parity show 3` shows what is still missing in area 3.
+
+| In itl | Meaning |
+|---|---|
+| itself | The code that acts tells `itl`, with who, when and what led to it |
+| in part | The same, but something is missing, or only some of the ways to do it are recorded |
+| copied | A program copies it into `itl` afterwards, mostly without who and when |
+| missing | `itl` knows nothing of it |
+
+- **Change a row in the same commit that changes what `itl` gets,** and add a row for a new action. A quick test notices a function that is gone.
+- **"Kept today"** names the older record. The ledger, the landing record and the landing journal belong to the [commit writer](../llm-dlc/README.md). "Nowhere" means that nothing lasting is left, so a dark run could never be compared.
+- **The numbers of the areas** are the order in which they move to `itl`.
+- The list comes from an audit of 23 December 2026, which read the code of every action.
+
+## 1 Follow-up work after a landing
+
+| Action | Carried out by | Kept today | In itl |
+|---|---|---|---|
+| Ask for a page to be rendered | `llm-dlc/tools/writer_projections.py` `schedule` | ledger | copied |
+| Notice new evidence for a review | `llm-dlc/tools/writer_projections.py` `schedule` | ledger | copied |
+| Publish a rendered page or a review | `llm-dlc/tools/writer_projections.py` `render` | ledger | copied |
+| Say what a landed job result asks of people | `factory/rules/landings.py` `receipt_fact` | ledger | copied |
+| Raise a problem of a job | `factory/briefs/writer_attention.py` `record_job_actions` | ledger | copied |
+| Clear a problem of a job | `factory/briefs/writer_attention.py` `record_job_actions` | ledger | copied |
+| Note an intervention in a run | `factory/briefs/writer_attention.py` `record_report` | ledger | copied |
+| Count the interventions of a period | `factory/briefs/writer_attention.py` `record_report` | ledger | copied |
+| Retry a piece of work by hand | `factory/older/sync_commands/writer.py` `run` | ledger | in part |
+| Close old work by a plan | `factory/services/writer_backlog.py` `reconcile` | ledger | in part |
+| Upload a landing's logs to the private archive | `factory/landing/writer_effects.py` `transfer` | archive journal | in part |
+| Delay a page, or cover it by a later one | `llm-dlc/tools/writer_projections.py` `schedule` | ledger | in part |
+| Take, keep, retry and finish a piece of work | `factory/landing/writer_ledger.py` `claim` | ledger | in part |
+
+## 2 Reviews
+
+| Action | Carried out by | Kept today | In itl |
+|---|---|---|---|
+| Record what people decided about findings | `llm-dlc/tools/writer_projections.py` `classify` | ledger | copied |
+| Ask for a review | `llm-dlc/tools/writer_reviews.py` `register` | ledger | copied |
+| Let review evidence wait, or block it | `llm-dlc/tools/writer_reviews.py` `intake` | ledger | in part |
+
+## 3 Jobs and setup
+
+| Action | Carried out by | Kept today | In itl |
+|---|---|---|---|
+| Submit a job | `jobs/pipeline.py` `cmd_submit` | job file | in part |
+| Submit a batch, move or withdraw a row | `jobs/pipeline.py` `cmd_submit_manifest` | job file | itself |
+| Resubmit or supersede a job | `jobs/pipeline.py` `cmd_resubmit` | job file | itself |
+| Ask for a readiness | `jobs/pipeline.py` `cmd_submit` | job file | in part |
+| Answer a readiness request with a resolution job | `jobs/pipeline.py` `cmd_resolve` | job file | in part |
+| Set or clear a priority | `jobs/pipeline.py` `cmd_prioritize` | priorities file | missing |
+| Announce a commit to the runner | `jobs/pipeline.py` `cmd_nudge` | job times | missing |
+| Ask for a collection now | `jobs/pipeline.py` `request_collection` | nowhere | missing |
+| Stop admission (drain) | `jobs/pipeline.py` `cmd_drain` | nowhere | missing |
+| Admit jobs again | `jobs/pipeline.py` `cmd_admit` | nowhere | missing |
+| Give or withdraw early-setup permits | `factory/briefs/brief_queue.py` `write_permits` | nowhere | missing |
+| Allow a source | `jobs/pipeline.py` `grant_source` | sources file | missing |
+| Approve a stand-in for a source | `jobs/pipeline.py` `replace_source` | sources file | missing |
+| Start a runner | `factory/briefs/queue_keeping.py` `ensure_runner` | nowhere | missing |
+| Hand the runner over to landed code, or refuse | `jobs/pipeline.py` `handed_over` | handover log | missing |
+| End a runner | `jobs/pipeline.py` `cmd_run` | nowhere | missing |
+| Remove a dead runner's claim | `jobs/pipeline.py` `_release_dead_owners` | nowhere | missing |
+| Hold, block, postpone or refuse a job | `jobs/pipeline.py` `cmd_run` | decision files | in part |
+| Admit a job | `jobs/pipeline.py` `permit_claim` | attempt file | copied |
+| Open an attempt | `jobs/attempts.py` `begin` | attempt file | in part |
+| Allocate and lease the attempt's storage | `jobs/storage.py` `allocate` | storage journal | missing |
+| Prepare the work folder, lay needed files | `jobs/pipeline.py` `prepare` | result | in part |
+| Start a step | `jobs/pipeline.py` `run_steps` | result | missing |
+| Stop a step (stalled, ceiling, cancelled) | `jobs/pipeline.py` `stop` | result | in part |
+| Stop the newest job for the machine's memory | `jobs/pipeline.py` `relieve` | result | in part |
+| Take or give back a download turn | `jobs/readiness.py` `turn` | nowhere | missing |
+| Slow down for a host, or speed up again | `jobs/readiness.py` `note_host_throttle` | nowhere | missing |
+| Fetch a file from an outside source | `jobs/readiness.py` `authorise` | readiness receipt | missing |
+| Seal originals and upload them | `verification/capture.py` `sealed_run` | archive journal | in part |
+| Stage the result | `jobs/pipeline.py` `finish_result` | result | itself |
+| Finish the attempt | `jobs/pipeline.py` `_execute` | attempt file | itself |
+| Delete an attempt's work folder | `jobs/attempts.py` `release` | attempt file | missing |
+| Hand the work folder to a review | `jobs/storage_review.py` `handoff` | storage journal | missing |
+| Give the claim back | `jobs/pipeline.py` `release` | nowhere | missing |
+| Recognise and seal an interrupted attempt | `jobs/pipeline.py` `recover` | attempt file | missing |
+| Run a release rehearsal | `jobs/workloads/release_rehearsal.py` `admit` | result | in part |
+| Collect a result: apply, keep or refuse its outputs | `jobs/pipeline.py` `collect_locked` | result | in part |
+| Run a hook after a collect | `jobs/pipeline.py` `cmd_collect` | nowhere | missing |
+| Delete the staged copy | `jobs/pipeline.py` `release_admitted` | storage journal | missing |
+| Set an unsealed result aside | `jobs/pipeline.py` `release_staged` | a folder | missing |
+| Delete a kept work folder (prune) | `jobs/pipeline.py` `prune_workdirs` | attempt file | missing |
+| Save the outputs of old failed runs | `jobs/pipeline.py` `recover_kept_outputs` | archive journal | missing |
+| Give the queue's upkeep to the service | `factory/landing/writer_maintenance.py` `configure` | ledger | missing |
+| Start and settle an operation of the keeper | `factory/briefs/keeper_receipts.py` `begin` | keeper's state | copied |
+| Raise or clear a keeper problem | `factory/briefs/keeper_receipts.py` `observe` | ledger | copied |
+| Deliver results to a session | `factory/briefs/queue_keeping.py` `_mail` | nowhere | missing |
+| Drop the note "collected, not committed" | `factory/briefs/queue_keeping.py` `_retire_marker` | nowhere | missing |
+| Write or change a setup request | `jobs/setup.py` `edit_request` | setup files | missing |
+| Ask for one more task | `jobs/setup.py` `_add` | setup files | missing |
+| Map a planned task to the project's | `jobs/setup.py` `_map` | setup files | missing |
+| Record or replace a judgment | `jobs/setup.py` `_judge` | setup files | missing |
+| Pin the inputs, with signature checks | `jobs/setup.py` `pin` | result | missing |
+| Clone or update a mirror | `jobs/storage.py` `project_writer` | storage journal | missing |
+| Match released inputs | `jobs/setup.py` `released` | result | missing |
+| Install a JDK or a tool distribution | `jobs/setup.py` `install_distribution` | nowhere | missing |
+| Resolve what a job needs: ready, or withheld | `jobs/readiness.py` `resolve` | readiness receipt | in part |
+| Publish a bundle | `jobs/readiness.py` `_resolve` | readiness receipt | in part |
+| Keep a tree that a task produced | `jobs/readiness.py` `produce` | readiness receipt | missing |
+| Restore an input from the archive | `jobs/readiness.py` `restore_ready` | storage journal | missing |
+| Bring a receipt to its short form | `jobs/readiness.py` `slim_file` | readiness receipt | missing |
+
+## 4 Brief queue
+
+| Action | Carried out by | Kept today | In itl |
+|---|---|---|---|
+| Add a brief | `factory/briefs/brief_queue.py` `queued` | queue log | copied |
+| Admit after preview | `factory/briefs/intake_delivery.py` `_apply` | intake receipt | in part |
+| Admit automatically | `factory/briefs/intake_delivery.py` `_apply` | intake receipt | in part |
+| Amend a brief | `factory/briefs/intake_delivery.py` `_apply` | intake receipt | in part |
+| Change the review of a stopped domain | `factory/briefs/intake_delivery.py` `_apply` | queue log | missing |
+| Restart an untouched domain | `factory/briefs/brief_intake.py` `restart_domain` | queue log | copied |
+| Finish an interrupted admission | `factory/briefs/intake_delivery.py` `finish` | intake receipt | in part |
+| Change an entry's settings | `factory/briefs/brief_queue.py` `cli_set` | queue log | missing |
+| Point an entry at another run | `factory/briefs/brief_queue.py` `cli_set` | queue log | copied |
+| Change the queue's defaults | `factory/briefs/brief_queue.py` `cli_defaults` | queue log | missing |
+| Move an entry | `factory/briefs/brief_queue.py` `cli_move` | queue log | missing |
+| Remove an entry | `factory/briefs/brief_queue.py` `cli_remove` | queue log | copied |
+| Hold the queue | `factory/briefs/brief_queue.py` `cli_hold` | queue log | copied |
+| Resume the queue | `factory/briefs/brief_queue.py` `cli_resume` | queue log | copied |
+| Hold the queue automatically | `factory/briefs/brief_queue.py` `next_steps` | queue log | copied |
+| Set an entry aside | `factory/briefs/brief_queue.py` `cmd_hold_entry` | queue log | copied |
+| Return an entry | `factory/briefs/brief_queue.py` `cmd_release` | queue log | copied |
+| Archive an entry | `factory/briefs/brief_queue.py` `cli_archive` | queue log | missing |
+| Change the machine's limits | `factory/briefs/brief_queue.py` `cli_machine` | queue log | missing |
+| Limit or pause early setups | `factory/briefs/early_dispatch.py` `configure` | queue log | missing |
+| Allow, retry or skip an early setup | `factory/briefs/early_dispatch.py` `configure` | queue log | copied |
+| Decide about withheld evidence | `factory/briefs/preparation_withheld.py` `command` | queue log | copied |
+| Upgrade or roll back a setup | `factory/briefs/preparation_upgrade.py` `command` | setup receipt | missing |
+| Start an early setup | `factory/briefs/early_dispatch.py` `poll` | queue log | copied |
+| Accept an early setup | `factory/briefs/early_dispatch.py` `accept` | queue log | copied |
+| Declare a run finished | `factory/briefs/writer_runs.py` `_finish` | ledger | copied |
+| Start a setup | `factory/briefs/brief_queue.py` `launch_setup` | queue log | copied |
+| Start a domain | `factory/briefs/brief_queue.py` `step` | queue log | copied |
+| Start a review | `factory/briefs/brief_queue.py` `_start_review_step` | queue log | copied |
+| Start a final pass | `factory/briefs/brief_queue.py` `_start_final_step` | queue log | copied |
+| Skip or warn about a review | `factory/briefs/brief_queue.py` `_start_review_step` | queue log | copied |
+| Waive a review | `factory/briefs/brief_queue.py` `cli_waive_review` | queue log | copied |
+| Save an agent's work, reset its workspace | `factory/briefs/final_review.py` `preserve_partial` | run folder | missing |
+| Land a phase | `factory/briefs/brief_queue.py` `land_phase` | queue log | copied |
+| Put review notes into the brief | `factory/briefs/brief_queue.py` `step` | queue log | missing |
+| Copy review notes to an outside file | `factory/briefs/brief_queue.py` `_mirror_review_notes` | queue log | copied |
+| Push a checkpoint after a brief | `factory/briefs/brief_queue.py` `checkpoint` | queue log | copied |
+| Clean up after a brief | `factory/briefs/brief_queue.py` `cleanup` | queue log | copied |
+| Mark a brief done | `factory/briefs/brief_queue.py` `next_steps` | queue log | copied |
+| Restart the queue with new code | `factory/briefs/brief_queue.py` `hand_over` | queue log | missing |
+| Write the files of a proof project | `llm-dlc/tools/project_plan.py` `observe_plan` | project files | in part |
+| Change a brief file directly | `factory/briefs/brief_records.py` `main` | brief file | missing |
+| Replace an approved brief | `factory/briefs/writer_runs.py` `replace_brief` | ledger | copied |
+| Give the service the queue | `factory/briefs/writer_polls.py` `configure` | ledger | copied |
+| Acknowledge a notice | `factory/briefs/conductor.py` `cmd_commands` | nowhere | missing |
+
+## 5 Runs
+
+| Action | Carried out by | Kept today | In itl |
+|---|---|---|---|
+| Start or continue a leg | `factory/briefs/single_run.py` `cmd_loop` | ledger | itself |
+| Make or move a workspace | `factory/briefs/single_run.py` `workspace_folder` | nowhere | missing |
+| Reserve a session on the machine | `factory/briefs/machine_budget.py` `reserve` | nowhere | missing |
+| Answer whether a run goes on | `factory/briefs/single_run.py` `cmd_answer` | decision files | in part |
+| Decide when nobody answered | `llm-dlc/tools/feature-loop.sh` `judge_run` | decision files | itself |
+| Stop at the cycle count | `llm-dlc/tools/feature-loop.sh` `next_cycle` | run folder | in part |
+| End a turn at a compaction | `llm-dlc/tools/loop_events.py` `check_compaction` | decision files | in part |
+| Change the continue message | `factory/briefs/single_run.py` `cmd_message` | run folder | missing |
+| Change the cycle count | `factory/briefs/single_run.py` `cmd_cycles` | nowhere | missing |
+| Change the summary interval | `factory/briefs/single_run.py` `main` | nowhere | missing |
+| Stop a run after its cycle | `factory/briefs/single_run.py` `cmd_stop` | ledger | copied |
+| Stop a run now | `factory/briefs/single_run.py` `cmd_stop` | ledger | copied |
+| Settle a run whose controller vanished | `factory/briefs/writer_runs.py` `reconcile_domain` | ledger | copied |
+| End a stuck wait | `factory/briefs/single_run.py` `cmd_unhang` | run folder | missing |
+| Keep the jobs: collect, admit setup jobs, start the runner | `factory/briefs/queue_keeping.py` `keep` | keeper's state | in part |
+| Start an upload | `factory/briefs/queue_keeping.py` `transfer_cases` | archive journal | missing |
+| Land a run by hand | `factory/briefs/single_run.py` `cmd_land` | ledger | copied |
+| Write setup notes | `factory/briefs/single_run.py` `cmd_notes` | run folder | missing |
+| Tell a person to sign in | `factory/briefs/single_run.py` `tell_person` | nowhere | missing |
+| Record the end of a leg | `factory/briefs/single_run.py` `cmd_loop` | ledger | itself |
+| Start a turn | `llm-dlc/tools/claude_events.py` `launch` | run folder | itself |
+| Write the closing summary | `llm-dlc/tools/feature-loop.sh` `summarize` | run folder | itself |
+| Stop a turn | `llm-dlc/tools/feature-loop.sh` `interrupted` | nowhere | in part |
+| Compact a session | `llm-dlc/tools/feature-loop.sh` `compact_session` | run folder | itself |
+| Run the hooks after a turn | `factory/clients/agent_client.py` `after_turn` | run folder | missing |
+| Work in a session | `engine/cli/src/events/hooks.rs` `receive` | the client's own log | itself |
+| Record the watcher's decision | `factory/briefs/conductor.py` `record_decision` | decision files | missing |
+| Record the user's review or answer | `llm-dlc/tools/decisions.py` `cmd_review` | decision files | missing |
+| Select a run's parent | `factory/briefs/writer_runs.py` `select_parent` | ledger | copied |
+| Change the recording policy | `llm-dlc/tools/managed_recording.py` `main` | nowhere | missing |
+| Seal a leg's recording | `llm-dlc/tools/recording_archive.py` `seal` | run folder | missing |
+
+## 6 Archive and proof storage
+
+| Action | Carried out by | Kept today | In itl |
+|---|---|---|---|
+| Set up a volume, or bind a verified copy | `jobs/storage.py` `initialize` | storage journal | missing |
+| Allocate a scratch folder | `jobs/storage.py` `allocate` | storage journal | missing |
+| Lease and finish a scratch folder | `jobs/storage.py` `lease` | storage journal | missing |
+| Take back a dead process's lease | `jobs/storage.py` `reconcile_leases` | storage journal | missing |
+| Publish an input into the volume | `jobs/storage.py` `publish` | storage journal | missing |
+| Reference an input, or hold it for a queued job | `jobs/storage.py` `reference` | storage journal | missing |
+| Reserve space for a collection, and complete it | `jobs/storage.py` `collected` | storage journal | missing |
+| Decide what happens to a scratch folder | `jobs/storage.py` `record_review` | storage journal | missing |
+| Report what could be released | `jobs/storage.py` `plan` | storage journal | missing |
+| Release to the recycle folder | `jobs/storage.py` `release` | storage journal | missing |
+| Undo a release, or call an input back | `jobs/storage.py` `undo` | storage journal | missing |
+| Purge released data | `jobs/storage.py` `purge` | storage journal | missing |
+| Seal an input in the archive | `jobs/replay_storage.py` `seal` | storage journal | missing |
+| Rebuild the journal, or rescan | `jobs/storage.py` `reconcile` | storage journal | missing |
+| Rename a project | `jobs/storage.py` `rename_project` | storage journal | missing |
+| Practise a restore | `jobs/storage_drill.py` `run` | storage journal | missing |
+| Set or clear the low-space hold | `jobs/storage_capacity.py` `capacity` | storage journal | missing |
+| Copy a mirror into the volume | `jobs/replay_storage.py` `migrate_mirror` | storage journal | missing |
+| Accept a service run | `jobs/storage_service.py` `accept` | nowhere | missing |
+| Seal an original, a growing file or a redacted log | `llm-dlc/tools/artifacts.py` `capture` | archive journal | missing |
+| Record a missing input | `llm-dlc/tools/artifacts.py` `missing` | archive journal | missing |
+| Number or take over an attempt of a job | `llm-dlc/tools/artifacts.py` `begin_attempt` | archive journal | copied |
+| Upload an object | `llm-dlc/tools/artifacts.py` `upload_object` | archive journal | in part |
+| Write intent, receipt or stub to the store | `llm-dlc/tools/artifacts.py` `_finalize` | archive journal | missing |
+| Publish the mark of a withdrawal or closure | `llm-dlc/tools/artifacts.py` `_publish_marks` | archive journal | missing |
+| Put a bulk proof input straight into the store | `llm-dlc/tools/artifacts.py` `install_object` | archive journal | missing |
+| Withdraw items | `llm-dlc/tools/artifacts.py` `cmd_withdraw` | archive journal | missing |
+| Close a log to readers | `llm-dlc/tools/artifacts.py` `close_log` | archive journal | missing |
+| Reopen a log | `llm-dlc/tools/artifacts.py` `reopen_log` | archive journal | missing |
+| Analyse a restricted item | `llm-dlc/tools/artifacts.py` `analyze` | archive journal | missing |
+| Verify that a withheld log can be restored | `llm-dlc/tools/artifacts.py` `analyze` | archive journal | missing |
+| Upload something first, or again | `llm-dlc/tools/artifacts.py` `retry_now` | nowhere | missing |
+| Recover what was waiting for its upload | `llm-dlc/tools/artifacts.py` `recover` | archive journal | missing |
+| Start or hand over the uploader | `llm-dlc/tools/artifacts.py` `kick` | nowhere | missing |
+| Test the store's credentials | `llm-dlc/tools/artifacts.py` `canary` | nowhere | missing |
+| Ask for a copy of a session log | `llm-dlc/tools/capture_store.py` `request_capture` | nowhere | missing |
+| Seal a part of a session log | `llm-dlc/tools/capture_store.py` `save_cut` | capture store | missing |
+| Bring logs back from the archive | `factory/older/sync.py` `adopt_logs` | nowhere | missing |
+
+## 7 Redaction and publication
+
+| Action | Carried out by | Kept today | In itl |
+|---|---|---|---|
+| Propose a value | `factory/older/sync_commands/allow.py` `run` | allow-list | missing |
+| Drop an allowed value | `factory/older/sync_commands/allow.py` `run` | nowhere | missing |
+| Allow a value | `factory/older/sync_commands/allow.py` `run` | allow-list | missing |
+| Add an allowed value directly | `factory/older/sync_commands/allow.py` `run` | allow-list | missing |
+| Vouch for unrecorded decisions | `factory/older/sync_commands/allow.py` `run` | allow-list | missing |
+| Rename all allowed values under a new key | `factory/older/sync.py` `rekey_allowlist` | allow-list | missing |
+| Accept a finding as a false alarm | `factory/older/sync_commands/review.py` `run` | list of reviewed findings | missing |
+| Approve by delegation | `llm-dlc/tools/delegation.py` `approve` | delegation log | missing |
+| Withhold a log before publication | `llm-dlc/tools/delegation.py` `_withhold` | fact files | missing |
+| Mask a value | `llm-dlc/tools/delegation.py` `mask` | delegation log | missing |
+| Escalate to a person | `llm-dlc/tools/delegation.py` `escalate` | delegation files | missing |
+| Close an escalation | `llm-dlc/tools/delegation.py` `close` | delegation files | missing |
+| Ask for delegation | `llm-dlc/tools/delegation.py` `cmd_delegate` | delegation files | missing |
+| Grant delegation | `llm-dlc/tools/delegation.py` `cmd_delegate` | delegation files | missing |
+| End delegation | `llm-dlc/tools/delegation.py` `cmd_delegate` | delegation files | missing |
+| Stamp the rules | `factory/older/sync_commands/stamp.py` `run` | the rules' file | missing |
+| Stamp the rules as equivalent | `factory/older/sync.py` `stamp_equivalent` | the rules' file | missing |
+| Judge a log | `llm-dlc/tools/promotion.py` `record_decisions` | fact files | missing |
+| Forget or prune scan results | `llm-dlc/tools/detections.py` `forget` | nowhere | missing |
+| Create the machine's keys | `factory/older/sync.py` `finding_key` | nowhere | missing |
+| Answer the disclosure question | `llm-dlc/tools/finding_disclosure.py` `record` | the guard's rehearsal | missing |
+| Raise a concern | `llm-dlc/tools/publication_guard/__init__.py` `concern` | the guard's rehearsal | missing |
+| Register an output | `llm-dlc/tools/publication_guard/__init__.py` `register` | the guard's rehearsal | missing |
+| Hold, keep, coordinate, release or withdraw an output | `llm-dlc/tools/publication_guard/__init__.py` `decide` | the guard's rehearsal | missing |
+| Ask for a new look at an answer | `llm-dlc/tools/finding_disclosure.py` `reconsider` | the guard's rehearsal | missing |
+| Pause the guard | `llm-dlc/tools/publication_guard/__init__.py` `pause` | the guard's rehearsal | missing |
+| Render the public line | `llm-dlc/tools/publication_guard/projection.py` `deliver` | the guard's rehearsal | missing |
+| Send a guarded output | `llm-dlc/tools/publication_guard/__init__.py` `egress` | the guard's rehearsal | missing |
+| Accept a new public boundary | `llm-dlc/tools/publication_guard/gates.py` `acknowledge` | the guard's rehearsal | missing |
+| Install the guard | `llm-dlc/tools/publication_guard/__init__.py` `rehearsal` | the guard's rehearsal | missing |
+| Request a checkpoint | `factory/landing/writer_publication.py` `request_checkpoint` | ledger | copied |
+| Push `develop` | `llm-dlc/tools/checkpoint.py` `_checkpoint` | checkpoint receipt | copied |
+| Accept that a later push covered a request | `factory/landing/writer_publication.py` `checkpoint_effect` | ledger | in part |
+| Create `develop` on the remote | `llm-dlc/tools/checkpoint.py` `bootstrap` | nowhere | missing |
+| Bind commits to logs and jobs | `llm-dlc/tools/checkpoint.py` `bind` | binding files | missing |
+| Request a promotion | `factory/landing/writer_publication.py` `record_request` | ledger | copied |
+| Authorize each public log | `factory/landing/writer_publication.py` `record_request` | ledger | copied |
+| Publish a log | `factory/landing/writer_publication.py` `publish` | fact files | copied |
+| Seal a log again before upload | `llm-dlc/tools/trace_uploader.py` `sealed_again` | fact files | in part |
+| Take back a put that lost to a withdrawal | `factory/landing/writer_publication.py` `publish` | fence | missing |
+| Take a public log down | `factory/older/sync_commands/unpublish.py` `run` | fact files | in part |
+| Take over a workspace's marks of withheld logs | `llm-dlc/tools/promotion.py` `withheld_here` | fact files | missing |
+| Pass the test gate, or skip it | `llm-dlc/tools/promotion.py` `gate` | gate file | missing |
+| Seal the release inventory | `llm-dlc/tools/promotion.py` `_cut` | archive journal | missing |
+| Make the tag object | `llm-dlc/tools/promotion.py` `make_tag` | the tag | missing |
+| Push `main` and the tag | `llm-dlc/tools/promotion.py` `push` | the tag | copied |
+| Send the tag alone | `llm-dlc/tools/promotion.py` `_cut` | release state | missing |
+| Name the tag, move local refs | `llm-dlc/tools/promotion.py` `name_tag` | Git's refs | missing |
+| Seal the release receipt | `llm-dlc/tools/promotion.py` `_cut` | archive journal | missing |
+| Restore publication facts | `llm-dlc/tools/promotion.py` `restore_facts` | nowhere | missing |
+| Render pages after a release | `llm-dlc/tools/promotion.py` `cmd_render` | the pages | missing |
+| Rehearse a promotion, sweep old ones | `factory/landing/rehearsal.py` `_rehearse` | rehearsal file | missing |
+| Move the workspace of promotions | `llm-dlc/tools/promotion.py` `tests_checkout` | nowhere | missing |
+| Run a publishing consumer by hand | `factory/older/sync_commands/writer.py` `run` | ledger | in part |
+| Deploy the CDN Worker | a person, by hand | nowhere | missing |
+| Report or clear a wrong file at a public address | `llm-dlc/tools/transfers.py` `note_public` | transfer log | missing |
+
+## 8 Landing
+
+| Action | Carried out by | Kept today | In itl |
+|---|---|---|---|
+| Ask to land a commit, or prepare a private one | `factory/landing/commit_writer.py` `request` | landing record | in part |
+| Land a commit | `factory/landing/commit_writer.py` `_admit` | landing record | copied |
+| Close a request whose commit is there already | `factory/landing/commit_writer.py` `_admit` | landing record | copied |
+| Set up the writer | `factory/landing/commit_writer.py` `initialize` | landing journal | copied |
+| Import the records from before the writer | `factory/services/writer_migration.py` `import_record` | ledger | copied |
+| Look which old pins could go | `factory/services/writer_gc.py` `collect` | ledger | copied |
+| Remove old pins | `factory/services/writer_gc.py` `collect` | ledger | copied |
+| Take over a push that was under way | `factory/services/writer_migration.py` `import_record` | ledger | copied |
+| Refuse a landing before its request | `factory/landing/writer_workspace.py` `land_candidate` | landing record | missing |
+| Refuse a brief's landing before its request | `factory/landing/writer_workspace.py` `land` | landing record | missing |
+| Refuse a commit before its request | `factory/landing/writer_commit.py` `commit` | nowhere | missing |
+| Refuse a landing because the work has an owner | `factory/landing/landing_record.py` `turn_away` | landing record | missing |
+| Refuse a landing after its checks, or during a pause | `factory/landing/commit_writer.py` `_admit` | landing record | in part |
+| Restart a landing because the line moved | `factory/landing/commit_writer.py` `pending` | landing record | in part |
+| Give up a request | `factory/landing/landing_record.py` `tend` | landing record | missing |
+| Close a private commit that another landing brought in | `factory/landing/landing_record.py` `_brought_in` | landing record | missing |
+| Repair a step that a crash cut off | `factory/landing/commit_writer.py` `settle_step` | nowhere | missing |
+| Pause the writer or let it go on | `factory/landing/commit_writer.py` `set_mode` | landing journal | missing |
+| Back up the writer's records | `factory/services/writer_recovery.py` `backup` | backup folder | missing |
+| Restore the writer's records | `factory/services/writer_recovery.py` `restore` | backup folder | missing |
+| Roll the writer back | `factory/services/writer_recovery.py` `rollback` | ledger | in part |
+| Abandon empty heads | `factory/older/sync_commands/writer.py` `_prune_heads` | nowhere | missing |
+| Rebuild the ledger, or catch up from Git | `factory/landing/commit_writer.py` `reconcile` | nowhere | missing |
+| Move the main checkout to the new line | `factory/landing/writer_workspace.py` `refresh` | nowhere | missing |
+| Remove the workspace of a settled conflict | `factory/landing/writer_workspace.py` `_retire_resolution` | nowhere | missing |

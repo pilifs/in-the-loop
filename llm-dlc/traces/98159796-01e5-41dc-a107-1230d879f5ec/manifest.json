@@ -12,32 +12,33 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-23T23:42:00.869Z",
-  "duration_seconds": 183737,
+  "ended": "2026-12-23T23:47:30.347Z",
+  "duration_seconds": 184067,
   "stats": {
     "turns": 79,
-    "api_calls": 1491,
-    "tool_calls": 2632,
+    "api_calls": 1505,
+    "tool_calls": 2655,
     "tool_errors": 42,
     "compactions": 25,
     "peak_context_tokens": 566434,
     "usage": {
-      "input_tokens": 3104,
-      "output_tokens": 3949812,
-      "cache_read_input_tokens": 482620046,
-      "cache_creation_input_tokens": 11833509
+      "input_tokens": 3138,
+      "output_tokens": 3972298,
+      "cache_read_input_tokens": 489973475,
+      "cache_creation_input_tokens": 11894935
     }
   },
   "tools": {
-    "Bash": 2543,
+    "Bash": 2559,
     "Write": 24,
     "Read": 22,
     "Agent": 19,
-    "ToolSearch": 9,
-    "WebSearch": 6,
+    "ToolSearch": 11,
+    "WebSearch": 9,
     "TaskStop": 5,
-    "SendMessage": 2,
-    "mcp__easel__chart": 2
+    "SendMessage": 3,
+    "mcp__easel__chart": 2,
+    "ListAgents": 1
   },
   "files_touched": [
     "~/.cache/in-the-loop/itl-init/clean/follow.sh",
@@ -418,24 +419,24 @@
     {
       "index": 25,
       "started": "2026-12-23T23:14:33.613Z",
-      "ended": "2026-12-23T23:42:00.869Z",
+      "ended": "2026-12-23T23:47:30.347Z",
       "turns": 0,
-      "api_calls": 52,
+      "api_calls": 66,
       "usage": {
-        "input_tokens": 104,
-        "output_tokens": 137973,
-        "cache_read_input_tokens": 17639980,
-        "cache_creation_input_tokens": 475506
+        "input_tokens": 138,
+        "output_tokens": 160459,
+        "cache_read_input_tokens": 24993409,
+        "cache_creation_input_tokens": 536932
       },
-      "peak_context_tokens": 497057
+      "peak_context_tokens": 558483
     }
   ],
   "log": {
-    "sha256": "616e02cd8bf54accfd99e5a7bfd52e9b6bfd56e396c3415e24bbd119485dfce1",
-    "bytes": 24970582,
-    "lines": 18488,
+    "sha256": "b408d520373ff527aa4ff581a65b2e65df04a123ab19f799bfa2db21b4fdf9f1",
+    "bytes": 25156985,
+    "lines": 18638,
     "gzip_bytes": null,
-    "cutId": "33dc1d25b8765bf4f97fa822ad0ec92f026069d792d76738709212092ed03a9c",
+    "cutId": "9f7d1ef8946cca93f762a8892cd003651b38bcd8ee0774b683a1a2690aad8965",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -1752,6 +1753,14 @@
       "summary": "Join the review fixes of the short judgments with their recording",
       "body": "The review made the short form stricter: two answers for one claim are refused, a held case isn't shown, a release check counts only for the job and revisions it measured, and results of one cause point at the first of them. The step that records landed judgments now applies the same rules. It records the judgments that were complete and names the others, so one unfinished answer holds up nothing else.\n\nAlso corrects the change ID in the retirement entry of the project prompt.\n\nVerified by 11 tests of the judgments, the test through the real writer, 150 quick tests and 71 replays. All 36 earlier judgments still come back with the same status.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "616e02cd8bf54accfd99e5a7bfd52e9b6bfd56e396c3415e24bbd119485dfce1"
+    },
+    {
+      "change_id": "mtpplumqzkxrryopvzuorkktouquokru",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the line with the saved decisions and the dark run",
+      "body": "Seven small conflicts, where both sides had added commands, lines or tests. The rule for what a landing triggers now lives in factory/rules/landings.py, so the one change to it moved there: judgments.json and release.json also ask for the page of findings. The setup permit test keeps the line's own fix for a machine with little free disk space.\n\nVerified by 180 quick tests and 77 replays.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "b408d520373ff527aa4ff581a65b2e65df04a123ab19f799bfa2db21b4fdf9f1"
     }
   ],
   "logs": {
@@ -2481,6 +2490,15 @@
       "lines": 18488,
       "gzip_bytes": null,
       "cutId": "33dc1d25b8765bf4f97fa822ad0ec92f026069d792d76738709212092ed03a9c",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "b408d520373ff527aa4ff581a65b2e65df04a123ab19f799bfa2db21b4fdf9f1": {
+      "url": null,
+      "bytes": 25156985,
+      "lines": 18638,
+      "gzip_bytes": null,
+      "cutId": "9f7d1ef8946cca93f762a8892cd003651b38bcd8ee0774b683a1a2690aad8965",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

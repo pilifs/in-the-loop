@@ -154,6 +154,7 @@ class OneRequestResolvesTheWholeTask(NestedBuild):
                           ["m2/g/nested-tool/2.0/nested-tool-2.0.pom", "m2/g/nested-tool/2.0/nested-tool-2.0.module",
                            "m2/g/nested-tool/2.0/nested-tool-2.0.jar"]])
         self.assertEqual(receipt["fetch"]["files"], 5)
+        self.assertEqual(receipt["resolvedBy"]["sourceLists"], readiness.lists_in_force([self.url], readiness.fetch_rule(), {})[1])
         # The repository is this machine's own loopback: nothing left the machine, no request took a turn, nothing to warn of.
         self.assertEqual((receipt["fetch"]["outside"], "warnings" in receipt), ({"files": 0, "bytes": 0}, False))
         # What the task reads beside its base is in the receipt: a bare path is declared, and nothing vouches for it.
@@ -223,9 +224,12 @@ class OneRequestResolvesTheWholeTask(NestedBuild):
         self.assertEqual(self.store.verify(receipt["key"]), [])
 
     def test_an_identical_request_reuses_the_receipt_and_another_toolchain_is_another_request(self):
-        first = self.resolve()
-        asked = len(Quiet.seen)
-        again = self.resolve(self.operation(title="The same thing, asked by another case", consumer="T02"), n=2)
+        with unittest.mock.patch.object(readiness, "lists_in_force", side_effect=ValueError("cannot describe the sources")) as lists:
+            first = self.resolve()
+            asked = len(Quiet.seen)
+            again = self.resolve(self.operation(title="The same thing, asked by another case", consumer="T02"), n=2)
+            lists.assert_called_once()
+        self.assertNotIn("sourceLists", first["resolvedBy"])
         self.assertEqual((again.get("reused"), again["key"], len(Quiet.seen)), (True, first["key"], asked))
         other = self.operation()
         other["describes"] = {**other["describes"], "toolchain": {"tool": "4"}}

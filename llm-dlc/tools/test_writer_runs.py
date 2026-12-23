@@ -346,7 +346,8 @@ class Runs(unittest.TestCase):
         self.assertEqual(polls, [])
         writer_polls.configure(host.authority, "armed")
         due("ended")
-        answer = deliver()[0]["result"]
+        with mock.patch.object(writer_polls.decided, "save", side_effect=OSError("disk full")), contextlib.redirect_stderr(io.StringIO()):
+            answer = deliver()[0]["result"]
         self.assertEqual((answer["state"], answer["landed"], answer["started"]), ("ordinary-poll", ["domain-land"], ["next-domain", "beside-domain"]))
         observed = subprocess.check_output(["git", "-C", str(host.root), "rev-parse", LINE], text=True).strip()
         self.assertEqual(observed, host.base)
@@ -355,7 +356,7 @@ class Runs(unittest.TestCase):
             due(outcome, outcome=outcome)
             self.assertEqual(deliver()[0]["result"]["state"], outcome)
         due("held")
-        with mock.patch.dict(data, {"hold": {"reason": "fixture"}}):
+        with mock.patch.dict(data, {"hold": {"reason": "fixture"}, "entries": [{"runs": ["unused"]}]}):
             self.assertEqual(deliver()[0]["result"]["state"], "queue-held")
         due("queued-before-stop")
         writer_polls.configure(host.authority, "stopped")

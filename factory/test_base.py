@@ -1,5 +1,6 @@
 """The small helpers every area shares."""
 import contextlib
+from datetime import datetime, timedelta, timezone
 import io
 import os
 import subprocess
@@ -11,7 +12,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from factory import areas, run  # noqa: E402
-from factory.base import git_pinned, own_code, person, places, refs  # noqa: E402
+from factory.base import decided, git_pinned, own_code, person, places, refs  # noqa: E402
 from factory.base.problem import Problem  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
@@ -47,6 +48,114 @@ class Person(unittest.TestCase):
     def test_every_tool_asks_this_one_question(self):
         for module in ("decisions_store", "sync", "run_record", "single_run", "prune_workspaces", "pipeline"):
             self.assertIs(areas.load(module).person_at_terminal, person.at_terminal, module)
+
+
+class Decided(unittest.TestCase):
+    def setUp(self):
+        self.folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
+
+    def save(self, answer="wait", free=1, **more):
+        return decided.save(self.folder, "jobs/start", "job-1", {"free": free}, {"state": answer}, **more)
+
+    def test_a_row_is_kept_when_the_answer_or_what_it_looked_at_changes(self):
+        for _ in range(2):
+            self.assertTrue(self.save(by="Codex thread t1", code="c1"))
+            self.assertTrue(decided.save(self.folder, "jobs/start", "job-2", {"free": 1}, {"state": "wait"}))
+        self.save(free=2, by="another session")
+        self.save("start", free=2)
+        rows, me = list(decided.rows(self.folder, "jobs/start")), person.actor()
+        self.assertEqual([(r["about"], r["basis"]["free"], r["answer"]["state"], r["by"]) for r in rows],
+                         [("job-1", 1, "wait", "Codex thread t1"), ("job-2", 1, "wait", me), ("job-1", 2, "wait", "another session"),
+                          ("job-1", 2, "start", me)])
+        self.assertRegex(rows[0]["at"], r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$")
+        [file] = self.folder.iterdir()
+        self.assertEqual(file.stat().st_mode & 0o777, 0o600)
+
+    def test_an_unfinished_row_spoils_no_other(self):
+        self.save()
+        [file] = self.folder.iterdir()
+        with file.open("a") as out:
+            out.write('{"decision": "jobs/start", "about": "job-1", "at"')
+        self.save()
+        self.save(free=2)
+        self.assertEqual([r["basis"]["free"] for r in decided.rows(self.folder)], [1, 1, 2])
+
+    def test_what_cannot_be_saved_stops_nothing_and_is_counted(self):
+        said = io.StringIO()
+        with contextlib.redirect_stderr(said), mock.patch.object(decided, "NAME", "missing/{:%Y-%m}.jsonl"):
+            self.assertFalse(self.save())
+        self.assertIn("jobs/start of job-1: what it looked at was not saved (FileNotFoundError", said.getvalue())
+        self.assertEqual([(g["decision"], g["about"], g["error"]) for g in decided.gaps(self.folder)], [("jobs/start", "job-1", "FileNotFoundError")])
+        with contextlib.redirect_stderr(said):
+            self.assertFalse(decided.save(self.folder / "gone", "queue/next", "b", {}, {}))    # nowhere to count it either
+        self.assertEqual(decided.gaps(self.folder / "gone"), [])
+        now = datetime.now(timezone.utc)
+        self.assertRegex(decided.lately(self.folder, now), r"^1 decision\(s\) .* The last was jobs/start of job-1 \(FileNotFoundError\)")
+        self.assertEqual(decided.lately(self.folder, now + timedelta(days=3)), "")
+        target = self.folder / "unrelated"
+        target.touch()
+        path = self.folder / decided.NAME.format(now)
+        path.symlink_to(target)
+        broken = mock.Mock()
+        broken.write.side_effect = BrokenPipeError
+        with contextlib.redirect_stderr(broken):
+            self.assertFalse(self.save())
+            path.unlink()
+            os.mkfifo(path)
+            self.assertFalse(self.save())
+        self.assertEqual(target.read_bytes(), b"")
+        self.assertEqual(decided.files(self.folder), [])
+        gaps = self.folder / decided.GAPS
+        self.assertEqual(gaps.stat().st_mode & 0o777, 0o600)
+        with gaps.open("a") as file:
+            file.write('null\n{}\n{"at":"?","decision":"job","about":"one","error":"test"}\n')
+        self.assertTrue(decided.lately(self.folder, now).startswith("3 decision(s)"))
+
+    def test_a_refusal_is_an_answer_and_every_other_error_is_none(self):
+        for error in (Problem("the queue is held"), OSError("no disk")):
+            with self.assertRaises(type(error)), decided.answering(self.folder, "runs/start", "r", {"hold": 1}) as answer:
+                raise error
+        with decided.answering(self.folder, "runs/start", "r", {"hold": 0}) as answer:
+            answer["started"] = 7
+        self.assertEqual([r["answer"] for r in decided.rows(self.folder)], [{"refused": "the queue is held"}, {"started": 7}])
+        with mock.patch.object(decided, "save", side_effect=OSError("full")), contextlib.redirect_stderr(io.StringIO()):
+            with decided.answering(self.folder, "runs/start", "r", {}) as answer:
+                answer["started"] = 8
+            with self.assertRaisesRegex(Problem, "hold"), decided.answering(self.folder, "runs/start", "r", {}):
+                raise Problem("hold")
+        self.assertEqual(len(decided.gaps(self.folder)), 2)
+
+    def test_a_decision_does_not_fail_because_its_basis_cannot_be_described(self):
+        looked = None
+        with contextlib.redirect_stderr(io.StringIO()):
+            with decided.recording(self.folder, "queue/next", "b"):
+                looked = {}["an entry without a name"]
+            with decided.answering(self.folder, "queue/next", "b", looked) as answer:
+                answer["stop"] = None
+        self.assertEqual((looked, list(decided.rows(self.folder))), (None, []))
+        self.assertEqual([g["error"] for g in decided.gaps(self.folder)], ["KeyError"])
+
+    def test_who_asks_is_never_in_the_way(self):
+        """A process can be started without an input, and one above it can have any bytes as its name."""
+        with mock.patch.object(decided, "person", object()):  # loaded before actor existed
+            self.assertTrue(self.save())
+            self.assertEqual(next(decided.rows(self.folder))["by"], {"kind": "unknown"})
+        both = {"CODEX_THREAD_ID": "t1", "CLAUDE_CODE_SESSION_ID": "s1"}
+        odd = self.folder / "stat"
+        odd.write_bytes(b"7 (caf\xc3) S 0 0")
+        with mock.patch.object(sys, "stdin", None), mock.patch.dict(os.environ, clear=True):
+            self.assertEqual((person.at_terminal(), person.actor()), (False, {"kind": "unknown"}))
+        with mock.patch.dict(os.environ, both, clear=True), mock.patch.object(person, "Path", return_value=odd):
+            self.assertEqual(person.actor()["kind"], "agent")
+
+    def test_all_workspaces_of_a_repository_share_one_folder(self):
+        (self.folder / "main/.jj/repo").mkdir(parents=True)
+        (self.folder / "other/.jj").mkdir(parents=True)
+        (self.folder / "other/.jj/repo").write_text("../../main/.jj/repo")
+        self.assertEqual(decided.folder(self.folder / "other"), decided.folder(self.folder / "main"))
+        self.assertEqual(decided.folder(self.folder), self.folder / "llm-dlc/loop-summaries")
+        (self.folder / "other/.jj/repo").write_bytes(b"\xff")
+        self.assertEqual(decided.folder(self.folder / "other"), self.folder / "other/llm-dlc/loop-summaries")
 
 
 class Refs(unittest.TestCase):

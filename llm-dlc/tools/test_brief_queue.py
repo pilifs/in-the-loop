@@ -19,6 +19,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
+from factory.base import decided
 from factory.briefs import brief_queue
 import test_single_run
 
@@ -654,7 +655,8 @@ class TheHold(HeldQueue):
         self.assertIn("brief_queue.py resume", out["next"])
         self.assertEqual(brief_queue.read(self.root)["entries"][1]["done"], [], "a held start is not marked done")
         self.assertIn("HELD since", self.queue("status"))
-        self.queue("next")
+        with mock.patch.object(decided, "save", side_effect=OSError("disk full")):
+            self.assertEqual(self.queue("next")["heldAt"], "setup-start")
         self.assertEqual(len(self.steps), 3, "while held, `next` starts nothing")
 
         self.assertTrue(self.queue("resume")["resumed"])
@@ -663,6 +665,36 @@ class TheHold(HeldQueue):
         self.assertEqual(self.steps[-1], "waiting: setup-start")
         actions = [json.loads(l)["action"] for l in brief_queue.queue_state.journal_bytes(self.root).decode().splitlines() if json.loads(l)["action"] != "transition"]
         self.assertEqual([a for a in actions if a in ("hold", "held", "resume")], ["hold", "held", "held", "resume"])
+        # What each step looked at is kept with its answer. The second look at the hold saw nothing new.
+        kept = [(r["about"], r["basis"]["step"], bool(r["basis"]["queue"]["hold"]), r["answer"]["stop"])
+                for r in decided.rows(decided.folder(self.root), "queue/next")]
+        self.assertEqual(kept, [("ended", "domain-land", True, None), ("ended", "checkpoint", True, None), ("ended", "cleanup", True, None),
+                                ("waiting", "setup-start", True, "held"), ("waiting", "setup-start", False, {"started": "waiting"})])
+
+    def test_a_step_runs_although_what_it_looked_at_cannot_be_described(self):
+        with mock.patch.object(brief_queue.queue_order, "standing", side_effect=KeyError("state")):
+            self.assertEqual(self.queue("next", "--finished")["started"], "waiting")
+        self.assertEqual(self.steps, ["ended: domain-land", "ended: checkpoint", "ended: cleanup", "waiting: setup-start"])
+        self.assertEqual({(g["decision"], g["error"]) for g in decided.gaps(decided.folder(self.root))}, {("queue/next", "KeyError")})
+
+    def test_a_change_and_its_row_in_the_log_are_saved_together_or_not_at_all(self):
+        rows = lambda: [r["action"] for r in map(json.loads, brief_queue.queue_state.journal_lines(self.root))]
+        with self.assertRaises(KeyboardInterrupt), brief_queue.locked(self.root) as data:
+            brief_queue.queue_state.transition(data, "hold", "person", "test", record={"since": "now", "by": "someone", "reason": None})
+            brief_queue.log(self.root, "hold", None)
+            raise KeyboardInterrupt
+        self.assertEqual((brief_queue.read(self.root).get("hold"), rows()), (None, []))
+        with mock.patch.object(brief_queue.queue_state, "_put", wraps=brief_queue.queue_state._put) as put:
+            self.queue("hold")
+        self.assertEqual(put.call_count, 2, "both rows come from the intent of the one save")
+        self.assertEqual((bool(brief_queue.read(self.root)["hold"]), rows()), (True, ["transition", "hold"]))
+        self.assertTrue(all(json.loads(line)["by"] for line in brief_queue.queue_state.journal_lines(self.root)))
+        other = self.root / "another"
+        (other / "llm-dlc/loop-summaries").mkdir(parents=True)
+        with brief_queue.locked(self.root):
+            brief_queue.log(other, "hold", None)
+        self.assertEqual(rows(), ["transition", "hold"])
+        self.assertEqual([json.loads(line)["action"] for line in brief_queue.queue_state.journal_lines(other)], ["hold"])
 
 
 class TheHoldAfter(HeldQueue):

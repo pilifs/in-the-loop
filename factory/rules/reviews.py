@@ -1,11 +1,11 @@
-"""Recognize canonical project registrations and their caller files at an immutable revision."""
+"""When a review can be requested. Recognizes canonical project registrations and their caller files at an immutable revision."""
 
 from __future__ import annotations
 
 import json
 from pathlib import Path
 
-from factory.landing.commit_writer import path_scope
+from factory.base.refs import WriterError, path_scope
 import project_pr
 
 
@@ -129,3 +129,37 @@ def changed_cases(authority, event, paths):
             # Plan-first arrivals wait for their sibling just as collector-first arrivals do.
             cases.add(found.get("case", name))
     return [{"case": name} for name in sorted(cases)], problems
+
+
+def ready(authority, revision, event):
+    """The registered pair and its jobs, if a review of this evidence can be requested. Otherwise what it waits for."""
+    case = event["case"]
+    if not case.startswith("verification/projects/") or ".." in Path(case).parts:
+        raise WriterError("unexpected case path in collected evidence")
+    found = classify(authority, revision, case)
+    if found["kind"] in ("ambiguous", "support"):
+        # Historical caller triggers require explicit reconciliation. Never repurpose a receipt.
+        return {"state": "waiting", "reason": found.get("reason", "supporting caller needs disposition"),
+                "member": "comparison.json", "revision": revision}
+    missing = ("comparison.json" if found["kind"] == "missing" else
+               "plan.json" if not authority.call("--literal-pathspecs", "ls-tree", "-z", revision,
+                                                  "--", case + "/plan.json") else None)
+    if missing:
+        return {"state": "waiting", "reason": "awaiting canonical case " + case,
+                "member": missing, "revision": revision}
+    if reason := caller_problem(authority, revision, event):
+        return {"state": "waiting", "reason": reason, "member": "comparison.json", "revision": revision}
+    pair = found["pair"]
+    jobs = (
+        [
+            {
+                "id": event["job"],
+                "case": pair["entry"],
+                "state": "collected",
+                "result": {"where": "collected", "receiptSha256": event["receipt"]},
+            }
+        ]
+        if event.get("job")
+        else []
+    )
+    return {"pair": pair, "jobs": jobs}

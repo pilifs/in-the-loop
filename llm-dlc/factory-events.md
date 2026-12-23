@@ -442,7 +442,7 @@ so far. The agent can keep working while the conductor decides.
 `cycleDecisions` shows the decision the loop consumed, whether the cycle
 committed, and the matching conductor event number when available. A
 `CycleDecision` distinguishes a watcher answer from a timeout, an unavailable
-watcher and a count that prompted no question. Follow the event number in
+watcher, a stop that someone asked for and a count that prompted no question. Follow the event number in
 that run's conductor history for the original judgment. An interrupted cycle
 can lack a decision.
 

@@ -268,8 +268,8 @@ def _question(directory, session, cycle, turn):
 
 def check_decision(cycle, basis, decision, committed):
     if (not _count(cycle) or type(committed) is not bool
-            or basis not in ("watcher", "timeout", "count", "unavailable")
-            or decision not in (("not-asked",) if basis == "count" else ("stop", "continue"))):
+            or basis not in ("watcher", "timeout", "count", "unavailable", "asked")
+            or decision not in {"count": ("not-asked",), "asked": ("stop",)}.get(basis, ("stop", "continue"))):
         raise ValueError("invalid cycle decision")
 
 

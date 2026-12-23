@@ -180,6 +180,22 @@ class AnEarlySetup(unittest.TestCase):
                       proofReserveCPUs=2, proofReserveGiB=2)
         data = dict(policy=policy, controllers={})
         req = cap.demand(1, 1)
+        # A refusal made before a machine probe does not depend on that probe being available.
+        with mock.patch.object(cap.shutil, "disk_usage", side_effect=OSError("no disk reading")):
+            seen = {}
+            self.assertIn("above the local limit", cap.reason(self.root, data, cap.demand(9, 1), seen=seen))
+            self.assertEqual(cap.judge(seen, cap.demand(9, 1)), cap.reason(self.root, data, cap.demand(9, 1)))
+            self.assertNotIn("spoolFree", seen)
+            single = dict(data, policy=dict(policy, downloads=1))
+            seen = {}
+            self.assertIn("last download", cap.early_reason(self.root, single, req, fetch=True, seen=seen))
+            self.assertIn("last download", cap.judge_early(seen, req, True))
+        with mock.patch.object(cap.shutil, "disk_usage", return_value=mock.Mock(free=0)), \
+                mock.patch.object(Path, "read_text", side_effect=OSError("no memory reading")):
+            seen = {}
+            self.assertEqual(cap.reason(self.root, data, cap.demand(1, 1, spool=1), seen=seen), "waiting for free spool space")
+            self.assertNotIn("availableBytes", seen)
+            self.assertEqual(cap.judge(seen, cap.demand(1, 1, spool=1)), "waiting for free spool space")
         self.enterContext(mock.patch.object(self.p, "mem_available", return_value=16 << 30))
         self.enterContext(mock.patch.object(cap.shutil, "disk_usage", return_value=mock.Mock(free=16 << 30)))
         for n in range(3):
@@ -328,9 +344,7 @@ with cap.on_miss(state, "work", claim["generation"]):
 @cost("tool", "two trivial jobs through a runner in a throwaway repository, ~3 s")
 class WhatARunnerDoesAboutIt(unittest.TestCase):
     def test_a_job_of_a_withdrawn_setup_waits_with_the_reason_and_starts_once_it_is_permitted(self):
-        # The permit controls these two trivial jobs. Early setup observes
-        # the host's disk floor even in report mode. Test that rule separately.
-        repo = Repo(poll_seconds=1, disk_floor=0, disk_recover=0)
+        repo = Repo(poll_seconds=1, disk_floor="1M", disk_recover="1M")    # whatever is free on this machine
         self.addCleanup(repo.close)
         owner = {"run": "later-setup", "generation": "a" * 32}
         submit = lambda title, *labels: repo.submit2(title, "build", "--run", "true", "--memory", "64M", *labels)
