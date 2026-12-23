@@ -1643,8 +1643,10 @@ python3 lib/tools/case_selection.py report
 The records are in `~/.cache/in-the-loop/test-uses`. Set `ITL_TEST_USES=0` to run without the recorder. It misses these:
 
 - What a program other than Python reads, unless the file is among its arguments. Shell scripts count with the scripts they name.
-- What a test leaves for the next one in the same process. Loaded modules, results that `functools` keeps, and names of a
-  module that were still empty do count for every test of the file.
+- What a test leaves for the next one in the same process. The recorder shares module loads, results cached by
+  `functools` and likely writes to module-level containers across the suite. Indirect updates can still escape it.
+- A missing relative path passed to a low-level file operation can be relative to an unknown directory descriptor.
+  Ordinary Python file reads count even when the requested file is missing.
 
 A skipped case, a case without recorded execution or an unobserved Python process (for example with `-I`)
 cannot establish a new pass. A change to a script's main block keeps all recorded child invocations because

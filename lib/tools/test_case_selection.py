@@ -126,7 +126,7 @@ class Recording(unittest.TestCase):
              "closes.py": "import os\nos.closerange(3, 200)\nown = open('own.txt', 'w')\ndef after(): own.write('its text')\nafter()",
              "late.py": "import functools\n_kept = None\n@functools.cache\ndef once(): return inner()\ndef inner(): return 1\n"
                         "def by_hand():\n    global _kept\n    if _kept is None: _kept = made()\n    return _kept\ndef made(): return 1\n"
-                        "_table = {}\ndef looked_up(key):\n    if key not in _table: _table[key] = filled()\n    return _table[key]\ndef filled(): return 1\n"
+                        "_table = {'seed': 0}\ndef looked_up(key):\n    if key not in _table: _table[key] = filled()\n    return _table[key]\ndef filled(): return 1\n"
                         "MODE = 1\ndef switch():\n    global MODE\n    MODE = 2",
              "lone.py": "print('alone')", "given.txt": "x",
              "test_it.py": """
@@ -140,7 +140,10 @@ class Recording(unittest.TestCase):
                     def test_script(self): self.assertEqual(subprocess.check_output([sys.executable, HERE / "till.py"], text=True), "6\\n")
                     def test_alone(self): self.assertEqual(subprocess.check_output([sys.executable, "-I", HERE / "lone.py"], text=True), "alone\\n")
                     def test_shell(self): self.assertEqual(subprocess.check_output(["sh", HERE / "start.sh"], text=True), "done\\n")
-                    def test_reads(self): self.assertEqual((HERE / "data.json").read_text(), "{}")
+                    def test_reads(self):
+                        self.assertEqual((HERE / "data.json").read_text(), "{}")
+                        with self.assertRaises(FileNotFoundError):
+                            Path("settings.json").read_text()
                     def test_lists(self): self.assertEqual(len(list((HERE / "stock").iterdir())), 1)
                     def test_lists_the_root(self): self.assertIn("lib", [path.name for path in HERE.parent.iterdir()])
                     def test_given(self): self.assertEqual(subprocess.check_output(["cat", HERE / "given.txt"]), b"x")
@@ -244,6 +247,7 @@ class Recording(unittest.TestCase):
         self.assertEqual(chosen("shop.py", "return 0", "return 1"), [])
         self.assertEqual(chosen("common.sh", "done", "over"), ["shell"])
         self.assertEqual(chosen("data.json", "{}", "[]"), ["reads"])
+        self.assertEqual(chosen("../settings.json", "", "{}"), ["lists_the_root", "reads"])
         self.assertEqual(chosen("given.txt", "x", "y"), ["given"])
         self.assertEqual(chosen("stock/b.txt", "", "b"), ["lists"])
         self.assertEqual(chosen("../b.txt", "", "b"), ["lists_the_root"])

@@ -132,7 +132,9 @@ def _may_fill(code, names):
     steps, numbers = code.co_code[::2], code.co_code[1::2]
     fills = {code.co_names[number] for step, number in zip(steps, numbers) if step == opcode.opmap["STORE_GLOBAL"]}
     if opcode.opmap["STORE_SUBSCR"] in steps or FILL.intersection(code.co_names):
-        fills.update(name for name in code.co_names if isinstance(names.get(name), (dict, list, set)))
+        # Other keys may already be present before this case populates a shared cache.
+        if any(isinstance(names.get(name), (dict, list, set)) for name in code.co_names):
+            return KEPT
     return fills
 
 
@@ -189,10 +191,10 @@ def _reads_code():
     return not (frame and frame.f_code.co_filename.endswith("/inspect.py"))
 
 
-def _path(given):
+def _path(given, *, relative_to_cwd=False):
     given = os.fsdecode(given)
-    if not os.path.isabs(given) and not os.path.lexists(given):
-        return None  # most likely relative to an open folder, and nothing here says to which
+    if not relative_to_cwd and not os.path.isabs(given) and not os.path.lexists(given):
+        return None  # low-level operations may be relative to an unknown directory descriptor
     path = os.path.abspath(given)
     return path if path == ROOT or path.startswith(ROOT + "/") else None
 
@@ -211,9 +213,9 @@ def _event(event, args):
         return
     try:
         if event == "open":
-            path, _, flags = args
+            path, mode, flags = args
             if isinstance(path, (str, bytes)) and not (isinstance(flags, int) and flags & (os.O_WRONLY | os.O_RDWR)):
-                if (path := _path(path)) and not _reads_code():
+                if (path := _path(path, relative_to_cwd=mode is not None)) and not _reads_code():
                     _write("R", path)
         elif event in ("os.listdir", "os.scandir"):
             if not isinstance(args[0], int) and (path := _path(args[0] or ".")) and not _reads_code():
