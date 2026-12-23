@@ -335,17 +335,62 @@ def translate(event: dict, session: str) -> list[dict]:
 
 
 class Turn:
-    """One attempt at a turn: the child, what it said, and how it ended."""
+    """One attempt at a turn: what the client said, and how it ended."""
 
     def __init__(self, session: str, cwd: Path, attempt: Path, client: str = "codex", *,
                  resumed: str | None = None, compact: bool = False):
         self.session, self.cwd, self.attempt, self.client = session, cwd, attempt, client
+        self.stderr = attempt.with_suffix(".stderr")  # what the client writes there
         self.thread = self.last_text = self.error = None
         self.usage: dict | None = None
+        self.totals: dict | None = None  # the thread's token counts, once the turn has ended
         self.items = 0
         self.ended = False  # a terminal event came
+        self.got_over = False  # the turn completed after an `error` event: an error it went on from
+        self.commits: list[str] = []  # the commands that made a commit without sync.py
         self.started = time.monotonic()
         self.log = TurnLog(client, resumed, compact=compact)
+
+    def hear(self, event: dict, before: dict | None = None) -> None:
+        """Take in one of Codex's `exec --json` events. BEFORE holds the token counts the thread had reported."""
+        kind, item = event.get("type"), event.get("item") or {}
+        if kind == "item.completed":
+            self.items += 1
+            if item.get("type") == "agent_message" and (item.get("text") or "").strip():
+                self.last_text = item["text"]
+            if item.get("type") == "command_execution" and item.get("exit_code") == 0 and PLAIN_COMMIT.search(item.get("command") or ""):
+                self.commits.append(item["command"])
+        elif kind == "turn.completed":
+            own, self.totals = turn_tokens(event.get("usage") or {}, before)
+            self.usage = usage_of(own)
+            self.ended = True
+            self.got_over = bool(self.error)
+        elif kind in ("turn.failed", "error"):
+            self.got_over = False
+            err = event.get("error") if isinstance(event.get("error"), dict) else event
+            self.error = str(err.get("message") or err)[:2000]
+            self.ended = self.ended or kind == "turn.failed"
+
+    def ending(self, code: int, final: str, stderr: str = "", *, mismatch: str | None = None, cancelled: bool = False) -> tuple[str, str]:
+        """How the turn ended, as its result's subtype and text. FINAL is the agent's closing message."""
+        if mismatch:
+            return "error_mismatched_thread", mismatch
+        if cancelled:
+            return "error_cancelled", final or "the turn was cancelled before it ended"
+        if self.error:
+            # A login that has run out is a result of its own kind: the loop stops for a person to sign in
+            # (SIGN_IN_WORDS). Not for an error the turn got over: "401 Unauthorized; retrying 1/5", then the closing
+            # message and `turn.completed`, is a turn that had a login.
+            return SIGN_IN_SUBTYPE if sign_in_words(self.error) and not self.got_over else "error_during_execution", self.error
+        if self.ended:
+            return "success", final
+        # A client that is not logged in starts no turn, and says why on its standard error alone: among its last
+        # lines, and with no message of the agent in the attempt. A turn that worked for an hour and was then
+        # killed has a log that a tool's or an MCP server's own "401 Unauthorized" may be anywhere in.
+        last = [line for line in stderr[-4000:].splitlines() if line.strip()][-8:]
+        if not self.last_text and (said := sign_in_words("\n".join(last))):
+            return SIGN_IN_SUBTYPE, said
+        return "error_no_result", f"the client exited with status {code} and no result: its events and stderr are in {self.attempt.parent}"
 
     def result(self, subtype: str, text: str, model: str | None = None) -> dict:
         # Codex and agy report tokens, not dollars: priced here from the session's log, call by call; unknown stays None.
@@ -1010,15 +1055,34 @@ def observed_launch(env, turn, n, given, sandbox, command):
     return argv, observe
 
 
+def finish(turn: Turn, model: str, code: int, final: str, *, mismatch: str | None, cancelled: list[int], observe, observer=None) -> int:
+    """Report how a turn of any client ended. Returns this process's own status."""
+    try:
+        stderr = turn.stderr.read_text(errors="replace")
+    except OSError:
+        stderr = ""
+    subtype, text = turn.ending(code, final, stderr, mismatch=mismatch, cancelled=bool(cancelled))
+    result = turn.result(subtype, text, model)
+    emit(result)
+    if observer:
+        observer.close(code, result)
+    observe("finished", code, subtype)
+    if subtype == "success":
+        return 0
+    if cancelled and not mismatch:
+        return 128 + cancelled[0]
+    what = "" if mismatch else "the turn failed: " if turn.error else "the client is not signed in: " if subtype == SIGN_IN_SUBTYPE else ""
+    print(f"agent_client.py: {what}{text}" + (f" (attempt: {turn.attempt})" if what else ""), file=sys.stderr)
+    return 1 if mismatch else code or 1
+
+
 def _dispatch_codex(turn, n, before, argv, model, effort, observer, env, parent, observe):
     session, cwd, attempt = turn.session, turn.cwd, turn.attempt
     last = attempt.with_suffix(".last.md")
-    committed: list[str] = []  # the commands of this turn that made a commit without sync.py
     compactions = Compactions((before or {}).get("thread"))
-    tokens: dict | None = None  # the thread's totals, once the turn has ended
     try:
         child = subprocess.Popen(argv, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                                 stderr=open(attempt.with_suffix(".stderr"), "w"), text=True)
+                                 stderr=open(turn.stderr, "w"), text=True)
     except OSError as e:
         observe("failed")
         raise Problem(f"could not start {argv[0]}: {e.strerror}")
@@ -1035,7 +1099,6 @@ def _dispatch_codex(turn, n, before, argv, model, effort, observer, env, parent,
     signal.signal(signal.SIGINT, stop)
     observe("supplied")
     mismatch = None
-    got_over = False  # whether the turn completed after an `error` event: an error it went on from
     with open(attempt, "w") as raw:
         for line in child.stdout:
             raw.write(line)
@@ -1070,24 +1133,8 @@ def _dispatch_codex(turn, n, before, argv, model, effort, observer, env, parent,
                       "thread_id": turn.thread, "model": model, "cwd": str(cwd)})
                 continue
             if kind in ("item.started", "item.completed"):
-                item = event.get("item") or {}
-                observe("item", kind, item)
-                turn.items += kind == "item.completed"
-                if kind == "item.completed" and item.get("type") == "agent_message" and (item.get("text") or "").strip():
-                    turn.last_text = item["text"]
-                if (kind == "item.completed" and item.get("type") == "command_execution" and item.get("exit_code") == 0
-                        and PLAIN_COMMIT.search(item.get("command") or "")):
-                    committed.append(item["command"])
-            elif kind == "turn.completed":
-                own, tokens = turn_tokens(event.get("usage") or {}, (before or {}).get("tokens"))
-                turn.usage = usage_of(own)
-                turn.ended = True
-                got_over = bool(turn.error)  # an `error` event the turn went on from (a retry) and then completed
-            elif kind in ("turn.failed", "error"):
-                got_over = False
-                err = event.get("error") if isinstance(event.get("error"), dict) else event
-                turn.error = str(err.get("message") or err)[:2000]
-                turn.ended = turn.ended or kind == "turn.failed"
+                observe("item", kind, event.get("item") or {})
+            turn.hear(event, (before or {}).get("tokens"))
             compactions.thread = compactions.thread or turn.thread
             for out in compactions.new(session) + translate(event, session):
                 emit(out)
@@ -1096,54 +1143,15 @@ def _dispatch_codex(turn, n, before, argv, model, effort, observer, env, parent,
         emit(out)
     if before or turn.thread:
         bind(session, cwd, attempts=n, attempt=str(attempt), last={"ended": now(), "exit": code, "result": turn.ended and not turn.error},
-             **({"tokens": tokens} if tokens else {}))
+             **({"tokens": turn.totals} if turn.totals else {}))
     if turn.thread and not mismatch and not cancelled:
-        after_turn(cwd, turn.thread, model, committed, attempt.with_suffix(".hooks.log"))
+        after_turn(cwd, turn.thread, model, turn.commits, attempt.with_suffix(".hooks.log"))
     try:
         final = last.read_text().strip()
     except OSError:
         final = ""
-    final = final or (turn.last_text or "").strip()
-
-    def deliver(result):
-        emit(result)
-        if observer:
-            observer.close(code, result)
-        observe("finished", code, result["subtype"])
-
-    if mismatch:
-        deliver(turn.result("error_mismatched_thread", mismatch, model))
-        print(f"agent_client.py: {mismatch}", file=sys.stderr)
-        return 1
-    if cancelled:
-        deliver(turn.result("error_cancelled", final or "the turn was cancelled before it ended", model))
-        return 128 + cancelled[0]
-    if turn.error:
-        # A login that has run out is a result of its own kind: the loop stops for a person to sign in (SIGN_IN_WORDS).
-        # Not for an error the turn got over: "401 Unauthorized; retrying 1/5", then the closing message and
-        # `turn.completed`, is a turn that had a login.
-        deliver(turn.result(SIGN_IN_SUBTYPE if sign_in_words(turn.error) and not got_over else "error_during_execution", turn.error, model))
-        print(f"agent_client.py: the turn failed: {turn.error} (attempt: {attempt})", file=sys.stderr)
-        return code or 1
-    if not turn.ended:
-        try:
-            # A client that is not logged in starts no turn, and says why on its standard error alone: among its last
-            # lines, and with no message of the agent in the attempt. A turn that worked for an hour and was then
-            # killed has a log that a tool's or an MCP server's own "401 Unauthorized" may be anywhere in.
-            ending = [line for line in attempt.with_suffix(".stderr").read_text(errors="replace")[-4000:].splitlines() if line.strip()]
-            said = None if turn.last_text else sign_in_words("\n".join(ending[-8:]))
-        except OSError:
-            said = None
-        if said:
-            deliver(turn.result(SIGN_IN_SUBTYPE, said, model))
-            print(f"agent_client.py: the client is not signed in: {said} (attempt: {attempt})", file=sys.stderr)
-            return code or 1
-        why = f"the client exited with status {code} and no result: its events and stderr are in {attempt.parent}"
-        deliver(turn.result("error_no_result", why, model))
-        print(f"agent_client.py: {why}", file=sys.stderr)
-        return code or 1
-    deliver(turn.result("success", final, model))
-    return 0
+    return finish(turn, model, code, final or (turn.last_text or "").strip(), mismatch=mismatch, cancelled=cancelled,
+                  observe=observe, observer=observer)
 
 
 # -- compaction and forking, through the app server

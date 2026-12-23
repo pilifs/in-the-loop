@@ -1,0 +1,216 @@
+{
+ "id": "9a057f35 011-20261221T113304Z-256790",
+ "input": {
+  "client": "agy",
+  "events": [
+   {
+    "event": "init",
+    "conversation_id": "text 1",
+    "init": {}
+   },
+   {
+    "event": "step_update",
+    "step_update": {
+     "state": "DONE"
+    }
+   },
+   {
+    "event": "step_update",
+    "step_update": {
+     "state": "DONE",
+     "step_type": "checkpoint",
+     "usage": {
+      "input_tokens": 7534
+     }
+    }
+   },
+   {
+    "event": "step_update",
+    "step_update": {
+     "state": "ERROR",
+     "step_type": "tool",
+     "tool_info": {
+      "parameters": {
+       "StartLine": 1
+      },
+      "error": {
+       "message": "text 108"
+      }
+     }
+    }
+   },
+   {
+    "event": "step_update",
+    "step_update": {
+     "step_index": 3270,
+     "state": "ACTIVE",
+     "step_type": "tool",
+     "tool_name": "text 66"
+    }
+   },
+   {
+    "event": "step_update",
+    "step_update": {
+     "step_index": 3270,
+     "state": "DONE",
+     "step_type": "tool",
+     "tool_info": {
+      "output": "text 106"
+     }
+    }
+   },
+   {
+    "event": "step_update",
+    "step_update": {
+     "state": "DONE",
+     "step_type": "agent_response"
+    }
+   },
+   {
+    "event": "step_update",
+    "step_update": {
+     "step_index": 3319,
+     "step_type": "agent_response",
+     "text_delta": "text 474"
+    }
+   },
+   {
+    "event": "step_update",
+    "step_update": {
+     "step_index": 3319,
+     "state": "DONE",
+     "step_type": "agent_response"
+    }
+   },
+   {
+    "event": "result",
+    "result": {
+     "conversation_id": "text 1",
+     "status": "SUCCESS",
+     "response": "text 475",
+     "usage": {
+      "input_tokens": 8866625,
+      "output_tokens": 1289986,
+      "thinking_tokens": 541223,
+      "cache_read_tokens": 373041793
+     }
+    }
+   }
+  ],
+  "stderr": "text 476"
+ },
+ "answer": {
+  "subtype": "success",
+  "steps": 4,
+  "text": "352b5acb16cf",
+  "usage": {
+   "input_tokens": 8866625,
+   "cache_read_input_tokens": 373041793,
+   "cache_creation_input_tokens": 0,
+   "output_tokens": 1289986,
+   "reasoning_output_tokens": 541223
+  },
+  "totals": {
+   "input_tokens": 8866625,
+   "cache_read_tokens": 373041793,
+   "output_tokens": 1289986,
+   "thinking_tokens": 541223
+  },
+  "commits": [],
+  "said": [
+   {
+    "type": "system",
+    "subtype": "init",
+    "session_id": "session",
+    "client": "agy",
+    "thread_id": "text 1",
+    "model": "model",
+    "cwd": "/work"
+   },
+   {
+    "type": "system",
+    "subtype": "compact_boundary",
+    "session_id": "session",
+    "compact_metadata": {
+     "trigger": "auto",
+     "reported_input_tokens": 7534
+    }
+   },
+   {
+    "type": "assistant",
+    "session_id": "session",
+    "message": {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "tool_use",
+       "id": "agy-step-None",
+       "name": "tool",
+       "input": {
+        "StartLine": 1
+       }
+      }
+     ]
+    }
+   },
+   {
+    "type": "user",
+    "session_id": "session",
+    "message": {
+     "role": "user",
+     "content": [
+      {
+       "type": "tool_result",
+       "tool_use_id": "agy-step-None",
+       "content": "text 108",
+       "is_error": true
+      }
+     ]
+    }
+   },
+   {
+    "type": "assistant",
+    "session_id": "session",
+    "message": {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "tool_use",
+       "id": "agy-step-3270",
+       "name": "text 66",
+       "input": {}
+      }
+     ]
+    }
+   },
+   {
+    "type": "user",
+    "session_id": "session",
+    "message": {
+     "role": "user",
+     "content": [
+      {
+       "type": "tool_result",
+       "tool_use_id": "agy-step-3270",
+       "content": "text 106",
+       "is_error": false
+      }
+     ]
+    }
+   },
+   {
+    "type": "assistant",
+    "session_id": "session",
+    "message": {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "text",
+       "text": "text 474"
+      }
+     ]
+    }
+   }
+  ]
+ }
+}

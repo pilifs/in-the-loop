@@ -1,0 +1,203 @@
+{
+ "id": "029b5685 003-20261213T012436Z-3125393",
+ "input": {
+  "client": "agy",
+  "events": [
+   {
+    "event": "init",
+    "conversation_id": "text 1",
+    "init": {}
+   },
+   {
+    "event": "step_update"
+   },
+   {
+    "event": "step_update",
+    "step_update": {
+     "state": "DONE",
+     "step_type": "tool",
+     "tool_info": {
+      "parameters": {
+       "CommandLine": "text 69"
+      },
+      "output": "text 70"
+     }
+    }
+   },
+   {
+    "event": "step_update",
+    "step_update": {
+     "step_index": 357,
+     "state": "DONE",
+     "step_type": "agent_response"
+    }
+   },
+   {
+    "event": "step_update",
+    "step_update": {
+     "step_index": 358,
+     "state": "ACTIVE",
+     "step_type": "tool",
+     "tool_name": "text 53"
+    }
+   },
+   {
+    "event": "step_update",
+    "step_update": {
+     "step_index": 358,
+     "state": "ERROR",
+     "step_type": "tool",
+     "tool_info": {
+      "error": {
+       "message": "text 72 permission denied"
+      }
+     }
+    }
+   },
+   {
+    "event": "result",
+    "result": {
+     "conversation_id": "text 1",
+     "status": "SUCCESS",
+     "usage": {
+      "input_tokens": 561653,
+      "output_tokens": 125311,
+      "thinking_tokens": 94216,
+      "cache_read_tokens": 38885162
+     },
+     "denied_actions": [
+      {
+       "action": "text 73"
+      }
+     ]
+    }
+   }
+  ],
+  "stderr": "x"
+ },
+ "answer": {
+  "subtype": "success",
+  "steps": 4
+ },
+ "now": {
+  "answer": {
+   "subtype": "error_during_execution",
+   "steps": 3,
+   "text": "b492bed2808d",
+   "usage": {
+    "input_tokens": 561653,
+    "cache_read_input_tokens": 38885162,
+    "cache_creation_input_tokens": 0,
+    "output_tokens": 125311,
+    "reasoning_output_tokens": 94216
+   },
+   "totals": {
+    "input_tokens": 561653,
+    "cache_read_tokens": 38885162,
+    "output_tokens": 125311,
+    "thinking_tokens": 94216
+   },
+   "commits": [],
+   "said": [
+    {
+     "type": "system",
+     "subtype": "init",
+     "session_id": "session",
+     "client": "agy",
+     "thread_id": "text 1",
+     "model": "model",
+     "cwd": "/work"
+    },
+    {
+     "type": "assistant",
+     "session_id": "session",
+     "message": {
+      "role": "assistant",
+      "content": [
+       {
+        "type": "tool_use",
+        "id": "agy-step-None",
+        "name": "tool",
+        "input": {
+         "CommandLine": "text 69"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "type": "user",
+     "session_id": "session",
+     "message": {
+      "role": "user",
+      "content": [
+       {
+        "type": "tool_result",
+        "tool_use_id": "agy-step-None",
+        "content": "text 70",
+        "is_error": false
+       }
+      ]
+     }
+    },
+    {
+     "type": "assistant",
+     "session_id": "session",
+     "message": {
+      "role": "assistant",
+      "content": [
+       {
+        "type": "tool_use",
+        "id": "agy-step-358",
+        "name": "text 53",
+        "input": {}
+       }
+      ]
+     }
+    },
+    {
+     "type": "user",
+     "session_id": "session",
+     "message": {
+      "role": "user",
+      "content": [
+       {
+        "type": "tool_result",
+        "tool_use_id": "agy-step-358",
+        "content": "text 72 permission denied",
+        "is_error": true
+       }
+      ]
+     }
+    },
+    {
+     "type": "assistant",
+     "session_id": "session",
+     "message": {
+      "role": "assistant",
+      "content": [
+       {
+        "type": "text",
+        "text": "(the client reports: tool: text 72 permission denied)"
+       }
+      ]
+     }
+    },
+    {
+     "type": "assistant",
+     "session_id": "session",
+     "message": {
+      "role": "assistant",
+      "content": [
+       {
+        "type": "text",
+        "text": "(the client reports: text 73)"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "why": "The client refused a tool and stopped without an answer, and the turn was reported as a success. Fixed in 1bdf9c0bc6 (2026-12-13)."
+ }
+}

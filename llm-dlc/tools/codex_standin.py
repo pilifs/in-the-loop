@@ -15,12 +15,9 @@ Tests point AGENT_CLIENT_CODEX at this file.
                           commit    writes work.txt and commits it with jj, then answers
                           idle      answers and changes nothing
                           fail      the turn fails as a quota error does (turn.failed)
-                          signed-out  the turn fails because the login has run out (turn.failed, a 401)
-                          late-signed-out  commits and gives its closing message, and then fails the same way
+                          late-signed-out  commits and gives its closing message, and then fails because the login
+                                    has run out (turn.failed, a 401)
                           not-logged-in  no turn starts: the client says on standard error that it is not logged in
-                          got-over-a-401  a stream error with a 401 that the client retries; the turn then completes
-                          died-at-work  the agent has spoken, a tool's 401 is on standard error, and the client
-                                    exits with no result
                           late-error  commits and gives its closing message as `commit` does, and then the client
                                     fails (turn.failed: the model is at capacity)
                           cut-short commits, starts another command, and then the client fails with no closing message
@@ -168,16 +165,7 @@ def run_exec(argv):
         say({"type": "error", "message": "You've hit your usage limit. Try again later."})
         say({"type": "turn.failed", "error": {"message": "You've hit your usage limit. Try again later."}})
         return 1
-    if mode == "signed-out":
-        say({"type": "error", "message": SIGNED_OUT})
-        say({"type": "turn.failed", "error": {"message": SIGNED_OUT}})
-        return 1
     say({"type": "item.completed", "item": {"id": "item_0", "type": "agent_message", "text": f"Starting turn {n}."}})
-    if mode == "got-over-a-401":  # a stream error the client retried and got over: the turn goes on and completes
-        say({"type": "error", "message": "stream error: unexpected status 401 Unauthorized; retrying 1/5"})
-    if mode == "died-at-work":  # the agent was at work; a server it used had said 401; then the client died with no result
-        print("mcp: the made-up server answered 401 Unauthorized", file=sys.stderr)
-        return 1
     if mode == "compacts" and os.environ.get("CODEX_HOME"):
         # as Codex does it: nothing in the stream, and a line in the thread's log
         with open(rollout, "a") as f:

@@ -10,8 +10,7 @@ Environment variables:
   AGY_STANDIN_STATE     directory for conversation state and call counter
   AGY_STANDIN_LOG       JSONL file recording each invocation (argv, cwd, env identity/run vars, ACP requests)
   AGY_STANDIN_MODES     comma-separated per-turn modes:
-                          ok | commit | idle | fail | signed-out | not-logged-in |
-                          truncated | mismatch | compacts | hang | auto-denied | recovered-deny
+                          ok | commit | idle | fail | truncated | mismatch | hang | auto-denied | recovered-deny
   AGY_STANDIN_COMPACT   ok | fail | signed-out | permission-request
   AGY_STANDIN_FORK      ok | fail | same | writes-parent
   AGY_HOME              if set, writes realistic Antigravity transcript_full.jsonl files under AGY_HOME/brain/<id>/
@@ -182,15 +181,6 @@ def run_acp() -> int:
 
 def _emit_turn_steps(conv_id: str, mode: str, now_iso: str, meta: dict, conv_file: Path,
                      prompt: str, model: str, effort: str) -> None:
-    if mode == "compacts":
-        say({"event": "step_update", "step_update": {
-            "conversation_id": conv_id, "step_index": 1, "state": "DONE", "step_type": "checkpoint",
-            "duration_seconds": 0.5, "usage": {"input_tokens": 450000, "output_tokens": 500, "thinking_tokens": 0, "cache_read_tokens": 0, "total_tokens": 450500},
-        }})
-        append_transcript(conv_id, [{"step_index": 1, "source": "SYSTEM", "type": "CHECKPOINT", "status": "DONE",
-                                     "created_at": now_iso, "input_tokens": 450000, "cache_read_tokens": 0, "output_tokens": 500,
-                                     "content": "# Resuming from a compaction"}])
-
     if mode == "auto-denied":
         denied_cmd = 'python3 llm-dlc/tools/sync.py commit -m "Review notes"'
         err_msg = "a tool required the 'command' permission that headless mode cannot prompt for, so it was auto-denied"
@@ -287,9 +277,6 @@ def run_print(argv: list[str]) -> int:
     log_call(argv)
     options, _flags, _rest = parse(argv)
     mode = next_mode()
-    if mode == "not-logged-in":
-        print(SIGNED_OUT, file=sys.stderr)
-        return 1
     asked_conv = (options.get("--conversation") or options.get("-r") or options.get("--resume") or [None])[0]
     model = (options.get("--model") or ["gemini-4-neon"])[0]
     effort = (options.get("--effort") or ["high"])[0]
@@ -314,12 +301,6 @@ def run_print(argv: list[str]) -> int:
     now_iso = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     say({"event": "step_update", "step_update": {"conversation_id": conv_id, "step_index": 0, "state": "DONE", "step_type": "user_input"}})
 
-    if mode == "signed-out":
-        say({"event": "result", "result": {
-            "conversation_id": conv_id, "status": "ERROR", "response": "", "error": SIGNED_OUT,
-            "duration_seconds": 0.1, "num_turns": meta["turns"], "usage": meta["tokens"],
-        }})
-        return 1
     if mode == "fail":
         say({"event": "result", "result": {
             "conversation_id": conv_id, "status": "ERROR", "response": "", "error": "model quota exhausted",

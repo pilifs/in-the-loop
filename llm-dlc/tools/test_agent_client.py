@@ -16,11 +16,13 @@ import time
 import unittest
 import uuid
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS))
 import agent_client  # noqa: E402
+import agy_client  # noqa: E402
 
 sys.path.append(str(TOOLS.parents[1] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
@@ -114,6 +116,78 @@ class Resolving(unittest.TestCase):
             # a thread with no log yet (a new one's first moments, or a client that keeps none here): nothing, and no error
             with mock.patch.object(agent_client, "rollout_of", return_value=None):
                 self.assertEqual(agent_client.Compactions(None).new("s"), [])
+
+
+class HowATurnEnds(unittest.TestCase):
+    """Endings that no recorded turn had. What real turns showed is replayed (replays/turns)."""
+    GONE = "unexpected status 401 Unauthorized: your refresh token has expired. Please log out and sign in again."
+
+    def turn(self, client="codex"):
+        return agent_client.Turn("s", Path("/work"), Path("/work/attempts/1.jsonl"), client)
+
+    def test_codex_a_login_that_ran_out_is_told_from_an_error_of_the_turn_and_from_a_401_that_is_not_the_clients(self):
+        failed = lambda message: {"type": "turn.failed", "error": {"message": message}}
+        worked = {"type": "item.completed", "item": {"type": "agent_message", "text": "The filter is in place."}}
+        for why, events, stderr, ending in (
+                ("the login ran out", [failed(self.GONE)], "", (agent_client.SIGN_IN_SUBTYPE, self.GONE)),
+                ("a quota is an error of the turn", [failed("You've hit your usage limit.")], "", ("error_during_execution", "You've hit your usage limit.")),
+                ("not logged in: no turn starts, and only standard error says why", [], "warning\n\nNot logged in. Run `codex login`.\n",
+                 (agent_client.SIGN_IN_SUBTYPE, "Not logged in. Run `codex login`.")),
+                ("the 401 is far above the end", [], "401 Unauthorized\n" + "later\n" * 8, ("error_no_result", None)),
+                ("the client died at work, and the 401 may be a tool's", [worked], "401 Unauthorized", ("error_no_result", None)),
+                ("the client got over it", [{"type": "error", "message": self.GONE}, worked, {"type": "turn.completed"}], "",
+                 ("error_during_execution", self.GONE)),
+                ("it failed after it had got over it", [{"type": "error", "message": self.GONE}, {"type": "turn.completed"}, failed(self.GONE)], "",
+                 (agent_client.SIGN_IN_SUBTYPE, self.GONE))):
+            with self.subTest(why):
+                turn = self.turn()
+                for event in events:
+                    turn.hear(event)
+                subtype, text = turn.ending(1, turn.last_text or "", stderr)
+                self.assertEqual((subtype, text), (ending[0], ending[1] or "the client exited with status 1 and no result: its events and stderr are in /work/attempts"))
+
+    def test_a_count_that_the_client_leaves_out_is_none_of_its_tokens(self):
+        nothing = dict.fromkeys(("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens", "output_tokens", "reasoning_output_tokens"), 0)
+        turn = self.turn()
+        turn.hear({"type": "turn.completed"})
+        self.assertEqual((turn.usage, turn.totals), (nothing, dict.fromkeys(agent_client.TOKEN_KEYS, 0)))
+        self.assertEqual(agy_client.agy_usage_of({}), nothing)
+
+    def test_antigravitys_counts_and_tools_are_given_under_claude_codes_names(self):
+        own, total = agy_client.agy_turn_tokens({"input_tokens": 50, "cache_read_tokens": 7, "output_tokens": 5, "thinking_tokens": 2},
+                                                {"input_tokens": 20})
+        self.assertEqual(agy_client.agy_usage_of(own), {"input_tokens": 30, "cache_read_input_tokens": 7, "cache_creation_input_tokens": 0,
+                                                        "output_tokens": 5, "reasoning_output_tokens": 2})
+        self.assertEqual(agy_client.agy_turn_tokens({"input_tokens": 50}, {"input_tokens": 80})[0]["input_tokens"], 50)  # a count that fell
+        self.assertEqual(agy_client.agy_turn_tokens({"input_tokens": 50}, {"input_tokens": 50})[0]["input_tokens"], 0)
+        for theirs, given, ours, field in (("run_command", {"CommandLine": "ls"}, "Bash", "command"), ("replace_file_content", {"TargetFile": "ls"}, "Edit", "file_path"),
+                                           ("write_to_file", {"TargetFile": "ls"}, "Write", "file_path"), ("view_file", {"AbsolutePath": "ls"}, "Read", "file_path"),
+                                           ("browser", {"query": "ls"}, "browser", "query")):
+            self.assertEqual(agy_client._agy_tool_norm(theirs, given), (ours, {**given, field: "ls"}))
+
+    def test_another_thread_and_a_stop_say_so_whatever_the_client_said(self):
+        turn = self.turn()
+        turn.hear({"type": "turn.failed", "error": {"message": self.GONE}})
+        self.assertEqual(turn.ending(1, "", mismatch="another thread", cancelled=True), ("error_mismatched_thread", "another thread"))
+        self.assertEqual(turn.ending(1, "Half done.", cancelled=True), ("error_cancelled", "Half done."))
+        self.assertEqual(turn.ending(1, "", cancelled=True), ("error_cancelled", "the turn was cancelled before it ended"))
+
+    def test_antigravity_a_refused_tool_fails_a_turn_without_an_answer_and_is_only_reported_in_one_that_recovers(self):
+        refused = {"event": "step_update", "step_update": {"step_index": 1, "step_type": "tool", "state": "ERROR", "tool_name": "run_command", "tool_info": {
+            "parameters": {"CommandLine": "sync.py commit"}, "error": {"message": "auto-denied: headless mode cannot prompt"}}}}
+        for response, error in (("", "tool permission denied: "), ("Done another way.", None)):
+            with self.subTest(response):
+                turn, said = self.turn("agy"), []
+                client = SimpleNamespace(**{**vars(agent_client), "emit": said.append})
+                stopped, final = agy_client._read_agy_stream(client, [refused, {"event": "result", "result": {"status": "SUCCESS", "response": response}}],
+                                                             turn.attempt, "s", Path("/work"), "m", "high", 1, None, None, turn, lambda *_: None)
+                self.assertEqual((stopped, final, turn.ended, turn.items), (None, response, True, 1))
+                self.assertTrue(turn.error.startswith(error) if error else turn.error is None, turn.error)
+                self.assertIn("(the client reports: Bash (sync.py commit): auto-denied: headless mode cannot prompt)", json.dumps(said[-1]))
+        turn = self.turn("agy")
+        agy_client._read_agy_stream(client, [{"event": "result", "result": {"status": "ERROR", "error": self.GONE}}], turn.attempt, "s", Path("/work"),
+                                    "m", "high", 1, None, None, turn, lambda *_: None)
+        self.assertEqual(turn.ending(1, ""), (agent_client.SIGN_IN_SUBTYPE, self.GONE))
 
 
 class TurnAccounting(unittest.TestCase):

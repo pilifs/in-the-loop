@@ -1,0 +1,167 @@
+{
+ "id": "d338b519 015-20261213T125025Z-2137718",
+ "input": {
+  "client": "codex",
+  "events": [
+   {
+    "type": "item.completed",
+    "item": {
+     "type": "command_execution",
+     "command": "text 124",
+     "exit_code": 0
+    }
+   },
+   {
+    "type": "item.completed",
+    "item": {
+     "type": "agent_message",
+     "text": "text 127"
+    }
+   },
+   {
+    "type": "item.completed",
+    "item": {
+     "type": "command_execution"
+    }
+   },
+   {
+    "type": "item.started",
+    "item": {
+     "type": "command_execution",
+     "command": "text 132"
+    }
+   },
+   {
+    "type": "item.completed",
+    "item": {
+     "type": "file_change",
+     "changes": [
+      {
+       "path": "text 138"
+      }
+     ]
+    }
+   },
+   {
+    "type": "item.started"
+   },
+   {
+    "type": "item.started",
+    "item": {
+     "type": "mcp_tool_call",
+     "tool": "text 184"
+    }
+   },
+   {
+    "type": "item.started",
+    "item": {
+     "type": "web_search"
+    }
+   },
+   {
+    "type": "error"
+   },
+   {
+    "type": "turn.failed",
+    "error": {
+     "message": "text 349"
+    }
+   }
+  ],
+  "stderr": ""
+ },
+ "answer": {
+  "subtype": "error_during_execution",
+  "steps": 4,
+  "text": "5e4ac3b04c21",
+  "usage": null,
+  "totals": null,
+  "commits": [],
+  "said": [
+   {
+    "type": "assistant",
+    "session_id": "session",
+    "message": {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "text",
+       "text": "text 127"
+      }
+     ]
+    }
+   },
+   {
+    "type": "assistant",
+    "session_id": "session",
+    "message": {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "tool_use",
+       "id": null,
+       "name": "Bash",
+       "input": {
+        "command": "text 132"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "type": "assistant",
+    "session_id": "session",
+    "message": {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "tool_use",
+       "id": null,
+       "name": "apply_patch",
+       "input": {
+        "file_path": "text 138",
+        "files": [
+         "text 138"
+        ]
+       }
+      }
+     ]
+    }
+   },
+   {
+    "type": "assistant",
+    "session_id": "session",
+    "message": {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "tool_use",
+       "id": null,
+       "name": "mcp_tool_call",
+       "input": {
+        "description": "text 184"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "type": "assistant",
+    "session_id": "session",
+    "message": {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "tool_use",
+       "id": null,
+       "name": "web_search",
+       "input": {
+        "description": ""
+       }
+      }
+     ]
+    }
+   }
+  ]
+ }
+}

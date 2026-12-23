@@ -557,7 +557,7 @@ print(json.dumps(dict(added=[])))
                       mock.patch("sys.stderr", new=io.StringIO()) as err):
                     observe = agent_client.event_observer(env, turn, 1, given, ["agy", "-p", "test"])
                     observe("supplied")
-                    agy_client._read_agy_stream(mock.Mock(), child, attempt, self.session, self.dir,
+                    agy_client._read_agy_stream(mock.Mock(), agy_client.kept_events(child, attempt), attempt, self.session, self.dir,
                                                 "local", "high", 1, None, None, turn, observe)
                     self.assertTrue(turn.ended)
                     observe("finished", 0, "success")
@@ -605,7 +605,8 @@ print(json.dumps(dict(added=[])))
                 self.assertEqual(json.loads(output.flushed.splitlines()[-1])["message"]["content"][0]["type"], expected)
 
         with mock.patch.object(sys, "stdout", output):
-            agy_client._read_agy_stream(agent_client, SimpleNamespace(stdout=rows()), self.dir / "attempt", self.session,
+            attempt = self.dir / "attempt"
+            agy_client._read_agy_stream(agent_client, agy_client.kept_events(SimpleNamespace(stdout=rows()), attempt), attempt, self.session,
                                         self.dir, "local", "high", 1, None, None, SimpleNamespace(items=0), mock.Mock())
 
     def test_itl_pairs_only_explicit_tool_steps_on_the_same_client_attempt(self):
@@ -718,34 +719,6 @@ print(json.dumps(dict(added=[])))
         self.assertNotEqual(fevents[-1]["fork"]["thread"], conv_id)
 
     @cost("tool")
-    def test_error_and_sign_in_handling(self):
-        code, events, _ = self.run_cli(
-            "run", "--client", "agy", "--session", self.session, "--model", "gemini-4-carbon",
-            "--effort", "low", "--cwd", str(self.dir), "Task",
-            AGY_STANDIN_MODES="signed-out",
-        )
-        self.assertNotEqual(code, 0)
-        self.assertEqual(events[-1]["subtype"], agent_client.SIGN_IN_SUBTYPE)
-
-        sid2 = str(uuid.uuid4())
-        code2, events2, _ = self.run_cli(
-            "run", "--client", "agy", "--session", sid2, "--model", "gemini-4-carbon",
-            "--effort", "low", "--cwd", str(self.dir), "Task",
-            AGY_STANDIN_MODES="not-logged-in",
-        )
-        self.assertNotEqual(code2, 0)
-        self.assertEqual(events2[-1]["subtype"], agent_client.SIGN_IN_SUBTYPE)
-
-        sid3 = str(uuid.uuid4())
-        code3, events3, _ = self.run_cli(
-            "run", "--client", "agy", "--session", sid3, "--model", "gemini-4-carbon",
-            "--effort", "low", "--cwd", str(self.dir), "Task",
-            AGY_STANDIN_MODES="compacts",
-        )
-        self.assertEqual(code3, 0)
-        self.assertTrue(any(e.get("subtype") == "compact_boundary" for e in events3))
-
-    @cost("tool")
     def test_acp_rejects_permission_requests_during_compaction(self):
         code, _events, err = self.run_cli(
             "run", "--client", "agy", "--session", self.session, "--model", "gemini-4-carbon",
@@ -766,39 +739,6 @@ print(json.dumps(dict(added=[])))
         self.assertEqual(len(replies), 1)
         self.assertEqual(replies[0]["id"], 1)
         self.assertEqual(replies[0]["result"]["outcome"], {"outcome": "selected", "optionId": "reject-once"})
-
-    @cost("tool")
-    def test_auto_denied_tool_errors_surface_and_fail_empty_turns(self):
-        code, events, err = self.run_cli(
-            "run", "--client", "agy", "--session", self.session, "--model", "gemini-4-carbon",
-            "--effort", "low", "--cwd", str(self.dir), "Commit changes",
-            AGY_STANDIN_MODES="auto-denied",
-        )
-        self.assertNotEqual(code, 0)
-        self.assertEqual(events[-1]["subtype"], "error_during_execution")
-        self.assertIn("auto-denied", events[-1]["result"])
-        reports = [
-            b["text"] for e in events if e.get("type") == "assistant"
-            for b in (e.get("message") or {}).get("content") or []
-            if b.get("type") == "text" and b.get("text", "").startswith("(the client reports:")
-        ]
-        self.assertTrue(any("auto-denied" in r and "sync.py commit" in r for r in reports), reports)
-        self.assertIn("auto-denied", err)
-
-        sid2 = str(uuid.uuid4())
-        code2, events2, err2 = self.run_cli(
-            "run", "--client", "agy", "--session", sid2, "--model", "gemini-4-carbon",
-            "--effort", "low", "--cwd", str(self.dir), "Recover after hook denial",
-            AGY_STANDIN_MODES="recovered-deny",
-        )
-        self.assertEqual(code2, 0, err2)
-        self.assertEqual(events2[-1]["subtype"], "success")
-        reports2 = [
-            b["text"] for e in events2 if e.get("type") == "assistant"
-            for b in (e.get("message") or {}).get("content") or []
-            if b.get("type") == "text" and b.get("text", "").startswith("(the client reports:")
-        ]
-        self.assertTrue(any("pre-tool hook" in r for r in reports2), reports2)
 
 
 class AgyCostAndDelegationTests(unittest.TestCase):

@@ -269,7 +269,7 @@ def _emit_client_report(ac, session: str, detail: str) -> None:
 
 
 def _handle_step_update(ac, su: dict, session: str, turn, text_buf: dict[int, list[str]],
-                        started_tools: set[int], committed: list[str], denied: list[str]) -> None:
+                        started_tools: set[int], denied: list[str]) -> None:
     idx, stype, state = su.get("step_index"), su.get("step_type"), su.get("state")
     if stype == "agent_response":
         delta = su.get("text_delta") or ""
@@ -302,7 +302,7 @@ def _handle_step_update(ac, su: dict, session: str, turn, text_buf: dict[int, li
                 out_text = f"{out_text}\n{err_msg}".strip()
             if not is_err and norm_name == "Bash" and ac.PLAIN_COMMIT.search(norm_inp.get("command") or ""):
                 if "Command exited with code 0." in out_text or "Command exited with code" not in out_text:
-                    committed.append(norm_inp["command"])
+                    turn.commits.append(norm_inp["command"])
             ac.emit({"type": "user", "session_id": session,
                      "message": {"role": "user", "content": [
                          {"type": "tool_result", "tool_use_id": call_id, "content": out_text, "is_error": is_err}]}})
@@ -328,113 +328,76 @@ def _bind_conv(ac, conv: str, session: str, cwd: Path, model: str, effort: str, 
     return None
 
 
-def _read_agy_stream(ac, child, attempt: Path, session: str, cwd: Path, model: str, effort: str, n: int,
-                     before: dict | None, parent: dict | None, turn, observe) -> tuple[str | None, str, list[str], dict | None]:
-    mismatch, final_response, tokens_total = None, "", None
-    text_buf: dict[int, list[str]] = {}
-    started_tools: set[int] = set()
-    committed: list[str] = []
-    denied: list[str] = []
+def kept_events(child, attempt: Path):
+    """The client's events as they come, each line first kept in the attempt's file."""
     with open(attempt, "w") as raw:
         for line in child.stdout:
             raw.write(line)
             raw.flush()
             try:
-                ev = json.loads(line)
+                event = json.loads(line)
             except ValueError:
                 continue
-            if not isinstance(ev, dict):
-                continue
-            kind = ev.get("event")
-            if kind == "init":
-                conv = ev.get("conversation_id") or ((ev.get("init") or {}).get("conversation_id"))
-                if conv:
-                    mismatch = _bind_conv(ac, conv, session, cwd, model, effort, n, attempt, before, parent, turn)
-                    if mismatch:
-                        child.terminate()
-                        break
-                    if isinstance(ev.get("init"), dict) and ev["init"].get("conversation_id"):
-                        observe("check_conversation", ev["init"]["conversation_id"], "init")
-                    observe("binding", turn.thread)
-                    ac.emit({"type": "system", "subtype": "init", "session_id": session, "client": "agy",
-                             "thread_id": turn.thread, "model": model, "cwd": str(cwd)})
-            elif kind == "step_update":
-                step = ev.get("step_update") or {}
-                # The display can synthesize a tool use for a terminal update.
-                # Observe the provider step before display translation.
-                observe("step", step, ev.get("conversation_id"))
-                _handle_step_update(ac, step, session, turn, text_buf, started_tools, committed, denied)
-            elif kind == "result":
-                res = ev.get("result") or {}
-                bind_result = not turn.thread and res.get("conversation_id")
-                if bind_result:
-                    mismatch = _bind_conv(ac, res["conversation_id"], session, cwd, model, effort, n, attempt, before, parent, turn)
-                    if mismatch:
-                        break
-                # Check both positions before observing a late binding. An
-                # envelope ID alone cannot establish the client's binding.
-                if ev.get("conversation_id"):
-                    observe("check_conversation", ev["conversation_id"], "result")
-                if bind_result:
-                    observe("binding", turn.thread, "result")
-                elif res.get("conversation_id"):
-                    observe("check_conversation", res["conversation_id"], "result")
-                own, tokens_total = agy_turn_tokens(res.get("usage") or {}, (before or {}).get("tokens"))
-                turn.usage = agy_usage_of(own)
-                turn.ended = True
-                final_response = (res.get("response") or "").strip()
-                denied_actions = res.get("denied_actions")
-                if isinstance(denied_actions, list) and denied_actions:
-                    for item in denied_actions:
-                        if isinstance(item, dict):
-                            summary = " ".join(str(item.get("reason") or item.get("message") or item.get("action")
-                                                   or item.get("tool") or json.dumps(item)).split())[:300]
-                        else:
-                            summary = " ".join(str(item).split())[:300]
-                        if summary and not any(summary in d for d in denied):
-                            denied.append(summary)
-                            _emit_client_report(ac, session, summary)
-                if res.get("status") != "SUCCESS" or res.get("error"):
-                    turn.error = str(res.get("error") or res.get("status") or "agy turn failed")[:2000]
-                elif denied and not final_response and not (turn.last_text or "").strip():
-                    turn.error = f"tool permission denied: {denied[-1]}"[:2000]
-    return mismatch, final_response, committed, tokens_total
+            if isinstance(event, dict):
+                yield event
 
 
-def _finish_agy_turn(ac, turn, attempt: Path, model: str, final: str, mismatch: str | None,
-                     cancelled: list[int], code: int, observe) -> int:
-    def deliver(subtype, text):
-        ac.emit(turn.result(subtype, text, model))
-        observe("finished", code, subtype)
-
-    if mismatch:
-        deliver("error_mismatched_thread", mismatch)
-        print(f"agent_client.py: {mismatch}", file=sys.stderr)
-        return 1
-    if cancelled:
-        deliver("error_cancelled", final or "the turn was cancelled before it ended")
-        return 128 + cancelled[0]
-    if turn.error:
-        subtype = ac.SIGN_IN_SUBTYPE if ac.sign_in_words(turn.error) else "error_during_execution"
-        deliver(subtype, turn.error)
-        print(f"agent_client.py: the turn failed: {turn.error} (attempt: {attempt})", file=sys.stderr)
-        return code or 1
-    if not turn.ended:
-        try:
-            ending = [ln for ln in attempt.with_suffix(".stderr").read_text(errors="replace")[-4000:].splitlines() if ln.strip()]
-            said = None if turn.last_text else ac.sign_in_words("\n".join(ending[-8:]))
-        except OSError:
-            said = None
-        if said:
-            deliver(ac.SIGN_IN_SUBTYPE, said)
-            print(f"agent_client.py: the client is not signed in: {said} (attempt: {attempt})", file=sys.stderr)
-            return code or 1
-        why = f"the client exited with status {code} and no result: its events and stderr are in {attempt.parent}"
-        deliver("error_no_result", why)
-        print(f"agent_client.py: {why}", file=sys.stderr)
-        return code or 1
-    deliver("success", final)
-    return 0
+def _read_agy_stream(ac, events, attempt: Path, session: str, cwd: Path, model: str, effort: str, n: int,
+                     before: dict | None, parent: dict | None, turn, observe) -> tuple[str | None, str]:
+    """Take in a turn's EVENTS. Returns why the turn must stop, when the client resumed another conversation, and its
+    closing message."""
+    final_response = ""
+    text_buf: dict[int, list[str]] = {}
+    started_tools: set[int] = set()
+    denied: list[str] = []
+    for ev in events:
+        kind = ev.get("event")
+        if kind == "init":
+            conv = ev.get("conversation_id") or ((ev.get("init") or {}).get("conversation_id"))
+            if conv:
+                if mismatch := _bind_conv(ac, conv, session, cwd, model, effort, n, attempt, before, parent, turn):
+                    return mismatch, ""
+                if isinstance(ev.get("init"), dict) and ev["init"].get("conversation_id"):
+                    observe("check_conversation", ev["init"]["conversation_id"], "init")
+                observe("binding", turn.thread)
+                ac.emit({"type": "system", "subtype": "init", "session_id": session, "client": "agy",
+                         "thread_id": turn.thread, "model": model, "cwd": str(cwd)})
+        elif kind == "step_update":
+            step = ev.get("step_update") or {}
+            # The display can synthesize a tool use for a terminal update.
+            # Observe the provider step before display translation.
+            observe("step", step, ev.get("conversation_id"))
+            _handle_step_update(ac, step, session, turn, text_buf, started_tools, denied)
+        elif kind == "result":
+            res = ev.get("result") or {}
+            bind_result = not turn.thread and res.get("conversation_id")
+            if bind_result and (mismatch := _bind_conv(ac, res["conversation_id"], session, cwd, model, effort, n, attempt, before, parent, turn)):
+                return mismatch, ""
+            # Check both positions before observing a late binding. An
+            # envelope ID alone cannot establish the client's binding.
+            if ev.get("conversation_id"):
+                observe("check_conversation", ev["conversation_id"], "result")
+            if bind_result:
+                observe("binding", turn.thread, "result")
+            elif res.get("conversation_id"):
+                observe("check_conversation", res["conversation_id"], "result")
+            own, turn.totals = agy_turn_tokens(res.get("usage") or {}, (before or {}).get("tokens"))
+            turn.usage = agy_usage_of(own)
+            turn.ended = True
+            final_response = (res.get("response") or "").strip()
+            denied_actions = res.get("denied_actions")
+            for item in denied_actions if isinstance(denied_actions, list) else ():
+                if isinstance(item, dict):
+                    item = item.get("reason") or item.get("message") or item.get("action") or item.get("tool") or json.dumps(item)
+                summary = " ".join(str(item).split())[:300]
+                if summary and not any(summary in d for d in denied):
+                    denied.append(summary)
+                    _emit_client_report(ac, session, summary)
+            if res.get("status") != "SUCCESS" or res.get("error"):
+                turn.error = str(res.get("error") or res.get("status") or "agy turn failed")[:2000]
+            elif denied and not final_response and not (turn.last_text or "").strip():
+                turn.error = f"tool permission denied: {denied[-1]}"[:2000]
+    return None, final_response
 
 
 def cmd_run_agy(ac, session: str, model: str, effort: str, cwd: Path, sandbox: str, prompt: str,
@@ -472,7 +435,7 @@ def cmd_run_agy(ac, session: str, model: str, effort: str, cwd: Path, sandbox: s
     argv, observe = ac.observed_launch(env, turn, n, given, sandbox, command)
     try:
         child = subprocess.Popen(argv, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                                 stderr=open(attempt.with_suffix(".stderr"), "w"), text=True)
+                                 stderr=open(turn.stderr, "w"), text=True)
     except OSError as e:
         observe("failed")
         raise ac.Problem(f"could not start {argv[0]}: {e.strerror}")
@@ -488,12 +451,14 @@ def cmd_run_agy(ac, session: str, model: str, effort: str, cwd: Path, sandbox: s
     signal.signal(signal.SIGTERM, stop)
     signal.signal(signal.SIGINT, stop)
     observe("supplied")
-    mismatch, final_response, committed, tokens_total = _read_agy_stream(
-        ac, child, attempt, session, cwd, model, effort, n, before, parent, turn, observe)
+    mismatch, final_response = _read_agy_stream(
+        ac, kept_events(child, attempt), attempt, session, cwd, model, effort, n, before, parent, turn, observe)
+    if mismatch:
+        child.terminate()
     code = child.wait()
     if turn.ended and not turn.error and not final_response and not (turn.last_text or "").strip():
         try:
-            stderr_lines = attempt.with_suffix(".stderr").read_text(errors="replace")[-4000:].splitlines()
+            stderr_lines = turn.stderr.read_text(errors="replace")[-4000:].splitlines()
         except OSError:
             stderr_lines = []
         if denial := next((" ".join(ln.split())[:300] for ln in stderr_lines if _DENIAL_PAT.search(ln)), ""):
@@ -502,11 +467,11 @@ def cmd_run_agy(ac, session: str, model: str, effort: str, cwd: Path, sandbox: s
     if before or turn.thread:
         ac.bind(session, cwd, attempts=n, attempt=str(attempt),
                 last={"ended": ac.now(), "exit": code, "result": turn.ended and not turn.error},
-                **({"tokens": tokens_total} if tokens_total else {}))
+                **({"tokens": turn.totals} if turn.totals else {}))
     if turn.thread and not mismatch and not cancelled:
-        after_turn_agy(ac, cwd, turn.thread, model, committed, attempt.with_suffix(".hooks.log"))
-    return _finish_agy_turn(ac, turn, attempt, model, final_response or (turn.last_text or "").strip(),
-                            mismatch, cancelled, code, observe)
+        after_turn_agy(ac, cwd, turn.thread, model, turn.commits, attempt.with_suffix(".hooks.log"))
+    return ac.finish(turn, model, code, final_response or (turn.last_text or "").strip(), mismatch=mismatch, cancelled=cancelled,
+                     observe=observe)
 
 
 class AgyAcpServer:

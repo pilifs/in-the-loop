@@ -1,0 +1,165 @@
+{
+ "id": "065dec3b 007-20261220T022317Z-3636002",
+ "input": {
+  "client": "codex",
+  "events": [
+   {
+    "type": "item.started",
+    "item": {
+     "type": "collab_tool_call",
+     "tool": "text 12"
+    }
+   },
+   {
+    "type": "item.completed",
+    "item": {
+     "type": "file_change",
+     "changes": [
+      {
+       "path": "text 58"
+      }
+     ]
+    }
+   },
+   {
+    "type": "item.completed",
+    "item": {
+     "type": "command_execution"
+    }
+   },
+   {
+    "type": "item.started"
+   },
+   {
+    "type": "item.started",
+    "item": {
+     "type": "command_execution",
+     "command": "x"
+    }
+   },
+   {
+    "type": "item.completed",
+    "item": {
+     "type": "command_execution",
+     "command": "text 155 git commit",
+     "exit_code": 0
+    }
+   },
+   {
+    "type": "item.completed",
+    "item": {
+     "type": "agent_message",
+     "text": "text 164"
+    }
+   },
+   {
+    "type": "item.completed",
+    "item": {
+     "type": "command_execution",
+     "exit_code": 0
+    }
+   },
+   {
+    "type": "turn.completed",
+    "usage": {
+     "input_tokens": 167555861,
+     "cached_input_tokens": 165907302,
+     "output_tokens": 326456,
+     "reasoning_output_tokens": 75742
+    }
+   }
+  ],
+  "stderr": "text 469"
+ },
+ "answer": {
+  "subtype": "success",
+  "steps": 5,
+  "text": "bd5c3071edd9",
+  "usage": {
+   "input_tokens": 1648559,
+   "cache_read_input_tokens": 165907302,
+   "cache_creation_input_tokens": 0,
+   "output_tokens": 326456,
+   "reasoning_output_tokens": 75742
+  },
+  "totals": {
+   "input_tokens": 167555861,
+   "cached_input_tokens": 165907302,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 326456,
+   "reasoning_output_tokens": 75742
+  },
+  "commits": [
+   "text 155 git commit"
+  ],
+  "said": [
+   {
+    "type": "assistant",
+    "session_id": "session",
+    "message": {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "tool_use",
+       "id": null,
+       "name": "collab_tool_call",
+       "input": {
+        "description": "text 12"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "type": "assistant",
+    "session_id": "session",
+    "message": {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "tool_use",
+       "id": null,
+       "name": "apply_patch",
+       "input": {
+        "file_path": "text 58",
+        "files": [
+         "text 58"
+        ]
+       }
+      }
+     ]
+    }
+   },
+   {
+    "type": "assistant",
+    "session_id": "session",
+    "message": {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "tool_use",
+       "id": null,
+       "name": "Bash",
+       "input": {
+        "command": "x"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "type": "assistant",
+    "session_id": "session",
+    "message": {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "text",
+       "text": "text 164"
+      }
+     ]
+    }
+   }
+  ]
+ }
+}

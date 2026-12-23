@@ -91,40 +91,6 @@ class TheWordsOfAClient(unittest.TestCase):
         self.assertEqual((out.returncode, out.stdout), (1, ""))
 
 
-@cost("tool")
-class ACodexTurn(unittest.TestCase):
-    """agent_client.py gives a Codex turn that ended for want of a login a result of its own subtype."""
-
-    def turn(self, mode: str) -> tuple[int, dict]:
-        tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        (tmp / "work").mkdir()
-        env = {**{k: v for k, v in os.environ.items() if k not in agent_client.PARENT_MARKERS},
-               "CODEX_HOME": str(tmp / "codex-home"), "AGENT_CLIENT_CODEX": str(TOOLS / "codex_standin.py"), "AGENT_CLIENT_STATE": str(tmp / "state"),
-               "XDG_CACHE_HOME": str(tmp / "cache"), "CODEX_STANDIN_STATE": str(tmp / "codex"), "CODEX_STANDIN_MODES": mode}
-        r = subprocess.run([sys.executable, str(TOOLS / "agent_client.py"), "run", "--client", "codex", "--session",
-                            "0f0f0f0f-1111-4222-8333-444455556666", "--model", "claude-opus-5-6", "--effort", "high",
-                            "--cwd", str(tmp / "work"), "Do the next piece."], cwd=tmp / "work", env=env, capture_output=True, text=True, timeout=60)
-        events = [json.loads(line) for line in r.stdout.splitlines() if line.startswith("{")]
-        return r.returncode, next(e for e in reversed(events) if e.get("type") == "result")
-
-    @cost("tool")
-    def test_a_turn_that_failed_for_its_login_and_a_client_that_is_not_logged_in_say_so_in_the_result(self):
-        status, last = self.turn("signed-out")
-        self.assertEqual((status, last["subtype"], last["is_error"]), (1, agent_client.SIGN_IN_SUBTYPE, True))
-        self.assertIn("401 Unauthorized", last["result"])
-        status, last = self.turn("not-logged-in")  # no turn started: the reason is on standard error alone
-        self.assertEqual((status, last["subtype"]), (1, agent_client.SIGN_IN_SUBTYPE))
-        self.assertIn("codex login", last["result"])
-        status, last = self.turn("fail")  # the control: a quota is an error of the turn, as it was
-        self.assertEqual((status, last["subtype"]), (1, "error_during_execution"))
-        # A client that died at work, with a tool's own 401 in its log: no login was asked for, and none is reported.
-        status, last = self.turn("died-at-work")
-        self.assertEqual((status, last["subtype"]), (1, "error_no_result"), last["result"])
-        # An error with a 401 that the client retried and got over, in a turn that then completed: the turn had a login.
-        status, last = self.turn("got-over-a-401")
-        self.assertNotEqual(last["subtype"], agent_client.SIGN_IN_SUBTYPE, last["result"])
-
-
 # Claude Code's stand-in: one invocation is one turn, and STANDIN_STEPS says what each does, in order (the last
 # again when used up): `commit` works and commits; `expired` works, commits, gives its closing message, and is then
 # answered as on 2026-12-04; `refused` does nothing and is answered the same way (a compaction, a later cycle).
