@@ -284,6 +284,17 @@ def run(program, base):
     shutil.rmtree(other_folder)
     assert '"new":false' in itl(base / "copy/two", "init", "--separate")[1]
     assert copy.show("--odd")["event"]["id"] == "--odd" and copy.show("--none") is None
+    # A prefix like --no-data must not turn into an unfiltered listing.
+    copy.apply(record("--help", "Note", 1, "--help", actor=me, inputs=[], consumers=["--help"]),
+               record("other", "Note", 1, "--no-data", actor=me, inputs=[]), put("--help", 1, 0))
+    assert [item["item"] for item in copy.items("--no-data")] == ["--no-data"]
+    assert [item["item"] for item in copy.items("--help", data=False)] == ["--help"]
+    assert copy.show("--help")["event"]["id"] == copy.item("--help")["item"] == "--help"
+    assert copy.value("--help") == (1, 1) and [e["event"]["id"] for e in copy.events(consumer="--help")] == ["--help"]
+    page = itl(base / "copy/two", "list", "--items", "--limit", "1", "--after", "--help")
+    assert page[0] == 0 and json.loads(page[1])["items"][0]["item"] == "--no-data"
+    for command in ("show", "list"):
+        assert "itl work" in itl(main / "one", command, "--help")[1]
 
     # Nobody is led away from the journal there is. Its ID can get lost, and somebody can look in another state folder.
     pointer = main / "one/.git/itl/repository"

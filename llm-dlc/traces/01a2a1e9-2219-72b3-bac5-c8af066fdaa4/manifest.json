@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T07:59:06.723Z",
-  "ended": "2026-12-23T12:14:25.787Z",
-  "duration_seconds": 15319,
+  "ended": "2026-12-23T12:20:53.489Z",
+  "duration_seconds": 15707,
   "stats": {
     "turns": 2,
-    "api_calls": 533,
-    "tool_calls": 1009,
-    "tool_errors": 13,
-    "compactions": 0,
-    "peak_context_tokens": 548826,
+    "api_calls": 576,
+    "tool_calls": 1092,
+    "tool_errors": 15,
+    "compactions": 1,
+    "peak_context_tokens": 549832,
     "usage": {
-      "input_tokens": 543385,
-      "output_tokens": 123703,
-      "cache_read_input_tokens": 179676005,
+      "input_tokens": 627636,
+      "output_tokens": 136086,
+      "cache_read_input_tokens": 182959359,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 496,
-    "Bash": 412,
-    "apply_patch": 65,
+    "exec": 537,
+    "Bash": 450,
+    "apply_patch": 68,
     "sleep": 27,
-    "wait": 9
+    "wait": 10
   },
   "files_touched": [
     "engine/cli/src/work.rs",
@@ -72,12 +72,14 @@
     "~/.cache/in-the-loop/tmp/itl-work-format-check.wsOVWrLI/engine/work/tests/rules.rs",
     "~/.cache/in-the-loop/tmp/itl-work-format-check.wsOVWrLI/src/facts.rs",
     "~/.cache/in-the-loop/tmp/itl-work-format-check.wsOVWrLI/src/view.rs",
+    "~/code/in-the-loop-itl-work-format-review/engine/cli/src/work.rs",
     "~/code/in-the-loop-itl-work-format-review/engine/cli/src/work/kinds.rs",
     "~/code/in-the-loop-itl-work-format-review/engine/cli/tests/work.rs",
     "~/code/in-the-loop-itl-work-format-review/engine/local/src/work.rs",
     "~/code/in-the-loop-itl-work-format-review/engine/local/src/work/repository.rs",
     "~/code/in-the-loop-itl-work-format-review/engine/local/src/work/tests.rs",
     "~/code/in-the-loop-itl-work-format-review/engine/python/check_work.py",
+    "~/code/in-the-loop-itl-work-format-review/engine/python/itl_work.py",
     "~/code/in-the-loop-itl-work-format-review/engine/src/journal/segments.rs",
     "~/code/in-the-loop-itl-work-format-review/engine/tests/event_engine.rs",
     "~/code/in-the-loop-itl-work-format-review/engine/tools/power_cut.c",
@@ -93,24 +95,38 @@
     {
       "index": 0,
       "started": "2026-12-23T07:59:06.723Z",
-      "ended": "2026-12-23T12:14:25.787Z",
+      "ended": "2026-12-23T12:16:04.507Z",
       "turns": 2,
-      "api_calls": 533,
+      "api_calls": 535,
       "usage": {
-        "input_tokens": 543385,
-        "output_tokens": 123703,
-        "cache_read_input_tokens": 179676005,
+        "input_tokens": 544434,
+        "output_tokens": 128220,
+        "cache_read_input_tokens": 180774503,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 548826
+      "peak_context_tokens": 549832
+    },
+    {
+      "index": 1,
+      "started": "2026-12-23T12:16:04.528Z",
+      "ended": "2026-12-23T12:20:53.489Z",
+      "turns": 0,
+      "api_calls": 41,
+      "usage": {
+        "input_tokens": 83202,
+        "output_tokens": 7866,
+        "cache_read_input_tokens": 2184856,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 87957
     }
   ],
   "log": {
-    "sha256": "e513729b5c2b5c57581a626b630a761aadcd496596bfef885ea47e6ca3118cc8",
-    "bytes": 4877023,
-    "lines": 4181,
+    "sha256": "646a4c075aa6fe5dfc31d8cf702800bdaece6e244f8be2eec4b45668fff92816",
+    "bytes": 5498509,
+    "lines": 4499,
     "gzip_bytes": null,
-    "cutId": "b5ee4105e026e598c771ee8bf19835051ee3d928768d85dd83bc09c0a1d4d2f7",
+    "cutId": "4092cea77d4255dc5e06e885f6e7e4e63e2f595aab95c21282d6989dff470021",
     "generation": 1,
     "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4"
   },
@@ -187,6 +203,14 @@
       "summary": "Keep shared work retries and path queries valid across versions",
       "body": "Recognize an exact request from the earlier writer, including the original placement of checks. Preserve the current request identity for new writes and compare supported field types by meaning. Validate a lookup with the declared path type, which permits longer and non-ASCII paths. Tested retries and conflicts between the two CLI versions and checked a stable journal head. All 385 selected tests and 63 replays passed.",
       "log_sha256": "e513729b5c2b5c57581a626b630a761aadcd496596bfef885ea47e6ca3118cc8"
+    },
+    {
+      "change_id": "nlqntymwvyrtmvutoonstqxlzyoqnssw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep option-like names literal in shared work lookups",
+      "body": "A Python item prefix could act as an option and silently return unrelated items. Send it after the end of options on every page. Parse help as a switch in show and list so a name or cursor can also be --help. Reproduced the unfiltered list and checked event IDs, names, consumers, pagination and ordinary help. All 391 selected tests and 63 replays passed.",
+      "log_sha256": "646a4c075aa6fe5dfc31d8cf702800bdaece6e244f8be2eec4b45668fff92816"
     }
   ],
   "logs": {
@@ -268,6 +292,15 @@
       "lines": 4181,
       "gzip_bytes": null,
       "cutId": "b5ee4105e026e598c771ee8bf19835051ee3d928768d85dd83bc09c0a1d4d2f7",
+      "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4",
+      "generation": 1
+    },
+    "646a4c075aa6fe5dfc31d8cf702800bdaece6e244f8be2eec4b45668fff92816": {
+      "url": null,
+      "bytes": 5498509,
+      "lines": 4499,
+      "gzip_bytes": null,
+      "cutId": "4092cea77d4255dc5e06e885f6e7e4e63e2f595aab95c21282d6989dff470021",
       "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4",
       "generation": 1
     }

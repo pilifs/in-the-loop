@@ -33,6 +33,7 @@ for item in held["work"]:
 - **Keys** such as `run` or `commit` are how an event is found later. Its kind says which facts they are.
   The journal also indexes `kind`, `item`, `actor` for the ID of whoever did it, and `input` for the events it is based on. A grouped claim takes all due work for that consumer that shares the first due event's value for the chosen key.
   Lists accept one value per key. For example, `--kind Note` and `--key kind=Run` conflict.
+  Put all options before `--` to look up an event or item prefix that starts with two dashes, as in `itl work show -- --help` or `itl work list --items -- --no-data`.
 
 How long to wait before a retry, which errors are temporary and who may activate work are decisions for the caller.
 
