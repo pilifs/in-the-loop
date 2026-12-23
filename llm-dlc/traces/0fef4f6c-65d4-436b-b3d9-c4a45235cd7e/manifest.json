@@ -12,24 +12,27 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-23T08:56:12.918Z",
-  "duration_seconds": 3567,
+  "ended": "2026-12-23T09:08:45.946Z",
+  "duration_seconds": 4320,
   "stats": {
     "turns": 5,
-    "api_calls": 84,
-    "tool_calls": 127,
-    "tool_errors": 4,
+    "api_calls": 109,
+    "tool_calls": 165,
+    "tool_errors": 5,
     "compactions": 1,
     "peak_context_tokens": 562496,
     "usage": {
-      "input_tokens": 170,
-      "output_tokens": 259503,
-      "cache_read_input_tokens": 26168863,
-      "cache_creation_input_tokens": 719407
+      "input_tokens": 222,
+      "output_tokens": 300613,
+      "cache_read_input_tokens": 32275744,
+      "cache_creation_input_tokens": 812316
     }
   },
   "tools": {
-    "Bash": 126,
+    "Bash": 161,
+    "ListAgents": 1,
+    "TaskStop": 1,
+    "ToolSearch": 1,
     "Write": 1
   },
   "files_touched": [
@@ -53,24 +56,24 @@
     {
       "index": 1,
       "started": "2026-12-23T08:46:13.041Z",
-      "ended": "2026-12-23T08:56:12.918Z",
+      "ended": "2026-12-23T09:08:45.946Z",
       "turns": 0,
-      "api_calls": 17,
+      "api_calls": 42,
       "usage": {
-        "input_tokens": 34,
-        "output_tokens": 49479,
-        "cache_read_input_tokens": 2765456,
-        "cache_creation_input_tokens": 178462
+        "input_tokens": 86,
+        "output_tokens": 90589,
+        "cache_read_input_tokens": 8872337,
+        "cache_creation_input_tokens": 271371
       },
-      "peak_context_tokens": 200013
+      "peak_context_tokens": 292922
     }
   ],
   "log": {
-    "sha256": "0d4c798ca598ed050a2e304f8d2d1e3d640a5605e1c5f3429ed11f5612c3f670",
-    "bytes": 1465460,
-    "lines": 932,
+    "sha256": "0cc92e0684c795c157187fe4ca4174410d3d8e26748d3b67f71fe2cfa7ca424b",
+    "bytes": 1736905,
+    "lines": 1185,
     "gzip_bytes": null,
-    "cutId": "17b3b1620ff9d822f59f50fdb2805f5d812721f51d0e127809cefb2b84d76751",
+    "cutId": "5463b1052f4a906a0a631c5c920bb3f073b4d5e7527c8304f0f7fdf0bdc9d468",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -91,6 +94,14 @@
       "summary": "Do repeated work once in the two slowest test files",
       "body": "test_acceptance.py took 235 seconds and test_runtime.py 144. Both did the same work over and over. They now take about 39 and 54 seconds on a busy computer, with every test kept.\n\nbuild.py checked the result schema itself again for each document, which was 97% of the time. It now checks each schema once in a process, with the same messages. For 270 documents, half of them broken on purpose, the old and new answers are the same. This also speeds up the page check of every build.\n\nThe acceptance tests asked for the plan of every task, the receipts of a folder and the list of all job results again for each handoff. They now ask once per example. 134 handoffs made both ways are identical.\n\nThe runtime tests compiled the same few sources about 340 times. A stand-in for subprocess now runs each different compilation once per process, by the content of all its input files. It steps aside when a test watches or replaces the processes, and a compilation that fails always runs again.\n\nAll 123 tests of the three files pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "0d4c798ca598ed050a2e304f8d2d1e3d640a5605e1c5f3429ed11f5612c3f670"
+    },
+    {
+      "change_id": "osqvmklznnxovupltlloxknvpwzksuqx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Notice reordered assignments and changed help texts in the choice by use",
+      "body": "Two kinds of change left no trace in the comparison when something else in the file changed too: assignments in another order, and the text a script prints as its help. The first now counts as a change to how the file loads. The second concerns the functions that show the text. In a sample of 1,069 changed files since 15 December the first happened once and the second in 29.\n\nWorkspaces with different versions of this code wrote over each other's records in the shared cache. Each version now has a folder of its own, and what nobody wrote for 30 days goes, whichever version it is from.\n\nVerified with new tests for both rules and the quick tests that the change reaches.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "0cc92e0684c795c157187fe4ca4174410d3d8e26748d3b67f71fe2cfa7ca424b"
     }
   ],
   "logs": {
@@ -109,6 +120,15 @@
       "lines": 932,
       "gzip_bytes": null,
       "cutId": "17b3b1620ff9d822f59f50fdb2805f5d812721f51d0e127809cefb2b84d76751",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "0cc92e0684c795c157187fe4ca4174410d3d8e26748d3b67f71fe2cfa7ca424b": {
+      "url": null,
+      "bytes": 1736905,
+      "lines": 1185,
+      "gzip_bytes": null,
+      "cutId": "5463b1052f4a906a0a631c5c920bb3f073b4d5e7527c8304f0f7fdf0bdc9d468",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

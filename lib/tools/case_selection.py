@@ -104,7 +104,7 @@ class Units:
     """The units of Python files by their content, kept between runs."""
 
     def __init__(self, folder):
-        self.folder, self.known = folder / f"units-{code_units.FORMAT}", {}
+        self.folder, self.known = folder / str(code_units.FORMAT) / "units", {}
         self.folder.mkdir(parents=True, exist_ok=True)
 
     def load(self, tree, blobs):
@@ -238,7 +238,7 @@ class Records:
     """For each test file its last runs: {versions: {file: content}, uses: [...], cases: {case: [index, ...]}, all: [...]}"""
 
     def __init__(self, folder=STORE):
-        self.folder = folder / "tests"
+        self.folder = folder / str(code_units.FORMAT) / "tests"
         self.folder.mkdir(parents=True, exist_ok=True)
         self.read = functools.cache(self._read)
 
@@ -247,9 +247,8 @@ class Records:
 
     def _read(self, target):
         try:
-            kept = unpacked(self._path(target))
-            return kept["runs"] if kept["format"] == code_units.FORMAT else []
-        except (OSError, ValueError, KeyError, TypeError, zlib.error):
+            return unpacked(self._path(target))
+        except (OSError, ValueError, zlib.error):
             return []
 
     def add(self, target, tree, uses, passed):
@@ -265,7 +264,7 @@ class Records:
             count.update(old["cases"].keys())
             if old["cases"]:
                 runs.append(old)
-        pack(self._path(target), {"format": code_units.FORMAT, "runs": runs})
+        pack(self._path(target), runs)
         self.read.cache_clear()
 
 
@@ -402,7 +401,7 @@ def learn(runs=None, store=STORE):
                 run_evidence.save(folder / "by-use.json", said)
             for notes in folder.glob("*/uses"):
                 shutil.rmtree(notes, ignore_errors=True)
-        for file in (*units.folder.iterdir(), *records.folder.iterdir()):
+        for file in store.glob("*/*/*"):  # also what another version of this code wrote: each has a folder of its own
             if time.time() - file.stat().st_mtime > DAYS * 86400:
                 file.unlink()
 

@@ -36,6 +36,11 @@ class Differences(unittest.TestCase):
         self.assertEqual(self.changed("LIMIT = 3", "LIMIT = 3\n        print(LIMIT)"), {LOAD: "changed"})
         self.assertEqual(self.changed("LIMIT = 3", "LIMIT = 3\n        if __name__ == '__main__': price()"), {SCRIPT: "changed"})
 
+    def test_another_order_of_the_assignments_changes_how_the_file_loads(self):
+        old = "A = 1\nB = A\nC = 3\ndef f(): pass\ndef g(): pass"
+        self.assertEqual(code_units.difference(read(old), read("B = A\nA = 1\nC = 4\ndef f(): pass\ndef g(): pass")), {LOAD: "changed", "C": "changed"})
+        self.assertEqual(code_units.difference(read(old), read("A = 1\nNEW = 2\nB = A\nC = 3\ndef g(): pass\ndef f(): pass")), {"NEW": "new"})
+
     def test_comments_docstrings_and_layout_change_nothing(self):
         self.assertEqual(self.changed("def price(): return 2", 'def price():  # cheap\n            """The price."""\n            return 2'), {})
 
@@ -73,6 +78,11 @@ class Concerned(unittest.TestCase):
         files = {"shop.py": "def price(): return 2\ndef total(): return price()"}
         self.assertEqual(self.concerned(files, "shop.py", {"price": "changed"}), [])
         self.assertEqual(self.concerned(files, "shop.py", {"price": "gone"}), ["shop:total"])
+
+    def test_the_text_a_script_shows_as_its_help_concerns_who_shows_it(self):
+        files = {"tool.py": '"""Does it."""\ndef main(): return __doc__\ndef other(): """Not this."""', "test_tool.py": "import tool\ndef shown(): return tool.__doc__"}
+        self.assertEqual(code_units.difference(read(files["tool.py"]), read(files["tool.py"].replace("Does", "Did"))), {"__doc__": "changed"})
+        self.assertEqual(self.concerned(files, "tool.py", {"__doc__": "changed"}), ["test_tool:shown", "tool:main"])
 
     def test_a_constant_of_a_module_that_was_handed_on(self):
         files = {"rules.py": "RATE = 1\nplain = 2", "work.py": "core = None\ndef step(): return core.rules.RATE + core.plain",

@@ -19,7 +19,7 @@ import unittest
 FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef)
 VALUES = {"class", "const", "import"}  # what no record of running code shows
 LOAD, IMPORTS, SCRIPT = "<load>", "<imports>", "<script>"  # other top-level statements, import lines, `if __name__ == ...`
-FORMAT = 3  # of what `units` returns: kept answers of another format are worked out again
+FORMAT = 4  # of what `units` returns: kept answers of another format are worked out again
 DOTTED = re.compile(r"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*")
 BY_NAME = {"object", "multiple", "getattr", "setattr", "hasattr", "delattr"}  # patch.object(x, "name"), getattr(x, "name")
 
@@ -129,7 +129,9 @@ def units(text):
 
     A method is `Class.method`. A name bound twice is one unit with both texts."""
     try:
-        tree = _without_docs(ast.parse(text))
+        tree = ast.parse(text)
+        doc = ast.get_docstring(tree, clean=False)  # many scripts print it as their help
+        tree = _without_docs(tree)
     except (SyntaxError, ValueError, RecursionError):
         return None
     found, loose, lines = {}, [], []
@@ -172,6 +174,8 @@ def units(text):
                 add(target.id, "const", [node], lines=span(node))
         return True
 
+    if doc:
+        add("__doc__", "const", [], doc)
     for top in tree.body:
         if not bind(top):
             loose.append(top)
@@ -190,6 +194,9 @@ def units(text):
 def difference(old, new):
     """{unit: "new", "gone" or "changed"} between two answers of `units`."""
     changed = {name for name in old.keys() & new.keys() if (old[name]["kind"], old[name]["digest"]) != (new[name]["kind"], new[name]["digest"])}
+    in_order = [[name for name in some if name in other and "const" in (some[name]["kind"], other[name]["kind"])] for some, other in ((old, new), (new, old))]
+    if in_order[0] != in_order[1]:  # the same statements can give another result now
+        changed.add(LOAD)
     return {**dict.fromkeys(new.keys() - old.keys(), "new"), **dict.fromkeys(old.keys() - new.keys(), "gone"), **dict.fromkeys(changed, "changed")}
 
 
