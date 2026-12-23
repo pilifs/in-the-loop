@@ -424,13 +424,27 @@ Not yet executed.
 | 2026-12-23T02:45:17Z | — → 1 | created | Claude Code session e61d882b-5ef7-428e-90df-ffe709ac6962 | definition, body | One of five independent parts of the Boot V01-V10 brief, to try briefs side by side |
 | 2026-12-23T07:29:08Z | 1 → 2 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | identity.lineage.kind, settings.execution.workspace, settings.origins.workspace | run beside the other four |
 | 2026-12-23T07:39:01Z | 2 → 3 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | settings.execution.memory, settings.origins.memory, settings.requestedEnvelope.memory | five runs side by side share the memory |
+| 2026-12-23T09:11:44Z | 3 → 3 | review-notes | boot-v03-v04-mongodb-lombok-review | annotations.reviewNotes | Recorded pre-landing review & fixer notes from boot-v03-v04-mongodb-lombok-review |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
 
 ```json
 {
-  "annotations": [],
+  "annotations": [
+    {
+      "at": "2026-12-23T09:11:44Z",
+      "causalOrder": [
+        "2026-12-23T09:11:44Z",
+        "review-notes-boot-v03-v04-mongodb-lombok-review-9512d0277b97"
+      ],
+      "eventId": "review-notes-boot-v03-v04-mongodb-lombok-review-9512d0277b97",
+      "kind": "review-notes",
+      "reviewRun": "boot-v03-v04-mongodb-lombok-review",
+      "sha256": "9512d0277b97c7b8e788932e528f926f1891b32207d5e5f16744af7c509b0e3e",
+      "text": "## Review & Fixer Notes\n\n- **Fixes applied:** None. Reviewed `b1dedc72c398..97913dc69230` (`uwskrrvl` `59b754cda3da`, `zsxxnoyn` `97913dc69230`) against the brief, both `PublicCaller.java` files, both `plan.json` / `public/comparison.json` / `public/runtime.json` files, the staged reviews in `verification/.state/staged-reviews/`, the job receipts on `9a48eb9b25a2`, and `llm-dlc/loops/boot-v03-v04-mongodb-lombok-results.md`. All 36 original-JVM observations across the 8 brief rows and 10 added rows match their pre-registered predictions, all reported digests, timings, memory figures, and classpath counts match the collected receipts, `verification/setups/boot-v01-v10-organic/` is untouched, and no shared code was modified.\n  - Verification run:\n    - `python3 lib/tools/test_costs.py run --changed --from b1dedc72c398 --slow` — clean pass (14 of 14 test files, 270 executed, 0 skipped; 63 saved replay cases of 7 components agree).\n    - `python3 lib/tools/replay.py review --from b1dedc72c398` — 63 saved cases of 7 components agree (no differing replays, accepted answers, or removed tests).\n    - `python3 llm-dlc/tools/doc_links.py --from b1dedc72c398` — 218 guides scanned, 0 unresolved links, 0 prompt errors.\n- **Notes / follow-ups:**\n  - `llm-dlc/loops/boot-v03-v04-mongodb-lombok-results.md` (V04.8) and `verification/projects/spring-projects/spring-boot/53001/9c0ca3fc0a7264c729d6f305243b5b16dfd8eed2-d93dbb17cbffa7d5e76f27efcb7cd79a009250cd/plan.json`: V04.8 observes a genuine side effect of `#53001` (hand-written instance accessors backed by static fields lose their Javadoc description and default value in generated metadata) and is registered as `Challenge` rather than `Remaining defect`, so the generated review does not flag it as a defect candidate. As noted on the results page, whether to report this upstream or re-register under `Remaining defect` in a successor assessment is left to the user.\n  - `verification/projects/spring-projects/spring-boot/53003/e27cc0d10a1d2ae929429e8c0b690a74c4229078-aaae5bb09c4f38c0038c9390c1f51727cbd9ee04/public/caller/Recorder.java`: line 4 retains the Javadoc comment referencing \"U06 to U09 callers (EW-1 and EW-2 of the brief)\" because the file was reused byte-for-byte from Spring Boot `#52179` (`94c1a335194c`). Left untouched to preserve the byte-identical reuse and the registered job input digest."
+    }
+  ],
   "appliedEvents": {
     "ev-885b971fdfd266a6": {
       "at": "2026-12-23T02:45:17Z",
@@ -479,6 +493,14 @@ Not yet executed.
         "ba6bffe5ae0a1f"
       ],
       "kind": "run-recorded"
+    },
+    "review-notes-boot-v03-v04-mongodb-lombok-review-9512d0277b97": {
+      "at": "2026-12-23T09:11:44Z",
+      "causalOrder": [
+        "2026-12-23T09:11:44Z",
+        "review-notes-boot-v03-v04-mongodb-lombok-review-9512d0277b97"
+      ],
+      "kind": "annotation"
     }
   },
   "briefId": "boot-v03-v04-mongodb-lombok",
@@ -567,6 +589,26 @@ Not yet executed.
       "priorDefinitionSha256": "6deb3929908c75d8f3a9880333ac94b31b9a5a82aef2bdd5a808c5fd857d760e",
       "priorRevision": 2,
       "reason": "five runs side by side share the memory"
+    },
+    {
+      "actor": "boot-v03-v04-mongodb-lombok-review",
+      "affected": [
+        "annotations.reviewNotes"
+      ],
+      "at": "2026-12-23T09:11:44Z",
+      "causalOrder": [
+        "2026-12-23T09:11:44Z",
+        "review-notes-boot-v03-v04-mongodb-lombok-review-9512d0277b97"
+      ],
+      "changes": [],
+      "eventId": "review-notes-boot-v03-v04-mongodb-lombok-review-9512d0277b97",
+      "eventRef": "boot-v03-v04-mongodb-lombok-review",
+      "kind": "review-notes",
+      "newDefinitionSha256": "6f48c93a8723c36a5f8683b5408baad4627eb7b57d4b194707ef5c4ae71bb9b2",
+      "newRevision": 3,
+      "priorDefinitionSha256": "6f48c93a8723c36a5f8683b5408baad4627eb7b57d4b194707ef5c4ae71bb9b2",
+      "priorRevision": 3,
+      "reason": "Recorded pre-landing review & fixer notes from boot-v03-v04-mongodb-lombok-review"
     }
   ],
   "definitionSha256": "6f48c93a8723c36a5f8683b5408baad4627eb7b57d4b194707ef5c4ae71bb9b2",

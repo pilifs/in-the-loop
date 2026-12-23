@@ -1,0 +1,352 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/spring-projects/spring-boot/pull/53001",
+  "revisions": {
+    "parent": "9c0ca3fc0a7264c729d6f305243b5b16dfd8eed2",
+    "fix": "d93dbb17cbffa7d5e76f27efcb7cd79a009250cd"
+  },
+  "routingSha256": "1c044211597d1a0051b592bc80899474dc5f71484657d3d70359f81f155d1453",
+  "brief": "briefs/accepted/boot-v03-v04-mongodb-lombok.md",
+  "summary": "Spring Boot #53001 · Keep Lombok’s static collections out of configuration metadata",
+  "entry": "Compile one public `probe.Options` annotated with `@ConfigurationProperties(\"data\")` and `lombok.Data` via `ToolProvider.getSystemJavaCompiler().getTask(...)`, with a fresh output directory per compilation. Select only `ConfigurationMetadataAnnotationProcessor` with `task.setProcessors`. Require `task.call()` to succeed. Parse `META-INF/spring-configuration-metadata.json` independently and keep the order of its arrays.",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/spring-projects/spring-boot/53001/9c0ca3fc0a7264c729d6f305243b5b16dfd8eed2-d93dbb17cbffa7d5e76f27efcb7cd79a009250cd/public",
+    "module": "configuration-metadata/spring-boot-configuration-processor",
+    "provider": "org.springframework.boot.configurationprocessor.ConfigurationMetadataAnnotationProcessor",
+    "setupTask": "landed-tests",
+    "runtimeSha256": "574d0e1c2060e0d4c1fa67fbaf38ad2e1d3adb021082c19ef2010ad2ab1894e4",
+    "attestFreshBuild": false
+  },
+  "environments": {
+    "compile": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+      "vendor": "Eclipse Adoptium"
+    },
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+      "vendor": "Eclipse Adoptium"
+    }
+  },
+  "verificationBatch": {
+    "name": "boot-v03-v04-mongodb-lombok-observations",
+    "row": "v04"
+  },
+  "claims": [
+    {
+      "id": "V04.1",
+      "role": "Intent",
+      "basis": "A static list is shared by the class. The instance list can receive values through its getter and the scalar has a setter.",
+      "deployment": "runtime",
+      "control": "V04.3",
+      "expected": {
+        "parent": {
+          "return": "groups [data: probe.Options of probe.Options]; properties [data.defaults: java.util.List<java.lang.String> of probe.Options, data.items: java.util.List<java.lang.String> of probe.Options, data.name: java.lang.String of probe.Options]"
+        },
+        "fix": {
+          "return": "groups [data: probe.Options of probe.Options]; properties [data.items: java.util.List<java.lang.String> of probe.Options, data.name: java.lang.String of probe.Options]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.configurationprocessor.ConfigurationMetadataAnnotationProcessor",
+        "tools.jackson.databind.json.JsonMapper"
+      ],
+      "domain": "Compile the declared fixture and read the generated properties.",
+      "statement": "`[defaults, items, name]` → `[items, name]`. All entries belong to `probe.Options`.",
+      "falsifier": "The merge still advertises `data.defaults`, loses a live property or changes its type.",
+      "observerChallenge": {
+        "alternative": "The merge still advertises `data.defaults`, loses a live property or changes its type.",
+        "observation": "Compile the declared fixture and read the generated properties. `[defaults, items, name]` → `[items, name]`. All entries belong to `probe.Options`.",
+        "independentControl": "V04.3 — The two collection fields are now instance properties of the same declared type. The check concerns discoverability, independent of list mutability."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "V04.2",
+      "role": "Variation",
+      "basis": "The same three fields have the same modifiers. The metadata writer sorts these non-deprecated keys by name.",
+      "deployment": "runtime",
+      "control": "V04.3",
+      "expected": {
+        "parent": {
+          "return": "groups [data: probe.Options of probe.Options]; properties [data.defaults: java.util.List<java.lang.String> of probe.Options, data.items: java.util.List<java.lang.String> of probe.Options, data.name: java.lang.String of probe.Options]"
+        },
+        "fix": {
+          "return": "groups [data: probe.Options of probe.Options]; properties [data.items: java.util.List<java.lang.String> of probe.Options, data.name: java.lang.String of probe.Options]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.configurationprocessor.ConfigurationMetadataAnnotationProcessor",
+        "tools.jackson.databind.json.JsonMapper"
+      ],
+      "domain": "Reverse only field declaration order to `name, items, defaults`.",
+      "statement": "Again `[defaults, items, name]` → `[items, name]` with the original types.",
+      "falsifier": "The order follows declaration position or one entry appears twice.",
+      "observerChallenge": {
+        "alternative": "The order follows declaration position or one entry appears twice.",
+        "observation": "Reverse only field declaration order to `name, items, defaults`. Again `[defaults, items, name]` → `[items, name]` with the original types.",
+        "independentControl": "V04.3 — The two collection fields are now instance properties of the same declared type. The check concerns discoverability, independent of list mutability."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "V04.3",
+      "role": "Control",
+      "basis": "The two collection fields are now instance properties of the same declared type. The check concerns discoverability, independent of list mutability.",
+      "deployment": "runtime",
+      "control": "V04.3",
+      "expected": {
+        "parent": {
+          "return": "groups [data: probe.Options of probe.Options]; properties [data.defaults: java.util.List<java.lang.String> of probe.Options, data.items: java.util.List<java.lang.String> of probe.Options, data.name: java.lang.String of probe.Options]"
+        },
+        "fix": {
+          "return": "groups [data: probe.Options of probe.Options]; properties [data.defaults: java.util.List<java.lang.String> of probe.Options, data.items: java.util.List<java.lang.String> of probe.Options, data.name: java.lang.String of probe.Options]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.configurationprocessor.ConfigurationMetadataAnnotationProcessor",
+        "tools.jackson.databind.json.JsonMapper"
+      ],
+      "domain": "Remove only `static` from `defaults`, leaving it a final collection.",
+      "statement": "Both emit `[defaults, items, name]`, each exactly once.",
+      "falsifier": "The merge suppresses the instance declaration as well or either list loses its generic argument.",
+      "observerChallenge": {
+        "alternative": "The merge suppresses the instance declaration as well or either list loses its generic argument.",
+        "observation": "Remove only `static` from `defaults`, leaving it a final collection. Both emit `[defaults, items, name]`, each exactly once.",
+        "independentControl": "V04.3 — The two collection fields are now instance properties of the same declared type. The check concerns discoverability, independent of list mutability."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "V04.4",
+      "role": "Challenge",
+      "basis": "The independently generated class establishes which accessors a consumer can actually invoke.",
+      "deployment": "runtime",
+      "control": "V04.3",
+      "expected": {
+        "parent": {
+          "return": "Lombok's class: [getDefaults absent, getItems present, getName present]; Boot advertises [defaults, items, name]; advertised without an accessor [defaults]; accessor without an entry []"
+        },
+        "fix": {
+          "return": "Lombok's class: [getDefaults absent, getItems present, getName present]; Boot advertises [items, name]; advertised without an accessor []; accessor without an entry []"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.configurationprocessor.ConfigurationMetadataAnnotationProcessor",
+        "tools.jackson.databind.json.JsonMapper",
+        "lombok.launch.AnnotationProcessorHider$AnnotationProcessor"
+      ],
+      "domain": "Compile the original source again in an isolated output directory with Lombok alone processing annotations. Load that class and use `Class.getMethod` for `getDefaults`, `getItems` and `getName` in sequence. Compare their presence with the Boot metadata from the first compilation.",
+      "statement": "Both Lombok runs give `[absent, present, present]`. The parent advertises one property with no accessor → the merge advertises exactly the two with getters.",
+      "falsifier": "The class supplies `getDefaults`, lacks an expected getter or merged metadata disagrees with its public accessors.",
+      "observerChallenge": {
+        "alternative": "Disabling processing removes the unwanted entry but drops legitimate properties too.",
+        "observation": "Compile the original source again in an isolated output directory with Lombok alone processing annotations. Load that class and use `Class.getMethod` for `getDefaults`, `getItems` and `getName` in sequence. Compare their presence with the Boot metadata from the first compilation. Both Lombok runs give `[absent, present, present]`. The parent advertises one property with no accessor → the merge advertises exactly the two with getters.",
+        "independentControl": "V04.3 — The two collection fields are now instance properties of the same declared type. The check concerns discoverability, independent of list mutability."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "V04.5",
+      "role": "Challenge",
+      "basis": "The binder looks for non-static accessor methods, and Lombok generates none for the static field. The binder’s archive is the same bytes on both sides.",
+      "deployment": "runtime",
+      "control": "V04.3",
+      "expected": {
+        "parent": {
+          "return": "data.defaults[0] refused, left unbound [data.defaults[0]], and ignored without the strict handler | data.items[0] bound, getItems() gives [7] | data.name bound, getName() gives 7"
+        },
+        "fix": {
+          "return": "data.items[0] bound, getItems() gives [7] | data.name bound, getName() gives 7"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.configurationprocessor.ConfigurationMetadataAnnotationProcessor",
+        "tools.jackson.databind.json.JsonMapper",
+        "lombok.launch.AnnotationProcessorHider$AnnotationProcessor",
+        "org.springframework.boot.context.properties.bind.Binder"
+      ],
+      "domain": "Set each advertised property alone and bind it to Lombok’s class with Boot’s `Binder`, once with `NoUnboundElementsBindHandler` and once without.",
+      "statement": "The parent advertises a key that strict binding refuses and default binding ignores. Every key the merge advertises binds.",
+      "falsifier": "`data.defaults[0]` binds on the parent, or a key the merge advertises does not.",
+      "observerChallenge": {
+        "alternative": "The entry is harmless, because a value given for it reaches the class.",
+        "observation": "Set each advertised property alone and bind it to Lombok’s class with Boot’s `Binder`, once with `NoUnboundElementsBindHandler` and once without. The parent advertises a key that strict binding refuses and default binding ignores. Every key the merge advertises binds.",
+        "independentControl": "V04.3 — The two collection fields are now instance properties of the same declared type. The check concerns discoverability, independent of list mutability."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "V04.6",
+      "role": "Variation",
+      "basis": "The parent keeps every field. A field that is not final counts as having a Lombok setter, a map as a collection, and a type nested in the same class as a group. The merge drops static fields before any of the three rules.",
+      "deployment": "runtime",
+      "control": "V04.3",
+      "expected": {
+        "parent": {
+          "return": "groups [data: probe.Options of probe.Options, data.nested: probe.Options$Nested of probe.Options]; properties [data.items: java.util.List<java.lang.String> of probe.Options, data.lookup: java.util.Map<java.lang.String,java.lang.String> of probe.Options, data.name: java.lang.String of probe.Options, data.nested.depth: java.lang.Integer of probe.Options$Nested, default 2, data.shared: java.lang.String of probe.Options, default \"s\"]"
+        },
+        "fix": {
+          "return": "groups [data: probe.Options of probe.Options]; properties [data.items: java.util.List<java.lang.String> of probe.Options, data.name: java.lang.String of probe.Options]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.configurationprocessor.ConfigurationMetadataAnnotationProcessor",
+        "tools.jackson.databind.json.JsonMapper"
+      ],
+      "domain": "In place of `defaults`, declare a static `String` that is not final, a static final `Map` and a static final instance of a nested `@Data` type with one `int` field.",
+      "statement": "The parent also lists `data.shared` with a default value, `data.lookup`, and a group `data.nested` with `data.nested.depth` → the merge lists `items` and `name` alone, in one group.",
+      "falsifier": "The merge keeps a static scalar, map or nested group, or the parent lists none of them.",
+      "observerChallenge": {
+        "alternative": "The change covers static collections alone, as its title and its test do.",
+        "observation": "In place of `defaults`, declare a static `String` that is not final, a static final `Map` and a static final instance of a nested `@Data` type with one `int` field. The parent also lists `data.shared` with a default value, `data.lookup`, and a group `data.nested` with `data.nested.depth` → the merge lists `items` and `name` alone, in one group.",
+        "independentControl": "V04.3 — The two collection fields are now instance properties of the same declared type. The check concerns discoverability, independent of list mutability."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "V04.7",
+      "role": "Variation",
+      "basis": "Lombok does not write a getter for the static field, so it stays a plain field whichever processor runs first. That the `@Data` annotation is still visible to Boot after Lombok has run is an assumption, not a reading.",
+      "deployment": "runtime",
+      "control": "V04.3",
+      "expected": {
+        "parent": {
+          "return": "Boot first: properties [data.defaults: java.util.List<java.lang.String> of probe.Options, data.items: java.util.List<java.lang.String> of probe.Options, data.name: java.lang.String of probe.Options], [getDefaults absent, getItems present, getName present] | Lombok first: properties [data.defaults: java.util.List<java.lang.String> of probe.Options, data.items: java.util.List<java.lang.String> of probe.Options, data.name: java.lang.String of probe.Options], [getDefaults absent, getItems present, getName present]"
+        },
+        "fix": {
+          "return": "Boot first: properties [data.items: java.util.List<java.lang.String> of probe.Options, data.name: java.lang.String of probe.Options], [getDefaults absent, getItems present, getName present] | Lombok first: properties [data.items: java.util.List<java.lang.String> of probe.Options, data.name: java.lang.String of probe.Options], [getDefaults absent, getItems present, getName present]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.configurationprocessor.ConfigurationMetadataAnnotationProcessor",
+        "tools.jackson.databind.json.JsonMapper",
+        "lombok.launch.AnnotationProcessorHider$AnnotationProcessor"
+      ],
+      "domain": "Let the compiler find both processors on its processor path, as an application’s build does, with Boot’s archive first and then with Lombok’s first.",
+      "statement": "In both orders `[defaults, items, name]` → `[items, name]`, and the compiled class has the two getters.",
+      "falsifier": "The two orders give different entries, or a build with both processors never listed the static field.",
+      "observerChallenge": {
+        "alternative": "The entry appears only when Boot’s processor runs without Lombok, as in this case’s other rows, and in no real build.",
+        "observation": "Let the compiler find both processors on its processor path, as an application’s build does, with Boot’s archive first and then with Lombok’s first. In both orders `[defaults, items, name]` → `[items, name]`, and the compiled class has the two getters.",
+        "independentControl": "V04.3 — The two collection fields are now instance properties of the same declared type. The check concerns discoverability, independent of list mutability."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "V04.8",
+      "role": "Challenge",
+      "basis": "The description and the default value are read from the field of the property’s name. The merge no longer records a static field, so the lookup finds none.",
+      "deployment": "runtime",
+      "control": "V04.3",
+      "expected": {
+        "parent": {
+          "return": "properties [data.attempts: java.lang.Integer of probe.Options, default 3, described \"Attempts before giving up.\", data.defaults: java.util.List<java.lang.String> of probe.Options, described \"Names tried first.\"]; data.attempts bound, getAttempts() gives 7 | data.defaults[0] bound, getDefaults() gives [7]"
+        },
+        "fix": {
+          "return": "properties [data.attempts: java.lang.Integer of probe.Options, data.defaults: java.util.List<java.lang.String> of probe.Options]; data.attempts bound, getAttempts() gives 7 | data.defaults[0] bound, getDefaults() gives [7]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.configurationprocessor.ConfigurationMetadataAnnotationProcessor",
+        "tools.jackson.databind.json.JsonMapper",
+        "org.springframework.boot.context.properties.bind.Binder"
+      ],
+      "domain": "Without Lombok, give two static fields with a Javadoc comment, a list and an `int` set to 3, instance accessors. Read the metadata with its descriptions and default values, and bind both.",
+      "statement": "Both sides list both properties and bind them. The parent gives each its description and `attempts` its default value 3 → the merge gives neither.",
+      "falsifier": "The merge keeps the description or the default value, or drops one of the two properties.",
+      "observerChallenge": {
+        "alternative": "The change removes unwanted entries and alters nothing about the entries that stay.",
+        "observation": "Without Lombok, give two static fields with a Javadoc comment, a list and an `int` set to 3, instance accessors. Read the metadata with its descriptions and default values, and bind both. Both sides list both properties and bind them. The parent gives each its description and `attempts` its default value 3 → the merge gives neither.",
+        "independentControl": "V04.3 — The two collection fields are now instance properties of the same declared type. The check concerns discoverability, independent of list mutability."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "V04.9",
+      "role": "Challenge",
+      "basis": "Lombok copies the field’s `static` to the getter it is asked for. The binder skips static methods, so the entry is unwanted although an accessor exists.",
+      "deployment": "runtime",
+      "control": "V04.3",
+      "expected": {
+        "parent": {
+          "return": "Lombok's class: [getDefaults present and static, getItems present, getName present]; Boot advertises [defaults, items, name]; data.defaults[0] refused, left unbound [data.defaults[0]], and ignored without the strict handler"
+        },
+        "fix": {
+          "return": "Lombok's class: [getDefaults present and static, getItems present, getName present]; Boot advertises [items, name]; data.defaults[0] refused, left unbound [data.defaults[0]], and ignored without the strict handler"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.configurationprocessor.ConfigurationMetadataAnnotationProcessor",
+        "tools.jackson.databind.json.JsonMapper",
+        "lombok.launch.AnnotationProcessorHider$AnnotationProcessor",
+        "org.springframework.boot.context.properties.bind.Binder"
+      ],
+      "domain": "Put `@lombok.Getter` on the static list itself. Read the accessors of Lombok’s class, Boot’s metadata and the binding of `data.defaults[0]`.",
+      "statement": "Lombok now writes a static `getDefaults`, and the binder still refuses the key on both. The metadata is `[defaults, items, name]` → `[items, name]`.",
+      "falsifier": "The merge lists `defaults`, the getter is absent or an instance method, or the binder accepts the key.",
+      "observerChallenge": {
+        "alternative": "The presence of a public accessor alone decides whether an entry belongs in the metadata, as V04.4 reads it.",
+        "observation": "Put `@lombok.Getter` on the static list itself. Read the accessors of Lombok’s class, Boot’s metadata and the binding of `data.defaults[0]`. Lombok now writes a static `getDefaults`, and the binder still refuses the key on both. The metadata is `[defaults, items, name]` → `[items, name]`.",
+        "independentControl": "V04.3 — The two collection fields are now instance properties of the same declared type. The check concerns discoverability, independent of list mutability."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    }
+  ],
+  "questions": [],
+  "priorWork": "examples/597-boot-gradle-incremental-descriptions (as of b1dedc72c398) holds the record of a comparison that reads generated metadata after a compilation, and no caller source of its own. What is taken from it is that compiler inputs and the generated resource are captured apart, with fresh outputs. The in-process compiler and the explicit processor path follow the caller of Micronaut #14581 in this repository. No file, observation or verdict of either is reused.",
+  "limitations": [
+    "Rows V04.1 to V04.4 are the brief’s. Rows V04.5 to V04.9 were added by this run and registered with them, before any measurement. The observations are of the configuration processor in the two pinned archives, 4.0.11-SNAPSHOT, with the compiler of Temurin 25.0.5+8 and Lombok 1.18.48. Each compilation has one source type and no earlier output. Incremental builds, the description cache, additional metadata files, constructor binding, records, other Lombok versions and other compilers are outside the rows, and no application is started. V04.8 states a side effect of the change that neither the pull request nor its test mentions."
+  ]
+}

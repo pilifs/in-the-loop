@@ -1,0 +1,78 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "boot-v03-v04-mongodb-lombok-observations",
+  "created": "2026-12-23T07:41:50Z",
+  "title": "Review https://github.com/spring-projects/spring-boot/pull/53001 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "v04",
+      "override": {
+        "title": "Review https://github.com/spring-projects/spring-boot/pull/53001 on the pinned landed change",
+        "description": "Spring Boot #53001 · Keep Lombok’s static collections out of configuration metadata",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "pr-spring-boot-53001-990fb52764f8",
+        "labels": {
+          "capability": [
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac"
+        ],
+        "needs": [
+          {
+            "readiness": "3fc6454a32a270f5c4ff3539723e4e4b4dca99178bfaeeed24473789fbb89b9e"
+          }
+        ],
+        "projectWork": {
+          "directory": "verification/projects/spring-projects/spring-boot/53001/9c0ca3fc0a7264c729d6f305243b5b16dfd8eed2-d93dbb17cbffa7d5e76f27efcb7cd79a009250cd",
+          "key": "e3771129b6cb2ca8a395c3fb4bf784ae4d6a61f5e0d844ee2632e4b3ef308d59",
+          "inputs": {
+            "verification/projects/spring-projects/spring-boot/53001/9c0ca3fc0a7264c729d6f305243b5b16dfd8eed2-d93dbb17cbffa7d5e76f27efcb7cd79a009250cd/comparison.json": "d121032171f5a00fdec698cb2ee8804b567b0644ee2efdca9263c438fb16d680",
+            "verification/projects/spring-projects/spring-boot/53001/9c0ca3fc0a7264c729d6f305243b5b16dfd8eed2-d93dbb17cbffa7d5e76f27efcb7cd79a009250cd/plan.json": "21bf00920814f9c2f93b6fc88dae7b512be888029526948f09f24c7204fc6eaa",
+            "verification/projects/spring-projects/spring-boot/53001/9c0ca3fc0a7264c729d6f305243b5b16dfd8eed2-d93dbb17cbffa7d5e76f27efcb7cd79a009250cd/handoff.json": "13309a27e482a244f783b64f90da357b6e2d57d790cbdeace43f82b5626f489d",
+            "llm-dlc/tools/project_worker.py": "482ec8d101ef8d2d1af352545a64dff06bcec706e4ea2680efa2bd3059753b56",
+            "llm-dlc/tools/project_evidence.py": "d3aa70c16b65f84a0f8eadf7c4e5ab7d19c4aeb9e33989cbf33027d718164a8a",
+            "llm-dlc/tools/project_reuse.py": "7fc5e1bee8af446bf888718b5f1f30f11c7f0e0111ccf4b760d19fdcb94dc6f9",
+            "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+            "jobs/project_inputs.py": "5796d7fda8ba8668d296eb31eb5cddb6caf8344996eaac014d730299458a8873",
+            "examples/tools/targets/public_comparison.py": "f4db6d648d235537f7fe9a8d45c3f165e6844cc7926ad010936fd38cc5e21b98",
+            "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+            "llm-dlc/tools/project_environment.py": "70b041f9bb0bc77659e191bded2c27987b7e30da184e7fab246a71873d3769e7",
+            "llm-dlc/tools/project_routing.py": "75e95efa23e54268b7a6a1819d3541155505592b0123f9285fde5da988514b8b",
+            "verification/projects/spring-projects/spring-boot/53001/9c0ca3fc0a7264c729d6f305243b5b16dfd8eed2-d93dbb17cbffa7d5e76f27efcb7cd79a009250cd/public/comparison.json": "79b61b7cfe53b5d93d897b0956bc3e6b357cedf998b13f69c96091052c14dcb0",
+            "verification/projects/spring-projects/spring-boot/53001/9c0ca3fc0a7264c729d6f305243b5b16dfd8eed2-d93dbb17cbffa7d5e76f27efcb7cd79a009250cd/public/runtime.json": "574d0e1c2060e0d4c1fa67fbaf38ad2e1d3adb021082c19ef2010ad2ab1894e4",
+            "verification/projects/spring-projects/spring-boot/53001/9c0ca3fc0a7264c729d6f305243b5b16dfd8eed2-d93dbb17cbffa7d5e76f27efcb7cd79a009250cd/public/caller/PublicCaller.java": "1e0cdec149c4964e8ed7c1978e8e8fcb204093d3c4df1654ed7f81ad41bc021b"
+          }
+        },
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 3,
+          "memory": "6G",
+          "duration": "10m"
+        },
+        "steps": [
+          {
+            "name": "Check registered project claims",
+            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/spring-projects/spring-boot/53001/9c0ca3fc0a7264c729d6f305243b5b16dfd8eed2-d93dbb17cbffa7d5e76f27efcb7cd79a009250cd e3771129b6cb2ca8a395c3fb4bf784ae4d6a61f5e0d844ee2632e4b3ef308d59",
+            "phase": "other"
+          }
+        ],
+        "outputs": [
+          "verification/projects/spring-projects/spring-boot/53001/9c0ca3fc0a7264c729d6f305243b5b16dfd8eed2-d93dbb17cbffa7d5e76f27efcb7cd79a009250cd/runs"
+        ],
+        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
+      },
+      "projectParent": "boot-v03-v04-mongodb-lombok"
+    }
+  ],
+  "submitted": {
+    "run": "single-boot-v03-v04-mongodb-lombok",
+    "phase": "domain"
+  }
+}
