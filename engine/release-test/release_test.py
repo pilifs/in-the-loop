@@ -6,7 +6,7 @@ Only the project owner authorizes changes to it. See README.md.
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from dataclasses import dataclass
 from difflib import unified_diff
 import json
@@ -174,7 +174,11 @@ def agent(folder, enter):
 
         def say(text):
             """Send one message and return how the agent's turn ended."""
-            print(json.dumps({"type": "user", "message": {"role": "user", "content": text}}), file=process.stdin, flush=True)
+            try:
+                print(json.dumps({"type": "user", "message": {"role": "user", "content": text}}), file=process.stdin, flush=True)
+            except BrokenPipeError:  # The client has stopped, and what it printed says why. Closing tries to send again.
+                with suppress(BrokenPipeError):
+                    process.stdin.close()
             other = ""
             for line in process.stdout:
                 event = json.loads(line) if line.startswith("{") else {}

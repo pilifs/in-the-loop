@@ -108,9 +108,17 @@ class Talk(unittest.TestCase):
                 self.assertEqual([check for check, found in checks.items() if found], wrong)
 
     def test_each_message_gets_the_end_of_its_turn_and_a_client_that_stops_says_why(self):
+        start = subprocess.Popen
+
+        def stopped(*command, **options):
+            """A client that is gone before the first message reaches it."""
+            process = start(*command, **options)
+            process.wait(10)
+            return process
+
         echo = """while read -r line; do echo '{"type": "system"}'; echo '{"type": "result", "result": "heard"}'; done"""
-        for script, heard in ((echo, "heard"), ("echo Please log in", None)):
-            with tools(claude=f"#!/bin/sh\n{script}\n") as folder, \
+        for script, heard, popen in ((echo, "heard", start), ("echo Please log in", None, stopped)):
+            with tools(claude=f"#!/bin/sh\n{script}\n") as folder, patch.object(subprocess, "Popen", popen), \
                     patch.dict("os.environ", PATH=f"{folder}:/usr/bin:/bin"), release_test.agent(folder, "") as say:
                 if heard:
                     self.assertEqual([say(text)["result"] for text in ("one", "two")], [heard, heard])

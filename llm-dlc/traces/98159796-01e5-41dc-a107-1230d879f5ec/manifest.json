@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-23T00:42:06.760Z",
-  "duration_seconds": 100943,
+  "ended": "2026-12-23T00:58:07.603Z",
+  "duration_seconds": 101904,
   "stats": {
-    "turns": 34,
-    "api_calls": 519,
-    "tool_calls": 989,
+    "turns": 35,
+    "api_calls": 535,
+    "tool_calls": 1011,
     "tool_errors": 21,
     "compactions": 11,
     "peak_context_tokens": 565225,
     "usage": {
-      "input_tokens": 1082,
-      "output_tokens": 1721734,
-      "cache_read_input_tokens": 150245640,
-      "cache_creation_input_tokens": 4761048
+      "input_tokens": 1116,
+      "output_tokens": 1759561,
+      "cache_read_input_tokens": 155528238,
+      "cache_creation_input_tokens": 4846105
     }
   },
   "tools": {
-    "Bash": 941,
+    "Bash": 963,
     "Write": 17,
     "Read": 14,
     "Agent": 8,
@@ -214,24 +214,24 @@
     {
       "index": 11,
       "started": "2026-12-23T00:25:12.060Z",
-      "ended": "2026-12-23T00:42:06.760Z",
-      "turns": 0,
-      "api_calls": 34,
+      "ended": "2026-12-23T00:58:07.603Z",
+      "turns": 1,
+      "api_calls": 50,
       "usage": {
-        "input_tokens": 68,
-        "output_tokens": 87316,
-        "cache_read_input_tokens": 6981810,
-        "cache_creation_input_tokens": 274994
+        "input_tokens": 102,
+        "output_tokens": 125143,
+        "cache_read_input_tokens": 12264408,
+        "cache_creation_input_tokens": 360051
       },
-      "peak_context_tokens": 296545
+      "peak_context_tokens": 383297
     }
   ],
   "log": {
-    "sha256": "8d2bd0bd01d951462b5d25ca534e58c522c5b76028d10911b6988ae3ecb22a5b",
-    "bytes": 9833539,
-    "lines": 7074,
+    "sha256": "823dedc585a9a04a7af5c1e3323ecfb559812a041480182ab2210a2d6b09c38a",
+    "bytes": 10051538,
+    "lines": 7229,
     "gzip_bytes": null,
-    "cutId": "6d0e9f5b8c42bf0dca84ba380f25614bf35d9c4cb9395e629a59b1325db128c5",
+    "cutId": "a0c78913c95885cd0cd78af03b86f5c626b845b64ac2b684c0127fa04d207130",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -901,6 +901,14 @@
       "summary": "Register the agent recording tests and name waiting events",
       "body": "The cost inventory now lists the six new tests for recorded agent sessions. The three that start processes follow the guard and the plain helper functions that the inventory reads, so it sees them as tool tests.\n\nitl agents says that events still wait to be written, with their number, place and reason, instead of calling them not recorded. An agent that asks from a sandbox may not write there itself, while the next hook can.\n\nVerified with the three process tests, the inventory lint and one look at the message for a damaged history.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "8d2bd0bd01d951462b5d25ca534e58c522c5b76028d10911b6988ae3ecb22a5b"
+    },
+    {
+      "change_id": "ssvomwvvrmlsmksswutppqwtqsxvxqnk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show what a client said when it stops before the first message",
+      "body": "If the client had already stopped when the release test sent it a message, the person saw a broken pipe instead of what the client had printed, for example that it needs a login. The test now reads that output and reports it.\n\nThe unit test for this passed or failed by luck on a busy machine. It now waits until the stand-in is gone before it sends. It failed three times out of three on the old code and passes with the fix, as does the reviewer's own reproduction. The project owner authorized this change to the release test.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "823dedc585a9a04a7af5c1e3323ecfb559812a041480182ab2210a2d6b09c38a"
     }
   ],
   "logs": {
@@ -1216,6 +1224,15 @@
       "lines": 7074,
       "gzip_bytes": null,
       "cutId": "6d0e9f5b8c42bf0dca84ba380f25614bf35d9c4cb9395e629a59b1325db128c5",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "823dedc585a9a04a7af5c1e3323ecfb559812a041480182ab2210a2d6b09c38a": {
+      "url": null,
+      "bytes": 10051538,
+      "lines": 7229,
+      "gzip_bytes": null,
+      "cutId": "a0c78913c95885cd0cd78af03b86f5c626b845b64ac2b684c0127fa04d207130",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }
