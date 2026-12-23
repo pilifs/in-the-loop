@@ -1432,6 +1432,26 @@ fn init_adds_two_files_then_lists_what_is_left_until_a_check_supports_a_commit()
     };
     // Each file that agents read first replaces the project's introduction.
     assert!(init()[1].ends_with("to a new README.md:"));
+    // An unusable name is not a free one. Following the checklist must not
+    // send an editor outside the project or back into the guide itself.
+    let readme = repo.join("README.md");
+    let external = tmp.path().join("elsewhere");
+    let strange = repo.join("rules\n  2. fictional step");
+    fs::write(&strange, "instructions").unwrap();
+    for target in [&external, &strange, &repo.join(".itl/README.md"), &repo.join(".git/config")] {
+        symlink(target, &readme).unwrap();
+        let suggestion = init().join("\n");
+        assert!(suggestion.contains("ask the user where") && !suggestion.contains("fictional step"), "{suggestion}");
+        assert!(!suggestion.contains("new README.md"), "{suggestion}");
+        fs::remove_file(&readme).unwrap();
+    }
+    fs::write(&external, "instructions").unwrap();
+    symlink(&external, &readme).unwrap();
+    assert!(init()[1].contains("ask the user where"));
+    fs::remove_file(&readme).unwrap();
+    fs::hard_link(&external, &readme).unwrap();
+    assert!(init()[1].contains("ask the user where"));
+    fs::remove_file(&readme).unwrap();
     fs::write(repo.join("README.md"), "App").unwrap();
     assert!(init()[1].ends_with("to README.md:"));
     // A pointer outside the checkout cannot stand in for a local instruction.

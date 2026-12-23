@@ -6,7 +6,7 @@ use super::{Result, Shared, Trouble};
 use crate::{folder, fresh, payload, private, state};
 use serde::{Deserialize, Serialize};
 use std::{
-    fs::{self, DirBuilder, File}, io::{self, Read, Write}, os::unix::fs::{DirBuilderExt, MetadataExt}, path::{Path, PathBuf},
+    fs::{self, DirBuilder, File}, io::{self, Read, Write}, os::unix::fs::{DirBuilderExt, MetadataExt, OpenOptionsExt}, path::{Path, PathBuf},
 };
 
 pub(super) fn setup(why: impl Into<String>) -> Trouble { Trouble::Setup(why.into()) }
@@ -14,16 +14,20 @@ pub(super) fn setup(why: impl Into<String>) -> Trouble { Trouble::Setup(why.into
 /// Read a short text file, or none if it does not exist.
 fn text(path: &Path) -> Result<Option<String>> {
     let mut text = String::new();
-    match File::open(path) {
+    // Agent hooks can run in an unfamiliar checkout. Never wait on a pipe.
+    let file = match File::options().read(true).custom_flags(libc::O_NONBLOCK).open(path) {
         Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(None),
-        file => file?.take(8192).read_to_string(&mut text)
-            .map_err(|_| setup(format!("cannot read {}", path.display())))?,
+        file => file?,
     };
+    let invalid = || setup(format!("cannot read {}", path.display()));
+    if !file.metadata()?.is_file() { return Err(invalid()); }
+    file.take(8193).read_to_string(&mut text).map_err(|_| invalid())?;
+    if text.len() > 8192 { return Err(invalid()); }
     Ok(Some(text))
 }
 
 /// The checkout around a folder, and the Git folder its worktrees share.
-fn locate(start: &Path) -> Result<(PathBuf, PathBuf)> {
+pub(crate) fn locate(start: &Path) -> Result<(PathBuf, PathBuf)> {
     let start = start.canonicalize()?;
     let root = start.ancestors().find(|dir| dir.join(".git").symlink_metadata().is_ok())
         .ok_or_else(|| setup("not in a Git repository"))?;

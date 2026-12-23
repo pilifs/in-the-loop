@@ -20,6 +20,7 @@ With Git and Python 3.11+, [check three recorded answers](../../.itl/README.md#a
 without saving anything. For a [browser review](#try-a-review-in-your-browser), `itl demo first-review`
 creates a private folder with an HTML page and its sample data.
 The demo and recording commands work without project initialization. No hook, service, telemetry, network request, Git or agent configuration change is needed.
+Only [`itl agents on`](#record-the-agents-in-a-project) adds a hook, to your own Claude Code settings.
 The child you explicitly launch keeps its ordinary permissions, environment, repository access and network behavior.
 
 ## Set up a project
@@ -36,12 +37,61 @@ record a quick check and link it to that commit. It names the branch, or jj if t
 You decide which steps to take and what the files say. Existing files are kept, and nothing else is changed or committed.
 If one of the two files is a folder or a link, it stops and adds nothing.
 
+It only suggests files that belong to the checkout. If `README.md` is something else, for example a link to a file
+outside, it says to ask you where the line should go.
+
 Run it again to see what is left. Python is not needed.
 It offers to link a check that passed on the current commit or just before that commit was made.
 A link you already have still counts after later commits.
 
 A repository is one project by default, even a monorepo.
 [List projects in `.itl/project.toml`](#set-up-one-git-worktree) only if you want to split it.
+
+## Record the agents in a project
+
+Switch it on once, and `claude` is recorded in this repository without a prefix.
+An agent asks the user first, because this adds a hook to the user's own Claude Code settings.
+
+Everything else in that file stays as it is, and it can be a link to your dotfiles.
+
+```sh
+itl agents on
+itl agents
+```
+
+It covers this repository and its other worktrees, for this user only. `itl agents` shows which running sessions are recorded.
+Start `claude` as usual. A conversation is one session, also after you resume it. Each start of the client is an invocation in it.
+`itl sessions` shows each conversation in numbers, and `itl show --tools` its turns and tool calls.
+`itl agents off` ends it. What was recorded stays, and the hook goes once no repository uses it.
+To leave out one session, start it with `ITL_HOOKS=off claude`. A run with [`itl run --tools`](#record-tools-while-a-command-runs)
+is recorded from its output and leaves the hook out by itself.
+
+**It keeps** the times of sessions, turns, subagents and tool calls, and the kind and result of each call.
+The client's own IDs become hashes. Prompts, answers, commands, file names and output are never kept.
+
+**It cannot see** how the process ended or a command's exit status, only that Claude Code called it a success or a failure.
+A session that was already running when you switched it on shows as recorded from the middle on.
+A tool result counts for the launch that started the call, also when it arrives after a resume.
+One that leaves out your user settings, for example with `--setting-sources project`, has no hook and is not recorded.
+
+**It never stops an agent.** The hook prints nothing and always succeeds, also with a missing, broken or older `itl`.
+A tool call waits about 1.5 ms for it. The end of a turn, and every 200th event within one, waits
+[longer as the history grows](../local/README.md#the-queue-for-agents).
+
+For a program, `itl events --source hook/claude --json` has the same facts as events. `turn` and `agent` are hashes that
+tell the turns and subagents of a session apart. `build` is the `itl` that took the call.
+
+| Kind | Data |
+|---|---|
+| `SessionStarted` | `mode`: startup, resume, clear or fork |
+| `SessionEnded` | `reason`: clear, resume, logout, prompt_input_exit or other |
+| `PromptSubmitted` · `TurnStopped` · `TurnFailed` · `TurnInterrupted` | |
+| `ToolStarted` | `tool`: a category, such as `command_execution` or `file_change` |
+| `ToolFinished` | `tool` and `status`: completed, failed or cancelled |
+| `SubagentStarted` · `SubagentStopped` | |
+| `CompactionStarted` · `CompactionFinished` | `trigger`: auto or manual |
+
+A value that Claude Code adds later reads `unknown`.
 
 ## Reopen a session
 
@@ -147,7 +197,8 @@ session and an empty list. An unknown explicit selection fails.
 * Each invocation keeps its `id`, process `outcome`, `gap`, optional
   `capture_failure` event ID and `turns`. A later declaration leaves the
   original capture failure visible.
-* A turn gives its `source` and `basis`. For `stdout` and `declared`,
+* A turn gives its `source` and `basis`. `hooks` is what itl's own hook recorded. An event that a
+  program appends under the same source name stays an ordinary event. For `stdout` and `declared`,
   `result` opens the observed or imported stream record. For `client`,
   `selection`, `supplied`, `binding` and `result` open the factory adapter's
   separate observations when available. Once a result arrives, it retains

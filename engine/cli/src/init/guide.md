@@ -21,7 +21,13 @@ Each recorded command is an *invocation*. A *session* groups the ones that belon
 - **Look where it ran.** Each checkout has its own history.
 - **An exit status is not a verdict.** `Exit(0)` means the command succeeded, not that the change is right.
 
-## Record an agent's run
+## Record the agents that work here
+
+After `itl agents on`, Claude Code is recorded in this repository when you start it as usual. This adds a hook to the user's own Claude Code settings, so ask the user first. `itl agents` shows which running sessions are recorded, and `itl agents off` undoes it.
+
+`itl sessions` then has one line per conversation. `itl show --tools` lists its turns and tool calls.
+
+## Record one agent run
 
 For a run without a conversation, `--tools` also records which tools the agent used and whether each one succeeded. The agent's output still appears as usual.
 
@@ -45,7 +51,7 @@ itl events --from INVOCATION
 
 ## What it keeps
 
-It keeps the start time, the exit status, commit IDs, the label, and whether the program was Claude, Codex or something else. It doesn't keep the command line, output, environment or file contents. Labels and event data are stored word for word, so keep secrets and private details out of them.
+It keeps the start time, the exit status, commit IDs, the label, and whether the program was Claude, Codex or something else. It doesn't keep the command line, output, environment or file contents. Of an agent's session it also keeps the times of its turns and tool calls, and the kind and result of each call, but no prompt, answer, command or file name. Labels and event data are stored word for word, so keep secrets and private details out of them.
 
 The history is in `~/.local/state/itl`, outside the project. Never commit, upload or publish it or a copy of it.
 

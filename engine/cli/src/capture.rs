@@ -320,22 +320,25 @@ pub fn run(args: &[OsString]) -> Result<i32> {
         let _ = writeln!(std::io::stderr(), "itl: capture gap ({e}), continuing without recording");
     }
     let (id, session);
-    let overrides = if let Some(cli) = &events {
+    let mut overrides: Vec<(&str, &std::ffi::OsStr)> = Vec::new();
+    // The stream already has what the client's hooks would report, see itl agents.
+    if tools.is_some() { overrides.push(("ITL_HOOKS", "off".as_ref())); }
+    if let Some(cli) = &events {
         let capture = recording.as_ref().unwrap();
         id = capture.invocation.to_string();
         session = capture.session.to_string();
-        &[("ITL_EVENT_CLI", cli.as_os_str()), ("ITL_EVENT_INVOCATION", id.as_ref()),
-          ("ITL_EVENT_SESSION", session.as_ref()), ("ITL_EVENT_START", capture.started.sha256.as_ref())][..]
-    } else { &[] };
+        overrides.extend([("ITL_EVENT_CLI", cli.as_os_str()), ("ITL_EVENT_INVOCATION", id.as_ref()),
+                          ("ITL_EVENT_SESSION", session.as_ref()), ("ITL_EVENT_START", capture.started.sha256.as_ref())]);
+    }
     let mut observation = None;
     let result = if let Some(format) = tools {
         let step = recording.as_ref().unwrap().invocation;
-        harness::run_with_stdout(program, iter.as_slice(), overrides, MAX_BYTES).map(|(status, bytes)| {
+        harness::run_with_stdout(program, iter.as_slice(), &overrides, MAX_BYTES).map(|(status, bytes)| {
             observation = Some(format.observe(step, bytes));
             status
         })
     } else {
-        harness::run_with_env(program, iter.as_slice(), overrides)
+        harness::run_with_env(program, iter.as_slice(), &overrides)
     };
     let outcome = match &result {
         Ok(status) => match status.signal() {

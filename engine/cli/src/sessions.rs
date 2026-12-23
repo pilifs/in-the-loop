@@ -1,5 +1,5 @@
 //! A scoped operator assertion is never encoded as a v1 whole-session link.
-use crate::{events::{ToolDetails, Turns}, observed, resolve, Result};
+use crate::{events::{hooks::{activity, Activity}, ToolDetails, Turns}, observed, resolve, Result};
 use std::io::{self, Write};
 use itl_local::{fresh, MissingPayload, Store, DETAIL};
 use itl_standard::{workflow::{Step, Workflow}, Client, Id, Invocation, Oid, Outcome, Source};
@@ -74,6 +74,8 @@ pub struct Details {
     output_names: HashMap<Id, String>,
     pub links: BTreeMap<Id, Link>,
     incomplete: HashSet<Id>,
+    // Launches that an agent's hooks reported, only where a view asks for them.
+    agents: HashMap<Id, Activity>,
 }
 
 enum Coverage<'a> {
@@ -109,6 +111,15 @@ impl Details {
             writeln!(out, "  Restore the missing attachments to see links and suggestions for those steps")?;
         }
         Ok(details)
+    }
+
+    /// Add what the hooks reported. Without some of it, the numbers would be wrong, so show none.
+    fn with_activity(mut self, store: &Store) -> Result<Self> {
+        self.agents = match activity(store) {
+            Err(e) if e.is::<MissingPayload>() => HashMap::new(),
+            other => other?,
+        };
+        Ok(self)
     }
 
     fn load(store: &Store, coverage: Coverage<'_>) -> Result<Self> {
@@ -275,7 +286,7 @@ fn status(outcome: Option<Outcome>, gap: bool) -> String {
     text
 }
 
-fn summary(store: &Store, details: &Details, row: &Invocation) -> String {
+fn summary(store: &Store, details: &Details, row: &Invocation, agent: Option<&Activity>) -> String {
     // Only an agent has a name worth showing.
     let client = match store.view().session(row.session).unwrap().client {
         Client::Other => String::new(),
@@ -283,11 +294,16 @@ fn summary(store: &Store, details: &Details, row: &Invocation) -> String {
     };
     let label = details.labels.get(&row.id).map(|s| format!("label {s:?}  ")).unwrap_or_default();
     let links = if details.incomplete.contains(&row.id) { "  step links unknown" } else { "" };
-    format!("{client}{label}{}{links}", status(row.outcome, row.gap))
+    // A hook cannot see how the process ended. Say what it did see.
+    let state = match agent {
+        Some(seen) => format!("{seen}{}", if row.gap { "  recorded from the middle on" } else { "" }),
+        None => status(row.outcome, row.gap),
+    };
+    format!("{client}{label}{state}{links}")
 }
 
 fn render(out: &mut impl Write, store: &Store, details: &Details, steps: &HashMap<Id, &Step>, row: &Invocation, suffix: &str) -> io::Result<()> {
-    writeln!(out, "  {}  {}", row.id, summary(store, details, row))?;
+    writeln!(out, "  {}  {}", row.id, summary(store, details, row, details.agents.get(&row.id)))?;
     writeln!(out, "    started {}  on commit {}", timestamp(row.at_ms),
              row.base.as_ref().map_or_else(|| "unknown".to_owned(), ToString::to_string))?;
     let step = steps[&row.id];
@@ -353,7 +369,7 @@ fn recent(view: &itl_standard::View) -> impl Iterator<Item = &Invocation> {
     view.invocations().rev().filter(move |r| seen.insert(r.session))
 }
 
-// Keep the list independent of application packs. Index each start and
+// Of the application packs, read only those of agent sessions. Index each start and
 // active link once, even when many sessions contributed to the same commit.
 fn list(store: &Store, history: crate::report::History, json: bool, suffix: &str, out: &mut Vec<u8>) -> Result<()> {
     #[derive(Serialize)]
@@ -363,6 +379,8 @@ fn list(store: &Store, history: crate::report::History, json: bool, suffix: &str
         label: Option<&'a str>,
         outcome: Option<Outcome>,
         gap: bool,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        agent: Option<&'a Activity>,
     }
     #[derive(Serialize)]
     struct Session<'a> {
@@ -379,7 +397,7 @@ fn list(store: &Store, history: crate::report::History, json: bool, suffix: &str
     }
     let head = history.map(|h| h.head().sha256.clone());
     let view = store.view();
-    let details = if json { Details::read(store)? } else { Details::display(store, out)? };
+    let details = if json { Details::read(store)? } else { Details::display(store, out)? }.with_activity(store)?;
     let mut sessions = Vec::new();
     let mut positions = HashMap::new();
     for row in recent(view) {
@@ -390,7 +408,7 @@ fn list(store: &Store, history: crate::report::History, json: bool, suffix: &str
     for row in view.invocations() {
         sessions[positions[&row.session]].invocations.push(Start {
             id: row.id, started_ms: row.at_ms, label: details.labels.get(&row.id).map(String::as_str),
-            outcome: row.outcome, gap: row.gap,
+            outcome: row.outcome, gap: row.gap, agent: details.agents.get(&row.id),
         });
     }
     let whole = view.claims().filter(|c| c.withdrawn_by.is_none()).map(|c| (c.session, &c.commit));
@@ -407,7 +425,7 @@ fn list(store: &Store, history: crate::report::History, json: bool, suffix: &str
         let (last, earlier) = session.invocations.split_last().unwrap();
         let row = view.invocation(last.id).unwrap();
         write!(out, "itl show {}{suffix}  {}  {}  {}", i+1, session.id, timestamp(last.started_ms),
-               summary(store, &details, row))?;
+               summary(store, &details, row, Activity::total(session.invocations.iter().filter_map(|s| s.agent)).as_ref()))?;
         if !earlier.is_empty() {
             write!(out, "  · {} steps", session.invocations.len())?;
             if let Some((n, label)) = earlier.iter().enumerate().rev()
@@ -416,7 +434,7 @@ fn list(store: &Store, history: crate::report::History, json: bool, suffix: &str
                 write!(out, "  · step {} label {label:?}", n+1)?;
             }
             if let Some((n, step)) = earlier.iter().enumerate().rev()
-                .find(|(_, s)| s.gap || s.outcome != Some(Outcome::Exit(0)))
+                .find(|(_, s)| s.agent.is_none() && (s.gap || s.outcome != Some(Outcome::Exit(0))))
             {
                 write!(out, "  · step {} {}", n+1, status(step.outcome, step.gap))?;
             }
@@ -466,7 +484,7 @@ pub fn show(store: &Store, history: crate::report::History,
     let steps = workflow.steps.iter().map(|s| (s.invocation, s)).collect();
     let scope = if one.is_some() { "one invocation" } else { "observed processes in start order" };
     writeln!(out, "session {session}  ·  {scope}")?;
-    let details = Details::display(store, out)?;
+    let details = Details::display(store, out)?.with_activity(store)?;
     let uses = match crate::events::uses(store, selected, &workflow) {
         Err(error) if error.is::<MissingPayload>() => {
             // A missing event might close a turn or change a reaction's
@@ -669,7 +687,7 @@ pub fn why(store: &Store, history: crate::report::History, commit: &Oid,
         Details::read(store)?
     } else {
         writeln!(out, "commit {commit}")?;
-        Details::display(store, out)?
+        Details::display(store, out)?.with_activity(store)?
     };
     let rows: Vec<_> = covered(store, &details, commit).collect();
     let turns = if matches!(display, Why::Contributions { tools: true, .. }) && !rows.is_empty() {
@@ -758,7 +776,7 @@ pub fn why(store: &Store, history: crate::report::History, commit: &Oid,
                 for path in &file.files[base][&pin] { writeln!(out, "    {path:?}")?; }
             }
             for row in rows {
-                writeln!(out, "  session {}  {}  → itl show {}", row.session, summary(store, &details, row), row.id)?;
+                writeln!(out, "  session {}  {}  → itl show {}", row.session, summary(store, &details, row, None), row.id)?;
                 writeln!(out, "    To confirm → itl link --invocation {} {commit}", row.id)?;
             }
         }
