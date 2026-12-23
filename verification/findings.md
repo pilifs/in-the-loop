@@ -18,6 +18,25 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
+### VF-NEW-restored-job-folders-stay-whole: two restored job folders keep their repository copy for good
+
+- **Status**: open, not urgent. It costs 6.4 GB of the proof drive.
+- **Raised**: 2026-12-23 on `claude-vm` by the queue advisor (session `e61d882b…`), at the user's request.
+- **Found**: [`job_copies_until_itl.py`](../jobs/job_copies_until_itl.py) removes the repository copy from finished job folders and can put it back. On purpose, a folder that was restored is left whole by every later `trim`, and the tool has no option to trim it again. Two folders were restored on 2026-12-23 only to check that this works, so nobody needs their copy:
+
+  | Job | Copy | Restored as a check of |
+  |---|---|---|
+  | `20261212-234248-qualify-whole-brief-handoffs-with-the-pi-2ddf4a5b1c35` | 93,232 files, 3.2 GB | the trial on three folders (its note has the older format, `repository-copy/v1`) |
+  | `20261213-084607-jvmcontract-18-after-310-d41f15b2` | 93,965 files, 3.2 GB | the first 50 folders (`repository-copy/v2`) |
+
+- **To list them later**: these are the folders under `/srv/in-the-loop/proof-data/work/` whose `repository-copy.json` says `"state": "restored"`. A folder that somebody restored to work with it looks the same, so check why before trimming one.
+- **Take care**: don't delete the files by hand, and don't edit or remove `repository-copy.json` to get around the rule. The tool is what checks that Git holds each file byte for byte and keeps what the job made or changed. The user decided on 2026-12-22 that no proof data is deleted before it has been reviewed for product insight.
+- **Needs**: one of these, whichever comes first.
+  - An explicit way to trim a named job again after a restore, with all the checks of a first trim. It also has to accept the older note of the first folder.
+  - The review of the proof data. If it releases these two jobs, their whole folders go through `storage release` ([guide](../jobs/storage.md)).
+- **Before the tool itself is deleted** (it is temporary, until itl changes how jobs get their files): settle these two folders first.
+- **Closes when**: neither folder holds a repository copy any more, or the user decides to keep them.
+
 ### VF-147: the logs of Codex helper agents are not published
 
 - **Status**: open, not urgent. The user decided on 2026-12-23: private for now, to be published later. The private copies are complete up to that day.
