@@ -59,6 +59,8 @@ def known() -> dict | None:
         status = json.loads((folder() / "status.json").read_bytes())
         if not isinstance(status, dict) or not datetime.fromisoformat(status["at"]).tzinfo:
             raise ValueError("invalid timestamp")
+        if not isinstance(status.get("code", ""), str):
+            raise ValueError("invalid code revision")
         compared = status.get("compared", {})
         if not isinstance(compared, dict) or not status.get("problem") and not {"landings", "reviews"} <= compared.keys():
             raise ValueError("missing comparisons")
