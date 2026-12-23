@@ -72,16 +72,48 @@ def _sample_doc(root: Path | None = REPO, **overrides) -> dict:
     )
 
 
+# Where a brief keeps what each launch argument of single_run.py (start, setup, review) says, or why it doesn't.
+LAUNCH_FLAG_REPRESENTATION: dict[str, str] = {
+    "client": "settings.phases.<phase>.client",
+    "model": "settings.phases.<phase>.model",
+    "effort": "settings.phases.<phase>.effort",
+    "session": "settings.phases.<phase>.session",
+    "workspace": "settings.execution.workspace",
+    "memory": "settings.execution.memory",
+    "cycles": "settings.execution.cycles",
+    "compact_at": "settings.phases.<phase>.compactAt / settings.launchArgs.compactAt",
+    "compact_first": "settings.launchArgs.compactFirst",
+    "prompt": "prompts.<phase>.first",
+    "prompt_file": "prompts.<phase>.first",
+    "continue": "prompts.<phase>.continue",
+    "continue_file": "prompts.<phase>.continue",
+    "brief": "identity.lineage.copyPath / body",
+    "start_revision": "settings.launchArgs.startRevision / runtimeBindings.baseRevision",
+    "verdict_wait": "settings.launchArgs.verdictWait",
+    "verification": "settings.launchArgs.verification",
+    "no_verification": "settings.launchArgs.verification",
+    "summary_interval": "settings.launchArgs.summaryInterval",
+    "change_plan": "settings.launchArgs.changePlan",
+    "record": "settings.phases.<phase>.recordPath",
+    "base": "runtimeBindings.reviewRange.base",
+    "head": "runtimeBindings.reviewRange.head",
+    "domain_run": "runtimeBindings.domainRun",
+    # Controller-ephemeral arguments (bound per attempt by the watcher, not static definition settings)
+    "name": "controller-ephemeral:runtimeBindings.run",
+    "leg_id": "controller-ephemeral:runtimeBindings.leg",
+    "queue_leg": "controller-ephemeral:writer-reservation",
+    "force": "controller-ephemeral:setup-wait-override",
+    "queue_record": "controller-ephemeral:derived-from-definition",
+    "command": "controller-ephemeral:subcommand",
+    "root": "controller-ephemeral:checkout-root",
+}
+
+
 class CompletenessContract(unittest.TestCase):
     """Regression guard: any new executable setting, launch flag, or member field that can affect a launch
     must be represented in `durable-brief/v1`."""
 
     def test_every_queue_setting_is_represented_and_round_trips(self):
-        self.assertEqual(
-            set(queue_settings.DEFAULTS),
-            set(durable_brief.SETTING_PATHS),
-            "New queue_settings.DEFAULTS key(s) must be mapped in durable_brief.SETTING_PATHS and extract_flat_settings",
-        )
         multiline_first = "Read {brief} carefully.\nLine 2 preserves exact indentation:\n  - keep placeholders\n  - keep {brief}\n"
         multiline_cont = "Continue {brief}.\nVerify all criteria.\n"
         multiline_setup_first = "Prepare {brief} and write {record}.\nCheck receipts.\n"
@@ -121,7 +153,7 @@ class CompletenessContract(unittest.TestCase):
             "reviewFirst": multiline_rev_first,
             "reviewContinue": multiline_rev_cont,
         }
-        self.assertEqual(set(custom), set(queue_settings.DEFAULTS))
+        self.assertEqual(set(custom), set(queue_settings.DEFAULTS), "a new setting needs its place in build and extract_flat_settings")
         doc = durable_brief.build(
             brief_id="complete-roundtrip",
             body=_sample_body("# Complete roundtrip"),
@@ -183,11 +215,10 @@ class CompletenessContract(unittest.TestCase):
         commands = next(action.choices for action in parser._actions if isinstance(action, argparse._SubParsersAction))
         launch_parsers = [parser, *(commands[phase] for phase in ("start", "setup", "review"))]
         launch_flags = {action.dest for p in launch_parsers for action in p._actions if action.dest != "help"}
-        self.assertEqual(launch_flags, set(durable_brief.LAUNCH_FLAG_REPRESENTATION))
+        self.assertEqual(launch_flags, set(LAUNCH_FLAG_REPRESENTATION))
 
-        # Every PHASE_KEYS item is covered by SETTING_PATHS
         phase_keys = {k for keys in queue_settings.PHASE_KEYS.values() for k in keys}
-        self.assertTrue(phase_keys <= set(durable_brief.SETTING_PATHS))
+        self.assertLessEqual(phase_keys, set(queue_settings.DEFAULTS))
 
 
 class FormatDigestAndValidation(unittest.TestCase):

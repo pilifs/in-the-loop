@@ -146,15 +146,12 @@ class Record(Base):
         self.assertEqual(self.run_cli("review", "accept", "D001", "--name", NAME)[0], 0)
         self.assertEqual(self.run_cli("review", "accept", "other-run-D001")[0], 0)
 
-    # the whole flow: dependents grow, the user overturns, the conductor supersedes
+    # the whole flow: dependents are recorded, the user overturns, the conductor supersedes
 
     def test_an_overturn_after_dependents_grew_supersedes_it_and_tells_the_stream_how_to_undo(self):
         self.record(decided())
-        self.assertEqual(self.run_cli("depend", "D001", "--commit", "aaaa", "--commit", "bbbb")[0], 0)
-        self.assertEqual(self.current()["made-up-D001"]["review"]["state"], "unreviewed")
-        code, out, _ = self.run_cli("depend", "D001", "--commit", "cccc")
-        self.assertIn("review flagged", out)
-        self.assertEqual(self.current()["made-up-D001"]["review"], {"state": "flagged", "why": "dependents-grown"})
+        self.record({"id": "made-up-D001", "decision": {"recovery": {"dependents": {"commits": ["aaaa", "bbbb", "cccc"]}}}})
+        self.assertEqual(decisions.group(self.current()["made-up-D001"]), "flagged")
         self.assertEqual(self.run_cli("review", "overturn", "D001", "--note", "workflow adapts instead")[0], 0)
         self.assertEqual(decisions.group(self.current()["made-up-D001"]), "overturned")
         # superseding alone would leave the old one decided: refused as one change, nothing written
@@ -173,7 +170,7 @@ class Record(Base):
                          ["aaaa", "bbbb", "cccc"])
         self.assertEqual((current["made-up-D002"]["review"], current["made-up-D002"]["supersedes"]),
                          ({"state": "accepted"}, "made-up-D001"))
-        self.assertEqual([json.loads(line)["seq"] for line in self.lines()], list(range(1, 7)))
+        self.assertEqual([json.loads(line)["seq"] for line in self.lines()], list(range(1, 6)))
         view = decisions.view_path(NAME, self.root).read_text()
         self.assertIn("- made-up-D001 (superseded)", view)
         self.assertIn("- made-up-D002 (decided by the user)", view)

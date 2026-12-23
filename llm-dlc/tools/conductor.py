@@ -15,23 +15,15 @@ comes before its deadline, so a conductor that has gone away never stops the wor
     compaction  the session compacted itself with no commit since the cycle began, or since the last such
                 compaction, which is where the work is either hard and going well or stuck: `continue` (the
                 default) lets the turn run to the next compaction, `stop` ends the turn and the loop. The turn goes
-                on while the conductor judges (FEATURE_LOOP_STOP_ON_COMPACT=1 ends it when no verdict comes).
+                on while the conductor judges.
 
 An event of type `withdrawn` takes a question back: the turn ended by itself before a verdict came.
 
-    conductor.py wait DIR [--timeout SECONDS]
-        block until the loop asks for a verdict or ends, then print that event as JSON with what to read to
-        judge it. Exit 0 with an event, 3 when the timeout passes first (the loop is still running: wait again).
     conductor.py decide DIR N VERDICT --reason TEXT
         answer event N with one of the answers it takes. The reason goes into the run's record beside the event,
         for the person who reads it later.
-    conductor.py events DIR
-        every event so far, with its verdict
-    conductor.py command DIR LINE
-        a line for the loop, as if typed in its terminal (feature-loop.sh's HELP: +N, -N, =N, stop, inf),
-        applied before its next cycle
 
-A watcher does not call these itself: single_run.py's `wait`, `answer`, `cycles` and `stop` do.
+A watcher does not call this itself: it has single_run.py's `wait`, `answer`, `cycles` and `stop`.
 
 A verdict given in time is also a decision, and goes into the decision record beside the verdict's own file:
 llm-dlc/decisions/NAME.jsonl (decisions.py), NAME the run directory's name. There the user reviews it afterwards with the rest
@@ -45,10 +37,9 @@ The loop's side, for feature-loop.sh:
         append the question, wait for its verdict, and print `VERDICT<TAB>REASON`, or `none` after the deadline
     conductor.py note DIR TYPE [KEY=VALUE ...]
         append an event that asks nothing: where the loop is, for whoever watches
-    conductor.py commands DIR [--leg N [--ack ID REMAINING]]
-        print the lines `command` left. A loop claims one batch for its leg,
+    conductor.py commands DIR --leg N [--ack ID REMAINING]
+        print the lines the watcher sent. A loop claims one batch for its leg,
         then acknowledges the batch after applying the ordered lines.
-        Without a leg the original one-shot reader still prints lines alone.
 
 To judge: read what the session did since the cycle began or the last compaction (the transcript the event names,
 the commits and the working copy's diff, the test runs and jobs), and whether the same failure or file keeps
@@ -70,7 +61,6 @@ import fcntl
 import json
 import os
 import re
-import subprocess
 import sys
 import time
 from datetime import datetime, timezone
@@ -86,7 +76,6 @@ COMMANDS = "commands"
 # read; no question asked now takes them.
 VERDICTS = ("continue", "stop", "finished", "waiting", "rerun", "leave", "merged")
 DEFAULT_ANSWERS = ("continue", "stop")  # an event that names none: a compaction
-JOB_ID = re.compile(r"\d{8}-\d{6}-[a-z0-9-]+")
 
 
 def now() -> str:
@@ -148,25 +137,6 @@ def pending(directory: Path) -> dict | None:
                 and e.get("deadline", 0) > time.time()):
             return e
     return None
-
-
-def cmd_wait(directory: Path, timeout: float) -> int:
-    until = time.monotonic() + timeout
-    while True:
-        e = pending(directory)
-        if e is not None:
-            if e.get("type") == "ended":
-                (directory / "ended.seen").write_text(now() + "\n")
-            else:
-                e["secondsLeft"] = int(e["deadline"] - time.time())
-                e["answer"] = (f"python3 llm-dlc/tools/conductor.py decide {directory} {e['n']} "
-                               f"{'|'.join(answers(e))} --reason TEXT")
-            print(json.dumps(e, indent=1))
-            return 0
-        if time.monotonic() >= until:
-            print(json.dumps({"type": "timeout", "note": "nothing to judge yet and the loop has not ended: wait again"}))
-            return 3
-        time.sleep(2)
 
 
 def answers(event: dict) -> tuple[str, ...]:
@@ -256,15 +226,12 @@ def cmd_decide(directory: Path, n: int, verdict: str, reason: str, confidence: s
     return 0
 
 
-COUNTS = ("cycle", "itemCycle")  # the fields that are numbers; an item such as 007 stays text
-
-
 def fields(pairs: list[str]) -> dict:
-    """KEY=VALUE arguments as an event's fields."""
+    """KEY=VALUE arguments as an event's fields. The cycle is a number, an item such as 007 stays text."""
     out = {}
     for pair in pairs:
         key, _, value = pair.partition("=")
-        out[key] = int(value) if key in COUNTS and value.isdigit() else value
+        out[key] = int(value) if key == "cycle" and value.isdigit() else value
     return out
 
 
@@ -299,13 +266,7 @@ def publish_locked(directory: Path, line: str):
         f.write(cleaned + "\n")
 
 
-def cmd_command(directory: Path, line: str) -> int:
-    with command_lock(directory):
-        publish_locked(directory, line)
-    return 0
-
-
-def cmd_commands(directory: Path, leg: int | None = None, ack=None) -> int:
+def cmd_commands(directory: Path, leg: int, ack=None) -> int:
     """Retain the exact batch until the loop confirms its new cycle count.
 
     A lost reply leaves the outcome unknown. Never send the lines a
@@ -319,49 +280,34 @@ def cmd_commands(directory: Path, leg: int | None = None, ack=None) -> int:
                 current = len(json.loads(watch.read_text()).get("legs") or [])
             except FileNotFoundError:
                 sys.exit("commands belong to a different run leg")
-            if leg is not None and current != leg:
+            if current != leg:
                 sys.exit("commands belong to a different run leg")
-        if leg is not None:
-            prefix = f"commands.{leg}."
-            if ack is not None:
-                token, left = ack
-                if not token.isdecimal() or not (left == "inf" or left.isdecimal()):
-                    sys.exit("invalid command acknowledgement")
-                pending = directory / f"{prefix}{token}.pending"
-                try:
-                    pending.rename(directory / f"{prefix}{token}.applied-{left}")
-                except FileNotFoundError:
-                    sys.exit("command batch has no pending receipt")
-                return 0
-            if any(directory.glob(prefix + "*.pending")):
-                sys.exit("an earlier command batch has no acknowledgement, check the loop before continuing")
+        prefix = f"commands.{leg}."
+        if ack is not None:
+            token, left = ack
+            if not token.isdecimal() or not (left == "inf" or left.isdecimal()):
+                sys.exit("invalid command acknowledgement")
+            pending = directory / f"{prefix}{token}.pending"
+            try:
+                pending.rename(directory / f"{prefix}{token}.applied-{left}")
+            except FileNotFoundError:
+                sys.exit("command batch has no pending receipt")
+            return 0
+        if any(directory.glob(prefix + "*.pending")):
+            sys.exit("an earlier command batch has no acknowledgement, check the loop before continuing")
         try:
             lines = path.read_text()
         except FileNotFoundError:
             return 0
-        if leg is None:
-            path.unlink()
-        else:
-            token = time.time_ns()
-            path.rename(directory / f"{prefix}{token}.pending")
-            lines = f"{token}\n" + lines
-    sys.stdout.write(lines)
-    return 0
-
-
-def cmd_events(directory: Path) -> int:
-    for e in read_events(directory):
-        v = read_verdict(directory, e["n"]) if e.get("needsVerdict") else None
-        print(json.dumps({**e, **({"verdict": v} if v else {})}))
+        token = time.time_ns()
+        path.rename(directory / f"{prefix}{token}.pending")
+    sys.stdout.write(f"{token}\n{lines}")
     return 0
 
 
 def main(argv: list[str]) -> int:
     p = argparse.ArgumentParser(description="How a run's loop and the session that watches it talk.")
     sub = p.add_subparsers(dest="command", required=True)
-    w = sub.add_parser("wait", help="block until the loop asks for a verdict or ends")
-    w.add_argument("directory", type=Path)
-    w.add_argument("--timeout", type=float, default=3300, help="seconds (default 3300, under an hour)")
     d = sub.add_parser("decide", help="answer an event")
     d.add_argument("directory", type=Path)
     d.add_argument("n", type=int)
@@ -369,11 +315,6 @@ def main(argv: list[str]) -> int:
     d.add_argument("--reason", required=True)
     d.add_argument("--confidence", choices=("high", "medium"), default="high",
                    help="medium flags the decision for the user's review")
-    e = sub.add_parser("events", help="every event so far")
-    e.add_argument("directory", type=Path)
-    c = sub.add_parser("command", help="a line for the loop, as if typed in its terminal")
-    c.add_argument("directory", type=Path)
-    c.add_argument("line", nargs="+")
     a = sub.add_parser("ask", help="the loop's side: ask a question and wait for its verdict")
     a.add_argument("directory", type=Path)
     a.add_argument("type")
@@ -386,25 +327,17 @@ def main(argv: list[str]) -> int:
     n.add_argument("fields", nargs="*", metavar="KEY=VALUE")
     t = sub.add_parser("commands", help="the loop's side: take the queued command lines")
     t.add_argument("directory", type=Path)
-    t.add_argument("--leg", type=int)
+    t.add_argument("--leg", type=int, required=True)
     t.add_argument("--ack", nargs=2, metavar=("ID", "REMAINING"))
     args = p.parse_args(argv)
-    if args.command == "wait":
-        return cmd_wait(args.directory, args.timeout)
     if args.command == "decide":
         return cmd_decide(args.directory, args.n, args.verdict, args.reason, args.confidence)
-    if args.command == "command":
-        return cmd_command(args.directory, " ".join(args.line))
     if args.command == "ask":
         return cmd_ask(args.directory, args.type, args.answers.split(","), args.wait, args.fields)
     if args.command == "note":
         append_event(args.directory, type=args.type, **fields(args.fields))
         return 0
-    if args.command == "commands":
-        if args.ack and args.leg is None:
-            p.error("--ack requires --leg")
-        return cmd_commands(args.directory, args.leg, args.ack)
-    return cmd_events(args.directory)
+    return cmd_commands(args.directory, args.leg, args.ack)
 
 
 if __name__ == "__main__":

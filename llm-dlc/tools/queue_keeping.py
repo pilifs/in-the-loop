@@ -354,10 +354,6 @@ def ensure_runner(root: Path, status: dict, *, run=None, operation=None) -> dict
             "note": f"{len(waiting)} job(s) waited and no runner was at work: started the runner (pipeline.py run, output in {log_path})."}
 
 
-def start_runner(run: Run, status: dict) -> dict | None:
-    return ensure_runner(run.root, status, run=run)
-
-
 def _identity(row):
     submitted = (row.get("submitted") or {}).get("run")
     producers = (row.get("labels") or {}).get("proof-producer") or []

@@ -311,6 +311,22 @@ merged-PR campaign and the generation phase as well, before several briefs can r
   `llm-dlc/infra/langfuse/docker-compose.yml`, `llm-dlc/infra/langfuse/up.sh`
 - **Removed in:** change `mwmzzwmtquuq` (2026-12-23)
 
+### old-ways-in
+
+- **Status:** retired
+- **What it was:** second ways to do what a run or the queue already does another way. `conductor.py wait`, `events` and
+  `command` were the watcher's side before `single_run.py` had it, and a loop started by hand read the same lines from its
+  terminal. `decisions.py depend` listed what was built on a decision. `agent_client.py compact` could ask agy for a
+  compaction, which agy takes as ordinary text. An environment variable ended a turn at a compaction without a verdict,
+  and `brief_queue.py inbox` read briefs from a folder outside the repository.
+- **Replaced by:** `single_run.py wait`, `answer`, `cycles` and `stop`. `decisions.py record` takes the same fields. agy
+  compacts by itself during a turn. Briefs come in through `briefs/inbox/` or `brief_queue.py add FILE`.
+- **What stays:** records written with the old commands are read as before, their two reasons for a stop included.
+- **Names:** `conductor.py wait`, `conductor.py events`, `conductor.py command`, `decisions.py depend`,
+  `brief_queue.py inbox`, `BRIEF_QUEUE_INBOX`, `FEATURE_LOOP_STOP_ON_COMPACT`, `FEATURE_LOOP_AGY_COMPACT`, `queue_merge.py`
+- **Files:** `llm-dlc/tools/queue_merge.py`
+- **Removed in:** the change after `rnonzotnqxom` (2026-12-23)
+
 ### whole-brief-mode
 
 - **Status:** retired

@@ -522,9 +522,8 @@ class CodexsOwnEffortAndCompaction(unittest.TestCase):
                 agent_client.cmd_run_agy("test", "gemini-4-neon", "high", cwd, "auto", "Continue",
                                          require_thread=True)
             with mock.patch.dict(os.environ, FEATURE_LOOP_REQUIRE_RESUME="original"):
-                for compact in (agent_client.cmd_compact, agent_client.cmd_compact_agy):
-                    with self.assertRaisesRegex(agent_client.Problem, "original domain conversation"):
-                        compact("test", cwd, 5)
+                with self.assertRaisesRegex(agent_client.Problem, "original domain conversation"):
+                    agent_client.cmd_compact("test", cwd, 5)
                 self.assertNotIn("FEATURE_LOOP_REQUIRE_RESUME", agent_client.child_env()[0])
         plain = agent_client.codex_argv("gpt-6.2-astra", "max", Path("last.md"), None, cwd, "auto", "x")
         self.assertEqual([x for x in plain if "auto_compact" in x], [], "without one, the machine's own setting stands")

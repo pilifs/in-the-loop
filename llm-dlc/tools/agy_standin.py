@@ -2,16 +2,14 @@
 """A stand-in for the `agy` CLI, for testing agent_client.py and feature-loop.sh without calling a live model.
 Speaks the exact wire protocol of Antigravity CLI 1.5.25:
   - `agy -p PROMPT ... --output-format stream-json [--conversation ID]`
-  - `agy acp [--sandbox]` (JSON-RPC 2.0: initialize, session/load, session/set_model, session/prompt)
 
 Tests point AGENT_CLIENT_AGY at this file.
 
 Environment variables:
   AGY_STANDIN_STATE     directory for conversation state and call counter
-  AGY_STANDIN_LOG       JSONL file recording each invocation (argv, cwd, env identity/run vars, ACP requests)
+  AGY_STANDIN_LOG       JSONL file recording each invocation (argv, cwd, env identity/run vars)
   AGY_STANDIN_MODES     comma-separated per-turn modes:
                           ok | commit | idle | fail | truncated | mismatch | hang | auto-denied | recovered-deny
-  AGY_STANDIN_COMPACT   ok | fail | signed-out | permission-request
   AGY_HOME              if set, writes realistic Antigravity transcript_full.jsonl files under AGY_HOME/brain/<id>/
 """
 from __future__ import annotations
@@ -99,69 +97,6 @@ def parse(argv: list[str]) -> tuple[dict[str, list[str]], list[str], list[str]]:
             rest.append(a)
             i += 1
     return options, flags, rest
-
-
-def run_acp() -> int:
-    for line in sys.stdin:
-        line = line.strip()
-        if not line:
-            continue
-        try:
-            msg = json.loads(line)
-        except ValueError:
-            continue
-        rid = msg.get("id")
-        method = msg.get("method")
-        params = msg.get("params") or {}
-        log_record({"method": method, "params": params, "cwd": os.getcwd()})
-        if method == "initialize":
-            say({"jsonrpc": "2.0", "id": rid, "result": {
-                "protocolVersion": 1,
-                "agentCapabilities": {"loadSession": True, "sessionCapabilities": {"load": {}, "resume": {}}},
-            }})
-        elif method == "session/load":
-            sid = params.get("sessionId")
-            if not (state / f"conv-{sid}.json").exists():
-                say({"jsonrpc": "2.0", "id": rid, "error": {"code": -32002, "message": f"session {sid} not found"}})
-            else:
-                say({"jsonrpc": "2.0", "id": rid, "result": {"sessionId": sid, "models": {"currentModelId": "gemini-4-neon-high"}}})
-        elif method == "session/set_model":
-            say({"jsonrpc": "2.0", "id": rid, "result": {}})
-        elif method == "session/prompt":
-            sid = params.get("sessionId")
-            cmode = os.environ.get("AGY_STANDIN_COMPACT") or "ok"
-            if cmode == "fail":
-                say({"jsonrpc": "2.0", "id": rid, "error": {"code": -32000, "message": "compaction failed"}})
-                continue
-            if cmode == "signed-out":
-                say({"jsonrpc": "2.0", "id": rid, "error": {"code": -32001, "message": SIGNED_OUT}})
-                continue
-            if cmode == "permission-request":
-                # Use server request id=1 (colliding with client id space) to verify read_for checks method/id cleanly.
-                say({"jsonrpc": "2.0", "id": 1, "method": "session/request_permission", "params": {
-                    "sessionId": sid,
-                    "toolCall": {"toolCallId": "call-edit-1", "title": "Edit llm-dlc/loops/17-one-session-per-brief-phase.md", "kind": "edit"},
-                    "options": [
-                        {"optionId": "allow-once", "name": "Allow once", "kind": "allow_once"},
-                        {"optionId": "reject-once", "name": "Reject once", "kind": "reject_once"},
-                    ],
-                }})
-                reply_line = sys.stdin.readline()
-                reply = json.loads(reply_line) if reply_line.strip() else None
-                log_record({"permission_reply": reply})
-                say({"jsonrpc": "2.0", "id": rid, "result": {"stopReason": "end_turn"}})
-                continue
-            now_iso = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-            append_transcript(sid, [
-                {"step_index": 100, "source": "SYSTEM", "type": "CHECKPOINT", "status": "DONE",
-                 "created_at": now_iso, "input_tokens": 5000, "cache_read_tokens": 0, "output_tokens": 400,
-                 "content": "# Resuming from a compaction\nSummary."},
-            ])
-            say({"jsonrpc": "2.0", "id": rid, "result": {
-                "stopReason": "end_turn",
-                "usage": {"inputTokens": 5000, "outputTokens": 400, "cachedReadTokens": 0, "thoughtTokens": 50, "totalTokens": 5400},
-            }})
-    return 0
 
 
 def _emit_turn_steps(conv_id: str, mode: str, now_iso: str, meta: dict, conv_file: Path,
@@ -298,10 +233,7 @@ def run_print(argv: list[str]) -> int:
 
 
 def main() -> int:
-    argv = sys.argv[1:]
-    if argv[:1] == ["acp"]:
-        return run_acp()
-    return run_print(argv)
+    return run_print(sys.argv[1:])
 
 
 if __name__ == "__main__":

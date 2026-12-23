@@ -9,7 +9,6 @@ by default (.claude/skills/orchestrate-run/queue.md).
                                       whole log with queue_state.journal_rows (`queue_history.py --root .`)
   briefs/inbox/manual/               interactive review with /intake-brief
   briefs/inbox/auto/                 submissions explicitly delegated to the watcher
-  ~/code/scripts/analysis/queue/     legacy inbox, imported on next only with BRIEF_QUEUE_INBOX set
 
 Briefs in one workspace take turns: the one that has begun, else the first in the queue. Briefs in different
 workspaces (the setting `workspace`) run side by side (queue_order.py).
@@ -26,7 +25,6 @@ Commands (python3 llm-dlc/tools/brief_queue.py COMMAND ...):
   intake preview FILE           review before --confirm PREVIEW or explicit auto assessment
   intake update NAME            review a change before start, or future review settings and holdAfter on a stopped domain
   intake resume NAME            complete an interrupted publication of an approved plan
-  inbox                         import the explicit legacy inbox
   list | status                 the queue, the run under way, and what `next` would do; `status --json` as data
   move NAME (--first | --after NAME | --before NAME)
                                 move a brief. One that has begun moves while no run of it is at work and nothing of it
@@ -87,7 +85,7 @@ Commands (python3 llm-dlc/tools/brief_queue.py COMMAND ...):
         the call goes on as it is.
         One `next` works at a time, under the handover's lock, and not under the queue's: while it lands, `add`,
         `set`, `move`, `remove` and `hold` finish at once, and what they changed is brought together with what it
-        did when it saves (queue_merge.py). A second `next` meanwhile reports who is at work (`busy`) and does nothing.
+        did when it saves (queue_state.merge_queue). A second `next` meanwhile reports who is at work (`busy`) and does nothing.
   code                          the digest of the queue's own code in this checkout, which `next` hands over by
   hold [--reason TEXT]          hold the queue: `next` still lands, checkpoints and clears what has finished, but
                                 starts no run until `resume`; for a pause between briefs, such as work by hand on the
@@ -166,7 +164,6 @@ STEPS_SETUP = ("setup-start", "setup-land", "notes")
 # `brief` step to check that the brief accounts for each one.
 from project_pr import PULL
 STEPS_DOMAIN = ("domain-start", "domain-land", "checkpoint", "cleanup")
-ORDER = ("first", "after", "before")
 
 
 def previous_session(data: dict, client: str, kind: str | None = None, *, workspace: str | None = None) -> str | None:
@@ -197,10 +194,6 @@ def who() -> str:
     return queue_state.who(single_run.person_at_terminal)
 
 
-def inbox() -> Path:
-    return Path(os.environ.get("BRIEF_QUEUE_INBOX") or "~/code/scripts/analysis/queue").expanduser()
-
-
 def shown(path: Path) -> str:
     """A path as a person writes it: under the home folder with `~`."""
     try:
@@ -217,7 +210,7 @@ def now() -> str:
 # Until 2026-12-04 `next` held it through a whole landing and its publication, and an `add` waited 7.5 minutes behind
 # one with nothing to say why. A `next` now holds the handover's lock instead, from its first step to its last, and
 # works on the queue as it read it: when it saves, what another command changed meanwhile is brought together with
-# what it did (queue_merge.py). A command that has to wait for either lock says who holds it, since when and for
+# what it did (queue_state.merge_queue). A command that has to wait for either lock says who holds it, since when and for
 # what, and gives up after the time below.
 LOCK_WAIT = float(os.environ.get("BRIEF_QUEUE_LOCK_WAIT") or 60)       # the queue's own lock: held for milliseconds
 HANDOVER_WAIT = float(os.environ.get("BRIEF_QUEUE_HANDOVER_WAIT") or 120)  # another `next` under way
@@ -287,13 +280,6 @@ def handover_lock(root: Path, wait: float | None = None):
                 with path.with_suffix(".timing.jsonl").open("a") as stream:
                     stream.write(json.dumps({"at": now(), "waitSeconds": acquired - began,
                                              "heldSeconds": time.monotonic() - acquired}) + "\n")
-
-
-def inbox_briefs(folder: Path) -> list[Path]:
-    """The inbox's briefs in the order they were put there: by the time of the file itself (a link's own time, not
-    its target's), then by name. Until 2026-11-24 they went by name alone, and a later brief whose name sorted first
-    jumped ahead."""
-    return sorted(folder.glob("*.md"), key=lambda p: (p.lstat().st_mtime, p.name))
 
 
 def recordable(root: Path, value):
@@ -972,18 +958,6 @@ def write_permits(root: Path, data: dict, *, allowed=None) -> None:
     if on_file and "unreadable" not in on_file and (on_file["early"], on_file["foreground"]) == (early, foreground):
         return
     setup_permits.write(path, by=who(), at=now(), early=early, foreground=foreground)
-
-
-def take_inbox(root: Path) -> list[str]:
-    folder = inbox()
-    if not folder.is_dir():
-        return []
-    known = {Path(e["source"]).expanduser().resolve() for e in dead_letter.everywhere(read(root)) if e["state"] != "removed"}
-    added = []
-    for path in inbox_briefs(folder):
-        if path.resolve() not in known:
-            added.append(add(root, path)["name"])
-    return added
 
 
 def run_tool(root: Path, *args: str) -> dict:
@@ -2099,10 +2073,6 @@ def line(root: Path) -> str | None:
     return Landed(root).commit
 
 
-def epoch() -> float:
-    return time.time()
-
-
 def set_aside(root: Path, data: dict, entry: dict, blocker: dict, hold: dict) -> dict:
     """Take a brief out of turn and record why. The caller commits the log."""
     mark = dead_letter.put(data, entry, recordable(root, blocker), commit=line(root), at=now(), hold=hold)
@@ -2261,11 +2231,10 @@ def next_steps(root: Path, finished: bool | str, carried: dict | None = None, ho
     --finished speaks for. The report says where it came to a stop, and under `others` where the other briefs are."""
     # HOLD_BEFORE_DOMAIN holds the queue when a domain run is due, in the same edit of the queue: a brief's setup lands at
     # its turn and its domain run does not start.
-    # Nothing is recorded on a line with an unresolved conflict: not the inbox's briefs, not a step, not the log.
+    # Nothing is recorded on a line with an unresolved conflict: not a step, not the log.
     if refusal := conflict_refusal(root, "next"):
         return refusal
-    # The external compatibility inbox is explicit. Ordinary drops require a watcher decision.
-    report = {"inbox": take_inbox(root) if os.environ.get("BRIEF_QUEUE_INBOX") else [], "done": [], "steps": []}
+    report = {"done": [], "steps": []}
     # Take back the stops from before exec. Skip those briefs on this pass, include their starts in
     # commit_log, and leave the other lists for merged_report to prepend just once.
     outcomes: list[dict] = (carried or {}).get("report", {}).pop("others", [])
@@ -2431,10 +2400,6 @@ def describe(root: Path) -> dict:
                      **({"reviewNote": e["reviewNote"]} if e.get("reviewNote") else {}),
                      **({"finalNote": e["finalNote"]} if e.get("finalNote") else {}),
                      "setup": s["setup"]})
-    folder = inbox()
-    known = {Path(e["source"]).expanduser().resolve() for e in dead_letter.everywhere(data) if e["state"] != "removed"}
-    waiting = [shown(p) for p in inbox_briefs(folder)] if folder.is_dir() else []
-    waiting = [w for w in waiting if Path(w).expanduser().resolve() not in known]
     sessions = queue_state.legacy_sessions(data)
     review_last = {c: row["last"] for c, row in (queue_state.session_history(data).get("review") or {}).items() if row.get("last")}
     if early_setup.relevant(data):
@@ -2443,7 +2408,7 @@ def describe(root: Path) -> dict:
             if e := by_name.get(row.get("name")):
                 row.update(earlySetup="yes" if early_setup.enabled(e) else "no", preparation=early_setup.status(e))
     return {**({"preparationQueue": early_setup.summary(data)} if early_setup.relevant(data) or data.get("earlySetup") else {}),
-            "queue": rows, "queueFile": str(root / QUEUE), "inboxNotYetAdded": waiting,
+            "queue": rows, "queueFile": str(root / QUEUE),
             **queue_order.named(data),
             "deadLetter": dead_letter.rows(data),
             "needsAPerson": single_run.people_needed(root),
@@ -2786,10 +2751,6 @@ def cli_add(root: Path, args: argparse.Namespace):
     print(json.dumps(add(root, Path(args.brief), args.name, w, other, over), indent=1))
 
 
-def cli_inbox(root: Path, args: argparse.Namespace):
-    print(json.dumps({"added": take_inbox(root)}, indent=1))
-
-
 def cli_archive(root: Path, args: argparse.Namespace):
     home = watcher_root(root)
     decisions = [(name, outcome, recordable(home, reason)) for name, outcome, reason in args.entry]
@@ -2857,9 +2818,7 @@ def cli_status(root: Path, args: argparse.Namespace):
             print(f"set aside ({len(d['deadLetter'])}): out of turn until `release NAME`")
             for row in d["deadLetter"]:
                 print(f"  - {dead_letter.line_of(row)}")
-        if d["inboxNotYetAdded"]:
-            print("inbox, not yet added: " + ", ".join(d["inboxNotYetAdded"]))
-        if not d["queue"] and not d["inboxNotYetAdded"] and not d["deadLetter"]:
+        if not d["queue"] and not d["deadLetter"]:
             print("the queue is empty")
         if d.get("hold"):
             print(f"HELD since {d['hold']['since']} by {d['hold']['by']}"
@@ -3214,7 +3173,6 @@ COMMAND_HANDLERS = {
     "code": cli_code,
     "defaults": cli_defaults,
     "hold": cli_hold,
-    "inbox": cli_inbox,
     "intake": lambda root, args: brief_intake.cli(sys.modules[__name__], root, args),
     "list": cli_status,
     "machine": cli_machine,
@@ -3279,7 +3237,6 @@ def queue_parser() -> argparse.ArgumentParser:
     publication.add_argument("--revision")
     publication.add_argument("--stage", action="store_true",
                              help="qualify this private prepared case against canonical collector receipts")
-    sub.add_parser("inbox", help="add the inbox's new briefs")
     for c in ("list", "status"):
         view = sub.add_parser(c, help="the queue or a submitted PR")
         view.add_argument("url", nargs="?")

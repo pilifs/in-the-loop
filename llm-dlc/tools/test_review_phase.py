@@ -685,15 +685,13 @@ class BriefQueueReviewFlowTest(unittest.TestCase):
             "    print('{\"counts\": {\"present\": 0, \"adopted\": 0, \"missing\": 0}, \"logs\": [], \"problems\": []}')\n")
         self.jj("describe", "-m", "The templates and kinds")
         self.jj("new")
-        self.home, self.inbox = self.tmp / "home", self.tmp / "inbox"
+        self.home = self.tmp / "home"
         self.home.mkdir()
-        self.inbox.mkdir()
         self.analysis = self.home / "code/scripts/analysis"
         self.analysis.mkdir(parents=True)
         self.checkpoints = []
         patches = [
-            mock.patch.dict(os.environ, {"HOME": str(self.home), "BRIEF_QUEUE_INBOX": str(self.inbox),
-                                         "STANDIN_MODES": "commit"}),
+            mock.patch.dict(os.environ, {"HOME": str(self.home), "STANDIN_MODES": "commit"}),
             mock.patch.object(brief_queue, "commit", self.commit),
             mock.patch.object(brief_queue, "checkpoint", lambda root: self.checkpoints.append(1) or {"checkpoint": "made up"}),
             mock.patch.object(brief_queue, "pruned", lambda root: {"removed": [], "kept": [], "bytes": 0}),

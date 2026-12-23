@@ -197,7 +197,7 @@ def locked(root: Path, what: str | None = None, *, lock=queue_lock, reader=read)
 
 class Working:
     """The queue as a `next` works on it: read under the lock, changed outside it, and saved by bringing its changes
-    together with what other commands changed meanwhile (queue_merge.merged). `data` is the one dictionary the
+    together with what other commands changed meanwhile (merge_queue). `data` is the one dictionary the
     handover's steps change; `save` leaves it holding the queue as saved, others' changes included."""
 
     def __init__(self, root: Path, *, lock=queue_lock, reader=read, before_write=None, after_write=None):

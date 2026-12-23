@@ -44,7 +44,7 @@ is feature-loop.sh's `single-agent`, with this run's directory as its conductor.
     single_run.py status NAME           where the run stands, as data
     single_run.py summary NAME          a summary now
     single_run.py interval NAME SECONDS how often `wait` gives a summary from now on
-    single_run.py cycles NAME LINE      change how many cycles are left, as typed in the loop's terminal: +N, -N, =N, inf
+    single_run.py cycles NAME LINE      change how many cycles are left: +N, -N, =N, inf
     single_run.py stop NAME [--now]     end the run after the cycle under way (it still compacts and summarizes);
                                         --now interrupts it mid-cycle instead. `start` continues it.
     single_run.py collect NAME          collect and commit the verification results that are back, as `wait` does
@@ -1596,7 +1596,7 @@ def queue_command(run, data, line, *, stop=None):
 
 def cmd_cycles(run: Run, line: str) -> int:
     if not re.fullmatch(r"[-+=]?\d+|[-+]|inf", line.replace(" ", "")):
-        raise Problem(f"cycles takes +N, -N, =N or inf, as the loop's terminal does: {line!r}")
+        raise Problem(f"cycles takes +N, -N, =N or inf: {line!r}")
     data = run.read()
     if not run.running():
         raise Problem(f"the run {run.name} is not under way: `start --cycles N` sets its count")

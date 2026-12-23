@@ -1347,10 +1347,6 @@ def agy_model_args(model: str, effort: str) -> list[str]:
     return _need_agy_client().agy_model_args(model, effort)
 
 
-def agy_model_slug(model: str | None, effort: str | None) -> str | None:
-    return _need_agy_client().agy_model_slug(model, effort)
-
-
 def agy_settings(cwd: Path, session: str | None, sandbox: str) -> dict:
     return _need_agy_client().agy_settings(cwd, session, sandbox, root_of=root_of, trace_state=TRACE_STATE, tmp_of=tmp_of,
                                            extra_write_dirs=cargo_writable_dirs())
@@ -1369,10 +1365,6 @@ def cmd_run_agy(session: str, model: str, effort: str, cwd: Path, sandbox: str, 
                 compact_at: int | None = None, *, require_thread: bool = False) -> int:
     return _need_agy_client().cmd_run_agy(sys.modules[__name__], session, model, effort, cwd, sandbox, prompt, compact_at,
                                           require_thread=require_thread)
-
-
-def cmd_compact_agy(session: str, cwd: Path, timeout: float) -> int:
-    return _need_agy_client().cmd_compact_agy(sys.modules[__name__], session, cwd, timeout)
 
 
 def _strings(value) -> list[str]:
@@ -1458,6 +1450,8 @@ def main(argv: list[str] | None = None) -> int:
             bound = binding(a.session, cwd)
             return 0 if bound and bound.get("client") == a.client else 1
         if a.command == "compact":
+            if a.client == "agy":
+                raise Problem("agy compacts a conversation by itself during a turn and has no command for it")
             if os.environ.get("ITL_EVENT_LOOP_MARKER"):
                 try:
                     sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -1469,7 +1463,7 @@ def main(argv: list[str] | None = None) -> int:
                     for key in list(os.environ):
                         if key.startswith("ITL_EVENT_"):
                             del os.environ[key]
-            return cmd_compact_agy(a.session, cwd, a.timeout) if a.client == "agy" else cmd_compact(a.session, cwd, a.timeout)
+            return cmd_compact(a.session, cwd, a.timeout)
         prompt = sys.stdin.read() if a.prompt == "-" else a.prompt
         if a.no_subagents and a.client != "codex":
             raise Problem("--no-subagents is a Codex run option")

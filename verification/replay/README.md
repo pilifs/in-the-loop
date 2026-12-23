@@ -37,7 +37,8 @@ Version 1 expects Claude Opus 5.6 as the default setup model since 2026-12-21, w
 Since 2026-12-23 it expects a run to wait 45 minutes for the watcher’s answer, where the baseline records 15, because one
 watcher can have several runs. It also expects a run’s record without `fork`, `forkCompact` and `forkFolder`, and the answer
 of `start` without `forkOf`, since a run can no longer start as a [copy of a session](../../llm-dlc/retired.md#copies-of-sessions).
-All four were empty in the recorded case. A row with `"removed": true` in `workflow-v1.json` takes a field out of the baseline.
+All four were empty in the recorded case. The queue’s list has no `inboxNotYetAdded` any more, also empty then: the
+[folder outside the repository](../../llm-dlc/retired.md#old-ways-in) that it named is not read. A row with `"removed": true` in `workflow-v1.json` takes a field out of the baseline.
 
 ### Check the first difference
 

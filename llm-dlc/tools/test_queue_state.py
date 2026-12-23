@@ -8,7 +8,6 @@ from unittest import mock
 import unittest
 
 import queue_history
-import queue_merge
 import queue_state as q
 
 
@@ -139,7 +138,7 @@ class WhatFamiliesLeft(unittest.TestCase):
 
 
 class TwoChangesAtOnce(unittest.TestCase):
-    """What `next` did while it landed, and what a command changed in the file meanwhile (queue_merge.py)."""
+    """What `next` did while it landed, and what a command changed in the file meanwhile (merge_queue)."""
 
     def setUp(self):
         self.base = {"defaults": {"effort": "max"}, "landings": {"n": 1}, "entries": [
@@ -149,7 +148,7 @@ class TwoChangesAtOnce(unittest.TestCase):
 
     def both(self, mine, theirs):
         base, kept = copy.deepcopy(self.base), (copy.deepcopy(mine), copy.deepcopy(theirs))
-        out = queue_merge.merged(base, mine, theirs)
+        out = q.merge_queue(base, mine, theirs)
         self.assertEqual((base, mine, theirs), (self.base, *kept), "it changes none of them")
         return out
 
@@ -207,8 +206,8 @@ class TwoChangesAtOnce(unittest.TestCase):
     def test_nothing_changed_on_one_side_gives_the_other(self):
         mine = copy.deepcopy(self.base)
         mine["entries"][0]["state"] = "done"
-        self.assertEqual(queue_merge.merged(self.base, mine, copy.deepcopy(self.base)), mine)
-        self.assertEqual(queue_merge.merged(self.base, copy.deepcopy(self.base), mine), mine)
+        self.assertEqual(q.merge_queue(self.base, mine, copy.deepcopy(self.base)), mine)
+        self.assertEqual(q.merge_queue(self.base, copy.deepcopy(self.base), mine), mine)
 
 
 class DurableQueue(unittest.TestCase):

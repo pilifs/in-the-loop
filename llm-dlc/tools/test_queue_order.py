@@ -163,11 +163,10 @@ class QueueFile(unittest.TestCase):
         self.commits, self.running, self.person, self.released = [], set(), False, []
         self.write([brief("first", **SET_UP), brief("second"), brief("third")])
         for p in (mock.patch.object(queue, "commit", lambda root, paths, title, body: self.commits.append((title, list(paths)))),
-                  mock.patch.object(queue, "line", lambda root: "line-1"), mock.patch.object(queue, "take_inbox", lambda root: []),
+                  mock.patch.object(queue, "line", lambda root: "line-1"),
                   mock.patch.object(queue, "run_state", lambda root, run: "running" if run in self.running else "stopped"),
                   mock.patch.object(queue.single_run, "person_at_terminal", lambda: self.person),
-                  mock.patch.object(queue.machine_budget, "HostBudget", lambda root: SimpleNamespace(release=self.released.append)),
-                  mock.patch.dict(os.environ, {"BRIEF_QUEUE_INBOX": str(self.root / "no-inbox")})):
+                  mock.patch.object(queue.machine_budget, "HostBudget", lambda root: SimpleNamespace(release=self.released.append))):
             self.enterContext(p)
 
     def write(self, entries, **fields):

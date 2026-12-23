@@ -20,7 +20,6 @@ import textwrap
 import threading
 import time
 import unittest
-import uuid
 from pathlib import Path
 
 import conductor
@@ -390,8 +389,9 @@ class TheLoop(unittest.TestCase):
         source = tool.read_text()
         tool.write_text(source.replace("    args = p.parse_args(argv)",
                                        '    if "--ack" in argv: return 1\n    args = p.parse_args(argv)'))
-        conductor.cmd_command(self.run_dir, "stop")
-        conductor.cmd_command(self.run_dir, "+1")
+        with conductor.command_lock(self.run_dir):
+            for line in ("stop", "+1"):
+                conductor.publish_locked(self.run_dir, line)
         first = self.loop()
         self.assertEqual(first.returncode, 1, first.stdout)
         self.assertIn("1 cycle(s) to run", first.stdout)
@@ -513,12 +513,6 @@ args = sys.argv[1:]
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn("  - compacted with no commit at 600000 tokens; no verdict came from the conductor in 1 s, and the "
                       "turn went on", self.record())
-
-    @cost("tool")
-    def test_without_a_verdict_in_time_the_rule_stops_the_loop_where_it_is_on(self):
-        r = self.loop(mode="compact", FEATURE_LOOP_CONDUCTOR_WAIT="1", FEATURE_LOOP_STOP_ON_COMPACT="1")
-        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
-        self.assertIn("compacted with no commit at 600000 tokens, and no verdict came from the conductor in 1 s", self.record())
 
     @cost("tool")
     def test_a_turn_that_ends_by_itself_takes_its_question_back(self):

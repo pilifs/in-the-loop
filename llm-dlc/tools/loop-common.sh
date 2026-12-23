@@ -17,10 +17,8 @@ def say(text):
 # with no commit since LOOP_WATCH_BASE (the change at @- when the cycle began, then
 # at the last compaction) is put to the conductor when there is one (LOOP_CONDUCTOR,
 # a directory, see llm-dlc/tools/conductor.py). The turn ends, with LOOP_WATCH_MARK
-# saying why, on a stop from the conductor, or by rule where LOOP_WATCH_STOP is set and
-# no conductor answers. Otherwise the compaction is only logged.
+# saying why, on a stop from the conductor. Otherwise the compaction is only logged.
 base = os.environ.get("LOOP_WATCH_BASE")
-stop_rule = bool(os.environ.get("LOOP_WATCH_STOP"))
 conductor_dir = os.environ.get("LOOP_CONDUCTOR")
 conductor_wait = int(os.environ.get("FEATURE_LOOP_CONDUCTOR_WAIT") or 900)
 over = threading.Event()  # the turn has ended by itself
@@ -131,7 +129,7 @@ def keep(text):
 def ask_conductor(at, tokens, since, boundary):
     # A session outside the loop judges; the turn goes on while it does. Its stop ends the
     # turn. Its silence until the deadline leaves the turn running, as in a loop with no
-    # conductor, unless the rule is on.
+    # conductor.
     sys.path.insert(0, "llm-dlc/tools")
     import conductor
     from pathlib import Path
@@ -162,8 +160,7 @@ def ask_conductor(at, tokens, since, boundary):
         if verdict is None:  # once more: the answer and the end of the turn can come together
             verdict = conductor.read_verdict(directory, asked["n"])
         if recording:
-            answer = verdict["verdict"] if verdict else ("withdrawn" if over.is_set() else
-                                                        "timeout-stop" if stop_rule else "timeout-continue")
+            answer = verdict["verdict"] if verdict else "withdrawn" if over.is_set() else "timeout-continue"
             recording.decision(question, answer)
         if verdict and verdict["verdict"] == "continue":
             say("the conductor says continue: %s" % verdict["reason"])
@@ -180,8 +177,6 @@ def ask_conductor(at, tokens, since, boundary):
             conductor.append_event(directory, type="withdrawn", event=asked["n"],
                                    note="the turn ended by itself before a verdict came: nothing to judge")
             say("the turn ended before the conductor answered event %s" % asked["n"])
-        elif stop_rule:
-            end_turn("compacted with no commit%s, and no verdict came from the conductor in %s s" % (at, conductor_wait))
         else:
             say("no verdict from the conductor in %s s: the turn goes on, as in a loop without one" % conductor_wait)
             keep("compacted with no commit%s; no verdict came from the conductor in %s s, and the turn went on" % (at, conductor_wait))
@@ -221,12 +216,7 @@ def compacted(e):
                 return
             except Exception as err:
                 say("the conductor could not be asked (%s)" % err)
-        if stop_rule:
-            if recording:
-                recording.decision(boundary, "rule-stop")
-            end_turn("compacted with no commit%s" % at)
-        else:
-            base = now
+        base = now
 
 def event(e):
     global tool_uses

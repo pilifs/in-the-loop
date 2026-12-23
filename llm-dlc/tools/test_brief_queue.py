@@ -104,23 +104,7 @@ class TheQueuesRules(unittest.TestCase):
         with self.assertRaisesRegex(brief_queue.Problem, "no brief z"):
             brief_queue.placed(entries, {"name": "g"}, "after", "z")
 
-    def test_the_inbox_is_taken_in_the_order_its_briefs_were_put_there_and_the_log_names_the_session(self):
-        # 2026-11-24: by name alone, "beyond-…" added after "trusted-kernel-…" would have run before it
-        with tempfile.TemporaryDirectory() as tmp:
-            folder = Path(tmp)
-            (folder / "originals").mkdir()
-            for i, name in enumerate(("trusted-kernel-brief.md", "beyond-jbmc-brief.md", "a-copy-brief.md")):
-                original = folder / "originals" / name
-                original.write_text(f"# {name}\n")
-                path = folder / name
-                if name.startswith("a-copy"):
-                    shutil.copy(original, path)
-                else:
-                    path.symlink_to(original)  # a link's own time counts, not its target's
-                os.utime(path, (1000 + i, 1000 + i), follow_symlinks=False)
-            os.utime(folder / "originals" / "trusted-kernel-brief.md", (5000, 5000))  # an edit to the original
-            self.assertEqual([p.name for p in brief_queue.inbox_briefs(folder)],
-                             ["trusted-kernel-brief.md", "beyond-jbmc-brief.md", "a-copy-brief.md"])
+    def test_the_log_names_the_session(self):
         clean = {k: v for k, v in os.environ.items() if k not in ("CLAUDE_CODE_SESSION_ID", "CODEX_THREAD_ID", "ANTIGRAVITY_AGENT", "ANTIGRAVITY_CONVERSATION_ID")}
         with mock.patch.object(brief_queue.single_run, "person_at_terminal", lambda: False):
             with mock.patch.dict(os.environ, {**clean, "CLAUDE_CODE_SESSION_ID": "6c5c7798-made-up"}, clear=True):
@@ -205,9 +189,7 @@ class HeldQueue(unittest.TestCase):
                 return {"started": entry["name"]}
             return None
 
-        for p in (mock.patch.object(brief_queue, "step", step), mock.patch.object(brief_queue, "take_inbox", lambda root: []),
-                  mock.patch.object(brief_queue, "commit", lambda *a: None),
-                  mock.patch.dict(os.environ, {"BRIEF_QUEUE_INBOX": str(self.root / "no-inbox")})):
+        for p in (mock.patch.object(brief_queue, "step", step), mock.patch.object(brief_queue, "commit", lambda *a: None)):
             p.start()
             self.addCleanup(p.stop)
 
@@ -332,7 +314,7 @@ def commit(root, paths, title, body):
         jj("commit", "-m", title, "--", *paths)
 
 
-brief_queue.step, brief_queue.commit, brief_queue.take_inbox = step, commit, lambda root: []
+brief_queue.step, brief_queue.commit = step, commit
 brief_queue.AS_COMMAND = True  # this file is the command, as brief_queue.py is in a real checkout
 sys.exit(brief_queue.main(sys.argv[1:]))
 """
@@ -365,7 +347,7 @@ class ANextThatLandsTheQueuesOwnCode(unittest.TestCase):
         (self.root / "llm-dlc/loops").mkdir(parents=True)
         self.env = {**{k: v for k, v in os.environ.items() if k not in ("CLAUDE_CODE_SESSION_ID", "CODEX_THREAD_ID", "ANTIGRAVITY_AGENT", "ANTIGRAVITY_CONVERSATION_ID", "ITL_QUEUE_NEXT_CARRY")},
                     "JJ_USER": "Made Up", "JJ_EMAIL": "made@up.invalid", "JJ_CONFIG": os.devnull, "HOME": str(self.tmp / "home"),
-                    "BRIEF_QUEUE_INBOX": str(self.tmp / "inbox"), "XDG_STATE_HOME": str(self.tmp / "state"),
+                    "XDG_STATE_HOME": str(self.tmp / "state"),
                     "STANDIN_MADE": str(self.made), "PYTHONDONTWRITEBYTECODE": "1"}
         self.jj("git", "init", "--colocate", str(self.root), cwd=self.tmp)
         self.jj("commit", "-m", "The made-up checkout: the queue's code of before the rule")
@@ -743,7 +725,7 @@ class TheHandoverOfASession(unittest.TestCase):
 
         with mock.patch.object(brief_queue, "run_tool", run_tool), mock.patch.object(brief_queue, "onto_line", lambda root, w: "a stand-in"), \
                 mock.patch.object(brief_queue, "prompt_files", lambda root, e, s: (Path("first.txt"), Path("continue.txt"))), \
-                mock.patch.object(brief_queue, "take_inbox", lambda root: []), mock.patch.object(brief_queue, "commit", lambda *a: None), \
+                mock.patch.object(brief_queue, "commit", lambda *a: None), \
                 mock.patch.object(brief_queue.run_common, "workspaces", lambda root: {}), \
                 mock.patch.object(brief_queue.single_run, "session_context", context):
             report = brief_queue.cmd_next(root, False)
@@ -795,7 +777,7 @@ class Checkout(unittest.TestCase):
         self.tmp = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
         self.root = self.tmp / "checkout"
         env = {"JJ_USER": "Made Up", "JJ_EMAIL": "made@up.invalid", "JJ_CONFIG": os.devnull, "HOME": str(self.tmp / "home"),
-               "BRIEF_QUEUE_INBOX": str(self.tmp / "inbox"), "XDG_STATE_HOME": str(self.tmp / "state")}
+               "XDG_STATE_HOME": str(self.tmp / "state")}
         self.enterContext(mock.patch.dict(os.environ, env))
         (self.root / "llm-dlc/loops").mkdir(parents=True)
         (self.root / ".gitignore").write_text("llm-dlc/loop-summaries/\n")
@@ -863,8 +845,6 @@ class AConflictedLine(Checkout):
 
     @cost("tool")
     def test_next_records_nothing_on_a_line_with_an_unresolved_conflict_and_says_which_files(self):
-        (self.tmp / "inbox").mkdir()
-        (self.tmp / "inbox" / "waiting-brief.md").write_text("---\nqueue.setup: none\n---\n# A brief that waits in the inbox\n")
         ours = self.conflict()
         before, made = (self.root / brief_queue.QUEUE).read_bytes(), self.commits_made()
         for command in (["next"], ["next", "--finished"]):
@@ -875,13 +855,12 @@ class AConflictedLine(Checkout):
             self.assertIn("Resolve the conflict, or take the merge back", out["next"])
             self.assertIn("brief_queue.py next` again", out["next"])
         self.assertEqual(((self.root / brief_queue.QUEUE).read_bytes(), bool(brief_queue.queue_state.journal_bytes(self.root)), self.starts, self.commits,
-                          self.commits_made(), (self.root / "llm-dlc/loops/waiting-brief.md").exists()),
-                         (before, False, [], [], made, False), "no queue change, no log line, no step, no commit, and the inbox is left")
+                          self.commits_made()), (before, False, [], [], made), "no queue change, no log line, no step, no commit")
         # The merge taken back, the same call goes through.
         self.jj("new", ours)  # jj drops the merge it leaves: nothing was written into it
         out = self.queue("next")
         self.assertNotIn("refused", out)
-        self.assertEqual((self.starts, (self.root / "llm-dlc/loops/waiting-brief.md").exists()), ([("start", "thing")], True))
+        self.assertEqual(self.starts, [("start", "thing")])
 
 
 @cost("tool")
@@ -932,14 +911,12 @@ class TheHandover(unittest.TestCase):
             "    print('{\"counts\": {\"present\": 0, \"adopted\": 0, \"missing\": 0}, \"logs\": [], \"problems\": []}')\n")
         self.jj("describe", "-m", "The templates")
         self.jj("new")
-        self.home, self.inbox = self.tmp / "home", self.tmp / "inbox"
+        self.home = self.tmp / "home"
         self.home.mkdir()
-        self.inbox.mkdir()
         self.analysis = self.home / "code/scripts/analysis"
         self.analysis.mkdir(parents=True)
         self.checkpoints = []
-        patches = [mock.patch.dict(os.environ, {"HOME": str(self.home), "BRIEF_QUEUE_INBOX": str(self.inbox),
-                                                "STANDIN_MODES": "commit"}),
+        patches = [mock.patch.dict(os.environ, {"HOME": str(self.home), "STANDIN_MODES": "commit"}),
                    mock.patch.object(brief_queue, "commit", self.commit),
                    mock.patch.object(brief_queue, "checkpoint", lambda root: self.checkpoints.append(1) or {"checkpoint": "made up"}),
                    mock.patch.object(brief_queue, "pruned", lambda root: {"removed": [], "kept": [], "bytes": 0})]
@@ -971,17 +948,16 @@ class TheHandover(unittest.TestCase):
 
     @cost("tool")
     def test_two_briefs_run_one_after_the_other_with_setup_notes_landing_and_a_checkpoint_between(self):
-        (self.inbox / "made-up-thing-brief.md").write_text("# The made-up thing\n\nIt should work.\n")
+        (self.analysis / "made-up-thing-brief.md").write_text("# The made-up thing\n\nIt should work.\n")
         (self.analysis / "other.md").write_text("---\nqueue.setup: none\n---\n# The other thing\n")
         self.data("defaults", "client=claude", "model=claude-fable-5-2", "effort=high", "memory=none", "workspace=ws",
                   "session=new")
-        self.assertEqual(self.data("inbox")["added"], ["made-up-thing"])
-        self.assertEqual(self.data("inbox")["added"], [], "a brief comes in from the inbox once")
+        self.assertEqual(self.data("add", self.analysis / "made-up-thing-brief.md")["name"], "made-up-thing")
         added = self.data("add", self.analysis / "other.md", "cycles=2")
         self.assertEqual((added["name"], added["copy"], added["settings"]), ("other", "llm-dlc/loops/other.md",
                                                                              {"setup": "none", "cycles": "2"}))
         self.assertIn("is on the queue already", self.queue("add", self.analysis / "other.md", ok=False)[2])
-        self.assertIn("unknown setting", self.queue("add", self.inbox / "made-up-thing-brief.md", "modle=x", ok=False)[2])
+        self.assertIn("unknown setting", self.queue("add", self.analysis / "made-up-thing-brief.md", "modle=x", ok=False)[2])
         self.data("move", "other", "--first")
         self.assertEqual([r["name"] for r in self.data("status", "--json")["queue"]], ["other", "made-up-thing"])
         self.assertTrue((self.root / "llm-dlc/loops/made-up-thing-brief.md").is_file())
@@ -1020,7 +996,7 @@ class TheHandover(unittest.TestCase):
         out = self.data("next", "--finished")
         self.assertEqual(out["steps"], ["made-up-thing: setup-land", "made-up-thing: notes"])
         self.assertEqual(out["started"], "made-up-thing")
-        for copy in (self.root / "llm-dlc/loops/made-up-thing-brief.md", self.inbox / "made-up-thing-brief.md"):
+        for copy in (self.root / "llm-dlc/loops/made-up-thing-brief.md", self.analysis / "made-up-thing-brief.md"):
             self.assertTrue(copy.read_text().endswith(NOTES), copy)
         self.assertTrue((folder / "llm-dlc/loops/made-up-thing-brief.md").read_text().endswith(NOTES),
                         "the domain run starts from the line with the notes")

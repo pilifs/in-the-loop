@@ -3,7 +3,7 @@
   - agy_transcript.py (discovery, subagents, claude_view, metrics, tool_time, artifacts)
   - agy_guard.py + person_at_terminal + running_session + redaction
   - camelCase hook.py / hook_commit.py payloads
-  - agent_client.py --client agy (run, resume, compact, instructions, pricing) over agy_standin.py
+  - agent_client.py --client agy (run, resume, instructions, pricing) over agy_standin.py
   - single_run.session_context for agy
   - feature-loop.sh single-agent with FEATURE_LOOP_CLIENT=agy over agy_standin.py
   - delegation, session costs and tool time for agy
@@ -175,7 +175,6 @@ class AgyTranscriptTests(unittest.TestCase):
             self.assertEqual(len(found), 1)
             self.assertEqual(agy_transcript.session_id(found[0]), CONV_ID)
             self.assertEqual(found[0].name, "transcript_full.jsonl")
-            self.assertEqual(agy_transcript.preferred_transcript(found[0].with_name("transcript.jsonl")), found[0])
             subs = agy_transcript.subagent_transcripts(CONV_ID, home=agy_home)
             self.assertEqual([c for c, _ in subs], [SUB_ID])
             with mock.patch.dict(os.environ, {"AGY_HOME": str(agy_home)}):
@@ -682,7 +681,7 @@ print(json.dumps(dict(added=[])))
         self.assertNotIn("private", json.dumps(rows))
 
     @cost("tool")
-    def test_run_resume_compact_and_env_isolation(self):
+    def test_run_resume_and_env_isolation(self):
         # Turn 1: fresh session, compact-at override, parent identity stripped
         code, events, err = self.run_cli(
             "run", "--client", "agy", "--session", self.session, "--model", "claude-fable-5-2",
@@ -718,43 +717,15 @@ print(json.dumps(dict(added=[])))
         self.assertGreater(events[-1]["turn_cost_usd"], 0)
         self.assertEqual(events2[-1]["turn_cost_usd"], events[-1]["turn_cost_usd"])
 
-        # Context size measurement before compaction
+        # What the queue measures before it continues a session
         with mock.patch.dict(os.environ, {"AGENT_CLIENT_STATE": str(self.sessions), "AGY_HOME": str(self.agy_home)}):
             ctx = single_run.session_context(self.dir, "agy", self.session)
             self.assertEqual(ctx["contextTokens"], 2040)  # 1200 + 800 + 40
 
-        # Compact via agy acp
+        # agy treats `/compact` as ordinary text and compacts by itself, so there is no command for it
         ccode, cevents, cerr = self.run_cli("compact", "--client", "agy", "--session", self.session, "--cwd", str(self.dir))
-        self.assertEqual(ccode, 0, cerr)
-        self.assertTrue(any(e.get("subtype") == "compact_boundary" for e in cevents))
-        self.assertEqual(cevents[-1]["subtype"], "success")
-        self.assertIsNone(cevents[-1]["turn_cost_usd"])  # a checkpoint supplies no priced call
-
-        with mock.patch.dict(os.environ, {"AGENT_CLIENT_STATE": str(self.sessions), "AGY_HOME": str(self.agy_home)}):
-            ctx2 = single_run.session_context(self.dir, "agy", self.session)
-            self.assertTrue(ctx2.get("compactedSince"))
-
-    @cost("tool")
-    def test_acp_rejects_permission_requests_during_compaction(self):
-        code, _events, err = self.run_cli(
-            "run", "--client", "agy", "--session", self.session, "--model", "gemini-4-carbon",
-            "--effort", "low", "--cwd", str(self.dir), "Seed",
-            AGY_STANDIN_MODES="ok",
-        )
-        self.assertEqual(code, 0, err)
-        ccode, cevents, cerr = self.run_cli(
-            "compact", "--client", "agy", "--session", self.session, "--cwd", str(self.dir), "--timeout", "10",
-            AGY_STANDIN_COMPACT="permission-request",
-        )
-        self.assertEqual(ccode, 1)
-        self.assertEqual(cevents[-1]["subtype"], "error_during_execution")
-        self.assertIn("requested tool permission", cevents[-1]["result"])
-        self.assertIn("rejected permission request", cerr)
-        records = [json.loads(ln) for ln in self.log.read_text().splitlines()]
-        replies = [r["permission_reply"] for r in records if "permission_reply" in r]
-        self.assertEqual(len(replies), 1)
-        self.assertEqual(replies[0]["id"], 1)
-        self.assertEqual(replies[0]["result"]["outcome"], {"outcome": "selected", "optionId": "reject-once"})
+        self.assertEqual((ccode, cevents), (2, []))
+        self.assertIn("compacts a conversation by itself", cerr)
 
 
 class AgyCostAndDelegationTests(unittest.TestCase):

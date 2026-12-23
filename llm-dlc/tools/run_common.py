@@ -21,11 +21,10 @@ import re
 import subprocess
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import datetime
 from pathlib import Path
 
 import agent_client
-import conductor
 
 
 class Problem(Exception):
@@ -84,10 +83,6 @@ def now() -> float:
     return time.time()
 
 
-def clock(t: float) -> str:
-    return datetime.fromtimestamp(t, timezone.utc).strftime("%H:%M")
-
-
 def span(seconds: float) -> str:
     minutes = int(seconds // 60)
     return f"{minutes // 60} h {minutes % 60:02d} min" if minutes >= 60 else f"{minutes} min"
@@ -126,12 +121,6 @@ class Run:
             tmp.write_text(json.dumps(data, indent=1) + "\n")
             os.replace(tmp, self.path)
         return data
-
-    def run_json(self) -> dict:
-        try:
-            return json.loads((self.dir / "run.json").read_text())
-        except (OSError, ValueError):
-            return {}
 
 
 def alive(pid) -> bool:
@@ -213,21 +202,6 @@ def workspaces(root: Path) -> dict[str, Path | None]:
     for m in re.finditer(r"^([^\s:]+)(?: \(current\))?:", jj(root, "workspace", "list", snapshot=False).stdout, re.M):
         r = jj(root, "workspace", "root", "--name", m[1], snapshot=False)
         out[m[1]] = Path(r.stdout.strip()) if r.returncode == 0 and r.stdout.strip() else None
-    return out
-
-
-def running(root: Path, script: str) -> list[int]:
-    """The processes running SCRIPT (a file name) for this repository, whichever workspace they run in."""
-    mine, out = store(root), []
-    r = subprocess.run(["pgrep", "-u", str(os.getuid()), "-f", re.escape(script)], capture_output=True, text=True)
-    for pid in r.stdout.split():
-        try:
-            words = Path(f"/proc/{pid}/cmdline").read_bytes().split(b"\0")
-            theirs = store(os.readlink(f"/proc/{pid}/cwd"))
-        except OSError:
-            continue
-        if mine and theirs == mine and any(w.endswith(script.encode()) for w in words):
-            out.append(int(pid))
     return out
 
 

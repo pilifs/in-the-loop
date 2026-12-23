@@ -26,7 +26,7 @@
 # since the last such compaction, is where the work is either hard and going well or stuck. A compaction alone
 # doesn't say which, so it is put to the conductor: the turn goes on while it judges, for
 # FEATURE_LOOP_CONDUCTOR_WAIT seconds (900). Its stop ends the turn and the loop; its continue, or its silence,
-# lets the turn run. FEATURE_LOOP_STOP_ON_COMPACT=1 ends the turn there when the conductor gives no verdict.
+# lets the turn run.
 #
 # The loop re-executes itself in a systemd scope with a memory cap, feature-loop-NAME.scope, so a proof that runs
 # away is killed alone and cannot exhaust the machine. On a machine without systemd user scopes it refuses to
@@ -45,9 +45,9 @@
 # keeps its model's name: the operator's equivalences give the Codex model for it (Fable 5.2: Astra 6.2, Opus 5.6:
 # Sol 6.2), and a model with none is refused before a turn is spent. The effort is passed on as it is.
 #
-# While it runs, the number of cycles left can be changed by typing in its terminal (see HELP below): +N, -N, =N,
-# inf, or 0 or stop to end after the cycle under way. The watcher's commands reach it the same way, through the
-# conductor directory (single_run.py cycles, stop). A cycle always finishes, compact included.
+# While it runs, the watcher changes the number of cycles left through the conductor directory (single_run.py
+# cycles, stop): +N, -N, =N, inf, or 0 or stop to end after the cycle under way. A cycle always finishes, compact
+# included.
 #
 # Each run keeps a record in llm-dlc/loop-summaries/ (gitignored, never pushed): a line per cycle as it ends, so
 # it survives a restart, and when the run ends the session's own summary of it, written for the person reading
@@ -166,9 +166,6 @@ COMPACT_AT=${FEATURE_LOOP_COMPACT_AT:-}
 # cycle at 585,691 tokens, with nothing committed since the cycle began.
 COMPACT_FIRST=
 [[ "${FEATURE_LOOP_COMPACT_FIRST:-}" == 1 ]] && COMPACT_FIRST=1
-# A compaction with no commit is put to the conductor; this ends the turn there by rule when no verdict comes.
-STOP_ON_COMPACT=
-[[ "${FEATURE_LOOP_STOP_ON_COMPACT:-}" == 1 ]] && STOP_ON_COMPACT=1
 MODEL=${FEATURE_LOOP_MODEL:-$MODEL}
 EFFORT=${FEATURE_LOOP_EFFORT:-$EFFORT}
 # The client that carries the session's turns (see the header): Claude Code unless the run says Codex.
@@ -342,14 +339,14 @@ thread_line() {
 note() { printf '%s\n' "$*" >>"$SUMMARY"; }
 log "keeping a record of this run in $SUMMARY"
 
-HELP='while it runs, type a command and Enter:
+HELP='what `single_run.py cycles` and `stop` can send:
   +N / -N   run N more / N fewer cycles after this one (+ and - alone mean 1)
   =N or N   run exactly N more cycles after this one
   0, stop   end after this cycle (it still compacts)
   inf       run until stopped
   ?         show where the loop stands'
 
-# The loop and the terminal reader share "cycle remaining" in a state file:
+# "cycle remaining" is kept in a state file:
 # the cycle under way, and how many cycles start after it ("inf" for no limit).
 LOOP_RUNTIME_TMP=${XDG_RUNTIME_DIR:-${TMPDIR:-$HOME/.cache/in-the-loop}}
 mkdir -p -m 700 -- "$LOOP_RUNTIME_TMP" || exit 1
@@ -412,23 +409,7 @@ apply() {
   fi
 }
 
-# Read the terminal in the background, so the count can change while claude
-# works. claude gets /dev/null as its input, or it would compete for the lines.
-# A background job's input is /dev/null unless redirected, hence fd 3.
-reader=
-if [[ -t 0 ]]; then
-  exec 3<&0
-  (
-    while read -r line <&3; do
-      with_state apply "$line"
-    done
-  ) &
-  reader=$!
-  exec 3<&-
-fi
-
 cleanup() {
-  [[ -n "$reader" ]] && kill "$reader" 2>/dev/null
   rm -f "$STATE" "$LOCK" "$STATE.pid" "$STATE.compacted" "$STATE.notes" "$STATE.turn" "$STATE.compact" "$STATE.jj" "$FEATURE_LOOP_COPY"
   # Last, however the loop ended, so the session to resume or read is on screen.
   log "session: $SESSION_ID"
@@ -752,7 +733,7 @@ judge_run() {
   note "  - decided to $decision: $run_reason"
 }
 
-# The conductor's command lines (conductor.py command), applied as if typed in the terminal.
+# The watcher's command lines, in the order they were sent.
 apply_batch() {
   local line
   while IFS= read -r line; do
@@ -815,18 +796,13 @@ next_cycle() {
   [[ "$remaining" == inf ]] || remaining=$(( remaining - 1 ))
 }
 
-if [[ -n "$reader" ]]; then
-  printf '%s\n' "$HELP"
-else
-  log "no terminal: the cycle count can't be changed while it runs"
-fi
 with_state standing
 
 # A continued session that is near its compaction point is compacted here, at the handover, and not in the middle
 # of the first cycle with the cycle's work uncommitted. The conductor is told, in an event that asks nothing. A
 # compaction that does not end well is said and the first cycle starts all the same, on the session as it is,
 # which is what every run did before: the first text is not lost to a compaction that failed.
-if [[ -n "$COMPACT_FIRST" && "$CLIENT" == agy && "${FEATURE_LOOP_AGY_COMPACT:-}" != 1 ]]; then
+if [[ -n "$COMPACT_FIRST" && "$CLIENT" == agy ]]; then
   log "before cycle 1: skipping manual compaction for agy (agy uses automatic mid-turn compaction)"
   pre_turn_compaction=skipped-auto
   tell compaction "when=before-first-cycle" "session=$SESSION_ID" "ok=skipped" "reason=automatic-mid-turn"
@@ -888,11 +864,9 @@ while :; do
   fi
   tell cycle-start "cycle=$cycle" "turn=$STATE.turn" "base=$before"
   with_state standing
-  [[ -n "$reader" ]] && log "type +N, -N, =N, 0 to stop, ? or help"
   # The compaction watch of the turn (show_progress, loop-common.sh).
   rm -f "$STATE.compacted" "$STATE.notes"
   export LOOP_WATCH_BASE=$before LOOP_WATCH_PID=$STATE.pid LOOP_WATCH_MARK=$STATE.compacted LOOP_WATCH_NOTES=$STATE.notes
-  export LOOP_WATCH_STOP=$STOP_ON_COMPACT
   export LOOP_WATCH_CYCLE=$cycle LOOP_WATCH_SESSION=$SESSION_ID
   export LOOP_WATCH_TRANSCRIPT="$(project_dir "$ROOT")/$SESSION_ID.jsonl"
   [[ "$CLIENT" == codex || "$CLIENT" == agy ]] && export LOOP_WATCH_TRANSCRIPT="$ROOT/llm-dlc/loop-summaries/agent-sessions/$SESSION_ID.json"
@@ -988,7 +962,7 @@ while :; do
     exit 1
   fi
 
-  if [[ "$CLIENT" == agy && "${FEATURE_LOOP_AGY_COMPACT:-}" != 1 ]]; then
+  if [[ "$CLIENT" == agy ]]; then
     observe_loop compact "$CLIENT" skipped-auto
     log "cycle $cycle: skipping end-of-cycle compaction for agy (agy uses automatic mid-turn compaction)"
   else

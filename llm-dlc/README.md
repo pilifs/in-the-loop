@@ -134,7 +134,7 @@ llm-dlc/
                                     is single-NAME; the records of earlier kinds of run are kept), with the confidence, how hard it
                                     is to undo and the user's review, and the questions queued for the user (schema.json)
   decisions/<name>.md               the review view of that record: flagged first, then open, then unreviewed (generated)
-  tools/decisions.py                writes and reads the records: the conductor's `record` and `depend`, the user's `review` and
+  tools/decisions.py                writes and reads the records: the conductor's `record`, the user's `review` and
                                     `answer`, `list`, `show`, `counts`; `sync.py` renders the views and `check` validates the
                                     records; test_decisions.py tests it (loops/stream-conductor.md, Design 3 and 4)
   loops/                            briefs: markdown instructions a run works through, the queue's copies of them, and
@@ -233,7 +233,7 @@ It runs in a systemd scope capped at 3.5 GB (`single_run.py start --memory SIZE`
 Concurrent runs share a repository. Each uses [a separate jj workspace](operating-notes.md#a-fresh-jj-workspace).
 The watcher’s `single_run.py start NAME --workspace WS` creates one if it is missing. Claude Code files a session under the directory it ran in, so each workspace's sessions and traces stay apart. The verification runner also runs jobs committed in other workspaces (see `verification/README.md`). A workspace's commits come to the default line by `single_run.py land NAME` ([`tools/landing.py`](tools/landing.py)): moved forward when the line has not moved, else by a merge whose generated trace files are written again (`sync.py regenerate`, which rewrites them from the session files and lists any conflict left); a merge that conflicts in real work is taken back ([operating-notes.md](operating-notes.md#a-landing-that-conflicts)). `check` reads the commits in the history of `@` only: a commit another workspace's line holds is checked there, by its own `commit`, and here once it is merged. Until 2026-11-27 one script also ran a brief as parallel streams, with an inbox for each, a rolling integration line and a transfer to another machine. That workflow is retired: [`retired.md`](retired.md#multi-agent-brief) says what replaced it and where to read it as it was.
 
-While it runs, the loop reads commands typed in its terminal, followed by Enter, and the watcher's reach it the same way (`single_run.py cycles NAME +N`, `stop NAME`):
+While it runs, the watcher changes how many cycles are left with `single_run.py cycles NAME LINE`, and ends it with `stop NAME`. The lines it takes:
 
 | Command | Effect |
 | --- | --- |
@@ -343,7 +343,7 @@ acknowledgment can repeat a report. A flush alone says nothing about who read it
   found (a new thread would know nothing of the run).
 - **Stopping and continuing.** `stop NAME` ends the run after the cycle under way, `stop NAME --now` interrupts it,
   and `start NAME` on a run that has ended continues its session, the first cycle taking the continue message as
-  it stands (or a new `--prompt` of the user's). `cycles NAME +N` changes the count, as typed in a loop's terminal.
+  it stands (or a new `--prompt` of the user's). `cycles NAME +N` changes the count.
 - **A setup phase** (`--setup`; `single_run.py setup NAME --brief FILE`). Before a brief's domain run, a setup agent
   does only the setup, through the `/run-setup` skill
   ([`jobs/README.md`](../jobs/README.md#setup-as-a-tool)): it writes one request for what the brief needs (the
