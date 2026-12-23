@@ -1640,10 +1640,10 @@ python3 lib/tools/case_selection.py report
 
 The records are in `~/.cache/in-the-loop/test-uses`. Set `ITL_TEST_USES=0` to run without the recorder.
 
-If only the import lines changed, or a file is gone that a test merely loaded, the quickest available case that first
-loaded the module or ran a function in it checks that it still loads. A case that mentions `ImportError` or
-`ModuleNotFoundError` may tolerate a failed import, so it cannot cover other cases. If no reliable check is
-available, keep the possible callers. Commands without a script name can run different code, so each gets its own check.
+If only the import lines of a file changed, or a file is gone that a test merely loaded, one test checks that everything
+still loads: the quickest one in the run that surely needs the file. A test that handles `ImportError` or every exception
+can't do that for others. If no such test takes part, all tests that may load the file run. A command without a script
+name, such as `python3 -c`, can do anything, so each test that starts one checks for itself.
 
 A test without a complete record always runs. A record is not complete if the test
 
@@ -1660,7 +1660,8 @@ The recorder can miss these:
   a change inside a kept item doesn't. Of a file in the state folder that all tests of a run share, only the test that
   creates it is seen using it.
 - What runs only sometimes, because it depends on timing.
-- A caller can handle an import failure indirectly, for example in a helper.
+- A failed import that a helper of the checking test handles.
+- A question about a file that a helper asks through a function it was given, if only its caller looks at the answer.
 - A new file that Python then imports, in place of another module of the same name or where an import failed before.
 
 Some tests copy our Python files into a repository of their own. What runs or is read there counts as the original if the copy

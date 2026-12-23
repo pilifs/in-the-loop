@@ -216,6 +216,9 @@ class Recording(unittest.TestCase):
                     def test_asks_stat(self): self.assertEqual(os.stat("code/data.json").st_size, 2)
                     def test_asks_alias(self): self.assertEqual(properties("code/data.json").st_size, 2)
                     def test_asks_indirect(self): self.assertEqual(size_of(os.stat, "code/data.json"), 2)
+                    def test_asks_in_turn(self):
+                        stand_in = lambda path: os.stat_result([3] * 10)
+                        self.assertEqual([size_of(query, "code/data.json") for query in (stand_in, os.stat)], [3, 2])
                     def test_asks_access(self): self.assertFalse(os.access(HERE / "start.sh", os.X_OK))
                     def test_asks_entries(self):
                         with os.scandir(HERE / "stock") as entries: self.assertEqual([entry.stat().st_size for entry in entries], [1])
@@ -309,6 +312,12 @@ class Recording(unittest.TestCase):
                             import optional
                             optional.available()
                         except ImportError:
+                            pass
+                    def test_tolerant_of_all(self):
+                        try:
+                            import optional
+                            optional.available()
+                        except Exception:
                             pass
                     def test_late_1(self):
                         import tables
@@ -474,8 +483,8 @@ class Recording(unittest.TestCase):
         self.assertEqual(chosen("till.py", "", None), ["copy", "copy_cat", "copy_elsewhere", "copy_hashed", "copy_local", "copy_read", "copy_unused", "script"])
         self.assertEqual(chosen("../top.py", "top", "new"), ["copy_top"])
         self.assertEqual(chosen("common.sh", "done", "over"), ["shell"])
-        self.assertEqual(chosen("data.json", "{}", "[]"), ["asks_alias", "asks_indirect", "asks_path", "asks_size", "asks_stat", "reads"])
-        self.assertEqual(chosen("data.json", "", None), ["asks_alias", "asks_indirect", "asks_is_file", "asks_path",
+        self.assertEqual(chosen("data.json", "{}", "[]"), ["asks_alias", "asks_in_turn", "asks_indirect", "asks_path", "asks_size", "asks_stat", "reads"])
+        self.assertEqual(chosen("data.json", "", None), ["asks_alias", "asks_in_turn", "asks_indirect", "asks_is_file", "asks_path",
                                                         "asks_resolved", "asks_size", "asks_stat", "reads"])
         self.assertEqual(chosen("start.sh", "", "may be run"), ["asks_access", "shell"])
         self.assertEqual(chosen("later.txt", "", "x"), ["asks_exists", "linked_folder"])
@@ -491,10 +500,10 @@ class Recording(unittest.TestCase):
         self.assertEqual(chosen("stock/b.txt", "", "b"), ["asks_entries", "lists"])
         self.assertEqual(chosen("../b.txt", "", "b"), ["lists_the_root"])
         # What runs only for the first case that needs it serves the others too: loading a module, and results that are kept.
-        questions = ("access", "alias", "entries", "exists", "indirect", "is_dir", "is_file", "path", "resolved", "size", "stat")
+        questions = ("access", "alias", "entries", "exists", "in_turn", "indirect", "is_dir", "is_file", "path", "resolved", "size", "stat")
         recorded = ["an_early_copy_of_the_environment", *(f"asks_{what}" for what in questions),
                     "copy", "copy_cat", "copy_elsewhere", "copy_hashed", "copy_local", "copy_read", "copy_top", "copy_unused", "given", "here", "here_too", "imports_1", "imports_2", "imports_3", "imports_4",
-                    "late_1", "late_2", "late_3", "late_4", "late_5", "late_6", "linked_file", "linked_folder", "lists", "lists_the_root", "loader", "reads", "relative", "required", "runs_a_runner", "script", "shell", "tolerant"]
+                    "late_1", "late_2", "late_3", "late_4", "late_5", "late_6", "linked_file", "linked_folder", "lists", "lists_the_root", "loader", "reads", "relative", "required", "runs_a_runner", "script", "shell", "tolerant", "tolerant_of_all"]
         for file, name in (("tables", "table"), ("late", "once"), ("late", "inner"), ("late", "made"),
                            ("late", "filled"), ("late", "more"), ("late", "slot"), ("late", "zero")):
             self.assertEqual(chosen(f"{file}.py", f"def {name}(): return", f"def {name}(): return 0 *"), recorded, name)
@@ -503,12 +512,16 @@ class Recording(unittest.TestCase):
         for quickest, checks in (("imports_2", "imports_1"), ("imports_3", "imports_3"), ("imports_4", "imports_1")):
             self.assertEqual(chosen("only.py", "import json", "import json, os", quickest), [checks, "imports_4"])
         self.assertEqual(chosen("only.py", "", None), ["imports_1", "imports_2", "imports_3", "imports_4"])
-        self.assertEqual(chosen("optional.py", "import json", "import json, absent", "tolerant"), ["required"])
+        for quickest in ("tolerant", "tolerant_of_all"):
+            self.assertEqual(chosen("optional.py", "import json", "import json, absent", quickest), ["required"])
         self.assertEqual(chosen("runner.py", "return 1", "return 2"), ["runs_a_runner"])
         self.assertEqual(chosen("setup_runner.py", "return 1", "return 2"), recorded)
         self.assertEqual(chosen("early.py", "return 1", "return 2"), recorded)
         self.assertEqual(chosen("late.py", "MODE = 2", "MODE = 3"), ["late_1"])  # nothing was kept here
         self.assertEqual(chosen("late.py", "def own(): return", "def own(): return 0 *"), ["late_1"])  # nor here: it only reads a table
+        now = case_selection.Tree.committed(root, tree())
+        given = now.files["code/given.txt"]
+        self.assertEqual(list(now.read(["0" * 40, given])), [(given, "x")])  # Git can have cleared an old version away
         # Without a record, a case always runs. This includes Git queries, unobserved children, a folder descriptor,
         # a read through a link and the user-defined path conversion.
         kept = case_selection.Records(store).read("code/test_it.py")[0]["cases"]

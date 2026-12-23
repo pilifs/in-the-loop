@@ -238,13 +238,11 @@ def _asked(kind, given):
 
 def _called(code, _, what, given):
     """Our code calls something in a function that may ask about files directly."""
-    kind = CALLS.get(id(what))
-    if kind is None:
-        return sys.monitoring.DISABLE
-    try:
-        _asked(kind, given)
-    except Exception as error:
-        _write("X", type(error).__name__)
+    if kind := CALLS.get(id(what)):  # at the same place it can call something else the next time
+        try:
+            _asked(kind, given)
+        except Exception as error:
+            _write("X", type(error).__name__)
 
 
 def _ran(code, _):

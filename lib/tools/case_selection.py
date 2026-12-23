@@ -135,13 +135,17 @@ class Tree:
         return hashlib.blake2b("\n".join(names).encode(), digest_size=8).hexdigest() if names else None
 
     def read(self, blobs):
-        """Yield each of some blobs with its text."""
+        """Yield each of some blobs that are there with its text."""
         blobs = list(dict.fromkeys(blobs))
         if blobs:
             raw, at = git(self.root, "cat-file", "--batch", data="".join(b + "\n" for b in blobs).encode()), 0
             for blob in blobs:
                 end = raw.index(b"\n", at)
-                size = int(raw[at:end].split()[2])
+                about = raw[at:end].split()
+                if about[-1] == b"missing":  # Git clears away what no commit holds. All of such a file counts as changed
+                    at = end + 1
+                    continue
+                size = int(about[2])
                 yield blob, raw[end + 1:end + 1 + size].decode(errors="replace")
                 at = end + size + 2
 
@@ -466,7 +470,7 @@ class Choice:
             # Running a function establishes that a case used the module, but a case
             # with a fallback can still pass if the module no longer imports.
             names = code.files.get(target, {}).get(case, {}).get("names", ())
-            return "ImportError" in names or "ModuleNotFoundError" in names
+            return not {"ImportError", "ModuleNotFoundError", "Exception", "BaseException"}.isdisjoint(names)
 
         for (file, entry), cases in checks.items():
             available = [pair for pair in cases if eligible is None or pair[1] in eligible[pair[0]]]

@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-23T15:29:03.499Z",
-  "duration_seconds": 27137,
+  "ended": "2026-12-23T15:29:56.378Z",
+  "duration_seconds": 27190,
   "stats": {
     "turns": 8,
-    "api_calls": 503,
-    "tool_calls": 653,
+    "api_calls": 505,
+    "tool_calls": 655,
     "tool_errors": 10,
     "compactions": 3,
     "peak_context_tokens": 566351,
     "usage": {
-      "input_tokens": 1018,
-      "output_tokens": 941028,
-      "cache_read_input_tokens": 176068263,
-      "cache_creation_input_tokens": 2156043
+      "input_tokens": 1022,
+      "output_tokens": 945542,
+      "cache_read_input_tokens": 177167163,
+      "cache_creation_input_tokens": 2161078
     }
   },
   "tools": {
-    "Bash": 644,
+    "Bash": 646,
     "TaskStop": 4,
     "ToolSearch": 2,
     "ListAgents": 1,
@@ -85,24 +85,24 @@
     {
       "index": 3,
       "started": "2026-12-23T13:02:00.733Z",
-      "ended": "2026-12-23T15:29:03.499Z",
+      "ended": "2026-12-23T15:29:56.378Z",
       "turns": 2,
-      "api_calls": 156,
+      "api_calls": 158,
       "usage": {
-        "input_tokens": 316,
-        "output_tokens": 226376,
-        "cache_read_input_tokens": 53652569,
-        "cache_creation_input_tokens": 527016
+        "input_tokens": 320,
+        "output_tokens": 230890,
+        "cache_read_input_tokens": 54751469,
+        "cache_creation_input_tokens": 532051
       },
-      "peak_context_tokens": 548567
+      "peak_context_tokens": 553602
     }
   ],
   "log": {
-    "sha256": "23ef905f8b2e2334b7925436cbdc5920e5ced6135c71617d47a039a1cb36b030",
-    "bytes": 5206111,
-    "lines": 4583,
+    "sha256": "8b9ca8b3814a6f0e831663f0e6679afcb5f598304deae7d2c0e6b31bde94e942",
+    "bytes": 5223308,
+    "lines": 4597,
     "gzip_bytes": null,
-    "cutId": "67e975bff47aae2f12d9ed383ad242307b90de734a4f0bd40e21d2b3e8bd40de",
+    "cutId": "99701a94f33c0bc61ca28234da66e06624e09d61b760dbcffbd7126f27caa62c",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -259,6 +259,14 @@
       "summary": "Merge the review of the last fixes and the line of 15:19",
       "body": "The reviewer LAB-R checked the last commits of this series and corrected them in four commits (up to f670ab0a05d3). The most important one: an executable Python file stopped the comparison of both selections. The file's mode was attached to the object name that Git got. Git still found such a name for packed objects, so it went unnoticed until the merge with Phase 0 brought new files. After that, the last four runs of this series were not compared at all.\n\nThe line gained the events of itl work and factory without its installer. There was no conflict except in two generated files, which are taken from the line.\n\nVerified with the quick tests that the joined series reaches: 204 of 204 files pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "23ef905f8b2e2334b7925436cbdc5920e5ced6135c71617d47a039a1cb36b030"
+    },
+    {
+      "change_id": "vlvvoryyomlzprmlymorynxlztnrsqsu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Close two more ways to miss a failure, and survive a lost blob",
+      "body": "The review by LAB-R lists four patterns that the choice by use can still miss. Two of them cost nothing to close.\n\nThe recorder stopped watching a place in the code after something else was called there first, such as a stand-in for os.stat. It now keeps watching. That takes no measurable time: all quick tests need 178 seconds of processor time with it and 179 without. And a test that handles every exception no longer checks an import on behalf of others. That concerns six of about 4,070 tests. The two other patterns are in the guide.\n\nIf Git no longer has an old version of a file, the comparison would have stopped. The file now counts as changed as a whole.\n\nVerified with the tests of both files, which notice when any of these rules or the reviewer's is taken out, and with the quick check.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "8b9ca8b3814a6f0e831663f0e6679afcb5f598304deae7d2c0e6b31bde94e942"
     }
   ],
   "logs": {
@@ -430,6 +438,15 @@
       "lines": 4583,
       "gzip_bytes": null,
       "cutId": "67e975bff47aae2f12d9ed383ad242307b90de734a4f0bd40e21d2b3e8bd40de",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "8b9ca8b3814a6f0e831663f0e6679afcb5f598304deae7d2c0e6b31bde94e942": {
+      "url": null,
+      "bytes": 5223308,
+      "lines": 4597,
+      "gzip_bytes": null,
+      "cutId": "99701a94f33c0bc61ca28234da66e06624e09d61b760dbcffbd7126f27caa62c",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }
