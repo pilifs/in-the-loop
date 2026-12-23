@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T07:59:27.000Z",
-  "ended": "2026-12-23T11:43:04.531Z",
-  "duration_seconds": 13418,
+  "ended": "2026-12-23T12:07:25.434Z",
+  "duration_seconds": 14878,
   "stats": {
     "turns": 2,
-    "api_calls": 770,
-    "tool_calls": 1558,
-    "tool_errors": 8,
+    "api_calls": 839,
+    "tool_calls": 1688,
+    "tool_errors": 9,
     "compactions": 1,
     "peak_context_tokens": 548769,
     "usage": {
-      "input_tokens": 943708,
-      "output_tokens": 267378,
-      "cache_read_input_tokens": 200498101,
+      "input_tokens": 983985,
+      "output_tokens": 285836,
+      "cache_read_input_tokens": 226914397,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 768,
-    "Bash": 755,
-    "apply_patch": 35
+    "exec": 837,
+    "Bash": 815,
+    "apply_patch": 36
   },
   "files_touched": [
     "examples/tools/targets/test_runtime.py",
@@ -40,6 +40,8 @@
     "lib/tools/code_units.py",
     "lib/tools/test_case_selection.py",
     "lib/tools/test_code_units.py",
+    "lib/tools/test_costs.py",
+    "lib/tools/test_test_costs.py",
     "lib/tools/test_uses/sitecustomize.py",
     "llm-dlc/tools/test_performance.py",
     "~/.cache/in-the-loop/main13-review/continuation/clone-fix/lib/tools/case_selection.py",
@@ -93,24 +95,24 @@
     {
       "index": 1,
       "started": "2026-12-23T09:40:31.315Z",
-      "ended": "2026-12-23T11:43:04.531Z",
+      "ended": "2026-12-23T12:07:25.434Z",
       "turns": 0,
-      "api_calls": 421,
+      "api_calls": 490,
       "usage": {
-        "input_tokens": 360622,
-        "output_tokens": 134604,
-        "cache_read_input_tokens": 87218138,
+        "input_tokens": 400899,
+        "output_tokens": 153062,
+        "cache_read_input_tokens": 113634434,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 360410
+      "peak_context_tokens": 400274
     }
   ],
   "log": {
-    "sha256": "0c3c4d64149da781a29114f77ef32e9b92ac2285d65e2f2498451d9f31a9fda0",
-    "bytes": 7333672,
-    "lines": 6473,
+    "sha256": "926489773f7d2036db919a7664f2153e84233159d05e5d8ed99ef6812c383ca0",
+    "bytes": 7705538,
+    "lines": 7051,
     "gzip_bytes": null,
-    "cutId": "432258c5f99f38959b64c79fc13fbe3c45780df732bb03a40d5b2dd4810a6bfa",
+    "cutId": "a3d1c3bd580bd3e05ffe29cbfa399312ee37087d75f3146ddf84a54487ed3c41",
     "generation": 1,
     "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c"
   },
@@ -235,6 +237,14 @@
       "summary": "Give the external fetch check a distinct case name",
       "body": "The fetch from a temporary repository shared its synthetic name with a revision query of the real repository. The latter always marked both uncertain, so restoring the branch-name bug still passed the new test.\n\nWith separate names the old behavior fails and the corrected behavior passes. All 24 selector tests, 28 isolated recorder probes, 25 Git and jj checks, 46 quick cases and 63 saved replays passed.",
       "log_sha256": "0c3c4d64149da781a29114f77ef32e9b92ac2285d65e2f2498451d9f31a9fda0"
+    },
+    {
+      "change_id": "wxwowutqpvosrlsvusszwpyuwzykruym",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Prune numbered example trees before discovering Python tests",
+      "body": "Discovery discarded the tests under numbered examples but still walked the whole subtree. Filter those children where they branch off and keep the tools beside them. The regression test also checks that scandir never visits the excluded directory.\n\nThe same 345 files in order and all 4,418 inventory rows matched. Directory scans fell from 41,833 to 32,456 and median discovery time from 1.482 s to 0.362 s in three comparisons here. Eight path forms, inventory lint, 524 quick cases including the Rust tier checks and 63 saved replays passed.",
+      "log_sha256": "926489773f7d2036db919a7664f2153e84233159d05e5d8ed99ef6812c383ca0"
     }
   ],
   "logs": {
@@ -370,6 +380,15 @@
       "lines": 6473,
       "gzip_bytes": null,
       "cutId": "432258c5f99f38959b64c79fc13fbe3c45780df732bb03a40d5b2dd4810a6bfa",
+      "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
+      "generation": 1
+    },
+    "926489773f7d2036db919a7664f2153e84233159d05e5d8ed99ef6812c383ca0": {
+      "url": null,
+      "bytes": 7705538,
+      "lines": 7051,
+      "gzip_bytes": null,
+      "cutId": "a3d1c3bd580bd3e05ffe29cbfa399312ee37087d75f3146ddf84a54487ed3c41",
       "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
       "generation": 1
     }

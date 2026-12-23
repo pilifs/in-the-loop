@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-23T14:25:42.022Z",
-  "duration_seconds": 23336,
+  "ended": "2026-12-23T14:32:54.923Z",
+  "duration_seconds": 23769,
   "stats": {
     "turns": 6,
-    "api_calls": 471,
-    "tool_calls": 612,
+    "api_calls": 478,
+    "tool_calls": 622,
     "tool_errors": 10,
     "compactions": 3,
     "peak_context_tokens": 566351,
     "usage": {
-      "input_tokens": 950,
-      "output_tokens": 898786,
-      "cache_read_input_tokens": 160433109,
-      "cache_creation_input_tokens": 2063090
+      "input_tokens": 964,
+      "output_tokens": 905814,
+      "cache_read_input_tokens": 163653751,
+      "cache_creation_input_tokens": 2074711
     }
   },
   "tools": {
-    "Bash": 604,
+    "Bash": 614,
     "TaskStop": 4,
     "ToolSearch": 2,
     "ListAgents": 1,
@@ -84,24 +84,24 @@
     {
       "index": 3,
       "started": "2026-12-23T13:02:00.733Z",
-      "ended": "2026-12-23T14:25:42.022Z",
+      "ended": "2026-12-23T14:32:54.923Z",
       "turns": 0,
-      "api_calls": 124,
+      "api_calls": 131,
       "usage": {
-        "input_tokens": 248,
-        "output_tokens": 184134,
-        "cache_read_input_tokens": 38017415,
-        "cache_creation_input_tokens": 434063
+        "input_tokens": 262,
+        "output_tokens": 191162,
+        "cache_read_input_tokens": 41238057,
+        "cache_creation_input_tokens": 445684
       },
-      "peak_context_tokens": 455614
+      "peak_context_tokens": 467235
     }
   ],
   "log": {
-    "sha256": "06665be8e3a9000378cae116d8e551ea67cb562680015ff207f6ba746d421cda",
-    "bytes": 4906258,
-    "lines": 4298,
+    "sha256": "67507795e3289b600e50e8c249436ec05b59f1858f7cb61ce78f8581d9b4e345",
+    "bytes": 4952025,
+    "lines": 4363,
     "gzip_bytes": null,
-    "cutId": "8ac4f75a0c26171620af0b377c176cd30ce0285fc04a48214bd733126cf11104",
+    "cutId": "6565719ade8180d6f5ba93a331dcdbf5de658f9b1c4f873f31f7ce6e327fae29",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -242,6 +242,14 @@
       "summary": "Merge the landed Phase 0 into the faster tests",
       "body": "The line gained Phase 0 (62deee03fbe3), the session log fix and the lock changes of the landing record. Phase 0 removes about 50,000 lines, so this series is joined with it and tested again before it lands.\n\nThere was one conflict, in test_queue_keeping.py. The test keeps the new call of ensure_runner from Phase 0 and the wait for the stand-in's marker from this series. Everything else arrives unchanged.\n\nVerified with the quick tests that the joined series reaches: 202 of 202 files pass and 63 replays agree. The slower tests run on this commit next.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "06665be8e3a9000378cae116d8e551ea67cb562680015ff207f6ba746d421cda"
+    },
+    {
+      "change_id": "oypqvlyutywnmoltvtklpwvmuyzylpmn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the faster search for test files",
+      "body": "The reviewer of this series had prepared this change (2fac153dd124) and kept it apart, because it touches test_costs.py, which had to wait for the landing of Phase 0. That has happened.\n\nThe search for test files walked through every numbered example, although it leaves those out. It now stops at their folders. The same 321 files are found in the same order, in 0.3 seconds instead of 1.0. This shortens every test run, and most of all test_tier_lint.py, which many small changes wait for.\n\nVerified by comparing both versions of the search on this checkout, and with the quick tests that the change reaches.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "67507795e3289b600e50e8c249436ec05b59f1858f7cb61ce78f8581d9b4e345"
     }
   ],
   "logs": {
@@ -395,6 +403,15 @@
       "lines": 4298,
       "gzip_bytes": null,
       "cutId": "8ac4f75a0c26171620af0b377c176cd30ce0285fc04a48214bd733126cf11104",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "67507795e3289b600e50e8c249436ec05b59f1858f7cb61ce78f8581d9b4e345": {
+      "url": null,
+      "bytes": 4952025,
+      "lines": 4363,
+      "gzip_bytes": null,
+      "cutId": "6565719ade8180d6f5ba93a331dcdbf5de658f9b1c4f873f31f7ce6e327fae29",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }
