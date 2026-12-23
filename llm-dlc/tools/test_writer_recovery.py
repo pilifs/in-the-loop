@@ -303,10 +303,6 @@ class CutOff(unittest.TestCase):
             self.authority.clear_lock(LINE, candidate)
             self.assertTrue(lock.is_symlink())
             lock.unlink()
-            os.link(target, lock)
-            self.authority.clear_lock(LINE, candidate)
-            self.assertTrue(lock.samefile(target))
-            lock.unlink()
         # A blocking read here would stall everyone waiting for the writer lock.
         os.mkfifo(lock)
         step = self.authority.directory / commit_writer.STEP
@@ -316,6 +312,21 @@ class CutOff(unittest.TestCase):
                        env={**os.environ, "PYTHONPATH": str(Path(__file__).parent)})
         self.assertTrue(lock.is_fifo())
         self.assertFalse(step.exists())
+
+    @cost("tool")
+    def test_a_lock_that_cannot_be_read_once_does_not_stay_for_good(self):
+        with cut(0), self.assertRaises(Killed):
+            self.land("interrupted")
+        with mock.patch.object(commit_writer.os, "open", side_effect=OSError(24, "Too many open files")):
+            with self.authority.lock():
+                pass  # unrelated work can still take the lock
+            with self.assertRaisesRegex(WriterError, "Too many open files"):
+                self.authority.settle_before_retry()
+        self.assertTrue(self.authority.lock_file(LINE).exists())
+        self.assertTrue((self.authority.directory / commit_writer.STEP).exists())
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(self.land("next")["state"], "accepted")
+        self.assertSettled(1)
 
     @cost("tool")
     def test_damaged_steps_cannot_clear_other_locks_or_change_refs(self):

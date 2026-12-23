@@ -628,7 +628,7 @@ Git inherits the writer lock while it works. If Git refuses preparation, the wri
 other processes' locks alone. After a hard kill the next holder of the lock finishes the step under the original
 ref checks, or drops it if nothing had moved. Recovery only clears an unchanged writer ref lock after ten seconds.
 Recovery leaves a lock alone when its identity still matches the one saved before the step, or its contents
-cannot belong to the step. It only inspects regular files with a single link.
+cannot belong to the step. If it cannot read a lock, it keeps the step and tries again with the next change.
 Use the writer lock for all transactions on private writer refs, even ones that only verify values.
 A later update to the same object can leave identical bytes. A verification can leave an empty file,
 which maintenance can mistake for a leftover when checking `ended/` refs.

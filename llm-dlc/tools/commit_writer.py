@@ -76,25 +76,13 @@ def lock_identity(lock):
 
 
 def possible_lock(lock, new):
-    """Git can leave an empty file, a partial object ID, or the complete ID with a newline."""
-    expected = new.encode("ascii")
-    try:
-        if not stat.S_ISREG(lock.lstat().st_mode):
-            return False
-        # The entry can change between the stat and open. Never follow a link or wait on a pipe.
-        fd = os.open(lock, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
-        try:
-            info = os.fstat(fd)
-            if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size > len(expected) + 1:
-                return False
-            data = os.read(fd, len(expected) + 2)
-        finally:
-            os.close(fd)
-    except OSError:
+    """Whether a step that gives a ref this value can have left the file. Git leaves it empty, or writes the object ID and a
+    newline, and can be killed in between. Never follow a link or wait for a pipe while others wait for the writer."""
+    if not stat.S_ISREG(lock.lstat().st_mode):
         return False
-    if len(data) != info.st_size:
-        return False
-    return expected.startswith(data) or (bool(expected) and data == expected + b"\n")
+    with open(os.open(lock, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb") as file:
+        found = file.read(len(new) + 2)
+    return (new and new + "\n").encode().startswith(found)
 
 
 def patience(lines):
@@ -359,7 +347,7 @@ class Authority:
         A later lock can be empty or contain the same ID. Both can look like the step's own lock.
         Other clients must coordinate access to these refs with the writer."""
         lock = self.lock_file(name)
-        with contextlib.suppress(FileNotFoundError):
+        try:
             original = lock_identity(lock)
             if original == held or not possible_lock(lock, new) or absent and self.ref(name):
                 return
@@ -369,6 +357,10 @@ class Authority:
             # The pathname can have been reused while we waited.
             if lock_identity(lock) == original:
                 lock.unlink()
+        except FileNotFoundError:
+            pass
+        except OSError as exc:  # proves nothing about the owner. If we took it for another's, our own would stay for good
+            raise WriterError(f"cannot check the lock file {lock}: {exc.strerror}") from exc
 
     def settle_step(self):
         """Finish a step that was cut off, or drop it if nothing had moved. Only for the holder of the lock."""
