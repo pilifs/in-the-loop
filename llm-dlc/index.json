@@ -136784,12 +136784,12 @@
       "title": null,
       "status": "open",
       "started": "2026-12-20T20:20:02.422Z",
-      "ended": "2026-12-23T09:35:54.973Z",
+      "ended": "2026-12-23T17:22:18.365Z",
       "models": [
         "gpt-6.3-astra"
       ],
-      "turns": 71,
-      "log_sha256": "564b9338aaafabcba7f24451ca838d5b0e4ba9312c25c2dd252c6dbb9d0e587f",
+      "turns": 75,
+      "log_sha256": "ba4f01f1c7e0cb1668d9c9078ed7a6a3d54f285147df4204ae76317d796617db",
       "manifest": "traces/01a2951c-5404-74d0-a52b-643fba13359f/manifest.json",
       "summary": "traces/01a2951c-5404-74d0-a52b-643fba13359f/summary.md",
       "commits": [
@@ -137602,6 +137602,16 @@
           "change_id": "rrksmzzzqtrwvwuxwrznpynomzsqluyt",
           "commit_id": null,
           "summary": "Verify session log corrections and backups without joining the bytes"
+        },
+        {
+          "change_id": "xwzysluvkkvvnouywxwsylrpmzyoqzux",
+          "commit_id": null,
+          "summary": "Guard job copy trimming and restore only verified Git files"
+        },
+        {
+          "change_id": "mswryxkrxumvnytqpoyzmsrwmuvsyqyl",
+          "commit_id": null,
+          "summary": "Restore job files without stranded temporary links"
         }
       ]
     },
@@ -138434,12 +138444,12 @@
       "title": "ITL documentation north star fixes",
       "status": "open",
       "started": "2026-12-21T21:50:29.434Z",
-      "ended": "2026-12-23T13:36:36.706Z",
+      "ended": "2026-12-23T18:08:43.565Z",
       "models": [
         "claude-opus-5-6"
       ],
-      "turns": 39,
-      "log_sha256": "2b4cef2e5f9c35428152d89e09e87385f1a8900242ef0a3040ea93705893b90e",
+      "turns": 47,
+      "log_sha256": "c6ed770b3af2d3ecc39976cddbb178a9a1d2ffd3d84364a3cf23aef449d13a5a",
       "manifest": "traces/7d663278-cddd-41c6-8982-a4bd1f388931/manifest.json",
       "summary": "traces/7d663278-cddd-41c6-8982-a4bd1f388931/summary.md",
       "commits": [
@@ -138742,6 +138752,16 @@
           "change_id": "ynoqoxmpkxvtrsupvkyylpnwqutxlmku",
           "commit_id": null,
           "summary": "Save Codex logs whose first entry says nothing"
+        },
+        {
+          "change_id": "vosmspoyqskvqozqzrsrrqqokzkotxts",
+          "commit_id": null,
+          "summary": "Add a temporary tool that trims repository copies from job folders"
+        },
+        {
+          "change_id": "ppwkouymwuxskswxqxouzkwvtxyqunnv",
+          "commit_id": null,
+          "summary": "Flush restored job files before their note says restored"
         }
       ]
     },
@@ -139741,12 +139761,12 @@
       "title": "Faster tests plan",
       "status": "open",
       "started": "2026-12-23T07:56:46.293Z",
-      "ended": "2026-12-23T16:45:05.162Z",
+      "ended": "2026-12-23T17:30:45.471Z",
       "models": [
         "claude-opus-5-6"
       ],
-      "turns": 12,
-      "log_sha256": "9356c522b7f0524b105d0bbd60f04f53e1ec46f347c6f1976774671937a1b545",
+      "turns": 15,
+      "log_sha256": "c3573210cdebbde6ab884ecbd877ccb341dd1cf4cefca481b67cbc746cb9a33c",
       "manifest": "traces/0fef4f6c-65d4-436b-b3d9-c4a45235cd7e/manifest.json",
       "summary": "traces/0fef4f6c-65d4-436b-b3d9-c4a45235cd7e/summary.md",
       "commits": [
@@ -139754,6 +139774,141 @@
           "change_id": "nwllwxptkqytxxuxktyluktttmwpoqpv",
           "commit_id": null,
           "summary": "Keep three tests independent of the run and machine they run on"
+        },
+        {
+          "change_id": "otosxuqptnzyoqkkluumovzrspysxmnn",
+          "commit_id": null,
+          "summary": "Record what each test uses and compare a choice made from it"
+        },
+        {
+          "change_id": "zsywykoopunzuqwnoylxmzqotzxlwosl",
+          "commit_id": null,
+          "summary": "Do repeated work once in the two slowest test files"
+        },
+        {
+          "change_id": "osqvmklznnxovupltlloxknvpwzksuqx",
+          "commit_id": null,
+          "summary": "Notice reordered assignments and changed help texts in the choice by use"
+        },
+        {
+          "change_id": "qukopltyzqrtnxtvnzqsnsywwqvrwlkl",
+          "commit_id": null,
+          "summary": "Count what one test keeps for the next, and note uses with less delay"
+        },
+        {
+          "change_id": "ppryuytkuwolrllnksvxvzwkzqopwllz",
+          "commit_id": null,
+          "summary": "Stop running tests again for comments and for scripts they only start"
+        },
+        {
+          "change_id": "zvolssvuykvqkrotylwnoxsrxuplomkk",
+          "commit_id": null,
+          "summary": "Follow copies of our code by what is used from them"
+        },
+        {
+          "change_id": "wqvszlsswzznlltxwmqpolyzzrznnups",
+          "commit_id": null,
+          "summary": "Look only at the repository a Git command names"
+        },
+        {
+          "change_id": "mkkuzxqklxkvlrkrxqzklwuukrwtvmlq",
+          "commit_id": null,
+          "summary": "Share a cache's work between tests only if the cache grew"
+        },
+        {
+          "change_id": "uuxyyuywtputynnprvtvtnzwswlqmllp",
+          "commit_id": null,
+          "summary": "Count what a nested test runner runs for the test that started it"
+        },
+        {
+          "change_id": "ywsvtyzstmpvxonptuyzuwmzkqqpxult",
+          "commit_id": null,
+          "summary": "Start a recorded test run without the name of a test around it"
+        },
+        {
+          "change_id": "ppvxknplvnrsntvlyopyrpstpsklkwov",
+          "commit_id": null,
+          "summary": "Give more tests a record and count what they read for a digest"
+        },
+        {
+          "change_id": "vqxyqvqvnpkzxvtokozvwkotnynzuxll",
+          "commit_id": null,
+          "summary": "Know more questions to Git, and shorten the guide to the choice by use"
+        },
+        {
+          "change_id": "swwstxsznopwpslslqyntzullkypxrsq",
+          "commit_id": null,
+          "summary": "Don't take a branch name for a path in this repository"
+        },
+        {
+          "change_id": "wpwxxnomxlunzvonkxzuumxsqlnvunqo",
+          "commit_id": null,
+          "summary": "Notice when a test asks about a file without reading it"
+        },
+        {
+          "change_id": "rvnrkzuruzqsmkomuzmqmwvqkpnqxsvt",
+          "commit_id": null,
+          "summary": "Let the test that loaded a file first check that it still loads"
+        },
+        {
+          "change_id": "nvytlmpouylltlvpzqwlkxknqpzotuqt",
+          "commit_id": null,
+          "summary": "Let only tests that surely need a file check its import lines"
+        },
+        {
+          "change_id": "ttsptpuqtkuzpwkmozvwumqysyulkrry",
+          "commit_id": null,
+          "summary": "Merge the landed Phase 0 into the faster tests"
+        },
+        {
+          "change_id": "oypqvlyutywnmoltvtklpwvmuyzylpmn",
+          "commit_id": null,
+          "summary": "Merge the faster search for test files"
+        },
+        {
+          "change_id": "ottvvqoysmxtuqxqxuxwoummqpmsqykr",
+          "commit_id": null,
+          "summary": "Merge the review of the last fixes and the line of 15:19"
+        },
+        {
+          "change_id": "vlvvoryyomlzprmlymorynxlztnrsqsu",
+          "commit_id": null,
+          "summary": "Close two more ways to miss a failure, and survive a lost blob"
+        },
+        {
+          "change_id": "vympsvqmqopuslkvnvooqnryqwxtxvzr",
+          "commit_id": null,
+          "summary": "Know a script by its full path and a command by its text"
+        },
+        {
+          "change_id": "zvkopuskwksrytyxonkunzqpmlvoowow",
+          "commit_id": null,
+          "summary": "Merge the line of 16:45 into the faster tests"
+        },
+        {
+          "change_id": "yuowznrxpstqorwnzqrtuowlwqkykzty",
+          "commit_id": null,
+          "summary": "Say when a checking test can accept a failed import"
+        },
+        {
+          "change_id": "wsytwuvxlvnvvsxuwxuqvvyxqtukylzv",
+          "commit_id": null,
+          "summary": "Let every test that starts a command check its imports itself"
+        },
+        {
+          "change_id": "sqwxzzrupvsmvmlnuylpuqxtlkytnkrn",
+          "commit_id": null,
+          "summary": "Accept a report although its step's leftovers end late"
+        },
+        {
+          "change_id": "yvlktrnlvtqqyomwvylkmnmusvswokwn",
+          "commit_id": null,
+          "summary": "Run the tests of a long file side by side"
+        },
+        {
+          "change_id": "nqunqzkxzyttnmpktyqtwuvrtrzsotyu",
+          "commit_id": null,
+          "summary": "Merge the line of 17:10 into the faster tests"
         }
       ]
     },
@@ -139881,6 +140036,127 @@
           "change_id": "nsoyuswsplwksvvoyvvvplulysylsmqm",
           "commit_id": null,
           "summary": "Require the exact shortcut to record the current agent"
+        }
+      ]
+    },
+    {
+      "session_id": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
+      "title": null,
+      "status": "open",
+      "started": "2026-12-23T07:59:27.000Z",
+      "ended": "2026-12-23T18:08:29.555Z",
+      "models": [
+        "gpt-6.3-astra"
+      ],
+      "turns": 4,
+      "log_sha256": "0aff64a66e184b59c8c23a4aa96e0f6450e8ff0d5b63c1fb4b5da880f8dab6b0",
+      "manifest": "traces/01a2a1e9-51bd-7f41-b169-af494bb8e68c/manifest.json",
+      "summary": "traces/01a2a1e9-51bd-7f41-b169-af494bb8e68c/summary.md",
+      "commits": [
+        {
+          "change_id": "zooqkkqnnslvqklkrvuxwnyokylqxwzu",
+          "commit_id": null,
+          "summary": "Keep missed tests visible in usage comparisons and cached builds"
+        },
+        {
+          "change_id": "rsyvxnrrwznuuqwruxmnrlzuqutxvuup",
+          "commit_id": null,
+          "summary": "Separate usage caches by format and await fixture completion"
+        },
+        {
+          "change_id": "rzpnzkotpvvqwtsrslwlyvkpolvslkkq",
+          "commit_id": null,
+          "summary": "Merge test usage fixes and track order across module bindings"
+        },
+        {
+          "change_id": "vyztskvswupmqxyvoyyltxzszlrklmtp",
+          "commit_id": null,
+          "summary": "Retain missing relative inputs and fills of partly populated caches"
+        },
+        {
+          "change_id": "qkpvsqlvwpmvqzpynokznpqvptwzxtnn",
+          "commit_id": null,
+          "summary": "Let the mock uploader observe overlapping workers under load"
+        },
+        {
+          "change_id": "xxysrqsqyqsylspppxlkozsvtlozrnmn",
+          "commit_id": null,
+          "summary": "Keep load order and docstring owners when ignoring comments"
+        },
+        {
+          "change_id": "wuyqowlxuzrtzwzsxtquqwrmquppwrrv",
+          "commit_id": null,
+          "summary": "Track relative child directories and files opened for update"
+        },
+        {
+          "change_id": "kzkoumvznztzykprkkslurmnqnxwsxok",
+          "commit_id": null,
+          "summary": "Recognize copied inputs from child commands and sibling paths"
+        },
+        {
+          "change_id": "mmvttsmkvzpsnrzxxovkruzuunpympym",
+          "commit_id": null,
+          "summary": "Recognize history queries through explicit Git and jj paths"
+        },
+        {
+          "change_id": "ttvxvzxxmowolqwruywpqlqosxsvozyk",
+          "commit_id": null,
+          "summary": "Track replaced cache entries and mixed history references"
+        },
+        {
+          "change_id": "qwyrlyqnskpsvtpvvzkqkkrlqssymunq",
+          "commit_id": null,
+          "summary": "Track missing inputs before their parent directories exist"
+        },
+        {
+          "change_id": "prmnkyoumpykqsmwvytlymruvzzvzqwv",
+          "commit_id": null,
+          "summary": "Keep nested test observations from imports and shared fixtures"
+        },
+        {
+          "change_id": "qxorwmrysznpzowxqyrwqrtxyttntlvo",
+          "commit_id": null,
+          "summary": "Start simulated tool delays when the display sees each call"
+        },
+        {
+          "change_id": "kulkuklwuntuvzxvqxuzkovqpquwlsuu",
+          "commit_id": null,
+          "summary": "Track moving Git answers and Python wrappers that drop recording"
+        },
+        {
+          "change_id": "qzuyzqvstxoyzkpmpnmxxlzmwuyltvzp",
+          "commit_id": null,
+          "summary": "Give the external fetch check a distinct case name"
+        },
+        {
+          "change_id": "wxwowutqpvosrlsvusszwpyuwzykruym",
+          "commit_id": null,
+          "summary": "Prune numbered example trees before discovering Python tests"
+        },
+        {
+          "change_id": "kulstqwmvnyksswsqprxvvwomxnlqytt",
+          "commit_id": null,
+          "summary": "Separate file metadata from Git object names in test records"
+        },
+        {
+          "change_id": "wyqruqsozvvlzlpommwwrtnmrvllzwpw",
+          "commit_id": null,
+          "summary": "Keep quick import checks in scope and separate anonymous commands"
+        },
+        {
+          "change_id": "utnlmtxxxxtuwvurmkrxumlzwnkszvur",
+          "commit_id": null,
+          "summary": "Avoid using tolerant tests to vouch for required imports"
+        },
+        {
+          "change_id": "tkpwupyqmwoszqlxvzuxmxlquvunqkvk",
+          "commit_id": null,
+          "summary": "Notice stat result fields when the call uses an alias"
+        },
+        {
+          "change_id": "kxozlvkoulpukunylswqtzonptqzryvx",
+          "commit_id": null,
+          "summary": "Run each selected test once when splitting long files"
         }
       ]
     },
