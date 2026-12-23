@@ -374,11 +374,17 @@ fn an_event_that_gets_lost_leaves_a_gap_whatever_the_cause() {
 
     // A full queue takes no more events, and one place for each session that loses some, also for a new one.
     let queue = tip.with_file_name("queue");
-    for i in 0..10_000 { symlink("gone", queue.join(i.to_string())).unwrap(); }
+    // The last available place is still being written. Its empty file cannot stand for a later loss.
+    hook(&line, &repo, "message", "UserPromptSubmit");
+    let [writing]: [PathBuf; 1] = machine.queue().try_into().unwrap();
+    let contents = fs::read(&writing).unwrap();
+    fs::write(&writing, "").unwrap();
+    for i in 0..9_999 { symlink("gone", queue.join(i.to_string())).unwrap(); }
     for session in ["message", "message", "new", "message", "new"] { hook(&line, &repo, session, "UserPromptSubmit"); }
     truncated();
-    for i in 0..10_000 { fs::remove_file(queue.join(i.to_string())).unwrap(); }
-    assert_eq!(machine.queue().len(), 2);
+    fs::write(&writing, contents).unwrap();
+    for i in 0..9_999 { fs::remove_file(queue.join(i.to_string())).unwrap(); }
+    assert_eq!(machine.queue().len(), 3);
     machine.later();
     assert_eq!((steps(&repo, "message"), steps(&repo, "new")), (vec![(true, 2)], vec![(true, 1)]));
 

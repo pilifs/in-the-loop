@@ -251,7 +251,12 @@ fn observe(name: &str, input: impl Read) -> Result<()> {
     // Whatever keeps the event from its place, a full disk or a client that ends its hook, the place stays.
     let (path, mut place) = queue.place(&format!("{}-{}", client.name, report.session))?;
     let count = queue.count_up_to(MOST + 1)?;
-    if count > MOST && marked(&queue, &path)? { fs::remove_file(path)?; }
+    if count > MOST {
+        // A previous file can be empty while its hook asks Git for HEAD. Only coalesce
+        // with a confirmed loss. A failed rename still leaves the original reservation.
+        if marked(&queue, &path)? { fs::remove_file(path)?; }
+        else { fs::rename(&path, path.with_extension("lost"))?; }
+    }
     if report.kind == LOST { return Ok(()); }
     let at_ms = now()?;
     let starts = report.kind == "SessionStarted";
@@ -279,7 +284,8 @@ fn marked(queue: &Queue, own: &Path) -> Result<bool> {
         if file.as_path() >= own || before.as_ref().is_some_and(|latest| latest >= &file) { continue; }
         if Place::of(&file).is_some_and(|p| p.owner == place.owner) { before = Some(file); }
     }
-    Ok(before.is_some_and(|file| file.symlink_metadata().is_ok_and(|meta| meta.is_file() && meta.len() == 0)))
+    Ok(before.is_some_and(|file| file.extension() == Some(OsStr::new("lost"))
+        && file.symlink_metadata().is_ok_and(|meta| meta.is_file() && meta.len() == 0)))
 }
 
 /// Whether the hook that took this place has had its time.

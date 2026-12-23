@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-21T22:06:12.973Z",
-  "ended": "2026-12-23T08:03:39.061Z",
-  "duration_seconds": 122246,
+  "ended": "2026-12-23T08:07:07.600Z",
+  "duration_seconds": 122455,
   "stats": {
     "turns": 8,
-    "api_calls": 1500,
-    "tool_calls": 3115,
+    "api_calls": 1516,
+    "tool_calls": 3144,
     "tool_errors": 39,
     "compactions": 4,
     "peak_context_tokens": 539794,
     "usage": {
-      "input_tokens": 2252525,
-      "output_tokens": 498812,
-      "cache_read_input_tokens": 388481303,
+      "input_tokens": 2265248,
+      "output_tokens": 505421,
+      "cache_read_input_tokens": 392456619,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1514,
-    "exec": 1481,
-    "apply_patch": 111,
+    "Bash": 1525,
+    "exec": 1497,
+    "apply_patch": 113,
     "sleep": 8,
     "send_message_to_user_async": 1
   },
@@ -126,6 +126,7 @@
     "~/code/in-the-loop-main4-next-review/engine/cli/src/events/hooks.rs",
     "~/code/in-the-loop-main4-next-review/engine/cli/tests/agents.rs",
     "~/code/in-the-loop-main4-next-review/engine/local/README.md",
+    "~/code/in-the-loop-main4-next-review/engine/local/src/agents.rs",
     "~/code/in-the-loop-main4-next-review/llm-dlc/native-sessions.md",
     "~/code/in-the-loop-main4-phase-review/engine/cli/src/events.rs",
     "~/code/in-the-loop-main4-phase-review/engine/cli/src/report.rs",
@@ -209,24 +210,24 @@
     {
       "index": 4,
       "started": "2026-12-23T07:36:25.785Z",
-      "ended": "2026-12-23T08:03:39.061Z",
+      "ended": "2026-12-23T08:07:07.600Z",
       "turns": 1,
-      "api_calls": 144,
+      "api_calls": 160,
       "usage": {
-        "input_tokens": 232272,
-        "output_tokens": 55110,
-        "cache_read_input_tokens": 23873378,
+        "input_tokens": 244995,
+        "output_tokens": 61719,
+        "cache_read_input_tokens": 27848694,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 241081
+      "peak_context_tokens": 253615
     }
   ],
   "log": {
-    "sha256": "49ab491db4d75f30a96d93d48e732ce5551f5d3ac208784af24bb0085723ed56",
-    "bytes": 16595240,
-    "lines": 12529,
+    "sha256": "bb71e8dcd300fca0a948a78ed6cfd2bd1ed1a6fa21fe64fc50701aa2239bfd49",
+    "bytes": 16687224,
+    "lines": 12667,
     "gzip_bytes": null,
-    "cutId": "dbb9c9b5f703a27c4b60342c4cca99383bfe0c499289c59a8cad38a1e70cddc7",
+    "cutId": "41933f6a59e0aa84f207b128baf7815a6999ad209ba24806b724578e979d546d",
     "generation": 1,
     "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646"
   },
@@ -431,6 +432,14 @@
       "summary": "Keep the newer client time when a loss is recorded late",
       "body": "A different conversation can report while a hook has time left to write. Expiry adds the older loss marker last. If that happens, compare the other conversations' last reports in the same status row. Ordinary status queries still leave their payloads alone.\n\nA regression test reproduced the time moving backwards with two agy conversations and a cut-off message. All six agent tests, 365 changed tests and 63 saved replays passed with the correction.",
       "log_sha256": "49ab491db4d75f30a96d93d48e732ce5551f5d3ac208784af24bb0085723ed56"
+    },
+    {
+      "change_id": "orqkuozzkmukvwrksvkouqwuqvslsvkz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Distinguish a full queue's loss marker from a busy hook",
+      "body": "A hook asking Git for the current commit can hold the last empty slot. A second hook previously mistook it for an existing loss and removed the only evidence of the overflow. Give a confirmed overflow a .lost suffix before sharing its marker. If the rename fails, the original reservation still expires as usual.\n\nThe agent regression test failed before this change. With a paused Git lookup and 9,999 other queue entries the second hook now leaves one EventLost on the resumed launch, and successive drops still share a marker. The CLI and local store tests, changed tests, replays and guide checks passed.",
+      "log_sha256": "bb71e8dcd300fca0a948a78ed6cfd2bd1ed1a6fa21fe64fc50701aa2239bfd49"
     }
   ],
   "logs": {
@@ -656,6 +665,15 @@
       "lines": 12529,
       "gzip_bytes": null,
       "cutId": "dbb9c9b5f703a27c4b60342c4cca99383bfe0c499289c59a8cad38a1e70cddc7",
+      "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646",
+      "generation": 1
+    },
+    "bb71e8dcd300fca0a948a78ed6cfd2bd1ed1a6fa21fe64fc50701aa2239bfd49": {
+      "url": null,
+      "bytes": 16687224,
+      "lines": 12667,
+      "gzip_bytes": null,
+      "cutId": "41933f6a59e0aa84f207b128baf7815a6999ad209ba24806b724578e979d546d",
       "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646",
       "generation": 1
     }

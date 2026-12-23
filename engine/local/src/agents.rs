@@ -93,7 +93,8 @@ pub struct Place<'a> { pub at_ms: u64, pub id: &'a str, pub owner: &'a str }
 
 impl<'a> Place<'a> {
     pub fn of(file: &'a Path) -> Option<Self> {
-        let mut parts = file.file_name()?.to_str()?.splitn(3, '-');
+        let name = file.file_name()?.to_str()?;
+        let mut parts = name.strip_suffix(".lost").unwrap_or(name).splitn(3, '-');
         let stamp = parts.next()?;
         if stamp.len() != 20 || !stamp.bytes().all(|b| b.is_ascii_digit()) { return None; }
         let at = stamp.parse::<u128>().ok()?;

@@ -89,8 +89,9 @@ While a hook is writing, later events from the same session wait their turn. Thi
 and a resume behind any loss in the previous launch. Other sessions can still enter the journal.
 If the file is still empty or cut short after ten seconds, the next write records an `EventLost` and a gap in that
 invocation. This can happen on a full disk or queue, when a message breaks off or exceeds 64 MiB, or when a client
-ends the hook. A full queue keeps one marker for consecutive losses in a session. Unrecognized files stay in the queue
-for inspection. The status reports them as damaged or from a newer version.
+ends the hook. A full queue adds `.lost` to the empty file's name. Consecutive losses in a session can share that
+marker. An empty file without the suffix may still have a writer. Unrecognized files stay in the queue for inspection.
+The status reports them as damaged or from a newer version.
 
 There is no mark if the hook ends before it can identify the project and session and create the file, or if a power
 loss takes the file as well.
