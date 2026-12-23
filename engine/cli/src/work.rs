@@ -79,7 +79,8 @@ const REQUEST: &str = r#"itl work apply  ·  make all changes of one request or 
   Repeat a request with the same ID after exit 7, and it happens once. "expect" refuses it if anything was recorded since.
   A kind of event is declared in a file, not here. See itl work kinds in itl work --help.
   Only "id" and "changes" are needed if itl knows the agent that runs the command. With ITL_HOOKS=off it names nobody by
-  itself. Then "by" is needed too, and {"kind": "agent"} is enough for that agent.
+  itself. Then "by" is needed too. To use the current agent, give exactly "by": {"kind": "agent"}.
+  This shorthand applies only to "by". An event still needs its own "actor" as described below.
 
   Changes
     {"record": {"id", "kind", "version", "item", "occurred": TIME, "actor": ACTOR, "inputs": [EVENT or {"in": JOURNAL, "id"}, ...],

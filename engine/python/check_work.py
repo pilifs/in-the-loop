@@ -236,7 +236,14 @@ def run(program, base):
     assert code == 3 and "say who asks" in message and "ITL_HOOKS=off" in message, message
     code, message = typed("claim", "nobody", "--seconds", "1", **off)
     assert code == 2 and "say who asks with --by agent" in message and "ITL_HOOKS=off" in message and one.status() == before, message
-    assert inside("d", AGENT, **off).items() >= {"by": asked["by"]}.items() and "call" not in one.show("by-d")["recorded"]
+    # Only the explicit shorthand can ask for a session ID. A partial
+    # identity, positional array or duplicate field must not record one.
+    for by in ('["agent"]', '{"kind":"agent","id":null}', '{"kind":"agent","kind":"agent"}'):
+        text = '{"id":"bad-by","changes":[{"pause":{}}],"by":' + by + '}'
+        assert typed("apply", text=text, **off)[0] == 3
+    assert one.status() == before
+    explicit = inside("d", AGENT, **off)
+    assert explicit["by"] == asked["by"] and "call" not in explicit
     assert inside("e", UNKNOWN, **off)["by"] == UNKNOWN and typed("claim", "nobody", "--seconds", "1", "--by", "agent", **off) == (0, "")
     assert inside("f", AGENT, ITL_EVENT_INVOCATION="ab" * 16, ITL_HOOKS="off")["call"] == {"id": "ab" * 16}
     # Here either no agent runs this, or one whose names were removed above.
