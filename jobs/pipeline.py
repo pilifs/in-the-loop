@@ -4037,14 +4037,16 @@ def cmd_run(args):
                     queue.remove((job, path, source))
                     continue
                 memory = runner.reservation(job, job_plan, source)
-                probes, budget = [], assembly_capacity.read(runner.state)
-                shared = {"policy": budget["policy"]} if budget else None
-                seen.read(job_id, memory=memory, running=seen.at_work(), probes=probes, budget=shared, fetches=bool(fetches(job)))
+                probes = []
+                seen.read(job_id, memory=memory, running=seen.at_work(), probes=probes)
                 why = runner.fits(job_plan["cpus"], memory, probes=probes)
                 if why is None:
                     request = assembly_capacity.demand(job_plan["cpus"], memory, download=download_at_start(job), spool=job_spool(job))
-                    seen.read(job_id, request=request)
-                    why = (runner.early_fits(budget, request, fetches(job), probes=probes, seen=shared) if early else
+                    budget = assembly_capacity.read(runner.state)
+                    shared = {"policy": budget.get("policy")} if budget else None
+                    fetch = early and fetches(job)
+                    seen.read(job_id, request=request, budget=shared, fetches=fetch)
+                    why = (runner.early_fits(budget, request, fetch, probes=probes, seen=shared) if early else
                            assembly_capacity.reason(runner.state, budget, request, seen=shared))
                 # The free-disk floor, asked last and only of a job that would start now: in report mode it is logged
                 # and started all the same; enforced, it waits as a job does that has no room in memory.
@@ -4065,7 +4067,8 @@ def cmd_run(args):
                 if look and look["held"] and r["disk_mode"] == "enforce":
                     why = look["why"]
                     runner.disk_log(job_id, look, "deferred")
-                if why and budget:
+                if why and assembly_capacity.read(runner.state):
+                    seen.read(job_id, shared=True)
                     foreground_waiting = foreground_waiting or job_id
                     decisions[job_id] = {"state": "deferred", "why": why, "resourceWait": True}
                     stuck.append(job_id)

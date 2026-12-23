@@ -180,6 +180,22 @@ class AnEarlySetup(unittest.TestCase):
                       proofReserveCPUs=2, proofReserveGiB=2)
         data = dict(policy=policy, controllers={})
         req = cap.demand(1, 1)
+        # A refusal made before a machine probe does not depend on that probe being available.
+        with mock.patch.object(cap.shutil, "disk_usage", side_effect=OSError("no disk reading")):
+            seen = {}
+            self.assertIn("above the local limit", cap.reason(self.root, data, cap.demand(9, 1), seen=seen))
+            self.assertEqual(cap.judge(seen, cap.demand(9, 1)), cap.reason(self.root, data, cap.demand(9, 1)))
+            self.assertNotIn("spoolFree", seen)
+            single = dict(data, policy=dict(policy, downloads=1))
+            seen = {}
+            self.assertIn("last download", cap.early_reason(self.root, single, req, fetch=True, seen=seen))
+            self.assertIn("last download", cap.judge_early(seen, req, True))
+        with mock.patch.object(cap.shutil, "disk_usage", return_value=mock.Mock(free=0)), \
+                mock.patch.object(Path, "read_text", side_effect=OSError("no memory reading")):
+            seen = {}
+            self.assertEqual(cap.reason(self.root, data, cap.demand(1, 1, spool=1), seen=seen), "waiting for free spool space")
+            self.assertNotIn("availableBytes", seen)
+            self.assertEqual(cap.judge(seen, cap.demand(1, 1, spool=1)), "waiting for free spool space")
         self.enterContext(mock.patch.object(self.p, "mem_available", return_value=16 << 30))
         self.enterContext(mock.patch.object(cap.shutil, "disk_usage", return_value=mock.Mock(free=16 << 30)))
         for n in range(3):

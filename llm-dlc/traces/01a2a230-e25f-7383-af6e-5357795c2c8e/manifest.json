@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-23T22:00:49.344Z",
-  "duration_seconds": 45749,
+  "ended": "2026-12-23T22:34:41.465Z",
+  "duration_seconds": 47781,
   "stats": {
-    "turns": 6,
-    "api_calls": 1414,
-    "tool_calls": 2987,
-    "tool_errors": 40,
-    "compactions": 3,
+    "turns": 8,
+    "api_calls": 1482,
+    "tool_calls": 3117,
+    "tool_errors": 42,
+    "compactions": 4,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 1903132,
-      "output_tokens": 476006,
-      "cache_read_input_tokens": 403061868,
+      "input_tokens": 2039828,
+      "output_tokens": 504939,
+      "cache_read_input_tokens": 431580594,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1429,
-    "exec": 1396,
-    "apply_patch": 152,
-    "sleep": 9,
+    "Bash": 1491,
+    "exec": 1459,
+    "apply_patch": 155,
+    "sleep": 11,
     "send_message_to_user_async": 1
   },
   "files_touched": [
@@ -123,6 +123,12 @@
     "~/code/in-the-loop-axe-domains-review/llm-dlc/tools/test_writer_maintenance.py",
     "~/code/in-the-loop-axe-domains-review/llm-dlc/tools/writer_upcoming.py",
     "~/code/in-the-loop-axe-domains-review/verification/experiments/event-driven-commits/rehearse.py",
+    "~/code/in-the-loop-axe-parity-review/jobs/admission_look.py",
+    "~/code/in-the-loop-axe-parity-review/jobs/assembly_capacity.py",
+    "~/code/in-the-loop-axe-parity-review/jobs/pipeline.py",
+    "~/code/in-the-loop-axe-parity-review/jobs/storage.py",
+    "~/code/in-the-loop-axe-parity-review/jobs/test_setup_permits.py",
+    "~/code/in-the-loop-axe-parity-review/jobs/test_storage.py",
     "~/code/in-the-loop-main8-factory-review/factory/README.md",
     "~/code/in-the-loop-main8-factory-review/factory/commands/changes.py",
     "~/code/in-the-loop-main8-factory-review/factory/commands/now.py",
@@ -205,24 +211,38 @@
     {
       "index": 3,
       "started": "2026-12-23T18:43:44.963Z",
-      "ended": "2026-12-23T22:00:49.344Z",
-      "turns": 1,
-      "api_calls": 311,
+      "ended": "2026-12-23T22:33:40.433Z",
+      "turns": 3,
+      "api_calls": 368,
       "usage": {
-        "input_tokens": 448360,
-        "output_tokens": 97378,
-        "cache_read_input_tokens": 86694397,
+        "input_tokens": 543377,
+        "output_tokens": 124683,
+        "cache_read_input_tokens": 114906283,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 454859
+      "peak_context_tokens": 549464
+    },
+    {
+      "index": 4,
+      "started": "2026-12-23T22:33:40.585Z",
+      "ended": "2026-12-23T22:34:41.465Z",
+      "turns": 0,
+      "api_calls": 11,
+      "usage": {
+        "input_tokens": 41679,
+        "output_tokens": 1628,
+        "cache_read_input_tokens": 306840,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 44606
     }
   ],
   "log": {
-    "sha256": "8aabc24e7a1df5bb97ebd89535e7ded9fceeb8ce1b1554d483c626d2c7a84c52",
-    "bytes": 16508021,
-    "lines": 11778,
+    "sha256": "9d94ac0a3d87cc9ad0778e91692dcf5ea5783260418c43367c66741859d40ebd",
+    "bytes": 17678461,
+    "lines": 12301,
     "gzip_bytes": null,
-    "cutId": "0efd64323f79c2fe1cf5d7dc40be1dc6fc5ca9e611a9aa535520582772acec25",
+    "cutId": "683f793a2724779bbe10fa73963194c84d7604fe069ef8273015f8493d101ec4",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -547,6 +567,14 @@
       "summary": "Check the saved revision before showing dark-run progress",
       "body": "The changed-code notice checks a string suffix. A non-string code field could get through the status reader and break dark show. Report the malformed status instead and let the next timer pass rebuild it.\n\nAdded a null revision to the malformed status cases. Both focused display tests, 29 quick tests and 70 saved cases passed. The source matches the previously tested combined review, preserving the producer's display order.",
       "log_sha256": "8aabc24e7a1df5bb97ebd89535e7ded9fceeb8ce1b1554d483c626d2c7a84c52"
+    },
+    {
+      "change_id": "vsyzlqzmnrkorsxlvmsqrywtkutouyqy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Preserve admission and storage checks while recording decisions",
+      "body": "Keep expensive capacity, budget and hold checks behind the same earlier refusals as before. Reuse the values the runner actually saw when replaying its answers. This keeps failures of irrelevant probes from overriding job and storage decisions.\n\nChecked the baseline and both proposals with injected faults. Compared answers, probe order and replays across 576 combinations. The affected quick run passed 1,531 tests and 70 replays.",
+      "log_sha256": "9d94ac0a3d87cc9ad0778e91692dcf5ea5783260418c43367c66741859d40ebd"
     }
   ],
   "logs": {
@@ -907,6 +935,15 @@
       "lines": 11778,
       "gzip_bytes": null,
       "cutId": "0efd64323f79c2fe1cf5d7dc40be1dc6fc5ca9e611a9aa535520582772acec25",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "9d94ac0a3d87cc9ad0778e91692dcf5ea5783260418c43367c66741859d40ebd": {
+      "url": null,
+      "bytes": 17678461,
+      "lines": 12301,
+      "gzip_bytes": null,
+      "cutId": "683f793a2724779bbe10fa73963194c84d7604fe069ef8273015f8493d101ec4",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }

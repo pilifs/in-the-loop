@@ -73,7 +73,7 @@ def answers(basis) -> dict:
         elif early and (full or not disk or disk["held"]) or not full and read.get("changed"):
             pass
         elif full or disk.get("held") and basis["settings"]["disk_mode"] == "enforce":
-            if read.get("budget"):    # with a shared budget, a smaller job behind this one may still start
+            if read.get("shared") or read.get("budget"):    # a smaller job behind this one may still start
                 foreground = True
             elif not running and not basis["watch"]:
                 del states[job]       # a runner that doesn't wait says so and ends
