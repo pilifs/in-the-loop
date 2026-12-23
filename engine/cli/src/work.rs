@@ -51,8 +51,9 @@ const HELP: &str = r#"itl work  ·  events, work and commands shared by every ch
     itl work list [--consumer NAME [--open | --state STATE,...]] [--kind K] [--item I] [--key NAME=VALUE] [--command-state STATE,...]
                                         Events in recorded order. All conditions must hold. Use one value per key.
                                         --open is what the consumer has not done. --key input=EVENT finds what is based
-                                        on an event, and --key actor=ID what an agent or a service did. Work stays
-                                        leased until somebody else takes it. "until" says how long the lease runs
+                                        on an event with this ID, here or in another journal, as its "inputs" say.
+                                        --key actor=ID finds what an agent or a service did. Work stays leased until
+                                        somebody else takes it. "until" says how long the lease runs
         [--newest] [--no-data]          The last one first. Without what the events say
     itl work list --items [PREFIX]      Items with a selected command or a latest event, by name
         [--after SEQ_OR_ITEM] [--limit N]

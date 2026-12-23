@@ -81,7 +81,7 @@ While three programs wrote without a break, such a decision never got through in
 | `kind`, `version` | Which [declaration](#say-what-an-event-may-hold) it follows |
 | `item` | What it is about, such as `report/7` |
 | `actor` | Who did it: an agent, a service, a person or `{"kind": "unknown"}` |
-| `inputs` | The events it is based on, always given. Only a kind for something from outside may have none. One in another journal is `{"in": JOURNAL, "id": EVENT}` |
+| `inputs` | The events it is based on, always given. Only a kind for something from outside may have none. One in another journal is `{"in": JOURNAL, "id": EVENT}`. `--key input=EVENT` finds both by the ID, so look at `inputs` if the journal matters |
 | `occurred` | When it happened, if the source says so. `itl` never guesses it from the time of recording |
 | `data` | The declared facts |
 
