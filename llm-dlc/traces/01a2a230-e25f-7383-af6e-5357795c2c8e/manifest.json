@@ -12,31 +12,33 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-23T10:54:49.019Z",
-  "duration_seconds": 5788,
+  "ended": "2026-12-23T10:55:59.123Z",
+  "duration_seconds": 5859,
   "stats": {
     "turns": 2,
-    "api_calls": 400,
-    "tool_calls": 814,
+    "api_calls": 406,
+    "tool_calls": 829,
     "tool_errors": 9,
     "compactions": 1,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 716811,
-      "output_tokens": 139193,
-      "cache_read_input_tokens": 100747486,
+      "input_tokens": 721169,
+      "output_tokens": 141811,
+      "cache_read_input_tokens": 101826956,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 398,
-    "Bash": 371,
-    "apply_patch": 45
+    "exec": 404,
+    "Bash": 377,
+    "apply_patch": 48
   },
   "files_touched": [
     "factory/README.md",
+    "factory/test_older_tools.py",
     "~/.cache/in-the-loop/codex-main8/followup/actions/factory/areas.py",
     "~/.cache/in-the-loop/codex-main8/followup/actions/factory/commands/changes.py",
+    "~/.cache/in-the-loop/codex-main8/followup/actions/factory/commands/tests.py",
     "~/.cache/in-the-loop/codex-main8/followup/actions/factory/test_commands.py",
     "~/.cache/in-the-loop/codex-main8/followup/actions/factory/test_older_tools.py",
     "~/.cache/in-the-loop/codex-main8/followup/actions/factory/test_run.py",
@@ -96,24 +98,24 @@
     {
       "index": 1,
       "started": "2026-12-23T10:32:38.244Z",
-      "ended": "2026-12-23T10:54:49.019Z",
+      "ended": "2026-12-23T10:55:59.123Z",
       "turns": 0,
-      "api_calls": 140,
+      "api_calls": 146,
       "usage": {
-        "input_tokens": 175912,
-        "output_tokens": 41987,
-        "cache_read_input_tokens": 14961033,
+        "input_tokens": 180270,
+        "output_tokens": 44605,
+        "cache_read_input_tokens": 16040503,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 178603
+      "peak_context_tokens": 182848
     }
   ],
   "log": {
-    "sha256": "280719a7cac5570b26745071fda1803183b035bd7c6277e34ba47fbedd4d4b2a",
-    "bytes": 6126779,
-    "lines": 3234,
+    "sha256": "537a2b3f756bde0e0dcd6dfc7f563a38ea145dfd486e0a4fc9765b7fe2aee5fe",
+    "bytes": 6165582,
+    "lines": 3293,
     "gzip_bytes": null,
-    "cutId": "a3faf17a0cbc7ba9009fd490b6c1558725d514ff60ab7933a23939211f109bd6",
+    "cutId": "d66c60dbca58e41f055696ae0cbdd43fc3c1b4c72d4390ff983e25d8f9c73aa7",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -126,6 +128,14 @@
       "summary": "Protect active factory output during log rotation",
       "body": "Keep the output descriptor open and locked through the final read. Skip active and concurrently removed files during cleanup. Distinguish the metadata log from saved tool output in the guide.\n\nOverlapping stand-ins reproduced a missing result after rotation. The regression verifies both retention during a call and later cleanup. All 155 affected quick suites and 63 saved cases passed. The guide check found no issues.",
       "log_sha256": "280719a7cac5570b26745071fda1803183b035bd7c6277e34ba47fbedd4d4b2a"
+    },
+    {
+      "change_id": "yvoqzqysvpylpqsnqousqkukqtnxrpox",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Preserve factory receipts and show admission integrity",
+      "body": "An accepted commit stays accepted if a later workspace check fails. Keep its receipt and distinguish an unknown remainder from a clean checkout. Display integrity from the admission evidence as well as the preview. Preserve conflict details in JSON and warn about a missing receipt before a retry.\n\nExercise accepted, prepared, stale and malformed replies using stand-ins. The preview test now uses a stand-in for the watcher workspace too. The 13 focused tests, 155 affected quick suites, 63 saved cases and guide check passed.",
+      "log_sha256": "537a2b3f756bde0e0dcd6dfc7f563a38ea145dfd486e0a4fc9765b7fe2aee5fe"
     }
   ],
   "logs": {
@@ -135,6 +145,15 @@
       "lines": 3234,
       "gzip_bytes": null,
       "cutId": "a3faf17a0cbc7ba9009fd490b6c1558725d514ff60ab7933a23939211f109bd6",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "537a2b3f756bde0e0dcd6dfc7f563a38ea145dfd486e0a4fc9765b7fe2aee5fe": {
+      "url": null,
+      "bytes": 6165582,
+      "lines": 3293,
+      "gzip_bytes": null,
+      "cutId": "d66c60dbca58e41f055696ae0cbdd43fc3c1b4c72d4390ff983e25d8f9c73aa7",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }

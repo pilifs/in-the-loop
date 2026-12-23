@@ -54,9 +54,12 @@ class OlderTools(unittest.TestCase):
         asked = []
 
         def tool(path, *words, **how):
+            if "--dry-run" in words and path == SYNC:
+                self.assertEqual(how.get("root"), Path("/watcher"))
             asked.append((path, list(words)))
             return areas.Said(code, text, Path("/l"))
         with contextlib.ExitStack() as stack:
+            stack.enter_context(mock.patch.object(areas.load("queue_state"), "watcher_root", return_value=Path("/watcher")))
             for module in (changes, jobs, queue, runs, tests):
                 stack.enter_context(mock.patch.object(module, "tool", tool))
             return run.run(line.split(), out=lambda _: None, err=lambda _: None), asked
@@ -71,6 +74,11 @@ class OlderTools(unittest.TestCase):
     def test_what_is_asked_wrongly_reaches_no_tool(self):
         for line in ("queue hold", "run answer a stop", "job wait", "job wait j --batch b", "test add", "test add jobs/pipeline.py", "change commit"):
             self.assertEqual(self.ask(line), (run.WRONG, []), line)
+        state = areas.load("queue_state")
+        with (mock.patch.object(state, "watcher_root", side_effect=state.Problem("no watcher")),
+              mock.patch.object(changes, "tool") as tool, self.assertRaisesRegex(run.Refused, "no watcher")):
+            changes.preview("abc")
+        tool.assert_not_called()
 
     def test_too_early_is_not_a_failure(self):
         for line, codes in {"job wait j": {0: 0, 3: 3, 5: 3, 4: 1}, "run wait a": {0: 0, 3: 3, 1: 1}, "queue next": {0: 0, 3: 1}}.items():

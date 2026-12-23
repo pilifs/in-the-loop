@@ -35,6 +35,11 @@ When a command runs an older tool, its full output goes to a separate local file
 This output can include arguments and answers. The cache keeps the latest 200 logs before each call and protects active logs until they are read.
 The two directories follow `XDG_STATE_HOME` and `XDG_CACHE_HOME` when set.
 
+Keep the receipt from `factory change commit --json`. A prepared revision still awaits admission.
+If the workspace cannot refresh or list the remaining edits, the receipt includes `left: null` and a
+`leftProblem` explanation. Inspect the workspace before continuing. If a command ends without a
+readable receipt, check the writer's history before retrying.
+
 ## Install the starter
 
 A person does this once for each machine:

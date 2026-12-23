@@ -134,13 +134,33 @@ class Commits(unittest.TestCase):
         self.assertEqual((done.code, done.lines), (0, ["0123456789ab  Do it", "  prepared, waits for its landing", "  submission: commit/1", "  left uncommitted: a, b"]))
         landed = {**self.RECEIPT, "state": "landed", "integrity": {"errors": 0}}
         self.assertEqual(changes.said_commit(landed, "Do it", [])[1::2], ["  landed, 0 error(s)", "  left uncommitted: nothing"])
+        accepted = {"state": "accepted", "submission": "commit/1", "candidate": self.RECEIPT["candidate"],
+                    "evidence": {"integrity": {"status": "passed", "commits": 3, "errors": 0}}}
+        self.assertIn("3 commits, 0 errors, integrity passed", changes.said_landing(accepted)[1])
+        with (mock.patch.object(changes, "tool", return_value=Said(0, json.dumps(accepted), Path("/l"))),
+              mock.patch.object(changes, "changed", side_effect=Refused("stale workspace"))):
+            answer = changes.commit_change(m=["Do it"])
+        self.assertEqual((answer.code, answer.data["submission"], answer.data["left"]), (0, "commit/1", None))
+        self.assertIn("accepted, 0 error(s)", answer.lines[1])
+        self.assertIn("stale workspace", answer.data["leftProblem"])
+        accepted["workspaceView"] = {"state": "pending", "reason": "refresh failed"}
+        answer, _ = self.commit(Said(0, json.dumps(accepted), Path("/l")), m=["Do it"])
+        self.assertIsNone(answer.data["left"])
+        self.assertIn("refresh failed", answer.lines[-1])
 
     def test_a_refused_commit_says_so_in_the_tools_words(self):
-        for run in (Said(1, "commit: the summary is too long\n", Path("/l")), Said(0, "no receipt\n", Path("/l"))):
-            done, _ = self.commit(run, m=["Do it"])
-            self.assertEqual((done.code, done.lines[0]), (1, f"not committed (exit {run.code})"))
-        self.assertIn("  commit: the summary is too long", self.commit(Said(1, "commit: the summary is too long\n", Path("/l")), m=["Do it"])[0].lines)
+        for text in ("no receipt\n", "{truncated\n"):
+            done, _ = self.commit(Said(0, text, Path("/l")), m=["Do it"])
+            self.assertEqual(done.code, 1)
+            self.assertIn("check the history before retrying", done.lines[0])
+        done, _ = self.commit(Said(1, "commit: the summary is too long\n", Path("/l")), m=["Do it"])
+        self.assertEqual((done.code, done.lines[0]), (1, "not committed (exit 1)"))
+        self.assertIn("  commit: the summary is too long", done.lines)
         self.assertRaises(Refused, changes.commit_change)
+        resolution = {"state": "needs-resolution", "workspace": "watcher-merge-a"}
+        with mock.patch.object(changes, "tool", return_value=Said(1, json.dumps(resolution), Path("/l"))):
+            answer = changes.land("abc")
+        self.assertEqual((answer.code, answer.data["workspace"]), (1, "watcher-merge-a"))
 
 
 class Words(unittest.TestCase):
