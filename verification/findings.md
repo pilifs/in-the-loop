@@ -18,6 +18,26 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
+### VF-NEW-claude-log-entry-types: two kinds of Claude Code log entries are left out of the session logs
+
+- **Status**: open, not urgent. Nobody is working on it (checked 2026-12-23: no unlanded commit changes the filter). For whoever next changes the session logs' redaction.
+- **Raised**: 2026-12-23 on `claude-vm` by the queue advisor (session `e61d882b…`), at the user's request. Known since 20 December from the warning that every commit prints: `trace_cut: skipped unreviewed claude record type(s): call-started, continued-in`.
+- **Found**:
+  - [`trace_cut.py`](../llm-dlc/tools/trace_cut.py) doesn't know these two types. `normalize` drops such entries and warns. That is the safe side: nothing unreviewed gets into a stored or published log.
+  - Counted in one session's log of 291 MB, by field names only. No contents were read:
+
+    | Type | Entries | Fields besides `type`, `timestamp` and `sessionId` |
+    |---|---|---|
+    | `call-started` | 1,201, from 2026-12-21 on | `toolUseId`, `name`, `input`, `promptUuid`, `lastRowUuid` |
+    | `continued-in` | 1 | `continuedInSessionId` |
+
+  - `input` is presumably the full input of the tool call, such as a command. The log should have it once already, in the assistant's message. Letting it through would repeat it and give redaction more to cover.
+  - What is lost today: when a tool call started, and which session continued this one.
+- **Needs**:
+  - Somebody reviews what both types hold, then adds them to the filter. A suggestion: keep the type and the time through `CLAUDE_METADATA`, and never `input`. Keeping `toolUseId`, `name` or `continuedInSessionId` as well needs a rule of its own and a reader that uses it.
+  - A good moment to land it. Any change to `trace_cut.py` changes the version its results are filed under (`NORMALIZER` in [`capture_store.py`](../llm-dlc/tools/capture_store.py)), so every session's log is processed from the start once. Not while briefs run, and best together with other changes to the redaction of session logs.
+- **Closes when**: a test with made-up entries of both types shows what is kept and that `input` is not, and a commit no longer prints the warning for them.
+
 ### VF-145: the old recording hooks stay until this repository has fully moved to `itl agents`
 
 - **Status**: open, deferred on purpose. The user decided on 2026-12-23 to keep the old hooks until the migration is complete. For the owner of the `itl` command line ([`engine/`](../engine/README.md)).
