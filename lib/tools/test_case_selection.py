@@ -69,6 +69,15 @@ class Choosing(unittest.TestCase):
                          {"other": "it ran tools/shop.py: other", "script": "it loads tools/shop.py, whose import lines changed"})
 
     def test_a_pass_on_another_line_of_work_does_not_replace_the_one_that_still_holds(self):
+        # A workspace using another record format must leave our previous passes available.
+        store = self.records.folder.parent
+        with mock.patch.object(code_units, "FORMAT", code_units.FORMAT + 1):
+            newer = case_selection.Records(store)
+            self.assertFalse(newer.read("tools/test_a.py"))
+            newer.add("tools/test_a.py", Made("/repo", self.FILES), self.CASES, {"T.test_other"})
+        self.records = case_selection.Records(store)
+        self.assertEqual(set(self.records.read("tools/test_a.py")[0]["cases"]), set(self.CASES))
+
         other = self.FILES["tools/shop.py"].replace("return 1", "return 2")
         self.records.add("tools/test_a.py", Made("/repo", {**self.FILES, "tools/shop.py": other}), self.CASES, {"T.test_other"})
         self.assertEqual(self.chosen(), {})

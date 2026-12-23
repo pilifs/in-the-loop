@@ -238,7 +238,8 @@ class Records:
     """For each test file its last runs: {versions: {file: content}, uses: [...], cases: {case: [index, ...]}, all: [...]}"""
 
     def __init__(self, folder=STORE):
-        self.folder = folder / "tests"
+        # Different workspaces can still be running older versions of the recorder.
+        self.folder = folder / f"tests-{code_units.FORMAT}"
         self.folder.mkdir(parents=True, exist_ok=True)
         self.read = functools.cache(self._read)
 
