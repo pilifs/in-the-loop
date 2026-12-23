@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import contextlib
 import json
 import os
 import sqlite3
@@ -28,20 +27,6 @@ def attributed(services, candidate):
     except (OSError, ValueError):
         return None
     return sessions.pop() if len(sessions) == 1 else None
-
-
-class Reserved(WriterError):
-    reason = "owner"
-
-
-def refused_owner(authority, submission, expected, candidate, phase=None):
-    """The owner check for a request that has no attempt to answer. Its refusal is recorded, whatever comes of that."""
-    try:
-        check_owners(authority, expected, candidate, phase)
-    except Reserved as exc:
-        with contextlib.suppress(Exception):
-            authority.record.turn_away(submission, expected, candidate, exc.reason)
-        raise
 
 
 def check_owners(authority, expected, candidate, phase=None):
@@ -69,7 +54,7 @@ def check_owners(authority, expected, candidate, phase=None):
                 workspace, *parents = row.split()
                 if set(parents).intersection(revisions) and (early_setup.is_workspace(workspace)
                                                             or review_owner(authority.root, workspace)):
-                    raise Reserved("producer head is reserved for its watcher's scoped landing")
+                    raise WriterError("producer head is reserved for its watcher's scoped landing", reason="owner")
     oids = []
     for start in range(0, len(revisions), 200):
         patterns = [PREFIX + "candidates/" + rev + "/" for rev in revisions[start : start + 200]]
@@ -83,11 +68,11 @@ def check_owners(authority, expected, candidate, phase=None):
         if not owner:
             continue
         if (owner.get("earlySetup") or (phase or {}).get("earlySetup")) and owner != phase:
-            raise Reserved("this preparation requires its original setup owner")
+            raise WriterError("this preparation requires its original setup owner", reason="owner")
         if "domain" in owner and owner != phase:
-            raise Reserved("this candidate contains reviewed work reserved for its watcher's queue landing")
+            raise WriterError("this candidate contains reviewed work reserved for its watcher's queue landing", reason="owner")
         if not phase or ("domain" in phase and "domain" not in owner):
-            raise Reserved("this candidate contains a proof phase that needs its watcher's scoped landing")
+            raise WriterError("this candidate contains a proof phase that needs its watcher's scoped landing", reason="owner")
 
 
 def submit(
@@ -113,7 +98,8 @@ def submit(
     # to match its frozen inputs, even if the submission already landed.
     if not attempt and (receipt := authority.receipt(submission)):
         return receipt
-    refused_owner(authority, submission, expected, candidate, phase)
+    with authority.record.asking(submission, candidate, expected):
+        check_owners(authority, expected, candidate, phase)
     request = authority.request(
         submission,
         expected,
@@ -361,7 +347,9 @@ def run(services: Services, argv: list[str]) -> int:
                 if retired:
                     result = writer.receipt(request["submission"]) or retired
                 else:
-                    refused_owner(writer, request["submission"], request["before"], request["candidate"])
+                    with writer.record.asking(request["submission"], request["candidate"], request["before"]):
+                        check_owners(writer, request["before"], request["candidate"])
+
                     def resume_fence(r):
                         check_owners(writer, r["before"], r["candidate"])
                         if selected := r.get("selection"):

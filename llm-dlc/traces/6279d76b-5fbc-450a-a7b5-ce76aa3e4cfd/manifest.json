@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-23T21:25:21.676Z",
-  "duration_seconds": 75781,
+  "ended": "2026-12-23T21:33:59.517Z",
+  "duration_seconds": 76298,
   "stats": {
     "turns": 41,
-    "api_calls": 1337,
-    "tool_calls": 2302,
+    "api_calls": 1371,
+    "tool_calls": 2343,
     "tool_errors": 39,
     "compactions": 18,
     "peak_context_tokens": 566617,
     "usage": {
-      "input_tokens": 2756,
-      "output_tokens": 2490855,
-      "cache_read_input_tokens": 444212999,
-      "cache_creation_input_tokens": 9325158
+      "input_tokens": 2824,
+      "output_tokens": 2536367,
+      "cache_read_input_tokens": 460219798,
+      "cache_creation_input_tokens": 9458527
     }
   },
   "tools": {
-    "Bash": 2217,
+    "Bash": 2258,
     "Read": 21,
     "Write": 18,
     "Agent": 12,
@@ -310,24 +310,24 @@
     {
       "index": 18,
       "started": "2026-12-23T21:04:43.221Z",
-      "ended": "2026-12-23T21:25:21.676Z",
+      "ended": "2026-12-23T21:33:59.517Z",
       "turns": 0,
-      "api_calls": 59,
+      "api_calls": 93,
       "usage": {
-        "input_tokens": 118,
-        "output_tokens": 87928,
-        "cache_read_input_tokens": 15980377,
-        "cache_creation_input_tokens": 367474
+        "input_tokens": 186,
+        "output_tokens": 133440,
+        "cache_read_input_tokens": 31987176,
+        "cache_creation_input_tokens": 500843
       },
-      "peak_context_tokens": 389025
+      "peak_context_tokens": 522394
     }
   ],
   "log": {
-    "sha256": "fcd076578133a622ef7bf8bb4529a92ffaa5337a0982d590e01e47e933fd8565",
-    "bytes": 21792000,
-    "lines": 15673,
+    "sha256": "fd8bc852d7ba30f1111d77a687f09fbc41cdb8077b879e995512193d47548fe5",
+    "bytes": 22203158,
+    "lines": 15924,
     "gzip_bytes": null,
-    "cutId": "9ec9ffc229a8ab7562e7e4f6bddd8dfad073429c135766da2e596684bb84a9d1",
+    "cutId": "8cec515f4ddca8a8d71634404f458fb22b3a7a24aa0dd17fa77e1b4aca071ae2",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -600,24 +600,24 @@
       ],
       "stats": {
         "turns": 0,
-        "api_calls": 77,
-        "tool_calls": 96,
-        "tool_errors": 1,
+        "api_calls": 92,
+        "tool_calls": 111,
+        "tool_errors": 2,
         "compactions": 1,
         "peak_context_tokens": 558609,
         "usage": {
-          "input_tokens": 156,
-          "output_tokens": 202231,
-          "cache_read_input_tokens": 24887525,
-          "cache_creation_input_tokens": 481658
+          "input_tokens": 186,
+          "output_tokens": 233563,
+          "cache_read_input_tokens": 29227239,
+          "cache_creation_input_tokens": 528738
         }
       },
       "log": {
-        "sha256": "5acd7704637496b4d316e024cab8a29f995e11959c21e76aad19f41ceace02e7",
-        "bytes": 992827,
-        "lines": 510,
+        "sha256": "86aeeefe9354f64829b5d7f4026cf0d449ffd97d8182124258a6a4b25df1fd25",
+        "bytes": 1116339,
+        "lines": 596,
         "gzip_bytes": null,
-        "cutId": "359e144c38d3e54803d9e88605dc72c50395433e896b7dd6eed161a9b0dc5e9d",
+        "cutId": "e2bd2d0fc0d082f21f80d893ee04a3efd48123687a84c78a41c2870e0a7ec744",
         "generation": 1,
         "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-ad965c27b563f701a"
       }
@@ -1097,6 +1097,14 @@
       "summary": "Save what the queue and the run loop looked at with each answer",
       "body": "Each step of the brief queue, each start of an agent, each wake-up and each action of the job keeper now keeps what it rested on together with its answer. Refusals count as answers. Until now a refused start was only an error text, a keeper that held back left nothing, and the settings in force at a start were not kept.\n\nThree things were lost before and are kept now. Adding, moving, removing, holding, releasing and resuming a brief, and its settings, write their row in the queue's log in the same save as the change, so a crash can't leave one without the other. Each change of state in that log names who made it. A restart of a run keeps the questions, verdicts and assessments of the leg before under its number, where it used to delete them.\n\nA stop is now recorded as a stop. The loop turned 'stop' into 'no cycles left' and later said that the count had run out. It now says that someone asked for it, the run's record says who, and 'single_run.py stop' takes a reason. A verdict names who judged and the digest of the picture the watcher was shown.\n\nThe replay of recorded queue commands differs in the one intended field, the name in a change of state, and has it as its new answer. Verified with the tests of the queue, the runs, the loop, reviews, early setup, the keeper and the writer's launches, all passing.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "fcd076578133a622ef7bf8bb4529a92ffaa5337a0982d590e01e47e933fd8565"
+    },
+    {
+      "change_id": "xtunuruorunqwylsyqpkvkoyutkqnzlv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record refused landings, their words and what led to a request",
+      "body": "The landing record in Git had five holes, and a dark run of ITL would have inherited them.\n\nA landing that was refused before its request existed left nothing, for example a conflict with the line or work that is reserved for its watcher. Both ways to land now record who asked, for which commit, and one word for the refusal, with 'conflict' as a new word. A preview asks for nothing and records nothing, and neither does a commit that doesn't exist.\n\nThe words of a refusal were only in the writer's ledger, where the next try replaced them. They now go into a private file named by its digest, which the record names. Both backups include these files. A page or a review that the maintenance service lands names the landing that led to it. On today's record that works for 59 of 61 requests for pages. The other two follow from a landing before the record began. A pause of the writer says who paused it and when.\n\nA quick test compares the record's kinds with those that ITL declares, since the two lists have to stay the same.\n\nOne hole from the list needs no code any more. Private commits made in checkouts with older code were missing, 57 in total. The last one is from 14:00 UTC today, and none has come since.\n\nVerified with all tests of the landing record, both ways to land, conflicts, reviews, maintenance, recovery and the daily backup.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "fd8bc852d7ba30f1111d77a687f09fbc41cdb8077b879e995512193d47548fe5"
     }
   ],
   "logs": {
@@ -1638,6 +1646,24 @@
       "gzip_bytes": null,
       "cutId": "9ec9ffc229a8ab7562e7e4f6bddd8dfad073429c135766da2e596684bb84a9d1",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "fd8bc852d7ba30f1111d77a687f09fbc41cdb8077b879e995512193d47548fe5": {
+      "url": null,
+      "bytes": 22203158,
+      "lines": 15924,
+      "gzip_bytes": null,
+      "cutId": "8cec515f4ddca8a8d71634404f458fb22b3a7a24aa0dd17fa77e1b4aca071ae2",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "86aeeefe9354f64829b5d7f4026cf0d449ffd97d8182124258a6a4b25df1fd25": {
+      "url": null,
+      "bytes": 1116339,
+      "lines": 596,
+      "gzip_bytes": null,
+      "cutId": "e2bd2d0fc0d082f21f80d893ee04a3efd48123687a84c78a41c2870e0a7ec744",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-ad965c27b563f701a",
       "generation": 1
     }
   },

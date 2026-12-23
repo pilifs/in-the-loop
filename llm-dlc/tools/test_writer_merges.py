@@ -33,6 +33,11 @@ def snapshot(start, count):
     return {"session_id": "s", "ended": str(start + count), "log": {"sha256": digest}, "logs": logs}
 
 
+def refused(f):
+    """What was asked to land and turned away, and the word for why."""
+    return [(row["data"]["submission"], row["data"]["reason"]) for row in f.authority.record.read()["records"] if row["kind"] == "LandingRefused"]
+
+
 class Merges(unittest.TestCase):
     def test_replaying_a_landing_stops_at_a_reopened_resolution_workspace(self):
         head = "a" * 40
@@ -209,6 +214,7 @@ class Merges(unittest.TestCase):
         flag = "--prepare-on-conflict"
         result = f.cli("land-candidate", "producer", flag, status=1)
         self.assertEqual((result["state"], result["before"], result["incoming"]), ("needs-resolution", line, incoming))
+        self.assertEqual(refused(f), [("land-candidate/" + incoming, "conflict")])
         self.assertEqual(result["settledByRule"], [costs])
         self.assertEqual(result["pendingGenerated"], [])
         self.assertEqual([row.split()[-1] for row in result["conflicts"][page]], ["Rebuild", "Timeout"])
@@ -293,6 +299,8 @@ class Merges(unittest.TestCase):
 
         another_brief("Build. Timeout.\n")
         first, merge = settled(head, "Rebuild. Timeout.\n")
+        # Both tries are on record, although neither got as far as a request.
+        self.assertEqual([(name.split("/")[0], why) for name, why in refused(f)], [("land", "conflict")] * 2)
         with self.assertRaisesRegex(commit_writer.WriterError, "reserved"):
             writer_workspace.land_candidate(sync.services(), f.authority, merge)
         another_brief("Build. Timeout twice.\n")  # the line moves on before the landing is repeated
@@ -364,6 +372,7 @@ class Merges(unittest.TestCase):
                                            (raw, True, "environment file")):
             with self.assertRaisesRegex(commit_writer.WriterError, reason):
                 writer_workspace.land_candidate(sync.services(), f.authority, candidate, dry_run=dry_run)
+        self.assertEqual(refused(f), [("land-candidate/" + bad, "conflict")], "a preview asks for nothing")
         self.assertEqual(f.jj("log", "--no-graph", "-r", "visible_heads()", "-T", "commit_id"), heads)
         self.assertEqual(f.authority.ref(commit_writer.LINE), first)
         self.assertEqual(f.jj("log", "--no-graph", "-r", bad, "-T", "commit_id"), bad)
@@ -393,6 +402,7 @@ class Merges(unittest.TestCase):
             writer_workspace.land_candidate(sync.services(), f.authority, generated)
         with self.assertRaisesRegex(commit_writer.WriterError, "scoped landing"):
             writer_workspace.land_candidate(sync.services(), f.authority, gen_head, prepare_on_conflict=True)
+        self.assertEqual(refused(f), [("land-candidate/" + gen_head, "owner")])
         adhoc = "early-setup-queue-read-fix"
         adhoc_dir = f.root.parent / "early-adhoc"
         f.jj("workspace", "add", "--name", adhoc, "-r", f.base, str(adhoc_dir))

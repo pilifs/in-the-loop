@@ -8,10 +8,10 @@ import sqlite3
 import subprocess
 import sys
 import tempfile
+import tomllib
 import unittest
 from unittest import mock
 
-import artifacts
 from factory.landing import commit_writer
 from factory.landing.commit_writer import Authority, JOURNAL, LINE, WriterError
 from factory.base import person
@@ -181,8 +181,10 @@ class Landings(unittest.TestCase):
         self.assertEqual(rows[5]["data"]["replaces"], late["attempt"])
         self.assertEqual(rows[5]["inputs"], [rows[4]["id"]])
         self.assertEqual([(r["data"]["reason"], r["data"]["text"]["in"]) for r in (rows[6], rows[12])],
-                         [("checks", "ledger"), ("trouble", "nowhere")])
+                         [("checks", "refusals"), ("trouble", "refusals")])
         self.assertNotIn("private words", str(rows))
+        words = self.authority.directory / "refusals" / rows[6]["data"]["text"]["id"]
+        self.assertEqual((words.read_text(), words.stat().st_mode & 0o777), ("private words", 0o600))
         for row in rows:
             self.assertRegex(row["occurred"], r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$")
         self.assertEqual(self.authority.record.read()["open"], [])
@@ -497,7 +499,7 @@ class Landings(unittest.TestCase):
         with mock.patch.object(Authority, "ledger", side_effect=sqlite3.DatabaseError("malformed")):
             with self.assertRaises(sqlite3.DatabaseError):
                 self.authority.admit(request["attempt"], mock.Mock(side_effect=OSError("disk full")))
-        self.assertEqual((self.records()[-1]["data"]["reason"], self.records()[-1]["data"]["text"]), ("trouble", {"in": "nowhere"}))
+        self.assertEqual((self.records()[-1]["data"]["reason"], self.records()[-1]["data"]["text"]["in"]), ("trouble", "refusals"))
         locked = sqlite3.OperationalError("database is locked")  # just after Git has the request
         with mock.patch.object(Authority, "ledger", side_effect=[self.authority.ledger(), locked]):
             with self.assertRaises(sqlite3.OperationalError):
@@ -507,17 +509,34 @@ class Landings(unittest.TestCase):
         self.authority.set_mode("paused")
         self.assertEqual(self.authority.admit(waiting["attempt"], self.fail)["state"], "blocked")
         self.assertEqual(self.records()[-1]["data"]["reason"], "paused")
+        self.assertEqual((self.authority.mode()["actor"], self.authority.mode()["occurred"][:2]), (person.actor(), "20"))
         head = self.authority.ref(CHAIN)
         self.authority.record.turn_away("commit/no", self.authority.ref(LINE), self.commit("no"), "owner")
         self.assertEqual((self.authority.record.tend(), self.authority.ref(CHAIN)), (0, head))  # a pause freezes the refs
         self.authority.set_mode("active")
-        for refusal, records in ((writer.Reserved("reserved"), 2), (WriterError("no such commit"), 0)):
-            before = len(self.records())
-            with mock.patch.object(writer, "check_owners", side_effect=refusal), self.assertRaisesRegex(WriterError, str(refusal)):
-                writer.refused_owner(self.authority, "commit/no", self.authority.ref(LINE), self.commit("no"))
+        for candidate, reason, records in ((self.commit("no"), "owner", 2), (self.commit("no"), None, 2), ("a" * 40, "owner", 0)):
+            before, no = len(self.records()), WriterError("reserved", reason=reason)
+            with self.assertRaisesRegex(WriterError, "reserved"), self.authority.record.asking("commit/no", candidate):
+                raise no
             self.assertEqual(len(self.records()) - before, records)
-        self.assertEqual(self.story()[-2:], [("LandingRequested", "no"), ("LandingRefused", "no")])
-        self.assertEqual(self.records()[-1]["data"]["reason"], "owner")
+        self.assertEqual(self.story()[-4:], [("LandingRequested", "no"), ("LandingRefused", "no")] * 2)
+        self.assertEqual([r["data"]["reason"] for r in self.records()[-3::2]], ["owner", "trouble"])
+
+    @cost("tool")
+    def test_a_request_names_the_landings_that_led_to_it(self):
+        first, second = self.land("first"), self.land("second")
+        ids = {row["data"]["line"]: row["id"] for row in self.records() if row["kind"] == "CommitLanded"}
+        commit = self.commit("page")
+        self.authority.request("projection/page", self.authority.ref(LINE), commit, because={first["after"], second["after"], "a" * 40})
+        self.assertEqual(self.records()[-1]["inputs"], sorted([ids[first["after"]], ids[second["after"]]]))
+
+    @cost("tool")
+    def test_itl_declares_the_same_kinds_with_the_same_facts(self):
+        declared = tomllib.loads((Path(landing_record.__file__).parents[2] / ".itl/events/landings.toml").read_text())
+        for kind, facts in landing_record.KINDS.items():
+            named = declared[kind]
+            self.assertEqual({*named.get("facts", {}), *named.get("optional", {})}, facts, kind)
+        self.assertEqual(set(declared["LandingRefused"]["facts"]["reason"]), set(landing_record.REASONS))
 
 
 if __name__ == "__main__":

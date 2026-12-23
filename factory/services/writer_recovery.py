@@ -153,7 +153,7 @@ def _backup(authority, destination, state_root, witness, version):
                 else:
                     copies[relative] = obj
         # Private prepared inputs and launch envelopes are local obligations. They are never placed in a public refspec.
-        for sub in ("prepared-reviews", "run-inputs", "view-generations", "disclosure/sealed"):
+        for sub in ("prepared-reviews", "run-inputs", "view-generations", "disclosure/sealed", landing_record.TEXTS):
             folder = authority.directory / sub
             if folder.is_dir():
                 for obj in folder.rglob("*"):
@@ -256,6 +256,7 @@ def verify_backup(authority, directory):
                 "local/disclosure/sealed/",
                 "local/run-inputs/",
                 "local/view-generations/",
+                f"local/{landing_record.TEXTS}/",
                 "ordinary/",
                 "remote-state/releases/",
                 "remote-state/checkpoints/",

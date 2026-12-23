@@ -354,11 +354,11 @@ def _publish(services, authority, ledger, before, ready):
         if any(ledger.selected(row.cmd["aggregate"])["command"] != row.cmd["id"] for row in ready):
             return "stale review generation during publication"
 
-    first = ready[0]
+    first, because = ready[0], {row.cmd["payload"]["source"] for row in ready}
     if len(ready) == 1:
         return writer_outputs.publish(
             authority, services, "review/" + first.cmd["id"], before, first.files,
-            first.subject + "\n\n" + first.body, fence=fence, manifest=key(first.manifest))
+            first.subject + "\n\n" + first.body, fence=fence, manifest=key(first.manifest), because=because)
 
     brief = first.cmd["payload"].get("brief")
     files, reviews = {}, {}
@@ -373,7 +373,7 @@ def _publish(services, authority, ledger, before, ready):
         row.subject + "\n" + row.body for row in ready)
     return writer_outputs.publish(
         authority, services, "review-batch/" + key(sorted(reviews)), before, files, message,
-        fence=fence, reviews=reviews)
+        fence=fence, reviews=reviews, because=because)
 
 
 def apply_batch(services, authority, events):

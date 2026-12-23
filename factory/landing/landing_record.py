@@ -7,8 +7,9 @@ An attempt has one final outcome. If it lands, `accepted/` says so. If it ends i
 step has Git verify that the other hasn't happened, so an agent that slept while its attempt was given up can never
 land it. Each ref and object of a step costs a wait for the disk, which is why a landing gets no `ended/` of its own.
 
-Records say what was done, when and by whom, never why in free text. The kinds and the fields around `data` are shared
-with ITL's event format. Change them only together."""
+Records say what was done, when and by whom, never why in free text. The words of a refusal lie in a private file, and the
+record names it. The kinds and the fields around `data` are shared with ITL's event format (.itl/events/landings.toml).
+Change them only together."""
 
 from __future__ import annotations
 
@@ -31,6 +32,7 @@ SCHEMA, VERSION = FAMILY + "v1", 1
 RESTORED = "restored-record"  # the newest record that came from a backup
 NOTE = "landing-record.json"  # what was open at some record, so that nobody has to read the chain from its start
 NOTE_EVERY = 200  # records
+TEXTS = "refusals"  # what was said with each refusal, in private files named by their digest
 NOWHERE = {"in": "nowhere"}
 BATCH = 100  # the most outcomes one pass adds while it holds the lock
 
@@ -55,6 +57,7 @@ REASONS = {
     "generation": "the writer was paused or resumed while the checks ran",
     "parent": "the commit isn't built on the expected tip",
     "owner": "the commit is reserved for its watcher",
+    "conflict": "the commit and the line changed the same place, so somebody has to merge them",
     "fence": "the caller's own last check failed, for example because its workspace moved on",
     "published": "a review of the batch is already published",
     "checks": "the admission checks refused the commit",
@@ -216,9 +219,9 @@ class Step:
                          f"verify {JOURNAL} {self.journal}"]
         return record
 
-    def ask(self, request, pin, *, replaces=None, prepared=False, known=()):
+    def ask(self, request, pin, *, replaces=None, prepared=False, known=(), because=()):
         """A private commit, or a request to land. A retry names the attempt it replaces, whatever it is called now.
-        `known` is what the chain has unanswered for this attempt."""
+        `known` is what the chain has unanswered for this attempt. `because` are the records of what led to the request."""
         name, attempt = request["submission"], request["attempt"]
         facts = {"request": pin, "candidate": request["candidate"], "before": request["before"]}
         inputs = [known[-1]["id"]] if known else []
@@ -231,7 +234,7 @@ class Step:
                 replaces, inputs = earlier["data"]["attempt"], [earlier["id"]]
             if replaces:
                 facts["replaces"] = replaces
-        return self.add(ASKED, name, attempt, inputs=inputs, process=process(), **facts)
+        return self.add(ASKED, name, attempt, inputs=[*inputs, *because], process=process(), **facts)
 
     def _earlier(self, submission, attempt):
         """The last attempt under this name that has ended without landing. One that nobody works on any more ends here."""
@@ -391,18 +394,59 @@ class Record:
                 self._answers[attempt] = answer["id"]
             self._asked.pop(attempt)  # not before Git has the answer
 
-    def refuse(self, request, reason, text=None):
-        self.close(request, REFUSED, candidate=request["candidate"], reason=reason, text=text or NOWHERE)
+    def refuse(self, request, reason, said=None):
+        self.close(request, REFUSED, candidate=request["candidate"], reason=reason, text=self.text(said))
 
-    def turn_away(self, submission, before, candidate, reason):
+    def text(self, said):
+        """Where the words of a refusal are. They can hold what must never get into Git. Without room for them, the reason stands."""
+        if not (data := str(said or "").encode()):
+            return NOWHERE
+        path = self.authority.directory / TEXTS / hashlib.sha256(data).hexdigest()
+        try:
+            path.parent.mkdir(mode=0o700, exist_ok=True)
+            if not path.exists():
+                draft = path.with_name(f".{path.name}.{os.getpid()}.{threading.get_ident()}")
+                with open(os.open(draft, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "wb") as file:
+                    file.write(data)
+                draft.replace(path)
+        except OSError:
+            return NOWHERE
+        return {"in": TEXTS, "id": path.name}
+
+    def turn_away(self, submission, before, candidate, reason, said=None):
         """A request that was refused before it became an attempt. A paused writer takes no new requests, so it records none."""
         submission, before, candidate = identifier(submission), full_sha(before), full_sha(candidate)
+        text = self.text(said)
         with self.authority.lock():
             if self.authority.mode()["mode"] == "active":
                 step = self.step()
                 asked = step.add(ASKED, submission, before=before, candidate=candidate, process=process())
-                step.add(REFUSED, submission, inputs=[asked["id"]], candidate=candidate, reason=reason, text=NOWHERE)
+                step.add(REFUSED, submission, inputs=[asked["id"]], candidate=candidate, reason=reason, text=text)
                 self.authority.transaction(step.lines())
+
+    @contextlib.contextmanager
+    def asking(self, submission, candidate, before=None):
+        """Somebody asks to land this commit. If that is refused before its request is frozen, the record has it all the same.
+        A commit that doesn't exist is a slip, and no request."""
+        try:
+            yield
+        except WriterError as no:
+            with contextlib.suppress(Exception):  # whoever asked gets the refusal, not the trouble of writing it down
+                if not self.authority.command("cat-file", "-e", candidate + "^{commit}").returncode:
+                    self.turn_away(submission, before or self.authority.ref(LINE), candidate, no.reason or "trouble", no)
+            raise
+
+    def landings(self, revisions):
+        """The records of the landings that moved the line to these commits. One from before the chain has none."""
+        with contextlib.suppress(WriterError):  # a record that can't be read must not stop a landing
+            self._follow()
+            return [row["id"] for row in self._landed() if row["data"]["line"] in revisions]
+        return []
+
+    def _landed(self):
+        if self._moves is None:  # we began with the note, which doesn't have them
+            self._move(self._rows(self._head, None))
+        return self._moves
 
     def _rows(self, head, after):
         if head == after:
@@ -556,9 +600,7 @@ class Record:
         if not inside:
             self._compared = state
             return []
-        if self._moves is None:  # we began with the note, which doesn't have them
-            self._move(self._rows(self._head, None))
-        moves, found = self._moves, []
+        moves, found = self._landed(), []
         for row in inside[:limit]:
             candidate = row["data"]["candidate"]
             at = bisect.bisect_left(moves, True, key=lambda move: self.authority.ancestor(candidate, move["data"]["line"]))

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from contextlib import contextmanager, suppress
+from contextlib import contextmanager, nullcontext, suppress
 from contextvars import ContextVar
 import json
 from pathlib import PurePosixPath, Path
@@ -209,6 +209,8 @@ class RevisionPath:
 class SourceConflict(WriterError):
     """Only an authored conflict can be handed to the watcher for judgment."""
 
+    reason = "conflict"
+
     def __init__(self, paths, updates):
         super().__init__("merge needs judgment in " + ", ".join(paths[:8]))
         self.updates = updates
@@ -272,17 +274,17 @@ def merge_candidate(root, expected, incoming, message):
             if not before or not durable_brief.is_durable_text(before.decode()):
                 continue  # ordinary Markdown still uses jj's source merge
             if left is None or right is None:
-                raise WriterError(f"competing deletion at {path}")
+                raise WriterError(f"competing deletion at {path}", reason="conflict")
             try:
                 updates[path] = durable_brief.merge_deliveries(before.decode(), left.decode(), right.decode())
             except (durable_brief.Problem, ValueError, TypeError, KeyError, AttributeError) as exc:
-                raise WriterError(f"cannot reconcile brief deliveries at {path}: {exc}") from None
+                raise WriterError(f"cannot reconcile brief deliveries at {path}: {exc}", reason="conflict") from None
             continue
         if left is None or right is None:
-            raise WriterError(f"competing deletion at {path}")
+            raise WriterError(f"competing deletion at {path}", reason="conflict")
         merged = resolver.MERGES[resolver.kind(path)]((before or b"").decode(), left.decode(), right.decode())
         if merged is None:
-            raise WriterError(f"competing edits at {path}")
+            raise WriterError(f"competing edits at {path}", reason="conflict")
         updates[path] = merged
 
     # A colocated scratch allows the legacy renderers to use Git when needed.
@@ -291,15 +293,15 @@ def merge_candidate(root, expected, incoming, message):
         conflicts = resolver.conflicted(folder)
         if conflicts:
             if manifests := [p for p in conflicts if resolver.MANIFEST.fullmatch(p)]:
-                raise WriterError("unresolved trace bindings: " + ", ".join(manifests[:8]))
+                raise WriterError("unresolved trace bindings: " + ", ".join(manifests[:8]), reason="conflict")
             if decisions := set(conflicts).intersection(("llm-dlc/allowlist.json", "llm-dlc/reviewed-findings.json")):
-                raise WriterError("redaction decisions require separate review: " + ", ".join(sorted(decisions)))
+                raise WriterError("redaction decisions require separate review: " + ", ".join(sorted(decisions)), reason="conflict")
             if source := [p for p in conflicts if resolver.kind(p) == "work"]:
                 raise SourceConflict(source, updates)
             jj(folder, "sparse", "reset", snapshot=True)
             report = resolver.resolve(folder)
             if report["left"]:
-                raise WriterError("unresolved generated files: " + ", ".join(report["left"][:8]))
+                raise WriterError("unresolved generated files: " + ", ".join(report["left"][:8]), reason="conflict")
             if any("reason" in row for row in report["files"].values()):
                 raise WriterError("a generated file renderer failed")
             if "regenerate" in report:
@@ -396,7 +398,7 @@ def _unsettled(prepared):
     """Where the watcher settles a conflict of a run's own landing. The run's own head stays as it was reviewed."""
     return WriterError(f"needs-resolution: {', '.join(prepared['conflicts']) or 'the merge is not committed'}. Settle it in "
                        f"{prepared['folder']} and commit the whole merge there (llm-dlc/operating-notes.md#managed-runs), "
-                       "then repeat this landing")
+                       "then repeat this landing", reason="conflict")
 
 
 def _settled(authority, line, incoming):
@@ -495,10 +497,22 @@ def land_candidate(services, authority, target, message=None, *, dry_run=False, 
     if prior := authority.receipt(submission):
         return prior if dry_run else _retire_resolution(authority, target, folder, incoming, prior)
     old = authority.ref(LINE)
-    check_owners(authority, old, incoming)
+
+    def asking():
+        return nullcontext() if dry_run else authority.record.asking(submission, incoming)
+
+    def handed_over(updates=None):
+        """The watcher merges it by hand. Until that is done, this request has its answer."""
+        prepared = _resolution(authority, old, incoming, updates=updates)
+        if "candidate" not in prepared and not dry_run:
+            authority.record.turn_away(submission, old, incoming, "conflict", _unsettled(prepared))
+        return prepared
+
+    with asking():
+        check_owners(authority, old, incoming)
     if (prepare_on_conflict and RESOLUTION_PREFIX + incoming in workspaces
             and not authority.ancestor(incoming, old)):
-        return _resolution(authority, old, incoming)
+        return handed_over()
     mode = authority.mode()
     if dry_run and mode["mode"] != "active":
         raise WriterError("writer intake is paused at the cutover barrier")
@@ -512,21 +526,25 @@ def land_candidate(services, authority, target, message=None, *, dry_run=False, 
 
     previous = None
     for _ in range(3):
-        if reason := fence():
-            raise WriterError(reason)
-        old = authority.ref(LINE)
-        candidate = incoming
-        if not authority.ancestor(old, incoming) and not authority.ancestor(incoming, old):
-            try:
-                candidate = merge_candidate(root, old, incoming, message or [generated_subject("Merge", target)])
-            except SourceConflict as conflict:
-                if not prepare_on_conflict:
-                    raise WriterError(f"{conflict}. The watcher can retry land-candidate {incoming} "
-                                      "--prepare-on-conflict from integration") from None
-                if reason := check_selection(authority, selection):
-                    raise WriterError(reason)
-                check_owners(authority, old, incoming)
-                return _resolution(authority, old, incoming, updates=conflict.updates)
+        with asking():
+            if reason := fence():
+                raise WriterError(reason, reason="fence")
+            old = authority.ref(LINE)
+            candidate = incoming
+            if not authority.ancestor(old, incoming) and not authority.ancestor(incoming, old):
+                try:
+                    candidate = merge_candidate(root, old, incoming, message or [generated_subject("Merge", target)])
+                except SourceConflict as conflict:
+                    if not prepare_on_conflict:
+                        raise WriterError(f"{conflict}. The watcher can retry land-candidate {incoming} "
+                                          "--prepare-on-conflict from integration", reason="conflict") from None
+                    if reason := check_selection(authority, selection):
+                        raise WriterError(reason, reason="fence")
+                    check_owners(authority, old, incoming)
+                    updates = conflict.updates
+                    candidate = None
+        if candidate is None:
+            return handed_over(updates)
         if dry_run:
             try:
                 integrity = _rehearse(services, authority, old, candidate, folder)
@@ -579,21 +597,22 @@ def land(run, workspace, message, authority, *, attempts=1):
     resolutions = None  # a replay may still owe cleanup after a lost acknowledgment
     try:
         if result is None:
-            scope = None
             from factory.briefs import early_setup
-            if early_setup.is_workspace(workspace):
-                if not early_setup.authorized(root, workspace, name, incoming):
-                    raise WriterError("advance setup requires its foreground queue landing")
-                scope = {"workspace": workspace, "earlySetup": True}
-            elif scope := review_owner(root, workspace):
-                from factory.briefs import queue_state
-                owner, waived = _REVIEW_LANDING.get() or (None, None)
-                if (queue_state.watcher_root(root) != root.resolve() or scope["domain"] != name
-                        or run_common.nested_run_refusal("land a reviewed brief")
-                        or owner != (root.resolve(), scope["entry"], scope["generation"], name)):
-                    raise WriterError("the watcher lands reviewed work through the queue's domain-land step")
-                if waived is not None and waived != [incoming]:
-                    raise WriterError("review waiver, skip or final pass no longer matches the incoming workspace")
+            with authority.record.asking(submission, incoming):
+                scope = None
+                if early_setup.is_workspace(workspace):
+                    if not early_setup.authorized(root, workspace, name, incoming):
+                        raise WriterError("advance setup requires its foreground queue landing", reason="owner")
+                    scope = {"workspace": workspace, "earlySetup": True}
+                elif scope := review_owner(root, workspace):
+                    from factory.briefs import queue_state
+                    owner, waived = _REVIEW_LANDING.get() or (None, None)
+                    if (queue_state.watcher_root(root) != root.resolve() or scope["domain"] != name
+                            or run_common.nested_run_refusal("land a reviewed brief")
+                            or owner != (root.resolve(), scope["entry"], scope["generation"], name)):
+                        raise WriterError("the watcher lands reviewed work through the queue's domain-land step", reason="owner")
+                    if waived is not None and waived != [incoming]:
+                        raise WriterError("review waiver, skip or final pass no longer matches the incoming workspace", reason="fence")
             from factory.briefs import queue_state as _qs
             if _qs.watcher_root(root).resolve() == root.resolve():
                 with landing.sync_lock(root), suppress(WriterError):
@@ -603,20 +622,22 @@ def land(run, workspace, message, authority, *, attempts=1):
             previous = None
             mode = authority.mode()
             for _ in range(attempts):
-                if run_common.working_parents(folder) != [incoming] or authority.mode() != mode:
-                    raise WriterError("producer head or writer generation changed before retry")
-                old = authority.ref(LINE)
-                tip, resolutions = _settled(authority, old, incoming)
-                candidate = tip
-                if not authority.ancestor(old, tip) and not authority.ancestor(tip, old):
-                    words = message or (generated_subject("Merge", name + " into the line"),)
-                    try:
-                        candidate = merge_candidate(root, old, tip, words)
-                    except SourceConflict as conflict:
-                        prepared = _resolution(authority, old, tip, updates=conflict.updates)
-                        if "candidate" in prepared:
-                            raise WriterError("the conflict was resolved during preparation. Repeat this landing") from None
-                        raise _unsettled(prepared) from None
+                with authority.record.asking(submission, incoming):
+                    if run_common.working_parents(folder) != [incoming] or authority.mode() != mode:
+                        raise WriterError("producer head or writer generation changed before retry", reason="fence")
+                    old = authority.ref(LINE)
+                    tip, resolutions = _settled(authority, old, incoming)
+                    candidate = tip
+                    if not authority.ancestor(old, tip) and not authority.ancestor(tip, old):
+                        words = message or (generated_subject("Merge", name + " into the line"),)
+                        try:
+                            candidate = merge_candidate(root, old, tip, words)
+                        except SourceConflict as conflict:
+                            prepared = _resolution(authority, old, tip, updates=conflict.updates)
+                            if "candidate" in prepared:
+                                raise WriterError("the conflict was resolved during preparation. Repeat this landing",
+                                                  reason="conflict") from None
+                            raise _unsettled(prepared) from None
 
                 def fence(request):
                     if authority.mode() != mode or run_common.working_parents(folder) != [incoming]:

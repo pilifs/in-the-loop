@@ -140,14 +140,18 @@ def pack(tar: tarfile.TarFile, itl: Path) -> None:
 
 
 def writer(root: Path, folder: Path) -> None:
-    """The old writer's ledger, what decisions looked at, and the refs with every commit that GitHub's develop doesn't have."""
+    """The old writer's ledger and the words of its refusals, what decisions looked at, and the refs with every commit that
+    GitHub's develop doesn't have."""
     from factory.landing.commit_writer import PREFIX, Authority
+    from factory.landing.landing_record import TEXTS
     line = Authority(root)
     with (contextlib.closing(sqlite3.connect((line.directory / "events.sqlite").as_uri() + "?mode=ro", uri=True)) as live,
           contextlib.closing(sqlite3.connect(folder / "events.sqlite")) as copy):
         live.backup(copy)
     for file in decided.files(decided.folder(root)):
         shutil.copy(file, folder)
+    if (said := line.directory / TEXTS).is_dir():
+        shutil.copytree(said, folder / TEXTS)
     refs = line.call("for-each-ref", "--format=%(refname)", PREFIX)
     # Left to itself, Git took 2.4 GB for this. With these settings it takes 0.4 GB and a few seconds more.
     line.call("-c", "pack.threads=1", "-c", "pack.windowMemory=32m", "bundle", "create", "--quiet", str(folder / "refs.bundle"),
