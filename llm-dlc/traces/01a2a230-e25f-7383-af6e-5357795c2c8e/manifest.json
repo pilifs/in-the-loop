@@ -1,0 +1,108 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+  "status": "open",
+  "title": null,
+  "first_prompt": "main:8 is building the foundation for a major core migration. Review its work for any possible issues or optimizations, then if high confidence / no regrets you can update code directly in a new works",
+  "client": {
+    "tool": "codex",
+    "version": "0.180.0"
+  },
+  "models": [
+    "gpt-6.3-astra"
+  ],
+  "started": "2026-12-23T09:18:20.560Z",
+  "ended": "2026-12-23T10:30:44.088Z",
+  "duration_seconds": 4344,
+  "stats": {
+    "turns": 2,
+    "api_calls": 259,
+    "tool_calls": 511,
+    "tool_errors": 7,
+    "compactions": 0,
+    "peak_context_tokens": 549936,
+    "usage": {
+      "input_tokens": 540518,
+      "output_tokens": 91695,
+      "cache_read_input_tokens": 85236520,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "exec": 258,
+    "Bash": 229,
+    "apply_patch": 24
+  },
+  "files_touched": [
+    "jobs/test_storage.py",
+    "~/.cache/in-the-loop/codex-main8/followup/draft/jobs/README.md",
+    "~/.cache/in-the-loop/codex-main8/followup/draft/jobs/job_attention.py",
+    "~/.cache/in-the-loop/codex-main8/followup/draft/jobs/pipeline.py",
+    "~/.cache/in-the-loop/codex-main8/followup/draft/jobs/scheduling.py",
+    "~/.cache/in-the-loop/codex-main8/followup/draft/jobs/storage.py",
+    "~/.cache/in-the-loop/codex-main8/followup/draft/jobs/test_storage.py",
+    "~/.cache/in-the-loop/codex-main8/followup/draft/jobs/test_view.py",
+    "~/code/in-the-loop-main8-followup/llm-dlc/tools/sync.py",
+    "~/code/in-the-loop-main8-followup/llm-dlc/tools/test_performance.py",
+    "~/code/in-the-loop-main8-migration-review/llm-dlc/tools/brief_intake.py",
+    "~/code/in-the-loop-main8-migration-review/llm-dlc/tools/durable_brief.py",
+    "~/code/in-the-loop-main8-migration-review/llm-dlc/tools/session_costs.py",
+    "~/code/in-the-loop-main8-migration-review/llm-dlc/tools/single_run.py",
+    "~/code/in-the-loop-main8-migration-review/llm-dlc/tools/test_brief_intake.py",
+    "~/code/in-the-loop-main8-migration-review/llm-dlc/tools/test_durable_brief.py",
+    "~/code/in-the-loop-main8-migration-review/llm-dlc/tools/test_session_costs.py",
+    "~/code/in-the-loop-main8-migration-review/llm-dlc/tools/test_writer_cutover.py",
+    "~/code/in-the-loop-main8-migration-review/llm-dlc/tools/test_writer_recovery.py",
+    "~/code/in-the-loop-main8-migration-review/llm-dlc/tools/writer_commit.py"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-23T09:18:20.560Z",
+      "ended": "2026-12-23T10:30:44.088Z",
+      "turns": 2,
+      "api_calls": 259,
+      "usage": {
+        "input_tokens": 540518,
+        "output_tokens": 91695,
+        "cache_read_input_tokens": 85236520,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 549936
+    }
+  ],
+  "log": {
+    "sha256": "a8f9dcb16de6c45d1ae068d94eb11a77e4fac13c12ade475f546bee383190812",
+    "bytes": 4662981,
+    "lines": 2084,
+    "gzip_bytes": null,
+    "cutId": "369b31b5cda2cd31326fa2364060db9c544d6311bdeaf30316421227bcf59150",
+    "generation": 1,
+    "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "zvzxsslvpnowuwyvymwkkwyxnlyzlmts",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep job view caches out of storage writes",
+      "body": "Include the requested mount and filesystem UUID in a reader's cache key. Writers now check the current volume before creating seal locks and while holding the journal lock, even inside a view. Repeated failures no longer retain every earlier caller's traceback.\n\nA disposable fixture admitted a write after simulated mount loss and bypassed another router's mount requirement before this change. Both are refused now. After 300 repeated refusals the traceback has two frames instead of 607. All five storage tests, 150 affected quick suites and 63 saved cases passed.",
+      "log_sha256": "a8f9dcb16de6c45d1ae068d94eb11a77e4fac13c12ade475f546bee383190812"
+    }
+  ],
+  "logs": {
+    "a8f9dcb16de6c45d1ae068d94eb11a77e4fac13c12ade475f546bee383190812": {
+      "url": null,
+      "bytes": 4662981,
+      "lines": 2084,
+      "gzip_bytes": null,
+      "cutId": "369b31b5cda2cd31326fa2364060db9c544d6311bdeaf30316421227bcf59150",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-main8-jobs-review"
+}
