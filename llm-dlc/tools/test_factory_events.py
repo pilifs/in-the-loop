@@ -6,7 +6,7 @@ import unittest
 import factory_events as events
 from itl_events import OccurrenceConflict
 import writer_events
-from writer_ledger import fact_document
+from factory.landing.writer_ledger import fact_document
 
 
 class History(events.Events):
@@ -260,9 +260,9 @@ class Integration(unittest.TestCase):
         from contextlib import redirect_stderr
         from io import StringIO
         from unittest.mock import patch
-        import brief_intake
+        from factory.briefs import brief_intake
         import merge_discovery
-        from sync_commands import writer
+        from factory.older.sync_commands import writer
 
         intake = argparse.ArgumentParser()
         brief_intake.parser(intake.add_subparsers())
@@ -333,7 +333,7 @@ class Integration(unittest.TestCase):
         from contextlib import redirect_stderr, redirect_stdout
         from io import StringIO
         from unittest.mock import patch
-        from sync_commands import writer
+        from factory.older.sync_commands import writer
 
         fact = fact_document("r", "ViewPublished", "cost", "1",
                              {"handler": "test-costs", "files": {"costs.json": "pin"}})
@@ -1059,8 +1059,8 @@ class Integration(unittest.TestCase):
         self.assertNotIn(fix["checkerBlocker"], text.getvalue())
 
     def test_only_completed_admission_and_no_inline_prompts(self):
-        import durable_brief
-        import queue_settings
+        from factory.briefs import durable_brief
+        from factory.briefs import queue_settings
         root = Path(__file__).resolve().parents[2]
         settings = {**queue_settings.DEFAULTS, "kind": "product", "setup": "none",
                     "prompt": "aspirational-product", "first": "private instructions for {brief}"}
@@ -1083,10 +1083,10 @@ class Integration(unittest.TestCase):
     def test_brief_receipt_recovery_respects_the_first_admission_and_its_original_citations(self):
         import os
         from unittest.mock import Mock, patch
-        import durable_brief
+        from factory.briefs import durable_brief
         import intake_events
-        import queue_settings
-        import queue_state
+        from factory.briefs import queue_settings
+        from factory.briefs import queue_state
 
         name = "local-demo"
         settings = dict(queue_settings.DEFAULTS, kind="product", setup="none", prompt="aspirational-product")
@@ -1354,7 +1354,7 @@ class Integration(unittest.TestCase):
         from unittest.mock import patch
         import client_events
         import run_events
-        from writer_ledger import Ledger
+        from factory.landing.writer_ledger import Ledger
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp).resolve()
@@ -2226,7 +2226,7 @@ class Integration(unittest.TestCase):
 
     def test_historical_brief_keeps_the_pinned_choice_and_only_matching_phase_starts(self):
         import intake_events
-        import queue_state
+        from factory.briefs import queue_state
         from unittest.mock import Mock
         source = "briefs/accepted/maintenance-operations.md"
         folder = queue_state.JOURNAL_DIR + "/2026-12-15/"
@@ -2261,7 +2261,7 @@ class Integration(unittest.TestCase):
 
     def test_a_start_cannot_borrow_the_digest_of_another_brief(self):
         import intake_events
-        import queue_state
+        from factory.briefs import queue_state
         from unittest.mock import Mock
         source = "briefs/accepted/maintenance-operations.md"
         folder = events.ROOT / queue_state.JOURNAL_DIR / "2026-12-15"
@@ -2281,10 +2281,10 @@ class Integration(unittest.TestCase):
         import tempfile
         from types import SimpleNamespace
         from unittest.mock import patch
-        from commit_writer import key
+        from factory.landing.commit_writer import key
         from publication_guard import POLICY
         from publication_guard.vault import Renderer
-        from writer_ledger import Ledger
+        from factory.landing.writer_ledger import Ledger
 
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)

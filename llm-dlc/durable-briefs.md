@@ -30,7 +30,7 @@ Each `durable-brief/v1` file has four parts in order:
 3. **Immutable definition block** (`<!-- durable-brief:definition:start -->` … `<!-- durable-brief:definition:end -->`) — canonical JSON covering `identity`, `settings` (all four phases `generate`, `setup`, `domain`, `review`, `execution`, `origins`, `defaultsSnapshot`, `launchArgs`, `requestedEnvelope`), embedded `prompts`, `runtimeRules` and `withheld` labels. The format also keeps `generate`, `members`, `wholeBrief`, `dependencies` and `identity.family`, which belong to [retired workflows](retired.md). A new definition gives them fixed empty values, and an older one keeps its own.
 4. **Delivery and results ledger** (`<!-- durable-brief:delivery:start -->` … `<!-- durable-brief:delivery:end -->`, schema `durable-brief-delivery/v1`) — human-readable summary tables plus machine-readable `runtimeBindings`, `changelog`, `runs`, `results`, `annotations`, and `appliedEvents`.
 
-To reproduce `definitionSha256`, hash the concatenation of `durable-brief/v1\n`, the normalized body, `\n\0`, the definition as compact sorted-key JSON, and a final `\n`. Text uses UTF-8, with non-ASCII characters preserved. [The normalizer](tools/durable_brief.py) converts line endings to LF, strips surrounding newlines and trailing spaces or tabs on each line, and ends a nonempty body with one LF. The frontmatter and the entire delivery block are outside this digest. Recording a launch or result leaves it unchanged.
+To reproduce `definitionSha256`, hash the concatenation of `durable-brief/v1\n`, the normalized body, `\n\0`, the definition as compact sorted-key JSON, and a final `\n`. Text uses UTF-8, with non-ASCII characters preserved. [The normalizer](../factory/briefs/durable_brief.py) converts line endings to LF, strips surrounding newlines and trailing spaces or tabs on each line, and ends a nonempty body with one LF. The frontmatter and the entire delivery block are outside this digest. Recording a launch or result leaves it unchanged.
 
 ## Domain ending
 
@@ -131,7 +131,7 @@ When the canonical commit writer (`writer_runs.py` and `single_run.py` N166 `.gi
 
 ## Implementation map
 
-- [Format, digest, validation, amendment and delivery](tools/durable_brief.py)
-- [What a launch, a landing and a reviewer write into a brief](tools/brief_records.py)
+- [Format, digest, validation, amendment and delivery](../factory/briefs/durable_brief.py)
+- [What a launch, a landing and a reviewer write into a brief](../factory/briefs/brief_records.py)
 - [Completeness contract, committed records read back, and canonical writer custody](tools/test_durable_brief.py)
 - [Brief 16 results and published records](loops/16-durable-brief-records-results.md)

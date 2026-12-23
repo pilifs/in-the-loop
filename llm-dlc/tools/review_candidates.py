@@ -52,7 +52,7 @@ from pathlib import Path
 from factory.base import person, problem
 import review_findings
 import finding_confirmation as confirmation
-import queue_state
+from factory.briefs import queue_state
 from review_findings import BOTH, CHANGED, CONTRADICTED, MERGE_ONLY, ONE_SIDE, QUESTION, REMAINING, SIDES, UNOBSERVED, UNPREDICTED
 
 REPO = Path(__file__).resolve().parents[2]
@@ -738,9 +738,9 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
             print(json.dumps(row, indent=1, ensure_ascii=False))
             return 0
         if a.command == "classify":
-            from writer_workspace import configured
+            from factory.landing.writer_workspace import configured
             if not a.no_commit and (authority := configured(root)):
-                import sync
+                from factory.older import sync
                 import writer_projections
                 rows = writer_projections.classify(sync.services(), authority, a)
                 print(json.dumps({"written": rows, "commit": authority.ref("refs/itl/writer/v1/line")}, indent=1))

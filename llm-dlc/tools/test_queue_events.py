@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 import git_objects
 import queue_events as adapter
-import queue_state as state
+from factory.briefs import queue_state as state
 from factory_events import ROOT, identity
 
 

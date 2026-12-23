@@ -35,7 +35,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "llm-dlc" / "tools"))
-import changes  # noqa: E402  llm-dlc/tools/changes.py
+from factory.landing import changes  # noqa: E402  llm-dlc/tools/changes.py
 
 INVOKED = ("route", "adapter", "gap")  # how a proof task's proof is invoked, as its sidecar records it
 

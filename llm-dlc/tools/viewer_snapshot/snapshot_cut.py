@@ -3,8 +3,8 @@ import json
 import os
 from pathlib import Path
 
-import queue_state
-import writer_ledger
+from factory.briefs import queue_state
+from factory.landing import writer_ledger
 from viewer_export import ledger_reader as ledger, wire, disclosure
 from viewer_export.records_engine import _default_traces_state_root, _default_originals_home
 from .files import load, put, stage
@@ -91,7 +91,7 @@ def dependencies(auth):
 def roots(state, originals):
     """An absent, replaced or unrelated archive cannot demonstrate an absence of fences."""
     import artifacts
-    import sync
+    from factory.older import sync
     if (state != sync.STATE.resolve() or originals != artifacts.home().resolve()
             or originals != _default_originals_home().resolve()):
         raise ValueError("host inputs must match the configured factory and exporter roots")

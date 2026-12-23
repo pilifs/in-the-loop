@@ -68,7 +68,7 @@ holds and artifact availability before a [separate reassessment](project-proof.m
 
 ## Evidence checks and limits
 
-- [Numbered targets](tools/backlog_targets.py) use the same projection as [changes.py](tools/changes.py)
+- [Numbered targets](tools/backlog_targets.py) use the same projection as [changes.py](../factory/landing/changes.py)
   and the ordinary [claim history](../examples/tools/targets/claim_history.py) requirements. A
   refutation needs a reproduced JVM witness. Finite, selector, original-witness and stream readers
   check the evidence kept with each target. Array induction, monitor and reduction contracts stay

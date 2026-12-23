@@ -17,8 +17,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-import brief_queue
-import single_run
+from factory.briefs import brief_queue
+from factory.briefs import single_run
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402,F401

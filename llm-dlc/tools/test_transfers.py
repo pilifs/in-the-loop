@@ -270,7 +270,7 @@ class Reviewed(Case):
     def test_a_purge_is_admitted_and_measured_like_any_other_request(self):
         import io
         import urllib.request
-        import sync
+        from factory.older import sync
         answer = lambda *args, **kwargs: io.BytesIO(b'{"success": true, "result": []}')
         with mock.patch.object(urllib.request, "urlopen", answer):
             self.assertTrue(sync.cloudflare("POST", "/zones/made-up/purge_cache", "made-up", {"files": ["https://example.invalid/x"]})["success"])

@@ -17,7 +17,7 @@ from unittest import mock
 
 import artifacts
 import delegation
-import sync
+from factory.older import sync
 
 IP = "203.0." + "113.21"                                              # public-ip: a documentation address
 LONG = "single-twenty-example-fast-follow-Dq4Zx7" + "Kp2Lm9Nb"        # long-token: the shape of a key, made up

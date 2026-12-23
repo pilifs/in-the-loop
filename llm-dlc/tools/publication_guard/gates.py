@@ -152,7 +152,7 @@ def trace(services, address, path, folder):
     import gzip
     import io
     import zlib
-    import writer_publication
+    from factory.landing import writer_publication
     from artifacts import write_durably
     from .vault import digest
 

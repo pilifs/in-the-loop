@@ -1,8 +1,8 @@
 """The areas of the code, and what crosses their borders the wrong way.
 
 An area may use the ones before it in `AREAS`, never the ones after it. Then each can be read, tested and changed without
-the rest, and a program loads only what it needs. Most of the code still lies in one flat folder, so the area of each of its
-files is written here. Everywhere else the folder says it.
+the rest, and a program loads only what it needs. The folder says the area. Part of the code still lies in one flat folder, so
+the area of each of its files is written here. Files that have moved leave a short one behind where their old name is still used.
 """
 from __future__ import annotations
 
@@ -11,9 +11,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 FLAT = "llm-dlc/tools"
-FOLDERS = {"factory/base": "base", "jobs": "jobs", "jobs/workloads": "jobs", "verification": "jobs", "lib/tools": "tests",
-           f"{FLAT}/publication_guard": "publish", f"{FLAT}/viewer_export": "viewer", f"{FLAT}/viewer_snapshot": "viewer",
-           f"{FLAT}/sync_commands": "commands", "factory": "commands", "factory/commands": "commands"}
+FOLDERS = {"factory/base": "base", "factory/clients": "clients", "factory/landing": "landing", "factory/briefs": "briefs",
+           "factory": "commands", "factory/commands": "commands", "factory/older": "commands", "factory/older/sync_commands": "commands",
+           "factory/services": "commands", "jobs": "jobs", "jobs/workloads": "jobs", "verification": "jobs", "lib/tools": "tests",
+           f"{FLAT}/publication_guard": "publish", f"{FLAT}/viewer_export": "viewer", f"{FLAT}/viewer_snapshot": "viewer"}
 AREAS = {
     "base": """
         cache_files decisions doctor git_objects immutable jdk local_tree managed_recording measure operation_events
@@ -23,12 +24,8 @@ AREAS = {
         disclosure metrics policy_client profile_rules promotion promotion_records redaction_rules redactor release_delivery
         served_logs session_table sync_interfaces trace_cut trace_literals trace_publication trace_publisher trace_store
         trace_uploader transfer_budget transfers""",
-    "clients": """
-        agent_client agy_client agy_guard agy_standin codex_standin""",
-    "landing": """
-        change_log changes commit_writer finding_numbers landing landing_record landing_timing merge_resolution
-        projection_history prune_workspaces rehearsal review_history writer_checks writer_commit writer_effects
-        writer_ledger writer_maintenance writer_outputs writer_publication writer_shadow writer_trace writer_workspace""",
+    "clients": "agy_guard",    # Antigravity's hook calls it by its path
+    "landing": "",
     "jobs": """
         raw_logs_until_itl vm_inventory""",
     "proof": """
@@ -42,12 +39,7 @@ AREAS = {
         project_review project_routing project_schedule_cover project_selector_domain project_startup_qualification
         project_worker proof_backlog qualifier_registry receipt_observers review_candidates review_conditions
         review_findings review_preparation writer_projections writer_review_inputs writer_reviews writer_staging""",
-    "queue": """
-        brief_artifacts brief_inbox brief_intake brief_queue brief_read brief_records conductor dead_letter durable_brief
-        earlier_work early_dispatch early_setup final_review handover_policy intake_delivery keeper_receipts machine_budget
-        phase_rules preparation_upgrade preparation_withheld project_register queue_dispatch queue_history queue_keeping
-        queue_order queue_settings queue_state run_record run_records session_costs session_record single_run tool_time
-        upcoming_work writer_attention writer_polls writer_runs writer_upcoming""",
+    "briefs": "",
     "tests": "",
     "viewer": """
         brief_lifecycle viewer_export viewer_invalidations""",
@@ -56,18 +48,37 @@ AREAS = {
         evidence_follow evidence_match evidence_projection evidence_tags execution_observer factory_events intake_events
         java_readback job_evidence loop_events native_events native_session observation_roster plan_attempts queue_events
         reassessment_events recording_archive review_observer run_events writer_details writer_events writer_observe""",
-    "commands": """
-        case_material doc_links event_demo evidence_demo rehearse_keeper retired sync writer_backlog writer_gc
-        writer_migration writer_recovery writer_service""",
+    "commands": "",
 }
+
+
+MOVED = re.compile(r'"""Moved to (factory/[\w/]+)\.py\.')
+
+
+def moved(root: Path = ROOT) -> dict[str, str]:
+    """The old names that still work, with the module that each one stands for."""
+    found = {}
+    tools = root / FLAT
+    for path in tools.rglob("*.py"):
+        if path.name.startswith("test_"):
+            continue
+        with path.open() as source:
+            header = source.readline()
+            if header.startswith("#!"):
+                header = source.readline()
+        if target := MOVED.match(header):
+            name = ".".join(path.relative_to(tools).with_suffix("").parts)
+            found[name] = target[1].replace("/", ".")
+    return found
 
 
 def _names(root: Path):
     """Every module that is not a test: the name it is imported by, its folder and its file."""
+    old = moved(root)
     for folder in (*FOLDERS, FLAT):
         package = next((folder[len(top):].strip("/") for top in (FLAT, "jobs") if folder.startswith(top + "/")), folder if folder.startswith("factory") else "")
         for path in (root / folder).glob("*.py"):
-            if path.name.startswith("test_") and path.name != "test_costs.py":
+            if path.name.startswith("test_") and path.name != "test_costs.py" or folder == FLAT and path.stem in old:
                 continue
             own = "" if path.stem == "__init__" else path.stem
             name = ".".join(part for part in (*package.split("/"), own) if part)
@@ -102,10 +113,13 @@ def links(root: Path = ROOT) -> set[tuple[str, str]]:
     # A launcher and a package can share an import name (viewer_export).
     # Keep every source file until we have read its imports.
     files = list(_names(root))
-    known, found = {name for name, _, _ in files}, set()
+    known, old, found = {name for name, _, _ in files}, moved(root), set()
     for name, _, path in files:
         home = name if path.stem == "__init__" else name.rpartition(".")[0]
-        found |= {(name, other) for other in used(path.read_text(), home) if other in known and other != name}
+        targets = {old.get(word, word) for word in used(path.read_text(), home)} & known
+        # A named submodule already identifies its area. Keep the package itself for direct imports.
+        parents = {other.rpartition(".")[0] for other in targets if other.startswith("factory.")}
+        found |= {(name, other) for other in targets - parents - {name}}
     return found
 
 
@@ -118,41 +132,44 @@ def wrong(root: Path = ROOT) -> set[tuple[str, str]]:
 
 # The links that still break the rule. A cut one leaves this list, and none may join it.
 KNOWN = {(user, name) for line in """
-    agent_client: client_events loop_events tool_time
-    brief_intake: brief_lifecycle factory_events intake_events
-    checkpoint: writer_publication writer_workspace
-    commit_writer: writer_events
-    early_dispatch: recording_archive
-    finding_workflow: sync
-    intake_delivery: intake_events
+    checkpoint: factory.landing.writer_publication factory.landing.writer_workspace
+    factory.briefs.brief_intake: brief_lifecycle factory_events intake_events
+    factory.briefs.early_dispatch: recording_archive
+    factory.briefs.intake_delivery: intake_events
+    factory.briefs.preparation_upgrade: recording_archive
+    factory.briefs.single_run: factory.older.sync recording_archive run_events
+    factory.briefs.upcoming_work: queue_events
+    factory.briefs.writer_upcoming: factory.services.writer_backlog
+    factory.clients.agent_client: client_events factory.briefs.tool_time loop_events
+    factory.landing.commit_writer: writer_events
+    factory.landing.landing: factory.briefs.queue_state review_candidates
+    factory.landing.merge_resolution: factory.briefs.queue_state
+    factory.landing.prune_workspaces: recording_archive
+    factory.landing.writer_commit: factory.briefs.keeper_receipts factory.older.sync factory.older.sync_commands.writer
+    factory.landing.writer_effects: factory.briefs.writer_attention factory.briefs.writer_polls factory.briefs.writer_runs
+    factory.landing.writer_effects: finding_disclosure writer_projections writer_reviews
+    factory.landing.writer_maintenance: factory.briefs.queue_keeping
+    factory.landing.writer_shadow: factory.briefs.queue_state
+    factory.landing.writer_workspace: factory.briefs.durable_brief factory.briefs.early_setup factory.briefs.queue_order
+    factory.landing.writer_workspace: factory.briefs.queue_state factory.briefs.run_record factory.older.sync
+    factory.landing.writer_workspace: factory.older.sync_commands.writer
+    finding_workflow: factory.older.sync
     job_events: project_evidence
-    landing: queue_state review_candidates
     lean: project_lean project_pr
     merge_discovery: discovery_events
-    merge_resolution: queue_state
-    preparation_upgrade: recording_archive
-    project_evidence: run_record
+    project_evidence: factory.briefs.run_record
     project_plan: claim_events observation_roster plan_attempts
-    project_review: sync
-    promotion: writer_publication writer_workspace
+    project_review: factory.older.sync
+    promotion: factory.landing.writer_publication factory.landing.writer_workspace
     promotion_records: default_run
-    prune_workspaces: recording_archive
-    publication_guard: commit_writer
-    publication_guard.gates: writer_publication
+    publication_guard: factory.landing.commit_writer
+    publication_guard.gates: factory.landing.writer_publication
     publication_guard.projection: finding_disclosure
     result_inputs: writer_staging
-    review_candidates: queue_state sync
-    single_run: recording_archive run_events sync
-    trace_uploader: writer_workspace
-    upcoming_work: queue_events
-    viewer_export.disclosure: sync
-    viewer_export.readers: sync
-    viewer_snapshot.snapshot_cut: sync
-    viewer_snapshot.traces: sync
-    writer_commit: keeper_receipts sync sync_commands.writer
-    writer_effects: finding_disclosure writer_attention writer_polls writer_projections writer_reviews writer_runs
-    writer_maintenance: queue_keeping
-    writer_shadow: queue_state
-    writer_upcoming: writer_backlog
-    writer_workspace: durable_brief early_setup queue_order queue_state run_record sync sync_commands.writer
+    review_candidates: factory.briefs.queue_state factory.older.sync
+    trace_uploader: factory.landing.writer_workspace
+    viewer_export.disclosure: factory.older.sync
+    viewer_export.readers: factory.older.sync
+    viewer_snapshot.snapshot_cut: factory.older.sync
+    viewer_snapshot.traces: factory.older.sync
 """.strip().splitlines() for user, _, names in [line.strip().partition(": ")] for name in names.split()}

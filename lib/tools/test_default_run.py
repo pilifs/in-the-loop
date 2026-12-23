@@ -229,7 +229,7 @@ class PushGate(unittest.TestCase):
 
     def setUp(self):
         sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "llm-dlc/tools"))
-        import sync
+        from factory.older import sync
         self.sync = sync
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)

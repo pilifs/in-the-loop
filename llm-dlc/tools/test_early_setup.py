@@ -10,12 +10,12 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-import brief_queue as q
-import early_dispatch
-import early_setup
-import queue_history
-import queue_state
-import run_record
+from factory.briefs import brief_queue as q
+from factory.briefs import early_dispatch
+from factory.briefs import early_setup
+from factory.briefs import queue_history
+from factory.briefs import queue_state
+from factory.briefs import run_record
 
 
 class Capacity:
@@ -256,7 +256,7 @@ class Advance(unittest.TestCase):
         self.assertEqual(self.alive, {run})
 
     def test_writer_rechecks_the_one_held_preparation_at_launch(self):
-        import writer_runs
+        from factory.briefs import writer_runs
         from unittest.mock import Mock
         self.hold_front()
         self.control("--allow-held", "one")
@@ -423,7 +423,7 @@ class Advance(unittest.TestCase):
         host = Mock()
         host.ref.return_value = "c"*40
         host.call.side_effect = lambda command, kind, source: json.dumps(files[source.split(":", 1)[1]]).encode()
-        self.enterContext(patch("writer_workspace.configured", return_value=host))
+        self.enterContext(patch("factory.landing.writer_workspace.configured", return_value=host))
         self.enterContext(patch.object(early_dispatch, "_unresolved", return_value=False))
         self.enterContext(patch("run_common.working_parents", return_value=["b"*40]))
         view = dict(jobs=[dict(task, path=path, state="blocked", needs=[dict(readiness=key, state="failed")]),

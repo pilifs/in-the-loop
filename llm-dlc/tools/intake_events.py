@@ -6,9 +6,9 @@ import os
 from pathlib import Path
 import re
 
-import durable_brief
-import queue_settings
-import queue_state
+from factory.briefs import durable_brief
+from factory.briefs import queue_settings
+from factory.briefs import queue_state
 from factory_events import Events, Group, checked_link, digest, fields, identity, key
 import factory_launch
 
@@ -53,7 +53,7 @@ def reviewed(record, doc):
 
 
 def confirmed(group, data, receipt, *inputs, at=None):
-    from commit_writer import full_sha
+    from factory.landing.commit_writer import full_sha
     if (receipt.get("admitted") is not True or receipt["name"] != data["name"]
             or receipt["definitionSha256"] != data["definitionSha256"]):
         raise ValueError("missing completed admission for the reviewed definition")

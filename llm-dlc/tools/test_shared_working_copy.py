@@ -26,8 +26,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-import brief_queue
-import landing
+from factory.briefs import brief_queue
+from factory.landing import landing
 import test_landing
 
 TOOLS = Path(__file__).resolve().parent
@@ -253,7 +253,7 @@ class CommitOnlyBesideOthersWork(SharedCheckout):
 
     @cost("tool")
     def test_of_llm_dlc_readme_only_a_change_to_its_session_table_goes_with_the_trace_files(self):
-        import sync
+        from factory.older import sync
         readme = "llm-dlc/README.md"
         page = f"# Changes\n\n{sync.INDEX_BEGIN}\n| a session |\n{sync.INDEX_END}\n\nWritten by people.\n"
         self.write(readme, page)
@@ -304,7 +304,7 @@ class TheSyncStampsTheCommitBeside(SharedCheckout):
 
     @cost("tool")
     def test_the_trailer_and_the_manifest_are_the_commits_and_the_working_copy_with_the_others_files_is_left_alone(self):
-        import sync
+        from factory.older import sync
         merge = self.merge_in_progress()
         self.write(BRIEF, "# A made-up brief\n")
         sid, log = "01a20c2d-0000-7000-8000-00000000beef", "c" * 64

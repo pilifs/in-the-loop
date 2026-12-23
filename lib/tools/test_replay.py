@@ -4,6 +4,7 @@ import io
 import json
 import os
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import threading
@@ -13,6 +14,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import replay
+from cost_tier import cost  # noqa: E402
 
 SHOP = '''
 def price(order):
@@ -246,6 +248,34 @@ class Replays(unittest.TestCase):
         self.assertNotEqual(pin, replay.agreement(observed, {"subtype": "no"}))
         self.assertEqual(replay.difference({"rows": [{"state": "open"}, 2]}, {"rows": [{"state": "closed"}, 2]}), ["rows[0].state: open → closed"])
         self.assertEqual(json.loads(json.dumps(replay.plain({1: ("a",)}))), {"1": ["a"]})
+
+
+class HistoricalCode(unittest.TestCase):
+    @cost("tool")
+    def test_client_and_verdict_dependencies_come_from_the_requested_revision(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.enterContext(mock.patch.object(replay, "ROOT", root))
+
+        def git(*args):
+            return subprocess.check_output(["git", "-C", str(root), *args], text=True).strip()
+
+        git("init", "-q")
+        dependencies = ("engine/python/itl_events.py", "lib/python/slot_permission.py")
+        for name in (*dependencies, "llm-dlc/tools/agent_client.py", "verification/layout.py",
+                     "jobs/pipeline.py", "lib/tools/replay.py", "examples/tools/build.py"):
+            path = root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("old")
+        git("add", ".")
+        revision = git("write-tree")
+        for name in (*dependencies, "llm-dlc/tools/factory/__init__.py", "factory/clients/agent_client.py"):
+            path = root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("current")
+        with replay.code_of(revision) as code:
+            for name in dependencies:
+                self.assertEqual((code / name).read_text(), "old")
+            self.assertIn("import agent_client", (code / "factory/clients/agent_client.py").read_text())
 
 
 class ManifestCases(unittest.TestCase):

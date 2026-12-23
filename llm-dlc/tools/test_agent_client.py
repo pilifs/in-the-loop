@@ -23,15 +23,16 @@ from unittest import mock
 
 TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS))
-import agent_client  # noqa: E402
-import agy_client  # noqa: E402
+from factory.clients import agent_client  # noqa: E402
+from factory.clients import agy_client  # noqa: E402
+from factory.clients import codex_standin  # noqa: E402
 
 sys.path.append(str(TOOLS.parents[1] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
-STANDIN = TOOLS / "codex_standin.py"
+STANDIN = Path(codex_standin.__file__)
 
 
 def price_of(path, prices=None):
@@ -1000,7 +1001,7 @@ print(json.dumps(dict(added=[])))
         # 2026-12-21: a stop closed the stream's reader first, the result then raised BrokenPipeError, and neither the
         # turn's finish record nor its exit status (120 instead of 143) said that it had been stopped.
         code = ("import os, signal, sys\n"
-                "import agent_client\n"
+                "from factory.clients import agent_client\n"
                 "stops = []\n"
                 "signal.signal(signal.SIGTERM, lambda signum, _: stops.append(signum))\n"
                 "reader, writer = os.pipe()\n"
@@ -1108,7 +1109,7 @@ class HookFiles(unittest.TestCase):
         self.assertEqual([g["matcher"] for g in codex["PostToolUse"]
                           if any("sync.py" in h["command"] for h in g["hooks"])], ["^Bash$"])  # a shell command, as Codex names the tool
         # the adapter reads a command as the hook does, so the two never disagree on what a plain commit is
-        import sync
+        from factory.older import sync
         self.assertEqual(agent_client.PLAIN_COMMIT.pattern, sync.PLAIN_COMMIT.pattern)
 
 

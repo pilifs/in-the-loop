@@ -58,7 +58,7 @@ class Group:
 
 
 def merge(group, observation):
-    from writer_ledger import fact_document
+    from factory.landing.writer_ledger import fact_document
     from merge_provider import digest as merge_digest
     e = observation
     if (e["kind"] != "MergeObserved" or e["schema"] != "itl-writer-event/v1" or
@@ -84,7 +84,7 @@ def merge(group, observation):
 
 def admission(group, record, text, selected, receipt):
     """A journal reservation alone is still pending. Only accept a matched finish."""
-    import durable_brief
+    from factory.briefs import durable_brief
     import intake_events
     # Preserve the original API's decision timestamp on retries of those observations.
     return intake_events.confirmed(group, intake_events.reviewed(record, durable_brief.parse(text)),
@@ -812,7 +812,7 @@ def _record(parser, args, history):
         return
     elif args.action == "import-brief":
         import intake_events
-        import queue_settings
+        from factory.briefs import queue_settings
         import subprocess
         try:
             if args.receipt:

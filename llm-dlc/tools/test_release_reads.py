@@ -14,7 +14,7 @@ import unittest
 from unittest import mock
 
 import artifacts
-from commit_writer import WriterError
+from factory.landing.commit_writer import WriterError
 from release_delivery import Publisher
 import served_logs
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))

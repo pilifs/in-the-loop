@@ -22,7 +22,7 @@ If a domain agent needs another leg, continue its existing run. The writer keeps
 and checks the selected head again before launch. Finish or recover uncommitted edits before review.
 
 - **Choosing a reviewer.** Inspect `python3 llm-dlc/tools/brief_queue.py defaults` for future settings.
-  With `review=auto`, [opposing_review](../../../llm-dlc/tools/run_record.py) selects a different model
+  With `review=auto`, [opposing_review](../../../factory/briefs/run_record.py) selects a different model
   family from the domain session. Compare the admitted settings with the recorded launch for a specific brief.
   `reviewSession=previous` continues the reviewer's session for that client, separate from the domain's.
   Check `reviewHandover` and `reviewCompactAt` before reuse. `reviewCycles=0` removes the cycle limit.

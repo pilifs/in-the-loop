@@ -7,8 +7,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-import commit_writer
-import sync
+from factory.landing import commit_writer
+from factory.older import sync
 from test_checkpoint import Sandbox
 from test_viewer_snapshot_runtime import landing
 from viewer_export import Outbox, RecordsEngine, RecordsStore, readers, wire

@@ -12,11 +12,11 @@ import unittest
 from unittest import mock
 
 import artifacts
-import commit_writer
-from commit_writer import Authority, JOURNAL, LINE, WriterError
-import landing_record
-from landing_record import CHAIN, Record, Step
-from sync_commands import writer
+from factory.landing import commit_writer
+from factory.landing.commit_writer import Authority, JOURNAL, LINE, WriterError
+from factory.landing import landing_record
+from factory.landing.landing_record import CHAIN, Record, Step
+from factory.older.sync_commands import writer
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
@@ -33,7 +33,7 @@ class Actor(unittest.TestCase):
             return []
 
         with (mock.patch.dict(os.environ), mock.patch.object(writer, "Authority"),
-              mock.patch("writer_effects.consume", side_effect=serve), contextlib.redirect_stdout(io.StringIO())):
+              mock.patch("factory.landing.writer_effects.consume", side_effect=serve), contextlib.redirect_stdout(io.StringIO())):
             for name in VARIABLES:
                 os.environ.pop(name, None)
             os.environ["CODEX_THREAD_ID"] = "caller"
@@ -41,7 +41,7 @@ class Actor(unittest.TestCase):
             self.assertEqual(seen, [{"kind": "service", "id": "notify", "known": "process"}])
             self.assertEqual(landing_record.actor()["kind"], "agent")
             landing_record.serve("maintenance")
-            with mock.patch("writer_effects.consume", side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt):
+            with mock.patch("factory.landing.writer_effects.consume", side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt):
                 writer.run(services, ["serve", "notify", "--once"])
             self.assertEqual(landing_record.actor()["id"], "maintenance")
 

@@ -8,8 +8,8 @@ import unittest
 from viewer_export import wire
 from viewer_snapshot import watcher_history as runtime
 from viewer_snapshot.snapshot_inventory import Audit
-import landing_timing
-import queue_state
+from factory.landing import landing_timing
+from factory.briefs import queue_state
 
 
 class Tree(dict):

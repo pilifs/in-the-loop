@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-import evidence_demo as demo
+from factory.older import evidence_demo as demo
 import evidence_match
 
 

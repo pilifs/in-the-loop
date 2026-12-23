@@ -9,15 +9,15 @@ from types import SimpleNamespace
 import unittest
 from unittest import mock
 
-from commit_writer import LINE
+from factory.landing.commit_writer import LINE
 import project_pr
 import project_review
-import review_history
-import sync
-from sync_commands.writer import submit
+from factory.landing import review_history
+from factory.older import sync
+from factory.older.sync_commands.writer import submit
 from test_writer_workflows import Outage
-import writer_effects
-import writer_outputs
+from factory.landing import writer_effects
+from factory.landing import writer_outputs
 import writer_projections
 import writer_reviews
 
@@ -85,7 +85,7 @@ class PublishedReviews(unittest.TestCase):
 
     def test_leases_group_only_due_cases_of_one_brief_and_isolate_legacy_commands(self):
         import tempfile
-        from writer_ledger import Ledger
+        from factory.landing.writer_ledger import Ledger
         with tempfile.TemporaryDirectory() as tmp, Ledger(Path(tmp) / "events") as ledger:
             for n, brief in enumerate(["a", "b", "a", None, "a", None]):
                 ledger.issue("repo", str(n), "PrepareReview", "review/" + str(n),
@@ -120,8 +120,8 @@ class PublishedReviews(unittest.TestCase):
 
     @cost("tool")
     def test_review_batch_recovers_each_receipt_after_lost_ack_and_keeps_failures_separate(self):
-        import writer_gc
-        import writer_recovery
+        from factory.services import writer_gc
+        from factory.services import writer_recovery
         files, pairs = {}, []
         for i in (1, 2, 3):
             pair = {"url": f"https://github.com/fixture/project/pull/{i}", "before": "a" * 40,
@@ -177,7 +177,7 @@ class PublishedReviews(unittest.TestCase):
                 raw = writer.call("cat-file", "blob", f"{tip}:{project_pr.folder(pair)}/review.json")
                 self.assertEqual(hashlib.sha256(raw).hexdigest(), answer["files"]["review.json"])
         # Admitting a batch containing a member whose individual receipt already exists blocks cleanly as stale.
-        from commit_writer import key as writer_key
+        from factory.landing.commit_writer import key as writer_key
         overlap = {
             "review/" + commands[0]["id"]: receipts[0]["evidence"]["preparedManifest"],
             "review/" + commands[2]["id"]: "f" * 64,
@@ -324,7 +324,7 @@ class PublishedReviews(unittest.TestCase):
         import finding_decisions
         import review_candidates
         import test_finding_confirmation as sample
-        import writer_ledger
+        from factory.landing import writer_ledger
 
         case = sample.Investigation()
         case.setUp()
@@ -642,7 +642,7 @@ class IntakeSignals(unittest.TestCase):
 
     @cost("tool")
     def test_disjoint_same_plan_arrivals_preserve_the_selected_receipt(self):
-        from commit_writer import WriterError
+        from factory.landing.commit_writer import WriterError
 
         pair = {"url": "https://github.com/fixture/project/pull/4", "schema": "project-pr-comparison/v1",
                 "kind": "landed", "entry": "fixture", "before": "1" * 40, "after": "2" * 40}

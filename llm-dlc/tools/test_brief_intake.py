@@ -3,20 +3,20 @@ from contextlib import nullcontext
 import json
 from pathlib import Path
 from types import SimpleNamespace
-import writer_ledger
-import writer_runs
+from factory.landing import writer_ledger
+from factory.briefs import writer_runs
 import tempfile
 import unittest
 from unittest.mock import patch
 
-import brief_queue as q
-import brief_intake as intake
-import brief_inbox as inbox
-import durable_brief as db
-import intake_delivery as delivery
-import queue_history
-import queue_state as state
-import writer_workspace
+from factory.briefs import brief_queue as q
+from factory.briefs import brief_intake as intake
+from factory.briefs import brief_inbox as inbox
+from factory.briefs import durable_brief as db
+from factory.briefs import intake_delivery as delivery
+from factory.briefs import queue_history
+from factory.briefs import queue_state as state
+from factory.landing import writer_workspace
 
 
 class Intake(unittest.TestCase):

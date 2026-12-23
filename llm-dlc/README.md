@@ -119,18 +119,18 @@ llm-dlc/
   tools/session_costs.py            what a turn cost, with one meaning for every client: each turn's own cost and its
                                     session's running total, recorded once for the session and once for the run
                                     (`run DIR`, `log LOOP_LOG`); test_session_costs.py tests it
-  tools/landing.py                  a workspace's commits brought to the default line (moved forward, or merged with the
+  ../factory/landing/landing.py     a workspace's commits brought to the default line (moved forward, or merged with the
                                     generated files regenerated), an idle workspace moved onto the line, and a merge
                                     tried without being made; test_landing.py tests it on real jj repositories
   tools/landing_timing.py           where each landing attempt spent its time, one line an attempt in the run's own
                                     folder (landings.jsonl): the wait for the writer apart, each stage once, what no
                                     stage accounts for; `landing_timing.py [RUN ...]` reads them and names the slowest
                                     stage; test_landing_timing.py tests it on a made-up clock
-  tools/queue_keeping.py            the verification queue as a run's watcher keeps it: collects and commits what is
+  ../factory/briefs/queue_keeping.py  the verification queue as a run's watcher keeps it: collects and commits what is
                                     back, starts the runner when jobs wait; test_queue_keeping.py tests it
   tools/agent_client.py             the client boundary of a loop's turn: starts, resumes and compacts a Codex turn and
-                                    prints the stream the loops read from Claude Code; test_agent_client.py tests it
-                                    over codex_standin.py, a stand-in for the client
+                                    prints the stream the loops read from Claude Code (code: factory/clients/);
+                                    test_agent_client.py tests it over codex_standin.py, a stand-in for the client
   tools/codex_rollout.py            Codex sessions for sync.py: finds a checkout's rollouts and reads one as a
                                     Claude Code transcript; test_codex.py tests it
   decisions/<name>.jsonl            a run's decision record: what its conductor decided (the watcher of a run, whose record
@@ -227,14 +227,14 @@ An `In-The-Loop-Runtime` trailer identifies an untraced contribution from the
 
 ## Unattended loops
 
-[`tools/feature-loop.sh`](tools/feature-loop.sh) is the loop under a run. It gives one session a text, lets its turn end, asks the run's watcher whether there is another, and compacts the session, cycle after cycle. It has one kind, `single-agent`, which [`tools/single_run.py`](tools/single_run.py) starts for [`/orchestrate-run`](#a-single-agents-run); nobody starts it by hand. Until 2026-11-27 the same script also ran loops by name or from a brief's file: the moonshots of the repo's first days (`features`, `tla`, `spring`, `relational`), templated moonshots over a list of examples (`prove-examples`, and `prove-change` under the proof run), and briefs with their own loop settings. Those kinds are retired, and the script refuses their names: [`retired.md`](retired.md#loops-by-hand) says what each was and where to read it as it was.
+[`tools/feature-loop.sh`](tools/feature-loop.sh) is the loop under a run. It gives one session a text, lets its turn end, asks the run's watcher whether there is another, and compacts the session, cycle after cycle. It has one kind, `single-agent`, which [`tools/single_run.py`](../factory/briefs/single_run.py) starts for [`/orchestrate-run`](#a-single-agents-run); nobody starts it by hand. Until 2026-11-27 the same script also ran loops by name or from a brief's file: the moonshots of the repo's first days (`features`, `tla`, `spring`, `relational`), templated moonshots over a list of examples (`prove-examples`, and `prove-change` under the proof run), and briefs with their own loop settings. Those kinds are retired, and the script refuses their names: [`retired.md`](retired.md#loops-by-hand) says what each was and where to read it as it was.
 
 Each run keeps a record in `llm-dlc/loop-summaries/`: the instruction, a line for each commit as it lands, so it survives a restart, and how the run ended. The folder is gitignored, because a record holds local paths. `sync.py` publishes each record instead as a copy redacted by the transcripts' rules, at `llm-dlc/traces/<session-id>/runs/<record>.md` beside the session its header names, and lists the runs in that session's `summary.md` (start, end, cycles, how it ended). A record still being written is published as it stands and again as it grows, since a run that is killed never writes its end. `check` scans the copies as it scans an unpublished log. Only the default workspace publishes them. A run that worked in a workspace of its own keeps its records there until they are copied into the default one (`python3 llm-dlc/tools/run_records.py collect WORKSPACE_DIR DEFAULT_DIR`, which replaces a copy only with the record it is a start of); no command of a run does that today, so such a run's record is not published. When the run ends, the loop asks the session for one more turn that only reports: a summary of the run's commits, the verification jobs still pending or failed, and the `sync.py check` warnings to judge before pushing. That summary goes at the end of the record.
 
 It runs in a systemd scope capped at 3.5 GB (`single_run.py start --memory SIZE` or `FEATURE_LOOP_MEMORY_MAX` changes that), so a proof that exhausts memory is killed alone and the session sees it fail. The scope is named after the run, `feature-loop-single-NAME.scope`, so different runs can go on at once. A loop won't start if less memory than its cap is available, or while a loop or an agent is at work in its own scope; what an ended loop left there (a build daemon, say) is stopped first.
 
 Concurrent runs share a repository. Each uses [a separate jj workspace](operating-notes.md#a-fresh-jj-workspace).
-The watcher’s `single_run.py start NAME --workspace WS` creates one if it is missing. Claude Code files a session under the directory it ran in, so each workspace's sessions and traces stay apart. The verification runner also runs jobs committed in other workspaces (see `verification/README.md`). A workspace's commits come to the default line by `single_run.py land NAME` ([`tools/landing.py`](tools/landing.py)): moved forward when the line has not moved, else by a merge whose generated trace files are written again (`sync.py regenerate`, which rewrites them from the session files and lists any conflict left); a merge that conflicts in real work is taken back ([operating-notes.md](operating-notes.md#a-landing-that-conflicts)). `check` reads the commits in the history of `@` only: a commit another workspace's line holds is checked there, by its own `commit`, and here once it is merged. Until 2026-11-27 one script also ran a brief as parallel streams, with an inbox for each, a rolling integration line and a transfer to another machine. That workflow is retired: [`retired.md`](retired.md#multi-agent-brief) says what replaced it and where to read it as it was.
+The watcher’s `single_run.py start NAME --workspace WS` creates one if it is missing. Claude Code files a session under the directory it ran in, so each workspace's sessions and traces stay apart. The verification runner also runs jobs committed in other workspaces (see `verification/README.md`). A workspace's commits come to the default line by `single_run.py land NAME` ([`tools/landing.py`](../factory/landing/landing.py)): moved forward when the line has not moved, else by a merge whose generated trace files are written again (`sync.py regenerate`, which rewrites them from the session files and lists any conflict left); a merge that conflicts in real work is taken back ([operating-notes.md](operating-notes.md#a-landing-that-conflicts)). `check` reads the commits in the history of `@` only: a commit another workspace's line holds is checked there, by its own `commit`, and here once it is merged. Until 2026-11-27 one script also ran a brief as parallel streams, with an inbox for each, a rolling integration line and a transfer to another machine. That workflow is retired: [`retired.md`](retired.md#multi-agent-brief) says what replaced it and where to read it as it was.
 
 While it runs, the watcher changes how many cycles are left with `single_run.py cycles NAME LINE`, and ends it with `stop NAME`. The lines it takes:
 
@@ -303,7 +303,7 @@ A run is one agent working toward one outcome, with one watcher outside it.
 ([`.claude/skills/orchestrate-run`](../.claude/skills/orchestrate-run/SKILL.md)) starts one, as the first loops
 here ran one instruction over and over, with two differences: a watcher
 judges after each cycle whether there is another, and a person can change what the later cycles are told while
-the run is under way. The watcher runs [the controller](tools/single_run.py) and leaves the work to the agent.
+the run is under way. The watcher runs [the controller](../factory/briefs/single_run.py) and leaves the work to the agent.
 Another watcher can resume from the files in `llm-dlc/loop-summaries/single-NAME/`.
 Job reports are acknowledged after the controller flushes its output. An interruption before
 acknowledgment can repeat a report. A flush alone says nothing about who read it.
@@ -360,7 +360,7 @@ acknowledgment can repeat a report. A flush alone says nothing about who read it
   The watcher stops it if it drifts into claims, examples or library code. The first one (2026-11-22, the Spring and
   Java data brief) took two cycles, and the domain agent then scored the whole brief in its first cycle without
   fetching anything.
-- **A queue of briefs** ([`tools/brief_queue.py`](tools/brief_queue.py)). Domain runs follow their queue turns.
+- **A queue of briefs** ([`tools/brief_queue.py`](../factory/briefs/brief_queue.py)). Domain runs follow their queue turns.
   [Early setup](early-setup.md) allows an explicitly selected future brief to prepare privately.
   The watcher accepts the handoff by name and the queue lands it when the brief is due. The queue is data: `llm-dlc/loop-summaries/queue.json`,
   with changes logged in `loops/queue-journal/` after the frozen `loops/queue.jsonl`.
@@ -373,7 +373,7 @@ acknowledgment can repeat a report. A flush alone says nothing about who read it
   Older entries retain their original resolution rules.
   `brief_queue.py report NAME` says which sessions worked a brief, in
   order, and `report --session ID` which briefs a session worked, each run leg by leg
-  ([`tools/session_record.py`](tools/session_record.py)). `brief_queue.py set NAME first="..." continue="..."` gives a queued
+  ([`tools/session_record.py`](../factory/briefs/session_record.py)). `brief_queue.py set NAME first="..." continue="..."` gives a queued
   brief texts of its own, checked as they are set. A brief either gives a checkable `## Stopping point` or declares
   [`queue.ending: open`](../briefs/README.md#open-ended-briefs-north-stars) with `## Direction and progress`.
   For open domains the watcher judges progress against the brief and disregards completion claims on the results page.
@@ -458,12 +458,12 @@ A loop's session can be carried by Codex instead of Claude Code, chosen when the
 NAME --client codex` (`setup` takes it too). Everything else is the same: the texts of a
 cycle, the watcher's verdict, the conductor's questions, the verification queue, the record.
 
-- **One boundary.** [`tools/agent_client.py`](tools/agent_client.py) is the only place that knows Codex. It starts
+- **One boundary.** [`agent_client.py`](../factory/clients/agent_client.py) is the only place that knows Codex. It starts
   a turn with `codex exec --json`, resumes with `codex exec resume THREAD`, and prints **the stream the loops
   already read from Claude Code** (`init`, `assistant` text and tool calls, `compact_boundary`, one closing
   `result`), so the progress display, the compaction watch, a cycle's report and the cost accounting have one
   reader. Claude Code's turns are started as they always were.
-- **Models are resolved at launch.** The [client adapter](tools/agent_client.py) applies the operator’s
+- **Models are resolved at launch.** The [client adapter](../factory/clients/agent_client.py) applies the operator’s
   equivalences or uses an explicitly named Codex model. Preflight refuses unmapped roles.
   Pass the selected effort explicitly because the client’s own default may differ.
 - **Session identity.** A loop names its session by a UUID; Codex names its thread itself. The binding is a file
@@ -482,7 +482,7 @@ cycle, the watcher's verdict, the conductor's questions, the verification queue,
   compaction with no commit is put to its watcher under either client.
 - **What a turn cost means the same under either client.** Claude Code ends a turn with its session's running
   total, and the Codex binding with the turn's own cost, priced from the thread's log (`turn_cost_usd`). The loop
-  records each turn once ([`tools/session_costs.py`](tools/session_costs.py)): its own cost and the session's
+  records each turn once ([`tools/session_costs.py`](../factory/briefs/session_costs.py)): its own cost and the session's
   total, for the session (`agent-sessions/costs/SESSION.jsonl`, where the total before a turn comes from when a
   later run continues the session) and for the run (`single-NAME/turns.jsonl`). The loop's `turn done` line gives
   both figures, and a run's `spent` is the sum of its own turns, never a session's total.

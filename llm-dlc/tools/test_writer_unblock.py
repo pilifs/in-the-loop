@@ -16,21 +16,21 @@ sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 
 import artifacts
 import assembly_capacity
-import brief_queue
-from commit_writer import LINE, WriterError
+from factory.briefs import brief_queue
+from factory.landing.commit_writer import LINE, WriterError
 from cost_tier import cost  # noqa: E402
-import machine_budget
-import queue_state
+from factory.briefs import machine_budget
+from factory.briefs import queue_state
 import run_common
-import single_run
-import sync
-from sync_commands.writer import submit
+from factory.briefs import single_run
+from factory.older import sync
+from factory.older.sync_commands.writer import submit
 from test_writer_workflows import Outage
-import writer_commit
-import writer_effects
-import writer_outputs
-import writer_runs
-import writer_workspace
+from factory.landing import writer_commit
+from factory.landing import writer_effects
+from factory.landing import writer_outputs
+from factory.briefs import writer_runs
+from factory.landing import writer_workspace
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
@@ -95,7 +95,7 @@ class WriterUnblock(unittest.TestCase):
             self.assertEqual(ledger.command(cmd["id"])["state"], "cancelled")
 
         # Losing the replacement event must also roll back the cancellation.
-        from writer_ledger import Ledger
+        from factory.landing.writer_ledger import Ledger
         retry_args = SimpleNamespace(**{**vars(args), "effort": "medium"})
         with mock.patch.object(Ledger, "insert_event", side_effect=RuntimeError("event failed")):
             with self.assertRaisesRegex(RuntimeError, "event failed"):
@@ -388,7 +388,7 @@ class WriterUnblock(unittest.TestCase):
 
         with (
             mock.patch("capture_store.active_sources", return_value={}),
-            mock.patch("sync_commands.writer.submit", side_effect=stale_first),
+            mock.patch("factory.older.sync_commands.writer.submit", side_effect=stale_first),
             contextlib.redirect_stdout(io.StringIO()) as out,
         ):
             rc = writer_commit.commit(sync.services(), host.authority, ["a.txt"], "Record watcher edit")
@@ -453,7 +453,7 @@ class WriterUnblock(unittest.TestCase):
             self.assertEqual((row["state"], row["tries"], row["expiry"]), ("pending", 0, None))
 
         # A signal in settlement has the same recovery path as a signal in the handler.
-        with mock.patch("writer_ledger.Ledger.settle", side_effect=SystemExit(143)), self.assertRaises(SystemExit):
+        with mock.patch("factory.landing.writer_ledger.Ledger.settle", side_effect=SystemExit(143)), self.assertRaises(SystemExit):
             writer_effects.work(host.authority, "notify", lambda e: {})
 
         # Manual --include-leased rescues a stranded delivery only with workers idle.
@@ -496,7 +496,7 @@ class WriterUnblock(unittest.TestCase):
 
         # Let the clock pass the first expiry while the handler is live. A second
         # worker must not claim the event, and the original token can still settle.
-        from writer_ledger import Ledger
+        from factory.landing.writer_ledger import Ledger
         renewed = threading.Event()
         original = Ledger.renew
         expiries = []

@@ -16,12 +16,12 @@ import unittest
 from unittest import mock
 
 import artifacts
-import commit_writer
-import sync
+from factory.landing import commit_writer
+from factory.older import sync
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 from test_checkpoint import Sandbox
-from writer_ledger import Ledger, snapshot
+from factory.landing.writer_ledger import Ledger, snapshot
 
 
 class Writer(Sandbox):
@@ -148,7 +148,7 @@ class Writer(Sandbox):
         path = directory / "logs" / (digest + ".jsonl.gz")
         path.parent.mkdir()
         path.write_bytes(gzip.compress(plain))
-        import writer_workspace
+        from factory.landing import writer_workspace
         def preview():
             return writer_workspace.land_candidate(sync.services(), self.authority, b, dry_run=True)
 

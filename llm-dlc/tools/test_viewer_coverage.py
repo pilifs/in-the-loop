@@ -8,7 +8,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-import queue_history as history
+from factory.briefs import queue_history as history
 from viewer_export import RecordsStore, wire
 from viewer_export import coverage_policy as policy
 from test_viewer_export_protocol import TEST_ANCHOR, write_seed_dir, synthetic_record_rows

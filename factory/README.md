@@ -69,6 +69,7 @@ def show(job, *more):
 - **Say what kind it is.** `ASK` changes nothing and is the default. `CHANGE`, `START` and `PERSON` are the others (`run.py`).
 - **Refuse in words** with `Refused("why", next="job list")`. The next command is named without `python3 factory`, which `run.py` adds.
 - **Load an area only inside the function,** so that `python3 factory --help` stays quick.
+  For code in a package use its full name, as in `areas.load("factory.briefs.brief_queue")`.
 
 ## The areas behind the commands
 
@@ -82,14 +83,22 @@ Each area answers for one part of the work. **It may use the areas above it in t
 | landing | Commits and the line |
 | jobs | Jobs, setup and the storage for proof data |
 | proof | Plans, evidence, reviews and findings |
-| queue | Briefs, their order, and runs |
+| briefs | Briefs, their order, and runs |
 | tests | Choosing and running tests |
 | viewer | The export to the viewer |
 | recording | What is recorded for ITL |
 | commands | These commands, the older ones and the maintenance service |
 
-- **Most files still lie in `llm-dlc/tools`.** `borders.py` says which area each one belongs to. Give a new file its area there.
+- **A folder here is an area:** `clients/`, `landing/` and `briefs/`. The older command lines are in `older/`, which shrinks as
+  `commands/` takes over, and the maintenance service is in `services/`. Jobs are in `jobs/` and tests in `lib/tools/`.
+- **The other areas still lie in `llm-dlc/tools`:** publish, proof, viewer, recording and the older helpers of the base.
+  `borders.py` says which area each file there belongs to. Give a new one its area.
+- **The old names keep working.** Where a guide, hook, job or pinned file still uses the name of a file that has moved, a short
+  file under that name starts or imports the moved one. New code uses the new place: `from factory.clients import agent_client`.
+  That works from the root of the checkout without any setup: the package itself knows where the older tools lie.
+- **The tests are still in `llm-dlc/tools`,** as `test_NAME.py`. Many of them cover several areas.
 - **A new link the wrong way fails `test_borders.py`.** Pass in what you need, or move a small helper to `factory/base/`. The links that were there before are listed at the end of `borders.py`. That list only gets shorter.
 - **One question, one place.** What only a person may do asks `base/person.py`. An error meant for whoever asked is a `Problem` from `base/problem.py`, and every entry point prints it without a traceback.
-- **A program that watches its own code** lists it: the job runner in `CODE_PARTS`, the brief queue in `OWN_CODE`. Put a new folder on both lists, or they keep running old code. The maintenance service watches all of `factory/` already.
-- **A copy of a few tools needs `factory/base` next to them.** Tests that build a small checkout bring it along.
+- **A program that watches its own code** lists it: the job runner in `CODE_PARTS` (`jobs/pipeline.py`), the brief queue in `OWN_CODE` (`briefs/brief_queue.py`). Put a new folder on both lists, or they keep running old code. The maintenance service watches all of `factory/` already.
+- **A check that walks through `llm-dlc/tools` or compares files there** has to look here too. A short file under an old name would pass such a check for the code that moved.
+- **A copy of a few tools needs this folder too.** Tests that build a small checkout call `copies.bring`.

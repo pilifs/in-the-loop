@@ -11,17 +11,17 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
-import brief_queue
-from commit_writer import LINE, WriterError
+from factory.briefs import brief_queue
+from factory.landing.commit_writer import LINE, WriterError
 import project_lean
 import project_pr
 import run_common
-import sync
-from sync_commands.writer import submit
+from factory.older import sync
+from factory.older.sync_commands.writer import submit
 from test_writer_workflows import Outage
-import writer_effects
+from factory.landing import writer_effects
 import writer_staging
-from writer_workspace import jj
+from factory.landing.writer_workspace import jj
 
 import immutable
 import lean

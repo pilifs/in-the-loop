@@ -12,13 +12,13 @@ import time
 import unittest
 from unittest import mock
 
-import brief_queue
-from commit_writer import Authority
-import queue_state
-import run_record
-import upcoming_work as work
-import writer_ledger
-import writer_upcoming as upcoming
+from factory.briefs import brief_queue
+from factory.landing.commit_writer import Authority
+from factory.briefs import queue_state
+from factory.briefs import run_record
+from factory.briefs import upcoming_work as work
+from factory.landing import writer_ledger
+from factory.briefs import writer_upcoming as upcoming
 from factory.base.places import scratch
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
@@ -301,7 +301,7 @@ class Projection(unittest.TestCase):
 class PrivateCache(unittest.TestCase):
     def test_backlog_preview_is_local_to_one_writer_and_ledger(self):
         with (tempfile.TemporaryDirectory() as directory, mock.patch.object(upcoming, "_preview", None),
-              mock.patch("writer_backlog.reconcile") as preview):
+              mock.patch("factory.services.writer_backlog.reconcile") as preview):
             boundary = {"base": "shared", "control": "active"}
             preview.side_effect = [{"commit": commit, "base": "shared", "commands": [], "deliveries": [],
                                     "preserved": []} for commit in ("one", "two", "restored")]

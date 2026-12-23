@@ -3,7 +3,7 @@ import hashlib
 import json
 import unittest
 
-import queue_state
+from factory.briefs import queue_state
 from viewer_snapshot import job_history, watcher_history
 from viewer_snapshot.snapshot_inventory import Audit
 

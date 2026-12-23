@@ -23,7 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import redactor  # noqa: E402
 import trace_literals
 import trace_uploader
-import sync  # noqa: E402
+from factory.older import sync  # noqa: E402
 
 USER = "qzuser"
 

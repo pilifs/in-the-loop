@@ -8,7 +8,7 @@ import re
 import subprocess
 import sys
 
-from commit_writer import LINE, WriterError, key
+from factory.landing.commit_writer import LINE, WriterError, key
 from promotion_records import layout
 from factory.base.places import scratch
 import writer_review_inputs
@@ -22,7 +22,7 @@ SESSION_INPUT = re.compile(
 SHARED_INPUTS = {
     "llm-dlc/pricing.json", "llm-dlc/standing-sessions.json",
     "llm-dlc/summary-template.md", "llm-dlc/traces-readme-template.md",
-    "llm-dlc/tools/sync.py", "llm-dlc/tools/codex_rollout.py", "llm-dlc/tools/agy_transcript.py",
+    "factory/older/sync.py", "llm-dlc/tools/codex_rollout.py", "llm-dlc/tools/agy_transcript.py",
     "llm-dlc/tools/metrics.py", "llm-dlc/tools/trace_publisher.py", "llm-dlc/tools/session_table.py",
     "llm-dlc/tools/redaction_rules.py", "llm-dlc/tools/redactor.py",
 }
@@ -170,7 +170,7 @@ def schedule(authority, event):
 
 def _materialize_candidates(authority, revision, directory):
     import review_candidates
-    import writer_outputs
+    from factory.landing import writer_outputs
 
     listing = (
         authority.call("ls-tree", "-r", "--name-only", "-z", revision, "--", "verification/projects")
@@ -192,8 +192,8 @@ def candidate_outputs(authority, revision, directory):
 
 
 def finding_outputs(authority, revision, folder):
-    import finding_numbers
-    import writer_outputs
+    from factory.landing import finding_numbers
+    from factory.landing import writer_outputs
 
     if authority.command("cat-file", "-e", revision + ":" + finding_numbers.PAGE).returncode != 0:
         return None
@@ -232,7 +232,7 @@ def _tree_entries(authority, revision):
 
 
 def script_outputs(authority, revision, folder):
-    import writer_outputs
+    from factory.landing import writer_outputs
 
     if authority.command("cat-file", "-e", revision + ":jobs/script_inventory.py").returncode != 0:
         return None
@@ -289,7 +289,7 @@ def script_outputs(authority, revision, folder):
 
 
 def test_costs_outputs(authority, revision, folder):
-    import writer_outputs
+    from factory.landing import writer_outputs
 
     for required in ("verification/test-costs/baseline.json.gz", "lib/tools/test_costs.py"):
         if authority.command("cat-file", "-e", revision + ":" + required).returncode != 0:
@@ -367,8 +367,8 @@ def _awaiting_private_transfer(services, authority, ledger, before, sessions, *,
 
 
 def render(services, authority, event):
-    import writer_outputs
-    from writer_commit import preparation
+    from factory.landing import writer_outputs
+    from factory.landing.writer_commit import preparation
 
     name, original = event["handler"], event["revision"]
     if not authority.ancestor(original, authority.ref(LINE)):
@@ -425,7 +425,7 @@ def render(services, authority, event):
                                       env={**os.environ, "TMPDIR": str(folder.parent)})
                 if done.returncode:
                     raise WriterError(name + " renderer failed: " + (done.stderr or done.stdout)[-400:])
-                from writer_workspace import jj
+                from factory.landing.writer_workspace import jj
 
                 outputs = [
                     n
@@ -473,7 +473,7 @@ def classify(services, authority, args, expected=None):
         _materialize_candidates(authority, before, path)
         old = review_candidates.decisions(path)
         if args.evidence and not args.evidence.startswith("https://"):
-            import writer_outputs
+            from factory.landing import writer_outputs
 
             writer_outputs.materialize(authority, before, [args.evidence.split("#", 1)[0]], path)
         rows = review_candidates.classify(
@@ -488,7 +488,7 @@ def classify(services, authority, args, expected=None):
     logical = key(["ClassifyCandidates", fields])
     with authority.ledger() as ledger:
         cmd = ledger.issue(repo, logical, "ClassifyCandidates", "review-candidates", fields, ["classify"], select=False)
-    import writer_effects
+    from factory.landing import writer_effects
 
     event = key([repo, "ClassifyCandidates", cmd["id"]])
     with authority.ledger() as ledger:
@@ -507,7 +507,7 @@ def choose(services, authority, ident, choice, why, issue=None):
     """Build a filing choice from the canonical writer line so recent admissions are visible."""
     import finding_decisions
     import review_candidates
-    import writer_outputs
+    from factory.landing import writer_outputs
     from decisions_store import person_at_terminal
 
     if not person_at_terminal():
@@ -524,8 +524,8 @@ def confirm(services, authority, request, *, human=False):
     """The same saved proposal has the same receipt, even after unrelated admissions."""
     import finding_decisions
     import review_candidates
-    import writer_effects
-    import writer_outputs
+    from factory.landing import writer_effects
+    from factory.landing import writer_outputs
     from decisions_store import person_at_terminal
 
     if human and not person_at_terminal():
@@ -562,7 +562,7 @@ def confirm(services, authority, request, *, human=False):
 def _confirmed(services, authority, cmd):
     import finding_decisions
     import review_candidates
-    import writer_outputs
+    from factory.landing import writer_outputs
 
     request = cmd["payload"]["confirmation"]
     name = "classification/" + cmd["id"]
@@ -586,7 +586,7 @@ def _confirmed(services, authority, cmd):
 
 def apply_decisions(services, authority, event):
     import review_candidates
-    import writer_outputs
+    from factory.landing import writer_outputs
 
     with authority.ledger() as ledger:
         cmd = ledger.command(event["command"])
@@ -635,7 +635,7 @@ def apply_decisions(services, authority, event):
 
 def site_record(authority, revision, tag=None):
     import promotion
-    from commit_writer import full_sha
+    from factory.landing.commit_writer import full_sha
 
     revision = full_sha(revision)
     ref = "refs/tags/" + promotion.tag_name(revision)

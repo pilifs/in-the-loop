@@ -63,17 +63,27 @@ def worker_features(folder):
             for key, checks in FEATURES.items()}
 
 
+def worker_source(folder, rel):
+    """Read only a regular file at its declared path in the worker."""
+    path = folder / rel
+    try:
+        if path.resolve() == path and path.is_file():
+            return path.read_bytes()
+    except (OSError, RuntimeError):
+        pass
+    return b""
+
+
 def capabilities(folder):
     folder = Path(folder).resolve()
     missing = []
     for name, (rel, marker) in TOOLS.items():
-        path = folder / rel
-        try:
-            if path.resolve() == path and path.is_file() and marker.encode() in path.read_bytes():
-                continue
-        except OSError:
-            pass
-        missing.append(name)
+        source = worker_source(folder, rel)
+        # The loop launches the same script in both layouts. Older workers implement it there.
+        if name == "clients" and b"from factory.clients import agent_client" in source:
+            source = worker_source(folder, "factory/clients/agent_client.py") if b"agent_client.main(" in source else b""
+        if marker.encode() not in source:
+            missing.append(name)
     return missing
 
 

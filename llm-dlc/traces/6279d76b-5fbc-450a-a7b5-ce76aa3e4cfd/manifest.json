@@ -12,29 +12,29 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-23T14:40:44.352Z",
-  "duration_seconds": 51503,
+  "ended": "2026-12-23T18:28:09.374Z",
+  "duration_seconds": 65148,
   "stats": {
-    "turns": 25,
-    "api_calls": 1031,
-    "tool_calls": 1810,
-    "tool_errors": 33,
-    "compactions": 14,
+    "turns": 36,
+    "api_calls": 1177,
+    "tool_calls": 2030,
+    "tool_errors": 36,
+    "compactions": 16,
     "peak_context_tokens": 566617,
     "usage": {
-      "input_tokens": 2122,
-      "output_tokens": 1934360,
-      "cache_read_input_tokens": 342525894,
-      "cache_creation_input_tokens": 7164355
+      "input_tokens": 2430,
+      "output_tokens": 2136122,
+      "cache_read_input_tokens": 390013461,
+      "cache_creation_input_tokens": 8116146
     }
   },
   "tools": {
-    "Bash": 1738,
+    "Bash": 1955,
     "Read": 19,
-    "Write": 12,
+    "Write": 13,
     "Agent": 11,
-    "ToolSearch": 9,
-    "TaskStop": 7,
+    "ToolSearch": 10,
+    "TaskStop": 8,
     "ListAgents": 5,
     "AskUserQuestion": 4,
     "SendMessage": 3,
@@ -45,6 +45,7 @@
     "~/.cache/in-the-loop/reports/itl-parity-plan-2026-12-23.md",
     "~/.cache/in-the-loop/reports/phase-0-agent-interface-plan-2026-12-23.md",
     "~/.cache/in-the-loop/reports/phase-0-landing-2026-12-23.md",
+    "~/.cache/in-the-loop/reports/phase-0-step-4-landing-2026-12-23.md",
     "~/.cache/in-the-loop/reports/plan-faster-tests-2026-12-23.md",
     "~/.cache/in-the-loop/reports/plan-itl-work-format-2026-12-23.md",
     "~/.cache/in-the-loop/reports/plan-landing-record-2026-12-23.md",
@@ -250,24 +251,52 @@
     {
       "index": 14,
       "started": "2026-12-23T13:09:53.299Z",
-      "ended": "2026-12-23T14:40:44.352Z",
-      "turns": 8,
-      "api_calls": 85,
+      "ended": "2026-12-23T15:19:43.648Z",
+      "turns": 12,
+      "api_calls": 99,
       "usage": {
-        "input_tokens": 188,
-        "output_tokens": 134688,
-        "cache_read_input_tokens": 21387504,
-        "cache_creation_input_tokens": 398331
+        "input_tokens": 224,
+        "output_tokens": 146589,
+        "cache_read_input_tokens": 27494822,
+        "cache_creation_input_tokens": 425708
       },
-      "peak_context_tokens": 421512
+      "peak_context_tokens": 449921
+    },
+    {
+      "index": 15,
+      "started": "2026-12-23T15:19:43.561Z",
+      "ended": "2026-12-23T17:24:36.102Z",
+      "turns": 5,
+      "api_calls": 93,
+      "usage": {
+        "input_tokens": 190,
+        "output_tokens": 145541,
+        "cache_read_input_tokens": 33651146,
+        "cache_creation_input_tokens": 685246
+      },
+      "peak_context_tokens": 565321
+    },
+    {
+      "index": 16,
+      "started": "2026-12-23T17:24:37.771Z",
+      "ended": "2026-12-23T18:28:09.374Z",
+      "turns": 2,
+      "api_calls": 39,
+      "usage": {
+        "input_tokens": 82,
+        "output_tokens": 44320,
+        "cache_read_input_tokens": 7729103,
+        "cache_creation_input_tokens": 239168
+      },
+      "peak_context_tokens": 262113
     }
   ],
   "log": {
-    "sha256": "f1f55b1e7d1f0fbf5abe9453c8db0ac8f7bb64b2c4dc7c3d66f29ebbba0cebd0",
-    "bytes": 17062180,
-    "lines": 12406,
+    "sha256": "c08fe48cd30190404f34d6679d95826e08aa8420a75abcd0a55f29b979fb4a0e",
+    "bytes": 18973051,
+    "lines": 13942,
     "gzip_bytes": null,
-    "cutId": "42bca791dcca57008b8090ddbccf5ef6c294c512cde545064d0ebe133bc5dbaa",
+    "cutId": "2759b123c163b8d8fcf1d53f3cd83891206bda441488df274a5e8afbbe4f89d4",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -944,6 +973,54 @@
       "summary": "Call factory with python3 and drop its installer",
       "body": "The user decided that agents type python3 factory. The script that put a plain factory into ~/.local/bin goes, together with its test. Nobody had installed it on this machine.\n\nHelp, usage lines and the hint after an answer now name the command the way it is typed. factory/run.py holds that form in one place, and a command names only the words after it. CLAUDE.md and the guide say the same. The reader of session logs counts only python3 factory as a call.\n\nThe test that a closed output pipe ends a call quietly moved to factory/test_run.py. It never was about the installer.\n\nVerified with the quick tests that the change reaches (165 of 165 files), the guide links, the retired names and the test register, and by reading the answers of a list, a failed lookup and a wrong call.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "f1f55b1e7d1f0fbf5abe9453c8db0ac8f7bb64b2c4dc7c3d66f29ebbba0cebd0"
+    },
+    {
+      "change_id": "pumsuusmytknqpptqxylwkzsrqyyklzz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move the client code into factory/clients",
+      "body": "The first area to get its own folder: how a turn of Claude Code, Codex and Antigravity is started, read and ended. The module names stay and only the folder changes, so agent_client is now factory.clients.agent_client. llm-dlc/tools/agent_client.py stays as a short file that starts or imports the moved one, because loops, guides and hooks call it by that path. agy_guard.py stays where it is: Antigravity's hook starts it by its path as a safety check, and it needs no other file.\n\nfactory/borders.py reads the area from the folder and treats a short file as the module it points to, and a test keeps short files short. The brief queue watches the new folder, and a test fails if a later folder is forgotten there. The recorder's check of a worker's checkout finds agent_client in either place, so a workspace from before the move still counts. Tests that build a small checkout from real tools use copies.bring.\n\nVerified with the changed quick tests (163 of 163 files, 63 replays agree) and with all tests of the 16 files that use the clients, slow ones included, among them the loops that run Codex and Antigravity stand-ins from start to end.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "9b803a9cf9bfc451b750d62b189280d489ceb6f6fdf8a7eaa935ee615e9b2498"
+    },
+    {
+      "change_id": "qtxmvpwtsvunvnytxsulyppzukomswxw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move the queue and run code into factory/briefs",
+      "body": "The second area to get its own folder: briefs, their order, and the runs that work on them. 38 modules move with the same names, so queue_state is now factory.briefs.queue_state. The folder isn't called queue, because Python's own library has a module of that name and a program started inside factory/ would load ours instead.\n\nFifteen names stay in llm-dlc/tools as short files that start or import the moved module: every command, and what old experiments and one pinned proof file import. The other 23 are gone from there. The commands keep their paths, words and answers. brief_queue.py, single_run.py and the others are no longer loaded twice when another module imports the running command.\n\nChecks that walk through llm-dlc/tools now walk through factory/ as well: which files may read storage credentials, and which may write the queue file. Without that they would have passed without looking at the moved files. The brief queue, the maintenance service and the viewer import list the new places.\n\nreplay.py run --code REV works again for revisions since 23 December. It had not unpacked factory/, so it could not load them. For older revisions it offers today's names for modules that still lay in the flat folder.\n\nVerified with the changed quick tests (174 of 174 files, 63 replays agree) and with every slow test that touches the area: 57 files, and 174 tests of the four longest files in parts. Four of them needed the new places and passed after that. Guides: 187 without broken links.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "074bb3034d670a377d69ddeacf4813ecaf9dad9ca05bfe43506cac992f7342f7"
+    },
+    {
+      "change_id": "wzslwvzonvvrlwtzywtxmqlltrnuplwx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move the older commands and the maintenance service",
+      "body": "The third area. sync.py with its commands and the other older command lines are now in factory/older, which shrinks as factory/commands takes over. The maintenance service and what an operator does to the writer are in factory/services. Eight names stay in llm-dlc/tools as short files, among them sync.py, doc_links.py, retired.py and writer_service.py, so hooks, guides and services keep their commands.\n\nsync.py is no longer loaded twice when a module it uses imports it, and Python can now cache its compiled form.\n\nLists that decide whether code has changed name the new places: the brief queue's, the maintenance service's, the metrics pages' and the release rehearsal's. The rehearsal compares its tools byte by byte and would have compared only the short sync.py. A test now refuses short files in that list.\n\nAfter this landing the running maintenance service pauses with implementation-unavailable, because files it requires by name have moved. It needs one restart by hand, as after any other change to the tools.\n\nVerified with a complete run of all 317 Python test files, slow ones included: 4,051 tests, each exactly once, none vanished and none newly skipped compared with the run before the move. It found one gap, the register's own exemption, now fixed. The changed quick tests pass (180 files), 63 replays agree, and the register, the areas and 187 guides have no problems.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ba6291c235d967ca243eebb7b3376ea7009e5ba09ffdc520600caf788b8d6fbf"
+    },
+    {
+      "change_id": "wzvqslyuvxqsvtwkzlynxqlrwzpsxwpm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move the landing code into factory/landing",
+      "body": "The last area. Commits, the writer's ledger and effects, landings and their record, numbering, the change log and the removal of workspaces are now in factory/landing. Together with the three areas before it, 97 modules have a folder of their own area. Fourteen names of this area stay in llm-dlc/tools as short files, because a command, a pinned file, an old experiment or the running maintenance service uses them.\n\nThe import of this area's modules changed in 138 files, by script. By hand: the lists of files whose change must be noticed (the brief queue, the maintenance service, review handlers, the merge collector, the viewer's inventory and the release rehearsal), the path under which jj starts the merge tool, and the start of prune_workspaces.py.\n\nRefs of the writer are changed exactly as before. No line that touches them was edited, only imports.\n\nThis is on top of the review 9fd3386bd668, whose short files let the running maintenance service recognize the new code. The same was needed here for writer_maintenance.py. Its test covers all nine old paths.\n\nVerified with a complete run of 317 Python test files: 4,051 tests, each exactly once. It found ten failures in three files: a function name used twice in prune_workspaces.py, and two tests with old names in embedded code. All are fixed and pass, as do the quick tests (164 files), 63 replays and the checks of guides, register and test inventory. A complete run of the committed revision follows before the handoff.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "88dfe55daafc26ae74307f19bbab63df34880158ba64840eccc2f12b14fb0ff0"
+    },
+    {
+      "change_id": "tvutpulttnkxvsksplpvnxyvrnstvvzo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Import every module under factory without any setup",
+      "body": "79 of the 103 modules in the area folders could only be imported once something else had put llm-dlc/tools and jobs on Python's search path. The commands did that, a bare interpreter in the checkout didn't, and agent_client then went on without its reader for Antigravity's logs and said nothing. The package now names these folders itself, last on the path, so that none of their names hides another.\n\nThis answers the open point of the review, whose three commits come before this one: commands load moved modules by their full names, the area check sees short files in subfolders, and one more recorded landing is replayed.\n\nVerified: all 118 modules import in an interpreter of their own. A new test imports them all from the checkout's root alone. The changed quick tests pass (158 files), as do 64 replays and the 78 tests around the commands, rehearsal and maintenance.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "5dc6f9fedd39d2c6d63223fb49aa3d30bb5fdec3eec91ad4b8150bb17fbdb74e"
+    },
+    {
+      "change_id": "vxurlvnptvpvsqvxtstqllklnnnukxwz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the line of 18:27 into the moved tool code",
+      "body": "It brings the faster tests, the job runner's fix and the tool that trims copies in job folders. The only conflict was the inventory of tests, which test_costs.py wrote again from the merged sources.\n\nNone of the landed files imports a moved module or names its old path. The quick tests and the replays pass on the merged tree. A complete run of this revision follows before the handoff.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c08fe48cd30190404f34d6679d95826e08aa8420a75abcd0a55f29b979fb4a0e"
     }
   ],
   "logs": {
@@ -1403,6 +1480,60 @@
       "lines": 12406,
       "gzip_bytes": null,
       "cutId": "42bca791dcca57008b8090ddbccf5ef6c294c512cde545064d0ebe133bc5dbaa",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "9b803a9cf9bfc451b750d62b189280d489ceb6f6fdf8a7eaa935ee615e9b2498": {
+      "url": null,
+      "bytes": 17978048,
+      "lines": 13151,
+      "gzip_bytes": null,
+      "cutId": "8930c121a5d642c8150f7e9ee3cade4d7c37089a24ee2524a21f0848d2b82900",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "074bb3034d670a377d69ddeacf4813ecaf9dad9ca05bfe43506cac992f7342f7": {
+      "url": null,
+      "bytes": 18227639,
+      "lines": 13316,
+      "gzip_bytes": null,
+      "cutId": "8864cea79b7960bbddcbf533f768e592284c1c3c20d90f728ac2ba4a9facf058",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "ba6291c235d967ca243eebb7b3376ea7009e5ba09ffdc520600caf788b8d6fbf": {
+      "url": null,
+      "bytes": 18462650,
+      "lines": 13494,
+      "gzip_bytes": null,
+      "cutId": "ffa864ef064a7d82e323dd68584a981aa70e97d415417ff37843ccf4fe0c303d",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "88dfe55daafc26ae74307f19bbab63df34880158ba64840eccc2f12b14fb0ff0": {
+      "url": null,
+      "bytes": 18707364,
+      "lines": 13712,
+      "gzip_bytes": null,
+      "cutId": "0a33297db0b59cff2c8185cdefe7903d58d9a7f558fc3602a7c62ded2e594acd",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "5dc6f9fedd39d2c6d63223fb49aa3d30bb5fdec3eec91ad4b8150bb17fbdb74e": {
+      "url": null,
+      "bytes": 18920631,
+      "lines": 13875,
+      "gzip_bytes": null,
+      "cutId": "65c24e7232fa3e305d047eb60a2defbec5d23e9e3306f6a0d47f990a93537046",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "c08fe48cd30190404f34d6679d95826e08aa8420a75abcd0a55f29b979fb4a0e": {
+      "url": null,
+      "bytes": 18973051,
+      "lines": 13942,
+      "gzip_bytes": null,
+      "cutId": "2759b123c163b8d8fcf1d53f3cd83891206bda441488df274a5e8afbbe4f89d4",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     }

@@ -6,13 +6,13 @@ import sys
 import unittest
 from unittest import mock
 
-import change_log as notes
-from commit_writer import Authority, WriterError
-import finding_numbers
-import review_history
-import sync
+from factory.landing import change_log as notes
+from factory.landing.commit_writer import Authority, WriterError
+from factory.landing import finding_numbers
+from factory.landing import review_history
+from factory.older import sync
 from test_checkpoint import Sandbox
-import writer_commit
+from factory.landing import writer_commit
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
@@ -108,7 +108,7 @@ class History(Sandbox):
         self.jj("workspace", "add", "--no-colocate", "-r", original, str(worker))
         omitted = self.commit("Drop the evidence", delete=[name])
         self.assertFalse((worker / ".git").exists())
-        origin = subprocess.check_output([sys.executable, notes.__file__, "origin", name], cwd=worker, text=True)
+        origin = subprocess.check_output([sys.executable, Path(__file__).with_name("change_log.py"), "origin", name], cwd=worker, text=True)
         self.assertEqual(origin.strip(), original)
         with self.assertRaisesRegex(ValueError, "removed"):
             notes.validate(authority.call, base, omitted)

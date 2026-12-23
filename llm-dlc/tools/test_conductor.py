@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-import conductor
+from factory.briefs import conductor
 import decisions
 
 

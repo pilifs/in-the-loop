@@ -7,7 +7,7 @@ import hashlib
 import re
 
 from factory_events import identity
-from writer_ledger import encoded, fact_document
+from factory.landing.writer_ledger import encoded, fact_document
 
 
 _OBJECT = re.compile(r"(?:[0-9a-f]{40}|[0-9a-f]{64})")

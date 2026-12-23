@@ -21,15 +21,15 @@ REPO = TOOLS.parents[1]
 if str(TOOLS) not in sys.path:
     sys.path.insert(0, str(TOOLS))
 
-import brief_queue  # noqa: E402
-import brief_records  # noqa: E402
-import durable_brief  # noqa: E402
-import queue_settings  # noqa: E402
-import queue_state  # noqa: E402
-import run_record  # noqa: E402
-import single_run  # noqa: E402
-import sync  # noqa: E402
-import writer_runs  # noqa: E402
+from factory.briefs import brief_queue  # noqa: E402
+from factory.briefs import brief_records  # noqa: E402
+from factory.briefs import durable_brief  # noqa: E402
+from factory.briefs import queue_settings  # noqa: E402
+from factory.briefs import queue_state  # noqa: E402
+from factory.briefs import run_record  # noqa: E402
+from factory.briefs import single_run  # noqa: E402
+from factory.older import sync  # noqa: E402
+from factory.briefs import writer_runs  # noqa: E402
 from test_writer_workflows import Outage  # noqa: E402
 
 
@@ -722,7 +722,7 @@ class QueueAndWatcherIntegration(unittest.TestCase):
 
     def test_only_the_selected_reviewers_annotation_can_skip_the_final_pass(self):
         import io
-        import final_review
+        from factory.briefs import final_review
 
         doc = _sample_doc(root=self.root)
         copy_file, source = self.root / "copy.md", self.root / "source.md"
@@ -740,7 +740,7 @@ class QueueAndWatcherIntegration(unittest.TestCase):
 
         def skip(text, run=reviewer):
             result = lambda stdout: SimpleNamespace(returncode=0, stdout=stdout)
-            with (mock.patch("landing.is_ancestor", return_value=True),
+            with (mock.patch("factory.landing.landing.is_ancestor", return_value=True),
                   mock.patch("run_common.jj", side_effect=[result("copy.md\n"), result(doc["raw"]), result(text)])):
                 return final_review.reason_to_skip(self.root, "copy.md", "before", "after", run)
 

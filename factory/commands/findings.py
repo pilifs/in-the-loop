@@ -8,7 +8,7 @@ def show(number):
     """One finding by its number, as VF-137 or 137."""
     n = number.lower().removeprefix("vf-")
     try:
-        text = load("doc_links").read_guide(ROOT, f"verification/findings.md#vf-{int(n)}")
+        text = load("factory.older.doc_links").read_guide(ROOT, f"verification/findings.md#vf-{int(n)}")
     except ValueError:
         raise Refused(f"there is no finding {number}") from None
     return Answer(text.splitlines(), {"number": int(n), "text": text}, whole=True)

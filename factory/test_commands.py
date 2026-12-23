@@ -27,7 +27,7 @@ class Queue(unittest.TestCase):
         from factory import run
         with (tempfile.TemporaryDirectory() as tmp, mock.patch.object(queue, "ROOT", Path(tmp)),
               mock.patch.object(runs, "ROOT", Path(tmp))):
-            state = runs.load("queue_state")
+            state = runs.load("factory.briefs.queue_state")
             file = Path(tmp) / state.QUEUE
             file.parent.mkdir(parents=True)
             file.write_text("{")
@@ -156,12 +156,16 @@ class Changes(unittest.TestCase):
             git("replace", empty, other)
             self.assertEqual(changes.show().data["summary"], "")
             git("update-ref", changes.LINE, empty)
+            # A checkout with a writer line also asks for maintenance health, even before a heartbeat.
+            with mock.patch.dict(sys.modules, writer_maintenance=None):
+                line = changes.line()
+            self.assertEqual((line["last"]["commit"], line["maintenance"]["state"]), (empty, "unknown"))
             database = Path(tmp) / ".git/itl-writer-v1/events.sqlite"
             with self.assertRaises(Refused) as missing:
                 changes.show()
             self.assertEqual(missing.exception.code, LATER)
             self.assertFalse(database.exists())
-            with changes.load("writer_ledger").Ledger(database) as ledger:
+            with changes.load("factory.landing.writer_ledger").Ledger(database) as ledger:
                 ledger.insert_event({"id": "one", "kind": "CommitAccepted", "after": empty}, ["notify"])
                 row, = changes.show().data["followUp"]
                 self.assertEqual((row["consumer"], row["state"]), ("notify", "pending"))

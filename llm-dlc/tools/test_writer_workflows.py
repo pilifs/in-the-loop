@@ -14,17 +14,17 @@ import time
 import unittest
 import tempfile
 
-import writer_effects
-from writer_ledger import Ledger
-from commit_writer import WriterError
+from factory.landing import writer_effects
+from factory.landing.writer_ledger import Ledger
+from factory.landing.commit_writer import WriterError
 from unittest import mock
 
 import artifacts
-import commit_writer
+from factory.landing import commit_writer
 from capture_store import CaptureStore
-import landing
+from factory.landing import landing
 import run_common
-import sync
+from factory.older import sync
 import test_promotion
 from test_promotion_records import paths
 
@@ -159,7 +159,7 @@ class Outage:
         _, second, b = self.producer("second", first["after"])
         shutil.rmtree(folder)  # only the first disposable producer, after its durable acceptance
         self.case.assertEqual(self.fixture.puts, [])
-        import writer_effects
+        from factory.landing import writer_effects
 
         private = self.stage(
             "private-transfer",

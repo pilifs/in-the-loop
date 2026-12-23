@@ -9,7 +9,7 @@ import uuid
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "engine/python"))
 from itl_events import Events, LaunchUnavailable, event, identity
 import factory_launch
-from agy_client import agy_ended
+from factory.clients.agy_client import agy_ended
 
 SOURCE = "agent-client/codex"
 AGY = "agent-client/agy"
@@ -119,7 +119,7 @@ def journal_access(policy):
 
 
 def active_leg(history, binding, session):
-    from writer_ledger import fact_document
+    from factory.landing.writer_ledger import fact_document
     link = history.inspect(binding)
     data = link["data"]
     if (link["kind"] != "AgentLegBound" or link["version"] != 1

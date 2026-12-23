@@ -19,7 +19,7 @@ def _retry_inputs(authority, line, base, spec):
     """Legacy retries can depend on a predecessor and batch history on the same admitted tree."""
     from records import layout
     import batch
-    import writer_outputs
+    from factory.landing import writer_outputs
     registered = spec.get("batch")
     if not registered or not spec.get("supersedes") or batch.work_identity(spec) == registered["work"]:
         return
@@ -80,11 +80,11 @@ def _job(native, integration, name, spec_raw, receipt_raw, root):
 
 def enrich(root, integration, native, streams, *, scratch=None, java=False):
     """Look up only work observed on the selected controller legs, at one admitted Git tree."""
-    from writer_workspace import configured, LINE
+    from factory.landing.writer_workspace import configured, LINE
     from records import layout
     import evidence_match
     import evidence_projection
-    import writer_outputs
+    from factory.landing import writer_outputs
 
     if any(native.get(section) for section in ("jobs", "results", "candidateAncestry", "javaReadback")):
         raise ValueError("admitted evidence already supplied")
@@ -215,8 +215,8 @@ def assertions(report, histories):
 
 def queue(streams, native, on_gap):
     """Keep same-name queue history separate from global holds and controller ownership."""
-    import queue_state
-    import early_setup
+    from factory.briefs import queue_state
+    from factory.briefs import early_setup
 
     subjects = {factory.key(leg["entry"]) for leg in native.get("legs", []) if leg.get("entry")}
     repos = {leg["repository"] for leg in native.get("legs", [])}

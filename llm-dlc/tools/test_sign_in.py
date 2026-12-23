@@ -19,9 +19,9 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-import agent_client
-import conductor
-import single_run
+from factory.clients import agent_client
+from factory.briefs import conductor
+from factory.briefs import single_run
 import test_single_run as base
 
 TOOLS = Path(__file__).resolve().parent

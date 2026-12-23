@@ -7,11 +7,11 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from commit_writer import BASE, JOURNAL
+from factory.landing.commit_writer import BASE, JOURNAL
 from factory_events import identity
 from test_factory_events import History
 import writer_events
-from writer_ledger import Ledger
+from factory.landing.writer_ledger import Ledger
 import writer_observe as observer
 
 

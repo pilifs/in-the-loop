@@ -8,11 +8,11 @@ import sys
 import immutable
 
 sys.path.append(str(Path(__file__).resolve().parents[1] / "llm-dlc/tools"))
-from commit_writer import Authority
+from factory.landing.commit_writer import Authority
 from factory.base.places import scratch
 from factory.base.refs import LINE, PREFIX, full_sha, path_scope
 from records import layout
-from writer_outputs import materialize
+from factory.landing.writer_outputs import materialize
 
 
 def canonical(authority, commit):

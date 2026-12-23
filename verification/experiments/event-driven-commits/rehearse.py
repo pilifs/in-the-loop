@@ -25,25 +25,31 @@ sys.path[:0] = [str(ROOT / "llm-dlc/tools"), str(ROOT / "lib/tools")]
 import default_run
 import promotion
 import promotion_records
-import sync
+from factory.older import sync
 from test_writer_workflows import Outage
-from writer_workspace import jj
+from factory.landing.writer_workspace import jj
+
+
+WRITER_ENTRY = "llm-dlc/tools/sync.py"
 
 
 def suite():
     tools = (
         "test_costs",
         "cost_observations",
+        "quick_tests",
+        "replay",
         "run_evidence",
         "rust_test_run",
         "unittest_evidence",
         "default_run",
         "cost_tier",
     )
-    files = {"lib/tools/" + t + ".py": (ROOT / "lib/tools" / (t + ".py")).read_bytes() for t in tools}
+    sources = (*(f"lib/tools/{name}.py" for name in tools), "jobs/immutable.py", "jobs/factory/__init__.py",
+               "factory/base/__init__.py", "factory/base/person.py")
+    files = {name: (ROOT / name).read_bytes() for name in sources}
     files.update(
         {
-            "jobs/immutable.py": (ROOT / "jobs/immutable.py").read_bytes(),
             ".gitignore": "llm-dlc/traces/*/logs/\nllm-dlc/loop-summaries/\n__pycache__/\n/lib/target/\n/lib/Cargo.lock\n",
             "lib/Cargo.toml": '[package]\nname="writer-rehearsal"\nversion="0.1.0"\nedition="2021"\n[profile.test-fast]\ninherits="dev"\n',
             "lib/src/lib.rs": '#[test]\nfn first_slice() { assert_eq!(include_str!("../../first.txt").trim(), "first"); }\n',
@@ -166,9 +172,10 @@ def verify():
         case.doCleanups()
 
 
-WRITER_TOOLS = ("writer_publication", "release_delivery", "promotion", "promotion_records", "served_logs",
-                "rehearsal", "trace_store", "trace_uploader", "writer_effects", "writer_ledger", "artifacts",
-                "redactor", "redaction_rules", "capture_store", "sync", "checkpoint", "transfer_budget")
+WRITER_TOOLS = ("factory/older/sync.py", *(f"factory/landing/{name}.py" for name in (
+    "writer_publication", "rehearsal", "writer_effects", "writer_ledger")), *(f"llm-dlc/tools/{name}.py" for name in (
+    "release_delivery", "promotion", "promotion_records", "served_logs", "trace_store", "trace_uploader", "artifacts", "redactor",
+    "redaction_rules", "capture_store", "checkpoint", "transfer_budget")))
 
 
 def check_writer(root, revision, *, starting=False):
@@ -176,8 +183,7 @@ def check_writer(root, revision, *, starting=False):
     source = os.environ.get("VERIFY_SOURCE_COMMIT")
     if not re.fullmatch("[0-9a-f]{40}", revision) or (source and not re.fullmatch("[0-9a-f]{40}", source)):
         raise RuntimeError("the rehearsal needs one committed writer revision")
-    for name in WRITER_TOOLS:
-        relative = f"llm-dlc/tools/{name}.py"
+    for relative in (WRITER_ENTRY, *WRITER_TOOLS):
         expected = (subprocess.check_output(["git", "show", source + ":" + relative], cwd=root)
                     if source else (ROOT / relative).read_bytes())
         tested = subprocess.check_output(["git", "show", revision + ":" + relative], cwd=root)
@@ -202,7 +208,7 @@ def progress(line):
 def stock(base, head, initialized=False):
     """The existing release rehearsal needs the actual jj store and its ordinary custody receipts."""
     root = Path(os.environ.get("VERIFY_RUNNER_ROOT", ROOT))
-    cmd = [sys.executable, "-u", "llm-dlc/tools/sync.py", "release", "rehearse", "--base", base, "--rev", head]
+    cmd = [sys.executable, "-u", WRITER_ENTRY, "release", "rehearse", "--base", base, "--rev", head]
     if initialized:
         check_writer(root, jj(root, "log", "-r", "@-", "--no-graph", "-T", 'commit_id ++ "\n"'), starting=True)
     else:
@@ -330,7 +336,7 @@ def historical_reviews():
 
 def operations():
     import operation_events
-    import writer_attention
+    from factory.briefs import writer_attention
 
     prior = ROOT / "verification/experiments/run-operations-recovery"
     history = json.loads((prior / "baseline.json").read_bytes())["jackson"]
@@ -406,14 +412,14 @@ def faults():
 
 
 def shadow(base, head):
-    import writer_shadow
+    from factory.landing import writer_shadow
     from test_promotion_records import paths
 
     root = Path(os.environ.get("VERIFY_RUNNER_ROOT", ROOT))
     with contextlib.ExitStack() as stack:
         for name, value in paths(root).items():
             stack.enter_context(mock.patch.object(sync, name, value))
-        import queue_state
+        from factory.briefs import queue_state
 
         return writer_shadow.inventory(sync.services(), head, base, queue_root=queue_state.watcher_root(root))
 

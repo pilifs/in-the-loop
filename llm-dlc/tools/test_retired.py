@@ -10,7 +10,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import retired
+from factory.older import retired
 from session_table import INDEX_BEGIN, INDEX_END
 
 REGISTER = """# Retired

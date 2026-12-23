@@ -44,8 +44,8 @@ def only_read(path, words):
         raise Understood
     with mock.patch.object(argparse.ArgumentParser, "parse_args", then_stop):
         if path == SYNC:
-            areas.load("sync")
-            areas.load("sync_commands.writer").run(None, words[1:])
+            areas.load("factory.older.sync")
+            areas.load("factory.older.sync_commands.writer").run(None, words[1:])
         else:
             areas.load(Path(path).stem).main(words)
 
@@ -60,7 +60,7 @@ class OlderTools(unittest.TestCase):
             asked.append((path, list(words)))
             return areas.Said(code, text, Path("/l"))
         with contextlib.ExitStack() as stack:
-            stack.enter_context(mock.patch.object(areas.load("queue_state"), "watcher_root", return_value=Path("/watcher")))
+            stack.enter_context(mock.patch.object(areas.load("factory.briefs.queue_state"), "watcher_root", return_value=Path("/watcher")))
             for module in (changes, jobs, queue, runs, tests):
                 stack.enter_context(mock.patch.object(module, "tool", tool))
             return run.run(line.split(), out=lambda _: None, err=lambda _: None), asked
@@ -75,7 +75,7 @@ class OlderTools(unittest.TestCase):
     def test_what_is_asked_wrongly_reaches_no_tool(self):
         for line in ("queue hold", "run answer a stop", "job wait", "job wait j --batch b", "test add", "test add jobs/pipeline.py", "change commit"):
             self.assertEqual(self.ask(line), (run.WRONG, []), line)
-        state = areas.load("queue_state")
+        state = areas.load("factory.briefs.queue_state")
         with (mock.patch.object(state, "watcher_root", side_effect=state.Problem("no watcher")),
               mock.patch.object(changes, "tool") as tool, self.assertRaisesRegex(Problem, "no watcher")):
             changes.preview("abc")

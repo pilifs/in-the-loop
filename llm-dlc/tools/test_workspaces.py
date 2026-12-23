@@ -19,7 +19,7 @@ from unittest import mock
 
 import decisions
 import metrics
-import sync
+from factory.older import sync
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
@@ -55,7 +55,7 @@ class ManifestUnion(unittest.TestCase):
         loose = self.manifest(b, "2026-01-01T02:00:00Z", [("k1", a)])
         self.assertEqual(sorted(trace_publication.union(loose, later)["logs"]), [a, c, d, "e" * 64])
         # The writer must also keep an admitted, unaddressed snapshot even when no live commit names it.
-        import writer_commit
+        from factory.landing import writer_commit
         historical = "f" * 64
         loose["logs"][historical] = {"bytes": 10, "lines": 1, "gzip_bytes": 5, "url": None}
         later["logs"][c].update(cutId="one", stream="s", generation=2)
@@ -639,8 +639,8 @@ class Workspaces(unittest.TestCase):
     @cost("tool")
     def test_ten_workers_inherit_a_checked_base_without_reading_its_log(self):
         import artifacts
-        import brief_queue
-        import single_run
+        from factory.briefs import brief_queue
+        from factory.briefs import single_run
         import time
         from types import SimpleNamespace
         import redactor

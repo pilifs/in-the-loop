@@ -623,7 +623,7 @@ def inventory(s: Services, base: str, head: str, manifests_at: str | None = None
         row["url_in_tree"] = bool(info and info.get("url")) or bool(row.get("resealed") and info and info.get("resealed") and other_info and other_info.get("url"))
         traces.append(row)
     legacy = [{"kind": "legacy-trailer", "session": sid, "commit": c["commit"]} for c in rows.values() for sid in c["legacy_trailers"]]
-    from writer_workspace import configured
+    from factory.landing.writer_workspace import configured
     strict = archive and manifests_at is None and configured(s.repo.REPO) is not None
     orig = promotion_records.originals(s, commits, head, settle=settle, traces=traces if strict else None) if archive else {
         "jobs": 0, "by_kind": {}, "occurrences": [], "unverified": [], "gaps": [], "note": "not asked"}
@@ -1362,9 +1362,9 @@ def cmd_release(s: Services, args: list[str]) -> int:
         return usage()
     with s.repo.read_only_jj():
         if not dry:
-            from writer_workspace import configured
+            from factory.landing.writer_workspace import configured
             if authority := configured(s.repo.REPO):
-                import writer_publication
+                from factory.landing import writer_publication
                 try:
                     return writer_publication.release(s, authority, rest[1], skipped, queue_only)
                 except (OSError, RuntimeError, ValueError) as exc:
@@ -1407,7 +1407,7 @@ def _release(s: Services, rev: str, dry: bool, skipped: str | None, *, request=N
         except OSError:
             return no("another promotion is at work on this machine: ask again when it has ended")
         if request is None and expected_base is None:
-            from writer_workspace import configured
+            from factory.landing.writer_workspace import configured
             if configured(s.repo.REPO):
                 return no("the writer changed before the release lock. Retry the same selected revision")
         return _asked(s, target, there, False, skipped, started, no, request=request)
@@ -1593,7 +1593,7 @@ def _cut(s: Services, path: Path, state: dict, folder: Path, skipped: str | None
                          "from": {k: before.get("from", {}).get(k, 0) + work["from"].get(k, 0) for k in {**before.get("from", {}), **work["from"]}},
                          "workspace_adoptions": 0, "manifest_rewrites": 0, "return_merges": 0, "commits_made": 0}
         commits = promotion_records.frozen(s, base, head)
-        from writer_workspace import configured
+        from factory.landing.writer_workspace import configured
         required = doc["members"]["traces"] if configured(s.repo.REPO) else None
         orig = step("originals", lambda: promotion_records.originals(s, commits, head, settle=True, traces=required))
         if orig.get("note"):
@@ -1630,7 +1630,7 @@ def _cut(s: Services, path: Path, state: dict, folder: Path, skipped: str | None
         state["tag"] = {"name": tag, "object": make_tag(s, tag, head, message, (state.get("tag") or {}).get("object"))}
         state["stage"] = "tag made"
         if required is not None:
-            from writer_publication import check_publications
+            from factory.landing.writer_publication import check_publications
             check_publications(s, doc["members"]["traces"])
         state["pushing"] = pushing = {"commit": head, "tag": tag, "tag_object": state["tag"]["object"], "at": utc()}  # on disk before the push
         save(s, path, state)
@@ -1944,7 +1944,7 @@ def cmd_render(s: Services, args: list[str]) -> int:
     each release tag gets its public summary under llm-dlc/artifacts, and the summaries, the metrics, the index and
     the overview are rendered from them (`sync.py sync`). It is never part of a promotion: a page that is behind is
     a rendering job, and the release it would describe is already verified. Commit what it changed like any change."""
-    from writer_workspace import configured
+    from factory.landing.writer_workspace import configured
     authority = configured(s.repo.REPO)
     if args:
         if not authority or args[0] != "--sessions" or not all(re.fullmatch(r"[a-zA-Z0-9_-]+", sid) for sid in args[1:]):

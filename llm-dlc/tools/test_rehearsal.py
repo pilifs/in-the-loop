@@ -22,8 +22,9 @@ from unittest import mock
 
 import artifacts
 import promotion
-import rehearsal
-import sync
+from factory.landing import rehearsal
+from factory import borders
+from factory.older import sync
 from test_promotion_records import LOG, LOG_BYTES, SESSION, Promotion, paths
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
@@ -228,7 +229,7 @@ class Rehearsal(Promotion):
 
     @cost("tool")
     def test_initialized_writer_rehearses_private_sample_delivery_and_acknowledgment(self):
-        from commit_writer import Authority
+        from factory.landing.commit_writer import Authority
         base = self.remote_ref("main")
         self.traced("Writer rehearsal", {"lib/b.txt": "two\n"})
         with contextlib.closing(artifacts.Archive()) as archive:
@@ -255,7 +256,7 @@ class Rehearsal(Promotion):
     @cost("tool")
     def test_initialized_rehearsal_can_publish_a_corrected_capture_without_importing_host_streams(self):
         from capture_store import CaptureStore
-        from commit_writer import Authority
+        from factory.landing.commit_writer import Authority
 
         base = self.remote_ref("main")
         value = "198.51." + "100.46"
@@ -310,8 +311,23 @@ class Rehearsal(Promotion):
         job = importlib.util.module_from_spec(spec)
         with mock.patch.object(sys, "path", sys.path.copy()):
             spec.loader.exec_module(job)
+        # Start the rehearsal's own runner without access to modules from the surrounding checkout.
+        tiny = self.root.parent / "tiny"
+        for name, data in job.suite().items():
+            path = tiny / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data if isinstance(data, bytes) else data.encode())
+        preview = subprocess.run([sys.executable, "-EB", "lib/tools/test_costs.py", "run", "--dry-run"],
+                                 cwd=tiny, capture_output=True, text=True, timeout=10)
+        self.assertEqual(preview.returncode, 0, preview.stderr)
+        self.assertIn("test_slice", preview.stdout)
         job.ROOT = self.root.parent / "export"
-        job.WRITER_TOOLS = ("sync",)
+        old = {f"llm-dlc/tools/{name.replace('.', '/')}.py" for name in borders.moved()}
+        self.assertEqual([path for path in job.WRITER_TOOLS if path in old or not (Path(__file__).resolve().parents[2] / path).is_file()], [],
+                         "it compares the code itself, not a short file under an old name")
+        implementation = "factory/older/sync.py"
+        self.assertIn(implementation, job.WRITER_TOOLS)
+        job.WRITER_TOOLS = (implementation,)
         result = sync.STATE / "rehearsals" / "receipt.json"
         result.parent.mkdir(parents=True)
         rel = "llm-dlc/tools/sync.py"
@@ -326,7 +342,7 @@ class Rehearsal(Promotion):
         )
         (job.ROOT / rel).parent.mkdir(parents=True)
         (job.ROOT / rel).write_text(script)
-        older = self.commit("Earlier writer", {rel: "raise SystemExit(1)\n"})
+        older = self.commit("Earlier writer", {rel: "raise SystemExit(1)\n", implementation: "# same code\n"})
         current = self.commit("Matching tools", {rel: script})
         log, started = io.StringIO(), self.root / "started"
         receipt = {"stand_ins": {"initialized_writer": True, "tools": current, "commit_is_on_the_remote_develop": True},
@@ -338,11 +354,13 @@ class Rehearsal(Promotion):
                 job.stock("base", "head", initialized=True)
             self.assertFalse(started.exists())
             os.environ["VERIFY_SOURCE_COMMIT"] = current
-            (self.root / rel).write_text(script + "print('dirty')\n")
-            with self.assertRaisesRegex(RuntimeError, "writer differs"):
-                job.stock("base", "head", initialized=True)
-            self.assertFalse(started.exists())
-            (self.root / rel).write_text(script)
+            for path in (self.root / rel, self.root / implementation):
+                clean = path.read_text()
+                path.write_text(clean + "print('dirty')\n")
+                with self.assertRaisesRegex(RuntimeError, "writer differs"):
+                    job.stock("base", "head", initialized=True)
+                self.assertFalse(started.exists())
+                path.write_text(clean)
             result.write_text(json.dumps(receipt))
             self.assertEqual(job.stock("base", "head", initialized=True)["tools"], current)
             self.assertEqual(started.read_text(), "6")

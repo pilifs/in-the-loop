@@ -6,9 +6,9 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-import brief_artifacts
+from factory.briefs import brief_artifacts
 import brief_lifecycle as life
-import queue_state
+from factory.briefs import queue_state
 from viewer_export import readers, wire
 from viewer_snapshot import snapshot_cut
 

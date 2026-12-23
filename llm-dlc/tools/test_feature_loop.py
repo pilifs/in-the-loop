@@ -22,7 +22,8 @@ import time
 import unittest
 from pathlib import Path
 
-import conductor
+from factory import copies
+from factory.briefs import conductor
 
 TOOLS = Path(__file__).resolve().parent
 sys.path.append(str(TOOLS.parents[1] / "lib/tools"))
@@ -322,6 +323,7 @@ class TheLoop(unittest.TestCase):
         tools.mkdir(parents=True)
         for name in ("feature-loop.sh", "loop-common.sh", "conductor.py", "session_costs.py"):
             shutil.copy(TOOLS / name, tools / name)
+        copies.bring(self.root)
         (self.root / ".gitignore").write_text("llm-dlc/loop-summaries/\n")
         bin = self.tmp / "bin"
         bin.mkdir()
@@ -385,7 +387,7 @@ class TheLoop(unittest.TestCase):
     def test_a_lost_acknowledgement_never_replays_a_relative_count(self):
         # The process taking commands exits normally. Only the separate
         # acknowledgement fails, after the shell has changed its count.
-        tool = self.root / "llm-dlc/tools/conductor.py"
+        tool = self.root / "factory/briefs/conductor.py"
         source = tool.read_text()
         tool.write_text(source.replace("    args = p.parse_args(argv)",
                                        '    if "--ack" in argv: return 1\n    args = p.parse_args(argv)'))
@@ -621,7 +623,7 @@ args = sys.argv[1:]
             script.write_text(f"#!/usr/bin/env bash\ntouch {marker}\nexit 7\n" + script.read_text())
         thread = threading.Thread(target=rewrite, daemon=True)
         thread.start()
-        from single_run import proof_guidance
+        from factory.briefs.single_run import proof_guidance
         rule = proof_guidance({"phase": "domain", "kind": "product", "settings": {"proofMode": "single-parent"}})
         self.assertEqual(rule.split("\n\n")[0], "I trust you to carry this brief through in your own session. Choose how to break "
                                "down the work and which step to take next. Use another cycle when you need one. "

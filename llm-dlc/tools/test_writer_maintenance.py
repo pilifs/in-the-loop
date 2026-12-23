@@ -10,14 +10,14 @@ import threading
 import unittest
 from unittest import mock
 
-from commit_writer import LINE, WriterError
-import queue_keeping
-import run_record
+from factory.landing.commit_writer import LINE, WriterError
+from factory.briefs import queue_keeping
+from factory.briefs import run_record
 from test_writer_upcoming import fixture
-import writer_maintenance as control
-import writer_polls
-import writer_service as service
-import writer_upcoming
+from factory.landing import writer_maintenance as control
+from factory.briefs import writer_polls
+from factory.services import writer_service as service
+from factory.briefs import writer_upcoming
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
@@ -167,7 +167,7 @@ class Maintenance(unittest.TestCase):
         self.assertEqual(paused["health"]["restart"], "dirty-or-unrefreshed")
         self.assertEqual(paused["health"]["privateTransfers"].get("pending"), 1)
         path.unlink()
-        with (mock.patch("writer_effects.maintenance", return_value=[]),
+        with (mock.patch("factory.landing.writer_effects.maintenance", return_value=[]),
               mock.patch.object(writer_upcoming, "_job_snapshot", side_effect=ValueError("private"))):
             resumed = worker.run(None, [], once=True, log=self.fail)
         self.assertEqual(resumed["state"], "complete")
@@ -200,7 +200,7 @@ class Maintenance(unittest.TestCase):
         with (mock.patch.object(service, "restart_reason", side_effect=checks),
               mock.patch.object(service, "handover", return_value="preflight-failed") as replace,
               mock.patch.object(service.time, "sleep"), mock.patch.object(writer_upcoming, "refresh"),
-              mock.patch("writer_effects.maintenance", return_value=[]), self.assertRaises(StopIteration)):
+              mock.patch("factory.landing.writer_effects.maintenance", return_value=[]), self.assertRaises(StopIteration)):
             worker.run(None, [], once=False, log=lambda _: warnings.append(worker.report["restart"]))
         replace.assert_called_once()
         self.assertEqual(warnings, ["preflight-failed", "dirty-or-unrefreshed", "incompatible-writer"])
@@ -211,7 +211,7 @@ class Maintenance(unittest.TestCase):
 class Preflight(unittest.TestCase):
     @cost("tool")
     def test_clean_admitted_handlers_load_in_a_fresh_process_and_dirty_code_stops(self):
-        from commit_writer import Authority
+        from factory.landing.commit_writer import Authority
         from factory.base.places import scratch
 
         with scratch("maintenance-service-") as root:
@@ -237,6 +237,12 @@ class Preflight(unittest.TestCase):
             before = a.ref(LINE)
             expected, admitted = service.code(a)
             self.assertEqual(expected, admitted)
+            # The running service checks its original paths before it can start the new preflight.
+            previous = {"jobs/pipeline.py", *("llm-dlc/tools/" + f for f in (
+                "sync.py", "writer_service.py", "writer_effects.py", "writer_maintenance.py", "writer_upcoming.py",
+                "queue_keeping.py", "writer_reviews.py", "sync_commands/writer.py"))}
+            with mock.patch.object(service, "REQUIRED", previous):
+                self.assertEqual(service.restart_reason(a, "before-the-split"), ("new-code", admitted))
             check = [sys.executable, "-B", "llm-dlc/tools/writer_service.py", "--preflight", expected]
             checked = subprocess.run(check, cwd=root, capture_output=True, text=True)
             self.assertEqual((checked.returncode, checked.stdout.strip()), (0, expected), checked.stderr)

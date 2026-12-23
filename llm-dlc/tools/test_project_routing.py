@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-import brief_queue
+from factory.briefs import brief_queue
 import project_evidence
 import project_pr
 import project_review
@@ -674,7 +674,7 @@ class AsBriefed(unittest.TestCase):
 
     def setUp(self):
         import os
-        import project_register
+        from factory.briefs import project_register
         self.home = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
         self.root = self.home / "worker"
         self.root.mkdir()
@@ -850,7 +850,7 @@ class AsBriefed(unittest.TestCase):
         import os
         import pipeline
         import project_environment
-        import upcoming_work
+        from factory.briefs import upcoming_work
         self.cli(success=True)
         self.enterContext(patch.object(pipeline, "ROOT", self.root))
         self.enterContext(patch.dict(os.environ, {}, clear=True))
@@ -944,7 +944,7 @@ class AsBriefed(unittest.TestCase):
         import contextlib
         import io
         import os
-        import project_register
+        from factory.briefs import project_register
         self.run.update(folder=str(self.root), launchIntent="superseded")
         self.assertIn("stale", self.cli())
         self.run.update(launchIntent="missing-pid", loop={})

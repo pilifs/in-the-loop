@@ -6,10 +6,10 @@ import sys
 import unittest
 from unittest import mock
 
-import projection_history as history
-import sync
+from factory.landing import projection_history as history
+from factory.older import sync
 from test_writer_workflows import Outage
-import writer_outputs
+from factory.landing import writer_outputs
 import writer_projections
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402

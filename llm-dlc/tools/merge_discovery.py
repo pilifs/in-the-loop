@@ -17,7 +17,7 @@ import sys
 
 import project_pr
 from merge_provider import GitHub, Unavailable, digest, instant, save, utc
-from writer_ledger import Ledger
+from factory.landing.writer_ledger import Ledger
 
 ROOT = Path(__file__).resolve().parents[2]
 # Every enrollment keeps this record, and enrolling a repository again compares it. So `dispatch` stays as it was
@@ -423,8 +423,7 @@ def implementation(revision):
                                            cwd=ROOT,text=True).strip()
     project_pr.sha(revision, "collector revision")
     files = {}
-    for name in ("merge_discovery.py", "merge_provider.py", "project_pr.py", "writer_ledger.py"):
-        path = "llm-dlc/tools/" + name
+    for path in ("llm-dlc/tools/merge_discovery.py", "llm-dlc/tools/merge_provider.py", "llm-dlc/tools/project_pr.py", "factory/landing/writer_ledger.py"):
         blob = subprocess.check_output(["git","show",revision + ":" + path],cwd=ROOT)
         if (ROOT/path).read_bytes() != blob:
             raise ValueError(f"the running {path} differs from the selected collector revision")

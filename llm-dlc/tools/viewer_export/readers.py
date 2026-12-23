@@ -683,7 +683,7 @@ def read_issues(
 def _release_facts(repo: Path, state: Path, main: str):
     """Use promotion's verified local tags, without updating its release cache."""
     import promotion
-    import sync
+    from factory.older import sync
 
     services = sync.services()
     services = dataclasses.replace(services, repo=dataclasses.replace(services.repo, REPO=repo),
@@ -717,7 +717,7 @@ def _load_publication_facts(state_root: Path | None, repo: Path | None = None):
     if repo and state_root and (main := ledger_reader.git_ref(repo, "refs/remotes/origin/main")):
         tagged = _release_facts(repo, state_root, main)
     if tagged:
-        import sync
+        from factory.older import sync
         urls, successors = trace_publication.public_locations(facts, tagged, sync.log_url)
         for (sid, sha), decision in tagged.items():
             facts.setdefault((sid, "sha256:" + sha), {**decision, "url": urls.get((sid, sha))})
@@ -1209,7 +1209,7 @@ def _is_unfinished(entry: dict[str, Any]) -> bool:
 def briefs_at_work(queue: dict[str, Any]) -> list[str]:
     """The briefs at work, one for each workspace. The format calls a turn's owner its `family`: until December 2026
     briefs could share one. Its `turn` names the first."""
-    import queue_order
+    from factory.briefs import queue_order
     return [str(e["name"]) for e in queue_order.turns(queue) if queue_order.begun(e)]
 
 
@@ -1262,7 +1262,7 @@ def resolve_watcher_root(repo_root: Path, override: Path | None = None) -> Path:
     if override is not None:
         return Path(override).resolve()
     try:
-        import queue_state  # noqa: E402
+        from factory.briefs import queue_state  # noqa: E402
 
         return queue_state.watcher_root(Path(repo_root))
     except Exception:
@@ -1332,7 +1332,7 @@ def read_queue_bundle(
         q = json.loads(raw_text)
         if not valid_queue(q):
             raise ValueError("expected an explicit inventory of named queue entries")
-        import queue_state
+        from factory.briefs import queue_state
         queue_state.expand_reviews(q)
     except (OSError, ValueError) as exc:
         return {
@@ -1567,7 +1567,7 @@ def _strip_durable_envelope(text: str) -> str:
 
 
 def parse_brief(name: str, path: str, text: str) -> dict[str, Any]:
-    import brief_artifacts
+    from factory.briefs import brief_artifacts
     stripped = _strip_durable_envelope(text)
     try:
         body = brief_artifacts.strip_section(stripped)
@@ -1869,7 +1869,7 @@ def project_verified_jobs(verified, include_dev_only, home_dir):
 
 def _fold_landing_rows(rows: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
     """Fold continuation rows exactly as landing_timing.read() does."""
-    import landing_timing  # noqa: E402
+    from factory.landing import landing_timing  # noqa: E402
 
     folded: dict[str, dict[str, Any]] = {}
     order: list[str] = []

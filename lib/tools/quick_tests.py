@@ -19,7 +19,7 @@ LIMIT = 0.2  # seconds. A test that takes longer waits for `test_costs.py run --
 TIMES = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "in-the-loop/python-case-seconds.json"
 PART = 10  # seconds. A test file that takes less isn't worth a second process.
 # These read the whole repository, so no import tells when a change concerns them. They run whole with every change.
-EVERYWHERE = ("llm-dlc/tools/test_architecture.py", "verification/test_workflow_replay.py")
+EVERYWHERE = ("factory/test_borders.py", "llm-dlc/tools/test_architecture.py", "verification/test_workflow_replay.py")
 
 
 def times(path=TIMES):

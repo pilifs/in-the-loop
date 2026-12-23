@@ -11,22 +11,23 @@ import re
 import tempfile
 
 import artifacts
-from commit_writer import LINE, WriterError, key
+from factory.landing.commit_writer import LINE, WriterError, key
 import project_pr
 import review_preparation as preparation
-import review_history
+from factory.landing import review_history
 import finding_confirmation
-import change_log
-import writer_effects
-import writer_outputs
+from factory.landing import change_log
+from factory.landing import writer_effects
+from factory.landing import writer_outputs
 import writer_review_inputs
 from factory.base.places import scratch
 
 
 HANDLER = key(
     [
-        hashlib.sha256((Path(__file__).parent / name).read_bytes()).hexdigest()
-        for name in ("project_review.py", "review_preparation.py", "project_observations.py", "writer_reviews.py", "review_history.py", "change_log.py")
+        hashlib.sha256((Path(__file__).resolve().parents[2] / name).read_bytes()).hexdigest()
+        for name in ("llm-dlc/tools/project_review.py", "llm-dlc/tools/review_preparation.py", "llm-dlc/tools/project_observations.py",
+                     "llm-dlc/tools/writer_reviews.py", "factory/landing/review_history.py", "factory/landing/change_log.py")
     ]
 )
 JOB = re.compile(r'"(\d{8}-\d{6}-[A-Za-z0-9._-]+)"')

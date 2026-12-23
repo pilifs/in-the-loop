@@ -18,17 +18,17 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
-import brief_queue
-from commit_writer import Authority, WriterError
-import queue_settings
-import queue_state
-import run_record
-import single_run
+from factory.briefs import brief_queue
+from factory.landing.commit_writer import Authority, WriterError
+from factory.briefs import queue_settings
+from factory.briefs import queue_state
+from factory.briefs import run_record
+from factory.briefs import single_run
 import test_single_run
-import writer_runs
-import writer_commit
-import writer_workspace
-from sync_commands.writer import check_owners
+from factory.briefs import writer_runs
+from factory.landing import writer_commit
+from factory.landing import writer_workspace
+from factory.older.sync_commands.writer import check_owners
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
@@ -39,13 +39,13 @@ REPO = TOOLS.parents[1]
 
 class ReviewNotesAndSettingsTest(unittest.TestCase):
     def test_only_generated_traces_and_the_review_section_are_exempt_from_the_return_to_domain(self):
-        import final_review
-        from final_review import reason_to_skip
+        from factory.briefs import final_review
+        from factory.briefs.final_review import reason_to_skip
 
         def classify(before, after, extra="", brief="brief.md"):
             files = "llm-dlc/traces/demo/manifest.json\nllm-dlc/index.json\nbrief.md\n" + extra
             result = lambda text: SimpleNamespace(returncode=0, stdout=text)
-            with (mock.patch("landing.is_ancestor", return_value=True),
+            with (mock.patch("factory.landing.landing.is_ancestor", return_value=True),
                   mock.patch("run_common.jj", side_effect=[result(files), result(before), result(after)])):
                 return reason_to_skip(None, brief, "before", "after")
 
@@ -72,7 +72,7 @@ class ReviewNotesAndSettingsTest(unittest.TestCase):
                    "<!-- durable-brief:definition:start -->\n```json\n{\"a\": 1}\n```\n<!-- durable-brief:definition:end -->\n")
         self.assertIsNone(classify(durable, durable.replace('{"a": 1}', '{"a": 2}')))
         # Binary/non-UTF-8 reads fall back to inspection rather than crashing.
-        with (mock.patch("landing.is_ancestor", return_value=True),
+        with (mock.patch("factory.landing.landing.is_ancestor", return_value=True),
               mock.patch("run_common.jj", side_effect=[SimpleNamespace(returncode=0, stdout="brief.md\n"),
                                                        UnicodeDecodeError("utf-8", b"\xff", 0, 1, "bad")])):
             self.assertIsNone(reason_to_skip(None, "brief.md", "before", "after"))
@@ -389,8 +389,8 @@ class SingleRunReviewCommandTest(unittest.TestCase):
         self.assertFalse(writer_runs.reserve(auth, review, ticket, self.ws))
 
         # Admission still belongs to the queue. Use a real private merge with a stand-in for trace checks.
-        import sync
-        from sync_commands import writer
+        from factory.older import sync
+        from factory.older.sync_commands import writer
         services = SimpleNamespace(repo=SimpleNamespace(REPO=self.root))
         with (mock.patch.object(sync, "services", return_value=services),
               mock.patch.object(writer, "attributed", return_value=None),
@@ -616,7 +616,7 @@ class SingleRunReviewCommandTest(unittest.TestCase):
             check_owners(auth, base, c3, owner)
             self.assertEqual(len(for_each_calls), 1)
 
-        import sync
+        from factory.older import sync
         domain = single_run.Run(self.root, "product")
         services = SimpleNamespace(repo=SimpleNamespace(REPO=self.root))
         with (mock.patch.object(sync, "services", return_value=services),
@@ -1023,7 +1023,7 @@ class BriefQueueReviewFlowTest(unittest.TestCase):
             self.assertEqual(entry["finalNote"], first_note)
             self.assertEqual(sum(1 for row in queue_state.journal_rows(self.root) if row.get("action") == "final-warning"), warn_count)
         # An empty exception reason never emits an empty `why` to the journal.
-        import queue_history
+        from factory.briefs import queue_history
         dummy = {"name": "empty-why"}
         with mock.patch.object(brief_queue, "log") as logged:
             note = brief_queue._final_note(self.root, dummy, "pending", final.name, "")

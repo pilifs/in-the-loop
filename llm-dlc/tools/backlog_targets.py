@@ -8,7 +8,7 @@ from pathlib import Path
 import struct
 import sys
 
-import changes
+from factory.landing import changes
 
 if changes.TOOLS not in sys.path:
     sys.path.insert(0, changes.TOOLS)

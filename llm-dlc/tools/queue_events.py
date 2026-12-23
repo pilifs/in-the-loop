@@ -8,8 +8,8 @@ import subprocess
 from factory_events import digest, event, identity, key
 import git_objects
 from local_tree import blobs
-import queue_history
-import queue_state as state
+from factory.briefs import queue_history
+from factory.briefs import queue_state as state
 
 
 SOURCE = "queue-lifecycle"
@@ -148,8 +148,8 @@ def _item(p, path, raw, prior, seen, notes):
         if action == "preparation":
             # Informational only. A preparation can be ready while its
             # brief remains queued for the domain turn.
-            import early_dispatch
-            import early_setup
+            from factory.briefs import early_dispatch
+            from factory.briefs import early_setup
             generation = row["generation"]
             if (not name or not isinstance(row["by"], str) or not row["by"].strip()
                     or not re.fullmatch("[0-9a-f]{32}", generation)

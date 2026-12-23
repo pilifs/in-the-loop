@@ -24,7 +24,7 @@ writer ordering, including gaps in sequence numbers. Never transfer a cursor bet
 repositories. A changed source during the copy can stop a scan. Preserve its diagnostics
 and repeat the observation at a stable boundary. Never repeat the writer operation.
 
-An operator who owns the [maintenance service](tools/writer_service.py) can set
+An operator who owns the [maintenance service](../factory/services/writer_service.py) can set
 `ITL_EVENT_WRITER` to the absolute ITL executable in the service environment on
 its next normal launch. This opts in only that service's worktree. A separate
 worker samples after a delivery pass, at most one sample in flight. A one-pass

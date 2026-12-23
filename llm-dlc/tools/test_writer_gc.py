@@ -10,11 +10,11 @@ import tempfile
 import unittest
 from unittest import mock
 
-from commit_writer import Authority, PREFIX, LINE, WriterError, key
-import sync
-import writer_gc
-import writer_recovery
-from writer_workspace import jj
+from factory.landing.commit_writer import Authority, PREFIX, LINE, WriterError, key
+from factory.older import sync
+from factory.services import writer_gc
+from factory.services import writer_recovery
+from factory.landing.writer_workspace import jj
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
@@ -149,10 +149,10 @@ class Retention(unittest.TestCase):
     def test_retention_clock_requires_pause_and_keeps_visible_workspace_ancestry(self):
         writer = self.writer
         old = self.paused()
-        with mock.patch("writer_gc.time.time", return_value=1000000):
+        with mock.patch("factory.services.writer_gc.time.time", return_value=1000000):
             self.assertEqual(self.cli()["count"], 0)
             self.assertEqual(self.cli("--dry-run")["count"], 0)
-        with mock.patch("writer_gc.time.time", return_value=1000000 + 7 * 86400):
+        with mock.patch("factory.services.writer_gc.time.time", return_value=1000000 + 7 * 86400):
             self.assertEqual(self.cli("--dry-run")["count"], 6)
         writer.set_mode("active")
         self.assertEqual(self.cli("--dry-run", "--keep-days", "0")["count"], 6)

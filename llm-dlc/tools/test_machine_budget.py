@@ -7,8 +7,8 @@ import tempfile
 import unittest
 from unittest import mock
 
-import brief_queue
-import machine_budget as budget
+from factory.briefs import brief_queue
+from factory.briefs import machine_budget as budget
 
 
 class Limits(unittest.TestCase):

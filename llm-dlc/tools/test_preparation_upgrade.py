@@ -9,10 +9,10 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch, Mock
 
-import preparation_upgrade as upgrade
+from factory.briefs import preparation_upgrade as upgrade
 import managed_recording
-from commit_writer import Authority
-import writer_workspace
+from factory.landing.commit_writer import Authority
+from factory.landing import writer_workspace
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))

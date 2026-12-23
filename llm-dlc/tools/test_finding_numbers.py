@@ -18,8 +18,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-import finding_numbers as numbers
-import landing
+from factory.landing import finding_numbers as numbers
+from factory.landing import landing
 import run_common
 import test_landing
 

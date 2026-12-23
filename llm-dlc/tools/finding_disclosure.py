@@ -348,9 +348,9 @@ def _supporting_files(root, case, request, pinned):
 
 def deliver(authority, event):
     """Reopen the writer's accepted private manifest. Never trust a producer's file list or checkout."""
-    from commit_writer import LINE, WriterError, key
+    from factory.landing.commit_writer import LINE, WriterError, key
     from publication_guard import current
-    import writer_outputs
+    from factory.landing import writer_outputs
     from factory.base.places import scratch
 
     guard = current(authority.root)

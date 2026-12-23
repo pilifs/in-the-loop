@@ -45,7 +45,7 @@ class ReviewPreparation(unittest.TestCase):
     def test_key_only_reassessment_freezes_the_original_resolver_and_reopens_legacy_inputs(self):
         import shutil
         import writer_reviews
-        from commit_writer import WriterError
+        from factory.landing.commit_writer import WriterError
 
         tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
         root, key, job = tmp / "repo", "1" * 64, "20261207-000000-resolver"

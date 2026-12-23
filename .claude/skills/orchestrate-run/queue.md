@@ -5,7 +5,7 @@ two briefs, and again after a compaction. What [`SKILL.md`](SKILL.md) says of ev
 
 Briefs in one workspace take turns: the one that has begun, else the first in the queue. Briefs in different workspaces
 [run side by side](#several-briefs-at-once). A user can authorize a queued brief’s setup phase to run earlier.
-The queue is data, not your memory: [`llm-dlc/tools/brief_queue.py`](../../../llm-dlc/tools/brief_queue.py)
+The queue is data, not your memory: [`llm-dlc/tools/brief_queue.py`](../../../factory/briefs/brief_queue.py)
 keeps it in `llm-dlc/loop-summaries/queue.json`, logs every change to the committed `llm-dlc/loops/queue-journal/`
 (a file a line since 2026-12-07; the lines before are in `llm-dlc/loops/queue.jsonl`, frozen),
 and does the handover between two briefs. Any session may add, move or remove a brief; a session that takes the

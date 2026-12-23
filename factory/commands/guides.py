@@ -9,7 +9,7 @@ def guide(page):
 
     Without a section, the guide's headings."""
     try:
-        text = load("doc_links").read_guide(ROOT, page)
+        text = load("factory.older.doc_links").read_guide(ROOT, page)
     except ValueError as no:
         raise Refused(str(no)) from None
     return Answer(text.splitlines(), {"page": page, "text": text}, whole=True)

@@ -317,9 +317,9 @@ def run(root, args):
         with prepared(root, args.prepare, extra=extra) as tree:
             answer = preview(tree, proposals, load(args.drafts) if args.drafts else None, args.output, repo=root)
     else:
-        import sync
+        from factory.older import sync
         import writer_projections
-        from writer_workspace import configured
+        from factory.landing.writer_workspace import configured
         authority = configured(root)
         if not authority:
             raise ValueError("record decisions through the configured integration writer")

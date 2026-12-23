@@ -14,8 +14,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-import merge_resolution as mr
-import queue_state
+from factory.landing import merge_resolution as mr
+from factory.briefs import queue_state
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402

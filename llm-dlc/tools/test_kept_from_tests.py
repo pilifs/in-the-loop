@@ -19,7 +19,7 @@ from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import sync  # noqa: E402
+from factory.older import sync  # noqa: E402
 
 MADE_UP = "made-up-session-of-test-kept-from-tests"
 
@@ -33,9 +33,9 @@ class KeptFromTests(unittest.TestCase):
         self.addCleanup(lambda: self.assertFalse((sync.OWN_TRACES / MADE_UP).exists(), "nothing was written into the real traces"))
 
     def test_the_folder_is_the_one_of_the_checkout_this_file_is_in(self):
-        self.assertEqual(sync.OWN_TRACES, Path(sync.__file__).resolve().parents[1] / "traces")
+        self.assertEqual(sync.OWN_TRACES, Path(__file__).resolve().parents[1] / "traces")
         with mock.patch.object(sync, "TRACES", Path("/made/up/traces")):
-            self.assertEqual(sync.OWN_TRACES, Path(sync.__file__).resolve().parents[1] / "traces", "whatever a test points TRACES at")
+            self.assertEqual(sync.OWN_TRACES, Path(__file__).resolve().parents[1] / "traces", "whatever a test points TRACES at")
 
     def test_a_write_into_this_checkouts_traces_is_refused_where_it_happens(self):
         for write in (lambda: sync.atomic_write(sync.OWN_TRACES / MADE_UP / "manifest.json", "{}\n"),

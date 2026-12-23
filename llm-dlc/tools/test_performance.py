@@ -36,7 +36,8 @@ import promotion
 import redaction_rules
 import redactor
 import verified_bytes
-import sync
+from factory import borders, copies
+from factory.older import sync
 import trace_uploader
 import transfers
 from redaction_rules import EMAIL_RE, WIN_USER_RE, email_spans
@@ -491,7 +492,7 @@ class Sync(unittest.TestCase):
                                            (None, here, 0),  # a clone without the integration service
                                            ("writer", other, 0),  # not where the session's transcript is
                                            ("writer", Path(d) / "gone.jsonl", 0)):
-                with mock.patch("writer_workspace.configured", return_value=authority), \
+                with mock.patch("factory.landing.writer_workspace.configured", return_value=authority), \
                         mock.patch("capture_store.request_capture") as request, \
                         mock.patch.object(sync, "transcript_of", return_value=here), \
                         mock.patch.object(sync, "Redactor", side_effect=AssertionError("redacted")), \
@@ -1658,12 +1659,13 @@ class Fingerprints(unittest.TestCase):
             reader = invocation.traces.trace_reader(bound=invocation)
             self.assertEqual(reader.paths("s1", "a" * 64)[0], self.TOOLS / "stand-in.gz")
             where.assert_called_once_with("s1", "a" * 64)
-        modules = ["checkpoint", "delegation", "promotion", "promotion_records", "rehearsal"]
-        modules += ["sync_commands." + p.stem for p in (self.TOOLS / "sync_commands").glob("*.py") if p.stem != "__init__"]
-        for name in modules:
-            self.assertNotIn("sync", self.imports(name.replace(".", "/") + ".py"), name)
-            if name.startswith("sync_commands."):
-                handler = importlib.import_module(name).run
+        commands = [p for p in (Path(sync.__file__).parent / "sync_commands").glob("*.py") if p.stem != "__init__"]
+        self.assertIn("writer", {p.stem for p in commands})
+        for path in [*commands, *(self.TOOLS / f"{name}.py" for name in ("checkpoint", "delegation", "promotion", "promotion_records", "rehearsal"))]:
+            name = path.stem
+            self.assertFalse({"sync", "factory.older.sync"} & borders.used(path.read_text()), name)
+            if path in commands:
+                handler = importlib.import_module("factory.older.sync_commands." + name).run
                 self.assertIs(get_type_hints(handler)["services"], sync_interfaces.Services)
                 self.assertFalse(any(p.kind == p.KEYWORD_ONLY for p in inspect.signature(handler).parameters.values()))
 
@@ -1686,14 +1688,16 @@ class Fingerprints(unittest.TestCase):
 
     def fingerprints(self, edited: str | None) -> tuple[str, str]:
         with tempfile.TemporaryDirectory() as d:
-            shutil.copytree(self.TOOLS / "sync_commands", Path(d) / "sync_commands")
-            shutil.copytree(self.TOOLS.parents[1] / "factory/base", Path(d) / "factory/base")
+            tools = Path(d) / "llm-dlc/tools"
+            tools.mkdir(parents=True)
+            copies.bring(d)
             for name in self.SOURCES:
-                shutil.copy(self.TOOLS / name, d)
+                shutil.copy(self.TOOLS / name, tools)
             if edited:
-                with open(Path(d) / edited, "a") as f:
+                moved = Path(d) / "factory/older" / edited
+                with (moved if moved.exists() else tools / edited).open("a") as f:
                     f.write("\n# a made-up edit\n")
-            out = subprocess.run([sys.executable, "-I", "-c", FINGERPRINTS, d], capture_output=True, text=True, check=True)
+            out = subprocess.run([sys.executable, "-I", "-c", FINGERPRINTS, tools], capture_output=True, text=True, check=True)
         return tuple(out.stdout.split())
 
     @cost("tool")
@@ -1946,7 +1950,7 @@ class Incremental(SyncFixture):
     def test_the_span_covers_what_jj_counts_as_made(self):
         self.enterContext(mock.patch.dict(promotion._PUBLISHED))  # leave no answer about this repository to other tests
         with mock.patch.object(sync, "REPO", Path(sync.__file__).resolve().parents[2]), \
-                mock.patch.object(sync, "TRACES", Path(sync.__file__).resolve().parents[1] / "traces"):
+                mock.patch.object(sync, "TRACES", Path(__file__).resolve().parents[1] / "traces"):
             if not sync.has_jj():
                 self.skipTest("no jj")
             with self._fixed_history():
@@ -2313,7 +2317,7 @@ class PublicationGate(unittest.TestCase):
                 lock.assert_not_called()
                 self.assertEqual(sync.main(["push", *flags]), 0)
                 self.assertEqual(calls, ["tests", "journal", "upload", ("remote", flags)])
-                with mock.patch("writer_workspace.configured", return_value=object()):  # refused before a test or a new name
+                with mock.patch("factory.landing.writer_workspace.configured", return_value=object()):  # refused before a test or a new name
                     self.assertEqual((sync.main(["push", *flags]), len(calls)), (1, 4))
 
     @cost("tool")
@@ -2328,7 +2332,7 @@ class PublicationGate(unittest.TestCase):
                     self.assertTrue(out.getvalue().startswith(f"sync.py {cmd}"), cmd)
                     self.assertTrue(all(line.startswith((f"sync.py {cmd}", "      ")) for line in out.getvalue().splitlines()), cmd)
         with mock.patch.object(sync, "run", return_value=0) as run, mock.patch.object(sync, "save_perf"), \
-                mock.patch("writer_workspace.configured", return_value=object()), mock.patch.object(sync, "rehearsal_problem", return_value=None):
+                mock.patch("factory.landing.writer_workspace.configured", return_value=object()), mock.patch.object(sync, "rehearsal_problem", return_value=None):
             self.assertEqual(sync.main(["commit", "-m", "--help"]), 0)
             run.assert_called_once_with("commit", ["-m", "--help"])
 
@@ -2448,7 +2452,7 @@ class PublicationGate(unittest.TestCase):
     @cost("tool")
     def test_what_a_push_publishes(self):
         self.assertEqual(sync.push_revisions(["--bookmark", "main"]), 'bookmarks(exact:"main")')
-        from sync_commands import push
+        from factory.older.sync_commands import push
         for flags in (["--branch", "main", "--revisions=@-"], ["--bookmark=main", "--revision", "@-"]):
             self.assertIsNone(push.usage(flags))
             self.assertEqual(sync.push_revisions(flags), 'bookmarks(exact:"main") | (@-)')
@@ -3269,7 +3273,7 @@ class Coordinator(unittest.TestCase):
 
     def hold(self, command, mode="exclusive"):
         import subprocess
-        child = subprocess.Popen([sys.executable, "-c", HOLDER, str(Path(sync.__file__).parent), str(self.state),
+        child = subprocess.Popen([sys.executable, "-c", HOLDER, str(Path(__file__).parent), str(self.state),
                                   str(self.repo), command, mode], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
         self.children.append(child)
         self.assertEqual(child.stdout.readline().strip(), "held")
@@ -3364,7 +3368,7 @@ class Coordinator(unittest.TestCase):
 
     def interrupt_hook(self, how, env):
         import subprocess
-        return subprocess.run([sys.executable, "-c", HOOK, str(Path(sync.__file__).parent), str(self.state),
+        return subprocess.run([sys.executable, "-c", HOOK, str(Path(__file__).parent), str(self.state),
                                str(self.repo), how], env=env, capture_output=True, text=True, timeout=60)
 
     @cost("tool")

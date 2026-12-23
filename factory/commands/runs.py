@@ -8,11 +8,11 @@ def place(name: str = "") -> object:
     """The checkout that keeps the runs: the watcher's, unless this one holds the run asked for."""
     if name and (ROOT / f"llm-dlc/loop-summaries/single-{name}").is_dir():
         return ROOT
-    return load("queue_state").watcher_root(ROOT)
+    return load("factory.briefs.queue_state").watcher_root(ROOT)
 
 
 def known() -> list[dict]:
-    return load("single_run").known_runs(place())
+    return load("factory.briefs.single_run").known_runs(place())
 
 
 def at_work(rows: list[dict]) -> list[str]:
@@ -47,7 +47,7 @@ def show(name=None):
         rows = known()
         ended = sorted((r for r in rows if not r["running"] and r["ended"]), key=lambda r: r["ended"], reverse=True)
         return Answer([*at_work(rows), *(f"ended {when(r['ended'])}: {r['name']}" for r in ended[:5])], rows)
-    runs = load("single_run")
+    runs = load("factory.briefs.single_run")
     data = runs.state(runs.Run(place(name), name), jobs=False)
     return Answer(said(data), data, next="job list" if data["running"] else "")
 

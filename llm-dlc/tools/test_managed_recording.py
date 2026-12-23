@@ -92,6 +92,34 @@ class Recording(unittest.TestCase):
         with self.assertRaises(m.Problem):
             self.select(self.owner).require()
 
+    def test_recording_checks_the_launcher_and_each_declared_tool_path(self):
+        for rel, marker in m.TOOLS.values():
+            target = self.root / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(marker)
+        launcher = self.root / "llm-dlc/tools/agent_client.py"
+        client = self.root / "factory/clients/agent_client.py"
+        self.assertEqual(m.capabilities(self.root), [])  # legacy worker
+        launcher.write_bytes((m.ROOT / "llm-dlc/tools/agent_client.py").read_bytes())
+        self.assertEqual(m.capabilities(self.root), ["clients"])
+        client.parent.mkdir(parents=True)
+        client.symlink_to(m.ROOT / "factory/clients/agent_client.py")
+        self.assertEqual(m.capabilities(self.root), ["clients"])
+        client.unlink()
+        client.write_text("observed_launch")
+        self.assertEqual(m.capabilities(self.root), [])
+        for name in ("jobs", "batch", "attempts", "events"):
+            with self.subTest(name=name):
+                path = self.root / m.TOOLS[name][0]
+                other = launcher.parent / path.name
+                path.rename(other)
+                self.assertEqual(m.capabilities(self.root), [name])
+                other.rename(path)
+        launcher.unlink()
+        self.assertEqual(m.capabilities(self.root), ["clients"])
+        launcher.symlink_to(m.ROOT / "llm-dlc/tools/agent_client.py")
+        self.assertEqual(m.capabilities(self.root), ["clients"])
+
     def test_a_redirected_policy_cannot_set_a_recorder(self):
         self.save()
         (self.directory / "policy.json").rename(self.temp / "old")
@@ -100,7 +128,7 @@ class Recording(unittest.TestCase):
         self.assertNotIn("ITL_EVENT_LEGS", self.select(self.owner).env)
 
     def test_keeper_applies_selected_environment_to_resolution_and_collection(self):
-        import queue_keeping
+        from factory.briefs import queue_keeping
         self.save()
         with patch.object(queue_keeping.subprocess, "run") as call:
             for verb in ("resolve", "collect"):

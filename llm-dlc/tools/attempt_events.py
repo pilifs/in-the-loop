@@ -3,7 +3,7 @@ import json
 import re
 
 from factory_events import Java, digest, identity, job_result, key
-from writer_ledger import encoded
+from factory.landing.writer_ledger import encoded
 
 
 def original_observations(output, prefix, raw):

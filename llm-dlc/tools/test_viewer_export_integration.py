@@ -22,7 +22,7 @@ for _p in (TOOLS_DIR, REPO_ROOT / "lib" / "tools", REPO_ROOT / "jobs", REPO_ROOT
 os.environ.setdefault("ITL_ORIGINALS_OFF", "1")
 
 from cost_tier import cost  # noqa: E402
-import commit_writer  # noqa: E402
+from factory.landing import commit_writer  # noqa: E402
 import review_findings  # noqa: E402
 from viewer_export import (  # noqa: E402
     LiveDgramReceiver,

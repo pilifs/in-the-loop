@@ -7,8 +7,8 @@ import sys
 from unittest import mock
 import unittest
 
-import queue_history
-import queue_state as q
+from factory.briefs import queue_history
+from factory.briefs import queue_state as q
 
 
 class Lifecycle(unittest.TestCase):

@@ -9,17 +9,17 @@ import sys
 import unittest
 from unittest import mock
 
-import commit_writer
-import merge_resolution
-import queue_state
+from factory.landing import commit_writer
+from factory.landing import merge_resolution
+from factory.briefs import queue_state
 import run_common
-import single_run
-import sync
-from sync_commands import writer
+from factory.briefs import single_run
+from factory.older import sync
+from factory.older.sync_commands import writer
 import test_commit_writer
 import trace_publication
-import writer_workspace
-import writer_commit
+from factory.landing import writer_workspace
+from factory.landing import writer_commit
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 

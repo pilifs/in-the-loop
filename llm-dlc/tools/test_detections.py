@@ -17,7 +17,7 @@ from unittest import mock
 
 import detections
 import redactor
-import sync
+from factory.older import sync
 
 USER = "qzuser"
 PAIRS = [("/ho" + "me/" + USER, "~", 0, "home"), ("zorbhost", "host", re.I, "hostname")]

@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 import re
 
-from commit_writer import Authority
+from factory.landing.commit_writer import Authority
 from factory.base import person
 from factory.base.refs import LINE, PREFIX, WriterError, encoded, full_sha, key, path_scope
 from git_objects import jj_git_directory

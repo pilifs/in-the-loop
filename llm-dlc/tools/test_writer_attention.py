@@ -8,8 +8,8 @@ import sys
 from types import SimpleNamespace
 import unittest
 
-import writer_attention
-from writer_ledger import Ledger, encoded
+from factory.briefs import writer_attention
+from factory.landing.writer_ledger import Ledger, encoded
 
 
 # Frozen control flow from c35673dd. Keep independent of the new reader and decision.

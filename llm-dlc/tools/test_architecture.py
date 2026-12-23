@@ -11,10 +11,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from doc_links import (MODEL_HISTORY, broken, changed_paths, guides, links, prompt_errors, read_guide, read_result,
+from factory import copies
+from factory.older.doc_links import (MODEL_HISTORY, broken, changed_paths, guides, links, prompt_errors, read_guide, read_result,
                        root_manual, slug)
-import queue_settings
-import run_record
+from factory.briefs import queue_settings
+from factory.briefs import run_record
 from session_table import INDEX_BEGIN, INDEX_END
 
 REPO = Path(__file__).resolve().parents[2]
@@ -27,7 +28,8 @@ PAGES = ("README.md", "CLAUDE.md", "GEMINI.md", "docs/architecture.md", "docs/pl
          "llm-dlc/loops/product-planning-handoff-v2.md", "llm-dlc/loops/review-agent-template.md")
 
 
-TOOLS = Path(__file__).parent
+TOOLS = Path(__file__).resolve().parent
+ROOT = TOOLS.parents[1]
 
 
 # These are the workflows that operate on a queue entry in memory. Reports of the same
@@ -35,7 +37,7 @@ TOOLS = Path(__file__).parent
 QUEUE_WORKFLOWS = {"brief_queue", "brief_intake", "intake_delivery", "early_setup", "early_dispatch", "project_register",
                    "queue_order", "dead_letter", "session_record"}
 ENTRY_NAMES = {"entry", "e", "child", "parent", "target", "made", "old", "mine"}
-QUEUE_SCHEMA = json.loads((TOOLS / "queue.schema.json").read_bytes())
+QUEUE_SCHEMA = json.loads((ROOT / "factory/briefs/queue.schema.json").read_bytes())
 ENTRY_FIELDS = set(QUEUE_SCHEMA["$defs"]["entry"]["properties"]) | {"nextStep"}
 QUEUE_FIELDS = set(QUEUE_SCHEMA["properties"])
 
@@ -123,7 +125,7 @@ class Ownership(unittest.TestCase):
         protected = {"R2_CREDENTIALS", "PURGE_TOKEN", "WRANGLER_CONFIGS", "ORIGINALS_CREDENTIALS",
                      "read_r2_credentials", "cloudflare-token", "r2-credentials", "r2-originals-*",
                      "r2-originals-writer", "r2-originals-reader", ".wrangler"}
-        for path in TOOLS.rglob("*.py"):
+        for path in (*TOOLS.rglob("*.py"), *(ROOT / "factory").rglob("*.py")):
             if path.name.startswith("test_"):
                 continue
             text = path.read_text()  # a file that mentions none of the names has nothing to find, and most don't
@@ -142,7 +144,7 @@ class Ownership(unittest.TestCase):
                 else:
                     names = {getattr(node, "id", None), getattr(node, "attr", None)}
                 if names & protected:
-                    cls.readers.add(path.relative_to(TOOLS).as_posix())
+                    cls.readers.add(path.relative_to(ROOT).as_posix())
                 if "R2Client" in names and path.name != "trace_uploader.py":
                     parent = parents.get(node)
                     call = parents.get(parent)
@@ -161,7 +163,7 @@ class Ownership(unittest.TestCase):
 
     def test_storage_credentials_have_only_their_transport_archive_and_redaction_readers(self):
         self.assertEqual(self.bad_calls, [])
-        self.assertEqual(self.readers, {"trace_uploader.py", "trace_literals.py", "artifacts.py"})
+        self.assertEqual(self.readers, {f"llm-dlc/tools/{name}.py" for name in ("trace_uploader", "trace_literals", "artifacts")})
 
     def test_only_the_store_writes_the_queue_file_and_lifecycle_fields(self):
         cases = ["(root / QUEUE).write_bytes(b'x')", "p = root / 'queue.json'\np.open('w')",
@@ -262,8 +264,9 @@ class TheCheck(unittest.TestCase):
 
     @cost("tool")
     def test_read_guide_before_the_job_and_run_tools_are_available(self):
-        for tool in ("doc_links.py", "retired.py", "session_table.py"):
+        for tool in ("doc_links.py", "session_table.py"):
             self.put("llm-dlc/tools/" + tool, (TOOLS / tool).read_text())
+        copies.bring(self.root)
         self.put("jobs/README.md", "## Offline\nFirst step\n## Later\nAnother step\n")
         cmd = [sys.executable, "-E", "-S", "llm-dlc/tools/doc_links.py", "--read"]
         result = subprocess.run([*cmd, "jobs/README.md#offline"], cwd=self.root, capture_output=True, text=True)
@@ -276,7 +279,7 @@ class TheCheck(unittest.TestCase):
         self.assertNotIn("Traceback", missing.stderr)
 
     def test_a_retained_brief_finds_the_named_report_only_for_the_accepted_definition(self):
-        import durable_brief
+        from factory.briefs import durable_brief
 
         doc = durable_brief.build(brief_id="trial", body="# Goal\n\n## Stopping point\nOriginal criterion.",
                                   flat_settings={}, origins={}, embed_templates=False)
@@ -322,8 +325,8 @@ class TheCheck(unittest.TestCase):
 
     @cost("tool")
     def test_reopen_a_pinned_report_after_the_brief_is_amended(self):
-        import change_log
-        import durable_brief
+        from factory.landing import change_log
+        from factory.briefs import durable_brief
 
         def jj(*args):
             return subprocess.check_output(["jj", *args], cwd=self.root, text=True, stderr=subprocess.PIPE).strip()

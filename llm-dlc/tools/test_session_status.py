@@ -13,7 +13,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-import sync
+from factory.older import sync
 
 README = f"# Made-up repo\n\nIntro line.\n\n{sync.INDEX_BEGIN}\n{sync.INDEX_END}\n\nClosing line.\n"
 A, B, C, D = (f"{n}" * 8 + "-0000-4000-8000-" + f"{n}" * 12 for n in "abcd")

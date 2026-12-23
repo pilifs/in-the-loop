@@ -30,7 +30,7 @@ python3 -IB llm-dlc/tools/evidence_coverage.py report --itl "$itl" \
   --manifest "$lab/capture/manifest.json" --out "$lab/report"
 ```
 
-The [fixture](tools/evidence_demo.py) submits a local two-line count twice, collects once,
+The [fixture](../factory/older/evidence_demo.py) submits a local two-line count twice, collects once,
 and imports the receipt twice in another disposable checkout. Reimport must add zero events.
 The worker and independent receiver are gone before the report runs. No provider, proof,
 network access or live queue is needed. Use `--omit none` or `--omit both` with fresh destinations
@@ -69,7 +69,10 @@ The output contains whole journals, which may include other work. Keep the direc
 
 Use `python3 llm-dlc/tools/managed_recording.py status --worker FOLDER` from
 integration to inspect a proposed worker, including the original domain checkout
-for a review. `workerMissing` covers the required protocol. `workerFeatures`
+for a review. `workerMissing` covers the required protocol. The controller checks
+the client launcher the loop calls and, on split checkouts, its implementation
+in `factory/clients`. Earlier workers keep the implementation in the launcher.
+All other tools must be at their declared paths. `workerFeatures`
 reports whether the controller found optional source markers for both the
 caller and adapter. A false value includes unreadable or indirect files.
 The launch freezes these hints in the leg policy and recording declaration.
