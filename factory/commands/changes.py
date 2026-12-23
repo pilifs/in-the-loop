@@ -80,9 +80,9 @@ def show(revision="HEAD"):
 RUNNER, GUIDES, RETIRED = tests.RUNNER, "llm-dlc/tools/doc_links.py", "llm-dlc/tools/retired.py"
 
 
-def changed(since: str | None = None) -> list[str]:
-    """The files that are not committed yet, or that changed since a revision."""
-    asked = subprocess.run(["jj", "diff", "--name-only", *(["--from", since, "--to", "@"] if since else [])],
+def changed() -> list[str]:
+    """Uncommitted paths after a commit, excluding changes inherited from merge parents."""
+    asked = subprocess.run(["jj", "diff", "--name-only"],
                            cwd=ROOT, capture_output=True, text=True, stdin=subprocess.DEVNULL)
     if asked.returncode:
         raise Refused(asked.stderr.strip()[:300] or "jj can't say what changed")
@@ -108,7 +108,12 @@ def said_check(name: str, run: Said) -> list[str]:
 @command("change check", replaces=["test_costs.py run --changed", "doc_links.py --changed", "retired.py check", "test_costs.py lint"])
 def check(*, from_: "REV" = None):
     """What would stop a commit: quick tests, links, retired names and the test register."""
-    files = changed(from_)
+    # A clean merge can have no resolutions and still bring in tests from both parents.
+    # Use the runner's selection, which also includes both sides of a rename.
+    try:
+        files = load("test_costs").changed_paths(ROOT, from_)
+    except (SystemExit, OSError, UnicodeError) as no:
+        raise Refused(str(no)[:300]) from None
     if not files:
         raise Refused("nothing has changed")
     asked = checks(files, from_)

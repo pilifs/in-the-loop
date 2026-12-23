@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-23T11:05:03.585Z",
-  "duration_seconds": 6403,
+  "ended": "2026-12-23T11:09:05.154Z",
+  "duration_seconds": 6645,
   "stats": {
     "turns": 2,
-    "api_calls": 462,
-    "tool_calls": 939,
+    "api_calls": 482,
+    "tool_calls": 981,
     "tool_errors": 10,
     "compactions": 1,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 757899,
-      "output_tokens": 155317,
-      "cache_read_input_tokens": 113055746,
+      "input_tokens": 774581,
+      "output_tokens": 163882,
+      "cache_read_input_tokens": 117600540,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 460,
-    "Bash": 427,
-    "apply_patch": 52
+    "exec": 480,
+    "Bash": 446,
+    "apply_patch": 55
   },
   "files_touched": [
     "factory/README.md",
@@ -61,6 +61,10 @@
     "~/.cache/in-the-loop/codex-main8/followup/expected/factory/commands/changes.py",
     "~/.cache/in-the-loop/codex-main8/followup/expected/factory/test_commands.py",
     "~/.cache/in-the-loop/codex-main8/followup/handoff.py",
+    "~/.cache/in-the-loop/codex-main8/followup/merged-tests/factory/commands/changes.py",
+    "~/.cache/in-the-loop/codex-main8/followup/merged-tests/factory/test_commands.py",
+    "~/.cache/in-the-loop/codex-main8/followup/merged-tests/llm-dlc/tools/session_costs.py",
+    "~/.cache/in-the-loop/codex-main8/followup/merged-tests/llm-dlc/tools/test_turn_split.py",
     "~/.cache/in-the-loop/codex-main8/followup/report.md",
     "~/code/in-the-loop-main8-factory-review/factory/README.md",
     "~/code/in-the-loop-main8-factory-review/factory/commands/changes.py",
@@ -101,24 +105,24 @@
     {
       "index": 1,
       "started": "2026-12-23T10:32:38.244Z",
-      "ended": "2026-12-23T11:05:03.585Z",
+      "ended": "2026-12-23T11:09:05.154Z",
       "turns": 0,
-      "api_calls": 202,
+      "api_calls": 222,
       "usage": {
-        "input_tokens": 217000,
-        "output_tokens": 58111,
-        "cache_read_input_tokens": 27269293,
+        "input_tokens": 233682,
+        "output_tokens": 66676,
+        "cache_read_input_tokens": 31814087,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 218831
+      "peak_context_tokens": 235399
     }
   ],
   "log": {
-    "sha256": "e4824789a0023f6661cb0c0ad1550ed8c7244c2eb1d279756b4ee2ca085b44ba",
-    "bytes": 6516890,
-    "lines": 3762,
+    "sha256": "9001c81538fa43d1386bb1c25ae02562279e05bbff2ac3db03eaa2214a0d20c3",
+    "bytes": 6652993,
+    "lines": 3929,
     "gzip_bytes": null,
-    "cutId": "341efd2c991402ee88942f23f22a15e05a8d8639b84957fafe588ab7c0e0a1ca",
+    "cutId": "cb94cf49c180f2f6420e26cb4a3cc4c8392ff7c982d2325bd9ff3ea58f3aa7bd",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -259,6 +263,14 @@
       "summary": "Merge the migration review fixes and reconcile factory commands",
       "body": "Combine the writer, brief, session cost, job scheduling and factory reviews in one private candidate on the first factory actions revision. Keep the question adapters and the action imports together. Regenerate the test register so both sets of tests remain represented.\n\nAll 45 affected source, guide and change-record files matched an independent reconstruction. The 5,266 inventory rows matched their source revisions exactly. The 30 factory tests, 169 affected quick suites and 63 saved cases passed, as did tier lint, links and the retired command register.",
       "log_sha256": "e4824789a0023f6661cb0c0ad1550ed8c7244c2eb1d279756b4ee2ca085b44ba"
+    },
+    {
+      "change_id": "qmxpwspxpymkxmtlxvolvyryxukxlxvx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Use the test runner’s change selection for factory checks",
+      "body": "A clean merge can bring in tests even if the merge itself resolved no conflicts. Ask the runner for the paths, including both sides of a rename. Keep local edit reporting after a commit separate.\n\nA disposable jj merge with two independent changes previously failed with nothing changed. It now selects all four checks, including the test register. The 5 focused tests, 154 affected quick suites and 63 saved cases passed.",
+      "log_sha256": "9001c81538fa43d1386bb1c25ae02562279e05bbff2ac3db03eaa2214a0d20c3"
     }
   ],
   "logs": {
@@ -412,6 +424,15 @@
       "lines": 3762,
       "gzip_bytes": null,
       "cutId": "341efd2c991402ee88942f23f22a15e05a8d8639b84957fafe588ab7c0e0a1ca",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "9001c81538fa43d1386bb1c25ae02562279e05bbff2ac3db03eaa2214a0d20c3": {
+      "url": null,
+      "bytes": 6652993,
+      "lines": 3929,
+      "gzip_bytes": null,
+      "cutId": "cb94cf49c180f2f6420e26cb4a3cc4c8392ff7c982d2325bd9ff3ea58f3aa7bd",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }

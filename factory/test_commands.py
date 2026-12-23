@@ -187,6 +187,17 @@ class Checks(unittest.TestCase):
             result = tests.add(*paths)
             self.assertEqual(result.code, 1)
             self.assertIn("tagging failed", result.lines[0])
+        selection = mock.Mock()
+        selection.changed_paths.return_value = ["jobs/test_old.py", "jobs/new.py"]
+        with (mock.patch.object(changes, "load", return_value=selection),
+              mock.patch.object(changes, "changed", return_value=[]) as left,
+              mock.patch.object(changes, "tool", return_value=ok)):
+            self.assertIn("test register", changes.check().data)
+            selection.changed_paths.assert_called_once_with(changes.ROOT, None)
+            left.assert_not_called()
+            selection.changed_paths.side_effect = SystemExit("unknown revision")
+            with self.assertRaisesRegex(Refused, "unknown revision"):
+                changes.check(from_="missing")
 
     def test_every_check_is_one_line_unless_it_stops_the_commit(self):
         self.assertEqual(changes.said_check("guides", Said(0, "x", Path("/l"))), ["ok    guides"])
