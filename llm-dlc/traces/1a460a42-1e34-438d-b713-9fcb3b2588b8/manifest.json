@@ -1,0 +1,130 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "1a460a42-1e34-438d-b713-9fcb3b2588b8",
+  "status": "open",
+  "title": "Landing record plan 2026-12-23",
+  "first_prompt": "Execute work as defined here: ~/.cache/in-the-loop/reports/plan-landing-record-2026-12-23.md",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.357"
+  },
+  "models": [
+    "claude-opus-5-6"
+  ],
+  "started": "2026-12-23T07:55:06.840Z",
+  "ended": "2026-12-23T09:10:29.779Z",
+  "duration_seconds": 4523,
+  "stats": {
+    "turns": 2,
+    "api_calls": 66,
+    "tool_calls": 120,
+    "tool_errors": 1,
+    "compactions": 0,
+    "peak_context_tokens": 564407,
+    "usage": {
+      "input_tokens": 144,
+      "output_tokens": 224328,
+      "cache_read_input_tokens": 25775630,
+      "cache_creation_input_tokens": 542045
+    }
+  },
+  "tools": {
+    "Bash": 112,
+    "SendMessage": 5,
+    "Agent": 1,
+    "ToolSearch": 1,
+    "Write": 1
+  },
+  "files_touched": [
+    "~/code/in-the-loop-landing-record/llm-dlc/tools/landing_record.py"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-23T07:55:06.840Z",
+      "ended": "2026-12-23T09:10:29.779Z",
+      "turns": 2,
+      "api_calls": 66,
+      "usage": {
+        "input_tokens": 144,
+        "output_tokens": 224328,
+        "cache_read_input_tokens": 25775630,
+        "cache_creation_input_tokens": 542045
+      },
+      "peak_context_tokens": 564407
+    }
+  ],
+  "log": {
+    "sha256": "10b86df32fd7994850459cbcdae52b2c26c4a4c9f672d1ca403dde060f94b878",
+    "bytes": 1340932,
+    "lines": 855,
+    "gzip_bytes": null,
+    "cutId": "3ae2b82a732c729c6f3a2371992af00902fa74cd0c107b0755cd5d2cbe6d139d",
+    "generation": 1,
+    "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8"
+  },
+  "subagents": [
+    {
+      "agent": "agent-a03ec90d279b73948",
+      "models": [
+        "claude-opus-5-6"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 36,
+        "tool_calls": 58,
+        "tool_errors": 2,
+        "compactions": 0,
+        "peak_context_tokens": 329670,
+        "usage": {
+          "input_tokens": 74,
+          "output_tokens": 112724,
+          "cache_read_input_tokens": 7154622,
+          "cache_creation_input_tokens": 610413
+        }
+      },
+      "log": {
+        "sha256": "aba384ccc9895878dcbc087aaa13f7b4123ab3bf5f17576493bb6c7ee773759f",
+        "bytes": 744842,
+        "lines": 298,
+        "gzip_bytes": null,
+        "cutId": "07a47fb84f7d9905d7594707997e56b92f615bd7c0520913a0a952d9d5d1e9f5",
+        "generation": 1,
+        "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8/agent-a03ec90d279b73948"
+      }
+    }
+  ],
+  "commits": [
+    {
+      "change_id": "vyrolpyxkyrwurxnumtvppzksynzprnp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for boot-v03-v04-mongodb...",
+      "body": "Record the watcher’s progress on the single-agent run boot-v03-v04-mongodb-lombok and its pre-landing review run boot-v03-v04-mongodb-lombok-review before landing its work.",
+      "log_sha256": "10b86df32fd7994850459cbcdae52b2c26c4a4c9f672d1ca403dde060f94b878"
+    }
+  ],
+  "logs": {
+    "10b86df32fd7994850459cbcdae52b2c26c4a4c9f672d1ca403dde060f94b878": {
+      "url": null,
+      "bytes": 1340932,
+      "lines": 855,
+      "gzip_bytes": null,
+      "cutId": "3ae2b82a732c729c6f3a2371992af00902fa74cd0c107b0755cd5d2cbe6d139d",
+      "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8",
+      "generation": 1
+    },
+    "aba384ccc9895878dcbc087aaa13f7b4123ab3bf5f17576493bb6c7ee773759f": {
+      "url": null,
+      "bytes": 744842,
+      "lines": 298,
+      "gzip_bytes": null,
+      "cutId": "07a47fb84f7d9905d7594707997e56b92f615bd7c0520913a0a952d9d5d1e9f5",
+      "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8/agent-a03ec90d279b73948",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop"
+}
