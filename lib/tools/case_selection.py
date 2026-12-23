@@ -54,7 +54,7 @@ TAKES_ALL = {"clone", "fetch", "ls-remote", "pull", "remote", "bundle"}  # from 
 FIXED = re.compile(r"[0-9a-f]{40}(?:\^\{\w*\}|:.+|\.\.\.?[0-9a-f]{40})?")
 MAIN = "main"  # the test process itself, among what loads a file
 SURE = "sure"  # a case that surely needs a file: it loaded it, or ran a function of it. Those after it find it loaded
-UNKNOWN = "?"  # a program without a name that says what it does: a script that a test wrote, a module (-m), or code from a pipe
+UNKNOWN = "?"  # a program without a name of its own: a command (-c), a module (-m), code from a pipe, a script that a test wrote
 LINK = "120000"  # Git's mode of a symbolic link
 LOOK = "\0"  # a suffix that cannot be part of a Git path, even one ending in '?'
 RECORDING_ENV = {"ITL_TEST_USES", "ITL_TEST_CASE", "PYTHONPATH"}
@@ -187,7 +187,7 @@ def unpacked(path):
 # --- what a test file's processes wrote ------------------------------------------------------------------------------
 
 def rows(folder):
-    """Yield (case, what loads: MAIN, a script's path or a command, kind, fields) of what one test file's processes wrote."""
+    """Yield (case, what loads: MAIN or a script's path, kind, fields) of what one test file's processes wrote."""
     for file in sorted(folder.iterdir()):
         case, entry, lines = "", MAIN, file.read_text(errors="replace").split("\n")
         if file.name.endswith(".incomplete"):  # the process could not write all of it
@@ -233,7 +233,7 @@ class Reader:
                     unit = self.unit(file, int(fields[1]), fields[2])
                     found[case].add(("ran", file, unit))
                     if fields[2] == "<module>":
-                        found[case].add(("loads", file, entry if entry == MAIN or entry.startswith("-") else self.ours(entry) or UNKNOWN))
+                        found[case].add(("loads", file, entry if entry == MAIN else self.ours(entry) or UNKNOWN))
             elif kind == SURE:
                 if file := self.ours(fields[0]):
                     found[case].add(("loads", file, MAIN, SURE))

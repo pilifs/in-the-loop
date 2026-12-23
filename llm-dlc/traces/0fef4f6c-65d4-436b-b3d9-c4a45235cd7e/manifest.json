@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-23T16:57:42.705Z",
-  "duration_seconds": 32456,
+  "ended": "2026-12-23T17:09:49.702Z",
+  "duration_seconds": 33183,
   "stats": {
-    "turns": 13,
-    "api_calls": 571,
-    "tool_calls": 742,
+    "turns": 14,
+    "api_calls": 581,
+    "tool_calls": 758,
     "tool_errors": 11,
     "compactions": 4,
     "peak_context_tokens": 566351,
     "usage": {
-      "input_tokens": 1158,
-      "output_tokens": 1039418,
-      "cache_read_input_tokens": 192861577,
-      "cache_creation_input_tokens": 2450897
+      "input_tokens": 1182,
+      "output_tokens": 1062187,
+      "cache_read_input_tokens": 196168402,
+      "cache_creation_input_tokens": 2518242
     }
   },
   "tools": {
-    "Bash": 733,
+    "Bash": 749,
     "TaskStop": 4,
     "ToolSearch": 2,
     "ListAgents": 1,
@@ -99,24 +99,24 @@
     {
       "index": 4,
       "started": "2026-12-23T15:31:32.600Z",
-      "ended": "2026-12-23T16:57:42.705Z",
-      "turns": 5,
-      "api_calls": 64,
+      "ended": "2026-12-23T17:09:49.702Z",
+      "turns": 6,
+      "api_calls": 74,
       "usage": {
-        "input_tokens": 132,
-        "output_tokens": 89066,
-        "cache_read_input_tokens": 14585127,
-        "cache_creation_input_tokens": 285012
+        "input_tokens": 156,
+        "output_tokens": 111835,
+        "cache_read_input_tokens": 17891952,
+        "cache_creation_input_tokens": 352357
       },
-      "peak_context_tokens": 314155
+      "peak_context_tokens": 382678
     }
   ],
   "log": {
-    "sha256": "b0dc2a2d1974047aff9f12e1a8c21ddf06e1d0616ce1ff213a202fad0cef2afe",
-    "bytes": 5829675,
-    "lines": 5246,
+    "sha256": "442b11f886c8beed1889630bd82ba45ce5ba77548ea747a8a3ade89f535096ac",
+    "bytes": 6017839,
+    "lines": 5364,
     "gzip_bytes": null,
-    "cutId": "b9c212f3f724d19cdb666b9b7cd192cadd4e9a1440571c531811d23b6fadcab8",
+    "cutId": "1db5758184b2f4c1c068a54e521fda2e3528bbea855182a180acaa7cfeb262a6",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -305,6 +305,14 @@
       "summary": "Say when a checking test can accept a failed import",
       "body": "I broke the import lines of each of the 979 Python files that tests load, one file at a time. In 969 of them a selected test failed. In the other ten no test that loads the file fails.\n\nFor a single program it is less certain. One test checks a program on behalf of others, and in 13 of 1,333 such pairs it accepted the failed import although another test did not. The guide now says so.\n\nOnly the guide changed. Its links and the quick check pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "b0dc2a2d1974047aff9f12e1a8c21ddf06e1d0616ce1ff213a202fad0cef2afe"
+    },
+    {
+      "change_id": "wsytwuvxlvnvvsxuwxuqvvyxqtukylzv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let every test that starts a command check its imports itself",
+      "body": "Two commits ago, tests that start the same 'python3 -c' command began to share one check. That undid a rule of the reviewer: one of two such tests can ignore the failure that fails the other. The rule is back, and with it the reviewer's example, now as a test. Since scripts are known by their full path, it costs 1.7 seconds of tests per changed file on average, instead of 13.\n\nVerified with all 52 reproductions from the review and with the quick check.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "442b11f886c8beed1889630bd82ba45ce5ba77548ea747a8a3ade89f535096ac"
     }
   ],
   "logs": {
@@ -512,6 +520,15 @@
       "lines": 5246,
       "gzip_bytes": null,
       "cutId": "b9c212f3f724d19cdb666b9b7cd192cadd4e9a1440571c531811d23b6fadcab8",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "442b11f886c8beed1889630bd82ba45ce5ba77548ea747a8a3ade89f535096ac": {
+      "url": null,
+      "bytes": 6017839,
+      "lines": 5364,
+      "gzip_bytes": null,
+      "cutId": "1db5758184b2f4c1c068a54e521fda2e3528bbea855182a180acaa7cfeb262a6",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

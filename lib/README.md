@@ -1643,8 +1643,8 @@ The records are in `~/.cache/in-the-loop/test-uses`. Set `ITL_TEST_USES=0` to ru
 If only the import lines of a file changed, or a file is gone that a test merely loaded, one test checks that everything
 still loads: the quickest one in the run that surely needs the file. A test that handles `ImportError` or every exception
 can't do that for others. If no such test takes part, all tests that may load the file run. Tests that start the same
-script or the same `python3 -c` command share a check. One that starts a module with `-m`, or a script that it has written
-itself, needs its own.
+script share a check. A test that starts a command (`python3 -c`), a module (`-m`) or a script that it has written itself
+checks for itself.
 
 A test without a complete record always runs. A record is not complete if the test
 

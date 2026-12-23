@@ -308,7 +308,7 @@ class Recording(unittest.TestCase):
                     def test_starts_1(self): self.start("starts.py")
                     def test_starts_2(self): self.start(HERE / "starts.py", "argument")
                     def test_starts_command_1(self): self.start("-c", "import part")
-                    def test_starts_command_2(self): self.start("-Bc", "import part", "argument")
+                    def test_starts_command_2(self): subprocess.run([sys.executable, "-c", "import part"], cwd=HERE)  # whatever comes of it
                     def test_starts_module_1(self): self.start("-m", "starts")
                     def test_starts_module_2(self): self.start("-m", "starts", "argument")
                     def test_starts_unknown_1(self): self.start(input=b"import part")
@@ -522,10 +522,11 @@ class Recording(unittest.TestCase):
         for quickest, checks in (("imports_2", "imports_1"), ("imports_3", "imports_3"), ("imports_4", "imports_1")):
             self.assertEqual(chosen("only.py", "import json", "import json, os", quickest), [checks, "imports_4"])
         self.assertEqual(chosen("only.py", "", None), ["imports_1", "imports_2", "imports_3", "imports_4"])
-        # The same script or command is checked once, however it was started. Those that nobody can tell apart all check.
-        for quickest, checks in (("starts_2", ["starts_2", "starts_command_1"]), ("starts_command_2", ["starts_1", "starts_command_2"])):
+        # The same script is checked once, however it was started. Whoever starts a program without a name checks for itself:
+        # of two tests that start the same command, one can ignore the failure.
+        for quickest, checks in (("starts_2", "starts_2"), ("starts_command_2", "starts_1")):
             self.assertEqual(chosen("part.py", "import json", "import json, os", quickest),
-                             [*checks, "starts_module_1", "starts_module_2", "starts_unknown_1", "starts_unknown_2"])
+                             [checks, *(f"starts_{what}" for what in ("command_1", "command_2", "module_1", "module_2", "unknown_1", "unknown_2"))])
         for quickest in ("tolerant", "tolerant_of_all"):
             self.assertEqual(chosen("optional.py", "import json", "import json, absent", quickest), ["required"])
         self.assertEqual(chosen("runner.py", "return 1", "return 2"), ["runs_a_runner"])
