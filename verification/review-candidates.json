@@ -927,6 +927,127 @@
    "observedSha256": "c7a80e8d2af4301c4561a3db646cf62e473db2cd0ca87be505f36d2f5c9ce16d",
    "evidence": "verification/projects/micronaut-projects/micronaut-core/14581/e63b92c178b05bc16a590bf53d94937ab1c5e91b-d9ef39aeed1a3c93a04a664b705a77eaedc52057/assessments/processor-path-1/review.md"
   },
+  "RC-576af1b270": {
+   "assessments": [
+    {
+     "actor": "Claude Code session 687ba446-4104-4482-a49f-c54f24079417",
+     "at": "2026-12-23T08:14:55.871521+00:00",
+     "version": 1,
+     "previous": null,
+     "proposal": {
+      "action": "draft-question",
+      "assessor": "Domain session of boot-v09-v10-liquibase-mvc",
+      "basis": "The pull request sets out to let an application’s customizer work beside the enabled chain. Each call of resourceChain creates a new chain, and Boot’s customizer calls it with no order of its own.",
+      "checks": [
+       {
+        "detail": "Both handlers hold the caching, own and path resolvers.",
+        "evidence": "verification/projects/spring-projects/spring-boot/52871/8fd61afa69e2559a86390f01aff2c17c45f21f52-a0d427d4b53e22dacc61b99efcdedc5243b19366/runs/20261223-074211-boot-v09-v10-liquiba-v10-82b5b884/observations.json",
+        "result": "absent",
+        "target": "Parent 8fd61afa69e2"
+       },
+       {
+        "detail": "Both handlers hold the caching and path resolvers.",
+        "evidence": "verification/projects/spring-projects/spring-boot/52871/8fd61afa69e2559a86390f01aff2c17c45f21f52-a0d427d4b53e22dacc61b99efcdedc5243b19366/runs/20261223-074211-boot-v09-v10-liquiba-v10-82b5b884/observations.json",
+        "result": "reproduced",
+        "target": "Merge a0d427d4b53e"
+       },
+       {
+        "detail": "Boot’s customizer calls resourceChain on each registration and declares no order.",
+        "evidence": "https://github.com/spring-projects/spring-boot/blob/a0d427d4b53e22dacc61b99efcdedc5243b19366/module/spring-boot-webmvc/src/main/java/org/springframework/boot/webmvc/autoconfigure/WebMvcAutoConfiguration.java",
+        "result": "source-only",
+        "target": "Merge source"
+       }
+      ],
+      "control": "V10.7 uses the same customizer with the chain property off, and both builds keep the resolver. V10.6 shows that the parent ignores the property once a customizer is primary.",
+      "date": "2026-12-23",
+      "fixes": [],
+      "id": "RC-576af1b270",
+      "impact": "demonstrated",
+      "inputs": [
+       "verification/projects/spring-projects/spring-boot/52871/8fd61afa69e2559a86390f01aff2c17c45f21f52-a0d427d4b53e22dacc61b99efcdedc5243b19366/plan.json",
+       "verification/projects/spring-projects/spring-boot/52871/8fd61afa69e2559a86390f01aff2c17c45f21f52-a0d427d4b53e22dacc61b99efcdedc5243b19366/public/caller/PublicCaller.java",
+       "verification/projects/spring-projects/spring-boot/52871/8fd61afa69e2559a86390f01aff2c17c45f21f52-a0d427d4b53e22dacc61b99efcdedc5243b19366/public/runtime.json",
+       "verification/projects/spring-projects/spring-boot/52871/8fd61afa69e2559a86390f01aff2c17c45f21f52-a0d427d4b53e22dacc61b99efcdedc5243b19366/original-deployment.json"
+      ],
+      "interpretation": "ambiguous",
+      "issues": [],
+      "lastTested": "2026-12-23",
+      "limits": "Read from the finished handlers. No request went through the resolver. Transformers were not read. Release 4.2.1 was not tested: the merge commit is a snapshot of that line.",
+      "obligation": "When every customizer is applied, does a resolver that an application adds to the resource chain survive Boot’s own chain customizer?",
+      "origin": "introduced",
+      "prediction": "The parent has the caching, own and path resolvers. The merge has the caching and path resolvers. The customizer is called once per mapping on both.",
+      "public": true,
+      "rationale": "By its source WebFlux has behaved this way since #43494, so the merge may be the intended alignment and the chain a setting that Boot owns once the property is on. The application that worked before has no warning and, by V10.9, no order that helps.",
+      "reach": "An application on 4.2.0 that marked its customizer as primary, which is what makes it start with the chain enabled, and that adds a resolver. After the update its resolver is not consulted.",
+      "review": "reviewed",
+      "revisit": "The maintainers say who owns the chain when the property is on, Boot’s customizer gets an order, or the chain keeps earlier resolvers.",
+      "scope": "One primary ResourceHandlerRegistrationCustomizer that adds a resolver through resourceChain, with spring.web.resources.chain.enabled set to true, on the two pinned 4.2.1-SNAPSHOT builds.",
+      "search": "On 2026-12-23, one web search per behavior limited to GitHub, and the public threads #52810, #52871, #43490 and #50877. #52871 and #43490 concern which customizers are called. Neither mentions a replaced chain. Closed issues and release notes were not searched one by one.",
+      "subject": "spring-projects/spring-boot #52871 · V10.8 · RC-576af1b270 · 8fd61afa69e2 → a0d427d4b53e",
+      "summary": "On the parent both default handlers keep the application’s resolver. On the merge both lose it, and the application starts without a message. Boot’s own customizer runs last and replaces the chain.",
+      "surface": "public-api",
+      "title": "With the resource chain enabled, a primary customizer’s own resource resolver is dropped after #52871",
+      "upstream": "no-match"
+     },
+     "binding": {
+      "id": "RC-576af1b270",
+      "revisions": {
+       "parent": "8fd61afa69e2559a86390f01aff2c17c45f21f52",
+       "fix": "a0d427d4b53e22dacc61b99efcdedc5243b19366"
+      },
+      "url": "https://github.com/spring-projects/spring-boot/pull/52871",
+      "pullRequest": "landed",
+      "assessment": null,
+      "review": "verification/projects/spring-projects/spring-boot/52871/8fd61afa69e2559a86390f01aff2c17c45f21f52-a0d427d4b53e22dacc61b99efcdedc5243b19366/review.json",
+      "claim": "V10.8",
+      "kind": "remaining-defect",
+      "statement": "`[CachingResourceResolver, OwnResolver, PathResourceResolver]` → `[CachingResourceResolver, PathResourceResolver]`, with `[C1, C2]` on both. The application’s resolver is dropped and nothing says so.",
+      "question": null,
+      "domain": "Mark C as primary and set `spring.web.resources.chain.enabled=true`.",
+      "role": "Remaining defect",
+      "expected": {
+       "parent": {
+        "return": "started, customize called [C1, C2], /webjars/** has useLastModified=true and [CachingResourceResolver, OwnResolver, PathResourceResolver], /** has useLastModified=true and [CachingResourceResolver, OwnResolver, PathResourceResolver]"
+       },
+       "fix": {
+        "return": "started, customize called [C1, C2], /webjars/** has useLastModified=true and [CachingResourceResolver, PathResourceResolver], /** has useLastModified=true and [CachingResourceResolver, PathResourceResolver]"
+       }
+      },
+      "polarity": "matched-defect",
+      "triggerReason": "matched-defect",
+      "triggerReview": "verification/projects/spring-projects/spring-boot/52871/8fd61afa69e2559a86390f01aff2c17c45f21f52-a0d427d4b53e22dacc61b99efcdedc5243b19366/review.json",
+      "standing": {
+       "parent": "held",
+       "fix": "held"
+      },
+      "observedSha256": "5b3333983973bb6a3340d25c426701e6f8f69ff2f52da912a246f6b33065a450",
+      "conclusions": {
+       "parent": "matched",
+       "fix": "matched"
+      },
+      "supersededBy": null,
+      "claimSha256": "6b9b8d7b2573ba82feb4c1f5413304ca4ef710c28ec5b90563984375f6de0948",
+      "controlHeld": true,
+      "controls": "810b53f2cac27c6edd6dc985296ae3ef15e60756a270691bd6a623a7893757db",
+      "deployment": "d3a705f9005f6831f5ece74d2ade62bede06bec2353fb6e7d8342b4e3ba3d962",
+      "receipts": {
+       "parent": "verification/projects/spring-projects/spring-boot/52871/8fd61afa69e2559a86390f01aff2c17c45f21f52-a0d427d4b53e22dacc61b99efcdedc5243b19366/runs/20261223-074211-boot-v09-v10-liquiba-v10-82b5b884/observations.json",
+       "fix": "verification/projects/spring-projects/spring-boot/52871/8fd61afa69e2559a86390f01aff2c17c45f21f52-a0d427d4b53e22dacc61b99efcdedc5243b19366/runs/20261223-074211-boot-v09-v10-liquiba-v10-82b5b884/observations.json"
+      },
+      "original": "verification/projects/spring-projects/spring-boot/52871/8fd61afa69e2559a86390f01aff2c17c45f21f52-a0d427d4b53e22dacc61b99efcdedc5243b19366/review.json",
+      "files": {
+       "verification/projects/spring-projects/spring-boot/52871/8fd61afa69e2559a86390f01aff2c17c45f21f52-a0d427d4b53e22dacc61b99efcdedc5243b19366/original-deployment.json": "7dfc8777682b32beca18f5a7143039ed6e2655548017660d25deb94ebdb37882",
+       "verification/projects/spring-projects/spring-boot/52871/8fd61afa69e2559a86390f01aff2c17c45f21f52-a0d427d4b53e22dacc61b99efcdedc5243b19366/plan.json": "0f6696d743599ed190727d143f4a483c9226473c603ec41aae4652ce263dc1f8",
+       "verification/projects/spring-projects/spring-boot/52871/8fd61afa69e2559a86390f01aff2c17c45f21f52-a0d427d4b53e22dacc61b99efcdedc5243b19366/public/caller/PublicCaller.java": "4eeabbb1f30da59f5d0cc62fc67bee2267edbad37fde3cebd9fc9ff37ad53ec3",
+       "verification/projects/spring-projects/spring-boot/52871/8fd61afa69e2559a86390f01aff2c17c45f21f52-a0d427d4b53e22dacc61b99efcdedc5243b19366/public/runtime.json": "2af1d8679d31c344d7fe6e18cb7154ad3197de397c3194ff6d2a51a2162e4cda",
+       "verification/projects/spring-projects/spring-boot/52871/8fd61afa69e2559a86390f01aff2c17c45f21f52-a0d427d4b53e22dacc61b99efcdedc5243b19366/runs/20261223-074211-boot-v09-v10-liquiba-v10-82b5b884/observations.json": "a8b23fe4b27a9310aa5667cc6c27d67d72eeeefae5e17d709b51f91c46ddc395"
+      }
+     },
+     "evidenceSha256": "64df4625a71e23c812d3c663a668e3ee7d89c7f2841a74d6739bf8fa295cb68c",
+     "revision": "501679b1ca24ed7a0d1d6f6f0ae0ba88cd77eed3e70fd78b719fe96fd3eeaac3"
+    }
+   ]
+  },
   "RC-6c3b5df6bd": {
    "assessments": [
     {
