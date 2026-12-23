@@ -738,6 +738,84 @@ class ACaseOfTheTemplate(test_setup.Fixture):
         self.assertGreater(self.entry(pins, f"revision:made-up@{self.maven_fix}")["missingObjects"], 0)
 
     @cost("tool")
+    def test_a_gradle_build_runs_on_a_jdk_its_own_gradle_runs_on(self):
+        """Gradle says which Java it runs on. Four Spring Boot setups each found by a failure that 8.14 doesn't run on 25."""
+        for version, feature, runs in (("8.14.4", 25, False), ("8.14.4", 24, True), ("8.14.4", 17, True), ("9.0", 11, False), ("9.8.1", 25, True), ("9.0", 25, False),
+                                       ("7.6.1", 21, False), ("5.6.4", 8, True), ("9.9", 28, True), ("9.10", 26, True)):
+            self.assertEqual(template.gradle_runs_on(version, feature), runs, (version, feature))
+        self.git("checkout", "-q", "-b", "older", self.gradle_parent)
+        self.addCleanup(self.git, "checkout", "-q", "main")
+        (self.upstream / "gradle/gradle-daemon-jvm.properties").unlink(missing_ok=True)
+        self.write("gradle/wrapper/gradle-wrapper.properties", "distributionUrl=https\\://services.gradle.org/distributions/gradle-8.14.4-bin.zip\n")
+        parent = self.commit("a build on an older Gradle")
+        for hint, feature, source in (("java=17.0.18-librca\n", 17, ".sdkmanrc"), ("java=27.0.1-tem\n", 21, "the newest long-term release it runs on")):
+            self.write(".sdkmanrc", hint)
+            self.write("src/main/java/g/A.java", f"package g; class A {{}} // {feature}\n")
+            fix = self.commit("its fix")
+            self.git("fetch", "-q", str(self.upstream), "older:older", cwd=self.mirror)
+            asked = self.asked(fix, parent)
+            made = template.expanded(asked, asked["cases"][0], FOLDER, [], self.no_toolchains())
+            self.assertIn(f"gradle on JDK {feature}", made["task"]["describes"]["build"])
+            self.assertEqual(made["task"]["describes"]["jdkFrom"], f"{source}, since Gradle 8.14.4 doesn't run on JDK 25 (JDK {feature})")
+            # What the case itself names is taken as it is.
+            asked["cases"][0]["template"] = {"task": "landed-tests", "jdk": 25}
+            self.assertEqual(template.expanded(asked, asked["cases"][0], FOLDER, [], self.no_toolchains())["task"]["describes"]["build"], "gradle on JDK 25")
+
+    def no_toolchains(self):
+        folder = self.dir / "plain-profiles"
+        (folder / "made-up").mkdir(parents=True, exist_ok=True)
+        (folder / "made-up/app.json").write_text(json.dumps({"schema": template.PROFILE, "repository": "made-up/app", "tool": "gradle", "jdk": 25, "settings": []}))
+        return folder
+
+    @cost("tool")
+    def test_a_withheld_case_is_asked_for_once_more_with_the_jdk_its_reason_names(self):
+        """The reasons are the ones that RxJava, Reactor and Spring Batch gave in December."""
+        import setup_prepare
+        asked = self.asked(self.maven_fix, self.maven_parent)
+        case = asked["cases"][0]
+        withheld = lambda outcome, why, stage="consumer": {"case": "S48", "task": "landed-tests", "stage": stage, "outcome": outcome, "why": why}      # noqa: E731
+        held = [{"feature": n} for n in (17, 21, 25)]
+        with unittest.mock.patch.object(template, "machine_jdks", return_value=held):
+            for row, change in (
+                    (withheld("toolchain-missing", "step fix exited 1 offline: JDK 26 missing: the build tool found no matching Java installation"), {"jdkFeatures": [26]}),
+                    (withheld("toolchain-missing", "Cannot find a Java installation matching {languageVersion=8, vendor=any}"), {"jdkFeatures": [8]}),
+                    (withheld("maven-build", "Running NullAway in JSpecify mode requires either JDK 22+ or passing the flag"), {"jdk": 25}),
+                    (withheld("unsupported-release", "the compiler cannot build Java release 26"), {"jdk": 26})):
+                self.assertEqual(setup_prepare.repair(setup, case, row)[0], {"task": "landed-tests", **change}, row["why"])
+            self.assertEqual(setup_prepare.repair(setup, case, withheld("absent", "g:gone-parent:1.0-SNAPSHOT: no repository has it", "fetch"))[0], {})
+            for row in (withheld("tests-failed", "tests-failed fix 1 of 3: needs JDK 22"), withheld("maven-build", "COMPILATION ERROR"), withheld("absent", "g:a:1.0", "fetch")):
+                self.assertIsNone(setup_prepare.repair(setup, case, row)[0])
+            # Once for each case, with a judgment call. What the agent then finds withheld is the agent's.
+            path = self.dir / "request.json"
+            path.write_text(json.dumps(asked))
+            document = {"withheld": [withheld("toolchain-missing", "JDK 26 missing")]}
+            args = argparse.Namespace(request=str(path))
+            with unittest.mock.patch.object(setup, "ROOT", self.dir):
+                self.assertEqual([setup_prepare.repaired(setup, args, document) for _ in range(2)], [True, False])
+                call, = setup.read_judgments(setup.load(path))
+            written = json.loads(path.read_text())
+            self.assertEqual((written["cases"][0]["template"]["jdkFeatures"], written["cases"][0]["repaired"]), ([26], "its build asks for a JDK 26 beside the one it runs on"))
+            self.assertEqual((call["case"], call["rely"]), ("S48", "may"))
+            self.assertIn("toolchain-missing: JDK 26 missing", call["why"])
+            self.assertEqual(setup.problems(written), [])
+
+    @cost("tool")
+    def test_an_open_proposal_for_a_profile_is_shown_until_it_is_taken_or_declined(self):
+        folder = self.dir / "verification/setups/earlier"
+        folder.mkdir(parents=True)
+        profiles = self.no_toolchains()
+        proposal = {"schema": template.PROFILE, "repository": "made-up/app", "note": "why", "tool": "gradle", "jdk": 25, "settings": [], "jdkRules": [{"when": {"gradleMatches": "x"}, "jdk": 17}]}
+        (folder / "profile-proposal.json").write_text(json.dumps([proposal, {**proposal, "repository": "made-up/other"}]))
+        with unittest.mock.patch.object(template, "HERE", self.dir / "jobs"):
+            where = "verification/setups/earlier/profile-proposal.json"
+            self.assertEqual(template.open_proposals("made-up/app", profiles), [{"key": "jdkRules", "value": proposal["jdkRules"][0], "from": where}])
+            (profiles / "declined.json").write_text(json.dumps({where: "one pin alone"}))
+            self.assertEqual(template.open_proposals("made-up/app", profiles), [])
+            (profiles / "declined.json").unlink()
+            (profiles / "made-up/app.json").write_text(json.dumps(proposal))
+            self.assertEqual(template.open_proposals("made-up/app", profiles), [])
+
+    @cost("tool")
     def test_the_ladder_for_a_snapshot_parent_that_has_gone_is_exact_sources_first_and_released_inputs_only_after(self):
         """VF-097 item 12: jackson-core #1619's build parent, jackson-base 3.1.5-SNAPSHOT, had expired."""
         path = self.dir / "request.json"

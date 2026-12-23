@@ -758,7 +758,10 @@ On the S batch, 41 of 49 first jobs failed for setup reasons under the old free-
 
 - For a new batch, [write one request](#prepare-a-request) and run `python3 jobs/setup.py prepare REQUEST --into PAGE`
   ([`setup_prepare.py`](setup_prepare.py)). It takes the request through every step to its record, commits what it
-  submits and lists what still needs a decision (`exceptions`). Run it again after a timeout (exit 3) or a correction
+  submits and lists what still needs a decision (`exceptions`). Where a template case is withheld for a JDK that its
+  reason names, or for a SNAPSHOT parent that has gone, it asks for the case once more by itself, with a judgment call.
+  It also lists what earlier setups proposed for the build profile and nobody took over (`openProfileProposals`). A
+  person declines one in `jobs/profiles/declined.json` (`{"PATH OF THE PROPOSAL": "why"}`). Run it again after a timeout (exit 3) or a correction
   (exit 1): it leaves what is done. It expands a case again only when the case's pins, options or plan changed.
 - The steps can be run one by one as well: [pin the inputs](#pin-inputs-and-check-signatures), then
   [prepare the tasks](#prepare-tasks). Submit each manifest you receive as shown below.
@@ -978,6 +981,9 @@ and a `make_request.py` of its own and found the same things out from withheld l
   setups found (Lucene's `.gradle/tmp` in the tree, Log4j 2's `-Dxml.skip=true` and the `java9` modules `-am`
   leaves out), each with its reason, the revisions it was seen at and the judgment that introduced it. The next
   setup of the project starts from it and can propose changes;
+- **the Java a Gradle runs on,** from Gradle's own table (`GRADLE_RUNS_ON`). Where the profile's or the default JDK is
+  too new or too old for the wrapper's Gradle, the build runs on the one the project names, or on the newest long-term
+  release that fits (`jdkFrom` in what the task describes says so). A JDK the case names itself is taken as it is;
 - **this machine's JDKs,** each by what its `release` file states. A JDK the build or a claim names is the
   machine's when the machine holds that release, and is otherwise asked for as a `jdk-distribution`. No JDK is
   offered to a build as another version, unless the case names the alias with a judgment call on record that says

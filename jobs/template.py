@@ -492,6 +492,41 @@ def declared_snapshots(mirror: Path, revision: str, base: str = "") -> list[dict
     return found
 
 
+# The first Gradle that runs on each Java, as docs.gradle.org/current/userguide/compatibility.html lists them (read on
+# 2026-12-23, Gradle 9.8). Gradle 9 itself needs Java 17. Our 172 recorded Gradle cases all keep to it.
+GRADLE_RUNS_ON = {8: (2, 0), 9: (4, 3), 10: (4, 7), 11: (5, 0), 12: (5, 4), 13: (6, 0), 14: (6, 3), 15: (6, 7), 16: (7, 0), 17: (7, 3), 18: (7, 5), 19: (7, 6),
+                  20: (8, 3), 21: (8, 5), 22: (8, 8), 23: (8, 10), 24: (8, 14), 25: (9, 1), 26: (9, 4), 27: (9, 8)}
+
+
+def gradle_runs_on(version: str, feature: int) -> bool:
+    """Whether a Gradle runs on a Java. True for a pair the table can't judge: a newer Java may work before it is listed."""
+    at = tuple(int(n) for n in re.findall(r"\d+", version)[:2])
+    if len(at) < 2 or feature not in GRADLE_RUNS_ON:
+        return True
+    return at >= GRADLE_RUNS_ON[feature] and not (at >= (9, 0) and feature < 17)
+
+
+def open_proposals(repository: str, folder: Path | None = None) -> list[dict]:
+    """What earlier setups proposed for a repository's build profile and the profile doesn't have, each once, with where
+    it was proposed. One that a person declined is named in jobs/profiles/declined.json: {the proposal's path: why}."""
+    root, held, found = HERE.parent, profile_of(repository, folder), {}
+    try:
+        declined = json.loads(((folder or PROFILES) / "declined.json").read_text())
+    except OSError:
+        declined = {}
+    for path in sorted((root / "verification/setups").glob("*/profile-proposal.json")):
+        where = path.relative_to(root).as_posix()
+        try:
+            proposed = [p for p in json.loads(path.read_text()) if p.get("repository", "").lower() == repository.lower()]
+        except (OSError, ValueError, AttributeError):
+            continue
+        for key, value in ((k, v) for p in proposed if where not in declined for k, v in p.items() if k not in ("schema", "repository", "note")):
+            for item in value if isinstance(value, list) else [value]:
+                if item != held.get(key) and not (isinstance(held.get(key), list) and item in held[key]):
+                    found[key, json.dumps(item, sort_keys=True)] = {"key": key, "value": item, "from": where}
+    return list(found.values())
+
+
 def ci_jdk_hint(mirror: Path, revision: str, base: str = "", files: set[str] | None = None) -> dict | None:
     """Fallback JDK feature hint read from `.java-version`, `.sdkmanrc`, or `.github/workflows/*.yml` at the pinned
     commit (a workflow's matrix gives its highest release). `expanded` uses it only when no case `jdk`, no
@@ -914,6 +949,16 @@ def expanded(request: dict, case: dict, folder: str, judgments: list[dict] | Non
     if not explicit_jdk and not rule_matched and (ci_hint := seen["fix"].get("ciJdk")):
         run_on = int(ci_hint["feature"])
         ci_used = ci_hint
+    wrappers = [fact["wrapper"]["version"] for fact in seen.values() if fact.get("wrapper")]
+    if tool == "gradle" and not options.get("jdk") and not compile_pin and not all(gradle_runs_on(v, run_on) for v in wrappers):
+        # Not a failure to repair afterwards: Gradle says which Java it runs on. The project's own choice comes first.
+        hint = seen["fix"].get("ciJdk") or {}
+        # (A toolchain of the build is what it compiles with, and says nothing of the Java that runs it.)
+        for feature, said_by in [(hint.get("feature"), hint.get("source")), *((n, "the newest long-term release it runs on") for n in (25, 21, 17, 11, 8))]:
+            if feature and all(gradle_runs_on(v, feature) for v in wrappers):
+                ci_used = {"feature": feature, "source": f"{said_by}, since Gradle {' and '.join(dict.fromkeys(wrappers))} doesn't run on JDK {run_on}"}
+                run_on = feature
+                break
     if tool == "maven":
         bounds = [fact.get("javaBounds", (0, None)) for fact in seen.values()]
         low = max(v[0] for v in bounds)

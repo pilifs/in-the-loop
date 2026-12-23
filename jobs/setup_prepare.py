@@ -14,7 +14,9 @@ own. Every step looks at what is there and leaves what is done, so the same comm
 session or a correction to the request. A case is expanded again only when its pins, options or plan changed, so a
 finished setup isn't asked for again because the template has learned more (`setup.py expand` does that).
 
-It decides nothing. What needs a person or the agent is in `exceptions`, one line each. Judgment calls stay the agent's
+It decides nothing but this: a case of the template that was withheld is asked for once more by itself, where the
+reason names the change. That is another JDK, or the build from its own sources where a SNAPSHOT parent has gone. The
+case says so (`repaired`), and a judgment call has the reason. What needs a person or the agent is in `exceptions`, one line each. Judgment calls stay the agent's
 (`setup.py judge`), and running the command again writes them into the record.
 
 Exits: 0 the record is written (read `exceptions`), 1 a step can't go on without a correction, 3 jobs are still under way,
@@ -26,6 +28,7 @@ import argparse
 import contextlib
 import io
 import json
+import re
 import subprocess
 import sys
 import time
@@ -119,6 +122,54 @@ def pinned(setup, args) -> None:
     raise Stopped(1, step="expand", why="a case still waits for its pins after they were pinned", next="see `setup.py expand REQUEST`")
 
 
+# What a build says when it ran on the wrong JDK, with the number it names.
+TOOLCHAIN = re.compile(r"(?:JDK (\d+) missing|languageVersion\s*=\s*(\d+))")
+AT_LEAST = re.compile(r"(?:requires (?:either )?(?:at least )?(?:JDK|Java) (\d+)|cannot build Java release (\d+))", re.I)
+
+
+def repair(setup, case: dict, row: dict) -> tuple[dict | None, str]:
+    """The one change that a withheld template task's own reason names, as template options, and in words. `({}, words)`
+    is the ladder for a SNAPSHOT parent that has gone (`setup.py fallback`). None when the reason names nothing."""
+    why, options = str(row.get("why") or ""), dict(setup.template.options_of(case) or {})
+    if setup.template.gone_parent(row):
+        return {}, "a SNAPSHOT its build needs is gone, so it is built from its own sources"
+
+    def named(pattern):
+        found = pattern.search(why)
+        return next((int(n) for n in found.groups() if n), None) if found else None
+    if row.get("outcome") == "toolchain-missing" and (n := named(TOOLCHAIN)) and n not in options.get("jdkFeatures", []):
+        return {**options, "jdkFeatures": sorted({*options.get("jdkFeatures", []), n})}, f"its build asks for a JDK {n} beside the one it runs on"
+    if row.get("outcome") in ("unsupported-release", "maven-build", "gradle-build") and not options.get("jdk") and (n := named(AT_LEAST)):
+        held = min((j["feature"] for j in setup.template.machine_jdks() if j["feature"] >= n), default=n)
+        return {**options, "jdk": held}, f"its build says that it needs JDK {n}" + ("" if held == n else f", and JDK {held} is here")
+    return None, ""
+
+
+def repaired(setup, args, document: dict) -> bool:
+    """Make that change once for each case, with a judgment call that says so. Whether anything was changed."""
+    path, request, ladder, calls = Path(args.request), setup.load(Path(args.request)), False, []
+    for case in request["cases"]:
+        row = next((r for r in document["withheld"] if (r.get("case"), r.get("task")) == (case["case"], setup.template.TASK)), None)
+        if not row or not case.get("template") or case.get("repaired"):
+            continue
+        change, words = repair(setup, case, row)
+        if change is None:
+            continue
+        if change:
+            case["template"] = change
+            calls.append((case["case"], words, row))
+        ladder, case["repaired"] = ladder or not change, words
+    if not calls and not ladder:
+        return False
+    setup.write_json(path, request)
+    for name, words, row in calls:
+        ask(setup, setup.cmd_judge, args, case=name, rely="may", supersedes=None, by="python3 jobs/setup.py prepare (its one repair of a case)",
+            what=f"{name} is asked for again with another JDK, since {words}", why=f"{row.get('outcome')}: {str(row.get('why'))[:500]}")
+    if ladder:
+        ask(setup, setup.cmd_fallback, args, rebuild=None)
+    return True
+
+
 def exceptions(setup, document: dict) -> list[dict]:
     """What of a finished record somebody still has to look at."""
     found = [{"case": r.get("case"), "task": r.get("task"), "what": "withheld", "outcome": r.get("outcome"), "why": str(r.get("why"))[:600]} for r in document["withheld"]]
@@ -130,24 +181,28 @@ def exceptions(setup, document: dict) -> list[dict]:
 
 
 def run(setup, args) -> int:
-    args.until = time.monotonic() + args.timeout
+    args.until, document = time.monotonic() + args.timeout, None
     args.save = (lambda *_: None) if args.no_commit else (lambda *said: saved(setup, *said))
     try:
-        pinned(setup, args)
-        for _ in range(2):      # a case whose inputs are rebuilt first has tasks that can only be asked for then
-            _, said = ask(setup, setup.cmd_tasks, args)
-            if said.get("manifest"):
-                submitted(setup, args, said["manifest"], "tasks", [t["operation"] for t in said["tasks"]])
-                waited(setup, args, "tasks")
-            if not said.get("waiting"):
-                break
-        code, _ = ask(setup, setup.cmd_record, args, into=args.into, case=None)
-        request = setup.load(Path(args.request))
-        folder = setup.folder_of(request)
-        document = json.loads((setup.ROOT / folder / "setup-record.json").read_text())
+        while document is None or repaired(setup, args, document):
+            pinned(setup, args)
+            for _ in range(2):      # a case whose inputs are rebuilt first has tasks that can only be asked for then
+                _, said = ask(setup, setup.cmd_tasks, args)
+                if said.get("manifest"):
+                    submitted(setup, args, said["manifest"], "tasks", [t["operation"] for t in said["tasks"]])
+                    waited(setup, args, "tasks")
+                if not said.get("waiting"):
+                    break
+            code, _ = ask(setup, setup.cmd_record, args, into=args.into, case=None)
+            request = setup.load(Path(args.request))
+            folder = setup.folder_of(request)
+            document = json.loads((setup.ROOT / folder / "setup-record.json").read_text())
         args.save([folder, *([setup.rel(args.into)] if args.into else [])], f"Record the setup of {request['batch']}"[:72],
                   f"{len(document['ready'])} task(s) ready and {len(document['withheld'])} withheld, from {setup.rel(args.request)}.")
+        repositories = {setup.template.repository_of(setup.source_of(request, c["source"]).get("url") or "") for c in request["cases"] if c.get("template")}
+        proposals = [{"repository": name, **row} for name in sorted(filter(None, repositories)) for row in setup.template.open_proposals(name)]
         said = {"outcome": "recorded", "ready": len(document["ready"]), "withheld": len(document["withheld"]), "exceptions": exceptions(setup, document),
+                **({"openProfileProposals": proposals} if proposals else {}),
                 "record": f"{folder}/setup-record.md", "next": "record your judgment calls (`setup.py judge`), then run this command again to put them into the record"}
         print(json.dumps(said, indent=1))
         return code
