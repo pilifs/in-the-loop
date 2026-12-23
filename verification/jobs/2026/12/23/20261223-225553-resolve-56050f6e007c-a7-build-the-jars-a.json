@@ -1,0 +1,60 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261223-225553-resolve-56050f6e007c-a7-build-the-jars-a",
+  "title": "Resolve readiness 56050f6e007c: A7: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "description": "Makes the operation in verification/readiness/56050f6e007c3dbb7c4adee7e2867df71ad6174c880d88e705679c436c513a34.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261223-224200-proof-01-arithmetic-a7-landed-tests-c25e66bb.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "56050f6e007c3dbb7c4adee7e2867df71ad6174c880d88e705679c436c513a34"
+    ],
+    "download-admission": [
+      "on-miss"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261223-224200-proof-01-arithmetic-a7-landed-tests-c25e66bb"
+    ],
+    "paths": [
+      "verification/readiness/56050f6e007c3dbb7c4adee7e2867df71ad6174c880d88e705679c436c513a34.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "A7",
+  "submitted": {
+    "at": "2026-12-23T22:55:53+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the proof-01-arithmetic-setup run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "4e60ca65642b4f1e098ba1d5d797652425f0224a"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "15m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/56050f6e007c3dbb7c4adee7e2867df71ad6174c880d88e705679c436c513a34.json --receipt verification/readiness/receipts/56050f6e007c3dbb7c4adee7e2867df71ad6174c880d88e705679c436c513a34.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/56050f6e007c3dbb7c4adee7e2867df71ad6174c880d88e705679c436c513a34.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
