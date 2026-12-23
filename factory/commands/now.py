@@ -12,10 +12,10 @@ def now():
     Use `python3 llm-dlc/tools/sync.py writer upcoming` for the integration service's private forecast.
     """
     from . import changes, dark, jobs, queue, runs
-    backup, moment = load("factory.services.backup"), datetime.now(timezone.utc)
+    backup, at = load("factory.services.backup"), datetime.now(timezone.utc)
     briefs, work, landed, activity = queue.view(), jobs.view(), changes.line(), runs.known()
     try:
-        unsaved = backup.overdue(backup.known(), moment)
+        unsaved = backup.overdue(backup.known(), at)
     except OSError as error:
         unsaved = f"cannot check the daily backup of itl's journals ({error.strerror or error})"
     beside = load("factory.services.dark_run").known()
@@ -24,7 +24,7 @@ def now():
     remaining = [row for row in briefs["needsAPerson"] if row["run"] not in reported]
     parts = [("Queue", queue.said({**briefs, "needsAPerson": remaining}, short=True)), ("Runs", runs.at_work(activity)),
              ("Jobs", jobs.said(work, groups=3)), ("Changes", changes.said_line(landed)),
-             ("Backup", [f"needs a person: {unsaved}"] if unsaved else []), ("Dark run", dark.line(beside, moment))]
+             ("Backup", [f"needs a person: {unsaved}"] if unsaved else []), ("Dark run", dark.line(beside, at))]
     lines = [line for _, said in parts for line in said if line.startswith("needs a person")]
     for title, said in parts:
         rest = [line for line in said if not line.startswith("needs a person")]

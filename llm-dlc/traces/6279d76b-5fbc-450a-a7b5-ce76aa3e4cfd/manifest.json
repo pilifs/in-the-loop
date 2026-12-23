@@ -12,32 +12,32 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-23T21:30:02.152Z",
-  "duration_seconds": 76061,
+  "ended": "2026-12-23T21:46:19.187Z",
+  "duration_seconds": 77038,
   "stats": {
     "turns": 41,
-    "api_calls": 1356,
-    "tool_calls": 2328,
+    "api_calls": 1412,
+    "tool_calls": 2405,
     "tool_errors": 39,
-    "compactions": 18,
-    "peak_context_tokens": 566617,
+    "compactions": 19,
+    "peak_context_tokens": 566746,
     "usage": {
-      "input_tokens": 2794,
-      "output_tokens": 2523753,
-      "cache_read_input_tokens": 452638094,
-      "cache_creation_input_tokens": 9425163
+      "input_tokens": 2908,
+      "output_tokens": 2601061,
+      "cache_read_input_tokens": 473352154,
+      "cache_creation_input_tokens": 9802670
     }
   },
   "tools": {
-    "Bash": 2243,
+    "Bash": 2318,
     "Read": 21,
     "Write": 18,
     "Agent": 12,
-    "ToolSearch": 11,
+    "ToolSearch": 12,
     "TaskStop": 8,
     "ListAgents": 5,
     "AskUserQuestion": 4,
-    "SendMessage": 3,
+    "SendMessage": 4,
     "mcp__easel__chart": 3
   },
   "files_touched": [
@@ -310,24 +310,38 @@
     {
       "index": 18,
       "started": "2026-12-23T21:04:43.221Z",
-      "ended": "2026-12-23T21:30:02.152Z",
+      "ended": "2026-12-23T21:36:24.130Z",
       "turns": 0,
-      "api_calls": 78,
+      "api_calls": 105,
       "usage": {
-        "input_tokens": 156,
-        "output_tokens": 120826,
-        "cache_read_input_tokens": 24405472,
-        "cache_creation_input_tokens": 467479
+        "input_tokens": 210,
+        "output_tokens": 145140,
+        "cache_read_input_tokens": 38565062,
+        "cache_creation_input_tokens": 545195
       },
-      "peak_context_tokens": 489030
+      "peak_context_tokens": 566746
+    },
+    {
+      "index": 19,
+      "started": "2026-12-23T21:36:31.925Z",
+      "ended": "2026-12-23T21:46:19.187Z",
+      "turns": 0,
+      "api_calls": 29,
+      "usage": {
+        "input_tokens": 60,
+        "output_tokens": 52994,
+        "cache_read_input_tokens": 6554470,
+        "cache_creation_input_tokens": 299791
+      },
+      "peak_context_tokens": 321342
     }
   ],
   "log": {
-    "sha256": "5b8fba5ded2e04dfc7e6f245caa0294bb96da8b8b24af7a5e28e0dd2ae024ba9",
-    "bytes": 22099800,
-    "lines": 15836,
+    "sha256": "b591638674db47e439c38967df37cf6dff7c68440dc8831155e38337da3d274d",
+    "bytes": 22844908,
+    "lines": 16357,
     "gzip_bytes": null,
-    "cutId": "2f64b2a38f156d4ae79d989ebc83073fba621d508772d38301461482f185d63c",
+    "cutId": "355002829a94ffa6bb01a1acade3524facee6b8b0a79871ae8ccb5ee55e8fbb5",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -600,24 +614,24 @@
       ],
       "stats": {
         "turns": 0,
-        "api_calls": 86,
-        "tool_calls": 105,
+        "api_calls": 118,
+        "tool_calls": 141,
         "tool_errors": 2,
         "compactions": 1,
         "peak_context_tokens": 558609,
         "usage": {
-          "input_tokens": 174,
-          "output_tokens": 211677,
-          "cache_read_input_tokens": 27418433,
-          "cache_creation_input_tokens": 499448
+          "input_tokens": 242,
+          "output_tokens": 285958,
+          "cache_read_input_tokens": 38804647,
+          "cache_creation_input_tokens": 614032
         }
       },
       "log": {
-        "sha256": "87d38a8818a9e275fcd39c958fe758bc38417b5f40ce6da5f90068101be798e0",
-        "bytes": 1057233,
-        "lines": 559,
+        "sha256": "85b6a4be10abf1a12b32016a98417b6ffa5ded1cd9dbcab03f3a1737025c688b",
+        "bytes": 1345950,
+        "lines": 761,
         "gzip_bytes": null,
-        "cutId": "7042ed5863888f72b958b8b4e26fa598655c96def7fe599714fbecdfd07a61bd",
+        "cutId": "a44d7787094e910919f9a9b7638cf084038628d5c752747d30732c4ef78a7059",
         "generation": 1,
         "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-ad965c27b563f701a"
       }
@@ -1137,6 +1151,14 @@
       "summary": "Try the dark run of itl in made-up trouble",
       "body": "Each test starts real passes in the box against a throwaway journal.\n\nA pass is killed at each of its calls of itl, once just before the call is carried out and once just after. The journal ends up with the same events as without a kill. The slower of two feeds is refused. A reply that gets lost is asked for again. A disk that fills up stops the feed, and it goes on from its place when there is room again. Work that a wrong clock would hold until tomorrow is taken back by the next pass. If a rule fails, everything before that landing is decided and the message names the landing.\n\nTo see that the tests notice something, 17 protections were taken out of the service one at a time in copies. All 17 were noticed. The last one, trying again after a problem, needed another check in the first test.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "5b8fba5ded2e04dfc7e6f245caa0294bb96da8b8b24af7a5e28e0dd2ae024ba9"
+    },
+    {
+      "change_id": "knnkpmyrupwzvmolqlvnnllqzqtqupzo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let the dark run decide when a review can be requested",
+      "body": "This is the third rule of the first dark run. The older side asks it whenever new evidence for a case has landed: is the case complete, so that a review can be requested, or what does it wait for?\n\nThe dark run asks it together with the landing that brought the evidence, as the main line stood after that landing. Evidence that has to wait is asked about again with the next landing that has something for the same case. Both sides read the main line at different moments, so I first tried this order on the whole history, reading only. It gives the same answer as the ledger for all 288 pieces of evidence that both sides have, except for 5 that the older side gave up. Its journal needs nothing but Git, and it can still be filled again in one go.\n\nThe comparison now covers both rules, and python3 factory dark show has a line for each. 79 pieces of evidence exist only on the older side. They come from landings that older code answered differently, and those differences are explained.\n\nThree things around it are better too. The older side's answers are read before the pass starts, so a landing in between can't look like a difference. A landing that nobody decided is a problem. And if a kind of event changed without a new version, the message says which one.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "b591638674db47e439c38967df37cf6dff7c68440dc8831155e38337da3d274d"
     }
   ],
   "logs": {
@@ -1776,6 +1798,24 @@
       "lines": 559,
       "gzip_bytes": null,
       "cutId": "7042ed5863888f72b958b8b4e26fa598655c96def7fe599714fbecdfd07a61bd",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-ad965c27b563f701a",
+      "generation": 1
+    },
+    "b591638674db47e439c38967df37cf6dff7c68440dc8831155e38337da3d274d": {
+      "url": null,
+      "bytes": 22844908,
+      "lines": 16357,
+      "gzip_bytes": null,
+      "cutId": "355002829a94ffa6bb01a1acade3524facee6b8b0a79871ae8ccb5ee55e8fbb5",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "85b6a4be10abf1a12b32016a98417b6ffa5ded1cd9dbcab03f3a1737025c688b": {
+      "url": null,
+      "bytes": 1345950,
+      "lines": 761,
+      "gzip_bytes": null,
+      "cutId": "a44d7787094e910919f9a9b7638cf084038628d5c752747d30732c4ef78a7059",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-ad965c27b563f701a",
       "generation": 1
     }

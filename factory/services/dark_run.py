@@ -5,7 +5,8 @@
 One pass. `itl-dark-run.timer` starts one every minute, so each runs the code of today. It has three steps:
 
 1. The feed copies what Git says about landings into a journal of its own, from where it stopped.
-2. The older side's own rules (factory/rules) are asked about each landing, and their answers recorded.
+2. The older side's own rules (factory/rules) are asked what follows from each landing, and whether a review can be requested with the
+   evidence that it brought. Their answers are recorded.
 3. The answers are compared with those in the older side's ledger. `python3 factory dark show` shows the result.
 
 The first two run in a box: no network, no other process, no home folder, nothing of the older side's store. They can write to
@@ -13,7 +14,7 @@ their journal and nowhere else. It can be deleted at any time, since the next pa
 """
 from __future__ import annotations
 
-from collections import Counter
+from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
 import fcntl
 import functools
@@ -31,15 +32,21 @@ from factory.base.problem import Problem
 from factory.base.refs import PREFIX
 from factory.words import when
 
-OWN = Path(__file__).with_name("dark-run.toml")    # the one kind of event that only this journal has
+OWN = Path(__file__).with_name("dark-run.toml")    # the kinds of events that only this journal has
 WORKER, FEED = "follow-up", "feed/landings"
 LATE, LIVE = timedelta(minutes=10), timedelta(hours=1)
 BATCH = 60    # entries of the feed in one request
 OLDER, NEWER = "itl-commit-writer/v1", "itl-landing-record/v1"    # the formats that the feed can read
-UNCLEAR = {"unexpected registration inside a named caller": "inside-caller", "comparison schema or registered folder mismatch": "mismatch",
-           "caller lacks a unique parent or has a competing plan": "parent-unclear", "caller disagrees with its registered parent": "parent-disagrees"}
+# What a rule says in a sentence is a word in the journal.
+WORDS = {"unexpected registration inside a named caller": "inside-caller", "comparison schema or registered folder mismatch": "mismatch",
+         "caller lacks a unique parent or has a competing plan": "parent-unclear", "caller disagrees with its registered parent": "parent-disagrees",
+         "supporting caller needs disposition": "needs-disposition", "awaiting a registered caller": "caller-missing",
+         "caller receipt disagrees with its registered assessment": "caller-disagrees"}
+SENTENCES = {word: sentence for sentence, word in WORDS.items()}
 REPO = ROOT    # whose landings are followed. A test has its own
-BY_HAND = "A person settled it in the ledger, so there is no answer to compare."
+NO_ANSWER = {"landings": "A person settled it in the ledger, so there is no answer to compare.",
+             "reviews": "The older side gave up while requesting the review, or a review had the evidence already. So it has no answer."}
+NOT_OURS = "Only the older side has this evidence. That is part of the difference about its landing."
 
 
 def folder() -> Path:
@@ -60,8 +67,8 @@ def trouble(status: dict, now: datetime) -> str:
     """What somebody has to look at, or nothing."""
     if status.get("problem"):
         return f"the dark run stopped: {status['problem']}"
-    if status.get("unexplained"):
-        return f"the dark run answers {len(status['unexplained'])} landing(s) differently, and nobody has explained it"
+    if rows := [row for found in status.get("compared", {}).values() for row in found["unexplained"]]:
+        return f"the dark run gives {len(rows)} answer(s) that differ from the older side, and nobody has explained it"
     if now - datetime.fromisoformat(status["at"]) > LATE:
         return f"no dark run since {when(status['at'], now)}. `systemctl --user status itl-dark-run` says why"
     return ""
@@ -105,7 +112,7 @@ def prepare(at: Path) -> None:
     for words in (["git", "init", "-q"], [program(), "work", "init"], [program(), "work", "kinds", "update", "--by", "service:dark-run"]):
         done = subprocess.run(words, cwd=at / "repo", env=own(at), capture_output=True, text=True, stdin=subprocess.DEVNULL)
         if done.returncode:
-            raise Problem(f"{' '.join(words[-2:])}: {done.stderr.strip()[:200]}")
+            raise Problem(f"`{Path(words[0]).name} {' '.join(words[1:4])}` says: {' '.join((done.stdout + done.stderr).split())[:300]}")
 
 
 def version() -> str:
@@ -201,40 +208,74 @@ def follows(files, landing: dict):
     for found in reviews:
         yield "ReviewEvidenceAvailable", "review/" + found["case"], line | {k: found[k] for k in ("job", "receipt", "caller", "callerEntry") if found.get(k)}
     for found in unclear:
-        yield "RegistrationUnclear", "review/" + found["directory"], {"folder": found["directory"], "reason": UNCLEAR[found["reason"]]}
+        yield "RegistrationUnclear", "review/" + found["directory"], {"folder": found["directory"], "reason": WORDS[found["reason"]]}
     for receipt in landings.landed_receipts(files, event["after"], paths):
         seen = landings.receipt_fact(event["repository"], event["after"], receipt)["observations"]
         yield "JobReceiptObserved", "job/" + receipt.job, line | {"receipt": receipt.digest, "reasons": [{k: o[k] for k in ("reason", "level")} for o in seen]}
 
 
-def decided(files, landing: dict, claim: str) -> list:
-    """The changes that record what follows from a landing, and that nobody has to ask again."""
-    from itl_work import record, service, settle
+def request(files, line: str, evidence: dict):
+    """Whether a review can be requested with this evidence, as the main line stands after a landing. Kind and facts of the answer."""
+    from factory.rules import reviews
+    found = reviews.ready(files, line, evidence["data"] | {"case": evidence["item"].removeprefix("review/")})
+    if "state" not in found:
+        return "ReviewReady", {"line": line}
+    if found["reason"].startswith("awaiting canonical "):
+        return "ReviewWaiting", {"line": line, "reason": "case-missing", "missing": found["member"]}
+    return "ReviewWaiting", {"line": line, "reason": WORDS[found["reason"]]}
 
-    def tell(kind, item, data):
-        return record(identity(kind, landing["id"], item, data), kind, 1, item, data, actor=service("dark-run"), inputs=[landing["id"]])
-    facts = [tell(*found) for found in follows(files, landing)]
-    end = tell("FollowUpDecided", landing["item"], {"line": landing["data"]["line"], "follows": len(facts)})
-    return [*facts, end, settle(WORKER, landing["id"], claim, "done", end["record"]["id"])]
+
+def tell(cause: str, kind: str, item: str, data: dict):
+    """The event that says what was decided because of another one. The same decision always has the same ID."""
+    from itl_work import record, service
+    return record(identity(kind, cause, item, data), kind, 1, item, data, actor=service("dark-run"), inputs=[cause])
+
+
+def decided(files, landing: dict, waiting: dict) -> list:
+    """The events that say what follows from a landing. Evidence that is WAITING is asked about again once there is more for its case."""
+    facts = [tell(landing["id"], *found) for found in follows(files, landing)]
+    line, evidence = landing["data"]["line"], defaultdict(list)
+    for new in (fact["record"] for fact in facts):
+        if new["kind"] == "ReviewEvidenceAvailable":
+            evidence[new["item"]].append(new)
+    for case, new in evidence.items():
+        asked, waiting[case] = waiting.pop(case, []) + new, []
+        for one in asked:
+            kind, answer = request(files, line, one)
+            facts.append(tell(one["id"], kind, case, answer))
+            if kind == "ReviewWaiting":
+                waiting[case].append(one)
+    return [*facts, tell(landing["id"], "FollowUpDecided", landing["item"], {"line": line, "follows": len(facts)})]
+
+
+def still_waiting(work) -> dict:
+    """The evidence that no review could be requested with so far, by case."""
+    ready = {row["event"]["inputs"][0] for row in work.events(kind="ReviewReady")}
+    waiting = defaultdict(list)
+    for event in (row["event"] for row in work.events(kind="ReviewEvidenceAvailable")):
+        if event["id"] not in ready:
+            waiting[event["item"]].append(event)
+    return waiting
 
 
 def decide(work, files) -> int:
     """Ask about every landing that is due, oldest first. The first one that a rule can't answer ends the pass."""
-    from itl_work import claim, retry
-    count = 0
+    from itl_work import claim, retry, settle
+    count, waiting = 0, still_waiting(work)
     # Only one pass runs at a time. So what is claimed now belonged to one that was stopped, whatever the clock says.
     if left := [retry(WORKER, row["event"]["id"], leased=True) for row in work.events(consumer=WORKER, state="leased", data=False)]:
         work.apply(*left)
     while (held := work.one(claim(WORKER, 3600, limit=20)))["work"]:
         changes = []
         try:
-            for landing in (item["event"] for item in held["work"]):
-                changes += decided(files, landing, held["claim"])
+            for landing in (row["event"] for row in held["work"]):
+                facts = decided(files, landing, waiting)
+                changes += [*facts, settle(WORKER, landing["id"], held["claim"], "done", facts[-1]["record"]["id"])]
                 count += 1
         except Exception as error:
             raise Problem(f"no rule could say what follows from the landing {landing['data']['line'][:12]}. {told(error)}") from error
         finally:
-            if changes:    # those before it
+            if changes:    # those before it are decided
                 work.apply(*changes)
     return count
 
@@ -267,57 +308,86 @@ def box(at: Path, *words: str) -> list[str]:
 
 
 def answers(work) -> tuple[dict, set]:
-    """What the journal says followed from each landing, in the form of the replays, by the landing's entry in Git. And the
-    requests of private commits that are over."""
-    found, private, over = {}, set(), set()
+    """What the journal says about each landing and each piece of evidence, in the form of the replays and by what the ledger calls
+    it. And the requests of private commits that are over."""
+    landings, evidence, private, over = {}, {}, set(), set()
     for row in work.events():
         event, data = row["event"], row["event"]["data"]
         kind, item, cause = event["kind"], event["item"].partition("/")[2], next((i for i in event["inputs"] if isinstance(i, str)), None)
         if kind == "CommitLanded":
-            found[event["id"]] = {"landing": data["landing"], "submission": data["submission"], "occurred": event.get("occurred"), "at": None,
-                                  "answer": {"reviews": [], "projections": [], "ambiguousInputs": [], "jobs": {}}}
+            landings[event["id"]] = {"key": data["landing"], "about": data["landing"], "submission": data["submission"], "occurred": event.get("occurred"),
+                                     "at": None, "answer": {"reviews": [], "projections": [], "ambiguousInputs": [], "jobs": {}}}
         elif kind == "CommitPrepared":
             private.add(data["attempt"])
         elif kind == "SubmissionSatisfied":
             over.add(data["attempt"])
         elif kind == "FollowUpDecided":
-            found[cause] |= {"at": row["recorded"]["at"] / 1000, "code": row["recorded"].get("code")}
+            landings[cause] |= {"at": row["recorded"]["at"] / 1000, "code": row["recorded"].get("code")}
         elif kind == "ProjectionRequested":
-            found[cause]["answer"]["projections"].append(item)
+            landings[cause]["answer"]["projections"].append(item)
         elif kind == "ReviewEvidenceAvailable":
-            found[cause]["answer"]["reviews"].append({"case": item} | {k: data[k] for k in ("job", "caller", "callerEntry") if k in data})
+            landings[cause]["answer"]["reviews"].append({"case": item} | {k: data[k] for k in ("job", "caller", "callerEntry") if k in data})
+            evidence[event["id"]] = {"key": of_evidence(data["line"], item, data), "about": item}
+        elif kind == "ReviewReady":
+            evidence[cause]["answer"] = {"waitsFor": None, "member": None}
+        elif kind == "ReviewWaiting":
+            sentence = "awaiting canonical case " + item if data["reason"] == "case-missing" else SENTENCES[data["reason"]]
+            evidence[cause]["answer"] = {"waitsFor": sentence, "member": data.get("missing", "comparison.json")}
         elif kind == "RegistrationUnclear":
-            found[cause]["answer"]["ambiguousInputs"].append({"directory": item, "reason": next(text for text, word in UNCLEAR.items() if word == data["reason"])})
+            landings[cause]["answer"]["ambiguousInputs"].append({"directory": item, "reason": SENTENCES[data["reason"]]})
         elif kind == "JobReceiptObserved":
-            found[cause]["answer"]["jobs"][item] = [[r["reason"], r["level"]] for r in data["reasons"]]
-    return {row["landing"]: row for row in found.values()}, private & over
+            landings[cause]["answer"]["jobs"][item] = [[r["reason"], r["level"]] for r in data["reasons"]]
+    if undecided := [row for row in landings.values() if not row["at"]]:
+        raise Problem(f"{len(undecided)} landing(s) are in the journal and nobody decided what follows")
+    return {name: {row["key"]: row for row in rows.values()} for name, rows in (("landings", landings), ("reviews", evidence))}, private & over
 
 
-def compare(work) -> dict:
-    """Each landing that the older side has finished with. The replays know what the ledger says and which differences are explained."""
+def of_evidence(line: str, case: str, data: dict) -> tuple:
+    return line, case, data.get("job"), data.get("caller"), data.get("callerEntry")
+
+
+def older_side() -> dict:
+    """What the ledger says now, for each component of the replays: the landings and the evidence that the older side has finished with."""
     import replay
-    component = next(replay.components(["landings"]))
-    explained = {(name, pin): why for why, group in replay.known(component).items() for name, pin in group.items()}
-    mine, brought_in = answers(work)
-    left, same, reasons, unexplained = dict(mine), 0, Counter(), []
-    for event, old in component.recorded(REPO):
-        new = left.pop(event["descriptor"], None)
-        if old is None:
-            reasons[BY_HAND] += 1
-            continue
-        # The journal says why somebody has to look, not the text for them.
-        old["jobs"] = {job: [[seen["reason"], seen["level"]] for seen in all_] for job, all_ in old["jobs"].items()}
-        if new and new["at"] and replay.same(old, new["answer"]):
-            same += 1
-        elif new and new["at"] and (why := explained.get((event["id"], replay.agreement(old, new["answer"])))):
-            reasons[why] += 1
-        else:
-            what = replay.difference(old, new["answer"]) if new and new["at"] else ["only the older side has an answer"]
-            unexplained.append({"id": event["id"], "line": event["after"], "what": what})
-    fresh = live(mine.values(), component.WATCH)
-    return {"landings": sum(1 for row in mine.values() if row["at"]), "same": same, "explained": dict(reasons.most_common()), "unexplained": unexplained,
-            "waiting": len(left), "broughtIn": component.still_open(REPO, brought_in),
-            "last": max((row["occurred"] for row in mine.values() if row["occurred"]), default=None),
+    found = {}
+    for component in replay.components(["landings", "reviews"]):
+        found[component.name] = component, {}
+        for event, answer in component.recorded(REPO):
+            if answer and "jobs" in answer:    # the journal says why somebody has to look, not the text for them
+                answer["jobs"] = {job: [[seen["reason"], seen["level"]] for seen in all_] for job, all_ in answer["jobs"].items()}
+            line = event.get("after") or event["revision"]
+            found[component.name][1][event.get("descriptor") or of_evidence(line, event["case"], event)] = event["id"], line, answer
+    return found
+
+
+def compare(work, older: dict) -> dict:
+    """Both sides' answers. The replays know which differences are explained. OLDER was read before the pass, so ours are never behind."""
+    import replay
+    (mine, brought_in), compared = answers(work), {}
+    for name, (component, theirs) in older.items():
+        ours = mine[name]
+        explained = {(id_, pin): why for why, group in replay.known(component).items() for id_, pin in group.items()}
+        # Until the older side has seen all evidence for a case, it can still wait where we no longer do.
+        behind = {row["about"] for key, row in ours.items() if key not in theirs}
+        same, reasons, unexplained = 0, Counter(), []
+        for key, (id_, line, old) in theirs.items():
+            new = ours.get(key)
+            if new and new["about"] in behind:
+                continue
+            if old is None or not new and name == "reviews":
+                reasons[NO_ANSWER[name] if old is None else NOT_OURS] += 1
+            elif new and replay.same(old, new["answer"]):
+                same += 1
+            elif new and (why := explained.get((id_, replay.agreement(old, new["answer"])))):
+                reasons[why] += 1
+            else:
+                unexplained.append({"id": id_, "line": line, "what": replay.difference(old, new["answer"]) if new else ["only the older side has an answer"]})
+        compared[name] = {"all": len(ours.keys() | theirs.keys()), "same": same, "explained": dict(reasons.most_common()), "unexplained": unexplained,
+                          "waiting": sum(row["about"] in behind for row in ours.values())}
+    landings, component = mine["landings"].values(), older["landings"][0]
+    fresh = live(landings, component.WATCH)
+    return {"compared": compared, "broughtIn": component.still_open(REPO, brought_in),
+            "last": max((row["occurred"] for row in landings if row["occurred"]), default=None),
             "live": len(fresh), "briefs": len({row["submission"].split("/")[1] for row in fresh if row["submission"].startswith("land/")})}
 
 
@@ -326,7 +396,7 @@ def live(rows, rules) -> list[dict]:
     line, paths = PREFIX + "line", [Path(module.__file__).relative_to(ROOT).as_posix() for module in rules]
     since = git("log", "-1", "--first-parent", "--format=%H", line, "--", *paths)
     current = {oid[:12] for oid in (since, *git("rev-list", "--first-parent", f"{since}..{line}").split())} if since else set()
-    return [row for row in rows if row["at"] and row["occurred"] and row["code"] in current
+    return [row for row in rows if row["occurred"] and row["code"] in current
             and row["at"] - datetime.fromisoformat(row["occurred"]).timestamp() < LIVE.total_seconds()]
 
 
@@ -335,16 +405,18 @@ def one_pass(here: Path, before: dict) -> dict:
     at = here / "journal"
     refs = git("for-each-ref", "--format=%(objectname)", *(PREFIX + name for name in ("line", "journal", "record"))).split()
     status = {**before, "at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "refs": refs}
-    if at.exists() and before.get("refs") == refs and not any(before.get(open_) for open_ in ("problem", "waiting", "unexplained")):
+    open_ = before.get("problem") or any(found["waiting"] or found["unexplained"] for found in before.get("compared", {}).values())
+    if at.exists() and before.get("refs") == refs and not open_:
         return status
     status.pop("problem", None)
     at.mkdir(exist_ok=True)
     try:
+        older = older_side()
         done = subprocess.run(box(at, sys.executable, "-m", "factory.services.dark_run", "--in-the-box", str(at), str(REPO)),
                               capture_output=True, text=True, stdin=subprocess.DEVNULL)
         if done.returncode:
             raise Problem((done.stderr.strip().splitlines() or [f"the box ended with {done.returncode}"])[-1][:400])
-        status |= {"code": json.loads(done.stdout)["code"], **compare(open_journal(at, "dark-run-comparison"))}
+        status |= {"code": json.loads(done.stdout)["code"], **compare(open_journal(at, "dark-run-comparison"), older)}
     except Problem as no:
         status["problem"] = str(no)
     except Exception as no:

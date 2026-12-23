@@ -109,17 +109,18 @@ Each area answers for one part of the work. **It may use the areas above it in t
 ## The dark run
 
 `itl` is meant to take over what the older side does after a landing. In the dark run it already decides which pages to make again,
-which reviews have new evidence and which job results somebody has to look at. **It records that and acts on nothing.**
+which reviews have new evidence and can be requested, and which job results somebody has to look at. **It records that and acts on nothing.**
 
 `python3 factory dark show` says how often both sides agree, where they differ and what is still missing before `itl` may take over.
 `python3 factory now` mentions the dark run only where it is set up, and asks for a person only if it stopped or if nobody has explained a difference.
 
 - **Every minute** `itl-dark-run.timer` starts one pass of [`dark_run.py`](services/dark_run.py). It copies what is new in Git into a journal
-  of its own, asks the rules in `rules/` about each landing and compares their answers with the ledger.
+  of its own, asks the rules in `rules/` about each landing and compares their answers with the ledger. A case whose files aren't
+  complete yet waits, and is asked about again with the next landing that has something for it.
 - **The rules run in a box** made by `bwrap`: no network, no other process, no home folder, no ledger. They can write to the journal and nowhere else.
 - **It stops at what it doesn't know,** such as a new kind of entry or a rule that fails, and tries again with the next pass.
 - **Its journal can go at any time.** Delete `~/.local/state/in-the-loop/dark-run/journal`, and the next pass fills a new one from Git in about 20 seconds.
-  The live landings of condition 2 then count from zero again.
+  It has to go if a kind in `.itl/events` changed without a new version. The live landings of condition 2 then count from zero again.
 - **Switch it on** from the default checkout, and off with `systemctl --user disable --now itl-dark-run.timer`.
 
   ```sh

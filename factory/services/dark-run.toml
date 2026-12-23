@@ -1,4 +1,4 @@
-# The one kind that only the dark run's journal has (dark_run.py). The others are in .itl/events/landings.toml.
+# The kinds that only the dark run's journal has (dark_run.py). The others are in .itl/events/landings.toml.
 schema = "itl-events/v1"
 
 [FollowUpDecided]
@@ -7,3 +7,10 @@ role = "decision"
 says = "The rules were asked what follows from a landing"
 keys = { commit = "line" }
 facts = { line = "git", follows = "number" }
+
+[ReviewReady]
+version = 1
+role = "decision"
+says = "A review can be requested with this evidence. Otherwise there is a ReviewWaiting"
+keys = { commit = "line" }
+facts = { line = "git" }

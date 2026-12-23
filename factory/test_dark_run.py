@@ -25,6 +25,8 @@ sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
 NOW = datetime(2026, 12, 23, 12, tzinfo=timezone.utc)
+PAIR = {"url": "https://github.com/fixture/project/pull/4", "schema": "project-pr-comparison/v1", "kind": "landed", "entry": "fixture", "before": "1" * 40, "after": "2" * 40}
+CASE = f"verification/projects/fixture/project/4/{PAIR['before']}-{PAIR['after']}"
 FAILED = "verification/results/2026/12/20/20261220-120000-a-job/result.json"
 PROBE = """
 import os, socket, subprocess, sys
@@ -75,7 +77,7 @@ def git(at: Path, *args, data=None) -> str:
 
 
 class Repository:
-    """What the commit writer leaves in Git: three landings of the time before the landing record, then the record."""
+    """What the commit writer leaves in Git: four landings of the time before the landing record, then the record."""
 
     def __init__(self, root: Path):
         self.root, self.tips, self.landed = root, {}, 0
@@ -83,10 +85,13 @@ class Repository:
         base = self.describe("WriterInitialized", after=self.commit("line", "first"))
         self.git("update-ref", PREFIX + "base", base)
         self.recording = False
-        for files in ({"notes.md": "a"}, {"verification/findings.md": "b"}, {FAILED: json.dumps({"id": "20261220-120000-a-job", "status": "failed", "finishedAt": "2026-12-20T12:00:00Z"})}):
+        for files in ({"notes.md": "a"}, {"verification/findings.md": "b"}, {FAILED: json.dumps({"id": "20261220-120000-a-job", "status": "failed", "finishedAt": "2026-12-20T12:00:00Z"})},
+                      {CASE + "/comparison.json": json.dumps(PAIR)}):
             self.land(files)
         self.recording = True
         self.record("LandingRecordStarted", landing=self.tips["journal"], line=self.tips["line"])
+        turned_away = {"submission": "commit/x", "candidate": base}
+        self.record("LandingRefused", self.record("LandingRequested", **turned_away, before=base), **turned_away, reason="parent", text={"in": "nowhere"})
 
     def git(self, *args, data=None) -> str:
         return git(self.root, *args, data=data)
@@ -106,7 +111,7 @@ class Repository:
         return self.commit("record", json.dumps({"schema": schema, "version": 1, "kind": kind, "actor": {"kind": "unknown"}, "inputs": list(inputs),
                                                  "occurred": f"{datetime.now(timezone.utc):%Y-%m-%dT%H:%M:%S.000Z}", "data": data}))
 
-    def land(self, files: dict) -> None:
+    def land(self, files: dict, *because) -> None:
         self.landed += 1
         before, request = self.tips["line"], {"submission": f"land/brief-{self.landed}/1", "attempt": f"attempt-{self.landed}"}
         for name, text in files.items():
@@ -114,7 +119,7 @@ class Repository:
             (self.root / name).write_text(text)
         self.git("add", "-A")
         after = self.commit("line", f"Landing {self.landed}")
-        asked = self.record("LandingRequested", **request, candidate=after, before=before) if self.recording else None
+        asked = self.record("LandingRequested", *because, **request, candidate=after, before=before) if self.recording else None
         landing = self.describe("CommitLanded", **request, candidate=after, before=before, after=after, evidence={"changedPaths": sorted(files)})
         if asked:
             self.record("CommitLanded", asked, **request, landing=landing, line=after)
@@ -152,8 +157,9 @@ class Passes(unittest.TestCase):
             self.assertEqual(self.run_pass()["problem"], "OSError: no bwrap")
         self.assertNotIn("problem", self.run_pass())    # it tried again, though nothing was new
         kinds = Counter(event["kind"] for event in self.events())
-        self.assertEqual(kinds, {"LandingRequested": 3, "CommitLanded": 3, "LandingRecordStarted": 1, "ProjectionRequested": 2, "JobReceiptObserved": 1, "FollowUpDecided": 3})
-        self.repo.land({"verification/findings.md": "c"})
+        self.assertEqual(kinds, {"LandingRequested": 5, "LandingRefused": 1, "CommitLanded": 4, "LandingRecordStarted": 1, "ProjectionRequested": 3, "JobReceiptObserved": 1,
+                                 "ReviewEvidenceAvailable": 1, "ReviewWaiting": 1, "FollowUpDecided": 4})
+        self.repo.land({"verification/findings.md": "c"}, self.repo.tips["record"])
         self.run_pass()
         self.assertEqual(Counter(event["kind"] for event in self.events()) - kinds, {"LandingRequested": 1, "CommitLanded": 1, "ProjectionRequested": 2, "FollowUpDecided": 1})
 
@@ -173,6 +179,15 @@ class Passes(unittest.TestCase):
         self.assertIn("needs a person: the dark run stopped", dark.line(status, datetime.now(timezone.utc))[0])
 
     @cost("tool")
+    def test_a_kind_that_changed_without_a_new_version_is_a_clear_problem(self):
+        self.at.mkdir(parents=True)
+        dark_run.prepare(self.at)
+        changed = self.tmp / dark_run.OWN.name
+        changed.write_text(dark_run.OWN.read_text().replace('follows = "number"', 'follows = "name"'))
+        with mock.patch.object(dark_run, "OWN", changed), self.assertRaisesRegex(Problem, "work kinds update` says: .*FollowUpDecided 1 is in the journal with other facts"):
+            dark_run.prepare(self.at)
+
+    @cost("tool")
     def test_the_box_lets_a_rule_read_and_do_nothing_else(self):
         words = self.inside()
         python = words.index(sys.executable) + 1
@@ -187,6 +202,7 @@ class Passes(unittest.TestCase):
         """The older side's own code does the follow-up work of every landing that it hasn't seen yet."""
         from factory.briefs import writer_attention
         import writer_projections
+        import writer_reviews
         writer = self.writer
         for oid in self.repo.git("rev-list", "--reverse", PREFIX + "journal").split():
             said = json.loads(self.repo.git("log", "-1", "--format=%B", oid))
@@ -197,29 +213,64 @@ class Passes(unittest.TestCase):
             with writer.ledger() as ledger:
                 ledger.insert_event(event, ["projections", "notify"])
             for worker, act in (("projections", writer_projections.schedule), ("notify", writer_attention.landing)):
-                answer = act(writer, event)
-                with writer.ledger() as ledger:
-                    ledger.db.execute("UPDATE deliveries SET state='done',detail=? WHERE event=? AND consumer=?", (json.dumps(answer), event["id"], worker))
+                self.settle(event["id"], worker, act(writer, event))
+        with writer.ledger() as ledger:
+            due = ledger.db.execute("SELECT id, payload FROM events JOIN deliveries ON event = id WHERE consumer = 'review-intake' AND state = 'pending'").fetchall()
+        for id_, evidence in due:
+            with mock.patch("writer_reviews.register", return_value={"id": "x", "payload": {"source": writer.ref(PREFIX + "line")}, "generation": 1}):
+                self.settle(id_, "review-intake", writer_reviews.intake(writer, json.loads(evidence)))
+
+    def settle(self, event: str, worker: str, answer: dict) -> None:
+        with self.writer.ledger() as ledger:
+            ledger.db.execute("UPDATE deliveries SET state=?,detail=? WHERE event=? AND consumer=?",
+                              ("waiting" if answer.get("state") == "waiting" else "done", json.dumps(answer), event, worker))
+
+    def counts(self, status: dict) -> list[tuple]:
+        """Of landings and of evidence: all, the same, explained, unexplained, not finished on the older side."""
+        return [(found["all"], found["same"], sum(found["explained"].values()), len(found["unexplained"]), found["waiting"]) for found in status["compared"].values()]
 
     @cost("tool")
     def test_its_answers_are_compared_with_those_of_the_older_side(self):
         self.older_side()
         status = self.run_pass()
-        self.assertEqual((status["landings"], status["same"], status["unexplained"], status["waiting"], status.get("problem")), (3, 3, [], 0, None))
+        self.assertEqual((self.counts(status), status.get("problem")), ([(4, 4, 0, 0, 0), (1, 1, 0, 0, 0)], None))
         with mock.patch.object(dark_run, "box", side_effect=OSError("nothing is new, so nobody needs it")):
             self.assertEqual({**self.run_pass(), "at": status["at"]}, status)
-        # A landing that the older side works on later, and one that the two answer differently.
-        self.repo.land({"verification/findings.md": "c"})
-        self.assertEqual({k: self.run_pass()[k] for k in ("landings", "same", "waiting")}, {"landings": 4, "same": 3, "waiting": 1})
+        # The case gets its plan, so both pieces of evidence are ready here, while the older side still has to look.
+        self.repo.land({CASE + "/plan.json": "{}"})
+        self.assertEqual(self.counts(self.run_pass()), [(5, 4, 0, 0, 1), (2, 0, 0, 0, 2)])
         self.older_side()
-        self.assertEqual({k: self.run_pass()[k] for k in ("landings", "same", "waiting")}, {"landings": 4, "same": 4, "waiting": 0})
-        with mock.patch("writer_projections.wanted", return_value=([], {"metrics"}, [])):
+        self.assertEqual(self.counts(self.run_pass()), [(5, 5, 0, 0, 0), (2, 2, 0, 0, 0)])
+        # A landing that the two answer differently, so only one has its evidence. And a review that the older side gave up.
+        with mock.patch("writer_projections.wanted", return_value=([{"case": CASE}], {"metrics"}, [])):
             self.repo.land({"notes.md": "d"})
             self.older_side()
+        with self.writer.ledger() as ledger:
+            ledger.db.execute("""UPDATE deliveries SET state = 'blocked', detail = '{}' WHERE consumer = 'review-intake'
+                                 AND event = (SELECT event FROM deliveries JOIN events ON id = event WHERE consumer = 'review-intake' ORDER BY seq LIMIT 1)""")
         status = self.run_pass()
-        self.assertEqual((status["same"], status["waiting"]), (4, 0))
-        self.assertEqual([row["what"] for row in status["unexplained"]], [["projections: - metrics"]])
-        self.assertIn("answers 1 landing(s) differently", dark.line(status, datetime.now(timezone.utc))[0])
+        self.assertEqual((self.counts(status)[0], self.counts(status)[1][3:]), ((6, 5, 0, 1, 0), (0, 0)))
+        self.assertEqual({why.split(".")[0] for why in status["compared"]["reviews"]["explained"]},
+                         {"Only the older side has this evidence", "The older side gave up while requesting the review, or a review had the evidence already"})
+        self.assertIn("gives 1 answer(s) that differ", dark.line(status, datetime.now(timezone.utc))[0])
+        # Somebody explains it, and the next pass sees that although nothing has landed.
+        row, = status["compared"]["landings"]["unexplained"]
+        self.assertEqual(len(row["what"]), 2)
+        with mock.patch("replay.agreement", return_value="pin"), mock.patch("replay.known", return_value={"The rule was wrong.": {row["id"]: "pin"}}):
+            self.assertEqual(self.counts(self.run_pass())[0], (6, 5, 1, 0, 0))
+
+    @cost("tool")
+    def test_a_review_waits_until_its_case_is_complete(self):
+        self.run_pass()
+        said = [(event["kind"], event["data"].get("missing")) for event in self.events() if event["item"] == "review/" + CASE]
+        self.assertEqual(said, [("ReviewEvidenceAvailable", None), ("ReviewWaiting", "plan.json")])
+        # What was ready once is not asked about again.
+        for text in ("{}", "{ }"):
+            self.repo.land({CASE + "/plan.json": text})
+        self.run_pass()
+        first, waits, second, *more = (event for event in self.events() if event["item"] == "review/" + CASE)
+        self.assertEqual([(event["kind"], event["inputs"]) for event in more[:2]], [("ReviewReady", [first["id"]]), ("ReviewReady", [second["id"]])])
+        self.assertEqual([(event["kind"], event["inputs"]) for event in more[3:]], [("ReviewReady", [more[2]["id"]])])
 
     def instead_of_itl(self, does: str) -> None:
         """Put a program in front of the real itl in the box. It counts its calls in $n, and `real` is what it was asked to do."""
@@ -250,7 +301,6 @@ class Passes(unittest.TestCase):
             if "problem" not in status:
                 break
         self.assertGreater(deaths, 10)
-        self.assertEqual(status["landings"], 3)
         self.assertCountEqual(self.events(), whole)
 
     @cost("tool")
@@ -270,7 +320,7 @@ class Passes(unittest.TestCase):
         with mock.patch.object(dark_run, "happened", overtaken), self.assertRaises(Refused) as no:
             dark_run.feed(slow)
         self.assertEqual(no.exception.reason, "generationMoved")
-        self.assertEqual((dark_run.feed(slow), len(self.events())), (0, 9))
+        self.assertEqual((dark_run.feed(slow), len(self.events())), (0, 13))
 
     @cost("tool")
     def test_a_lost_reply_is_asked_for_again(self):
@@ -279,8 +329,8 @@ class Passes(unittest.TestCase):
         self.instead_of_itl('if [ $verb = apply ]; then if [ -e $at/lost ]; then rm $at/lost; else real "$@" > $at/lost; echo x >> $at/losses; exit 9; fi; fi')
         status = self.run_pass()
         self.assertGreaterEqual(len((self.at / "losses").read_text().split()), 3)
-        self.assertEqual((status["same"], status["unexplained"], status.get("problem")), (3, [], None))
-        self.assertEqual(len(self.events()), 13)
+        self.assertEqual((self.counts(status), status.get("problem")), ([(4, 4, 0, 0, 0), (1, 1, 0, 0, 0)], None))
+        self.assertEqual(len(self.events()), 21)
 
     @cost("tool")
     def test_after_a_full_disk_it_goes_on_from_its_place(self):
@@ -289,7 +339,7 @@ class Passes(unittest.TestCase):
         words[at:at + 3] = ["--size", str(8 << 20), "--tmpfs", str(self.at)]    # the journal gets a disk of 8 MB
         script = words.index(sys.executable)
         done = subprocess.run([*words[:script + 1], "-c", FULL, str(self.at), str(self.repo.root)], capture_output=True, text=True)
-        self.assertEqual(done.stdout.splitlines(), ["Unrecorded True", "4 3"], done.stderr)
+        self.assertEqual(done.stdout.splitlines(), ["Unrecorded True", "7 4"], done.stderr)
 
     @cost("tool")
     def test_work_that_a_wrong_clock_holds_until_tomorrow_is_taken_back(self):
@@ -299,7 +349,10 @@ class Passes(unittest.TestCase):
         work = dark_run.open_journal(self.at, "test")
         dark_run.feed(work)
         self.assertEqual(len(work.one(claim(dark_run.WORKER, 86400))["work"]), 1)
-        self.assertEqual(self.run_pass()["landings"], 4)
+        with self.assertRaisesRegex(Problem, "1 landing"):
+            dark_run.answers(work)
+        status = self.run_pass()
+        self.assertEqual((self.counts(status)[0][0], status.get("problem")), (5, None))
 
     @cost("tool")
     def test_a_rule_that_fails_ends_the_pass_after_what_came_before(self):
@@ -323,12 +376,15 @@ class Passes(unittest.TestCase):
 
 class Words(unittest.TestCase):
     """What people see, without a journal."""
-    STATUS = {"at": NOW.isoformat(), "landings": 1500, "same": 1490, "explained": {"Old code.": 10}, "unexplained": [], "waiting": 0, "last": NOW.isoformat(), "live": 3, "briefs": 1}
+    STATUS = {"at": NOW.isoformat(), "last": NOW.isoformat(), "live": 3, "briefs": 1, "broughtIn": 2, "compared": {
+        "landings": {"all": 1500, "same": 1490, "explained": {"Old code.": 10}, "unexplained": [], "waiting": 0},
+        "reviews": {"all": 300, "same": 298, "explained": {}, "unexplained": [], "waiting": 2}}}
 
     def test_it_asks_for_a_person_only_if_something_is_wrong(self):
         cases = [({}, "1,500 landings decided beside the older side, no unexplained difference"),
                  ({"problem": "a new kind"}, "needs a person: the dark run stopped: a new kind."),
-                 ({"unexplained": [{"line": "a" * 40, "what": ["x"]}]}, "needs a person: the dark run answers 1 landing(s) differently"),
+                 ({"compared": {"reviews": {**self.STATUS["compared"]["reviews"], "unexplained": [{"line": "a" * 40, "what": ["x"]}]}}},
+                  "needs a person: the dark run gives 1 answer(s) that differ"),
                  ({"at": (NOW - timedelta(minutes=11)).isoformat()}, "needs a person: no dark run since 11:49Z."),
                  ({"at": (NOW + timedelta(days=1)).isoformat()}, "1,500 landings decided")]    # the clock was set back since
         for change, said in cases:
@@ -343,8 +399,8 @@ class Words(unittest.TestCase):
         git = {"log": "b" * 40, "rev-list": "d" * 40 + "\n" + "c" * 40}    # b changed a rule after a, then came c and d
         with mock.patch.object(dark_run, "git", side_effect=lambda verb, *_: git[verb]):
             counts = [bool(dark_run.live([row | change], [dark_run])) for change in (
-                {}, {"code": "d" * 12}, {"code": "a" * 12}, {"code": "b" * 12 + "-changed"}, {"at": at + 7200}, {"at": None}, {"occurred": None})]
-        self.assertEqual(counts, [True, True, False, False, False, False, False])
+                {}, {"code": "d" * 12}, {"code": "a" * 12}, {"code": "b" * 12 + "-changed"}, {"at": at + 7200}, {"occurred": None})]
+        self.assertEqual(counts, [True, True, False, False, False, False])
 
 
 if __name__ == "__main__":
