@@ -201,6 +201,8 @@ For lookups by run, commit or command it checks the first 60 distinct values and
 
 - Nothing is ever deleted.
 - One machine and one user. The folder must support file locks, atomic renames and syncs.
-- Killed processes are tested. A power cut is not. The design relies on the disk keeping what it has synced.
+- Killed processes are tested. A power cut was only simulated, from the recorded writes and syncs of a new journal, of ordinary work, of a sealed segment, of rows that are made again and of a restore.
+  Whatever such a cut could leave on a disk held everything that had been confirmed. That relies on the disk keeping what it has synced.
+  A file system that can leave zeros in place of an unfinished write, such as ext4 with `data=writeback`, is different. `itl` then refuses the journal, and a backup has to be restored.
 - A request holds at most 8 MiB and 4,096 changes.
 - Moving the canonical line and recording that move are still two steps.

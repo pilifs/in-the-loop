@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-23T09:59:59.837Z",
-  "duration_seconds": 7454,
+  "ended": "2026-12-23T10:07:54.327Z",
+  "duration_seconds": 7929,
   "stats": {
     "turns": 6,
-    "api_calls": 225,
-    "tool_calls": 340,
-    "tool_errors": 4,
+    "api_calls": 241,
+    "tool_calls": 356,
+    "tool_errors": 5,
     "compactions": 2,
     "peak_context_tokens": 565210,
     "usage": {
-      "input_tokens": 472,
-      "output_tokens": 604892,
-      "cache_read_input_tokens": 80282753,
-      "cache_creation_input_tokens": 1564302
+      "input_tokens": 504,
+      "output_tokens": 636268,
+      "cache_read_input_tokens": 88797197,
+      "cache_creation_input_tokens": 1614131
     }
   },
   "tools": {
-    "Bash": 317,
+    "Bash": 333,
     "SendMessage": 7,
     "Agent": 4,
     "AskUserQuestion": 4,
@@ -75,24 +75,24 @@
     {
       "index": 2,
       "started": "2026-12-23T09:18:03.713Z",
-      "ended": "2026-12-23T09:59:59.837Z",
+      "ended": "2026-12-23T10:07:54.327Z",
       "turns": 0,
-      "api_calls": 111,
+      "api_calls": 127,
       "usage": {
-        "input_tokens": 226,
-        "output_tokens": 182497,
-        "cache_read_input_tokens": 36190417,
-        "cache_creation_input_tokens": 487360
+        "input_tokens": 258,
+        "output_tokens": 213873,
+        "cache_read_input_tokens": 44704861,
+        "cache_creation_input_tokens": 537189
       },
-      "peak_context_tokens": 508911
+      "peak_context_tokens": 558740
     }
   ],
   "log": {
-    "sha256": "93588ca0ac7a685f7c6b6681341b0d668bf446b7017f4f1e06ad4921b030738e",
-    "bytes": 3570853,
-    "lines": 2404,
+    "sha256": "4e8c5640c72cdc2cd51def9e4bb5af44be65bff54794b0af80d269cc4285c5e8",
+    "bytes": 3705569,
+    "lines": 2521,
     "gzip_bytes": null,
-    "cutId": "ea7fcb894bbc80ea7d1d5392d674950744b77bfdfcfb4e3b389b98957771420b",
+    "cutId": "7fde00ff40747b455bd033f5ea2819916586c017a5c2de73b2772e0d4a102169",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -191,24 +191,24 @@
       ],
       "stats": {
         "turns": 0,
-        "api_calls": 12,
-        "tool_calls": 37,
+        "api_calls": 35,
+        "tool_calls": 64,
         "tool_errors": 0,
         "compactions": 0,
-        "peak_context_tokens": 254918,
+        "peak_context_tokens": 368920,
         "usage": {
-          "input_tokens": 24,
-          "output_tokens": 4809,
-          "cache_read_input_tokens": 1526284,
-          "cache_creation_input_tokens": 242339
+          "input_tokens": 70,
+          "output_tokens": 83845,
+          "cache_read_input_tokens": 9109684,
+          "cache_creation_input_tokens": 616499
         }
       },
       "log": {
-        "sha256": "3e779d3187d86b17ff6113a1e2eceb05cf694d5d3ed8f0867f26f7d22b1cca14",
-        "bytes": 663501,
-        "lines": 178,
+        "sha256": "7bcf7de8a019ecb6a55015749e20f6080d39b666e0e6979be8ff48fa09d15aa0",
+        "bytes": 843790,
+        "lines": 333,
         "gzip_bytes": null,
-        "cutId": "a654c7f44a3adc106a924eeb1f2cbf6f87df04543d7f8dc479d59556b24635fc",
+        "cutId": "d57799278f1dbd9b9a05729bcf5b5cb78d0028b8ffa0e5f874387fc5e68a0d5e",
         "generation": 1,
         "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-ad1393a67d2d5eaa9"
       }
@@ -246,6 +246,14 @@
       "summary": "Let versions of itl differ on one shared journal",
       "body": "The first real journal fixes the recorded format, and every checkout can have another version of `itl`. An older one would have stopped at a new word for who acted, how that is known or where a kind of event comes from. It now keeps such words and reads on. It still refuses to record what it cannot check.\n\nA higher format number would have made a later `itl` refuse the first real journals and all of their backups. It now makes the rows again from the journal, as the guide says, and restores the backups. Only those of the trial versions are refused.\n\nRequests stay as strict as before. An unknown word or anything beside an input is an error, so nothing can be hidden there.\n\nA misread tip is reported in a sentence that reads well, and the linter has no remark about these files. All 383 changed checks passed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "93588ca0ac7a685f7c6b6681341b0d668bf446b7017f4f1e06ad4921b030738e"
+    },
+    {
+      "change_id": "mlksomnmpqzxvuyyluklyprtmlqnynou",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep a new shared journal through a power cut",
+      "body": "`itl work init` and `restore` synced everything in the journal's folder, but not the folders above it. After a power cut a file system could have lost the whole journal, although `itl` had confirmed it and the work in it. Usual file systems such as ext4 write these entries along with any sync, but nothing promises that. The folders are now synced before the repository names the journal.\n\nFound by simulating power cuts. A recorder listed every write, sync and rename of the program. From that, a script built what a disk could hold after a cut at each moment, and checked that `itl` still had all it had confirmed. That now holds for a new journal, for ordinary work, for a sealed segment, for rows that are made again and for a restore, about 4,400 disks in all. If a file system leaves zeros in place of an unfinished write, as ext4 can with `data=writeback`, the journal is refused and a backup has to be restored. The guide says so.\n\nAll 377 changed checks passed. The message of 111e04fd86d9 names 383, but that run had 377 too. A later run of the whole series, slow tests included, had 383.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "4e8c5640c72cdc2cd51def9e4bb5af44be65bff54794b0af80d269cc4285c5e8"
     }
   ],
   "logs": {
@@ -318,6 +326,24 @@
       "lines": 178,
       "gzip_bytes": null,
       "cutId": "a654c7f44a3adc106a924eeb1f2cbf6f87df04543d7f8dc479d59556b24635fc",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-ad1393a67d2d5eaa9",
+      "generation": 1
+    },
+    "4e8c5640c72cdc2cd51def9e4bb5af44be65bff54794b0af80d269cc4285c5e8": {
+      "url": null,
+      "bytes": 3705569,
+      "lines": 2521,
+      "gzip_bytes": null,
+      "cutId": "7fde00ff40747b455bd033f5ea2819916586c017a5c2de73b2772e0d4a102169",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "7bcf7de8a019ecb6a55015749e20f6080d39b666e0e6979be8ff48fa09d15aa0": {
+      "url": null,
+      "bytes": 843790,
+      "lines": 333,
+      "gzip_bytes": null,
+      "cutId": "d57799278f1dbd9b9a05729bcf5b5cb78d0028b8ffa0e5f874387fc5e68a0d5e",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-ad1393a67d2d5eaa9",
       "generation": 1
     }

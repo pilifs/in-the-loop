@@ -123,15 +123,24 @@ impl Site {
         Shared::open(dir)
     }
 
+    /// Create what is missing above the journals. A power cut must not take
+    /// away a folder once there is confirmed work in it.
     pub fn prepare(&self) -> Result<()> {
+        let itl = self.journals.parent().expect("inside ITL's folder");
+        let above: Vec<_> = self.home.ancestors().take_while(|path| !path.exists()).filter_map(Path::parent).collect();
         DirBuilder::new().recursive(true).mode(0o700).create(&self.home)?;
-        folder(self.journals.parent().expect("inside ITL's folder"))?;
-        Ok(folder(&self.journals)?)
+        folder(itl)?;
+        folder(&self.journals)?;
+        // Another process may have created the last two only just now.
+        for path in above.into_iter().chain([self.home.as_path(), itl]) { File::open(path)?.sync_all()?; }
+        Ok(())
     }
 
     /// Give the repository an ID. Without `replace`, whoever comes first wins.
     pub fn point(&self, id: &str, replace: bool) -> Result<bool> {
         let (pointer, dir) = (self.pointer(), self.git.join("itl"));
+        // It must never name a journal that a power cut can still take away.
+        File::open(&self.journals)?.sync_all()?;
         fs::create_dir_all(&dir)?;
         let temp = dir.join(format!("new-{}", fresh()?));
         let mut file = File::create_new(&temp)?;
