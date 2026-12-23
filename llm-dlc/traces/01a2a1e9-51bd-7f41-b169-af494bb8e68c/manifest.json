@@ -12,26 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T07:59:27.000Z",
-  "ended": "2026-12-23T14:48:36.297Z",
-  "duration_seconds": 24549,
+  "ended": "2026-12-23T18:08:29.555Z",
+  "duration_seconds": 36543,
   "stats": {
-    "turns": 3,
-    "api_calls": 999,
-    "tool_calls": 2004,
+    "turns": 4,
+    "api_calls": 1070,
+    "tool_calls": 2132,
     "tool_errors": 11,
     "compactions": 2,
     "peak_context_tokens": 550709,
     "usage": {
-      "input_tokens": 1162592,
-      "output_tokens": 356599,
-      "cache_read_input_tokens": 298683363,
+      "input_tokens": 1248235,
+      "output_tokens": 374782,
+      "cache_read_input_tokens": 304399941,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 995,
-    "Bash": 963,
-    "apply_patch": 46
+    "exec": 1064,
+    "Bash": 1020,
+    "apply_patch": 47,
+    "send_message_to_user_async": 1
   },
   "files_touched": [
     "examples/tools/targets/test_runtime.py",
@@ -79,6 +80,10 @@
     "~/.cache/in-the-loop/main14-review/import-trial/lib/tools/case_selection.py",
     "~/.cache/in-the-loop/main14-review/safe-trial/lib/tools/case_selection.py",
     "~/.cache/in-the-loop/main14-review/safe-trial/lib/tools/test_case_selection.py",
+    "~/code/in-the-loop-lab-split-review/lib/README.md",
+    "~/code/in-the-loop-lab-split-review/lib/tools/quick_tests.py",
+    "~/code/in-the-loop-lab-split-review/lib/tools/test_quick_tests.py",
+    "~/code/in-the-loop-lab-split-review/lib/tools/unittest_evidence.py",
     "~/code/in-the-loop-main14-review/lib/README.md",
     "~/code/in-the-loop-main14-review/lib/tools/case_selection.py",
     "~/code/in-the-loop-main14-review/lib/tools/code_units.py",
@@ -117,24 +122,24 @@
     {
       "index": 2,
       "started": "2026-12-23T14:47:44.259Z",
-      "ended": "2026-12-23T14:48:36.297Z",
-      "turns": 0,
-      "api_calls": 10,
+      "ended": "2026-12-23T18:08:29.555Z",
+      "turns": 1,
+      "api_calls": 81,
       "usage": {
-        "input_tokens": 26629,
-        "output_tokens": 900,
-        "cache_read_input_tokens": 226234,
+        "input_tokens": 112272,
+        "output_tokens": 19083,
+        "cache_read_input_tokens": 5942812,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 31209
+      "peak_context_tokens": 115930
     }
   ],
   "log": {
-    "sha256": "9eeb102b0de784d1b7994d7f803367fb1cc2e5efcbcc315b5d18e8c8179a8c81",
-    "bytes": 8978815,
-    "lines": 8463,
+    "sha256": "0aff64a66e184b59c8c23a4aa96e0f6450e8ff0d5b63c1fb4b5da880f8dab6b0",
+    "bytes": 9707620,
+    "lines": 9032,
     "gzip_bytes": null,
-    "cutId": "cea5bfb3e18f0b3332198477358e4ce1c14e6ef6b02bcd420f148e04dcc79d94",
+    "cutId": "200cf4a9c2fb302f0eae65d327889732f86cf84c38ae923bc66d782df753e977",
     "generation": 1,
     "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c"
   },
@@ -299,6 +304,14 @@
       "summary": "Notice stat result fields when the call uses an alias",
       "body": "A function may import stat under a different name or receive it as an argument. Let accesses to stat result fields enable the same local call observations. The callback still matches the actual filesystem function. The new format excludes potentially incomplete passes.\n\nBoth aliased calls and the direct control, 27 focused tests, 512 quick cases and 63 saved replays passed. The inventory lint also passed.",
       "log_sha256": "9eeb102b0de784d1b7994d7f803367fb1cc2e5efcbcc315b5d18e8c8179a8c81"
+    },
+    {
+      "change_id": "kxozlvkoulpukunylswqtzonptqzryvx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Run each selected test once when splitting long files",
+      "body": "A group left empty by rounded times ran the whole file again. Skip empty groups and schedule classes with shared setup by class name so untimed methods stay with them. Individual exclusions still apply. Count a nonpositive worker setting as one worker when estimating the share.\n\nTwo reproductions went from six executions to three for three tests and from two class setups to one. Verified 180 split plans, 34 focused tests, 583 quick cases and 63 saved replays.",
+      "log_sha256": "0aff64a66e184b59c8c23a4aa96e0f6450e8ff0d5b63c1fb4b5da880f8dab6b0"
     }
   ],
   "logs": {
@@ -479,6 +492,15 @@
       "lines": 8463,
       "gzip_bytes": null,
       "cutId": "cea5bfb3e18f0b3332198477358e4ce1c14e6ef6b02bcd420f148e04dcc79d94",
+      "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
+      "generation": 1
+    },
+    "0aff64a66e184b59c8c23a4aa96e0f6450e8ff0d5b63c1fb4b5da880f8dab6b0": {
+      "url": null,
+      "bytes": 9707620,
+      "lines": 9032,
+      "gzip_bytes": null,
+      "cutId": "200cf4a9c2fb302f0eae65d327889732f86cf84c38ae923bc66d782df753e977",
       "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
       "generation": 1
     }

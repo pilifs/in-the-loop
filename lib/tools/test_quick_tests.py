@@ -124,7 +124,7 @@ class QuickTests(unittest.TestCase):
         class Inherited(Shared): pass
         """
     TIMES = {"Plain.test_a": [9.0, 8.5], "Plain.test_b": [6.0], "Plain.test_once": [5.0], "Plain.test_gone": [4.0], "Plain.test_skipped": [1.0],
-             "Shared.test_c": [4.0], "Shared.test_d": [4.0], "Inherited.test_c": [2.0], "Inherited.test_d": [1.5]}
+             "Shared.test_c": [8.0], "Inherited.test_c": [2.0], "Inherited.test_d": [1.5]}  # Shared.test_d has no time yet
 
     def test_a_long_file_is_divided_evenly_and_a_class_with_a_set_up_stays_whole(self):
         (self.root / "test_long.py").write_text(textwrap.dedent(self.MADE_UP))
@@ -132,11 +132,16 @@ class QuickTests(unittest.TestCase):
         self.assertEqual(quick_tests.parts(run, {"test_long.py": self.TIMES}, 30), [(30, {})])
         (_, first), *others = found = quick_tests.parts(run, {"test_long.py": self.TIMES}, 10)
         self.assertEqual(sorted(seconds for seconds, _ in found), [9, 9.5, 11.5])
-        left = set(first["ITL_TESTS_LEFT_OUT"].split("\n"))  # the first takes all others, so also what has no time yet
-        groups = [self.TIMES.keys() - left, *(set(env["ITL_TESTS_ONLY"].split("\n")) for _, env in others)]
-        self.assertEqual(left, {"Plain.test_b"}.union(*groups[1:]))
-        for of in ("Shared", "Inherited"):
-            self.assertEqual(sum(any(test.startswith(of + ".") for test in group) for group in groups), 1, of)
+        left = set(first["ITL_TESTS_LEFT_OUT"].split("\n"))
+        rest = [test for _, env in others for test in env["ITL_TESTS_ONLY"].split("\n")]
+        self.assertCountEqual(left, ["Plain.test_b", *rest])
+        self.assertIn("Shared.*", rest)  # includes the untimed method in the same part
+        self.assertIn("Inherited.*", rest)
+        # The short tests can both round to zero. A third group would have no members.
+        times = {"Plain.test_a": [31], "Plain.test_once": [0], "Plain.test_new": [0]}
+        _, second = quick_tests.parts(run, {"test_long.py": times}, 11)
+        self.assertEqual(second, (0, {"ITL_TESTS_ONLY": "Plain.test_new\nPlain.test_once"}))
+        self.assertEqual(quick_tests.share([31], 0), 31)
         self.assertEqual(quick_tests.share([1, 2], 14), quick_tests.PART)
         self.assertEqual(quick_tests.share([700] * 4, 14), 200)
 

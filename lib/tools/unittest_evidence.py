@@ -1,6 +1,7 @@
 """Run the ordinary unittest CLI with a machine-readable result next to its diagnostic log.
 
-ITL_TESTS_LEFT_OUT names tests to leave out, one `Class.test` a line, ITL_TESTS_ONLY the only ones to run. The result says for each class what its set-up,
+ITL_TESTS_LEFT_OUT names tests to leave out, ITL_TESTS_ONLY the only ones to run. Each line names a method
+(`Class.test`) or a whole class (`Class.*`). The result says for each class what its set-up,
 its module's and an unusually slow import come to for one test, those left out included (quick_tests.py)."""
 
 from collections import Counter
@@ -115,10 +116,14 @@ def main():
                 elif not isinstance(item, unittest.loader._FailedTest):
                     yield item.id()
 
+            def selected(test):
+                whole = test.rpartition(".")[0] + ".*"
+                return (test not in leave_out and whole not in leave_out
+                        and (not only or test in only or whole in only))
+
             def without(item):
                 return unittest.TestSuite(without(child) if isinstance(child, unittest.TestSuite) else child for child in item
-                                          if isinstance(child, unittest.TestSuite)
-                                          or name(child.id()) not in leave_out and (not only or name(child.id()) in only))
+                                          if isinstance(child, unittest.TestSuite) or selected(name(child.id())))
 
             loaded.append(time.monotonic() - began)
             sizes.update(test_id.rpartition(".")[0] for test_id in ids(suite))

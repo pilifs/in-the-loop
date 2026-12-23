@@ -98,7 +98,7 @@ def expected(run, known):
 def share(seconds, jobs):
     """What a test file can take before it is worth dividing, if files of so many SECONDS run in JOBS processes. With less, the
     others would wait for it. With more, the parts would only cost time, as each has to start anew."""
-    return max(PART, sum(seconds) / jobs)
+    return max(PART, sum(seconds) / max(1, jobs))
 
 
 def with_set_up(source):
@@ -112,7 +112,7 @@ def with_set_up(source):
 
 def parts(run, known, most):
     """The tests of one file in groups that can run side by side, each of about MOST seconds: for each its seconds, and what tells
-    the test process its tests. A test without a time is in the first. A class with a set-up stays in one piece."""
+    the test process its tests. Untimed tests follow their class if it has a set-up, otherwise they run in the first part."""
     label, _, env, root = run
     took = expected(run, known)
     if sum(took.values()) > most:
@@ -120,14 +120,16 @@ def parts(run, known, most):
             whole = with_set_up((Path(root) / label).read_text())
         except (OSError, SyntaxError, ValueError):
             whole = set(test.rpartition(".")[0] for test in took)
-        pieces = defaultdict(dict)
+        # Assign the whole class at discovery time, including new and previously skipped methods.
+        pieces = defaultdict(float)
         for test, seconds in took.items():
             of = test.rpartition(".")[0]
-            pieces[of if of in whole else test][test] = seconds
+            pieces[of + ".*" if of in whole else test] += seconds
         groups = [{} for _ in range(min(len(pieces), math.ceil(sum(took.values()) / most)))]
-        for piece in sorted(pieces.values(), key=lambda piece: -sum(piece.values())):
-            min(groups, key=lambda group: sum(group.values())).update(piece)
-        first, *others = groups
+        for piece in sorted(pieces, key=pieces.get, reverse=True):
+            min(groups, key=lambda group: sum(group.values()))[piece] = pieces[piece]
+        # Times can round to zero and leave groups empty. An empty ONLY would run the whole file.
+        first, *others = (group for group in groups if group)
         if others:
             elsewhere = {test for group in others for test in group}
             left = {*env.get("ITL_TESTS_LEFT_OUT", "").split("\n"), *elsewhere} - {""}
