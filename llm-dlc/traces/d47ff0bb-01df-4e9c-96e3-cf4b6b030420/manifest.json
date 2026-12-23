@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-23T12:57:09.496Z",
-  "duration_seconds": 18084,
+  "ended": "2026-12-23T13:07:56.662Z",
+  "duration_seconds": 18731,
   "stats": {
     "turns": 9,
-    "api_calls": 435,
-    "tool_calls": 606,
+    "api_calls": 449,
+    "tool_calls": 623,
     "tool_errors": 6,
     "compactions": 4,
     "peak_context_tokens": 565992,
     "usage": {
-      "input_tokens": 902,
-      "output_tokens": 1030818,
-      "cache_read_input_tokens": 152022629,
-      "cache_creation_input_tokens": 2550114
+      "input_tokens": 930,
+      "output_tokens": 1048587,
+      "cache_read_input_tokens": 157991813,
+      "cache_creation_input_tokens": 2582340
     }
   },
   "tools": {
-    "Bash": 578,
+    "Bash": 595,
     "SendMessage": 9,
     "ToolSearch": 5,
     "Agent": 4,
@@ -103,24 +103,24 @@
     {
       "index": 4,
       "started": "2026-12-23T11:36:36.069Z",
-      "ended": "2026-12-23T12:57:09.496Z",
+      "ended": "2026-12-23T13:07:56.662Z",
       "turns": 2,
-      "api_calls": 97,
+      "api_calls": 111,
       "usage": {
-        "input_tokens": 200,
-        "output_tokens": 163687,
-        "cache_read_input_tokens": 26626260,
-        "cache_creation_input_tokens": 386146
+        "input_tokens": 228,
+        "output_tokens": 181456,
+        "cache_read_input_tokens": 32595444,
+        "cache_creation_input_tokens": 418372
       },
-      "peak_context_tokens": 407697
+      "peak_context_tokens": 439923
     }
   ],
   "log": {
-    "sha256": "ed72d897bdfe90c25e68895749a6f9c736bf2198a59f48b3d4f10807d6f4f3f3",
-    "bytes": 5785092,
-    "lines": 4267,
+    "sha256": "e2dcda62d6186371ffc01ad9f9638165f30fd8972894d38eaa2979f4fd5d994f",
+    "bytes": 5894693,
+    "lines": 4390,
     "gzip_bytes": null,
-    "cutId": "5e9a975007994dd53c2adbc8ec945baefb5bd69c84396b01e8034a77215ed5c8",
+    "cutId": "4b331c08873b3570f525355900551f076f067d08c77a4b3f9dffa62d3664b8e7",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -346,6 +346,14 @@
       "summary": "Give a new repository no journal of a deleted one",
       "body": "`itl work init` finds a journal again if its ID got lost, by the path and the inode of the Git folder. But ext4 gives the inode of a deleted folder to the next one at once. Whoever deleted a repository and made another at the same path silently went on with the first one's history, 20 times out of 20. The journal now also remembers when the folder was made. If that differs, or the file system does not say it, `init` asks whether the new repository continues the old journal.\n\nAll versions of `itl` share that file, and an older one stopped at any field it did not know. It skips them now, so that this file can still grow.\n\n`itl work backup` stopped with damaged rows if it was the first command of a version, or if another version had begun a new segment. A job that only makes backups would have failed every time. It makes the rows again first, like every other command.\n\nAn independent review found both before any real journal exists. With the fix, 0 of 20 new repositories got an old journal, and backups work with two versions in any order. The 543 changed checks passed, together with the last commit.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "ed72d897bdfe90c25e68895749a6f9c736bf2198a59f48b3d4f10807d6f4f3f3"
+    },
+    {
+      "change_id": "vomulmllrttpzuxkrqrwvssxozlnptoy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let a question leave the rows that it had to make",
+      "body": "Two versions of `itl` on one shared journal have rows of their own. If one writes and the other only reads, each question of the second made the same rows again. Since two commits ago it would also have written the entries behind them again, up to 512 KiB for every question, because it can't know whether their writer had synced them. A monitor that asks every few seconds would have worn on the disk for nothing.\n\nThe first question leaves its rows now, unless somebody is using the journal at that moment. After three events of another version, the next question wrote 5,730 bytes, and the ones after it nothing.\n\nRows are only left behind once their entries are saved. The whole power-cut run was repeated with this program: 73,823 disks after 370 kills and 104 failed syncs, and nothing lost or refused. With 100,000 events a write takes 9 ms at a load of 25, and an audit 4.8 seconds. The 382 changed checks passed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e2dcda62d6186371ffc01ad9f9638165f30fd8972894d38eaa2979f4fd5d994f"
     }
   ],
   "logs": {
@@ -535,6 +543,15 @@
       "lines": 4267,
       "gzip_bytes": null,
       "cutId": "5e9a975007994dd53c2adbc8ec945baefb5bd69c84396b01e8034a77215ed5c8",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "e2dcda62d6186371ffc01ad9f9638165f30fd8972894d38eaa2979f4fd5d994f": {
+      "url": null,
+      "bytes": 5894693,
+      "lines": 4390,
+      "gzip_bytes": null,
+      "cutId": "4b331c08873b3570f525355900551f076f067d08c77a4b3f9dffa62d3664b8e7",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }

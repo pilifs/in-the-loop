@@ -184,9 +184,10 @@ fn unfinished_writes_are_redone_and_lost_entries_are_noticed() {
     for missing in [0, 1] {
         fs::write(&log, [&lines[..missing], &lines[missing + 1..]].concat().concat()).unwrap();
         // Somebody who may only read cannot write them again, but gets an answer.
-        for mode in [0o400, 0o600] {
+        // The first question leaves its rows for the next one.
+        for (mode, late) in [(0o400, lines.len() - missing), (0o600, 0)] {
             fs::set_permissions(&events, std::os::unix::fs::PermissionsExt::from_mode(mode)).unwrap();
-            assert_eq!(shared.read(|_, view| Ok(view.late.len())).unwrap().0, lines.len() - missing);
+            assert_eq!(shared.read(|_, view| Ok(view.late.len())).unwrap().0, late);
         }
         assert_eq!(shared.audit().unwrap().head, applied.head);
     }

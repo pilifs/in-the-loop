@@ -480,8 +480,17 @@ impl Shared {
             let lock = self.lock(false).map_err(Fault::Storage)?;
             let view = View::load(&self.dir).map_err(Fault::Storage)?;
             drop(lock);
+            if !view.late.is_empty() { self.catch_up(); }
             Ok(ask(&Draft::new(&view), &view)?)
         })
+    }
+
+    /// Leave the rows that a question had to make for the next one. Otherwise
+    /// each would save the same entries again, if this version of itl only
+    /// reads and another one writes. Never wait for this.
+    fn catch_up(&self) {
+        let Ok(_lock) = directory_lock(&self.dir, true, Duration::ZERO) else { return };
+        let _ = View::load(&self.dir).and_then(|mut view| view.log());
     }
 
     /// Carry out a request at a supplied time, for tests and imports.
