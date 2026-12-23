@@ -7,6 +7,7 @@ use crate::{folder, fresh, payload, private, state};
 use serde::{Deserialize, Serialize};
 use std::{
     fs::{self, DirBuilder, File}, io::{self, Read, Write}, os::unix::fs::{DirBuilderExt, MetadataExt, OpenOptionsExt}, path::{Path, PathBuf},
+    time::UNIX_EPOCH,
 };
 
 pub(super) fn setup(why: impl Into<String>) -> Trouble { Trouble::Setup(why.into()) }
@@ -45,15 +46,22 @@ pub(crate) fn locate(start: &Path) -> Result<(PathBuf, PathBuf)> {
 }
 
 /// The Git folder a journal belongs to. Its path survives a restore of the
-/// disk, and its device and inode survive a move.
+/// disk, and the rest survives a move. All versions of itl share this file, and
+/// skip what they do not know in it.
 #[derive(Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub(super) struct Home { path: String, device: u64, inode: u64 }
+pub(super) struct Home {
+    path: String, device: u64, inode: u64,
+    /// When the folder was made, in nanoseconds, if the file system says it.
+    /// The next folder often gets the inode of one that was deleted.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    born: Option<u64>,
+}
 
 impl Home {
     pub fn of(git: &Path) -> Result<Self> {
         let meta = git.metadata()?;
-        Ok(Self { path: git.to_string_lossy().into_owned(), device: meta.dev(), inode: meta.ino() })
+        let born = meta.created().ok().and_then(|made| made.duration_since(UNIX_EPOCH).ok()).and_then(|age| age.as_nanos().try_into().ok());
+        Ok(Self { path: git.to_string_lossy().into_owned(), device: meta.dev(), inode: meta.ino(), born })
     }
 
     pub fn save(&self, dir: &Path) -> Result<()> {
@@ -69,7 +77,7 @@ impl Home {
 
     /// Whether both have the same path, and whether both are the same folder.
     fn matches(&self, other: &Self) -> (bool, bool) {
-        (self.path == other.path, (self.device, self.inode) == (other.device, other.inode))
+        (self.path == other.path, (self.device, self.inode, self.born) == (other.device, other.inode, other.born))
     }
 
     fn check(git: &Path, dir: &Path) -> Result<()> {
@@ -138,9 +146,9 @@ impl Site {
         )))
     }
 
-    /// The journals here of a Git folder that was at this path or has the same
-    /// inode, and whether it has both. File systems reuse inodes, and another
-    /// clone can take the place of the first, so only both say that it is this one.
+    /// The journals here of a Git folder that was at this path or that this one
+    /// may be, and whether it surely is. A clone can take the place of another,
+    /// and get its inode too. So that takes all of what a journal remembers.
     fn named(&self) -> Result<Vec<(String, Home, bool)>> {
         let own = Home::of(&self.git)?;
         let mut found = Vec::new();
@@ -150,7 +158,7 @@ impl Site {
             let home = if valid_id(&id) { Home::read(&self.journals.join(&id)).ok() } else { None };
             let Some(home) = home else { continue };
             let how = own.matches(&home);
-            if how != (false, false) { found.push((id, home, how == (true, true))); }
+            if how != (false, false) { found.push((id, home, how == (true, true) && own.born.is_some())); }
         }
         Ok(found)
     }
@@ -253,7 +261,8 @@ impl Shared {
                          If not, run `itl work init --separate`", home.path, site.journals.join(id).display(),
                     ))),
                     _ => return Err(setup(format!(
-                        "several journals can belong to this repository, {}. Write the ID of the right one, the name of its folder, to {}",
+                        "several journals can belong to this repository, {}. If it continues one of them, write that ID, the name of its folder, \
+                         to {}. If not, run `itl work init --separate`",
                         named.iter().map(|(id, ..)| site.journals.join(id).display().to_string()).collect::<Vec<_>>().join(" and "),
                         site.pointer().display(),
                     ))),

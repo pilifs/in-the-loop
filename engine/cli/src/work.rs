@@ -259,6 +259,14 @@ fn now() -> u64 { SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |time| 
 
 fn shared() -> Result<Shared> { Ok(Shared::find(&env::current_dir()?).map_err(trouble)?) }
 
+/// Another version of itl may have gone on, or the rows are gone. Catch up
+/// first. Whatever is wrong with the rows after that is damage.
+fn caught_up() -> Result<Shared> {
+    let shared = shared()?;
+    warn(shared.read(|draft, _| draft.count()).map_err(refused)?.1);
+    Ok(shared)
+}
+
 fn print(value: &impl serde::Serialize) -> Result<()> {
     let mut text = serde_json::to_vec(value)?;
     text.push(b'\n');
@@ -482,17 +490,14 @@ pub fn run(args: &[&str]) -> Result<()> {
         }
         "audit" => {
             if !rest.is_empty() { return usage("audit takes nothing"); }
-            let shared = shared()?;
-            // Another version of itl may have gone on, so catch up with it first. What is wrong with the rows then is damage.
-            warn(shared.read(|draft, _| draft.count()).map_err(refused)?.1);
-            print(&shared.audit().map_err(trouble)?)
+            print(&caught_up()?.audit().map_err(trouble)?)
         }
         "backup" | "verify" | "restore" => {
             let args = parse(if command == "restore" { &["--by"] } else { &[] }, &[])?;
             let [path] = args.words[..] else { return usage(format!("{command} needs one folder")) };
             let path = Path::new(path);
             match command {
-                "backup" => print(&shared()?.backup(path).map_err(trouble)?),
+                "backup" => print(&caught_up()?.backup(path).map_err(trouble)?),
                 "verify" => print(&verify(path).map_err(trouble)?),
                 _ => {
                     let (shared, audited) = Shared::restore(&here()?, path, by(args.get("--by"))?, version(), now()).map_err(trouble)?;

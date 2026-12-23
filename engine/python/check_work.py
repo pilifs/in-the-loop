@@ -270,11 +270,26 @@ def run(program, base):
     pointer.unlink()
     assert "a journal of its own" in itl(main / "one", "init", "--separate")[2]
     assert '"new":false' in itl(main / "two", "init")[1] and pointer.read_text() == named and one.status()["head"] == head
+    # A new version can remember more. Without what tells this folder from a deleted one with the same inode, itl asks.
+    home = path / "home"
+    known = json.loads(home.read_text())
+    home.write_text(json.dumps(known | {"later": 1}))
+    pointer.unlink()
+    assert '"new":false' in itl(main / "one", "init")[1]
+    home.write_text(json.dumps(known | {"born": known["born"] - 1}))
+    asks()
+    # A repository can take the place of a deleted one, and get its inode too.
+    for n in range(2):
+        (base / "again/.git").mkdir(parents=True)
+        assert itl(base / "again", "init")[0] == 2 * n
+        shutil.rmtree(base / "again")
 
     # A restored backup starts paused, and work claimed before cannot finish in it.
     (base / "backups").mkdir(mode=0o700)
     one.apply(claim("c", 3600), id="k3")
-    code, text, _ = itl(main / "one", "backup", str(base / "backups"))
+    shutil.rmtree(path / "rows-2")  # As if another version of itl had written everything.
+    code, text, message = itl(main / "one", "backup", str(base / "backups"))
+    assert "made the rows again" in message
     backup = text.split('"path":"')[1].split('"')[0]
     assert code == 0 and itl(main / "one", "backup", str(base / "backups"))[1] == text.replace('"new":true', '"new":false')
     assert itl(main / "one", "restore", backup, "--by", "person")[0] == 2
