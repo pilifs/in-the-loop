@@ -39,8 +39,8 @@ class Store(unittest.TestCase):
         return mock.patch.object(held.person, "at_terminal", return_value=True)
 
     def push(self, files, leaving=None, public=None):
-        blobs = [(name, 1, name) for name in files]
-        return held.before_a_push(self.root, blobs, lambda rows: (files[name].encode() for name, *_ in rows),
+        places = [(name, name) for name in files]
+        return held.before_a_push(self.root, places, lambda rows: (files[name].encode() for name, _ in rows),
                                   lambda path: (leaving or {}).get(path), lambda path: (public or {}).get(path))
 
 
@@ -51,7 +51,7 @@ class Holds(Store):
         self.assertEqual((row["id"], held.add(self.root, CASE, "again")["id"]), ("H1", "H1"))
         self.assertTrue((held.home() / "H1/case/plan.json").is_file())
         told = [held.before_landing(self.root, [CASE + "/plan.json"]), self.push({CASE + "/caller/A.java": ""}),
-                self.push({JOB: json.dumps({"declared": [{"path": CASE + "/runs"}]})}), held.before_an_upload(self.root, "any"),
+                self.push({JOB: json.dumps({"id": "a-job", "declared": [{"path": CASE + "/runs"}]})}), held.before_an_upload(self.root, "any"),
                 held.before_a_job(self.root, CASE, {})]
         for why in told:
             self.assertEqual(len(why), 1)
@@ -64,6 +64,10 @@ class Holds(Store):
         values = CASE + "/assessments/second/runs/a-job/observations.json"
         self.assertEqual((held.before_landing(self.root, [values]), len(self.push({values: "{}"}))), ([], 1))
         self.assertEqual(self.push({JOB: "{}"}), [])
+        self.assertTrue(held.before_a_job(self.root, CASE + "/assessments/again", {}))
+        self.assertTrue(held.before_landing(self.root, [CASE + "/public/comparison.json"]))
+        review = json.dumps({"findings": [finding("RC-0000000001", "private-claim")]})
+        self.assertEqual(self.push({CASE + "/review.json": review}), told[0])
 
     def test_only_a_person_decides_and_what_stays_private_keeps_its_sessions_logs(self):
         held.add(self.root, CASE, "a header skips the check")
@@ -72,8 +76,20 @@ class Holds(Store):
         with self.person():
             held.decide(self.root, "h1", held.KEPT, "reported privately", ["reviewer"])
             self.assertEqual([bool(held.before_an_upload(self.root, s)) for s in ("s1", "reviewer", "other")], [True, True, False])
+            repeated = held.add(self.root, CASE, "another observation", sessions=["second"])
+            self.assertEqual((repeated["id"], repeated["state"]), ("H1", held.KEPT))
+            self.assertTrue(held.before_an_upload(self.root, "second"))
+            self.assertTrue(held.before_an_upload(self.root, "reviewer"))
             self.assertTrue(held.before_landing(self.root, [CASE + "/plan.json"]))
-            self.assertEqual(self.push({JOB: CASE, CASE + "/runs/a-job/observations.json": ""}), [], "the values alone may go: the person was told")
+            # The line has what a job measured by then. It leaves only once the person says so, and the job's record with it.
+            values = CASE + "/runs/a-job/observations.json"
+            measured = {values: "", JOB: json.dumps({"id": "a-job", "outputs": [{"path": values}]})}
+            self.assertEqual([len(self.push({name: text})) for name, text in measured.items()], [1, 1])
+            held.decide(self.root, "H1", held.KEPT, "reported privately", may_go=["runs/"])
+            self.assertEqual((self.push(measured), len(self.push({**measured, CASE + "/public/caller/A.java": ""}))), ([], 1))
+            with self.assertRaisesRegex(Problem, "inside the case"):
+                held.decide(self.root, "H1", held.KEPT, "reported privately", may_go=["runs/../.."])
+            self.assertTrue(held.before_an_upload(self.root, "second"), "a new decision keeps the sessions")
             held.decide(self.root, "H1", held.CLEARED, "no input from outside")
         self.assertEqual((held.before_landing(self.root, [CASE + "/plan.json"]), held.before_an_upload(self.root, "s1")), ([], []))
 
@@ -84,9 +100,13 @@ class Holds(Store):
         (second / ".jj/repo").write_text("../../checkout/.jj/repo")
         held.add(self.root, CASE, "a header skips the check")
         self.assertEqual([len(held.waiting(root)) for root in (self.root, second, other)], [1, 1, 0])
-        (held.home() / "H1/hold.json").write_text("{")
-        for why in (held.before_landing(self.root, []), held.before_an_upload(other, "s1"), self.push({})):
-            self.assertIn("cannot read the held results", why[0])
+        original, = held.waiting(self.root)
+        for damage in [None, {"repository": None}, {"case": ""}, {"state": held.CLEARED}, {"sessions": None}]:
+            (held.home() / "H1/hold.json").write_text("{" if damage is None else json.dumps({**original, **damage}))
+            for why in (held.before_landing(self.root, []), held.before_an_upload(other, "s1"), self.push({})):
+                self.assertIn("cannot read the held results", why[0])
+        with mock.patch.object(Path, "iterdir", side_effect=PermissionError("acme")):
+            self.assertIn("cannot read the held results", held.before_an_upload(self.root, "s1")[0])
 
     def test_two_agents_at_once_get_two_numbers_and_a_folder_that_cannot_be_written_is_said(self):
         other = CASE + "-2"
@@ -134,6 +154,7 @@ class Answers(Store):
         self.assertIn("nobody has answered for q3, q4.", why, "a plan answers for what it predicted, not for what happened instead")
         public = {held.CANDIDATES: b"RC-0000000003 RC-0000000004"}
         self.assertEqual(self.push({CASE + "/review.json": json.dumps(review)}, files, public), [])
+        self.assertTrue(self.push({CASE + "/review.json": "{"}))
 
 
 class Push(test_checkpoint.Sandbox):
@@ -143,12 +164,14 @@ class Push(test_checkpoint.Sandbox):
         self.enterContext(mock.patch.dict(os.environ, {"XDG_STATE_HOME": str(self.root.parent / "xdg")}))
         self.run_checkpoint("--bootstrap")
         base = self.jj("log", "--no-graph", "-r", "@-", "-T", "commit_id").strip()
-        tip = self.commit("add a case", {CASE + "/plan.json": "{}"})
+        # Reusing the base's bytes creates no Git blob. The path still travels in the first commit.
+        self.commit("add a case", {CASE + "/plan.json": (self.root / "lib/a.txt").read_bytes()})
+        tip = self.commit("remove the plan", {CASE + "/comparison.json": "{}"}, delete=[CASE + "/plan.json"])
         held.add(self.root, CASE, "a header skips the check", sessions=[])
         status, out, err = self.run_checkpoint("--rev", tip)
         self.assertEqual((status, "(H1)" in out, "acme" in out + err), (1, True, False), out + err)
         git = lambda *args: subprocess.run(["git", "-C", self.root, *args], capture_output=True, check=True).stdout
-        authority = mock.Mock(root=self.root, call=git, changes=lambda old, new: [CASE + "/plan.json"])
+        authority = mock.Mock(root=self.root, call=git, changes=lambda old, new: [CASE + "/comparison.json"])
         evidence = writer_checks.Evidence(authority, test_checkpoint.sync.services(), preview=True)
         request = {"before": base, "candidate": tip, "policy": evidence.policy(tip), "paths": [CASE], "tree": "t"}
         with self.assertRaisesRegex(writer_checks.WriterError, "H1"):

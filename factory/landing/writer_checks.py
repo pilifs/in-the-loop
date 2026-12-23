@@ -12,7 +12,6 @@ import artifacts
 import checkpoint
 from factory.landing import change_log
 from factory.landing.commit_writer import BASE, WriterError, key
-import held_results
 from repo_context import LEGACY_TRACES
 from trace_publication import MANIFEST, CUT_FACTS
 
@@ -226,9 +225,8 @@ class Evidence:
         except (ValueError, TypeError, KeyError) as error:
             raise WriterError(f"candidate refused: invalid change record ({error})") from error
         redact = self.s.state.Redactor(at=new)
-        problems, stats = checkpoint.scan(self.s, redact, commits, blobs, new, [old])
+        problems, stats = checkpoint.scan(self.s, redact, commits, blobs, new, [old], landing_root=self.authority.root)
         problems.extend(self.s.decisions.decision_problems(new))
-        problems.extend(held_results.before_landing(self.authority.root, [path for *_, path in blobs]))
         if problems:
             raise WriterError("candidate refused: " + " | ".join(problems[:8]))
         bindings, legacy = self.bindings(old, new, commits, changed)

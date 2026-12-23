@@ -15,13 +15,19 @@ reads or writes what it shouldn't, mixes up users, or makes the program hang or 
 python3 factory result hold "$case" --why "what somebody could do, and how"
 ```
 
-While a case waits it can't land, what its jobs measured isn't pushed, and no session log is uploaded. The command
+While a case waits it can't land, nothing its jobs measured is pushed, and no session log is uploaded. The command
 answers with a number such as `H1`. Say no more than that in commits, notes and messages. The reason stays on this
 machine. Only the user reads it and decides, at their own terminal, with [`held_results.py`](tools/held_results.py).
 
-A push asks the same question. It stops at a new finding without an answer. The values a job measured can reach the
-public repository before anyone has judged them. They name the compared change and the number of the claim, and hold
-neither the program nor what was claimed.
+- **Every session that saw the case runs the command.** It joins the hold that is there, and its log stays here too.
+- **A hold covers all that lies below the case,** its assessments and the caller's input included, in every commit that
+  would go out, even if a later one takes the file away. Only its registration can go on with the brief:
+  its own `comparison.json`, `routing.json` and `handoff.json`.
+- **A case the user keeps stays private.** They can name parts that may be published all the same, such as `runs`.
+
+A push asks the same question and stops at a new finding without an answer. But what a job returned is on the line as
+soon as the job has finished, and the next push publishes it, often before anyone has judged it. So stop a case as soon
+as the question comes up.
 
 ## Then ask the newest release
 

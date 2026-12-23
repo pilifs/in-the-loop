@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-23T23:12:36.791Z",
-  "duration_seconds": 181973,
+  "ended": "2026-12-23T23:20:19.258Z",
+  "duration_seconds": 182436,
   "stats": {
     "turns": 79,
-    "api_calls": 1436,
-    "tool_calls": 2532,
+    "api_calls": 1448,
+    "tool_calls": 2553,
     "tool_errors": 40,
-    "compactions": 24,
+    "compactions": 25,
     "peak_context_tokens": 566434,
     "usage": {
-      "input_tokens": 2994,
-      "output_tokens": 3802008,
-      "cache_read_input_tokens": 463342011,
-      "cache_creation_input_tokens": 11342054
+      "input_tokens": 3018,
+      "output_tokens": 3841221,
+      "cache_read_input_tokens": 466327528,
+      "cache_creation_input_tokens": 11534084
     }
   },
   "tools": {
-    "Bash": 2444,
+    "Bash": 2465,
     "Write": 23,
     "Read": 22,
     "Agent": 19,
@@ -403,24 +403,38 @@
     {
       "index": 24,
       "started": "2026-12-23T22:35:22.680Z",
-      "ended": "2026-12-23T23:12:36.791Z",
+      "ended": "2026-12-23T23:14:31.810Z",
       "turns": 0,
-      "api_calls": 55,
+      "api_calls": 58,
       "usage": {
-        "input_tokens": 110,
-        "output_tokens": 161109,
-        "cache_read_input_tokens": 20863940,
-        "cache_creation_input_tokens": 521534
+        "input_tokens": 116,
+        "output_tokens": 170940,
+        "cache_read_input_tokens": 22501995,
+        "cache_creation_input_tokens": 537483
       },
-      "peak_context_tokens": 543085
+      "peak_context_tokens": 559034
+    },
+    {
+      "index": 25,
+      "started": "2026-12-23T23:14:33.613Z",
+      "ended": "2026-12-23T23:20:19.258Z",
+      "turns": 0,
+      "api_calls": 9,
+      "usage": {
+        "input_tokens": 18,
+        "output_tokens": 29382,
+        "cache_read_input_tokens": 1347462,
+        "cache_creation_input_tokens": 176081
+      },
+      "peak_context_tokens": 197632
     }
   ],
   "log": {
-    "sha256": "a11b4448c66fa6c2b30bc4dde6dc853a345ef6dd54b3c680c114f2340567ef5b",
-    "bytes": 23889449,
-    "lines": 17837,
+    "sha256": "fb265cccb9155ade6a62c415314f19c3e9fd9dc264d03b2686e228a2c7de8d71",
+    "bytes": 24116805,
+    "lines": 17998,
     "gzip_bytes": null,
-    "cutId": "e9b69f7a45b7c28755382af4d07b54f94ad205d4c5dd973e5e1e20f32c61dac4",
+    "cutId": "02bde1759c642d3a847d1b0b4066b36fe6c761428183ced0a2617de9ad746708",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -1705,6 +1719,14 @@
       "summary": "Run a case's own program on the newest release",
       "body": "A maintainer first wants to know whether a defect still happens in a version people can use. Until now one of our cases was ever run on a release, by hand. python3 factory result check CASE ... submits one job that runs each case's saved program, with all its controls, on the newest published JARs and leaves runs/JOB/release.json in the case.\n\nThe published JARs take the place of what the setup built. Other JARs stay as they were tested, except snapshots, which become the newest release of their line. The controls decide whether the release can be compared at all. The pull request's own claim says whether the release has the change yet, so a defect that a change brings in can still be reported before it is released. If the newest release can't be compared, the newest one of the tested line is tried.\n\nDownloads go through the machine's one fetch queue, with its checksums and its pool, and only to Maven Central. The programs then run without a network. verification/upstream-projects.json names the Maven group of the projects whose build doesn't say it.\n\nA held case no longer stops the collector: what a job measured may reach the line, and is only kept from leaving this machine.\n\nVerified by 6 new tests, one with a real JDK, the 140 quick tests this change reaches, and an offline trial with the JARs already on this machine: of 46 open cases that could run at all, 37 were comparable, and the ones that had been checked by hand gave the same answers.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "a11b4448c66fa6c2b30bc4dde6dc853a345ef6dd54b3c680c114f2340567ef5b"
+    },
+    {
+      "change_id": "yrlszzuzqlvsqvxrxpwptokzmmspmups",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let nothing of a held case leave until a person names it",
+      "body": "The review of the first version found four ways past the hold. Git lists only new contents, so a held file with the same bytes as an older one, or one that a later commit takes away, went out unseen. The check now follows every path in every outgoing commit. A record with a damaged repository or case was skipped, and now stops everything. A second session that saw the case was forgotten after a decision, and now keeps its log here too. A nested public/comparison.json counted as mere registration, although it holds the questions and their input.\n\nOne more was my own. I had let everything below runs/ go out once a person kept a case, because I took it for values only. It isn't: many of those files hold statements, inputs or program text, and a job's own record repeats what the program said. Such files may still reach the line, since the collector puts every result there at once. They leave this machine only when the person who keeps the case names them, for example with --may-go runs, and the job's record leaves with them.\n\nVerified by the 9 tests of the hold, one with a real push of a reused file that a later commit removes, by the 139 quick tests this change reaches and by 64 replays. The first commit of this series speaks of 10 new tests. There were 9.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "fb265cccb9155ade6a62c415314f19c3e9fd9dc264d03b2686e228a2c7de8d71"
     }
   ],
   "logs": {
@@ -2398,6 +2420,15 @@
       "lines": 17837,
       "gzip_bytes": null,
       "cutId": "e9b69f7a45b7c28755382af4d07b54f94ad205d4c5dd973e5e1e20f32c61dac4",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "fb265cccb9155ade6a62c415314f19c3e9fd9dc264d03b2686e228a2c7de8d71": {
+      "url": null,
+      "bytes": 24116805,
+      "lines": 17998,
+      "gzip_bytes": null,
+      "cutId": "02bde1759c642d3a847d1b0b4066b36fe6c761428183ced0a2617de9ad746708",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

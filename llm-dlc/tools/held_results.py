@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A result that might be a security problem waits here, outside Git, until a person has looked at it.
 
-While a case waits, the writer takes no commit that holds it, a push takes neither the case nor its jobs' results, and no
+While a case waits, the writer takes no commit that holds it, a push takes nothing of the case or its jobs' results, and no
 session log is uploaded, since any of them may describe it. What refuses names only its number: whatever an agent reads
 ends up in that agent's log.
 
@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 from datetime import datetime, timezone
+import fcntl
 import functools
 import itertools
 import json
@@ -42,6 +43,7 @@ PINS = {"comparison.json", "routing.json", "handoff.json"}
 JUDGMENTS, CANDIDATES = "verification/review-candidates.json", "verification/review-candidates.md"
 REVIEW = re.compile(r"verification/projects/.+/review\.json")
 RESULT = re.compile(r"verification/results/.+/result\.json")
+MEASURED = re.compile(r"(assessments/[^/]+/)?runs/[^/]+/.+")
 QUESTION = "Could somebody use this to harm people who use the project?"
 ASK = (f'{QUESTION} Think of input from outside that skips a check, reads or writes what it should not, mixes up users, or '
        f'makes the program hang or run out of memory. If not, add "attack": "no: REASON" to it. If you cannot rule it '
@@ -62,15 +64,14 @@ def owed(plan) -> list[str]:
 def unanswered(reviews, leaving, public) -> dict[str, list[str]]:
     """The new findings without an answer, by review. REVIEWS are pairs of a path and its content. LEAVING and PUBLIC read
     another file as the push would leave it and as everyone can already read it, or give None."""
-    reviews = [(path, json.loads(data)) for path, data in reviews]
-    if not reviews:
-        return {}
     known = set(re.findall(r"RC-[0-9a-f]{10}", (public(CANDIDATES) or b"").decode()))
     judged = json.loads(leaving(JUDGMENTS) or b"{}").get("decisions", {})
     judged = {key for key, row in judged.items() if answered(((row.get("assessments") or [{}])[-1].get("proposal") or {}).get("attack"))}
+    answered_ids = known | judged
     found = {}
-    for path, review in reviews:
-        new = [row for row in review.get("findings") or [] if row.get("kind") != "question" and row["id"] not in known | judged]
+    for path, data in reviews:
+        review = json.loads(data)
+        new = [row for row in review.get("findings") or [] if row.get("kind") != "question" and row["id"] not in answered_ids]
         if not new:
             continue
         plan = json.loads(leaving(path.removesuffix("review.json") + "plan.json") or b"{}")
@@ -95,18 +96,42 @@ def repository(root) -> str:
     return str(root)
 
 
+def _read(folder: Path) -> dict:
+    row = json.loads((folder / "hold.json").read_text())
+    if (not isinstance(row, dict) or set(row) != FIELDS or row["schema"] != SCHEMA
+            or row["id"] != folder.name or not re.fullmatch(r"H[1-9][0-9]*", folder.name)
+            or row["state"] not in (WAITS, CLEARED, KEPT)):
+        raise ValueError("invalid hold")
+    # Validate the fields used to select the repository, case and sessions before filtering by them.
+    case, repo, sessions, decision = row["case"], row["repository"], row["sessions"], row["decided"]
+    if (not isinstance(repo, str) or not Path(repo).is_absolute() or str(Path(repo)) != repo or ".." in Path(repo).parts
+            or not isinstance(case, str) or "/" not in case or Path(case).is_absolute()
+            or str(Path(case)) != case or ".." in Path(case).parts
+            or not isinstance(sessions, list) or not all(isinstance(s, str) and s for s in sessions)):
+        raise ValueError("invalid hold scope")
+    if row["state"] == WAITS:
+        if decision is not None:
+            raise ValueError("unexpected decision")
+    elif (not isinstance(decision, dict) or not all(isinstance(decision.get(k), str) and decision[k].strip() for k in ("why", "at"))
+          or not isinstance(decision.get("mayGo", []), list) or not all(isinstance(p, str) and p for p in decision.get("mayGo", []))):
+        raise ValueError("missing decision")
+    return row
+
+
 def holds(root) -> list[dict]:
     """Every case held for ROOT's repository, in order. One that cannot be read is an error, so that nothing slips past it."""
     found, mine = [], repository(root)
     try:
-        for folder in sorted(home().glob("H*"), key=lambda p: int(p.name[1:])):
-            row = json.loads((folder / "hold.json").read_text())
-            if set(row) != FIELDS or row["schema"] != SCHEMA or row["id"] != folder.name or row["state"] not in (WAITS, CLEARED, KEPT):
-                raise ValueError(f"{folder.name} is not a hold")
+        try:
+            folders = [p for p in home().iterdir() if p.name.startswith("H")]
+        except FileNotFoundError:
+            return []
+        for folder in sorted(folders, key=lambda p: int(p.name[1:])):
+            row = _read(folder)
             if row["repository"] == mine:
                 found.append(row)
-    except (OSError, ValueError, TypeError) as error:
-        raise Problem(f"cannot read the held results in {home()} ({error}). Nothing leaves this machine until a person has repaired them") from None
+    except (OSError, ValueError, TypeError):
+        raise Problem("cannot read the held results. Nothing leaves this machine until a person has repaired them") from None
     return found
 
 
@@ -118,13 +143,27 @@ def _named(rows) -> str:
     return " and ".join(row["id"] for row in rows)
 
 
-def _inside(path: str, case: str, values: bool = False) -> bool:
-    """Whether PATH belongs to the held CASE. What a job measured (`runs/`) counts only when VALUES do: the collector puts
-    it on the line for every case, and refusing it there would keep other results waiting too."""
-    if path != case and not path.startswith(case + "/"):
-        return False
-    parts = path[len(case) + 1:].split("/")
-    return parts[-1] not in PINS and (values or "runs" not in parts[:-1])
+def _part(path: str, case: str) -> str | None:
+    """PATH as the held CASE names it, or None when it lies outside. The case's own registration only says which change is
+    compared. public/comparison.json has the questions and their input, so it counts."""
+    if path == case:
+        return "."
+    rest = path.removeprefix(case + "/")
+    return None if rest == path or rest in PINS else rest
+
+
+def _let_go(part: str, row) -> bool:
+    """Whether the person who kept the case said that this part of it may leave."""
+    named = (row["decided"] or {}).get("mayGo", []) if row["state"] == KEPT else []
+    return any(part == one or part.startswith(one + "/") for one in named)
+
+
+def _stopped(rows, paths, free=lambda part: False) -> list[str]:
+    """Why files at PATHS may not go on: they belong to a held case, and are neither FREE nor let go by a person."""
+    held = [row for row in rows if row["state"] != CLEARED and any(
+        (part := _part(path, row["case"])) and not free(part) and not _let_go(part, row) for path in paths)]
+    return [f"it holds something of a case that waits for a person or stays private ({_named(held)}). Only a person can let it go: "
+            f"{TOOL} show {held[0]['id']}"] if held else []
 
 
 def reasons(check):
@@ -140,32 +179,45 @@ def reasons(check):
 
 @reasons
 def before_landing(root, paths) -> list[str]:
-    """Why a commit with files at PATHS may not reach the line. It names the hold, never the case or the reason."""
-    stopped = [row for row in holds(root) if row["state"] != CLEARED and any(_inside(path, row["case"]) for path in paths)]
-    return [f"it holds a case that waits for a person or stays private ({_named(stopped)})"] if stopped else []
+    """Why a commit with files at PATHS may not reach the line. It names the hold, never the case or the reason. What a job
+    measured may: the collector puts every result there at once, and refusing one would keep the others waiting."""
+    return _stopped(holds(root), paths, free=MEASURED.fullmatch)
 
 
 @reasons
-def before_a_push(root, blobs, contents, leaving, public) -> list[str]:
-    """Why what would leave may not. BLOBS are (id, size, path), CONTENTS gives the bytes of some of them in order, and
+def before_a_push(root, places, contents, leaving, public) -> list[str]:
+    """Why what would leave may not. PLACES are (id, path), CONTENTS gives the bytes of some of them in order, and
     LEAVING and PUBLIC read a file as in `unanswered`."""
-    paths = [path for *_, path in blobs]
-    problems = before_landing(root, paths)
-    if rows := waiting(root):
-        results = list(contents([blob for blob in blobs if RESULT.fullmatch(blob[2])]))
-        if named := [row for row in rows if any(row["case"].encode() in data for data in results)
-                     or any("runs" in path.split("/") and _inside(path, row["case"], values=True) for path in paths)]:
-            problems.append(f"it holds what a job measured for a case that waits for a person ({_named(named)})")
-    reviews = [blob for blob in blobs if REVIEW.fullmatch(blob[2])]
-    missing = unanswered(zip((path for *_, path in reviews), contents(reviews)), leaving, public)
-    return problems + [f"{path}: nobody has answered for {', '.join(claims)}. Record a judgment with its answer first "
-                       f"(llm-dlc/finding-confirmation.md). {ASK}" for path, claims in missing.items()]
+    active = [row for row in holds(root) if row["state"] != CLEARED]
+    if problems := _stopped(active, [path for _, path in places]):
+        return problems
+    reviews = [place for place in places if REVIEW.fullmatch(place[1])]
+    try:
+        for data in contents([place for place in places if active and RESULT.fullmatch(place[1])]):
+            if problems := _in_record(active, data):
+                return problems
+        missing = unanswered(zip((path for _, path in reviews), contents(reviews), strict=True), leaving, public) if reviews else {}
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return ["could not read an outgoing job result, a review or its answers. Check them before trying again"]
+    return [f"{path}: nobody has answered for {', '.join(claims)}. Record a judgment with its answer first "
+            f"(llm-dlc/finding-confirmation.md). {ASK}" for path, claims in missing.items()]
+
+
+def _in_record(rows, data: bytes) -> list[str]:
+    """A job's own record repeats what its program said, so it leaves with the files it brought back or not at all."""
+    for row in rows:
+        if row["case"].encode() in data:
+            record = json.loads(data)
+            brought = [output["path"] for output in record.get("outputs") or [] if _part(output["path"], row["case"])]
+            if problems := _stopped([row], brought or [f"{row['case']}/runs/{record['id']}"]):
+                return problems
+    return []
 
 
 @reasons
 def before_a_job(root, case, plan) -> list[str]:
     """Why no job may run for CASE with this PLAN: it waits, or a predicted defect has no answer."""
-    stopped = [row for row in holds(root) if row["state"] != CLEARED and row["case"] == str(case)]
+    stopped = [row for row in holds(root) if row["state"] != CLEARED and _part(str(case), row["case"])]
     missing = owed(plan)
     return ([f"this case waits for a person or stays private ({_named(stopped)}). Go on with another one"] if stopped else
             [f"{', '.join(missing)}: {ASK}"] if missing else [])
@@ -174,8 +226,9 @@ def before_a_job(root, case, plan) -> list[str]:
 @reasons
 def before_an_upload(root, session) -> list[str]:
     """Why this session's log may not be uploaded now."""
-    open_ = waiting(root)
-    kept = [row for row in holds(root) if row["state"] == KEPT and session in row["sessions"]]
+    rows = holds(root)
+    open_ = [row for row in rows if row["state"] == WAITS]
+    kept = [row for row in rows if row["state"] == KEPT and session in row["sessions"]]
     return ([f"no session log is uploaded while a case waits for a person's look ({_named(open_)})"] if open_ else
             [f"this session's log stays on this machine ({_named(kept)})"] if kept else [])
 
@@ -189,6 +242,25 @@ def _write(folder: Path, row) -> dict:
     return row
 
 
+def _update(previous, sessions, decision=None):
+    """Serialize decisions and new reporting sessions so neither can overwrite the other."""
+    folder = home() / previous["id"]
+    try:
+        with (folder / ".lock").open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            current = _read(folder)
+            if current["repository"] != previous["repository"] or current["case"] != previous["case"]:
+                raise ValueError("changed hold")
+            if decision:
+                current.update(decision)
+            elif current["state"] == CLEARED or set(sessions).issubset(current["sessions"]):
+                return current
+            current["sessions"] = sorted({*current["sessions"], *sessions})
+            return _write(folder, current)
+    except (OSError, ValueError, TypeError):
+        raise Problem(f"cannot update {previous['id']}. Ask a person to check the held results") from None
+
+
 def add(root, case, why, *, by=None, sessions=None) -> dict:
     """Stop CASE, a file or folder of this checkout. Its content is copied, so that it can leave the workspace."""
     root = Path(root).resolve()
@@ -198,11 +270,15 @@ def add(root, case, why, *, by=None, sessions=None) -> dict:
         raise Problem("name the case's folder, as it lies in this checkout")
     if not why.strip():
         raise Problem("say why it might be a security problem. Only a person reads it")
-    if same := [row for row in holds(root) if row["case"] == name and row["state"] != CLEARED]:
-        return same[0]
     own = next((os.environ[mark] for mark, _ in person.SESSIONS if os.environ.get(mark)), None)
+    sessions = sorted(set(filter(None, sessions if sessions is not None else [own])))
+    for old in holds(root):
+        if old["case"] == name and old["state"] != CLEARED:
+            updated = _update(old, sessions)
+            if updated["state"] != CLEARED:
+                return updated
     row = {"schema": SCHEMA, "repository": repository(root), "case": name, "why": why.strip(), "by": by or person.session(),
-           "at": now(), "sessions": sorted(filter(None, sessions if sessions is not None else [own])), "state": WAITS, "decided": None}
+           "at": now(), "sessions": sessions, "state": WAITS, "decided": None}
     try:
         home().mkdir(mode=0o700, parents=True, exist_ok=True)
         # The hold appears whole or not at all: under its number only once its content is there.
@@ -219,12 +295,13 @@ def add(root, case, why, *, by=None, sessions=None) -> dict:
                 except OSError:
                     if not (home() / row["id"]).exists():  # otherwise another agent took this number just now
                         raise
-    except OSError as error:
-        raise Problem(f"cannot hold it here ({error}). Leave the case uncommitted, and tell the watcher only that it has to wait for a person") from None
+    except OSError:
+        raise Problem("cannot hold it here. Leave the case uncommitted, and tell the watcher only that it has to wait for a person") from None
 
 
-def decide(root, ident, state, why, sessions=()) -> dict:
-    """A person's word on a held case. It can be changed: `keep` after `clear` stops what has not left yet."""
+def decide(root, ident, state, why, sessions=(), may_go=()) -> dict:
+    """A person's word on a held case. It can be changed: `keep` after `clear` stops what has not left yet. MAY_GO names the
+    files or folders of a kept case that may leave all the same."""
     if not person.at_terminal():
         raise Problem("only a person at their own terminal decides this")
     row = next((row for row in holds(root) if row["id"].lower() == ident.lower()), None)
@@ -232,8 +309,10 @@ def decide(root, ident, state, why, sessions=()) -> dict:
         raise Problem(f"there is no held case {ident}")
     if not why.strip():
         raise Problem("say why, for your own record. It stays on this machine")
-    return _write(home() / row["id"], {**row, "state": state, "sessions": sorted({*row["sessions"], *sessions}),
-                                       "decided": {"at": now(), "why": why.strip()}})
+    parts = [os.path.normpath(part.removeprefix(row["case"] + "/")) for part in may_go]
+    if any(part.startswith(("/", "..")) or part == "." for part in parts):
+        raise Problem("name files or folders inside the case, such as runs")
+    return _update(row, sessions, {"state": state, "decided": {"at": now(), "why": why.strip(), **({"mayGo": sorted(set(parts))} if parts else {})}})
 
 
 def described(row) -> list[str]:
@@ -247,8 +326,11 @@ def described(row) -> list[str]:
              f"  case    {row['case']}", f"  copy    {copy}", f"  by      {row['by']}", f"  why     {row['why']}"]
     if row["decided"]:
         lines.append(f"  you     {row['decided']['why']}")
-    if row["state"] == WAITS:
-        lines += ["", f"  No security problem:  {TOOL} clear {row['id']} --why TEXT", f"  Keep it private:      {TOOL} keep {row['id']} --why TEXT"]
+    if row["state"] == KEPT:
+        lines.append(f"  may go  {', '.join(row['decided'].get('mayGo', [])) or 'nothing'}")
+    if row["state"] != CLEARED:
+        lines += ["", f"  No security problem:  {TOOL} clear {row['id']} --why TEXT", f"  Keep it private:      {TOOL} keep {row['id']} --why TEXT",
+                  f"  Except these files:   {TOOL} keep {row['id']} --why TEXT --may-go runs"]
     return lines
 
 
@@ -258,6 +340,7 @@ def main(argv=None) -> int:
     parser.add_argument("id", nargs="?")
     parser.add_argument("--why", default="")
     parser.add_argument("--session", action="append", default=[], help="keep: another session that saw it, such as the reviewer's or the watcher's")
+    parser.add_argument("--may-go", action="append", default=[], metavar="PATH", help="keep: a file or folder of the case that may be published all the same")
     args = parser.parse_args(argv)
     try:
         if not person.at_terminal():
@@ -271,11 +354,13 @@ def main(argv=None) -> int:
             row = decide(ROOT, args.id, CLEARED, args.why)
             print(f"{row['id']} is cleared. Its case can land, and logs are uploaded again as before.")
         else:
-            row = decide(ROOT, args.id, KEPT, args.why, args.session)
+            row = decide(ROOT, args.id, KEPT, args.why, args.session, args.may_go)
             print(f"{row['id']} stays private: its case can't land or be pushed, and these sessions' logs are never uploaded:")
             print("\n".join(f"  {name}" for name in row["sessions"]) or "  none")
             print("Name the others that saw it with --session: the reviewer's and the watcher's, for example.")
-            print("What its jobs measured may be on the line already. It holds values, not the program or what was claimed, and goes out with the next push.")
+            if not row["decided"].get("mayGo"):
+                print("The line holds what its jobs measured as soon as they have finished, and then no push goes out. Look at the case's runs folder. "
+                      "If it may be published, decide again with --may-go runs.")
     except Problem as error:
         print(error, file=sys.stderr)
         return 1
