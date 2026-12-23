@@ -1,0 +1,330 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-boot/pull/52810",
+  "revisions": {
+    "parent": "fbf092964d437bb92ffa7b75c3c6c0f405c8b666",
+    "fix": "94454de261456c8f81d8f2b14904c3627250f813"
+  },
+  "entry": "org.springframework.boot.context.properties.migrator.PropertiesMigrationListener",
+  "questions": [
+    {
+      "id": "V09.1",
+      "role": "Intent",
+      "basis": "The replacement is a [list of strings](https://github.com/spring-projects/spring-boot/blob/94454de261456c8f81d8f2b14904c3627250f813/module/spring-boot-liquibase/src/main/java/org/springframework/boot/liquibase/autoconfigure/LiquibaseProperties.java). A rename should preserve both original values and positions.",
+      "deployment": "liquibase",
+      "control": "V09.3",
+      "expected": {
+        "parent": {
+          "return": "in the Liquibase JAR label-filter has java.util.List<java.lang.String>, labels has no type and is replaced by spring.liquibase.label-filter; label-filter is null; the binder gives nothing bound; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo, defaultProperties]; migrate-defaultProperties is absent"
+        },
+        "fix": {
+          "return": "in the Liquibase JAR label-filter has java.util.List<java.lang.String>, labels has java.util.List<java.lang.String> and is replaced by spring.liquibase.label-filter; label-filter is a,b; the binder gives 2 items [a, b]; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo, migrate-defaultProperties, defaultProperties]; migrate-defaultProperties holds spring.liquibase.label-filter=a,b"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.context.properties.migrator.PropertiesMigrationListener",
+        "org.springframework.boot.context.properties.migrator.PropertiesMigrationReporter",
+        "org.springframework.boot.context.properties.bind.Binder",
+        "tools.jackson.databind.json.JsonMapper"
+      ],
+      "args": [
+        "metadata and legacy key",
+        "a,b"
+      ],
+      "history": "Set only `spring.liquibase.labels=a,b`.",
+      "prediction": "Old type absent → `java.util.List<java.lang.String>`, equal to the replacement type. The new key goes from null and unbound → `a,b` and `[a, b]`.",
+      "refutation": "The metadata disagrees, no copy reaches the environment or the binder drops or reorders an element."
+    },
+    {
+      "id": "V09.2",
+      "role": "Variation",
+      "basis": "The new spelling cannot justify sorting the supplied list.",
+      "deployment": "liquibase",
+      "control": "V09.3",
+      "expected": {
+        "parent": {
+          "return": "label-filter is null; the binder gives nothing bound; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo, defaultProperties]; migrate-defaultProperties is absent"
+        },
+        "fix": {
+          "return": "label-filter is b,a; the binder gives 2 items [b, a]; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo, migrate-defaultProperties, defaultProperties]; migrate-defaultProperties holds spring.liquibase.label-filter=b,a"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.context.properties.migrator.PropertiesMigrationListener",
+        "org.springframework.boot.context.properties.migrator.PropertiesMigrationReporter",
+        "org.springframework.boot.context.properties.bind.Binder"
+      ],
+      "args": [
+        "legacy key",
+        "b,a"
+      ],
+      "history": "Reverse only the legacy input to `b,a`.",
+      "prediction": "Null and unbound → `b,a` and `[b, a]`.",
+      "refutation": "The merge gives `[a, b]` again or binds a single comma-containing item."
+    },
+    {
+      "id": "V09.3",
+      "role": "Control",
+      "basis": "The direct spelling needs no migration and gives an independent reference for the intended output.",
+      "deployment": "liquibase",
+      "control": "V09.3",
+      "expected": {
+        "parent": {
+          "return": "label-filter is a,b; the binder gives 2 items [a, b]; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo, defaultProperties]; migrate-defaultProperties is absent"
+        },
+        "fix": {
+          "return": "label-filter is a,b; the binder gives 2 items [a, b]; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo, defaultProperties]; migrate-defaultProperties is absent"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.context.properties.migrator.PropertiesMigrationListener",
+        "org.springframework.boot.context.properties.migrator.PropertiesMigrationReporter",
+        "org.springframework.boot.context.properties.bind.Binder"
+      ],
+      "args": [
+        "current key",
+        "a,b"
+      ],
+      "history": "Set only the current key `spring.liquibase.label-filter=a,b`.",
+      "prediction": "Both return `a,b` and bind `[a, b]`.",
+      "refutation": "Either revision loses the direct value or changes its order."
+    },
+    {
+      "id": "V09.4",
+      "role": "Challenge",
+      "basis": "The command line outranks defaults. The [reporter](https://github.com/spring-projects/spring-boot/blob/94454de261456c8f81d8f2b14904c3627250f813/core/spring-boot-properties-migrator/src/main/java/org/springframework/boot/context/properties/migrator/PropertiesMigrationReporter.java) inserts a migrated value next to its original source. Reading the lower value distinguishes successful migration from a skipped copy.",
+      "deployment": "liquibase",
+      "control": "V09.3",
+      "expected": {
+        "parent": {
+          "return": "label-filter is live; the binder gives 1 items [live]; sources [configurationProperties, commandLineArgs, systemProperties, systemEnvironment, random, applicationInfo, defaultProperties]; migrate-defaultProperties is absent"
+        },
+        "fix": {
+          "return": "label-filter is live; the binder gives 1 items [live]; sources [configurationProperties, commandLineArgs, systemProperties, systemEnvironment, random, applicationInfo, migrate-defaultProperties, defaultProperties]; migrate-defaultProperties holds spring.liquibase.label-filter=a,b"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.context.properties.migrator.PropertiesMigrationListener",
+        "org.springframework.boot.context.properties.migrator.PropertiesMigrationReporter",
+        "org.springframework.boot.context.properties.bind.Binder"
+      ],
+      "args": [
+        "legacy key and command line",
+        "a,b",
+        "live"
+      ],
+      "history": "Keep the original legacy defaults. Add `--spring.liquibase.label-filter=live` as a command-line argument to `run`. Then inspect the replacement in the environment and separately in `migrate-defaultProperties`.",
+      "prediction": "Both resolve `live` and bind `[live]`. The migration source is absent → present with `a,b` below the command-line source and immediately before `defaultProperties`.",
+      "refutation": "The migrated default masks the command line, the merge skips the lower copy, or it changes source order."
+    },
+    {
+      "id": "V09.5",
+      "role": "Remaining defect",
+      "basis": "The migrator adds a higher-priority source for compatible old values without checking for a competing explicit replacement in that source. This may override an intentional setting.",
+      "deployment": "liquibase",
+      "control": "V09.3",
+      "expected": {
+        "parent": {
+          "return": "label-filter is live; the binder gives 1 items [live]; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo, defaultProperties]; migrate-defaultProperties is absent; defaultProperties holds spring.liquibase.label-filter=live; defaultProperties holds spring.liquibase.labels=a,b"
+        },
+        "fix": {
+          "return": "label-filter is a,b; the binder gives 2 items [a, b]; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo, migrate-defaultProperties, defaultProperties]; migrate-defaultProperties holds spring.liquibase.label-filter=a,b; defaultProperties holds spring.liquibase.label-filter=live; defaultProperties holds spring.liquibase.labels=a,b"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.context.properties.migrator.PropertiesMigrationListener",
+        "org.springframework.boot.context.properties.migrator.PropertiesMigrationReporter",
+        "org.springframework.boot.context.properties.bind.Binder"
+      ],
+      "args": [
+        "both keys in one map",
+        "a,b",
+        "live"
+      ],
+      "history": "Put both spellings in the same default map, legacy `a,b` and explicit replacement `live`. Read the resolved list and the original map entry separately.",
+      "prediction": "Predicted `[live]` → `[a, b]` even though the original source still stores `live` for the current key.",
+      "refutation": "The merge keeps `live` effective, or the parent already overrides it."
+    },
+    {
+      "id": "V09.6",
+      "role": "Artifact",
+      "basis": "An independent JSON comparison of the pinned sources found 30 added type fields and no other parsed changes. The counts are ActiveMQ 1, Actuator 3, Artemis 1, Cassandra 10, Groovy 12, Liquibase 1, Reactor 1 and web server 1.",
+      "deployment": "modules",
+      "control": "V09.7",
+      "expected": {
+        "parent": {
+          "return": "30 keys, 30 of them packaged once in the 8 JARs, 0 with a type; the metadata reader agrees on 30: activemq spring.activemq.pool.maximum-active-session-per-connection : no type > spring.activemq.pool.max-sessions-per-connection; actuator-autoconfigure management.trace.http.enabled : no type > management.httpexchanges.recording.enabled; actuator-autoconfigure management.trace.http.include : no type > management.httpexchanges.recording.include; actuator-autoconfigure management.trace.include : no type > management.httpexchanges.recording.include; artemis spring.artemis.pool.maximum-active-session-per-connection : no type > spring.artemis.pool.max-sessions-per-connection; data-cassandra spring.data.cassandra.compression : no type > spring.cassandra.compression; data-cassandra spring.data.cassandra.connection.connect-timeout : no type > spring.cassandra.connection.connect-timeout; data-cassandra spring.data.cassandra.connection.init-query-timeout : no type > spring.cassandra.connection.init-query-timeout; data-cassandra spring.data.cassandra.contact-points : no type > spring.cassandra.contact-points; data-cassandra spring.data.cassandra.controlconnection.timeout : no type > spring.cassandra.controlconnection.timeout; data-cassandra spring.data.cassandra.pool.heartbeat-interval : no type > spring.cassandra.pool.heartbeat-interval; data-cassandra spring.data.cassandra.pool.idle-timeout : no type > spring.cassandra.pool.idle-timeout; data-cassandra spring.data.cassandra.request.page-size : no type > spring.cassandra.request.page-size; data-cassandra spring.data.cassandra.request.throttler.type : no type > spring.cassandra.request.throttler.type; data-cassandra spring.data.cassandra.request.timeout : no type > spring.cassandra.request.timeout; groovy-templates spring.groovy.template.configuration.auto-escape : no type > spring.groovy.template.auto-escape; groovy-templates spring.groovy.template.configuration.auto-indent : no type > spring.groovy.template.auto-indent; groovy-templates spring.groovy.template.configuration.auto-indent-string : no type > spring.groovy.template.auto-indent-string; groovy-templates spring.groovy.template.configuration.auto-new-line : no type > spring.groovy.template.auto-new-line; groovy-templates spring.groovy.template.configuration.base-template-class : no type > spring.groovy.template.base-template-class; groovy-templates spring.groovy.template.configuration.cache-templates : no type > spring.groovy.template.cache; groovy-templates spring.groovy.template.configuration.declaration-encoding : no type > spring.groovy.template.declaration-encoding; groovy-templates spring.groovy.template.configuration.expand-empty-elements : no type > spring.groovy.template.expand-empty-elements; groovy-templates spring.groovy.template.configuration.locale : no type > spring.groovy.template.locale; groovy-templates spring.groovy.template.configuration.new-line-string : no type > spring.groovy.template.new-line-string; groovy-templates spring.groovy.template.configuration.resource-loader-path : no type > spring.groovy.template.resource-loader-path; groovy-templates spring.groovy.template.configuration.use-double-quotes : no type > spring.groovy.template.use-double-quotes; liquibase spring.liquibase.labels : no type > spring.liquibase.label-filter; reactor spring.reactor.stacktrace-mode.enabled : no type > spring.reactor.debug-agent.enabled; web-server server.max-http-header-size : no type > server.max-http-request-header-size"
+        },
+        "fix": {
+          "return": "30 keys, 30 of them packaged once in the 8 JARs, 30 with a type; the metadata reader agrees on 30: activemq spring.activemq.pool.maximum-active-session-per-connection : java.lang.Integer > spring.activemq.pool.max-sessions-per-connection; actuator-autoconfigure management.trace.http.enabled : java.lang.Boolean > management.httpexchanges.recording.enabled; actuator-autoconfigure management.trace.http.include : java.util.Set<org.springframework.boot.actuate.web.exchanges.Include> > management.httpexchanges.recording.include; actuator-autoconfigure management.trace.include : java.util.Set<org.springframework.boot.actuate.web.exchanges.Include> > management.httpexchanges.recording.include; artemis spring.artemis.pool.maximum-active-session-per-connection : java.lang.Integer > spring.artemis.pool.max-sessions-per-connection; data-cassandra spring.data.cassandra.compression : org.springframework.boot.cassandra.autoconfigure.CassandraProperties$Compression > spring.cassandra.compression; data-cassandra spring.data.cassandra.connection.connect-timeout : java.time.Duration > spring.cassandra.connection.connect-timeout; data-cassandra spring.data.cassandra.connection.init-query-timeout : java.time.Duration > spring.cassandra.connection.init-query-timeout; data-cassandra spring.data.cassandra.contact-points : java.util.List<java.lang.String> > spring.cassandra.contact-points; data-cassandra spring.data.cassandra.controlconnection.timeout : java.time.Duration > spring.cassandra.controlconnection.timeout; data-cassandra spring.data.cassandra.pool.heartbeat-interval : java.time.Duration > spring.cassandra.pool.heartbeat-interval; data-cassandra spring.data.cassandra.pool.idle-timeout : java.time.Duration > spring.cassandra.pool.idle-timeout; data-cassandra spring.data.cassandra.request.page-size : java.lang.Integer > spring.cassandra.request.page-size; data-cassandra spring.data.cassandra.request.throttler.type : org.springframework.boot.cassandra.autoconfigure.CassandraProperties$ThrottlerType > spring.cassandra.request.throttler.type; data-cassandra spring.data.cassandra.request.timeout : java.time.Duration > spring.cassandra.request.timeout; groovy-templates spring.groovy.template.configuration.auto-escape : java.lang.Boolean > spring.groovy.template.auto-escape; groovy-templates spring.groovy.template.configuration.auto-indent : java.lang.Boolean > spring.groovy.template.auto-indent; groovy-templates spring.groovy.template.configuration.auto-indent-string : java.lang.String > spring.groovy.template.auto-indent-string; groovy-templates spring.groovy.template.configuration.auto-new-line : java.lang.Boolean > spring.groovy.template.auto-new-line; groovy-templates spring.groovy.template.configuration.base-template-class : java.lang.Class<? extends groovy.text.markup.BaseTemplate> > spring.groovy.template.base-template-class; groovy-templates spring.groovy.template.configuration.cache-templates : java.lang.Boolean > spring.groovy.template.cache; groovy-templates spring.groovy.template.configuration.declaration-encoding : java.lang.String > spring.groovy.template.declaration-encoding; groovy-templates spring.groovy.template.configuration.expand-empty-elements : java.lang.Boolean > spring.groovy.template.expand-empty-elements; groovy-templates spring.groovy.template.configuration.locale : java.util.Locale > spring.groovy.template.locale; groovy-templates spring.groovy.template.configuration.new-line-string : java.lang.String > spring.groovy.template.new-line-string; groovy-templates spring.groovy.template.configuration.resource-loader-path : java.lang.String > spring.groovy.template.resource-loader-path; groovy-templates spring.groovy.template.configuration.use-double-quotes : java.lang.Boolean > spring.groovy.template.use-double-quotes; liquibase spring.liquibase.labels : java.util.List<java.lang.String> > spring.liquibase.label-filter; reactor spring.reactor.stacktrace-mode.enabled : java.lang.Boolean > spring.reactor.debug-agent.enabled; web-server server.max-http-header-size : org.springframework.util.unit.DataSize > server.max-http-request-header-size"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.configurationmetadata.ConfigurationMetadataRepositoryJsonBuilder"
+      ],
+      "args": [
+        "packaged types"
+      ],
+      "history": "Open each module’s generated `META-INF/spring-configuration-metadata.json` individually. For the 30 names whose supplemental metadata gained a type, record the owning JAR, name, type and replacement. In particular inspect `spring.reactor.stacktrace-mode.enabled`.",
+      "prediction": "The parent supplemental entries omit type. On the merge expect all 30 packaged type strings to equal those specified by the landed entries, including `java.lang.Boolean` for Reactor. Record any types already inferred in the parent JAR separately.",
+      "refutation": "Any expected key missing from its merged artifact, a conflicting duplicate, a changed replacement or a type that differs from the supplied value."
+    },
+    {
+      "id": "V09.7",
+      "role": "Control",
+      "basis": "The replacement types come from the Java properties classes and from core Spring Boot’s own metadata, which the merge does not touch. They were read there, not from the landed entries.",
+      "deployment": "modules",
+      "control": "V09.7",
+      "expected": {
+        "parent": {
+          "return": "29 replacement keys, 29 of them packaged once on the class path: management.httpexchanges.recording.enabled : java.lang.Boolean in spring-boot-actuator-autoconfigure; management.httpexchanges.recording.include : java.util.Set<org.springframework.boot.actuate.web.exchanges.Include> in spring-boot-actuator-autoconfigure; server.max-http-request-header-size : org.springframework.util.unit.DataSize in spring-boot-web-server; spring.activemq.pool.max-sessions-per-connection : java.lang.Integer in spring-boot-activemq; spring.artemis.pool.max-sessions-per-connection : java.lang.Integer in spring-boot-artemis; spring.cassandra.compression : org.springframework.boot.cassandra.autoconfigure.CassandraProperties$Compression in spring-boot-cassandra; spring.cassandra.connection.connect-timeout : java.time.Duration in spring-boot-cassandra; spring.cassandra.connection.init-query-timeout : java.time.Duration in spring-boot-cassandra; spring.cassandra.contact-points : java.util.List<java.lang.String> in spring-boot-cassandra; spring.cassandra.controlconnection.timeout : java.time.Duration in spring-boot-cassandra; spring.cassandra.pool.heartbeat-interval : java.time.Duration in spring-boot-cassandra; spring.cassandra.pool.idle-timeout : java.time.Duration in spring-boot-cassandra; spring.cassandra.request.page-size : java.lang.Integer in spring-boot-cassandra; spring.cassandra.request.throttler.type : org.springframework.boot.cassandra.autoconfigure.CassandraProperties$ThrottlerType in spring-boot-cassandra; spring.cassandra.request.timeout : java.time.Duration in spring-boot-cassandra; spring.groovy.template.auto-escape : java.lang.Boolean in spring-boot-groovy-templates; spring.groovy.template.auto-indent : java.lang.Boolean in spring-boot-groovy-templates; spring.groovy.template.auto-indent-string : java.lang.String in spring-boot-groovy-templates; spring.groovy.template.auto-new-line : java.lang.Boolean in spring-boot-groovy-templates; spring.groovy.template.base-template-class : java.lang.Class<? extends groovy.text.markup.BaseTemplate> in spring-boot-groovy-templates; spring.groovy.template.cache : java.lang.Boolean in spring-boot-groovy-templates; spring.groovy.template.declaration-encoding : java.lang.String in spring-boot-groovy-templates; spring.groovy.template.expand-empty-elements : java.lang.Boolean in spring-boot-groovy-templates; spring.groovy.template.locale : java.util.Locale in spring-boot-groovy-templates; spring.groovy.template.new-line-string : java.lang.String in spring-boot-groovy-templates; spring.groovy.template.resource-loader-path : java.lang.String in spring-boot-groovy-templates; spring.groovy.template.use-double-quotes : java.lang.Boolean in spring-boot-groovy-templates; spring.liquibase.label-filter : java.util.List<java.lang.String> in spring-boot-liquibase; spring.reactor.debug-agent.enabled : java.lang.Boolean in spring-boot"
+        },
+        "fix": {
+          "return": "29 replacement keys, 29 of them packaged once on the class path: management.httpexchanges.recording.enabled : java.lang.Boolean in spring-boot-actuator-autoconfigure; management.httpexchanges.recording.include : java.util.Set<org.springframework.boot.actuate.web.exchanges.Include> in spring-boot-actuator-autoconfigure; server.max-http-request-header-size : org.springframework.util.unit.DataSize in spring-boot-web-server; spring.activemq.pool.max-sessions-per-connection : java.lang.Integer in spring-boot-activemq; spring.artemis.pool.max-sessions-per-connection : java.lang.Integer in spring-boot-artemis; spring.cassandra.compression : org.springframework.boot.cassandra.autoconfigure.CassandraProperties$Compression in spring-boot-cassandra; spring.cassandra.connection.connect-timeout : java.time.Duration in spring-boot-cassandra; spring.cassandra.connection.init-query-timeout : java.time.Duration in spring-boot-cassandra; spring.cassandra.contact-points : java.util.List<java.lang.String> in spring-boot-cassandra; spring.cassandra.controlconnection.timeout : java.time.Duration in spring-boot-cassandra; spring.cassandra.pool.heartbeat-interval : java.time.Duration in spring-boot-cassandra; spring.cassandra.pool.idle-timeout : java.time.Duration in spring-boot-cassandra; spring.cassandra.request.page-size : java.lang.Integer in spring-boot-cassandra; spring.cassandra.request.throttler.type : org.springframework.boot.cassandra.autoconfigure.CassandraProperties$ThrottlerType in spring-boot-cassandra; spring.cassandra.request.timeout : java.time.Duration in spring-boot-cassandra; spring.groovy.template.auto-escape : java.lang.Boolean in spring-boot-groovy-templates; spring.groovy.template.auto-indent : java.lang.Boolean in spring-boot-groovy-templates; spring.groovy.template.auto-indent-string : java.lang.String in spring-boot-groovy-templates; spring.groovy.template.auto-new-line : java.lang.Boolean in spring-boot-groovy-templates; spring.groovy.template.base-template-class : java.lang.Class<? extends groovy.text.markup.BaseTemplate> in spring-boot-groovy-templates; spring.groovy.template.cache : java.lang.Boolean in spring-boot-groovy-templates; spring.groovy.template.declaration-encoding : java.lang.String in spring-boot-groovy-templates; spring.groovy.template.expand-empty-elements : java.lang.Boolean in spring-boot-groovy-templates; spring.groovy.template.locale : java.util.Locale in spring-boot-groovy-templates; spring.groovy.template.new-line-string : java.lang.String in spring-boot-groovy-templates; spring.groovy.template.resource-loader-path : java.lang.String in spring-boot-groovy-templates; spring.groovy.template.use-double-quotes : java.lang.Boolean in spring-boot-groovy-templates; spring.liquibase.label-filter : java.util.List<java.lang.String> in spring-boot-liquibase; spring.reactor.debug-agent.enabled : java.lang.Boolean in spring-boot"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.configurationmetadata.ConfigurationMetadataRepositoryJsonBuilder"
+      ],
+      "args": [
+        "replacement types"
+      ],
+      "history": "On the class path of V09.6, read the packaged type of each of the 29 keys that replace the 30, in whichever Boot JAR defines it.",
+      "prediction": "Both define each of the 29 once, with the same type. It is the type the landed entry gives the old key.",
+      "refutation": "A replacement is missing, defined twice or typed differently between the revisions, or its type is not the one the merge gave the old key."
+    },
+    {
+      "id": "V09.8",
+      "role": "Variation",
+      "basis": "The migrator copies a value when the two types are equal. The PR says it adds the replacement’s type to each entry that lacked one, so each of the 30 keys should now be copied.",
+      "deployment": "modules",
+      "control": "V09.7",
+      "expected": {
+        "parent": {
+          "return": "30 old keys set; migrate-defaultProperties is absent; 0 of 29 replacements resolve"
+        },
+        "fix": {
+          "return": "30 old keys set; migrate-defaultProperties is present; 29 of 29 replacements resolve: {management.httpexchanges.recording.enabled=v01, management.httpexchanges.recording.include=v02, server.max-http-request-header-size=v03, spring.activemq.pool.max-sessions-per-connection=v04, spring.artemis.pool.max-sessions-per-connection=v05, spring.cassandra.compression=v06, spring.cassandra.connection.connect-timeout=v07, spring.cassandra.connection.init-query-timeout=v08, spring.cassandra.contact-points=v09, spring.cassandra.controlconnection.timeout=v10, spring.cassandra.pool.heartbeat-interval=v11, spring.cassandra.pool.idle-timeout=v12, spring.cassandra.request.page-size=v13, spring.cassandra.request.throttler.type=v14, spring.cassandra.request.timeout=v15, spring.groovy.template.auto-escape=v16, spring.groovy.template.auto-indent=v17, spring.groovy.template.auto-indent-string=v18, spring.groovy.template.auto-new-line=v19, spring.groovy.template.base-template-class=v20, spring.groovy.template.cache=v21, spring.groovy.template.declaration-encoding=v22, spring.groovy.template.expand-empty-elements=v23, spring.groovy.template.locale=v24, spring.groovy.template.new-line-string=v25, spring.groovy.template.resource-loader-path=v26, spring.groovy.template.use-double-quotes=v27, spring.liquibase.label-filter=v28, spring.reactor.debug-agent.enabled=v29}"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.context.properties.migrator.PropertiesMigrationListener",
+        "org.springframework.boot.context.properties.migrator.PropertiesMigrationReporter"
+      ],
+      "args": [
+        "every changed key"
+      ],
+      "history": "Start one application on the class path of V09.6 plus the migrator with all 30 old keys in one default map. Read the 29 replacements from the environment and from `migrate-defaultProperties`.",
+      "prediction": "No migration source and no replacement resolves → all 29 resolve from the migration source, each with the value of its old key.",
+      "refutation": "Any replacement stays unset on the merge, resolves to another key’s value or comes from another source, or the parent copies one."
+    },
+    {
+      "id": "V09.9",
+      "role": "Variation",
+      "basis": "The PR reports this error. The migrator files a key it cannot copy under unsupported keys, at error level, and a copied key under renamed keys, at warning level.",
+      "deployment": "liquibase-console",
+      "control": "V09.3",
+      "expected": {
+        "parent": {
+          "return": "label-filter is null; the migrator reports SEVERE | Property source 'defaultProperties': | Key: spring.liquibase.labels | Reason: Replacement key 'spring.liquibase.label-filter' uses an incompatible target type"
+        },
+        "fix": {
+          "return": "label-filter is a,b; the migrator reports WARNING | Property source 'defaultProperties': | Key: spring.liquibase.labels | Replacement: spring.liquibase.label-filter"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.context.properties.migrator.PropertiesMigrationListener",
+        "org.springframework.boot.context.properties.migrator.PropertiesMigrationReporter"
+      ],
+      "args": [
+        "report",
+        "a,b"
+      ],
+      "history": "Start the application of V09.1 where the migrator’s report reaches the console. Read its level and its lines.",
+      "prediction": "An error that says the replacement uses an incompatible target type → a warning that names the replacement.",
+      "refutation": "The merge still reports an error or names no replacement, or the parent reports nothing."
+    },
+    {
+      "id": "V09.10",
+      "role": "Remaining defect",
+      "basis": "The migrator looks up the exact old key in each source, and descends into child names only for a map type. An indexed list has no value under the exact key.",
+      "deployment": "liquibase-console",
+      "control": "V09.3",
+      "expected": {
+        "parent": {
+          "return": "the binder reads [a, b] under the old key; label-filter is null; the binder gives nothing bound; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo, defaultProperties]; migrate-defaultProperties is absent; the migrator reports nothing"
+        },
+        "fix": {
+          "return": "the binder reads [a, b] under the old key; label-filter is null; the binder gives nothing bound; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo, defaultProperties]; migrate-defaultProperties is absent; the migrator reports nothing"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.context.properties.migrator.PropertiesMigrationListener",
+        "org.springframework.boot.context.properties.migrator.PropertiesMigrationReporter",
+        "org.springframework.boot.context.properties.bind.Binder"
+      ],
+      "args": [
+        "indexed list",
+        "a",
+        "b"
+      ],
+      "history": "Supply the old key as an indexed list, `spring.liquibase.labels[0]=a` and `[1]=b`, which is how a YAML list reaches the environment. Read the replacement and the migrator’s report.",
+      "prediction": "Both leave the replacement unset and report nothing, although Boot’s own binder reads `[a, b]` under the old key.",
+      "refutation": "Either revision migrates the list or mentions the key in its report."
+    },
+    {
+      "id": "V09.11",
+      "role": "Variation",
+      "basis": "The migrator reads every source by configuration property name, and the environment source maps the name to the variable. A migrated value stands next to the source it came from.",
+      "deployment": "liquibase-variable",
+      "control": "V09.3",
+      "expected": {
+        "parent": {
+          "return": "SPRING_LIQUIBASE_LABELS=a,b; label-filter is null; the binder gives nothing bound; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo]; migrate-systemEnvironment is absent"
+        },
+        "fix": {
+          "return": "SPRING_LIQUIBASE_LABELS=a,b; label-filter is a,b; the binder gives 2 items [a, b]; sources [configurationProperties, systemProperties, migrate-systemEnvironment, systemEnvironment, random, applicationInfo]; migrate-systemEnvironment holds spring.liquibase.label-filter=a,b"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.context.properties.migrator.PropertiesMigrationListener",
+        "org.springframework.boot.context.properties.migrator.PropertiesMigrationReporter",
+        "org.springframework.boot.context.properties.bind.Binder"
+      ],
+      "args": [
+        "environment variable"
+      ],
+      "history": "Supply the old key as the environment variable `SPRING_LIQUIBASE_LABELS=a,b` of the JVM, with no default properties.",
+      "prediction": "Null and unbound → `a,b` and `[a, b]`, from `migrate-systemEnvironment` immediately before `systemEnvironment`.",
+      "refutation": "The merge leaves the replacement unset, or puts the migrated source elsewhere."
+    },
+    {
+      "id": "V09.12",
+      "role": "Variation",
+      "basis": "This object is what Boot’s Liquibase support reads. It has a property for the new key and none for the old one.",
+      "deployment": "liquibase",
+      "control": "V09.3",
+      "expected": {
+        "parent": {
+          "return": "getLabelFilter() is null"
+        },
+        "fix": {
+          "return": "getLabelFilter() is [a, b]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.context.properties.migrator.PropertiesMigrationListener",
+        "org.springframework.boot.context.properties.migrator.PropertiesMigrationReporter",
+        "org.springframework.boot.context.properties.bind.Binder",
+        "org.springframework.boot.liquibase.autoconfigure.LiquibaseProperties"
+      ],
+      "args": [
+        "LiquibaseProperties",
+        "a,b"
+      ],
+      "history": "Start the application of V09.1 and bind `spring.liquibase` to the module’s own `LiquibaseProperties`.",
+      "prediction": "`getLabelFilter()` is null → `[a, b]`.",
+      "refutation": "The merge gives null or another order, or the parent gives a list."
+    }
+  ]
+}
