@@ -1,0 +1,1114 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-boot/pull/52925",
+  "kind": "landed",
+  "summary": "Spring Boot #52925 · Preserve Tomcat connector settings after the generic type cleanup",
+  "revisions": {
+    "parent": "685e40924f3df4340d4e2e868baa8b39e245e090",
+    "fix": "891261b19b118605bb91bd5d279c21392ed0beb8"
+  },
+  "compare": "https://github.com/spring-projects/spring-boot/compare/685e40924f3df4340d4e2e868baa8b39e245e090...891261b19b118605bb91bd5d279c21392ed0beb8",
+  "submittedHead": "be8fd4d285224f48b34ba0454fda22e4223b4275",
+  "targetTip": null,
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "V06.1",
+      "role": "Intent",
+      "basis": "The independently chosen settings use distinct values. Header and swallow limits are bytes and the connection timeout uses milliseconds.",
+      "deployment": "runtime",
+      "control": "V06.3",
+      "expected": {
+        "parent": {
+          "return": "16 callbacks; getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; connector NEW"
+        },
+        "fix": {
+          "return": "16 callbacks; getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; connector NEW"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.tomcat.autoconfigure.TomcatWebServerFactoryCustomizer",
+        "org.apache.coyote.http11.Http11NioProtocol",
+        "org.apache.tomcat.util.net.AbstractEndpoint"
+      ],
+      "domain": "Read the complete handler tuple after applying all callbacks once.",
+      "statement": "Both give `[4097,6145,41,5,73,17,29,127,1501,1,8193]` through the getters in the stated order, with 31 stored as the keep-alive limit. The brief predicts 31 for the tenth getter. Tomcat answers 1 there until its socket is bound, on either revision.",
+      "falsifier": "Any missing or swapped setter, rounding of the timeout, or a protocol type error on either revision.",
+      "observerChallenge": {
+        "alternative": "Any missing or swapped setter, rounding of the timeout, or a protocol type error on either revision.",
+        "observation": "Read the complete handler tuple after applying all callbacks once. Both give `[4097,6145,41,5,73,17,29,127,1501,1,8193]` through the getters in the stated order, with 31 stored as the keep-alive limit. The brief predicts 31 for the tenth getter. Tomcat answers 1 there until its socket is bound, on either revision.",
+        "independentControl": "V06.3 — The upstream zero-limit test supports skipping the response override. A sentinel distinguishes skipping from writing the ordinary default."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "V06.1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "16 callbacks; getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; connector NEW"
+          },
+          "receipt": "runs/20261223-074139-boot-v05-v06-servlet-v06-c79eb703/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "V06.1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "16 callbacks; getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; connector NEW"
+          },
+          "receipt": "runs/20261223-074139-boot-v05-v06-servlet-v06-c79eb703/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "V06.2",
+      "role": "Variation",
+      "basis": "Tomcat reports the lesser of the requested spare count and the current maximum.",
+      "deployment": "runtime",
+      "control": "V06.3",
+      "expected": {
+        "parent": {
+          "return": "16 callbacks; getters [4097, 6145, 3, 3, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; connector NEW"
+        },
+        "fix": {
+          "return": "16 callbacks; getters [4097, 6145, 3, 3, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; connector NEW"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.tomcat.autoconfigure.TomcatWebServerFactoryCustomizer",
+        "org.apache.coyote.http11.Http11NioProtocol",
+        "org.apache.tomcat.util.net.AbstractEndpoint"
+      ],
+      "domain": "Change only the configured thread maximum from 41 to 3 while retaining five requested spare threads.",
+      "statement": "Both show `(maxThreads,minSpareThreads) = (3,3)`. The other nine values stay fixed. As in V06.1, the tenth getter reads 1 on the unbound endpoint and 31 is stored.",
+      "falsifier": "The readback is `(3,5)`, the maximum remains 41 or an unrelated setting changes.",
+      "observerChallenge": {
+        "alternative": "The readback is `(3,5)`, the maximum remains 41 or an unrelated setting changes.",
+        "observation": "Change only the configured thread maximum from 41 to 3 while retaining five requested spare threads. Both show `(maxThreads,minSpareThreads) = (3,3)`. The other nine values stay fixed. As in V06.1, the tenth getter reads 1 on the unbound endpoint and 31 is stored.",
+        "independentControl": "V06.3 — The upstream zero-limit test supports skipping the response override. A sentinel distinguishes skipping from writing the ordinary default."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "V06.2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "16 callbacks; getters [4097, 6145, 3, 3, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; connector NEW"
+          },
+          "receipt": "runs/20261223-074139-boot-v05-v06-servlet-v06-c79eb703/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "V06.2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "16 callbacks; getters [4097, 6145, 3, 3, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; connector NEW"
+          },
+          "receipt": "runs/20261223-074139-boot-v05-v06-servlet-v06-c79eb703/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "V06.3",
+      "role": "Control",
+      "basis": "The upstream zero-limit test supports skipping the response override. A sentinel distinguishes skipping from writing the ordinary default.",
+      "deployment": "runtime",
+      "control": "V06.3",
+      "expected": {
+        "parent": {
+          "return": "15 callbacks; getters [4097, 3333, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; connector NEW"
+        },
+        "fix": {
+          "return": "15 callbacks; getters [4097, 3333, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; connector NEW"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.tomcat.autoconfigure.TomcatWebServerFactoryCustomizer",
+        "org.apache.coyote.http11.Http11NioProtocol",
+        "org.apache.tomcat.util.net.AbstractEndpoint"
+      ],
+      "domain": "With the original positive thread settings, seed the handler’s response header limit to 3333 before applying callbacks and set the requested response limit to zero.",
+      "statement": "Both preserve 3333 for the response, still set the request limit to 4097 and keep the other nine original results. As in V06.1, the tenth getter reads 1 on the unbound endpoint and 31 is stored.",
+      "falsifier": "Zero, a default or the request setting replaces 3333, or the request stops being customized.",
+      "observerChallenge": {
+        "alternative": "Zero, a default or the request setting replaces 3333, or the request stops being customized.",
+        "observation": "With the original positive thread settings, seed the handler’s response header limit to 3333 before applying callbacks and set the requested response limit to zero. Both preserve 3333 for the response, still set the request limit to 4097 and keep the other nine original results. As in V06.1, the tenth getter reads 1 on the unbound endpoint and 31 is stored.",
+        "independentControl": "The upstream zero-limit test supports skipping the response override. A sentinel distinguishes skipping from writing the ordinary default."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "V06.3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "15 callbacks; getters [4097, 3333, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; connector NEW"
+          },
+          "receipt": "runs/20261223-074139-boot-v05-v06-servlet-v06-c79eb703/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "V06.3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "15 callbacks; getters [4097, 3333, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; connector NEW"
+          },
+          "receipt": "runs/20261223-074139-boot-v05-v06-servlet-v06-c79eb703/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "V06.4",
+      "role": "Challenge",
+      "basis": "The underlying endpoint retains the requested minimum even while its getter caps the displayed value. An implementation storing only three would have passed the variation.",
+      "deployment": "runtime",
+      "control": "V06.3",
+      "expected": {
+        "parent": {
+          "return": "capped: getters [4097, 6145, 3, 3, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; after setMaxThreads(41) alone: getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31"
+        },
+        "fix": {
+          "return": "capped: getters [4097, 6145, 3, 3, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; after setMaxThreads(41) alone: getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.tomcat.autoconfigure.TomcatWebServerFactoryCustomizer",
+        "org.apache.coyote.http11.Http11NioProtocol",
+        "org.apache.tomcat.util.net.AbstractEndpoint"
+      ],
+      "domain": "On the same handler as the capped variation, call `setMaxThreads(41)` directly and read all settings again without reapplying Boot.",
+      "statement": "Both return the complete original tuple, including five spare threads. As in V06.1, the tenth getter reads 1 on the unbound endpoint and 31 is stored.",
+      "falsifier": "The minimum remains three, reverts to an unrelated default or another property changes.",
+      "observerChallenge": {
+        "alternative": "A method reference could reach the wrong setter, or the temporary cap could overwrite the requested spare count. An implementation that stored three passes the capped variation and shows three after the maximum is raised.",
+        "observation": "On the handler of the capped variation call `setMaxThreads(41)` directly, without applying a Boot callback again, and read all eleven getters and the stored keep-alive limit.",
+        "independentControl": "V06.3 — The upstream zero-limit test supports skipping the response override. A sentinel distinguishes skipping from writing the ordinary default."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "V06.4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "capped: getters [4097, 6145, 3, 3, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; after setMaxThreads(41) alone: getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31"
+          },
+          "receipt": "runs/20261223-074139-boot-v05-v06-servlet-v06-c79eb703/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "V06.4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "capped: getters [4097, 6145, 3, 3, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; after setMaxThreads(41) alone: getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31"
+          },
+          "receipt": "runs/20261223-074139-boot-v05-v06-servlet-v06-c79eb703/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "V06.5",
+      "role": "Challenge",
+      "basis": "Each configured value differs from Tomcat’s own default, so each arrival shows as a change. The order is the order in which `customize` registers the callbacks.",
+      "deployment": "runtime",
+      "control": "V06.3",
+      "expected": {
+        "parent": {
+          "return": "fresh handler: getters [8192, 8192, 200, 10, 2147483647, 100, 200, 8192, 60000, 1, 2097152], stored maxKeepAliveRequests 100 | 1 maxThreads 200 to 41 | 2 minSpareThreads 10 to 5 | 3 maxQueueSize 2147483647 to 73 | 4 maxHttpRequestHeaderSize 8192 to 4097 | 5 maxHttpResponseHeaderSize 8192 to 6145 | 6 maxSwallowSize 2097152 to 8193 | 7 none of them | 8 none of them | 9 none of them | 10 none of them | 11 none of them | 12 connectionTimeout 60000 to 1501 | 13 maxConnections 8192 to 127 | 14 acceptCount 100 to 17 | 15 processorCache 200 to 29 | 16 stored maxKeepAliveRequests 100 to 31"
+        },
+        "fix": {
+          "return": "fresh handler: getters [8192, 8192, 200, 10, 2147483647, 100, 200, 8192, 60000, 1, 2097152], stored maxKeepAliveRequests 100 | 1 maxThreads 200 to 41 | 2 minSpareThreads 10 to 5 | 3 maxQueueSize 2147483647 to 73 | 4 maxHttpRequestHeaderSize 8192 to 4097 | 5 maxHttpResponseHeaderSize 8192 to 6145 | 6 maxSwallowSize 2097152 to 8193 | 7 none of them | 8 none of them | 9 none of them | 10 none of them | 11 none of them | 12 connectionTimeout 60000 to 1501 | 13 maxConnections 8192 to 127 | 14 acceptCount 100 to 17 | 15 processorCache 200 to 29 | 16 stored maxKeepAliveRequests 100 to 31"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.tomcat.autoconfigure.TomcatWebServerFactoryCustomizer",
+        "org.apache.coyote.http11.Http11NioProtocol",
+        "org.apache.tomcat.util.net.AbstractEndpoint"
+      ],
+      "domain": "Read the fresh handler, then apply the callbacks of V06.1 one at a time and record which of the eleven readings, and whether the stored keep-alive limit, changed after each.",
+      "statement": "On both, eleven of the 16 callbacks change exactly one setting each, in the order of `customize`, and the five that set connector properties change none of them.",
+      "falsifier": "A callback changes another reading than its own, changes two, or a setting arrives at another turn.",
+      "observerChallenge": {
+        "alternative": "A callback could write a wrong property that a later one repairs. The tuple after all callbacks hides that, and the trace shows it.",
+        "observation": "Read the fresh handler, then apply the callbacks of V06.1 one at a time and record which of the eleven readings, and whether the stored keep-alive limit, changed after each. On both, eleven of the 16 callbacks change exactly one setting each, in the order of `customize`, and the five that set connector properties change none of them.",
+        "independentControl": "V06.3 — The upstream zero-limit test supports skipping the response override. A sentinel distinguishes skipping from writing the ordinary default."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "V06.5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "fresh handler: getters [8192, 8192, 200, 10, 2147483647, 100, 200, 8192, 60000, 1, 2097152], stored maxKeepAliveRequests 100 | 1 maxThreads 200 to 41 | 2 minSpareThreads 10 to 5 | 3 maxQueueSize 2147483647 to 73 | 4 maxHttpRequestHeaderSize 8192 to 4097 | 5 maxHttpResponseHeaderSize 8192 to 6145 | 6 maxSwallowSize 2097152 to 8193 | 7 none of them | 8 none of them | 9 none of them | 10 none of them | 11 none of them | 12 connectionTimeout 60000 to 1501 | 13 maxConnections 8192 to 127 | 14 acceptCount 100 to 17 | 15 processorCache 200 to 29 | 16 stored maxKeepAliveRequests 100 to 31"
+          },
+          "receipt": "runs/20261223-074139-boot-v05-v06-servlet-v06-c79eb703/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "V06.5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "fresh handler: getters [8192, 8192, 200, 10, 2147483647, 100, 200, 8192, 60000, 1, 2097152], stored maxKeepAliveRequests 100 | 1 maxThreads 200 to 41 | 2 minSpareThreads 10 to 5 | 3 maxQueueSize 2147483647 to 73 | 4 maxHttpRequestHeaderSize 8192 to 4097 | 5 maxHttpResponseHeaderSize 8192 to 6145 | 6 maxSwallowSize 2097152 to 8193 | 7 none of them | 8 none of them | 9 none of them | 10 none of them | 11 none of them | 12 connectionTimeout 60000 to 1501 | 13 maxConnections 8192 to 127 | 14 acceptCount 100 to 17 | 15 processorCache 200 to 29 | 16 stored maxKeepAliveRequests 100 to 31"
+          },
+          "receipt": "runs/20261223-074139-boot-v05-v06-servlet-v06-c79eb703/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "V06.6",
+      "role": "Variation",
+      "basis": "Tomcat’s endpoint turns keep-alive off while its socket is not bound: its getter then answers 1. The stored limit is unaffected.",
+      "deployment": "runtime",
+      "control": "V06.3",
+      "expected": {
+        "parent": {
+          "return": "getters before [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193]; bound to a local port true, getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 31, 8193]; after destroy [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193]; connector NEW"
+        },
+        "fix": {
+          "return": "getters before [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193]; bound to a local port true, getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 31, 8193]; after destroy [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193]; connector NEW"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.tomcat.autoconfigure.TomcatWebServerFactoryCustomizer",
+        "org.apache.coyote.http11.Http11NioProtocol",
+        "org.apache.tomcat.util.net.AbstractEndpoint"
+      ],
+      "domain": "After the callbacks of V06.1 bind the handler’s socket to a free loopback port with `init()`, read the eleven getters, release it with `destroy()` and read them again.",
+      "statement": "On both the tenth getter reads 1, then 31 while bound, then 1 again. The other ten do not change, and the connector stays new.",
+      "falsifier": "The getter shows 31 before the socket is bound, another number while it is bound, or another reading changes.",
+      "observerChallenge": {
+        "alternative": "The stored field could be one that nothing uses. The public getter answers with the configured 31 as soon as the socket is bound, which is the complete tuple the brief predicts.",
+        "observation": "After the callbacks of V06.1 bind the handler’s socket to a free loopback port with `init()`, read the eleven getters, release it with `destroy()` and read them again. On both the tenth getter reads 1, then 31 while bound, then 1 again. The other ten do not change, and the connector stays new.",
+        "independentControl": "V06.3 — The upstream zero-limit test supports skipping the response override. A sentinel distinguishes skipping from writing the ordinary default."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "V06.6",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "getters before [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193]; bound to a local port true, getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 31, 8193]; after destroy [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193]; connector NEW"
+          },
+          "receipt": "runs/20261223-074139-boot-v05-v06-servlet-v06-c79eb703/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "V06.6",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "getters before [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193]; bound to a local port true, getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 31, 8193]; after destroy [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193]; connector NEW"
+          },
+          "receipt": "runs/20261223-074139-boot-v05-v06-servlet-v06-c79eb703/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "V06.7",
+      "role": "Variation",
+      "basis": "Seven of the eleven references name `AbstractProtocol` and four name `AbstractHttp11Protocol`. A callback checks the handler’s type before it calls the setter.",
+      "deployment": "runtime",
+      "control": "V06.3",
+      "expected": {
+        "parent": {
+          "return": "AjpNioProtocol fresh [200, 10, 2147483647, 100, 200, 8192, -1], stored maxKeepAliveRequests 100; after 16 callbacks [41, 5, 73, 17, 29, 127, 1501], stored maxKeepAliveRequests 100; connector NEW"
+        },
+        "fix": {
+          "return": "AjpNioProtocol fresh [200, 10, 2147483647, 100, 200, 8192, -1], stored maxKeepAliveRequests 100; after 16 callbacks [41, 5, 73, 17, 29, 127, 1501], stored maxKeepAliveRequests 100; connector NEW"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.tomcat.autoconfigure.TomcatWebServerFactoryCustomizer",
+        "org.apache.coyote.ajp.AjpNioProtocol",
+        "org.apache.tomcat.util.net.AbstractEndpoint"
+      ],
+      "domain": "Apply the callbacks of V06.1 to a connector around a fresh `AjpNioProtocol` and read the seven settings that every Tomcat protocol has, and the stored keep-alive limit.",
+      "statement": "On both the seven change from Tomcat’s AJP defaults to `[41,5,73,17,29,127,1501]`, the stored keep-alive limit stays at Tomcat’s default of 100, and no callback throws.",
+      "falsifier": "A `ClassCastException`, one of the seven settings missing, or the HTTP/1.1 keep-alive limit written to an AJP handler.",
+      "observerChallenge": {
+        "alternative": "A wildcard in the reference could have changed the type a callback checks against or casts to. A handler of the other family shows which callbacks apply to it.",
+        "observation": "Apply the callbacks of V06.1 to a connector around a fresh `AjpNioProtocol` and read the seven settings that every Tomcat protocol has, and the stored keep-alive limit. On both the seven change from Tomcat’s AJP defaults to `[41,5,73,17,29,127,1501]`, the stored keep-alive limit stays at Tomcat’s default of 100, and no callback throws.",
+        "independentControl": "V06.3 — The upstream zero-limit test supports skipping the response override. A sentinel distinguishes skipping from writing the ordinary default."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "V06.7",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "AjpNioProtocol fresh [200, 10, 2147483647, 100, 200, 8192, -1], stored maxKeepAliveRequests 100; after 16 callbacks [41, 5, 73, 17, 29, 127, 1501], stored maxKeepAliveRequests 100; connector NEW"
+          },
+          "receipt": "runs/20261223-074139-boot-v05-v06-servlet-v06-c79eb703/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "V06.7",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "AjpNioProtocol fresh [200, 10, 2147483647, 100, 200, 8192, -1], stored maxKeepAliveRequests 100; after 16 callbacks [41, 5, 73, 17, 29, 127, 1501], stored maxKeepAliveRequests 100; connector NEW"
+          },
+          "receipt": "runs/20261223-074139-boot-v05-v06-servlet-v06-c79eb703/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "V06.8",
+      "role": "Variation",
+      "basis": "`customize` registers a callback for seven of the settings only when the value is positive. The other four have no guard, and minus one is Tomcat’s way to say unlimited or infinite.",
+      "deployment": "runtime",
+      "control": "V06.3",
+      "expected": {
+        "parent": {
+          "return": "9 callbacks; getters [3331, 3333, 47, 7, 79, 19, -1, 131, -1, 1, -1], stored maxKeepAliveRequests -1; connector NEW"
+        },
+        "fix": {
+          "return": "9 callbacks; getters [3331, 3333, 47, 7, 79, 19, -1, 131, -1, 1, -1], stored maxKeepAliveRequests -1; connector NEW"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.tomcat.autoconfigure.TomcatWebServerFactoryCustomizer",
+        "org.apache.coyote.http11.Http11NioProtocol",
+        "org.apache.tomcat.util.net.AbstractEndpoint"
+      ],
+      "domain": "Seed all eleven properties of a fresh handler with values of their own. Set the seven settings that Boot guards to zero and the processor cache, connection timeout, keep-alive limit and swallow size to minus one. Apply the callbacks once.",
+      "statement": "On both 9 callbacks are registered, the seven guarded properties keep their seeds, and the other four read, or for the keep-alive limit store, minus one.",
+      "falsifier": "A zero reaches a guarded property, or a minus one is dropped.",
+      "observerChallenge": {
+        "alternative": "The guard that V06.3 shows for the response limit could be missing from another setting, and a rule for all eleven could drop a legal minus one.",
+        "observation": "Seed all eleven properties of a fresh handler with values of their own. Set the seven settings that Boot guards to zero and the processor cache, connection timeout, keep-alive limit and swallow size to minus one. Apply the callbacks once. On both 9 callbacks are registered, the seven guarded properties keep their seeds, and the other four read, or for the keep-alive limit store, minus one.",
+        "independentControl": "V06.3 — The upstream zero-limit test supports skipping the response override. A sentinel distinguishes skipping from writing the ordinary default."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "V06.8",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "9 callbacks; getters [3331, 3333, 47, 7, 79, 19, -1, 131, -1, 1, -1], stored maxKeepAliveRequests -1; connector NEW"
+          },
+          "receipt": "runs/20261223-074139-boot-v05-v06-servlet-v06-c79eb703/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "V06.8",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "9 callbacks; getters [3331, 3333, 47, 7, 79, 19, -1, 131, -1, 1, -1], stored maxKeepAliveRequests -1; connector NEW"
+          },
+          "receipt": "runs/20261223-074139-boot-v05-v06-servlet-v06-c79eb703/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "V06.9",
+      "role": "Challenge",
+      "basis": "The faulty writes are the caller’s own code and run no callback of Boot. What each must read follows from Tomcat’s setters.",
+      "deployment": "runtime",
+      "control": "V06.3",
+      "expected": {
+        "parent": {
+          "return": "Boot: complete getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; zero response limit 3333; capped [3, 3], then raised [41, 5] | no fault: complete getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; zero response limit 3333; capped [3, 3], then raised [41, 5] | accept count and connections swapped: complete getters [4097, 6145, 41, 5, 73, 127, 29, 17, 1501, 1, 8193], stored maxKeepAliveRequests 31; zero response limit 3333; capped [3, 3], then raised [41, 5] | keep-alive limit left out: complete getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 100; zero response limit 3333; capped [3, 3], then raised [41, 5] | zero limit written: complete getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; zero response limit 0; capped [3, 3], then raised [41, 5] | capped spare count stored: complete getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; zero response limit 3333; capped [3, 3], then raised [41, 3]"
+        },
+        "fix": {
+          "return": "Boot: complete getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; zero response limit 3333; capped [3, 3], then raised [41, 5] | no fault: complete getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; zero response limit 3333; capped [3, 3], then raised [41, 5] | accept count and connections swapped: complete getters [4097, 6145, 41, 5, 73, 127, 29, 17, 1501, 1, 8193], stored maxKeepAliveRequests 31; zero response limit 3333; capped [3, 3], then raised [41, 5] | keep-alive limit left out: complete getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 100; zero response limit 3333; capped [3, 3], then raised [41, 5] | zero limit written: complete getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; zero response limit 0; capped [3, 3], then raised [41, 5] | capped spare count stored: complete getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; zero response limit 3333; capped [3, 3], then raised [41, 3]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.tomcat.autoconfigure.TomcatWebServerFactoryCustomizer",
+        "org.apache.coyote.http11.Http11NioProtocol",
+        "org.apache.tomcat.util.net.AbstractEndpoint"
+      ],
+      "domain": "Take the readings of V06.1 to V06.4 from Boot’s callbacks, and from the caller’s own direct writes: once right, and once with each of four faults.",
+      "statement": "On both, Boot’s readings equal those of the right writes. Each fault changes a reading, and the keep-alive limit left out changes only the stored number.",
+      "falsifier": "A fault gives the readings of the right writes, or Boot’s differ from them.",
+      "observerChallenge": {
+        "alternative": "The readings could be unable to notice a fault. The eleven getters alone would miss a keep-alive limit that never arrives, because the tenth reads 1 either way.",
+        "observation": "Take the readings of V06.1 to V06.4 from Boot’s callbacks, and from the caller’s own direct writes: once right, and once with each of four faults. On both, Boot’s readings equal those of the right writes. Each fault changes a reading, and the keep-alive limit left out changes only the stored number.",
+        "independentControl": "V06.3 — The upstream zero-limit test supports skipping the response override. A sentinel distinguishes skipping from writing the ordinary default."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "V06.9",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "Boot: complete getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; zero response limit 3333; capped [3, 3], then raised [41, 5] | no fault: complete getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; zero response limit 3333; capped [3, 3], then raised [41, 5] | accept count and connections swapped: complete getters [4097, 6145, 41, 5, 73, 127, 29, 17, 1501, 1, 8193], stored maxKeepAliveRequests 31; zero response limit 3333; capped [3, 3], then raised [41, 5] | keep-alive limit left out: complete getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 100; zero response limit 3333; capped [3, 3], then raised [41, 5] | zero limit written: complete getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; zero response limit 0; capped [3, 3], then raised [41, 5] | capped spare count stored: complete getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; zero response limit 3333; capped [3, 3], then raised [41, 3]"
+          },
+          "receipt": "runs/20261223-074139-boot-v05-v06-servlet-v06-c79eb703/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "V06.9",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "Boot: complete getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; zero response limit 3333; capped [3, 3], then raised [41, 5] | no fault: complete getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; zero response limit 3333; capped [3, 3], then raised [41, 5] | accept count and connections swapped: complete getters [4097, 6145, 41, 5, 73, 127, 29, 17, 1501, 1, 8193], stored maxKeepAliveRequests 31; zero response limit 3333; capped [3, 3], then raised [41, 5] | keep-alive limit left out: complete getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 100; zero response limit 3333; capped [3, 3], then raised [41, 5] | zero limit written: complete getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; zero response limit 0; capped [3, 3], then raised [41, 5] | capped spare count stored: complete getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; zero response limit 3333; capped [3, 3], then raised [41, 3]"
+          },
+          "receipt": "runs/20261223-074139-boot-v05-v06-servlet-v06-c79eb703/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261223-074139-boot-v05-v06-servlet-v06-c79eb703",
+      "state": "collected",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "4893227b5c775e3f37b13f4cfe1d4089ac09d4c9",
+      "finishedAt": "2026-12-23T07:58:37+00:00",
+      "receiptSha256": "1dcaa1abaa231d84befe934d3d76e63d7a44ed29be4dd62b39966efb0cc9edbe",
+      "specification": "../../../../../jobs/2026/12/23/20261223-074139-boot-v05-v06-servlet-v06-c79eb703.json",
+      "wallSeconds": 15.5,
+      "evidence": "runs/20261223-074139-boot-v05-v06-servlet-v06-c79eb703/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/boot-v01-v10-organic/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25.0.5-8-LTS",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/d5fd21a4541f308b3b8c6e1d7681e67249db47c5d9428530ee9f939bc3d49506.json",
+        "job": "20261222-143843-boot-v01-v10-organic-v06-landed-tests-caa21d22",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "V06.3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 18
+    },
+    "timeToFirstUsefulSeconds": 1018.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "examples/606-boot-tomcat-relative-location/caller (as of c679a48e3a), the fixture the brief names, starts a Boot application on embedded Tomcat and reads the `Location` header of a redirect. What is kept is the pinned Tomcat that Boot manages, read through Boot’s own factory. The connector here is the caller’s, and it is read before any traffic. No file, observation or verdict of it is reused, and no earlier record of this repository concerns this class. The Spring Boot build profile (jobs/profiles/spring-projects/spring-boot.json) supplied the conditional buildSrc rule at setup.",
+  "planSha256": "9c3c9cd625c61f96fd9e9894d664699e07af1caf628700d1086d8a3339fbef1c",
+  "assessment": null,
+  "originalDeployment": "original-deployment.json",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/spring-projects/spring-boot/pull/52925",
+    "revisions": {
+      "parent": "685e40924f3df4340d4e2e868baa8b39e245e090",
+      "fix": "891261b19b118605bb91bd5d279c21392ed0beb8"
+    },
+    "trees": {
+      "parent": "fe64a89da8be2826349102d59a2a90331cfce342",
+      "fix": "ca60bbace71e25be8d19f95855163509be2ed72c"
+    },
+    "changedFiles": 1,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-af0190bfc1b8",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "module/spring-boot-tomcat/src/main/java/org/springframework/boot/tomcat/autoconfigure/TomcatWebServerFactoryCustomizer.java",
+            "blob": "51bf904964b711877a94d60a50d1bfe840679abb",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "module/spring-boot-tomcat/src/main/java/org/springframework/boot/tomcat/autoconfigure/TomcatWebServerFactoryCustomizer.java",
+            "blob": "33fd95f6e8b461b379ec9488915836b8328e098e",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "V06.1",
+      "domain": "Read the complete handler tuple after applying all callbacks once.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Both give `[4097,6145,41,5,73,17,29,127,1501,1,8193]` through the getters in the stated order, with 31 stored as the keep-alive limit. The brief predicts 31 for the tenth getter. Tomcat answers 1 there until its socket is bound, on either revision.",
+      "basis": "The independently chosen settings use distinct values. Header and swallow limits are bytes and the connection timeout uses milliseconds.",
+      "falsifier": "Any missing or swapped setter, rounding of the timeout, or a protocol type error on either revision.",
+      "control": "V06.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "16 callbacks; getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; connector NEW"
+        },
+        "fix": {
+          "return": "16 callbacks; getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; connector NEW"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074139-boot-v05-v06-servlet-v06-c79eb703/observations.json",
+          "observed": {
+            "return": "16 callbacks; getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; connector NEW"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074139-boot-v05-v06-servlet-v06-c79eb703/observations.json",
+          "observed": {
+            "return": "16 callbacks; getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; connector NEW"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "V06.2",
+      "domain": "Change only the configured thread maximum from 41 to 3 while retaining five requested spare threads.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Both show `(maxThreads,minSpareThreads) = (3,3)`. The other nine values stay fixed. As in V06.1, the tenth getter reads 1 on the unbound endpoint and 31 is stored.",
+      "basis": "Tomcat reports the lesser of the requested spare count and the current maximum.",
+      "falsifier": "The readback is `(3,5)`, the maximum remains 41 or an unrelated setting changes.",
+      "control": "V06.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "16 callbacks; getters [4097, 6145, 3, 3, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; connector NEW"
+        },
+        "fix": {
+          "return": "16 callbacks; getters [4097, 6145, 3, 3, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; connector NEW"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074139-boot-v05-v06-servlet-v06-c79eb703/observations.json",
+          "observed": {
+            "return": "16 callbacks; getters [4097, 6145, 3, 3, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; connector NEW"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074139-boot-v05-v06-servlet-v06-c79eb703/observations.json",
+          "observed": {
+            "return": "16 callbacks; getters [4097, 6145, 3, 3, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; connector NEW"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "V06.3",
+      "domain": "With the original positive thread settings, seed the handler’s response header limit to 3333 before applying callbacks and set the requested response limit to zero.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both preserve 3333 for the response, still set the request limit to 4097 and keep the other nine original results. As in V06.1, the tenth getter reads 1 on the unbound endpoint and 31 is stored.",
+      "basis": "The upstream zero-limit test supports skipping the response override. A sentinel distinguishes skipping from writing the ordinary default.",
+      "falsifier": "Zero, a default or the request setting replaces 3333, or the request stops being customized.",
+      "control": "V06.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "15 callbacks; getters [4097, 3333, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; connector NEW"
+        },
+        "fix": {
+          "return": "15 callbacks; getters [4097, 3333, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; connector NEW"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074139-boot-v05-v06-servlet-v06-c79eb703/observations.json",
+          "observed": {
+            "return": "15 callbacks; getters [4097, 3333, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; connector NEW"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074139-boot-v05-v06-servlet-v06-c79eb703/observations.json",
+          "observed": {
+            "return": "15 callbacks; getters [4097, 3333, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; connector NEW"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "V06.4",
+      "domain": "On the same handler as the capped variation, call `setMaxThreads(41)` directly and read all settings again without reapplying Boot.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Both return the complete original tuple, including five spare threads. As in V06.1, the tenth getter reads 1 on the unbound endpoint and 31 is stored.",
+      "basis": "The underlying endpoint retains the requested minimum even while its getter caps the displayed value. An implementation storing only three would have passed the variation.",
+      "falsifier": "The minimum remains three, reverts to an unrelated default or another property changes.",
+      "control": "V06.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "capped: getters [4097, 6145, 3, 3, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; after setMaxThreads(41) alone: getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31"
+        },
+        "fix": {
+          "return": "capped: getters [4097, 6145, 3, 3, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; after setMaxThreads(41) alone: getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074139-boot-v05-v06-servlet-v06-c79eb703/observations.json",
+          "observed": {
+            "return": "capped: getters [4097, 6145, 3, 3, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; after setMaxThreads(41) alone: getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074139-boot-v05-v06-servlet-v06-c79eb703/observations.json",
+          "observed": {
+            "return": "capped: getters [4097, 6145, 3, 3, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; after setMaxThreads(41) alone: getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "V06.5",
+      "domain": "Read the fresh handler, then apply the callbacks of V06.1 one at a time and record which of the eleven readings, and whether the stored keep-alive limit, changed after each.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "On both, eleven of the 16 callbacks change exactly one setting each, in the order of `customize`, and the five that set connector properties change none of them.",
+      "basis": "Each configured value differs from Tomcat’s own default, so each arrival shows as a change. The order is the order in which `customize` registers the callbacks.",
+      "falsifier": "A callback changes another reading than its own, changes two, or a setting arrives at another turn.",
+      "control": "V06.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "fresh handler: getters [8192, 8192, 200, 10, 2147483647, 100, 200, 8192, 60000, 1, 2097152], stored maxKeepAliveRequests 100 | 1 maxThreads 200 to 41 | 2 minSpareThreads 10 to 5 | 3 maxQueueSize 2147483647 to 73 | 4 maxHttpRequestHeaderSize 8192 to 4097 | 5 maxHttpResponseHeaderSize 8192 to 6145 | 6 maxSwallowSize 2097152 to 8193 | 7 none of them | 8 none of them | 9 none of them | 10 none of them | 11 none of them | 12 connectionTimeout 60000 to 1501 | 13 maxConnections 8192 to 127 | 14 acceptCount 100 to 17 | 15 processorCache 200 to 29 | 16 stored maxKeepAliveRequests 100 to 31"
+        },
+        "fix": {
+          "return": "fresh handler: getters [8192, 8192, 200, 10, 2147483647, 100, 200, 8192, 60000, 1, 2097152], stored maxKeepAliveRequests 100 | 1 maxThreads 200 to 41 | 2 minSpareThreads 10 to 5 | 3 maxQueueSize 2147483647 to 73 | 4 maxHttpRequestHeaderSize 8192 to 4097 | 5 maxHttpResponseHeaderSize 8192 to 6145 | 6 maxSwallowSize 2097152 to 8193 | 7 none of them | 8 none of them | 9 none of them | 10 none of them | 11 none of them | 12 connectionTimeout 60000 to 1501 | 13 maxConnections 8192 to 127 | 14 acceptCount 100 to 17 | 15 processorCache 200 to 29 | 16 stored maxKeepAliveRequests 100 to 31"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074139-boot-v05-v06-servlet-v06-c79eb703/observations.json",
+          "observed": {
+            "return": "fresh handler: getters [8192, 8192, 200, 10, 2147483647, 100, 200, 8192, 60000, 1, 2097152], stored maxKeepAliveRequests 100 | 1 maxThreads 200 to 41 | 2 minSpareThreads 10 to 5 | 3 maxQueueSize 2147483647 to 73 | 4 maxHttpRequestHeaderSize 8192 to 4097 | 5 maxHttpResponseHeaderSize 8192 to 6145 | 6 maxSwallowSize 2097152 to 8193 | 7 none of them | 8 none of them | 9 none of them | 10 none of them | 11 none of them | 12 connectionTimeout 60000 to 1501 | 13 maxConnections 8192 to 127 | 14 acceptCount 100 to 17 | 15 processorCache 200 to 29 | 16 stored maxKeepAliveRequests 100 to 31"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074139-boot-v05-v06-servlet-v06-c79eb703/observations.json",
+          "observed": {
+            "return": "fresh handler: getters [8192, 8192, 200, 10, 2147483647, 100, 200, 8192, 60000, 1, 2097152], stored maxKeepAliveRequests 100 | 1 maxThreads 200 to 41 | 2 minSpareThreads 10 to 5 | 3 maxQueueSize 2147483647 to 73 | 4 maxHttpRequestHeaderSize 8192 to 4097 | 5 maxHttpResponseHeaderSize 8192 to 6145 | 6 maxSwallowSize 2097152 to 8193 | 7 none of them | 8 none of them | 9 none of them | 10 none of them | 11 none of them | 12 connectionTimeout 60000 to 1501 | 13 maxConnections 8192 to 127 | 14 acceptCount 100 to 17 | 15 processorCache 200 to 29 | 16 stored maxKeepAliveRequests 100 to 31"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "V06.6",
+      "domain": "After the callbacks of V06.1 bind the handler’s socket to a free loopback port with `init()`, read the eleven getters, release it with `destroy()` and read them again.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "On both the tenth getter reads 1, then 31 while bound, then 1 again. The other ten do not change, and the connector stays new.",
+      "basis": "Tomcat’s endpoint turns keep-alive off while its socket is not bound: its getter then answers 1. The stored limit is unaffected.",
+      "falsifier": "The getter shows 31 before the socket is bound, another number while it is bound, or another reading changes.",
+      "control": "V06.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "getters before [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193]; bound to a local port true, getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 31, 8193]; after destroy [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193]; connector NEW"
+        },
+        "fix": {
+          "return": "getters before [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193]; bound to a local port true, getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 31, 8193]; after destroy [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193]; connector NEW"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074139-boot-v05-v06-servlet-v06-c79eb703/observations.json",
+          "observed": {
+            "return": "getters before [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193]; bound to a local port true, getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 31, 8193]; after destroy [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193]; connector NEW"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074139-boot-v05-v06-servlet-v06-c79eb703/observations.json",
+          "observed": {
+            "return": "getters before [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193]; bound to a local port true, getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 31, 8193]; after destroy [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193]; connector NEW"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "V06.7",
+      "domain": "Apply the callbacks of V06.1 to a connector around a fresh `AjpNioProtocol` and read the seven settings that every Tomcat protocol has, and the stored keep-alive limit.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "On both the seven change from Tomcat’s AJP defaults to `[41,5,73,17,29,127,1501]`, the stored keep-alive limit stays at Tomcat’s default of 100, and no callback throws.",
+      "basis": "Seven of the eleven references name `AbstractProtocol` and four name `AbstractHttp11Protocol`. A callback checks the handler’s type before it calls the setter.",
+      "falsifier": "A `ClassCastException`, one of the seven settings missing, or the HTTP/1.1 keep-alive limit written to an AJP handler.",
+      "control": "V06.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "AjpNioProtocol fresh [200, 10, 2147483647, 100, 200, 8192, -1], stored maxKeepAliveRequests 100; after 16 callbacks [41, 5, 73, 17, 29, 127, 1501], stored maxKeepAliveRequests 100; connector NEW"
+        },
+        "fix": {
+          "return": "AjpNioProtocol fresh [200, 10, 2147483647, 100, 200, 8192, -1], stored maxKeepAliveRequests 100; after 16 callbacks [41, 5, 73, 17, 29, 127, 1501], stored maxKeepAliveRequests 100; connector NEW"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074139-boot-v05-v06-servlet-v06-c79eb703/observations.json",
+          "observed": {
+            "return": "AjpNioProtocol fresh [200, 10, 2147483647, 100, 200, 8192, -1], stored maxKeepAliveRequests 100; after 16 callbacks [41, 5, 73, 17, 29, 127, 1501], stored maxKeepAliveRequests 100; connector NEW"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074139-boot-v05-v06-servlet-v06-c79eb703/observations.json",
+          "observed": {
+            "return": "AjpNioProtocol fresh [200, 10, 2147483647, 100, 200, 8192, -1], stored maxKeepAliveRequests 100; after 16 callbacks [41, 5, 73, 17, 29, 127, 1501], stored maxKeepAliveRequests 100; connector NEW"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "V06.8",
+      "domain": "Seed all eleven properties of a fresh handler with values of their own. Set the seven settings that Boot guards to zero and the processor cache, connection timeout, keep-alive limit and swallow size to minus one. Apply the callbacks once.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "On both 9 callbacks are registered, the seven guarded properties keep their seeds, and the other four read, or for the keep-alive limit store, minus one.",
+      "basis": "`customize` registers a callback for seven of the settings only when the value is positive. The other four have no guard, and minus one is Tomcat’s way to say unlimited or infinite.",
+      "falsifier": "A zero reaches a guarded property, or a minus one is dropped.",
+      "control": "V06.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "9 callbacks; getters [3331, 3333, 47, 7, 79, 19, -1, 131, -1, 1, -1], stored maxKeepAliveRequests -1; connector NEW"
+        },
+        "fix": {
+          "return": "9 callbacks; getters [3331, 3333, 47, 7, 79, 19, -1, 131, -1, 1, -1], stored maxKeepAliveRequests -1; connector NEW"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074139-boot-v05-v06-servlet-v06-c79eb703/observations.json",
+          "observed": {
+            "return": "9 callbacks; getters [3331, 3333, 47, 7, 79, 19, -1, 131, -1, 1, -1], stored maxKeepAliveRequests -1; connector NEW"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074139-boot-v05-v06-servlet-v06-c79eb703/observations.json",
+          "observed": {
+            "return": "9 callbacks; getters [3331, 3333, 47, 7, 79, 19, -1, 131, -1, 1, -1], stored maxKeepAliveRequests -1; connector NEW"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "V06.9",
+      "domain": "Take the readings of V06.1 to V06.4 from Boot’s callbacks, and from the caller’s own direct writes: once right, and once with each of four faults.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "On both, Boot’s readings equal those of the right writes. Each fault changes a reading, and the keep-alive limit left out changes only the stored number.",
+      "basis": "The faulty writes are the caller’s own code and run no callback of Boot. What each must read follows from Tomcat’s setters.",
+      "falsifier": "A fault gives the readings of the right writes, or Boot’s differ from them.",
+      "control": "V06.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "Boot: complete getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; zero response limit 3333; capped [3, 3], then raised [41, 5] | no fault: complete getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; zero response limit 3333; capped [3, 3], then raised [41, 5] | accept count and connections swapped: complete getters [4097, 6145, 41, 5, 73, 127, 29, 17, 1501, 1, 8193], stored maxKeepAliveRequests 31; zero response limit 3333; capped [3, 3], then raised [41, 5] | keep-alive limit left out: complete getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 100; zero response limit 3333; capped [3, 3], then raised [41, 5] | zero limit written: complete getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; zero response limit 0; capped [3, 3], then raised [41, 5] | capped spare count stored: complete getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; zero response limit 3333; capped [3, 3], then raised [41, 3]"
+        },
+        "fix": {
+          "return": "Boot: complete getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; zero response limit 3333; capped [3, 3], then raised [41, 5] | no fault: complete getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; zero response limit 3333; capped [3, 3], then raised [41, 5] | accept count and connections swapped: complete getters [4097, 6145, 41, 5, 73, 127, 29, 17, 1501, 1, 8193], stored maxKeepAliveRequests 31; zero response limit 3333; capped [3, 3], then raised [41, 5] | keep-alive limit left out: complete getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 100; zero response limit 3333; capped [3, 3], then raised [41, 5] | zero limit written: complete getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; zero response limit 0; capped [3, 3], then raised [41, 5] | capped spare count stored: complete getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; zero response limit 3333; capped [3, 3], then raised [41, 3]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074139-boot-v05-v06-servlet-v06-c79eb703/observations.json",
+          "observed": {
+            "return": "Boot: complete getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; zero response limit 3333; capped [3, 3], then raised [41, 5] | no fault: complete getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; zero response limit 3333; capped [3, 3], then raised [41, 5] | accept count and connections swapped: complete getters [4097, 6145, 41, 5, 73, 127, 29, 17, 1501, 1, 8193], stored maxKeepAliveRequests 31; zero response limit 3333; capped [3, 3], then raised [41, 5] | keep-alive limit left out: complete getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 100; zero response limit 3333; capped [3, 3], then raised [41, 5] | zero limit written: complete getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; zero response limit 0; capped [3, 3], then raised [41, 5] | capped spare count stored: complete getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; zero response limit 3333; capped [3, 3], then raised [41, 3]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074139-boot-v05-v06-servlet-v06-c79eb703/observations.json",
+          "observed": {
+            "return": "Boot: complete getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; zero response limit 3333; capped [3, 3], then raised [41, 5] | no fault: complete getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; zero response limit 3333; capped [3, 3], then raised [41, 5] | accept count and connections swapped: complete getters [4097, 6145, 41, 5, 73, 127, 29, 17, 1501, 1, 8193], stored maxKeepAliveRequests 31; zero response limit 3333; capped [3, 3], then raised [41, 5] | keep-alive limit left out: complete getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 100; zero response limit 3333; capped [3, 3], then raised [41, 5] | zero limit written: complete getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; zero response limit 0; capped [3, 3], then raised [41, 5] | capped spare count stored: complete getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; zero response limit 3333; capped [3, 3], then raised [41, 3]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 9
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "V06.1",
+      "V06.2",
+      "V06.3",
+      "V06.4",
+      "V06.5",
+      "V06.6",
+      "V06.7",
+      "V06.8",
+      "V06.9"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "d5fd21a4541f308b3b8c6e1d7681e67249db47c5d9428530ee9f939bc3d49506",
+        "jobReceiptSha256": "27f4dee61381f3a79f28c92ebb8934d1d092e79625ea505c3e3769fbda87fe27",
+        "revisions": {
+          "parent": "685e40924f3df4340d4e2e868baa8b39e245e090",
+          "fix": "891261b19b118605bb91bd5d279c21392ed0beb8"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "d5fd21a4541f308b3b8c6e1d7681e67249db47c5d9428530ee9f939bc3d49506",
+        "jobReceiptSha256": "27f4dee61381f3a79f28c92ebb8934d1d092e79625ea505c3e3769fbda87fe27",
+        "revisions": {
+          "parent": "685e40924f3df4340d4e2e868baa8b39e245e090",
+          "fix": "891261b19b118605bb91bd5d279c21392ed0beb8"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "Rows V06.1 to V06.4 are the brief’s. Rows V06.5 to V06.9 were added by this run and registered with them, before any measurement. The observations are of `TomcatWebServerFactoryCustomizer` in the two pinned module/spring-boot-tomcat archives (4.0.11-SNAPSHOT) with Tomcat 11.0.27 and Spring Framework 7.0.11 on Temurin 25.0.5+8. The class path is the module’s testRuntimeClasspath as setup recorded it (its J2), 133 entries a side, because `MockEnvironment` is in Spring Test. Only the module’s own archive differs between the sides. In it one class file of 88 members differs, and the two versions are equal byte for byte once the source lines in their LineNumberTables are set to zero (verification/experiments/boot-v05-v06-servlet-tomcat/source-checks.json). **The brief predicts 31 for the tenth value, and these plans predict 1.** By its class file, Tomcat 11.0.27’s `AbstractEndpoint.getMaxKeepAliveRequests()` returns 1 until the endpoint’s socket is bound, whatever was configured, and the brief keeps the connector unstarted. So every row reads the endpoint’s stored number beside the eleven getters, by reflection on a private field of Tomcat. V06.6 binds the socket and reads the getter again. No connector is started in any row. V06.6 opens a listening socket on a free loopback port and closes it, and nothing connects. Pool startup, network behaviour, the HTTP/2 upgrade, the APR library and the five callbacks that set connector properties are outside the rows.",
+  "findings": []
+}
