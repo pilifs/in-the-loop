@@ -6,6 +6,7 @@ mod catalog;
 mod impact;
 mod inference;
 mod init;
+mod named;
 mod pick;
 mod report;
 mod sessions;
@@ -85,7 +86,7 @@ const HELP: &str = "itl  ·  local agent history
                                    Reopen a session (default latest) or one invocation
                                    A session also shows what its agent did in the shared journal
                                    --tools --json returns recorded calls and outcomes
-  itl log                           Look for sessions linked to recent Git commits
+  itl log                           Show the sessions that recent commits name or that are linked to them
   itl id                            Print a fresh handle for a planned invocation or pick
   itl run -- PROGRAM [ARGS...]      Record one foreground invocation, in the session of a recorded agent that runs it
       [--tools codex|claude|agy]   Mirror one JSON stream on stdout and record tool metadata
@@ -148,7 +149,7 @@ const HELP: &str = "itl  ·  local agent history
                                    Confirm selected steps together (default HEAD)
   itl link SESSION [REV]            Assert a contribution to a commit (default HEAD)
   itl withdraw ASSERTION            Take back a link, keeping its history
-  itl why [REV] [--tools] [--json]  Show contributions, optionally with tool outcomes, and how it came to land
+  itl why [REV] [--tools] [--json]  Show the sessions that a commit names, what is linked to it, and how it came to land
                                     if this repository has a shared journal, see itl work
   itl why [REV] --changed           Look for outputs matching files changed since each parent
   itl why [REV] --file PATH         Find possible contributions by committed file bytes
@@ -377,11 +378,12 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
             let store = Store::read(&root)?;
             report::print(store, false, |store, _, out| {
                 let details = sessions::Details::display(store, out)?;
-                for value in commits {
+                for (named, value) in named::each(store, &commits)?.into_iter().zip(commits) {
                     let oid = Oid::try_from(value.id)?;
                     let mut seen = std::collections::HashSet::new();
                     let sessions = store.view().contributors(&oid).map(|c| c.session)
                         .chain(details.links.values().filter(|l| l.withdrawn_by.is_none() && l.commit == oid).map(|l| l.session))
+                        .chain(named)
                         .filter(|id| seen.insert(*id)).map(|id| id.to_string()).collect::<Vec<_>>();
                     let label = if !sessions.is_empty() { sessions.join(" ") }
                         else if details.complete() { "no session evidence".to_owned() }

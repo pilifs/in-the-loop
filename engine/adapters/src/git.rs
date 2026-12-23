@@ -83,10 +83,13 @@ pub(crate) fn full_id(id: &str) -> bool {
     matches!(id.len(), 40 | 64) && id.bytes().all(|b| b.is_ascii_hexdigit())
 }
 
+/// A whole ID or its start, which is what Git, jj and most tools print.
+fn begins_id(id: &str) -> bool { (7..=64).contains(&id.len()) && id.bytes().all(|b| b.is_ascii_hexdigit()) }
+
 // Deliberately exclude arbitrary revision expressions (including file lookups,
 // reflog selectors, ranges and option-like arguments).
 fn valid(revision: &str) -> bool {
-    if revision == "HEAD" || full_id(revision) {
+    if revision == "HEAD" || begins_id(revision) {
         return true;
     }
     revision
@@ -95,9 +98,9 @@ fn valid(revision: &str) -> bool {
         .is_some_and(|n| n.bytes().all(|b| b.is_ascii_digit()) && n.parse::<u32>().is_ok())
 }
 
-/// Resolve HEAD, HEAD~N, HEAD^N or one full hexadecimal commit ID.
+/// Resolve HEAD, HEAD~N, HEAD^N or a commit ID, of which the first seven or more digits are enough.
 pub fn resolve(cwd: &Path, revision: &str) -> io::Result<Commit> {
-    read(cwd, revision, 1)?
+    read(cwd, revision, None, 1)?
         .pop()
         .ok_or_else(|| Error::new(ErrorKind::NotFound, "no local commit"))
 }
@@ -130,7 +133,7 @@ pub fn file(cwd: &Path, commit: &str, path: &str, limit: u64) -> io::Result<Vec<
 /// Read up to `limit` reachable commits, starting with the requested tip.
 /// A shallow boundary retains the actual parent IDs, even if absent locally.
 pub fn log(cwd: &Path, revision: &str, limit: usize) -> io::Result<Vec<Commit>> {
-    let mut commits = read(cwd, revision, limit)?;
+    let mut commits = read(cwd, revision, None, limit)?;
     if limit > 1 {
         // A shallow boundary looks like a root during traversal. Never turn
         // that local absence into a permanent claim that the commit is a root.
@@ -141,11 +144,42 @@ pub fn log(cwd: &Path, revision: &str, limit: usize) -> io::Result<Vec<Commit>> 
     Ok(commits)
 }
 
-fn read(cwd: &Path, revision: &str, limit: usize) -> io::Result<Vec<Commit>> {
+/// A commit and, if it merges others, those that it brings in, up to `limit` and the newest first.
+pub fn merged(cwd: &Path, commit: &Commit, limit: usize) -> Vec<Commit> {
+    let own = || vec![commit.clone()];
+    let [first, _, ..] = commit.parents.as_slice() else { return own() };
+    // A shallow clone can lack the parents.
+    read(cwd, &commit.id, Some(first), limit).unwrap_or_else(|_| own())
+}
+
+/// A commit's message and when it was made, in seconds since 1970. Whoever wrote the message can have said anything.
+pub struct Message {
+    pub id: String,
+    pub seconds: u64,
+    pub text: String,
+}
+
+/// The messages of these commits, in their order.
+pub fn messages(cwd: &Path, commits: &[Commit]) -> io::Result<Vec<Message>> {
+    if commits.is_empty() { return Ok(vec![]); }
+    if commits.iter().any(|commit| !full_id(&commit.id)) { return Err(Error::new(ErrorKind::InvalidInput, "expected full commit IDs")); }
+    let output = git(cwd).args(["rev-list", "--no-walk=unsorted", "--no-commit-header", "--format=%H%x00%ct%x00%B%x00"])
+        .args(commits.iter().map(|commit| &commit.id)).arg("--").output()?;
+    if !output.status.success() { return Err(Error::new(ErrorKind::NotFound, "Git commit messages unavailable locally")); }
+    let text = String::from_utf8_lossy(&output.stdout);
+    let mut fields = text.split('\0');
+    let mut found = Vec::new();
+    while let (Some(id), Some(seconds), Some(text)) = (fields.next(), fields.next(), fields.next()) {
+        found.push(Message { id: id.trim_start().to_owned(), seconds: seconds.parse().unwrap_or(0), text: text.to_owned() });
+    }
+    Ok(found)
+}
+
+fn read(cwd: &Path, revision: &str, without: Option<&str>, limit: usize) -> io::Result<Vec<Commit>> {
     if !valid(revision) || !(1..=100_000).contains(&limit) {
         return Err(Error::new(
             ErrorKind::InvalidInput,
-            "expected HEAD, HEAD~N, HEAD^N or a full commit ID and a limit of 1..=100000",
+            "expected HEAD, HEAD~N, HEAD^N or a commit ID and a limit of 1..=100000",
         ));
     }
     let mut cmd = git(cwd);
@@ -154,7 +188,7 @@ fn read(cwd: &Path, revision: &str, limit: usize) -> io::Result<Vec<Commit>> {
         // Read the object's parent list without trying to visit its parents.
         cmd.env("GIT_SHALLOW_FILE", "").arg("--no-walk");
     }
-    let output = cmd.args([revision, "--"]).output()?;
+    let output = cmd.arg(revision).args(without.map(|id| format!("^{id}"))).arg("--").output()?;
     if !output.status.success() || output.stdout.is_empty() {
         return Err(Error::new(ErrorKind::NotFound, "Git commit history unavailable locally"));
     }
@@ -170,7 +204,8 @@ fn read(cwd: &Path, revision: &str, limit: usize) -> io::Result<Vec<Commit>> {
         commits.push(Commit { id: id.to_owned(), parents: fields.map(str::to_owned).collect() });
     }
     let tip = commits.first().ok_or_else(invalid)?;
-    if commits.len() > limit || (full_id(revision) && !revision.eq_ignore_ascii_case(&tip.id)) {
+    // A branch can have a name that reads like an ID.
+    if commits.len() > limit || (begins_id(revision) && !tip.id.starts_with(&revision.to_ascii_lowercase())) {
         return Err(invalid());
     }
     Ok(commits)

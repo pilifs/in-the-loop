@@ -98,6 +98,8 @@ const FULL: usize = 200;
 const MOST: usize = 50 * FULL;
 /// Tool output can be long, and it is part of what a hook receives.
 const LIMIT: u64 = 64 * 1024 * 1024;
+/// With one of these the client's own work on a prompt is over.
+const ENDS: [&str; 4] = ["TurnStopped", "TurnFailed", "TurnInterrupted", "SessionEnded"];
 /// Stands for an event that never got into its place in the queue.
 const LOST: &str = "EventLost";
 /// The settings give a hook five seconds. What is not a whole event long after that never will be.
@@ -259,7 +261,7 @@ fn observe(name: &str, input: impl Read) -> Result<()> {
     let starts = report.kind == "SessionStarted";
     // Others still wait for a subagent that stops.
     let pause = starts || !report.data.contains_key("agent")
-        && matches!(report.kind, "TurnStopped" | "TurnFailed" | "TurnInterrupted" | "SessionEnded");
+        && ENDS.contains(&report.kind);
     if count <= MOST {
         let head = if starts { git::resolve(&root, "HEAD").ok() } else { None };
         place.write_all(&serde_json::to_vec(&Queued::new(client, report, at_ms, head)?)?)?;
@@ -578,6 +580,83 @@ pub(crate) fn recorded(store: &Store, ids: &HashSet<Id>) -> (HashSet<Id>, HashSe
         }
     }
     (sessions, starts)
+}
+
+/// What a conversation did at some second.
+#[derive(Serialize)]
+pub(crate) struct During {
+    /// When its first event here happened.
+    pub recorded_since: String,
+    /// The turn of the first tool call that was running then, if there was one.
+    pub turn: Option<Turn>,
+}
+
+#[derive(Serialize)]
+pub(crate) struct Turn {
+    pub began: String,
+    /// How many it had started by then.
+    pub tool_calls: usize,
+}
+
+/// None if hooks recorded nothing of this conversation here.
+pub(crate) fn during(store: &Store, session: Id, second: u64) -> Result<Option<During>> {
+    // Decode one pack at a time. A session may have gone on for months after this commit.
+    let mut read = super::entries(store);
+    let events = packs(store).filter(|(_, _, cause, _)| *cause == session)
+        .map(|(_, id, _, pin)| read(id, pin).map(|entry| (id, entry.event)));
+    at(events, second)
+}
+
+fn at(events: impl Iterator<Item = Result<(Id, Event)>>, second: u64) -> Result<Option<During>> {
+    // Git also takes dates after the year 9999. Their text does not sort like that of the times here.
+    if second > 253_402_300_799 { return Ok(None); }
+    let (from, to) = (crate::sessions::timestamp(second * 1000), crate::sessions::timestamp(second * 1000 + 999));
+    let mut since = None::<String>;
+    let (mut turns, mut running, mut at_work) = (Vec::<Turn>::new(), HashMap::new(), false);
+    for row in events {
+        let (id, event) = row?;
+        let (kind, Some(at)) = (event.kind.as_str(), event.occurred) else { continue };
+        if since.as_ref().is_none_or(|first| at < *first) { since = Some(at.clone()); }
+        if at > to { continue; }
+        let begins = matches!(kind, "PromptSubmitted" | "TurnStarted");
+        if !event.data.contains_key("agent") && (begins || kind == "SessionStarted" || ENDS.contains(&kind)) {
+            // A call can stay without a result. It ends with its turn at the latest, or when the session is resumed.
+            if at < from { running.clear(); turns.clear(); }
+            if begins { turns.push(Turn { began: at, tool_calls: 0 }); }
+            at_work = begins;
+        } else if let ("ToolStarted", true, Some(turn)) = (kind, at_work, turns.last_mut()) {
+            turn.tool_calls += 1;
+            running.insert(id, turns.len() - 1);
+        } else if let ("ToolFinished", true, Some(start)) = (kind, at < from, event.inputs.get(1)) {
+            running.remove(start);
+        }
+    }
+    let turn = running.into_values().min().map(|first| turns.swap_remove(first));
+    Ok(since.map(|recorded_since| During { recorded_since, turn }))
+}
+
+#[test]
+fn a_commit_belongs_to_the_turn_whose_call_was_running() {
+    // Each event with its time in milliseconds after second 100 and, for a call, its number.
+    let time = |ms: i64| crate::sessions::timestamp((100_000 + ms) as u64);
+    let event = |&(kind, ms, call): &(&str, i64, u128)| (Id(if kind == "ToolStarted" { call } else { 1000 }), Event {
+        source: String::new(), key: String::new(), kind: kind.into(), version: 1, occurred: Some(time(ms)),
+        inputs: vec![Id(1), Id(call)], data: Map::new(),
+    });
+    let turn = |events: &[_]| at(events.iter().map(event).map(Ok), 100).unwrap().unwrap().turn.map(|turn| (turn.began, turn.tool_calls));
+    let (prompt, call) = (("PromptSubmitted", -9000, 0), ("ToolStarted", -500, 10));
+    assert_eq!(turn(&[prompt, call]), Some((time(-9000), 1)));
+    // Calls before and beside it count, later ones don't.
+    let more = [prompt, ("ToolStarted", -8000, 9), ("ToolFinished", -7000, 9), call, ("ToolStarted", 999, 11), ("ToolStarted", 1000, 12)];
+    assert_eq!(turn(&more), Some((time(-9000), 3)));
+    // Git gives only the second. So a result or the next prompt in it can also have come after the commit.
+    assert_eq!(turn(&[prompt, call, ("ToolFinished", 0, 10), ("TurnStopped", 1, 0), ("PromptSubmitted", 2, 0), ("ToolStarted", 3, 11)]), Some((time(-9000), 1)));
+    assert_eq!(turn(&[prompt, call, ("ToolFinished", -1, 10)]), None);
+    // Whatever ends the turn also ends a call without a result.
+    for end in ["TurnStopped", "TurnFailed", "TurnInterrupted", "SessionEnded", "SessionStarted", "PromptSubmitted"] { assert_eq!(turn(&[prompt, call, (end, -1, 0)]), None, "{end}"); }
+    assert_eq!(turn(&[prompt, ("TurnStopped", -8000, 0), call]), None);
+    assert!(at(std::iter::empty(), 100).unwrap().is_none() && at(std::iter::once(Ok(event(&prompt))), u64::MAX).unwrap().is_none());
+    assert!(at([Ok(event(&prompt)), Err("missing pack".into())].into_iter(), 100).is_err());
 }
 
 /// The events of a session name it as their cause. Those of a command name one launch.

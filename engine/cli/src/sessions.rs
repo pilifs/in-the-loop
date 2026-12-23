@@ -4,6 +4,7 @@ use std::io::{self, Write};
 use itl_local::{fresh, MissingPayload, Store, DETAIL};
 use itl_standard::{workflow::{Step, Workflow}, Client, Id, Invocation, Oid, Outcome, Source};
 use serde::{Deserialize, Serialize};
+use crate::named::{self, Report as Mention};
 use std::{borrow::Cow, collections::{BTreeMap, BTreeSet, HashMap, HashSet}, path::{Path, PathBuf}};
 
 #[derive(Serialize, Deserialize)]
@@ -621,7 +622,7 @@ fn covered<'a>(store: &'a Store, details: &Details, commit: &Oid)
 // Keep all assertions, including withdrawn ones, independent of active steps.
 fn contributions<'a>(store: &Store, details: &Details, commit: &'a Oid, head: Option<&'a str>,
                      rows: impl Iterator<Item = (&'a Invocation, &'a Step)>,
-                     turns: Option<&'a Turns>, shared: Option<Told>) -> impl Serialize + 'a {
+                     turns: Option<&'a Turns>, named: Vec<Mention<'a>>, shared: Option<Told>) -> impl Serialize + 'a {
     use serde_json::{json, Value};
     // Serialize the selected turns directly, without copying their calls
     // into a second JSON tree. Plain reports keep the original fields.
@@ -638,6 +639,9 @@ fn contributions<'a>(store: &Store, details: &Details, commit: &'a Oid, head: Op
         commit: &'a Oid,
         head: Option<&'a str>,
         invocations: Vec<Entry<'a>>,
+        /// The recorded sessions that the commit's message names, if there are any.
+        #[serde(skip_serializing_if = "Vec::is_empty")]
+        named: Vec<Mention<'a>>,
         schema: &'static str,
         /// How the commit came to land, if the repository has a shared journal.
         #[serde(skip_serializing_if = "Option::is_none")]
@@ -662,7 +666,7 @@ fn contributions<'a>(store: &Store, details: &Details, commit: &'a Oid, head: Op
                 "output": step.output.map(itl_engine::digest_hex)});
             Entry { process, tools: turns.map(|t| t.details(row.id)) }
         }).collect();
-    Report { schema: "itl-contributions/v1", commit, head, assertions, invocations, shared }
+    Report { schema: "itl-contributions/v1", commit, head, assertions, invocations, named, shared }
 }
 
 pub enum Search<'a> {
@@ -745,13 +749,17 @@ pub fn why(store: &Store, history: crate::report::History, commit: &Oid,
             result => Some(result?),
         }
     } else { None };
+    // An earlier or a saved history does without Git.
+    let named = if suffix.is_empty() { named::behind(store, commit)? } else { vec![] };
     if json {
         let selected = rows.into_iter().map(|(row, _)| (row, steps[&row.id]));
-        let report = contributions(store, &details, commit, head.as_deref(), selected, turns.as_ref(), shared.report(commit));
+        let named = named.iter().map(|named| named.report(store)).collect();
+        let report = contributions(store, &details, commit, head.as_deref(), selected, turns.as_ref(), named, shared.report(commit));
         serde_json::to_writer(&mut *out, &report)?;
         return Ok(writeln!(out)?);
     }
     let mut found = false;
+    for session in &named { session.write(store, commit, out)?; }
     for claim in view.contributors(commit) {
         found = true;
         // itl withdraw only takes back the user's links. Name the source of any other.
@@ -775,6 +783,8 @@ pub fn why(store: &Store, history: crate::report::History, commit: &Oid,
     }
     if !details.complete() && !found {
         writeln!(out, "no active links among the available assertions")?;
+    } else if !found && !named.is_empty() {
+        // The message already says where to look. Nobody has linked anything.
     } else if !suffix.is_empty() {
         if !found { writeln!(out, "no active session evidence  ·  inspect itl sessions{suffix}")?; }
     } else if !found { writeln!(out, "no active session evidence  ·  inspect itl sessions before linking a step")?; }
@@ -826,7 +836,7 @@ pub fn why(store: &Store, history: crate::report::History, commit: &Oid,
                 writeln!(out, "    To confirm → itl link --invocation {} {commit}", row.id)?;
             }
         }
-    } else if suffix.is_empty() && !found && details.complete() {
+    } else if suffix.is_empty() && !found && named.is_empty() && details.complete() {
         writeln!(out, "Compare recorded outputs with itl why {commit} --changed or select one file with --file PATH")?;
     }
     shared.why(store, commit, out)

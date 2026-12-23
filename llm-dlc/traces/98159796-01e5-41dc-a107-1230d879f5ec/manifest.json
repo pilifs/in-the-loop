@@ -12,31 +12,32 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-23T16:37:45.748Z",
-  "duration_seconds": 158282,
+  "ended": "2026-12-23T19:41:16.491Z",
+  "duration_seconds": 169293,
   "stats": {
-    "turns": 64,
-    "api_calls": 1148,
-    "tool_calls": 1996,
-    "tool_errors": 32,
-    "compactions": 20,
+    "turns": 72,
+    "api_calls": 1290,
+    "tool_calls": 2222,
+    "tool_errors": 36,
+    "compactions": 21,
     "peak_context_tokens": 566434,
     "usage": {
-      "input_tokens": 2396,
-      "output_tokens": 3166994,
-      "cache_read_input_tokens": 359112096,
-      "cache_creation_input_tokens": 9037228
+      "input_tokens": 2690,
+      "output_tokens": 3472715,
+      "cache_read_input_tokens": 410397827,
+      "cache_creation_input_tokens": 10083364
     }
   },
   "tools": {
-    "Bash": 1935,
-    "Read": 21,
-    "Write": 19,
-    "Agent": 9,
-    "ToolSearch": 5,
+    "Bash": 2148,
+    "Read": 22,
+    "Write": 20,
+    "Agent": 18,
+    "ToolSearch": 6,
     "TaskStop": 3,
     "SendMessage": 2,
-    "WebSearch": 2
+    "WebSearch": 2,
+    "mcp__easel__chart": 1
   },
   "files_touched": [
     "~/.cache/in-the-loop/itl-init/clean/follow.sh",
@@ -56,7 +57,8 @@
     "~/code/in-the-loop-itl-init/engine/release-test/Dockerfile",
     "~/code/in-the-loop-itl-init/engine/release-test/projects.sh",
     "~/code/in-the-loop-itl-init/engine/release-test/run.py",
-    "~/code/in-the-loop-itl-init/engine/release-test/test_run.py"
+    "~/code/in-the-loop-itl-init/engine/release-test/test_run.py",
+    "~/code/in-the-loop-itl-init/factory/services/backup.py"
   ],
   "context_windows": [
     {
@@ -342,24 +344,38 @@
     {
       "index": 20,
       "started": "2026-12-23T15:44:09.808Z",
-      "ended": "2026-12-23T16:37:45.748Z",
-      "turns": 1,
-      "api_calls": 10,
+      "ended": "2026-12-23T19:00:42.720Z",
+      "turns": 6,
+      "api_calls": 66,
       "usage": {
-        "input_tokens": 18,
-        "output_tokens": 13576,
-        "cache_read_input_tokens": 1347988,
-        "cache_creation_input_tokens": 162307
+        "input_tokens": 140,
+        "output_tokens": 97259,
+        "cache_read_input_tokens": 23099109,
+        "cache_creation_input_tokens": 705025
       },
-      "peak_context_tokens": 183858
+      "peak_context_tokens": 563202
+    },
+    {
+      "index": 21,
+      "started": "2026-12-23T19:00:42.695Z",
+      "ended": "2026-12-23T19:41:16.491Z",
+      "turns": 3,
+      "api_calls": 86,
+      "usage": {
+        "input_tokens": 172,
+        "output_tokens": 222038,
+        "cache_read_input_tokens": 29534610,
+        "cache_creation_input_tokens": 503418
+      },
+      "peak_context_tokens": 524969
     }
   ],
   "log": {
-    "sha256": "1abe058ccdd68c977d35e53709d419ff7de80d791c9d52d49c8171925de764fd",
-    "bytes": 18780686,
-    "lines": 14254,
+    "sha256": "d94ed17890f751e27f96a7ec06f014b199c4deaadb79211c86ccabde2d89ad27",
+    "bytes": 21014830,
+    "lines": 15817,
     "gzip_bytes": null,
-    "cutId": "c03fcbdf11b40cfe4fd487e75a6b71eb3d327747a7176f1fecaabc6e2973c46f",
+    "cutId": "a9c9c8d9ebead3a06ff685b567b908f1d02f48031491500597d30fec60208394",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -452,6 +468,93 @@
       }
     },
     {
+      "agent": "agent-a4ffadc7f9eb1cca6",
+      "models": [
+        "claude-opus-5-6"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 126,
+        "tool_calls": 174,
+        "tool_errors": 1,
+        "compactions": 0,
+        "peak_context_tokens": 552179,
+        "usage": {
+          "input_tokens": 252,
+          "output_tokens": 177759,
+          "cache_read_input_tokens": 43776062,
+          "cache_creation_input_tokens": 552177
+        }
+      },
+      "log": {
+        "sha256": "9f01b75a6570f33dec3fdc0e04fcf4d2bbedf2c1ea0050e7e36254fd3592ee88",
+        "bytes": 1489266,
+        "lines": 909,
+        "gzip_bytes": null,
+        "cutId": "b478c70baa01d3b88d20a478cf29ae7e7c5706059f296469cb9203d330ca22a6",
+        "generation": 1,
+        "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a4ffadc7f9eb1cca6"
+      }
+    },
+    {
+      "agent": "agent-a51fc7d63fa97e519",
+      "models": [
+        "claude-opus-5-6"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 152,
+        "tool_calls": 198,
+        "tool_errors": 1,
+        "compactions": 1,
+        "peak_context_tokens": 566569,
+        "usage": {
+          "input_tokens": 304,
+          "output_tokens": 171240,
+          "cache_read_input_tokens": 50721730,
+          "cache_creation_input_tokens": 732515
+        }
+      },
+      "log": {
+        "sha256": "69698b1e7736ceb00dbb4f2c6940f4db3122e3e1c2f868372fe848e1d9ba6e37",
+        "bytes": 1759769,
+        "lines": 992,
+        "gzip_bytes": null,
+        "cutId": "42a9de7753829217cfdada3ab57f8bcd4acd80ee4b50449a14e1085346f9a188",
+        "generation": 1,
+        "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a51fc7d63fa97e519"
+      }
+    },
+    {
+      "agent": "agent-a539a733713539782",
+      "models": [
+        "claude-opus-5-6"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 115,
+        "tool_calls": 175,
+        "tool_errors": 2,
+        "compactions": 1,
+        "peak_context_tokens": 566812,
+        "usage": {
+          "input_tokens": 230,
+          "output_tokens": 153177,
+          "cache_read_input_tokens": 38827870,
+          "cache_creation_input_tokens": 748683
+        }
+      },
+      "log": {
+        "sha256": "1cdeb2f252466936308734cc284e290e2c86556ad2489b07fbdb9bbf78b13a05",
+        "bytes": 1821275,
+        "lines": 882,
+        "gzip_bytes": null,
+        "cutId": "c959e7f14da118c0839602ffd0a7cb75d9562bbea3356083dfb21b354e8d5fec",
+        "generation": 1,
+        "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a539a733713539782"
+      }
+    },
+    {
       "agent": "agent-a7ecbb230ea0ffb05",
       "models": [
         "claude-haiku-5-5"
@@ -539,6 +642,64 @@
       }
     },
     {
+      "agent": "agent-a96f153b0d2ded70f",
+      "models": [
+        "claude-opus-5-6"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 94,
+        "tool_calls": 179,
+        "tool_errors": 1,
+        "compactions": 1,
+        "peak_context_tokens": 563698,
+        "usage": {
+          "input_tokens": 188,
+          "output_tokens": 103146,
+          "cache_read_input_tokens": 28253977,
+          "cache_creation_input_tokens": 908232
+        }
+      },
+      "log": {
+        "sha256": "00ca5b47f5e41d5983f544cee76e497343deb975bb762712410856cebcf60c46",
+        "bytes": 2233992,
+        "lines": 856,
+        "gzip_bytes": null,
+        "cutId": "d604e8464c5da439f6a79eb1dca048bd51a5689cf85949a6abb7ca5c142cf5c2",
+        "generation": 1,
+        "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a96f153b0d2ded70f"
+      }
+    },
+    {
+      "agent": "agent-a9edb540787e6e25d",
+      "models": [
+        "claude-opus-5-6"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 138,
+        "tool_calls": 233,
+        "tool_errors": 3,
+        "compactions": 1,
+        "peak_context_tokens": 566184,
+        "usage": {
+          "input_tokens": 276,
+          "output_tokens": 168329,
+          "cache_read_input_tokens": 43646982,
+          "cache_creation_input_tokens": 927993
+        }
+      },
+      "log": {
+        "sha256": "1c0e3b33c910efaa146c910c55e68ec671f3c78f415e551160e4f28d1248c7ac",
+        "bytes": 2273575,
+        "lines": 1106,
+        "gzip_bytes": null,
+        "cutId": "ac1d45fcab61f2a5d570e5baebeed7b53a737ccdf102c37e96d23e5f3032c520",
+        "generation": 1,
+        "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a9edb540787e6e25d"
+      }
+    },
+    {
       "agent": "agent-aac4c95969fe7843e",
       "models": [
         "claude-haiku-5-5"
@@ -597,6 +758,93 @@
       }
     },
     {
+      "agent": "agent-ab07da32c8e39e9cb",
+      "models": [
+        "claude-opus-5-6"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 128,
+        "tool_calls": 258,
+        "tool_errors": 2,
+        "compactions": 1,
+        "peak_context_tokens": 564359,
+        "usage": {
+          "input_tokens": 256,
+          "output_tokens": 161435,
+          "cache_read_input_tokens": 38286689,
+          "cache_creation_input_tokens": 1028024
+        }
+      },
+      "log": {
+        "sha256": "5893193458f25c9cedcaf3c84d5e026604ca44bb1beebd38f604bdfe15bc5846",
+        "bytes": 2660455,
+        "lines": 1218,
+        "gzip_bytes": null,
+        "cutId": "dce984b6c7b9a8ed13ded9410acce34e592b9fa6fca4721d562aa8dc9b63a2b3",
+        "generation": 1,
+        "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-ab07da32c8e39e9cb"
+      }
+    },
+    {
+      "agent": "agent-ac1c765b1ee802449",
+      "models": [
+        "claude-opus-5-6"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 165,
+        "tool_calls": 229,
+        "tool_errors": 5,
+        "compactions": 1,
+        "peak_context_tokens": 566050,
+        "usage": {
+          "input_tokens": 332,
+          "output_tokens": 223347,
+          "cache_read_input_tokens": 52709851,
+          "cache_creation_input_tokens": 862512
+        }
+      },
+      "log": {
+        "sha256": "6827ae264f7bd5c80b3bb1c4fecb79a5ea14c769e25735d6be2da3c510e5bda6",
+        "bytes": 1978006,
+        "lines": 1123,
+        "gzip_bytes": null,
+        "cutId": "8f78ae460da77f10a6ae72699ae1298beb11f30417c940346a4c804fbc816f30",
+        "generation": 1,
+        "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-ac1c765b1ee802449"
+      }
+    },
+    {
+      "agent": "agent-ad0544b59e7b153b1",
+      "models": [
+        "claude-opus-5-6"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 112,
+        "tool_calls": 156,
+        "tool_errors": 3,
+        "compactions": 0,
+        "peak_context_tokens": 544280,
+        "usage": {
+          "input_tokens": 224,
+          "output_tokens": 119794,
+          "cache_read_input_tokens": 40232782,
+          "cache_creation_input_tokens": 544278
+        }
+      },
+      "log": {
+        "sha256": "45b6cff6745810149036c3cb78e298b96199ef3833541487d097fc8651982c6f",
+        "bytes": 1479869,
+        "lines": 753,
+        "gzip_bytes": null,
+        "cutId": "0d2c917a262e0ca63db32bd4ea10e55f843bab634f4d2bbf6211723e225e5dec",
+        "generation": 1,
+        "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-ad0544b59e7b153b1"
+      }
+    },
+    {
       "agent": "agent-aea6e4ff30f004e96",
       "models": [
         "claude-sonnet-5-6"
@@ -623,6 +871,35 @@
         "cutId": "1412b579f17ba06ebe8e72844659408460468502a36b80b4eeb7bb0e9dd33f60",
         "generation": 1,
         "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-aea6e4ff30f004e96"
+      }
+    },
+    {
+      "agent": "agent-af170a104718a7782",
+      "models": [
+        "claude-opus-5-6"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 101,
+        "tool_calls": 178,
+        "tool_errors": 1,
+        "compactions": 1,
+        "peak_context_tokens": 563276,
+        "usage": {
+          "input_tokens": 204,
+          "output_tokens": 132763,
+          "cache_read_input_tokens": 32581949,
+          "cache_creation_input_tokens": 1069324
+        }
+      },
+      "log": {
+        "sha256": "2f8f59388fd28e9d3e027dc4aa2aee1207913711f57996912e86caa07fa23a45",
+        "bytes": 1748400,
+        "lines": 854,
+        "gzip_bytes": null,
+        "cutId": "ca76625e0b12185e8f6b61bcda857ebc04398eaefb85701d78a59c71ce13c3c1",
+        "generation": 1,
+        "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-af170a104718a7782"
       }
     }
   ],
@@ -1314,6 +1591,22 @@
       "summary": "Keep three tests independent of the run and machine they run on",
       "body": "An agent inside a run may not change the machine's limits or archive queue entries. One test each of the machine budget and the queue order does so as the watcher, but did not say that, so both failed whenever a brief's agent ran them. Two of the five parallel Boot runs met this on 23 December. They now stand outside any run, as the other tests of the queue do.\n\nThe test that the gate for a default run only gives advice looked into this machine's real records of test runs. Where these hold open investigations, the gate makes one call more and the test failed. It now has a folder of its own. The product code is unchanged.\n\nAll 64 test files that use these tools were run inside a scope named like a run's, and all pass there now. The two files also pass outside one. The 59 changed checks passed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "1abe058ccdd68c977d35e53709d419ff7de80d791c9d52d49c8171925de764fd"
+    },
+    {
+      "change_id": "sqtmpxoytltvompoqlzotspvmzyxpumx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Back up itl's journals every day",
+      "body": "No itl journal had a backup, and the old writer's store was last saved on 12 December. A small script now makes one private file a day with everything in itl's state folder, the writer's ledger and its Git refs. The file goes to both disks of this machine, 31 MB today.\n\nEach copy is tried at once: it is unpacked, itl reads every journal in it, and no journal may have lost anything since the last good copy. If something is wrong, the copy is kept with .problem in its name, no older copy is deleted, and factory now says so. Two weeks of daily copies and the first of each month stay.\n\nCopying needs a journal's lock only for the moment in which it looks where the journal ends, 0.04 ms in the longest case. In a trial, 40 copies were made while six programs wrote to an everyday and a shared journal. All copies were whole and no write was refused.\n\nTwo copies of the live journals were made with the memory limit of the daily service. They took 14 and 17 seconds and less than 0.5 GB. A restore into a throwaway folder gave the same answers as the live journal at the same head. The restore steps in the guide were followed with a damaged journal. The eight tests notice 19 of 19 deliberate mistakes. Three points come from the parallel review: an empty ledger is a problem, journals are compared in blocks, and the script only cleans up in a folder of its own.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "dccbb3231a73820f87c11716b4b766dfa9b7ed3f5d7c078476e381f875a72e49"
+    },
+    {
+      "change_id": "lvrqmpmtvsoxxpzmoklszmtqzqrukwkt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let itl why show the session behind a commit",
+      "body": "itl why only knew links that somebody had made by hand, so it named a session for none of 786 commits in 48 hours. Most commits here name their session in the message, and itl has recorded these sessions since the hooks were switched on. It now looks for such an ID in the message, in any trailer or sentence. No setup is needed, because only a recorded conversation has such an ID. The ID that itl agents session prints works too.\n\nThe answer gives the session, what opens it in whichever checkout recorded it, and the turn in which the commit was made. That is the turn whose tool call was running in the second of the commit. A merge leads to the sessions of the commits it brings in. itl log and the JSON report say the same. Seven digits of a commit ID are now enough. Nothing new is recorded.\n\nAll 846 commits of two days were compared with a separate calculation, and no answer differs. Of the 60 commits since the hooks were switched on that hold work or a landing, each leads to its session and 57 to the turn. The other 3 were made before the recording of their session began. An answer takes about 50 ms longer in the main checkout. All 105 tests of the program and its libraries pass, and they notice 22 of 22 deliberate mistakes. The parallel review found that a turn can also end with a failure or a resume.\n\nVF-143 said that a lost event leaves a mark whatever the cause. The audit showed that some causes leave none, and the finding now says which.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d94ed17890f751e27f96a7ec06f014b199c4deaadb79211c86ccabde2d89ad27"
     }
   ],
   "logs": {
@@ -1872,6 +2165,105 @@
       "lines": 14254,
       "gzip_bytes": null,
       "cutId": "c03fcbdf11b40cfe4fd487e75a6b71eb3d327747a7176f1fecaabc6e2973c46f",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "dccbb3231a73820f87c11716b4b766dfa9b7ed3f5d7c078476e381f875a72e49": {
+      "url": null,
+      "bytes": 20530000,
+      "lines": 15432,
+      "gzip_bytes": null,
+      "cutId": "ce43c4ee1f7e295c293f4bb935a87eea355a28df3e20a7a76098e1e91ddbb1a6",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "9f01b75a6570f33dec3fdc0e04fcf4d2bbedf2c1ea0050e7e36254fd3592ee88": {
+      "url": null,
+      "bytes": 1489266,
+      "lines": 909,
+      "gzip_bytes": null,
+      "cutId": "b478c70baa01d3b88d20a478cf29ae7e7c5706059f296469cb9203d330ca22a6",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a4ffadc7f9eb1cca6",
+      "generation": 1
+    },
+    "69698b1e7736ceb00dbb4f2c6940f4db3122e3e1c2f868372fe848e1d9ba6e37": {
+      "url": null,
+      "bytes": 1759769,
+      "lines": 992,
+      "gzip_bytes": null,
+      "cutId": "42a9de7753829217cfdada3ab57f8bcd4acd80ee4b50449a14e1085346f9a188",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a51fc7d63fa97e519",
+      "generation": 1
+    },
+    "1cdeb2f252466936308734cc284e290e2c86556ad2489b07fbdb9bbf78b13a05": {
+      "url": null,
+      "bytes": 1821275,
+      "lines": 882,
+      "gzip_bytes": null,
+      "cutId": "c959e7f14da118c0839602ffd0a7cb75d9562bbea3356083dfb21b354e8d5fec",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a539a733713539782",
+      "generation": 1
+    },
+    "00ca5b47f5e41d5983f544cee76e497343deb975bb762712410856cebcf60c46": {
+      "url": null,
+      "bytes": 2233992,
+      "lines": 856,
+      "gzip_bytes": null,
+      "cutId": "d604e8464c5da439f6a79eb1dca048bd51a5689cf85949a6abb7ca5c142cf5c2",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a96f153b0d2ded70f",
+      "generation": 1
+    },
+    "1c0e3b33c910efaa146c910c55e68ec671f3c78f415e551160e4f28d1248c7ac": {
+      "url": null,
+      "bytes": 2273575,
+      "lines": 1106,
+      "gzip_bytes": null,
+      "cutId": "ac1d45fcab61f2a5d570e5baebeed7b53a737ccdf102c37e96d23e5f3032c520",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a9edb540787e6e25d",
+      "generation": 1
+    },
+    "5893193458f25c9cedcaf3c84d5e026604ca44bb1beebd38f604bdfe15bc5846": {
+      "url": null,
+      "bytes": 2660455,
+      "lines": 1218,
+      "gzip_bytes": null,
+      "cutId": "dce984b6c7b9a8ed13ded9410acce34e592b9fa6fca4721d562aa8dc9b63a2b3",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-ab07da32c8e39e9cb",
+      "generation": 1
+    },
+    "6827ae264f7bd5c80b3bb1c4fecb79a5ea14c769e25735d6be2da3c510e5bda6": {
+      "url": null,
+      "bytes": 1978006,
+      "lines": 1123,
+      "gzip_bytes": null,
+      "cutId": "8f78ae460da77f10a6ae72699ae1298beb11f30417c940346a4c804fbc816f30",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-ac1c765b1ee802449",
+      "generation": 1
+    },
+    "45b6cff6745810149036c3cb78e298b96199ef3833541487d097fc8651982c6f": {
+      "url": null,
+      "bytes": 1479869,
+      "lines": 753,
+      "gzip_bytes": null,
+      "cutId": "0d2c917a262e0ca63db32bd4ea10e55f843bab634f4d2bbf6211723e225e5dec",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-ad0544b59e7b153b1",
+      "generation": 1
+    },
+    "2f8f59388fd28e9d3e027dc4aa2aee1207913711f57996912e86caa07fa23a45": {
+      "url": null,
+      "bytes": 1748400,
+      "lines": 854,
+      "gzip_bytes": null,
+      "cutId": "ca76625e0b12185e8f6b61bcda857ebc04398eaefb85701d78a59c71ce13c3c1",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-af170a104718a7782",
+      "generation": 1
+    },
+    "d94ed17890f751e27f96a7ec06f014b199c4deaadb79211c86ccabde2d89ad27": {
+      "url": null,
+      "bytes": 21014830,
+      "lines": 15817,
+      "gzip_bytes": null,
+      "cutId": "a9c9c8d9ebead3a06ff685b567b908f1d02f48031491500597d30fec60208394",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

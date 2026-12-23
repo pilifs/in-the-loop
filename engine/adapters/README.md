@@ -7,20 +7,23 @@ enables all three by default.
 
 | Feature | Interface | Runtime |
 | --- | --- | --- |
-| `git` | `git::root`, `git::resolve`, `git::log`, `git::file`, `git::changed_files` | Unix and Git 2.43 or later |
+| `git` | `git::root`, `git::resolve`, `git::log`, `git::merged`, `git::messages`, `git::file`, `git::changed_files` | Unix and Git 2.43 or later |
 | `jj` | `jj::resolve` | Includes `git` and requires an existing colocated jj repository |
 | `harness` | `harness::kind`, `harness::run`, `harness::run_with_env`, `harness::run_with_stdout` | Single-threaded Linux process, `libc` |
 
 ## Local history
 
 Pass a working directory and an explicit revision. Git accepts `HEAD`,
-`HEAD~N`, `HEAD^N` or a full hexadecimal commit ID. The log returns 1 to
+`HEAD~N`, `HEAD^N` or a commit ID. A unique prefix of at least seven hexadecimal digits works too. The log returns 1 to
 100,000 reachable commits in Git's default traversal order, starting at
 the tip and stopping at the requested limit. Each record contains only
 the full object ID and its ordered parent IDs. A shallow clone stops at
 its local boundary and retains parent IDs beyond it. An unavailable
 revision or an unborn HEAD returns an error. A commit alone establishes
 no link to an agent.
+
+`git::merged` returns a commit and, if it is a merge, the commits that it brings in. `git::messages` reads the
+messages of given commits and when each was made. A message says whatever its author wrote.
 
 For an explicit content comparison, `git::file` takes the resolved commit ID,
 a literal repository-relative path and a byte limit. It checks the tree entry
