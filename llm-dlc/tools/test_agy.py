@@ -791,7 +791,7 @@ class AgyFeatureLoopTests(unittest.TestCase):
             self.assertEqual(len(records), 1)
             text = records[0].read_text()
             self.assertIn("Agy conversation ", text)
-            self.assertIn("Stand-in agy work", text)
+            self.assertIn("Stand-in agy work", text, (Path(tmp) / "standin.jsonl").read_text())
             self.assertIn("Ended ", text)
             calls = [json.loads(ln) for ln in (Path(tmp) / "standin.jsonl").read_text().splitlines()]
             self.assertFalse(any(c.get("method") == "session/prompt" for c in calls), calls)

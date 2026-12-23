@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-23T23:14:24.279Z",
-  "duration_seconds": 55058,
+  "ended": "2026-12-23T23:15:07.956Z",
+  "duration_seconds": 55102,
   "stats": {
     "turns": 24,
-    "api_calls": 837,
-    "tool_calls": 1136,
+    "api_calls": 838,
+    "tool_calls": 1137,
     "tool_errors": 20,
     "compactions": 7,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 1716,
-      "output_tokens": 1439551,
-      "cache_read_input_tokens": 290977918,
-      "cache_creation_input_tokens": 3959737
+      "input_tokens": 1718,
+      "output_tokens": 1440410,
+      "cache_read_input_tokens": 291229493,
+      "cache_creation_input_tokens": 3961224
     }
   },
   "tools": {
-    "Bash": 1118,
+    "Bash": 1119,
     "TaskStop": 5,
     "ToolSearch": 4,
     "Write": 3,
@@ -145,24 +145,24 @@
     {
       "index": 7,
       "started": "2026-12-23T22:54:05.445Z",
-      "ended": "2026-12-23T23:14:24.279Z",
+      "ended": "2026-12-23T23:15:07.956Z",
       "turns": 1,
-      "api_calls": 36,
+      "api_calls": 37,
       "usage": {
-        "input_tokens": 76,
-        "output_tokens": 32833,
-        "cache_read_input_tokens": 7003772,
-        "cache_creation_input_tokens": 229806
+        "input_tokens": 78,
+        "output_tokens": 33692,
+        "cache_read_input_tokens": 7255347,
+        "cache_creation_input_tokens": 231293
       },
-      "peak_context_tokens": 251577
+      "peak_context_tokens": 253064
     }
   ],
   "log": {
-    "sha256": "9c099ca93a91a062ce2da643e4104517c91fe347e18fd6f0f0f5df92c2005c5b",
-    "bytes": 9570885,
-    "lines": 7915,
+    "sha256": "a1bbb9562a89c16b39970178bb9ac26a3424c5dbb343dda90eb5a63b04415412",
+    "bytes": 9576189,
+    "lines": 7921,
     "gzip_bytes": null,
-    "cutId": "72dc087ffd7340e472c5eac94344c2e818d6202d967f4fef8158f61f3d2ef0b3",
+    "cutId": "13500bcb899d2b47ac29fea55665b944c121ad1cec84957cb9e245eaeb3c6ba7",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -447,6 +447,14 @@
       "summary": "End a setup's short first run where a JDK is missing",
       "body": "The first run of the shorter setup only asks Gradle for the build's inputs and builds nothing. It exits 0 whatever Gradle said, so that the other pin's inputs are asked for too. A JDK that isn't there therefore only showed in the second run. The resolver now reads the exit that the step prints and ends the setup there, only for failures that no download can mend.\n\nThe trial request holds five Spring Boot cases whose setups are on record: V03, V10, U33, U16 and U18, with the shorter first run switched on. It says nothing of the tests to leave out or the JDK, which the earlier requests had to name by hand. Nothing is submitted yet. The jobs need this code on the runner's line first.\n\nVerified with four made-up first runs, and by expanding the trial request: each case gets the JDK and the Gradle it was built with before. The quick tests passed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "9c099ca93a91a062ce2da643e4104517c91fe347e18fd6f0f0f5df92c2005c5b"
+    },
+    {
+      "change_id": "zmoluwxrlxloxmpvnkklrtwooynnppwz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Make seven tests hold on a busy machine",
+      "body": "The records of 2,400 test runs since 8 December name the tests that failed first and passed on their retry. Most of them were fixed already. These were left.\n\nVF-085, the stand-ins for JBMC, had not stopped on 8 December: it came back on 10 and 14 December. A test wrote its stand-in script and started it at once. If another test thread started a process at that moment, its child had the script open for writing, and the start failed with \"Text file busy\". A small program reproduces it in 251 of 3,000 starts, and in none of 3,000 when another process writes the script. The tests now do that, as the engine's tests already did.\n\nThree tests measured the clock where a budget or a spacing was meant. The stages of a JBMC check are now judged by the budgets they were given. The spacing of downloads is counted from the beginning, since a thread that wakes up late is nearer to the next one. An evaluation of an upgrade may take 120 seconds instead of 30.\n\nThe agy stand-in's missing commit did not come back in 48 runs. If it does, the test now shows what jj answered.\n\nVerified by the quick tests (153 targets) with a load of about 100 on the machine, and the changed tests alone.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "a1bbb9562a89c16b39970178bb9ac26a3424c5dbb343dda90eb5a63b04415412"
     }
   ],
   "logs": {
@@ -762,6 +770,15 @@
       "lines": 7915,
       "gzip_bytes": null,
       "cutId": "72dc087ffd7340e472c5eac94344c2e818d6202d967f4fef8158f61f3d2ef0b3",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "a1bbb9562a89c16b39970178bb9ac26a3424c5dbb343dda90eb5a63b04415412": {
+      "url": null,
+      "bytes": 9576189,
+      "lines": 7921,
+      "gzip_bytes": null,
+      "cutId": "13500bcb899d2b47ac29fea55665b944c121ad1cec84957cb9e245eaeb3c6ba7",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

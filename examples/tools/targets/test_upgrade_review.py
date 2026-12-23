@@ -19,6 +19,11 @@ sys.path.append(str(Path(__file__).resolve().parents[3] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
 
+# For the compiler, javap and every JVM of one evaluation together. One takes two or three seconds alone. The limit is
+# only for one that hangs, so it leaves room for a machine that is busy with proofs.
+SECONDS = 120
+
+
 class UpgradeReviewTest(unittest.TestCase):
     @cost("tool")
     def test_same_return_requires_the_prepared_caller_and_first_provider(self):
@@ -263,7 +268,7 @@ class UpgradeReviewTest(unittest.TestCase):
             spec.write_text(json.dumps({"entry": "app.Real#call()I", "observer": "returned text", "basis": "control",
                                        "probeClass": "UpgradeProbe", "cases": [{"args": ["skip"], "expected": {"return": "app.Real"}}]}))
             with self.assertRaisesRegex(ValueError, "original caller method was never entered"):
-                upgrade_replay.evaluate(spec, *prepared, probe, jdk, dependencies, 30)
+                upgrade_replay.evaluate(spec, *prepared, probe, jdk, dependencies, SECONDS)
 
             # The genuine wrapper reaches call() on the same stack. An earlier independent
             # call cannot qualify a wrapper that was only referenced in a dormant branch.
@@ -275,12 +280,12 @@ class UpgradeReviewTest(unittest.TestCase):
                              "System.out.println(\"UPGRADE-OBSERVATION return invalid!\"); "
                              "System.err.println(\"UPGRADE-DETAIL invalid!\"); "
                              "return Integer.toString(app.Real.wrapper()); } }")
-            result = upgrade_replay.evaluate(spec, *prepared, probe, jdk, dependencies, 30)
+            result = upgrade_replay.evaluate(spec, *prepared, probe, jdk, dependencies, SECONDS)
             self.assertEqual((result["status"], result["differences"]), ("changed", [0]))
             probe.write_text("public class UpgradeProbe { public static String observe(String[] x) { "
                              "return Integer.toString(x.length == 1 ? app.Real.call() : app.Real.wrapper()); } }")
             with self.assertRaisesRegex(ValueError, "original caller method was never entered"):
-                upgrade_replay.evaluate(spec, *prepared, probe, jdk, dependencies, 30)
+                upgrade_replay.evaluate(spec, *prepared, probe, jdk, dependencies, SECONDS)
 
     @cost("tool")
     def test_interface_call_site_and_escaping_throwable_are_observed_in_the_live_jvm(self):
@@ -308,7 +313,7 @@ class UpgradeReviewTest(unittest.TestCase):
             spec.write_text(json.dumps({"entry": "app.Real#call()I", "invocationVia": "app.Real$Service#read()I",
                 "probeClass": "UpgradeProbe", "observer": "service response", "basis": "control",
                 "cases": [{"args": [], "expected": {"return": "7"}}]}))
-            result = upgrade_replay.evaluate(spec, *prepared, probe, jdk, dependencies, 30, inspect_receiver=True)
+            result = upgrade_replay.evaluate(spec, *prepared, probe, jdk, dependencies, SECONDS, inspect_receiver=True)
             self.assertEqual(result["status"], "changed")
             for side in result["sides"].values():
                 first, again = side["trials"][0]["receiverAtEntry"]
@@ -331,7 +336,7 @@ class UpgradeReviewTest(unittest.TestCase):
                 throw fake;
             } }""")
             with self.assertRaisesRegex(ValueError, "outside the declared original caller"):
-                upgrade_replay.evaluate(spec, *prepared, probe, jdk, dependencies, 30)
+                upgrade_replay.evaluate(spec, *prepared, probe, jdk, dependencies, SECONDS)
             # A fixture JAR that supplies the upgrade on its own cannot qualify as a runtime operand.
             fixture = json.loads(prepared[0].read_text())
             fixture.update(operandScope="runtime", modulePomSha256="pom",
@@ -369,7 +374,7 @@ class UpgradeReviewTest(unittest.TestCase):
             spec.write_text(json.dumps({"entry": "app.Real#call()I", "observer": "return", "basis": "fixture",
                 "probeClass": "UpgradeProbe", "cases": [{"args": [value], "expected": {"return": "7"}}
                                                        for value in ("original", "replace")]}))
-            result = upgrade_replay.evaluate(spec, *prepared, probe, jdk, dependencies, 30)
+            result = upgrade_replay.evaluate(spec, *prepared, probe, jdk, dependencies, SECONDS)
             self.assertEqual(result["status"], "open")
             primary, replaced = result["sides"]["new"]["trials"]
             self.assertEqual(primary["qualifiedMethodEntries"], 0)
@@ -385,7 +390,7 @@ class UpgradeReviewTest(unittest.TestCase):
             scope["operandScope"] = "provided"
             spec.write_text(json.dumps(scope))
             with self.assertRaisesRegex(ValueError, "declared provided dependency environment"):
-                upgrade_replay.evaluate(spec, *prepared, probe, jdk, dependencies, 30)
+                upgrade_replay.evaluate(spec, *prepared, probe, jdk, dependencies, SECONDS)
 
     def test_only_instructions_from_the_selected_overload_supply_call_evidence(self):
         text = """public class app.Client {
@@ -431,7 +436,7 @@ class UpgradeReviewTest(unittest.TestCase):
             spec = root / "scope.json"
             spec.write_text(json.dumps({"entry": "app.Real#call()I", "observer": "service response", "basis": "control",
                 "probeClass": "UpgradeProbe", "cases": [{"args": [], "expected": {"return": "7"}}]}))
-            result = upgrade_replay.evaluate(spec, *prepared, probe, jdk, dependencies, 30)
+            result = upgrade_replay.evaluate(spec, *prepared, probe, jdk, dependencies, SECONDS)
             self.assertEqual(result["status"], "open")
             link = result["beforeEntryComparison"][0]["memberLinkage"]
             instruction = link["instruction"]
@@ -474,7 +479,7 @@ class UpgradeReviewTest(unittest.TestCase):
             spec = root / "scope.json"
             spec.write_text(json.dumps({"entry": "app.Real#call()I", "observer": "return", "basis": "fixture",
                 "probeClass": "UpgradeProbe", "cases": [{"args": [], "expected": {"return": "Gone/7"}}]}))
-            report = upgrade_replay.evaluate(spec, *prepared, probe, jdk, dependencies, 30)
+            report = upgrade_replay.evaluate(spec, *prepared, probe, jdk, dependencies, SECONDS)
             self.assertEqual(report["status"], "open")
             row = report["beforeEntryComparison"][0]
             self.assertIn("missingClass", row, report.get("missingClassEvidence"))
