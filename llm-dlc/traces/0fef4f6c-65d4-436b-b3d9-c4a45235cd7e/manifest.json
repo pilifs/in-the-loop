@@ -12,31 +12,31 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-23T22:49:05.103Z",
-  "duration_seconds": 53539,
+  "ended": "2026-12-23T23:14:24.279Z",
+  "duration_seconds": 55058,
   "stats": {
-    "turns": 23,
-    "api_calls": 783,
-    "tool_calls": 1065,
-    "tool_errors": 18,
-    "compactions": 6,
-    "peak_context_tokens": 566351,
+    "turns": 24,
+    "api_calls": 837,
+    "tool_calls": 1136,
+    "tool_errors": 20,
+    "compactions": 7,
+    "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 1604,
-      "output_tokens": 1389773,
-      "cache_read_input_tokens": 274346647,
-      "cache_creation_input_tokens": 3675979
+      "input_tokens": 1716,
+      "output_tokens": 1439551,
+      "cache_read_input_tokens": 290977918,
+      "cache_creation_input_tokens": 3959737
     }
   },
   "tools": {
-    "Bash": 1050,
-    "TaskStop": 4,
-    "ToolSearch": 3,
+    "Bash": 1118,
+    "TaskStop": 5,
+    "ToolSearch": 4,
     "Write": 3,
     "ListAgents": 2,
+    "SendMessage": 2,
     "AskUserQuestion": 1,
-    "Read": 1,
-    "SendMessage": 1
+    "Read": 1
   },
   "files_touched": [
     "lib/tools/code_units.py",
@@ -131,24 +131,38 @@
     {
       "index": 6,
       "started": "2026-12-23T22:11:55.397Z",
-      "ended": "2026-12-23T22:49:05.103Z",
+      "ended": "2026-12-23T22:54:04.133Z",
       "turns": 0,
-      "api_calls": 78,
+      "api_calls": 96,
       "usage": {
-        "input_tokens": 156,
-        "output_tokens": 136822,
-        "cache_read_input_tokens": 28186849,
-        "cache_creation_input_tokens": 491501
+        "input_tokens": 192,
+        "output_tokens": 153767,
+        "cache_read_input_tokens": 37814348,
+        "cache_creation_input_tokens": 545453
       },
-      "peak_context_tokens": 513052
+      "peak_context_tokens": 567004
+    },
+    {
+      "index": 7,
+      "started": "2026-12-23T22:54:05.445Z",
+      "ended": "2026-12-23T23:14:24.279Z",
+      "turns": 1,
+      "api_calls": 36,
+      "usage": {
+        "input_tokens": 76,
+        "output_tokens": 32833,
+        "cache_read_input_tokens": 7003772,
+        "cache_creation_input_tokens": 229806
+      },
+      "peak_context_tokens": 251577
     }
   ],
   "log": {
-    "sha256": "fcfb9ef368ab366e212048ed68dabe7bbb1a2720be4980d9f52c2dbb87457f77",
-    "bytes": 9024132,
-    "lines": 7433,
+    "sha256": "9c099ca93a91a062ce2da643e4104517c91fe347e18fd6f0f0f5df92c2005c5b",
+    "bytes": 9570885,
+    "lines": 7915,
     "gzip_bytes": null,
-    "cutId": "e131ba3c09b41a7a3815c5b0b5c179aec5aa68dcf30c7cc334bb161eb9e2a9be",
+    "cutId": "72dc087ffd7340e472c5eac94344c2e818d6202d967f4fef8158f61f3d2ef0b3",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -425,6 +439,14 @@
       "summary": "Choose a JDK that a project's Gradle runs on, and repair a withheld case once",
       "body": "Every new kind of project met the same few failures at its first attempt, and an agent then read a log and changed one word of the request.\n\nThe template now knows which Java each Gradle runs on, from Gradle's own table. Where the profile's or the default JDK doesn't fit the wrapper's Gradle, the build runs on the one the project's CI names, or on the newest long-term release that fits. All 172 recorded Gradle cases keep to the table. Of the 197 recorded template cases one gets another JDK than before, and it is the one its setup had to find by hand.\n\n`setup.py prepare` asks for a withheld case once more by itself where the reason names the change: a JDK the build looks for, a JDK it says it needs, or the build from its own sources where a SNAPSHOT parent has gone. The case says so and a judgment call has the reason. Everything else stays with the agent.\n\nThe answer also lists what earlier setups proposed for the build profile and nobody took over. Five setups had proposed the same Spring Boot rule one after the other. None is open now.\n\nVerified with the reasons that RxJava, Reactor and Spring Batch gave in December, on made-up builds, and with the quick tests.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "fcfb9ef368ab366e212048ed68dabe7bbb1a2720be4980d9f52c2dbb87457f77"
+    },
+    {
+      "change_id": "lkzswwyvykukolxomswuxzvttztqvypp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "End a setup's short first run where a JDK is missing",
+      "body": "The first run of the shorter setup only asks Gradle for the build's inputs and builds nothing. It exits 0 whatever Gradle said, so that the other pin's inputs are asked for too. A JDK that isn't there therefore only showed in the second run. The resolver now reads the exit that the step prints and ends the setup there, only for failures that no download can mend.\n\nThe trial request holds five Spring Boot cases whose setups are on record: V03, V10, U33, U16 and U18, with the shorter first run switched on. It says nothing of the tests to leave out or the JDK, which the earlier requests had to name by hand. Nothing is submitted yet. The jobs need this code on the runner's line first.\n\nVerified with four made-up first runs, and by expanding the trial request: each case gets the JDK and the Gradle it was built with before. The quick tests passed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "9c099ca93a91a062ce2da643e4104517c91fe347e18fd6f0f0f5df92c2005c5b"
     }
   ],
   "logs": {
@@ -731,6 +753,15 @@
       "lines": 7433,
       "gzip_bytes": null,
       "cutId": "e131ba3c09b41a7a3815c5b0b5c179aec5aa68dcf30c7cc334bb161eb9e2a9be",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "9c099ca93a91a062ce2da643e4104517c91fe347e18fd6f0f0f5df92c2005c5b": {
+      "url": null,
+      "bytes": 9570885,
+      "lines": 7915,
+      "gzip_bytes": null,
+      "cutId": "72dc087ffd7340e472c5eac94344c2e818d6202d967f4fef8158f61f3d2ef0b3",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

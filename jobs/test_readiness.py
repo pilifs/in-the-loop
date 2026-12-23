@@ -521,6 +521,19 @@ class BuildDiagnostics(unittest.TestCase):
             record["steps"][0]["exitCode"] = 137
             self.assertEqual(readiness.fetch_run_failure(record).outcome, "out-of-memory")
 
+    def test_a_missing_jdk_ends_the_run_that_only_asks_for_the_inputs(self):
+        # Such a step exits 0 whatever Gradle said, so that the other pin's inputs are asked for too.
+        gone = "Cannot find a Java installation on your machine matching: {languageVersion=26, vendor=any}"
+        with tempfile.TemporaryDirectory() as tmp:
+            log = Path(tmp) / "consumer-fetch.log"
+            for text, code, outcome in ((gone, 1, "toolchain-missing"), (gone, 0, None), ("Could not find g:a:1.0.", 1, None),
+                                        ("* What went wrong:\nExecution failed for task ':itlResolve'.", 1, None)):
+                log.write_text(f"{text}\nresolve-exit={code}: nothing was built\n")
+                record = {"exitedZero": True, "door": {"refused": [], "unverifiable": 0}, "log": str(log),
+                          "steps": [{"name": "resolve-fix", "run": "ask", "exitCode": 0, "logStart": 0, "logEnd": log.stat().st_size}]}
+                failure = readiness.fetch_run_failure(record)
+                self.assertEqual(failure and failure.outcome, outcome, text)
+
 
 class WhatIsWithheld(NestedBuild):
     def withheld(self, receipt, stage, outcome):
@@ -1320,6 +1333,7 @@ class DynamicHostConcurrencyTest(unittest.TestCase):
                         with lock:
                             active[0] -= 1
 
+                began = time.monotonic()
                 threads = [threading.Thread(target=paced, args=(f"https://paced.example/f{i}",)) for i in range(4)]
                 for t in threads:
                     t.start()
@@ -1327,7 +1341,8 @@ class DynamicHostConcurrencyTest(unittest.TestCase):
                     t.join(30)
                 starts.sort()
                 self.assertLessEqual(peak[0], 2)
-                self.assertTrue(all(b - a >= 0.06 for a, b in zip(starts, starts[1:])), starts)
+                # Counted from the beginning: a thread that wakes up late on a busy machine is nearer to the next one.
+                self.assertTrue(all(at - began >= 0.08 * n - 0.01 for n, at in enumerate(starts)), (began, starts))
 
     def test_http_429_and_503_trigger_shared_dynamic_backoff_and_clean_recovery(self):
         calls = [0]
