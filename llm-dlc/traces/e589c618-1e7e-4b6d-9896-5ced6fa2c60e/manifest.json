@@ -1,0 +1,86 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "e589c618-1e7e-4b6d-9896-5ced6fa2c60e",
+  "status": "open",
+  "title": null,
+  "first_prompt": "Review and implement `~/code/in-the-loop/.git/itl-writer-v1/run-inputs/229d788543a4cc4c3d199a299dbe344cd9bc85ff364a6b7681f958a604b12a87`. The last few runs have gone quite well, so be aspirational wit",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.357"
+  },
+  "models": [
+    "claude-opus-5-6"
+  ],
+  "started": "2026-12-23T07:40:19.211Z",
+  "ended": "2026-12-23T07:44:12.295Z",
+  "duration_seconds": 233,
+  "stats": {
+    "turns": 1,
+    "api_calls": 15,
+    "tool_calls": 38,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 191158,
+    "usage": {
+      "input_tokens": 30,
+      "output_tokens": 15621,
+      "cache_read_input_tokens": 1558254,
+      "cache_creation_input_tokens": 179372
+    }
+  },
+  "tools": {
+    "Bash": 37,
+    "Read": 1
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-23T07:40:19.211Z",
+      "ended": "2026-12-23T07:44:12.295Z",
+      "turns": 1,
+      "api_calls": 15,
+      "usage": {
+        "input_tokens": 30,
+        "output_tokens": 15621,
+        "cache_read_input_tokens": 1558254,
+        "cache_creation_input_tokens": 179372
+      },
+      "peak_context_tokens": 191158
+    }
+  ],
+  "log": {
+    "sha256": "285b0822fc39398bd1da90836a726a1c184acee23bd5ac7719efc704440c0603",
+    "bytes": 452811,
+    "lines": 217,
+    "gzip_bytes": null,
+    "cutId": "06c816c55dc4a2afadfd1d2211c9c615ecad3fded9674f3af48ede2b2b23d831",
+    "generation": 1,
+    "stream": "e589c618-1e7e-4b6d-9896-5ced6fa2c60e"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "muxywoywuymnrnxonplprulyrssvrnkp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register two Spring Boot gRPC comparisons from the brief's index",
+      "body": "The domain run of boot-v01-v02-grpc registers its two merged pull requests, V01 #52984 (client channel names) and V02 #52802 (server size limits), with brief_queue.py project-register and --part from the finished setup boot-v01-v10-organic. That setup's eight other cases belong to other briefs and are left alone. Nothing has been measured.\n\nThe first call registered both cases and then exited 1. The status it prints read llm-dlc/loop-summaries/queue.json of this workspace, a leftover of 2026-11-30 whose live entries carry fields that were retired on 2026-12-22, instead of the queue in the watcher's checkout. brief_queue.py status failed the same way for every pull request here. project_status now reads the watcher's queue, which owns these entries. No check of the comparison index was involved or changed.\n\nVerified by the command itself: exit 0 on the second call, both entries submitted in batch 5ff533079ed2, every routing digest equal to the index. The new unit test registers from a workspace that holds such a leftover file. test_costs.py run --changed passes 184 of 185 files and 63 replays. The other, test_machine_budget.py, calls a command that refuses to run inside a loop, which is where this agent runs. It passes with that check stubbed out, and this change does not touch it.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "285b0822fc39398bd1da90836a726a1c184acee23bd5ac7719efc704440c0603"
+    }
+  ],
+  "logs": {
+    "285b0822fc39398bd1da90836a726a1c184acee23bd5ac7719efc704440c0603": {
+      "url": null,
+      "bytes": 452811,
+      "lines": 217,
+      "gzip_bytes": null,
+      "cutId": "06c816c55dc4a2afadfd1d2211c9c615ecad3fded9674f3af48ede2b2b23d831",
+      "stream": "e589c618-1e7e-4b6d-9896-5ced6fa2c60e",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-foundation-domain-streams"
+}

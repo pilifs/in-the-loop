@@ -764,6 +764,16 @@ class AsBriefed(unittest.TestCase):
         self.cli(success=True)
         self.assertEqual(project_evidence.load(path), legacy)
 
+    def test_a_leftover_queue_in_the_workspace_is_not_read(self):
+        """boot-v01-v02-grpc registered both cases and then exited 1 on its workspace's queue file of 2026-11-30."""
+        left = self.root / brief_queue.QUEUE
+        left.parent.mkdir(parents=True, exist_ok=True)
+        entry = dict(brief_queue.queue_state.new_entry("pr-library-1"), state="queued", project="verification/projects/x")
+        left.write_text(json.dumps({"defaults": {}, "entries": [entry]}))
+        with self.assertRaisesRegex(brief_queue.Problem, "retired workflow"):
+            brief_queue.read(self.root)
+        self.assertEqual([row["url"] for row in self.cli(success=True)], [pair["url"] for pair in self.pairs])
+
     def test_a_case_set_up_by_two_tasks_registers_once(self):
         saved = self.root / self.path.parent / "setup-record.json"
         record = project_evidence.load(saved)
