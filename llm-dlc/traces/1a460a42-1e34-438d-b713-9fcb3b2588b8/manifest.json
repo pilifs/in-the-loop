@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:06.840Z",
-  "ended": "2026-12-23T11:10:07.673Z",
-  "duration_seconds": 11701,
+  "ended": "2026-12-23T12:42:24.384Z",
+  "duration_seconds": 17238,
   "stats": {
-    "turns": 11,
-    "api_calls": 146,
-    "tool_calls": 219,
-    "tool_errors": 1,
-    "compactions": 1,
+    "turns": 14,
+    "api_calls": 168,
+    "tool_calls": 257,
+    "tool_errors": 2,
+    "compactions": 2,
     "peak_context_tokens": 567191,
     "usage": {
-      "input_tokens": 328,
-      "output_tokens": 324950,
-      "cache_read_input_tokens": 46650583,
-      "cache_creation_input_tokens": 889789
+      "input_tokens": 374,
+      "output_tokens": 365852,
+      "cache_read_input_tokens": 50237664,
+      "cache_creation_input_tokens": 1054158
     }
   },
   "tools": {
-    "Bash": 205,
+    "Bash": 243,
     "SendMessage": 8,
     "ToolSearch": 3,
     "Agent": 1,
@@ -57,24 +57,38 @@
     {
       "index": 1,
       "started": "2026-12-23T09:20:44.740Z",
-      "ended": "2026-12-23T11:10:07.673Z",
+      "ended": "2026-12-23T11:10:29.940Z",
       "turns": 8,
-      "api_calls": 78,
+      "api_calls": 80,
       "usage": {
-        "input_tokens": 178,
-        "output_tokens": 99174,
-        "cache_read_input_tokens": 19745297,
-        "cache_creation_input_tokens": 344960
+        "input_tokens": 182,
+        "output_tokens": 100451,
+        "cache_read_input_tokens": 20481103,
+        "cache_creation_input_tokens": 347021
       },
-      "peak_context_tokens": 367289
+      "peak_context_tokens": 369350
+    },
+    {
+      "index": 2,
+      "started": "2026-12-23T12:04:59.661Z",
+      "ended": "2026-12-23T12:42:24.384Z",
+      "turns": 3,
+      "api_calls": 20,
+      "usage": {
+        "input_tokens": 42,
+        "output_tokens": 39625,
+        "cache_read_input_tokens": 2851275,
+        "cache_creation_input_tokens": 162308
+      },
+      "peak_context_tokens": 199758
     }
   ],
   "log": {
-    "sha256": "fb805e294e70263a78ce8f90c82579c86506f745f9498ec56ed8d0a4f5a0e8a7",
-    "bytes": 2144378,
-    "lines": 1612,
+    "sha256": "56b69c97c204ed45e55b25906c8ab38d99d078219733c33d82ff026b0dd6493a",
+    "bytes": 2560047,
+    "lines": 1899,
     "gzip_bytes": null,
-    "cutId": "252ed5385ce422bacb811f55d877023cd36bfb345b18f6fbf6c70a8a1b92958d",
+    "cutId": "fc0742a8768514fbaf00b082dc30ad00bdc26de7a060a1cca3ffb753d5ab8346",
     "generation": 1,
     "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8"
   },
@@ -141,6 +155,22 @@
       "summary": "Try again when a leftover lock can't be read",
       "body": "The previous commit took any error while reading a lock file as proof that the lock belongs to another process. If one read failed, for example because too many files were open, the writer dropped the interrupted step and left its own lock in place. Every later landing then failed until somebody deleted the file.\n\nNow such an error keeps the step, and the next change of the refs tries again. Work that only needs the writer's lock goes on. The check no longer looks at the number of hard links either: a hard-linked copy of the repository also adds one, and it says nothing about the owner.\n\nThe new test cuts a landing off, lets the read fail and then lands. In a reproduction with the previous commit, three landings in a row failed. All 3,034 affected tests pass. Recovery still works after Git was killed at all 38 cut points and in 198 random kills.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "fb805e294e70263a78ce8f90c82579c86506f745f9498ec56ed8d0a4f5a0e8a7"
+    },
+    {
+      "change_id": "ruvszopvqxxztxyrtyqqyqprszvpttpl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Clear only the locks a landing writes itself",
+      "body": "Follow-up to the review commit before it. That commit rightly fixed how recovery reads lock files, and stopped one unreadable file under ended/ from blocking every landing. But the general sweep of empty locks under ended/ stayed, in recovery and in the maintenance service. It could still delete the lock of a living Git process that belonged to another attempt. In a reproduction it did, with the review commit as well.\n\nThe sweep is gone. It was there for the empty locks that older code leaves when it finishes a step of newer code. These are only in the way of the next change to the same name, and that change clears them itself. An attempt that is given up clears its own too. So nothing needs the sweep, and an unreadable or foreign lock of another attempt no longer matters to anyone else.\n\nVerified in throwaway repositories: Git killed at all 38 cut points, 345 random kills with eight agents, and older and newer code in turns, with 32 more cut points and 90 mixed steps. Every next landing went through and no lock file was left behind. The quick tests that the change reaches and all 63 saved replays pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "bcdfc7cf512b668ec52880d6e3bfc80ffa87433c58e9541846de6ae8f037e0fe"
+    },
+    {
+      "change_id": "qykomzwklzqqypotlswsrmslnqrostyq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move the public line only with the writer lock",
+      "body": "The publication guard changed refs/itl/writer/v1/public and checked the line in one Git step, without the writer lock. Only steps under that lock are saved first and repaired later. In a reproduction, a hard kill of Git at that point left the lock files of both refs behind, and every later landing failed, just like the problem that VF-144 describes. The review of the lock recovery had noticed the missing lock.\n\nBoth places take the lock now, for this one step only. The next holder of the lock repairs an interrupted step. The guard already holds its release lock at that point. In the 68 test files that touch the writer, nothing takes the two the other way round, so they can't block each other. The guard has only run in rehearsals so far, so nothing changes for landings today.\n\nThe new test kills Git in this step, then lands a commit and moves the public line again. The quick tests that the change reaches and all 63 saved replays pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "56b69c97c204ed45e55b25906c8ab38d99d078219733c33d82ff026b0dd6493a"
     }
   ],
   "logs": {
@@ -195,6 +225,24 @@
       "lines": 1612,
       "gzip_bytes": null,
       "cutId": "252ed5385ce422bacb811f55d877023cd36bfb345b18f6fbf6c70a8a1b92958d",
+      "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8",
+      "generation": 1
+    },
+    "bcdfc7cf512b668ec52880d6e3bfc80ffa87433c58e9541846de6ae8f037e0fe": {
+      "url": null,
+      "bytes": 2544697,
+      "lines": 1884,
+      "gzip_bytes": null,
+      "cutId": "7aff2722e2333116bf07fba1a4faa504116bbf8f91e24324e513c29efb0098b1",
+      "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8",
+      "generation": 1
+    },
+    "56b69c97c204ed45e55b25906c8ab38d99d078219733c33d82ff026b0dd6493a": {
+      "url": null,
+      "bytes": 2560047,
+      "lines": 1899,
+      "gzip_bytes": null,
+      "cutId": "fc0742a8768514fbaf00b082dc30ad00bdc26de7a060a1cca3ffb753d5ab8346",
       "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8",
       "generation": 1
     }

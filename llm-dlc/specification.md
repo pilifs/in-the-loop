@@ -630,8 +630,8 @@ ref checks, or drops it if nothing had moved. Recovery only clears an unchanged 
 Recovery leaves a lock alone when its identity still matches the one saved before the step, or its contents
 cannot belong to the step. If it cannot read a lock, it keeps the step and tries again with the next change.
 Use the writer lock for all transactions on private writer refs, even ones that only verify values.
-A later update to the same object can leave identical bytes. A verification can leave an empty file,
-which maintenance can mistake for a leftover when checking `ended/` refs.
+A later update to the same object can leave identical bytes, and a verification an empty file. Recovery can mistake
+either for a leftover, and so can the next change of the same `ended/` ref. Neither clears a lock on a ref it doesn't write or check.
 An invalid step stays on disk and blocks further ref changes until repaired. A retry checks for an interrupted
 step before relying on the line or a receipt. A candidate already reachable from the expected tip gets a satisfied receipt.
 Every attempt pins the candidate and its expected parent. `writer reconcile` reconstructs events and deliveries

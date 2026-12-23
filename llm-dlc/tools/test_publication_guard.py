@@ -131,6 +131,20 @@ class Guarded(Sandbox):
         self.assertTrue(publication_guard.protected(self.root))
 
     @cost("tool")
+    def test_a_killed_git_blocks_neither_the_next_landing_nor_the_guard(self):
+        self.source(self.admit({"doc.md": "visible"}))
+        hook = self.root / ".git/hooks/reference-transaction"
+        hook.parent.mkdir(exist_ok=True)
+        hook.write_text('#!/bin/sh\n[ "$1" = prepared ] && grep -q refs/itl/writer/v1/public && kill -9 $PPID\nexit 0\n')
+        hook.chmod(0o755)
+        with mock.patch.object(commit_writer, "LEFT_OVER", 0):
+            with self.assertRaisesRegex(commit_writer.WriterError, "exit status -9"):
+                self.g.project()
+            hook.unlink()
+            self.admit({"next.md": "x"})
+            self.assertTrue(self.g.project()["active"])
+
+    @cost("tool")
     def test_exact_commit_requires_explicit_metadata_and_all_paths(self):
         pin = self.admit({"doc.md": "visible"})
         self.source(pin)

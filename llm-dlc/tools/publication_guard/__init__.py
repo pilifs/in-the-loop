@@ -104,7 +104,8 @@ def rehearsal(authority, boundary, *, renderer=None):
             guard.save(ledger, dict(policy=POLICY, verifier=renderer.verifier, generation=1, projected=1,
                                     enabled=True, boundary=boundary, commit=boundary, source=boundary,
                                     baseline=boundary, paths={}, selected=[], publishedAt=now()))
-    authority.transaction([f"create {PUBLIC} {boundary}"])
+    with authority.lock():
+        authority.transaction([f"create {PUBLIC} {boundary}"])
     with guard.custody(renderer):
         yield guard
 
