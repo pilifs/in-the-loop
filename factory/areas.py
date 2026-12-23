@@ -3,6 +3,7 @@ them. Once the files have moved into folders of their own, only this page change
 from __future__ import annotations
 
 import dataclasses
+import fcntl
 import importlib
 import json
 import os
@@ -53,18 +54,36 @@ def cache(name: str) -> Path:
     return folder
 
 
+def trim(logs: Path) -> None:
+    """Concurrent checks share this folder. A running command still needs its log."""
+    found = []
+    for path in logs.glob("*.log"):
+        try:
+            found.append((path.stat().st_mtime_ns, path))
+        except FileNotFoundError:
+            continue
+    for _, old in sorted(found, reverse=True)[KEPT:]:
+        try:
+            with old.open("rb") as file:
+                fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                old.unlink(missing_ok=True)
+        except (FileNotFoundError, BlockingIOError):
+            continue
+
+
 def tool(path: str, *words: str, slow: bool = False, root: Path | None = None) -> Said:
     """Run an older tool as the command it is. All it prints goes to a file, so the answer can be short. SLOW names the
     file at once, for whoever wants to look before the end. ROOT is another checkout, whose own tool then runs. Its
     temporary files stay off /tmp, which is memory here."""
     root = root or ROOT
     logs = cache("factory")
-    for old in sorted(logs.glob("*.log"), key=lambda p: p.stat().st_mtime, reverse=True)[KEPT:]:
-        old.unlink(missing_ok=True)
-    fd, name = tempfile.mkstemp(".log", Path(path).stem + "-", logs)
+    trim(logs)
     env = {**os.environ, "TMPDIR": os.environ.get("TMPDIR") or str(cache("agent-tmp/factory"))}
-    if slow:
-        print(f"running. What it prints goes to {name}", file=sys.stderr, flush=True)
-    with os.fdopen(fd, "w") as out:
+    fd, name = tempfile.mkstemp(".log", Path(path).stem + "-", logs)
+    with os.fdopen(fd, "w+", errors="replace") as out:
+        fcntl.flock(out, fcntl.LOCK_SH)
+        if slow:
+            print(f"running. What it prints goes to {name}", file=sys.stderr, flush=True)
         code = subprocess.run([sys.executable, str(root / path), *words], cwd=root, env=env, stdin=subprocess.DEVNULL, stdout=out, stderr=out).returncode
-    return Said(code, Path(name).read_text(errors="replace"), Path(name))
+        out.seek(0)
+        return Said(code, out.read(), Path(name))
