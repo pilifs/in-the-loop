@@ -13,24 +13,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-11-17T12:37:43.318Z",
-  "ended": "2026-12-23T02:59:47.136Z",
-  "duration_seconds": 3075724,
+  "ended": "2026-12-23T07:29:40.305Z",
+  "duration_seconds": 3091917,
   "stats": {
-    "turns": 1069,
-    "api_calls": 12704,
-    "tool_calls": 11344,
-    "tool_errors": 113,
-    "compactions": 54,
+    "turns": 1072,
+    "api_calls": 12733,
+    "tool_calls": 11383,
+    "tool_errors": 114,
+    "compactions": 55,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 130057,
-      "output_tokens": 9381730,
-      "cache_read_input_tokens": 3959967715,
-      "cache_creation_input_tokens": 27469211
+      "input_tokens": 130119,
+      "output_tokens": 9411683,
+      "cache_read_input_tokens": 3966801826,
+      "cache_creation_input_tokens": 27616620
     }
   },
   "tools": {
-    "Bash": 10352,
+    "Bash": 10391,
     "SendMessage": 290,
     "Edit": 139,
     "Write": 127,
@@ -973,24 +973,38 @@
     {
       "index": 54,
       "started": "2026-12-23T02:37:00.309Z",
-      "ended": "2026-12-23T02:59:47.136Z",
-      "turns": 3,
-      "api_calls": 38,
+      "ended": "2026-12-23T03:56:21.366Z",
+      "turns": 5,
+      "api_calls": 59,
       "usage": {
-        "input_tokens": 84,
-        "output_tokens": 53335,
-        "cache_read_input_tokens": 8234049,
-        "cache_creation_input_tokens": 249708
+        "input_tokens": 130,
+        "output_tokens": 74853,
+        "cache_read_input_tokens": 14373629,
+        "cache_creation_input_tokens": 299661
       },
-      "peak_context_tokens": 271261
+      "peak_context_tokens": 321212
+    },
+    {
+      "index": 55,
+      "started": "2026-12-23T04:50:59.720Z",
+      "ended": "2026-12-23T07:29:40.305Z",
+      "turns": 1,
+      "api_calls": 8,
+      "usage": {
+        "input_tokens": 16,
+        "output_tokens": 8435,
+        "cache_read_input_tokens": 694531,
+        "cache_creation_input_tokens": 97456
+      },
+      "peak_context_tokens": 116477
     }
   ],
   "log": {
-    "sha256": "1a5085048a21540a61aa6f8b2b396f784743b43988aaaccbb31b988432e5e866",
-    "bytes": 65641331,
-    "lines": 62732,
+    "sha256": "3f3131734e3930bf12850465dafe7a889bfd947338015c0071b922e58d4b1684",
+    "bytes": 65971106,
+    "lines": 63033,
     "gzip_bytes": null,
-    "cutId": "4f05da9c4fbd04b9379fb6c866b39846f54eb9b25800e6e2ba5c1ffc1a963725",
+    "cutId": "b92d030c03bd2a47ada2e0c964dce74b902e0610b424d8c8a44dcc09503e6c3a",
     "generation": 1,
     "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962"
   },
@@ -45972,6 +45986,14 @@
       "summary": "Let several briefs use one finished setup",
       "body": "The Boot V01-V10 brief was split into five briefs that run on their own, and all five use the setup prepared for the ten cases. Two options make that possible.\n\nproject-register --part registers the cases that a brief's own comparison index names and prints the setup's other cases, which it leaves alone. Without the option a case missing from the index still stops registration, since it may have been forgotten, and the refusal now names it. Order, digests, pins and case ownership are checked as before.\n\nnext --hold-before-domain lands what is due at a brief's turn, a setup prepared ahead included, and holds the queue where the domain run would start. A prepared setup may only land at its own brief's turn, and until now that turn went straight on to the domain run.\n\nVerified with new tests of both options and the full landing tests with --slow, in a temporary folder of their own because an empty /tmp/.git makes five test files fail. The rule behind --part was also tried read-only on the real setup: each of the five pairs is accepted, and refused without the option.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "1a5085048a21540a61aa6f8b2b396f784743b43988aaaccbb31b988432e5e866"
+    },
+    {
+      "change_id": "xwoymyzzkovrkzrznuuooyqznrrxlpsy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Track when the old recording hooks may go",
+      "body": "The plan for moving this repository to itl agents removed the old recording hooks right after switching the new recording on. The user decided on 2026-12-23 to keep them until the migration is complete, and asked for a finding to track it.\n\nThe finding names the entries in the three hook files, why old and new hooks can stay side by side, what has to be true before the removal, and what must stay. Read from the code, no hook file changed. Checked with finding_numbers.py check, doc_links.py --changed and test_costs.py run --changed (3 of 3 passed, 63 replays agree).\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "3f3131734e3930bf12850465dafe7a889bfd947338015c0071b922e58d4b1684"
     }
   ],
   "logs": {
@@ -57795,6 +57817,15 @@
       "lines": 62732,
       "gzip_bytes": null,
       "cutId": "4f05da9c4fbd04b9379fb6c866b39846f54eb9b25800e6e2ba5c1ffc1a963725",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "3f3131734e3930bf12850465dafe7a889bfd947338015c0071b922e58d4b1684": {
+      "url": null,
+      "bytes": 65971106,
+      "lines": 63033,
+      "gzip_bytes": null,
+      "cutId": "b92d030c03bd2a47ada2e0c964dce74b902e0610b424d8c8a44dcc09503e6c3a",
       "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
       "generation": 1
     }
