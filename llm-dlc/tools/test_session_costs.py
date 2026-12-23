@@ -197,13 +197,16 @@ class TheLinesOfALoopLog(unittest.TestCase):
             with redirect_stdout(out), redirect_stderr(err):
                 self.assertEqual(costs.main(["log", str(log)]), 2)
             self.assertIn("nothing is added up", err.getvalue())
-            # the run's own record beside the log says which client carried it, and whether the session was continued
-            (Path(tmp) / "watch.json").write_text(json.dumps({"client": "claude", "continued": True}))
-            out = io.StringIO()
-            with redirect_stdout(out):
-                self.assertEqual(costs.main(["log", str(log), "--json"]), 0)
-            doc = json.loads(out.getvalue())
-            self.assertEqual((doc["usd"], doc["client"], doc["unknownTurns"]), (20.29, "claude", 1))
+            # Both continuing a session and copying it carried the earlier total into the first line.
+            for watch, total, unknown in (({"continued": True}, 20.29, 1),
+                                          ({"continued": False, "fork": CLAUDE}, 20.29, 1),
+                                          ({"continued": False, "fork": None}, 514.33, 0)):
+                with self.subTest(watch=watch):
+                    (Path(tmp) / "watch.json").write_text(json.dumps({"client": "claude", **watch}))
+                    with redirect_stdout(io.StringIO()) as out:
+                        self.assertEqual(costs.main(["log", str(log), "--json"]), 0)
+                    doc = json.loads(out.getvalue())
+                    self.assertEqual((doc["usd"], doc["client"], doc["unknownTurns"]), (total, "claude", unknown))
 
 
 if __name__ == "__main__":

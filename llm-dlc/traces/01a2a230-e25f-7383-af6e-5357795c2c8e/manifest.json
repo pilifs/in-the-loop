@@ -1,0 +1,91 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+  "status": "open",
+  "title": null,
+  "first_prompt": "main:8 is building the foundation for a major core migration. Review its work for any possible issues or optimizations, then if high confidence / no regrets you can update code directly in a new works",
+  "client": {
+    "tool": "codex",
+    "version": "0.180.0"
+  },
+  "models": [
+    "gpt-6.3-astra"
+  ],
+  "started": "2026-12-23T09:18:20.560Z",
+  "ended": "2026-12-23T09:26:05.155Z",
+  "duration_seconds": 465,
+  "stats": {
+    "turns": 1,
+    "api_calls": 57,
+    "tool_calls": 106,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 226279,
+    "usage": {
+      "input_tokens": 217220,
+      "output_tokens": 13151,
+      "cache_read_input_tokens": 7221946,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "exec": 57,
+    "Bash": 47,
+    "apply_patch": 2
+  },
+  "files_touched": [
+    "llm-dlc/tools/session_costs.py",
+    "llm-dlc/tools/single_run.py",
+    "llm-dlc/tools/test_session_costs.py"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-23T09:18:20.560Z",
+      "ended": "2026-12-23T09:26:05.155Z",
+      "turns": 1,
+      "api_calls": 57,
+      "usage": {
+        "input_tokens": 217220,
+        "output_tokens": 13151,
+        "cache_read_input_tokens": 7221946,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 226279
+    }
+  ],
+  "log": {
+    "sha256": "425b40519d6e3e66a0a97afdb37f7f20e411688ac30931509b3287728530011c",
+    "bytes": 1843006,
+    "lines": 435,
+    "gzip_bytes": null,
+    "cutId": "17b2d9227a80c87f9052052e17d081b47dbb691560511b1d49253ed2408dc2ca",
+    "generation": 1,
+    "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "okmprvmtpyoxtmrmpsnvvlqlnkxwywnl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Exclude inherited balances from historical session costs",
+      "body": "The old log format gave Claude's cumulative cost. Runs that began as a copy inherited the parent's balance. After session copying retired, a reader could count the entire first balance as spending by the new run. Let the watcher and the log reader recognize that history from the saved run header.\n\nThe regression fixture counted 514.33 dollars instead of 20.29 and one turn of unknown cost. All 14 cost tests pass, as do first-cycle checks for copied, continued and new sessions, 158 quick test suites and 63 saved replays.",
+      "log_sha256": "425b40519d6e3e66a0a97afdb37f7f20e411688ac30931509b3287728530011c"
+    }
+  ],
+  "logs": {
+    "425b40519d6e3e66a0a97afdb37f7f20e411688ac30931509b3287728530011c": {
+      "url": null,
+      "bytes": 1843006,
+      "lines": 435,
+      "gzip_bytes": null,
+      "cutId": "17b2d9227a80c87f9052052e17d081b47dbb691560511b1d49253ed2408dc2ca",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-main8-migration-review"
+}

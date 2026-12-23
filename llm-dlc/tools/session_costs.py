@@ -580,6 +580,11 @@ def read_line(text: str, client: str | None = None) -> dict | None:
     return None
 
 
+def starts_session(watch: dict) -> bool:
+    """A run that copied a session (retired.md#copies-of-sessions) inherited its running total too."""
+    return not watch.get("continued") and not watch.get("fork")
+
+
 def read_log(text: str, client: str | None = None, new_session: bool = False) -> dict:
     """The `turn done` lines of a loop.log as turns. An old Claude Code line gives the session's total, so its turn's
     own cost is the rise from the line before; the first line's is known only for a session that began with it."""
@@ -638,8 +643,7 @@ def main(argv=None) -> int:
         try:
             watch = json.loads((path.parent / "watch.json").read_text())
             client, source = watch.get("client") or "claude", f"read from {path.parent / 'watch.json'}"
-            if not args.new_session and not watch.get("continued"):
-                args.new_session = True
+            args.new_session = args.new_session or starts_session(watch)
         except (OSError, ValueError, AttributeError):
             client, source = None, None
     doc = read_log(path.read_text(errors="replace"), client, args.new_session)
