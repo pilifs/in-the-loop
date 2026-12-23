@@ -159,8 +159,16 @@ class Answers(Store):
         files = {CASE + "/plan.json": json.dumps(plan).encode(), held.JUDGMENTS: json.dumps(judged).encode()}
         why, = self.push({CASE + "/review.json": json.dumps(review)}, files)
         self.assertIn("nobody has answered for q3, q4.", why, "a plan answers for what it predicted, not for what happened instead")
-        beside = {**files, CASE + "/judgments.json": json.dumps({"results": [{"claim": "q3", "attack": NO}, {"claim": "q4", "outcome": "own-setup"}]}).encode()}
+        for row in review["findings"]:
+            row["observedSha256"] = "ab" * 32
+        q3, q4 = {"claim": "q3", "attack": NO, "seen": "ab" * 6}, {"claim": "q4", "outcome": "own-setup", "seen": "ab" * 6}
+        stamp = {"schema": held.JUDGMENT_SCHEMA, "by": "a session", "on": "2026-12-23"}
+        beside = {**files, CASE + "/judgments.json": json.dumps({**stamp, "results": [q3, q4]}).encode()}
         self.assertEqual(self.push({CASE + "/review.json": json.dumps(review)}, beside), [], "a judgment answers for what did happen")
+        for answers in ([q3, {**q4, "seen": "cd" * 6}], [q3, q4, q4], [q3, {"claim": "q4", "outcome": "own-setup"}]):
+            beside[CASE + "/judgments.json"] = json.dumps({**stamp, "results": answers}).encode()
+            why, = self.push({CASE + "/review.json": json.dumps(review)}, beside)
+            self.assertIn("nobody has answered for q4.", why)
         public = {held.CANDIDATES: b"RC-0000000003 RC-0000000004"}
         self.assertEqual(self.push({CASE + "/review.json": json.dumps(review)}, files, public), [])
         self.assertTrue(self.push({CASE + "/review.json": "{"}))

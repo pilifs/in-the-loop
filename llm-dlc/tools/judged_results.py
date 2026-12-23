@@ -25,7 +25,7 @@ import held_results
 import release_check
 import review_findings
 
-FILE, SCHEMA = "judgments.json", "judgments/v1"
+FILE, SCHEMA = "judgments.json", held_results.JUDGMENT_SCHEMA
 SOURCES = ("specification", "documentation", "test", "change")
 EFFECTS = {"data": "Data is lost or wrong", "hang": "It hangs or leaks", "exception": "An exception nobody expects", "message": "A wrong message"}
 INPUTS = ("ordinary", "unusual", "contrived")
@@ -398,19 +398,24 @@ def recorded(root: Path) -> dict[str, list[str]]:
     The same files give the same decisions, so a landing can ask again. A person's word on a report stands."""
     import finding_decisions
     import review_candidates
+    files = sorted((root / review_candidates.PROJECTS).rglob(FILE))
+    if not files:
+        return {}
     out, cases = {}, {}
     for row in review_candidates.joined(root)["candidates"]:
         cases.setdefault(posixpath.dirname(row["review"]), []).append(row)
-    for file in sorted((root / review_candidates.PROJECTS).rglob(FILE)):
+    for file in files:
         case = file.parent.relative_to(root).as_posix()
         try:
             judged = checked(load(file))
             # Only a complete judgment was marked with what the program had said.
-            named = {j["claim"] for j in judged["results"] if "seen" in j and {"by", "on"} <= judged.keys()}
+            attributed = words(judged.get("by")) and words(judged.get("on"))
+            named = {j["claim"] for j in judged["results"] if "seen" in j and attributed}
             unready = [j["claim"] for j in judged["results"] if j["claim"] not in named]
             rows = {r["id"]: r for r in cases.get(case, []) if r["claim"] in named and r["triggered"] and r.get("choice", "pending") == "pending"}
             settled = {r["claim"] for r in cases.get(case, [])} - {r["claim"] for r in rows.values()}
-            judged = {**judged, "results": [j for j in judged["results"] if j["claim"] in named - settled]}
+            eligible = named - settled
+            judged = {**judged, "results": [j for j in judged["results"] if j["claim"] in eligible]}
             records, needs = proposals(root, case, list(rows.values()), judged)
             before = review_candidates.decisions(root)
             new = {d["id"] for d in records if d != finding_decisions.latest(before.get(d["id"], {})).get("proposal")}

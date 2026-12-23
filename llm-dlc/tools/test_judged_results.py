@@ -161,6 +161,7 @@ class ACase(sample.Checkout):
         original = path.read_bytes()
         with self.assertRaisesRegex(ValueError, "more than one"):
             self.judge()
+        self.assertIn("more than one", judged.recorded(self.root)[CASE][0])
         with mock.patch.object(held_results, "holds", return_value=[{"id": "H1", "case": CASE, "state": held_results.WAITS}]):
             with self.assertRaisesRegex(ValueError, "H1") as no:
                 self.judge()
@@ -178,6 +179,11 @@ class ACase(sample.Checkout):
         self.assertEqual(record["lastTested"], "2026-12-05")
         self.assertEqual(answer["newest"]["q6"][0], "not-run")
         self.assertNotIn("seen", saved["results"][1])
+        # The file's stamp cannot speak for an answer added since the last check.
+        saved["results"][0].pop("seen")
+        self.write(judged.FILE, saved)
+        self.assertIn("factory result judge", judged.recorded(self.root)[CASE][0])
+        self.assertFalse((self.root / judged.confirmation.DECISIONS).exists())
 
     def test_no_job_runs_before_a_predicted_defect_has_its_three_answers(self):
         with mock.patch.object(held_results, "holds", return_value=[]):

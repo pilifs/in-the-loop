@@ -34,6 +34,7 @@ from factory.base.problem import Problem  # noqa: E402
 from cache_files import atomic_write  # noqa: E402
 
 SCHEMA = "held-result/v1"
+JUDGMENT_SCHEMA = "judgments/v1"
 WAITS, CLEARED, KEPT = "waits", "cleared", "kept"
 FIELDS = {"schema", "id", "repository", "case", "why", "by", "at", "sessions", "state", "decided"}
 TOOL = "python3 llm-dlc/tools/held_results.py"
@@ -67,6 +68,14 @@ def owed(plan) -> list[str]:
     return [str(claim.get("id")) for claim in predicted(plan) if not answered(claim.get("attack"))]
 
 
+def _judgment_answers(finding, judgments):
+    """A short judgment speaks only for the observation checked by result judge."""
+    match = judgments.get(finding["claim"])
+    observed = finding.get("observedSha256")
+    return bool(match and observed and match.get("seen") == observed[:12]
+                and (answered(match.get("attack")) or match.get("outcome") in OURS))
+
+
 def unanswered(reviews, leaving, public) -> dict[str, list[str]]:
     """The new findings without an answer, by review. REVIEWS are pairs of a path and its content. LEAVING and PUBLIC read
     another file as the push would leave it and as everyone can already read it, or give None."""
@@ -82,9 +91,14 @@ def unanswered(reviews, leaving, public) -> dict[str, list[str]]:
             continue
         beside = lambda name: json.loads(leaving(path.removesuffix("review.json") + name) or b"{}")
         said = {claim.get("id") for claim in beside("plan.json").get("claims") or [] if answered(claim.get("attack"))}
-        after = {j.get("claim") for j in beside("judgments.json").get("results") or [] if answered(j.get("attack")) or j.get("outcome") in OURS}
+        after = {}
+        document = beside("judgments.json")
+        if document.get("schema") == JUDGMENT_SCHEMA and document.get("by") and document.get("on"):
+            for judgment in document.get("results") or []:
+                claim = judgment.get("claim")
+                after[claim] = judgment if claim not in after else None
         # The plan answered for the behaviour it predicted. Another one needs an answer that was given after the proof.
-        new = [row for row in new if row["claim"] not in after and (
+        new = [row for row in new if not _judgment_answers(row, after) and (
             row["claim"] not in said or row["kind"] != "remaining-defect" or row["shape"] == "not-as-predicted")]
         if new:
             found.setdefault(path, []).extend(row["claim"] for row in new if row["claim"] not in found.get(path, []))
