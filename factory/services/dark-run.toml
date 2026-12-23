@@ -1,0 +1,9 @@
+# The one kind that only the dark run's journal has (dark_run.py). The others are in .itl/events/landings.toml.
+schema = "itl-events/v1"
+
+[FollowUpDecided]
+version = 1
+role = "decision"
+says = "The rules were asked what follows from a landing"
+keys = { commit = "line" }
+facts = { line = "git", follows = "number" }

@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-23T20:58:09.954Z",
-  "duration_seconds": 74149,
+  "ended": "2026-12-23T21:24:25.164Z",
+  "duration_seconds": 75724,
   "stats": {
     "turns": 41,
-    "api_calls": 1266,
-    "tool_calls": 2212,
-    "tool_errors": 38,
-    "compactions": 17,
+    "api_calls": 1333,
+    "tool_calls": 2297,
+    "tool_errors": 39,
+    "compactions": 18,
     "peak_context_tokens": 566617,
     "usage": {
-      "input_tokens": 2614,
-      "output_tokens": 2380378,
-      "cache_read_input_tokens": 421867988,
-      "cache_creation_input_tokens": 8905579
+      "input_tokens": 2748,
+      "output_tokens": 2486373,
+      "cache_read_input_tokens": 442677868,
+      "cache_creation_input_tokens": 9316182
     }
   },
   "tools": {
-    "Bash": 2127,
+    "Bash": 2212,
     "Read": 21,
     "Write": 18,
     "Agent": 12,
@@ -296,24 +296,38 @@
     {
       "index": 17,
       "started": "2026-12-23T19:11:39.171Z",
-      "ended": "2026-12-23T20:58:09.954Z",
+      "ended": "2026-12-23T21:04:42.370Z",
       "turns": 2,
-      "api_calls": 54,
+      "api_calls": 66,
       "usage": {
-        "input_tokens": 112,
-        "output_tokens": 169128,
-        "cache_read_input_tokens": 17140915,
-        "cache_creation_input_tokens": 488139
+        "input_tokens": 136,
+        "output_tokens": 191677,
+        "cache_read_input_tokens": 23505549,
+        "cache_creation_input_tokens": 540244
       },
-      "peak_context_tokens": 511665
+      "peak_context_tokens": 563770
+    },
+    {
+      "index": 18,
+      "started": "2026-12-23T21:04:43.221Z",
+      "ended": "2026-12-23T21:24:25.164Z",
+      "turns": 0,
+      "api_calls": 55,
+      "usage": {
+        "input_tokens": 110,
+        "output_tokens": 83446,
+        "cache_read_input_tokens": 14445246,
+        "cache_creation_input_tokens": 358498
+      },
+      "peak_context_tokens": 380049
     }
   ],
   "log": {
-    "sha256": "1999539ce393ffb27aa6d46a249679d6ef339e6b8c5fd25e6c1b656ddb3540bd",
-    "bytes": 20892912,
-    "lines": 15075,
+    "sha256": "25144272d2018ece8d5ce5303f39044e11e3dd6c15365081a8451ef71b4312bb",
+    "bytes": 21766518,
+    "lines": 15647,
     "gzip_bytes": null,
-    "cutId": "7cc53f638757077b02cb467ff5e1fb4d5055952e03746ca17ddcd533b597ecc0",
+    "cutId": "5518d031b4ad5e14345bc6ad28e34c2cfb7fb25bf59071cc35b3c47770c42b3e",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -586,24 +600,24 @@
       ],
       "stats": {
         "turns": 0,
-        "api_calls": 30,
-        "tool_calls": 40,
-        "tool_errors": 0,
-        "compactions": 0,
-        "peak_context_tokens": 480129,
+        "api_calls": 75,
+        "tool_calls": 94,
+        "tool_errors": 1,
+        "compactions": 1,
+        "peak_context_tokens": 558609,
         "usage": {
-          "input_tokens": 62,
-          "output_tokens": 46896,
-          "cache_read_input_tokens": 12851584,
-          "cache_creation_input_tokens": 152196
+          "input_tokens": 152,
+          "output_tokens": 199535,
+          "cache_read_input_tokens": 24352266,
+          "cache_creation_input_tokens": 476078
         }
       },
       "log": {
-        "sha256": "3ab1c1c02d1369c66f80d232b8243af92daccd30a65d1660a611b6151b5071e7",
-        "bytes": 415327,
-        "lines": 189,
+        "sha256": "b98f4f14293be921469caf8f9119b51f79359a158ab3c5e8400348f8965301cc",
+        "bytes": 972222,
+        "lines": 498,
         "gzip_bytes": null,
-        "cutId": "7830d9d59e794c740c96b2fef3fc621699988e0e07f9f5ec608537dd4fa9e579",
+        "cutId": "87cf7b21e68a3ad9c7834e1ee57c66394d2d9e968e3dfd986179ef410c751d0c",
         "generation": 1,
         "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-ad965c27b563f701a"
       }
@@ -1083,6 +1097,14 @@
       "summary": "Replay what job results and review requests asked for",
       "body": "The landing replays now also ask what the job results of a landing ask of people, and a new component asks whether a review could be requested for new evidence. Both read the answers that the commit ledger recorded. The reader that keeps what a decision read moves to factory/rules/files.py, so both components use one. It also has a plain reader for Git that refuses everything but reading landed files. The dark run needs that one.\n\nAll recorded job results agree: 606 results in 1,509 landings. Of 362 review decisions, 287 agree and 75 differ for two reasons, both kept in known.json: older code took a caller's folder for a case of its own, and on 21 December a service still ran that code. Five blocked requests can't be asked again, because nobody recorded the revisions they were tried at.\n\nThe landing cases were chosen afresh for the wider question: 13 instead of 10. Reviews need 3. The affected quick tests and all 70 saved cases pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "1999539ce393ffb27aa6d46a249679d6ef339e6b8c5fd25e6c1b656ddb3540bd"
+    },
+    {
+      "change_id": "vpukwyyyswmnnkssmnvszqntqtqsvwyq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let itl decide about landings beside the older side",
+      "body": "This is the service of the first dark run. itl decides what follows from every landing and records it, and nothing acts on it. It is not installed.\n\nOnce a minute itl-dark-run.timer is meant to start one pass of factory/services/dark_run.py, so each pass runs the code of today and nothing has to watch itself for new code. A pass copies what is new in Git about landings into a journal of its own, together with its place there. Then it asks the older side's own rules in factory/rules about each landing and records their answers with the version of the code: which pages to make again, which reviews have new evidence, and which job results somebody has to look at.\n\nBoth steps run in a box made by bwrap. There they see no network, no other process, no home folder and nothing of the older side's store, and they can write only to their own journal. A new kind of entry, a new format or a rule that fails ends the pass with a problem in status.json. The next pass tries again.\n\nThe tests use a made-up repository with landings from before and after the landing record. One of them tries nine things inside the box and outside of it. Inside, only reading what has landed and writing to the own folder work.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "25144272d2018ece8d5ce5303f39044e11e3dd6c15365081a8451ef71b4312bb"
     }
   ],
   "logs": {
@@ -1632,6 +1654,24 @@
       "lines": 189,
       "gzip_bytes": null,
       "cutId": "7830d9d59e794c740c96b2fef3fc621699988e0e07f9f5ec608537dd4fa9e579",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-ad965c27b563f701a",
+      "generation": 1
+    },
+    "25144272d2018ece8d5ce5303f39044e11e3dd6c15365081a8451ef71b4312bb": {
+      "url": null,
+      "bytes": 21766518,
+      "lines": 15647,
+      "gzip_bytes": null,
+      "cutId": "5518d031b4ad5e14345bc6ad28e34c2cfb7fb25bf59071cc35b3c47770c42b3e",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "b98f4f14293be921469caf8f9119b51f79359a158ab3c5e8400348f8965301cc": {
+      "url": null,
+      "bytes": 972222,
+      "lines": 498,
+      "gzip_bytes": null,
+      "cutId": "87cf7b21e68a3ad9c7834e1ee57c66394d2d9e968e3dfd986179ef410c751d0c",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-ad965c27b563f701a",
       "generation": 1
     }
