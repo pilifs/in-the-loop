@@ -1,0 +1,51 @@
+"""The dark run: itl decides beside the older side, and never acts."""
+from datetime import datetime, timezone
+
+from ..areas import load
+from ..run import LATER, Answer, Refused, command
+from ..words import cut, when
+
+LANDINGS, BRIEFS = 200, 2    # that an area needs before it may switch, live and since its rules last changed
+
+
+def line(status: dict | None, now: datetime) -> list[str]:
+    """One line for `now`, or none where nobody has set this up."""
+    if status is None:
+        return []
+    if trouble := load("factory.services.dark_run").trouble(status, now):
+        return [f"needs a person: {trouble}. `python3 factory dark show` says more"]
+    return [f"{status['landings']:,} landings decided beside the older side, no unexplained difference"]
+
+
+def said(status: dict, now: datetime) -> list[str]:
+    explained, unexplained = status.get("explained", {}), status.get("unexplained", [])
+    trouble = load("factory.services.dark_run").trouble(status, now)
+    lines = [f"needs a person: {trouble}"] if trouble else []
+    lines += [f"{status.get('landings', 0):,} landings decided" + (f", the last from {when(status['last'], now)}" if status.get("last") else ""),
+              f"  {status.get('same', 0):,} as on the older side, {sum(explained.values()):,} differences explained, {len(unexplained):,} not"]
+    if status.get("waiting"):
+        lines.append(f"  {status['waiting']:,} not finished there yet")
+    if unexplained:
+        lines += [f"  {row['line'][:12]} {cut('; '.join(row['what']), 120)}" for row in unexplained[:5]]
+        lines.append("  `python3 lib/tools/replay.py accept landings ID --why TEXT` explains one. `--json` has the IDs")
+    lines += ["before itl may take this over",
+              "  1 history: " + ("agrees or is explained" if status.get("landings") and not unexplained else "not yet"),
+              f"  2 live: {status.get('live', 0)} of {LANDINGS} landings and {status.get('briefs', 0)} of {BRIEFS} briefs since the rules last changed",
+              "  3 every path seen: not yet. `python3 lib/tools/replay.py break landings` lists what no saved case notices",
+              "  4 made-up trouble: tried by factory/test_dark_run.py",
+              "  5 effects: not compared yet, only decisions",
+              "  6 switching over, back and restoring: not practised yet",
+              "  7 the user's approval of the explained differences: at the end"]
+    lines += [f"explained, {n:,} times: {why}" for why, n in explained.items()]
+    if closed := status.get("broughtIn"):
+        lines.append(f"explained: {closed:,} private commits came in with another landing. Git's record closes their requests, and the ledger still shows them as open")
+    return lines
+
+
+@command("dark show")
+def show():
+    """What itl decided about landings in the dark run, and how that compares with the older side."""
+    status = load("factory.services.dark_run").known()
+    if status is None:
+        raise Refused("nobody has set up the dark run on this machine. factory/README.md says how", LATER, "guide factory/README.md#the-dark-run")
+    return Answer(said(status, datetime.now(timezone.utc)), status)

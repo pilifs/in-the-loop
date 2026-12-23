@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-23T21:25:30.891Z",
-  "duration_seconds": 75790,
+  "ended": "2026-12-23T21:26:30.171Z",
+  "duration_seconds": 75849,
   "stats": {
     "turns": 41,
-    "api_calls": 1338,
-    "tool_calls": 2303,
+    "api_calls": 1342,
+    "tool_calls": 2311,
     "tool_errors": 39,
     "compactions": 18,
     "peak_context_tokens": 566617,
     "usage": {
-      "input_tokens": 2758,
-      "output_tokens": 2491321,
-      "cache_read_input_tokens": 444602022,
-      "cache_creation_input_tokens": 9326678
+      "input_tokens": 2766,
+      "output_tokens": 2498420,
+      "cache_read_input_tokens": 446198679,
+      "cache_creation_input_tokens": 9356500
     }
   },
   "tools": {
-    "Bash": 2218,
+    "Bash": 2226,
     "Read": 21,
     "Write": 18,
     "Agent": 12,
@@ -310,24 +310,24 @@
     {
       "index": 18,
       "started": "2026-12-23T21:04:43.221Z",
-      "ended": "2026-12-23T21:25:30.891Z",
+      "ended": "2026-12-23T21:26:30.171Z",
       "turns": 0,
-      "api_calls": 60,
+      "api_calls": 64,
       "usage": {
-        "input_tokens": 120,
-        "output_tokens": 88394,
-        "cache_read_input_tokens": 16369400,
-        "cache_creation_input_tokens": 368994
+        "input_tokens": 128,
+        "output_tokens": 95493,
+        "cache_read_input_tokens": 17966057,
+        "cache_creation_input_tokens": 398816
       },
-      "peak_context_tokens": 390545
+      "peak_context_tokens": 420367
     }
   ],
   "log": {
-    "sha256": "fa6749957f5fcdf49074a06d722445a7afabfe8612e9d791dde50aeace715495",
-    "bytes": 21801588,
-    "lines": 15682,
+    "sha256": "9e8967a4ce148a147b856f034e5c333242ab73c1f02ab100f774798f0c0a0d38",
+    "bytes": 21913724,
+    "lines": 15727,
     "gzip_bytes": null,
-    "cutId": "d5b89aada0c5b38f7f17e04ed83d55b5b1314732b0badd76798d25cbe2a571d6",
+    "cutId": "476e20b0570c3bc05f9126aa5e34c6b020f9446e4a8084c857a5cb3b5870c94a",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -600,24 +600,24 @@
       ],
       "stats": {
         "turns": 0,
-        "api_calls": 77,
-        "tool_calls": 96,
+        "api_calls": 79,
+        "tool_calls": 98,
         "tool_errors": 1,
         "compactions": 1,
         "peak_context_tokens": 558609,
         "usage": {
-          "input_tokens": 156,
-          "output_tokens": 202231,
-          "cache_read_input_tokens": 24887525,
-          "cache_creation_input_tokens": 481658
+          "input_tokens": 160,
+          "output_tokens": 204470,
+          "cache_read_input_tokens": 25434303,
+          "cache_creation_input_tokens": 486962
         }
       },
       "log": {
-        "sha256": "5acd7704637496b4d316e024cab8a29f995e11959c21e76aad19f41ceace02e7",
-        "bytes": 992827,
-        "lines": 510,
+        "sha256": "9cc02b553073eed5303e97ef87377e430cfb5acbec7b09c416eb768a657ecbed",
+        "bytes": 1009755,
+        "lines": 520,
         "gzip_bytes": null,
-        "cutId": "359e144c38d3e54803d9e88605dc72c50395433e896b7dd6eed161a9b0dc5e9d",
+        "cutId": "aba8609a0151476108c148328c53051688b6b474ec24e15ee6c3769c8a23fc64",
         "generation": 1,
         "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-ad965c27b563f701a"
       }
@@ -1113,6 +1113,14 @@
       "summary": "Compare the dark run with what the older side did",
       "body": "After each pass the dark run now compares its answers with those in the older side's ledger. This is a step of its own outside the box. It opens the ledger only for reading, and only compares landings that the older side has finished.\n\nThe replay of landings already knew how to read the ledger's answers, so both now use the same function. The differences explained in replays/landings/known.json count as explained here too. Any other one is a problem that asks for a person, with the landing and what differs.\n\nA pass also counts what the switching conditions need: how many landings were decided within an hour, by landed code that is no older than the last change to a rule, and how many briefs landed among them.\n\nOne difference has no case to explain it. A private commit that comes in with another landing is closed in Git's record, and the ledger still shows it as open. The pass counts these apart, because new ones keep coming.\n\nOver the whole history 1,467 of 1,516 landings agree, 45 differ for a known reason and 4 were settled by hand in the ledger. None is unexplained.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "fa6749957f5fcdf49074a06d722445a7afabfe8612e9d791dde50aeace715495"
+    },
+    {
+      "change_id": "loznunvmrrxknyokoqnlrulxwqlowwqk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show how far the dark run of itl is",
+      "body": "python3 factory dark show says how many landings itl decided, how often the older side answered the same, every difference with its reason, and how far each of the seven conditions is before itl may take this over. Conditions 1 and 2 are counted. The others say what is missing or where to look.\n\npython3 factory now gets a line only where the dark run is set up. It asks for a person if the dark run stopped, if nobody has explained a difference, or if there was no pass for ten minutes. now --json has the whole last status.\n\nA new section in factory/README.md says what the dark run does, what it can't do, how to explain a difference and how to switch it on and off.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "9e8967a4ce148a147b856f034e5c333242ab73c1f02ab100f774798f0c0a0d38"
     }
   ],
   "logs": {
@@ -1698,6 +1706,24 @@
       "lines": 510,
       "gzip_bytes": null,
       "cutId": "359e144c38d3e54803d9e88605dc72c50395433e896b7dd6eed161a9b0dc5e9d",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-ad965c27b563f701a",
+      "generation": 1
+    },
+    "9e8967a4ce148a147b856f034e5c333242ab73c1f02ab100f774798f0c0a0d38": {
+      "url": null,
+      "bytes": 21913724,
+      "lines": 15727,
+      "gzip_bytes": null,
+      "cutId": "476e20b0570c3bc05f9126aa5e34c6b020f9446e4a8084c857a5cb3b5870c94a",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "9cc02b553073eed5303e97ef87377e430cfb5acbec7b09c416eb768a657ecbed": {
+      "url": null,
+      "bytes": 1009755,
+      "lines": 520,
+      "gzip_bytes": null,
+      "cutId": "aba8609a0151476108c148328c53051688b6b474ec24e15ee6c3769c8a23fc64",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-ad965c27b563f701a",
       "generation": 1
     }

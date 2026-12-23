@@ -1,6 +1,6 @@
-"""The dark run of landings, in a made-up repository: the feed, the rules, the box and the comparison."""
+"""The dark run of landings, in a made-up repository: the feed, the rules, the box, the comparison and what people see."""
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import json
 import os
 from pathlib import Path
@@ -15,6 +15,7 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from factory import ROOT  # noqa: E402
 from factory.base.refs import PREFIX  # noqa: E402
+from factory.commands import dark  # noqa: E402
 from factory.landing import commit_writer  # noqa: E402
 from factory.services import dark_run  # noqa: E402
 sys.path.append(str(ROOT / "engine/python"))
@@ -148,6 +149,7 @@ class Passes(unittest.TestCase):
         status = self.run_pass()
         self.assertIn("SomethingNew", status["problem"])
         self.assertEqual(len(self.events()), before)
+        self.assertIn("needs a person: the dark run stopped", dark.line(status, datetime.now(timezone.utc))[0])
 
     @cost("tool")
     def test_the_box_lets_a_rule_read_and_do_nothing_else(self):
@@ -196,10 +198,25 @@ class Passes(unittest.TestCase):
         status = self.run_pass()
         self.assertEqual((status["same"], status["waiting"]), (4, 0))
         self.assertEqual([row["what"] for row in status["unexplained"]], [["projections: - metrics"]])
-        self.assertIn("answers 1 landing(s) differently", dark_run.trouble(status, datetime.now(timezone.utc)))
+        self.assertIn("answers 1 landing(s) differently", dark.line(status, datetime.now(timezone.utc))[0])
 
 
-class Counts(unittest.TestCase):
+class Words(unittest.TestCase):
+    """What people see, without a journal."""
+    STATUS = {"at": NOW.isoformat(), "landings": 1500, "same": 1490, "explained": {"Old code.": 10}, "unexplained": [], "waiting": 0, "last": NOW.isoformat(), "live": 3, "briefs": 1}
+
+    def test_it_asks_for_a_person_only_if_something_is_wrong(self):
+        cases = [({}, "1,500 landings decided beside the older side, no unexplained difference"),
+                 ({"problem": "a new kind"}, "needs a person: the dark run stopped: a new kind."),
+                 ({"unexplained": [{"line": "a" * 40, "what": ["x"]}]}, "needs a person: the dark run answers 1 landing(s) differently"),
+                 ({"at": (NOW - timedelta(minutes=11)).isoformat()}, "needs a person: no dark run since 11:49Z."),
+                 ({"at": (NOW + timedelta(days=1)).isoformat()}, "1,500 landings decided")]    # the clock was set back since
+        for change, said in cases:
+            with self.subTest(said):
+                self.assertTrue(dark.line({**self.STATUS, **change}, NOW)[0].startswith(said))
+        self.assertEqual(dark.line(None, NOW), [])
+        self.assertLessEqual(len([line for line in dark.said(self.STATUS, NOW) if not line.startswith("explained")]), 15)
+
     def test_a_landing_counts_as_live_only_if_landed_rules_of_today_decided_it_soon(self):
         at = NOW.timestamp()
         row = {"occurred": NOW.isoformat(), "at": at + 5, "code": "b" * 12}

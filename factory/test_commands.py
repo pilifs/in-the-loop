@@ -103,11 +103,15 @@ class Jobs(unittest.TestCase):
         with (mock.patch.object(queue, "view", return_value=briefs), mock.patch.object(jobs, "view", return_value=view),
               mock.patch.object(changes, "line", return_value={"last": None, "maintenance": {"state": None}}),
               mock.patch("factory.services.backup.known", return_value=["itl-20200102T030405Z.tar.zst"]) as copies,
+              mock.patch("factory.services.dark_run.known", return_value=None) as beside,
               mock.patch.object(runs, "known", return_value=activity) as known):
             answer = now.now()
             known.assert_called_once_with()
-            copies.side_effect = PermissionError("unreadable")
+            self.assertFalse([s for s in answer.lines if s.startswith("Dark run")])
+            copies.side_effect, beside.return_value = PermissionError("unreadable"), {"at": LONG, "problem": "a new kind"}
             unavailable = now.now()
+        self.assertEqual(unavailable.data["darkRun"], beside.return_value)
+        self.assertIn("needs a person: the dark run stopped: a new kind. `python3 factory dark show` says more", unavailable.lines)
         self.assertIn("cannot check the daily backup", unavailable.data["backup"])
         self.assertEqual(answer.data["runs"], unavailable.data["runs"])
         self.assertEqual(answer.data["runs"], activity)
