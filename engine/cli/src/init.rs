@@ -30,7 +30,7 @@ pub fn run(args: &[OsString]) -> Result<i32> {
         _ => return Err("expected itl init [--history]".into()),
     };
     let root = git::root(&env::current_dir()?)?;
-    add(&root)?;
+    crate::inference::to_reader(|out| add(&root, out))?;
     if history {
         let status = catalog::run(args)?;
         if status != 0 { return Ok(status); }
@@ -45,7 +45,7 @@ pub fn run(args: &[OsString]) -> Result<i32> {
     Ok(0)
 }
 
-fn add(root: &Path) -> Result<()> {
+fn add(root: &Path, out: &mut dyn Write) -> Result<()> {
     let folder = root.join(".itl");
     match fs::create_dir(&folder) {
         Err(e) if e.kind() != ErrorKind::AlreadyExists => return Err(e.into()),
@@ -57,7 +57,7 @@ fn add(root: &Path) -> Result<()> {
     let mut missing = Vec::new();
     for (name, text) in FILES {
         match root.join(name).symlink_metadata() {
-            Ok(file) if file.is_file() && file.nlink() == 1 => println!("Kept {name}"),
+            Ok(file) if file.is_file() && file.nlink() == 1 => writeln!(out, "Kept {name}")?,
             Ok(_) => return Err(format!("{name} must be an ordinary file, not a folder or a link").into()),
             Err(e) if e.kind() == ErrorKind::NotFound => missing.push((name, text)),
             Err(e) => return Err(format!("cannot check {name} ({e})").into()),
@@ -66,7 +66,7 @@ fn add(root: &Path) -> Result<()> {
     for (name, text) in missing {
         fs::File::create_new(root.join(name)).and_then(|mut file| file.write_all(text.as_bytes()))
             .map_err(|e| format!("cannot create {name} ({e})"))?;
-        println!("Added {name}");
+        writeln!(out, "Added {name}")?;
     }
     Ok(())
 }

@@ -444,7 +444,7 @@ fn main() {
         // A short reader such as head has already taken everything it needs.
         // Never apply this to recording commands or to child exit statuses.
         Err(error) if matches!(args.first().and_then(|arg| arg.to_str()),
-                Some("log" | "show" | "sessions" | "why" | "replay" | "compare" | "events" | "work"))
+                Some("log" | "show" | "sessions" | "why" | "replay" | "compare" | "events" | "work" | "init"))
             && !args.get(1).is_some_and(|arg| arg == "append" || arg.as_encoded_bytes().starts_with(b"import-"))
             && error.downcast_ref::<std::io::Error>().is_some_and(|e| e.kind() == std::io::ErrorKind::BrokenPipe) => {}
         Err(error) => {

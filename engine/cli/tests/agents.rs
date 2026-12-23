@@ -59,6 +59,14 @@ impl Machine {
 
     fn read(&self, repo: &Path, args: &[&str]) -> String { good(self.itl(repo, args)) }
 
+    /// For a reader that has left, like head once it has enough. itl still does everything, and doesn't complain.
+    fn unread(&self, repo: &Path, args: &[&str]) {
+        let (reader, writer) = std::io::pipe().unwrap();
+        drop(reader);
+        let out = self.command(repo, "itl").args(args).stdout(writer).stderr(Stdio::piped()).output().unwrap();
+        assert!(out.status.success() && out.stderr.is_empty(), "{out:?}");
+    }
+
     fn json(&self, repo: &Path, args: &[&str]) -> Value { serde_json::from_str(&self.read(repo, args)).unwrap() }
 
     fn settings(&self) -> String { fs::read_to_string(self.path(".claude/settings.json")).unwrap() }
@@ -455,6 +463,8 @@ fn the_switch_changes_only_its_own_lines_and_shows_which_sessions_it_misses() {
 
     let offer = "Optional: itl can record the agents that work here.";
     assert!(machine.read(&one, &["init"]).contains(offer));
+    machine.unread(&two, &["init"]);
+    assert_eq!(fs::read_dir(two.join(".itl")).unwrap().count(), 2);
     assert!(machine.read(&one, &["agents"]).starts_with("Off in this repository."));
     assert_eq!((machine.settings().as_str(), machine.state().len()), (OWN, 0));
     // Settings that are a link stay one.
@@ -463,7 +473,7 @@ fn the_switch_changes_only_its_own_lines_and_shows_which_sessions_it_misses() {
     machine.read(&one, &["agents", "on"]);
     let added = machine.settings();
     machine.read(&one, &["agents", "on"]);
-    machine.read(&two, &["agents", "on"]);
+    machine.unread(&two, &["agents", "on"]);
     assert_eq!(machine.settings(), added);
     assert!(machine.path(".claude/settings.json").is_symlink());
     assert!(!machine.read(&one, &["init"]).contains(offer));
@@ -499,7 +509,7 @@ fn the_switch_changes_only_its_own_lines_and_shows_which_sessions_it_misses() {
     // A repository that is gone does not hold the hook back.
     machine.read(&one, &["agents", "on"]);
     fs::remove_dir_all(&two).unwrap();
-    machine.read(&one, &["agents", "off"]);
+    machine.unread(&one, &["agents", "off"]);
     assert_eq!(machine.settings(), OWN);
     // Without the hook the switch alone records nothing, and says so.
     machine.read(&one, &["agents", "on"]);

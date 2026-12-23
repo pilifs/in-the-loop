@@ -177,6 +177,11 @@ fn location(root: &Path, create: bool) -> Result<PathBuf> {
     Ok(dir)
 }
 
+/// How long to wait for others that use the history. Someone waits for a view or for the hook of an agent.
+/// What a command does as it runs gets only one chance to be recorded.
+const BRIEF: Duration = Duration::from_secs(2);
+const PATIENT: Duration = Duration::from_secs(30);
+
 fn wait_until(deadline: Instant, attempt: impl Fn() -> std::result::Result<(), fs::TryLockError>) -> Result<()> {
     loop {
         match attempt() {
@@ -264,6 +269,11 @@ impl Store {
         Self::lock(location(root, true)?, true)?.indexed()
     }
 
+    /// As writer_with_history, for what cannot be recorded later. It waits longer for others that write.
+    pub fn patient_writer(root: &Path) -> Result<(Self, Option<History<Archive>>)> {
+        Self::lock_within(location(root, true)?, true, PATIENT)?.indexed()
+    }
+
     /// The directory name binds the stream. This also works on a private
     /// copy with the same name, without the original worktree or any VCS.
     pub fn offline(dir: PathBuf) -> Result<Self> {
@@ -308,17 +318,23 @@ impl Store {
 
     fn writable(&self) -> bool { matches!(self.access, Access::Writer { .. }) }
 
+    fn lock(dir: PathBuf, write: bool) -> Result<Self> { Self::lock_within(dir, write, BRIEF) }
+
     // Establish the physical boundary before releasing a reader's lock.
     // Only indexed_at or history can expose the verified observations.
-    fn lock(dir: PathBuf, write: bool) -> Result<Self> {
+    fn lock_within(dir: PathBuf, write: bool, wait: Duration) -> Result<Self> {
         let stream = dir.file_name().and_then(|p| p.to_str()).ok_or("missing stream ID")?.to_owned();
-        let access = Self::access(&dir, &stream, write)?;
+        let access = Self::access(&dir, &stream, write, wait)?;
         Ok(Self { dir, stream, access, resume: None, revision: None, index: Owner::new(Index, 1) })
     }
 
-    fn access(dir: &Path, stream: &str, write: bool) -> Result<Access> {
+    fn access(dir: &Path, stream: &str, write: bool, wait: Duration) -> Result<Access> {
         if !private(dir, true)? { return Ok(Access::Empty); }
-        let lock = directory_lock(dir, write, Duration::from_secs(2))?;
+        let lock = directory_lock(dir, write, wait).map_err(|error| match error.downcast_ref() {
+            Some(fs::TryLockError::WouldBlock) =>
+                format!("other commands kept the history busy for {} seconds", wait.as_secs()).into(),
+            _ => error,
+        })?;
         let path = dir.join("events");
         let pin = dir.join("tip");
         if !private(&path, false)? {
