@@ -639,6 +639,8 @@ class ACaseOfTheTemplate(test_setup.Fixture):
                 self.assertTrue(setup.unexpanded({"cases": [{**case, **other}]}), other)
             old = {**case, "tasks": [{k: v for k, v in t.items() if k != "expandedFor"} for t in case["tasks"]]}
             self.assertFalse(setup.unexpanded({"cases": [old]}))
+            different = {**old, "revisions": {**old["revisions"], "fix": "1" * 40}}
+            self.assertTrue(setup.unexpanded({"cases": [different]}))
             # The door answers under each repository's own name too, for a test that asks one past the build tool.
             named = [f"https://{host}.example.invalid/" for host in ("more", "own")] + [template.CENTRAL, "https://snapshots.example.invalid/"]
             self.assertEqual(written["cases"][0]["operation"], {"door": {"tools": ["maven"], "names": named}, "repositories": [
@@ -832,6 +834,8 @@ class ACaseOfTheTemplate(test_setup.Fixture):
         self.assertEqual((said["steps"], said["judgments"]), ([], []))
         # Step one: the module from its exact pinned sources, before any release, with the condition recorded.
         record.write_text(json.dumps({"withheld": [gone]}))
+        # Automatic repair of another case must leave this one alone, even though both were withheld.
+        self.assertEqual(self.call(setup._fallback, path, repair_cases={"S49"})[1]["steps"], [])
         code, said = self.call(setup._fallback, path)
         self.assertEqual((said["steps"], said["judgments"]), ([{"case": "S48", "step": "exact-sources", "gone": "g:gone-parent:3.1.5-SNAPSHOT"}], ["J1"]))
         self.assertIn("setup.py tasks", said["next"][0])

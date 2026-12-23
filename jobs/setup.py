@@ -4126,8 +4126,16 @@ def unexpanded(request: dict) -> bool:
     for case in request["cases"]:
         if case.get("template"):
             task = next((t for t in case.get("tasks") or [] if t.get("name") == template.TASK), None)
-            if task is None or task.get("expandedFor", expansion_of(case)) != expansion_of(case):
+            if task is None:
                 return True
+            if "expandedFor" in task:
+                if task["expandedFor"] != expansion_of(case):
+                    return True
+            else:
+                # A request from before prepare has no fingerprint. Its saved spec still identifies the pins.
+                spec = (task.get("describes") or {}).get("spec")
+                if spec and template_spec(spec).get("revisions") != case.get("revisions"):
+                    return True
     return False
 
 
@@ -4435,7 +4443,11 @@ def _fallback(args) -> int:
         raise Problem(f"write the setup record first (python3 jobs/setup.py record {rel(path)}): the ladder reads what was withheld from it")
     withheld = {(row.get("case"), row.get("task")): row for row in record_["withheld"]}
     cases, steps, calls = [], [], []
+    selected = getattr(args, "repair_cases", None)
     for case in request["cases"]:
+        if selected is not None and case["case"] not in selected:
+            cases.append(case)
+            continue
         gone = template.gone_parent(withheld.get((case["case"], template.TASK)) or {}) if case.get("template") else None
         names = {t["name"] for t in case.get("tasks") or []}
         if gone is None:

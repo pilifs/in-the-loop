@@ -67,6 +67,23 @@ def saved(setup, paths: list[str], summary: str, body: str, jobs=()) -> None:
                       next="commit them as CLAUDE.md says, then run this command again")
 
 
+def inputs(setup, args, request: dict) -> list[str]:
+    """Files belonging to this request. Other work can share the folder, even across an interrupted submission."""
+    folder = setup.folder_of(request)
+    paths = {setup.rel(args.request), f"{folder}/input-lock.json", f"{folder}/judgments.json", f"{folder}/profile-proposal.json"}
+    for case in request["cases"]:
+        for task in case.get("tasks") or []:
+            spec = (task.get("describes") or {}).get("spec") or {}
+            path = spec.get("path") if isinstance(spec, dict) else None
+            # A custom task may keep its own spec. A reused task can point into another setup.
+            if setup.inside(path) and path.startswith(folder + "/") and path.endswith(".json") and not (setup.ROOT / path).is_dir():
+                paths.add(path)
+        for mapping in case.get("serves") or []:
+            if re.fullmatch("[0-9a-f]{64}", str(mapping.get("event") or "")):
+                paths.add(f"{folder}/task-mappings/{mapping['event']}.json")
+    return sorted(paths)
+
+
 def submitted(setup, args, manifest: str, what: str, operations: list[str] = ()) -> None:
     """Submit a manifest's jobs and commit them. Rows whose work is already submitted are left as they are."""
     done = subprocess.run([sys.executable, str(setup.ROOT / "jobs/pipeline.py"), "submit", "--manifest", manifest, "--json"],
@@ -74,7 +91,7 @@ def submitted(setup, args, manifest: str, what: str, operations: list[str] = ())
     if done.returncode:
         raise Stopped(1, why=f"the {what} could not be submitted: {(done.stderr or done.stdout).strip()[-1200:]}")
     said, request = json.loads(done.stdout), setup.load(Path(args.request))
-    args.save([setup.rel(args.request), setup.folder_of(request), said["map"], f"{setup.batch.FOLDER}/history/{said['batch']}", *operations],
+    args.save([*inputs(setup, args, request), manifest, said["map"], f"{setup.batch.FOLDER}/history/{said['batch']}", *operations],
               f"Submit {what} of {request['batch']}"[:49] + " (verification pending)",
               f"Written by `setup.py prepare` for the setup request {setup.rel(args.request)}.\n\n" + "\n".join(sorted(set(said["jobs"]))), set(said["jobs"]))
 
@@ -108,8 +125,16 @@ def pinned(setup, args) -> None:
     for _ in range(PINS_AGAIN):
         whole = expanded(setup, args)
         request, path = setup.load(Path(args.request)), setup.rel(args.request)
+        # An unavailable queue says nothing about the validity of the existing lock.
         try:
-            setup.read_lock(request, path, setup.queue_view())
+            view = setup.queue_view()
+            if view.get("idle") is None:
+                raise setup.Problem("the job queue could not be read")
+        except (setup.Problem, OSError, ValueError) as exc:
+            raise Stopped(4, step="pin", outcome="unknown", why=str(exc),
+                          next="run this command again once the queue can be read") from None
+        try:
+            setup.read_lock(request, path, view)
         except (setup.Problem, OSError, ValueError):
             code, said = ask(setup, setup.cmd_pin, args)
             submitted(setup, args, said["manifest"], "pins")
@@ -147,7 +172,7 @@ def repair(setup, case: dict, row: dict) -> tuple[dict | None, str]:
 
 def repaired(setup, args, document: dict) -> bool:
     """Make that change once for each case, with a judgment call that says so. Whether anything was changed."""
-    path, request, ladder, calls = Path(args.request), setup.load(Path(args.request)), False, []
+    path, request, ladder, calls = Path(args.request), setup.load(Path(args.request)), set(), []
     for case in request["cases"]:
         row = next((r for r in document["withheld"] if (r.get("case"), r.get("task")) == (case["case"], setup.template.TASK)), None)
         if not row or not case.get("template") or case.get("repaired"):
@@ -158,7 +183,9 @@ def repaired(setup, args, document: dict) -> bool:
         if change:
             case["template"] = change
             calls.append((case["case"], words, row))
-        ladder, case["repaired"] = ladder or not change, words
+        else:
+            ladder.add(case["case"])
+        case["repaired"] = words
     if not calls and not ladder:
         return False
     setup.write_json(path, request)
@@ -166,7 +193,7 @@ def repaired(setup, args, document: dict) -> bool:
         ask(setup, setup.cmd_judge, args, case=name, rely="may", supersedes=None, by="python3 jobs/setup.py prepare (its one repair of a case)",
             what=f"{name} is asked for again with another JDK, since {words}", why=f"{row.get('outcome')}: {str(row.get('why'))[:500]}")
     if ladder:
-        ask(setup, setup.cmd_fallback, args, rebuild=None)
+        ask(setup, setup.cmd_fallback, args, rebuild=None, repair_cases=ladder)
     return True
 
 
@@ -193,11 +220,11 @@ def run(setup, args) -> int:
                     waited(setup, args, "tasks")
                 if not said.get("waiting"):
                     break
-            code, _ = ask(setup, setup.cmd_record, args, into=args.into, case=None)
+            code, written = ask(setup, setup.cmd_record, args, into=args.into, case=None)
             request = setup.load(Path(args.request))
             folder = setup.folder_of(request)
             document = json.loads((setup.ROOT / folder / "setup-record.json").read_text())
-        args.save([folder, *([setup.rel(args.into)] if args.into else [])], f"Record the setup of {request['batch']}"[:72],
+        args.save([*inputs(setup, args, request), *written["record"]], f"Record the setup of {request['batch']}"[:72],
                   f"{len(document['ready'])} task(s) ready and {len(document['withheld'])} withheld, from {setup.rel(args.request)}.")
         repositories = {setup.template.repository_of(setup.source_of(request, c["source"]).get("url") or "") for c in request["cases"] if c.get("template")}
         proposals = [{"repository": name, **row} for name in sorted(filter(None, repositories)) for row in setup.template.open_proposals(name)]

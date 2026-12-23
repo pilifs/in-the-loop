@@ -63,6 +63,8 @@ decision from the pull request and the full comparison link in the case's own se
 text that contradicts them. It warns about a case it can't judge yet, for instance because the mirror lacks its commits.
 Before a domain run starts, the queue tries the whole registration on the finished setup and writes nothing. If it would
 be refused, the brief waits with `waitingFor: registration` and the reason, and no session is started.
+Retry a timed-out mirror check after the mirror responds. For a wrong index, amend a queued brief before work begins.
+Once work has begun, keep the approved input and submit a corrected successor brief.
 
 The domain entry reserves the case paths. Its workspace gets `comparison.json`, `routing.json` and
 an ordered submission record under `verification/project-submissions/`. Repeating the registration

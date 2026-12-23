@@ -587,8 +587,32 @@ class Fixture(unittest.TestCase):
 
 
 class WhatPrepareSavesAndSays(unittest.TestCase):
+    def test_an_unreadable_queue_is_not_a_reason_to_submit_another_pin(self):
+        import setup_prepare
+        import argparse
+        args = argparse.Namespace(request="request.json")
+        with unittest.mock.patch.object(setup, "load", return_value={"cases": []}), \
+             unittest.mock.patch.object(setup, "queue_view", side_effect=[setup.Problem("queue unavailable"), {}]), \
+             unittest.mock.patch.object(setup_prepare, "submitted") as submit:
+            for _ in range(2):
+                with self.assertRaises(setup_prepare.Stopped) as stop:
+                    setup_prepare.pinned(setup, args)
+                self.assertEqual((stop.exception.code, stop.exception.said["outcome"]), (4, "unknown"))
+            submit.assert_not_called()
+
     def test_a_commit_takes_the_files_a_step_wrote_and_no_other_sessions_job(self):
         import setup_prepare
+        folder = "verification/setups/sample"
+        spec = f"{folder}/cases/C.json"
+        custom, reused = f"{folder}/caller/cases/C.json", "verification/setups/other/cases/C.json"
+        tasks = [{"describes": {"spec": {"path": path}}} for path in (spec, custom, reused)]
+        request = {"batch": "sample", "cases": [{"case": "C", "tasks": tasks, "serves": [{"event": "a" * 64}]}]}
+        paths = setup_prepare.inputs(setup, unittest.mock.Mock(request=f"{folder}/request.json"), request)
+        self.assertIn(spec, paths)
+        self.assertIn(custom, paths)
+        self.assertNotIn(reused, paths)
+        self.assertIn(f"{folder}/task-mappings/{'a' * 64}.json", paths)
+        self.assertNotIn(folder, paths)
         calls = []
 
         def answer(argv, **_):
