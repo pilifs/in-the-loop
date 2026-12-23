@@ -341,6 +341,10 @@ def commit(services, authority, only, message, explicit=None):
         if "domain" in phase:
             raise WriterError("review pending: commit privately without --submission or --expected. The watcher lands this brief")
         raise WriterError("a proof phase submits through its watcher's scoped landing")
+    # A receipt can be visible before the journal. Settle the step before
+    # returning that receipt or refreshing the integration checkout.
+    if explicit or integration:
+        authority.settle_before_retry()
     if explicit and (prior := authority.receipt(explicit["submission"])):
         if integration:
             with landing.sync_lock(root), contextlib.suppress(WriterError):
@@ -463,6 +467,7 @@ def after_plain_commit(services, authority, transcript, parent, working):
     import queue_state
 
     source = parent["commit_id"]
+    authority.settle_before_retry()
     if authority.ancestor(source, authority.ref(LINE)):
         return
     sid = services.traces.sid_of(transcript)

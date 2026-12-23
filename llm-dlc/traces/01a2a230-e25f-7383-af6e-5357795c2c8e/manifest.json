@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-23T09:33:57.706Z",
-  "duration_seconds": 937,
+  "ended": "2026-12-23T09:41:27.384Z",
+  "duration_seconds": 1387,
   "stats": {
     "turns": 1,
-    "api_calls": 107,
-    "tool_calls": 206,
-    "tool_errors": 3,
+    "api_calls": 143,
+    "tool_calls": 277,
+    "tool_errors": 4,
     "compactions": 0,
-    "peak_context_tokens": 309477,
+    "peak_context_tokens": 362023,
     "usage": {
-      "input_tokens": 300883,
-      "output_tokens": 29194,
-      "cache_read_input_tokens": 20758940,
+      "input_tokens": 353705,
+      "output_tokens": 45849,
+      "cache_read_input_tokens": 32837998,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 107,
-    "Bash": 92,
-    "apply_patch": 7
+    "exec": 143,
+    "Bash": 125,
+    "apply_patch": 9
   },
   "files_touched": [
     "llm-dlc/tools/brief_intake.py",
@@ -40,30 +40,32 @@
     "llm-dlc/tools/single_run.py",
     "llm-dlc/tools/test_brief_intake.py",
     "llm-dlc/tools/test_durable_brief.py",
-    "llm-dlc/tools/test_session_costs.py"
+    "llm-dlc/tools/test_session_costs.py",
+    "llm-dlc/tools/test_writer_recovery.py",
+    "llm-dlc/tools/writer_commit.py"
   ],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-23T09:18:20.560Z",
-      "ended": "2026-12-23T09:33:57.706Z",
+      "ended": "2026-12-23T09:41:27.384Z",
       "turns": 1,
-      "api_calls": 107,
+      "api_calls": 143,
       "usage": {
-        "input_tokens": 300883,
-        "output_tokens": 29194,
-        "cache_read_input_tokens": 20758940,
+        "input_tokens": 353705,
+        "output_tokens": 45849,
+        "cache_read_input_tokens": 32837998,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 309477
+      "peak_context_tokens": 362023
     }
   ],
   "log": {
-    "sha256": "e5035ca68e2e17ca5390186cf091bf89e0e4d7b5f2a79081c155413049b521d5",
-    "bytes": 2542175,
-    "lines": 835,
+    "sha256": "87f7705847e8493a55b435e8e9323dc582b6045bcb7d2d806324e2e9cdd61541",
+    "bytes": 2963843,
+    "lines": 1130,
     "gzip_bytes": null,
-    "cutId": "01748c21940e165582a76487010121acfdd9856cb0d7110bcec253c9df0b0948",
+    "cutId": "9214bd80c57a033b132f19e2fe2eaf8b30536a2494061624e3269600fa4cbac2",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -92,6 +94,14 @@
       "summary": "Look up other workspaces once per brief intake when needed",
       "body": "Check the current checkout before asking jj about other workspaces. A fixed domain session and a fixed reviewer now share the listing within one check. Each preview and confirmation still checks both bindings and policy stops anew.\n\nThe two-session fixture used to list all workspaces twice. It now makes zero calls with both bindings here and one with both elsewhere. All 25 intake tests, 151 quick suites and 63 saved replays passed. The cost inventory passed lint.",
       "log_sha256": "e5035ca68e2e17ca5390186cf091bf89e0e4d7b5f2a79081c155413049b521d5"
+    },
+    {
+      "change_id": "uwsynuqumoszxuroupykuqktttyslvux",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Settle interrupted writer steps before commit retries return",
+      "body": "An explicit submission could reuse its receipt and a plain commit hook could recognize its tip while the journal still pointed to an older revision. Check the existing recovery marker before those shortcuts and before refreshing the integration checkout. A private phase still cannot submit on its own.\n\nThe new regression test failed on the previous writer. All 11 interruption tests, 151 quick suites, 63 saved replays and cost lint passed.",
+      "log_sha256": "87f7705847e8493a55b435e8e9323dc582b6045bcb7d2d806324e2e9cdd61541"
     }
   ],
   "logs": {
@@ -119,6 +129,15 @@
       "lines": 835,
       "gzip_bytes": null,
       "cutId": "01748c21940e165582a76487010121acfdd9856cb0d7110bcec253c9df0b0948",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "87f7705847e8493a55b435e8e9323dc582b6045bcb7d2d806324e2e9cdd61541": {
+      "url": null,
+      "bytes": 2963843,
+      "lines": 1130,
+      "gzip_bytes": null,
+      "cutId": "9214bd80c57a033b132f19e2fe2eaf8b30536a2494061624e3269600fa4cbac2",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }
