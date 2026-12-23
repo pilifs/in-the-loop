@@ -256,7 +256,6 @@ class Cutover(unittest.TestCase):
         import promotion
         import run_common
         from test_promotion_records import paths
-        import trace_cut
 
         brief_text = "# Approved rehearsal brief\nDo one verified slice.\n"
         host = Outage(

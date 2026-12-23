@@ -9,7 +9,6 @@ import hmac
 import io
 import json
 import os
-import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -18,7 +17,7 @@ from unittest import mock
 import redaction_rules
 import redactor
 import sync
-from redaction_rules import MARKER_RE, finding_id, marker, markers_in, unkeyed_id
+from redaction_rules import finding_id, marker, markers_in, unkeyed_id
 
 # No test reaches R2: the real token file, if this machine has one, is never read.
 sync.R2_CREDENTIALS = Path(tempfile.gettempdir()) / "llm-traces-tests-no-r2-credentials"

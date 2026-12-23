@@ -21,7 +21,6 @@ import sync
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 from test_checkpoint import Sandbox
-from sync_commands import writer
 from writer_ledger import Ledger, snapshot
 
 

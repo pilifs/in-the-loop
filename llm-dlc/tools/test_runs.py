@@ -6,7 +6,6 @@ Every value here is made up, and those that look like secrets are assembled at r
 this file's own transcript raises no finding."""
 import io
 import json
-import re
 import tempfile
 import time
 import unittest

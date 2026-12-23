@@ -558,13 +558,6 @@ def workload_of(job):
     return workload(workload_name(job))
 
 
-def __getattr__(name):
-    # The verdict patterns were a constant of this module while it was the verification pipeline's alone.
-    if name == "SIGNALS":
-        return workload("verification").SIGNALS
-    raise AttributeError(name)
-
-
 def example_job_parts(example_id, task=None):
     """The parts of a job that runs a numbered example (`submit --example`): the verification workload's."""
     return workload("verification").example_job_parts(example_id, task)
@@ -1292,8 +1285,7 @@ def job_problems(job):
             problems.append("invalid early setup identity")
         elif setup_permits.tagged(job) and job.get("batch") and job["batch"].get("work") != batch.work_identity(job):
             problems.append("the setup specification changed after its immutable work identity was registered")
-        if job_spool(job) < 0:
-            problems.append("the job's spool allowance must be nonnegative")
+        job_spool(job)  # refuses an allowance that is no number
     except (KeyError, TypeError, ValueError) as exc:
         problems.append(str(exc))
     for key in ["id", "title", "description", "purpose" if is_v2(job) else "capabilities", "resources", "steps"]:
@@ -1625,12 +1617,6 @@ def environment(host, adapter=None):
     return _ENVIRONMENT[adapter.NAME]
 
 
-def missing_tools(requires):
-    """Which of these requirements this machine lacks, as the verification workload looks for them (the name every
-    job of the first format was checked by; a job's own workload answers for it in `Runner.prepare`)."""
-    return workload("verification").missing(requires)
-
-
 # Logs
 
 
@@ -1650,11 +1636,6 @@ def scan_log(log_path, patterns):
                         signals.append({"tool": tool, "kind": kind, "line": lines, "text": line[:300],
                                         "groups": [g for g in m.groups() if g is not None]})
     return signals, counts, lines
-
-
-def scan_signals(log_path):
-    """A log's verdict lines as the verification workload reads them."""
-    return workload("verification").scan(log_path)
 
 
 def signal_verdicts(steps, skip=()):
@@ -5688,7 +5669,7 @@ def collect_locked(args, config, receipts):
             write_json(dest / "pipeline-error.json", result["pipelineError"])
         diff_kept = keep_diff(src / "changes.diff", dest, result) if (src / "changes.diff").exists() else None
         applied, conflicts, kept = [], [], []
-        apply = result["status"] == "passed" or args.apply_failed
+        apply = result["status"] == "passed"
         for out in result["outputs"]:
             rel = out["path"]
             if out["change"] == "deleted":
@@ -6888,7 +6869,6 @@ def main(argv=None):
     p.add_argument("--keeper", action="store_true", help="require explicit job IDs and an uncontested result index")
     p.add_argument("--reindex", action="store_true", help="rebuild result indexes and journaled batch maps from durable records")
     p.add_argument("--state-dir")
-    p.add_argument("--apply-failed", action="store_true", help="apply the outputs of jobs that did not pass too")
     staging = p.add_mutually_exclusive_group()
     staging.add_argument("--keep-staged", action="store_true", help="retain staged results until a follow-up --release-staged confirms commit admission")
     staging.add_argument("--release-staged", action="store_true", help="release already-collected staged results after their commit has been admitted")

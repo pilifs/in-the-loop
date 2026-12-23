@@ -255,7 +255,6 @@ def prompt_errors(root: Path) -> list[str]:
     # Opening a guide in a partial checkout must work before the phase tools do.
     import queue_settings
     import run_record
-    import single_run
 
     errors = []
 

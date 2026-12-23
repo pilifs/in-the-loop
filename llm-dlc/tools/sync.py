@@ -187,16 +187,12 @@ import re
 import shutil
 import signal
 import socket
-import string
 import subprocess
 import sys
-import tempfile
-import threading
 import time
 import traceback
 import zlib
 from collections import Counter
-from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from functools import partial
 from pathlib import Path
@@ -216,9 +212,8 @@ from decisions_store import (ALLOWLIST, ALLOWLIST_SCHEMA, NOT_HELD, NOT_SHOWN, R
 import trace_store
 from trace_store import TraceInputError, published_as, sealed_again
 import served_logs
-from served_logs import CDN_BASE, NotInStandIn
+from served_logs import CDN_BASE
 import git_objects
-from git_objects import git_blob_id
 import repo_context
 from repo_context import (CHANGES, CHANGES_README, DECISIONS, INDEX, JJ, LEGACY_TRACES, LOOP_SUMMARIES, METRICS_ROLLUP,
                          OWN_REPO, OWN_TRACES, PRICING, REPO, SESSION_NOTES, STANDING, STATE, SUMMARY_TEMPLATE, TRACES,
@@ -230,7 +225,7 @@ import redactor  # llm-dlc/tools/redactor.py: what decides a cached result
 import transfers  # llm-dlc/tools/transfers.py: the host's one transfer budget, which admits every request below
 from measure import perf  # llm-dlc/tools/measure.py
 from redactor import LocalCache, _mask, decompress, gz_digest, prefix_digests, sha256
-from redaction_rules import MARKER_ID, NEVER_REVIEWED, REDACTION_POLICY, REVIEW_PATTERNS, older_than_stamp, unkeyed_id
+from redaction_rules import NEVER_REVIEWED, REDACTION_POLICY, REVIEW_PATTERNS, older_than_stamp, unkeyed_id
 
 INDEX_SCHEMA = trace_publisher.INDEX_SCHEMA
 LANGFUSE_ENV = CHANGES / "infra" / "langfuse" / ".env"  # of a retired local service: still redacted where a checkout has it
@@ -1335,12 +1330,6 @@ def repo_web_url() -> str | None:
     return f"https://{m[1] or m[2] or m[3]}/{m[4]}" if m else None
 
 
-def summary_url(sid: str) -> str:
-    rel = f"{summary_path(sid).relative_to(REPO)}"
-    base = repo_web_url()
-    return f"{base}/blob/{DEFAULT_BRANCH}/{rel}" if base else rel
-
-
 def _is_session_trailer(line: str, sid: str) -> bool:
     return bool(re.match(rf"^{TRAILER}: {re.escape(sid)}(\s|$)", line)
                 or (re.match(rf"^({'|'.join(LINK_TRAILERS)}): ", line) and f"/{sid}/" in line))
@@ -2294,24 +2283,6 @@ def seal_run_records(folder: Path | None = None) -> int:
 
 def refresh_metrics(here: set[str], redact: Redactor, states: LocalCache) -> int:
     return trace_publisher.refresh_metrics(services(), here, redact, states)
-
-
-def bound_metrics() -> int:
-    """Rewrite each metrics.json that still holds its per-call tables (every one written before 2026-11-21) as the
-    file without them. It needs no log: the file is metrics.bounded of what it held, which is what a rendering
-    from the same log gives. A session rendered just now is already so. Returns how many files changed."""
-    changed = 0
-    for sid in all_manifests():
-        path = metrics_path(sid)
-        if not path.exists():
-            continue
-        with path.open() as stream:
-            if metrics.WHOLE_SCHEMA not in stream.read(200):
-                continue
-        changed += write_if_changed(path, metrics.dumps(metrics.bounded(json.loads(path.read_text()))))
-    if changed:
-        print(f"{changed} session(s): metrics.json rewritten without its per-call tables (sync.py events SESSION builds them)")
-    return changed
 
 
 def cmd_events(args: list[str]) -> int:
@@ -3903,20 +3874,12 @@ class TrailerCursor:
     def __init__(self, trusted: bool = True) -> None:
         common = git_objects.git(REPO, "rev-parse", "--path-format=absolute", "--git-common-dir")
         repo = common.stdout.decode().strip() if common.returncode == 0 else str(REPO.resolve())
-        def cursor_for(location):
-            key = hashlib.sha256(f"{location}\0cursor/{CURSOR_VERSION}".encode()).hexdigest()[:16]
-            return STATE / "trailer-cursors" / f"{key}.json"
-        self.path = cursor_for(repo)
-        # The previous format keyed the same facts by checkout. Import a donor
-        # cursor only under the same version and normal immutable-ancestry check.
+        key = hashlib.sha256(f"{repo}\0cursor/{CURSOR_VERSION}".encode()).hexdigest()[:16]
+        self.path = STATE / "trailer-cursors" / f"{key}.json"
         mine = {}
         if trusted:
-            for candidate in (self.path, cursor_for(REPO.resolve()), cursor_for(Path(repo).parent)):
-                try:
-                    mine = json.loads(candidate.read_text())
-                    break
-                except (OSError, ValueError):
-                    continue
+            with contextlib.suppress(OSError, ValueError):
+                mine = json.loads(self.path.read_text())
         mine = mine if isinstance(mine, dict) else {}
         self.heads: list[str] = list(mine.get("heads") or [])
         self.commits: dict[str, dict] = dict(mine.get("commits") or {})
@@ -3996,7 +3959,6 @@ def listed_elsewhere(wanted: set[tuple[str, str]], paths) -> tuple[dict[tuple[st
     return resolved, ambiguous
 
 
-CONFLICT_MARKER_RE = re.compile(r"^(?:<{7,}|>{7,})", re.M)  # a hunk's first and last line, in every marker style
 RESOLVE_LIST_RE = re.compile(r"^(.+?)\s+\d+-sided conflict")  # a line of `jj resolve --list`
 
 
@@ -4803,12 +4765,11 @@ def services() -> sync_interfaces.Services:
             wrangler_get=wrangler_get, wrangler_holds=wrangler_holds,
             wrangler_put=wrangler_put,
             CDN_BUCKET=CDN_BUCKET, CDN_DIR=CDN_DIR, CHANGES_README=CHANGES_README,
-            CONFLICT_MARKER_RE=CONFLICT_MARKER_RE, GZIP_LEVEL=GZIP_LEVEL, INDEX=INDEX, INDEX_BEGIN=INDEX_BEGIN,
-            INDEX_END=INDEX_END, METRICS_ROLLUP=METRICS_ROLLUP, NODE=NODE,
+            GZIP_LEVEL=GZIP_LEVEL, INDEX=INDEX, METRICS_ROLLUP=METRICS_ROLLUP, NODE=NODE,
             REHEARSAL_CHECKOUT=REHEARSAL_CHECKOUT, REHEARSAL_MARK=REHEARSAL_MARK, SCHEMA=SCHEMA, TRACES=TRACES,
             TRACES_README=TRACES_README, UPLOADS=UPLOADS, UploadRecord=UploadRecord, UploadStopped=UploadStopped,
             Uploader=Uploader, WRANGLER=WRANGLER, adoption=adoption, adoption_problems=adoption_problems,
-            all_manifests=all_manifests, bound_metrics=bound_metrics, cdn_folder=cdn_folder,
+            all_manifests=all_manifests, cdn_folder=cdn_folder,
             trace_reader=TraceReader, session_files=partial(trace_store.SessionFiles, git_objects, REPO, TRACES, SESSION_NOTES),
             with_publications=with_publications,
             claude_project_dir=claude_project_dir, commit_logs=commit_logs, end_idle_elsewhere=end_idle_elsewhere,
@@ -4829,7 +4790,7 @@ def services() -> sync_interfaces.Services:
         ),
         operations=sync_interfaces.Operations(
             checked_files=checked_files, journal_update=journal_update,
-            adopt_logs=adopt_logs, beside=beside,
+            beside=beside,
             check_global_files=check_global_files, check_sessions=check_sessions, check_trailers=check_trailers,
             cmd_check=cmd_check, cmd_sync=cmd_sync, hook_commit=hook_commit, listed=listed,
             note_commit_made=note_commit_made, nudge_queue=nudge_queue, only_report=only_report,
@@ -4846,11 +4807,6 @@ def services() -> sync_interfaces.Services:
 def rehearse_release(args):
     import rehearsal
     return rehearsal.cmd_rehearse(services(), args)
-
-
-def checkpoint_revision(args):
-    import checkpoint
-    return checkpoint.cmd_checkpoint(services(), args)
 
 
 def record_bindings(commits, tip):

@@ -1804,7 +1804,6 @@ def read_briefs(
 # ---- Domain 5: Layout-aware jobs (lifecycle facets) & incremental landings --
 
 
-_JOB_ID_RE = re.compile(r"^\d{8}-\d{6}-.+$")
 
 
 def _extract_job_id_from_job_path(path: str) -> str | None:

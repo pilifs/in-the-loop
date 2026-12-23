@@ -52,8 +52,7 @@ from run_common import Problem, Run, head_change, jj, loops_in, store, working_p
 import finding_numbers
 import merge_resolution
 # The conflict rules are merge_resolution's, which a hand merge uses too; these names stay readable here.
-from merge_resolution import (CANDIDATES_PAGE, CONFLICT_LINE, SCRIPT_INVENTORY, TABLE_README, TRACE_FILES, generated,
-                              listed_conflicts)
+from merge_resolution import CANDIDATES_PAGE, SCRIPT_INVENTORY, TABLE_README, generated, listed_conflicts
 
 
 def conflicted(where: Path, revision=None) -> list[str]:

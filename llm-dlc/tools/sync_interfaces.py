@@ -162,11 +162,8 @@ class Traces:
     CDN_BUCKET: str
     CDN_DIR: Path
     CHANGES_README: Path
-    CONFLICT_MARKER_RE: re.Pattern
     GZIP_LEVEL: int
     INDEX: Path
-    INDEX_BEGIN: str
-    INDEX_END: str
     METRICS_ROLLUP: Path
     NODE: str
     REHEARSAL_CHECKOUT: str
@@ -182,7 +179,6 @@ class Traces:
     adoption: Callable
     adoption_problems: Callable
     all_manifests: Callable[[], dict]
-    bound_metrics: Callable
     cdn_folder: Callable[[], Path | None]
     claude_project_dir: Callable
     commit_logs: Callable
@@ -234,7 +230,6 @@ class Traces:
 class Operations:
     checked_files: Callable
     journal_update: Callable
-    adopt_logs: Callable
     beside: Callable
     check_global_files: Callable
     check_sessions: Callable

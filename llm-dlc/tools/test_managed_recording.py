@@ -1,7 +1,6 @@
 """Managed recording controls in an isolated operator home."""
 from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
-import json
 import os
 from pathlib import Path
 import runpy

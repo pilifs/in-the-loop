@@ -1,6 +1,5 @@
 """Bind Java reviews to their original jobs, registrations and JVM measurements."""
 import json
-from pathlib import Path
 import re
 
 from factory_events import Java, digest, identity, job_result, key

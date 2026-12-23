@@ -448,7 +448,6 @@ class Sync(unittest.TestCase):
                     mock.patch.object(sync, "write_index") as index, \
                     mock.patch.object(sync, "refresh_metrics", return_value=0) as elsewhere, \
                     mock.patch.object(sync, "render_elsewhere", return_value=0), \
-                    mock.patch.object(sync, "bound_metrics", return_value=0) as bound, \
                     mock.patch.object(sync, "commit_index", return_value=None), \
                     mock.patch.object(sync, "repo_web_url", return_value=None), \
                     mock.patch.object(sync, "Redactor", return_value=mock.Mock(fingerprint=lambda: "f")), \
@@ -458,7 +457,6 @@ class Sync(unittest.TestCase):
                 sync.cmd_sync([])
         index.assert_called_once_with()
         self.assertEqual(elsewhere.call_args.args[0], {"a", "b", "c"})  # the transcripts here are processed instead
-        bound.assert_called_once_with()  # and a file still holding its per-call tables is rewritten at this rendering
 
     def test_the_other_workspaces_folders_are_one_jj_call_whatever_their_number(self):
         """`workspace_roots` is asked once by every command that looks for a log in another workspace. A call for
@@ -1391,7 +1389,7 @@ class Checks(unittest.TestCase):
                 sync.refresh_metrics(set(), self.r, redactor.LocalCache(None, "a third"))
             self.assertEqual(sync.metrics_path("s1").read_text(), "kept\n")
 
-    def test_a_file_that_holds_its_per_call_tables_is_rewritten_without_them_and_the_rows_are_built_again(self):
+    def test_a_file_leaves_out_its_per_call_tables_and_the_rows_are_built_again_from_the_log(self):
         import metrics
         from test_metrics import at, prompt, reply, usage
         entries = [prompt(at(0), "go"), reply(at(0, 1), "a", usage(output=10)), reply(at(0, 5), "b", usage(read=700, output=20))]
@@ -1403,13 +1401,12 @@ class Checks(unittest.TestCase):
                                 "cache_read_input_tokens": whole["totals"]["cache_read_tokens"],
                                 "cache_creation_input_tokens": whole["totals"]["cache_write_tokens"]}}
         sync.manifest_path("s1").write_text(json.dumps(m))
-        sync.metrics_path("s1").write_text(metrics.dumps(whole))  # as every session's file was until 2026-11-21
         problems = lambda rendered: sync.metrics_problems("s1", m, data, self.r, rendered=rendered)[0]
-        self.assertEqual(problems(False), [])                     # between two renderings it is read as it is
-        self.assertEqual(problems(True), ["s1: metrics.json still holds its per-call tables (run sync)"])
-        with mock.patch("sys.stdout", io.StringIO()):
-            self.assertEqual((sync.bound_metrics(), sync.bound_metrics()), (1, 0))  # no log is read for it
-        self.assertEqual(sync.metrics_path("s1").read_text(), sync.session_metrics("s1", m, sync.log_entries(data), self.r))
+        sync.metrics_path("s1").write_text(metrics.dumps(whole))  # as every session's file was until 2026-11-21
+        unknown = "s1: metrics.json has unknown schema " + metrics.WHOLE_SCHEMA
+        self.assertEqual(problems(False), [unknown])
+        self.assertEqual(problems(True), [unknown, "s1: metrics.json does not match the log and manifest (run sync)"])
+        sync.metrics_path("s1").write_text(sync.session_metrics("s1", m, sync.log_entries(data), self.r))
         self.assertEqual(problems(True), [])
         file = json.loads(sync.metrics_path("s1").read_text())
         self.assertEqual((file["schema"], file["events"]["calls"], "calls" in file), (metrics.SCHEMA, 2, False))

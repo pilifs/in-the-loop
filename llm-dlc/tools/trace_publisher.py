@@ -432,11 +432,8 @@ def metrics_problems(services: Services, sid: str, m: dict, data, redact: Redact
     text = raw.decode()
     doc = json.loads(text)
     errors, warnings = [], []
-    if doc.get("schema") not in (metrics.SCHEMA, metrics.WHOLE_SCHEMA):  # the whole document until a rendering
+    if doc.get("schema") != metrics.SCHEMA:
         errors.append(f"{sid}: metrics.json has unknown schema {doc.get('schema')}")
-    elif rendered and doc.get("schema") != metrics.SCHEMA:
-        errors.append(f"{sid}: metrics.json still holds its per-call tables (run sync)")
-        data = None   # said once: it cannot be what a rendering gives
     if not rendered:  # between two renderings the file describes an earlier log of the session (RENDERING)
         data = None
     if data is not None:

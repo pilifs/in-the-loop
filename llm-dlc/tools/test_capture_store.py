@@ -344,11 +344,14 @@ class Cuts(unittest.TestCase):
         self.assertEqual(work["recordsRedacted"], 3)
         self.assertEqual(len(list((folder / "cuts").iterdir())), 1)
         self.assertEqual(self.store.restore("fixture", cut["sha256"]), (cut, plain))
-        legacy = CaptureStore(self.store.root / "old", legacy=True)
-        old, _, old_data = legacy.capture(self.source, "fixture", "fixture/child", self.policy)
-        (legacy.stream("fixture/child") / "index.sqlite").unlink()
-        self.assertEqual(CaptureStore(legacy.root).restore("fixture", old["sha256"]), (cut, plain))
-        self.assertEqual(old_data, plain)
+        # A store of before 13 December: each segment is a file of its own, and the cut lists them.
+        old, name = CaptureStore(self.store.root / "old"), capture_store.key(cut)
+        with contextlib.closing(capture_index.CaptureIndex(folder, readonly=True)) as index:
+            for part in cut["segments"]:
+                artifacts.write_durably(old.object(part["sha256"]), self.store.read_object(part["sha256"], index))
+        capture_store.save(old.stream("fixture/child") / "cuts" / name, cut)
+        capture_store.save(old.root / "bindings" / capture_store.key(["fixture", cut["sha256"]]) / name, {"stream": "fixture/child", "cutId": name})
+        self.assertEqual(old.restore("fixture", cut["sha256"]), (cut, plain))
 
     def test_hook_requests_coalesce_and_an_interrupted_claim_is_recoverable(self):
         authority = mock.Mock(root=self.source.parent, directory=self.store.root)

@@ -38,7 +38,6 @@ RECORD_TYPES: tuple[str, ...] = (
 )
 RECORD_TYPE_SET = frozenset(RECORD_TYPES)
 LIVE_TYPES: tuple[str, ...] = ("live-state", "log-event")
-LIVE_TYPE_SET = frozenset(LIVE_TYPES)
 ALL_TYPES: tuple[str, ...] = RECORD_TYPES + LIVE_TYPES
 ALL_TYPE_SET = frozenset(ALL_TYPES)
 
@@ -259,12 +258,6 @@ def new_epoch() -> str:
 def validate_epoch(value: Any) -> str:
     if not isinstance(value, str) or not _HEX32_RE.match(value):
         raise ValidationError(f"epoch must be 32 lowercase hex chars, got {value!r}")
-    return value
-
-
-def validate_stream_id(value: Any) -> str:
-    if not isinstance(value, str) or not _HEX32_RE.match(value):
-        raise ValidationError(f"streamId must be 32 lowercase hex chars, got {value!r}")
     return value
 
 

@@ -1200,7 +1200,7 @@ class SignalsTest(unittest.TestCase):
                 "NOT AS EXPECTED (established)), receipt receipts/fixed-security/a1/result.json\n"
                 "287-spring-security-cve-2025-22228-bcrypt-ignores-bytes-past-72: not-executed (task replay: unsupported: "
                 "prepare (example-targets-runtime): revision fixed-release is failed, not artifacts-ready)\n")
-            signals, counts, _ = pipeline.scan_signals(log)
+            signals, counts, _ = pipeline.workload("verification").scan(log)
         self.assertEqual(counts, {"example:task-as-expected": 1, "example:task-unexpected": 1, "example:not-executed": 1})
         self.assertEqual([s["groups"] for s in signals],
                          [["306", "replay", "none"], ["285", "fixed-security", "unresolved", "established"],
@@ -1220,7 +1220,7 @@ class SignalsTest(unittest.TestCase):
                 "refusal, receipt receipts/v/a1\n"
                 "285-spring-boot-cve-2023-34055-unbounded-http-method-labels: task preservation: NOT AS PREDICTED: "
                 "build.py exited 0, not 1 (VF-027; run-verifier; records/refusals/preservation.json)\n")
-            signals, counts, _ = pipeline.scan_signals(log)
+            signals, counts, _ = pipeline.workload("verification").scan(log)
         self.assertEqual(counts, {"example:task-refused-as-predicted": 1, "example:task-not-as-predicted": 1})
         self.assertEqual([s["groups"] for s in signals][0], ["286", "vulnerable-security", "VF-027", "verifier"])
 
@@ -1238,13 +1238,13 @@ class MissingToolsTest(unittest.TestCase):
             empty.mkdir()
             env = {"PATH": d}
             with mock.patch.dict(os.environ, {**env, "TARGETS_MAVEN_CANDIDATES": str(installed)}, clear=True):
-                self.assertEqual(pipeline.missing_tools(["maven"]), [])
+                self.assertEqual(pipeline.workload("verification").missing(["maven"]), [])
             with mock.patch.dict(os.environ, {**env, "TARGETS_MAVEN_CANDIDATES": str(empty)}, clear=True):
-                self.assertEqual(pipeline.missing_tools(["maven"]), ["maven"])
+                self.assertEqual(pipeline.workload("verification").missing(["maven"]), ["maven"])
             # `current` alone, as runtime ignores it, is no install.
             (empty / "current").symlink_to(installed / "3.10.0")
             with mock.patch.dict(os.environ, {**env, "TARGETS_MAVEN_CANDIDATES": str(empty)}, clear=True):
-                self.assertEqual(pipeline.missing_tools(["maven"]), ["maven"])
+                self.assertEqual(pipeline.workload("verification").missing(["maven"]), ["maven"])
 
 
 @unittest.skipUnless(SYSTEMD, "systemd-run --user --scope is not available here")

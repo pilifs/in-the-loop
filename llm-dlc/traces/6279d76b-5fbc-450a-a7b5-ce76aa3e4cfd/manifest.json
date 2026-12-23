@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-23T09:37:41.821Z",
-  "duration_seconds": 33321,
+  "ended": "2026-12-23T09:46:20.382Z",
+  "duration_seconds": 33839,
   "stats": {
     "turns": 15,
-    "api_calls": 578,
-    "tool_calls": 1210,
+    "api_calls": 588,
+    "tool_calls": 1221,
     "tool_errors": 19,
     "compactions": 10,
     "peak_context_tokens": 565625,
     "usage": {
-      "input_tokens": 1186,
-      "output_tokens": 1286516,
-      "cache_read_input_tokens": 192217805,
-      "cache_creation_input_tokens": 5174535
+      "input_tokens": 1206,
+      "output_tokens": 1306927,
+      "cache_read_input_tokens": 196897664,
+      "cache_creation_input_tokens": 5233191
     }
   },
   "tools": {
-    "Bash": 1152,
+    "Bash": 1163,
     "Read": 17,
     "Agent": 11,
     "Write": 9,
@@ -191,24 +191,24 @@
     {
       "index": 10,
       "started": "2026-12-23T09:16:29.960Z",
-      "ended": "2026-12-23T09:37:41.821Z",
+      "ended": "2026-12-23T09:46:20.382Z",
       "turns": 0,
-      "api_calls": 43,
+      "api_calls": 53,
       "usage": {
-        "input_tokens": 88,
-        "output_tokens": 82884,
-        "cache_read_input_tokens": 13197257,
-        "cache_creation_input_tokens": 408447
+        "input_tokens": 108,
+        "output_tokens": 103295,
+        "cache_read_input_tokens": 17877116,
+        "cache_creation_input_tokens": 467103
       },
-      "peak_context_tokens": 429998
+      "peak_context_tokens": 488654
     }
   ],
   "log": {
-    "sha256": "88b13e32637424ca797eaa948258cf14a2a110505ec874853c10bccafc916f9d",
-    "bytes": 12002612,
-    "lines": 8141,
+    "sha256": "77db8156e19f2a79df8793072ac33c2520a5cc8358bd41734733cd2f1500587d",
+    "bytes": 12160985,
+    "lines": 8227,
     "gzip_bytes": null,
-    "cutId": "94b7a098380715c710aa44c975269fa4230afe85d453e7639521b4c0ac9e865a",
+    "cutId": "49274f6abb0413583fae437860302d427b9d7acc24b564e1dcd4793ca33604ec",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -733,6 +733,14 @@
       "summary": "Remove scripts that measured one thing once",
       "body": "Three benchmarks of the maintenance service and the view of upcoming work were run for one results page. A script replayed one landing of 15 December. The viewer's import could be compared with one fixed state of 9 December. Tests ran the job runner of before 27 November beside today's, to make a rollback by four weeks safe. Two programs read exports that only the retired review tool wrote. None of them has a caller, and their results stay in their pages.\n\nWhat tests still used moved into those tests: the throwaway writer with waiting briefs, and the reviewed landing. The rehearsal of the maintenance service stays. It works, takes 14 seconds and is wanted before that service's files move. run_records.py stays as well, because VF-078 plans to use it.\n\nVerified with the quick tests that the change reaches, 153 of 153 files, 63 saved cases, the complete test files of the view, the service, the landing gates and the viewer's import, and the engine's 327 tests.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "88b13e32637424ca797eaa948258cf14a2a110505ec874853c10bccafc916f9d"
+    },
+    {
+      "change_id": "ruxoxmvoznwooqloxkrysnnmrxkovsor",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Remove names that nothing calls",
+      "body": "Small leftovers in the job runner, the setup tool, the trace tool, the capture store and the viewer's export. Tests that still used the old names of the runner now ask the verification workload directly. The setup record's reader moved into the test that needs it.\n\nThree old forms are no longer written or converted. Every metrics file was rewritten without its per-call tables by 21 November, and none of today's 1,320 has them, so a sync no longer opens each file to look. Such a file is now reported as an unknown form. The capture store no longer writes the form of before 13 December. It still reads it, and a test builds such a store by hand. The cursor over the traced commits is shared since early December and no longer looks for one per checkout.\n\nImports that nothing uses went in 22 files. Files whose bytes are pinned by published reviews, by prepared inputs or by redaction keep theirs.\n\nVerified with the quick tests that the change reaches, 162 of 163 files, and the one that failed after its repair. The complete test files of the job runner, setup, landing, checkpoint, artifacts, the trace tool, the capture store, publication and the viewer's export pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "77db8156e19f2a79df8793072ac33c2520a5cc8358bd41734733cd2f1500587d"
     }
   ],
   "logs": {
@@ -1021,6 +1029,15 @@
       "lines": 8141,
       "gzip_bytes": null,
       "cutId": "94b7a098380715c710aa44c975269fa4230afe85d453e7639521b4c0ac9e865a",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "77db8156e19f2a79df8793072ac33c2520a5cc8358bd41734733cd2f1500587d": {
+      "url": null,
+      "bytes": 12160985,
+      "lines": 8227,
+      "gzip_bytes": null,
+      "cutId": "49274f6abb0413583fae437860302d427b9d7acc24b564e1dcd4793ca33604ec",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     }

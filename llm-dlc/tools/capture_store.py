@@ -17,7 +17,7 @@ import time
 import agy_transcript
 import artifacts
 import codex_rollout
-from commit_writer import LINE, WriterError, key
+from commit_writer import WriterError, key
 from capture_index import CaptureIndex
 import trace_cut
 import cache_files
@@ -74,19 +74,13 @@ def normalize_suffix(raw, start=0, state=None):
 
 
 class CaptureStore:
-    def __init__(self, directory=None, *, legacy=False, progress=False):
-        self.legacy = legacy
+    def __init__(self, directory=None, *, progress=False):
         self.progress = progress
         self.root = Path(directory) if directory is not None else artifacts.home() / "trace-cuts"
 
     @classmethod
     def producer(cls, authority):
-        # The change introducing packed storage must itself be admissible by the
-        # version currently reading the line. Keep v1 objects until that reader lands.
-        tools = LINE + ":llm-dlc/tools/"
-        legacy = (authority.command("cat-file", "-e", tools + "capture_index.py").returncode != 0
-                  and authority.command("cat-file", "-e", tools + "capture_store.py").returncode == 0)
-        return cls(legacy=legacy, progress=True)
+        return cls(progress=True)
 
     def object(self, sha):
         if not isinstance(sha, str) or len(sha) != 64 or any(c not in "0123456789abcdef" for c in sha):
@@ -128,8 +122,7 @@ class CaptureStore:
     def save_cut(self, directory, cut):
         identity = key(cut)
         stored = cut.copy()
-        if not self.legacy:
-            stored["segmentCount"] = len(stored.pop("segments"))
+        stored["segmentCount"] = len(stored.pop("segments"))
         save(directory / "cuts" / identity, stored, replace=False)
         return identity
 
@@ -174,7 +167,6 @@ class CaptureStore:
             and old.get("checkpointSha256") == checkpoint_digest(old)
             and (prior["session"], prior["stream"], prior["normalizer"], prior["scanner"], prior["policySelection"])
             == (session, stream, NORMALIZER, scanner, policy_selection)
-            and (not self.legacy or "segments" in prior)
             and load(self.root / "bindings" / key([session, prior["sha256"]]) / old["cutId"])
             == {"stream": stream, "cutId": old["cutId"]}
         )
@@ -185,9 +177,7 @@ class CaptureStore:
             verified, plain = self.verify(prior, old["cutId"], session, old["sha256"], store,
                                           running=running, return_plain=return_plain)
             timing["verifyPrefix"] = time.monotonic() - tick
-            if self.legacy and not all(self.object(p["sha256"]).exists() for p in verified["segments"]):
-                verified = None
-            elif len(raw) == prior_end:
+            if len(raw) == prior_end:
                 for warning in trace_cut.format_unknown_warnings(old.get("unknownRecordTypes", {})):
                     print(warning, file=sys.stderr)
                 return verified, {
@@ -263,9 +253,6 @@ class CaptureStore:
                 rescanned += 1
             else:
                 data = self.read_object(segment, store)
-            if self.legacy and not self.object(segment).exists():
-                store.check_space(len(data))
-                artifacts.write_durably(self.object(segment), data, replace=False)
             item = {
                 "stream": stream,
                 "generation": generation,

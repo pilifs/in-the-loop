@@ -55,20 +55,17 @@ from __future__ import annotations
 
 import argparse
 import artifacts
-import contextlib
 import fcntl
 import json
 import os
-import random
 import sys
 import threading
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from transfer_budget import (ATTEMPTS_CEILING, BACKOFF_BASE, BACKOFF_CEILING, EARLIER_SLACK_MS, LARGE_BYTES, OUTCOMES,
-                             RECEIPT_LATE, REQUESTS, SLOT_HELD_LONG, WRITES, Admitted, Budget, Busy, backoff, budget,
-                             classify, home, hosts_own, settings)
+from transfer_budget import (ATTEMPTS_CEILING, BACKOFF_CEILING, EARLIER_SLACK_MS, LARGE_BYTES, RECEIPT_LATE,
+                             SLOT_HELD_LONG, Budget, Busy, backoff, budget, classify, home, hosts_own, settings)
 
 
 # --------------------------------------------------------------------------- the measurements
