@@ -41,6 +41,14 @@ class Differences(unittest.TestCase):
         self.assertEqual(code_units.difference(read(old), read("B = A\nA = 1\nC = 4\ndef f(): pass\ndef g(): pass")), {LOAD: "changed", "C": "changed"})
         self.assertEqual(code_units.difference(read(old), read("A = 1\nNEW = 2\nB = A\nC = 3\ndef g(): pass\ndef f(): pass")), {"NEW": "new"})
 
+        for left, right in (("A = 1", "def f(value=A): return value"),
+                            ("import os", "name = os.name"),
+                            ("class Base: pass", "class Child(Base): pass"),
+                            ("def f(): pass", "def g(fn=f): return fn")):
+            first = read(f"{left}\n{right}\nOTHER = 1")
+            second = read(f"{right}\n{left}\nOTHER = 2")
+            self.assertEqual(code_units.difference(first, second), {LOAD: "changed", "OTHER": "changed"}, left)
+
     def test_comments_docstrings_and_layout_change_nothing(self):
         self.assertEqual(self.changed("def price(): return 2", 'def price():  # cheap\n            """The price."""\n            return 2'), {})
 
@@ -83,6 +91,8 @@ class Concerned(unittest.TestCase):
         files = {"tool.py": '"""Does it."""\ndef main(): return __doc__\ndef other(): """Not this."""', "test_tool.py": "import tool\ndef shown(): return tool.__doc__"}
         self.assertEqual(code_units.difference(read(files["tool.py"]), read(files["tool.py"].replace("Does", "Did"))), {"__doc__": "changed"})
         self.assertEqual(self.concerned(files, "tool.py", {"__doc__": "changed"}), ["test_tool:shown", "tool:main"])
+
+        self.assertIn("__doc__", code_units.difference(read('""\nvalue = __doc__'), read('value = __doc__')))
 
     def test_a_constant_of_a_module_that_was_handed_on(self):
         files = {"rules.py": "RATE = 1\nplain = 2", "work.py": "core = None\ndef step(): return core.rules.RATE + core.plain",

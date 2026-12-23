@@ -19,7 +19,7 @@ import unittest
 FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef)
 VALUES = {"class", "const", "import"}  # what no record of running code shows
 LOAD, IMPORTS, SCRIPT = "<load>", "<imports>", "<script>"  # other top-level statements, import lines, `if __name__ == ...`
-FORMAT = 4  # of what `units` returns: kept answers of another format are worked out again
+FORMAT = 5  # of what `units` returns: kept answers of another format are worked out again
 DOTTED = re.compile(r"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*")
 BY_NAME = {"object", "multiple", "getattr", "setattr", "hasattr", "delattr"}  # patch.object(x, "name"), getattr(x, "name")
 
@@ -151,7 +151,8 @@ def units(text):
     def bind(node):
         """Add the units a statement makes. False: it makes none by itself."""
         if isinstance(node, FUNCTIONS):
-            add(node.name, "def", [node], lines=span(node))
+            eager = bool(node.decorator_list or node.args.defaults or any(node.args.kw_defaults))
+            add(node.name, "def", [node], lines=span(node), eager=eager)
         elif isinstance(node, ast.ClassDef):
             own = [*node.bases, *node.keywords, *getattr(node, "type_params", ()), *node.decorator_list]
             for part in node.body:
@@ -174,7 +175,7 @@ def units(text):
                 add(target.id, "const", [node], lines=span(node))
         return True
 
-    if doc:
+    if doc is not None:
         add("__doc__", "const", [], doc)
     for top in tree.body:
         if not bind(top):
@@ -193,9 +194,22 @@ def units(text):
 
 def difference(old, new):
     """{unit: "new", "gone" or "changed"} between two answers of `units`."""
-    changed = {name for name in old.keys() & new.keys() if (old[name]["kind"], old[name]["digest"]) != (new[name]["kind"], new[name]["digest"])}
-    in_order = [[name for name in some if name in other and "const" in (some[name]["kind"], other[name]["kind"])] for some, other in ((old, new), (new, old))]
-    if in_order[0] != in_order[1]:  # the same statements can give another result now
+    common = old.keys() & new.keys()
+    changed = {name for name in common if (old[name]["kind"], old[name]["digest"]) != (new[name]["kind"], new[name]["digest"])}
+
+    def order(units):
+        # Moving plain functions past each other is harmless. Defaults, decorators, imports
+        # and class bodies execute as the module loads and can depend on earlier bindings.
+        previous, after = None, {}
+        for name in units:
+            if name not in common or "." in name or name in (LOAD, SCRIPT, IMPORTS):
+                continue
+            after[name] = previous
+            if any(u["kind"] != "def" or u.get("eager") for u in (old[name], new[name])):
+                previous = name
+        return after
+
+    if order(old) != order(new):
         changed.add(LOAD)
     return {**dict.fromkeys(new.keys() - old.keys(), "new"), **dict.fromkeys(old.keys() - new.keys(), "gone"), **dict.fromkeys(changed, "changed")}
 

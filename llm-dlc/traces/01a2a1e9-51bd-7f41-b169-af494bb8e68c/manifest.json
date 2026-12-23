@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T07:59:27.000Z",
-  "ended": "2026-12-23T09:02:58.030Z",
-  "duration_seconds": 3811,
+  "ended": "2026-12-23T09:17:44.664Z",
+  "duration_seconds": 4698,
   "stats": {
     "turns": 2,
-    "api_calls": 253,
-    "tool_calls": 505,
+    "api_calls": 306,
+    "tool_calls": 611,
     "tool_errors": 6,
     "compactions": 0,
-    "peak_context_tokens": 446605,
+    "peak_context_tokens": 503441,
     "usage": {
-      "input_tokens": 479928,
-      "output_tokens": 96123,
-      "cache_read_input_tokens": 65435335,
+      "input_tokens": 537314,
+      "output_tokens": 113251,
+      "cache_read_input_tokens": 90607198,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 252,
-    "Bash": 243,
+    "exec": 305,
+    "Bash": 296,
     "apply_patch": 10
   },
   "files_touched": [
@@ -52,24 +52,24 @@
     {
       "index": 0,
       "started": "2026-12-23T07:59:27.000Z",
-      "ended": "2026-12-23T09:02:58.030Z",
+      "ended": "2026-12-23T09:17:44.664Z",
       "turns": 2,
-      "api_calls": 253,
+      "api_calls": 306,
       "usage": {
-        "input_tokens": 479928,
-        "output_tokens": 96123,
-        "cache_read_input_tokens": 65435335,
+        "input_tokens": 537314,
+        "output_tokens": 113251,
+        "cache_read_input_tokens": 90607198,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 446605
+      "peak_context_tokens": 503441
     }
   ],
   "log": {
-    "sha256": "dabd6c4c532aa056e85235c2e2261c4fa6ccbfcf478912a2e6a3ef927007dead",
-    "bytes": 3429914,
-    "lines": 2083,
+    "sha256": "8659bb5138e417538cdf96b7a49eabbcfe5b1ffd4841199b3936b5157347b110",
+    "bytes": 3911011,
+    "lines": 2534,
     "gzip_bytes": null,
-    "cutId": "b17f80db8016e4be8b7d7d33ee9af3fdb45ecaaf8f7740a89a60d4d6004971c7",
+    "cutId": "7e83df48ae854323cf12a4e0b9c6239c77d2804105e3c883dbb77984849b6709",
     "generation": 1,
     "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c"
   },
@@ -82,6 +82,22 @@
       "summary": "Keep missed tests visible in usage comparisons and cached builds",
       "body": "A script's cheapest caller passed while another invocation failed, and a missing recording could suppress a case. Keep the script callers, require evidence of a pass and preserve failures across incomplete retries. Scope the dependency caches to one tree and let optional recording failures leave tests alone.\n\nAn invalid inherited compiler release produced a cache hit instead of the compiler error. Respect environment options and return the current command on a hit. The quick run 13b92ae266344bf2ac26c931ab4cc7ff passed 2,162 tests and 63 replays. The inventory lint and guide link check passed.",
       "log_sha256": "dabd6c4c532aa056e85235c2e2261c4fa6ccbfcf478912a2e6a3ef927007dead"
+    },
+    {
+      "change_id": "rsyvxnrrwznuuqwruxmnrlzuqutxvuup",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Separate usage caches by format and await fixture completion",
+      "body": "Workspaces with different formats wrote the same case records. Alternating two formats lost both histories. Keep the case records for each format together as we already do for parsed units.\n\nDuring the slow run a detached stand-in created statuses/pipeline/ran while its fixture was being removed. Check that the stand-in signals completion before leaving each test that starts it. The four fixture cases and ten selection cases passed directly. Quick run c86f5b2837544801a8a3bdeb52dca703 passed all 70 tests and 63 saved replays.",
+      "log_sha256": "289ba793884015aeaa2921426d0f26fc6cfb04d1567b0256b8be628378e18748"
+    },
+    {
+      "change_id": "rzpnzkotpvvqwtsrslwlyvkpolvslkkq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge test usage fixes and track order across module bindings",
+      "body": "Keep the producer’s version directories for both Python units and case records and the review’s alternating-format test. Preserve the wait for the detached fixture to signal completion.\n\nMoving a default argument above its value, a class above its base or an import below its first use can make the module fail to load even if an unrelated edit also changes a name. Check the order of load-time bindings, allowing plain functions to move past each other. Keep empty module help text distinct from missing text.\n\nThe 24 selection cases passed. Quick run 8042bdfe85334617ac3aeca20b8f2768 and slow run adfa314116c842c3acbb871159a757cb passed 77 and 107 cases respectively against both parents. All 63 saved replays agreed.",
+      "log_sha256": "8659bb5138e417538cdf96b7a49eabbcfe5b1ffd4841199b3936b5157347b110"
     }
   ],
   "logs": {
@@ -91,6 +107,24 @@
       "lines": 2083,
       "gzip_bytes": null,
       "cutId": "b17f80db8016e4be8b7d7d33ee9af3fdb45ecaaf8f7740a89a60d4d6004971c7",
+      "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
+      "generation": 1
+    },
+    "289ba793884015aeaa2921426d0f26fc6cfb04d1567b0256b8be628378e18748": {
+      "url": null,
+      "bytes": 3657131,
+      "lines": 2279,
+      "gzip_bytes": null,
+      "cutId": "8e164d368bb75fb1feea3cc75cc85bae87ef32f5a8215045b14b6bce661e0ae7",
+      "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
+      "generation": 1
+    },
+    "8659bb5138e417538cdf96b7a49eabbcfe5b1ffd4841199b3936b5157347b110": {
+      "url": null,
+      "bytes": 3911011,
+      "lines": 2534,
+      "gzip_bytes": null,
+      "cutId": "7e83df48ae854323cf12a4e0b9c6239c77d2804105e3c883dbb77984849b6709",
       "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
       "generation": 1
     }
