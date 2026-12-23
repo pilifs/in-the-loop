@@ -12,48 +12,48 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:40:23.455Z",
-  "ended": "2026-12-23T07:51:24.794Z",
-  "duration_seconds": 661,
+  "ended": "2026-12-23T07:59:44.369Z",
+  "duration_seconds": 1161,
   "stats": {
-    "turns": 1,
-    "api_calls": 24,
-    "tool_calls": 73,
-    "tool_errors": 0,
+    "turns": 2,
+    "api_calls": 39,
+    "tool_calls": 105,
+    "tool_errors": 3,
     "compactions": 0,
-    "peak_context_tokens": 325840,
+    "peak_context_tokens": 387839,
     "usage": {
-      "input_tokens": 48,
-      "output_tokens": 68762,
-      "cache_read_input_tokens": 4416204,
-      "cache_creation_input_tokens": 311723
+      "input_tokens": 80,
+      "output_tokens": 95312,
+      "cache_read_input_tokens": 9735155,
+      "cache_creation_input_tokens": 373722
     }
   },
   "tools": {
-    "Bash": 73
+    "Bash": 105
   },
   "files_touched": [],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-23T07:40:23.455Z",
-      "ended": "2026-12-23T07:51:24.794Z",
-      "turns": 1,
-      "api_calls": 24,
+      "ended": "2026-12-23T07:59:44.369Z",
+      "turns": 2,
+      "api_calls": 39,
       "usage": {
-        "input_tokens": 48,
-        "output_tokens": 68762,
-        "cache_read_input_tokens": 4416204,
-        "cache_creation_input_tokens": 311723
+        "input_tokens": 80,
+        "output_tokens": 95312,
+        "cache_read_input_tokens": 9735155,
+        "cache_creation_input_tokens": 373722
       },
-      "peak_context_tokens": 325840
+      "peak_context_tokens": 387839
     }
   ],
   "log": {
-    "sha256": "4ed606e4c4dd30de20d56fe8c1038ecedc1098bd624e6a84c2fa52ea1f3a8f83",
-    "bytes": 783650,
-    "lines": 391,
+    "sha256": "1cfe829e855fe5f42a9739247432eab6fbb8dd460b11ebab51b120c67d384a02",
+    "bytes": 988816,
+    "lines": 570,
     "gzip_bytes": null,
-    "cutId": "322afba8abebf45b49cb97f25da2580da5e19c0e75dfa3e244dec926e915fed7",
+    "cutId": "b37ac42a895533a47b61239a1873518346bc23dc4867ef2be189f01f65f701eb",
     "generation": 1,
     "stream": "40969433-9db9-4bd2-8687-1762e4da6ac9"
   },
@@ -66,6 +66,14 @@
       "summary": "Register the MongoDB and Lombok comparisons (verification pending)",
       "body": "Registers Spring Boot #53003 (V03, empty query options in MongoDB connection strings) and #53001 (V04, Lombok's static collections in configuration metadata) for the brief boot-v03-v04-mongodb-lombok, with a public caller and a plan for each pinned pair.\n\nEach plan holds the brief's four rows and five that this run adds before any measurement. V03 adds the second text the change alters (an empty option before authSource), an explicit URI, two real options, the driver's own equality and a sweep of 20 inputs. V04 adds strict binding of every advertised key, other static members, a build with both processors in both orders, instance accessors over static fields, and a getter requested for the static field. V04.8 predicts a side effect that the pull request does not mention: such a property loses its description and default value.\n\nEvery predicted value comes from the pinned sources and the driver's class file. Both callers compiled against both revisions and neither was run. The quick tests and 63 replays pass.\n\nJobs: 20261223-074150-boot-v03-v04-mongodb-v03-dfc1655d and 20261223-074150-boot-v03-v04-mongodb-v04-7987edbf, batch boot-v03-v04-mongodb-lombok-observations.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "4ed606e4c4dd30de20d56fe8c1038ecedc1098bd624e6a84c2fa52ea1f3a8f83"
+    },
+    {
+      "change_id": "zsxxnoynxkklyyrwmqzqwulukzmzlrtu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Report the MongoDB and Lombok comparisons, 18 rows as predicted",
+      "body": "Adds the results page of the brief boot-v03-v04-mongodb-lombok. Both jobs passed at the first attempt, and all 36 observations of the brief's eight rows and the ten added ones equal the predictions registered in the commit before. Fourteen histories changed between the two builds and four stayed the same.\n\nSpring Boot #53003 removes a dangling question mark and also an empty option before authSource. The MongoDB driver parses both texts to equal objects, so only a reader of the text sees the difference. Spring Boot #53001 removes static fields of a Lombok type from the generated metadata, and Boot's binder agrees that the removed key could never be bound.\n\nV04.8 shows a side effect of #53001: a property whose instance accessors use a static field loses its description and default value in the metadata. None of Boot's own classes has that shape. The page leaves the decision about an upstream report to the user.\n\nA script compared the collected outcomes, the execution records and the staged reviews with the plans, and all 168 launch entries with the setup's record. Links on the page resolve except the run records and reviews, which arrive with the landing.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "1cfe829e855fe5f42a9739247432eab6fbb8dd460b11ebab51b120c67d384a02"
     }
   ],
   "logs": {
@@ -75,6 +83,15 @@
       "lines": 391,
       "gzip_bytes": null,
       "cutId": "322afba8abebf45b49cb97f25da2580da5e19c0e75dfa3e244dec926e915fed7",
+      "stream": "40969433-9db9-4bd2-8687-1762e4da6ac9",
+      "generation": 1
+    },
+    "1cfe829e855fe5f42a9739247432eab6fbb8dd460b11ebab51b120c67d384a02": {
+      "url": null,
+      "bytes": 988816,
+      "lines": 570,
+      "gzip_bytes": null,
+      "cutId": "b37ac42a895533a47b61239a1873518346bc23dc4867ef2be189f01f65f701eb",
       "stream": "40969433-9db9-4bd2-8687-1762e4da6ac9",
       "generation": 1
     }
