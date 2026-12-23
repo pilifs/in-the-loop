@@ -12,34 +12,34 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-23T22:36:16.503Z",
-  "duration_seconds": 80035,
+  "ended": "2026-12-23T23:20:32.502Z",
+  "duration_seconds": 82691,
   "stats": {
-    "turns": 45,
-    "api_calls": 1502,
-    "tool_calls": 2527,
-    "tool_errors": 39,
-    "compactions": 20,
-    "peak_context_tokens": 566746,
+    "turns": 46,
+    "api_calls": 1590,
+    "tool_calls": 2655,
+    "tool_errors": 41,
+    "compactions": 21,
+    "peak_context_tokens": 566790,
     "usage": {
-      "input_tokens": 3096,
-      "output_tokens": 2729338,
-      "cache_read_input_tokens": 507546628,
-      "cache_creation_input_tokens": 10302873
+      "input_tokens": 3278,
+      "output_tokens": 2856805,
+      "cache_read_input_tokens": 541320497,
+      "cache_creation_input_tokens": 10736934
     }
   },
   "tools": {
-    "Bash": 2438,
+    "Bash": 2561,
     "Read": 21,
     "Write": 18,
+    "ToolSearch": 14,
     "Agent": 12,
-    "ToolSearch": 12,
-    "TaskStop": 8,
+    "TaskStop": 9,
     "ListAgents": 5,
     "SendMessage": 5,
     "AskUserQuestion": 4,
-    "mcp__easel__chart": 3,
-    "Monitor": 1
+    "Monitor": 3,
+    "mcp__easel__chart": 3
   },
   "files_touched": [
     "~/.cache/in-the-loop/phase0-2026-12-23/landing-note-draft.md",
@@ -339,24 +339,38 @@
     {
       "index": 20,
       "started": "2026-12-23T22:27:07.450Z",
-      "ended": "2026-12-23T22:36:16.503Z",
-      "turns": 0,
-      "api_calls": 23,
+      "ended": "2026-12-23T23:12:05.284Z",
+      "turns": 1,
+      "api_calls": 98,
       "usage": {
-        "input_tokens": 46,
-        "output_tokens": 49099,
-        "cache_read_input_tokens": 4834032,
-        "cache_creation_input_tokens": 258966
+        "input_tokens": 200,
+        "output_tokens": 163705,
+        "cache_read_input_tokens": 36752360,
+        "cache_creation_input_tokens": 544664
       },
-      "peak_context_tokens": 280517
+      "peak_context_tokens": 566790
+    },
+    {
+      "index": 21,
+      "started": "2026-12-23T23:12:07.081Z",
+      "ended": "2026-12-23T23:20:32.502Z",
+      "turns": 0,
+      "api_calls": 13,
+      "usage": {
+        "input_tokens": 28,
+        "output_tokens": 12861,
+        "cache_read_input_tokens": 1855541,
+        "cache_creation_input_tokens": 148363
+      },
+      "peak_context_tokens": 169914
     }
   ],
   "log": {
-    "sha256": "19e27b496097d91c16ecf67712c750ac9a626c8bd496480a5821a21edb11b8e4",
-    "bytes": 24060781,
-    "lines": 17234,
+    "sha256": "d82ef6bb7d32087223fff3fa2b45503805b1329ca1c55a3846753ae2dd3f2d3c",
+    "bytes": 25050915,
+    "lines": 18146,
     "gzip_bytes": null,
-    "cutId": "d12ca90dbf75b27b5460845d613f323aef104d3e4fcd4f632b3f0bb2c32db64b",
+    "cutId": "95a699f2ca649f1bf79ac4716e76a0cc917e93dfa01061adabc3ae70a0e3c3f7",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -1262,6 +1276,14 @@
       "summary": "Keep decisions independent of what they record",
       "body": "Saving what a decision looks at had moved some reads ahead of the checks that used to come first. A launch read the queue before it knew whether the launch was still current. A step of the queue and an early setup described the whole queue without protection. The name of whoever asks could raise in a process without an input. The words of a refusal could raise on a path that is no text, and a conflict was handed to the watcher only after its refusal had been recorded. In each case trouble with the record could have replaced the answer.\n\nEach read is back in its old place, and everything that only the record needs is read behind one guard (decided.basis). What can't be described is counted as a gap, as before. The review of the job runner's part found the same fault there and is fixed separately.\n\nSeven new checks failed before the change and pass now. The code from before the saved decisions gives the same answers to the launches that they test. The quick run passed all 159 affected test files and 70 replays.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "19e27b496097d91c16ecf67712c750ac9a626c8bd496480a5821a21edb11b8e4"
+    },
+    {
+      "change_id": "okkrkoqqkswovrrtpvtwtmzsrvtovqnz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the review of the saved decisions",
+      "body": "AXE-R reviewed the code that saves what a decision looks at. This brings its fixes and mine together: saving a record can no longer change an answer, hold up a launch, a job or a landing, or hide the next question of a run. What only the record needs is now read behind one guard, decided.recording, and a failure there is counted as a gap.\n\nIt also takes in AXE-R's follow-up. A program that has been running since before the landing can load the new modules, because the lookup of who asks waits until it is needed. A second reservation of the same controller gets its old answer even without a policy, and a failed save leaves a finished step of the queue alone.\n\nNames of processes that aren't text, closed streams and refusals with odd file names no longer raise an error. The list of actions now points at the code that decides about a job, not at its replay.\n\nVerified: 157 quick test files and all 70 replays on this state. AXE-R ran all 181 affected test files with their slow tests on the same code before the follow-up: 2,726 tests, one failure in a test that depended on the machine's speed, which is fixed here. A running job runner and a running loop finished and handed over in a throwaway repository.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d82ef6bb7d32087223fff3fa2b45503805b1329ca1c55a3846753ae2dd3f2d3c"
     }
   ],
   "logs": {
@@ -2072,6 +2094,15 @@
       "lines": 17234,
       "gzip_bytes": null,
       "cutId": "d12ca90dbf75b27b5460845d613f323aef104d3e4fcd4f632b3f0bb2c32db64b",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "d82ef6bb7d32087223fff3fa2b45503805b1329ca1c55a3846753ae2dd3f2d3c": {
+      "url": null,
+      "bytes": 25050915,
+      "lines": 18146,
+      "gzip_bytes": null,
+      "cutId": "95a699f2ca649f1bf79ac4716e76a0cc917e93dfa01061adabc3ae70a0e3c3f7",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     }

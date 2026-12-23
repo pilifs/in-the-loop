@@ -227,7 +227,7 @@ def queue_lock(root: Path, what: str | None = None, wait: float | None = None):
 
 @contextlib.contextmanager
 def locked(root: Path, what: str | None = None):
-    with queue_lock(root, what), queue_state.rows_of_this_save() as rows:
+    with queue_lock(root, what), queue_state.rows_of_this_save(root) as rows:
         queue_state.recover_audit(root)
         data = read(root)
         before = copy.deepcopy(data)
@@ -2222,7 +2222,9 @@ def named_turn(turns: list[dict], run: str | None) -> dict:
 def remember(root: Path, name: str, looked: dict | None, answer: dict) -> None:
     """Keep what `next` looked at for one step of a brief, and what came of it. A dark run asks this again later."""
     if looked is not None:
-        decided.save(decided.folder(root), "queue/next", name, looked, answer, code=OWN and OWN.loaded)
+        key = decided.folder(root), "queue/next", name
+        with decided.recording(*key):
+            decided.save(*key, looked, answer, code=OWN and OWN.loaded)
 
 
 def next_steps(root: Path, finished: bool | str, carried: dict | None = None, hold_before_domain: bool = False) -> dict:
@@ -2280,8 +2282,9 @@ def next_steps(root: Path, finished: bool | str, carried: dict | None = None, ho
                 if step_ == "domain-start" and hold_before_domain and not data.get("hold"):
                     queue_state.transition(data, "hold", "queue", "hold before a domain run", record={
                         "since": now(), "by": who(), "reason": f"the domain run of {name} was not to start (next --hold-before-domain)"})
-                looked = decided.basis(decided.folder(root), "queue/next", name, lambda: copy.deepcopy(
-                    {"step": step_, "finished": finished, "queue": queue_order.standing(data), "entry": entry, "settings": s}))
+                looked = None
+                with decided.recording(decided.folder(root), "queue/next", name):
+                    looked = copy.deepcopy({"step": step_, "finished": finished, "queue": queue_order.standing(data), "entry": entry, "settings": s})
                 if step_ in ("setup-start", "domain-start") and data.get("hold"):
                     # Held: what had finished is landed, checkpointed and cleared above; nothing new starts.
                     stop, held = "held", step_

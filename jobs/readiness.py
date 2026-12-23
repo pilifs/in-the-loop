@@ -2920,7 +2920,7 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
                         **({"asOf": {**as_of, "leftOut": laid_as["leftOut"], "digest": laid_as["digest"]}} if as_of else {}),
                         **({"why": operation["base"]["why"]} if operation["base"].get("why") else {})},
                "reads": [], "startedAt": now(), "at": None,
-               "resolvedBy": {**(by or {}), "host": socket.gethostname(), "sourceLists": lists_in_force(allow, fetch_rule(), replacements())[1]},
+               "resolvedBy": {**(by or {}), "host": socket.gethostname()},
                "attempts": [*((earlier or {}).get("attempts") or []),
                             *([{k2: earlier.get(k2) for k2 in ("state", "stage", "outcome", "at", "resolvedBy")}] if earlier else [])]}
     if operation.get("lock"):
@@ -2935,6 +2935,9 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
                                    parent=desc.get("revisions", {}).get("parent", ""), landed=desc.get("revisions", {}).get("fix", ""),
                                    access=store.access)
         return {**earlier, "reused": True}       # already certified, and its bundle is what it was: nothing to do
+    # Only the extra digest is optional. The resolver still checks the actual permissions at each fetch.
+    with contextlib.suppress(Exception):
+        receipt["resolvedBy"]["sourceLists"] = lists_in_force(allow, fetch_rule(), replacements())[1]
     stage_root = store.router.root if store.router and operation.get("storage") else store.root
     staging = stage_root / "staging" / f"{k[:16]}-{secrets.token_hex(4)}"
     staging.mkdir(parents=True)

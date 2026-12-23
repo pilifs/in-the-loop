@@ -92,6 +92,24 @@ class Decided(unittest.TestCase):
         now = datetime.now(timezone.utc)
         self.assertRegex(decided.lately(self.folder, now), r"^1 decision\(s\) .* The last was jobs/start of job-1 \(FileNotFoundError\)")
         self.assertEqual(decided.lately(self.folder, now + timedelta(days=3)), "")
+        target = self.folder / "unrelated"
+        target.touch()
+        path = self.folder / decided.NAME.format(now)
+        path.symlink_to(target)
+        broken = mock.Mock()
+        broken.write.side_effect = BrokenPipeError
+        with contextlib.redirect_stderr(broken):
+            self.assertFalse(self.save())
+            path.unlink()
+            os.mkfifo(path)
+            self.assertFalse(self.save())
+        self.assertEqual(target.read_bytes(), b"")
+        self.assertEqual(decided.files(self.folder), [])
+        gaps = self.folder / decided.GAPS
+        self.assertEqual(gaps.stat().st_mode & 0o777, 0o600)
+        with gaps.open("a") as file:
+            file.write('null\n{}\n{"at":"?","decision":"job","about":"one","error":"test"}\n')
+        self.assertTrue(decided.lately(self.folder, now).startswith("3 decision(s)"))
 
     def test_a_refusal_is_an_answer_and_every_other_error_is_none(self):
         for error in (Problem("the queue is held"), OSError("no disk")):
@@ -100,18 +118,28 @@ class Decided(unittest.TestCase):
         with decided.answering(self.folder, "runs/start", "r", {"hold": 0}) as answer:
             answer["started"] = 7
         self.assertEqual([r["answer"] for r in decided.rows(self.folder)], [{"refused": "the queue is held"}, {"started": 7}])
+        with mock.patch.object(decided, "save", side_effect=OSError("full")), contextlib.redirect_stderr(io.StringIO()):
+            with decided.answering(self.folder, "runs/start", "r", {}) as answer:
+                answer["started"] = 8
+            with self.assertRaisesRegex(Problem, "hold"), decided.answering(self.folder, "runs/start", "r", {}):
+                raise Problem("hold")
+        self.assertEqual(len(decided.gaps(self.folder)), 2)
 
     def test_a_decision_does_not_fail_because_its_basis_cannot_be_described(self):
+        looked = None
         with contextlib.redirect_stderr(io.StringIO()):
-            basis = decided.basis(self.folder, "queue/next", "b", lambda: {}["an entry without a name"])
-            with decided.answering(self.folder, "queue/next", "b", basis) as answer:
+            with decided.recording(self.folder, "queue/next", "b"):
+                looked = {}["an entry without a name"]
+            with decided.answering(self.folder, "queue/next", "b", looked) as answer:
                 answer["stop"] = None
-        self.assertEqual((basis, list(decided.rows(self.folder))), (None, []))
+        self.assertEqual((looked, list(decided.rows(self.folder))), (None, []))
         self.assertEqual([g["error"] for g in decided.gaps(self.folder)], ["KeyError"])
-        self.assertEqual(decided.basis(self.folder, "queue/next", "b", lambda: {"hold": None}), {"hold": None})
 
     def test_who_asks_is_never_in_the_way(self):
         """A process can be started without an input, and one above it can have any bytes as its name."""
+        with mock.patch.object(decided, "person", object()):  # loaded before actor existed
+            self.assertTrue(self.save())
+            self.assertEqual(next(decided.rows(self.folder))["by"], {"kind": "unknown"})
         both = {"CODEX_THREAD_ID": "t1", "CLAUDE_CODE_SESSION_ID": "s1"}
         odd = self.folder / "stat"
         odd.write_bytes(b"7 (caf\xc3) S 0 0")
@@ -126,6 +154,8 @@ class Decided(unittest.TestCase):
         (self.folder / "other/.jj/repo").write_text("../../main/.jj/repo")
         self.assertEqual(decided.folder(self.folder / "other"), decided.folder(self.folder / "main"))
         self.assertEqual(decided.folder(self.folder), self.folder / "llm-dlc/loop-summaries")
+        (self.folder / "other/.jj/repo").write_bytes(b"\xff")
+        self.assertEqual(decided.folder(self.folder / "other"), self.folder / "other/llm-dlc/loop-summaries")
 
 
 class Refs(unittest.TestCase):

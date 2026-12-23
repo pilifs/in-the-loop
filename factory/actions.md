@@ -62,7 +62,7 @@ An action changes something: a file, a store, a process or something outside thi
 | Hand the runner over to landed code, or refuse | `jobs/pipeline.py` `handed_over` | handover log | missing |
 | End a runner | `jobs/pipeline.py` `cmd_run` | nowhere | missing |
 | Remove a dead runner's claim | `jobs/pipeline.py` `_release_dead_owners` | nowhere | missing |
-| Hold, block, postpone or refuse a job | `jobs/admission_look.py` `answers` | decision files | in part |
+| Hold, block, postpone or refuse a job | `jobs/pipeline.py` `cmd_run` | decision files | in part |
 | Admit a job | `jobs/pipeline.py` `permit_claim` | attempt file | copied |
 | Open an attempt | `jobs/attempts.py` `begin` | attempt file | in part |
 | Allocate and lease the attempt's storage | `jobs/storage.py` `allocate` | storage journal | missing |

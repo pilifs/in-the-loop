@@ -3090,6 +3090,14 @@ def times_file(state) -> Path:
     return job_times.file(repo_store() if own else None, state)
 
 
+def decision_folder(state) -> Path:
+    """Use the runner's own state if the shared directory for observations is unavailable."""
+    try:
+        return times_file(state).parent
+    except (Exception, SystemExit):
+        return Path(state)
+
+
 def job_moment(state_dir, job_id, event, known=None, /, **fields) -> None:
     """Record one moment of a job (written, announced, seen, decided, admitted) by this command's clock. An account
     and never a gate: whatever goes wrong with the record, the command goes on. FIELDS are the moment's own words
@@ -3936,7 +3944,7 @@ def cmd_run(args):
         permits = runner.permits()
         ordered_queue, background, urgent = setup_order(permits, queue)
         foreground_waiting = None
-        seen = admission_look.Pass(runner, times_file(runner.state).parent, ordered_queue, background, urgent, drain=drain, watch=bool(args.watch),
+        seen = admission_look.Pass(runner, decision_folder(runner.state), ordered_queue, background, urgent, drain=drain, watch=bool(args.watch),
                                    handover={"landed": landed, "steady": steady, "wanted": wants_landed} if landed else None)
         for position, (job, path, source) in enumerate(ordered_queue):
             job_id = job["id"]
@@ -3963,9 +3971,9 @@ def cmd_run(args):
                     told.add((job_id, "held"))
                 refusals[job_id] = admission_history.decision(job, source, runner.code["digest"], "held", why)
                 queue.remove((job, path, source))
-                reads = bool(landed and needed <= job_format()["level"])
-                seen.read(job_id, landedReads=reads)
-                wants_landed = wants_landed or reads
+                if not wants_landed:
+                    wants_landed = bool(landed and needed <= job_format()["level"])
+                    seen.read(job_id, landedReads=wants_landed)
                 continue
             problems = validate(job, "job.schema.json") or project_problems(job, source)
             if problems and any("Additional properties are not allowed" in problem for problem in problems):
@@ -4037,14 +4045,16 @@ def cmd_run(args):
                     queue.remove((job, path, source))
                     continue
                 memory = runner.reservation(job, job_plan, source)
-                probes, budget = [], assembly_capacity.read(runner.state)
-                shared = {"policy": budget["policy"]} if budget else None
-                seen.read(job_id, memory=memory, running=seen.at_work(), probes=probes, budget=shared, fetches=bool(fetches(job)))
+                probes = []
+                seen.read(job_id, memory=memory, running=seen.at_work(), probes=probes)
                 why = runner.fits(job_plan["cpus"], memory, probes=probes)
                 if why is None:
                     request = assembly_capacity.demand(job_plan["cpus"], memory, download=download_at_start(job), spool=job_spool(job))
-                    seen.read(job_id, request=request)
-                    why = (runner.early_fits(budget, request, fetches(job), probes=probes, seen=shared) if early else
+                    budget = assembly_capacity.read(runner.state)
+                    shared = {"policy": budget.get("policy")} if budget else None
+                    fetch = early and fetches(job)
+                    seen.read(job_id, request=request, budget=shared, fetches=fetch)
+                    why = (runner.early_fits(budget, request, fetch, probes=probes, seen=shared) if early else
                            assembly_capacity.reason(runner.state, budget, request, seen=shared))
                 # The free-disk floor, asked last and only of a job that would start now: in report mode it is logged
                 # and started all the same; enforced, it waits as a job does that has no room in memory.
@@ -4065,7 +4075,8 @@ def cmd_run(args):
                 if look and look["held"] and r["disk_mode"] == "enforce":
                     why = look["why"]
                     runner.disk_log(job_id, look, "deferred")
-                if why and budget:
+                if why and assembly_capacity.read(runner.state):
+                    seen.read(job_id, shared=True)
                     foreground_waiting = foreground_waiting or job_id
                     decisions[job_id] = {"state": "deferred", "why": why, "resourceWait": True}
                     stuck.append(job_id)

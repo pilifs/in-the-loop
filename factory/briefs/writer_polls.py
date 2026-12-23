@@ -83,7 +83,7 @@ def deliver(authority, event, *, poll=None, inspect=None):
             return cmd["answer"]
         selected = mode(ledger)
         state = (inspect or (lambda: brief_queue.read(root)))()
-        reason = None
+        reason, members = None, []
         if selected["generation"] != payload["modeGeneration"] or selected["authority"] == "stopped":
             reason = "stopped-or-superseded"
         elif payload["outcome"] not in ("due", "clean"):
@@ -100,11 +100,12 @@ def deliver(authority, event, *, poll=None, inspect=None):
                 e.get("generation", 0) == payload["memberGeneration"] for e in members
             ):
                 reason = "stale-member-generation"
-        decided.save(decided.folder(root), "queue/wake", payload.get("run") or SCOPE,
-                     {"command": cmd["id"], "asked": payload, "polling": selected, "hold": state.get("hold"),
-                      "entries": [{k: e.get(k) for k in ("name", "generation", "runs")} for e in state.get("entries", [])
-                                  if payload.get("run") in (e.get("name"), *(e.get("runs") or {}).values())]},
-                     {"state": reason or ("authorized" if selected["authority"] == "armed" else "watcher-attention")})
+        folder, about = decided.folder(root), payload.get("run") or SCOPE
+        with decided.recording(folder, "queue/wake", about):
+            decided.save(folder, "queue/wake", about,
+                         {"command": cmd["id"], "asked": payload, "polling": selected, "hold": state.get("hold"),
+                          "entries": [{k: e.get(k) for k in ("name", "generation", "runs")} for e in members]},
+                         {"state": reason or ("authorized" if selected["authority"] == "armed" else "watcher-attention")})
         if reason or selected["authority"] != "armed":
             answer = {"state": reason or "watcher-attention", "mutations": 0, "source": payload["source"]}
             with ledger.transaction():

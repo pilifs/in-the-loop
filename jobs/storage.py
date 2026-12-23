@@ -616,11 +616,17 @@ class Router:
                 holds.append(reason)
         return holds
 
+    def _allocation(self, db, allocation, access, seen):
+        """Keep the allocation even when its state alone rules out the request."""
+        row = self.get(db, allocation, access)
+        if seen is not None:
+            seen["allocation"] = dict(row)
+        return row
+
     def looked(self, db, row, eligible, seen):
-        """What holds it, kept in SEEN with the row it was read from."""
         holds = self.holds(db, row, eligible)
         if seen is not None:
-            seen.update(allocation=dict(row), holds=holds)
+            seen["holds"] = holds
         return holds
 
     def plan(self, eligible=None, now=None, access="ordinary"):
@@ -646,8 +652,8 @@ class Router:
     def release(self, allocation, generation, eligible=None, now=None, access="ordinary", seen=None):
         """Set a copy aside for the grace period. SEEN takes what this looked at, also when it says no."""
         with self.writer() as db:
-            row = self.get(db, allocation, access)
-            if self.looked(db, row, eligible, seen) or row["state"] != "live" or row["generation"] != generation:
+            row = self._allocation(db, allocation, access, seen)
+            if row["state"] != "live" or row["generation"] != generation or self.looked(db, row, eligible, seen):
                 raise Held("generation changed or a reference holds it")
             path = self.live(row)
             self.check_inode(row, path)
@@ -699,9 +705,9 @@ class Router:
 
     def purge(self, allocation, *, enabled=False, eligible=None, now=None, access="ordinary", seen=None):
         with self.writer() as db:
-            row = self.get(db, allocation, access)
-            if (self.looked(db, row, eligible, seen) or not enabled or row["state"] not in ("quarantined", "purging")
-                    or (time.time() if now is None else now) < row["deadline"]):
+            row = self._allocation(db, allocation, access, seen)
+            if (not enabled or row["state"] not in ("quarantined", "purging")
+                    or (time.time() if now is None else now) < row["deadline"] or self.looked(db, row, eligible, seen)):
                 raise Held("purge is disabled, within grace or held")
             path = self.bin(row)
             before = os.statvfs(self.root)

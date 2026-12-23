@@ -40,6 +40,10 @@ class ConductorTest(unittest.TestCase):
     def test_events_are_numbered_in_the_order_they_were_added(self):
         self.assertEqual([self.ask()["n"], self.ask()["n"]], [1, 2])
         self.assertEqual([e["n"] for e in conductor.read_events(self.dir)], [1, 2])
+        with (self.dir / conductor.EVENTS).open("a") as stream:
+            stream.write('{"type":"decided","n":3,"basis":')
+        self.assertEqual([self.ask()["n"], self.ask()["n"]], [3, 4])
+        self.assertEqual([e["n"] for e in conductor.read_events(self.dir)], [1, 2, 3, 4])
 
     def test_events_added_at_once_each_get_a_number_of_their_own(self):
         # two loops that share a directory and end together each ask their watcher
@@ -243,6 +247,18 @@ class DecisionRecordTest(unittest.TestCase):
     def test_a_late_verdict_decided_nothing_and_is_not_recorded(self):
         self.assertEqual(call("decide", self.dir, self.ask(seconds=-1), "finished", "--reason", "too late")[0], 0)
         self.assertEqual(decisions.record_names(self.records), [])
+
+    def test_an_unsaved_assessment_or_row_leaves_the_verdict_and_receipt_in_place(self):
+        n = self.ask()
+        broken = {}
+        broken["cycle"] = broken
+        with contextlib.redirect_stderr(io.StringIO()):
+            conductor.keep_assessment(self.dir, n, broken)
+        with mock.patch.object(conductor.decided, "save", side_effect=OSError("disk full")):
+            status, out, err = call("decide", self.dir, n, "continue", "--reason", "still moving")
+        self.assertEqual((status, conductor.read_verdict(self.dir, n)["verdict"]), (0, "continue"))
+        self.assertIn("recorded as prove-change-D001", out)
+        self.assertIn("what it looked at was not saved", err)
 
     def test_a_record_that_cant_be_written_does_not_hold_the_verdict_back(self):
         self.records.parent.mkdir(parents=True, exist_ok=True)

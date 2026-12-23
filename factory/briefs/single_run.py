@@ -1593,15 +1593,18 @@ def queue_command(run, data, line, *, stop=None):
             from factory.briefs import writer_runs
             if writer_runs.process_identity(loop.get("pid")) != loop["processIdentity"]:
                 raise Problem("the controller process changed before the command could be sent")
-        at, by = conductor.now(), person.actor()
+        key = decided.folder(run.root), "runs/command", run.name
+        at, by = conductor.now(), {"kind": "unknown"}
+        with decided.recording(*key):
+            by = person.actor()
         if stop is not None:
             run.update(stopAsked={"at": at, "leg": leg, "by": by, **stop})
         if line is not None:
             conductor.publish_locked(run.dir, line)
         else:
             os.killpg(int(current["loop"]["pid"]), signal.SIGINT)
-        decided.save(decided.folder(run.root), "runs/command", run.name, {"asked": at, "leg": leg, "loop": loop},
-                     {"sent": line or "interrupt", **(stop or {})}, by=by)
+    with decided.recording(*key):
+        decided.save(*key, {"asked": at, "leg": leg, "loop": loop}, {"sent": line or "interrupt", **(stop or {})}, by=by)
 
 
 def cmd_cycles(run: Run, line: str) -> int:

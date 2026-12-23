@@ -250,7 +250,8 @@ class ControllerEnd(unittest.TestCase):
 
             with mock.patch.object(writer_workspace, "configured", return_value="authority"), \
                     mock.patch.object(writer_runs, "stop", side_effect=reconcile), \
-                    contextlib.redirect_stdout(io.StringIO()):
+                    mock.patch.object(single_run.decided, "save", side_effect=OSError("disk full")), \
+                    contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(single_run.cmd_stop(run, False), 0)
             self.assertEqual((run.dir / "commands").read_text(), "stop\n")
             self.assertEqual(run.read()["stopAsked"]["leg"], 1)

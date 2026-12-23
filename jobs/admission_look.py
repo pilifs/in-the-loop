@@ -22,11 +22,19 @@ FIGURE = re.compile(r"\d[\d.,:]*")
 class Pass:
     def __init__(self, runner, folder, queue, early, urgent, **read):
         self.runner, self.folder, self.jobs, self.started = runner, folder, {}, []
-        self.basis = {"order": [job["id"] for job, _, _ in queue], "early": sorted(early), "urgent": sorted(urgent), **read,
-                      "running": self.at_work(), "settings": {k: runner.runner.get(k) for k in SETTINGS}, "level": runner.code["formatLevel"]}
+        self.basis = None
+        with decided.recording(folder, DECISION, "queue"):
+            self.basis = {"order": [job["id"] for job, _, _ in queue], "early": sorted(early), "urgent": sorted(urgent), **read,
+                          "running": self._running(), "settings": {k: runner.runner.get(k) for k in SETTINGS}, "level": runner.code["formatLevel"]}
+
+    def _running(self):
+        return [[job, e["cpus"], e["memory"]] for job, e in list(self.runner.running.items())]
 
     def at_work(self):
-        return [[job, e["cpus"], e["memory"]] for job, e in list(self.runner.running.items())]
+        if self.basis is not None:
+            with decided.recording(self.folder, DECISION, "queue"):
+                return self._running()
+            self.basis = None  # a partial snapshot cannot be replayed
 
     def read(self, job, **what):
         """What the loop has just read of a job. None and False say nothing and are left out."""
@@ -34,16 +42,16 @@ class Pass:
 
     def save(self, decisions):
         """Keep the pass if the answer for a job is new. Free memory moves all the time, so a figure in a reason makes none new."""
-        try:
+        if self.basis is None:
+            return
+        with decided.recording(self.folder, DECISION, "queue"):
             said = {job: {k: d[k] for k in SAID if d.get(k) is not None} for job, d in decisions.items()}
             shapes = {job: (d["state"], FIGURE.sub("#", d.get("why") or "")) for job, d in said.items()}
             last = getattr(self.runner, "answered", {})
-            self.runner.answered = {job: shape for job, shape in {**last, **shapes}.items() if job not in self.started}
             if self.started or any(last.get(job) != shape for job, shape in shapes.items()):
                 basis = {**self.basis, "jobs": self.jobs, "left": getattr(self.runner, "held", {})}
-                decided.save(self.folder, DECISION, "queue", basis, {"started": self.started, "jobs": said}, code=self.runner.code["digest"])
-        except Exception as error:  # noqa: BLE001  the jobs come first
-            decided.missed(self.folder, DECISION, "queue", error)
+                if decided.save(self.folder, DECISION, "queue", basis, {"started": self.started, "jobs": said}, code=self.runner.code["digest"]):
+                    self.runner.answered = {job: shape for job, shape in {**last, **shapes}.items() if job not in self.started}
 
 
 def answers(basis) -> dict:
@@ -68,12 +76,12 @@ def answers(basis) -> dict:
             continue
         running = read.get("running", running)
         full, disk = _full(read, plan, basis["settings"], running, early), read.get("disk") or {}
-        if not full and read.get("storageFault"):
+        if not full and "storageFault" in read:
             states[job] = "waiting"
         elif early and (full or not disk or disk["held"]) or not full and read.get("changed"):
             pass
         elif full or disk.get("held") and basis["settings"]["disk_mode"] == "enforce":
-            if read.get("budget"):    # with a shared budget, a smaller job behind this one may still start
+            if read.get("shared") or read.get("budget"):    # a smaller job behind this one may still start
                 foreground = True
             elif not running and not basis["watch"]:
                 del states[job]       # a runner that doesn't wait says so and ends

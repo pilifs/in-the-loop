@@ -82,7 +82,7 @@ def run(args, pipeline):
     def kept(**asked):
         """Yields what the step looks at. Its answer is kept with that, whether it was done or what held it."""
         looked = {"asked": asked}
-        with decided.answering(pipeline.times_file(config["state_dir"]).parent, "storage/" + action, args.allocation, looked,
+        with decided.answering(pipeline.decision_folder(config["state_dir"]), "storage/" + action, args.allocation, looked,
                                no=storage.Held) as answer:
             yield looked
             answer["done"] = True

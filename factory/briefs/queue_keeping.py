@@ -585,10 +585,12 @@ def _owner_refusal(root, plan, run, service, rows, seen=None):
 def delegated(root, plan, rows, status, looked=None):
     """Split independent jobs. Every consumer of one resolution key must qualify. LOOKED takes the owners read and each refusal."""
     action, looked = plan["action"], {"owners": {}, "refused": {}} if looked is None else looked
+    allowed = set()
     for i in plan["jobs"]:
         if why := _owner_refusal(root, _proposal(action, rows, [i]), None, True, rows, looked["owners"]):
             looked["refused"][i] = why
-    allowed = set(plan["jobs"]) - looked["refused"].keys()
+        else:
+            allowed.add(i)
     if not allowed or len(allowed) == len(plan["jobs"]):
         return plan if allowed else None
     if action == "resolve":
@@ -873,12 +875,14 @@ def keep(root, *, run=None, automatic=True, service=False, authorize=None, actio
                     keeper_receipts.observe(root, state, action, [], audience=False)
                 continue
 
-            looked = {"proposal": plan, "service": service, "drain": status.get("drain"), "owners": {}, "refused": {},
-                      "jobs": {i: {k: rows[i].get(k) for k in ("state", "labels", "source")} for i in plan["jobs"] if i in rows}}
+            looked = {"proposal": plan, "service": service, "drain": status.get("drain"), "owners": {}, "refused": {}}
 
             def kept(jobs):
-                decided.save(decided.folder(root), "keeper/act", f"{action} for {run.name if run else 'the queue'}",
-                             looked, {"act": jobs})
+                folder, about = decided.folder(root), f"{action} for {run.name if run else 'the queue'}"
+                with decided.recording(folder, "keeper/act", about):
+                    looked["jobs"] = {i: {k: rows[i].get(k) for k in ("state", "labels", "source")}
+                                      for i in looked["proposal"]["jobs"] if i in rows}
+                    decided.save(folder, "keeper/act", about, looked, {"act": sorted(jobs)})
 
             if service and not reconciling:
                 scoped = delegated(root, plan, rows, status, looked)
@@ -896,7 +900,7 @@ def keep(root, *, run=None, automatic=True, service=False, authorize=None, actio
 
             why = _owner_refusal(root, plan, run, service, rows, looked["owners"]) or ("outside the grant" if service and not authorize(plan) else None)
             looked["refused"].update({"all": why} if why else {})
-            kept([] if why else sorted(plan["jobs"]))
+            kept([] if why else plan["jobs"])
             if why:
                 report["outcomes"].append(_outcome(plan, "deferred", "outside-grant"))
                 continue

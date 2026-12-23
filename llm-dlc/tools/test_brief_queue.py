@@ -655,7 +655,8 @@ class TheHold(HeldQueue):
         self.assertIn("brief_queue.py resume", out["next"])
         self.assertEqual(brief_queue.read(self.root)["entries"][1]["done"], [], "a held start is not marked done")
         self.assertIn("HELD since", self.queue("status"))
-        self.queue("next")
+        with mock.patch.object(decided, "save", side_effect=OSError("disk full")):
+            self.assertEqual(self.queue("next")["heldAt"], "setup-start")
         self.assertEqual(len(self.steps), 3, "while held, `next` starts nothing")
 
         self.assertTrue(self.queue("resume")["resumed"])
@@ -688,6 +689,12 @@ class TheHold(HeldQueue):
         self.assertEqual(put.call_count, 2, "both rows come from the intent of the one save")
         self.assertEqual((bool(brief_queue.read(self.root)["hold"]), rows()), (True, ["transition", "hold"]))
         self.assertTrue(all(json.loads(line)["by"] for line in brief_queue.queue_state.journal_lines(self.root)))
+        other = self.root / "another"
+        (other / "llm-dlc/loop-summaries").mkdir(parents=True)
+        with brief_queue.locked(self.root):
+            brief_queue.log(other, "hold", None)
+        self.assertEqual(rows(), ["transition", "hold"])
+        self.assertEqual([json.loads(line)["action"] for line in brief_queue.queue_state.journal_lines(other)], ["hold"])
 
 
 class TheHoldAfter(HeldQueue):

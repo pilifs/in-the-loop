@@ -69,7 +69,8 @@ def demand(cpu, memory, *, download=0, spool=0):
 
 
 def look(state, data):
-    """All that `judge` needs to know, read at one moment."""
+    """Read the claims first. Only a request that fits needs live disk and memory figures."""
+    policy = data["policy"]
     usage, claim = list(data["controllers"].values()), None
     for path in (Path(state) / "claims").glob("*"):
         try:
@@ -83,13 +84,15 @@ def look(state, data):
             claim = "an earlier runner has an unpriced claim; waiting for its job boundary"
             break
         usage.append(record["resources"])
-    available = [int(line.split()[1]) * 1024 for line in Path("/proc/meminfo").read_text().splitlines() if line.startswith("MemAvailable:")]
-    return {"policy": data["policy"], "usage": usage, "claim": claim, "spoolFree": shutil.disk_usage(state).free,
-            "availableBytes": available[0] if available else None}
+    return {"policy": policy, "usage": usage, "claim": claim}
 
 
 def judge(seen, request, reserve=False):
     """Why the shared budget has no room for this request, or None."""
+    return _judge(seen, request, reserve, seen.__getitem__)
+
+
+def _judge(seen, request, reserve, read):
     if seen["claim"]:
         return seen["claim"]
     p, usage = seen["policy"], seen["usage"]
@@ -103,10 +106,11 @@ def judge(seen, request, reserve=False):
             return f"requires {request[key]} {key} above the local limit {limit}; needs a larger budget or host"
         if request[key] + sum(u[key] for u in usage) > limit:
             return f"waiting for shared {key} capacity"
-    if seen["spoolFree"] < request["spool"]:
+    if read("spoolFree") < request["spool"]:
         return "waiting for free spool space"
     # The normal runner also enforces its physical memory floor while jobs run.
-    if seen["availableBytes"] is not None and seen["availableBytes"] < p["memoryFloorGiB"] * 2**30 + request["memory"]:
+    available = read("availableBytes")
+    if available is not None and available < p["memoryFloorGiB"] * 2**30 + request["memory"]:
         return "waiting for the physical memory floor"
     return None
 
@@ -117,7 +121,16 @@ def reason(state, data, request, reserve=False, *, seen=None):
         return None
     seen = {} if seen is None else seen
     seen.update(look(state, data))
-    return judge(seen, request, reserve)
+
+    def measure(key):
+        if key == "spoolFree":
+            seen[key] = shutil.disk_usage(state).free
+        else:
+            lines = Path("/proc/meminfo").read_text().splitlines()
+            seen[key] = next((int(line.split()[1]) * 1024 for line in lines if line.startswith("MemAvailable:")), None)
+        return seen[key]
+
+    return _judge(seen, request, reserve, measure)
 
 
 def reserve(state, owner, request, speculative=False, *, early=False, leave_for_domain=False, seen=None):
@@ -126,9 +139,10 @@ def reserve(state, owner, request, speculative=False, *, early=False, leave_for_
         data = read(state)
         if not data:
             return "the host has no assembly budget"
-        seen.update(policy=data["policy"], controllers=dict(data["controllers"]), request=request)
+        seen.update(controllers=dict(data["controllers"]), request=request)
         if owner in data["controllers"]:
             return None if data["controllers"][owner] == request else "controller reservation identity changed"
+        seen["policy"] = data["policy"]
         # Other launches can reserve after the dispatcher counts active sessions.
         # Recheck under the budget lock, without charging an existing owner twice.
         slots = data["policy"].get("sessions")
@@ -162,13 +176,17 @@ def headroom(data):
 
 
 def judge_early(seen, request, fetch):
+    return _early(seen, request, fetch, lambda tested: judge(seen, tested))
+
+
+def _early(seen, request, fetch, check):
     if fetch and seen["policy"]["downloads"] < 2:
         return "early setup leaves the last download slot for foreground work"
     spare = headroom(seen)
     # A local task takes no download slot. Resolutions reserve at the first outside miss.
     spare["downloads"] = int(bool(request["downloads"]))
     tested = {k: request[k] + spare[k] for k in spare}
-    if why := judge(seen, tested):
+    if why := check(tested):
         return f"early setup leaves foreground capacity: {why}"
 
 
@@ -176,8 +194,8 @@ def early_reason(state, data, request, *, fetch, seen=None):
     if not data:
         return "early setup awaits the shared machine budget"
     seen = {} if seen is None else seen
-    seen.update(look(state, data))
-    return judge_early(seen, request, fetch)
+    seen["policy"] = data["policy"]
+    return _early(seen, request, fetch, lambda tested: reason(state, data, tested, seen=seen))
 
 
 def _download_available(state, data, reserve=0):

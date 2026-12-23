@@ -19,7 +19,7 @@ import time
 import uuid
 
 import git_objects
-from factory.base.person import actor
+from factory.base.decided import actor
 from factory.base.refs import BASE, CONTROL, JOURNAL, LINE, OID, PREFIX, WriterError, encoded, full_sha, identifier, key, path_scope  # noqa: F401
 from factory.landing.writer_ledger import Ledger
 

@@ -20,8 +20,10 @@ RECORD = ("session", "landed", "startRevision", "endedLegReceipt", "launchIntent
 
 
 def look(authority, ledger, run, data, *, folder=None, queue=None, record=None, **asked):
-    """DATA is the queue as the rule read it, or None when an earlier check settled the question."""
-    return decided.basis(_folder(run), "runs/start", run.name, lambda: _look(authority, ledger, run, data, folder, queue, record, asked))
+    """DATA is the queue as the rule read it, or None when an earlier check settled the question. The answer is None if something
+    can't be read: a launch doesn't fail for its record."""
+    with decided.recording(_folder(run), "runs/start", run.name):
+        return _look(authority, ledger, run, data, folder, queue, record, asked)
 
 
 def _look(authority, ledger, run, data, folder, queue, record, asked):

@@ -236,9 +236,9 @@ def _reserve(api, root, data, e, budget):
     """Reserve a session's share of the machine before any paid start. While no domain agent is at work, one session's
     share stays free for it."""
     settings, live, limits = effective(data, e), _sessions(api, root, data), budget.limits()
-    question = decided.folder(root), "runs/early", e["name"]
-    looked = decided.basis(*question, lambda: {"queue": queue_order.standing(data), "entry": copy.deepcopy(e), "settings": settings,
-                                               "atWork": live, "limits": limits, "budget": {}})
+    question, looked = (decided.folder(root), "runs/early", e["name"]), None
+    with decided.recording(*question):
+        looked = {"queue": queue_order.standing(data), "entry": copy.deepcopy(e), "settings": settings, "atWork": live, "limits": limits, "budget": {}}
     with decided.answering(*question, looked) as answer:
         why = answer["waits"] = _reserved(api, root, data, e, budget, settings, live, limits, looked or {"budget": {}})
         answer["preparation"] = None if why else e["preparation"]
