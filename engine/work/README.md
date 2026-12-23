@@ -214,6 +214,7 @@ python3 engine/work/ledger_load.py engine/target/release/itl .git/itl-writer-v1/
 ```
 
 The fifth takes ten to fifteen minutes, and without the two options some seconds. Run it after a change to what is written or synced.
+With `--fails`, the recorder fails each regular file sync in turn. The tool checks that it observed each failure before counting it. Directory syncs are outside this test.
 Run the last in the main checkout. It loads a copy of the real ledger and compares the events, commands, deliveries, selections and consumer progress.
 Landings go in with the kinds of [their area](../../.itl/events/landings.toml), and the ledger's own records are made from them again.
 For lookups by run, commit or command it checks the first 60 distinct values and the 60 most frequent, counting each value once. It reports counts without printing event content.
@@ -222,8 +223,8 @@ For lookups by run, commit or command it checks the first 60 distinct values and
 
 - Nothing is ever deleted.
 - One machine and one user. The folder must support file locks, atomic renames and syncs.
-- Killed processes are tested. A power cut is only simulated, with a command killed after each of its changes, or each of its syncs failing once, and any part of what was not synced gone.
-  None of the 74,000 disks that this left had lost anything that `itl` had confirmed. That relies on the disk keeping what it has synced.
+- Killed processes are tested. A power cut is only simulated, with a command killed after each of its changes, or each regular file sync failing once, and any part of what was not synced gone.
+  An earlier run checked 74,000 simulated disks without losing a confirmed entry. Its count included extra trials where a directory sync succeeded. This relies on the disk keeping what it has synced.
   After a cut, the last write can be cut short or have zeros in place of what was not saved, on ext4 too. `itl` removes such a write, and its request can be sent again. Anything else that does not fit counts as damage, and a backup has to be restored.
 - A request holds at most 8 MiB and 4,096 changes, and makes at most 15 MiB to record.
 - Moving the canonical line and recording that move are still two steps.

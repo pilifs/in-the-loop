@@ -345,14 +345,22 @@ impl Part {
     /// Linux tells only once. It then takes the data for saved, and later syncs
     /// do nothing.
     pub fn save(&self, from: u64, to: u64) -> io::Result<()> {
-        let size = to.checked_sub(from).and_then(|size| usize::try_from(size).ok()).ok_or_else(|| invalid("boundaries out of order"))?;
-        let mut bytes = vec![0; size];
+        let mut left = to.checked_sub(from).ok_or_else(|| invalid("boundaries out of order"))?;
         let offset = self.seek(from)?;
-        (&self.file).read_exact(&mut bytes)?;
+        let len = self.file.metadata()?.len();
+        if offset > len || left > len - offset { return Err(invalid("save beyond the segment")); }
         match File::options().write(true).open(&self.path) {
             Ok(mut file) => {
                 file.seek(io::SeekFrom::Start(offset))?;
-                file.write_all(&bytes)?;
+                // Catching up may span many groups. Keep memory bounded and
+                // actually write each byte again, even on the same file.
+                let mut bytes = vec![0; left.min(64 * 1024) as usize];
+                while left > 0 {
+                    let n = left.min(bytes.len() as u64) as usize;
+                    (&self.file).read_exact(&mut bytes[..n])?;
+                    file.write_all(&bytes[..n])?;
+                    left -= n as u64;
+                }
                 file.sync_data()
             }
             // This is all that somebody can do who may only read.

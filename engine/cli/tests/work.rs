@@ -26,6 +26,8 @@ fn a_power_cut_takes_nothing_that_was_confirmed() {
         for (scenario, report) in scenarios.into_iter().zip(reports) {
             assert_eq!(report["scenario"], scenario);
             assert!(report["disks"].as_u64().unwrap() > 0);
+            if args.contains(&"--kills") { assert!(report["kills"].as_u64().unwrap() > 0); }
+            if args.contains(&"--fails") { assert!(report["fails"].as_u64().unwrap() > 0); }
             // A setup failure is not evidence that ignoring syncs loses data.
             assert_eq!(report["lost"].as_u64().unwrap() == 0, kept, "{report}");
         }

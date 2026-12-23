@@ -505,6 +505,11 @@ fn following_a_segment_keeps_finished_groups_and_cuts_an_unfinished_one() {
         let file = File::options().write(true).open(&events).unwrap();
         file.write_all_at(&whole, 0).unwrap();
         let part = segments::part(&path, &pin).unwrap();
+        // Reject invalid save ranges before an allocation or a rewrite.
+        assert!(part.save(ends[1].1, seen.1).is_err());
+        assert!(part.save(seen.1, ends[2].1 + 1).is_err());
+        assert!(part.save(seen.1, u64::MAX).is_err());
+        assert_eq!(fs::read(&events).unwrap(), whole);
         for at in size(0)..whole.len() {
             let zero = Some(0).filter(|_| whole[at] != 0 && at + 1 < whole.len());
             for byte in (0..8).map(|bit| whole[at] ^ (1 << bit)).chain(zero) {
