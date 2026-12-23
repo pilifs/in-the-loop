@@ -139,6 +139,30 @@ class RunnerWakeupTest(unittest.TestCase):
                         memory_floor=100, job_oom_score_adj=500, disk_mode="off", poll_seconds=1)
         self.runner = pipeline.Runner({"runner": settings}, "none")
 
+    def test_an_unsaved_answer_is_tried_again_on_the_next_pass(self):
+        runner = self.runner
+        runner.code = {"formatLevel": 1, "digest": "one"}
+        queue = [({"id": "waiting"}, None, None)]
+        def observe():
+            seen = admission_look.Pass(runner, runner.state, queue, [], [])
+            seen.read("waiting", level=1, plan={"cpus": 1}, memory=1, storageFault="")
+            seen.save({"waiting": {"state": "waiting", "why": "proof storage: "}})
+
+        with mock.patch.object(pipeline, "times_file", side_effect=ValueError("invalid pointer")):
+            self.assertEqual(pipeline.decision_folder(runner.state), runner.state)
+        with mock.patch("builtins.print"):
+            with mock.patch.dict(runner.running, {"incomplete": {}}):
+                observe()
+            with mock.patch.object(decided, "NAME", "missing/{:%Y-%m}.jsonl"):
+                observe()
+        self.assertEqual([gap["error"] for gap in decided.gaps(runner.state)], ["KeyError", "FileNotFoundError"])
+        with mock.patch.object(decided, "save", wraps=decided.save) as save:
+            observe()
+            observe()
+            save.assert_called_once()
+        row, = decided.rows(runner.state)
+        self.assertEqual(admission_look.answers(row["basis"]), {"started": [], "jobs": {"waiting": "waiting"}})
+
     def test_early_completions_neither_repeat_nor_postpone_the_memory_check(self):
         runner = self.runner
         older, newer = (mock.Mock(cancelled=False) for _ in range(2))

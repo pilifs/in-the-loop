@@ -52,6 +52,12 @@ class WhichWorkload(unittest.TestCase):
                     allowed = json.loads(env["ITL_FETCH_ALLOW"])
                     digests.append(readiness.lists_in_force(allowed, readiness.fetch_rule(), readiness.replacements())[1])
             rows = list(decided.rows(folder, "sources/lists"))
+            with (mock.patch.object(pipeline, "times_file", side_effect=ValueError("invalid pointer")),
+                  mock.patch.object(decided, "save", side_effect=OSError("disk full")), mock.patch("builtins.print")):
+                again = {}
+                pipeline.workload("resolution").step_env(SimpleNamespace(runner=settings, state=Path(folder)), {"id": "job"}, {}, Path(folder), again)
+                self.assertEqual(again, env)
+                self.assertEqual([gap["error"] for gap in decided.gaps(folder)], ["OSError"])
         self.assertEqual([r["about"] for r in rows], [digests[0], digests[2]])
         self.assertEqual(rows[1]["basis"]["allow"], ["https://one.example/", "https://two.example/"])
 

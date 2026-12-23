@@ -3090,6 +3090,14 @@ def times_file(state) -> Path:
     return job_times.file(repo_store() if own else None, state)
 
 
+def decision_folder(state) -> Path:
+    """Use the runner's own state if the shared directory for observations is unavailable."""
+    try:
+        return times_file(state).parent
+    except (Exception, SystemExit):
+        return Path(state)
+
+
 def job_moment(state_dir, job_id, event, known=None, /, **fields) -> None:
     """Record one moment of a job (written, announced, seen, decided, admitted) by this command's clock. An account
     and never a gate: whatever goes wrong with the record, the command goes on. FIELDS are the moment's own words
@@ -3936,7 +3944,7 @@ def cmd_run(args):
         permits = runner.permits()
         ordered_queue, background, urgent = setup_order(permits, queue)
         foreground_waiting = None
-        seen = admission_look.Pass(runner, times_file(runner.state).parent, ordered_queue, background, urgent, drain=drain, watch=bool(args.watch),
+        seen = admission_look.Pass(runner, decision_folder(runner.state), ordered_queue, background, urgent, drain=drain, watch=bool(args.watch),
                                    handover={"landed": landed, "steady": steady, "wanted": wants_landed} if landed else None)
         for position, (job, path, source) in enumerate(ordered_queue):
             job_id = job["id"]
@@ -3963,9 +3971,9 @@ def cmd_run(args):
                     told.add((job_id, "held"))
                 refusals[job_id] = admission_history.decision(job, source, runner.code["digest"], "held", why)
                 queue.remove((job, path, source))
-                reads = bool(landed and needed <= job_format()["level"])
-                seen.read(job_id, landedReads=reads)
-                wants_landed = wants_landed or reads
+                if not wants_landed:
+                    wants_landed = bool(landed and needed <= job_format()["level"])
+                    seen.read(job_id, landedReads=wants_landed)
                 continue
             problems = validate(job, "job.schema.json") or project_problems(job, source)
             if problems and any("Additional properties are not allowed" in problem for problem in problems):
