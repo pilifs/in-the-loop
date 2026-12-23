@@ -495,7 +495,9 @@ class PublishedReviews(unittest.TestCase):
 
 class IntakeSignals(unittest.TestCase):
     def test_inventory_agrees_on_both_sides_of_literal_batches_and_git_failure_surfaces(self):
+        from factory.base.refs import WriterError
         from factory.rules import landings
+        from factory.rules.files import Files, Recorded
 
         with mock.patch.object(sys, "path", [*sys.path, str(Path(__file__).resolve().parents[2] / "jobs")]):
             import script_inventory
@@ -523,6 +525,17 @@ class IntakeSignals(unittest.TestCase):
         host.call.side_effect = RuntimeError("tree missing")
         with self.assertRaisesRegex(RuntimeError, "tree missing"):
             landings.script_paths(host, ["old", "new"], paths)
+
+        # A failed listing must not become a recorded deletion. A retry can still find the file.
+        read = {"trees": {}, "blobs": {}}
+        recorded = Recorded(read, Path.cwd())
+        missing = SimpleNamespace(returncode=128, stdout=b"")
+        present = SimpleNamespace(returncode=0, stdout=b"100755 blob oid\tverification/one\0")
+        with mock.patch.object(Files, "command", side_effect=[missing, present]):
+            with self.assertRaisesRegex(WriterError, "landed files"):
+                landings.script_paths(recorded, ["old"], ["verification/one"])
+            self.assertEqual(landings.script_paths(recorded, ["old"], ["verification/one"]), {"verification/one"})
+        self.assertEqual(landings.script_paths(Recorded(read), ["old"], ["verification/one"]), {"verification/one"})
 
     @cost("tool")
     def test_registration_shapes_caller_edits_plan_first_deletion_and_replay(self):

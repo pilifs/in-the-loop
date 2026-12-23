@@ -29,8 +29,10 @@ def said(status: dict, now: datetime) -> list[str]:
                 lines.append(f"  `python3 lib/tools/replay.py accept {name} ID --why TEXT` explains one. `--json` has the IDs")
     if status.get("last"):
         lines.append(f"the last landing is from {when(status['last'], now)}")
+    complete = (compared.get("landings", {}).get("all") and not trouble
+                and not any(found["waiting"] for found in compared.values()))
     lines += ["before itl may take this over",
-              "  1 history: " + ("agrees or is explained" if compared and not any(found["unexplained"] for found in compared.values()) else "not yet"),
+              "  1 history: " + ("agrees or is explained" if complete else "not yet"),
               f"  2 live: {status.get('live', 0)} of {LANDINGS} landings and {status.get('briefs', 0)} of {BRIEFS} briefs since the rules last changed",
               "  3 every path seen: not yet. `python3 lib/tools/replay.py break landings` lists what no saved case notices",
               "  4 made-up trouble: tried by factory/test_dark_run.py",

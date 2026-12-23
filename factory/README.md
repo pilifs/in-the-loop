@@ -119,6 +119,9 @@ which reviews have new evidence and can be requested, and which job results some
   complete yet waits, and is asked about again with the next landing that has something for it.
 - **The rules run in a box** made by `bwrap`: no network, no other process, no home folder, no ledger. They can write to the journal and nowhere else.
 - **It stops at what it doesn't know,** such as a new kind of entry or a rule that fails, and tries again with the next pass.
+- **A live landing** happened after this journal started and got its decision within an hour, from landed code that includes
+  the latest change to the rules. To count briefs, the comparison looks up the run and leg in the completed controller
+  commands. Setup and domain work for one brief count once. A leg without a unique match adds no brief.
 - **Its journal can go at any time.** Delete `~/.local/state/in-the-loop/dark-run/journal`, and the next pass fills a new one from Git in about 20 seconds.
   It has to go if a kind in `.itl/events` changed without a new version. The live landings of condition 2 then count from zero again.
 - **Switch it on** from the default checkout, and off with `systemctl --user disable --now itl-dark-run.timer`.
