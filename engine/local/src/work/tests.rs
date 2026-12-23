@@ -220,7 +220,7 @@ fn damaged_rows_are_made_again_and_a_damaged_journal_is_refused() {
     let tip = shared.path().join("tip");
     let original = fs::read(&tip).unwrap();
     // Never rebuild the rows of another version, even if we cannot read them.
-    for (format, says) in [(FORMAT + 1, "newer"), (FORMAT - 1, "trial")] {
+    for (format, says) in [(FORMAT + 1, "newer"), (FIRST - 1, "trial")] {
         for other in [json!({"format": format}), json!({"format": format, "sha256": "", "tip": {}, "more": true})] {
             let bytes = serde_json::to_vec(&other).unwrap();
             fs::write(&tip, &bytes).unwrap();
@@ -265,6 +265,32 @@ fn damaged_rows_are_made_again_and_a_damaged_journal_is_refused() {
     flip(&events, fs::metadata(&events).unwrap().len() as usize - 100);
     let request = request(99, json!([{"pause": {}}]));
     assert!(matches!(shared.apply(&request, 0).unwrap_err().fault, Fault::Storage(Trouble::Journal(_))));
+}
+
+#[test]
+fn the_first_actor_lookup_rebuilds_rows_from_before_the_actor_index() {
+    let temp = Temp::new();
+    let shared = temp.journal();
+    let mut known = event("K", "e", json!([]), json!([]));
+    known["actor"] = json!({"kind": "service", "id": "Worker", "known": "process"});
+    shared.apply(&request(0, json!([kinds()[0], {"record": known}])), 0).unwrap();
+    let before = shared.audit().unwrap();
+    // Format 2 recorded the actor but had no rows to find events by it.
+    let tip = shared.path().join("tip");
+    let mut old: Sealed = serde_json::from_slice(&fs::read(&tip).unwrap()).unwrap();
+    old.format = 2;
+    old.sha256 = old.digest();
+    fs::write(&tip, serde_json::to_vec(&old).unwrap()).unwrap();
+    let log = named(&shared.path().join("rows"), ".log").remove(0);
+    let mut line = Line::read(&fs::read(&log).unwrap()).unwrap();
+    line.rows.retain(|(key, _)| !key.starts_with("k\tactor\t"));
+    fs::write(&log, line.text()).unwrap();
+
+    let check = request(1, json!([{"check": {"keys": {"actor": "Worker"}, "after": 0}}, {"pause": {}}]));
+    assert!(matches!(shared.apply(&check, 0), Err(Failed { fault: Fault::Refused(Reason::NewerEvent, _), .. })));
+    let filter = Filter { keys: [("actor".into(), "Worker".into())].into(), ..Filter::default() };
+    assert_eq!(shared.read(|draft, _| draft.list(&filter)).unwrap().0[0].event.id, "e");
+    assert_eq!(shared.audit().unwrap(), before);
 }
 
 #[test]

@@ -12,26 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T07:59:06.723Z",
-  "ended": "2026-12-23T08:19:01.997Z",
-  "duration_seconds": 1195,
+  "ended": "2026-12-23T10:14:27.167Z",
+  "duration_seconds": 8120,
   "stats": {
-    "turns": 1,
-    "api_calls": 121,
-    "tool_calls": 216,
-    "tool_errors": 4,
+    "turns": 2,
+    "api_calls": 294,
+    "tool_calls": 531,
+    "tool_errors": 8,
     "compactions": 0,
-    "peak_context_tokens": 183110,
+    "peak_context_tokens": 384661,
     "usage": {
-      "input_tokens": 174806,
-      "output_tokens": 33706,
-      "cache_read_input_tokens": 15907175,
+      "input_tokens": 377546,
+      "output_tokens": 72268,
+      "cache_read_input_tokens": 68271477,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 121,
-    "Bash": 83,
-    "apply_patch": 12
+    "exec": 279,
+    "Bash": 219,
+    "apply_patch": 19,
+    "sleep": 13,
+    "wait": 1
   },
   "files_touched": [
     "engine/cli/src/work.rs",
@@ -42,30 +44,39 @@
     "engine/python/test_work.py",
     "engine/work/README.md",
     "engine/work/src/rules.rs",
-    "engine/work/tests/rules.rs"
+    "engine/work/tests/rules.rs",
+    "~/.cache/in-the-loop/tmp/itl-work-format-check.wsOVWrLI/engine/cli/src/work/kinds.rs",
+    "~/.cache/in-the-loop/tmp/itl-work-format-check.wsOVWrLI/engine/python/check_work.py",
+    "~/.cache/in-the-loop/tmp/itl-work-format-check.wsOVWrLI/engine/work/ledger_load.py",
+    "~/code/in-the-loop-itl-work-format-review/engine/local/src/work.rs",
+    "~/code/in-the-loop-itl-work-format-review/engine/local/src/work/tests.rs",
+    "~/code/in-the-loop-itl-work-format-review/engine/work/README.md",
+    "~/code/in-the-loop-itl-work-format-review/engine/work/src/facts.rs",
+    "~/code/in-the-loop-itl-work-format-review/engine/work/src/rules.rs",
+    "~/code/in-the-loop-itl-work-format-review/engine/work/tests/rules.rs"
   ],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-23T07:59:06.723Z",
-      "ended": "2026-12-23T08:19:01.997Z",
-      "turns": 1,
-      "api_calls": 121,
+      "ended": "2026-12-23T10:14:27.167Z",
+      "turns": 2,
+      "api_calls": 294,
       "usage": {
-        "input_tokens": 174806,
-        "output_tokens": 33706,
-        "cache_read_input_tokens": 15907175,
+        "input_tokens": 377546,
+        "output_tokens": 72268,
+        "cache_read_input_tokens": 68271477,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 183110
+      "peak_context_tokens": 384661
     }
   ],
   "log": {
-    "sha256": "6ecdcd3b700e33f24f372833735b96e436bf55b1730eb0eb92934a591aa98cab",
-    "bytes": 1444236,
-    "lines": 991,
+    "sha256": "780b3e762a93df73620dacfa04bfdce509bebf310e042ef1ead1316c4961dcaf",
+    "bytes": 3228660,
+    "lines": 2286,
     "gzip_bytes": null,
-    "cutId": "b3d269486130fedd5ad904d6659144c17bcb286dd49926b54e6ba9c173e304c4",
+    "cutId": "1d556f0e09d7654a9ec925654d62754fd26a812ae094f1e7bc43899e699f0164",
     "generation": 1,
     "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4"
   },
@@ -94,6 +105,14 @@
       "summary": "Match shared work replies to requests and reject conflicting filters",
       "body": "Retry an incomplete or mismatched write receipt with the original ID. Preserve that request for recovery if a later attempt cannot reach the journal. Reject conflicting key filters instead of silently choosing a value. Simulated replies and the real CLI reproduced the failures before the change. All 370 changed checks passed, 63 replays agreed and the guide links checked out.",
       "log_sha256": "6ecdcd3b700e33f24f372833735b96e436bf55b1730eb0eb92934a591aa98cab"
+    },
+    {
+      "change_id": "pwktnzokopxkmkvmmkplmlursymlypor",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Rebuild shared work rows before checking an actor",
+      "body": "Format 2 indexes may lack actor rows and let a conditional write through. Move to format 3 using the existing rebuild path, leaving journal entries intact. Group claims by actor, renew work taken in the same request and preserve case in failed checks. Use a set to avoid comparing each choice with every earlier word. Reproduced all three index and lease failures and confirmed an older journal upgrades without changing its bytes. The 379 selected tests, 63 replays, inventory lint and guide checks passed.",
+      "log_sha256": "780b3e762a93df73620dacfa04bfdce509bebf310e042ef1ead1316c4961dcaf"
     }
   ],
   "logs": {
@@ -121,6 +140,15 @@
       "lines": 991,
       "gzip_bytes": null,
       "cutId": "b3d269486130fedd5ad904d6659144c17bcb286dd49926b54e6ba9c173e304c4",
+      "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4",
+      "generation": 1
+    },
+    "780b3e762a93df73620dacfa04bfdce509bebf310e042ef1ead1316c4961dcaf": {
+      "url": null,
+      "bytes": 3228660,
+      "lines": 2286,
+      "gzip_bytes": null,
+      "cutId": "1d556f0e09d7654a9ec925654d62754fd26a812ae094f1e7bc43899e699f0164",
       "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4",
       "generation": 1
     }

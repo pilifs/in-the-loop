@@ -92,7 +92,8 @@ fn reached(_point: &str) -> Result<()> {
 
 /// Raise it for anything that an earlier version of itl would get wrong: a
 /// new kind of change, a field that a rule needs, or rows made in another way.
-const FORMAT: u32 = 2;
+// Format 2 had the same events but could have rows without the actor index.
+const FORMAT: u32 = 3;
 /// The first one for real journals. The rows of any later one can be made again.
 const FIRST: u32 = 2;
 

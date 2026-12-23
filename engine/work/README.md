@@ -167,6 +167,9 @@ The journal is in `$XDG_STATE_HOME/itl/repositories/ID`, or the same path under 
 Damage to `journal/` is never repaired. Restore a backup, which starts paused.
 The ID is not secret. Events can be, so keep the journal and its backups private.
 
+The first `itl work status` or write in a journal with format 2 rows rebuilds them in format 3 to include the actor index.
+The journal entries stay the same. Use the newer program in all checkouts after that upgrade.
+
 ## Change it
 
 [The rules](src/rules.rs) decide what a request changes, without files or a clock.

@@ -21,7 +21,7 @@ enum Type {
     Flag,
     Event,
     /// One of these words.
-    Choice(Vec<String>),
+    Choice(BTreeSet<String>),
     List(Box<Type>),
     Map(Box<Type>, Box<Type>),
     Object(Facts),
@@ -85,13 +85,14 @@ impl Type {
                 _ => return Err("this itl does not know the type".into()),
             }),
             Value::Array(words) => {
-                let words: Vec<_> = words.iter().map(|word| word.as_str().unwrap_or_default().to_owned()).collect();
                 if words.is_empty() { return Err("a choice needs words".into()); }
-                for (i, word) in words.iter().enumerate() {
+                let mut choices = BTreeSet::new();
+                for value in words {
+                    let word = value.as_str().unwrap_or_default();
                     name("a word of a choice", word)?;
-                    if words[..i].contains(word) { return Err("a choice needs different words".into()); }
+                    if !choices.insert(word.to_owned()) { return Err("a choice needs different words".into()); }
                 }
-                Ok(Self::Choice(words))
+                Ok(Self::Choice(choices))
             }
             Value::Object(parts) if parts.contains_key("facts") || parts.contains_key("optional") => {
                 let part = |name| match parts.get(name) {
@@ -138,7 +139,7 @@ impl Type {
             Self::Time if !text(&time) => expected("a time like 2026-12-23T03:33:20.125Z"),
             Self::Number if value.as_i64().is_none() => expected("a whole number"),
             Self::Flag if !value.is_boolean() => expected("true or false"),
-            Self::Choice(words) if !text(&|text| words.iter().any(|word| word == text)) => expected("one of its words"),
+            Self::Choice(words) if !text(&|text| words.contains(text)) => expected("one of its words"),
             Self::Event => match serde_json::from_value::<Given>(value.clone()) {
                 Ok(input) => {
                     if Input::from(input).check().is_err() { return expected("an event"); }
