@@ -89,6 +89,11 @@ def check(program, base):
     assert one.value("cursor") == ([1], 1) and one.value("none") == (None, 0)
     assert [e["event"]["id"] for e in one.events(run="a")] == ["e"] == [e["event"]["id"] for e in one.events(consumer="c", state="pending")]
     assert [e["event"]["id"] for e in one.events(command_state="started")] == ["x"]
+    # One filter must never silently displace another, including aliases.
+    assert itl(main / "one", "list", "--key", "run=b", "--key", "run=a")[0] == 2
+    assert itl(main / "one", "list", "--kind", "Note", "--key", "kind=Run")[0] == 2
+    assert itl(main / "one", "list", "--item", "run/a", "--key", "item=run/b")[0] == 2
+    assert itl(main / "one", "list", "--kind", "Note", "--key", "kind=Note") == itl(main / "one", "list", "--kind", "Note")
     assert [(i["item"], i["generation"], i["latest"]["event"]["id"]) for i in one.items("run/")] == [("run/a", 1, "e")]
 
     # Every refusal has its own class, and none of them records anything.

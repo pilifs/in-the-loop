@@ -126,6 +126,18 @@ def _run(args, text, directory, timeout):
     return done.returncode, done.stdout, done.stderr.decode(errors="replace")
 
 
+def _matches(request, answer):
+    """A successful exit and readable JSON alone do not identify this write."""
+    if not isinstance(answer, dict) or not isinstance(request, dict):
+        return False
+    changes, replies = request.get("changes"), answer.get("replies")
+    return (isinstance(request.get("id"), str) and answer.get("request") == request["id"]
+            and isinstance(answer.get("head"), str) and bool(answer["head"])
+            and isinstance(answer.get("repeated"), bool)
+            and isinstance(changes, (list, tuple)) and isinstance(replies, list) and len(replies) == len(changes)
+            and all(isinstance(reply, dict) and isinstance(reply.get("changed"), bool) for reply in replies))
+
+
 class Work:
     """The shared journal of the repository around `directory`.
 
@@ -176,9 +188,18 @@ class Work:
             if attempt:
                 time.sleep(self._wait * attempt)
             try:
-                return self._call("apply", text=text)
+                answer = self._call("apply", text=text)
+                if not _matches(request, answer):
+                    raise Unrecorded("itl work apply returned an incomplete or mismatched reply")
+                return answer
             except Unrecorded as error:
                 failure = error
+            except Unavailable as error:
+                if not attempt:
+                    raise
+                # The first attempt may have committed. Keep its ID even
+                # when the journal is no longer reachable to check.
+                raise Unrecorded(str(error), request) from error
         raise Unrecorded(str(failure), request)
 
     def one(self, change, id=None):

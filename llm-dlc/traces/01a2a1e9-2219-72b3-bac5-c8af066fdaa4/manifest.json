@@ -12,31 +12,34 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T07:59:06.723Z",
-  "ended": "2026-12-23T08:14:17.603Z",
-  "duration_seconds": 911,
+  "ended": "2026-12-23T08:19:01.997Z",
+  "duration_seconds": 1195,
   "stats": {
     "turns": 1,
-    "api_calls": 91,
-    "tool_calls": 161,
+    "api_calls": 121,
+    "tool_calls": 216,
     "tool_errors": 4,
     "compactions": 0,
-    "peak_context_tokens": 166501,
+    "peak_context_tokens": 183110,
     "usage": {
-      "input_tokens": 157843,
-      "output_tokens": 27092,
-      "cache_read_input_tokens": 10681770,
+      "input_tokens": 174806,
+      "output_tokens": 33706,
+      "cache_read_input_tokens": 15907175,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 91,
-    "Bash": 62,
-    "apply_patch": 8
+    "exec": 121,
+    "Bash": 83,
+    "apply_patch": 12
   },
   "files_touched": [
     "engine/cli/src/work.rs",
     "engine/local/src/work.rs",
     "engine/local/src/work/tests.rs",
+    "engine/python/check_work.py",
+    "engine/python/itl_work.py",
+    "engine/python/test_work.py",
     "engine/work/README.md",
     "engine/work/src/rules.rs",
     "engine/work/tests/rules.rs"
@@ -45,24 +48,24 @@
     {
       "index": 0,
       "started": "2026-12-23T07:59:06.723Z",
-      "ended": "2026-12-23T08:14:17.603Z",
+      "ended": "2026-12-23T08:19:01.997Z",
       "turns": 1,
-      "api_calls": 91,
+      "api_calls": 121,
       "usage": {
-        "input_tokens": 157843,
-        "output_tokens": 27092,
-        "cache_read_input_tokens": 10681770,
+        "input_tokens": 174806,
+        "output_tokens": 33706,
+        "cache_read_input_tokens": 15907175,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 166501
+      "peak_context_tokens": 183110
     }
   ],
   "log": {
-    "sha256": "5c0c46a7196def596267b9ca02fc62c4dda9f8f60eabbfb0c407dcda4934d316",
-    "bytes": 1284195,
-    "lines": 744,
+    "sha256": "6ecdcd3b700e33f24f372833735b96e436bf55b1730eb0eb92934a591aa98cab",
+    "bytes": 1444236,
+    "lines": 991,
     "gzip_bytes": null,
-    "cutId": "c54213f10efd51a847c18d4b4eab72630ef6af75ea38ba063dcf0b1feeceaafe",
+    "cutId": "b3d269486130fedd5ad904d6659144c17bcb286dd49926b54e6ba9c173e304c4",
     "generation": 1,
     "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4"
   },
@@ -83,6 +86,14 @@
       "summary": "Preserve evidence of lost work when rebuilding journal rows",
       "body": "Recheck the last intact row log entry before replacing a damaged index. Recover a missing rows directory and refuse to trust tips missing their sealed history. Decode the tip once on normal opens and restrict cleanup to generated names in their own folders. Checked the loss and recovery cases, a journal and backup made before the change, and the changed suite with 366 checks and 63 matching replays.",
       "log_sha256": "5c0c46a7196def596267b9ca02fc62c4dda9f8f60eabbfb0c407dcda4934d316"
+    },
+    {
+      "change_id": "okvxkzopyvutntwzppkzuupmkspmzrsl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Match shared work replies to requests and reject conflicting filters",
+      "body": "Retry an incomplete or mismatched write receipt with the original ID. Preserve that request for recovery if a later attempt cannot reach the journal. Reject conflicting key filters instead of silently choosing a value. Simulated replies and the real CLI reproduced the failures before the change. All 370 changed checks passed, 63 replays agreed and the guide links checked out.",
+      "log_sha256": "6ecdcd3b700e33f24f372833735b96e436bf55b1730eb0eb92934a591aa98cab"
     }
   ],
   "logs": {
@@ -101,6 +112,15 @@
       "lines": 744,
       "gzip_bytes": null,
       "cutId": "c54213f10efd51a847c18d4b4eab72630ef6af75ea38ba063dcf0b1feeceaafe",
+      "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4",
+      "generation": 1
+    },
+    "6ecdcd3b700e33f24f372833735b96e436bf55b1730eb0eb92934a591aa98cab": {
+      "url": null,
+      "bytes": 1444236,
+      "lines": 991,
+      "gzip_bytes": null,
+      "cutId": "b3d269486130fedd5ad904d6659144c17bcb286dd49926b54e6ba9c173e304c4",
       "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4",
       "generation": 1
     }

@@ -34,7 +34,7 @@ const HELP: &str = r#"itl work  ·  events, work and commands shared by every ch
     itl work show --name NAME           A named value and its generation
     itl work list [--consumer NAME [--state STATE]] [--kind K] [--item I] [--key NAME=VALUE]
         [--command-state STATE]
-                                        Events in recorded order. All conditions must hold
+                                        Events in recorded order. All conditions must hold. Use one value per key
     itl work list --items [PREFIX]      Items by name
         [--after SEQ_OR_ITEM] [--limit N]
                                         Continue from "after" in the last page. 50 at a time without --limit
@@ -208,12 +208,18 @@ fn list(args: &Args) -> Result<()> {
         commands: args.get("--command-state").map(str::to_owned).into_iter().collect(), after: args.number("--after")?.unwrap_or(0), limit, ..Filter::default()
     };
     if filter.state.is_some() && filter.consumer.is_none() { return usage("--state needs --consumer"); }
+    let mut require = |name: &str, value: &str| -> Result<()> {
+        if filter.keys.insert(name.into(), value.into()).is_some_and(|old| old != value) {
+            return usage(format!("conflicting values for key {name}"));
+        }
+        Ok(())
+    };
     for key in args.all("--key") {
         let Some((name, value)) = key.split_once('=') else { return usage("--key needs NAME=VALUE") };
-        filter.keys.insert(name.into(), value.into());
+        require(name, value)?;
     }
     for (option, name) in [("--kind", "kind"), ("--item", "item")] {
-        if let Some(value) = args.get(option) { filter.keys.insert(name.into(), value.into()); }
+        if let Some(value) = args.get(option) { require(name, value)?; }
     }
     look(|draft, _| {
         let events = draft.list(&filter)?;

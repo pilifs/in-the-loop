@@ -29,6 +29,7 @@ for item in held["work"]:
 - A **command** is an event that expects an answer. The latest one issued for an **item** is selected, and its generation counts up. Pass the generation you saw as `expect`, and only one of two competing callers succeeds.
 - **Keys** such as `run` or `commit` are how an event is found later. Declare them when recording it.
   The journal also indexes `kind` and `item`. A grouped claim takes all due work for that consumer that shares the first due event's value for the chosen key.
+  List filters accept one value per key. For example, `--kind Note` and `--key kind=Run` conflict.
 
 How long to wait before a retry, which errors are temporary and who may activate work are decisions for the caller.
 
@@ -36,6 +37,7 @@ How long to wait before a retry, which errors are temporary and who may activate
 
 - All changes of a request happen together, or none do.
 - After exit 7 or a timeout, repeat the request with the same ID. It takes effect once. The Python client repeats it by itself.
+  The client also retries incomplete replies and replies for a different request. If the outcome remains unknown, send `Unrecorded.request` again with `work.send`.
 - A repeat returns the head, event numbers and generations of the first time. A caller who passes one on as `expect` is refused if anything came in between.
   Three things are told as they are now instead: the work a claim still holds, a command's state and whether work is paused.
 - A request that changed nothing leaves no entry, so a repeat is decided anew. A claim can then find work.
