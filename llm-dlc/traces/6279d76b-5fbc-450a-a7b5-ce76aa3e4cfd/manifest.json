@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-23T02:40:55.347Z",
-  "duration_seconds": 8314,
+  "ended": "2026-12-23T03:01:49.054Z",
+  "duration_seconds": 9568,
   "stats": {
-    "turns": 9,
-    "api_calls": 141,
-    "tool_calls": 314,
-    "tool_errors": 8,
-    "compactions": 2,
+    "turns": 12,
+    "api_calls": 173,
+    "tool_calls": 366,
+    "tool_errors": 9,
+    "compactions": 3,
     "peak_context_tokens": 565625,
     "usage": {
-      "input_tokens": 294,
-      "output_tokens": 438449,
-      "cache_read_input_tokens": 45038406,
-      "cache_creation_input_tokens": 1455569
+      "input_tokens": 364,
+      "output_tokens": 501148,
+      "cache_read_input_tokens": 55779664,
+      "cache_creation_input_tokens": 1715574
     }
   },
   "tools": {
-    "Bash": 290,
+    "Bash": 342,
     "Read": 12,
     "Agent": 5,
     "AskUserQuestion": 4,
@@ -72,24 +72,38 @@
     {
       "index": 2,
       "started": "2026-12-23T01:36:30.657Z",
-      "ended": "2026-12-23T02:40:55.347Z",
-      "turns": 2,
-      "api_calls": 53,
+      "ended": "2026-12-23T02:49:14.162Z",
+      "turns": 4,
+      "api_calls": 69,
       "usage": {
-        "input_tokens": 112,
-        "output_tokens": 221529,
-        "cache_read_input_tokens": 15829129,
-        "cache_creation_input_tokens": 470199
+        "input_tokens": 148,
+        "output_tokens": 247217,
+        "cache_read_input_tokens": 24070391,
+        "cache_creation_input_tokens": 543918
       },
-      "peak_context_tokens": 491750
+      "peak_context_tokens": 565469
+    },
+    {
+      "index": 3,
+      "started": "2026-12-23T02:49:15.005Z",
+      "ended": "2026-12-23T03:01:49.054Z",
+      "turns": 1,
+      "api_calls": 16,
+      "usage": {
+        "input_tokens": 34,
+        "output_tokens": 37011,
+        "cache_read_input_tokens": 2499996,
+        "cache_creation_input_tokens": 186286
+      },
+      "peak_context_tokens": 207837
     }
   ],
   "log": {
-    "sha256": "6ee50a2c9a387138b1ef1c8833f6dd7d01c3fa021a210e30141eb660a040448b",
-    "bytes": 3306390,
-    "lines": 2194,
+    "sha256": "ddaf93a3bda7fb7d3ee849c0f91b657dee66fea85a3a2b98542b182e6853b17f",
+    "bytes": 3774889,
+    "lines": 2605,
     "gzip_bytes": null,
-    "cutId": "6b69e200e110de1d951e313cf9ec946d2ece2c9b0dce7aaf0cb97e4387d3bccb",
+    "cutId": "79f4a87e7aa3977fc6f1fdc7b94c67df750f22960801e09495d78a0ec399b5d9",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -272,6 +286,14 @@
       "summary": "Finish a landing step that was cut off",
       "body": "Git writes a lock file for each ref of a landing, then moves the line, the receipt and the journal one after another. A hard kill in between left the lock files behind, or the line ahead of its journal. Nobody could land after that until a person repaired the refs, and writer reconcile stopped with the same error.\n\nThe writer now saves each step in itl-writer-v1/step.json before Git starts. The next holder of the writer lock finishes it, or drops it if nothing had moved. Git inherits the lock, so nobody gets in while it still runs. A leftover lock file is cleared only after ten seconds, because another Git process may be using that ref. Deletions and the publication guard's own refs keep Git's plain transaction.\n\nIn throwaway repositories, 99 of 105 kills during this step blocked all later landings before the change, and none of 231 after it. A kill at every single rename is repaired, for saving a request as well. A landing takes about 20 ms longer. The new tests fail on the old code, and passed 42 of 42 times under load. The quick tests and the replays pass.\n\nThe maintenance service uses this after a restart.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "6ee50a2c9a387138b1ef1c8833f6dd7d01c3fa021a210e30141eb660a040448b"
+    },
+    {
+      "change_id": "tvssnkvktzrsklqsrplktwkxptzkvsto",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "End the Git process of a failed recovery test",
+      "body": "The test for a killed caller keeps Git waiting in a hook until a file appears. When the test failed, its folder was removed first, so the file never appeared and Git waited for good. In a trial with a writer that doesn't pass on its lock, 21 of 24 failing runs left such a process behind.\n\nThe hook now also ends when its folder is gone. The same trial leaves none behind. The whole module passed 24 of 24 times under load.\n\nThis also takes over the independent review of the repair (73c20d5b5947) in full. A new check on top of it retries the same request right after a kill: the first version answered wrongly in 16 of 39 cases, the reviewed one in none of 128.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ddaf93a3bda7fb7d3ee849c0f91b657dee66fea85a3a2b98542b182e6853b17f"
     }
   ],
   "logs": {
@@ -344,6 +366,15 @@
       "lines": 2194,
       "gzip_bytes": null,
       "cutId": "6b69e200e110de1d951e313cf9ec946d2ece2c9b0dce7aaf0cb97e4387d3bccb",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "ddaf93a3bda7fb7d3ee849c0f91b657dee66fea85a3a2b98542b182e6853b17f": {
+      "url": null,
+      "bytes": 3774889,
+      "lines": 2605,
+      "gzip_bytes": null,
+      "cutId": "79f4a87e7aa3977fc6f1fdc7b94c67df750f22960801e09495d78a0ec399b5d9",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     }

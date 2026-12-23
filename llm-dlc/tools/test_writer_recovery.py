@@ -120,7 +120,8 @@ class CutOff(unittest.TestCase):
     @cost("tool")
     def test_git_keeps_the_lock_when_only_its_caller_is_killed(self):
         waiting, go = self.root / "waiting", self.root / "go"
-        self.hook(f"touch {shlex.quote(str(waiting))}; while [ ! -e {shlex.quote(str(go))} ]; do sleep .01; done")
+        here = shlex.quote(str(waiting))  # gone with the folder: a test that fails must not leave Git waiting for good
+        self.hook(f"touch {here}; while [ -e {here} ] && [ ! -e {shlex.quote(str(go))} ]; do sleep .01; done")
         request = self.authority.request("commit/orphan", *self.candidate("orphan"))
         code = "import sys; from commit_writer import Authority; Authority(sys.argv[1]).admit(sys.argv[2], lambda *_: {})"
         with subprocess.Popen([sys.executable, "-c", code, str(self.root), request["attempt"]],
