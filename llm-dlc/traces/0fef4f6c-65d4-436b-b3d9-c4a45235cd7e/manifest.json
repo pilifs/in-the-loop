@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-23T10:07:54.398Z",
-  "duration_seconds": 7868,
+  "ended": "2026-12-23T10:22:21.871Z",
+  "duration_seconds": 8736,
   "stats": {
     "turns": 5,
-    "api_calls": 199,
-    "tool_calls": 263,
-    "tool_errors": 6,
+    "api_calls": 214,
+    "tool_calls": 281,
+    "tool_errors": 7,
     "compactions": 1,
     "peak_context_tokens": 562496,
     "usage": {
-      "input_tokens": 402,
-      "output_tokens": 428302,
-      "cache_read_input_tokens": 68321265,
-      "cache_creation_input_tokens": 1020912
+      "input_tokens": 432,
+      "output_tokens": 456112,
+      "cache_read_input_tokens": 76119861,
+      "cache_creation_input_tokens": 1061139
     }
   },
   "tools": {
-    "Bash": 259,
+    "Bash": 277,
     "ListAgents": 1,
     "TaskStop": 1,
     "ToolSearch": 1,
@@ -56,24 +56,24 @@
     {
       "index": 1,
       "started": "2026-12-23T08:46:13.041Z",
-      "ended": "2026-12-23T10:07:54.398Z",
+      "ended": "2026-12-23T10:22:21.871Z",
       "turns": 0,
-      "api_calls": 132,
+      "api_calls": 147,
       "usage": {
-        "input_tokens": 266,
-        "output_tokens": 218278,
-        "cache_read_input_tokens": 44917858,
-        "cache_creation_input_tokens": 479967
+        "input_tokens": 296,
+        "output_tokens": 246088,
+        "cache_read_input_tokens": 52716454,
+        "cache_creation_input_tokens": 520194
       },
-      "peak_context_tokens": 501518
+      "peak_context_tokens": 541745
     }
   ],
   "log": {
-    "sha256": "5328b812e791487fc2037c8abb8fe54f2a7394db1e14e43f21c47254ccfad2b4",
-    "bytes": 2404098,
-    "lines": 1867,
+    "sha256": "940a2baf0a14867095e976fea7d98085ecfc3cf6f3c46493ae526154906993a7",
+    "bytes": 2531627,
+    "lines": 1988,
     "gzip_bytes": null,
-    "cutId": "15915b86892ecb2c3472999aa6a3af5dfc31b2434e4d79c41590353f031bdd49",
+    "cutId": "2f93f3a328f61638cbd46b78609d1fd3509df8761af3f8697fd496fc5614513f",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -134,6 +134,14 @@
       "summary": "Look only at the repository a Git command names",
       "body": "Many tests run 'git -C OTHER log' from this checkout, on a repository of their own. The choice by use also looked at the folder they were started from and took this for a question about our history. With 'log' on the list of such questions, 20 test files that take 458 seconds together lost their records and would always have run.\n\nNow only the folder after -C, -R or --repository counts, if there is one.\n\nVerified with a test for this, and by running ten of those files again: every case has a record.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "5328b812e791487fc2037c8abb8fe54f2a7394db1e14e43f21c47254ccfad2b4"
+    },
+    {
+      "change_id": "mkkuzxqklxkvlrkrxqzklwuukrwtvmlq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Share a cache's work between tests only if the cache grew",
+      "body": "A function that keeps something in a dictionary or list of its module works for later tests too. The recorder took every function for one that mentions such a container and stores anything. That is common code, and in the large test files it tied hundreds of functions to every test: 609 instead of 272 in test_promotion.py. On 200 past commits the average choice grew from 214 to 324 seconds of tests.\n\nThe recorder now notes how full the containers are when such a function starts. If one has grown when the test ends, what ran inside the function counts for every test of the file. This also covers a cache that already held other entries.\n\nA question about the history of a commit named by its full ID has a fixed answer, so it no longer makes a test run always. A diff against such a commit still does, as it can read the working files.\n\nVerified with new tests for both rules, which notice each of 5 faults put in on purpose, and with the quick tests that the change reaches.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "940a2baf0a14867095e976fea7d98085ecfc3cf6f3c46493ae526154906993a7"
     }
   ],
   "logs": {
@@ -197,6 +205,15 @@
       "lines": 1867,
       "gzip_bytes": null,
       "cutId": "15915b86892ecb2c3472999aa6a3af5dfc31b2434e4d79c41590353f031bdd49",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "940a2baf0a14867095e976fea7d98085ecfc3cf6f3c46493ae526154906993a7": {
+      "url": null,
+      "bytes": 2531627,
+      "lines": 1988,
+      "gzip_bytes": null,
+      "cutId": "2f93f3a328f61638cbd46b78609d1fd3509df8761af3f8697fd496fc5614513f",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

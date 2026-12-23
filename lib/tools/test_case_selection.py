@@ -127,7 +127,9 @@ class Recording(unittest.TestCase):
              "closes.py": "import os\nos.closerange(3, 200)\nown = open('own.txt', 'w')\ndef after(): own.write('its text')\nafter()",
              "late.py": "import functools\n_kept = None\n@functools.cache\ndef once(): return inner()\ndef inner(): return 1\n"
                         "def by_hand():\n    global _kept\n    if _kept is None: _kept = made()\n    return _kept\ndef made(): return 1\n"
-                        "_table = {'seed': 0}\ndef looked_up(key):\n    if key not in _table: _table[key] = filled()\n    return _table[key]\ndef filled(): return 1\n"
+                        "_table = {'seed': 0}\ndef looked_up(key):\n    if key not in _table: _table[key] = filled() if key == 'a' else more()\n    return _table[key]\n"
+                        "def filled(): return 1\ndef more(): return 1\n"
+                        "NAMES = {'x': 1}\ndef reads():\n    out = []\n    out.append(NAMES['x'])\n    return own()\ndef own(): return 1\n"
                         "MODE = 1\ndef switch():\n    global MODE\n    MODE = 2",
              "lone.py": "print('alone')", "given.txt": "x", "../top.py": "# top",
              "test_it.py": """
@@ -194,6 +196,11 @@ class Recording(unittest.TestCase):
                         late.inner()  # also before the function whose result is kept
                         late.switch()
                         self.late()
+                        late.reads()
+                    def test_late_3(self):
+                        import late
+                        late.looked_up("b")
+                    test_late_4 = test_late_3
                 """}
 
     def test_arguments_and_missing_inputs_count_for_the_case(self):
@@ -209,6 +216,9 @@ class Recording(unittest.TestCase):
             "C\tT.tree\nS\t1\t/repo\tgit\x1fls-tree\x1fHEAD\n"
             "C\tT.head\nS\t1\t/repo\tgit\x1frev-parse\x1fHEAD\n"
             "C\tT.blob\nS\t1\t/repo\tgit\x1fshow\x1fHEAD:code.py\n"
+            f"C\tT.fixed\nS\t1\t/repo\tgit\x1fshow\x1f{'a' * 40}:code.py\n"
+            f"C\tT.diff\nS\t1\t/repo\tgit\x1fdiff\x1f{'a' * 40}\n"
+            f"C\tT.since\nS\t1\t/repo\tgit\x1flog\x1f{'a' * 40}..HEAD\n"
             "C\tT.long\nS\t1\t/elsewhere\tjj\x1f--repository=/repo\x1flog\n"
             "C\tT.short\nS\t1\t/elsewhere\tjj\x1f-R/repo\x1flog\n"
             "C\tT.copy\nR\t/repo-sibling/tools/shop.py\n")
@@ -216,7 +226,7 @@ class Recording(unittest.TestCase):
         uses, unsure = reader.uses(folder)
         self.assertEqual(uses["T.data"], {("reads", "code.py"), ("reads", "future.json")})
         self.assertEqual(uses["T.copy"], {("reads", "tools/shop.py")})
-        self.assertEqual(unsure, {"T.module", "T.list", "T.chain", "T.metadata", "T.work", "T.tree",
+        self.assertEqual(unsure, {"T.module", "T.diff", "T.since", "T.list", "T.chain", "T.metadata", "T.work", "T.tree",
                                   "T.head", "T.blob", "T.long", "T.short"})
         (folder / "short.incomplete").touch()
         self.assertIn("", reader.uses(folder)[1])
@@ -294,10 +304,11 @@ class Recording(unittest.TestCase):
         self.assertEqual(chosen("../b.txt", "", "b"), ["lists_the_root"])
         # What runs only for the first case that needs it serves the others too: loading a module, and results that are kept.
         recorded = ["copy", "copy_cat", "copy_elsewhere", "copy_hashed", "copy_local", "copy_read", "copy_top", "given", "here", "here_too",
-                    "late_1", "late_2", "lists", "lists_the_root", "reads", "relative", "script", "shell"]
-        for file, name in (("tables", "table"), ("late", "once"), ("late", "inner"), ("late", "made"), ("late", "filled")):
+                    "late_1", "late_2", "late_3", "late_4", "lists", "lists_the_root", "reads", "relative", "script", "shell"]
+        for file, name in (("tables", "table"), ("late", "once"), ("late", "inner"), ("late", "made"), ("late", "filled"), ("late", "more")):
             self.assertEqual(chosen(f"{file}.py", f"def {name}(): return", f"def {name}(): return 0 *"), recorded, name)
         self.assertEqual(chosen("late.py", "MODE = 2", "MODE = 3"), ["late_1"])  # nothing was kept here
+        self.assertEqual(chosen("late.py", "def own(): return", "def own(): return 0 *"), ["late_1"])  # nor here: it only reads a table
         # Four cases have no record, so they always run: two ask Git for all files or for the history, one starts a process that
         # ignores our settings, and one a process that closes our file.
         kept = case_selection.Records(store).read("code/test_it.py")[0]["cases"]

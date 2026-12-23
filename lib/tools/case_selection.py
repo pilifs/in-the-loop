@@ -45,8 +45,10 @@ DAYS = 30  # what nobody wrote for so long goes. A case without a record runs, a
 RUNNER = {"lib/tools/unittest_evidence.py", "lib/tools/test_uses/sitecustomize.py"}  # in every test process
 OURS = re.compile(r"[\w./+-]+\.(?:py|sh)\b")
 MAY_RUN_PYTHON = re.compile(r"python|^(?:ba|da)?sh$|^(?:env|timeout|nice|xargs|bwrap|systemd-run|choom)$|\.(?:py|sh)$")
-ASKS_FOR_ALL = {"ls-files", "grep", "status", "diff", "diff-files", "diff-index", "add", "write-tree",  # what git and jj
-                "log", "rev-list", "rev-parse", "show", "ls-tree", "for-each-ref"}  # say to these depends on any file or on the history
+ABOUT_FILES = {"ls-files", "grep", "status", "diff", "diff-files", "diff-index", "add", "write-tree"}  # questions to git and
+ABOUT_HISTORY = {"log", "rev-list", "rev-parse", "show", "ls-tree", "for-each-ref"}  # jj whose answer any commit can change
+FIXED = re.compile(r"\^?[0-9a-f]{40}(?![0-9a-f])")  # a commit by its full id always has the same content and history
+MOVING = re.compile(r"HEAD|@|\b(?:main|develop|origin|refs)\b|^--(?:all|branches|remotes|tags|cached|staged)$")
 MAIN = "main"  # the test process itself, among what loads a file
 
 
@@ -190,7 +192,9 @@ class Reader:
                 given = {self.input_path(os.path.normpath(os.path.join(where, part))) for a in arguments[1:] for part in re.split("[:=]", a)}
                 found[case].update(("reads", file) for file in given & self.tree.files.keys()
                                    if not file.endswith(".py") or not MAY_RUN_PYTHON.search(program))
-                if program in ("git", "jj") and ASKS_FOR_ALL.intersection(arguments) and self.asks_checkout(program, where, arguments):
+                asks = ABOUT_FILES.intersection(arguments) or ABOUT_HISTORY.intersection(arguments) and not (
+                    any(map(FIXED.match, arguments)) and not any(map(MOVING.search, arguments)))
+                if program in ("git", "jj") and asks and self.asks_checkout(program, where, arguments):
                     unsure.add(case)
                 named = {self.ours(os.path.normpath(os.path.join(where, text))) for a in arguments for text in OURS.findall(a)} - {None}
                 for file in named:
@@ -209,7 +213,7 @@ class Reader:
             if arg == "--":
                 break
             if program == "git":
-                if arg in ASKS_FOR_ALL:
+                if arg in ABOUT_FILES | ABOUT_HISTORY:
                     break  # after the command, -C can mean copy detection or context lines
                 if arg == "-C":
                     where = os.path.join(where, next(args, ""))

@@ -36,6 +36,7 @@ _file, _pathname, _own, _seen, _watching = None, None, None, set(), False
 _now, _keeping = "", False  # the case the test runner is in, whether something that serves later cases ran in it
 _lines = None  # in the test runner: what it writes when it ends
 _known = {}  # id of a code object -> [itself, its line or "" if it isn't ours, the names of its module it may fill, or KEPT]
+_watched = {}  # id of a code object that may fill some -> (the names of its module, how full they were in this case)
 KEPT = "what it does serves later cases too"
 
 
@@ -44,18 +45,29 @@ def _line(fields):
 
 
 def _write(*fields):
-    if _keeping and fields[0] in "RLSX" and _serves_later_cases():
-        fields = fields[0].lower(), *fields[1:]
-    if fields not in _seen:
-        _seen.add(fields)
-        _note(_line(fields))
+    inside = _inside() if (_keeping or _watched) and fields[0] in "RLSX" else ()
+    if (inside, fields) not in _seen:
+        _seen.add((inside, fields))
+        _note(_line(fields), inside)
 
 
-def _note(line):
+def _note(line, inside=()):
     if _lines is None:
         _put(line)
     else:
-        _lines.append(line)
+        _lines.append(line if not inside else line[0].lower() + line[1:] if inside is KEPT else (inside, line))
+
+
+def _settle():
+    """At the end of a case. If a function filled something of its module, what ran in it serves later cases too."""
+    filled = {key for key, (names, sizes) in _watched.items() if any(_size(names.get(n)) > size for n, size in sizes.items())}
+    for n in range(len(_lines) - 1, -1, -1):
+        if type(_lines[n]) is tuple:
+            inside, line = _lines[n]
+            _lines[n] = line[0].lower() + line[1:] if filled.intersection(inside) else line
+        elif _lines[n].startswith("C\t"):
+            break
+    _watched.clear()
 
 
 def _put(text):
@@ -90,6 +102,7 @@ def case(name):
         if _lines is None:
             _lines = []
             atexit.register(_end)
+        _settle()
         _now, _keeping = name, False
         _seen.clear()
         os.environ["ITL_TEST_CASE"] = name
@@ -101,6 +114,7 @@ def case(name):
 def _end():
     global _lines
     if _lines is not None:  # not in a fork
+        _settle()
         lines, _lines = _lines, None
         _put("".join(lines))
 
@@ -109,6 +123,7 @@ def _open():
     global _file, _pathname, _own, _now, _keeping, _lines
     _file, _now, _keeping, _lines = None, "", False, None  # also in a fork of the test runner
     _seen.clear()
+    _watched.clear()
     arguments = "\x1f".join(sys.orig_argv)
     # One server starts processes for many cases.
     own = "" if "forkserver" in arguments or "resource_tracker" in arguments else os.environ.get("ITL_TEST_CASE", "")
@@ -133,21 +148,26 @@ def _may_fill(code, names):
     steps, numbers = code.co_code[::2], code.co_code[1::2]
     fills = {code.co_names[number] for step, number in zip(steps, numbers) if step == opcode.opmap["STORE_GLOBAL"]}
     if opcode.opmap["STORE_SUBSCR"] in steps or FILL.intersection(code.co_names):
-        # Other keys may already be present before this case populates a shared cache.
-        if any(isinstance(names.get(name), (dict, list, set)) for name in code.co_names):
-            return KEPT
+        fills.update(name for name in code.co_names if isinstance(names.get(name), (dict, list, set)))
     return fills
 
 
-def _serves_later_cases():
-    """Whether this happens inside something whose work the next case won't repeat."""
-    frame = sys._getframe(2)
+def _size(value):
+    return len(value) if isinstance(value, (dict, list, set)) else int(bool(value))
+
+
+def _inside():
+    """KEPT inside something whose work the next case won't repeat. Else the functions around this that may fill
+    something of their module: the end of the case shows whether they did."""
+    frame, found = sys._getframe(2), ()
     while frame:
-        known = _known.get(id(frame.f_code))
-        if known and known[2] is KEPT:
-            return True
+        key = id(frame.f_code)
+        if key in _watched:
+            found += (key,)
+        elif (known := _known.get(key)) and known[2] is KEPT:
+            return KEPT
         frame = frame.f_back
-    return False
+    return found
 
 
 def _ran(code, _):
@@ -157,22 +177,23 @@ def _ran(code, _):
         ours = not code.co_filename.startswith(NOT_OURS)
         known = _known[id(code)] = [code, _line((code.co_filename, code.co_firstlineno, code.co_qualname)) if ours else "", None]
     if known[1]:
-        kind = "F\t"
+        inside = ()
         if _now:
             try:
                 if known[2] is None:
                     known[2] = _may_fill(code, sys._getframe(1).f_globals)
-                if known[2]:
-                    if known[2] is not KEPT and not all(map(sys._getframe(1).f_globals.get, known[2])):  # one of them is still empty
-                        known[2] = KEPT
+                if known[2] and id(code) not in _watched:
                     if known[2] is KEPT:
                         _keeping = True
-                        sys.monitoring.restart_events()  # what ran before in this case may run again in here
-                if _keeping and _serves_later_cases():
-                    kind = "f\t"
+                    else:
+                        names = sys._getframe(1).f_globals
+                        _watched[id(code)] = names, {name: _size(names.get(name)) for name in known[2]}
+                    sys.monitoring.restart_events()  # what ran before in this case may run again in here
+                if _keeping or _watched:
+                    inside = _inside()
             except Exception as error:
                 _write("X", type(error).__name__)
-        _note(kind + known[1])
+        _note("F\t" + known[1], inside)
     return sys.monitoring.DISABLE  # until the next case
 
 

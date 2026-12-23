@@ -1643,8 +1643,8 @@ python3 lib/tools/case_selection.py report
 The records are in `~/.cache/in-the-loop/test-uses`. Set `ITL_TEST_USES=0` to run without the recorder. It misses these:
 
 - What a program other than Python reads, unless the file is among its arguments. Shell scripts count with the scripts they name.
-- What a test leaves for the next one in the same process. The recorder shares module loads, results cached by
-  `functools` and likely writes to module-level containers across the suite. Indirect updates can still escape it.
+- What a test leaves for the next one in the same process. Loading a module, a result that `functools` keeps, and what
+  runs in a function while a container of its module grows count for every test of the file. Other traces can escape it.
 - A missing relative path passed to a low-level file operation can be relative to an unknown directory descriptor.
   Ordinary Python file reads count even when the requested file is missing.
 
@@ -1652,7 +1652,8 @@ Some tests copy our Python files into a repository of their own. A copy outside 
 and file name can be traced back to the original when it runs, is read or is passed to a command like `cat`.
 Other copies count as uses of the whole file. Reads of an external copy in a function that mentions a digest
 can escape this comparison, including when the test checks the digest itself.
-A test that asks Git or jj for all files or for the history of this repository always runs.
+A test that asks Git or jj for all files or for the history of this repository always runs, unless it asks about the
+history of a commit that it names by its full ID.
 
 A skipped case, a case without recorded execution or an unobserved Python process (for example with `-I`)
 cannot establish a new pass. A change to a script's main block keeps all recorded child invocations because
