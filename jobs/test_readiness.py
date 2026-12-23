@@ -515,6 +515,10 @@ class BuildDiagnostics(unittest.TestCase):
         failure = readiness.consumer_failure({"name": "fix", "exitCode": 1}, said)
         self.assertEqual(failure.outcome, "unsupported-release")
         self.assertIn("the build requires JDK 17+ to run on", failure.why)
+        rule = "[ERROR] Rule 0: RequireJavaVersion failed with message:\n[ERROR] Detected JDK version 11 is not in the allowed range [17,18)."
+        failure = readiness.consumer_failure({"name": "fix", "exitCode": 1}, rule)
+        self.assertEqual(failure.outcome, "maven-enforcer")
+        self.assertIn("allowed range [17,18)", failure.why)
 
     def test_a_fetch_run_that_ran_out_of_time_goes_on_to_the_offline_round(self):
         # The fetch run's clock counts what its door waited for (a download slot, a host's turn): an offline round with

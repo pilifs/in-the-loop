@@ -149,8 +149,10 @@ def pinned(setup, args) -> None:
 
 # What a build says when it ran on the wrong JDK, with the number it names.
 TOOLCHAIN = re.compile(r"(?:JDK (\d+) missing|languageVersion\s*=\s*(\d+))")
-AT_LEAST = re.compile(r"(?:requires (?:either )?(?:at least )?(?:JDK|Java|JVM runtime version) (\d+)|cannot build Java release (\d+)|"
-                      r"Detected JDK [^\n]*?not in the allowed range [\[(](?:1\.)?(\d+))", re.I)
+AT_LEAST = re.compile(r"(?:requires (?:either )?(?:at least )?(?:JDK|Java|JVM runtime version) (?:1\.)?(\d+)|cannot build Java release (\d+))", re.I)
+# Select by feature only when one interval of feature numbers describes the requirement.
+JDK_RANGE = re.compile(r"Detected JDK [^\n]*?not in the allowed range (\[|\()\s*(?:1\.)?(\d+)\s*,\s*"
+                       r"(?:(?:1\.)?(\d+))?\s*(\]|\))(?!\s*,\s*[\[(])", re.I)
 
 
 def repair(setup, case: dict, row: dict) -> tuple[dict | None, str]:
@@ -165,9 +167,26 @@ def repair(setup, case: dict, row: dict) -> tuple[dict | None, str]:
         return next((int(n) for n in found.groups() if n), None) if found else None
     if row.get("outcome") == "toolchain-missing" and (n := named(TOOLCHAIN)) and n not in options.get("jdkFeatures", []):
         return {**options, "jdkFeatures": sorted({*options.get("jdkFeatures", []), n})}, f"its build asks for a JDK {n} beside the one it runs on"
-    if row.get("outcome") in ("unsupported-release", "maven-build", "maven-enforcer", "maven-extension", "gradle-build") and not options.get("jdk") and (n := named(AT_LEAST)):
-        held = min((j["feature"] for j in setup.template.machine_jdks() if j["feature"] >= n), default=n)
-        return {**options, "jdk": held}, f"its build says that it needs JDK {n}" + ("" if held == n else f", and JDK {held} is here")
+    if row.get("outcome") in ("unsupported-release", "maven-build", "maven-enforcer", "maven-extension", "gradle-build"):
+        pinned = any(p.get("role") == "compile" and p.get("jdkId") for p in case.get("planPins") or [])
+        if options.get("jdk") or options.get("buildJdkId") or pinned:
+            return None, ""
+        high = None
+        if bounds := JDK_RANGE.search(why):
+            left, low, upper, right = bounds.groups()
+            n = int(low) + (left == "(")
+            if upper:
+                high = int(upper) - (right == ")")
+            requirement = f"the allowed JDK range is {left}{low},{upper or ''}{right}"
+        elif n := named(AT_LEAST):
+            requirement = f"its build says that it needs JDK {n}"
+        else:
+            return None, ""
+        if n < 8 or high is not None and high < n:
+            return None, ""
+        held = min((j["feature"] for j in setup.template.machine_jdks() if j["feature"] >= n
+                    and (high is None or j["feature"] <= high)), default=n)
+        return {**options, "jdk": held}, requirement + ("" if held == n else f", and JDK {held} is here")
     return None, ""
 
 

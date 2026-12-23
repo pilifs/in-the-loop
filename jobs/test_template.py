@@ -785,11 +785,18 @@ class ACaseOfTheTemplate(test_setup.Fixture):
                     (withheld("unsupported-release", "the build requires JDK 17+ to run on: error_prone has been compiled by a more recent version"), {"jdk": 17}),
                     (withheld("gradle-build", "Dependency requires at least JVM runtime version 21. This build uses a Java 8 JVM."), {"jdk": 21}),
                     (withheld("maven-enforcer", "Rule 1: Detected JDK version 1.8.0-512 is not in the allowed range [17,)."), {"jdk": 17}),
+                    (withheld("maven-enforcer", "Detected JDK version 11 is not in the allowed range [18,20)."), {"jdk": 18}),
+                    (withheld("maven-enforcer", "Detected JDK version 11 is not in the allowed range (17,21]."), {"jdk": 21}),
                     (withheld("unsupported-release", "the compiler cannot build Java release 26"), {"jdk": 26})):
                 self.assertEqual(setup_prepare.repair(setup, case, row)[0], {"task": "landed-tests", **change}, row["why"])
             self.assertEqual(setup_prepare.repair(setup, case, withheld("absent", "g:gone-parent:1.0-SNAPSHOT: no repository has it", "fetch"))[0], {})
             for row in (withheld("tests-failed", "tests-failed fix 1 of 3: needs JDK 22"), withheld("maven-build", "COMPILATION ERROR"), withheld("absent", "g:a:1.0", "fetch")):
                 self.assertIsNone(setup_prepare.repair(setup, case, row)[0])
+            for bounds in ("[17,18),[21,)", "[17.0.5,18)", "[18,18)"):
+                row = withheld("maven-enforcer", f"Detected JDK version 11 is not in the allowed range {bounds}")
+                self.assertIsNone(setup_prepare.repair(setup, case, row)[0])
+            pinned = dict(case, planPins=[{"role": "compile", "jdkId": "ours"}])
+            self.assertIsNone(setup_prepare.repair(setup, pinned, withheld("unsupported-release", "requires JDK 21"))[0])
             # Once for each case, with a judgment call. What the agent then finds withheld is the agent's.
             path = self.dir / "request.json"
             path.write_text(json.dumps(asked))

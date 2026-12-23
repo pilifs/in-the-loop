@@ -2650,6 +2650,10 @@ def consumer_failure(step: dict, text: str, *, phase: str = "offline") -> Withhe
             detail = next((line for line in errors if "NullInjectedIntoNonNullable" in line), "")
             return reason("maven-extension", " ".join(filter(None, [cause, detail])))
         if cause := next((line for line in errors if re.search(r"Rule \d+.*failed|(?i:enforcer).*failed", line)), None):
+            # Enforcer can put the actual version requirement on a separate error line.
+            detail = next((line for line in errors if "Detected JDK" in line and "not in the allowed range" in line), None)
+            if detail and detail != cause:
+                return reason("maven-enforcer", f"{detail} ({cause})")
             return reason("maven-enforcer", cause)
         picked = [e for e in errors if not e.startswith(("To see the full stack trace", "Re-run Maven using", "For more information about the errors", "[Help "))]
         return reason("maven-build", "; ".join((picked or errors)[:3]))

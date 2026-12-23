@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T07:59:27.000Z",
-  "ended": "2026-12-23T23:23:23.784Z",
-  "duration_seconds": 55437,
+  "ended": "2026-12-23T23:37:29.647Z",
+  "duration_seconds": 56283,
   "stats": {
     "turns": 6,
-    "api_calls": 1346,
-    "tool_calls": 2671,
+    "api_calls": 1369,
+    "tool_calls": 2717,
     "tool_errors": 15,
     "compactions": 2,
     "peak_context_tokens": 550709,
     "usage": {
-      "input_tokens": 1527018,
-      "output_tokens": 448671,
-      "cache_read_input_tokens": 375771641,
+      "input_tokens": 1545573,
+      "output_tokens": 457065,
+      "cache_read_input_tokens": 384747930,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1331,
-    "Bash": 1266,
-    "apply_patch": 66,
-    "sleep": 4,
+    "exec": 1353,
+    "Bash": 1287,
+    "apply_patch": 68,
+    "sleep": 5,
     "send_message_to_user_async": 3,
     "request_user_input_async": 1
   },
@@ -150,24 +150,24 @@
     {
       "index": 2,
       "started": "2026-12-23T14:47:44.259Z",
-      "ended": "2026-12-23T23:23:23.784Z",
+      "ended": "2026-12-23T23:37:29.647Z",
       "turns": 3,
-      "api_calls": 357,
+      "api_calls": 380,
       "usage": {
-        "input_tokens": 391055,
-        "output_tokens": 92972,
-        "cache_read_input_tokens": 77314512,
+        "input_tokens": 409610,
+        "output_tokens": 101366,
+        "cache_read_input_tokens": 86290801,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 381147
+      "peak_context_tokens": 399456
     }
   ],
   "log": {
-    "sha256": "9304ebbdfcde603fbb6d05c848f90b50308bf322dc786938b2ce2019c435ce40",
-    "bytes": 12355278,
-    "lines": 11229,
+    "sha256": "e703445bdb6d3141b921aa90b9d4344567c7f1504526aeac9a32d05ffc91a367",
+    "bytes": 12515708,
+    "lines": 11425,
     "gzip_bytes": null,
-    "cutId": "b7b2bf5c9d07822cde74ba0f73ca63db60be7d6cd40dc840c175eb97588a8c78",
+    "cutId": "4ef960d1364bd8aec7a0bc86fa3fe63ac991e5f7adf73f29aa24ea94890f7957",
     "generation": 1,
     "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c"
   },
@@ -388,6 +388,14 @@
       "summary": "Keep pipeline tests reliable while other jobs are busy",
       "body": "Expect the new repository alias in the rebuild fixture. Hold the first stub job until collection of the second, allow the claim fixture time to import the pipeline and require every paced request to start. The previous six-second sleep let the first job finish before collection on both attempts.\n\nBoth previously failing tests passed directly, as did the three related checks. The quick run passed 239 cases and all 64 replays.",
       "log_sha256": "9304ebbdfcde603fbb6d05c848f90b50308bf322dc786938b2ce2019c435ce40"
+    },
+    {
+      "change_id": "svrvykttqpvpqmznktlqzxrxszwtwosw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Respect both ends of the build JDK range during setup repair",
+      "body": "The first locally installed JDK above the minimum can be outside Maven's permitted range. Carry a separate error line through to the repair and choose a compatible feature. Leave ambiguous ranges and an explicitly named build JDK for review.\n\nChecked inclusive and exclusive bounds, an unavailable compatible installation, explicit compiler pins, complex ranges and a multiline diagnostic. Nine focused checks, 1,500 quick cases, all 64 saved replays and guide links passed.",
+      "log_sha256": "e703445bdb6d3141b921aa90b9d4344567c7f1504526aeac9a32d05ffc91a367"
     }
   ],
   "logs": {
@@ -631,6 +639,15 @@
       "lines": 11229,
       "gzip_bytes": null,
       "cutId": "b7b2bf5c9d07822cde74ba0f73ca63db60be7d6cd40dc840c175eb97588a8c78",
+      "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
+      "generation": 1
+    },
+    "e703445bdb6d3141b921aa90b9d4344567c7f1504526aeac9a32d05ffc91a367": {
+      "url": null,
+      "bytes": 12515708,
+      "lines": 11425,
+      "gzip_bytes": null,
+      "cutId": "4ef960d1364bd8aec7a0bc86fa3fe63ac991e5f7adf73f29aa24ea94890f7957",
       "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
       "generation": 1
     }

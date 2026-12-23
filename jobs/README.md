@@ -769,6 +769,8 @@ On the S batch, 41 of 49 first jobs failed for setup reasons under the old free-
   (exit 1). If the queue is unreadable (exit 4), restore access and retry. The command checks the queue before
   submitting another pin. It expands a case again when its pins, options or plan changed. Older requests only
   record the pins in their saved specification. Use `setup.py expand` after changing their options or plan.
+  For a Maven JDK requirement, automatic repair respects both ends of a single range of feature numbers.
+  A union of ranges or a requirement for a particular patch level needs review.
   Automatic commits select the request, its specifications, mappings, judgments, profile proposal and lock, plus
   the submission or record files. Keep unrelated edits out of those files. Other files in the setup folder stay untouched.
 - The steps can be run one by one as well: [pin the inputs](#pin-inputs-and-check-signatures), then
