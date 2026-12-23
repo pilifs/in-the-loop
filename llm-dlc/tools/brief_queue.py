@@ -2365,7 +2365,8 @@ def describe(root: Path) -> dict:
         # What each phase's run cost by its own turns, each turn once (session_costs.py): never a session's total.
         costs = {k: {"usd": c["usd"], "turns": c["turns"], **({"unknownTurns": c["unknownTurns"]} if c["unknownTurns"] else {})}
                  for k, v in e.get("runs", {}).items() if (c := single_run.session_costs.spent(single_run.Run(root, v).dir))}
-        due = queue_state.next_step(e, _entry_steps(root, e, s))
+        # A finished brief has no next step, whatever phases its settings would name today.
+        due = None if e["state"] == "done" else queue_state.next_step(e, _entry_steps(root, e, s))
         rows.append({"name": e["name"], "state": e["state"], "source": e["source"], "runs": runs, "nextStep": due,
                      **({"holdAfter": True} if s.get("holdAfter") == "yes" else {}),
                      **({"parked": e["parked"]} if e.get("parked") else {}),

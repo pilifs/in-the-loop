@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T21:50:29.434Z",
-  "ended": "2026-12-23T00:39:07.100Z",
-  "duration_seconds": 96518,
+  "ended": "2026-12-23T00:39:26.385Z",
+  "duration_seconds": 96537,
   "stats": {
     "turns": 23,
-    "api_calls": 1126,
-    "tool_calls": 1833,
+    "api_calls": 1127,
+    "tool_calls": 1834,
     "tool_errors": 23,
     "compactions": 20,
     "peak_context_tokens": 566517,
     "usage": {
-      "input_tokens": 2298,
-      "output_tokens": 2039658,
-      "cache_read_input_tokens": 330855709,
-      "cache_creation_input_tokens": 9006878
+      "input_tokens": 2300,
+      "output_tokens": 2040451,
+      "cache_read_input_tokens": 331081858,
+      "cache_creation_input_tokens": 9008122
     }
   },
   "tools": {
-    "Bash": 1787,
+    "Bash": 1788,
     "Read": 18,
     "Write": 8,
     "SendMessage": 4,
@@ -332,24 +332,24 @@
     {
       "index": 20,
       "started": "2026-12-23T00:26:47.375Z",
-      "ended": "2026-12-23T00:39:07.100Z",
+      "ended": "2026-12-23T00:39:26.385Z",
       "turns": 0,
-      "api_calls": 26,
+      "api_calls": 27,
       "usage": {
-        "input_tokens": 52,
-        "output_tokens": 42059,
-        "cache_read_input_tokens": 4557800,
-        "cache_creation_input_tokens": 204600
+        "input_tokens": 54,
+        "output_tokens": 42852,
+        "cache_read_input_tokens": 4783949,
+        "cache_creation_input_tokens": 205844
       },
-      "peak_context_tokens": 226151
+      "peak_context_tokens": 227395
     }
   ],
   "log": {
-    "sha256": "f8829e0c6b959d44946cf26239789e88d0e913e65e36bec8ec98f90062353eca",
-    "bytes": 21034400,
-    "lines": 12696,
+    "sha256": "138c121d747bb855ebc33615906a5ef78f9b20d97e5e9292004f67e118f880ea",
+    "bytes": 21040733,
+    "lines": 12704,
     "gzip_bytes": null,
-    "cutId": "a48cdc38d0e9263bc87d67dab9ac08c866a9e4152721c3099066d7cad87314e9",
+    "cutId": "46f3794c809c0fb7748be125d8e8737b0074cb487819942a84e4e134d1cc6e24",
     "generation": 1,
     "stream": "7d663278-cddd-41c6-8982-a4bd1f388931"
   },
@@ -796,6 +796,14 @@
       "log_sha256": "f67ae923a46a55bb08222e247cff6b51515b27960525bb4db87e5f8356dd0246"
     },
     {
+      "change_id": "pyrtkzzsxsoxlzonlkuuvnxnslplnunv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Give finished briefs no next step in the queue's list",
+      "body": "`brief_queue.py list` computed the next step of every brief from the phases its settings would name today. A finished brief that ran before a phase existed got one that way. The old code did it for 73 finished briefs. The removal of the generation phase raised that to 148, mostly `setup-start` for old generation entries. The queue acts only on unfinished briefs, so nothing was started by it, but the list was misleading.\n\nVerified with a test that fails without the change, the 26 test files that use the changed files directly, and a read-only look at the live queue: none of its 279 finished briefs has a next step now, and the two waiting ones keep theirs.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d7ee1ee96f8592299c0e98faec561dc1135337e51e4dbf89c73b0382fcb64a54"
+    },
+    {
       "change_id": "zxrkwywqvyuttruvysotskkslzmukxwl",
       "commit_id": null,
       "immutable": false,
@@ -826,6 +834,14 @@
       "summary": "Merge the line, and replay the landing it was fixed for",
       "body": "Brings in the line up to 69008fe0bdfb: a log that two workspaces sealed keeps the binding of the line, previews try the landing, and custody checks read less. No file was in conflict.\n\nThe replays of manifests now pass what the line has bound, as its writer does since c52a080924, and they also say whether a join changed one of these bindings. None of the 193 recorded joins did, and all of them come out as before. The landing that was refused on 22 December (line 7b4c7b4eccd9, series 9c91b9469f30) left no merge behind, so it is named in the component. It is saved with its reason: refused then, joined now, nothing lost.\n\nVerified with the commit check against both parents (195 of 195 files) and with the whole recorded history.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "f8829e0c6b959d44946cf26239789e88d0e913e65e36bec8ec98f90062353eca"
+    },
+    {
+      "change_id": "sywlutzmxsrunqxusnpprmnoxkznnuqw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the queue fix that was waiting",
+      "body": "Finished briefs no longer show a next step in the queue's list (a2de6d50a3ee). Only this session's manifest was in conflict, and the tool joined both sides.\n\nVerified with the commit check against both parents.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "138c121d747bb855ebc33615906a5ef78f9b20d97e5e9292004f67e118f880ea"
     }
   ],
   "logs": {
@@ -835,6 +851,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "ae8c39bd917995e75b0d6e98c4a3b750aeecbf684c33c381503ae189251f1d68",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "22e5c23d9feb6c96123dd060000bf50a8541d529a9e8a27cf9813410b127bb01": {
+      "bytes": 20710303,
+      "lines": 12421,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "e94a3c52ffd355bfc036869bc3646cc20093ea2426a1524b8d7152f171a1dc92",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     },
@@ -854,6 +879,15 @@
       "url": null,
       "cutId": "dbbf10ab7b9b92ab838f9f82b7aecf323eab2773bc1c8d3da8a12979e62737ba",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931/agent-aa7e33f23747d4b8d",
+      "generation": 1
+    },
+    "31e339b5b59f07d983a5b5097963ba40e7b869bfa650ac16cebfeb8796a1c669": {
+      "bytes": 20891562,
+      "lines": 12573,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "b0f078159cd3e3e3d1fa09b1a9e15633b4912338b34947ae64b004b5d0124928",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     },
     "351eaf3ac571e7a90746ac71b9bd92eb50b683698312c6a1f94a936ae01942c6": {
@@ -1054,6 +1088,15 @@
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     },
+    "d7ee1ee96f8592299c0e98faec561dc1135337e51e4dbf89c73b0382fcb64a54": {
+      "bytes": 17552056,
+      "lines": 10138,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "845582cd3b209d4ee84a030aae057bed5c32d4f6d405b046cbdb51c15255e6bb",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
     "e5f02b4362162730f3c4a91038385b2d09cf4637c0b7be94b49a8f31720ab3e8": {
       "bytes": 3185515,
       "lines": 2434,
@@ -1072,6 +1115,15 @@
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     },
+    "f27012b7df29155c664a33e4ccbf34c1c131701b01f54871d02cf9d9e5c41ae4": {
+      "bytes": 19859807,
+      "lines": 11856,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "69724d35316a5599f8dd21c28b1e83469c60685f9167d337aaac7ed90ec1de1c",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
     "f67ae923a46a55bb08222e247cff6b51515b27960525bb4db87e5f8356dd0246": {
       "bytes": 17432053,
       "lines": 10001,
@@ -1081,39 +1133,21 @@
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     },
-    "f27012b7df29155c664a33e4ccbf34c1c131701b01f54871d02cf9d9e5c41ae4": {
-      "url": null,
-      "bytes": 19859807,
-      "lines": 11856,
-      "gzip_bytes": null,
-      "cutId": "69724d35316a5599f8dd21c28b1e83469c60685f9167d337aaac7ed90ec1de1c",
-      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
-      "generation": 1
-    },
-    "22e5c23d9feb6c96123dd060000bf50a8541d529a9e8a27cf9813410b127bb01": {
-      "url": null,
-      "bytes": 20710303,
-      "lines": 12421,
-      "gzip_bytes": null,
-      "cutId": "e94a3c52ffd355bfc036869bc3646cc20093ea2426a1524b8d7152f171a1dc92",
-      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
-      "generation": 1
-    },
-    "31e339b5b59f07d983a5b5097963ba40e7b869bfa650ac16cebfeb8796a1c669": {
-      "url": null,
-      "bytes": 20891562,
-      "lines": 12573,
-      "gzip_bytes": null,
-      "cutId": "b0f078159cd3e3e3d1fa09b1a9e15633b4912338b34947ae64b004b5d0124928",
-      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
-      "generation": 1
-    },
     "f8829e0c6b959d44946cf26239789e88d0e913e65e36bec8ec98f90062353eca": {
-      "url": null,
       "bytes": 21034400,
       "lines": 12696,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "a48cdc38d0e9263bc87d67dab9ac08c866a9e4152721c3099066d7cad87314e9",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "138c121d747bb855ebc33615906a5ef78f9b20d97e5e9292004f67e118f880ea": {
+      "url": null,
+      "bytes": 21040733,
+      "lines": 12704,
+      "gzip_bytes": null,
+      "cutId": "46f3794c809c0fb7748be125d8e8737b0074cb487819942a84e4e134d1cc6e24",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     }
