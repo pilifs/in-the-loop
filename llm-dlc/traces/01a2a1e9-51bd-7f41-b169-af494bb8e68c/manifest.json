@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T07:59:27.000Z",
-  "ended": "2026-12-23T22:31:12.951Z",
-  "duration_seconds": 52306,
+  "ended": "2026-12-23T22:33:24.921Z",
+  "duration_seconds": 52438,
   "stats": {
     "turns": 6,
-    "api_calls": 1192,
-    "tool_calls": 2356,
+    "api_calls": 1208,
+    "tool_calls": 2394,
     "tool_errors": 13,
     "compactions": 2,
     "peak_context_tokens": 550709,
     "usage": {
-      "input_tokens": 1377626,
-      "output_tokens": 408066,
-      "cache_read_input_tokens": 327040944,
+      "input_tokens": 1402136,
+      "output_tokens": 411534,
+      "cache_read_input_tokens": 331031016,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1181,
-    "Bash": 1118,
-    "apply_patch": 53,
+    "exec": 1197,
+    "Bash": 1135,
+    "apply_patch": 58,
     "send_message_to_user_async": 2,
     "request_user_input_async": 1,
     "sleep": 1
@@ -89,8 +89,13 @@
     "~/.cache/in-the-loop/main14-review/safe-trial/lib/tools/test_case_selection.py",
     "~/code/in-the-loop-lab-setup-review/factory/briefs/project_register.py",
     "~/code/in-the-loop-lab-setup-review/jobs/README.md",
+    "~/code/in-the-loop-lab-setup-review/jobs/case_task.py",
+    "~/code/in-the-loop-lab-setup-review/jobs/evidence.py",
+    "~/code/in-the-loop-lab-setup-review/jobs/network_tests.py",
     "~/code/in-the-loop-lab-setup-review/jobs/readiness.py",
+    "~/code/in-the-loop-lab-setup-review/jobs/test_case_task.py",
     "~/code/in-the-loop-lab-setup-review/jobs/test_door.py",
+    "~/code/in-the-loop-lab-setup-review/jobs/test_network_tests.py",
     "~/code/in-the-loop-lab-setup-review/llm-dlc/project-proof.md",
     "~/code/in-the-loop-lab-setup-review/llm-dlc/tools/test_project_routing.py",
     "~/code/in-the-loop-lab-split-review/lib/README.md",
@@ -135,24 +140,24 @@
     {
       "index": 2,
       "started": "2026-12-23T14:47:44.259Z",
-      "ended": "2026-12-23T22:31:12.951Z",
+      "ended": "2026-12-23T22:33:24.921Z",
       "turns": 3,
-      "api_calls": 203,
+      "api_calls": 219,
       "usage": {
-        "input_tokens": 241663,
-        "output_tokens": 52367,
-        "cache_read_input_tokens": 28583815,
+        "input_tokens": 266173,
+        "output_tokens": 55835,
+        "cache_read_input_tokens": 32573887,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 244483
+      "peak_context_tokens": 257622
     }
   ],
   "log": {
-    "sha256": "69aed34d2240dfa5e91699f7c91d5969d2b558dbb3494c3937286250a347c91a",
-    "bytes": 10968437,
-    "lines": 9977,
+    "sha256": "3dcbe7ad9c6028fcaac13f2f08dccd83076c420311e0f928cc35962d0b009ec0",
+    "bytes": 11113853,
+    "lines": 10126,
     "gzip_bytes": null,
-    "cutId": "e610fe0e005d8b8ebdbdcba3463cf906daaea912d89cc3450e7dc05cfbf754a1",
+    "cutId": "a980bcee0a7458edb32299ff918658bc5c43f712bf008fdc502902763844ce8e",
     "generation": 1,
     "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c"
   },
@@ -341,6 +346,14 @@
       "summary": "Prepare test trust stores with the runner's own keytool",
       "body": "An operation lists input paths for a sandboxed task. The runner imports its temporary certificate before the task enters that sandbox. Resolve keytool from the runner's PATH and refuse when no host tool is available. This also brings in the network tests and the earlier brief registration review.\n\nVerified host tool choice and refusal with a stand-in and exercised the local JVM fixture in the fetch and offline phases. The inventory lint, guide links, 1,611 quick cases and 64 replays passed.",
       "log_sha256": "69aed34d2240dfa5e91699f7c91d5969d2b558dbb3494c3937286250a347c91a"
+    },
+    {
+      "change_id": "xqzsyzxmxvuuurumxomrqxtvnnxrlomo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Require current and consistent evidence to exclude network tests",
+      "body": "Previously a stale report or the last of two failures with the same name could suppress an assertion. Decide from the observations already counted and require agreement across failures. Keep assertions, changed literals and ambiguous methods visible. Require a parent result even if that side ran nothing.\n\nThe stand-in cases cover both report orders, stale exclusions, changed display names and a parent with no tests. Four focused tests, 1,533 quick cases, all 64 saved replays, guide links and inventory lint passed.",
+      "log_sha256": "3dcbe7ad9c6028fcaac13f2f08dccd83076c420311e0f928cc35962d0b009ec0"
     }
   ],
   "logs": {
@@ -548,6 +561,15 @@
       "lines": 9977,
       "gzip_bytes": null,
       "cutId": "e610fe0e005d8b8ebdbdcba3463cf906daaea912d89cc3450e7dc05cfbf754a1",
+      "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
+      "generation": 1
+    },
+    "3dcbe7ad9c6028fcaac13f2f08dccd83076c420311e0f928cc35962d0b009ec0": {
+      "url": null,
+      "bytes": 11113853,
+      "lines": 10126,
+      "gzip_bytes": null,
+      "cutId": "a980bcee0a7458edb32299ff918658bc5c43f712bf008fdc502902763844ce8e",
       "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
       "generation": 1
     }

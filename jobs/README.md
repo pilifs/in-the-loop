@@ -638,7 +638,10 @@ A task's tests run where only its door answers. A run with a network is never ev
   the operation's repositories have, in a fetch run, and what was staged, in every other.
 - **Any other test that needs a name, a route or a container engine is set aside** by the template's step
   ([`network_tests.py`](network_tests.py)): when its own report says so at the fix and at the parent, and the landing
-  changed neither the test nor what its file holds beside its tests. It counts neither as run nor as failed. The
+  changed neither the test nor what its file holds beside its tests. A parent that ran no tests cannot confirm a failure.
+  If a display name hides the method, changes elsewhere in the file can also require review. The runner checks
+  the same reports it counts and ignores stale exclusions. Every failure with that name must give the same reason
+  within the reports being counted. An excluded test counts neither as run nor as failed. The
   receipt (`offline.evidence.setAside`) and the setup record name each one with what it lacked.
 - **A test the landing did change is the case's own evidence.** The resolution is withheld as `needs-network`, and the
   user decides whether the case goes on without it.

@@ -38,6 +38,8 @@ REPORT = r'''
 def report(folder, name):
     source = Path("src/test/java") / (name.replace(".", "/") + ".java")
     text = source.read_text() if source.is_file() else ""
+    if "// NO TESTS RAN" in text:
+        return False
     lacks = re.findall(r"// LACKS (\w+) (.+)", text)
     fails, cases = "FAILS" in text, []
     for n in range(text.count("@Test")):
@@ -629,6 +631,7 @@ class AStep(unittest.TestCase):
                         (old + lacks, new.replace("ask()", "ask(2)") + lacks, "fix", "needs-network fix 1 test(s)"),      # the landing changed it
                         (old, "class ATest { @Test void cloud() { ask(); } }" + lacks, "fix", "needs-network fix 1 test(s)"),      # there is no other
                         (old, new + lacks, "parent", "network-at-the-fix-alone parent"),
+                        (old + "\n// NO TESTS RAN", new + lacks, "parent", "network-at-the-fix-alone parent"),
                         (old, fails, "fix", "tests-failed fix 1 of 3 test(s): g.ATest.one: org.opentest4j.AssertionFailedError: expected 1")):
                     spec = landing(parent, fix)
                     if step == "parent":

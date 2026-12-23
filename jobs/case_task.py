@@ -1744,7 +1744,7 @@ def built(spec, step, side, revision, mirror, view, scratch, work, out) -> int:
         print(f"case_task: needs-network {step} {len(own_evidence)} test(s) that the landing changed, or that are all there are: "
               + "; ".join(f"{r['test']} {r['why']}" for r in own_evidence[:3]))
         return 1
-    if unconfirmed and ran:
+    if unconfirmed:
         print(f"case_task: network-at-the-fix-alone {step} did not fail for want of a network on test(s) that did at the fix: {', '.join(unconfirmed[:3])}")
         return 1
     if failing and not allow_failures:
