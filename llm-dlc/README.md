@@ -84,6 +84,9 @@ llm-dlc/
   tools/vm_inventory.py             what this machine holds that no other place does: `measure` (numbers fit to publish),
                                     `pin` (a git ref for each local head origin lacks), `protect` (seals run directories,
                                     run records, transcripts and example records into the archive); test_vm_inventory.py
+  tools/raw_logs_until_itl.py       TEMPORARY, goes when itl records every agent (VF-147): says which raw logs have no
+                                    complete copy in the private archive, and saves them (`save`), Codex helpers included.
+                                    Run it by hand, for example when a queue ends; test_raw_logs_until_itl.py tests it
   tools/redaction_rules.py          what counts as sensitive, and the stamp that says which files have been checked
   tools/redactor.py                 the redactor and the local caches of its results, keyed on it and the rules alone
   tools/measure.py                  where a command's time goes, for `sync.py perf`
@@ -586,7 +589,8 @@ cycle, the watcher's verdict, the conductor's questions, the verification queue,
   is still the working copy's parent; otherwise the next sync does), then `hook`. Neither does anything twice,
   and a failure is written beside the attempt (`*.hooks.log`) and stops nothing. `AGENT_CLIENT_HOOKS=off`
   turns this off.
-- **Not yet.** Subagent threads of a Codex session.
+- **Not yet.** The logs of a Codex session's helper agents (subagent threads) are not published. A tool saves them
+  privately, on demand (VF-147).
 
 ## Sessions
 
