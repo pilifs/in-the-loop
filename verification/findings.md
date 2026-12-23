@@ -18,6 +18,22 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
+### VF-NEW-codex-helper-logs: the logs of Codex helper agents are not saved to the private archive
+
+- **Status**: open, not urgent. The user wants to look into it later. A one-time copy of the missing logs is a separate step that the user asks main:6's session for. This finding is about every save after that.
+- **Raised**: 2026-12-23 on `claude-vm` by the queue advisor (session `e61d882b…`), at the user's request. Found by the session that worked on the slow log save (main:6).
+- **Found**:
+  - A Codex session can start helper agents, and Codex writes each helper's log to a file of its own under `~/.codex/sessions/`. A save collects the helper logs of Claude Code and Antigravity only. `subagent_files` in [`agy_transcript.py`](../llm-dlc/tools/agy_transcript.py) asks Antigravity's database, or looks for a folder `SESSION/subagents` beside the log. Codex has no such folder, so the answer is empty and nothing warns. [The guide](../llm-dlc/README.md) lists it as "Not yet. Subagent threads of a Codex session".
+  - Counted by main:6, not repeated here: 969 log files (1.16 GB) are missing from the private archive. 843 are helpers of Codex runs, mostly from 14 to 21 December. 110 come from Codex's built-in "guardian" helper. 16 are main sessions, and why they are missing is not confirmed. The ends of 71 more Codex and Claude logs (42 MB) are missing too.
+  - In main:6's sample of 24 helpers, 546 of 813 tool calls appear in no main log. So these files seem to be the only record of that work, and they exist on one disk only.
+- **Take care**: several places use `subagent_files`, also through `transcripts_of` in [`sync.py`](../llm-dlc/tools/sync.py). Two matter most here. `seal_transcripts` puts the raw logs into the private archive. `sync_session` lists the redacted ones under `subagents` in the session's manifest, and a promotion publishes what the manifests list. A fix inside `subagent_files` would therefore also publish the redacted logs of Codex helpers, and count them in metrics and costs.
+- **Needs**:
+  - A decision by the user: only the private archive, or the published logs as well. A suggestion: the private archive first, through `seal_transcripts` alone.
+  - How to tell a helper's file and its parent session from the log's own first entry, and whether the "guardian" helper should be kept.
+  - Why 16 main sessions and the ends of 71 logs were missed. That may have another cause.
+  - If they are to be published later: a look at the redacted logs first, and at the size and the time of a save.
+- **Closes when**: a test with a made-up Codex session and two helpers shows that a save archives all three and that the manifest changes only as decided, and a count over the real folder finds no Codex log that the archive lacks, apart from sessions still at work.
+
 ### VF-146: two kinds of Claude Code log entries are left out of the session logs
 
 - **Status**: open, not urgent. Nobody is working on it (checked 2026-12-23: no unlanded commit changes the filter). For whoever next changes the session logs' redaction.
