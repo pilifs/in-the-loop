@@ -138,11 +138,13 @@ class Recording(unittest.TestCase):
                         "MODE = 1\ndef switch():\n    global MODE\n    MODE = 2",
              "lone.py": "print('alone')", "given.txt": "x", "../top.py": "# top",
              "runner.py": "from sitecustomize import case\ndef step(): return 1\ncase('Made.test_up')\nstep()\ncase('')",
+             "setup_runner.py": "from sitecustomize import case\ndef prepare(): return 1\ncase('Made.test_setup')\nprepare()\ncase('')",
              "test_it.py": """
                 import hashlib, os, shutil, subprocess, sys, tempfile, unittest
                 from pathlib import Path
                 import shop
                 HERE = Path(__file__).parent
+                subprocess.run([sys.executable, HERE / "setup_runner.py"], check=True)
                 class T(unittest.TestCase):
                     def test_here(self): self.assertEqual(shop.price(), 3)
                     def test_here_too(self): self.assertEqual(shop.price(), 3)
@@ -334,6 +336,7 @@ class Recording(unittest.TestCase):
                            ("late", "filled"), ("late", "more"), ("late", "slot"), ("late", "zero")):
             self.assertEqual(chosen(f"{file}.py", f"def {name}(): return", f"def {name}(): return 0 *"), recorded, name)
         self.assertEqual(chosen("runner.py", "return 1", "return 2"), ["runs_a_runner"])
+        self.assertEqual(chosen("setup_runner.py", "return 1", "return 2"), recorded)
         self.assertEqual(chosen("late.py", "MODE = 2", "MODE = 3"), ["late_1"])  # nothing was kept here
         self.assertEqual(chosen("late.py", "def own(): return", "def own(): return 0 *"), ["late_1"])  # nor here: it only reads a table
         # Four cases have no record, so they always run: two ask Git for all files or for the history, one starts a process that

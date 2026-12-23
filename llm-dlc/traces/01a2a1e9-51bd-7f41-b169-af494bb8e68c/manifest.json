@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T07:59:27.000Z",
-  "ended": "2026-12-23T10:40:05.940Z",
-  "duration_seconds": 9639,
+  "ended": "2026-12-23T10:52:03.058Z",
+  "duration_seconds": 10356,
   "stats": {
     "turns": 2,
-    "api_calls": 596,
-    "tool_calls": 1211,
+    "api_calls": 636,
+    "tool_calls": 1291,
     "tool_errors": 6,
     "compactions": 1,
     "peak_context_tokens": 548769,
     "usage": {
-      "input_tokens": 819947,
-      "output_tokens": 213254,
-      "cache_read_input_tokens": 148163397,
+      "input_tokens": 848636,
+      "output_tokens": 225638,
+      "cache_read_input_tokens": 158276975,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 594,
-    "Bash": 590,
-    "apply_patch": 27
+    "exec": 634,
+    "Bash": 628,
+    "apply_patch": 29
   },
   "files_touched": [
     "examples/tools/targets/test_runtime.py",
@@ -52,6 +52,9 @@
     "~/.cache/in-the-loop/main13-review/continuation/folder-trial/lib/tools/test_uses/sitecustomize.py",
     "~/.cache/in-the-loop/main13-review/continuation/inputs-trial/lib/tools/test_case_selection.py",
     "~/.cache/in-the-loop/main13-review/continuation/inputs-trial/lib/tools/test_uses/sitecustomize.py",
+    "~/.cache/in-the-loop/main13-review/continuation/nested-trial/lib/tools/run_evidence.py",
+    "~/.cache/in-the-loop/main13-review/continuation/nested-trial/lib/tools/test_case_selection.py",
+    "~/.cache/in-the-loop/main13-review/continuation/nested-trial/lib/tools/test_uses/sitecustomize.py",
     "~/.cache/in-the-loop/main13-review/continuation/order-trial/lib/tools/code_units.py",
     "~/.cache/in-the-loop/main13-review/continuation/watch-trial/lib/tools/case_selection.py",
     "~/.cache/in-the-loop/main13-review/continuation/watch-trial/lib/tools/code_units.py",
@@ -84,24 +87,24 @@
     {
       "index": 1,
       "started": "2026-12-23T09:40:31.315Z",
-      "ended": "2026-12-23T10:40:05.940Z",
+      "ended": "2026-12-23T10:52:03.058Z",
       "turns": 0,
-      "api_calls": 247,
+      "api_calls": 287,
       "usage": {
-        "input_tokens": 236861,
-        "output_tokens": 80480,
-        "cache_read_input_tokens": 34883434,
+        "input_tokens": 265550,
+        "output_tokens": 92864,
+        "cache_read_input_tokens": 44997012,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 238395
+      "peak_context_tokens": 266669
     }
   ],
   "log": {
-    "sha256": "50ef87aff34516f66a5e5e819c506734649d29b5b2834ecaa6f6d2e975672924",
-    "bytes": 6267804,
-    "lines": 5017,
+    "sha256": "e56db1a2321014674c9cc3be904722a63710fc15ee2346edb7ae430bcb1a6324",
+    "bytes": 6510564,
+    "lines": 5346,
     "gzip_bytes": null,
-    "cutId": "650873ecb067e4b171a3328f5d26c3f9c0540c33173a3a69a64d2e3704aeb2b6",
+    "cutId": "34e86a389b331b8c1e361bdd2946aef09d0c9dd9628ad397e977607ee7bb2ea0",
     "generation": 1,
     "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c"
   },
@@ -194,6 +197,14 @@
       "summary": "Track missing inputs before their parent directories exist",
       "body": "A test that falls back when a settings directory is absent must run again when that directory and its first file appear. Resolve string directory listings against the current directory. Keep ignoring directory descriptors whose base is not available.\n\nAn isolated repository reproduced missed open, listdir and scandir dependencies. All four directory probes and ten earlier recording probes passed. The 24 selector tests, 539 quick cases and 63 replays passed. The wider read rule added 209 path entries across 342 earlier attempts.",
       "log_sha256": "50ef87aff34516f66a5e5e819c506734649d29b5b2834ecaa6f6d2e975672924"
+    },
+    {
+      "change_id": "prmnkyoumpykqsmwvytlymruvzzvzqwv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep nested test observations from imports and shared fixtures",
+      "body": "Distinguish a runner without a parent from one started during shared setup. Propagate the empty shared marker before the first named case. The runner opening a new evidence directory still clears the inherited name. The same distinction keeps forked fixture observations available when a child exits without running exit handlers.\n\nAll three nested-runner probes selected a previously observed consumer after the inner computation changed. Independent recordings, the isolated fork probe, 24 selector tests, 542 quick cases and 63 replays passed.",
+      "log_sha256": "e56db1a2321014674c9cc3be904722a63710fc15ee2346edb7ae430bcb1a6324"
     }
   ],
   "logs": {
@@ -293,6 +304,15 @@
       "lines": 5017,
       "gzip_bytes": null,
       "cutId": "650873ecb067e4b171a3328f5d26c3f9c0540c33173a3a69a64d2e3704aeb2b6",
+      "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
+      "generation": 1
+    },
+    "e56db1a2321014674c9cc3be904722a63710fc15ee2346edb7ae430bcb1a6324": {
+      "url": null,
+      "bytes": 6510564,
+      "lines": 5346,
+      "gzip_bytes": null,
+      "cutId": "34e86a389b331b8c1e361bdd2946aef09d0c9dd9628ad397e977607ee7bb2ea0",
       "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
       "generation": 1
     }
