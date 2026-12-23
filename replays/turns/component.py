@@ -2,7 +2,7 @@
 
 The events lie in the worktree that ran the turn and stay there. The run recorded the kind of result and its number of
 steps, and Codex wrote its closing message to a file of its own."""
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import datetime
 import hashlib
 import json
@@ -29,20 +29,37 @@ def history():
     listed = subprocess.run(["git", "-C", Path(__file__).parents[2], "worktree", "list", "--porcelain"], capture_output=True, text=True, check=True)
     folders = [Path(line[9:], "llm-dlc/loop-summaries") for line in listed.stdout.splitlines() if line.startswith("worktree ")]
     ended = defaultdict(list)
-    for row in (row for folder in folders for path in folder.glob("*/turns.jsonl") for row in lines(path)):
-        if row["client"] != "claude" and row["subtype"] != "no_result":
-            ended[row["session"]].append((datetime.fromisoformat(row["at"]).timestamp(), row))
+    summaries = (row for folder in folders for path in folder.glob("*/turns.jsonl") for row in lines(path))
+    for n, row in enumerate(summaries):
+        if row.get("client") in ("agy", "codex") and row.get("subtype") != "no_result":
+            ended[row["session"]].append((datetime.fromisoformat(row["at"]).timestamp(), n, row))
+
+    # A retry can leave two attempts next to a single accounting row. Check uniqueness in both directions
+    # before opening any event streams. An attempt still being started may only have its .given.json.
+    pairs, matches = [], Counter()
     for path in (p for folder in folders for p in sorted(folder.glob("agent-sessions/attempts/*/*.given.json"))):
-        turn = path.with_name(path.name.replace(".given.json", ""))
-        rows = [row for at, row in ended[path.parent.name] if abs(at - turn.with_suffix(".jsonl").stat().st_mtime) < 60]
+        session = path.parent.name
+        if session not in ended:
+            continue
+        turn = path.with_name(path.name.removesuffix(".given.json"))
+        try:
+            stamp = turn.with_suffix(".jsonl").stat().st_mtime
+        except FileNotFoundError:
+            continue
+        rows = [(n, row) for at, n, row in ended[session] if abs(at - stamp) < 60]
+        matches.update(n for n, _ in rows)
         if len(rows) == 1:
-            row, closing = rows[0], turn.with_suffix(".last.md")
-            recorded = {"subtype": row["subtype"], "steps": row["steps"]}
-            if closing.is_file() and row["subtype"] == "success":
-                recorded["text"] = digest(closing.read_text().strip())
-            yield f"{path.parent.name[:8]} {turn.name}", {
-                "client": row["client"], "events": lines(turn.with_suffix(".jsonl")),
-                "stderr": turn.with_suffix(".stderr").read_text(errors="replace")[-4000:]}, recorded
+            pairs.append((turn, rows[0]))
+    for turn, (n, row) in pairs:
+        if matches[n] != 1 or not turn.with_suffix(".stderr").is_file():
+            continue
+        closing = turn.with_suffix(".last.md")
+        recorded = {"subtype": row["subtype"], "steps": row["steps"]}
+        if closing.is_file() and row["subtype"] == "success":
+            recorded["text"] = digest(closing.read_text().strip())
+        yield f"{turn.parent.name[:8]} {turn.name}", {
+            "client": row["client"], "events": lines(turn.with_suffix(".jsonl")),
+            "stderr": turn.with_suffix(".stderr").read_text(errors="replace")[-4000:]}, recorded
 
 
 def answer(given):
@@ -61,17 +78,50 @@ def answer(given):
     return {"subtype": subtype, "steps": turn.items, "text": digest(text), "usage": turn.usage, "totals": turn.totals, "commits": turn.commits, "said": said}
 
 
-def public(given):
-    """The same turn with a stand-in for everything that was said, run or named in it."""
-    names = {}
+# Only protocol words used by the readers are public. A tool can use any string as a parameter name,
+# and an arbitrary payload can itself contain fields called "status", "type" or "client".
+TOOLS = {"run_command", "edit_file", "replace_file_content", "multi_replace_file_content", "write_file",
+         "write_to_file", "read_file", "view_file"}
+KINDS = {
+    "tool_name": TOOLS, "name": TOOLS,
+    "client": {"codex", "agy"},
+    "type": {"thread.started", "turn.started", "turn.completed", "turn.failed", "error", "item.started",
+             "item.completed", "agent_message", "command_execution", "file_change", "mcp_tool_call",
+             "web_search", "collab_tool_call", "reasoning", "todo_list"},
+    "event": {"init", "step_update", "result"},
+    "step_type": {"agent_response", "tool", "checkpoint"},
+    "state": {"ACTIVE", "DONE", "ERROR", "CANCELED"},
+    "status": {"SUCCESS", "ERROR", "FAILED"},
+}
+NUMBERS = {"step_index", "exit_code", *agent_client.TOKEN_KEYS, *agy_client.AGY_TOKEN_KEYS}
+FIELDS = set(KINDS) | NUMBERS | {
+    "events", "stderr", "item", "changes", "path", "text", "id", "command", "tool", "query", "server",
+    "message", "error", "usage", "init", "conversation_id", "step_update", "text_delta", "tool_info",
+    "parameters", "output", "result", "response", "denied_actions", "action", "reason",
+}
+PARAMETERS = {"StartLine", "CommandLine", "command", "TargetFile", "Path", "file_path", "AbsolutePath"}
 
-    def stand_in(key, value):
+
+def public(given):
+    """Keep protocol structure and replace both user text and user-supplied field names with stand-ins."""
+    names, keys = {}, {}
+    traits = {"git commit": agent_client.PLAIN_COMMIT, "please run /login": agent_client.SIGN_IN_WORDS,
+              "permission denied": agy_client._DENIAL_PAT}
+
+    def stand_in(key, value, private=False):
         if isinstance(value, dict):
-            return {k: stand_in(k, v) for k, v in value.items()}
+            fields = PARAMETERS if private else FIELDS
+            return {k if k in fields else keys.setdefault(k, f"field {len(keys) + 1}"): stand_in(k, v, private or k == "parameters")
+                    for k, v in value.items()}
         if isinstance(value, list):
-            return [stand_in(key, v) for v in value]
-        if not isinstance(value, str) or not value.strip() or key in ("type", "event", "step_type", "state", "status", "client"):
+            return [stand_in(key, v, private) for v in value]
+        if type(value) in (int, float) and (private or key not in NUMBERS):
+            return type(value)((value > 0) - (value < 0))
+        if not isinstance(value, str) or not value:
             return value
-        traits = {"git commit": agent_client.PLAIN_COMMIT, "please run /login": agent_client.SIGN_IN_WORDS, "permission denied": agy_client._DENIAL_PAT}
+        if not value.strip():
+            return " "
+        if not private and value in KINDS.get(key, ()):
+            return value
         return " ".join([names.setdefault(value, f"text {len(names) + 1}"), *(words for words, pattern in traits.items() if pattern.search(value))])
     return stand_in("", given)

@@ -131,7 +131,7 @@ def main():
     imported = max(0, sum(loaded) - 0.3) / max(1, sizes.total())  # beyond what any test file takes to start
     setup = {of: round(result.waited[of] / size + imported, 6) for of, size in sizes.items()}
     dest.write_text(json.dumps({"cases": result.cases, "fixtureErrors": result.fixture_errors, "setup": setup}))
-    return int(not result.wasSuccessful()) if result.testsRun or result.skipped or leave_out else 5
+    return int(not result.wasSuccessful()) if result.testsRun or result.skipped or (leave_out and sizes) else 5
 
 
 if __name__ == "__main__":

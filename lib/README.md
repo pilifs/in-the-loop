@@ -1515,18 +1515,28 @@ python3 lib/tools/replay.py run COMPONENT --code REV    # what would an earlier 
   where the records are and how to ask, and run `replay.py save NAME`. The tool chooses a few small records that take every
   branch. Where records hold what people or agents wrote, define `public`, so that none of it is saved.
 
-Saved cases are public. The history is not copied anywhere. Where it is missing, a component says "not run".
+Saved cases are public. History stays on its source machine. Where it is missing, a component says "not run".
+A saved correction records the original answer and its replacement. For other accepted differences, `known.json`
+keeps each reason with the affected record IDs and digests of the changed fields and their old and new values.
+A public stand-in can be shorter than the original turn. Its corrected answer applies to the stand-in alone.
+Use `accept COMPONENT ID --why "…"` to account for a difference on the full record separately.
+A new difference on one of those records still warns. Use `replay.py review --from REV` to inspect changed
+answers and reasons, removed cases and tests, and the results of replaying saved cases.
 
 #### Replace a test by a replay
 
 ```sh
-python3 lib/tools/replay.py break COMPONENT --tests FILE::Class.test --kept FILE::Class --also FUNCTION
+python3 lib/tools/replay.py break COMPONENT --tests OLD.py::Class.test --kept NEW.py::Class --also FUNCTION
 ```
 
-This changes the code on purpose, one place at a time, and lists the changes that only the tests after `--tests` notice, and
-neither the replays nor the tests after `--kept`. If there are none, those tests can go. If they matter, a small unit test
-usually shows them. A test that starts a process also runs the code around the decision, so name those functions with `--also`.
-Keep tests of what a replay can't show: a crash, two writers at once, a real process, a proof.
+This changes the code on purpose, one place at a time. It reports the changes the candidate tests catch
+that both the replays and the tests you plan to keep miss. Use separate tests for the two groups. Name
+functions around the decision with `--also` to include code outside the path the replays take.
+
+Compare only after the replays and the original tests pass. A skipped or incomplete test gives no evidence for
+removal. If no additional change was caught, check what the comparison covered before retiring a test.
+Keep checks for behavior outside that code, including process exit, crashes, concurrent writes and proofs.
+A small unit test can often preserve a distinction the replays miss.
 
 ### Recover from a failed check
 
