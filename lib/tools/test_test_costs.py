@@ -501,6 +501,25 @@ class Changed(unittest.TestCase):
         self.assertEqual(set(manifests(tests=["commands"])), {"lib/Cargo.toml", "engine/Cargo.toml"})
         self.assertEqual(set(manifests(["lib/tests/commands.rs"])), {"lib/Cargo.toml"})
 
+    def test_the_runner_stops_for_an_unloadable_bridge_even_when_the_bridge_changed(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+        from unittest.mock import patch
+
+        self.enterContext(patch.object(sys, "path", [str(tc.ROOT / "llm-dlc/tools"), *sys.path]))
+        self.enterContext(patch.dict(sys.modules))
+        from loop_review import native
+
+        with patch.multiple(tc, join_kill_order=lambda: None, parents_of=lambda root: ["parent"],
+                            changed_paths=lambda *_: ["engine/bridge/src/lib.rs"]), patch.object(tc, "run_tier") as run:
+            for failure in (OSError("incomplete library"), AttributeError("missing symbol")):
+                with patch.object(native, "library", side_effect=failure), patch.dict(os.environ, ITL_ENGINE="auto"), redirect_stdout(StringIO()) as out:
+                    self.assertEqual(tc.main(["run", "--changed"]), 1)
+                    self.assertIn(str(failure), out.getvalue())
+                    self.assertIn("cargo build", out.getvalue())
+                    self.assertIn("--target-dir engine/target", out.getvalue())
+            run.assert_not_called()
+
     def test_bridge_only_change_builds_and_exercises_both_readers(self):
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         suites = tc.BRIDGE_SUITES

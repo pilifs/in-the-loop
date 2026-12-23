@@ -332,6 +332,8 @@ class SharedNames(unittest.TestCase):
                          {"tools/test_runs_script.py": "it names tools/script.py, which imports tools/leaf2.py"})
         self.assertEqual(self.chosen("tools/script.py"), {"tools/test_runs_script.py": "it names tools/script.py",
                                                           "tools/test_mentions.py": "it names tools/script.py"})
+        (self.root / "tools/leaf2.py").unlink()
+        self.assertEqual(set(self.chosen("tools/leaf2.py")), {"tools/test_runs_script.py"})
 
     def test_a_test_file_in_a_package_imports_the_package(self):
         self.assertEqual(self.chosen("pkg/__init__.py"), {"pkg/test_inside.py": "it imports pkg/__init__.py"})

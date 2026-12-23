@@ -201,7 +201,8 @@ class Run:
         save(slot / "attempt.json", row)
         with (slot / "output.log").open("wb") as out:
             try:
-                child = {**os.environ, **env}
+                # Only the selector for this attempt can leave tests out. The caller may itself be a quick run.
+                child = {**os.environ, "ITL_TESTS_LEFT_OUT": "", **env}
                 for name in ("CODEX_THREAD_ID", "CODEX_SESSION_ID", "CLAUDE_CODE_SESSION_ID", "CLAUDECODE"):
                     child.pop(name, None)
                 p = subprocess.run(argv, env=child, cwd=cwd, stdout=out, stderr=subprocess.STDOUT)
