@@ -401,14 +401,14 @@ Account for both cases and all 10 rows. For each, state what was expected to cha
 
 ### Runs and Results
 
-**Status:** `open` · **Publication:** `pending-publication`
+**Status:** `completed` · **Publication:** `pending-publication` · **Result revision:** `0230a42a7c5a06f2cc1e858b4c80fd39c52f27f7`
 
-Not yet executed.
+Domain run boot-v05-v06-servlet-tomcat landed at 0230a42a7c5a06f2cc1e858b4c80fd39c52f27f7.
 
 | Phase | Attempt | Kind | Status | Model / Effort | Session | Usage | Revision |
 |---|---|---|---|---|---|---|---|
-| domain | 1 | original | running | claude / claude-opus-5-6 (xhigh) | `8e455ee3-853` | unknown | `wzqyrzvyywny` |
-| review | 1 | original | running | agy / gemini-4-neon (high) | `a2e481a2-02a` | unknown | `yvtukrkrtwvu` |
+| domain | 1 | original | established | claude / claude-opus-5-6 (xhigh) | `8e455ee3-853` | $8.86 | `0230a42a7c5a` |
+| review | 1 | original | established | agy / gemini-4-neon (high) | `a2e481a2-02a` | $2.61 | `0230a42a7c5a` |
 
 ### Runtime Bindings
 
@@ -416,8 +416,8 @@ Not yet executed.
 |---|---|---|---|---|---|
 | generate | inactive | disabled | admission | `—` | — |
 | setup | inactive | disabled | admission | `—` | — |
-| domain | running | new | phase-start | `8e455ee3-8534-4daf-bc02-a211ba141a74` | — |
-| review | running | new | phase-start | `a2e481a2-02a8-4425-b030-d85486b2aa24` | — |
+| domain | completed | new | phase-start | `8e455ee3-8534-4daf-bc02-a211ba141a74` | — |
+| review | completed | new | phase-start | `a2e481a2-02a8-4425-b030-d85486b2aa24` | — |
 
 ### Durable Changelog
 
@@ -427,6 +427,7 @@ Not yet executed.
 | 2026-12-23T07:29:21Z | 1 → 2 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | identity.lineage.kind, settings.execution.workspace, settings.origins.workspace | run beside the other four |
 | 2026-12-23T07:39:16Z | 2 → 3 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | settings.execution.memory, settings.origins.memory, settings.requestedEnvelope.memory | five runs side by side share the memory |
 | 2026-12-23T09:13:59Z | 3 → 3 | review-notes | boot-v05-v06-servlet-tomcat-review | annotations.reviewNotes | Recorded pre-landing review & fixer notes from boot-v05-v06-servlet-tomcat-review |
+| 2026-12-23T09:24:51Z | 3 → 3 | result-recorded | brief_queue.py | result-recorded | Landed boot-v05-v06-servlet-tomcat at 0230a42a7c5a06f2cc1e858b4c80fd39c52f27f7 |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
@@ -459,6 +460,50 @@ Not yet executed.
     "ev-b5a07c3c1be96637": {
       "at": "2026-12-23T02:45:38Z",
       "kind": "created"
+    },
+    "land-bind-1dafce412f65c2": {
+      "at": "2026-12-23T09:24:51Z",
+      "causalOrder": [
+        "2026-12-23T09:24:51Z",
+        "1-land",
+        "1dafce412f65c2"
+      ],
+      "kind": "runtime-binding"
+    },
+    "land-bind-261a59cf318fab": {
+      "at": "2026-12-23T09:24:51Z",
+      "causalOrder": [
+        "2026-12-23T09:24:51Z",
+        "1-land",
+        "261a59cf318fab"
+      ],
+      "kind": "runtime-binding"
+    },
+    "land-res-261a59cf318fab": {
+      "at": "2026-12-23T09:24:51Z",
+      "causalOrder": [
+        "2026-12-23T09:24:51Z",
+        "land-res-261a59cf318fab"
+      ],
+      "kind": "result-recorded"
+    },
+    "land-run-1dafce412f65c2": {
+      "at": "2026-12-23T09:24:51Z",
+      "causalOrder": [
+        "2026-12-23T09:24:51Z",
+        "1-land",
+        "1dafce412f65c2"
+      ],
+      "kind": "run-recorded"
+    },
+    "land-run-261a59cf318fab": {
+      "at": "2026-12-23T09:24:51Z",
+      "causalOrder": [
+        "2026-12-23T09:24:51Z",
+        "1-land",
+        "261a59cf318fab"
+      ],
+      "kind": "run-recorded"
     },
     "launch-bind-23f0e340b94130": {
       "at": "2026-12-23T09:07:54Z",
@@ -611,67 +656,127 @@ Not yet executed.
       "priorDefinitionSha256": "64bea36d3c54d230c7f11289924488db754690ca67429a8cb764f6e8b05e0891",
       "priorRevision": 3,
       "reason": "Recorded pre-landing review & fixer notes from boot-v05-v06-servlet-tomcat-review"
+    },
+    {
+      "actor": "brief_queue.py",
+      "affected": [
+        "result-recorded"
+      ],
+      "at": "2026-12-23T09:24:51Z",
+      "causalOrder": [
+        "2026-12-23T09:24:51Z",
+        "land-res-261a59cf318fab"
+      ],
+      "changes": [],
+      "eventId": "land-res-261a59cf318fab",
+      "eventRef": "land-res-261a59cf318fab",
+      "kind": "result-recorded",
+      "newDefinitionSha256": "64bea36d3c54d230c7f11289924488db754690ca67429a8cb764f6e8b05e0891",
+      "newRevision": 3,
+      "priorDefinitionSha256": "64bea36d3c54d230c7f11289924488db754690ca67429a8cb764f6e8b05e0891",
+      "priorRevision": 3,
+      "reason": "Landed boot-v05-v06-servlet-tomcat at 0230a42a7c5a06f2cc1e858b4c80fd39c52f27f7"
     }
   ],
   "definitionSha256": "64bea36d3c54d230c7f11289924488db754690ca67429a8cb764f6e8b05e0891",
   "results": {
+    "_fieldCausalOrder": {
+      "consumedDefinitionSha256": [
+        "2026-12-23T09:24:51Z",
+        "land-res-261a59cf318fab"
+      ],
+      "consumedRevision": [
+        "2026-12-23T09:24:51Z",
+        "land-res-261a59cf318fab"
+      ],
+      "publicationState": [
+        "2026-12-23T09:24:51Z",
+        "land-res-261a59cf318fab"
+      ],
+      "resultRevision": [
+        "2026-12-23T09:24:51Z",
+        "land-res-261a59cf318fab"
+      ],
+      "status": [
+        "2026-12-23T09:24:51Z",
+        "land-res-261a59cf318fab"
+      ],
+      "summary": [
+        "2026-12-23T09:24:51Z",
+        "land-res-261a59cf318fab"
+      ]
+    },
     "bootstrapRecovered": false,
     "caveats": [],
-    "consumedDefinitionSha256": null,
-    "consumedRevision": null,
+    "consumedDefinitionSha256": "64bea36d3c54d230c7f11289924488db754690ca67429a8cb764f6e8b05e0891",
+    "consumedRevision": 3,
     "evidenceLinks": [],
     "items": [],
     "publicationState": "pending-publication",
-    "resultRevision": null,
+    "resultRevision": "0230a42a7c5a06f2cc1e858b4c80fd39c52f27f7",
     "scope": null,
-    "status": "open",
-    "summary": "Not yet executed."
+    "status": "completed",
+    "summary": "Domain run boot-v05-v06-servlet-tomcat landed at 0230a42a7c5a06f2cc1e858b4c80fd39c52f27f7."
   },
   "runs": [
     {
-      "at": "2026-12-23T07:40:27Z",
+      "at": "2026-12-23T09:24:51Z",
       "attempt": 1,
       "attemptKind": "original",
       "baseRevision": "wzqyrzvyywnyxlppuuqyvmvxsrwwkqyw",
       "briefRevision": 3,
       "causalOrder": [
-        "2026-12-23T07:40:27Z",
-        "0-launch",
-        "59acc5cc9a94a1"
+        "2026-12-23T09:24:51Z",
+        "1-land",
+        "261a59cf318fab"
       ],
       "client": "claude",
       "definitionSha256": "64bea36d3c54d230c7f11289924488db754690ca67429a8cb764f6e8b05e0891",
       "effort": "xhigh",
-      "eventId": "launch-run-59acc5cc9a94a1",
+      "endedAt": "2026-12-23T08:47:48Z",
+      "eventId": "land-run-261a59cf318fab",
+      "landedRevision": "0230a42a7c5a06f2cc1e858b4c80fd39c52f27f7",
       "model": "claude-opus-5-6",
       "phase": "domain",
       "runId": "boot-v05-v06-servlet-tomcat",
       "session": "8e455ee3-8534-4daf-bc02-a211ba141a74",
       "startedAt": "2026-12-23T07:40:27Z",
-      "status": "running",
+      "status": "established",
+      "usage": {
+        "source": "single-boot-v05-v06-servlet-tomcat/turns.jsonl",
+        "unknownTurns": 0,
+        "usd": 8.8634
+      },
       "workspace": "stream-3"
     },
     {
-      "at": "2026-12-23T09:07:54Z",
+      "at": "2026-12-23T09:24:51Z",
       "attempt": 1,
       "attemptKind": "original",
       "baseRevision": "yvtukrkrtwvuowwlnytppxylvuvuszss",
       "briefRevision": 3,
       "causalOrder": [
-        "2026-12-23T09:07:54Z",
-        "0-launch",
-        "23f0e340b94130"
+        "2026-12-23T09:24:51Z",
+        "1-land",
+        "1dafce412f65c2"
       ],
       "client": "agy",
       "definitionSha256": "64bea36d3c54d230c7f11289924488db754690ca67429a8cb764f6e8b05e0891",
       "effort": "high",
-      "eventId": "launch-run-23f0e340b94130",
+      "endedAt": "2026-12-23T09:19:32Z",
+      "eventId": "land-run-1dafce412f65c2",
+      "landedRevision": "0230a42a7c5a06f2cc1e858b4c80fd39c52f27f7",
       "model": "gemini-4-neon",
       "phase": "review",
       "runId": "boot-v05-v06-servlet-tomcat-review",
       "session": "a2e481a2-02a8-4425-b030-d85486b2aa24",
       "startedAt": "2026-12-23T09:07:54Z",
-      "status": "running",
+      "status": "established",
+      "usage": {
+        "source": "single-boot-v05-v06-servlet-tomcat-review/turns.jsonl",
+        "unknownTurns": 0,
+        "usd": 2.6141
+      },
       "workspace": "stream-3"
     }
   ],
@@ -689,19 +794,19 @@ Not yet executed.
       "state": "inactive"
     },
     {
-      "at": "2026-12-23T07:40:27Z",
+      "at": "2026-12-23T09:24:51Z",
       "attempt": 1,
       "baseRevision": "wzqyrzvyywnyxlppuuqyvmvxsrwwkqyw",
       "bindingPoint": "phase-start",
       "causalOrder": [
-        "2026-12-23T07:40:27Z",
-        "0-launch",
-        "59acc5cc9a94a1"
+        "2026-12-23T09:24:51Z",
+        "1-land",
+        "261a59cf318fab"
       ],
       "client": "claude",
       "definitionSha256": "64bea36d3c54d230c7f11289924488db754690ca67429a8cb764f6e8b05e0891",
       "effort": "xhigh",
-      "eventId": "launch-bind-59acc5cc9a94a1",
+      "eventId": "land-bind-261a59cf318fab",
       "hostAdmission": {
         "admitted": {
           "cycles": null,
@@ -713,6 +818,7 @@ Not yet executed.
           "memory": "12G"
         }
       },
+      "landedRevision": "0230a42a7c5a06f2cc1e858b4c80fd39c52f27f7",
       "model": "claude-opus-5-6",
       "phase": "domain",
       "requestedSession": "new",
@@ -724,23 +830,23 @@ Not yet executed.
       "revision": 3,
       "run": "boot-v05-v06-servlet-tomcat",
       "selectionRule": "new",
-      "state": "running",
+      "state": "completed",
       "workspace": "stream-3"
     },
     {
-      "at": "2026-12-23T09:07:54Z",
+      "at": "2026-12-23T09:24:51Z",
       "attempt": 1,
       "baseRevision": "yvtukrkrtwvuowwlnytppxylvuvuszss",
       "bindingPoint": "phase-start",
       "causalOrder": [
-        "2026-12-23T09:07:54Z",
-        "0-launch",
-        "23f0e340b94130"
+        "2026-12-23T09:24:51Z",
+        "1-land",
+        "1dafce412f65c2"
       ],
       "client": "agy",
       "definitionSha256": "64bea36d3c54d230c7f11289924488db754690ca67429a8cb764f6e8b05e0891",
       "effort": "high",
-      "eventId": "launch-bind-23f0e340b94130",
+      "eventId": "land-bind-1dafce412f65c2",
       "hostAdmission": {
         "admitted": {
           "cycles": 1,
@@ -752,6 +858,7 @@ Not yet executed.
           "memory": "12G"
         }
       },
+      "landedRevision": "0230a42a7c5a06f2cc1e858b4c80fd39c52f27f7",
       "model": "gemini-4-neon",
       "phase": "review",
       "requestedSession": "new",
@@ -763,7 +870,7 @@ Not yet executed.
       "revision": 3,
       "run": "boot-v05-v06-servlet-tomcat-review",
       "selectionRule": "new",
-      "state": "running",
+      "state": "completed",
       "workspace": "stream-3"
     }
   ],
