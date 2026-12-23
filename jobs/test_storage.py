@@ -50,6 +50,20 @@ class Release(unittest.TestCase):
         self.router = storage.Router(base / "disk", base / "journal")
         self.router.initialize()
 
+    def test_a_question_checks_the_volume_once_and_a_writer_every_time(self):
+        with patch.object(self.router, "check_mount") as look:
+            with storage.one_look():
+                volume = {self.router.verify() for _ in range(3)}
+                self.assertEqual((len(volume), look.call_count), (1, 1))
+                look.side_effect = storage.Held("gone")     # what was seen holds for this question
+                self.assertEqual({self.router.verify()}, volume)
+            for _ in range(2):
+                self.assertRaises(storage.Held, self.router.verify)
+            self.assertEqual(look.call_count, 3)
+            with storage.one_look():                        # a no holds as well
+                self.assertEqual({self.router.wait_reason() for _ in range(3)}, {"proof storage: gone"})
+            self.assertEqual(look.call_count, 4)
+
     def test_binding_copy_verifies_links_across_areas_and_preserves_the_old_writer_on_failure(self):
         import shutil
         old = self.router

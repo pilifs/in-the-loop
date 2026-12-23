@@ -1453,6 +1453,7 @@ as data, and nothing else decides what state a job is in.
 | `running` | A runner holds its claim: this workspace's, or the runner of another workspace of the repository, which the row's `claim` then names (`where: another-workspace`, its root and pid) | |
 | `finished` | Its result is on this machine and not collected: in this workspace's state, or staged in the workspace whose runner ran it (`result.where` is then `staged-elsewhere`, with its root) | `collect`, in the workspace that holds it |
 | `collected` | Its result is in `verification/results/` | |
+| `superseded` | It never ran, and a later job that asked again for its work (`resubmit`) has passed. It is closed: no runner starts it, and what it needed is not looked up any more. `status` counts these | Nothing. `run ID` still runs one a person names |
 | `recorded-elsewhere` | Its result is in a commit this working copy is not on (`result.commit`, and `result.change` in jj, where a working-copy commit gets another id when it is described and the change stays). It is not run again | On the writer line, use `submit --use-result JOB` once the collector is admitted. The watcher owns landing. |
 
 A job stopped before it ended (cancelled) is none of the last four: it runs again, so it is `queued` or whatever

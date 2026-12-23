@@ -64,7 +64,7 @@ WORK_KEYS = ("purpose", "workload", "steps", "environment", "outputs", "requires
 # A row in one of these states is not going to change by waiting: it has a result, or it will not start as things are.
 # Finished where this working copy cannot read it yet: its result is staged in another workspace, whose collect brings it.
 STAGED_ELSEWHERE = "staged-elsewhere"
-SETTLED = ("finished", "collected", "recorded-elsewhere", "blocked", "unschedulable", "invalid")
+SETTLED = ("finished", "collected", "recorded-elsewhere", "blocked", "unschedulable", "invalid", "superseded")
 
 
 COLLECTION_WINDOW = 30 * 60

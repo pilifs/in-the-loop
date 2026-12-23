@@ -36,6 +36,7 @@ import copy
 import datetime as dt
 import difflib
 import fcntl
+import functools
 import gzip
 import hashlib
 import importlib.util
@@ -1090,14 +1091,15 @@ def show(commit, path):
     return proc.stdout if proc.returncode == 0 else None
 
 
-def show_many(commit, paths):
+def show_many(commit, paths, blobs=None):
     """The bytes of several files at the commit, by path, from one git process (None for a file that is not there).
     A queue of a few hundred job files is read in a fraction of a second this way, where a `git show` each took
-    seconds: the runner reads the queue again while it runs."""
+    seconds: the runner reads the queue again while it runs. BLOBS: each file's Git object, where a listing gave it.
+    For 4,250 files that takes 0.1 s, and looking each up by its path took 1.6."""
     if not paths:
         return {}
     proc = subprocess.run(["git", "cat-file", "--batch"], cwd=ROOT, capture_output=True,
-                          input="".join(f"{commit}:{p}\n" for p in paths).encode())
+                          input="".join(f"{blobs[p] if blobs else f'{commit}:{p}'}\n" for p in paths).encode())
     out, at, found = proc.stdout, 0, {}
     for path in paths:
         end = out.find(b"\n", at)
@@ -1163,15 +1165,21 @@ def _batch_last_commits(rev, paths):
     return found
 
 
+job_id_of = functools.cache(layout.job_id_of)    # asked of every job file at every workspace's commit
+
+
 def committed_jobs(rev, needs_source=None, diagnostics=None, held=None):
     """Every job file in the commit's tree, as (job, path, source commit). The source commit is the job's own
     revision if it names one, else the last commit that touched the file: the code the job was written for.
     `needs_source(job id)` may say which jobs it is wanted for (a job that has run needs none); the others come
     with None. HELD: job files, by the id their path gives, that the caller has from another commit already and
     that are left out here, unread (queued_jobs)."""
-    listing = git("ls-tree", "-r", "--name-only", rev, "--", JOBS + "/").stdout.split()
-    paths = sorted(p for p in listing if layout.job_id_of(p) and not (held and layout.job_id_of(p) in held))
-    blobs = show_many(rev, paths)
+    listing = dict(reversed(line.split(" ", 1)) for line in
+                   git("ls-tree", "-r", "--format=%(objectname) %(path)", rev, "--", JOBS + "/").stdout.splitlines())
+    paths = sorted(p for p in listing if (job_id := job_id_of(p)) and not (held and job_id in held))
+    if not paths:
+        return []
+    blobs = show_many(rev, paths, listing)
     parsed = []
     need_log = []
     jj_workspace = (ROOT / ".jj").exists()
@@ -1180,7 +1188,7 @@ def committed_jobs(rev, needs_source=None, diagnostics=None, held=None):
             if diagnostics is None:
                 print(f"warn  {p}: {problem} at {rev[:12]}", file=sys.stderr)
             else:  # for a view: the file is in the queue and is not a job, and a reader is told which and where
-                diagnostics.append({"path": p, "revision": rev, "id": layout.job_id_of(p), "problem": problem})
+                diagnostics.append({"path": p, "revision": rev, "id": job_id_of(p), "problem": problem})
         try:
             job = json.loads(blobs[path])
         except (TypeError, ValueError) as e:
@@ -1231,7 +1239,7 @@ def queued_jobs(revs, needs_source=None, diagnostics=None):
             job_id = job.get("id") or Path(path).stem
             if job_id not in seen:
                 seen.add(job_id)
-                held.add(layout.job_id_of(path))
+                held.add(job_id_of(path))
                 jobs.append((job, path, source))
     return jobs
 
@@ -2001,6 +2009,8 @@ class Runner:
                 self.held[job_id] = f"its priority {priority_of(job, priorities)} is under this runner's minimum of {min_priority}"
                 continue
             out.append((job, path, source))
+        known = self.known()     # of every job, so only now
+        out = [t for t in out if wanted or not known.closed_by(t[0].get("id") or Path(t[1]).stem)]
         out.sort(key=queue_order(priorities))
         return out
 
@@ -4333,6 +4343,8 @@ def lifecycle_view(config, revs, full=()):
             row.update(state="finished", why=f"its result is staged in the workspace {where}, whose runner ran it, and comes "
                                              f"with the collect made there",
                        result={"where": "staged-elsewhere", "root": where, **staged_away[job_id]})
+        elif later := known.closed_by(job_id):
+            row.update(state="superseded", why=f"{later} asked again for its work and passed")
         else:
             problems = validate({k: v for k, v in job.items()}, "job.schema.json") or project_problems(job, source)
             try:
@@ -4578,7 +4590,8 @@ def view_of(args):
                 "drain": drain_mark(config["runner"]["state_dir"]), "disk": disk_view(config, None),
                 "idle": None, "totals": {"unit": "jobs", "of": 0, "byState": {}}, "priorities": {"uncommittedChanges": False},
                 "lastCollect": None, "readiness": [], "jobs": []}
-    return lifecycle_view(config, revs, full=set(getattr(args, "ids", None) or []))
+    with storage.one_look():
+        return lifecycle_view(config, revs, full=set(getattr(args, "ids", None) or []))
 
 
 ID_MADE = re.compile(r"^(\d{4})(\d{2})(\d{2})-\d{6}-")
@@ -4629,7 +4642,7 @@ def unsaid_reason(row: dict) -> str | None:
 def legacy_rows(view):
     """`status --json` as it was before the view: lines of text by heading. Kept for whoever still reads it; a row
     of a job that will not start as things are carries "; cannot run here:", as an unrunnable one always did."""
-    rows = {"pending": [], "running": [], "finished, not collected": [], "recorded on another head": [], "collected": []}
+    rows = {"pending": [], "running": [], "finished, not collected": [], "recorded on another head": [], "collected": [], "superseded": []}
     rev = view["snapshot"]["revision"] or "?"
     for job in view["jobs"]:
         line = f"{job['id']}  {job.get('title') or ''}"
@@ -4650,6 +4663,8 @@ def legacy_rows(view):
             rows["finished, not collected"].append(f"{line}  [{job['result']['status']}{where_staged(job['result'])}]")
         elif state == "running":
             rows["running"].append(f"{line}  ({where_running(job['claim'])})")
+        elif state == "superseded":
+            rows["superseded"].append(f"{line}  ({job['why']})")
         else:
             p = job.get("plan")
             fit = {"unschedulable": "; cannot run here: ", "invalid": "; cannot run here: not a valid job: ",
@@ -4665,37 +4680,6 @@ def legacy_rows(view):
             waited = f"; {job_times.said(times)}" if times.get("waitingSeconds", 0) >= 60 else ""
             rows["pending"].append(f"{mark}{line}{asked}{fit + job['why'] if fit else ''}{waited}")
     return {**rows, "not committed": [job["id"] for job in view["jobs"] if job["state"] == "uncommitted"]}
-
-
-def superseded_by_pass(view) -> dict:
-    """The jobs whose work a later job did: each job not yet collected, running or finished, by the first job in its
-    chain of supersessions (`supersededBy`, followed through) that was collected as passed. The scheduler reads the
-    same chain (jobs/scheduling.py); this is only for showing: `status` leaves these out unless asked (--all), and
-    the view and `status --json` keep every job as it is."""
-    jobs = {job["id"]: job for job in view["jobs"]}
-    passed = {i for i, job in jobs.items() if job["state"] == "collected" and (job.get("result") or {}).get("status") == "passed"}
-    out = {}
-    for job_id, job in jobs.items():
-        if job["state"] in ("collected", "running", "finished", "recorded-elsewhere", "uncommitted"):
-            continue
-        seen, todo = set(), list(job.get("supersededBy") or [])
-        while todo:
-            later = todo.pop(0)
-            if later in seen:
-                continue
-            seen.add(later)
-            if later in passed:
-                out[job_id] = later
-                break
-            todo += list((jobs.get(later) or {}).get("supersededBy") or [])
-    return out
-
-
-def status_line_job(line: str) -> str:
-    """The job id a line of `legacy_rows` is about: its first word, after the priority mark a pending line may carry."""
-    if line.startswith("[priority ") and "]  " in line:
-        line = line.split("]  ", 1)[1]
-    return line.split("  ", 1)[0]
 
 
 def transfer_cases():
@@ -4899,19 +4883,13 @@ def cmd_status(args):
     if proposed:
         print(f"{len(proposed)} source(s) fetched from outside the list wait for a person's answer: " +
               ", ".join(r["folder"] for r in proposed) + " (`pipeline.py sources`)")
-    # A job whose work a later job did (it superseded it and passed) is no longer waiting for anything: left out of
-    # the list unless asked, and counted. Its state, and the scheduler's, are untouched (superseded_by_pass).
-    done_later = {} if args.all else superseded_by_pass(view)
     for name, lines in rows.items():
-        if name == "collected" and not args.all:
+        if name in ("collected", "superseded") and not args.all:
             print(f"{name}: {len(lines)}" + ("  (--all lists them)" if lines else ""))
             continue
-        shown = [l for l in lines if status_line_job(l) not in done_later]
-        print(f"{name}: {len(shown)}")
-        for l in shown:
+        print(f"{name}: {len(lines)}")
+        for l in lines:
             print("  " + l)
-    if done_later:
-        print(f"superseded by a job that passed: {len(done_later)}  (--all lists them; `view` has each job's state and supersededBy)")
     for job in view["jobs"]:
         if job["state"] == "invalid" and "revision" in job:
             print(f"not a job: {job['why']}")

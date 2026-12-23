@@ -727,42 +727,51 @@ class AQueueThatCouldNotBeRead(View):
         self.assertEqual(json.loads(repo.pipeline("status", "--json", check=False).stdout)["unknown"][0][:18], "queue: unavailable")
 
 
-class WhatStatusLeavesOut(unittest.TestCase):
-    """status's default list leaves out a job whose work a later job did (it superseded it and passed), and says how
-    many; --all, the view and status --json keep them. The scheduler's reading of the same chain is untouched."""
+class ClosedByALaterJob(unittest.TestCase):
+    """A job that never ran is closed once a later one that asked again for its work has passed."""
 
-    def view(self):
-        def job(i, state, by=(), status=None, priority=None):
-            return {"id": i, "title": i, "state": state, "supersededBy": list(by), "why": "blocked: a stand-in reason",
-                    "plan": None, "priority": priority, "priorityReason": None, "source": "0" * 40,
-                    **({"result": {"status": status}} if status else {})}
-        jobs = [job("a-old", "blocked", ["a-mid"]), job("a-mid", "blocked", ["a-new"], priority=2), job("a-new", "collected", status="passed"),
-                job("b-old", "blocked", ["b-new"]), job("b-new", "collected", status="failed"),
-                job("c-alone", "waiting"), job("d-run", "running", ["d-new"]), job("d-new", "collected", status="passed")]
-        jobs[6]["claim"] = {"at": "now", "pid": 1}
-        return {"jobs": jobs, "snapshot": {"revision": "0" * 40, "views": {}}, "priorities": {"uncommittedChanges": False}, "lastCollect": None}
+    def test_a_chain_of_requests_closes_a_job_only_when_it_reaches_a_pass(self):
+        import scheduling
+        later = {"a-old": None, "a-mid": "a-old", "a-new": "a-mid", "b-old": None, "b-new": "b-old", "c-old": None, "c-new": "c-old"}
+        known = scheduling.Known({i: {"id": i, **({"supersedes": of} if of else {})} for i, of in later.items()},
+                                 {"a-new": "passed", "b-new": "failed"})
+        self.assertEqual({i: known.closed_by(i) for i in later},
+                         {"a-old": "a-new", "a-mid": "a-new", "a-new": None, "b-old": None, "b-new": None, "c-old": None, "c-new": None})
 
-    def test_a_job_is_left_out_only_when_its_chain_reaches_a_pass(self):
+    def test_status_counts_what_is_closed_and_lists_it_when_asked(self):
         import contextlib
         import io
-        from unittest import mock
-        sys.path.insert(0, str(Path(__file__).resolve().parent))
         import pipeline
-        view = self.view()
-        self.assertEqual(pipeline.superseded_by_pass(view), {"a-old": "a-new", "a-mid": "a-new"})
-        self.assertEqual(pipeline.status_line_job("[priority 2]  a-mid  a-mid; cannot run here: blocked: x"), "a-mid")
-        # b-old's superseder failed, so its work is not done: it stays listed either way.
-        for flag, expect in ((False, ["b-old", "c-alone"]), (True, ["a-old", "a-mid", "b-old", "c-alone"])):
-            out = io.StringIO()
+        job = lambda i, state, **more: {"id": i, "title": i, "state": state, "why": "a stand-in reason", "plan": None, "source": "0" * 40, **more}
+        view = {"jobs": [job("old", "superseded"), job("alone", "waiting"), job("new", "collected", result={"status": "passed"})],
+                "snapshot": {"revision": "0" * 40, "views": {}}, "priorities": {"uncommittedChanges": False}, "lastCollect": None}
+        for every in (False, True):
             with mock.patch.object(pipeline, "view_of", return_value=view), mock.patch.object(pipeline, "proposed_sources", return_value=[]), \
-                    contextlib.redirect_stdout(out):
-                pipeline.cmd_status(mock.Mock(json=False, all=flag))
-            text = out.getvalue()
-            pending = [pipeline.status_line_job(l.strip()) for l in text.split("running:")[0].splitlines()[1:]]
-            self.assertEqual(sorted(pending), sorted(expect), text)
-            self.assertEqual("superseded by a job that passed: 2" in text, not flag, text)
-        legacy = pipeline.legacy_rows(view)                     # status --json reads these, unchanged
-        self.assertEqual(sorted(pipeline.status_line_job(l) for l in legacy["pending"]), ["a-mid", "a-old", "b-old", "c-alone"])
+                    contextlib.redirect_stdout(io.StringIO()) as out:
+                pipeline.cmd_status(mock.Mock(json=False, all=every, ids=[]))
+            self.assertIn("pending: 1\n  alone", out.getvalue())
+            self.assertIn("superseded: 1\n  old" if every else "superseded: 1  (--all lists them)", out.getvalue())
+
+
+@cost("tool")
+class ClosedInTheQueue(View):
+    def test_no_runner_starts_a_job_whose_work_a_later_one_did_unless_it_is_named(self):
+        repo = self.repo()
+        old = repo.submit2("Asked for first", "build", "--run", "true")
+        repo.commit("a job")
+        new = Path(repo.pipeline("resubmit", old).stdout.split("wrote ")[1].split(",")[0]).stem
+        repo.commit("the same work again")
+        state = lambda: {j["id"]: (j["state"], (j["result"] or {}).get("status")) for j in self.view(repo)[0]["jobs"]}
+        self.assertEqual(state(), {old: ("queued", None), new: ("queued", None)})
+        repo.pipeline("run", "--rev", "HEAD", new)
+        repo.pipeline("collect")
+        self.assertEqual(state(), {old: ("superseded", None), new: ("collected", "passed")})
+        repo.pipeline("run", "--rev", "HEAD")
+        self.assertEqual(state()[old], ("superseded", None))
+        self.assertTrue(self.view(repo)[0]["idle"])
+        repo.pipeline("run", "--rev", "HEAD", old)
+        repo.pipeline("collect")
+        self.assertEqual(state()[old], ("collected", "passed"))
 
 
 MANIFEST = {"schema": "itl-job-batch/v1", "batch": "replays", "title": "A withheld task and a job of a newer line", "created": "2026-12-03T09:00:00+00:00",

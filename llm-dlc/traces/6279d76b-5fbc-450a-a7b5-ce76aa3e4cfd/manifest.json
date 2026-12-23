@@ -12,30 +12,30 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-23T10:07:02.583Z",
-  "duration_seconds": 35081,
+  "ended": "2026-12-23T10:25:05.352Z",
+  "duration_seconds": 36164,
   "stats": {
-    "turns": 15,
-    "api_calls": 633,
-    "tool_calls": 1285,
-    "tool_errors": 21,
+    "turns": 16,
+    "api_calls": 673,
+    "tool_calls": 1334,
+    "tool_errors": 22,
     "compactions": 11,
     "peak_context_tokens": 565625,
     "usage": {
-      "input_tokens": 1296,
-      "output_tokens": 1377298,
-      "cache_read_input_tokens": 212464765,
-      "cache_creation_input_tokens": 5569948
+      "input_tokens": 1382,
+      "output_tokens": 1429583,
+      "cache_read_input_tokens": 226429929,
+      "cache_creation_input_tokens": 5689121
     }
   },
   "tools": {
-    "Bash": 1226,
+    "Bash": 1272,
     "Read": 17,
     "Agent": 11,
-    "Write": 9,
-    "ToolSearch": 6,
+    "Write": 10,
+    "ToolSearch": 7,
+    "TaskStop": 5,
     "AskUserQuestion": 4,
-    "TaskStop": 4,
     "ListAgents": 3,
     "SendMessage": 3,
     "mcp__easel__chart": 2
@@ -43,6 +43,7 @@
   "files_touched": [
     "~/.cache/in-the-loop/reports/itl-parity-plan-2026-12-23.md",
     "~/.cache/in-the-loop/reports/phase-0-agent-interface-plan-2026-12-23.md",
+    "~/.cache/in-the-loop/reports/phase-0-landing-2026-12-23.md",
     "~/.cache/in-the-loop/reports/plan-faster-tests-2026-12-23.md",
     "~/.cache/in-the-loop/reports/plan-itl-work-format-2026-12-23.md",
     "~/.cache/in-the-loop/reports/plan-landing-record-2026-12-23.md"
@@ -205,24 +206,24 @@
     {
       "index": 11,
       "started": "2026-12-23T09:57:32.554Z",
-      "ended": "2026-12-23T10:07:02.583Z",
-      "turns": 0,
-      "api_calls": 26,
+      "ended": "2026-12-23T10:25:05.352Z",
+      "turns": 1,
+      "api_calls": 66,
       "usage": {
-        "input_tokens": 52,
-        "output_tokens": 44263,
-        "cache_read_input_tokens": 5393168,
-        "cache_creation_input_tokens": 263165
+        "input_tokens": 138,
+        "output_tokens": 96548,
+        "cache_read_input_tokens": 19358332,
+        "cache_creation_input_tokens": 382338
       },
-      "peak_context_tokens": 284716
+      "peak_context_tokens": 403889
     }
   ],
   "log": {
-    "sha256": "f12ea7e655d64bb4d977ed8f488d5ec788dbb2082e01e61f86722cb2393dedbc",
-    "bytes": 12839517,
-    "lines": 8685,
+    "sha256": "a780068c466aba4ea6c769250ea0c26286f11702fbb912239c05ba6d6a59f6b7",
+    "bytes": 13220833,
+    "lines": 9020,
     "gzip_bytes": null,
-    "cutId": "17ec03290d686a1ee1a2dd990bf9c0fd6d2a278defd1cb6ef693468f52a6ee50",
+    "cutId": "f5054e063c70a3c2a417257c611bb1321d1da4c3c25762a4c0622705270c7c84",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -779,6 +780,14 @@
       "summary": "Write a test's metrics file in today's form",
       "body": "The tests of several workspaces built a session's metrics file with its per-call tables, the form that every real session left by 21 November. The check now reports that form as unknown, so the shared helper writes the file as a sync does.\n\nFound by the full slow run of the finished series, where 270 of 271 test files passed and this was the one that did not. Its complete file passes now, with those of the metrics and the trace tool.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "f12ea7e655d64bb4d977ed8f488d5ec788dbb2082e01e61f86722cb2393dedbc"
+    },
+    {
+      "change_id": "qsposmrryukslytkomvuwtzysznrmoyz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Close a job once a later one did its work, and view jobs faster",
+      "body": "A job that never ran stayed open for good when somebody asked again for the same work and that later job passed. 148 of today's 165 open jobs were such leftovers. Every question and every pass of the runner worked through them, and a runner could still have started one a second time. They now have a state of their own, superseded, and no runner starts one unless a person names it. The user decided this on 23 December.\n\nThe view of all jobs takes about 3 seconds instead of 7 to 11. It checks the storage volume once per question instead of 606 times, reads the job files by their Git object, and skips a workspace's commit when all its jobs were read already. Whoever starts a job or writes still checks the volume every time.\n\nVerified against the view of the old code on real data: the same 4,251 jobs in the same order, 4,103 rows identical, and the 148 others are the superseded ones. The complete tests of the job runner, its views, storage, setup, the queue's keeper and the viewer's export pass. A new test fails when the runner's rule is taken out.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "a780068c466aba4ea6c769250ea0c26286f11702fbb912239c05ba6d6a59f6b7"
     }
   ],
   "logs": {
@@ -1103,6 +1112,15 @@
       "lines": 8685,
       "gzip_bytes": null,
       "cutId": "17ec03290d686a1ee1a2dd990bf9c0fd6d2a278defd1cb6ef693468f52a6ee50",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "a780068c466aba4ea6c769250ea0c26286f11702fbb912239c05ba6d6a59f6b7": {
+      "url": null,
+      "bytes": 13220833,
+      "lines": 9020,
+      "gzip_bytes": null,
+      "cutId": "f5054e063c70a3c2a417257c611bb1321d1da4c3c25762a4c0622705270c7c84",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     }

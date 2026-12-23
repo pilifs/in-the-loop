@@ -83,6 +83,12 @@ class Known:
             return {"state": "unfulfilled", "by": ended[-1], "status": self.statuses.get(ended[-1])}
         return {"state": "unknown", "by": job_id}
 
+    def closed_by(self, job_id: str) -> str | None:
+        """The later job that did this one's work: it supersedes it, directly or through another, and passed. Such a
+        job is closed (the user, 2026-12-23): no runner starts it, and nothing is asked about what it needs."""
+        found = self.outcome(job_id)
+        return found["by"] if found["state"] == "fulfilled" and found["by"] != job_id else None
+
 
 def prerequisites(job: dict, known: Known, readiness=None) -> list[dict]:
     """Each prerequisite of a job with its state: `satisfied`, `waiting`, `failed` or `unknown`. `readiness(key)`
