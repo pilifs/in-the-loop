@@ -5368,4 +5368,8 @@ def run(cmd: str, args: list[str]) -> int:
 
 
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["commit"]:
+        sys.path.append(str(REPO / "engine/python"))
+        import factory_launch
+        factory_launch.join(REPO)
     sys.exit(main(sys.argv[1:]))

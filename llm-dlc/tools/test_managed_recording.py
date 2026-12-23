@@ -2,11 +2,16 @@
 import json
 import os
 from pathlib import Path
+import runpy
+import sys
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import managed_recording as m
+
+sys.path.append(str(m.ROOT / "engine/python"))
+import factory_launch
 
 
 class Recording(unittest.TestCase):
@@ -141,3 +146,35 @@ class Recording(unittest.TestCase):
         history.changes.return_value = {"head":"1"*64}
         with patch.object(archive, "Events", return_value=history), self.assertRaises(ValueError):
             archive.preserve(self.root, worker)
+
+
+class AgentsOwnTools(unittest.TestCase):
+    """What an agent starts records for its session, without a wrapper around the command."""
+
+    def test_only_a_recorded_agent_adds_a_recorder_and_a_chosen_one_stays(self):
+        def joined(answer, **env):
+            with patch.dict(os.environ, env, clear=True), patch("shutil.which", return_value="/tools/itl"), \
+                    patch("subprocess.run", return_value=Mock(returncode=answer)) as asked:
+                factory_launch.join("/project")
+                return dict(os.environ), asked.call_count
+        self.assertEqual(joined(0), (dict(ITL_EVENT_CLI="/tools/itl", ITL_EVENT_ATTEMPTS="1"), 1))
+        self.assertEqual(joined(2), ({}, 1))
+        self.assertEqual(joined(0, ITL_EVENT_INPUT="chosen"), (dict(ITL_EVENT_INPUT="chosen"), 0))
+
+    def test_every_tool_asks_before_it_starts_and_the_runner_belongs_to_nobody(self):
+        class Asked(Exception):
+            pass
+
+        for command in ("jobs/pipeline.py submit", "jobs/pipeline.py run", "llm-dlc/tools/sync.py commit",
+                        "llm-dlc/tools/brief_queue.py intake", "llm-dlc/tools/project_plan.py", "llm-dlc/tools/merge_discovery.py",
+                        "lib/tools/test_costs.py"):
+            tool, *arguments = command.split()
+            # With --help, a tool that forgets to ask still starts nothing here.
+            with self.subTest(command), patch.dict(os.environ), patch.object(sys, "argv", [tool, *arguments, "--help"]), \
+                    patch.object(sys, "path", [str((m.ROOT / tool).parent), *sys.path]), \
+                    patch.object(factory_launch, "join", side_effect=Asked) as join:
+                os.environ.pop("ITL_HOOKS", None)
+                with self.assertRaises(Asked):
+                    runpy.run_path(str(m.ROOT / tool), run_name="__main__")
+                join.assert_called_once_with(m.ROOT)
+                self.assertEqual(os.environ.get("ITL_HOOKS"), "off" if arguments == ["run"] else None)

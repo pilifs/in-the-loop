@@ -1,5 +1,5 @@
 //! A scoped operator assertion is never encoded as a v1 whole-session link.
-use crate::{events::{hooks::{activity, Activity}, ToolDetails, Turns}, observed, resolve, Result};
+use crate::{events::{hooks::{activity, conversation, Activity}, References, ToolDetails, Turns}, observed, resolve, Result};
 use std::io::{self, Write};
 use itl_local::{fresh, MissingPayload, Store, DETAIL};
 use itl_standard::{workflow::{Step, Workflow}, Client, Id, Invocation, Oid, Outcome, Source};
@@ -286,24 +286,36 @@ fn status(outcome: Option<Outcome>, gap: bool) -> String {
     text
 }
 
-fn summary(store: &Store, details: &Details, row: &Invocation, agent: Option<&Activity>) -> String {
-    // Only an agent has a name worth showing. The model knows two of them, a hook its own.
-    let client = match store.view().session(row.session).unwrap().client {
-        Client::Other => agent.map(|seen| format!("{}  ", seen.client)).unwrap_or_default(),
-        agent => format!("{agent:?}  "),
-    };
-    let label = details.labels.get(&row.id).map(|s| format!("label {s:?}  ")).unwrap_or_default();
+/// The name of a session's agent, if it is one. The model knows two of them, the hooks also a third.
+fn whose(store: &Store, session: Id) -> Option<String> {
+    let agent = store.view().session(session).unwrap();
+    match agent.client {
+        Client::Other => conversation(session, agent).map(|client| client.name.to_owned()),
+        kind => Some(format!("{kind:?}")),
+    }
+}
+
+/// One process of a session. A command that an agent ran is not the agent, so it goes without the name.
+fn process(store: &Store, details: &Details, row: &Invocation) -> String {
+    let agent = details.agents.get(&row.id);
+    let command = agent.is_none() && conversation(row.session, store.view().session(row.session).unwrap()).is_some();
+    summary(details, row, whose(store, row.session).filter(|_| !command), agent)
+}
+
+fn summary(details: &Details, row: &Invocation, name: Option<String>, agent: Option<&Activity>) -> String {
+    let name = name.map(|name| name + "  ").unwrap_or_default();
+    let label = details.labels.get(&row.id).filter(|_| agent.is_none()).map(|s| format!("label {s:?}  ")).unwrap_or_default();
     let links = if details.incomplete.contains(&row.id) { "  step links unknown" } else { "" };
     // A hook cannot see how the process ended. Say what it did see.
     let state = match agent {
         Some(seen) => format!("{seen}{}", if row.gap { "  recorded from the middle on" } else { "" }),
         None => status(row.outcome, row.gap),
     };
-    format!("{client}{label}{state}{links}")
+    format!("{name}{label}{state}{links}")
 }
 
 fn render(out: &mut impl Write, store: &Store, details: &Details, steps: &HashMap<Id, &Step>, row: &Invocation, suffix: &str) -> io::Result<()> {
-    writeln!(out, "  {}  {}", row.id, summary(store, details, row, details.agents.get(&row.id)))?;
+    writeln!(out, "  {}  {}", row.id, process(store, details, row))?;
     writeln!(out, "    started {}  on commit {}", timestamp(row.at_ms),
              row.base.as_ref().map_or_else(|| "unknown".to_owned(), ToString::to_string))?;
     let step = steps[&row.id];
@@ -424,12 +436,15 @@ fn list(store: &Store, history: crate::report::History, json: bool, suffix: &str
     for (i, session) in sessions.iter().enumerate() {
         let (last, earlier) = session.invocations.split_last().unwrap();
         let row = view.invocation(last.id).unwrap();
+        let agent = Activity::total(session.invocations.iter().filter_map(|s| s.agent));
         write!(out, "itl show {}{suffix}  {}  {}  {}", i+1, session.id, timestamp(last.started_ms),
-               summary(store, &details, row, Activity::total(session.invocations.iter().filter_map(|s| s.agent)).as_ref()))?;
+               summary(&details, row, whose(store, session.id), agent.as_ref()))?;
         if !earlier.is_empty() {
             write!(out, "  · {} steps", session.invocations.len())?;
+            // A conversation is summed up as a whole, so its last step can be the one to mention.
+            let (earlier, shown) = if agent.is_some() { (&session.invocations[..], None) } else { (earlier, last.label) };
             if let Some((n, label)) = earlier.iter().enumerate().rev()
-                .find_map(|(n, s)| Some((n, s.label?))).filter(|(_, label)| Some(*label) != last.label)
+                .find_map(|(n, s)| Some((n, s.label?))).filter(|(_, label)| Some(*label) != shown)
             {
                 write!(out, "  · step {} label {label:?}", n+1)?;
             }
@@ -483,7 +498,8 @@ pub fn show(store: &Store, history: crate::report::History,
     let workflow = Workflow::read(&history.ok_or("no recorded history")?)?;
     let steps = workflow.steps.iter().map(|s| (s.invocation, s)).collect();
     let scope = if one.is_some() { "one invocation" } else { "observed processes in start order" };
-    writeln!(out, "session {session}  ·  {scope}")?;
+    let name = whose(store, session).map(|name| name + "  ·  ").unwrap_or_default();
+    writeln!(out, "session {session}  ·  {name}{scope}")?;
     let details = Details::display(store, out)?.with_activity(store)?;
     let uses = match crate::events::uses(store, selected, &workflow) {
         Err(error) if error.is::<MissingPayload>() => {
@@ -495,21 +511,27 @@ pub fn show(store: &Store, history: crate::report::History,
         }
         other => other?,
     };
-    let references = |out: &mut Vec<u8>, id, indent: &str, scope: &str| -> io::Result<()> {
-        if let Some(refs) = uses.references.get(&id) {
-            writeln!(out, "{indent}application references{scope} {}  → itl events --from {id}{suffix}", refs.count)?;
-            for (event, kind) in &refs.examples {
-                writeln!(out, "{indent}  {kind:?}  → itl events inspect {event}{suffix}")?;
-            }
+    let list = |out: &mut Vec<u8>, id, indent: &str, title: String, refs: &References| -> io::Result<()> {
+        writeln!(out, "{indent}{title}  → itl events --from {id}{suffix}")?;
+        for (event, kind) in &refs.examples {
+            writeln!(out, "{indent}  {kind:?}  → itl events inspect {event}{suffix}")?;
         }
         Ok(())
     };
+    let references = |out: &mut Vec<u8>, id, indent: &str, scope: &str| match uses.references.get(&id) {
+        Some(refs) => list(out, id, indent, format!("application references{scope} {}", refs.count), refs),
+        None => Ok(()),
+    };
     references(out, session, "  ", " to the session")?;
+    match uses.recorded.count {
+        0 => {}
+        n => list(out, session, "  ", format!("{n} event{} recorded by its commands", if n == 1 { "" } else { "s" }), &uses.recorded)?,
+    }
     // Later consumers and picks belong to the session view. Keep a single
     // step focused on its declared inputs and direct application activity.
     let next = if one.is_some() { HashMap::new() } else { successors(&workflow, &steps, session, &details) };
     let links = details.by_invocation();
-    let mut write_step = |row: &Invocation| -> io::Result<()> {
+    let write_step = |out: &mut Vec<u8>, row: &Invocation| -> io::Result<()> {
         render(out, store, &details, &steps, row, suffix)?;
         for (step, role) in next.get(&row.id).into_iter().flatten() {
             let id = step.invocation;
@@ -536,14 +558,24 @@ pub fn show(store: &Store, history: crate::report::History,
         Ok(())
     };
     if let Some(row) = one {
-        write_step(row)?;
+        write_step(out, row)?;
     } else {
-        for row in view.invocations().filter(|r| r.session == session) { write_step(row)?; }
+        let rows: Vec<_> = view.invocations().filter(|r| r.session == session).collect();
+        // A long conversation can have hundreds of commands.
+        let command = |row: &Invocation| !details.agents.contains_key(&row.id);
+        let short = display == Display::Preview && conversation(session, view.session(session).unwrap()).is_some();
+        let earlier = if short { rows.iter().filter(|row| command(row)).count().saturating_sub(10) } else { 0 };
+        let mut skipped = 0;
+        for row in rows {
+            if skipped == earlier || !command(row) { write_step(out, row)?; continue; }
+            skipped += 1;
+            if skipped == earlier { writeln!(out, "  {earlier} earlier commands  → itl show {session} --tools{suffix}")?; }
+        }
         for claim in view.claims().filter(|c| c.session == session && c.withdrawn_by.is_none()) {
             writeln!(out, "  whole session assertion {}  → itl why {}{suffix}", claim.id, claim.commit)?;
         }
     }
-    if one.is_none() && !uses.references.is_empty() {
+    if one.is_none() && !(uses.references.is_empty() && uses.recorded.count == 0) {
         writeln!(out, "  Follow this session’s events  → itl events --session {session}{suffix}")?;
     }
     uses.reactions.preview(out, session, one.map(|row| row.id), suffix)?;
@@ -776,7 +808,7 @@ pub fn why(store: &Store, history: crate::report::History, commit: &Oid,
                 for path in &file.files[base][&pin] { writeln!(out, "    {path:?}")?; }
             }
             for row in rows {
-                writeln!(out, "  session {}  {}  → itl show {}", row.session, summary(store, &details, row, None), row.id)?;
+                writeln!(out, "  session {}  {}  → itl show {}", row.session, process(store, &details, row), row.id)?;
                 writeln!(out, "    To confirm → itl link --invocation {} {commit}", row.id)?;
             }
         }

@@ -2,6 +2,8 @@
 import errno
 import os
 from pathlib import Path
+import shutil
+import subprocess
 import sys
 
 from itl_events import Events, LaunchUnavailable, event, identity
@@ -16,6 +18,25 @@ def roster_error(exc):
     if isinstance(exc, PermissionError) or isinstance(exc, OSError) and exc.errno == errno.EROFS:
         return "denied"
     return "unconfirmed"
+
+
+def join(root):
+    """Record what this command does if the agent that runs it is recorded, without a wrapper around it.
+
+    A recorder that the caller chose stays. itl finds the agent's session here and again for each event.
+    An older itl knows no such command and answers with an error, which means no.
+    """
+    cli = shutil.which("itl")
+    if cli is None or any(name.startswith("ITL_EVENT_") for name in os.environ):
+        return
+    cli = str(Path(cli).resolve())
+    try:
+        answer = subprocess.run([cli, "agents", "session"], cwd=root, stdin=subprocess.DEVNULL,
+                                capture_output=True, timeout=OBSERVER_TIMEOUT)
+    except (OSError, subprocess.TimeoutExpired):
+        return
+    if answer.returncode == 0:
+        os.environ.update(ITL_EVENT_CLI=cli, ITL_EVENT_ATTEMPTS="1")
 
 
 def destination(root, cli=None):

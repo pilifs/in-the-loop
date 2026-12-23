@@ -509,6 +509,9 @@ The guard applies to writes. Reads still use the location you select.
 Plain `Events()` ignores the launch environment. With an older launcher that
 provides no start revision, `Events.launched()` retains the earlier ID-only behavior.
 
+A program that a [recorded agent](../cli/README.md#what-an-agent-runs) runs needs none of this to be found again.
+Every append notes the agent's session, also from plain `Events()`.
+
 ## Check a conflicting import
 
 An unchanged retry adds nothing. Reusing a source and key with different
@@ -588,6 +591,9 @@ journal still needs [inspection](../local/README.md#storage-contract).
   Use the current binary for packed files. Earlier application readers can refuse arrays.
   That anchor does not assert contribution. Older standard readers retain opaque commitments.
   `itl events --json` checks payloads and adds the ID, recording time and journal offset.
+  If a recorded agent ran the program, `session` names its session and `call` the event that started the
+  tool call, as far as the client names it. ITL notes both beside the event, so a retry from elsewhere still
+  matches. The call can come after the event or be missing. A caller cannot set either through `append`.
   Use offsets for arrival order and inputs for declared dependencies. Treat source names as claims.
   `itl events --json --offline DIRECTORY` reads the same events from a private snapshot.
 * Only a new event passed to `emit` or `emit_many` on this configured Python object can start a chain.

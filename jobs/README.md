@@ -1448,7 +1448,8 @@ Keep them private and outside job and map bytes.
 
 ### Local job history
 
-Use `itl run --events -- python3 jobs/pipeline.py submit ...` to record an actual submission
+A [recorded agent](../llm-dlc/factory-events.md#connect-another-program) submits as usual, and its session keeps the submission.
+Otherwise use `itl run --events -- python3 jobs/pipeline.py submit ...` to record an actual submission
 in the worktree journal. With the same trusted `ITL_EVENT_CLI` absolute path in the collector's
 environment, ordinary `collect` records the receipt after the collector releases its locks.
 Both observers are optional. The [walkthrough](../llm-dlc/factory-events.md) shows how to

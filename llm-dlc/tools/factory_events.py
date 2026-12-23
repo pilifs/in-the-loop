@@ -544,6 +544,8 @@ def describe_jobs(groups, *, detailed=False):
             print("    submission", request["submission"], "declared run", json.dumps(request["run"]))
             if "storedRun" in request:
                 print("    stored run", json.dumps(request["storedRun"]))
+            if "agentSession" in request:
+                print("    submitted by agent session", request["agentSession"])
             if request["supersedes"]:
                 print("    supersedes", request["supersedes"])
             if "mapAdvanced" in request:

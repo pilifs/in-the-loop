@@ -26,6 +26,7 @@ const HELP: &str = "itl  ·  local agent history
   itl init                         Set up this Git project and list what is left to do
   itl init --history               Add shared questions about your recorded runs and picks
   itl agents [on | off]            Record the agents that work in this repository, and see what arrives
+  itl agents session               Print the session of the agent that runs this command
   itl hook claude | codex | agy    Take one event from an agent on standard input, see itl agents
   itl ask global/outcomes --local  Count unexpected results in this worktree's journal
   itl questions list [--json]      Discover shared and project questions
@@ -84,7 +85,7 @@ const HELP: &str = "itl  ·  local agent history
                                    --tools --json returns recorded calls and outcomes
   itl log                           Look for sessions linked to recent Git commits
   itl id                            Print a fresh handle for a planned invocation or pick
-  itl run -- PROGRAM [ARGS...]      Record one foreground invocation
+  itl run -- PROGRAM [ARGS...]      Record one foreground invocation, in the session of a recorded agent that runs it
       [--tools codex|claude|agy]   Mirror one JSON stream on stdout and record tool metadata
       [--events]                    Supply the child with this binary, invocation ID and start revision
       [--events-if-available]       Allow launch without events or tool capture if recording cannot start

@@ -1,8 +1,8 @@
 //! Pure views of local observations. No provider lookup and no effect runner.
-use crate::Result;
+use crate::{events::hooks::kind, Result};
 use std::io::{self, Write};
 use itl_local::Store;
-use itl_standard::{Client, Id, Invocation, Oid, View};
+use itl_standard::{Id, Invocation, Oid, View};
 
 pub type History = Option<itl_engine::journal::History<itl_standard::Archive>>;
 
@@ -181,11 +181,9 @@ pub fn compare(view: &View, ids: &[&str], out: &mut Vec<u8>) -> Result<()> {
     };
     invocation(out, view, a)?;
     invocation(out, view, b)?;
-    let client = |row: &Invocation| view.session(row.session).map(|agent| agent.client)
-        .filter(|kind| *kind != Client::Other);
     writeln!(out, "instruction file {}  starting commit {}  client {}  outcome {}",
         difference(a.instructions, b.instructions), difference(a.base.as_ref(), b.base.as_ref()),
-        difference(client(a), client(b)), difference(a.outcome, b.outcome))?;
+        difference(kind(view, a), kind(view, b)), difference(a.outcome, b.outcome))?;
     writeln!(out, "A fingerprint measures the selected bytes. Whether the agent read or followed them is unknown.")?;
     issues(out, view, true, "")?;
     Ok(())
@@ -194,7 +192,7 @@ pub fn compare(view: &View, ids: &[&str], out: &mut Vec<u8>) -> Result<()> {
 #[test]
 fn a_report_detaches_an_already_unlocked_reader_before_rendering() {
     use itl_engine::{journal::{simulation::Memory, Journal}, Event};
-    use itl_standard::{Agent, Archive, Fact, Record, Source};
+    use itl_standard::{Agent, Archive, Client, Fact, Record, Source};
     use std::fs::File;
 
     let tmp = tempfile::tempdir().unwrap();

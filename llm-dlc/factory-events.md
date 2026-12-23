@@ -226,7 +226,13 @@ Open the last result with `itl events inspect ID --offline COPY` to see pending
 delivery counts. The demo deletes the file and reads both outcomes offline
 before rebuilding the view. Reading either result leaves pending work untouched.
 
-For one command, use `itl run --events -- python3 jobs/pipeline.py submit ...` in a trusted checkout.
+A recorded agent needs no prefix for this repository's tools. `pipeline.py`, `sync.py commit`, `brief_queue.py intake`,
+`project_plan.py`, `merge_discovery.py` and `test_costs.py` ask [`itl agents session`](../engine/cli/README.md#what-an-agent-runs)
+as they start. If it names one, they record what they do, and `itl show SESSION` lists it. That needs `itl agents on` here.
+`factory_events.py jobs` then names the agent session that submitted a job. The runner works for everybody and a queue leg
+has its own recorder, so both start with `ITL_HOOKS=off`.
+
+Without a recorded agent, use `itl run --events -- python3 jobs/pipeline.py submit ...` in a trusted checkout.
 For existing submissions and collection set `ITL_EVENT_CLI` to an absolute trusted binary in the calling environment.
 Optionally set `ITL_EVENT_REQUEST` to a logical request and `ITL_EVENT_INVOCATION` to its local start ID.
 `ITL_EVENT_INPUT` can name another earlier observation. Keep references within this worktree.

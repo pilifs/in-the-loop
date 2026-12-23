@@ -1,6 +1,6 @@
 //! What Claude Code tells its hooks, and the little that itl keeps of it. No prompt, answer, command,
 //! path, name or output gets past a reader. IDs leave it only as private handles.
-use super::{Call, Client, Report, Start};
+use super::{caller::variable, Call, Client, Report, Start};
 use crate::events::claude::category;
 use std::{env, path::PathBuf};
 
@@ -20,6 +20,8 @@ pub const CLIENT: Client = Client {
     // The agent can move, but the conversation stays with its project.
     start: Start::Process(|| env::var_os("CLAUDE_PROJECT_DIR").map(PathBuf::from).or_else(|| env::current_dir().ok())),
     read: |call| read(&CLIENT, call, "prompt_id", tool),
+    // A subagent works in the same conversation. Nothing says which call it is.
+    inside: || Some((variable("CLAUDE_CODE_SESSION_ID")?, None)),
 };
 
 /// Which call this is, the kind of its tool, and how it ended.

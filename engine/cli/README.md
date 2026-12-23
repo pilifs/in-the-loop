@@ -84,6 +84,29 @@ Without your approval Codex leaves the hook out and says nothing, also in `codex
 Its windows share one background process, and with it the variables of the window that started it.
 If nothing arrives any more, run `codex app-server daemon restart` without `ITL_HOOKS` while no window is working. Open windows go on after it.
 
+### What an agent runs
+
+It joins the agent's session. Nobody has to pass an ID on.
+
+| The agent runs | In the history |
+|---|---|
+| `itl run -- COMMAND` | An invocation in the conversation. With `--session` or `--agent` you choose another place yourself |
+| A program that [appends an event](#record-a-domain-event) | The event keeps a note of the session, and in Codex and agy also of the tool call. `itl events inspect` shows the note, `--from` and `--session` follow it |
+| `itl agents session` | Nothing. It prints the session, or fails and says why there is none |
+
+The nearest agent among the parent processes decides, and its variables name the conversation. So an agent that another
+one starts has its own commands, and a service or terminal that an agent left behind has none, whatever variables it kept.
+
+**A sandbox can keep commands from the history.** `itl run` then says `this command may not write to …` and runs yours
+without a record. To allow it, add the folder to your own settings:
+
+| | |
+|---|---|
+| Codex, by default | `writable_roots = ["~/.local/state/itl"]` under `[sandbox_workspace_write]` in `~/.codex/config.toml` |
+| Claude Code, with its sandbox on | `"sandbox": {"filesystem": {"allowWrite": ["~/.local/state/itl"]}}` in `~/.claude/settings.json` |
+
+### What it keeps
+
 **It keeps** the times of sessions, turns, subagents and tool calls, and the kind and result of each call.
 The client's own IDs become hashes. Prompts, answers, commands, file names and output are never kept.
 
@@ -129,8 +152,9 @@ itl show
 ```
 
 `show` defaults to the most recently started session or resumed session. Numbers change as you work.
-Use `itl show SESSION` for a stable reference. Reuse a session with `run --session SESSION` on the same client.
+Use `itl show SESSION` for a stable reference. Reuse a session with `run --session SESSION`, for an agent on the same client.
 This groups processes locally. Resume the provider conversation separately using that client's own command.
+A long conversation shows its ten latest commands. Add `--tools` for all of them.
 
 After a return, `itl sessions` still shows the most recent earlier label
 if it differs from the current one. It also flags the latest earlier step
@@ -555,6 +579,7 @@ Pass the original worktree as `root=` if the command changes directories.
 Open `itl show` and follow the printed `itl events --from ID` command to see its recorded results.
 Use an event ID in the same command to trace its inputs and see which other events used it.
 An application can cite a whole session by ID when it cannot identify a particular turn.
+If a [recorded agent](#what-an-agent-runs) runs the program, `itl` notes the session without that.
 Look for those references under the session heading. Each invocation lists only its own
 references. Two events that just share an input remain separate.
 

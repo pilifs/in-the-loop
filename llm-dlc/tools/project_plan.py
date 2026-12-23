@@ -540,4 +540,7 @@ def _execute(root, args, attempt):
 
 
 if __name__ == "__main__":
+    sys.path.append(str(ROOT / "engine/python"))
+    import factory_launch
+    factory_launch.join(ROOT)
     sys.exit(main())

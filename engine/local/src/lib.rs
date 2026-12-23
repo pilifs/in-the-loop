@@ -4,7 +4,7 @@ use itl_engine::{journal::{self, Head, History, Journal, Local, LocalResume}, Ev
 use itl_standard::{project, Archive, Decision, Id, Index, Record, View};
 use serde::{Deserialize, Serialize};
 use std::{
-    env, fs::{self, DirBuilder, File}, io::{self, BufReader, Read, Write},
+    env, ffi::CString, fs::{self, DirBuilder, File}, io::{self, BufReader, Read, Write},
     os::unix::{ffi::OsStrExt, fs::{DirBuilderExt, FileExt, MetadataExt, OpenOptionsExt}},
     path::{Component, Path, PathBuf}, time::{Duration, Instant},
 };
@@ -203,6 +203,18 @@ impl Store {
     /// Locate a stream without opening its files, even if replay fails.
     pub fn location(root: &Path) -> Result<PathBuf> { location(root, false) }
 
+    /// Fail if this process may not write there, which a sandbox can forbid. The words are our own because
+    /// Codex looks for the ones of the system, like "read-only file system". If a command fails and they are
+    /// in its output, it takes the command for one that its sandbox stopped and hides everything it printed.
+    pub fn may_write(root: &Path) -> Result<()> {
+        let dir = location(root, false)?;
+        let place = dir.ancestors().find(|dir| dir.is_dir()).ok_or("no state directory")?;
+        let path = CString::new(place.as_os_str().as_bytes())?;
+        // SAFETY: The path ends with a zero byte and outlives the call.
+        if unsafe { libc::access(path.as_ptr(), libc::W_OK) } == 0 { return Ok(()); }
+        Err(format!("this command may not write to {}", dir.parent().unwrap_or(&dir).display()).into())
+    }
+
     /// Read the standard view without initializing storage.
     pub fn read(root: &Path) -> Result<Self> {
         Ok(Self::read_with_history(root)?.0)
@@ -233,6 +245,7 @@ impl Store {
     /// The pinned groups used to construct the writer's view, if the
     /// stream already exists. Append still verifies the journal on disk.
     pub fn writer_with_history(root: &Path) -> Result<(Self, Option<History<Archive>>)> {
+        Self::may_write(root)?;
         Self::lock(location(root, true)?, true)?.indexed()
     }
 

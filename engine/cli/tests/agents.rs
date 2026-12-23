@@ -21,9 +21,9 @@ fn machine() -> Machine {
     this
 }
 
-/// Claude Code as far as itl asks it: its version, and the sessions that run.
+/// Claude Code as far as itl asks it: its version, and the sessions that run. It also runs a command.
 fn client(version: &str) -> String {
-    format!("#!/bin/sh\ncase $1 in --version) echo '{version} (Claude Code)';; agents) cat \"$HOME/running\";; esac")
+    format!("#!/bin/sh\ncase $1 in --version) echo '{version} (Claude Code)';; agents) cat \"$HOME/running\";; run) shift; \"$@\";; esac")
 }
 
 impl Machine {
@@ -31,8 +31,11 @@ impl Machine {
 
     /// A shell writes it. A program that this process had open for writing could not start yet.
     fn script(&self, name: &str, body: &str) {
-        let write = "rm -f \"bin/$1\"; printf '%s' \"$2\" > \"bin/$1\" && chmod 700 \"bin/$1\"";
-        good(self.command(self.home.path(), "sh").args(["-c", write, "sh", name, body]).output().unwrap());
+        self.shell("rm -f \"bin/$1\"; printf '%s' \"$2\" > \"bin/$1\" && chmod 700 \"bin/$1\"", &[name, body]);
+    }
+
+    fn shell(&self, line: &str, args: &[&str]) {
+        good(self.command(self.home.path(), "sh").args(["-c", line, "sh"]).args(args).output().unwrap());
     }
 
     fn command(&self, dir: &Path, program: &str) -> Command {
@@ -504,4 +507,101 @@ fn codex_and_agy_are_recorded_the_same_way_and_a_failed_command_never_looks_fine
     let on = machine.read(&raw, &["agents", "on"]);
     assert!(on.contains("did not say whether you approved"), "{on}");
     machine.read(&raw, &["agents", "off"]);
+}
+
+/// A command finds the session by itself. Neither the agent nor the user has to pass it on.
+#[test]
+fn what_an_agent_runs_joins_its_session_and_nobody_elses() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let machine = machine();
+    let repo = machine.repository("payments");
+    let run = |client: &str, variables: &[(&str, &str)], command: &[&str]| machine.command(&repo, client)
+        .envs(variables.iter().copied()).args(command).output().unwrap();
+    let own = ("CLAUDE_CODE_SESSION_ID", "conversation-1");
+    let ask = ["run", "itl", "agents", "session"];
+    assert!(!run("claude", &[own], &ask).status.success());
+    machine.read(&repo, &["agents", "on"]);
+    let session = good(run("claude", &[own], &ask)).trim().to_owned();
+
+    // What a program records stays as the program declared it, so a retry from elsewhere still matches.
+    let append = |key: &str| format!("echo '{}' | itl events append",
+        json!([{"source": "jobs", "key": key, "kind": "JobSubmitted", "version": 1, "inputs": [], "data": {}}]));
+    good(run("claude", &[own], &["run", "sh", "-c", &append("one")]));
+    assert_eq!(good(run("sh", &[], &["-c", &append("one")])), "{\"added\":[]}\n");
+    // Any of these can be the first that this history hears of the conversation.
+    assert!(machine.read(&repo, &["show", &session]).contains("  1 event recorded by its commands"));
+    good(run("claude", &[own], &["run", "itl", "run", "--label", "check", "--", "true"]));
+    for name in ["UserPromptSubmit", "Stop"] { machine.hook(&machine.line(), &repo, "conversation-1", name, json!({"prompt_id": "p"})); }
+    let sessions = machine.json(&repo, &["sessions", "--json"])["sessions"].clone();
+    let steps = sessions[0]["invocations"].as_array().unwrap();
+    assert_eq!((sessions.as_array().unwrap().len(), sessions[0]["id"].as_str().unwrap()), (1, session.as_str()));
+    assert_eq!((&steps[0]["label"], &steps[0]["agent"], &steps[1]["agent"]["prompts"]), (&json!("check"), &Value::Null, &json!(1)));
+
+    // Codex and agy also name the call, as their hooks do. An agent that another one started is the nearer one.
+    // In its sandbox, agy runs under another name.
+    machine.script("codex", &client(""));
+    machine.shell("mkdir sandbox && cp /bin/sh sandbox/agy && ln -s agy sandbox/exe", &[]);
+    let codex = json!({"session_id": "conversation-2", "turn_id": "t", "hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_use_id": "call-2"});
+    let agy = json!({"conversationId": "conversation-3", "hookEventName": "PreToolUse", "cwd": repo, "toolCall": {"id": "call-3", "name": "run_command"}});
+    for (line, message) in [("itl hook codex", codex), ("itl hook agy", agy)] {
+        machine.call(&mut machine.command(&repo, "sh"), line, message, json!({}));
+    }
+    good(run("claude", &[own, ("CODEX_SESSION_ID", "conversation-2"), ("CODEX_TOOL_CALL_ID", "call-2")],
+             &["run", "codex", "run", "sh", "-c", &append("two")]));
+    good(run(machine.path("sandbox/exe").to_str().unwrap(),
+             &[own, ("ANTIGRAVITY_CONVERSATION_ID", "conversation-3"),
+               ("ANTIGRAVITY_SOURCE_METADATA", r#"{"tool":{"toolCall":{"id":"call-3"}}}"#)], &["-c", &append("three")]));
+    let events = |args: &[&str]| machine.json(&repo, &[&["events", "--json"], args].concat()).as_array().unwrap().clone();
+    let jobs = events(&["--kind", "JobSubmitted"]);
+    assert_eq!(jobs.iter().map(|job| (&job["key"], &job["inputs"])).collect::<Vec<_>>(),
+               [(&json!("one"), &json!([])), (&json!("two"), &json!([])), (&json!("three"), &json!([]))]);
+    assert_eq!((&jobs[0]["session"], &jobs[0]["call"]), (&json!(session), &Value::Null));
+    for (job, source) in [(&jobs[1], "hook/codex"), (&jobs[2], "hook/agy")] {
+        // The start of the call waits in the queue, so it comes after the job.
+        let lineage = events(&["--from", job["id"].as_str().unwrap()]);
+        assert_eq!((lineage.len(), &lineage[0], &lineage[1]["source"], &lineage[1]["id"]), (2, job, &json!(source), &job["call"]));
+        assert_eq!(events(&["--session", job["session"].as_str().unwrap()]), lineage);
+    }
+    let shown = machine.read(&repo, &["show", &session]);
+    assert!(shown.contains("  ·  Claude  ·  ") && shown.contains("  label \"check\"  Exit(0)")
+        && shown.contains("  1 event recorded by its commands"), "{shown}");
+    // The command itself is no agent, whoever ran it.
+    let clients: Vec<_> = machine.json(&repo, &["inference", "--json"])["records"].as_array().unwrap().iter()
+        .map(|step| step["client"].clone()).collect();
+    assert_eq!(clients, [Value::Null, json!("Claude"), json!("Codex"), Value::Null]);
+
+    // The variables also reach what the agent starts. They alone prove nothing.
+    assert!(!run("claude", &[own, ("ITL_HOOKS", "off")], &ask).status.success());
+    assert!(!run("claude", &[own], &[&["run", "codex"], &ask[..]].concat()).status.success());
+    // An agent that itl run starts is no command of the other one.
+    for started in [&["--", "claude", "--version"][..], &["--tools", "claude", "--", "true"]] {
+        good(run("claude", &[own], &[&["run", "itl", "run"], started].concat()));
+    }
+    assert_eq!(machine.json(&repo, &["sessions", "--json"])["sessions"].as_array().unwrap().len(), 5);
+    // A long conversation shows its latest commands. Anybody can add one by hand.
+    for _ in 0..11 { machine.read(&repo, &["run", "--session", &session, "--", "true"]); }
+    let shown = machine.read(&repo, &["show", &session]);
+    assert_eq!((shown.matches("Exit(0)").count(), shown.matches("  2 earlier commands").count()), (10, 1), "{shown}");
+    assert_eq!(machine.read(&repo, &["show", &session, "--tools"]).matches("Exit(0)").count(), 12);
+
+    // A full batch has no room for the session itself, and must not fail for that.
+    let other = machine.repository("orders");
+    machine.read(&other, &["agents", "on"]);
+    let full: Vec<_> = (0..4095).map(|i| json!({"source": "s", "key": i.to_string(), "kind": "K", "version": 1, "inputs": [], "data": {}})).collect();
+    fs::write(other.join("full.json"), json!(full).to_string()).unwrap();
+    good(machine.command(&other, "claude").env(own.0, own.1).args(["run", "sh", "-c", "itl events append < full.json"]).output().unwrap());
+
+    let state = machine.state();
+    assert!(!state.values().any(|bytes| String::from_utf8_lossy(bytes).contains("conversation-")));
+    // A sandbox can keep a command from the history. If Codex reads that in the words of the system, it hides
+    // whatever else a failed test has printed.
+    let histories: Vec<_> = state.keys().filter(|path| path.ends_with("writer.lock")).map(|path| path.parent().unwrap()).collect();
+    let writable = |mode| for dir in &histories { fs::set_permissions(dir, fs::Permissions::from_mode(mode)).unwrap(); };
+    writable(0o500);
+    let refused = [run("claude", &[own], &ask), run("claude", &[own], &["run", "itl", "run", "--", "false"])];
+    writable(0o700);
+    for out in refused {
+        let said = String::from_utf8_lossy(&out.stderr);
+        assert!(!out.status.success() && said.contains("may not write to ") && !said.contains("os error"), "{said}");
+    }
 }

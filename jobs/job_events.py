@@ -326,6 +326,8 @@ def _resolution(row, submissions):
                 row=data.get("row"), requested=data.get("requested"), spec=data.get("spec"),
                 requestedNeeds=data.get("needs", submitted.get("needs", [])),
                 supersedes=data.get("supersedes") or submitted.get("supersedes"))
+    if "session" in request:  # itl noted whose command submitted it, see itl agents
+        item["agentSession"] = request["session"]
     if source == "jobs/direct" and item["action"] == "reuse":
         # Earlier observers only saw the existing job on this path.
         item["storedRun"] = data.get("storedRun", item["run"])

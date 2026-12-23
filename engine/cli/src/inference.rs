@@ -1,5 +1,5 @@
 //! Offline projection. No invocation arguments, environment or payloads.
-use crate::Result;
+use crate::{events::hooks::kind, Result};
 use itl_engine::{digest_hex, inference::{Boundary, Lineage}, selection::{Order, Selection}};
 use itl_local::Store;
 use itl_standard::{workflow::Workflow, Client, Id, Oid, Outcome};
@@ -441,7 +441,7 @@ fn report(mut args: &[&str], out: &mut dyn Write) -> Result<()> {
             pick: step.pick.as_ref().map(|pick| json!(pick)), session: step.session, started_ms: None,
         };
         if let Some(start) = started[i] {
-            row.client = Some(view.session(start.session).map(|a| a.client).filter(|c| *c != Client::Other));
+            row.client = Some(kind(view, start));
             row.base = Some(start.base.as_ref());
             row.started_ms = Some(start.at_ms);
             row.instructions = Some(start.instructions.map(digest_hex));

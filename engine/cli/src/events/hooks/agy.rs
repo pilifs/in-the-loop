@@ -1,6 +1,6 @@
 //! What agy tells its hooks. It has none for a prompt, a compaction, the interruption of a turn or the end
 //! of a session, so the history does not have them either.
-use super::{Call, Client, Report, Start};
+use super::{caller::variable, Call, Client, Report, Start};
 use crate::events::agy::{ended, tool_kind};
 use std::path::PathBuf;
 
@@ -15,6 +15,12 @@ pub const CLIENT: Client = Client {
     // The hook runs in the folder of the settings.
     start: Start::Message(|call| call.text("cwd").map(PathBuf::from)),
     read,
+    inside: || {
+        // One variable has the whole call. Only its ID is read.
+        let call = variable("ANTIGRAVITY_SOURCE_METADATA")
+            .and_then(|json| Call::of(json.as_bytes())?.inside("tool").inside("toolCall").text("id"));
+        Some((variable("ANTIGRAVITY_ROOT_CONVERSATION_ID").or_else(|| variable("ANTIGRAVITY_CONVERSATION_ID"))?, call))
+    },
 };
 
 fn read(call: &Call) -> Option<Report> {
