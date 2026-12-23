@@ -12,32 +12,32 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-23T21:49:58.666Z",
-  "duration_seconds": 77258,
+  "ended": "2026-12-23T21:51:30.104Z",
+  "duration_seconds": 77349,
   "stats": {
-    "turns": 41,
-    "api_calls": 1427,
-    "tool_calls": 2424,
+    "turns": 42,
+    "api_calls": 1430,
+    "tool_calls": 2427,
     "tool_errors": 39,
     "compactions": 19,
     "peak_context_tokens": 566746,
     "usage": {
-      "input_tokens": 2938,
-      "output_tokens": 2615081,
-      "cache_read_input_tokens": 478596227,
-      "cache_creation_input_tokens": 9860167
+      "input_tokens": 2946,
+      "output_tokens": 2617027,
+      "cache_read_input_tokens": 479736805,
+      "cache_creation_input_tokens": 9874029
     }
   },
   "tools": {
-    "Bash": 2337,
+    "Bash": 2339,
     "Read": 21,
     "Write": 18,
     "Agent": 12,
     "ToolSearch": 12,
     "TaskStop": 8,
     "ListAgents": 5,
+    "SendMessage": 5,
     "AskUserQuestion": 4,
-    "SendMessage": 4,
     "mcp__easel__chart": 3
   },
   "files_touched": [
@@ -324,24 +324,24 @@
     {
       "index": 19,
       "started": "2026-12-23T21:36:31.925Z",
-      "ended": "2026-12-23T21:49:58.666Z",
-      "turns": 0,
-      "api_calls": 44,
+      "ended": "2026-12-23T21:51:30.104Z",
+      "turns": 1,
+      "api_calls": 47,
       "usage": {
-        "input_tokens": 90,
-        "output_tokens": 67014,
-        "cache_read_input_tokens": 11798543,
-        "cache_creation_input_tokens": 357288
+        "input_tokens": 98,
+        "output_tokens": 68960,
+        "cache_read_input_tokens": 12939121,
+        "cache_creation_input_tokens": 371150
       },
-      "peak_context_tokens": 378839
+      "peak_context_tokens": 393358
     }
   ],
   "log": {
-    "sha256": "70dc5f844c41d35f619eac84d7735ba78d07a94933c68a5bdcc749affdbeec1e",
-    "bytes": 23028913,
-    "lines": 16489,
+    "sha256": "c539a06390be5c870c0a89b5238831b789207fe3e49b136a794cac1be2c484d2",
+    "bytes": 23073357,
+    "lines": 16515,
     "gzip_bytes": null,
-    "cutId": "ec676648ec47d747cb0a9ddc24fc2621de2b147129fac16f3716f9f8bd7ddc7c",
+    "cutId": "1dda380cb0048f14cc98a75e5944e19ac1d2e24ec25135ad5caa87f7581c8b7d",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -614,24 +614,24 @@
       ],
       "stats": {
         "turns": 0,
-        "api_calls": 127,
-        "tool_calls": 152,
-        "tool_errors": 2,
+        "api_calls": 138,
+        "tool_calls": 167,
+        "tool_errors": 3,
         "compactions": 1,
         "peak_context_tokens": 558609,
         "usage": {
-          "input_tokens": 260,
-          "output_tokens": 296061,
-          "cache_read_input_tokens": 42501351,
-          "cache_creation_input_tokens": 627137
+          "input_tokens": 284,
+          "output_tokens": 312301,
+          "cache_read_input_tokens": 47387627,
+          "cache_creation_input_tokens": 680127
         }
       },
       "log": {
-        "sha256": "bed247d2d065c9f2b292dacc2248abaaa17583de05540f7f7730268407c292b0",
-        "bytes": 1396275,
-        "lines": 819,
+        "sha256": "064aabf1733627225035974142a357ecceb1d3de022b5cbf3da19c5f2b615322",
+        "bytes": 1547346,
+        "lines": 897,
         "gzip_bytes": null,
-        "cutId": "d93daaae1028f7758719a3089ee1d5687de9e24f89723d4a9b77b74ba7c89e0a",
+        "cutId": "2e47609df24e375b29af7a8856c8365305af54655cbc4f83aca8a6d24aeed8f8",
         "generation": 1,
         "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-ad965c27b563f701a"
       }
@@ -1167,6 +1167,14 @@
       "summary": "Say why live landings of the dark run may not count",
       "body": "A landing counts as live only if landed code decided it. The dark run runs from the default checkout, so edits there stop the count. python3 factory dark show now says so beside the number.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "70dc5f844c41d35f619eac84d7735ba78d07a94933c68a5bdcc749affdbeec1e"
+    },
+    {
+      "change_id": "vvlzkvsvxtuqrvouzvorxwopvysqxtlx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the review of the dark run",
+      "body": "This brings in the fixes of a review of the dark run, bdffa854a2f5, and keeps all of them. Nothing was dropped.\n\nFor the dark run: a journal whose rebuild was interrupted is filled again. Briefs are counted by the entry that the run's controller recorded, so setup and domain work count once. In today's ledger that matches 50 of 52 legs that landed, for 35 briefs. Each landing is checked against its description in Git before a rule is asked. Evidence with different receipts for one job stays apart. Evidence that only the older side has is explained only if the difference about its landing names it.\n\nThe review also fixed three things around it. Replays of older code find the rules under their earlier names. A failed Git listing is no longer saved as a missing file. The upgrade of a stopped worker checks the client where it lies today.\n\nTwo places conflicted, in factory dark show and in its test. Both sides had added a line there, and both stay.\n\nA full pass in an empty folder on the real repository took 25 seconds. 1,516 landings and 367 pieces of evidence for reviews have no unexplained difference.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c539a06390be5c870c0a89b5238831b789207fe3e49b136a794cac1be2c484d2"
     }
   ],
   "logs": {
@@ -1842,6 +1850,24 @@
       "lines": 819,
       "gzip_bytes": null,
       "cutId": "d93daaae1028f7758719a3089ee1d5687de9e24f89723d4a9b77b74ba7c89e0a",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-ad965c27b563f701a",
+      "generation": 1
+    },
+    "c539a06390be5c870c0a89b5238831b789207fe3e49b136a794cac1be2c484d2": {
+      "url": null,
+      "bytes": 23073357,
+      "lines": 16515,
+      "gzip_bytes": null,
+      "cutId": "1dda380cb0048f14cc98a75e5944e19ac1d2e24ec25135ad5caa87f7581c8b7d",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "064aabf1733627225035974142a357ecceb1d3de022b5cbf3da19c5f2b615322": {
+      "url": null,
+      "bytes": 1547346,
+      "lines": 897,
+      "gzip_bytes": null,
+      "cutId": "2e47609df24e375b29af7a8856c8365305af54655cbc4f83aca8a6d24aeed8f8",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-ad965c27b563f701a",
       "generation": 1
     }

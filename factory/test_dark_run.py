@@ -165,7 +165,10 @@ class Passes(unittest.TestCase):
 
     @cost("tool")
     def test_the_feed_stops_before_what_nobody_declared(self):
-        self.run_pass()
+        # A local replacement must not change the record the writer committed.
+        substitute = self.repo.git("commit-tree", self.repo.git("write-tree"), data='{"schema":"wrong-version"}')
+        self.repo.git("update-ref", "refs/replace/" + self.repo.tips["record"], substitute)
+        self.assertIsNone(self.run_pass().get("problem"))
         before = len(self.events())
         self.repo.record("LandingGivenUp", schema="itl-landing-record/v2", submission="x", attempt="y", evidence="z")
         self.assertIn("has the format itl-landing-record/v2, which the feed can't read", self.run_pass()["problem"])
@@ -236,6 +239,10 @@ class Passes(unittest.TestCase):
         self.assertEqual((self.counts(status), status.get("problem")), ([(4, 4, 0, 0, 0), (1, 1, 0, 0, 0)], None))
         with mock.patch.object(dark_run, "box", side_effect=OSError("nothing is new, so nobody needs it")):
             self.assertEqual({**self.run_pass(), "at": status["at"]}, status)
+        shutil.rmtree(self.at)
+        self.at.mkdir()  # interrupted just after creating the directory
+        self.assertEqual(self.counts(self.run_pass()), self.counts(status))
+        self.assertTrue(self.events())
         # The case gets its plan, so both pieces of evidence are ready here, while the older side still has to look.
         self.repo.land({CASE + "/plan.json": "{}"})
         self.assertEqual(self.counts(self.run_pass()), [(5, 4, 0, 0, 1), (2, 0, 0, 0, 2)])
@@ -259,6 +266,21 @@ class Passes(unittest.TestCase):
         with mock.patch("replay.agreement", return_value="pin"), mock.patch("replay.known", return_value={"The rule was wrong.": {row["id"]: "pin"}}):
             self.assertEqual(self.counts(self.run_pass())[0], (6, 5, 1, 0, 0))
 
+        # The same job can land in two layouts with different receipts for the same case.
+        job = {"id": "a", "job": {"spec": {"labels": {"proof-case": [CASE]}}}}
+        self.repo.land({"verification/results/a/result.json": json.dumps(dict(job, status="failed")),
+                        "verification/results/undated/a/result.json": json.dumps(dict(job, status="passed"))})
+        self.older_side()
+        self.assertEqual(self.counts(self.run_pass()), [(7, 6, 0, 1, 0), (5, 3, 2, 0, 0)])
+        self.assertEqual(sum(e["kind"] == "JobReceiptObserved" and e["item"] == "job/a" for e in self.events()), 2)
+        # A missing review with no matching explanation for its landing must remain visible.
+        older = dark_run.older_side()
+        line = self.repo.tips["line"]
+        key = dark_run.of_evidence(line, CASE, {"job": "absent"})
+        older["reviews"][1][key] = "extra", line, {"waitsFor": None, "member": None}
+        changed = dark_run.compare(dark_run.open_journal(self.at, "test"), older)
+        self.assertEqual(self.counts(changed)[1], (6, 3, 2, 1, 0))
+
     @cost("tool")
     def test_a_review_waits_until_its_case_is_complete(self):
         self.run_pass()
@@ -271,6 +293,15 @@ class Passes(unittest.TestCase):
         first, waits, second, *more = (event for event in self.events() if event["item"] == "review/" + CASE)
         self.assertEqual([(event["kind"], event["inputs"]) for event in more[:2]], [("ReviewReady", [first["id"]]), ("ReviewReady", [second["id"]])])
         self.assertEqual([(event["kind"], event["inputs"]) for event in more[3:]], [("ReviewReady", [more[2]["id"]])])
+
+        # A caller's comparison can be missing after the assessment itself is ready.
+        case = CASE + "/assessments/a"
+        job = {"id": "a", "status": "passed", "job": {"spec": {"case": PAIR["entry"],
+               "labels": {"proof-case": [case + "/callers/b"]}}}}
+        self.repo.land({case + "/comparison.json": json.dumps(dict(PAIR, assessment="a")), case + "/plan.json": "{}",
+                        "verification/results/a/result.json": json.dumps(job)})
+        self.older_side()
+        self.assertEqual(self.counts(self.run_pass())[1], (5, 5, 0, 0, 0))
 
     def instead_of_itl(self, does: str) -> None:
         """Put a program in front of the real itl in the box. It counts its calls in $n, and `real` is what it was asked to do."""
@@ -372,6 +403,23 @@ class Passes(unittest.TestCase):
             dark_run.decide(work, Files(self.repo.root))
         self.assertIn(f"{asked[1][:12]}. KeyError: \"a rule's mistake\"", str(no.exception))
         self.assertEqual([len(asked), dark_run.decide(work, Files(self.repo.root))], [2, 2])
+        landing = next(work.events(kind="CommitLanded"))["event"]
+        for field in ("line", "submission", "attempt"):
+            wrong = {**landing, "data": {**landing["data"], field: "0" * 40}}
+            with self.subTest(field=field), self.assertRaisesRegex(Problem, "descriptor disagree"):
+                list(follows(Files(self.repo.root), wrong))
+        # Never let a second event overwrite the first comparison under the same descriptor.
+        duplicate = {**landing, "id": "second"}
+        both = mock.Mock()
+        both.events.return_value = [{"recorded": {"at": 1000}, "event": event} for event in (landing, duplicate)]
+        with self.assertRaisesRegex(Problem, "same Git descriptor"):
+            dark_run.answers(both)
+        # A landing-only journal cannot establish a review outcome.
+        evidence = {"id": "r", "kind": "ReviewEvidenceAvailable", "inputs": [landing["id"]],
+                    "item": "review/" + CASE, "data": {"line": landing["data"]["line"]}}
+        both.events.return_value = [{"recorded": {"at": 1000}, "event": event} for event in (landing, evidence)]
+        with self.assertRaisesRegex(Problem, "no recorded decision"):
+            dark_run.answers(both)
 
 
 class Words(unittest.TestCase):
@@ -392,6 +440,15 @@ class Words(unittest.TestCase):
                 self.assertTrue(dark.line({**self.STATUS, **change}, NOW)[0].startswith(said))
         self.assertEqual(dark.line(None, NOW), [])
         self.assertEqual(["changed code" in str(dark.said(self.STATUS | {"code": code}, NOW)) for code in ("1234", "1234-changed")], [False, True])
+        for change in ({}, {"problem": "not available"}):
+            self.assertIn("  1 history: not yet", dark.said({**self.STATUS, **change}, NOW))
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(dark_run, "folder", return_value=Path(folder)):
+            self.assertIsNone(dark_run.known())
+            for data in ("{", "[]", "{}", '{"at":"2026-12-23","landings":1}', json.dumps({**self.STATUS, "compared": {"reviews": {}, "landings": {}}})):
+                (Path(folder) / "status.json").write_text(data)
+                status = dark_run.known()
+                self.assertIn("cannot read", dark.line(status, NOW)[0])
+                self.assertIn("  1 history: not yet", dark.said(status, NOW))
         self.assertLessEqual(len([line for line in dark.said(self.STATUS, NOW) if not line.startswith("explained")]), 15)
 
     def test_a_landing_counts_as_live_only_if_landed_rules_of_today_decided_it_soon(self):
@@ -399,9 +456,24 @@ class Words(unittest.TestCase):
         row = {"occurred": NOW.isoformat(), "at": at + 5, "code": "b" * 12}
         git = {"log": "b" * 40, "rev-list": "d" * 40 + "\n" + "c" * 40}    # b changed a rule after a, then came c and d
         with mock.patch.object(dark_run, "git", side_effect=lambda verb, *_: git[verb]):
-            counts = [bool(dark_run.live([row | change], [dark_run])) for change in (
+            self.assertFalse(dark_run.live([row], [dark_run], at + 1))
+            self.assertFalse(dark_run.live([row | {"at": at - 1}], [dark_run], at - 2))
+            counts = [bool(dark_run.live([row | change], [dark_run], at - 1)) for change in (
                 {}, {"code": "d" * 12}, {"code": "a" * 12}, {"code": "b" * 12 + "-changed"}, {"at": at + 7200}, {"occurred": None})]
         self.assertEqual(counts, [True, True, False, False, False, False])
+
+        import replay
+        import sqlite3
+        component = next(replay.components(["landings"]))
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.execute("CREATE TABLE commands(kind, state, payload)")
+        for run, leg, entry in (("a", "1", "a"), ("a-setup", "1", "a"), ("a-setup", "2", "b")):
+            db.execute("INSERT INTO commands VALUES ('ContinueRun','completed',?)", (json.dumps(dict(run=run, leg=leg, entry=entry)),))
+        with mock.patch.object(component, "_ledger", return_value=db):
+            names = ["land/a-setup/1/change", "land/a/1/change", "land/unbound/1/change", "commit/other"]
+            self.assertEqual(component.brief_count(None, names), 1)
+            self.assertEqual(component.brief_count(None, [*names, "land/a-setup/2/change"]), 2)
 
 
 if __name__ == "__main__":
