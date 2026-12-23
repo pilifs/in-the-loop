@@ -12,7 +12,7 @@ import sys
 import tempfile
 from unittest.mock import patch
 
-from itl_work import (ACTIVATE, PAUSE, UNKNOWN, Conflict, Invalid, Refused, Unavailable, Unrecorded, Work, agent,
+from itl_work import (ACTIVATE, AGENT, PAUSE, UNKNOWN, Conflict, Invalid, Refused, Unavailable, Unrecorded, Work, agent,
                       answer, check, claim, cover, issue, put, record, release, renew, retry, service, settle, there)
 
 KINDS = """
@@ -216,18 +216,32 @@ def run(program, base):
     # A command knows the agent that runs it, by the nearest client among its parents, and
     # which tool call or which `itl run` it belongs to. A repeat from elsewhere is still a repeat.
     (base / "codex").symlink_to("/bin/sh")
-    request = json.dumps({"id": "asked", "changes": [record("by-codex", "Note", 1, "run/b", actor=UNKNOWN, inputs=[])]})
 
-    def inside(id, **names):
-        done = subprocess.run([base / "codex", "-c", '"$0" work apply; exit $?', program], input=request.replace("codex", id).replace("asked", id),
+    def typed(*args, text="", **names):
+        done = subprocess.run([base / "codex", "-c", '"$0" work "$@"; exit $?', program, *args], input=text,
                               env={**os.environ, "CODEX_SESSION_ID": "s-2", **names}, cwd=main / "one", capture_output=True, text=True)
-        assert done.returncode == 0, done.stderr
+        return done.returncode, done.stderr
+
+    def inside(id, by=None, **names):
+        request = {"id": id, "changes": [record("by-" + id, "Note", 1, "run/b", actor=UNKNOWN, inputs=[])], **({"by": by} if by else {})}
+        assert typed("apply", text=json.dumps(request), **names) == (0, "")
         return one.show("by-" + id)["recorded"]
 
     asked = inside("a", CODEX_TOOL_CALL_ID="c-1")
     assert asked["by"] == agent("codex", "s-2") and len(asked["call"]["id"]) == 32 and inside("a", CODEX_TOOL_CALL_ID="c-2") == asked
-    assert inside("b", CODEX_TOOL_CALL_ID="c-2")["call"] != asked["call"] and "call" not in inside("c", CODEX_TOOL_CALL_ID="c-1", ITL_HOOKS="off")
-    assert inside("d", ITL_EVENT_INVOCATION="ab" * 16, ITL_HOOKS="off")["call"] == {"id": "ab" * 16} and "call" not in inside("e")
+    assert inside("b", CODEX_TOOL_CALL_ID="c-2")["call"] != asked["call"] and "call" not in inside("c")
+    # With ITL_HOOKS=off it names nobody by itself. The job runner sets that too, and an agent can have started it.
+    off, before = {"CODEX_TOOL_CALL_ID": "c-1", "ITL_HOOKS": "off"}, one.status()
+    code, message = typed("apply", text=json.dumps({"id": "d", "changes": [PAUSE]}), **off)
+    assert code == 3 and "say who asks" in message and "ITL_HOOKS=off" in message, message
+    code, message = typed("claim", "nobody", "--seconds", "1", **off)
+    assert code == 2 and "say who asks with --by agent" in message and "ITL_HOOKS=off" in message and one.status() == before, message
+    assert inside("d", AGENT, **off).items() >= {"by": asked["by"]}.items() and "call" not in one.show("by-d")["recorded"]
+    assert inside("e", UNKNOWN, **off)["by"] == UNKNOWN and typed("claim", "nobody", "--seconds", "1", "--by", "agent", **off) == (0, "")
+    assert inside("f", AGENT, ITL_EVENT_INVOCATION="ab" * 16, ITL_HOOKS="off")["call"] == {"id": "ab" * 16}
+    # Here either no agent runs this, or one whose names were removed above.
+    raises(Invalid, lambda: Work(main / "one", program=program, by=AGENT).apply(PAUSE), "by: ")
+    assert itl(main / "one", "claim", "nobody", "--seconds", "1", "--by", "agent")[0] == 2
 
     # Every refusal has its own class, and none of them records anything.
     head = one.status()["head"]

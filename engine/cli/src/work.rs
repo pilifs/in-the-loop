@@ -1,6 +1,6 @@
 //! Work that every checkout of a repository shares. The commands print JSON,
 //! and none goes on as if a change was recorded when it was not.
-use super::{events::{check_integers, hooks::{asker, left_out, Asker}}, Result};
+use super::{events::{check_integers, hooks::{asker, left_out, switched_off, Asker}}, Result};
 use itl_local::{fresh, work::{verify, Applied, Shared, Start, Trouble}};
 use itl_work::{Actor, Basis, Call, Failed, Fault, Filter, Names, Question, Request, Told, Who};
 use serde_json::{json, Map, Value};
@@ -39,8 +39,9 @@ const HELP: &str = r#"itl work  ·  events, work and commands shared by every ch
                                         from its worker
     itl work pause | activate           Stop or allow new claims. Work claimed before a pause cannot finish as done
         --id ID                         Repeat a change after exit 7 with the same ID, and it happens once
-        --by service:NAME|person|unknown
-                                        Who asks. Not needed for an agent that itl knows, or for you at a terminal
+        --by agent|service:NAME|person|unknown
+                                        Who asks. Not needed for an agent that itl knows, or for you at a terminal,
+                                        but always with ITL_HOOKS=off. "agent" is the one that runs this command
 
   Look
     itl work ask                        Answer several questions from stdin about one moment. itl work ask --help lists them
@@ -77,7 +78,8 @@ const REQUEST: &str = r#"itl work apply  ·  make all changes of one request or 
 
   Repeat a request with the same ID after exit 7, and it happens once. "expect" refuses it if anything was recorded since.
   A kind of event is declared in a file, not here. See itl work kinds in itl work --help.
-  Only "id" and "changes" are needed if itl knows the agent that runs the command.
+  Only "id" and "changes" are needed if itl knows the agent that runs the command. With ITL_HOOKS=off it names nobody by
+  itself. Then "by" is needed too, and {"kind": "agent"} is enough for that agent.
 
   Changes
     {"record": {"id", "kind", "version", "item", "occurred": TIME, "actor": ACTOR, "inputs": [EVENT or {"in": JOURNAL, "id"}, ...],
@@ -215,23 +217,36 @@ impl<'a> Args<'a> {
 
 }
 
-/// Who asks, as given with --by. Without it, the agent that runs this command,
-/// or whoever sits at the terminal if no agent does.
+/// Who asks, as given with --by or found without it.
 fn by(stated: Option<&str>) -> Result<Actor> {
     let actor = |kind, id: Option<&str>, known| Actor { kind, client: None, id: id.map(str::to_owned), known };
     match stated.map(|who| who.split_once(':').map_or((who, None), |(kind, id)| (kind, Some(id)))) {
+        Some(("agent", None)) => agent().or_else(usage),
         Some(("person", None)) => Ok(actor(Who::Person, None, Some(Basis::Stated))),
         Some(("unknown", None)) => Ok(actor(Who::Unknown, None, None)),
         Some(("service", Some(id))) => Ok(actor(Who::Service, Some(id), Some(Basis::Stated))),
-        Some(_) => usage("--by is service:NAME, person or unknown"),
-        None => found().map_or_else(|| usage("say who asks with --by service:NAME, person or unknown"), Ok),
+        Some(_) => usage("--by is agent, service:NAME, person or unknown"),
+        None => found().map_or_else(|| {
+            let off = if switched_off() { "with ITL_HOOKS=off, " } else { "" };
+            usage(format!("{off}say who asks with --by agent, service:NAME, person or unknown"))
+        }, Ok),
     }
 }
 
+fn named(Asker { client, conversation, .. }: Asker) -> Actor {
+    Actor { kind: Who::Agent, client: Some(client.name.into()), id: Some(conversation), known: Some(Basis::Session) }
+}
+
+/// The agent that runs this command. Its client says which one that is.
+fn agent() -> std::result::Result<Actor, String> { asker()?.map(named).ok_or_else(|| "no agent runs this command".into()) }
+
+/// That agent, or whoever sits at the terminal if there is none. With
+/// ITL_HOOKS=off this names nobody. The job runner sets that as well. It works
+/// for everybody, but an agent can have started it, and a wrong name stays.
 fn found() -> Option<Actor> {
+    if switched_off() { return None; }
     match asker() {
-        Ok(Some(Asker { client, conversation, .. })) =>
-            Some(Actor { kind: Who::Agent, client: Some(client.name.into()), id: Some(conversation), known: Some(Basis::Session) }),
+        Ok(Some(asker)) => Some(named(asker)),
         Ok(None) if io::stdin().is_terminal() || io::stderr().is_terminal() =>
             Some(Actor { kind: Who::Person, client: None, id: None, known: Some(Basis::Terminal) }),
         // Nobody, or an agent that cannot be named. That is for the caller to say.
@@ -420,8 +435,15 @@ pub fn run(args: &[&str]) -> Result<()> {
             if request.changes.iter().any(|ask| matches!(ask, itl_work::Ask::Declare(_))) {
                 return fail(3, "declare a kind in .itl/events, and copy it into the journal with `itl work kinds update`");
             }
-            // A program can leave out who asks if it runs for an agent that itl knows.
-            if request.by.is_none() { request.by = found(); }
+            // A program can leave out who asks if it runs for an agent that
+            // itl knows, or say no more than that it does.
+            request.by = match request.by.take() {
+                Some(Actor { kind: Who::Agent, client: None, id: None, known: None }) =>
+                    Some(agent().map_err(|why| Failure { code: 3, text: format!("by: {why}") })?),
+                Some(stated) => Some(stated),
+                None if switched_off() => return fail(3, r#"with ITL_HOOKS=off, say who asks in "by". {"kind": "agent"} is the agent that runs this command"#),
+                None => found(),
+            };
             apply(request)
         }
         "ask" => {
