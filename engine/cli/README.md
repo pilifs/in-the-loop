@@ -343,11 +343,14 @@ the same story. `itl show SESSION` ends with what the agent asked for or decided
 
 The story starts at the events that name the commit under the key `commit`. It goes back to the requests behind them,
 which are of a kind with the role `input`, and on to all that is based on these. It stays with one `item`, such as one landing.
-Other events that name the commit are only counted.
+Other events that name the commit are only counted. A reference to an event in another journal stays separate
+even when a local event has the same ID.
 
 A session and a command come with what opens them, at their first mention. Nothing says which checkout recorded a session,
 so `itl` searches the journals of all checkouts in your state folder. One of another checkout opens with `--offline`,
-even if that checkout is gone. If no journal has the session, the agent was not recorded, or it is still in its first turn.
+even if that checkout is gone. A journal with the agent's own hooks takes precedence over one that only recorded
+its commands. Older records can name a session without its client. `itl show` labels these as possible matches
+because two clients can use the same ID.
 
 With `--at` or `--offline` this part is left out, since the shared journal has no state that goes with them.
 If the shared journal cannot be read, the rest of the answer stays and one line says why.

@@ -858,6 +858,54 @@ keys = { commit = "line" }
 "#;
 
 #[test]
+fn shared_links_check_the_journal_and_the_kind_of_record() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let machine = machine();
+    let repo = machine.repository("project");
+    let head = machine.git(&repo, &["rev-parse", "HEAD"]).trim().to_owned();
+    machine.read(&repo, &["agents", "on"]);
+    machine.hook(&machine.line(), &repo, "here", "SessionStart", json!({}));
+    let session = machine.json(&repo, &["sessions", "--json"])["sessions"][0]["id"].clone();
+    // A command in this checkout happens to have the ID of a different conversation.
+    let other = good(machine.command(&repo, "claude").env("CLAUDE_CODE_SESSION_ID", "elsewhere")
+        .args(["run", "itl", "agents", "session"]).output().unwrap());
+    machine.read(&repo, &["run", "--once", other.trim(), "--", "true"]);
+
+    machine.read(&repo, &["work", "init"]);
+    fs::create_dir_all(repo.join(".itl/events")).unwrap();
+    fs::write(repo.join(".itl/events/test.toml"), format!(r#"{KINDS}
+[Named]
+version = 1
+role = "input"
+facts = {{ label = "name" }}
+keys = {{ commit = "label" }}
+"#)).unwrap();
+    machine.read(&repo, &["work", "kinds", "update", "--by", "person"]);
+    let request = json!({"id":"one", "by":{"kind":"service","id":"worker","known":"process"}, "changes":[
+        {"record":{"id":"ask","kind":"Asked","version":1,"item":"same","inputs":[],"data":{"made":head},
+                   "actor":{"kind":"agent","id":"elsewhere","client":"claude","known":"session"}}},
+        {"record":{"id":"foreign","kind":"Refused","version":1,"item":"same","inputs":[{"in":"another","id":"ask"}],
+                   "data":{"reason":"paused"},"actor":{"kind":"unknown"}}},
+        {"record":{"id":"local","kind":"Refused","version":1,"item":"same","inputs":["ask"],
+                   "data":{"reason":"checks"},"actor":{"kind":"unknown"}}},
+        {"record":{"id":"ambiguous","kind":"Named","version":1,"item":"another","inputs":[],
+                   "data":{"label":"--help"},"actor":{"kind":"agent","id":"here","known":"stated"}}}
+    ]});
+    let mut child = machine.command(&repo, "itl").args(["work", "apply"])
+        .env("ITL_EVENT_INVOCATION", session.as_str().unwrap()).stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
+    child.stdin.take().unwrap().write_all(request.to_string().as_bytes()).unwrap();
+    good(child.wait_with_output().unwrap());
+    let why = machine.read(&repo, &["why", &head]);
+    assert!(why.contains("itl work show local") && !why.contains("itl work show foreign"), "{why}");
+    assert!(!why.contains(&format!("itl show {}", other.trim())) && !why.contains("from this command"), "{why}");
+    let report = machine.json(&repo, &["why", &head, "--json"]);
+    assert_eq!(report["shared"]["events"].as_array().unwrap().len(), 2);
+    let shown = machine.read(&repo, &["show", session.as_str().unwrap()]);
+    assert!(shown.contains("ambiguous") && shown.contains("client not recorded"), "{shown}");
+    assert!(!shown.contains("itl why --help"), "{shown}");
+}
+
+#[test]
 fn a_commit_and_a_session_show_what_the_shared_journal_has_of_them() {
     if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
     let machine = machine();
@@ -923,10 +971,10 @@ fn a_commit_and_a_session_show_what_the_shared_journal_has_of_them() {
         assert!(first.contains(part), "{part:?} is missing: {first}");
     }
 
-    // Each command that it prints works as it stands, whichever checkout recorded the session. This one knows Codex only
-    // from something that it noted down here.
+    // This checkout knows Codex from a note and a command. The other has the actual conversation.
     let note = json!([{"source": "s", "key": "k", "kind": "Noted", "version": 1, "inputs": [], "data": {}}]);
     good(machine.command(&one, "codex").envs(by_codex).args(["run", "sh", "-c", &format!("echo '{note}' | itl events append")]).output().unwrap());
+    good(machine.command(&one, "codex").envs(by_codex).args(["run", "itl", "run", "--", "true"]).output().unwrap());
     let first = story(&made);
     let follow = |text: &str, line: &str| {
         let line = text.lines().find(|other| other.contains(line)).unwrap_or_else(|| panic!("{line:?} is missing: {text}"));
