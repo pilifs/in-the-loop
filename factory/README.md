@@ -126,3 +126,5 @@ Each area answers for one part of the work. **It may use the areas above it in t
 - **A program that watches its own code** lists it: the job runner in `CODE_PARTS` (`jobs/pipeline.py`), the brief queue in `OWN_CODE` (`briefs/brief_queue.py`). Put a new folder on both lists, or they keep running old code. The maintenance service watches all of `factory/` already.
 - **A check that walks through `llm-dlc/tools` or compares files there** has to look here too. A short file under an old name would pass such a check for the code that moved.
 - **A copy of a few tools needs this folder too.** Tests that build a small checkout call `copies.bring`.
+- **A new action gets a row in [actions.md](actions.md),** the list of everything that changes something here and of what `itl` records about it.
+  `python3 factory parity show` counts it.
