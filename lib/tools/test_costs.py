@@ -9,6 +9,7 @@
     python3 lib/tools/test_costs.py inventory DIR          # rewrite lib/tests/costs.json from DIR's raw files
     python3 lib/tools/test_costs.py estimate               # write lib/tests/costs.json from past runs, running nothing
     python3 lib/tools/test_costs.py tag FILE ...           # give FILE's tests the tier tag their row asks for
+    python3 lib/tools/test_costs.py run --changed          # before a commit: the quick tests of what changed, and replays
     python3 lib/tools/test_costs.py run [--tier unit]      # the default run (or the unit tier alone), Rust and Python
     python3 lib/tools/test_costs.py run --tier proof       # the proof tier: a pipeline job, never inline
     python3 lib/tools/test_costs.py lint                   # the tier tags, the sources and the inventory agree
@@ -1964,7 +1965,7 @@ def main(argv=None):
         if a.dry_run:
             return run_tier(a.tier, a.path, ROOT, a.only, a.test, a.test_threads, True, a.serial, not a.no_retry,
                             changed, a.rust_jobs, a.python_jobs, slow=a.slow, parents=parents)
-        if a.only != "rust" and not any(map(BRIDGE_INPUT.fullmatch, changed or ())) and (stale := stale_bridge()):
+        if a.only != "rust" and (stale := stale_bridge()):
             print(f"No test was run. The Rust bridge in this checkout doesn't match its sources, and every test that reads through it "
                   f"would fail for that alone.\n{stale}")
             return 1

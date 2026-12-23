@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Ask today's code the questions that real runs recorded, and say where its answers differ.
 
-Each folder of `replays/` is one component. Its `component.py` has three things:
+Each folder of `replays/` is one component. Its `component.py` has:
 
     WATCH           the modules whose branches tell one record from another
     history()       every record on this machine, as (id, input, recorded answer)

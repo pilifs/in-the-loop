@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T21:50:29.434Z",
-  "ended": "2026-12-23T00:39:26.385Z",
-  "duration_seconds": 96537,
+  "ended": "2026-12-23T00:42:12.075Z",
+  "duration_seconds": 96703,
   "stats": {
     "turns": 23,
-    "api_calls": 1127,
-    "tool_calls": 1834,
+    "api_calls": 1133,
+    "tool_calls": 1843,
     "tool_errors": 23,
     "compactions": 20,
     "peak_context_tokens": 566517,
     "usage": {
-      "input_tokens": 2300,
-      "output_tokens": 2040451,
-      "cache_read_input_tokens": 331081858,
-      "cache_creation_input_tokens": 9008122
+      "input_tokens": 2312,
+      "output_tokens": 2050285,
+      "cache_read_input_tokens": 332575288,
+      "cache_creation_input_tokens": 9056180
     }
   },
   "tools": {
-    "Bash": 1788,
+    "Bash": 1797,
     "Read": 18,
     "Write": 8,
     "SendMessage": 4,
@@ -332,24 +332,24 @@
     {
       "index": 20,
       "started": "2026-12-23T00:26:47.375Z",
-      "ended": "2026-12-23T00:39:26.385Z",
+      "ended": "2026-12-23T00:42:12.075Z",
       "turns": 0,
-      "api_calls": 27,
+      "api_calls": 33,
       "usage": {
-        "input_tokens": 54,
-        "output_tokens": 42852,
-        "cache_read_input_tokens": 4783949,
-        "cache_creation_input_tokens": 205844
+        "input_tokens": 66,
+        "output_tokens": 52686,
+        "cache_read_input_tokens": 6277379,
+        "cache_creation_input_tokens": 253902
       },
-      "peak_context_tokens": 227395
+      "peak_context_tokens": 275453
     }
   ],
   "log": {
-    "sha256": "138c121d747bb855ebc33615906a5ef78f9b20d97e5e9292004f67e118f880ea",
-    "bytes": 21040733,
-    "lines": 12704,
+    "sha256": "5b71a9c9a9d96ad5900fd792c61506ea4f05456aafc7f74a6637fe584afae5fe",
+    "bytes": 21176749,
+    "lines": 12767,
     "gzip_bytes": null,
-    "cutId": "46f3794c809c0fb7748be125d8e8737b0074cb487819942a84e4e134d1cc6e24",
+    "cutId": "e675a09388b0d38737c6187e072a8429516fcf590697be115c23dcdf3a561cd4",
     "generation": 1,
     "stream": "7d663278-cddd-41c6-8982-a4bd1f388931"
   },
@@ -842,6 +842,14 @@
       "summary": "Merge the queue fix that was waiting",
       "body": "Finished briefs no longer show a next step in the queue's list (a2de6d50a3ee). Only this session's manifest was in conflict, and the tool joined both sides.\n\nVerified with the commit check against both parents.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "138c121d747bb855ebc33615906a5ef78f9b20d97e5e9292004f67e118f880ea"
+    },
+    {
+      "change_id": "oumpnporyyquoxzlnuvlrxrptrnkvwkt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the replays as an outcome and stop for any outdated bridge",
+      "body": "The note names what the replays answer and its evidence. A test run now also stops at once for an outdated Rust bridge when the change is to the bridge itself, because the other test files read the outdated one in that case too.\n\nVerified with the tests of the runner, of the choice of tests, of the quick rule and of the replay tool, and with the commit check.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "5b71a9c9a9d96ad5900fd792c61506ea4f05456aafc7f74a6637fe584afae5fe"
     }
   ],
   "logs": {
@@ -1148,6 +1156,15 @@
       "lines": 12704,
       "gzip_bytes": null,
       "cutId": "46f3794c809c0fb7748be125d8e8737b0074cb487819942a84e4e134d1cc6e24",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "5b71a9c9a9d96ad5900fd792c61506ea4f05456aafc7f74a6637fe584afae5fe": {
+      "url": null,
+      "bytes": 21176749,
+      "lines": 12767,
+      "gzip_bytes": null,
+      "cutId": "e675a09388b0d38737c6187e072a8429516fcf590697be115c23dcdf3a561cd4",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     }
