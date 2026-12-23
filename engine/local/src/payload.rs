@@ -75,24 +75,27 @@ impl Store {
     }
 
     /// Visit committed private extensions in journal order.
-    pub fn attachments(&self, topic: u32) -> impl Iterator<Item = (u64, Id, Id, [u8; 32])> + '_ {
+    pub fn attachments(&self, topic: u32) -> impl DoubleEndedIterator<Item = (u64, Id, Id, [u8; 32])> + '_ {
         self.attachments_in(topic, 0..self.count())
     }
 
     /// Visit just the selected offsets in the ordered extension index.
     pub fn attachments_in(&self, topic: u32, offsets: std::ops::Range<u64>)
-        -> impl Iterator<Item = (u64, Id, Id, [u8; 32])> + '_
+        -> impl DoubleEndedIterator<Item = (u64, Id, Id, [u8; 32])> + '_
     {
         attachments_in(self.view(), topic, offsets)
     }
 }
 
 pub(super) fn attachments_in(view: &View, topic: u32, offsets: std::ops::Range<u64>)
-    -> impl Iterator<Item = (u64, Id, Id, [u8; 32])> + '_
+    -> impl DoubleEndedIterator<Item = (u64, Id, Id, [u8; 32])> + '_
 {
     let issues = view.issues();
     let start = issues.partition_point(|&(offset, ..)| offset < offsets.start);
-    issues[start..].iter().take_while(move |row| row.0 < offsets.end).filter_map(move |&(offset, id, decision)| {
+    // Bound the slice at both ends so a reader can start at the newest attachment.
+    let rest = &issues[start..];
+    let end = rest.partition_point(|&(offset, ..)| offset < offsets.end);
+    rest[..end].iter().filter_map(move |&(offset, id, decision)| {
         if decision != itl_standard::Decision::Opaque { return None; }
         match view.record(id)?.fact {
             Fact::Extension { topic: t, cause, sha256 } if t == topic => Some((offset, id, cause, sha256)),
