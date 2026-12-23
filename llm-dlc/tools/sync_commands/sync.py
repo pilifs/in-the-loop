@@ -61,7 +61,6 @@ def run(services: Services, args: list[str], publishing: bool=False, redact=None
                 for sid in services.traces.end_idle_elsewhere(here):
                     print(f"{sid}  ended: idle for {services.state.LIVE_SECONDS // 60} minutes, in another workspace's folder or none")
                 services.traces.refresh_metrics(here, redact, states)
-                services.traces.bound_metrics()
                 services.traces.render_elsewhere(here, redact, states)
         services.traces.publish_runs(redact)  # again, for a session whose trace the loop above started
         if render:

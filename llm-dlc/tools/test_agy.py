@@ -3,7 +3,7 @@
   - agy_transcript.py (discovery, subagents, claude_view, metrics, tool_time, artifacts)
   - agy_guard.py + person_at_terminal + running_session + redaction
   - camelCase hook.py / hook_commit.py payloads
-  - agent_client.py --client agy (run, resume, compact, fork, instructions, pricing) over agy_standin.py
+  - agent_client.py --client agy (run, resume, instructions, pricing) over agy_standin.py
   - single_run.session_context for agy
   - feature-loop.sh single-agent with FEATURE_LOOP_CLIENT=agy over agy_standin.py
   - delegation, session costs and tool time for agy
@@ -175,7 +175,6 @@ class AgyTranscriptTests(unittest.TestCase):
             self.assertEqual(len(found), 1)
             self.assertEqual(agy_transcript.session_id(found[0]), CONV_ID)
             self.assertEqual(found[0].name, "transcript_full.jsonl")
-            self.assertEqual(agy_transcript.preferred_transcript(found[0].with_name("transcript.jsonl")), found[0])
             subs = agy_transcript.subagent_transcripts(CONV_ID, home=agy_home)
             self.assertEqual([c for c, _ in subs], [SUB_ID])
             with mock.patch.dict(os.environ, {"AGY_HOME": str(agy_home)}):
@@ -290,7 +289,7 @@ class AgySafetyAndHooksTests(unittest.TestCase):
             root = Path(tmp)
             subprocess.run(["git", "init", "-q", str(root)], check=True)
             (root / ".gitignore").write_text("ignored-dir/\n")
-            for name in ("briefs", "docs", "engine", "examples", "itl", "jobs", "lib", "llm-dlc", "loops", "verification",
+            for name in ("briefs", "docs", "engine", "examples", "factory", "itl", "jobs", "lib", "llm-dlc", "loops", "replays", "verification",
                          ".hidden", "ignored-dir", "runtime-stray", "engine-output"):
                 (root / name).mkdir()
             (root / "itl" / "changes").mkdir()
@@ -301,19 +300,10 @@ class AgySafetyAndHooksTests(unittest.TestCase):
             self.assertNotIn("ignored-dir", warnings[0])
             self.assertNotIn(".hidden", warnings[0])
 
-    def test_person_at_terminal_and_running_session_detect_antigravity(self):
-        import pipeline as jobs_pipeline
+    def test_running_session_detects_antigravity(self):
         clean = {k: v for k, v in os.environ.items()
                  if k not in ("CLAUDECODE", "CLAUDE_CODE_SESSION_ID", "CODEX_THREAD_ID", "CODEX_SESSION_ID",
                               "ANTIGRAVITY_AGENT", "ANTIGRAVITY_CONVERSATION_ID")}
-        for var, val in (("ANTIGRAVITY_AGENT", "1"), ("ANTIGRAVITY_CONVERSATION_ID", CONV_ID)):
-            with mock.patch.dict(os.environ, {**clean, var: val}, clear=True):
-                self.assertTrue(decisions_store.in_agent_session())
-                self.assertTrue(artifacts.in_agent_session())
-                with mock.patch.object(sys.stdin, "isatty", return_value=True), \
-                     mock.patch.object(sys.stdout, "isatty", return_value=True):
-                    self.assertFalse(run_record.person_at_terminal())
-                    self.assertFalse(jobs_pipeline.person_at_terminal())
         with mock.patch.dict(os.environ, {**clean, "ANTIGRAVITY_CONVERSATION_ID": CONV_ID}, clear=True):
             self.assertEqual(sync.running_session(), CONV_ID)
 
@@ -341,11 +331,12 @@ class AgySafetyAndHooksTests(unittest.TestCase):
             payload = {"hookEventName": "Stop", "conversationId": CONV_ID, "transcriptPath": str(t_short)}
             buf = io.StringIO()
             hook_services = SimpleNamespace(
-                state=SimpleNamespace(Redactor=lambda: None, log=lambda m: None),
-                traces=SimpleNamespace(langfuse_config=lambda: {"ok": True}, mark_hook_unsent=lambda s, f: None, sid_of=sync.sid_of),
-                operations=SimpleNamespace(hook_export=lambda p, r: seen_path.append(p)),
+                state=SimpleNamespace(log=self.fail),
+                traces=SimpleNamespace(sid_of=sync.sid_of, transcript_of=lambda sid: t_full),
             )
-            with mock.patch.object(sys, "stdin", io.StringIO(json.dumps(payload))), mock.patch.object(sys, "stdout", buf):
+            with mock.patch("writer_workspace.configured", return_value="authority"), \
+                    mock.patch("capture_store.request_capture", side_effect=lambda authority, sid, path: seen_path.append(path)), \
+                    mock.patch.object(sys, "stdin", io.StringIO(json.dumps(payload))), mock.patch.object(sys, "stdout", buf):
                 hook_cmd.run(hook_services)
             self.assertEqual(seen_path, [t_full])
             self.assertEqual(json.loads(buf.getvalue()), {})
@@ -681,7 +672,7 @@ print(json.dumps(dict(added=[])))
         self.assertNotIn("private", json.dumps(rows))
 
     @cost("tool")
-    def test_run_resume_compact_fork_and_env_isolation(self):
+    def test_run_resume_and_env_isolation(self):
         # Turn 1: fresh session, compact-at override, parent identity stripped
         code, events, err = self.run_cli(
             "run", "--client", "agy", "--session", self.session, "--model", "claude-fable-5-2",
@@ -717,55 +708,15 @@ print(json.dumps(dict(added=[])))
         self.assertGreater(events[-1]["turn_cost_usd"], 0)
         self.assertEqual(events2[-1]["turn_cost_usd"], events[-1]["turn_cost_usd"])
 
-        # Context size measurement before compaction
+        # What the queue measures before it continues a session
         with mock.patch.dict(os.environ, {"AGENT_CLIENT_STATE": str(self.sessions), "AGY_HOME": str(self.agy_home)}):
             ctx = single_run.session_context(self.dir, "agy", self.session)
             self.assertEqual(ctx["contextTokens"], 2040)  # 1200 + 800 + 40
 
-        # Compact via agy acp
+        # agy treats `/compact` as ordinary text and compacts by itself, so there is no command for it
         ccode, cevents, cerr = self.run_cli("compact", "--client", "agy", "--session", self.session, "--cwd", str(self.dir))
-        self.assertEqual(ccode, 0, cerr)
-        self.assertTrue(any(e.get("subtype") == "compact_boundary" for e in cevents))
-        self.assertEqual(cevents[-1]["subtype"], "success")
-        self.assertIsNone(cevents[-1]["turn_cost_usd"])  # a checkpoint supplies no priced call
-
-        with mock.patch.dict(os.environ, {"AGENT_CLIENT_STATE": str(self.sessions), "AGY_HOME": str(self.agy_home)}):
-            ctx2 = single_run.session_context(self.dir, "agy", self.session)
-            self.assertTrue(ctx2.get("compactedSince"))
-
-        # Fork with --compact via agy acp (parent log must remain untouched)
-        fork_sid = str(uuid.uuid4())
-        fcode, fevents, ferr = self.run_cli(
-            "fork", "--client", "agy", "--session", fork_sid, "--of", self.session,
-            "--of-cwd", str(self.dir), "--cwd", str(self.dir), "--model", "gemini-4-carbon",
-            "--effort", "low", "--compact",
-        )
-        self.assertEqual(fcode, 0, ferr)
-        self.assertEqual(fevents[-1]["subtype"], "success")
-        self.assertEqual(fevents[-1]["fork"]["parentLog"], "unchanged")
-        self.assertNotEqual(fevents[-1]["fork"]["thread"], conv_id)
-
-    @cost("tool")
-    def test_acp_rejects_permission_requests_during_compaction(self):
-        code, _events, err = self.run_cli(
-            "run", "--client", "agy", "--session", self.session, "--model", "gemini-4-carbon",
-            "--effort", "low", "--cwd", str(self.dir), "Seed",
-            AGY_STANDIN_MODES="ok",
-        )
-        self.assertEqual(code, 0, err)
-        ccode, cevents, cerr = self.run_cli(
-            "compact", "--client", "agy", "--session", self.session, "--cwd", str(self.dir), "--timeout", "10",
-            AGY_STANDIN_COMPACT="permission-request",
-        )
-        self.assertEqual(ccode, 1)
-        self.assertEqual(cevents[-1]["subtype"], "error_during_execution")
-        self.assertIn("requested tool permission", cevents[-1]["result"])
-        self.assertIn("rejected permission request", cerr)
-        records = [json.loads(ln) for ln in self.log.read_text().splitlines()]
-        replies = [r["permission_reply"] for r in records if "permission_reply" in r]
-        self.assertEqual(len(replies), 1)
-        self.assertEqual(replies[0]["id"], 1)
-        self.assertEqual(replies[0]["result"]["outcome"], {"outcome": "selected", "optionId": "reject-once"})
+        self.assertEqual((ccode, cevents), (2, []))
+        self.assertIn("compacts a conversation by itself", cerr)
 
 
 class AgyCostAndDelegationTests(unittest.TestCase):
@@ -793,6 +744,7 @@ class AgyFeatureLoopTests(unittest.TestCase):
                          "codex_rollout.py", "conductor.py", "session_costs.py", "tool_time.py",
                          "metrics.py", "agy_standin.py"):
                 shutil.copy2(TOOLS / name, tools_dst / name)
+            shutil.copytree(ROOT / "factory/base", tools_dst / "factory/base")
             (repo / "llm-dlc" / "pricing.json").write_text('{"models": {}}')
             subprocess.run(["jj", "git", "init", "--colocate"], cwd=repo, check=True, capture_output=True)
             subprocess.run(["jj", "config", "set", "--repo", "user.name", "Test"], cwd=repo, check=True, capture_output=True)
@@ -842,9 +794,8 @@ class AgyFeatureLoopTests(unittest.TestCase):
             self.assertIn("Ended ", text)
             calls = [json.loads(ln) for ln in (Path(tmp) / "standin.jsonl").read_text().splitlines()]
             self.assertFalse(any(c.get("method") == "session/prompt" for c in calls), calls)
-            # Verify loop_stats.RECORD_THREAD parses the recorded conversation line
-            import loop_stats
-            self.assertIsNotNone(loop_stats.RECORD_THREAD.search(text))
+            import trace_publisher
+            self.assertIsNotNone(trace_publisher.RECORD_THREAD.search(text))
 
     @cost("tool")
     def test_feature_loop_logs_auto_denied_and_skips_compaction_on_failure(self):
@@ -859,6 +810,7 @@ class AgyFeatureLoopTests(unittest.TestCase):
                          "codex_rollout.py", "conductor.py", "session_costs.py", "tool_time.py",
                          "metrics.py", "agy_standin.py"):
                 shutil.copy2(TOOLS / name, tools_dst / name)
+            shutil.copytree(ROOT / "factory/base", tools_dst / "factory/base")
             (repo / "llm-dlc" / "pricing.json").write_text('{"models": {}}')
             subprocess.run(["jj", "git", "init", "--colocate"], cwd=repo, check=True, capture_output=True)
             subprocess.run(["jj", "config", "set", "--repo", "user.name", "Test"], cwd=repo, check=True, capture_output=True)

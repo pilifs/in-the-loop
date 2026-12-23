@@ -36,10 +36,8 @@ class WhichWorkload(unittest.TestCase):
             self.assertEqual([name for name in asked if not hasattr(adapter, name)], [], adapter.NAME)
             self.assertIs(adapter.core, pipeline)
 
-    def test_the_names_the_pipeline_had_while_it_was_verifications_alone_still_answer(self):
-        verification = pipeline.workload("verification")
-        self.assertIs(pipeline.SIGNALS, verification.SIGNALS)
-        self.assertEqual(pipeline.missing_tools(["no-such-tool-anywhere"]), ["no-such-tool-anywhere"])
+    def test_a_missing_tool_is_named_and_the_collectors_own_paths_are_known(self):
+        self.assertEqual(pipeline.workload("verification").missing(["no-such-tool-anywhere"]), ["no-such-tool-anywhere"])
         self.assertEqual(pipeline.collectors_own(), ("verification", "examples/README.md", "examples/index.json"))
 
 

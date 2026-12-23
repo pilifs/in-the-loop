@@ -1,8 +1,6 @@
 """Host-wide transfer slots, retries, and per-request measurements shared by all stores."""
 from __future__ import annotations
 
-import argparse
-import contextlib
 import fcntl
 import json
 import os
@@ -10,7 +8,7 @@ import random
 import sys
 import threading
 import time
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from pathlib import Path
 
 REQUESTS, WRITES = 4, 2          # the pilot's budget for this host: requests in flight, and writes among them

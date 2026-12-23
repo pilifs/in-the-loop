@@ -410,10 +410,6 @@ def markdown(doc):
             lines.append(f"* #{r['number']} · {r['consumerDisposition']} · `{r['event']}`")
             for b in r.get("briefs", []):
                 lines.append(f"  * Declared input to {b['name']} revision {b['revision']} · `{b['event']}`")
-            for selection in r.get("selections", []):
-                lines.append(f"  * Selected for {selection['position']} · `{selection['event']}`")
-                for m in selection["members"]:
-                    lines.append(f"    * {m['parent']} round {m['round']} · {m['slot']} · {m['disposition']} · `{m['event']}`")
     if coverage.get("reason"):
         lines += ["", f"Open window. {coverage['reason']}. Missing {coverage.get('missing')}. Extra {coverage.get('extra')}."]
         if coverage.get("source"):

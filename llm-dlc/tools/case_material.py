@@ -149,25 +149,6 @@ def said(path: str, rows: list[dict]) -> list[str]:
     return [f"{path}{':' + str(row['line']) if row['line'] else ''}: {row['what']}: {CHECKS[row['check']]}" for row in rows]
 
 
-def given(root: Path, paths: list[str]) -> list[dict]:
-    """What a session was given, for a record that outlives it: each of PATHS that is there, with its digest, its
-    size and how often each check names something in it. Nothing of the text itself. A session a provider's filter
-    stopped is recorded with this (brief_queue.py hold --policy), so that the cases that were stopped and the ones
-    that were not can be compared on what they were given: the material itself is never tried again."""
-    rows = []
-    for path in dict.fromkeys(paths):
-        try:
-            data = (Path(root) / path).read_bytes()
-        except OSError:
-            continue
-        counts: dict[str, int] = {}
-        for row in findings(data.decode(errors="replace"), path):
-            counts[row["check"]] = counts.get(row["check"], 0) + 1
-        rows.append({"path": path, "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data), "lines": data.count(b"\n"),
-                     "named": dict(sorted(counts.items()))})
-    return rows
-
-
 def _summary(kind: str | None, text: str) -> dict:
     lines = _lines(text)
     if kind == "javap":

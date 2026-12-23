@@ -38,7 +38,8 @@ merged-PR campaign and the generation phase as well, before several briefs can r
     pinned the tools of the revision they ran on are records too, and still name retired files
     (`lib/benchmark/external-upgrades/`, `lib/benchmark/startup-facts/freeze.py`, `verification/blind-caller/`):
     they read those files from that revision, never from the working copy.
-- **Adding an entry:** give it a `###` heading and the same six lines as the entries below.
+- **Adding an entry:** give it a `###` heading and the same six lines as the entries below. Under **Files**, list
+  exact paths in backticks. A directory covers its contents. Patterns such as `*.py` would be read literally.
 
 ## Entries
 
@@ -107,8 +108,8 @@ merged-PR campaign and the generation phase as well, before several briefs can r
   ran by name (`engines`, `foundations`, `cleanup`, `application-core`, `example-targets`) or as `FILE.md`, with
   its own loop settings, a Progress section and a status line.
 - **Replaced by:** `/orchestrate-run`. `feature-loop.sh` is kept as the loop under a run and has one kind left,
-  `single-agent`, which `single_run.py` starts; it refuses the other names with a pointer to this page. The loop statistics still count every earlier loop
-  (`llm-dlc/traces/loops.md`).
+  `single-agent`, which `single_run.py` starts; it refuses the other names with a pointer to this page. The [loop statistics](#loop-statistics) count
+  every earlier loop.
 - **Names:** `feature-loop.sh features`, `feature-loop.sh tla`, `feature-loop.sh spring`,
   `feature-loop.sh relational`, `feature-loop.sh prove-examples`, `feature-loop.sh prove-change`
 - **Files:** none: the script is kept
@@ -167,8 +168,7 @@ merged-PR campaign and the generation phase as well, before several briefs can r
 - **Replaced by:** briefs take turns in a workspace (`llm-dlc/tools/queue_order.py`). A person or the watcher changes
   the order with `move`, `hold NAME` and `release NAME`. A brief's own domain session proves all its cases. The jobs of
   an early setup are held by its permit (`jobs/setup_permits.py`), where the family gate held them before. The records
-  of finished rounds stay in `llm-dlc/loops/rounds/` and `llm-dlc/loops/forks/`, and
-  `llm-dlc/tools/round_records.py` reads them.
+  of finished rounds stay in `llm-dlc/loops/rounds/` and `llm-dlc/loops/forks/` as plain JSON.
 - **Names:** `families.py`, `tools/rounds.py`, `rounds.py check`, `rounds.py forecast`, `rounds.py show`,
   `round_handoff.py`, `proving.py`, `fork_record.py`, `worker_view.py`, `family_gate.py`, `brief_queue.py families`, `brief_queue.py rounds`, `brief_queue.py delegate`, `await-round`,
   `two-pr-fork`
@@ -177,6 +177,172 @@ merged-PR campaign and the generation phase as well, before several briefs can r
   `llm-dlc/fork-record-template.md`, `llm-dlc/tools/test_round_handoff.py`, `llm-dlc/tools/test_forked_proving.py`,
   `llm-dlc/tools/test_fork_record.py`, `llm-dlc/tools/test_worker_view.py`, `jobs/test_family_gate.py`
 - **Removed in:** change `zqpnmsmwkkkl` (2026-12-22)
+
+### recording-of-rounds
+
+- **Status:** retired
+- **What it was:** readers that copied the records of finished rounds into the ITL journal. They linked a merged pull
+  request to its selection, its admission, its registered plan and the runs behind its review.
+- **Replaced by:** nothing, because no round has started since [families and rounds](#families-and-rounds) went. The
+  records stay as plain JSON. `factory_events.py import-java` still records a case's plan, jobs and review, and
+  `factory_events.py jobs` and `claims` show them.
+- **Names:** `factory_events.py import-round`, `factory_events.py rounds`, `factory_events.py cases`, `import-round`,
+  `import-java --workflow`, `import-java CASE --workflow`, `--history-rev`, `round_events.py`, `round_work.py`,
+  `round_plans.py`, `round_records.py`, `workflow_events.py`
+- **Files:** `llm-dlc/tools/round_events.py`, `llm-dlc/tools/round_work.py`, `llm-dlc/tools/round_plans.py`,
+  `llm-dlc/tools/round_records.py`, `llm-dlc/tools/workflow_events.py`, `llm-dlc/tools/test_round_events.py`
+- **Removed in:** change `tpqmzzkmyrpl` (2026-12-23), and `round_records.py` with the [factory review](#factory-review)
+
+### factory-review
+
+- **Status:** retired
+- **What it was:** an offline tool that asked what a changed rule would have done to recorded work: job timeouts, runner
+  capacity, session handovers, prompts, controls and published verdicts. It imported jobs, turns and reviews into signed
+  histories, forked them and wrote reports and pages, with an optional Rust reader. One test job used it on
+  15 December 2026. The [handover check](../verification/jobs/2026/12/15/20261215-231729-check-the-review-handover-at-exactly-443-b70266733dd3.json)
+  passed at its source commit `a4c111657087`. No waiting job needs it.
+- **Replaced by:** [replays](../lib/README.md#replays), which put recorded inputs through today's code before every
+  commit. Nothing compares whole timeout or capacity rules any more. The Rust code that only this tool called is still in
+  `engine/` for now.
+- **Names:** `loop_review`, `loop.py`, `inbox_policy.py`, `review_benchmark.py`, `turn_oracle.py`, `factory_review.py`,
+  `factory_page.py`, `citation_handoff.py`, `session_review.py`, `replay_limits.py`, `compare_policy.py`,
+  `FEATURE_LOOP_TURN_RECEIPTS`, `ITL_ENGINE`
+- **Files:** `llm-dlc/tools/loop.py`, `llm-dlc/tools/loop_review`, `llm-dlc/tools/inbox_policy.py`,
+  `engine/review_benchmark.py`, `engine/turn_oracle.py`, `engine/python/factory_review.py`,
+  `engine/python/factory_page.py`, `engine/python/citation_handoff.py`, `engine/python/session_review.py`,
+  `engine/python/replay_limits.py`,
+  `loops/java-formal-verification/compare_policy.py`,
+  `llm-dlc/tools/test_loop_budget_sweep.py`, `llm-dlc/tools/test_loop_causal.py`,
+  `llm-dlc/tools/test_loop_cli.py`, `llm-dlc/tools/test_loop_conditional.py`,
+  `llm-dlc/tools/test_loop_contrast.py`, `llm-dlc/tools/test_loop_document.py`,
+  `llm-dlc/tools/test_loop_engine.py`, `llm-dlc/tools/test_loop_evidence.py`,
+  `llm-dlc/tools/test_loop_exchange.py`, `llm-dlc/tools/test_loop_gates.py`, `llm-dlc/tools/test_loop_inbox.py`,
+  `llm-dlc/tools/test_loop_inventory.py`, `llm-dlc/tools/test_loop_lineage.py`,
+  `llm-dlc/tools/test_loop_meter.py`, `llm-dlc/tools/test_loop_ownership.py`, `llm-dlc/tools/test_loop_phases.py`,
+  `llm-dlc/tools/test_loop_recorder.py`, `llm-dlc/tools/test_loop_reservations.py`,
+  `llm-dlc/tools/test_loop_review.py`, `llm-dlc/tools/test_loop_revisions.py`,
+  `llm-dlc/tools/test_loop_selection.py`, `llm-dlc/tools/test_loop_series.py`,
+  `llm-dlc/tools/test_loop_supply.py`,
+  `llm-dlc/tools/test_runner_history.py`, `llm-dlc/tools/test_publisher_history.py`,
+  `llm-dlc/tools/test_shadow_inbox.py`, `engine/python/test_factory_page.py`, `engine/python/test_citation_handoff.py`
+- **Removed in:** change `plmltwnqrxro` (2026-12-23), and the two readers of its exports in change `ntztsszumxvt` (2026-12-23)
+
+### stall-preview
+
+- **Status:** retired
+- **What it was:** a setting of the job runner, `[runner.stall_preview]`, that watched running steps with an earlier
+  timeout and recorded when that timeout would have stopped them. It was off by default, and no committed result has it.
+- **Replaced by:** nothing. Each step still records the measurements its own timeout used (`timeoutJournal`).
+- **Names:** `stall_preview`, `stallPreview`
+- **Files:** none of its own
+- **Removed in:** change `uxzwwmzyylpw` (2026-12-23)
+
+### loop-statistics
+
+- **Status:** retired
+- **What it was:** the code that added up every unattended loop by category, loop, run, cycle and item, with its time,
+  tokens, cost and jobs. Every rendering computed the page and its data again, although no run had been added since
+  18 November 2026: only the default workspace's run records are published, and the queue's runs work in workspaces of
+  their own.
+- **Replaced by:** nothing. [The last page](traces/loops.md) and its data stay as history. For a brief's runs, legs and
+  cycles use `python3 llm-dlc/tools/brief_queue.py report`, and for where a session's time went
+  `python3 llm-dlc/tools/tool_time.py`.
+- **Names:** `loop_stats.py`
+- **Files:** `llm-dlc/tools/loop_stats.py`, `llm-dlc/tools/test_loop_stats.py`
+- **Removed in:** change `msnomrpzmrwz` (2026-12-23)
+
+### rendering-schedules
+
+- **Status:** retired
+- **What it was:** two reports over the commit writer's ledger. One compared schedules for rendering the overview, which
+  the operator used on 15 December 2026 to choose the 30-minute window. The other repeated measurements of the
+  maintenance signals between two fixed commits.
+- **Replaced by:** nothing. The chosen window and its reason are in the
+  [specification](specification.md#change-records).
+- **Names:** `writer_metrics_report.py`, `writer_signals_report.py`, `metrics-schedules.md`
+- **Files:** `llm-dlc/tools/writer_metrics_report.py`, `llm-dlc/tools/test_writer_metrics_report.py`,
+  `llm-dlc/tools/writer_signals_report.py`, `llm-dlc/metrics-schedules.md`
+- **Removed in:** change `msnomrpzmrwz` (2026-12-23)
+
+### questions-to-codex
+
+- **Status:** retired
+- **What it was:** `ask_codex.py`, with which a session could ask a Codex thread one question and keep the answer as a
+  file, leave a note in an open session, or send another session a message through a folder. It was used four times.
+- **Replaced by:** nothing. The threads that were asked stay out of the published traces (`sync.asked_threads`).
+- **Names:** `ask_codex.py`
+- **Files:** `llm-dlc/tools/ask_codex.py`, `llm-dlc/tools/test_ask_codex.py`
+- **Removed in:** change `rslpwvttyxlt` (2026-12-23)
+
+### copies-of-sessions
+
+- **Status:** retired
+- **What it was:** a run could start as a copy of another session (`single_run.py start --fork ID`), on Claude Code, Codex
+  or agy, and the copy could be compacted before its first text. The streams of multi-agent briefs and the
+  `two-pr-fork` proofs used it, both retired. The last run that began this way started on 8 December 2026, and the last
+  copied session is from 12 December.
+- **Replaced by:** a fresh session with a written brief, or `--session ID` to continue one. The queue continues the
+  previous session by itself.
+- **Names:** `--fork ID`, `FEATURE_LOOP_FORK`, `forkOwes`, `fork_source`
+- **Files:** none of its own
+- **Removed in:** change `ssrvqnzmukry` (2026-12-23)
+
+### brief-commands
+
+- **Status:** retired
+- **What it was:** `brief_queue.py brief`, with which a durable brief could be inspected, compared, exported in full or as a
+  shareable copy without private details, checked on another machine, amended by hand, bound to another session, and rebuilt
+  from Git and the queue's history. All 22 recorded uses are from 13 December, the day it was built.
+- **Replaced by:** `/brief` to read one, `brief_queue.py intake update` and `set` to change one, `jj diff` to compare
+  revisions. Nothing makes a shareable copy any more. The ones that exist stay readable.
+- **Names:** `brief_queue.py brief`, `brief import-preview`, `brief adopt-defaults`, `brief preview-migrate`
+- **Files:** none of its own. `brief_records.py` keeps what launches, landings and reviewers write into a brief
+- **Removed in:** change `txlqynvkvwnv` (2026-12-23)
+
+### langfuse-export
+
+- **Status:** retired
+- **What it was:** the end-of-turn hook and `sync.py langfuse` sent each session's finished turns, redacted, to a Langfuse on
+  the same machine, for browsing them there. `infra/langfuse/up.sh` started one. This machine has no record of any send.
+- **Replaced by:** the published session summaries and metrics, and the viewer. The hook still asks the integration
+  service to capture the session's log.
+- **What stays:** the secrets in an `infra/langfuse/.env` that a checkout still has are redacted, ignored by Git and closed
+  to agents, and so is the form of its keys.
+- **Names:** `sync.py langfuse`, `langfuse-loop.sh`, `hook_unsent`, `infra/langfuse/up.sh`
+- **Files:** `llm-dlc/tools/langfuse-loop.sh`, `llm-dlc/tools/sync_commands/langfuse.py`,
+  `llm-dlc/infra/langfuse/docker-compose.yml`, `llm-dlc/infra/langfuse/up.sh`
+- **Removed in:** change `mwmzzwmtquuq` (2026-12-23)
+
+### old-ways-in
+
+- **Status:** retired
+- **What it was:** second ways to do what a run or the queue already does another way. `conductor.py wait`, `events` and
+  `command` were the watcher's side before `single_run.py` had it, and a loop started by hand read the same lines from its
+  terminal. `decisions.py depend` listed what was built on a decision. `agent_client.py compact` could ask agy for a
+  compaction, which agy takes as ordinary text. An environment variable ended a turn at a compaction without a verdict,
+  and `brief_queue.py inbox` read briefs from a folder outside the repository.
+- **Replaced by:** `single_run.py wait`, `answer`, `cycles` and `stop`. `decisions.py record` takes the same fields. agy
+  compacts by itself during a turn. Briefs come in through `briefs/inbox/` or `brief_queue.py add FILE`.
+- **What stays:** records written with the old commands are read as before, their two reasons for a stop included.
+- **Names:** `conductor.py wait`, `conductor.py events`, `conductor.py command`, `decisions.py depend`,
+  `brief_queue.py inbox`, `BRIEF_QUEUE_INBOX`, `FEATURE_LOOP_STOP_ON_COMPACT`, `FEATURE_LOOP_AGY_COMPACT`, `queue_merge.py`
+- **Files:** `llm-dlc/tools/queue_merge.py`
+- **Removed in:** change `rkwrwmqozsku` (2026-12-23)
+
+### one-off-measurements
+
+- **Status:** retired
+- **What it was:** scripts that measured or compared one thing once. Three timed the maintenance service and the view of
+  upcoming work, and one replayed a landing of 15 December. The viewer's import could be compared with the state of
+  9 December, and a test ran the job runner of before 27 November beside today's.
+- **Replaced by:** the results are in [their page](loops/maintenance-operations-results.md) and in the
+  [viewer's first import](tools/viewer_snapshot/reconciliation.md). The replayed landing is a test in `test_writer_gates.py`.
+- **Names:** `benchmark_keeper.py`, `benchmark_maintenance.py`, `benchmark_upcoming.py`, `maintenance_replay.py`,
+  `test_coexistence.py`
+- **Files:** `llm-dlc/tools/benchmark_keeper.py`, `llm-dlc/tools/benchmark_maintenance.py`,
+  `llm-dlc/tools/benchmark_upcoming.py`, `llm-dlc/tools/maintenance_replay.py`,
+  `llm-dlc/tools/viewer_snapshot/legacy.py`, `jobs/test_coexistence.py`
+- **Removed in:** change `ntztsszumxvt` (2026-12-23)
 
 ### whole-brief-mode
 

@@ -647,8 +647,6 @@ def describe_plans(turn, indent, *, detailed=True):
             print(indent + "  registered blocker", action["blocker"])
         if not detailed:
             continue
-        if origin := action.get("origin"):
-            print(indent + "  merge", origin["merge"], "membership", origin["membership"])
         for run in action["executions"]:
             print(indent + "  matching execution", run["job"], run["event"])
         for claim in action["claims"]:

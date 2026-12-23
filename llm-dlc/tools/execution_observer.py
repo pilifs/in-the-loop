@@ -12,7 +12,7 @@ from project_evidence import JobOutput
 from records import layout
 from writer_ledger import fact_document
 import writer_outputs
-from writer_workspace import scratch
+from factory.base.places import scratch
 
 
 def _require(ok):

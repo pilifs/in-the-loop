@@ -42,7 +42,6 @@ from sync_interfaces import Services
 from measure import perf
 
 import bz2
-import contextlib
 import fcntl
 from functools import partial
 import git_objects

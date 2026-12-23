@@ -8,10 +8,8 @@
 #
 # The first cycle of a run takes FEATURE_LOOP_FIRST's text, and every later one FEATURE_LOOP_CONTINUE's as it
 # stands when the cycle starts, so a person can change it between two cycles (never the watcher).
-# FEATURE_LOOP_BRIEF names a brief the session is pointed at each cycle, and FEATURE_LOOP_FORK a session to start
-# as a fork of: a copy made on that session's own client, which carries on untouched (fork_session for Claude Code;
-# fork_codex for Codex, which needs FEATURE_LOOP_FORK_FOLDER, the folder whose record binds that session to its
-# thread). The session stays chained across cycles, so later ones build on earlier ones.
+# FEATURE_LOOP_BRIEF names a brief the session is pointed at each cycle. The session stays chained across cycles,
+# so later ones build on earlier ones.
 #
 # After each cycle, with a commit or without, the loop asks its conductor (LOOP_CONDUCTOR, the run's directory:
 # conductor.py's `run` question) whether there is another, and waits FEATURE_LOOP_JUDGE_WAIT seconds (300). `stop`
@@ -21,15 +19,14 @@
 # (3) end it too, since nothing else measures the run and the watcher is gone.
 #
 # FEATURE_LOOP_COMPACT_FIRST=1 compacts a continued session once more, before the first cycle's text: for a session
-# handed over near its compaction point, which would otherwise compact itself in the middle of that cycle. With
-# FEATURE_LOOP_FORK it compacts the fork's copy instead, straight after the fork and before the run's first text.
+# handed over near its compaction point, which would otherwise compact itself in the middle of that cycle.
 #
 # Within a turn the session compacts itself at 600k tokens (FEATURE_LOOP_AUTOCOMPACT, 100k to 1M, or auto for
 # Claude Code's default), and each compaction is logged. A compaction with no commit since the cycle began, or
 # since the last such compaction, is where the work is either hard and going well or stuck. A compaction alone
 # doesn't say which, so it is put to the conductor: the turn goes on while it judges, for
 # FEATURE_LOOP_CONDUCTOR_WAIT seconds (900). Its stop ends the turn and the loop; its continue, or its silence,
-# lets the turn run. FEATURE_LOOP_STOP_ON_COMPACT=1 ends the turn there when the conductor gives no verdict.
+# lets the turn run.
 #
 # The loop re-executes itself in a systemd scope with a memory cap, feature-loop-NAME.scope, so a proof that runs
 # away is killed alone and cannot exhaust the machine. On a machine without systemd user scopes it refuses to
@@ -46,19 +43,16 @@
 # cycle, the commit check, the verdict and the record are the same, and only the starting, resuming and compacting
 # of a turn go through llm-dlc/tools/agent_client.py, which prints the stream this script already reads. The run
 # keeps its model's name: the operator's equivalences give the Codex model for it (Fable 5.2: Astra 6.2, Opus 5.6:
-# Sol 6.2), and a model with none is refused before a turn is spent. The effort is passed on as it is. A fork is
-# made on the client of the session it copies: a Codex session starts as a fork of a Codex session, and cannot
-# start as a fork of a Claude Code conversation.
+# Sol 6.2), and a model with none is refused before a turn is spent. The effort is passed on as it is.
 #
-# While it runs, the number of cycles left can be changed by typing in its terminal (see HELP below): +N, -N, =N,
-# inf, or 0 or stop to end after the cycle under way. The watcher's commands reach it the same way, through the
-# conductor directory (single_run.py cycles, stop). A cycle always finishes, compact included.
+# While it runs, the watcher changes the number of cycles left through the conductor directory (single_run.py
+# cycles, stop): +N, -N, =N, inf, or 0 or stop to end after the cycle under way. A cycle always finishes, compact
+# included.
 #
 # Each run keeps a record in llm-dlc/loop-summaries/ (gitignored, never pushed): a line per cycle as it ends, so
 # it survives a restart, and when the run ends the session's own summary of it, written for the person reading
-# it. Its times are UTC, whatever the machine's zone: sync.py publishes the record redacted and reads from it which
-# of the session's prompts were this run's, for the loop statistics (llm-dlc/traces/loops.md), and the session's
-# transcript keeps its times in UTC.
+# it. Its times are UTC, whatever the machine's zone, as the times of the session's transcript are. sync.py
+# publishes the record redacted.
 #
 # Exits 0 when the cycles run out or the watcher ends the run, 1 when a turn or a compaction did not end well, a
 # cycle made no commit and no verdict came, or the scope cannot start, 2 for a bad argument, 4 when the client's
@@ -108,7 +102,7 @@ case "$1" in
 esac
 ROOT=$(cd "$(dirname "$FEATURE_LOOP_SELF")/../.." && pwd) || exit 1
 
-# A direct start, fork and compaction also need a clean event context.
+# A direct start and compaction also need a clean event context.
 # Only the wrapper selected for this turn can supply a new invocation.
 unset "${!ITL_EVENT_@}"
 
@@ -128,9 +122,6 @@ done
   exit 2
 }
 PROMPT=$FEATURE_LOOP_RECORD_AS
-FORK_FROM=${FEATURE_LOOP_FORK:-}
-# For a Codex fork: the folder whose record binds FORK_FROM to its thread (single_run.py finds it: fork_source).
-FORK_FOLDER=${FEATURE_LOOP_FORK_FOLDER:-}
 
 # The run's instruction for a cycle: the text, and when the run has a brief, one sentence more that names it,
 # since after a compact the session's memory of the brief is a summary.
@@ -172,13 +163,9 @@ COMPACT_AT=${FEATURE_LOOP_COMPACT_AT:-}
 # FEATURE_LOOP_COMPACT_FIRST=1 (single_run.py start --compact-first): the session this run continues is compacted
 # before the run's first text. The brief queue asks for it at a handover, when the session to continue is near
 # its compaction point: on 2026-12-03 a session carried across three briefs compacted itself in the middle of a
-# cycle at 585,691 tokens, with nothing committed since the cycle began. Since 2026-12-06 a run that starts as a
-# fork takes it too (start --fork ID --compact-first): the copy is compacted, never the session it was made from.
+# cycle at 585,691 tokens, with nothing committed since the cycle began.
 COMPACT_FIRST=
 [[ "${FEATURE_LOOP_COMPACT_FIRST:-}" == 1 ]] && COMPACT_FIRST=1
-# A compaction with no commit is put to the conductor; this ends the turn there by rule when no verdict comes.
-STOP_ON_COMPACT=
-[[ "${FEATURE_LOOP_STOP_ON_COMPACT:-}" == 1 ]] && STOP_ON_COMPACT=1
 MODEL=${FEATURE_LOOP_MODEL:-$MODEL}
 EFFORT=${FEATURE_LOOP_EFFORT:-$EFFORT}
 # The client that carries the session's turns (see the header): Claude Code unless the run says Codex.
@@ -284,7 +271,7 @@ contain "$@"
 # The run's record: what it was asked, a line per cycle, and how it ended.
 SUMMARIES=llm-dlc/loop-summaries
 mkdir -p "$SUMMARIES" || exit 1
-# The record's clock: UTC, as in the transcripts that loop_stats.py reads it against.
+# The record's clock: UTC, as in the transcripts.
 stamp() { date -u '+%F %T'; }
 SUMMARY=$SUMMARIES/$(date -u +%F-%H%M%S)-$PROMPT.md
 START=$(jj log --no-graph -r @- -T change_id) || exit 1
@@ -301,25 +288,15 @@ if [[ "$SESSION_ID" == new ]]; then
 elif [[ "$CLIENT" == codex || "$CLIENT" == agy ]]; then
   # Codex and agy name their own thread/conversation: the session is bound to it on the first turn (agent_client.py).
   if ! python3 "$AGENT_CLIENT" exists --client "$CLIENT" --session "$SESSION_ID" --cwd "$ROOT"; then
-    if [[ -n "$FORK_FROM" && -n "$FORK_FOLDER" ]]; then
-      log "session $SESSION_ID has no $CLIENT session yet: the fork of session $FORK_FROM gives it one"
-    else
-      log "session $SESSION_ID has no $CLIENT session yet: the first turn starts one"
-    fi
+    log "session $SESSION_ID has no $CLIENT session yet: the first turn starts one"
     FRESH=1
   fi
 elif [[ ! -e "$(project_dir "$ROOT")/$SESSION_ID.jsonl" ]]; then
   log "session $SESSION_ID has no transcript yet: the first turn creates it"
   FRESH=1
 fi
-if [[ ( "$CLIENT" == codex || "$CLIENT" == agy ) && -n "$FORK_FROM" && -n "$FRESH" && -z "$FORK_FOLDER" ]]; then
-  # With FEATURE_LOOP_FORK_FOLDER the session to fork is bound there, and fork_codex copies it below.
-  CLIENT_NAME="Codex"; [[ "$CLIENT" == agy ]] && CLIENT_NAME="Agy"
-  echo "feature-loop.sh: session $SESSION_ID is to start as a fork of $FORK_FROM, a Claude Code conversation, and $CLIENT_NAME cannot continue one: a $CLIENT_NAME worker starts from the written handoff (the run's texts and its brief). Drop the fork, or run this loop with Claude Code" >&2
-  exit 2
-fi
 
-# A session carried by Codex or agy is traced under its client's own id, which the record names for loop_stats.py and sync.py.
+# A session carried by Codex or agy is traced under its client's own id, which the record names for sync.py and run_record.py.
 CODEX_THREAD=
 if [[ "$CLIENT" == codex || "$CLIENT" == agy ]]; then
   CODEX_THREAD=$(python3 "$AGENT_CLIENT" thread --session "$SESSION_ID" --cwd "$ROOT" 2>/dev/null) || CODEX_THREAD=
@@ -362,14 +339,14 @@ thread_line() {
 note() { printf '%s\n' "$*" >>"$SUMMARY"; }
 log "keeping a record of this run in $SUMMARY"
 
-HELP='while it runs, type a command and Enter:
+HELP='what `single_run.py cycles` and `stop` can send:
   +N / -N   run N more / N fewer cycles after this one (+ and - alone mean 1)
   =N or N   run exactly N more cycles after this one
   0, stop   end after this cycle (it still compacts)
   inf       run until stopped
   ?         show where the loop stands'
 
-# The loop and the terminal reader share "cycle remaining" in a state file:
+# "cycle remaining" is kept in a state file:
 # the cycle under way, and how many cycles start after it ("inf" for no limit).
 LOOP_RUNTIME_TMP=${XDG_RUNTIME_DIR:-${TMPDIR:-$HOME/.cache/in-the-loop}}
 mkdir -p -m 700 -- "$LOOP_RUNTIME_TMP" || exit 1
@@ -432,33 +409,13 @@ apply() {
   fi
 }
 
-# Read the terminal in the background, so the count can change while claude
-# works. claude gets /dev/null as its input, or it would compete for the lines.
-# A background job's input is /dev/null unless redirected, hence fd 3.
-reader=
-if [[ -t 0 ]]; then
-  exec 3<&0
-  (
-    while read -r line <&3; do
-      with_state apply "$line"
-    done
-  ) &
-  reader=$!
-  exec 3<&-
-fi
-
-# The copy of another session's transcript that fork_session put into this folder's project, while it is there:
-# removed here however the loop ends, and only that copy (never a transcript this folder already had).
-FORK_COPIED=
 cleanup() {
-  [[ -n "$reader" ]] && kill "$reader" 2>/dev/null
-  [[ -n "$FORK_COPIED" ]] && rm -f -- "$FORK_COPIED"
-  rm -f "$STATE" "$LOCK" "$STATE.pid" "$STATE.compacted" "$STATE.notes" "$STATE.turn" "$STATE.compact" "$STATE.fork" "$STATE.jj" "$FEATURE_LOOP_COPY"
+  rm -f "$STATE" "$LOCK" "$STATE.pid" "$STATE.compacted" "$STATE.notes" "$STATE.turn" "$STATE.compact" "$STATE.jj" "$FEATURE_LOOP_COPY"
   # Last, however the loop ended, so the session to resume or read is on screen.
   log "session: $SESSION_ID"
 }
 trap cleanup EXIT
-# An interrupt can come before the first cycle, while the session is forked or its copy compacted: until 2026-12-06
+# An interrupt can come before the first cycle, while the session is compacted: until 2026-12-06
 # $cycle had no value then, the trap itself failed (`cycle: unbound variable`), and the loop ended with status 1 and
 # a record with no last line.
 cycle=0
@@ -496,7 +453,7 @@ run_claude() {
   [[ -n "$COMPACT_AT" ]] && compact=(--autocompact "$COMPACT_AT")
   local codex_compact=()
   [[ -n "$COMPACT_AT" ]] && codex_compact=(--compact-at "$COMPACT_AT")
-  local observe=${FEATURE_LOOP_TURN_RECEIPTS:-} leg=${FEATURE_LOOP_LEG:-0}
+  local leg=${FEATURE_LOOP_LEG:-0}
   local event_cli=${FEATURE_LOOP_EVENT_CLI:-} binding=${FEATURE_LOOP_EVENT_BINDING:-} wrapper=()
   local record_attempts=${FEATURE_LOOP_EVENT_ATTEMPTS:-} attempt_roster=${FEATURE_LOOP_EVENT_ROSTER:-}
   local invocation= marker= observer=$ROOT/llm-dlc/tools/claude_events.py options
@@ -568,11 +525,6 @@ run_claude() {
       # Compacting is an operation of the client's, not a text the model is sent.
       if [[ "$1" == /compact ]]; then
         exec "${wrapper[@]}" python3 "$AGENT_CLIENT" compact --client "$CLIENT" --session "$SESSION_ID" --cwd "$ROOT"
-      fi
-      # Private observation belongs to the wrapper. Its child receives none of these variables.
-      if [[ "$CLIENT" == codex && "$observe" == 1 ]]; then
-        export FEATURE_LOOP_TURN_RECEIPTS=1 FEATURE_LOOP_TURN_RUN="$PROMPT" FEATURE_LOOP_TURN_LEG="$leg"
-        export FEATURE_LOOP_TURN_CYCLE="${cycle:-0}" FEATURE_LOOP_TURN_KIND="${3:-turn}"
       fi
       exec "${wrapper[@]}" python3 "$AGENT_CLIENT" run --client "$CLIENT" --session "$SESSION_ID" --model "$MODEL" --effort "$EFFORT" \
         --cwd "$ROOT" "${codex_compact[@]}" "${agent_options[@]}" "$1"
@@ -781,7 +733,7 @@ judge_run() {
   note "  - decided to $decision: $run_reason"
 }
 
-# The conductor's command lines (conductor.py command), applied as if typed in the terminal.
+# The watcher's command lines, in the order they were sent.
 apply_batch() {
   local line
   while IFS= read -r line; do
@@ -844,162 +796,19 @@ next_cycle() {
   [[ "$remaining" == inf ]] || remaining=$(( remaining - 1 ))
 }
 
-# With FEATURE_LOOP_FORK, a session that has no transcript yet starts as a fork of that one, in a turn of its
-# own. Claude Code finds a session to resume under the directory it runs in, and the parent may be a session of
-# any workspace of the repository (the watcher's own, say), so its newest transcript is copied here for the fork
-# and removed straight after. That turn runs without the repo's hooks or any tool, so the copy is never synced:
-# left here, it would be published again as this workspace's.
-fork_session() {
-  local source here words
-  source=$(ls -t "$PROJECTS"/*/"$FORK_FROM.jsonl" 2>/dev/null | head -n 1)
-  words="This conversation goes on, from here, as an unattended run of one agent: you are now the session that does the work, alone, in the checkout at \`$ROOT\`, and no longer the one that planned it. The conversation you were forked from carries on separately and watches this run from outside; it will not talk to you, and you don't report to it. From now on work only in that checkout and follow its CLAUDE.md. Tools are off for this one turn: reply in a few sentences with what you know that the work will need. The run's first instruction follows."
-  here=$(project_dir "$ROOT")
-  if [[ -z "$source" || ! -f "$source" ]]; then
-    log "no transcript of session $FORK_FROM to fork, at ${source:-$PROJECTS/*/$FORK_FROM.jsonl}"
-    return 1
-  fi
-  mkdir -p "$here" || return 1
-  if [[ "$source" != "$here/$FORK_FROM.jsonl" ]]; then
-    FORK_COPIED=$here/$FORK_FROM.jsonl  # before the copy is there: an interrupt in the middle of it still removes it
-    cp -- "$source" "$FORK_COPIED" || return 1
-  fi
-  log "starting session $SESSION_ID as a fork of $FORK_FROM"
-  claude -p "$words" \
-    --resume "$FORK_FROM" --fork-session --session-id "$SESSION_ID" --model "$MODEL" --effort "$EFFORT" \
-    --setting-sources user --tools "" --output-format stream-json --verbose </dev/null \
-    | LOOP_TURN_SESSION=$SESSION_ID LOOP_TURN_CLIENT=claude LOOP_TURN_KIND=fork LOOP_TURN_FORK_OF=$FORK_FROM show_progress
-  if [[ -n "$FORK_COPIED" ]]; then
-    rm -f -- "$FORK_COPIED"
-    FORK_COPIED=
-  fi
-  if [[ ! -f "$here/$SESSION_ID.jsonl" ]]; then
-    log "the fork of session $FORK_FROM made no session $SESSION_ID"
-    return 1
-  fi
-  FRESH=
-  FORKED=1
-  note "Session $SESSION_ID was forked from session $FORK_FROM."
-  note
-}
-
-# The same for a session Codex carries. `codex exec fork` always sends a text, so the copy is made by the app server
-# (agent_client.py fork), which sends none: the thread FORK_FROM is bound to in FORK_FOLDER is forked into a new
-# thread, and SESSION_ID is bound to that one in this folder. Neither the thread nor the binding of FORK_FROM is
-# written. With COMPACT_FIRST the copy is compacted in the same connection, before anything is sent to it: a thread
-# that has had no turn may not be on disk yet for the compaction's own process to find. A fork that stands with a
-# compaction that did not end well leaves why in $fork_compaction, for the block before cycle 1 to say.
-# The copy is asked for with the run's model and effort: the app server would otherwise make it, and compact it,
-# under the machine's defaults, whatever the session it copies ran on (probed 2026-12-06, CLI 0.174).
-# agent_client.py looks at the log of the thread it forks before and after, by size, time and file: when that log
-# is not as it was, the fork wrote to the session it copied, and the log and the record say so. The copy stands.
-fork_codex() {
-  local compact=() status signed_out
-  [[ -n "$COMPACT_FIRST" && ( "$CLIENT" != agy || "${FEATURE_LOOP_AGY_COMPACT:-}" == 1 ) ]] && compact=(--compact)
-  log "starting session $SESSION_ID as a fork of $FORK_FROM, the $CLIENT session bound in $FORK_FOLDER${compact:+; its copy is compacted before the first text}"
-  (
-    unset "${!RUN_STREAMS_@}" "${!FEATURE_LOOP_@}" "${!LOOP_WATCH_@}" "${!PROVE_LOOP_@}" "${!ITL_VIEWER_LIVE_@}" LOOP_CONDUCTOR
-    exec python3 "$AGENT_CLIENT" fork --client "$CLIENT" --session "$SESSION_ID" --of "$FORK_FROM" --of-cwd "$FORK_FOLDER" \
-      --cwd "$ROOT" --model "$MODEL" --effort "$EFFORT" "${compact[@]}"
-  ) | tee "$STATE.fork" | LOOP_TURN_SESSION=$SESSION_ID LOOP_TURN_CLIENT=$CLIENT LOOP_TURN_KIND=fork LOOP_TURN_FORK_OF=$FORK_FROM show_progress
-  status=${PIPESTATUS[0]}
-  if (( status != 0 )) && signed_out=$(turn_sign_in "$STATE.fork"); then
-    rm -f "$STATE.fork"
-    stop_for_sign_in "$signed_out" "the fork of session $FORK_FROM"
-  fi
-  fork_compaction=
-  case "$status" in
-    0) ;;
-    3) fork_compaction=$(turn_failure "$STATE.fork" compact)
-       fork_compaction=${fork_compaction:-the client said no more of it} ;;
-    *) log "the fork of session $FORK_FROM did not end well (status $status): $(turn_failure "$STATE.fork")"
-       rm -f "$STATE.fork"
-       return 1 ;;
-  esac
-  local parent_log
-  parent_log=$(python3 -c '
-import json, sys
-state = ""
-for line in open(sys.argv[1], encoding="utf-8", errors="replace"):
-    try:
-        e = json.loads(line)
-    except ValueError:
-        continue
-    if isinstance(e, dict) and e.get("type") == "result" and isinstance(e.get("fork"), dict):
-        state = e["fork"].get("parentLog") or ""
-print(state)
-' "$STATE.fork" 2>/dev/null)
-  rm -f "$STATE.fork"
-  CODEX_THREAD=$(python3 "$AGENT_CLIENT" thread --session "$SESSION_ID" --cwd "$ROOT" 2>/dev/null) || CODEX_THREAD=
-  if [[ -z "$CODEX_THREAD" ]]; then
-    log "the fork of session $FORK_FROM bound session $SESSION_ID to no thread"
-    return 1
-  fi
-  FRESH=
-  FORKED=1
-  note "Session $SESSION_ID was forked from session $FORK_FROM."
-  note
-  note "$(thread_line "$CODEX_THREAD")"
-  note
-  if [[ "$parent_log" == changed ]]; then
-    log "the fork wrote to the log of the session it copied ($FORK_FROM): its size, its time or the file itself is not what it was before the fork; the copy stands, and session $FORK_FROM is to be looked at"
-    note "- before cycle 1, $(stamp): the fork wrote to the log of the session it copied ($FORK_FROM): its size, its time or the file itself is not what it was before the fork. The copy stands."
-  fi
-}
-FORKED=
-fork_compaction=
-if [[ -n "$FRESH" && -n "$FORK_FROM" ]]; then
-  if [[ "$CLIENT" == codex || "$CLIENT" == agy ]]; then
-    fork_codex || { note "Stopped $(stamp): the fork of session $FORK_FROM failed."; exit 1; }
-  else
-    fork_session || { note "Stopped $(stamp): the fork of session $FORK_FROM failed."; exit 1; }
-  fi
-fi
-
-if [[ -n "$reader" ]]; then
-  printf '%s\n' "$HELP"
-else
-  log "no terminal: the cycle count can't be changed while it runs"
-fi
 with_state standing
 
 # A continued session that is near its compaction point is compacted here, at the handover, and not in the middle
 # of the first cycle with the cycle's work uncommitted. The conductor is told, in an event that asks nothing. A
 # compaction that does not end well is said and the first cycle starts all the same, on the session as it is,
 # which is what every run did before: the first text is not lost to a compaction that failed.
-#
-# A session that began just now as a fork is compacted here too, in a fork's own words: what is compacted is the
-# copy, and the session it was made from is not touched. Claude Code's copy is compacted now, with the fork's one
-# turn behind it; Codex's was compacted as it was made (fork_codex), and only how that ended is said here. The
-# conductor's event says `of=fork`, with the session forked, so that a reader tells it from a handover's. A copy
-# whose compaction did not end well is said, and the first cycle starts on the copy as it is, by the same rule.
-#
-# The copy may also stand already: an earlier leg made it and ended before its compaction, or before its first text
-# (a login that ran out at the compaction, an interrupt). The run's record keeps what the copy is still owed
-# (single_run.py, forkOwes), and while it is owed anything this loop is given FEATURE_LOOP_FORK though there is no
-# fork to make: the copy is then compacted here, by either client's own compaction, and said in the same words.
-if [[ -n "$COMPACT_FIRST" && "$CLIENT" == agy && "${FEATURE_LOOP_AGY_COMPACT:-}" != 1 ]]; then
+if [[ -n "$COMPACT_FIRST" && "$CLIENT" == agy ]]; then
   log "before cycle 1: skipping manual compaction for agy (agy uses automatic mid-turn compaction)"
   pre_turn_compaction=skipped-auto
   tell compaction "when=before-first-cycle" "session=$SESSION_ID" "ok=skipped" "reason=automatic-mid-turn"
 elif [[ -n "$COMPACT_FIRST" ]]; then
   pre_turn_compaction=completed
-  if [[ -n "$FORKED" || ( -n "$FORK_FROM" && -z "$FRESH" ) ]]; then
-    if [[ -n "$FORKED" && ( "$CLIENT" == codex || "$CLIENT" == agy ) ]]; then
-      failure=$fork_compaction
-    else
-      compact_session "before cycle 1 (the copy of session $FORK_FROM that session $SESSION_ID began as)"
-    fi
-    if [[ -n "$failure" ]]; then
-      pre_turn_compaction=failed
-      log "before cycle 1: the compaction of the fork's copy did not end well ($failure); the first cycle starts on the copy as it is"
-      note "- before cycle 1, $(stamp): the copy of session $FORK_FROM that this session began as was to be compacted before the run's first text, and the compaction did not end well: $failure; session $FORK_FROM itself was not touched"
-      tell compaction "when=before-first-cycle" "of=fork" "forkOf=$FORK_FROM" "session=$SESSION_ID" "ok=no" "failure=$(one_line "$failure")"
-    else
-      log "before cycle 1: the fork's copy is compacted; the run's first text comes next"
-      note "- before cycle 1, $(stamp): the copy of session $FORK_FROM that this session began as was compacted before the run's first text; session $FORK_FROM itself was not touched"
-      tell compaction "when=before-first-cycle" "of=fork" "forkOf=$FORK_FROM" "session=$SESSION_ID" "ok=yes"
-    fi
-  elif [[ -n "$FRESH" ]]; then
+  if [[ -n "$FRESH" ]]; then
     pre_turn_compaction=skipped-fresh
     log "asked to compact first, but session $SESSION_ID is new: there is nothing to compact"
   else
@@ -1055,11 +864,9 @@ while :; do
   fi
   tell cycle-start "cycle=$cycle" "turn=$STATE.turn" "base=$before"
   with_state standing
-  [[ -n "$reader" ]] && log "type +N, -N, =N, 0 to stop, ? or help"
   # The compaction watch of the turn (show_progress, loop-common.sh).
   rm -f "$STATE.compacted" "$STATE.notes"
   export LOOP_WATCH_BASE=$before LOOP_WATCH_PID=$STATE.pid LOOP_WATCH_MARK=$STATE.compacted LOOP_WATCH_NOTES=$STATE.notes
-  export LOOP_WATCH_STOP=$STOP_ON_COMPACT
   export LOOP_WATCH_CYCLE=$cycle LOOP_WATCH_SESSION=$SESSION_ID
   export LOOP_WATCH_TRANSCRIPT="$(project_dir "$ROOT")/$SESSION_ID.jsonl"
   [[ "$CLIENT" == codex || "$CLIENT" == agy ]] && export LOOP_WATCH_TRANSCRIPT="$ROOT/llm-dlc/loop-summaries/agent-sessions/$SESSION_ID.json"
@@ -1118,12 +925,6 @@ while :; do
     note; note "Stopped $(stamp): the turn of cycle $cycle did not end well$made: $failure; session $SESSION_ID needs attention."
     exit 1
   fi
-  # A session that began as a fork and has had its first cycle end with a result has been given the run's first
-  # text and answered it: said in an event that asks nothing, which the run's record of what the copy is still owed
-  # is cleared by (single_run.py). A cycle that failed, or was cut off, leaves the first text owed to the next leg.
-  if (( cycle == 1 )) && [[ -n "$FORK_FROM" ]]; then
-    tell first-text "cycle=$cycle" "session=$SESSION_ID" "forkOf=$FORK_FROM"
-  fi
   if [[ "$after" == "$before" ]]; then
     # The watcher decides what a cycle with no commit means (the outcome reached, a question, or stuck).
     log "cycle $cycle: no commit"
@@ -1161,7 +962,7 @@ while :; do
     exit 1
   fi
 
-  if [[ "$CLIENT" == agy && "${FEATURE_LOOP_AGY_COMPACT:-}" != 1 ]]; then
+  if [[ "$CLIENT" == agy ]]; then
     observe_loop compact "$CLIENT" skipped-auto
     log "cycle $cycle: skipping end-of-cycle compaction for agy (agy uses automatic mid-turn compaction)"
   else

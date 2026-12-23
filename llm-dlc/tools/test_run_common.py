@@ -28,7 +28,7 @@ class ARunsState(unittest.TestCase):
         self.run = run_common.Run(self.root, self.root / "llm-dlc" / "loop-summaries" / "single-made-up")
 
     def test_the_watchers_state_is_one_file_in_the_runs_directory_written_whole(self):
-        self.assertEqual((self.run.read(), self.run.run_json()), ({}, {}))  # before anything is written
+        self.assertEqual(self.run.read(), {})  # before anything is written
         self.run.update(session="s", cycles=3)
         self.assertEqual(self.run.update(cycles=4), {"session": "s", "cycles": 4})
         self.assertEqual(json.loads((self.run.dir / "watch.json").read_text()), {"session": "s", "cycles": 4})
@@ -54,7 +54,6 @@ class ARunsState(unittest.TestCase):
 
     def test_times_are_printed_as_a_summary_reads_them_and_a_process_is_alive_or_not(self):
         self.assertEqual((run_common.span(59), run_common.span(600), run_common.span(3 * 3600 + 5 * 60)), ("0 min", "10 min", "3 h 05 min"))
-        self.assertEqual(run_common.clock(0), "00:00")
         self.assertEqual(run_common.stamp("2026-01-01T00:00:00Z"), 1767225600.0)
         self.assertIsNone(run_common.stamp(None))
         self.assertIsNone(run_common.stamp("yesterday"))

@@ -17,7 +17,9 @@ from git_objects import git_blob_id
 import writer_maintenance as control
 
 CARRY = "ITL_MAINTENANCE_HANDOVER"
-FOLDERS = ("llm-dlc/tools", "jobs", "verification/layout.py", "verification/capture.py")
+# A handover compares the old code's answer over this list with the new code's. If the list itself changes, it takes
+# a restart by hand. All of factory/ is on it, so that code can move there without that.
+FOLDERS = ("llm-dlc/tools", "jobs", "factory", "verification/layout.py", "verification/capture.py")
 SCHEMA = "maintenance-health/v1"
 REQUIRED = {"jobs/pipeline.py", *("llm-dlc/tools/" + f for f in (
     "sync.py", "writer_service.py", "writer_effects.py", "writer_maintenance.py", "writer_upcoming.py",

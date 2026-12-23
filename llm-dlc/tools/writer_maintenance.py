@@ -78,13 +78,13 @@ def selected(authority):
 
 def configure(authority, mode, actions):
     import queue_lock
-    import queue_state
+    from factory.base.places import watcher_root
 
     if mode not in MODES or not set(actions) <= set(ACTIONS):
         raise WriterError("unknown maintenance setting")
     if (mode == "execute") != bool(actions):
         raise WriterError("name each delegated --action only in execute mode")
-    if queue_state.watcher_root(authority.root) != authority.root.resolve():
+    if watcher_root(authority.root) != authority.root.resolve():
         raise WriterError("configure verification from the integration checkout")
     repository = authority.baseline()["repository"]
     # Order matches admission. Finish an in-flight effect before revoking its owner.
@@ -156,8 +156,8 @@ def health(authority, *, now=None):
 
 
 def status(authority):
-    import queue_state
-    authority = Authority(queue_state.watcher_root(authority.root))
+    from factory.base.places import watcher_root
+    authority = Authority(watcher_root(authority.root))
     grant = selected(authority)
     return {"selection": grant, "health": health(authority),
             "comparison": comparison(authority, grant["generation"])}
@@ -166,12 +166,12 @@ def status(authority):
 def tend(authority, grant, code_ok):
     """One authorized pass. Never select a brief, continue a run or dispatch a controller."""
     import queue_keeping
-    import queue_state
+    from factory.base.places import watcher_root
 
     mode = grant["verification"]
     if mode == "watcher":
         return {"state": "watcher"}
-    if (queue_state.watcher_root(authority.root) != authority.root.resolve()
+    if (watcher_root(authority.root) != authority.root.resolve()
             or authority.mode()["mode"] != "active" or selected(authority) != grant):
         return {"state": "stale-owner"}
     snapshot = queue_keeping.queue(authority.root)

@@ -23,6 +23,7 @@ import writer_commit
 import writer_effects
 import writer_polls
 import writer_runs
+from factory.base import places
 import writer_workspace
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
@@ -207,15 +208,25 @@ class Cutover(unittest.TestCase):
 
     @cost("tool")
     def test_limits_are_scoped_and_an_old_preparation_cannot_launch_after_reselection(self):
-        host = Outage(self)
+        host = Outage(self, baseline_files={"kept": "a" * 129, "small": "old"})
         oversized = host.root / "oversized"
         oversized.write_bytes(b"x" * 129)
         boundary = host.root / "boundary"
         boundary.write_bytes(b"x" * 128)
+        (host.root / "small").write_text("new")
         with mock.patch.object(checkpoint, "MAX_BLOB", 128):
-            writer_commit.check_sizes(host.authority, ["boundary"])
+            with mock.patch.object(host.authority, "call", wraps=host.authority.call) as git:
+                writer_commit.check_sizes(host.authority, ["boundary", "small"])
+            self.assertFalse(any("--modified" in call.args for call in git.call_args_list))
             with self.assertRaisesRegex(WriterError, "129 bytes"):
                 writer_commit.check_sizes(host.authority, ["oversized"])
+            # A large tracked file matters only if it changed.
+            writer_commit.check_sizes(host.authority, ["kept", "boundary"])
+            (host.root / "kept").write_text("changed" * 20)
+            with self.assertRaisesRegex(WriterError, "kept: 140 bytes"):
+                writer_commit.check_sizes(host.authority, ["kept", "boundary"])
+        (host.root / "kept").write_text("a" * 129)
+        (host.root / "small").write_text("old")
         long = writer_workspace.generated_subject("Merge", "one very long case " * 10)
         self.assertTrue(long.startswith("Merge "))
         self.assertLessEqual(len(long), 72)
@@ -256,7 +267,6 @@ class Cutover(unittest.TestCase):
         import promotion
         import run_common
         from test_promotion_records import paths
-        import trace_cut
 
         brief_text = "# Approved rehearsal brief\nDo one verified slice.\n"
         host = Outage(
@@ -270,7 +280,7 @@ class Cutover(unittest.TestCase):
         )
         root = host.root
         with mock.patch.dict(os.environ, {"TMPDIR": "/tmp", "XDG_CACHE_HOME": str(root.parent)}):
-            with writer_workspace.scratch("renderer-") as scratch:
+            with places.scratch("renderer-") as scratch:
                 self.assertEqual(Path(scratch).parent, root.parent / "in-the-loop/writer-tmp")
         qpath = root / queue_state.QUEUE
         qpath.parent.mkdir(parents=True, exist_ok=True)
@@ -329,7 +339,7 @@ class Cutover(unittest.TestCase):
         with (
             mock.patch.object(run_common, "nested_run_refusal", return_value=None),
             mock.patch.object(run_common, "loops_in", return_value=[]),
-            mock.patch.object(single_run, "start_client", return_value=("claude", {"model": "fixture"}, None)),
+            mock.patch.object(single_run, "start_client", return_value=("claude", {"model": "fixture"})),
             contextlib.redirect_stdout(io.StringIO()) as out,
         ):
             self.assertEqual(single_run.main(start_args, root=root), 0)

@@ -32,6 +32,7 @@ import argparse
 import re
 import sys
 from pathlib import Path
+
 import session_table
 
 REPO = Path(__file__).resolve().parents[2]
@@ -48,7 +49,10 @@ LIVE = (
     "llm-dlc/loops/product-planning-handoff-v2.md", "llm-dlc/loops/setup-agent-template.md",
     "llm-dlc/loops/review-agent-template.md", "llm-dlc/loops/domain-prompt-*.md",
     "verification/README.md", "verification/*.py", "verification/pipeline.toml",
-    "jobs/*.md", "jobs/*.py", "jobs/**/*.py", "jobs/**/*.md", "jobs/schema/*.json",
+    "verification/replay/README.md", "verification/replay/*.py",
+    "engine/*.md", "engine/*/*.md", "engine/*.py", "engine/python/*.py", "engine/tools/*.py",
+    "loops/README.md", "loops/*/README.md", "loops/*.sh", "loops/*.py", "loops/*/*.py",
+    "jobs/*.md", "jobs/*.py", "jobs/**/*.py", "jobs/**/*.md", "jobs/schema/*.json", "factory/*", "factory/**/*.py",
     "lib/README.md", "lib/tools/*.py", "lib/tests/costs.json", "lib/tests/fixtures/*/README.md", "lib/tests/*.rs",
     "examples/README.md", "examples/approaches.md", "examples/tools/*.py", "examples/tools/targets/*.py",
     "examples/schema/*.json",
@@ -58,8 +62,6 @@ EXEMPT = {
     REGISTER: "the register itself",
     "llm-dlc/tools/retired.py": "this tool",
     "llm-dlc/tools/test_retired.py": "its test",
-    "llm-dlc/tools/loop_stats.py": "adds up every loop the repository ever ran, the retired kinds included",
-    "llm-dlc/tools/test_loop_stats.py": "tests that, on records of retired loops",
     "llm-dlc/tools/tool_time.py": "says where the loops' time went from their logs, the retired kinds' commands included",
     "llm-dlc/tools/test_tool_time.py": "tests that, on commands of retired loops",
 }
@@ -73,7 +75,7 @@ FINDINGS = "verification/findings.md"
 FINDING = re.compile(r"(?m)^### VF-\d+")
 
 
-class Problem(Exception):
+class Problem(Exception):    # not the shared one: the guides are also read where only these few files are
     pass
 
 
@@ -97,7 +99,7 @@ def entries(text: str) -> list[dict]:
             elif not line.strip() or line.startswith("#"):
                 key = None
         entry["status"] = entry["fields"].get("Status", "")
-        entry["names"] = re.findall(r"`([^`]+)`", entry["fields"].get("Names", ""))
+        entry["names"] = [" ".join(n.split()) for n in re.findall(r"`([^`]+)`", entry["fields"].get("Names", "")) if n.strip()]
         entry["files"] = re.findall(r"`([^`]+)`", entry["fields"].get("Files", ""))
         out.append(entry)
     return out
@@ -114,6 +116,9 @@ def problems(found: list[dict]) -> list[str]:
             out.append(f"the entry {e['name']} has the status {e['status']!r}: one of {', '.join(STATUSES)}")
         if not e["names"]:
             out.append(f"the entry {e['name']} names nothing in back quotes under Names")
+        for path in e["files"]:
+            if "*" in path or "?" in path:
+                out.append(f"the entry {e['name']} needs exact file or folder names in place of {path}")
         if e["status"] == "retired" and not re.search(r"`[k-z]{8,}`", e["fields"].get("Removed in", "")):
             out.append(f"the entry {e['name']} is retired and names no change under Removed in")
         if e["name"] in seen:
@@ -127,8 +132,15 @@ def pattern(names: list[str]) -> re.Pattern | None:
     `runtime.md` in `example-targets-runtime.md`. A name of several words allows any space between them."""
     if not names:
         return None
-    words = sorted(names, key=len, reverse=True)
-    return re.compile(r"(?<![\w-])(" + "|".join(r"\s+".join(map(re.escape, n.split())) for n in words) + r")(?![\w-])")
+    # Only try the names that start with this character at each word boundary.
+    # Keep the longest first within each group, including multi-word commands.
+    groups = {}
+    for name in sorted(names, key=len, reverse=True):
+        word, *rest = name.split()
+        tail = r"\s+".join(map(re.escape, (word[1:], *rest)))
+        groups.setdefault(word[0], []).append(tail)
+    branches = [re.escape(ch) + "(?:" + "|".join(tails) + ")" for ch, tails in groups.items()]
+    return re.compile(r"(?<![\w-])(" + "|".join(branches) + r")(?![\w-])")
 
 
 def live_files(root: Path) -> list[Path]:

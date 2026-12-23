@@ -56,7 +56,7 @@ class Guarded(Sandbox):
                                contributors=["author"], answers={"author": decision}, dependencies=dependencies)
 
     def decide(self, unit, action, **kw):
-        with mock.patch("sync.person_at_terminal", return_value=True):
+        with mock.patch("factory.base.person.at_terminal", return_value=True):
             self.g.decide(unit, action, generation=self.g.view()["generation"], reason="synthetic", **kw)
 
     @cost("tool")
@@ -106,7 +106,7 @@ class Guarded(Sandbox):
             self.g.egress({**signed, "signature": "ff" * 64}, dest, data, release)
         release.assert_not_called()
         with self.assertRaises(ValueError):
-            with mock.patch("sync.person_at_terminal", return_value=False):
+            with mock.patch("factory.base.person.at_terminal", return_value=False):
                 self.g.decide(u, "release", generation=1, reason="test")
         self.decide(u, "coordinate", follow_up="2027-01-01")
         with self.assertRaises(ValueError):
@@ -192,7 +192,7 @@ class Guarded(Sandbox):
             self.decide(uid, "release")
         self.source(pin)
         self.assertEqual(self.g.project()["commit"], self.base)
-        with mock.patch("sync.person_at_terminal", return_value=True):
+        with mock.patch("factory.base.person.at_terminal", return_value=True):
             folder = Path(self.tmp.name) / "preview"
             preview = disclosure.run(self.root, ["preview", uid, "--to", str(folder)])
             self.assertEqual((folder / "doc.md").read_bytes(), b"visible")

@@ -194,8 +194,6 @@ Inspect the step and its test count in the preview. [Commit the job with the cha
 
 A job records the session that submitted it (the one Claude Code runs `submit` in, unless `--session` names another),
 and the run that session works in (`submitted.run`, read from the loop's systemd scope; absent outside a run).
-The loop statistics (`llm-dlc/traces/loops.md`) use that, or failing it the job's name in the commit message, to tie a
-job and its result to the loop cycle that submitted it.
 
 Write for someone who will read the result without your session.
 

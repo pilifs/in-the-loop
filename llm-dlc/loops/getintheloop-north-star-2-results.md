@@ -1,3 +1,5 @@
+> **Retired (2026-12-23, change `plmltwnq`):** this page names `ITL_ENGINE`, `loop.py`, `loop_review`, `review_benchmark.py` and 1 more, which are no longer in the repository. See [`llm-dlc/retired.md#factory-review`](../retired.md#factory-review) for what replaced them and the last commit that has them.
+
 # Reviewing loop changes with the Rust event engine
 
 **A fresh local process returned its first signed-history comparison in 747 ms. A complete Tika fork receipt took 5.20 ms on a warm parent.**

@@ -9,7 +9,7 @@ inside one (VF-045).
 Until 2026-11-27 these lived in the two controllers that are being retired (llm-dlc/retired.md): the clock, the
 state and the refusal in the proof run's, jj and the processes in the streams'. They are here unchanged.
 
-Nothing in this file is a command. Standard library only, and agent_client.py for a Codex worker's readiness.
+Nothing in this file is a command. Standard library only.
 What a turn cost is not here: session_costs.py records it, under one meaning for every client.
 """
 from __future__ import annotations
@@ -21,15 +21,10 @@ import re
 import subprocess
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import datetime
 from pathlib import Path
 
-import agent_client
-import conductor
-
-
-class Problem(Exception):
-    pass
+from factory.base.problem import Problem
 
 
 def home_forms() -> list[tuple[str, str]]:
@@ -84,10 +79,6 @@ def now() -> float:
     return time.time()
 
 
-def clock(t: float) -> str:
-    return datetime.fromtimestamp(t, timezone.utc).strftime("%H:%M")
-
-
 def span(seconds: float) -> str:
     minutes = int(seconds // 60)
     return f"{minutes // 60} h {minutes % 60:02d} min" if minutes >= 60 else f"{minutes} min"
@@ -126,12 +117,6 @@ class Run:
             tmp.write_text(json.dumps(data, indent=1) + "\n")
             os.replace(tmp, self.path)
         return data
-
-    def run_json(self) -> dict:
-        try:
-            return json.loads((self.dir / "run.json").read_text())
-        except (OSError, ValueError):
-            return {}
 
 
 def alive(pid) -> bool:
@@ -216,21 +201,6 @@ def workspaces(root: Path) -> dict[str, Path | None]:
     return out
 
 
-def running(root: Path, script: str) -> list[int]:
-    """The processes running SCRIPT (a file name) for this repository, whichever workspace they run in."""
-    mine, out = store(root), []
-    r = subprocess.run(["pgrep", "-u", str(os.getuid()), "-f", re.escape(script)], capture_output=True, text=True)
-    for pid in r.stdout.split():
-        try:
-            words = Path(f"/proc/{pid}/cmdline").read_bytes().split(b"\0")
-            theirs = store(os.readlink(f"/proc/{pid}/cwd"))
-        except OSError:
-            continue
-        if mine and theirs == mine and any(w.endswith(script.encode()) for w in words):
-            out.append(int(pid))
-    return out
-
-
 def loops_in(root: Path) -> list[int]:
     """The feature loops at work in this folder: feature-loop.sh runs from a private copy of itself
     (feature-loop.XXXXXX), whatever started it."""
@@ -248,22 +218,6 @@ def loops_in(root: Path) -> list[int]:
 
 
 SESSION = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
-
-
-def codex_ready(root: Path) -> list[str]:
-    """What stands in the way of a Codex worker here: no client, or one that is not given this checkout's CLAUDE.md."""
-    import shutil
-    if not shutil.which(os.environ.get("AGENT_CLIENT_CODEX") or "codex"):
-        return ["the agent is Codex's, and there is no `codex` on the PATH"]
-    return [f"Codex would not be given this checkout's instructions: {p}" for p in agent_client.instructions(root)["problems"]]
-
-
-def agy_ready(root: Path) -> list[str]:
-    """What stands in the way of an Antigravity (agy) worker here: no client, or broken GEMINI.md / hooks / skills."""
-    import shutil
-    if not shutil.which(os.environ.get("AGENT_CLIENT_AGY") or "agy"):
-        return ["the agent is agy's, and there is no `agy` on the PATH"]
-    return [f"agy workspace setup is incomplete: {p}" for p in agent_client.instructions_agy(root)["problems"]]
 
 
 def nudge(root: Path) -> str:
@@ -341,7 +295,7 @@ def nested_run_refusal(what: str, cgroup: str = "/proc/self/cgroup") -> str | No
     return (f"{what} refused: this process runs inside the loop {loop}, and a loop's agent does not start runs, which "
             f"are new paid sessions (VF-045). Say in your report what the work needs (an independent producer, more "
             f"parallel work) and the watcher puts it to the user. Parallel deterministic work goes to verification "
-            f"jobs: python3 verification/pipeline.py submit.")
+            f"jobs: python3 jobs/pipeline.py submit.")
 
 
 def since_revset(since: str) -> str:

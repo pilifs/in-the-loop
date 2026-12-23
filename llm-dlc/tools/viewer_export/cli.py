@@ -17,7 +17,6 @@ from typing import Any, Sequence
 from . import ledger_reader
 from . import live as _live
 from . import outbox as _outbox
-from . import readers
 from . import records_engine
 from . import store as _store
 from . import wire

@@ -188,6 +188,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ### VF-136: the runner's pinned clock contract no longer matches jobs/pipeline.py, so test_loop_inventory fails
 
+- **Retired (2026-12-23, change `plmltwnq`):** this entry names `loop_review`, which is no longer in the repository. See [`llm-dlc/retired.md#factory-review`](../llm-dlc/retired.md#factory-review) for what replaced it and the last commit that has it.
 - **Status**: open pending a default run of the corrected inventory. The focused clock and reservation controls pass.
 - **Raised**: 2026-12-21 by the watcher (session `6c5c7798…`). The `--changed` selection for `600acb41` (208 of 210 files passed) showed it, and it fails at the base commit `10fe2414` too.
 - **Found**:
@@ -1101,7 +1102,8 @@ The original public `XXHashFactory.safeInstance()` reaches `XXHashFactory.classI
   2. Have `single_run.py land` copy the run's records into the default workspace before its commit (`run_records.collect` does the copying), and decide whether the records already in a workspace are brought in once.
 - **Tracked in**: this entry.
 - **Update 2026-11-28** (the generic-jobs-pipeline run, [results](../llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md)): not addressed by the jobs pipeline, and said where it shows: a result's `timing` reports queue wait, elapsed time, preparation and the requested steps with a state each (`measured`, `derived`, `partial`, `not-run`, `unknown`), and model spend is not in it: it belongs to the run's record, with its existing owner.
-- **Closes when**: a run's reported spend equals the client's total for its session, and a run that worked in a workspace of its own is a row of `llm-dlc/traces/loops.md` after it lands.
+- **Update 2026-12-23**: the loop statistics are no longer computed ([why](../llm-dlc/retired.md#loop-statistics)), so a run's place in them is no longer part of this. The reported spend and the missing record remain.
+- **Closes when**: a run's reported spend equals the client's total for its session, and the record of a run that worked in a workspace of its own is published after it lands.
 
 ### VF-077: the redaction review can't see what is already published, and values leave through encodings, wrapped lines and a person's pane
 
@@ -2026,6 +2028,7 @@ Streams that remember a failure and rethrow the same instance make the first cas
 
 ### VF-051: a second runner in the agent's workspace killed the watcher's runs of the same six jobs
 
+- **Retired (2026-12-23, change `ntztsszu`):** this entry names `test_coexistence.py`, which is no longer in the repository. See [`llm-dlc/retired.md#one-off-measurements`](../llm-dlc/retired.md#one-off-measurements) for what replaced it and the last commit that has it.
 - **Status**: open.
 - **Raised**: 2026-11-21 by the watcher of the single-agent run `external-upgrade-evaluation`, from the six results
   collected as `torsqylr` and the user's systemd journal.

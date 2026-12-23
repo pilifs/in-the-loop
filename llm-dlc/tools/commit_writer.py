@@ -19,11 +19,9 @@ import time
 import uuid
 
 import git_objects
-from writer_ledger import Ledger, encoded
+from factory.base.refs import BASE, CONTROL, JOURNAL, LINE, OID, PREFIX, WriterError, encoded, full_sha, identifier, key, path_scope  # noqa: F401
+from writer_ledger import Ledger
 
-PREFIX = "refs/itl/writer/v1/"
-LINE, JOURNAL, BASE = (PREFIX + name for name in ("line", "journal", "base"))
-CONTROL = PREFIX + "control"
 RECORDS = PREFIX + "record", PREFIX + "ended/"
 FORMAT = "itl-commit-writer/v1"
 EFFECTS = ("private-transfer", "projections", "notify")
@@ -32,12 +30,7 @@ SETTLED = {"finished": "finished a step that was cut off halfway", "dropped": "c
 LEFT_OVER = 10.0  # grace period for a lock left by an interrupted step
 # Recovery uses these names as paths under the common Git directory as well as in update-ref's input.
 WRITER_REF = re.escape(PREFIX) + r"[a-z0-9_-]+(?:/[a-z0-9_-]+)*"
-OID = r"(?:[0-9a-f]{40}|[0-9a-f]{64})"
 CHANGE = re.compile(rf"(?:(?:create|verify) {WRITER_REF}|update {WRITER_REF} {OID}) {OID}")
-
-
-class WriterError(ValueError):
-    reason = None  # one word for the landing record, if this refuses a landing
 
 
 def git_error(command, result):
@@ -116,16 +109,6 @@ def patience(lines):
     return 120 + len(lines) / 10
 
 
-def key(value):
-    return hashlib.sha256(encoded(value).encode()).hexdigest()
-
-
-def full_sha(value):
-    if not isinstance(value, str) or not re.fullmatch(OID, value):
-        raise WriterError("the writer requires a full immutable Git object ID")
-    return value
-
-
 def descriptor_payload(oid, body, schema=FORMAT, family=None):
     """Single and batched reads must reject the same invalid writer descriptors."""
     try:
@@ -136,12 +119,6 @@ def descriptor_payload(oid, body, schema=FORMAT, family=None):
     if said != schema and not (family and str(said).startswith(family)):
         raise WriterError("unsupported authority descriptor " + oid)
     return doc
-
-
-def identifier(value):
-    if not isinstance(value, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:/-]{0,255}", value):
-        raise WriterError("invalid logical identifier")
-    return value
 
 
 def review_aliases(submission, evidence):
@@ -155,19 +132,6 @@ def review_aliases(submission, evidence):
                    for name, digest in reviews.items())):
         raise WriterError("a review batch requires its exact per-case attestations")
     return reviews
-
-
-def path_scope(paths):
-    if any(
-        not p
-        or p.startswith("/")
-        or "\\" in p
-        or any(ord(c) < 32 for c in p)
-        or any(c in ("", ".", "..", ".git", ".jj") for c in p.split("/"))
-        for p in paths
-    ):
-        raise WriterError("scope must contain repository-relative paths")
-    return sorted(set(paths))
 
 
 class Authority:

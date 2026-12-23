@@ -121,7 +121,7 @@ def upgrade(old, mapping):
         yield dict(type=kind, key=key, data=data)
 
 
-def compare(folder, root, git, old, origin, aliases=(), discrepancy=None, *, finding_assessments=False):
+def compare(folder, root, git, old, origin, aliases=(), *, finding_assessments=False):
     # Backfill from the pinned sources independently of the direct normalized file.
     # The direct and migration paths share the historical decoders and evidence rules.
     report = load(root / "inventory/inventory.json")
@@ -135,14 +135,11 @@ def compare(folder, root, git, old, origin, aliases=(), discrepancy=None, *, fin
     put(folder / "mapping.json", mapping)
     changes = mapping["changes"]
     summary = dict(origin=origin, oldRows=len(old), targetKeys=len(changes),
-                   aliases=list(aliases), discrepancy=discrepancy,
+                   aliases=list(aliases),
                    rebuilt=sum(c["copies"] != 1 for c in changes),
                    collisions=sum(len(v) > 1 for v in group(old).values()),
                    changes=Counter(c["type"] for c in changes if c["fields"] or c["drop"]),
                    exclusions=Counter(c["disposition"] for c in mapping["exclusions"]))
-    if discrepancy and report["coverage"]["site-copy"] == "unavailable":
-        # Keep each original draft flag. This is a proposal outside the factory and seed.
-        put(folder / "proposed-copy.json", {"copy": [r["data"] for r in old if r["type"] == "site-copy"]})
     put(folder / "comparison.json", summary)
 
 

@@ -27,7 +27,7 @@ import trace_cut
 import trace_publisher
 import writer_effects
 import writer_projections
-import writer_workspace
+from factory.base import places
 from writer_ledger import Ledger
 
 
@@ -56,6 +56,14 @@ class Cuts(unittest.TestCase):
     def capture(self, raw, **options):
         self.source.write_bytes(raw)
         return self.store.capture(self.source, "fixture", "fixture/child", options.pop("policy", self.policy), **options)
+
+    def unpack(self, cut):
+        """Give a stored cut the form of before 13 December: it lists its segments, and each is a file of its own."""
+        folder = self.store.stream("fixture/child")
+        with contextlib.closing(capture_index.CaptureIndex(folder, readonly=True)) as index:
+            for part in cut["segments"]:
+                artifacts.write_durably(self.store.object(part["sha256"]), self.store.read_object(part["sha256"], index))
+        capture_store.save(folder / "cuts" / capture_store.key(cut), cut)
 
     def test_a_capture_belongs_to_a_provider_thread_and_links_only_declared_results(self):
         import factory_events as events
@@ -344,11 +352,9 @@ class Cuts(unittest.TestCase):
         self.assertEqual(work["recordsRedacted"], 3)
         self.assertEqual(len(list((folder / "cuts").iterdir())), 1)
         self.assertEqual(self.store.restore("fixture", cut["sha256"]), (cut, plain))
-        legacy = CaptureStore(self.store.root / "old", legacy=True)
-        old, _, old_data = legacy.capture(self.source, "fixture", "fixture/child", self.policy)
-        (legacy.stream("fixture/child") / "index.sqlite").unlink()
-        self.assertEqual(CaptureStore(legacy.root).restore("fixture", old["sha256"]), (cut, plain))
-        self.assertEqual(old_data, plain)
+        self.unpack(cut)
+        (folder / "index.sqlite").unlink()
+        self.assertEqual(self.store.restore("fixture", cut["sha256"]), (cut, plain))
 
     def test_hook_requests_coalesce_and_an_interrupted_claim_is_recoverable(self):
         authority = mock.Mock(root=self.source.parent, directory=self.store.root)
@@ -694,9 +700,10 @@ class Cuts(unittest.TestCase):
         changed = self.rules(literals=[("first", "changed", 0, "hostname")])
         for loose in (True, False):
             with self.subTest(loose=loose):
-                self.store = CaptureStore(self.source.parent / str(loose), legacy=loose)
+                self.store = CaptureStore(self.source.parent / str(loose))
                 first, state, _ = self.capture(raw)
-                self.store = CaptureStore(self.store.root)
+                if loose:
+                    self.unpack(first)
                 both, _, _ = self.capture(raw * 2)
                 self.assertEqual(first["head"], both["segments"][1]["predecessor"])
                 path = self.store.stream("fixture/child") / "cuts" / state["cutId"]
@@ -926,7 +933,7 @@ class Cuts(unittest.TestCase):
 
     def test_scratch_ignores_relative_tmpdir(self):
         with mock.patch.dict(os.environ, {"TMPDIR": "relative-tmp", "XDG_CACHE_HOME": str(self.source.parent)}):
-            with writer_workspace.scratch("check-") as folder:
+            with places.scratch("check-") as folder:
                 self.assertEqual(Path(folder).parent, self.source.parent / "in-the-loop/writer-tmp")
 
     def test_finding_outputs_handles_missing_page_and_skips_symlinks(self):

@@ -11,6 +11,7 @@ import tomllib
 from pathlib import Path
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "jobs"))
+from factory.base import person
 import immutable
 
 FOLDER = Path("verification/test-costs")
@@ -55,8 +56,7 @@ def decisions(root, frozen):
 
 
 def authorize(root, doc, listed):
-    if (not sys.stdin.isatty() or not sys.stdout.isatty() or
-            any(os.environ.get(k) for k in ("CODEX_THREAD_ID", "CLAUDE_CODE_SESSION_ID", "VERIFY_JOB_ID"))):
+    if not person.at_terminal() or os.environ.get("VERIFY_JOB_ID"):
         raise ValueError("adding a tier exception requires a person's estimate --list")
     for language in ("rust", "python"):
         for row in doc[language]:

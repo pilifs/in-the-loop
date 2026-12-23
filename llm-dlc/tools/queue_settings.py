@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 
 import agent_client
+from factory.base.problem import Problem
 import run_record
 
 LOOPS = "llm-dlc/loops"
@@ -361,8 +362,3 @@ def load_kinds(root: Path) -> dict | None:
         except Problem as e:
             raise Problem(f"{path}: {e}") from None
     return kinds
-
-
-class Problem(Exception):
-    pass
-

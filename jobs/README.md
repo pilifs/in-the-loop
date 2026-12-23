@@ -22,7 +22,6 @@ For a missing dependency, start with [readiness](#setup-a-running-case-asks-for)
 | [`archives.py`](archives.py) | an archive's identity at two levels, its bytes and its entries, and the level two records are bound at: what a receipt records for each JAR, and what a binding check compares when two builds of one revision differ in their bytes; and a long list of entries as a record of its own, named by its digest, with the receipt that names it ([`readiness.py`](readiness.py) `entries`, `slim`); [`test_archives.py`](test_archives.py), [`test_entry_lists.py`](test_entry_lists.py) |
 | [`readiness.py`](readiness.py) | setup a running case asks for: an operation, its resolution in rounds by running the task offline, the bundle and the receipt; [`workloads/resolution.py`](workloads/resolution.py) is the resolution job's adapter. [`test_readiness.py`](test_readiness.py) resolves a made-up nested build against a repository served on this machine, and [`test_delayed_setup.py`](test_delayed_setup.py) takes it through the pipeline with a runner at work |
 | [`batch.py`](batch.py) | a batch of jobs from one manifest: one ordinary job a row, ids the manifest alone decides, and the map from rows to jobs; [`test_batch.py`](test_batch.py) tests the map's rules in process, and [`test_fanout.py`](test_fanout.py) runs the 49 rows of [`fixtures/batch-49.json`](fixtures/batch-49.json) end to end |
-| [`test_coexistence.py`](test_coexistence.py) | the pipeline of the pinned revision (read from git) and this one on one repository: a runner of before does not run a second-format job and says so, the two share the runner's locks and see each other at work, and a job in flight when the runners are swapped is run again by the other with the first attempt kept |
 | [`script_inventory.py`](script_inventory.py) | the scripts under `verification/` with who calls each (committed jobs' command lines, tests, other code, live pages, and the records of past runs, which show use and keep nothing usable) and a class for each, no stronger than the callers that give it; it writes [`verification/scripts.md`](../verification/scripts.md), and a landing renders it again, in a commit of its own, when the landed line has a script the inventory lacks or lacks one it lists ([`landing.py`](../llm-dlc/tools/landing.py)), so nobody runs `--write` by hand after one. [`test_script_inventory.py`](test_script_inventory.py) holds the page to the scripts that are there, and the two controls |
 | [`test_view.py`](test_view.py) | the lifecycle view, the typed `wait` and `collect`, and a queue that could not be read, in throwaway repositories |
 | [`test_formats.py`](test_formats.py) | the second format end to end, through `jobs/pipeline.py`, in throwaway repositories: a non-Java job on a PATH with no checker, real tests counted, a missing required output, a refuted claim, a step with no network |
@@ -166,9 +165,6 @@ The current functions use the same defaults for every purpose.
 The runner passes only the job limit and the parsed override to the step rule.
 An omitted or empty duration leaves the override absent.
 An explicit `0s` fixes the threshold at zero before the rule runs.
-[Review the working tree](../llm-dlc/tools/loop_review/impact.md) with `python3 llm-dlc/tools/loop.py impact --check`.
-[Check a proposed edit against recorded work](../llm-dlc/tools/loop_review/implementation.md) with the offline reader.
-A review or draft has no effect on running jobs.
 
 Each new executed step carries a `step-timeout/v1` object in `timeoutJournal`.
 It records the ordered samples requested by the rule, the final poll in seconds since step start
@@ -177,43 +173,6 @@ It records the ordered samples requested by the rule, the final poll in seconds 
 Only the first 512 samples are kept per step. A truncated journal or an older receipt without one
 leaves the progress decision open. The journal covers the timeout rule alone.
 The runner can still cancel a step independently.
-
-### Observe an earlier threshold
-
-An operator can set `[runner.stall_preview]` in a runner configuration.
-It is off by default.
-[Draft the settings from a reviewed rule](../llm-dlc/tools/loop_review/progress.md).
-
-```toml
-[runner.stall_preview]
-multiplier = 2.0
-floor = 300
-purposes = ["build", "legacy", "maintenance", "resolve", "test", "verify"]
-```
-
-The runner records those settings in `runner.stallPreview`.
-Only requested steps with an earlier effective threshold in those purposes get a second journal.
-An explicit job timeout takes precedence.
-The observer uses the same estimate, ceiling, per-step cap and stall window.
-Both instances see the same polls until the first preview stop or the end of live polling.
-The live instance acts first and the runner takes at most one measurement per poll.
-Only the live decision can send a signal.
-Additional sampling takes time, especially when CPU accounting needs to read the process table.
-
-The step's `stallPreview` carries the earlier threshold in seconds, a second bounded journal and the observer's decisions.
-A measurement error on an extra read or a 513th sample cuts off the preview and marks its journal truncated.
-The step's own timeout record, status and warnings still come from live execution.
-The observations include CPU seconds and log sizes, never log contents.
-
-The floor accepts seconds or a duration such as `"5m"`.
-To keep the [common clock](../llm-dlc/tools/loop_review/progress.md#open-the-first-missing-measurement), add `polls = true` under `[runner.stall_preview]`.
-It records elapsed seconds from the same live polls, including idle polls and polls after the preview stopped.
-This option takes no additional measurements. It only applies to steps already receiving a preview.
-The default omits the field. An empty list means the step ended before its first poll.
-Null means the clock was omitted because of size.
-The runner keeps whole lists within a budget of 16,384 times per job.
-If the staged result with those lists would reach 768 KiB, it drops the lists to leave space for collector metadata.
-The shorter journals remain available in either case.
 
 ### What its result says
 
@@ -276,7 +235,6 @@ Successful claims have increasing `sequence` numbers from one.
 `active` lists the earlier claims occupying slots when the runner applied the worker limit.
 `early` marks work which must also leave a slot for the foreground.
 The runner saves this observation with the exclusive claim under the runner and budget locks, before launching the thread.
-The [worker-count rule](worker_slots.py) also serves [offline review](../llm-dlc/tools/loop_review/admissions.md#change-the-worker-ceiling).
 The sequence is local and can have gaps in a later export.
 It cannot establish the order of decisions by different runners.
 
@@ -1396,6 +1354,8 @@ needs triage. It never follows a replacement silently. Exit 0 means every
 receipt matched the admitted tree. Exit 3 means timeout, 4 means unknown
 and 5 means a named job cannot start without intervention. `--json` returns
 `itl-job-collection-wait/v1`. Check each result status before using outputs.
+An exact-ID wait for a `superseded` job returns 5 immediately. The replacement
+has its own receipt. Name the replacement to wait for that receipt.
 
 Both this wait and a cross-workspace batch wait can request an early flush.
 Only the keeper collects. `status ID` and the exact-ID wait show a batching
@@ -1495,6 +1455,7 @@ as data, and nothing else decides what state a job is in.
 | `running` | A runner holds its claim: this workspace's, or the runner of another workspace of the repository, which the row's `claim` then names (`where: another-workspace`, its root and pid) | |
 | `finished` | Its result is on this machine and not collected: in this workspace's state, or staged in the workspace whose runner ran it (`result.where` is then `staged-elsewhere`, with its root) | `collect`, in the workspace that holds it |
 | `collected` | Its result is in `verification/results/` | |
+| `superseded` | A later job requested the work again and passed. The row names it in `closedBy`. The runner skips the original job and its prerequisites. `status` counts these jobs | Nothing. `run ID` still runs one a person names |
 | `recorded-elsewhere` | Its result is in a commit this working copy is not on (`result.commit`, and `result.change` in jj, where a working-copy commit gets another id when it is described and the change stays). It is not run again | On the writer line, use `submit --use-result JOB` once the collector is admitted. The watcher owns landing. |
 
 A job stopped before it ended (cancelled) is none of the last four: it runs again, so it is `queued` or whatever
@@ -1545,6 +1506,9 @@ here, whether or not that runner is still at work, until that workspace's collec
 then it is `recorded-elsewhere` until the result is on the checkout’s line. A downstream export can read an admitted receipt before that happens. So a job submitted from a workspace is never
 `queued` again between its start and its merge. The attempt and the logs stay in that workspace's state. `wait` in a workspace with no runner still answers `no-runner` at
 once, and names the one elsewhere: it has nothing here to wait for.
+
+A passing replacement staged in another workspace also closes the original job, even when the runner changes
+workspaces before collection. Jobs that need its outputs still wait for the result to become available here.
 
 ### The job format has levels, and the runner records its code
 

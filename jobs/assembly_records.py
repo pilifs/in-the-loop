@@ -1,8 +1,7 @@
 """What a job of the retired assembly line says of itself (llm-dlc/retired.md). Read only.
 
 The line took a pull request from its link to a published review in a chain of separate runs. Its jobs carry the case,
-the generation and the run they belonged to as labels, and their registered identity includes them (batch.py). The
-reviews of finished runs read them too (llm-dlc/tools/loop_review/).
+the generation and the run they belonged to as labels, and their registered identity includes them (batch.py).
 """
 from __future__ import annotations
 

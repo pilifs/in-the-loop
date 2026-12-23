@@ -515,7 +515,7 @@ def register(authority, services, run, args, *, extra=None, generation=None, dep
                 meta = queue.get("finalReview") or {}
                 review = _final_origin(ledger, run, entry, workspace, member_generation, approved, meta)
                 if ((record.get("session") or getattr(args, "session", None)) != review["session"]
-                        or getattr(args, "fork", None) or not queue.get("watcherLanding")):
+                        or not queue.get("watcherLanding")):
                     raise WriterError("final review must resume the original domain session")
                 if (not authority.ancestor(meta["base"], review["reviewStart"])
                         or not authority.ancestor(review["reviewStart"], full_sha(meta.get("head")))):

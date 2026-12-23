@@ -234,7 +234,7 @@ def union(left, right, *, retain_bindings=False, bound=None):
 
 
 def merged_manifests(root, jj, conflicts, expected_url):
-    from commit_writer import LINE
+    from factory.base.refs import LINE
 
     parents = jj("log", "--no-graph", "-r", "parents(@)", "-T", 'commit_id ++ "\\n"').stdout.split()
     if len(parents) != 2:

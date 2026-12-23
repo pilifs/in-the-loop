@@ -50,6 +50,30 @@ class Release(unittest.TestCase):
         self.router = storage.Router(base / "disk", base / "journal")
         self.router.initialize()
 
+    def test_a_question_checks_the_volume_once_and_a_writer_every_time(self):
+        with patch.object(self.router, "check_mount") as look:
+            with storage.one_look():
+                volume = {self.router.verify() for _ in range(3)}
+                self.assertEqual((len(volume), look.call_count), (1, 1))
+                look.side_effect = storage.Held("gone")     # what was seen holds for this question
+                self.assertEqual({self.router.verify()}, volume)
+                with self.assertRaisesRegex(storage.Held, "gone"), self.router.input_writer("0" * 64, "seal"):
+                    self.fail("the input writer reused a cached volume check")
+                self.assertFalse((self.router.control / "seal-locks").exists())
+                with self.assertRaisesRegex(storage.Held, "gone"), self.router.writer():
+                    self.fail("the write reused a cached volume check")
+                self.assertEqual({self.router.verify()}, volume)
+            for _ in range(2):
+                self.assertRaises(storage.Held, self.router.verify)
+            self.assertEqual(look.call_count, 5)
+            with storage.one_look():                        # a no holds as well
+                self.assertEqual({self.router.wait_reason() for _ in range(3)}, {"proof storage: gone"})
+            self.assertEqual(look.call_count, 6)
+        other = storage.Router(self.router.root, self.router.control, mount=self.router.root.parent, filesystem_uuid="other")
+        with storage.one_look(), patch.object(other, "check_mount", side_effect=storage.Held("wrong mount")):
+            self.assertEqual({self.router.verify()}, volume)
+            self.assertEqual(other.wait_reason(), "proof storage: wrong mount")
+
     def test_binding_copy_verifies_links_across_areas_and_preserves_the_old_writer_on_failure(self):
         import shutil
         old = self.router

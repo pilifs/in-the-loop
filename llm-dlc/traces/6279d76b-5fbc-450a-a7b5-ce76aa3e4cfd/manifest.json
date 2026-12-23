@@ -12,33 +12,43 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-23T03:01:49.054Z",
-  "duration_seconds": 9568,
+  "ended": "2026-12-23T13:52:50.355Z",
+  "duration_seconds": 48629,
   "stats": {
-    "turns": 12,
-    "api_calls": 173,
-    "tool_calls": 366,
-    "tool_errors": 9,
-    "compactions": 3,
-    "peak_context_tokens": 565625,
+    "turns": 20,
+    "api_calls": 998,
+    "tool_calls": 1760,
+    "tool_errors": 31,
+    "compactions": 14,
+    "peak_context_tokens": 566617,
     "usage": {
-      "input_tokens": 364,
-      "output_tokens": 501148,
-      "cache_read_input_tokens": 55779664,
-      "cache_creation_input_tokens": 1715574
+      "input_tokens": 2044,
+      "output_tokens": 1875458,
+      "cache_read_input_tokens": 331136062,
+      "cache_creation_input_tokens": 7043096
     }
   },
   "tools": {
-    "Bash": 342,
-    "Read": 12,
-    "Agent": 5,
+    "Bash": 1688,
+    "Read": 19,
+    "Write": 12,
+    "Agent": 11,
+    "ToolSearch": 9,
+    "TaskStop": 7,
+    "ListAgents": 5,
     "AskUserQuestion": 4,
-    "ToolSearch": 1,
-    "Write": 1,
-    "mcp__easel__chart": 1
+    "SendMessage": 3,
+    "mcp__easel__chart": 2
   },
   "files_touched": [
-    "~/.cache/in-the-loop/reports/itl-parity-plan-2026-12-23.md"
+    "~/.cache/in-the-loop/phase0-2026-12-23/landing-note-draft.md",
+    "~/.cache/in-the-loop/reports/itl-parity-plan-2026-12-23.md",
+    "~/.cache/in-the-loop/reports/phase-0-agent-interface-plan-2026-12-23.md",
+    "~/.cache/in-the-loop/reports/phase-0-landing-2026-12-23.md",
+    "~/.cache/in-the-loop/reports/plan-faster-tests-2026-12-23.md",
+    "~/.cache/in-the-loop/reports/plan-itl-work-format-2026-12-23.md",
+    "~/.cache/in-the-loop/reports/plan-landing-record-2026-12-23.md",
+    "~/code/in-the-loop-phase-0/factory/commands/persons.py"
   ],
   "context_windows": [
     {
@@ -86,28 +96,240 @@
     {
       "index": 3,
       "started": "2026-12-23T02:49:15.005Z",
-      "ended": "2026-12-23T03:01:49.054Z",
-      "turns": 1,
-      "api_calls": 16,
+      "ended": "2026-12-23T03:06:28.126Z",
+      "turns": 2,
+      "api_calls": 25,
       "usage": {
-        "input_tokens": 34,
-        "output_tokens": 37011,
-        "cache_read_input_tokens": 2499996,
-        "cache_creation_input_tokens": 186286
+        "input_tokens": 54,
+        "output_tokens": 48814,
+        "cache_read_input_tokens": 4454288,
+        "cache_creation_input_tokens": 204917
       },
-      "peak_context_tokens": 207837
+      "peak_context_tokens": 226468
+    },
+    {
+      "index": 4,
+      "started": "2026-12-23T04:01:43.958Z",
+      "ended": "2026-12-23T04:52:46.853Z",
+      "turns": 1,
+      "api_calls": 97,
+      "usage": {
+        "input_tokens": 196,
+        "output_tokens": 188193,
+        "cache_read_input_tokens": 34963459,
+        "cache_creation_input_tokens": 539865
+      },
+      "peak_context_tokens": 562382
+    },
+    {
+      "index": 5,
+      "started": "2026-12-23T04:52:51.640Z",
+      "ended": "2026-12-23T05:08:49.914Z",
+      "turns": 0,
+      "api_calls": 40,
+      "usage": {
+        "input_tokens": 82,
+        "output_tokens": 87721,
+        "cache_read_input_tokens": 9995702,
+        "cache_creation_input_tokens": 338886
+      },
+      "peak_context_tokens": 360437
+    },
+    {
+      "index": 6,
+      "started": "2026-12-23T06:04:01.062Z",
+      "ended": "2026-12-23T07:32:23.049Z",
+      "turns": 1,
+      "api_calls": 32,
+      "usage": {
+        "input_tokens": 66,
+        "output_tokens": 71245,
+        "cache_read_input_tokens": 10207147,
+        "cache_creation_input_tokens": 533898
+      },
+      "peak_context_tokens": 555449
+    },
+    {
+      "index": 7,
+      "started": "2026-12-23T07:33:23.398Z",
+      "ended": "2026-12-23T07:53:58.524Z",
+      "turns": 0,
+      "api_calls": 59,
+      "usage": {
+        "input_tokens": 118,
+        "output_tokens": 105456,
+        "cache_read_input_tokens": 21493450,
+        "cache_creation_input_tokens": 539447
+      },
+      "peak_context_tokens": 560998
+    },
+    {
+      "index": 8,
+      "started": "2026-12-23T07:53:59.397Z",
+      "ended": "2026-12-23T08:33:34.813Z",
+      "turns": 0,
+      "api_calls": 60,
+      "usage": {
+        "input_tokens": 122,
+        "output_tokens": 116380,
+        "cache_read_input_tokens": 21272554,
+        "cache_creation_input_tokens": 541278
+      },
+      "peak_context_tokens": 562829
+    },
+    {
+      "index": 9,
+      "started": "2026-12-23T08:33:36.540Z",
+      "ended": "2026-12-23T09:16:27.838Z",
+      "turns": 0,
+      "api_calls": 65,
+      "usage": {
+        "input_tokens": 130,
+        "output_tokens": 121686,
+        "cache_read_input_tokens": 23354280,
+        "cache_creation_input_tokens": 538509
+      },
+      "peak_context_tokens": 560060
+    },
+    {
+      "index": 10,
+      "started": "2026-12-23T09:16:29.960Z",
+      "ended": "2026-12-23T09:57:31.336Z",
+      "turns": 0,
+      "api_calls": 72,
+      "usage": {
+        "input_tokens": 146,
+        "output_tokens": 129403,
+        "cache_read_input_tokens": 28051049,
+        "cache_creation_input_tokens": 540695
+      },
+      "peak_context_tokens": 562246
+    },
+    {
+      "index": 11,
+      "started": "2026-12-23T09:57:32.554Z",
+      "ended": "2026-12-23T10:56:29.502Z",
+      "turns": 1,
+      "api_calls": 112,
+      "usage": {
+        "input_tokens": 230,
+        "output_tokens": 187258,
+        "cache_read_input_tokens": 41845165,
+        "cache_creation_input_tokens": 542947
+      },
+      "peak_context_tokens": 564498
+    },
+    {
+      "index": 12,
+      "started": "2026-12-23T10:56:31.709Z",
+      "ended": "2026-12-23T11:28:31.226Z",
+      "turns": 0,
+      "api_calls": 123,
+      "usage": {
+        "input_tokens": 246,
+        "output_tokens": 167778,
+        "cache_read_input_tokens": 43976835,
+        "cache_creation_input_tokens": 545066
+      },
+      "peak_context_tokens": 566617
+    },
+    {
+      "index": 13,
+      "started": "2026-12-23T11:28:32.518Z",
+      "ended": "2026-12-23T12:14:51.887Z",
+      "turns": 1,
+      "api_calls": 104,
+      "usage": {
+        "input_tokens": 214,
+        "output_tokens": 111601,
+        "cache_read_input_tokens": 28244793,
+        "cache_creation_input_tokens": 371228
+      },
+      "peak_context_tokens": 392779
+    },
+    {
+      "index": 14,
+      "started": "2026-12-23T13:09:53.299Z",
+      "ended": "2026-12-23T13:52:50.355Z",
+      "turns": 3,
+      "api_calls": 52,
+      "usage": {
+        "input_tokens": 110,
+        "output_tokens": 75786,
+        "cache_read_input_tokens": 9997672,
+        "cache_creation_input_tokens": 277072
+      },
+      "peak_context_tokens": 298623
     }
   ],
   "log": {
-    "sha256": "ddaf93a3bda7fb7d3ee849c0f91b657dee66fea85a3a2b98542b182e6853b17f",
-    "bytes": 3774889,
-    "lines": 2605,
+    "sha256": "f90b99a65ccb20f2560cdafc1ff9462e0e0f72268ad3f30295d7df36ea3625af",
+    "bytes": 16686548,
+    "lines": 12031,
     "gzip_bytes": null,
-    "cutId": "79f4a87e7aa3977fc6f1fdc7b94c67df750f22960801e09495d78a0ec399b5d9",
+    "cutId": "afebe33eb927d772b313b46ef346424471bfb9ab65d0ec79c78a6190801422a0",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
   "subagents": [
+    {
+      "agent": "agent-a0d6d802514d783d1",
+      "models": [
+        "claude-opus-5-6"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 61,
+        "tool_calls": 189,
+        "tool_errors": 1,
+        "compactions": 2,
+        "peak_context_tokens": 561061,
+        "usage": {
+          "input_tokens": 122,
+          "output_tokens": 106416,
+          "cache_read_input_tokens": 19006827,
+          "cache_creation_input_tokens": 1314795
+        }
+      },
+      "log": {
+        "sha256": "e31695d251cb349d299f5f5c51bf3ce35c87c5a282339b82620c5ac8ae029ce5",
+        "bytes": 2985070,
+        "lines": 912,
+        "gzip_bytes": null,
+        "cutId": "912589deafd7b986d8ab71b4bf20f0eddc4b89b8ded62bdcd217b91116bbcec2",
+        "generation": 1,
+        "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-a0d6d802514d783d1"
+      }
+    },
+    {
+      "agent": "agent-a5ce66da9e20ea357",
+      "models": [
+        "claude-opus-5-6"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 108,
+        "tool_calls": 238,
+        "tool_errors": 4,
+        "compactions": 2,
+        "peak_context_tokens": 565930,
+        "usage": {
+          "input_tokens": 218,
+          "output_tokens": 155858,
+          "cache_read_input_tokens": 31746761,
+          "cache_creation_input_tokens": 1383290
+        }
+      },
+      "log": {
+        "sha256": "e43c4ee9d5c8fb9f51fef2a1d413d4c387c4d2d24772eb23bd68bec569e7df87",
+        "bytes": 3241630,
+        "lines": 1161,
+        "gzip_bytes": null,
+        "cutId": "434decdc4687ccd3f8f9bc6760122a241c523a7f289e3bcae7f4fadde28ad657",
+        "generation": 1,
+        "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-a5ce66da9e20ea357"
+      }
+    },
     {
       "agent": "agent-a64f95fd6a76dda31",
       "models": [
@@ -132,7 +354,7 @@
         "bytes": 3271804,
         "lines": 921,
         "gzip_bytes": null,
-        "cutId": "5b3b268316e3bd00fae658f4a7488ff7fb0557e3ad0527036303a7a14c1000fd",
+        "cutId": "0d2945387daf7789ee6aa1b79b4f4e965ccd4f75dccab7ac1f112c3bcdeb6aba",
         "generation": 1,
         "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-a64f95fd6a76dda31"
       }
@@ -161,7 +383,7 @@
         "bytes": 76610,
         "lines": 41,
         "gzip_bytes": null,
-        "cutId": "87f8c3e7e5c4f16b0159ae829675778945c0c587d386ba3ef84f7f9f92ca5f5b",
+        "cutId": "782e02c6c0cf6f0f8cba1f07b0e36ddcc3fbac215341ffdf59e2ce31ebd816f5",
         "generation": 1,
         "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-a885bbb52f30f431c"
       }
@@ -190,7 +412,7 @@
         "bytes": 2743668,
         "lines": 898,
         "gzip_bytes": null,
-        "cutId": "54e0ac5aa0d8507451f995cb60820e878cb47d3fee75fe11f493f495d2255453",
+        "cutId": "74cea5baa4445d9e04b6ab69e4e73a244ff0c39148ed6ff4e3310ff85fb0dd69",
         "generation": 1,
         "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-a9205c74b4305f472"
       }
@@ -219,9 +441,38 @@
         "bytes": 2720741,
         "lines": 784,
         "gzip_bytes": null,
-        "cutId": "eab7cf09af0fd88477076346436f827461b85d4a9991168f465d3b6abf16c445",
+        "cutId": "47fb7b17d49030c3961c23ce00b669caee1dab7f1aa698452323622a396209f6",
         "generation": 1,
         "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-a9e58d1ae851df862"
+      }
+    },
+    {
+      "agent": "agent-ab1d5b43dcd17cfe9",
+      "models": [
+        "claude-opus-5-6"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 123,
+        "tool_calls": 232,
+        "tool_errors": 2,
+        "compactions": 2,
+        "peak_context_tokens": 565134,
+        "usage": {
+          "input_tokens": 246,
+          "output_tokens": 178504,
+          "cache_read_input_tokens": 39033762,
+          "cache_creation_input_tokens": 1300795
+        }
+      },
+      "log": {
+        "sha256": "5b91624dd6cd55b03bc8b98af00ca904803d95eb8cb141b6d076174a9b3ad623",
+        "bytes": 2944642,
+        "lines": 1134,
+        "gzip_bytes": null,
+        "cutId": "da37cd5564223fcab082d269ba4fded77775e6f0311c9929076bba0a83330ecf",
+        "generation": 1,
+        "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-ab1d5b43dcd17cfe9"
       }
     },
     {
@@ -248,9 +499,96 @@
         "bytes": 3263621,
         "lines": 959,
         "gzip_bytes": null,
-        "cutId": "d85552f1c1d93e18244a044f6179fdccd5fb39ca9195a3e768eb1af5dbafc183",
+        "cutId": "0e8639ba3b0994578c262bb3664315464867dc521f492ad2e27c451c86d81f5f",
         "generation": 1,
         "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-abe3e2e47874c2d9e"
+      }
+    },
+    {
+      "agent": "agent-acfc99ffe89d5067e",
+      "models": [
+        "claude-opus-5-6"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 104,
+        "tool_calls": 215,
+        "tool_errors": 0,
+        "compactions": 1,
+        "peak_context_tokens": 565807,
+        "usage": {
+          "input_tokens": 208,
+          "output_tokens": 169443,
+          "cache_read_input_tokens": 34743604,
+          "cache_creation_input_tokens": 1071072
+        }
+      },
+      "log": {
+        "sha256": "a7064835b6045f3169663bb45743de623e2196c0a85b7a3d853c594fdf31039e",
+        "bytes": 2764168,
+        "lines": 1024,
+        "gzip_bytes": null,
+        "cutId": "fd87d7d8595de7093b8ebdd3c7761d45f9459c5913666eb20bb64b78ce118ad6",
+        "generation": 1,
+        "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-acfc99ffe89d5067e"
+      }
+    },
+    {
+      "agent": "agent-aef0002566d61e7c8",
+      "models": [
+        "claude-opus-5-6"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 88,
+        "tool_calls": 210,
+        "tool_errors": 1,
+        "compactions": 1,
+        "peak_context_tokens": 562817,
+        "usage": {
+          "input_tokens": 176,
+          "output_tokens": 150848,
+          "cache_read_input_tokens": 27846210,
+          "cache_creation_input_tokens": 1080618
+        }
+      },
+      "log": {
+        "sha256": "f10ea81023e1c68d66b735b68c163706c7b4addbe7621e602a3f52d12951c792",
+        "bytes": 2664170,
+        "lines": 989,
+        "gzip_bytes": null,
+        "cutId": "5a1a288d8b3aa26bac0d11126da975db0fb075802432dd99350bedf102ae91cb",
+        "generation": 1,
+        "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-aef0002566d61e7c8"
+      }
+    },
+    {
+      "agent": "agent-afa65e02d531c4c4a",
+      "models": [
+        "claude-opus-5-6"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 36,
+        "tool_calls": 105,
+        "tool_errors": 4,
+        "compactions": 1,
+        "peak_context_tokens": 556545,
+        "usage": {
+          "input_tokens": 74,
+          "output_tokens": 120652,
+          "cache_read_input_tokens": 11120891,
+          "cache_creation_input_tokens": 697587
+        }
+      },
+      "log": {
+        "sha256": "3ea9a0d1bc67ed3485b60d7312fab921dd99d333b92430e7e056017c440f2843",
+        "bytes": 1570028,
+        "lines": 531,
+        "gzip_bytes": null,
+        "cutId": "310cdc7c0a37e8445b220d29474078dc6a2255ac29a99df983d7ebb90b2681e1",
+        "generation": 1,
+        "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-afa65e02d531c4c4a"
       }
     }
   ],
@@ -342,15 +680,289 @@
       "summary": "End the Git process of a failed recovery test",
       "body": "The test for a killed caller keeps Git waiting in a hook until a file appears. When the test failed, its folder was removed first, so the file never appeared and Git waited for good. In a trial with a writer that doesn't pass on its lock, 21 of 24 failing runs left such a process behind.\n\nThe hook now also ends when its folder is gone. The same trial leaves none behind. The whole module passed 24 of 24 times under load.\n\nThis also takes over the independent review of the repair (73c20d5b5947) in full. A new check on top of it retries the same request right after a kill: the first version answered wrongly in 16 of 39 cases, the reviewed one in none of 128.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "ddaf93a3bda7fb7d3ee849c0f91b657dee66fea85a3a2b98542b182e6853b17f"
+    },
+    {
+      "change_id": "tpqmzzkmyrplztltumypuyklwlkvxpxy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Remove the recording of retired rounds",
+      "body": "Rounds were retired on 22 December, and no new one can start. Five modules still copied their finished records into the ITL journal and linked a merged pull request to its selection, admission and runs. Nobody used them, and the user approved their removal on 23 December as part of Phase 0. The records themselves stay as plain JSON.\n\nThe commands import-round, rounds and cases of factory_events.py are gone, and so are import-java --workflow and --history-rev. A case's plan, jobs and review are still imported. The index of registered plans, which the views of jobs, turns and claims also use, moved into job_evidence.py without the links to rounds. A new test covers a plan that returns to earlier bytes, a setup for another project and a claim of another kind, which only the removed tests did. round_records.py goes with the old review tool, its last reader.\n\nVerified with 181 quick test files and 63 replays. The import of the guide's example was counted again: 10, 9, 44 and then zero observations.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "9c6d6471360cea7626b826d1640940749fe15ad8af07b6f2ab12e76cf8893d45"
+    },
+    {
+      "change_id": "plmltwnqrxroqylxmqvkmupznltrrpzt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Remove the offline review tool",
+      "body": "The tool in llm-dlc/tools/loop_review asked what a changed rule would have done to recorded jobs, turns and reviews. It dates from 15 to 17 December, and no hook, skill, service or job used it. 13 of the last 20 changes to the job runner still had to edit it, because one of its tests pinned the runner's code. The user approved its removal on 2026-12-23 as part of Phase 0.\n\nWhat other code used has moved: reading exact files of one commit is llm-dlc/tools/local_tree.py, and the check of a retained registration is in attempt_events.py. The replay of finished briefs in verification/replay keeps its comparison and has its own small report. Turn receipts (FEATURE_LOOP_TURN_RECEIPTS) went too, because only this tool read them. The Rust code that only this tool called is still in engine/.\n\nThe guides, the test runner and the front page no longer name it. llm-dlc/retired.md says what it was and what is gone.\n\nVerified by the quick tests that the change reaches (227 of 227 files), the engine's Rust tests (21 targets, 329 tests), 63 saved replays, and the checks of guide links and retired names. Six new tests cover the runner rules and the queue journal that only the removed tests had covered.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "babd64a88f4ad9499b89fde8b3c411dc2bac87f56abd0d94f7bd7d477763ae32"
+    },
+    {
+      "change_id": "zmzoyxmqpyvrxvlppqnvpmsyznuultuk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the change that removed the review tool",
+      "body": "The register and five historical pages now give the exact change, which was unknown before its commit. The change note for the first part of Phase 0 is added.\n\nOne file of the removed tool, llm-dlc/tools/loop_review/pinned.py, was still in the last commit. Its content had moved to llm-dlc/tools/local_tree.py, and the commit tool lists only the new path of a move. It goes with this commit.\n\nVerified with retired.py check (no open point) and the quick tests that the change reaches.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "1e074f98fe788dbfb3f336e7ecc556198ba649c26e8b4a8b5386ce1812d92ced"
+    },
+    {
+      "change_id": "uxzwwmzyylpwryqkvqxrmqzpwvpyqksq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Remove the stall preview from the job runner",
+      "body": "The setting [runner.stall_preview] watched steps with an earlier timeout and recorded when that would have stopped them. It was off by default, no committed result carries it, and only the removed review tool read it. The user approved the removal on 2026-12-23.\n\nSteps still record the measurements of their own timeout. The result schemas lose the two optional fields.\n\nVerified by the quick tests that the change reaches (161 of 161 files), three real timeout tests of the runner and 63 saved replays.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "73428b5ec1c51041559b6ff20f39464759f5ae20b482fd0f4b9655dc5bf03fe0"
+    },
+    {
+      "change_id": "msnomrpzmrwzxrklqsxuktvqqtpwpxno",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Stop computing the loop statistics",
+      "body": "Every rendering of the overview added up all unattended loops again, although no run had been added since 18 November: the runs of today work in workspaces whose records are not published. The code goes. The last page and its data, llm-dlc/traces/loops.md and loops.json, stay as history, as the user decided on 2026-12-23. They are still scanned before a push.\n\nA rendering no longer copies about 5,000 job results out of Git or checks out the job files. That saves about 6 seconds each time.\n\nThe comparison of rendering schedules goes too. It borrowed from the statistics' tests, and the 30-minute window it was made for is chosen. The specification keeps the window and its reason. A second report over two fixed commits, which nothing called, goes with it.\n\nVerified by rendering the overview of the real line in a scratch copy with the old and the new code: the index and the metrics are the same, and the statistics page is untouched. The shorter reader of run records agrees with the old one on all 507 real records. The quick tests that the change reaches pass (158 of 158 files), and so do the 13 tests of the review and projection writer.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "90e0adda77e000a416fd084282f2170e11077955e483fd8cd7f8f920033bde98"
+    },
+    {
+      "change_id": "rslpwvttyxltuqzmsvmlturloxkxmypz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Remove the tool for questions to a Codex thread",
+      "body": "ask_codex.py asked a Codex thread one question and kept the answer as a file. It also had a mailbox for messages between sessions. It was used four times, and the user approved its removal on 2026-12-23.\n\nThe thread that was asked stays out of the published traces: sync.py still reads the kept record, and gives the same answer as before. The allow rule for the script in .claude/settings.json goes with it.\n\nVerified by the quick tests that the change reaches (153 of 153 files).\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "179ada444126b0d88e6f1766fcf524a3e4fbe1262cacee0dc0eb094279e44ad3"
+    },
+    {
+      "change_id": "ssrvqnzmukryxzostvwmxtqoortzvmty",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Remove starting a run as a copy of a session",
+      "body": "single_run.py start no longer takes --fork. The option copied another session on its own client (Claude Code, Codex or agy), optionally compacted the copy, and kept what the copy was still owed across legs. The streams of multi-agent briefs and the two-pr-fork proofs needed it. Both are retired, and the queue continues the previous session by itself. The last run that began as a copy started on 8 December 2026, and the last copied session is from 12 December.\n\nGone with it are the fork commands of the Codex and agy clients, the loop's FEATURE_LOOP_FORK settings, the fork fields in a run's record and in the answer of start, and the price of a copy's first turn. Reading older records stays: the session report still shows what a session was copied from. --compact-first stays for a continued session and is refused for a new one.\n\nThe replay of recorded workflows showed the four removed fields, all empty in the recorded case. They are listed as intended differences in verification/replay/workflow-v1.json, and the original recording is unchanged. A test that covered a failed or interrupted compaction only for copies now covers it for a continued session. Its helper starts the loop with interrupts at their default, as single_run.py does, because a test run started in the background of a script would otherwise hang.\n\nVerified with the complete test files of the run starter, the loop, the clients, sign-in, session costs and records, durable briefs, writer runs, writer backlog and cutover, and the review phase, all passing, and with the quick tests this change reaches: 161 of 163 files passed at first, and the two that failed, the workflow replay and the new loop test, pass after the changes above.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "cc62274bc21d366b60d4d55bc98b366c6f486bbfaaea4a014f577b05e87f5283"
+    },
+    {
+      "change_id": "txlqynvkvwnvqtsrwqnnmnqumsurvumo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Remove the commands to compare, export and import briefs",
+      "body": "brief_queue.py brief is gone, with which a durable brief could be inspected, compared, exported in full or as a shareable copy, checked on another machine, amended by hand, bound to another session, and rebuilt from Git and the queue's history. All 22 recorded uses are from 13 December, the day it was built. All accepted briefs were made by the intake command.\n\nWhat launches, landings and reviewers write into a brief stays, and so does brief_records.py review-notes, which reviewers are given in their prompt. That file shrinks from 1,514 to 301 lines and durable_brief.py from 2,506 to 1,753. An amendment names the revision it changes and is refused when that is no longer the current one. The three-way merge of a stale edit had no other caller. Intake keeps its refusal of a fixed session that this machine does not have or that has a recorded policy stop, now as a function of its own with a test for a queued brief too.\n\nExisting records stay readable, the shareable copy of December among them. Verified by reading all 30 committed durable records with the code before and after: same digests, and each renders to the same bytes. That check is now a test. The complete test files of the durable briefs, intake, queue, attachments, factory events, writer runs, staging and gates, review phase and queue keeping pass, and so do the quick tests this change reaches, 152 of 152 files.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "bd7b96db80b47ae7b1d8c60bac656b38b018c2fe7214b0b6ee483b9e48428639"
+    },
+    {
+      "change_id": "mwmzzwmtquuqxwpzmrqnuwywwosqmlwp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Remove the export of session turns to Langfuse",
+      "body": "The end-of-turn hook and sync.py langfuse could send each session's finished turns, redacted, to a Langfuse on the same machine. No checkout here has a configuration for it, and the state folder holds no record of any send. The command, its background script, the compose file with its starter, the hook's cursor and marks, and the warning that check gave about them are gone. sync.py opens no network connection of its own any more: logs and requests to the store go through their own modules.\n\nThe hook keeps its other task, asking the integration service to capture the session's log, and does nothing in a clone without that service. What protects the old secrets stays: the values in a secrets file that some checkout still has are redacted, the file is ignored by Git and closed to agents, and the form of the service's keys stays a redaction rule.\n\nVerified with the complete test files of the trace tool, transfers, promotion, review, delegation, rehearsal, checkpoint, workspaces, capture store, commits with --only, and the Codex and agy clients, all passing, the quick tests this change reaches (161 of 161 files), and the hook run by hand with a made-up payload for each kind of client.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "712cbceace9eac03c5e318c9f34b1e32468d1467cd33e7ae586de27b807522b9"
+    },
+    {
+      "change_id": "mwryuuvlosznsqkqtkzynstptxlmzwoz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the review's stricter evidence checks",
+      "body": "Joins the fixes from the independent review of the first landing. Setup pins and retained Java attempts are compared with the strict JSON encoder again, so a non-finite number cannot match another one. The register of retired workflows lists each removed file by its exact path, and its check covers the engine guides, the loop entry points and the replay drivers. The history search in local_tree.py is gone, since its last caller went with the review tool.\n\nOnly the generated test register conflicted, and it was made again. Verified with the quick tests that the joined change reaches, 177 of 177 files, and the complete test files of the register, factory events, upcoming work and staging.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "4ef41afb289665c9f9a97de19df43ed092a01180ae0ab207c7fb6dc23dc88fdd"
+    },
+    {
+      "change_id": "ntyxomttllntuxmspozuwwkpuqxzylys",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the review's strict header for run records",
+      "body": "Joins the second fix from the independent review. A run record is published under a session only when it has the complete start line, as before the loop statistics went. My move of that reader had taken a looser pattern that is meant for display, so a record that merely mentions a session could have been filed under it.\n\nNo real record was affected: the original reader, the looser one and the strict one name the same session for all 453 run records on this machine that were there to compare. Verified with the complete test files of the run records, session status, trace tool and the Codex and agy clients, and with the quick tests that the joined change reaches, 169 of 169 files. One test that reads this repository's manifests stopped at the open conflict of a generated manifest before this commit and passes after it.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "6e34443dc9cd5b4bf624f600f075e4a84fe7abe896c88fcd3a05ed93a26ca784"
+    },
+    {
+      "change_id": "rnonzotnqxomlsuoxxpululyrxxnvztk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the changes that removed the unused features",
+      "body": "The register of retired workflows and three historical pages now name the exact change for each of the features that went, where they had named the change before it. A change note sums up the second part of the deletions: about 5,600 lines of code and 2,900 lines of tests are gone, and what daily work uses stays.\n\nChecked with the register's own check, the guide links and the quick tests that the change reaches.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "75f7c5cf45a0050e3eb2fd4f1f07652470898839a7550963c616e22038dae86b"
+    },
+    {
+      "change_id": "rkwrwmqozskuxmvqoukuzltsvzvyzlkx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Remove second ways into the loop, the queue and agy",
+      "body": "A run and the queue each had older ways to do the same thing. The watcher's side of the channel had its own commands to wait, to list events and to send a line, although single_run.py has them. The loop read the same lines from a terminal that it never has. An environment variable ended a turn at a compaction without a verdict, and only a test set it. decisions.py could list what was built on a decision in a command of its own, and no session ever called it. The client could ask Antigravity to compact a conversation, which it takes as ordinary text, so the loop had skipped it since 13 December.\n\nThe queue also looked into a folder outside the repository at every list. The last two files there are from 24 November and are on the queue. Briefs come in through briefs/inbox or brief_queue.py add. The user's folder itself is untouched.\n\nTwo tables that only a test read moved into that test or went, and seven functions without a caller are gone. Records written with the old commands are read as before.\n\nVerified with the quick tests that the change reaches, 161 of 161 files, 63 saved cases, and the complete test files of the loop, the runs, the queue, the clients, the decisions and the viewer's export. The replay of the queue on recorded cases found exactly one difference: an empty field about that folder is gone. It is recorded as intended.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "fb1f3729432483708b951249a6a053a33e0944b60603f0deb0f83e3a6d2af94a"
+    },
+    {
+      "change_id": "ntztsszumxvtlumvpkqzwryypkpxluwv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Remove scripts that measured one thing once",
+      "body": "Three benchmarks of the maintenance service and the view of upcoming work were run for one results page. A script replayed one landing of 15 December. The viewer's import could be compared with one fixed state of 9 December. Tests ran the job runner of before 27 November beside today's, to make a rollback by four weeks safe. Two programs read exports that only the retired review tool wrote. None of them has a caller, and their results stay in their pages.\n\nWhat tests still used moved into those tests: the throwaway writer with waiting briefs, and the reviewed landing. The rehearsal of the maintenance service stays. It works, takes 14 seconds and is wanted before that service's files move. run_records.py stays as well, because VF-078 plans to use it.\n\nVerified with the quick tests that the change reaches, 153 of 153 files, 63 saved cases, the complete test files of the view, the service, the landing gates and the viewer's import, and the engine's 327 tests.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "88b13e32637424ca797eaa948258cf14a2a110505ec874853c10bccafc916f9d"
+    },
+    {
+      "change_id": "ruxoxmvoznwooqloxkrysnnmrxkovsor",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Remove names that nothing calls",
+      "body": "Small leftovers in the job runner, the setup tool, the trace tool, the capture store and the viewer's export. Tests that still used the old names of the runner now ask the verification workload directly. The setup record's reader moved into the test that needs it.\n\nThree old forms are no longer written or converted. Every metrics file was rewritten without its per-call tables by 21 November, and none of today's 1,320 has them, so a sync no longer opens each file to look. Such a file is now reported as an unknown form. The capture store no longer writes the form of before 13 December. It still reads it, and a test builds such a store by hand. The cursor over the traced commits is shared since early December and no longer looks for one per checkout.\n\nImports that nothing uses went in 22 files. Files whose bytes are pinned by published reviews, by prepared inputs or by redaction keep theirs.\n\nVerified with the quick tests that the change reaches, 162 of 163 files, and the one that failed after its repair. The complete test files of the job runner, setup, landing, checkpoint, artifacts, the trace tool, the capture store, publication and the viewer's export pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "77db8156e19f2a79df8793072ac33c2520a5cc8358bd41734733cd2f1500587d"
+    },
+    {
+      "change_id": "uokvulvuqszkzunpvwkpzvnuqoxlpnun",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Fix six small defects in the shared tools",
+      "body": "Asking sync.py init or upload for help did the work instead. Every command without a parser of its own now answers with its lines from the tool's own text, before it takes a lock.\n\nLeaving out the default test run is a person's word, but only text rules for two of the three clients held an agent back. The push and the promotion on a line without a writer now ask for a person at a terminal, except in a rehearsal. A push on a line with a writer says at once that it needs a promotion request. Before, it could run the tests and rename the change first.\n\nThe job runner counts four files of the tools folder as its own code, and did not look at them when it checked that its code is committed. An edit under way in one of them could have been taken for a landing. A refusal by a shared helper of the runs ended in a traceback and now ends in words. Every full check warned about the folder of saved cases, which is tracked on purpose. Five hints named the pipeline's old path.\n\nVerified with the quick tests that the change reaches, 161 of 161 files, 63 saved cases, and the complete test files of the trace tool, promotion, the rehearsal, the runs, the queue's keeper, publication, the job runner and its views.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c7a510995837a3a9cff042815edd3231f49b4a54e81b12316f82d637d36c3193"
+    },
+    {
+      "change_id": "vvournqyylrnmptmxtsnnonymxrpuwwn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the changes that removed the leftovers",
+      "body": "The register of retired workflows, one results page and one finding now name the exact changes. A change note sums up the third part of the deletions.\n\nChecked with the register's own check, the guide links and the quick tests that the change reaches.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "5935412a4defe9b272679beacececc9fda578f234675f4ca32511026ab3c89dd"
+    },
+    {
+      "change_id": "mpryszxmqoyzkvptmzlokytzxmpnkxsm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Write a test's metrics file in today's form",
+      "body": "The tests of several workspaces built a session's metrics file with its per-call tables, the form that every real session left by 21 November. The check now reports that form as unknown, so the shared helper writes the file as a sync does.\n\nFound by the full slow run of the finished series, where 270 of 271 test files passed and this was the one that did not. Its complete file passes now, with those of the metrics and the trace tool.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f12ea7e655d64bb4d977ed8f488d5ec788dbb2082e01e61f86722cb2393dedbc"
+    },
+    {
+      "change_id": "qsposmrryukslytkomvuwtzysznrmoyz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Close a job once a later one did its work, and view jobs faster",
+      "body": "A job that never ran stayed open for good when somebody asked again for the same work and that later job passed. 148 of today's 165 open jobs were such leftovers. Every question and every pass of the runner worked through them, and a runner could still have started one a second time. They now have a state of their own, superseded, and no runner starts one unless a person names it. The user decided this on 23 December.\n\nThe view of all jobs takes about 3 seconds instead of 7 to 11. It checks the storage volume once per question instead of 606 times, reads the job files by their Git object, and skips a workspace's commit when all its jobs were read already. Whoever starts a job or writes still checks the volume every time.\n\nVerified against the view of the old code on real data: the same 4,251 jobs in the same order, 4,103 rows identical, and the 148 others are the superseded ones. The complete tests of the job runner, its views, storage, setup, the queue's keeper and the viewer's export pass. A new test fails when the runner's rule is taken out.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "a780068c466aba4ea6c769250ea0c26286f11702fbb912239c05ba6d6a59f6b7"
+    },
+    {
+      "change_id": "lxyoqqpzysppmuqttwpskqyuupzvvwqw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add factory, one command for what agents ask",
+      "body": "Agents had to know which of many scripts answers a question, and then read far too much. The queue's list was 92,000 characters, with every finished brief first. The new command lists its questions, answers in at most 15 lines and names the next useful one. A question is a short function in factory/commands that asks one area and turns its data into lines. All of them pass through one step in factory/run.py, which checks who may ask, cuts the answer, ends with one of five exit codes and keeps a line about the call without its arguments. That step is also the place where ITL can connect later.\n\nCommands for a person are shown with the line to type and never run from here. The older commands keep working. The starter in ~/.local/bin is for a person to install. It runs the code of the checkout one stands in and refuses other repositories.\n\nTwo shared functions changed. The status of a run whose workspace has been removed ended in a traceback, and now says what is on record. The list of known runs can be asked for as data.\n\nVerified against the older tools on the main checkout's live state: 285 briefs, 416 runs, all 17 open jobs, 25 other jobs with every field, guides, findings and a commit's follow-up work agree. Unit tests cover the shared step and what each question says, and one test runs the starter in made-up repositories. The complete tests of the runs, the queue's keeper, the register and the three clients pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f2956c5088a4bbbfbdf927aedf81935f1e8acc3e770927eb2675189552bafd13"
+    },
+    {
+      "change_id": "youwxtpwmvrkvzyvukxzxmtxnllqypst",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Do the everyday work with factory",
+      "body": "The first version only answered questions. It now has the actions agents use most: check and commit a change, run the tests it reaches, register new tests, submit a manifest and wait for jobs, look at a landing before it happens or do it, and put a stale workspace right. A watcher finds the steps of the queue and of a run there too, word for word as before, because its skill relies on them.\n\nThese commands still ask the older tools. One helper runs such a tool, keeps all it prints in a file and lets the answer say what matters. When something fails, the answer names the file. The helper also keeps temporary files off /tmp, which agents had to remember themselves. Without that, five test files failed on this machine.\n\nChecking a change runs the tests, the links, the retired names and the test register side by side. The register is only checked when a test changed, since that takes about 15 seconds. The preview of a landing asks the checkout that lands, so it also works from a private workspace.\n\nVerified with unit tests of every answer, and with a test that every command gives its tool words the tool really accepts. This commit, its checks and a preview of the whole series were made with the new commands.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d754faedc51af0c9bca92251ca5b789ee0e836a4dc2add9a3b1704063373abba"
+    },
+    {
+      "change_id": "otmovmuxvuvomqsltwtwovwsopuvkxlm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the line into the first two steps of Phase 0",
+      "body": "The deletions and the factory command were built on a line from this morning. Since then the landing record and the five boot-v runs have landed. This brings them in, so that the next step builds on the writer as it is now.\n\nOnly the test register conflicted, because both sides had added tests. It is rendered again from the merged sources. All 23 tests that are new on the line are in it, and the 461 that are missing are the ones the deletions removed.\n\nVerified with the complete run over the whole series on exactly these files: 280 of 280 test files, 3,865 tests, 6 skipped, and all saved replays agree. One test passed only when repeated, because it measures a pause of 0.6 seconds on a machine at load 80. The recorded history of 6,000 cases differs only where it did before.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "4deba74584e266aef8818da580d6e7269dcd11fe4e801a70051c0f4fbce8eeaf"
+    },
+    {
+      "change_id": "yunqlyxrkymqzlmvwrqnxutzsrrtswor",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show where a job failed, and correct a number about factory",
+      "body": "Agents fetch the report of a job mostly to see where it failed. factory job show now says that too: each step that did not pass, its exit code, its last three lines and its log. With that it also answers for pipeline.py report ID.\n\nThe change note about the everyday commands said they cover 86 percent of the calls agents make. That counted whole groups of older commands, and some of those have no successor yet. Counted one by one it is 54 percent. The note gets a second version that says so.\n\nVerified on 40 failed jobs from the recorded results: the same failed steps, exit codes, last words and logs as the older report. The quick tests pass, with a new one for this answer.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "341132d7353770bf644c018d6298a629705577cd5a2329abb31ff0888d02e21a"
+    },
+    {
+      "change_id": "xpkxvqrnonlspzltywkpnlzwwswqplqp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Take in the review of the everyday factory commands",
+      "body": "The review found four things, each with a fix and a test. Clearing old logs could remove the log of a command still at work beside it. A commit that the writer had accepted was reported as failed when a later look at the workspace went wrong. Tests in Rust files could not be registered. And the help of job wait promised more about a batch than exit code 0 says.\n\nWhile merging them, factory change check turned out to call a merge unchanged. It now checks what a merge brings to either side, as the test runner already did.\n\nVerified with the four complete test files of factory and with change check on this merge: 163 of 163 quick test files, links, retired names and the test register.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "012683dd935104c7a27f7c0ffab3e52cd971bb4321123bdd22b1d61483eb2fab"
+    },
+    {
+      "change_id": "nworttvwmpyxrxxxstrymymkqoqmtxzl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Give the code its areas and one place for small helpers",
+      "body": "Most tools lie in one folder and import each other in a circle, so no program can say what its own code is. The code now has eleven areas in a fixed order, and an area may use only the ones before it. factory/borders.py says which file belongs where. A quick test refuses a new link the wrong way and lists the 63 that are left, 24 fewer than before by the same count. That list is the work for the next steps.\n\nWhat cut those links is a small base in factory/base: the writer's names in Git, two folders that many tools look for, the reader of a pinned commit, and the class for a refusal. The uploader now reaches 7 modules instead of 275. The other programs still reach nearly all, which is the next step.\n\nWhether a person runs a command was decided in six places. Five agreed, and the one for test exceptions missed the marks of Antigravity and one of Claude Code. All tools ask the same function now. Four classes with the same name Problem became one, which removes the code that only translated between them. Two of the older classes stay a ValueError as well, because callers rely on it. The job tools keep theirs, since those files also run inside jobs.\n\nPrograms that watch their own code know the new folder: the brief queue, the job runner and the maintenance service. The partial checkout that renders the metrics pages gets it too.\n\nVerified with change check: 177 of 177 quick test files, links, retired names and the register. Recorded IDs keep their bytes, checked against the old code. The slow tests follow on this commit.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "307384820887f9f18e42ef86fe81fa13ec86bb5f071927814982346e18e7df02"
+    },
+    {
+      "change_id": "mxxpokpxuwruplprqllskuzxukysonlp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Take in the second review of Phase 0",
+      "body": "A second reviewer went through the deletions, the closed jobs and the factory command, and prepared five short series. This merge brings them together with the areas of the code.\n\nThey fix real defects. The job runner could start a job whose replacement had just passed. A write to the proof storage could rely on an earlier look, after the drive had gone. A question to factory could create an empty ledger. Costs of copied sessions in old logs counted the inherited balance, and a delayed landing could undo a correction in an early brief.\n\nThree places met in the text. The check before a commit now asks the test runner which files changed, which replaces a helper of mine. The handover check of the runner has both the new folder and the two sides of a rename. Handlers that only translated one class of refusal into another are gone, because factory catches the shared class itself.\n\nOne new test waited forever where standard input stays open, because git reads an empty message from there. It gets no input now.\n\nVerified with change check: 185 of 185 quick test files, links and retired names. The joined register has every test of both sides. The slow tests run on the finished merge.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "544e7a75856ac7ecf462af99bd500d45a46d9a660049f055ee24264dc359e62c"
+    },
+    {
+      "change_id": "xusvxvzsyuvxuwrkoqxnmpvxturxtvro",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Take in the fix for how failed jobs are shown",
+      "body": "factory job show read a job's state and its failed steps in two separate reads, so the second one could belong to another attempt. Both now come from one receipt, whose ID is checked. A step without a log path no longer ends in an error.\n\nThe reviewer's two later commits on lock files are left out. The landing record's own fix, d8578d80c46a, covers the same cases: the reviewer's three scripts for them pass on it.\n\nThe quick tests of this merge pass. The isolated tests that still fail lack the new folder factory/base, which the next change repairs.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e92bb2296a21600c60801472cc35cf8a529b44538428e7e09a1c651719628d4c"
+    },
+    {
+      "change_id": "poxqmmrmvxoqtswtrxkusyqqtrxutrrm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Take in the review of the code areas and mend the isolated tests",
+      "body": "The review of the areas found three things, all taken in: a list of paths given as an iterator lost its names, a file name with a line break mixed up the answers for a pinned commit, and the border test read only one of two files that share the name viewer_export.\n\nThe job runner and the brief queue each had their own answer to two questions: which files am I made of, and are they committed. The review found the same gap in both, a deleted file or the old name of a moved one didn't count. factory/base/own_code.py answers both now. An uncommitted guide in jobs/ no longer holds up the runner's handover, because it isn't code.\n\nThe slow tests showed what the first commit of this step had missed. Tests that build a small checkout of a few tools need factory/base there too, and two files of tests replaced the check for a person under its old name. The rules themselves were unchanged. The guide to recorded events described links between plans and rounds, which went with the rounds.\n\nVerified: 173 of 173 quick test files, and alone the complete files that had failed in the slow run: runs, queue, job view, disclosure, viewer, performance and agy. The complete slow run follows on this commit.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d6ad00ec06c35b40a873728b1542c5635fa510d7cc43f8e57f38237da4c5cac5"
+    },
+    {
+      "change_id": "tnvxupnummxwzosmkoxxxwtnuvtmtrpv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the line into the first three steps of Phase 0",
+      "body": "The line has the repaired recovery of a landing and the hooks of the event recorder. Only generated files met. The recovery keeps its own code, and takes the writer's names in Git from the shared place.\n\nVerified on the merged code: all 22 tests of the recovery, and the three scripts with which the second review had shown that another process could lose its lock. The complete slow run follows on this commit.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "344005a7e4cb2354180a3757393b4786ec33aca8224fd1e13506854288542d2c"
+    },
+    {
+      "change_id": "pkzzttpqrytzxmnwmrqpwrqxqlxvmtsv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let the maintenance service watch all of factory",
+      "body": "The service hands over to new code by itself, if the old and the new version give the same answer over their list of folders. When the list itself changes, they can't agree, and the service pauses until somebody restarts it. With all of factory/ on the list, files can move there in later landings without that.\n\nThis landing still needs the restart, because the running version has the shorter list. Tried in throwaway repositories: the version on the line pauses with preflight-failed and runs normally after a restart. This version takes over by itself when a later change moves a tool into factory/.\n\nVerified with the service's own tests, the rehearsal of a complete maintenance round and change check. The complete slow run on the commit before this one passed: 280 of 280 test files with 3,894 tests, none repeated.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "6905bce0ec7b0d1f878dd0b00dafa43b62a8ba0ee9b4e9432eecb6c673235356"
+    },
+    {
+      "change_id": "qozyttuznqpvsxnnktlpprotmlmumnrx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the landed lock and raw log changes into Phase 0",
+      "body": "The line gained the follow-up to the lock recovery (71d567c583dd) and a temporary tool that saves raw logs (9d962f59fcd1). All landed code arrives unchanged. The four conflicts were in generated files only: the cost inventory, the session table of the guide, the traces overview and its metrics.\n\nThe new tool raw_logs_until_itl.py gets the area jobs, beside vm_inventory, which it uses. borders.wrong() no longer ends in a traceback when a module has no area yet: the first test in factory/test_borders.py names such a module, and the second one leaves it out.\n\nVerified with the quick tests that the merge reaches (248 of 248 files), the area check, the test register, the retired names and the guide links. A comparison of every hand-written file shows that the landed changes arrived line for line. The slower tests run on the committed tree.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "89abd74d2fbf20f3697c3f02d57bbf5c651f6f3dfe912d157df729cd1f3523e8"
+    },
+    {
+      "change_id": "uoyrzqqpxwtrkuysnpwqqqvunqsqylsl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the landed session log fix into Phase 0",
+      "body": "The line gained a faster correction of the earlier cuts of a session log (824e28666d7d). Its code arrives unchanged, and the merge tool settled one session manifest.\n\nOne of its tests didn't fit. It wrote an old-style store with CaptureStore(..., legacy=True), and this series has removed that writer. The test now turns a stored cut into the old form with a small helper, unpack, and so does the older test for such stores. Reading old cuts is unchanged. The helper leaves the same files as the old writer did, and only the index database and the state file differ in their bytes. The test still fails when the check that it guards is switched off.\n\nVerified with the quick tests that the merge reaches. 247 of 248 files passed, and test_capture_store.py passes after this repair (30 tests). The slower tests run on the committed tree.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f90b99a65ccb20f2560cdafc1ff9462e0e0f72268ad3f30295d7df36ea3625af"
     }
   ],
   "logs": {
+    "012683dd935104c7a27f7c0ffab3e52cd971bb4321123bdd22b1d61483eb2fab": {
+      "bytes": 14372604,
+      "lines": 9947,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "0f8f3b1902d2cccab9809258397d8a02ab709bfb07ffb772094089a3feb92256",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
     "07cb17ca414a3dff4fb847793c0d5bf983a378b9c1de2029f6eb7f73ddcac1d1": {
       "bytes": 2366597,
       "lines": 1328,
       "gzip_bytes": null,
       "url": null,
       "cutId": "b0968c6f240b6a6d7b95b040b049520a3727ec5baa2b464f3726296a1b230246",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "179ada444126b0d88e6f1766fcf524a3e4fbe1262cacee0dc0eb094279e44ad3": {
+      "bytes": 9561246,
+      "lines": 6569,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "84856cfcfe0d74f7e9497a50b448a6a027aca4b4ebdbee690dd357ba08595ba3",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     },
@@ -363,6 +975,15 @@
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-a9e58d1ae851df862",
       "generation": 1
     },
+    "1e074f98fe788dbfb3f336e7ecc556198ba649c26e8b4a8b5386ce1812d92ced": {
+      "bytes": 9484463,
+      "lines": 6460,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "132233a2885a77a638316f4906d70d3080c2e0ee194107bfbf18931cb77ad444",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
     "20dd89cf8947dca7cf21f4a478f09dc5f79178bab6c0c3f7583f67be8299f21b": {
       "bytes": 3263621,
       "lines": 959,
@@ -370,6 +991,24 @@
       "url": null,
       "cutId": "d85552f1c1d93e18244a044f6179fdccd5fb39ca9195a3e768eb1af5dbafc183",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-abe3e2e47874c2d9e",
+      "generation": 1
+    },
+    "307384820887f9f18e42ef86fe81fa13ec86bb5f071927814982346e18e7df02": {
+      "bytes": 14897125,
+      "lines": 10289,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "0b72e00d2777d291329e73bd20a07da105199774360d416afc90573740a8f534",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "341132d7353770bf644c018d6298a629705577cd5a2329abb31ff0888d02e21a": {
+      "bytes": 14269579,
+      "lines": 9859,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "5a96403d77941a87f67ee25b561e97ecaba560d8712f4abd77eac34c0d95e078",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     },
     "3d3a4d5a3a2842d20b5ebb5c5bc48aec244d75f11cad8312244989e3c6882bd3": {
@@ -381,12 +1020,75 @@
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-a64f95fd6a76dda31",
       "generation": 1
     },
+    "3ea9a0d1bc67ed3485b60d7312fab921dd99d333b92430e7e056017c440f2843": {
+      "bytes": 1570028,
+      "lines": 531,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "bf424a7a097b7c9030a791d64722e13cefff16beb1e94bb323934d051bf3c53a",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-afa65e02d531c4c4a",
+      "generation": 1
+    },
+    "4deba74584e266aef8818da580d6e7269dcd11fe4e801a70051c0f4fbce8eeaf": {
+      "bytes": 14246470,
+      "lines": 9832,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "6e8a2377642c7640dfe22ee8231f01351cbbc187a96f4248008d18a5542d2fb3",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "4ef41afb289665c9f9a97de19df43ed092a01180ae0ab207c7fb6dc23dc88fdd": {
+      "bytes": 10886854,
+      "lines": 7363,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "0dfe90de2289c521d115a6063c76126a20b70632c9b90555cbffa471a922f41e",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "5935412a4defe9b272679beacececc9fda578f234675f4ca32511026ab3c89dd": {
+      "bytes": 12356172,
+      "lines": 8351,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "6e128b071a4b3d24d252f42776383b13710c8be8f23c1f59574a424810238654",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "5b91624dd6cd55b03bc8b98af00ca904803d95eb8cb141b6d076174a9b3ad623": {
+      "bytes": 2944642,
+      "lines": 1134,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "dc02b572a1a11cd8ae993c8b68d290efba8203bca19e84f1fd69409579786857",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-ab1d5b43dcd17cfe9",
+      "generation": 1
+    },
+    "6e34443dc9cd5b4bf624f600f075e4a84fe7abe896c88fcd3a05ed93a26ca784": {
+      "bytes": 10924616,
+      "lines": 7402,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "ed7faf22a46d1b1ae0d6084eacde0c2016638297e38bfd327322838454bdb5ca",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
     "6ee50a2c9a387138b1ef1c8833f6dd7d01c3fa021a210e30141eb660a040448b": {
       "bytes": 3306390,
       "lines": 2194,
       "gzip_bytes": null,
       "url": null,
       "cutId": "6b69e200e110de1d951e313cf9ec946d2ece2c9b0dce7aaf0cb97e4387d3bccb",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "712cbceace9eac03c5e318c9f34b1e32468d1467cd33e7ae586de27b807522b9": {
+      "bytes": 10757491,
+      "lines": 7269,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "378ecf48aa7a4bd90aee701f4d8861e28f91e25464531672d16d07bcc0cb6c4a",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     },
@@ -399,12 +1101,84 @@
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-a9205c74b4305f472",
       "generation": 1
     },
+    "73428b5ec1c51041559b6ff20f39464759f5ae20b482fd0f4b9655dc5bf03fe0": {
+      "bytes": 9500634,
+      "lines": 6484,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "977caae0dc111bf9b1536d31b3d4098d1955341d590f473e96fe4120d9379692",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "75f7c5cf45a0050e3eb2fd4f1f07652470898839a7550963c616e22038dae86b": {
+      "bytes": 10946697,
+      "lines": 7428,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "ac17d059a27883801d6cea6dbc8a5eb6ba0b561dc7c993de389b4dfa3c6a9864",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "77db8156e19f2a79df8793072ac33c2520a5cc8358bd41734733cd2f1500587d": {
+      "bytes": 12160985,
+      "lines": 8227,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "49274f6abb0413583fae437860302d427b9d7acc24b564e1dcd4793ca33604ec",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
     "80b5183ecdc2aa145bd283451e160be3fefe6198770d5ccf874e857e8268da1b": {
       "bytes": 3393483,
       "lines": 2299,
       "gzip_bytes": null,
       "url": null,
       "cutId": "8dbfab550becacac5075e6f70816b899cdf8d813e49887499833ad8d9dff57e5",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "88b13e32637424ca797eaa948258cf14a2a110505ec874853c10bccafc916f9d": {
+      "bytes": 12002612,
+      "lines": 8141,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "94b7a098380715c710aa44c975269fa4230afe85d453e7639521b4c0ac9e865a",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "90e0adda77e000a416fd084282f2170e11077955e483fd8cd7f8f920033bde98": {
+      "bytes": 9550920,
+      "lines": 6547,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "cc1c3b7d07fbb8e6b5a7834101514fa6111d16f35b56df64332363f21a60f8be",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "9c6d6471360cea7626b826d1640940749fe15ad8af07b6f2ab12e76cf8893d45": {
+      "bytes": 7701211,
+      "lines": 5377,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "f233f8d1f5e6cea41c75ddb5f1268d2825020c1d7c0161d84101070b431419cb",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "a7064835b6045f3169663bb45743de623e2196c0a85b7a3d853c594fdf31039e": {
+      "bytes": 2764168,
+      "lines": 1024,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "717fefe955795660860873d48546652514e507ac66eac8978dd71efaeb6ba138",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-acfc99ffe89d5067e",
+      "generation": 1
+    },
+    "a780068c466aba4ea6c769250ea0c26286f11702fbb912239c05ba6d6a59f6b7": {
+      "bytes": 13220833,
+      "lines": 9020,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "f5054e063c70a3c2a417257c611bb1321d1da4c3c25762a4c0622705270c7c84",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     },
@@ -417,6 +1191,33 @@
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-a885bbb52f30f431c",
       "generation": 1
     },
+    "babd64a88f4ad9499b89fde8b3c411dc2bac87f56abd0d94f7bd7d477763ae32": {
+      "bytes": 9394269,
+      "lines": 6359,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "77960bc8a3d057ca4292a972edf99f878bf8f2ab2bdd1bf14ac0a8ec1dd79be6",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "bd7b96db80b47ae7b1d8c60bac656b38b018c2fe7214b0b6ee483b9e48428639": {
+      "bytes": 10490296,
+      "lines": 7107,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "9bc7a6b6871f7f05cd8ccddff531feac1cc84c012cc1318c52da19d07bd6d08d",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "c7a510995837a3a9cff042815edd3231f49b4a54e81b12316f82d637d36c3193": {
+      "bytes": 12332073,
+      "lines": 8325,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "10dfe98685dbe74a071cedf91d46cb0b73fde61d4a700495d485055d0abac2fd",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
     "ca35bbc47812260637f76e5eb90f832081a8cbbfaaf786179d1aaf6b4316d4e8": {
       "bytes": 3381861,
       "lines": 2281,
@@ -426,12 +1227,75 @@
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     },
+    "cc62274bc21d366b60d4d55bc98b366c6f486bbfaaea4a014f577b05e87f5283": {
+      "bytes": 10095397,
+      "lines": 6921,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "b5d585bb745fac577cda5e0a04f1109a25a36d7f72bd67c5fd1b8aa88ef2665f",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "d754faedc51af0c9bca92251ca5b789ee0e836a4dc2add9a3b1704063373abba": {
+      "bytes": 13631237,
+      "lines": 9318,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "21aa060d70bf665ee6266569314ca7498fae00791f0ae6c92ffc45ddfb47a9d1",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
     "ddaf93a3bda7fb7d3ee849c0f91b657dee66fea85a3a2b98542b182e6853b17f": {
       "bytes": 3774889,
       "lines": 2605,
       "gzip_bytes": null,
       "url": null,
       "cutId": "79f4a87e7aa3977fc6f1fdc7b94c67df750f22960801e09495d78a0ec399b5d9",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "e31695d251cb349d299f5f5c51bf3ce35c87c5a282339b82620c5ac8ae029ce5": {
+      "bytes": 2985070,
+      "lines": 912,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "b32fe188076bbdbb898afd616267533f4da385f09646c472392001d009e7481f",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-a0d6d802514d783d1",
+      "generation": 1
+    },
+    "e43c4ee9d5c8fb9f51fef2a1d413d4c387c4d2d24772eb23bd68bec569e7df87": {
+      "bytes": 3241630,
+      "lines": 1161,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "5c6f47969bda09f227acae419af1cb3324c3cf9c3fc63baf607ff2bc6b2fb744",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-a5ce66da9e20ea357",
+      "generation": 1
+    },
+    "f10ea81023e1c68d66b735b68c163706c7b4addbe7621e602a3f52d12951c792": {
+      "bytes": 2664170,
+      "lines": 989,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "827e65578867a007f2ce39c87470f05e627cd09b56a6cc4561de325ddc407079",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-aef0002566d61e7c8",
+      "generation": 1
+    },
+    "f12ea7e655d64bb4d977ed8f488d5ec788dbb2082e01e61f86722cb2393dedbc": {
+      "bytes": 12839517,
+      "lines": 8685,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "17ec03290d686a1ee1a2dd990bf9c0fd6d2a278defd1cb6ef693468f52a6ee50",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "f2956c5088a4bbbfbdf927aedf81935f1e8acc3e770927eb2675189552bafd13": {
+      "bytes": 13424076,
+      "lines": 9167,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "3fb6d47fa0c2c3fd7cdad35fde30a0f931b68cc8da7c8618ab36652c4351e643",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     },
@@ -450,6 +1314,78 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "8c73faeeaf38542cde09415911fd78ca45f8bf163fe8a85c68833514af2c31b3",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "fb1f3729432483708b951249a6a053a33e0944b60603f0deb0f83e3a6d2af94a": {
+      "bytes": 11877302,
+      "lines": 8056,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "cf2e90c78a71c2aa2e6b996c36710b77c944ce174ac771817c1a3879d6d9f6b4",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "544e7a75856ac7ecf462af99bd500d45a46d9a660049f055ee24264dc359e62c": {
+      "url": null,
+      "bytes": 15555136,
+      "lines": 10905,
+      "gzip_bytes": null,
+      "cutId": "2b56947759bdee1768ecd96b992f84b217d3a5adb651fe4618d0c6e452d1f6b8",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "e92bb2296a21600c60801472cc35cf8a529b44538428e7e09a1c651719628d4c": {
+      "url": null,
+      "bytes": 15574336,
+      "lines": 10925,
+      "gzip_bytes": null,
+      "cutId": "352974adab6db59fe8d76c84b1bb7fc4bd626e6480ca706d9e28e8c9a9e0526c",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "d6ad00ec06c35b40a873728b1542c5635fa510d7cc43f8e57f38237da4c5cac5": {
+      "url": null,
+      "bytes": 15648339,
+      "lines": 10990,
+      "gzip_bytes": null,
+      "cutId": "1016ceb952e1fb199a29a0057cfee8f209134af890f5346ac8ac3755e758c591",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "344005a7e4cb2354180a3757393b4786ec33aca8224fd1e13506854288542d2c": {
+      "url": null,
+      "bytes": 15678859,
+      "lines": 11022,
+      "gzip_bytes": null,
+      "cutId": "d9d5f86f60ca4fc7a01138b5590d42702f49954c01e4f567067ede58bbf21719",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "6905bce0ec7b0d1f878dd0b00dafa43b62a8ba0ee9b4e9432eecb6c673235356": {
+      "url": null,
+      "bytes": 15908945,
+      "lines": 11277,
+      "gzip_bytes": null,
+      "cutId": "303c922c8a2a736d5627274f2e36a7c9cab07ed45e8c7b152ece20dce817ffe2",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "89abd74d2fbf20f3697c3f02d57bbf5c651f6f3dfe912d157df729cd1f3523e8": {
+      "url": null,
+      "bytes": 16285644,
+      "lines": 11639,
+      "gzip_bytes": null,
+      "cutId": "2951679781beef77a80287c8ea13ff3cf5cb334509c1bec5bd636351044e95a6",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "f90b99a65ccb20f2560cdafc1ff9462e0e0f72268ad3f30295d7df36ea3625af": {
+      "url": null,
+      "bytes": 16686548,
+      "lines": 12031,
+      "gzip_bytes": null,
+      "cutId": "afebe33eb927d772b313b46ef346424471bfb9ab65d0ec79c78a6190801422a0",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     }

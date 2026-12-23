@@ -25,7 +25,7 @@ in the brief or a substantive fix goes back to the original domain session for o
 
 Each `durable-brief/v1` file has four parts in order:
 
-1. **YAML frontmatter** with six scalar fields: `format: durable-brief/v1`, `briefId`, `revision`, `definitionSha256`, `predecessor` (`null` or 64-hex SHA-256), and `recordKind` (`runnable`, `shareable-result`, or `handoff-only`).
+1. **YAML frontmatter** with six scalar fields: `format: durable-brief/v1`, `briefId`, `revision`, `definitionSha256`, `predecessor` (`null` or 64-hex SHA-256), and `recordKind` (`runnable`, `shareable-result`, or `handoff-only`). The last two are copies for reading, made by [retired commands](retired.md#brief-commands). The queue refuses them.
 2. **Authored Markdown body** — human-editable instructions, scope, and acceptance criteria.
 3. **Immutable definition block** (`<!-- durable-brief:definition:start -->` … `<!-- durable-brief:definition:end -->`) — canonical JSON covering `identity`, `settings` (all four phases `generate`, `setup`, `domain`, `review`, `execution`, `origins`, `defaultsSnapshot`, `launchArgs`, `requestedEnvelope`), embedded `prompts`, `runtimeRules` and `withheld` labels. The format also keeps `generate`, `members`, `wholeBrief`, `dependencies` and `identity.family`, which belong to [retired workflows](retired.md). A new definition gives them fixed empty values, and an older one keeps its own.
 4. **Delivery and results ledger** (`<!-- durable-brief:delivery:start -->` … `<!-- durable-brief:delivery:end -->`, schema `durable-brief-delivery/v1`) — human-readable summary tables plus machine-readable `runtimeBindings`, `changelog`, `runs`, `results`, `annotations`, and `appliedEvents`.
@@ -101,64 +101,37 @@ Confirmation starts nothing. Once the queue permits a launch,
 `waive-review` decision. Check `intake show NAME` for the effective settings
 and their history.
 
-## Operator commands
-
-All subcommands are available under `python3 llm-dlc/tools/brief_queue.py brief …` (or directly via `python3 llm-dlc/tools/brief_records.py …`). Read-only inspection, diff, migration preview, and clean-checkout import preview have **zero** launch, release, or spend side effects.
+## Commands
 
 | Operation | Command from the repository root |
 | --- | --- |
-| Inspect a durable or legacy brief (read-only) | `python3 llm-dlc/tools/brief_queue.py brief inspect FILE` |
-| Diff two files or two Git revisions of one brief | `python3 llm-dlc/tools/brief_queue.py brief diff FILE --from-rev REV1 --to-rev REV2` |
-| Preview migrating a legacy brief from repo + queue history | `python3 llm-dlc/tools/brief_queue.py brief preview-migrate FILE` |
-| Export a full runnable durable brief | `python3 llm-dlc/tools/brief_queue.py brief export FILE --output OUT.md` |
-| Export a colleague-safe shareable results copy | `python3 llm-dlc/tools/brief_queue.py brief export FILE --shareable --output OUT.md` |
-| Preview portability and host prerequisites on a clean checkout | `python3 llm-dlc/tools/brief_queue.py --root CLEAN_DIR brief import-preview FILE` |
-| Amend instructions, settings, or inline prompts with predecessor check | `python3 llm-dlc/tools/brief_queue.py brief amend FILE --expected SHA --set effort=max --reason "Why"` |
-| Preview or explicitly adopt updated ambient checkout defaults | `python3 llm-dlc/tools/brief_queue.py brief adopt-defaults FILE --preview` / `--reason "Why"` |
-| Record an intentional local host rebinding as a durable amendment | `python3 llm-dlc/tools/brief_queue.py brief rebind FILE --session new --reason "Local host lacks prior session"` |
-| Idempotently deliver a runtime/result/changelog JSON event | `python3 llm-dlc/tools/brief_queue.py brief deliver FILE --event EVENT.json` |
-| Sync one admitted queue entry's durable copy with latest runs | `python3 llm-dlc/tools/brief_queue.py brief sync-entry NAME` |
-| Explicitly queue a durable brief (or update an admitted entry's settings) | `python3 llm-dlc/tools/brief_queue.py add FILE` / `brief_queue.py set NAME KEY=VALUE --reason "Why"` |
-
-Pass `--queue-root PATH` to read queue state, journal rows, and `single-*/watch.json` receipts from another watcher checkout without modifying it. Pass `--git-rev SHA` to `preview-migrate` or `export` to snapshot a historical revision directly from Git.
+| Read a brief with its settings, revisions, runs and result | `/brief NAME`, or `python3 llm-dlc/tools/brief_queue.py intake show NAME` |
+| Queue a durable brief | `python3 llm-dlc/tools/brief_queue.py add FILE` |
+| Amend a queued brief's text, settings or position | `python3 llm-dlc/tools/brief_queue.py intake update NAME --set KEY=VALUE --reason "Why"` |
+| Change one setting of an admitted entry | `python3 llm-dlc/tools/brief_queue.py set NAME KEY=VALUE --reason "Why"` |
+| Compare two revisions of a brief | `jj diff --from REV1 --to REV2 FILE`. The changelog in the file lists each amendment's changes |
 
 ## Revisions, deduplication, and ambient defaults
 
 - **Authoritative definition.** When a `durable-brief/v1` file is admitted via `brief_queue.py add`, the queue validates its schema version, all executable keys, and `definitionSha256` before writing anything. An unsupported version, misspelled key, tampered digest, or non-runnable record (`shareable-result` / `handoff-only`) fails with a field-specific error and zero starts.
 - **Identity across moves and renames.** Admission preserves `identity.briefId` and `identity.queueName`. Re-admitting a moved or renamed copy with the same `(briefId, revision, definitionSha256)` resolves to the existing queue entry without creating a duplicate; a different payload claiming the same immutable `(briefId, revision)` raises a conflict error.
-- **Immunity to ambient defaults drift.** Admitted durable entries set `settingsBy: "durable"` and carry their pinned settings and origins. Changing `llm-dlc/loops/brief-kinds.json` or `queue["defaults"]` never silently alters an admitted durable plan. Use `brief adopt-defaults --preview` to inspect what changed and `brief adopt-defaults --reason "…"` to adopt new defaults as a visible new revision.
-- **Concurrent edits and 3-way reconciliation.** `brief amend` checks `--expected` (predecessor digest or revision number). When a stale concurrent edit supplies `--reconcile-base BASE.md`, non-overlapping body or setting changes reconcile automatically with `reconciledFrom` recorded in the changelog; overlapping conflicting changes refuse rather than silently dropping either side.
+- **Immunity to ambient defaults drift.** Admitted durable entries set `settingsBy: "durable"` and carry their pinned settings and origins. Changing `llm-dlc/loops/brief-kinds.json` or `queue["defaults"]` never silently alters an admitted durable plan. To take a new default, set it on the entry, which makes a visible new revision.
+- **Edits name what they change.** An amendment is made from one digest or revision number (`set --expected`) and is refused when that is no longer the current one.
 - **Supported edit paths.** Queue setting updates (`brief_queue.py set`), setup handoff notes (`single_run.py notes` / `brief_queue.py notes`), and review fixer notes (`_mirror_review_notes`) route through the same revision and delivery logic.
 
-## Clean-checkout portability and host authority
+## What stays with the machine
 
-`brief import-preview` (alias `brief portability`) parses a durable brief with zero side effects and reports:
-
-- the pinned plan across `setup`, `domain`, and `review` (unaffected by the receiving checkout's local defaults),
-- each phase's session rule (`fixed` vs late-bound `previous` / `new`, including `agy` `agent-sessions/<id>.json` bindings and VF-061 flagged-session checks),
-- missing host prerequisites (`session`, `flagged-session`, `client-model-effort`, `evidence-link`, `evidence-link-digest`) with explicit `brief rebind` hints, and
-- which local ambient defaults differ from the pinned plan.
-
-Host authority stays with the receiving machine: machine capacity, source grants, credentials, live budgets, and queue holds are never transferred by a brief file. Every phase launch records the requested envelope and the host's admission decision separately.
-
-## Shareable exports and privacy boundaries
-
-`brief export FILE --shareable --output OUT.md` produces a `recordKind: shareable-result` copy that preserves `sourceDefinitionSha256`, `sourceRevision`, result grades, caveats, outer-job receipts, and approved evidence links while enforcing publication boundaries:
-
-- Withholds executable prompt texts (`prompts.*`, including historical prompt diffs in `delivery.changelog`), fixed host session IDs (across `settings`, `runtimeRules`, `runtimeBindings`, `runs`, and historical changelog rows), author home paths (`/home/...`, `/Users/...`, `~/...`), local trace/session-binding paths (`agent-sessions/...`, `.claude/projects/...`), and unapproved evidence links.
-- Masks every `--embargo TERM` throughout the body, definition and delivery history. Review free text for sensitive material that these terms do not identify.
-- Includes only evidence links marked `"approved": true`. A missing file or a SHA-256 mismatch makes `import-preview` report the copy as nonportable. Re-exporting a shared copy preserves its original source revision and digest.
-- Records every redaction explicitly in `definition.withheld` and in the rendered **Withheld Fields** section. `brief_queue.py add` refuses to dispatch a `shareable-result` copy.
+A brief file never transfers machine capacity, source grants, credentials, live budgets or queue holds. Every phase launch records the requested envelope and the host's admission decision separately. Intake refuses a brief that names a fixed session which this machine does not have, or one with a recorded policy stop. A late-bound session (`previous` or `new`) is chosen at launch.
 
 ## Legacy compatibility and canonical writer custody
 
-Legacy `queue.KEY:` frontmatter briefs and headerless briefs remain fully supported without bulk migration. Running legacy entries keep their existing launch and default-resolution behavior until explicitly migrated or re-admitted as `durable-brief/v1`. Missing historical facts remain labeled `unknown` or `unknown-historical` rather than fabricated.
+Legacy `queue.KEY:` frontmatter briefs and headerless briefs remain fully supported without bulk migration. Running legacy entries keep their existing launch and default-resolution behavior until re-admitted as `durable-brief/v1`. Missing historical facts remain labeled `unknown` or `unknown-historical` rather than fabricated.
 
-When the canonical commit writer (`writer_runs.py` and `single_run.py` N166 `.git/itl-writer-v1/run-inputs/<64-hex>`) is active, brief custody (`freeze_entry`, `brief_at`, `replace_brief`) freezes and verifies the canonical **definition-only** bytes of `durable-brief/v1` files (excluding the `delivery` block) while preserving raw-byte custody for legacy briefs. Appending run receipts, runtime bindings, or delayed results to a durable brief therefore never breaks canonical-writer launch verification, while any tampering with the body or definition fails verification immediately. Event delivery (`brief deliver` and watcher hooks) is idempotent by `eventId`, preserves causal order against delayed older events overwriting a newer `result-correction`, touches only the affected brief file, and keeps remote publication and full-history scans off the commit and dispatch paths.
+When the canonical commit writer (`writer_runs.py` and `single_run.py` N166 `.git/itl-writer-v1/run-inputs/<64-hex>`) is active, brief custody (`freeze_entry`, `brief_at`, `replace_brief`) freezes and verifies the canonical **definition-only** bytes of `durable-brief/v1` files (excluding the `delivery` block) while preserving raw-byte custody for legacy briefs. Appending run receipts, runtime bindings, or delayed results to a durable brief therefore never breaks canonical-writer launch verification, while any tampering with the body or definition fails verification immediately. Event delivery is idempotent by `eventId`, never lets a delayed older event overwrite a newer result, touches only the affected brief file, and keeps remote publication and full-history scans off the commit and dispatch paths.
 
 ## Implementation map
 
-- [Format, digest, validation, amendment, delivery, portability, shareable export](tools/durable_brief.py)
-- [Reconstruction, CLI subcommands, and O(1) watcher delivery hooks](tools/brief_records.py)
-- [Completeness contract, staging canonical writer custody, and real-work acceptance tests](tools/test_durable_brief.py)
+- [Format, digest, validation, amendment and delivery](tools/durable_brief.py)
+- [What a launch, a landing and a reviewer write into a brief](tools/brief_records.py)
+- [Completeness contract, committed records read back, and canonical writer custody](tools/test_durable_brief.py)
 - [Brief 16 results and published records](loops/16-durable-brief-records-results.md)

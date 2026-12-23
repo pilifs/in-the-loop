@@ -10,7 +10,6 @@ from __future__ import annotations
 import contextlib
 import io
 import json
-import os
 import shutil
 import sys
 import tempfile
@@ -80,7 +79,6 @@ class World(unittest.TestCase):
 
         for p in (mock.patch.object(brief_queue, "run_tool", run_tool),
                   mock.patch.object(brief_queue, "onto_line", lambda root, w: "a stand-in"),
-                  mock.patch.object(brief_queue, "take_inbox", lambda root: []),
                   mock.patch.object(brief_queue, "commit", lambda root, paths, title, body: self.commits.append((list(paths), title))),
                   mock.patch.object(brief_queue.run_common, "workspaces", lambda root: {}),
                   # The made-up checkout has no jobs. The job pipeline the queue would ask is the real checkout's
@@ -90,8 +88,7 @@ class World(unittest.TestCase):
                   mock.patch("project_evidence.job_setup.pipeline", checkouts_pipeline),
                   mock.patch.object(brief_queue.run_common, "enclosing_loop", lambda *a: None),
                   mock.patch.object(brief_queue.single_run, "session_context", lambda folder, client, session: {"contextTokens": 1000}),
-                  mock.patch.object(brief_queue.Path, "home", return_value=self.root / "home"),
-                  mock.patch.dict(os.environ, {"BRIEF_QUEUE_INBOX": str(self.root / "no-inbox")})):
+                  mock.patch.object(brief_queue.Path, "home", return_value=self.root / "home")):
             p.start()
             self.addCleanup(p.stop)
 

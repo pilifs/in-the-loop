@@ -822,6 +822,10 @@ class Writer(Promotion):
         later = self.checkpointed()
         self.covered = None
         status, _, err = self.run_release("--rev", later, "--skip-tests", "the suite ran between cycles")
+        self.assertEqual((status, self.remote_ref("main")), (1, head), "an agent has no such word")
+        self.assertIn("only a person", err)
+        with mock.patch.object(sync, "person_at_terminal", return_value=True):
+            status, _, err = self.run_release("--rev", later, "--skip-tests", "the suite ran between cycles")
         self.assertEqual((status, self.default_runs, self.remote_ref("main")), (0, 2, later), err)
         message = self.remote_tag(later)[1]
         self.assertIn("NOT covered by a default run, as asked: the suite ran between cycles", message)

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import collections
 import contextlib
+import contextvars
 import fcntl
 import hashlib
 import itertools
@@ -169,6 +170,21 @@ CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 """
 
 
+LOOKED = contextvars.ContextVar("storage-looked", default=None)
+
+
+@contextlib.contextmanager
+def one_look():
+    """Within it the volume is checked once, and that answer holds. For a view, which asks about every receipt and
+    changes nothing: each check starts a process, and a view with 165 open jobs made 606 of them. Whoever starts a job
+    or writes checks every time."""
+    token = LOOKED.set({})
+    try:
+        yield
+    finally:
+        LOOKED.reset(token)
+
+
 class Router:
     def __init__(self, root, journal, *, mount=None, filesystem_uuid=None):
         self.root = Path(root).expanduser().absolute()
@@ -199,7 +215,12 @@ class Router:
         # A lost journal never creates its replacement at admission.
         with (self.control / "writer.lock").open("a" if initialize else "r") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
-            yield
+            # Even a write nested in a view must check the current binding under the lock.
+            token = LOOKED.set(None)
+            try:
+                yield
+            finally:
+                LOOKED.reset(token)
 
     def initialize(self):
         with self.lock(True):
@@ -227,6 +248,22 @@ class Router:
             sync_dir(self.root)
 
     def verify(self, journal=True):
+        looked = LOOKED.get()
+        if looked is None:
+            return self._verify(journal)
+        key = (self.root, self.control, self.mount, self.filesystem_uuid, journal)
+        if key not in looked:
+            try:
+                looked[key] = self._verify(journal), None
+            except (OSError, Held) as why:
+                looked[key] = None, why
+        volume, why = looked[key]
+        if why:
+            # Each raise would otherwise retain the previous caller's frames.
+            raise why.with_traceback(None)
+        return volume
+
+    def _verify(self, journal):
         self.check_mount()
         try:
             check_folder(self.control)
@@ -709,7 +746,7 @@ class Router:
     def input_writer(self, key, action):
         if not HEX.fullmatch(key):
             raise Held("invalid durable input key")
-        self.verify()
+        self._verify(journal=True)  # before creating the seal locks outside the journal lock
         locks = self.control / "seal-locks"
         locks.mkdir(mode=0o700, exist_ok=True)
         with (locks / key).open("a") as lock:

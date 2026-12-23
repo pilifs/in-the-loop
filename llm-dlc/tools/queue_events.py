@@ -7,7 +7,7 @@ import subprocess
 
 from factory_events import digest, event, identity, key
 import git_objects
-from loop_review.pinned import blobs
+from local_tree import blobs
 import queue_history
 import queue_state as state
 

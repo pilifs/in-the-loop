@@ -354,10 +354,6 @@ def ensure_runner(root: Path, status: dict, *, run=None, operation=None) -> dict
             "note": f"{len(waiting)} job(s) waited and no runner was at work: started the runner (pipeline.py run, output in {log_path})."}
 
 
-def start_runner(run: Run, status: dict) -> dict | None:
-    return ensure_runner(run.root, status, run=run)
-
-
 def _identity(row):
     submitted = (row.get("submitted") or {}).get("run")
     producers = (row.get("labels") or {}).get("proof-producer") or []
@@ -970,7 +966,7 @@ def completed_work(run: Run, got: dict | None, early: dict | None, first: dict |
                         "step 4 says, and record what needs a person in verification/findings.md (its step 5): a "
                         "job out of time or memory "
                         "is resubmitted (`pipeline.py resubmit ID ...`). Commit what you changed with `sync.py commit "
-                        "--only $(python3 verification/pipeline.py commit-paths)`"
+                        "--only $(python3 jobs/pipeline.py commit-paths)`"
                         if got["attention"] else "say what came back in a line: every job passed"}
     batch, mover = setup_wait(run, first)
     if batch and mover != "jobs" and run.read().get("setupBatchSaid") != batch:

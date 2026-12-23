@@ -8,7 +8,7 @@ from unittest.mock import patch
 from urllib.parse import quote
 
 import merge_discovery as collector
-from merge_provider import GitHub, Unavailable, compact_files, changes, digest, instant, utc
+from merge_provider import GitHub, Unavailable, compact_files, changes, instant, utc
 
 START,END,AT = "2026-11-01T00:00:00Z","2026-11-01T00:00:02Z","2026-12-01T00:00:00Z"
 

@@ -9,7 +9,6 @@ by default (.claude/skills/orchestrate-run/queue.md).
                                       whole log with queue_state.journal_rows (`queue_history.py --root .`)
   briefs/inbox/manual/               interactive review with /intake-brief
   briefs/inbox/auto/                 submissions explicitly delegated to the watcher
-  ~/code/scripts/analysis/queue/     legacy inbox, imported on next only with BRIEF_QUEUE_INBOX set
 
 Briefs in one workspace take turns: the one that has begun, else the first in the queue. Briefs in different
 workspaces (the setting `workspace`) run side by side (queue_order.py).
@@ -26,7 +25,6 @@ Commands (python3 llm-dlc/tools/brief_queue.py COMMAND ...):
   intake preview FILE           review before --confirm PREVIEW or explicit auto assessment
   intake update NAME            review a change before start, or future review settings and holdAfter on a stopped domain
   intake resume NAME            complete an interrupted publication of an approved plan
-  inbox                         import the explicit legacy inbox
   list | status                 the queue, the run under way, and what `next` would do; `status --json` as data
   move NAME (--first | --after NAME | --before NAME)
                                 move a brief. One that has begun moves while no run of it is at work and nothing of it
@@ -87,7 +85,7 @@ Commands (python3 llm-dlc/tools/brief_queue.py COMMAND ...):
         the call goes on as it is.
         One `next` works at a time, under the handover's lock, and not under the queue's: while it lands, `add`,
         `set`, `move`, `remove` and `hold` finish at once, and what they changed is brought together with what it
-        did when it saves (queue_merge.py). A second `next` meanwhile reports who is at work (`busy`) and does nothing.
+        did when it saves (queue_state.merge_queue). A second `next` meanwhile reports who is at work (`busy`) and does nothing.
   code                          the digest of the queue's own code in this checkout, which `next` hands over by
   hold [--reason TEXT]          hold the queue: `next` still lands, checkpoints and clears what has finished, but
                                 starts no run until `resume`; for a pause between briefs, such as work by hand on the
@@ -129,6 +127,7 @@ import time
 from pathlib import Path
 
 import conductor
+from factory.base import own_code
 import brief_records
 import brief_inbox
 import brief_intake
@@ -166,7 +165,6 @@ STEPS_SETUP = ("setup-start", "setup-land", "notes")
 # `brief` step to check that the brief accounts for each one.
 from project_pr import PULL
 STEPS_DOMAIN = ("domain-start", "domain-land", "checkpoint", "cleanup")
-ORDER = ("first", "after", "before")
 
 
 def previous_session(data: dict, client: str, kind: str | None = None, *, workspace: str | None = None) -> str | None:
@@ -197,10 +195,6 @@ def who() -> str:
     return queue_state.who(single_run.person_at_terminal)
 
 
-def inbox() -> Path:
-    return Path(os.environ.get("BRIEF_QUEUE_INBOX") or "~/code/scripts/analysis/queue").expanduser()
-
-
 def shown(path: Path) -> str:
     """A path as a person writes it: under the home folder with `~`."""
     try:
@@ -217,7 +211,7 @@ def now() -> str:
 # Until 2026-12-04 `next` held it through a whole landing and its publication, and an `add` waited 7.5 minutes behind
 # one with nothing to say why. A `next` now holds the handover's lock instead, from its first step to its last, and
 # works on the queue as it read it: when it saves, what another command changed meanwhile is brought together with
-# what it did (queue_merge.py). A command that has to wait for either lock says who holds it, since when and for
+# what it did (queue_state.merge_queue). A command that has to wait for either lock says who holds it, since when and for
 # what, and gives up after the time below.
 LOCK_WAIT = float(os.environ.get("BRIEF_QUEUE_LOCK_WAIT") or 60)       # the queue's own lock: held for milliseconds
 HANDOVER_WAIT = float(os.environ.get("BRIEF_QUEUE_HANDOVER_WAIT") or 120)  # another `next` under way
@@ -287,13 +281,6 @@ def handover_lock(root: Path, wait: float | None = None):
                 with path.with_suffix(".timing.jsonl").open("a") as stream:
                     stream.write(json.dumps({"at": now(), "waitSeconds": acquired - began,
                                              "heldSeconds": time.monotonic() - acquired}) + "\n")
-
-
-def inbox_briefs(folder: Path) -> list[Path]:
-    """The inbox's briefs in the order they were put there: by the time of the file itself (a link's own time, not
-    its target's), then by name. Until 2026-11-24 they went by name alone, and a later brief whose name sorted first
-    jumped ahead."""
-    return sorted(folder.glob("*.md"), key=lambda p: (p.lstat().st_mtime, p.name))
 
 
 def recordable(root: Path, value):
@@ -654,8 +641,6 @@ def make_entry(root: Path, data: dict, source: Path, name: str | None = None, wh
                     raise durable_brief.ConflictError(
                         f"conflicting payload claiming immutable revision {db_rev} of brief {db_id}: "
                         f"queued has {edb.get('definitionSha256')}, supplied has {db_sha}",
-                        expected=edb.get("definitionSha256"),
-                        actual=db_sha,
                     )
         pinned_flat = durable_brief.extract_flat_settings(durable_doc["definition"])
         if durable_doc["definition"].get("members") or durable_doc["definition"]["settings"]["phases"]["generate"]["enabled"]:
@@ -977,18 +962,6 @@ def write_permits(root: Path, data: dict, *, allowed=None) -> None:
     setup_permits.write(path, by=who(), at=now(), early=early, foreground=foreground)
 
 
-def take_inbox(root: Path) -> list[str]:
-    folder = inbox()
-    if not folder.is_dir():
-        return []
-    known = {Path(e["source"]).expanduser().resolve() for e in dead_letter.everywhere(read(root)) if e["state"] != "removed"}
-    added = []
-    for path in inbox_briefs(folder):
-        if path.resolve() not in known:
-            added.append(add(root, path)["name"])
-    return added
-
-
 def run_tool(root: Path, *args: str) -> dict:
     """A single_run.py command, in this process: what it printed, as data, or the problem it named."""
     out, err = io.StringIO(), io.StringIO()
@@ -1005,11 +978,7 @@ def run_tool(root: Path, *args: str) -> dict:
 
 
 def onto_line(root: Path, workspace: str) -> str:
-    """landing.onto_line, with its refusal as this tool's."""
-    try:
-        return landing.onto_line(root, workspace)
-    except run_common.Problem as e:
-        raise Problem(str(e))
+    return landing.onto_line(root, workspace)
 
 
 def inline_text(text: str, brief: str, record: str = "") -> str:
@@ -1140,7 +1109,7 @@ def parked_domain_receipt(root: Path, entry: dict, name: str) -> str | None:
                           authority.ref(LINE), "--glob=" + PREFIX + "prepared/*", "--not", base):
             return None
         return record["endedLegReceipt"]
-    except (Problem, run_common.Problem, OSError, ValueError, sqlite3.Error):
+    except (Problem, OSError, ValueError, sqlite3.Error):
         return None
 
 
@@ -1332,7 +1301,7 @@ def _start_review_step(root: Path, data: dict, entry: dict, s: dict, finished: b
         return pending("domain run has no workspace to review before landing")
     try:
         parents = _review_parents(folder)
-    except (Problem, run_common.Problem, OSError) as exc:
+    except (Problem, OSError) as exc:
         return pending(recordable(root, str(exc) or type(exc).__name__)[:400])
     if authority and (tip := authority.ref(WRITER_LINE)):
         if authority.ancestor(parents[0], tip):
@@ -1557,7 +1526,7 @@ def _start_final_step(root, data, entry, finished):
                 raise Problem(f"reconcile {run.name} before landing ({exc})") from exc
             return _final_note(root, entry, "warning", reviewer, f"could not resume the domain session ({exc})", head)
         return _bind_final(root, data, entry, run, domain, base, False)
-    except (Problem, run_common.Problem, OSError, ValueError, sqlite3.Error) as exc:
+    except (Problem, OSError, ValueError, sqlite3.Error) as exc:
         return _final_note(root, entry, "pending", reviewer, str(exc) or type(exc).__name__)
 
 
@@ -1602,7 +1571,7 @@ def _finish_final(root, entry, name):
             return None
         warning = "; ".join(warnings)
         return _final_note(root, entry, "warning" if warning else "ok", name, warning, head)
-    except (Problem, run_common.Problem, OSError, ValueError, sqlite3.Error) as exc:
+    except (Problem, OSError, ValueError, sqlite3.Error) as exc:
         return _final_note(root, entry, "pending", name, str(exc) or type(exc).__name__)
 
 
@@ -1657,11 +1626,8 @@ def land_phase(root: Path, data: dict, entry: dict, name: str, finished: bool) -
             with landing_timing.attempt(single_run.Run(root, run).dir, run=run,
                                         phase={"entry": entry["name"], "stage": kind}) as timing:
                 with timing.stage("commits", "watcher-decisions"):
-                    try:
-                        mine = [path for controller in filter(None, (run, review_run, final))
-                                for path in landing.pending_decision_paths(single_run.Run(root, controller))]
-                    except run_common.Problem as exc:
-                        raise Problem(str(exc)) from exc
+                    mine = [path for controller in filter(None, (run, review_run, final))
+                            for path in landing.pending_decision_paths(single_run.Run(root, controller))]
                     commit(root, [*mine, LOG], f"Record the watcher’s decisions and queue log for {run}",
                            f"Record the watcher’s progress on the single-agent run {run}"
                            + (f" and its pre-landing review run {review_run}" if review_run else "")
@@ -1943,7 +1909,7 @@ START_STEPS = ("setup-start", "domain-start", "review-start", "final-start")
 CODE_ROOT = REPO  # the checkout this code is in: a landing into it changes the code a later step should run
 # What `next` runs, its imports included: the run tools, and the pipeline's modules they load by path.
 OWN_CODE = (("llm-dlc/tools", "queue.schema.json"), ("llm-dlc/tools", "*.py"), ("llm-dlc/tools", "*.sh"), ("llm-dlc/tools/sync_commands", "*.py"),
-            ("jobs", "*.py"), ("verification", "layout.py"), ("verification", "capture.py"))
+            ("jobs", "*.py"), ("verification", "layout.py"), ("verification", "capture.py"), *own_code.SHARED)
 HANDOVER_ENV = "ITL_QUEUE_NEXT_CARRY"  # where the call that handed over left what it had done, for the one it became
 HANDOVER_LIMIT = 8
 AS_COMMAND = False  # this file is the command at work (set under __main__): only a command can become another
@@ -1954,8 +1920,7 @@ WORK = None  # the queue as this `next` works on it (Working)
 
 
 def own_code_files(root: Path | None = None) -> list[Path]:
-    root = Path(root or CODE_ROOT)
-    return sorted({p for folder, pattern in OWN_CODE for p in (root / folder).glob(pattern) if not p.name.startswith("test_")})
+    return own_code.files(root or CODE_ROOT, OWN_CODE)
 
 
 def own_code_digest(root: Path | None = None) -> str | None:
@@ -1967,15 +1932,9 @@ def own_code_digest(root: Path | None = None) -> str | None:
 
 
 def own_code_committed(root: Path | None = None) -> bool | None:
-    """Whether the queue's code in the checkout is its last commit's: none of its files changed or new in the working
-    copy (an edit under way there is not a landing). None where git cannot say."""
-    root = Path(root or CODE_ROOT)
-    asked = subprocess.run(["git", "-C", str(root), "status", "--porcelain", "--untracked-files=all", "--", *sorted({f for f, _ in OWN_CODE})],  # the folders: a new file counts
-                           capture_output=True, text=True, stdin=subprocess.DEVNULL)
-    if asked.returncode != 0:
-        return None
-    mine = {p.relative_to(root).as_posix() for p in own_code_files(root)}
-    return not [line for line in asked.stdout.splitlines() if line[3:].strip().strip('"').split(" -> ")[-1] in mine]
+    """Whether the queue's code in the checkout is its last commit's (an edit under way there is not a landing). None
+    where git cannot say."""
+    return own_code.committed(root or CODE_ROOT, OWN_CODE)
 
 
 def own_code_starts(entry: Path, root: Path) -> str | None:
@@ -2100,10 +2059,6 @@ def doing(what: str) -> None:
 def line(root: Path) -> str | None:
     """The same committed parent used by the queue's record readers."""
     return Landed(root).commit
-
-
-def epoch() -> float:
-    return time.time()
 
 
 def set_aside(root: Path, data: dict, entry: dict, blocker: dict, hold: dict) -> dict:
@@ -2264,11 +2219,10 @@ def next_steps(root: Path, finished: bool | str, carried: dict | None = None, ho
     --finished speaks for. The report says where it came to a stop, and under `others` where the other briefs are."""
     # HOLD_BEFORE_DOMAIN holds the queue when a domain run is due, in the same edit of the queue: a brief's setup lands at
     # its turn and its domain run does not start.
-    # Nothing is recorded on a line with an unresolved conflict: not the inbox's briefs, not a step, not the log.
+    # Nothing is recorded on a line with an unresolved conflict: not a step, not the log.
     if refusal := conflict_refusal(root, "next"):
         return refusal
-    # The external compatibility inbox is explicit. Ordinary drops require a watcher decision.
-    report = {"inbox": take_inbox(root) if os.environ.get("BRIEF_QUEUE_INBOX") else [], "done": [], "steps": []}
+    report = {"done": [], "steps": []}
     # Take back the stops from before exec. Skip those briefs on this pass, include their starts in
     # commit_log, and leave the other lists for merged_report to prepend just once.
     outcomes: list[dict] = (carried or {}).get("report", {}).pop("others", [])
@@ -2434,10 +2388,6 @@ def describe(root: Path) -> dict:
                      **({"reviewNote": e["reviewNote"]} if e.get("reviewNote") else {}),
                      **({"finalNote": e["finalNote"]} if e.get("finalNote") else {}),
                      "setup": s["setup"]})
-    folder = inbox()
-    known = {Path(e["source"]).expanduser().resolve() for e in dead_letter.everywhere(data) if e["state"] != "removed"}
-    waiting = [shown(p) for p in inbox_briefs(folder)] if folder.is_dir() else []
-    waiting = [w for w in waiting if Path(w).expanduser().resolve() not in known]
     sessions = queue_state.legacy_sessions(data)
     review_last = {c: row["last"] for c, row in (queue_state.session_history(data).get("review") or {}).items() if row.get("last")}
     if early_setup.relevant(data):
@@ -2446,7 +2396,7 @@ def describe(root: Path) -> dict:
             if e := by_name.get(row.get("name")):
                 row.update(earlySetup="yes" if early_setup.enabled(e) else "no", preparation=early_setup.status(e))
     return {**({"preparationQueue": early_setup.summary(data)} if early_setup.relevant(data) or data.get("earlySetup") else {}),
-            "queue": rows, "queueFile": str(root / QUEUE), "inboxNotYetAdded": waiting,
+            "queue": rows, "queueFile": str(root / QUEUE),
             **queue_order.named(data),
             "deadLetter": dead_letter.rows(data),
             "needsAPerson": single_run.people_needed(root),
@@ -2789,10 +2739,6 @@ def cli_add(root: Path, args: argparse.Namespace):
     print(json.dumps(add(root, Path(args.brief), args.name, w, other, over), indent=1))
 
 
-def cli_inbox(root: Path, args: argparse.Namespace):
-    print(json.dumps({"added": take_inbox(root)}, indent=1))
-
-
 def cli_archive(root: Path, args: argparse.Namespace):
     home = watcher_root(root)
     decisions = [(name, outcome, recordable(home, reason)) for name, outcome, reason in args.entry]
@@ -2860,9 +2806,7 @@ def cli_status(root: Path, args: argparse.Namespace):
             print(f"set aside ({len(d['deadLetter'])}): out of turn until `release NAME`")
             for row in d["deadLetter"]:
                 print(f"  - {dead_letter.line_of(row)}")
-        if d["inboxNotYetAdded"]:
-            print("inbox, not yet added: " + ", ".join(d["inboxNotYetAdded"]))
-        if not d["queue"] and not d["inboxNotYetAdded"] and not d["deadLetter"]:
+        if not d["queue"] and not d["deadLetter"]:
             print("the queue is empty")
         if d.get("hold"):
             print(f"HELD since {d['hold']['since']} by {d['hold']['by']}"
@@ -3212,13 +3156,11 @@ def cli_report(root: Path, args: argparse.Namespace):
 
 COMMAND_HANDLERS = {
     "preparation": lambda root, args: early_dispatch.cli(sys.modules[__name__], root, args),
-    "brief": brief_records.cli,
     "add": cli_add,
     "classify": cli_classify,
     "code": cli_code,
     "defaults": cli_defaults,
     "hold": cli_hold,
-    "inbox": cli_inbox,
     "intake": lambda root, args: brief_intake.cli(sys.modules[__name__], root, args),
     "list": cli_status,
     "machine": cli_machine,
@@ -3246,7 +3188,6 @@ def queue_parser() -> argparse.ArgumentParser:
     ap.add_argument("--root", type=Path, help=argparse.SUPPRESS)
     sub = ap.add_subparsers(dest="command", required=True)
     early_dispatch.parser(sub)
-    brief_records.parser(sub)
     brief_intake.parser(sub)
 
     def where(p):
@@ -3284,7 +3225,6 @@ def queue_parser() -> argparse.ArgumentParser:
     publication.add_argument("--revision")
     publication.add_argument("--stage", action="store_true",
                              help="qualify this private prepared case against canonical collector receipts")
-    sub.add_parser("inbox", help="add the inbox's new briefs")
     for c in ("list", "status"):
         view = sub.add_parser(c, help="the queue or a submitted PR")
         view.add_argument("url", nargs="?")
@@ -3359,7 +3299,7 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
     root = (args.root or root).resolve()
     try:
         result = COMMAND_HANDLERS[args.command](root, args)
-    except (Problem, single_run.Problem, run_common.Problem, ValueError) as e:
+    except (Problem, ValueError) as e:
         print(f"brief_queue.py: {e}", file=sys.stderr)
         return 1
     return 0 if result is None else result

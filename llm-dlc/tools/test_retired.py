@@ -66,6 +66,8 @@ class TheRegister(Fixture):
         broken = REGISTER.replace("- **Status:** retired", "- **Status:** gone").replace("change `kkkkllllmmmm`", "soon")
         said = retired.problems(retired.entries(broken))
         self.assertTrue(any("status 'gone'" in line for line in said), said)
+        wildcard = REGISTER.replace("tools/old_run.py", "tools/old_*.py")
+        self.assertTrue(any("old_*.py" in line for line in retired.problems(retired.entries(wildcard))))
         retired_without_a_change = REGISTER.replace("change `kkkkllllmmmm`", "soon")
         self.assertTrue(any("names no change" in line for line in retired.problems(retired.entries(retired_without_a_change))))
         with self.assertRaises(retired.Problem):
@@ -99,6 +101,15 @@ class TheRegister(Fixture):
         self.assertEqual([(r["file"], r["names"]) for r in rows],
                          [("jobs/README.md", ["old_run.py"]), ("jobs/workloads/resolution.py", ["old-run"])])
 
+    def test_retired_commands_are_checked_in_their_guides_and_replay_drivers(self):
+        paths = ["engine/README.md", "engine/python/README.md", "engine/python/report.py",
+                 "loops/check.sh", "loops/java-formal-verification/README.md", "verification/replay/replay.py"]
+        for path in paths:
+            self.put(path, "old_run.py\n")
+        self.put("engine/target/generated.py", "old_run.py\n")
+        self.put("loops/study/runs/record.md", "old_run.py\n")
+        self.assertEqual([r["file"] for r in retired.scan(self.root, retired.register(self.root))], paths)
+
     def test_a_name_is_a_word_of_its_own_and_a_planned_entry_counts_only_when_asked(self):
         self.put("README.md", "Use `old-loop.sh   fast` or old-loop.sh slow.\n\nlater.py is still here.\n")
         found = retired.register(self.root)
@@ -106,6 +117,9 @@ class TheRegister(Fixture):
         self.assertEqual([(r["line"], r["names"]) for r in rows], [(1, ["old-loop.sh fast"])])  # `slow` was never retired
         self.assertEqual([(r["line"], r["names"]) for r in retired.scan(self.root, found, planned=True)],
                          [(1, ["old-loop.sh fast"]), (3, ["later.py"])])
+        names = retired.pattern(["x", "x read", "x read all", "x.py", "--flag", "a+"])
+        self.assertEqual(names.findall("x read\tall, x.py, x read, x, next-x, --flag, a+, xa, x-y"),
+                         ["x read\tall", "x.py", "x read", "x", "--flag", "a+"])
 
     def test_a_retired_file_that_is_still_here_is_reported_and_the_generated_table_is_not_read(self):
         found = retired.register(self.root)

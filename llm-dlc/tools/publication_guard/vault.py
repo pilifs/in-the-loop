@@ -10,8 +10,7 @@ import re
 import stat
 import tempfile
 
-from commit_writer import WriterError
-from writer_ledger import encoded
+from factory.base.refs import WriterError, encoded
 
 _UNIT = re.compile(r"[0-9a-f]{64}")
 

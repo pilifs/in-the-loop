@@ -1372,6 +1372,9 @@ def cmd_release(s: Services, args: list[str]) -> int:
                     return 1
         if queue_only:
             return usage()
+        if skipped is not None and not dry and not s.state.person_at_terminal() and not s.traces.rehearsal_state():
+            print("refused: only a person, at their own terminal, can promote without a passed default test run", file=sys.stderr)
+            return 1
         return s.operations.release_revision(rest[1], dry, skipped)
 
 

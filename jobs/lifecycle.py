@@ -28,8 +28,9 @@ SCHEMA = "itl-job-lifecycle/v1"   # the one view of every job (pipeline.lifecycl
 # finished (a result on this machine, not collected), collected, or recorded on a head this working copy is not on.
 # `held`: it will not start as things are and nothing in the queue is at fault: it needs a runner whose code reads its
 # job format, or waits for a job that is held. It keeps no queue busy and no wait open, and says what it waits for.
+# `superseded`: it never ran, and a later job that asked again for its work has passed. It is closed.
 STATES = ("uncommitted", "invalid", "unschedulable", "blocked", "held", "waiting", "deferred", "queued", "running", "finished",
-          "collected", "recorded-elsewhere")
+          "collected", "recorded-elsewhere", "superseded")
 PHASES = ("resolve", "fetch", "prepare", "build", "test", "proof", "other")
 
 

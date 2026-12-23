@@ -1,3 +1,5 @@
+> **Retired (2026-12-23, change `plmltwnq`):** this page names `citation_handoff.py`, `factory_review.py` and `loop_review`, which are no longer in the repository. See [`llm-dlc/retired.md#factory-review`](../retired.md#factory-review) for what replaced them and the last commit that has them.
+
 # Which conclusions still have support after an edit?
 
 ## Where the work stands
@@ -297,7 +299,7 @@ Only the 1,376 selected for this comparison may change.
 
 ## Which seven conclusions would we reconsider?
 
-Open **Set a limit** in the [factory export](../../engine/python/README.md#compare-the-factory-policies).
+Open **Set a limit** in the [factory export](../retired.md#factory-review).
 Hold the six refutations and the passing-job protections fixed. Vary the maximum number of distinct linked conclusions that the edit may reopen.
 The [solver](../../engine/src/dependencies/limits.rs) maximizes edited requests over whole groups, breaking ties toward fewer reopened claims.
 Retaining more edits can move all the affected work to other projects.
@@ -618,7 +620,7 @@ This measured a synthetic local history with warm files and no contention. Each 
 
 ## Which projects should share a conversation?
 
-The [session comparison](../../engine/python/README.md#compare-the-factory-policies) replays the twelve individual domain effort changes available in one December conversation.
+The [session comparison](../retired.md#factory-review) replays the twelve individual domain effort changes available in one December conversation.
 Each proposal changes one xhigh launch to medium. The six continuations remain on the graph.
 One session exposes **1,242 edit and claim pairs**. An edit reaches a claim once even through several paths.
 The comparison counts 1,021 linked claims over 4,215 nodes, with 41 incomplete and 260 more claims outside the projection.
@@ -654,7 +656,7 @@ The offline view agreed on all 31 options at widths 320, 390 and 1,190 pixels.
 
 ## What can cross the Pulsar handoff?
 
-[Reproduce the draft](../../engine/python/README.md#draft-the-citations-with-the-final-review-held-back) with the historical answer held back.
+Reproduce the draft with the historical answer held back.
 Before turn 16, snapshot `52080ade73ccb7f464481ff306be2f9bf9b88ada` had the earlier review, both registered plans and requests, and only the first result.
 The proposed rule checked equal claim registrations across the two plans, verified all 18 parent and fix observations against the earlier questions and kept their controls together.
 It reduced the 217,969-byte packet to a 14,540-byte handoff. The resumed process also needs the 49,026-byte worker packet.
@@ -691,7 +693,7 @@ Both clients use the Rust index. Python independently checks each accepted compa
 
 ## How much separation is enough?
 
-The [programmable search](../../engine/python/README.md#can-we-isolate-all-ten-edits-outside-pulsar) asks a stricter question on the same verified session.
+The programmable search asks a stricter question on the same verified session.
 The 627-pair solution leaves the nine Pulsar citations exposed to positions 1, 3, 6, 10, 11 and 13.
 Positions 3 and 11 are Pulsar itself. Require isolation from every other repository and the answer changes.
 
@@ -716,7 +718,7 @@ No rearrangement of conversation edges removes those worker inputs.
 
 ## What if each review can start fresh?
 
-On the [same pinned conversation](../../engine/python/README.md#drop-context-only-when-needed), allow a turn to discard its previous conversation without resuming any earlier one.
+On the [same pinned conversation](../retired.md#factory-review), allow a turn to discard its previous conversation without resuming any earlier one.
 Every start costs one. Explicit worker and return dependencies remain in the graph.
 Protect the nine Pulsar citations from all ten non-Pulsar effort edits at once.
 

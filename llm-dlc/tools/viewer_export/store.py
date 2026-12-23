@@ -594,10 +594,6 @@ class RecordsStore(_BaseLaneStore):
     def shadow_mode(self) -> bool:
         return self.get_meta("shadow_mode", "0") == "1"
 
-    def set_shadow_mode(self, enabled: bool) -> None:
-        with self.transaction() as db:
-            self._set_meta(db, "shadow_mode", "1" if enabled else "0")
-
     def baseline_identity(self) -> dict[str, Any] | None:
         repo = self.get_meta("writer_repository")
         base = self.get_meta("writer_baseline")
@@ -844,13 +840,6 @@ class RecordsStore(_BaseLaneStore):
             }
             for r in rows
         ]
-
-    def clear_dirty(self, dirty_ids: Sequence[int]) -> None:
-        if not dirty_ids:
-            return
-        with self.transaction() as db:
-            placeholders = ",".join("?" for _ in dirty_ids)
-            db.execute(f"DELETE FROM dirty WHERE id IN ({placeholders})", tuple(dirty_ids))
 
     def reanchor(
         self,

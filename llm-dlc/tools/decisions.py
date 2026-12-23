@@ -14,7 +14,7 @@ after the run: prove-change). The record is the one place both are kept:
 A line is one change of state. A decision line is the conductor's full snapshot of one decision;
 a review line (accepted, overturned) and an answer line (the option chosen for an open question)
 are the user's. A decision's current state is its latest decision line with the user's lines after
-it laid over it. Nobody edits the JSON by hand: the conductor writes with `record` and `depend`,
+it laid over it. Nobody edits the JSON by hand: the conductor writes with `record`,
 the user (or a session acting on the user's words) with `review` and `answer`.
 
 Commands (ID is NAME-D007, or D007 when one record holds it or --name says which; a range D003-D007
@@ -37,10 +37,8 @@ takes every decision in it):
                     object without an id is a new decision (open, or decided); one with an id is laid
                     over that decision's current state (objects merged, anything else replaced). A
                     decision taken without a review gets the one the action table gives: unreviewed,
-                    or flagged when costly or of medium confidence
-  decisions.py depend ID [--commit CHANGE]... [--job JOB]...
-                    add what was built on a decision since; past the threshold (three commits or any
-                    job) one not yet reviewed is flagged again, before overturning it gets expensive
+                    or flagged when costly or of medium confidence. Once three commits or any job are
+                    listed as built on it (recovery.dependents), it shows as flagged until its review
   decisions.py render [NAME...]
                     rewrite the views (sync.py does it with its other generated files)
   decisions.py check
@@ -61,6 +59,8 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+from factory.base.problem import Problem
+
 REPO = Path(__file__).resolve().parents[2]
 DECISIONS = REPO / "llm-dlc" / "decisions"
 SCHEMA_PATH = Path(__file__).resolve().parents[1] / "decisions" / "schema.json"  # always this tool's own
@@ -80,7 +80,7 @@ HEADINGS = {"flagged": "Flagged for review", "open": "Open: waiting for the user
 ID_RE = re.compile(r"^(?:(?P<name>[a-z0-9][a-z0-9-]*)-)?D(?P<a>[0-9]{3,})(?:(?:-|–|\.\.)D?(?P<b>[0-9]{3,}))?$")
 
 
-class RecordError(Exception):
+class RecordError(Problem):
     pass
 
 
@@ -229,7 +229,7 @@ def dependents_grown(d: dict) -> bool:
 
 def effective_review(d: dict) -> dict | None:
     """The review the views show: a decision not reviewed yet whose dependents passed the threshold
-    shows as flagged even before the conductor records that."""
+    shows as flagged."""
     r = d.get("review")
     if d.get("state") == "decided" and r and r.get("state") == "unreviewed" and dependents_grown(d):
         return {"state": "flagged", "why": "dependents-grown"}
@@ -652,24 +652,6 @@ def cmd_record(args, root: Path, stdin=None) -> int:
     return 0
 
 
-def cmd_depend(args, root: Path) -> int:
-    name, ids = resolve_ids([args.id], args.name, root)
-    d = fold(read(name, root))[ids[0]]
-    if not d["decision"]:
-        raise RecordError(f"{ids[0]} is not decided yet, so nothing is built on it")
-    line = snapshot(d)
-    deps = line["decision"]["recovery"]["dependents"]
-    deps["commits"] += [c for c in args.commit if c not in deps["commits"]]
-    deps["jobs"] += [j for j in args.job if j not in deps["jobs"]]
-    line["at"] = now()
-    if line["review"] and line["review"]["state"] == "unreviewed" and dependents_grown(line):
-        line["review"] = {"state": "flagged", "why": "dependents-grown"}
-    write(name, root, [line])
-    print(f"{ids[0]}: built on it {len(deps['commits'])} commit(s), {len(deps['jobs'])} job(s); "
-          f"review {line['review']['state']}")
-    return 0
-
-
 def main(argv: list[str], root: Path = DECISIONS, stdin=None) -> int:
     p = argparse.ArgumentParser(prog="decisions.py", description=__doc__.split("\n\n")[0])
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -696,11 +678,6 @@ def main(argv: list[str], root: Path = DECISIONS, stdin=None) -> int:
     s = sub.add_parser("record")
     s.add_argument("name")
     s.add_argument("--run")
-    s = sub.add_parser("depend")
-    s.add_argument("id")
-    s.add_argument("--name")
-    s.add_argument("--commit", action="append", default=[])
-    s.add_argument("--job", action="append", default=[])
     s = sub.add_parser("render")
     s.add_argument("names", nargs="*")
     sub.add_parser("check")
@@ -743,8 +720,6 @@ def main(argv: list[str], root: Path = DECISIONS, stdin=None) -> int:
             return cmd_answer(args, root)
         if args.cmd == "record":
             return cmd_record(args, root, stdin)
-        if args.cmd == "depend":
-            return cmd_depend(args, root)
         if args.cmd == "render":
             for name in args.names or record_names(root):
                 view_path(name, root).write_text(render(name, read(name, root)))

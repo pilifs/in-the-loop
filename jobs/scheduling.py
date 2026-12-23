@@ -31,8 +31,11 @@ class Known:
     """What is known of every job, to decide about the ones that have not started: each job's file, the status of
     each result (staged on this machine, collected, or recorded on another head) and the jobs running now."""
 
-    def __init__(self, specs: dict, statuses: dict, running=()):
+    def __init__(self, specs: dict, statuses: dict, running=(), *, staged_away=None):
         self.specs, self.statuses, self.running = specs, statuses, set(running)
+        # Another workspace's uncollected pass prevents a duplicate start. Its outputs
+        # are unavailable here, so it cannot yet release a prerequisite in outcome().
+        self.passed_away = {job for job, row in (staged_away or {}).items() if row.get("status") == "passed"}
         self.superseders = {}
         for job_id, job in specs.items():
             if isinstance(job, dict) and job.get("supersedes"):
@@ -40,14 +43,13 @@ class Known:
 
     def line(self, job_id: str) -> list[str]:
         """The job and every job that supersedes it, directly or through another, oldest first."""
-        seen, todo = [], [job_id]
-        while todo:
-            current = todo.pop(0)
-            if current in seen:
-                continue
-            seen.append(current)
-            todo += sorted(self.superseders.get(current, []))
-        return seen
+        line, seen = [job_id], {job_id}
+        for current in line:
+            for later in sorted(self.superseders.get(current, ())):
+                if later not in seen:
+                    line.append(later)
+                    seen.add(later)
+        return line
 
     def ring(self, job_id: str) -> list[str] | None:
         """The jobs from `job_id` back to itself through what each needs, when its needs lead back to it: none of
@@ -67,14 +69,20 @@ class Known:
             return None
         return walk(job_id, [job_id])
 
+    def _passing(self, line, passed_away=()):
+        for candidate in line:
+            status = self.statuses.get(candidate)
+            if status == "passed" or (status is None and candidate in passed_away):
+                return candidate
+        return None
+
     def outcome(self, job_id: str) -> dict:
         """What became of the work a job id stands for: `fulfilled` (it, or a job that supersedes it, passed),
         `pending` (one of them has not finished), `unfulfilled` (every one of them ended, none passed) or
         `unknown` (no such job, and no result of one)."""
         line = self.line(job_id)
-        for candidate in line:
-            if self.statuses.get(candidate) == "passed":
-                return {"state": "fulfilled", "by": candidate}
+        if (passing := self._passing(line)) is not None:
+            return {"state": "fulfilled", "by": passing}
         for candidate in line:
             if candidate in self.running or (candidate in self.specs and self.statuses.get(candidate) not in TERMINAL):
                 return {"state": "pending", "by": candidate}
@@ -82,6 +90,14 @@ class Known:
         if ended:
             return {"state": "unfulfilled", "by": ended[-1], "status": self.statuses.get(ended[-1])}
         return {"state": "unknown", "by": job_id}
+
+    def closed_by(self, job_id: str) -> str | None:
+        """The later job that did this one's work: it supersedes it, directly or through another, and passed. Such a
+        job is closed (the user, 2026-12-23): no runner starts it, and nothing is asked about what it needs."""
+        if job_id not in self.superseders:
+            return None
+        passing = self._passing(self.line(job_id), self.passed_away)
+        return passing if passing != job_id else None
 
 
 def prerequisites(job: dict, known: Known, readiness=None) -> list[dict]:

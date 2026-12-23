@@ -44,7 +44,6 @@ class SessionStatus(unittest.TestCase):
         for p in (mock.patch.object(sync, "render_traces_readme", lambda manifests: ""),
                   mock.patch.object(sync, "metrics_files", lambda manifests: {}),
                   mock.patch.object(sync, "render_rollup", lambda found: ""),
-                  mock.patch.object(sync, "render_loops", lambda found: ("", "")),
                   mock.patch.object(sync.decisions, "render_all", lambda folder: None)):
             p.start()
             self.addCleanup(p.stop)

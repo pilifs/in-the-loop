@@ -51,7 +51,6 @@ class LocalState:
     CONFIRMATION: str
     CheckCache: Callable
     EXTRA_REDACTIONS: Path
-    HOOK_GRACE: int
     HOOK_LOCK_WAIT: int
     LIVE_SECONDS: int
     Operation: Callable
@@ -149,7 +148,6 @@ class Traces:
     publishes_runs: Callable
     put_log: Callable
     remote_matches: Callable
-    render_loops: Callable
     render_rollup: Callable
     render_traces_readme: Callable
     served: Callable
@@ -158,18 +156,14 @@ class Traces:
     store_log: Callable
     text_of: Callable
     turns_of: Callable
-    verification_jobs: Callable
     wrangler_get: Callable
     wrangler_holds: Callable
     wrangler_put: Callable
     CDN_BUCKET: str
     CDN_DIR: Path
     CHANGES_README: Path
-    CONFLICT_MARKER_RE: re.Pattern
     GZIP_LEVEL: int
     INDEX: Path
-    INDEX_BEGIN: str
-    INDEX_END: str
     METRICS_ROLLUP: Path
     NODE: str
     REHEARSAL_CHECKOUT: str
@@ -185,26 +179,17 @@ class Traces:
     adoption: Callable
     adoption_problems: Callable
     all_manifests: Callable[[], dict]
-    bound_metrics: Callable
     cdn_folder: Callable[[], Path | None]
     claude_project_dir: Callable
     commit_logs: Callable
     end_idle_elsewhere: Callable
     fetch_log: Callable
-    hook_unsent: Callable
-    langfuse_config: Callable
-    langfuse_send: Callable
-    langfuse_todo: Callable
     load_log: Callable
     load_manifest: Callable[[str], dict]
     log_entries: Callable
     log_path: Callable[[str, str], Path]
     log_url: Callable[[str, str], str]
-    loops_data_path: Callable
-    loops_page_path: Callable
-    loops_warnings: Callable
     manifest_path: Callable[[str], Path]
-    mark_hook_unsent: Callable
     metrics_path: Callable
     process: Callable
     publish: Callable
@@ -245,7 +230,6 @@ class Traces:
 class Operations:
     checked_files: Callable
     journal_update: Callable
-    adopt_logs: Callable
     beside: Callable
     check_global_files: Callable
     check_sessions: Callable
@@ -253,7 +237,6 @@ class Operations:
     cmd_check: Callable
     cmd_sync: Callable
     hook_commit: Callable
-    hook_export: Callable
     listed: Callable
     note_commit_made: Callable
     nudge_queue: Callable

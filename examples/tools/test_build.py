@@ -1047,7 +1047,7 @@ class MainTest(unittest.TestCase):
         """build.py exits 1 and prints a line the pipeline's `example:unexpected` signal reads."""
         sys.path.insert(0, str(build.REPO / "verification"))
         import pipeline
-        unexpected = next(pattern for source, key, pattern in pipeline.SIGNALS if (source, key) == ("example", "unexpected"))
+        unexpected = next(pattern for source, key, pattern in pipeline.workload("verification").SIGNALS if (source, key) == ("example", "unexpected"))
         folder = next(build.EXAMPLES.glob("126-*"))
         dir = Path(tempfile.mkdtemp(prefix="build-test-"))
         self.addCleanup(shutil.rmtree, dir)
@@ -1075,7 +1075,7 @@ class SelectionTest(unittest.TestCase):
     def setUp(self):
         sys.path.insert(0, str(build.REPO / "verification"))
         import pipeline
-        self.signals = {(source, key): pattern for source, key, pattern in pipeline.SIGNALS}
+        self.signals = {(source, key): pattern for source, key, pattern in pipeline.workload("verification").SIGNALS}
         self.dir = Path(tempfile.mkdtemp(prefix="build-test-"))
         self.addCleanup(shutil.rmtree, self.dir)
         shutil.copy(build.EXAMPLES / "tags.json", self.dir / "tags.json")

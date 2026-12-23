@@ -765,8 +765,7 @@ message (as a commit of results had done on 2026-11-16). The tests are in `llm-d
   to get its trace line: a named sync renders every other session too.
 - A session's own `metrics.json` or `summary.md` left conflicted by a merge is settled the same way, by rendering:
   `python3 llm-dlc/tools/sync.py sync SESSION`, never by hand. The files are functions of the session's log and
-  manifest. It is to be expected once, when a line whose tools still write the per-call tables into
-  `metrics.json` meets one whose tools do not (2026-11-21).
+  manifest.
 - `check` reads only the commits of `::@`, so a "session … has no manifest" error is not to be expected from
   another workspace's commits.
 - One case is known: a stream that merged another stream's commit into its line stamps that commit with its own

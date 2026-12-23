@@ -68,6 +68,8 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from factory.base.person import at_terminal as person_at_terminal
+
 # Directory names whose contents a build makes again. One counts only where it is
 # gitignored too, so a tracked directory of the same name is checked file by file.
 REGENERABLE = {"target", "build", "out", ".gradle", "__pycache__", ".lake", "node_modules", ".pytest_cache"}
@@ -459,13 +461,6 @@ def human(n: int) -> str:
 
 
 CONFIRMATION = "delete"
-
-
-def person_at_terminal() -> bool:
-    """A check that an agent's shell fails, as sync.py's: it has no terminal, and Claude Code, Codex, and Antigravity mark their environment."""
-    return sys.stdin.isatty() and sys.stdout.isatty() and not (
-        os.environ.get("CLAUDECODE") or os.environ.get("CODEX_THREAD_ID") or os.environ.get("CODEX_SESSION_ID")
-        or os.environ.get("ANTIGRAVITY_AGENT") or os.environ.get("ANTIGRAVITY_CONVERSATION_ID"))
 
 
 def report(ws: Workspace) -> None:

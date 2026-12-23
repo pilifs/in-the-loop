@@ -167,7 +167,7 @@ class Runs(unittest.TestCase):
         with (
             mock.patch.object(run_common, "nested_run_refusal", return_value=None),
             mock.patch.object(run_common, "loops_in", return_value=[]),
-            mock.patch.object(single_run, "start_client", return_value=("claude", {"model": "fixture"}, None)),
+            mock.patch.object(single_run, "start_client", return_value=("claude", {"model": "fixture"})),
             contextlib.redirect_stdout(io.StringIO()) as out,
         ):
             self.assertEqual(single_run.main(namespace, root=root), 0)
@@ -239,7 +239,7 @@ class Runs(unittest.TestCase):
         self.enterContext(mock.patch.object(run_common, "nested_run_refusal", return_value=None))
         self.enterContext(mock.patch.object(run_common, "loops_in", return_value=[]))
         self.enterContext(mock.patch.object(run_common, "detached", return_value=99999999))
-        self.enterContext(mock.patch.object(single_run, "start_client", return_value=("claude", {"model": "fixture"}, None)))
+        self.enterContext(mock.patch.object(single_run, "start_client", return_value=("claude", {"model": "fixture"})))
         self.enterContext(mock.patch.object(single_run.signal, "signal"))
         binding = self.enterContext(mock.patch.object(single_run, "has_session", return_value=True))
 

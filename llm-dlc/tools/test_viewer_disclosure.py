@@ -68,7 +68,7 @@ class ProtectedRecords(unittest.TestCase):
         return b"".join(p.read_bytes() for p in (self.ob.root / "ready").rglob("*") if p.is_file())
 
     def decide(self, action):
-        with patch("sync.person_at_terminal", return_value=True):
+        with patch("factory.base.person.at_terminal", return_value=True):
             self.guard.decide(self.unit, action, generation=self.guard.view()["generation"],
                               reason="synthetic fixture")
 

@@ -14,8 +14,6 @@ import base64
 import bz2
 import hashlib
 import http.server
-import json
-import os
 import sys
 import threading
 import unittest

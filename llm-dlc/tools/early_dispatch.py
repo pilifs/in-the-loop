@@ -22,7 +22,7 @@ import run_record
 import session_record
 from queue_settings import Problem, effective, resolved
 
-ERRORS = (Problem, OSError, ValueError, run_record.Problem, run_common.Problem)
+ERRORS = (Problem, OSError, ValueError)
 
 
 class _QueueReadFailure:
@@ -591,7 +591,7 @@ def cli(api, root, args):
             raise Problem("select the withheld decision separately from capacity")
         try:
             return print(json.dumps(preparation_withheld.command(api, root, args), indent=2))
-        except (run_record.Problem, run_common.Problem, OSError, ValueError, KeyError, TypeError,
+        except (Problem, OSError, ValueError, KeyError, TypeError,
                 subprocess.SubprocessError) as exc:
             raise Problem(f"cannot verify the withheld preparation: {exc}") from exc
     if args.job:
@@ -602,7 +602,7 @@ def cli(api, root, args):
             raise Problem("specify only the upgrade operation and its preview or confirmation")
         try:
             return print(json.dumps(preparation_upgrade.command(api, root, args), indent=2))
-        except (run_record.Problem, run_common.Problem, OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
+        except (Problem, OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
             raise Problem(str(exc)) from exc
     if args.confirm:
         raise Problem("--confirm requires an upgrade or withheld disposition")

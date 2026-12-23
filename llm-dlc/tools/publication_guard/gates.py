@@ -4,8 +4,7 @@ from __future__ import annotations
 import hashlib
 import re
 
-from commit_writer import WriterError, key
-from writer_ledger import encoded
+from factory.base.refs import WriterError, encoded, key
 from . import current, now, protected, isolated_destination
 
 
