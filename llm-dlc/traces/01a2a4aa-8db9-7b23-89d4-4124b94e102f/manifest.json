@@ -1,0 +1,89 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+  "status": "open",
+  "title": null,
+  "first_prompt": "Let's do the foundational build for overhauling how ITL handles storage. Review the documentation carefully, then proceed with the initial implementation for other agents to take over. Ensure that you",
+  "client": {
+    "tool": "codex",
+    "version": "0.180.0"
+  },
+  "models": [
+    "gpt-6.3-astra"
+  ],
+  "started": "2026-12-23T20:50:56.625Z",
+  "ended": "2026-12-23T20:56:41.893Z",
+  "duration_seconds": 345,
+  "stats": {
+    "turns": 1,
+    "api_calls": 51,
+    "tool_calls": 80,
+    "tool_errors": 4,
+    "compactions": 0,
+    "peak_context_tokens": 148814,
+    "usage": {
+      "input_tokens": 143456,
+      "output_tokens": 9412,
+      "cache_read_input_tokens": 4981145,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "exec": 36,
+    "Bash": 34,
+    "send_message": 6,
+    "spawn_agent": 3,
+    "followup_task": 1
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-23T20:50:56.625Z",
+      "ended": "2026-12-23T20:56:41.893Z",
+      "turns": 1,
+      "api_calls": 51,
+      "usage": {
+        "input_tokens": 143456,
+        "output_tokens": 9412,
+        "cache_read_input_tokens": 4981145,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 148814
+    }
+  ],
+  "log": {
+    "sha256": "1bc07315473eb91686893828c9a6a0f9f0afefd60381af7e451079058f243a49",
+    "bytes": 1181634,
+    "lines": 388,
+    "gzip_bytes": null,
+    "cutId": "462bdd3c61f2cbb44380c90c4877af12bfcf30336849fd9cb3f75349a315db28",
+    "generation": 1,
+    "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "xuqtrnrlsoknowlqpyzmoxlonltxwvvm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Share one journal sync across independent v1 groups",
+      "body": "Keep logical heads, decisions and effect identities unchanged while batching physical writes. The host may bind recovery information before writing and must witness the final head and byte end before receipts escape. A failed call consumes the owner.\n\nCompared serial and grouped bytes, replay, rejection and failed syncs. The real Archive test changes a pick into a tie only in the merged-group control. All 169 selected suites and 64 saved replays passed.",
+      "log_sha256": "1bc07315473eb91686893828c9a6a0f9f0afefd60381af7e451079058f243a49"
+    }
+  ],
+  "logs": {
+    "1bc07315473eb91686893828c9a6a0f9f0afefd60381af7e451079058f243a49": {
+      "url": null,
+      "bytes": 1181634,
+      "lines": 388,
+      "gzip_bytes": null,
+      "cutId": "462bdd3c61f2cbb44380c90c4877af12bfcf30336849fd9cb3f75349a315db28",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop"
+}

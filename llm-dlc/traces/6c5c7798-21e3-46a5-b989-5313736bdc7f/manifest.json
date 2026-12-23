@@ -13,24 +13,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-23T16:45:44.186Z",
-  "duration_seconds": 3280697,
+  "ended": "2026-12-23T20:49:10.649Z",
+  "duration_seconds": 3295304,
   "stats": {
-    "turns": 4796,
-    "api_calls": 22523,
-    "tool_calls": 20434,
-    "tool_errors": 205,
-    "compactions": 62,
+    "turns": 4809,
+    "api_calls": 22580,
+    "tool_calls": 20517,
+    "tool_errors": 207,
+    "compactions": 64,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 55168,
-      "output_tokens": 10170741,
-      "cache_read_input_tokens": 6997355585,
-      "cache_creation_input_tokens": 39799408
+      "input_tokens": 55302,
+      "output_tokens": 10219732,
+      "cache_read_input_tokens": 7007623859,
+      "cache_creation_input_tokens": 40167607
     }
   },
   "tools": {
-    "Bash": 19661,
+    "Bash": 19744,
     "SendMessage": 319,
     "Edit": 117,
     "ToolSearch": 70,
@@ -1005,24 +1005,52 @@
     {
       "index": 62,
       "started": "2026-12-23T14:31:33.460Z",
-      "ended": "2026-12-23T16:45:44.186Z",
+      "ended": "2026-12-23T16:46:54.200Z",
       "turns": 10,
-      "api_calls": 71,
+      "api_calls": 75,
       "usage": {
-        "input_tokens": 164,
-        "output_tokens": 66393,
-        "cache_read_input_tokens": 16160506,
-        "cache_creation_input_tokens": 300249
+        "input_tokens": 172,
+        "output_tokens": 70895,
+        "cache_read_input_tokens": 17465806,
+        "cache_creation_input_tokens": 308890
       },
-      "peak_context_tokens": 323414
+      "peak_context_tokens": 332055
+    },
+    {
+      "index": 63,
+      "started": "2026-12-23T17:42:04.368Z",
+      "ended": "2026-12-23T18:58:15.062Z",
+      "turns": 8,
+      "api_calls": 41,
+      "usage": {
+        "input_tokens": 96,
+        "output_tokens": 35085,
+        "cache_read_input_tokens": 7405662,
+        "cache_creation_input_tokens": 217540
+      },
+      "peak_context_tokens": 234021
+    },
+    {
+      "index": 64,
+      "started": "2026-12-23T19:53:28.733Z",
+      "ended": "2026-12-23T20:49:10.649Z",
+      "turns": 5,
+      "api_calls": 12,
+      "usage": {
+        "input_tokens": 30,
+        "output_tokens": 9404,
+        "cache_read_input_tokens": 1557312,
+        "cache_creation_input_tokens": 142018
+      },
+      "peak_context_tokens": 156640
     }
   ],
   "log": {
-    "sha256": "b2371c03081bddfcdb655edf359e845e77fbbce11bbf8cededf65fb0d99b1ccd",
-    "bytes": 92384939,
-    "lines": 117539,
+    "sha256": "43a32ff3dd95ad1c8439795f59c61a328108a1fdc3545f4c6e0021fc4b4cbc2e",
+    "bytes": 93035194,
+    "lines": 118208,
     "gzip_bytes": null,
-    "cutId": "9a878bf7850f0d990ad000c13f24ecf360bfbcb5d8730f7746209a4aa65ea9cc",
+    "cutId": "caf5d66131286a8684f63ca764ce3b91af4acef4a598968b5bb6d28249d5062b",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
@@ -57622,6 +57650,14 @@
       "summary": "Keep three tests independent of the run and machine they run on",
       "body": "An agent inside a run may not change the machine's limits or archive queue entries. One test each of the machine budget and the queue order does so as the watcher, but did not say that, so both failed whenever a brief's agent ran them. Two of the five parallel Boot runs met this on 23 December. They now stand outside any run, as the other tests of the queue do.\n\nThe test that the gate for a default run only gives advice looked into this machine's real records of test runs. Where these hold open investigations, the gate makes one call more and the test failed. It now has a folder of its own. The product code is unchanged.\n\nAll 64 test files that use these tools were run inside a scope named like a run's, and all pass there now. The two files also pass outside one. The 59 changed checks passed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "b2371c03081bddfcdb655edf359e845e77fbbce11bbf8cededf65fb0d99b1ccd"
+    },
+    {
+      "change_id": "xuqtrnrlsoknowlqpyzmoxlonltxwvvm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Share one journal sync across independent v1 groups",
+      "body": "Keep logical heads, decisions and effect identities unchanged while batching physical writes. The host may bind recovery information before writing and must witness the final head and byte end before receipts escape. A failed call consumes the owner.\n\nCompared serial and grouped bytes, replay, rejection and failed syncs. The real Archive test changes a pick into a tie only in the merged-group control. All 169 selected suites and 64 saved replays passed.",
+      "log_sha256": "43a32ff3dd95ad1c8439795f59c61a328108a1fdc3545f4c6e0021fc4b4cbc2e"
     }
   ],
   "logs": {
@@ -81520,6 +81556,15 @@
       "lines": 117539,
       "gzip_bytes": null,
       "cutId": "9a878bf7850f0d990ad000c13f24ecf360bfbcb5d8730f7746209a4aa65ea9cc",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "43a32ff3dd95ad1c8439795f59c61a328108a1fdc3545f4c6e0021fc4b4cbc2e": {
+      "url": null,
+      "bytes": 93035194,
+      "lines": 118208,
+      "gzip_bytes": null,
+      "cutId": "caf5d66131286a8684f63ca764ce3b91af4acef4a598968b5bb6d28249d5062b",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }
