@@ -205,10 +205,12 @@ merged-PR campaign and the generation phase as well, before several briefs can r
   commit. Nothing compares whole timeout or capacity rules any more. The Rust code that only this tool called is still in
   `engine/` for now.
 - **Names:** `loop_review`, `loop.py`, `inbox_policy.py`, `review_benchmark.py`, `turn_oracle.py`, `factory_review.py`,
-  `factory_page.py`, `citation_handoff.py`, `compare_policy.py`, `FEATURE_LOOP_TURN_RECEIPTS`, `ITL_ENGINE`
+  `factory_page.py`, `citation_handoff.py`, `session_review.py`, `replay_limits.py`, `compare_policy.py`,
+  `FEATURE_LOOP_TURN_RECEIPTS`, `ITL_ENGINE`
 - **Files:** `llm-dlc/tools/loop.py`, `llm-dlc/tools/loop_review`, `llm-dlc/tools/inbox_policy.py`,
   `engine/review_benchmark.py`, `engine/turn_oracle.py`, `engine/python/factory_review.py`,
-  `engine/python/factory_page.py`, `engine/python/citation_handoff.py`,
+  `engine/python/factory_page.py`, `engine/python/citation_handoff.py`, `engine/python/session_review.py`,
+  `engine/python/replay_limits.py`,
   `loops/java-formal-verification/compare_policy.py`,
   `llm-dlc/tools/test_loop_budget_sweep.py`, `llm-dlc/tools/test_loop_causal.py`,
   `llm-dlc/tools/test_loop_cli.py`, `llm-dlc/tools/test_loop_conditional.py`,
@@ -223,7 +225,7 @@ merged-PR campaign and the generation phase as well, before several briefs can r
   `llm-dlc/tools/test_loop_supply.py`,
   `llm-dlc/tools/test_runner_history.py`, `llm-dlc/tools/test_publisher_history.py`,
   `llm-dlc/tools/test_shadow_inbox.py`, `engine/python/test_factory_page.py`, `engine/python/test_citation_handoff.py`
-- **Removed in:** change `plmltwnqrxro` (2026-12-23)
+- **Removed in:** change `plmltwnqrxro` (2026-12-23), and the two readers of its exports in the change after `rkwrwmqozsku` (2026-12-23)
 
 ### stall-preview
 
@@ -326,6 +328,21 @@ merged-PR campaign and the generation phase as well, before several briefs can r
   `brief_queue.py inbox`, `BRIEF_QUEUE_INBOX`, `FEATURE_LOOP_STOP_ON_COMPACT`, `FEATURE_LOOP_AGY_COMPACT`, `queue_merge.py`
 - **Files:** `llm-dlc/tools/queue_merge.py`
 - **Removed in:** the change after `rnonzotnqxom` (2026-12-23)
+
+### one-off-measurements
+
+- **Status:** retired
+- **What it was:** scripts that measured or compared one thing once. Three timed the maintenance service and the view of
+  upcoming work, and one replayed a landing of 15 December. The viewer's import could be compared with the state of
+  9 December, and a test ran the job runner of before 27 November beside today's.
+- **Replaced by:** the results are in [their page](loops/maintenance-operations-results.md) and in the
+  [viewer's first import](tools/viewer_snapshot/reconciliation.md). The replayed landing is a test in `test_writer_gates.py`.
+- **Names:** `benchmark_keeper.py`, `benchmark_maintenance.py`, `benchmark_upcoming.py`, `maintenance_replay.py`,
+  `test_coexistence.py`
+- **Files:** `llm-dlc/tools/benchmark_keeper.py`, `llm-dlc/tools/benchmark_maintenance.py`,
+  `llm-dlc/tools/benchmark_upcoming.py`, `llm-dlc/tools/maintenance_replay.py`,
+  `llm-dlc/tools/viewer_snapshot/legacy.py`, `jobs/test_coexistence.py`
+- **Removed in:** the change after `rkwrwmqozsku` (2026-12-23)
 
 ### whole-brief-mode
 

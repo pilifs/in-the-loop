@@ -1110,61 +1110,6 @@ Above two million group-to-claim links, 200,000 state visits or eight million cl
 the solver refuses to certify an answer. Try a smaller proposal or combine occurrences under a coarser rule.
 For the state limits, a smaller cap can also help. Singleton effects have a direct solution after merging identical effects.
 
-### Compare the factory policies
-
-Two readers replay a private export made earlier by the [factory review](../../llm-dlc/retired.md#factory-review), which is retired.
-They need `itl.py` and the installed binary on `PATH`. The [results](../../llm-dlc/loops/getintheloop-causal-graph-north-star-results.md) record the pins of the December export.
-
-The [session reader](session_review.py) compares every way to divide the repositories of one conversation between two sessions.
-Run it beside `publication.json`, `session.json` and `partitions.json`, with the session digest as `$pin`.
-
-```sh
-python3 session_review.py . --expect "$pin" --save choice.json
-python3 session_review.py . --expect "$pin" --check choice.json
-python3 session_review.py . --expect "$pin" --limit 114
-python3 session_review.py . --expect "$pin" --allow-exposure
-```
-
-The default minimizes total edit and claim pairs while separating all protected citations.
-`--limit` caps the claims reopened by **adoption**. `--allow-exposure` drops the separation requirement.
-The reader checks the intended grouping when accepting a returned receipt.
-The session pin binds the publication graph, historical comparison, effort proposals and reconstructed ordering and citation references.
-The reader accepts those references as data. It cannot check their source.
-The study assigns equal weight to each edit, without estimating frequency, runtime or lost context.
-For more than two groups, call `session_review.replay` in a script and pass your own grouping to [`partition`](#should-two-projects-share-a-conversation).
-
-The [limits reader](replay_limits.py) checks the best grouped rule at a given number of reopened conclusions.
-It takes a directory with `history.json` and `limits.json`, and the digest of `limits.json`.
-
-```sh
-python3 replay_limits.py DIRECTORY EXPECTED_POLICY_INVENTORY_SHA256 --limit 7
-```
-
-Omit `--limit` to check the full set. The reader recomputes the grouping and graph consequences from the supplied
-inputs. It prints the digest of the matching draft without executing any received code.
-No worker is dispatched. Keep an export private. It includes case names, historical statements, dependency paths and receipt digests.
-
-### Drop context only when needed
-
-The session reader can also find the fewest places to discard the immediately previous context, with every job, return and other input left intact.
-A fresh start never reconnects to an earlier turn. To try resuming an earlier conversation, use the two-session comparison.
-
-Use the same session pin and files as for [the repository splits](#compare-the-factory-policies).
-Leave out the `starts.json` of the December export. The planner has since changed one of its choices, so the reader refuses that file.
-
-```sh
-python3 session_review.py . --expect "$pin" --fresh outside --save starts-outside.json
-python3 session_review.py . --expect "$pin" --fresh outside --check starts-outside.json
-python3 session_review.py . --expect "$pin" --fresh 17
-```
-
-`outside` covers every launch for a repository other than the one with the protected citations.
-`all` covers every launch, and a number names one launch by its position.
-Every answer includes a check by separately grouping the original timeline into contiguous conversations.
-The selected receipt binds the entire study, the requested edits, protection set and both comparisons.
-It also covers infeasibility. A missing observation cannot be recovered by starting fresh.
-The quality of the decisions after a reset still needs checking on new work.
-
 ## Check a comparison on another machine
 
 Save `history.export()` as `history.json` and the receipts of two forks as `original.json` and `proposal.json`. Copy the three files privately.

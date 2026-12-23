@@ -7,7 +7,6 @@ from viewer_export import wire, readers
 from . import snapshot_cut as capture
 from . import files
 from . import snapshot_inventory as inventory
-from . import legacy
 from . import seed_migration as migration
 
 
@@ -28,31 +27,16 @@ def initialize(root, git, args):
 
 def comparison(root, args, git, cut, report, inventory_id):
     aliases = files.load(args.aliases) if args.aliases else []
-    diff = None
-    if args.fixture:
-        if cut["resume"] or args.aliases:
-            raise ValueError("the v1 test fixture is for offline comparison only")
-        old, origin = legacy.read(readers.GitPinned(args.fixture, legacy.FIXTURE), git.sha)
-        origin["schema"] = "in-the-loop@1"
-        diff = legacy.discrepancy(old, report)
-    elif args.previous:
-        prior = wire.load_seed_dir(args.previous)
-        if prior.epoch == cut["epoch"]:
-            raise ValueError("a migration needs a fresh epoch")
-        old = [dict(type=r.type, key=r.key, data=r.data) for r in prior.rows]
-        origin = dict(schema=wire.SCHEMA, epoch=prior.epoch, seedId=prior.seed_id, source=prior.source)
-    else:
-        raise ValueError("choose --fixture VIEWER_REPO or --previous SEED_DIR")
+    prior = wire.load_seed_dir(args.previous)
+    if prior.epoch == cut["epoch"]:
+        raise ValueError("a migration needs a fresh epoch")
+    old = [dict(type=r.type, key=r.key, data=r.data) for r in prior.rows]
+    origin = dict(schema=wire.SCHEMA, epoch=prior.epoch, seedId=prior.seed_id, source=prior.source)
     inputs = dict(inventory=inventory_id, origin=origin, aliases=wire.logical_hash(aliases))
     files.stage(root / "compare", inputs,
-                lambda dst: migration.compare(dst, root, git, old, origin, aliases, diff,
+                lambda dst: migration.compare(dst, root, git, old, origin, aliases,
                                               finding_assessments=args.finding_assessments))
-    summary = files.load(root / "compare/comparison.json")
-    if diff:
-        summary["discrepancy"]["remaining"] = len(diff["remaining"])
-        summary["discrepancy"]["briefs"]["ambiguous"] = len(diff["briefs"]["ambiguous"])
-    summary["origin"].pop("schemaDigests", None)
-    return summary
+    return files.load(root / "compare/comparison.json")
 
 
 def run(root, args):
@@ -138,9 +122,7 @@ def main(argv=None):
         p.add_argument("--state-root", type=path, help="factory trace state root")
         p.add_argument("--originals-home", type=path, help="factory archive root for withdrawal markers")
         if cmd == "compare":
-            prior = p.add_mutually_exclusive_group(required=True)
-            prior.add_argument("--fixture", type=path, help="viewer repository at the December 9 test pin")
-            prior.add_argument("--previous", type=path, help="previous epoch seed")
+            p.add_argument("--previous", type=path, required=True, help="previous epoch seed")
             p.add_argument("--aliases", type=path, help="reviewed old to new key mappings")
     args = parser.parse_args(argv)
     if args.command == "capture" and not args.rev:

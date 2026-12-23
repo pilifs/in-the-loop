@@ -928,67 +928,6 @@ def check_context(binary, directory, parent, a, b, c, mixed, file, trial):
             assert t.evaluate(h.fork([b]), replace=c).after.status(c) == "reopened"
 
 
-def check_sessions(binary):
-    from pathlib import Path
-    from tempfile import TemporaryDirectory
-    from session_review import alternatives, best, compare, digest, encode, fresh, replay, select_fresh
-
-    assert len(list(alternatives("abcdef"))) == 31
-    def turn(i, key, run, repo, **kwargs):
-        return dict(id=key, run=run, generation=run, case="verification/projects/" + repo + "/pr",
-                    repository=repo, position=i, **kwargs)
-    def change(run):
-        return dict(proposal=dict(stage="domain", generation=run, effort="medium"))
-    turns = [turn(1, "a", "A", "x/a", branch=change("A")),
-             turn(2, "resume", "A", "x/a", returned="first"),
-             turn(3, "b", "B", "y/b", branch=change("B")),
-             turn(4, "cite", "A", "x/a", returned="retry")]
-    nodes = [Node("a", kind="phase"), Node("job/first", ["a"], kind="job"),
-             Node("resume", ["a", "job/first"], kind="leg"), Node("job/retry", ["resume"], kind="job"),
-             Node("b", ["resume"], kind="phase"), Node("cite", ["b", "job/retry"], kind="leg")]
-    claims = [Claim("published", ["job/retry"], ["cite"])]
-    with History(nodes, claims, revision="trial", binary=binary) as h, TemporaryDirectory() as tmp:
-        folder = Path(tmp)
-        session = dict(schema="itl-session/v1", history=h.pin, turns=turns, keep=[], edit="b",
-                       citations={"published": dict(previousJob="first", job="retry", run="A")},
-                       attempts={"job/first": dict(position=1, receiptPosition=2),
-                                 "job/retry": dict(position=3, receiptPosition=4)},
-                       comparison=json.loads(h.fork(["b"]).receipt()))
-        study = compare(h, session)
-        raw = encode(session)
-        (folder / "session.json").write_bytes(raw)
-        (folder / "publication.json").write_bytes(h.export())
-        (folder / "partitions.json").write_bytes(encode(study))
-        def check():
-            return replay(folder, expected=digest(raw), binary=binary)[1]
-        assert best(check())["affected"] == [1, 0]
-        starts = fresh(h, session, binary=binary)
-        isolated = select_fresh(starts, "outside")
-        assert isolated["starts"] == [4] and isolated["cost"] == 1
-        assert isolated["before"] == isolated["reopened"] == 1 and isolated["after"] == 0
-        assert not isolated["rule"]
-        assert select_fresh(starts, "1")["bypass"] == ["a", "job/first", "resume", "job/retry", "cite"]
-        assert select_fresh(starts, "all")["cost"] is None
-        refused(lambda: select_fresh(starts, "2"))
-        used = fresh(h, dict(session, keep=["cite"]), binary=binary)
-        assert select_fresh(used, "3")["bypass"] == ["b", "cite"]
-        updated = [dict(t, case=t["case"] + "/assessments/a") if t["run"] == "A" else t for t in turns]
-        marked = fresh(h, dict(session, turns=updated), binary=binary)
-        assert select_fresh(marked, "outside")["rule"]
-        assert best(study, limit=0) is None
-        assert best(compare(h, dict(session, keep=["cite"]))) is None
-        refused(lambda: compare(h, dict(session, citations={})))
-        refused(lambda: compare(h, dict(session, turns=turns[:2] + turns[3:])))
-        refused(lambda: compare(h, dict(session, attempts={})))
-        (folder / "partitions.json").write_bytes(encode(dict(study, policies=[])))
-        refused(check)
-        (folder / "partitions.json").write_bytes(encode(study))
-        session["attempts"]["job/retry"]["receiptPosition"] = 3
-        refused(lambda: compare(h, session))
-        (folder / "session.json").write_bytes(encode(session))
-        refused(check)
-
-
 def check_plans(binary):
     def artifact(key, parent):
         return Node(key, [parent], kind="artifact", sha256="a" * 64)
@@ -1856,35 +1795,6 @@ def check_caps(binary):
         assert plan.curve == tuple((i, i) for i in range(422))
 
 
-def check_exported_limits(binary):
-    from itl import _encode
-    from pathlib import Path
-    from replay_limits import check
-    from tempfile import TemporaryDirectory
-    steps = [Node(k) for k in ("a", "b", "c")]
-    claims = [Claim("protected", ["b"], verdict="refuted"), Claim("effect", ["c"])]
-    with History(steps, claims, revision="trial", binary=binary) as h, TemporaryDirectory() as temp:
-        folder = Path(temp)
-        (folder / "history.json").write_bytes(h.export())
-        rules = []
-        for limit in [0, 1]:
-            plan = h.plan(h.nodes, preserve=["protected"], group_by=lambda n: n.id, max_reopened=limit)
-            rules.append(dict(limit=limit, source="raise AssertionError()", plan=json.loads(plan.receipt())))
-        doc = dict(schema="factory-limits/v1", parent=h.pin, proposed=list(h.nodes), preserve=["protected"],
-                   eligible=[[k, k, 1] for k in h.nodes], keep=[], rules=rules)
-        def replay(data, cap=None):
-            raw = _encode(data)
-            (folder / "limits.json").write_bytes(raw)
-            return check(folder, expected=sha256(raw).hexdigest(), limit=cap, binary=binary)[0]
-        assert replay(doc).candidate.changed == ("a", "c")
-        assert replay(doc, 0).candidate.changed == ("a",)
-        refused(lambda: check(folder, expected=h.pin, binary=binary))
-        refused(lambda: replay(dict(doc, rules=rules[:1])))
-        refused(lambda: replay(dict(doc, preserve=[])))
-        rules[1]["plan"] = rules[0]["plan"]
-        refused(lambda: replay(doc))
-
-
 def check_order_inventory(binary):
     from pathlib import Path
     from tempfile import TemporaryDirectory
@@ -2092,7 +2002,6 @@ if __name__ == "__main__":
         check(sys.argv[1])
         check_partition(sys.argv[1])
         check_isolation(sys.argv[1])
-        check_sessions(sys.argv[1])
         check_plans(sys.argv[1])
         check_study(sys.argv[1])
         check_allocation(sys.argv[1])
@@ -2105,7 +2014,6 @@ if __name__ == "__main__":
         check_chained_choices(sys.argv[1])
         check_sharing(sys.argv[1])
         check_caps(sys.argv[1])
-        check_exported_limits(sys.argv[1])
         check_order_inventory(sys.argv[1])
         check_review_files(sys.argv[1])
     elif sys.argv[1] == "equal-cost":

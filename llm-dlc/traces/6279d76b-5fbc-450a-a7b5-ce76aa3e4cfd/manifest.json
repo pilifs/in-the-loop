@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-23T09:32:53.470Z",
-  "duration_seconds": 33032,
+  "ended": "2026-12-23T09:37:41.821Z",
+  "duration_seconds": 33321,
   "stats": {
     "turns": 15,
-    "api_calls": 571,
-    "tool_calls": 1195,
+    "api_calls": 578,
+    "tool_calls": 1210,
     "tool_errors": 19,
     "compactions": 10,
     "peak_context_tokens": 565625,
     "usage": {
-      "input_tokens": 1172,
-      "output_tokens": 1271355,
-      "cache_read_input_tokens": 189348214,
-      "cache_creation_input_tokens": 5133654
+      "input_tokens": 1186,
+      "output_tokens": 1286516,
+      "cache_read_input_tokens": 192217805,
+      "cache_creation_input_tokens": 5174535
     }
   },
   "tools": {
-    "Bash": 1137,
+    "Bash": 1152,
     "Read": 17,
     "Agent": 11,
     "Write": 9,
@@ -191,24 +191,24 @@
     {
       "index": 10,
       "started": "2026-12-23T09:16:29.960Z",
-      "ended": "2026-12-23T09:32:53.470Z",
+      "ended": "2026-12-23T09:37:41.821Z",
       "turns": 0,
-      "api_calls": 36,
+      "api_calls": 43,
       "usage": {
-        "input_tokens": 74,
-        "output_tokens": 67723,
-        "cache_read_input_tokens": 10327666,
-        "cache_creation_input_tokens": 367566
+        "input_tokens": 88,
+        "output_tokens": 82884,
+        "cache_read_input_tokens": 13197257,
+        "cache_creation_input_tokens": 408447
       },
-      "peak_context_tokens": 389117
+      "peak_context_tokens": 429998
     }
   ],
   "log": {
-    "sha256": "fb1f3729432483708b951249a6a053a33e0944b60603f0deb0f83e3a6d2af94a",
-    "bytes": 11877302,
-    "lines": 8056,
+    "sha256": "88b13e32637424ca797eaa948258cf14a2a110505ec874853c10bccafc916f9d",
+    "bytes": 12002612,
+    "lines": 8141,
     "gzip_bytes": null,
-    "cutId": "cf2e90c78a71c2aa2e6b996c36710b77c944ce174ac771817c1a3879d6d9f6b4",
+    "cutId": "94b7a098380715c710aa44c975269fa4230afe85d453e7639521b4c0ac9e865a",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -725,6 +725,14 @@
       "summary": "Remove second ways into the loop, the queue and agy",
       "body": "A run and the queue each had older ways to do the same thing. The watcher's side of the channel had its own commands to wait, to list events and to send a line, although single_run.py has them. The loop read the same lines from a terminal that it never has. An environment variable ended a turn at a compaction without a verdict, and only a test set it. decisions.py could list what was built on a decision in a command of its own, and no session ever called it. The client could ask Antigravity to compact a conversation, which it takes as ordinary text, so the loop had skipped it since 13 December.\n\nThe queue also looked into a folder outside the repository at every list. The last two files there are from 24 November and are on the queue. Briefs come in through briefs/inbox or brief_queue.py add. The user's folder itself is untouched.\n\nTwo tables that only a test read moved into that test or went, and seven functions without a caller are gone. Records written with the old commands are read as before.\n\nVerified with the quick tests that the change reaches, 161 of 161 files, 63 saved cases, and the complete test files of the loop, the runs, the queue, the clients, the decisions and the viewer's export. The replay of the queue on recorded cases found exactly one difference: an empty field about that folder is gone. It is recorded as intended.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "fb1f3729432483708b951249a6a053a33e0944b60603f0deb0f83e3a6d2af94a"
+    },
+    {
+      "change_id": "ntztsszumxvtlumvpkqzwryypkpxluwv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Remove scripts that measured one thing once",
+      "body": "Three benchmarks of the maintenance service and the view of upcoming work were run for one results page. A script replayed one landing of 15 December. The viewer's import could be compared with one fixed state of 9 December. Tests ran the job runner of before 27 November beside today's, to make a rollback by four weeks safe. Two programs read exports that only the retired review tool wrote. None of them has a caller, and their results stay in their pages.\n\nWhat tests still used moved into those tests: the throwaway writer with waiting briefs, and the reviewed landing. The rehearsal of the maintenance service stays. It works, takes 14 seconds and is wanted before that service's files move. run_records.py stays as well, because VF-078 plans to use it.\n\nVerified with the quick tests that the change reaches, 153 of 153 files, 63 saved cases, the complete test files of the view, the service, the landing gates and the viewer's import, and the engine's 327 tests.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "88b13e32637424ca797eaa948258cf14a2a110505ec874853c10bccafc916f9d"
     }
   ],
   "logs": {
@@ -1004,6 +1012,15 @@
       "lines": 8056,
       "gzip_bytes": null,
       "cutId": "cf2e90c78a71c2aa2e6b996c36710b77c944ce174ac771817c1a3879d6d9f6b4",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "88b13e32637424ca797eaa948258cf14a2a110505ec874853c10bccafc916f9d": {
+      "url": null,
+      "bytes": 12002612,
+      "lines": 8141,
+      "gzip_bytes": null,
+      "cutId": "94b7a098380715c710aa44c975269fa4230afe85d453e7639521b4c0ac9e865a",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     }

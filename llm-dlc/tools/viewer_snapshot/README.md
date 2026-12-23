@@ -73,29 +73,6 @@ uses evidence from the selected tree and the captured public session state.
 The usage audit reconciles daily totals with the rollup and gives the difference
 after rounding estimated model and effort shares. Never use a missing scope to infer deletion.
 
-## Replay the December 9 discrepancy
-
-The offline path has no writer cursor, public session URLs or synthetic watcher queue.
-The first inventory command also takes the offline cut. The viewer checkout supplies test
-data through immutable Git objects at `988962cec84ee1e6f257e61adf52b981de3b2f64`. The fixture
-reader verifies the v1 manifest, schema and records segments and excludes the live lane.
-It refuses an anchored run or a different source revision.
-
-```bash
-epoch=$(python3 -c 'import secrets; print(secrets.token_hex(16))')
-out="$HOME/.local/share/in-the-loop/viewer-snapshots/$epoch"
-python3 "$tool" inventory --out "$out" --epoch "$epoch" --rev 4e07bdb48ec36416bc41059f9f892f837b4b41a0
-python3 "$tool" build --out "$out"
-python3 "$tool" compare --out "$out" --fixture "$HOME/code/viewer-in-the-loop"
-python3 "$tool" migrate --out "$out"
-python3 "$tool" verify --out "$out"
-```
-
-`compare/comparison.json` reconciles original key collisions, statuses and copy. The proposed
-copy file in that directory keeps draft flags and bracketed placeholders. It is for editorial
-review only. The 264 legacy landing rows lack the continuation evidence needed to infer outcomes.
-Use the watcher's complete logs and `landing_timing.read` for the authoritative fold.
-
 ## Upgrade and roll back
 
 The direct build reads the keyed inventory. The other route freezes the previous representation

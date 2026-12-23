@@ -1,3 +1,5 @@
+> **Retired (2026-12-23, change `rkwrwmqo`):** this page names `test_coexistence.py`, which is no longer in the repository. See [`llm-dlc/retired.md#one-off-measurements`](../retired.md#one-off-measurements) for what replaced it and the last commit that has it.
+
 # One jobs pipeline: results
 
 The record of the run on [`in-the-loop-generic-jobs-pipeline-brief.md`](in-the-loop-generic-jobs-pipeline-brief.md)
