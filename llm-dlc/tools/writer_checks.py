@@ -273,14 +273,14 @@ def _prepared_predecessors(authority, revision, pins):
 
 def prepared_cuts(services):
     """Unadmitted cuts from pinned producers reachable in this private working copy."""
-    import queue_state
+    from factory.base.places import watcher_root
     import run_common
     from commit_writer import LINE, PREFIX
     from writer_workspace import configured
 
     root = services.repo.REPO
     authority = configured(root)
-    if not authority or queue_state.watcher_root(root) == root.resolve() or authority.mode()["mode"] != "active":
+    if not authority or watcher_root(root) == root.resolve() or authority.mode()["mode"] != "active":
         return {}
     tip = authority.ref(LINE)
     parents = run_common.working_parents(root)

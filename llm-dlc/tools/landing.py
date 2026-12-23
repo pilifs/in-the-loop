@@ -136,10 +136,7 @@ def check_logs(root: Path, rev: str = "@-") -> dict | None:
 def _canonical_line_tip(root: Path) -> str | None:
     import queue_state
 
-    try:
-        return queue_state.writer_tip(root)
-    except queue_state.Problem as exc:
-        raise Problem(str(exc)) from exc
+    return queue_state.writer_tip(root)
 
 
 def merged_in(root: Path, workspace: str) -> bool:

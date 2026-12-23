@@ -193,12 +193,7 @@ def preview(revision):
     """What landing a prepared revision would do. Nothing is landed.
 
     It names conflicts and integrity errors. The checkout that lands is asked, also from a private workspace."""
-    queue = load("queue_state")
-    try:
-        root = queue.watcher_root(ROOT)
-    except queue.Problem as no:
-        raise Refused(str(no)) from None
-    return landing(revision, "--dry-run", root=root)
+    return landing(revision, "--dry-run", root=load("queue_state").watcher_root(ROOT))
 
 
 @command("change land", START, replaces=["sync.py writer land-candidate"])

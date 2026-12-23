@@ -32,6 +32,7 @@ import argparse
 import re
 import sys
 from pathlib import Path
+
 import session_table
 
 REPO = Path(__file__).resolve().parents[2]
@@ -74,7 +75,7 @@ FINDINGS = "verification/findings.md"
 FINDING = re.compile(r"(?m)^### VF-\d+")
 
 
-class Problem(Exception):
+class Problem(Exception):    # not the shared one: the guides are also read where only these few files are
     pass
 
 

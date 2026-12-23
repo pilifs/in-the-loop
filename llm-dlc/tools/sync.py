@@ -208,7 +208,7 @@ import session_table
 import trace_uploader
 import decisions_store
 from decisions_store import (ALLOWLIST, ALLOWLIST_SCHEMA, NOT_HELD, NOT_SHOWN, REVIEWED, REVIEWED_SCHEMA,
-                             in_agent_session, masked_excerpt)
+                             in_agent_session, masked_excerpt, person_at_terminal)
 import trace_store
 from trace_store import TraceInputError, published_as, sealed_again
 import served_logs
@@ -2458,10 +2458,6 @@ def remember_marked(redact: Redactor, where: str | None = None) -> int:
     return len(new)
 
 
-def person_at_terminal() -> bool:
-    return decisions_store.person_at_terminal(in_agent_session=in_agent_session)
-
-
 # --------------------------------------------------------------------------- a person's decisions, and a record of them
 #
 # Two files hold decisions only a person takes: the allow list's approved entries and the reviewed findings. The
@@ -4357,7 +4353,7 @@ class TraceReader:
                     if self.archive:
                         dest = paths[-1]
                     else:
-                        from writer_workspace import scratch
+                        from factory.base.places import scratch
                         self.scratch = self.scratch or scratch("trace-read-")
                         dest = Path(self.scratch.name) / (sha + ".gz")
                     self.bound.state.atomic_write(dest, gz, private=True)

@@ -7,7 +7,7 @@ import tempfile
 
 from commit_writer import LINE, PREFIX, WriterError, full_sha, key, path_scope
 import project_pr
-import queue_state
+from factory.base.places import scratch, watcher_root
 import review_preparation as preparation
 import run_common
 import writer_reviews
@@ -45,7 +45,7 @@ def owner(authority, revision):
 
 def current(authority):
     root = authority.root
-    if queue_state.watcher_root(root).resolve() == root.resolve():
+    if watcher_root(root).resolve() == root.resolve():
         raise WriterError("stage in the private workspace that prepared this case")
     parents = run_common.working_parents(root)
     if len(parents) != 1 or authority.ancestor(parents[0], authority.ref(LINE)):
@@ -60,7 +60,7 @@ def current(authority):
 @contextmanager
 def candidate(authority, prepared, collected, case, *, inputs=None):
     """Rebuild from two immutable roots. Never read the checkout's mutable case or result files."""
-    with writer_workspace.scratch("stage-review-") as tmp:
+    with scratch("stage-review-") as tmp:
         source, frozen, output = (Path(tmp) / part for part in ("source", "input", "output"))
         pair = json.loads(authority.call("cat-file", "blob", f"{prepared}:{case}/comparison.json"))
         if project_pr.folder(pair) != case:

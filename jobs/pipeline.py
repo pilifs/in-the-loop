@@ -113,6 +113,7 @@ worker_slots = records.load("jobs_worker_slots", Path(__file__).resolve().parent
 runner_capacity = records.load("jobs_runner_capacity", Path(__file__).resolve().parent / "runner_capacity.py")
 # A manifest's rows as ordinary jobs, and the map from rows to jobs.
 batch = records.load("jobs_batch", Path(__file__).resolve().parent / "batch.py")
+from factory.base.person import at_terminal as person_at_terminal
 import storage
 import storage_cli
 import storage_review
@@ -393,7 +394,7 @@ RUNNER_TOOLS = ("writer_staging.py", "writer_reviews.py", "review_preparation.py
 def code_files(root=None):
     """The files a runner's behaviour is made of: the pipeline's own modules, its workloads and the schemas."""
     root = Path(root or CODE)
-    found = [p for folder, pattern in (("jobs", "*.py"), ("jobs/workloads", "*.py"), ("jobs/schema", "*.json"), ("verification", "pipeline.py"),
+    found = [p for folder, pattern in (("jobs", "*.py"), ("jobs/workloads", "*.py"), ("jobs/schema", "*.json"), ("factory/base", "*.py"), ("verification", "pipeline.py"),
                                        ("verification", "layout.py"), ("verification", "capture.py"), ("verification/schema", "*.json"))
              for p in sorted((root / folder).glob(pattern)) if not p.name.startswith("test_")]
     for name in RUNNER_TOOLS:
@@ -735,14 +736,6 @@ def grant_source(path, url, reason, at):
     grant = {"url": url, "at": iso(at), "reason": reason, "by": "a person, at their own terminal"}
     write_grants(path, [*grants, grant], fetch_replacements(path))
     return grant
-
-
-def person_at_terminal():
-    """A check that an agent's shell fails, as sync.py's does for the allow list: it has no terminal, and Claude
-    Code, Codex, and Antigravity each mark the environment of the commands they run."""
-    return sys.stdin.isatty() and sys.stdout.isatty() and not \
-        (os.environ.get("CLAUDECODE") or os.environ.get("CODEX_THREAD_ID") or os.environ.get("CODEX_SESSION_ID")
-         or os.environ.get("ANTIGRAVITY_AGENT") or os.environ.get("ANTIGRAVITY_CONVERSATION_ID"))
 
 
 def load_config(args=None):
@@ -3793,7 +3786,7 @@ def code_committed(root=None):
     """Whether the code a runner's checkout holds is its last commit's: nothing of it changed or new in the working
     copy. None where git cannot say (no repository of git's there)."""
     root = Path(root or CODE)
-    proc = run_quiet(["git", "-C", str(root), "status", "--porcelain", "--untracked-files=all", "--", "jobs", "verification/pipeline.py",
+    proc = run_quiet(["git", "-C", str(root), "status", "--porcelain", "--untracked-files=all", "--", "jobs", "factory/base", "verification/pipeline.py",
                       "verification/layout.py", "verification/capture.py", "verification/schema",
                       *(f"llm-dlc/tools/{name}" for name in RUNNER_TOOLS)], cwd=root)
     if proc.returncode != 0:

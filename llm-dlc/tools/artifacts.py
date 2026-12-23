@@ -777,17 +777,10 @@ CREATE INDEX IF NOT EXISTS closures_object ON closures (digest, encoding);
 """
 
 
-def in_agent_session() -> bool:
-    """Whether this command was started by an agent's session, Claude Code's, Codex's, or Antigravity's (as sync.py tells it)."""
-    return bool(
-        os.environ.get("CLAUDECODE") or os.environ.get("CODEX_THREAD_ID") or os.environ.get("CODEX_SESSION_ID")
-        or os.environ.get("ANTIGRAVITY_AGENT") or os.environ.get("ANTIGRAVITY_CONVERSATION_ID")
-    )
-
-
 def person_at_terminal() -> bool:
-    """Whether a person is running this command themselves: a terminal on both ends and no agent's session."""
-    return sys.stdin.isatty() and sys.stdout.isatty() and not in_agent_session()
+    """Loaded when a person withdraws records. The uploader, which stays for hours, never asks (CODE_FILES)."""
+    from factory.base import person
+    return person.at_terminal()
 
 
 def local_marks(occurrence: str | None = None, log: tuple[str, str] | None = None):
@@ -2914,7 +2907,7 @@ def canary() -> list[tuple[str, bool, str]]:
     public Worker serves neither class, that the public traces' token reads neither). The canary objects stay in
     the buckets, a few kilobytes each run, since nothing here can delete; the one DELETE sent is a reader's, on a
     canary key, to see it refused. Prints no credential and no key."""
-    from writer_workspace import scratch
+    from factory.base.places import scratch
     import urllib.error
     import urllib.request
     out: list[tuple[str, bool, str]] = []

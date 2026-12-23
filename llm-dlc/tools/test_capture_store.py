@@ -27,7 +27,7 @@ import trace_cut
 import trace_publisher
 import writer_effects
 import writer_projections
-import writer_workspace
+from factory.base import places
 from writer_ledger import Ledger
 
 
@@ -833,7 +833,7 @@ class Cuts(unittest.TestCase):
 
     def test_scratch_ignores_relative_tmpdir(self):
         with mock.patch.dict(os.environ, {"TMPDIR": "relative-tmp", "XDG_CACHE_HOME": str(self.source.parent)}):
-            with writer_workspace.scratch("check-") as folder:
+            with places.scratch("check-") as folder:
                 self.assertEqual(Path(folder).parent, self.source.parent / "in-the-loop/writer-tmp")
 
     def test_finding_outputs_handles_missing_page_and_skips_symlinks(self):

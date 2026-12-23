@@ -1620,11 +1620,11 @@ class Fingerprints(unittest.TestCase):
     def test_redactor_runs_nothing_from_sync_or_metrics(self):
         allowed = set(sys.stdlib_module_names) | {"__future__"}
         self.assertEqual(self.imports("redactor.py") - allowed, {"redaction_rules", "measure", "cache_files", "verified_bytes", "detections"})
-        self.assertEqual(self.imports("repo_context.py") - allowed, {"redactor", "measure"})
+        self.assertEqual(self.imports("repo_context.py") - allowed, {"cache_files", "measure"})
         self.assertEqual(self.imports("git_objects.py") - allowed, {"measure"})
         self.assertEqual(self.imports("served_logs.py") - allowed, {"measure", "transfer_budget"})
         self.assertEqual(self.imports("trace_store.py") - allowed, set())
-        self.assertEqual(self.imports("decisions_store.py") - allowed, {"measure", "repo_context", "redactor", "redaction_rules"})
+        self.assertEqual(self.imports("decisions_store.py") - allowed, {"factory", "measure", "repo_context", "redactor", "redaction_rules"})
         self.assertEqual(self.imports("sync_interfaces.py") - allowed, set())
         self.assertEqual(self.imports("measure.py") - allowed, set())
         self.assertEqual(self.imports("redaction_rules.py") - allowed, set())

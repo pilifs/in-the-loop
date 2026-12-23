@@ -17,6 +17,8 @@ from pathlib import Path
 import sys
 import time
 
+from factory.base import person
+from factory.base.places import watcher_root
 import queue_lock as locks
 import queue_order
 from queue_settings import Problem, effective, load_kinds
@@ -27,27 +29,9 @@ QUEUE = "llm-dlc/loop-summaries/queue.json"
 LOCK_WAIT = float(os.environ.get("BRIEF_QUEUE_LOCK_WAIT") or 60)
 
 
-def who(terminal=run_record.person_at_terminal) -> str:
-    """Who changed the queue, for its log: a person at a terminal, or the session whose shell ran the command, named
-    by the id its client gives it (sessions are published under those ids with their logs)."""
-    if terminal():
-        return "a person, at their terminal"
-    if os.environ.get("CLAUDE_CODE_SESSION_ID"):
-        return f"Claude Code session {os.environ['CLAUDE_CODE_SESSION_ID']}"
-    if os.environ.get("CODEX_THREAD_ID"):
-        return f"Codex thread {os.environ['CODEX_THREAD_ID']}"
-    if os.environ.get("ANTIGRAVITY_CONVERSATION_ID"):
-        return f"Agy conversation {os.environ['ANTIGRAVITY_CONVERSATION_ID']}"
-    return "a session"
-
-
-def watcher_root(root):
-    if not (root / ".jj").exists():
-        return root
-    default = run_common.jj(root, "workspace", "root", "--name", "default", snapshot=False)
-    if default.returncode or not default.stdout.strip():
-        raise Problem("cannot locate the default workspace that owns the watcher's project queue")
-    return Path(default.stdout.strip()).resolve()
+def who(terminal=person.at_terminal) -> str:
+    """Who changed the queue, for its log."""
+    return "a person, at their terminal" if terminal() else person.session()
 
 
 def read(root: Path) -> dict:
@@ -101,7 +85,7 @@ class Landed:
             return
         try:
             self.commit = writer_tip(root) or run_common.working_parents(root)[0]
-        except (Problem, run_common.Problem) as exc:
+        except Problem as exc:
             self.why = str(exc)
 
     @staticmethod

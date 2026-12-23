@@ -43,6 +43,7 @@ The command boundary declares the services this workflow consumes in Services.
 """
 from __future__ import annotations
 
+from factory.base.problem import Problem
 from sync_interfaces import Services
 
 import fcntl
@@ -70,7 +71,7 @@ EVIDENCE = {
 }
 
 
-class Refused(Exception):
+class Refused(Problem):
     pass
 
 

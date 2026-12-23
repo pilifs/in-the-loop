@@ -15,7 +15,7 @@ import promotion
 import queue_state
 import artifacts
 import trace_publisher
-from writer_workspace import scratch
+from factory.base.places import scratch
 
 
 def metrics_parity(services, authority, schemas, objects):

@@ -9,6 +9,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from factory import areas, commands, run  # noqa: E402,F401
+from factory.base.problem import Problem  # noqa: E402
 from factory.commands import changes, jobs, queue, runs, tests  # noqa: E402
 
 QUEUE, RUNS, JOBS, TESTS, SYNC = "llm-dlc/tools/brief_queue.py", "llm-dlc/tools/single_run.py", "jobs/pipeline.py", "lib/tools/test_costs.py", "llm-dlc/tools/sync.py"
@@ -76,7 +77,7 @@ class OlderTools(unittest.TestCase):
             self.assertEqual(self.ask(line), (run.WRONG, []), line)
         state = areas.load("queue_state")
         with (mock.patch.object(state, "watcher_root", side_effect=state.Problem("no watcher")),
-              mock.patch.object(changes, "tool") as tool, self.assertRaisesRegex(run.Refused, "no watcher")):
+              mock.patch.object(changes, "tool") as tool, self.assertRaisesRegex(Problem, "no watcher")):
             changes.preview("abc")
         tool.assert_not_called()
 

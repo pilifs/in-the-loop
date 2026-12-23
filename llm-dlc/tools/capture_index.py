@@ -10,7 +10,7 @@ import shutil
 import sqlite3
 
 import artifacts
-from commit_writer import WriterError, key
+from factory.base.refs import WriterError, key
 
 BATCH_BYTES = 1024 * 1024
 BATCH_ROWS = 1024

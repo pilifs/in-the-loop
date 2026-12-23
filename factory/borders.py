@@ -1,0 +1,154 @@
+"""The areas of the code, and what crosses their borders the wrong way.
+
+An area may use the ones before it in `AREAS`, never the ones after it. Then each can be read, tested and changed without
+the rest, and a program loads only what it needs. Most of the code still lies in one flat folder, so the area of each of its
+files is written here. Everywhere else the folder says it.
+"""
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+FLAT = "llm-dlc/tools"
+FOLDERS = {"factory/base": "base", "jobs": "jobs", "jobs/workloads": "jobs", "verification": "jobs", "lib/tools": "tests",
+           f"{FLAT}/publication_guard": "publish", f"{FLAT}/viewer_export": "viewer", f"{FLAT}/viewer_snapshot": "viewer",
+           f"{FLAT}/sync_commands": "commands", "factory": "commands", "factory/commands": "commands"}
+AREAS = {
+    "base": """
+        cache_files decisions doctor git_objects immutable jdk local_tree managed_recording measure operation_events
+        queue_lock replay_inputs repo_context run_common unstale verified_bytes""",
+    "publish": """
+        agy_transcript artifacts capture_index capture_store checkpoint codex_rollout decisions_store delegation detections
+        disclosure metrics policy_client profile_rules promotion promotion_records redaction_rules redactor release_delivery
+        served_logs session_table sync_interfaces trace_cut trace_literals trace_publication trace_publisher trace_store
+        trace_uploader transfer_budget transfers""",
+    "clients": """
+        agent_client agy_client agy_guard agy_standin codex_standin""",
+    "landing": """
+        change_log changes commit_writer finding_numbers landing landing_record landing_timing merge_resolution
+        projection_history prune_workspaces rehearsal review_history writer_checks writer_commit writer_effects
+        writer_ledger writer_maintenance writer_outputs writer_publication writer_shadow writer_trace writer_workspace""",
+    "jobs": """
+        vm_inventory""",
+    "proof": """
+        assessment_evidence backlog_campaigns backlog_links backlog_observations backlog_projects backlog_targets
+        case_helpers certificate_details finding_confirmation finding_decisions finding_disclosure finding_reports
+        finding_workflow finite_review frame_evidence frame_qualifiers merge_discovery merge_provider pinned_first_evidence
+        project_assessment project_call_path project_callback_entry project_caller_qualification project_cold_qualification
+        project_consumer project_environment project_evidence project_exchange_entry project_first_evidence
+        project_formal_predicate project_frame_transfer project_lean project_observations project_permission_history
+        project_plan project_pr project_protocol project_qualifiers project_registration project_remote_source project_reuse
+        project_review project_routing project_schedule_cover project_selector_domain project_startup_qualification
+        project_worker proof_backlog qualifier_registry receipt_observers review_candidates review_conditions
+        review_findings review_preparation writer_projections writer_review_inputs writer_reviews writer_staging""",
+    "queue": """
+        brief_artifacts brief_inbox brief_intake brief_queue brief_read brief_records conductor dead_letter durable_brief
+        earlier_work early_dispatch early_setup final_review handover_policy intake_delivery keeper_receipts machine_budget
+        phase_rules preparation_upgrade preparation_withheld project_register queue_dispatch queue_history queue_keeping
+        queue_order queue_settings queue_state run_record run_records session_costs session_record single_run tool_time
+        upcoming_work writer_attention writer_polls writer_runs writer_upcoming""",
+    "tests": "",
+    "viewer": """
+        brief_lifecycle viewer_export viewer_invalidations""",
+    "recording": """
+        attempt_events brief_evidence claim_events claude_events client_events discovery_events evidence_coverage
+        evidence_follow evidence_match evidence_projection evidence_tags execution_observer factory_events intake_events
+        java_readback job_evidence loop_events native_events native_session observation_roster plan_attempts queue_events
+        reassessment_events recording_archive review_observer run_events writer_details writer_events writer_observe""",
+    "commands": """
+        case_material doc_links event_demo evidence_demo rehearse_keeper retired sync writer_backlog writer_gc
+        writer_migration writer_recovery writer_service""",
+}
+
+
+def _names(root: Path):
+    """Every module that is not a test: the name it is imported by, its folder and its file."""
+    for folder in (*FOLDERS, FLAT):
+        package = next((folder[len(top):].strip("/") for top in (FLAT, "jobs") if folder.startswith(top + "/")), folder if folder.startswith("factory") else "")
+        for path in (root / folder).glob("*.py"):
+            if path.name.startswith("test_") and path.name != "test_costs.py":
+                continue
+            own = "" if path.stem == "__init__" else path.stem
+            name = ".".join(part for part in (*package.split("/"), own) if part)
+            if name and not (folder == "verification" and path.stem == "pipeline"):    # a forward to the one in jobs
+                yield name, folder, path
+
+
+IMPORT = re.compile(r"^[ \t]*(?:from[ \t]+([\w.]+)[ \t]+import[ \t]+(\([^)]*\)|[^\n#;]+)|import[ \t]+([^\n#;]+))", re.M)
+WORD = re.compile(r"([\w.]+)(?:[ \t]+as[ \t]+\w+)?")
+
+
+def used(text: str, home: str = "") -> set[str]:
+    """Every name that a file may import a module by. HOME is its package. Read by pattern: parsing all files takes seconds,
+    and this runs with every commit."""
+    found = set()
+    for source, names, plain in IMPORT.findall(text):
+        if source.startswith("."):
+            up = len(source) - len(source.lstrip("."))
+            source = ".".join([*home.split(".")[:len(home.split(".")) - up + 1], *filter(None, [source.lstrip(".")])])
+        found |= {source, *(f"{source}.{name}" for name in WORD.findall(names))} if source else set(WORD.findall(plain))
+    return found
+
+
+def modules(root: Path = ROOT) -> dict[str, tuple[str | None, Path]]:
+    """Each module with its area, or None for one that nobody has given one."""
+    listed = {name: area for area, names in AREAS.items() for name in names.split()}
+    return {name: (listed.get(name, FOLDERS.get(folder)), path) for name, folder, path in _names(root)}
+
+
+def links(root: Path = ROOT) -> set[tuple[str, str]]:
+    """Who uses whom."""
+    known, found = modules(root), set()
+    for name, (_, path) in known.items():
+        home = name if path.stem == "__init__" else name.rpartition(".")[0]
+        found |= {(name, other) for other in used(path.read_text(), home) if other in known and other != name}
+    return found
+
+
+def wrong(root: Path = ROOT) -> set[tuple[str, str]]:
+    """The links to an area that comes later."""
+    rank, known = {area: n for n, area in enumerate(AREAS)}, modules(root)
+    return {(a, b) for a, b in links(root) if rank[known[a][0]] < rank[known[b][0]]}
+
+
+# The links that still break the rule. A cut one leaves this list, and none may join it.
+KNOWN = {(user, name) for line in """
+    agent_client: client_events loop_events tool_time
+    brief_intake: brief_lifecycle factory_events intake_events
+    checkpoint: writer_publication writer_workspace
+    commit_writer: writer_events
+    early_dispatch: recording_archive
+    finding_workflow: sync
+    intake_delivery: intake_events
+    job_events: project_evidence
+    landing: queue_state review_candidates
+    lean: project_lean project_pr
+    merge_discovery: discovery_events
+    merge_resolution: queue_state
+    preparation_upgrade: recording_archive
+    project_evidence: run_record
+    project_plan: claim_events observation_roster plan_attempts
+    project_review: sync
+    promotion: writer_publication writer_workspace
+    promotion_records: default_run
+    prune_workspaces: recording_archive
+    publication_guard: commit_writer
+    publication_guard.gates: writer_publication
+    publication_guard.projection: finding_disclosure
+    result_inputs: writer_staging
+    review_candidates: queue_state sync
+    single_run: recording_archive run_events sync
+    trace_uploader: writer_workspace
+    upcoming_work: queue_events
+    viewer_export.disclosure: sync
+    viewer_export.readers: sync
+    viewer_snapshot.snapshot_cut: sync
+    viewer_snapshot.traces: sync
+    writer_commit: keeper_receipts sync sync_commands.writer
+    writer_effects: finding_disclosure writer_attention writer_polls writer_projections writer_reviews writer_runs
+    writer_maintenance: queue_keeping
+    writer_shadow: queue_state
+    writer_upcoming: writer_backlog
+    writer_workspace: durable_brief early_setup queue_order queue_state run_record sync sync_commands.writer
+""".strip().splitlines() for user, _, names in [line.strip().partition(": ")] for name in names.split()}

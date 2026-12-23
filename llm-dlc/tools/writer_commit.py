@@ -10,7 +10,8 @@ import uuid
 
 import change_log
 from commit_writer import Authority, LINE, WriterError, key
-from writer_workspace import abandon_candidate, jj, private_phase, refresh, scratch
+from factory.base.places import scratch
+from writer_workspace import abandon_candidate, jj, private_phase, refresh
 
 
 def selected(paths, only):
@@ -329,13 +330,13 @@ def update_view(root, candidate, snapshot, other_parents):
 
 def commit(services, authority, only, message, explicit=None):
     import landing
-    import queue_state
+    from factory.base.places import watcher_root
     import run_common
     from sync_commands.writer import submit
     from writer_checks import Evidence
 
     root = authority.root
-    integration = queue_state.watcher_root(root).resolve() == root.resolve()
+    integration = watcher_root(root).resolve() == root.resolve()
     phase = None if integration else private_phase(root)
     if explicit and phase:
         if "domain" in phase:
@@ -462,7 +463,7 @@ def after_plain_commit(services, authority, transcript, parent, working):
     from capture_store import register_activity
     from sync_commands.writer import submit
     from writer_checks import Evidence
-    import queue_state
+    from factory.base.places import watcher_root
 
     source = parent["commit_id"]
     if authority.ancestor(source, authority.ref(LINE)):
@@ -481,7 +482,7 @@ def after_plain_commit(services, authority, transcript, parent, working):
         candidate, change, traced = prepare(services, authority, source, parents, paths, parent["description"])
         services.operations.note_commit_made(change, sid)
         paths = sorted(set(paths + traced))
-        if queue_state.watcher_root(authority.root) == authority.root.resolve():
+        if watcher_root(authority.root) == authority.root.resolve():
             result = submit(services, authority, submission, parents[0], candidate, paths=paths)
             if result["state"] not in ("accepted", "satisfied"):
                 raise WriterError("plain commit awaits admission: " + submission)

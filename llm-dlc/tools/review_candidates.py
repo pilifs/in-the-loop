@@ -49,6 +49,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+from factory.base import person, problem
 import review_findings
 import finding_confirmation as confirmation
 import queue_state
@@ -78,7 +79,7 @@ SHAPES = {(REMAINING, CHANGED): "registered as a defect; the two revisions diffe
           (QUESTION, QUESTION): "a question the plan put to the maintainers"}
 
 
-class Problem(ValueError):
+class Problem(problem.Problem, ValueError):
     """Something this tool cannot do, said to whoever asked."""
 
 
@@ -576,15 +577,7 @@ def classify(root: Path, ids: list[str], kind: str | None, why: str | None, by: 
 
 
 def who() -> str:
-    if sys.stdin.isatty() and not any(os.environ.get(k) for k in ("CLAUDECODE", "CLAUDE_CODE_SESSION_ID", "CODEX_THREAD_ID", "ANTIGRAVITY_AGENT", "ANTIGRAVITY_CONVERSATION_ID")):
-        return "a person, at their terminal"
-    if os.environ.get("CLAUDE_CODE_SESSION_ID"):
-        return f"Claude Code session {os.environ['CLAUDE_CODE_SESSION_ID']}"
-    if os.environ.get("CODEX_THREAD_ID"):
-        return f"Codex thread {os.environ['CODEX_THREAD_ID']}"
-    if os.environ.get("ANTIGRAVITY_CONVERSATION_ID"):
-        return f"Agy conversation {os.environ['ANTIGRAVITY_CONVERSATION_ID']}"
-    return "a session"
+    return "a person, at their terminal" if sys.stdin.isatty() and not person.in_agent_session() else person.session()
 
 
 # -- reviews published before the first lines said what a review found

@@ -72,3 +72,26 @@ def show(job, *more):
 - **Say what kind it is.** `ASK` changes nothing and is the default. `CHANGE`, `START` and `PERSON` are the others (`run.py`).
 - **Refuse in words** with `Refused("why", next="factory job list")`.
 - **Load an area only inside the function,** so that `factory --help` stays quick.
+
+## The areas behind the commands
+
+Each area answers for one part of the work. **It may use the areas above it in this table, never one below.** So it can be read, tested and changed without the rest, and a program loads only what it needs.
+
+| Area | Answers for |
+|---|---|
+| base | Small helpers for everyone: who asks, refusals, the writer's names in Git, locks |
+| publish | Session logs, redaction, the archive, releases |
+| clients | Claude Code, Codex and Antigravity |
+| landing | Commits and the line |
+| jobs | Jobs, setup and the storage for proof data |
+| proof | Plans, evidence, reviews and findings |
+| queue | Briefs, their order, and runs |
+| tests | Choosing and running tests |
+| viewer | The export to the viewer |
+| recording | What is recorded for ITL |
+| commands | These commands, the older ones and the maintenance service |
+
+- **Most files still lie in `llm-dlc/tools`.** `borders.py` says which area each one belongs to. Give a new file its area there.
+- **A new link the wrong way fails `test_borders.py`.** Pass in what you need, or move a small helper to `factory/base/`. The links that were there before are listed at the end of `borders.py`. That list only gets shorter.
+- **One question, one place.** What only a person may do asks `base/person.py`. An error meant for whoever asked is a `Problem` from `base/problem.py`, and every entry point prints it without a traceback.
+- **A program that watches its own code** has a list of files: the brief queue, the job runner and the maintenance service. `factory/base` is on all three. Put any other new folder on them too, or the program keeps running old code.

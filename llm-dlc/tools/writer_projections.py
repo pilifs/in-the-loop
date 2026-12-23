@@ -10,7 +10,7 @@ import sys
 
 from commit_writer import LINE, WriterError, key
 from promotion_records import layout
-from writer_workspace import scratch
+from factory.base.places import scratch
 import writer_review_inputs
 
 
@@ -395,7 +395,7 @@ def render(services, authority, event):
                 error = WriterError("waiting for private-transfer for " + cut)
                 error.upstream_event = upstream
                 raise error
-            sparse = ("llm-dlc", "jobs", "lib/tools", "verification/layout.py")
+            sparse = ("llm-dlc", "jobs", "factory", "lib/tools", "verification/layout.py")
         if name == "finding-numbers":
             with scratch("writer-findings-") as tmp:
                 files = finding_outputs(authority, before, Path(tmp))

@@ -19,7 +19,7 @@ import run_record
 import upcoming_work as work
 import writer_ledger
 import writer_upcoming as upcoming
-from writer_workspace import scratch
+from factory.base.places import scratch
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402

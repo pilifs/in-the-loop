@@ -23,6 +23,7 @@ import writer_commit
 import writer_effects
 import writer_polls
 import writer_runs
+from factory.base import places
 import writer_workspace
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
@@ -269,7 +270,7 @@ class Cutover(unittest.TestCase):
         )
         root = host.root
         with mock.patch.dict(os.environ, {"TMPDIR": "/tmp", "XDG_CACHE_HOME": str(root.parent)}):
-            with writer_workspace.scratch("renderer-") as scratch:
+            with places.scratch("renderer-") as scratch:
                 self.assertEqual(Path(scratch).parent, root.parent / "in-the-loop/writer-tmp")
         qpath = root / queue_state.QUEUE
         qpath.parent.mkdir(parents=True, exist_ok=True)

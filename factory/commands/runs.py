@@ -1,6 +1,6 @@
 """Agents at work, each on one brief or one task."""
 from ..areas import ROOT, load, tool, whole
-from ..run import CHANGE, LATER, Answer, Refused, command
+from ..run import CHANGE, LATER, Answer, command
 from ..words import cut, home, when
 
 
@@ -46,10 +46,7 @@ def show(name=None):
         ended = sorted((r for r in rows if not r["running"] and r["ended"]), key=lambda r: r["ended"], reverse=True)
         return Answer([*at_work(rows), *(f"ended {when(r['ended'])}: {r['name']}" for r in ended[:5])], rows)
     runs = load("single_run")
-    try:
-        data = runs.state(runs.Run(place(name), name), jobs=False)
-    except runs.Problem as no:
-        raise Refused(str(no), next="factory run show") from None
+    data = runs.state(runs.Run(place(name), name), jobs=False)
     return Answer(said(data), data, next="factory job list" if data["running"] else "")
 
 

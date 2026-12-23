@@ -178,7 +178,7 @@ def replay(checkout, recovery=False):
            "--dev", "/dev", "--proc", "/proc", "--tmpfs", "/tmp", "--dir", "/home/replay", "--dir", "/work",
            "--setenv", "HOME", "/home/replay", "--setenv", "PATH", "/tools:/bin", "--setenv", "LC_ALL", "C.UTF-8",
            "--setenv", "PYTHONHASHSEED", "0", "--setenv", "CODEX_THREAD_ID", "replay-worker"]
-    for path in ("llm-dlc/tools", "jobs", "lib/tools", "verification/layout.py", "verification/capture.py", "llm-dlc/summary-template.md", "llm-dlc/traces-readme-template.md", "llm-dlc/pricing.json"):
+    for path in ("llm-dlc/tools", "jobs", "factory", "lib/tools", "verification/layout.py", "verification/capture.py", "llm-dlc/summary-template.md", "llm-dlc/traces-readme-template.md", "llm-dlc/pricing.json"):
         cmd += ["--ro-bind", str(checkout / path), "/case/" + path]
     jj = shutil.which("jj")
     if not jj:

@@ -17,6 +17,8 @@ import json
 import sys
 import time
 
+from .base.problem import Problem
+
 ASK, CHANGE, START, PERSON = "ask", "change", "start work", "only a person"
 KINDS = {ASK: "Ask", CHANGE: "Change", START: "Start work", PERSON: "Only a person, in their own terminal"}
 
@@ -66,7 +68,7 @@ class Answer:
     whole: bool = False    # a text to be read as it is: never cut
 
 
-class Refused(Exception):
+class Refused(Problem):
     """A command's own no, in words. `code` says which kind of no it is."""
 
     def __init__(self, why: str, code: int = NO, next: str = ""):
@@ -191,8 +193,8 @@ def run(argv: list[str], *, record=lambda call: None, out=print, err=lambda line
         code, text = answer.code, "\n".join(shown)
         out(text)
         said = len(text)
-    except Refused as no:
-        code = no.code
-        err(f"factory {entry.name}: {no}" + (f"\nuse: factory {entry.use}" if code == WRONG else "") + (f"\nnext: {no.next}" if no.next else ""))
+    except Problem as no:    # an area's own no counts like a command's
+        code, then = getattr(no, "code", NO), getattr(no, "next", "")
+        err(f"factory {entry.name}: {no}" + (f"\nuse: factory {entry.use}" if code == WRONG else "") + (f"\nnext: {then}" if then else ""))
     record({"command": entry.name, "seconds": round(time.monotonic() - began, 3), "code": code, "characters": said})
     return code

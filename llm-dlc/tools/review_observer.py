@@ -18,7 +18,7 @@ import review_preparation
 import writer_outputs
 import writer_review_inputs
 from writer_ledger import fact_document
-from writer_workspace import scratch
+from factory.base.places import scratch
 
 
 def _require(ok):

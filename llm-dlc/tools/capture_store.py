@@ -17,11 +17,10 @@ import time
 import agy_transcript
 import artifacts
 import codex_rollout
-from commit_writer import WriterError, key
+from factory.base.refs import WriterError, encoded, identifier, key
 from capture_index import CaptureIndex
 import trace_cut
 import cache_files
-from writer_ledger import encoded
 
 FORMAT = "itl-redacted-cut/v1"
 WORKER_LOG_LIMIT = 512 * 1024
@@ -505,7 +504,6 @@ class CaptureStore:
 
 def request_capture(authority, sid, source):
     """The hook returns after recording intent. One active worker drains all coalesced requests."""
-    from commit_writer import identifier
     import run_common
 
     identifier(sid)
@@ -561,7 +559,6 @@ def capture_pending(services, authority, sid):
 
 
 def capture_session(services, authority, sid, *, register=True):
-    from commit_writer import identifier
     import re
 
     if not re.fullmatch(r"[A-Za-z0-9_-]+", identifier(sid)):

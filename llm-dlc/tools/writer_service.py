@@ -17,7 +17,7 @@ from git_objects import git_blob_id
 import writer_maintenance as control
 
 CARRY = "ITL_MAINTENANCE_HANDOVER"
-FOLDERS = ("llm-dlc/tools", "jobs", "verification/layout.py", "verification/capture.py")
+FOLDERS = ("llm-dlc/tools", "jobs", "factory/base", "verification/layout.py", "verification/capture.py")
 SCHEMA = "maintenance-health/v1"
 REQUIRED = {"jobs/pipeline.py", *("llm-dlc/tools/" + f for f in (
     "sync.py", "writer_service.py", "writer_effects.py", "writer_maintenance.py", "writer_upcoming.py",

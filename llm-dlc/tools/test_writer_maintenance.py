@@ -212,7 +212,7 @@ class Preflight(unittest.TestCase):
     @cost("tool")
     def test_clean_admitted_handlers_load_in_a_fresh_process_and_dirty_code_stops(self):
         from commit_writer import Authority
-        from writer_workspace import scratch
+        from factory.base.places import scratch
 
         with scratch("maintenance-service-") as root:
             root = Path(root)

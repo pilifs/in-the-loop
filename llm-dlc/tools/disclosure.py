@@ -8,11 +8,11 @@ import os
 from pathlib import Path
 import sys
 
+from factory.base import person
 import publication_guard
 
 
 def run(root, argv):
-    import sync
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("preview", "history", "hold", "keep", "coordinate", "release", "withdraw"))
     parser.add_argument("unit", nargs="?")
@@ -21,7 +21,7 @@ def run(root, argv):
     parser.add_argument("--follow-up", help="private reminder date, YYYY-MM-DD")
     parser.add_argument("--to", type=Path, help="new private directory outside the workspaces")
     args = parser.parse_args(argv)
-    if not sync.person_at_terminal():
+    if not person.at_terminal():
         raise ValueError("disclosure requires a person at their own terminal")
     guard = publication_guard.current(root)
     if not guard:

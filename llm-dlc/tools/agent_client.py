@@ -68,6 +68,8 @@ import time
 import tomllib
 from pathlib import Path
 
+from factory.base.problem import Problem
+
 try:
     import agy_transcript
 except ImportError:
@@ -126,10 +128,6 @@ PARENT_MARKERS = ("CLAUDECODE", "CLAUDE_CODE_SESSION_ID", "CLAUDE_CODE_ENTRYPOIN
                   "ANTIGRAVITY_LS_VERSION", "ANTIGRAVITY_PROJECT_ID", "ANTIGRAVITY_SOURCE_METADATA",
                   "ANTIGRAVITY_TRAJECTORY_ID")
 PARENT_PREFIXES = ("ANTIGRAVITY_",)
-
-
-class Problem(Exception):
-    pass
 
 
 def resolve(client: str, model: str) -> str:
@@ -1375,6 +1373,22 @@ def _strings(value) -> list[str]:
     if isinstance(value, list):
         return [s for v in value for s in _strings(v)]
     return []
+
+
+def codex_ready(root: Path) -> list[str]:
+    """What stands in the way of a Codex worker here: no client, or one that is not given this checkout's CLAUDE.md."""
+    import shutil
+    if not shutil.which(os.environ.get("AGENT_CLIENT_CODEX") or "codex"):
+        return ["the agent is Codex's, and there is no `codex` on the PATH"]
+    return [f"Codex would not be given this checkout's instructions: {p}" for p in instructions(root)["problems"]]
+
+
+def agy_ready(root: Path) -> list[str]:
+    """What stands in the way of an Antigravity (agy) worker here: no client, or broken GEMINI.md / hooks / skills."""
+    import shutil
+    if not shutil.which(os.environ.get("AGENT_CLIENT_AGY") or "agy"):
+        return ["the agent is agy's, and there is no `agy` on the PATH"]
+    return [f"agy workspace setup is incomplete: {p}" for p in instructions_agy(root)["problems"]]
 
 
 def main(argv: list[str] | None = None) -> int:

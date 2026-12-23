@@ -977,11 +977,7 @@ def run_tool(root: Path, *args: str) -> dict:
 
 
 def onto_line(root: Path, workspace: str) -> str:
-    """landing.onto_line, with its refusal as this tool's."""
-    try:
-        return landing.onto_line(root, workspace)
-    except run_common.Problem as e:
-        raise Problem(str(e))
+    return landing.onto_line(root, workspace)
 
 
 def inline_text(text: str, brief: str, record: str = "") -> str:
@@ -1112,7 +1108,7 @@ def parked_domain_receipt(root: Path, entry: dict, name: str) -> str | None:
                           authority.ref(LINE), "--glob=" + PREFIX + "prepared/*", "--not", base):
             return None
         return record["endedLegReceipt"]
-    except (Problem, run_common.Problem, OSError, ValueError, sqlite3.Error):
+    except (Problem, OSError, ValueError, sqlite3.Error):
         return None
 
 
@@ -1304,7 +1300,7 @@ def _start_review_step(root: Path, data: dict, entry: dict, s: dict, finished: b
         return pending("domain run has no workspace to review before landing")
     try:
         parents = _review_parents(folder)
-    except (Problem, run_common.Problem, OSError) as exc:
+    except (Problem, OSError) as exc:
         return pending(recordable(root, str(exc) or type(exc).__name__)[:400])
     if authority and (tip := authority.ref(WRITER_LINE)):
         if authority.ancestor(parents[0], tip):
@@ -1529,7 +1525,7 @@ def _start_final_step(root, data, entry, finished):
                 raise Problem(f"reconcile {run.name} before landing ({exc})") from exc
             return _final_note(root, entry, "warning", reviewer, f"could not resume the domain session ({exc})", head)
         return _bind_final(root, data, entry, run, domain, base, False)
-    except (Problem, run_common.Problem, OSError, ValueError, sqlite3.Error) as exc:
+    except (Problem, OSError, ValueError, sqlite3.Error) as exc:
         return _final_note(root, entry, "pending", reviewer, str(exc) or type(exc).__name__)
 
 
@@ -1574,7 +1570,7 @@ def _finish_final(root, entry, name):
             return None
         warning = "; ".join(warnings)
         return _final_note(root, entry, "warning" if warning else "ok", name, warning, head)
-    except (Problem, run_common.Problem, OSError, ValueError, sqlite3.Error) as exc:
+    except (Problem, OSError, ValueError, sqlite3.Error) as exc:
         return _final_note(root, entry, "pending", name, str(exc) or type(exc).__name__)
 
 
@@ -1629,11 +1625,8 @@ def land_phase(root: Path, data: dict, entry: dict, name: str, finished: bool) -
             with landing_timing.attempt(single_run.Run(root, run).dir, run=run,
                                         phase={"entry": entry["name"], "stage": kind}) as timing:
                 with timing.stage("commits", "watcher-decisions"):
-                    try:
-                        mine = [path for controller in filter(None, (run, review_run, final))
-                                for path in landing.pending_decision_paths(single_run.Run(root, controller))]
-                    except run_common.Problem as exc:
-                        raise Problem(str(exc)) from exc
+                    mine = [path for controller in filter(None, (run, review_run, final))
+                            for path in landing.pending_decision_paths(single_run.Run(root, controller))]
                     commit(root, [*mine, LOG], f"Record the watcher’s decisions and queue log for {run}",
                            f"Record the watcher’s progress on the single-agent run {run}"
                            + (f" and its pre-landing review run {review_run}" if review_run else "")
@@ -1915,7 +1908,7 @@ START_STEPS = ("setup-start", "domain-start", "review-start", "final-start")
 CODE_ROOT = REPO  # the checkout this code is in: a landing into it changes the code a later step should run
 # What `next` runs, its imports included: the run tools, and the pipeline's modules they load by path.
 OWN_CODE = (("llm-dlc/tools", "queue.schema.json"), ("llm-dlc/tools", "*.py"), ("llm-dlc/tools", "*.sh"), ("llm-dlc/tools/sync_commands", "*.py"),
-            ("jobs", "*.py"), ("verification", "layout.py"), ("verification", "capture.py"))
+            ("jobs", "*.py"), ("factory/base", "*.py"), ("verification", "layout.py"), ("verification", "capture.py"))
 HANDOVER_ENV = "ITL_QUEUE_NEXT_CARRY"  # where the call that handed over left what it had done, for the one it became
 HANDOVER_LIMIT = 8
 AS_COMMAND = False  # this file is the command at work (set under __main__): only a command can become another
@@ -3312,7 +3305,7 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
     root = (args.root or root).resolve()
     try:
         result = COMMAND_HANDLERS[args.command](root, args)
-    except (Problem, single_run.Problem, run_common.Problem, ValueError) as e:
+    except (Problem, ValueError) as e:
         print(f"brief_queue.py: {e}", file=sys.stderr)
         return 1
     return 0 if result is None else result

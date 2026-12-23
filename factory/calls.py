@@ -8,13 +8,7 @@ import os
 from datetime import datetime, timezone
 from pathlib import Path
 
-CLIENTS = (("CLAUDECODE", "claude"), ("CODEX_THREAD_ID", "codex"), ("CODEX_SESSION_ID", "codex"),
-           ("ANTIGRAVITY_AGENT", "agy"), ("ANTIGRAVITY_CONVERSATION_ID", "agy"))
-
-
-def client() -> str | None:
-    """The client whose session runs this command, or None outside any."""
-    return next((name for key, name in CLIENTS if os.environ.get(key)), None)
+from .base import person
 
 
 def folder() -> Path:
@@ -23,7 +17,7 @@ def folder() -> Path:
 
 def keep(call: dict) -> None:
     now = datetime.now(timezone.utc)
-    line = json.dumps({"at": now.isoformat(timespec="seconds"), "client": client(), **call}) + "\n"
+    line = json.dumps({"at": now.isoformat(timespec="seconds"), "client": person.client(), **call}) + "\n"
     try:
         folder().mkdir(parents=True, exist_ok=True)
         with open(folder() / f"calls-{now:%Y-%m}.jsonl", "a") as out:

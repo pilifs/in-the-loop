@@ -5,7 +5,7 @@ from collections import defaultdict
 from datetime import datetime, timezone
 import time
 
-from commit_writer import LINE, WriterError, key
+from factory.base.refs import LINE, WriterError, key
 from git_objects import git_blob_id
 from . import PUBLIC, dispositions, now
 

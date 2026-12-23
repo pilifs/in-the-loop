@@ -20,7 +20,7 @@ import change_log
 import writer_effects
 import writer_outputs
 import writer_review_inputs
-from writer_workspace import scratch
+from factory.base.places import scratch
 
 
 HANDLER = key(

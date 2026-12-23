@@ -10,12 +10,7 @@ import sqlite3
 import time
 import uuid
 
-
-_ENCODED = json.JSONEncoder(ensure_ascii=True, sort_keys=True, separators=(",", ":"), allow_nan=False).encode
-
-
-def encoded(value):
-    return _ENCODED(value)
+from factory.base.refs import encoded
 
 
 def fact_document(repository, kind, aggregate, cause, fields):
@@ -456,8 +451,8 @@ def snapshot(authority):
     ledger itself, beside its own open connections. The next command to finish then took itself for the last user and
     deleted the write-ahead log that the service was still writing to."""
     import subprocess
-    from writer_workspace import scratch
-    from commit_writer import WriterError
+    from factory.base.places import scratch
+    from factory.base.refs import WriterError
 
     # Even a mode=ro open on a WAL database can create or update its shared memory.
     # Open a private copy for the preview. Never apply a decision from the copy.

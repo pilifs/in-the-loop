@@ -300,19 +300,10 @@ class AgySafetyAndHooksTests(unittest.TestCase):
             self.assertNotIn("ignored-dir", warnings[0])
             self.assertNotIn(".hidden", warnings[0])
 
-    def test_person_at_terminal_and_running_session_detect_antigravity(self):
-        import pipeline as jobs_pipeline
+    def test_running_session_detects_antigravity(self):
         clean = {k: v for k, v in os.environ.items()
                  if k not in ("CLAUDECODE", "CLAUDE_CODE_SESSION_ID", "CODEX_THREAD_ID", "CODEX_SESSION_ID",
                               "ANTIGRAVITY_AGENT", "ANTIGRAVITY_CONVERSATION_ID")}
-        for var, val in (("ANTIGRAVITY_AGENT", "1"), ("ANTIGRAVITY_CONVERSATION_ID", CONV_ID)):
-            with mock.patch.dict(os.environ, {**clean, var: val}, clear=True):
-                self.assertTrue(decisions_store.in_agent_session())
-                self.assertTrue(artifacts.in_agent_session())
-                with mock.patch.object(sys.stdin, "isatty", return_value=True), \
-                     mock.patch.object(sys.stdout, "isatty", return_value=True):
-                    self.assertFalse(run_record.person_at_terminal())
-                    self.assertFalse(jobs_pipeline.person_at_terminal())
         with mock.patch.dict(os.environ, {**clean, "ANTIGRAVITY_CONVERSATION_ID": CONV_ID}, clear=True):
             self.assertEqual(sync.running_session(), CONV_ID)
 

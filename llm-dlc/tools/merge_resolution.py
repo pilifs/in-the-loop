@@ -155,7 +155,7 @@ def settle(root: Path, files: list[str], kinds=LANDING_KINDS) -> dict[str, str]:
 
 def _merge_command(args, **options):
     """Give jj's merge tool and each renderer the same disk scratch policy as the writer."""
-    from writer_workspace import scratch
+    from factory.base.places import scratch
 
     with scratch("merge-tool-") as directory:
         return subprocess.run(args, env={**os.environ, "TMPDIR": directory}, **options)
@@ -318,7 +318,7 @@ def _rendered_costs(root: Path) -> tuple[bool, str]:
     tool = root / "lib" / "tools" / "test_costs.py"
     if not tool.exists() or not (root / "verification" / "test-costs" / "baseline.json.gz").is_file():
         return False, "this checkout has no cost baseline to render the inventory from"
-    from writer_workspace import scratch
+    from factory.base.places import scratch
     with scratch("merge-costs-") as folder:
         out = Path(folder) / "costs.json"
         # Written apart first: the inventory in conflict is no previous inventory to read, and the file in the

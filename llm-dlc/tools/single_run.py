@@ -352,7 +352,7 @@ def start_client(run, a, data, new, folder):
         # As a brief's run checks before a Codex or agy stream starts: the client is there, and in the folder the
         # agent works in it is given this checkout's instruction file whole (CLAUDE.md for Codex, GEMINI.md for agy;
         # nothing shadows it, nothing is cut off).
-        problems = run_common.codex_ready(folder) if client == "codex" else run_common.agy_ready(folder)
+        problems = agent_client.codex_ready(folder) if client == "codex" else agent_client.agy_ready(folder)
         if problems:
             raise Problem("; ".join(problems))
         # A run that has had a thread or conversation continues it. With its binding gone, the loop would start a new
@@ -1833,16 +1833,13 @@ def cmd_land(run: Run) -> int:
     if left:
         raise Problem(f"the workspace {workspace} has uncommitted files ({', '.join(left[:5])}): `single_run.py start "
                       f"{run.name}` gives the agent a cycle to finish and commit them")
-    try:
-        from writer_workspace import generated_subject
-        land_message = (
-            generated_subject("Merge", f"the single-agent run {run.name} into the line"),
-            f"The single-agent run {run.name} (session {data.get('session')}) worked in the workspace {workspace} while "
-            f"this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they "
-            f"were regenerated from the session files.")
-        out = landing.land(run, workspace, land_message, attempts=3)
-    except run_common.Problem as e:
-        raise Problem(str(e))
+    from writer_workspace import generated_subject
+    land_message = (
+        generated_subject("Merge", f"the single-agent run {run.name} into the line"),
+        f"The single-agent run {run.name} (session {data.get('session')}) worked in the workspace {workspace} while "
+        f"this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they "
+        f"were regenerated from the session files.")
+    out = landing.land(run, workspace, land_message, attempts=3)
     run.update(landed=out.get("commit"))
     import writer_runs
     writer_runs.release_host_budget(run.root, run.name)
@@ -1859,10 +1856,7 @@ def cmd_land(run: Run) -> int:
 
 
 def cmd_collect(run: Run) -> int:
-    try:
-        got = queue_keeping.collect(run)
-    except run_common.Problem as e:
-        raise Problem(str(e))
+    got = queue_keeping.collect(run)
     print(json.dumps(got or {"collected": [], "note": "nothing is back"}, indent=1))
     return 0
 
@@ -2329,7 +2323,7 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
         if args.command == "unhang":
             return cmd_unhang(run, args.min_age, args.dry_run)
         return cmd_land(run)
-    except (Problem, run_common.Problem) as e:
+    except Problem as e:
         # Relative to the checkout, or with `~`: the queue copies these words into blockers, its log and commit
         # messages, which are published (run_common.portable).
         print(f"single_run.py: {run_common.portable(str(e), root)}", file=sys.stderr)

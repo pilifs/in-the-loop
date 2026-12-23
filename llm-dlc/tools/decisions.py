@@ -59,6 +59,8 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+from factory.base.problem import Problem
+
 REPO = Path(__file__).resolve().parents[2]
 DECISIONS = REPO / "llm-dlc" / "decisions"
 SCHEMA_PATH = Path(__file__).resolve().parents[1] / "decisions" / "schema.json"  # always this tool's own
@@ -78,7 +80,7 @@ HEADINGS = {"flagged": "Flagged for review", "open": "Open: waiting for the user
 ID_RE = re.compile(r"^(?:(?P<name>[a-z0-9][a-z0-9-]*)-)?D(?P<a>[0-9]{3,})(?:(?:-|–|\.\.)D?(?P<b>[0-9]{3,}))?$")
 
 
-class RecordError(Exception):
+class RecordError(Problem):
     pass
 
 

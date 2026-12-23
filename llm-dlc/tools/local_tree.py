@@ -1,7 +1,7 @@
 """Read exact files from one commit of the local Git store. Never fetches, never runs what it reads."""
 import hashlib
 
-from viewer_export.readers import GitPinned
+from factory.base.git_pinned import GitPinned
 
 
 def blobs(tree, needed):

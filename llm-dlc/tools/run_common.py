@@ -9,7 +9,7 @@ inside one (VF-045).
 Until 2026-11-27 these lived in the two controllers that are being retired (llm-dlc/retired.md): the clock, the
 state and the refusal in the proof run's, jj and the processes in the streams'. They are here unchanged.
 
-Nothing in this file is a command. Standard library only, and agent_client.py for a Codex worker's readiness.
+Nothing in this file is a command. Standard library only.
 What a turn cost is not here: session_costs.py records it, under one meaning for every client.
 """
 from __future__ import annotations
@@ -24,11 +24,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-import agent_client
-
-
-class Problem(Exception):
-    pass
+from factory.base.problem import Problem
 
 
 def home_forms() -> list[tuple[str, str]]:
@@ -222,22 +218,6 @@ def loops_in(root: Path) -> list[int]:
 
 
 SESSION = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
-
-
-def codex_ready(root: Path) -> list[str]:
-    """What stands in the way of a Codex worker here: no client, or one that is not given this checkout's CLAUDE.md."""
-    import shutil
-    if not shutil.which(os.environ.get("AGENT_CLIENT_CODEX") or "codex"):
-        return ["the agent is Codex's, and there is no `codex` on the PATH"]
-    return [f"Codex would not be given this checkout's instructions: {p}" for p in agent_client.instructions(root)["problems"]]
-
-
-def agy_ready(root: Path) -> list[str]:
-    """What stands in the way of an Antigravity (agy) worker here: no client, or broken GEMINI.md / hooks / skills."""
-    import shutil
-    if not shutil.which(os.environ.get("AGENT_CLIENT_AGY") or "agy"):
-        return ["the agent is agy's, and there is no `agy` on the PATH"]
-    return [f"agy workspace setup is incomplete: {p}" for p in agent_client.instructions_agy(root)["problems"]]
 
 
 def nudge(root: Path) -> str:
