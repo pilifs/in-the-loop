@@ -13,8 +13,8 @@ python3 factory job show --help    # one command explained
 
 Type it from the top of a checkout. Every workspace runs its own version, and there is nothing to install.
 
-`python3 factory now --json` includes the queue, runs, open jobs, runner, drain, source requests, latest change, what is wrong with the daily backup
-and which decisions could not save what they looked at.
+`python3 factory now --json` includes the queue, runs, open jobs, runner, drain, source requests, latest change, what is wrong with the daily backup,
+which decisions could not save what they looked at, and the last pass of the [dark run](#the-dark-run).
 A stopped run that also appears in the queue asks for help once in the text answer.
 Use `python3 llm-dlc/tools/sync.py writer upcoming` for the integration service's private forecast and its freshness.
 
@@ -114,7 +114,9 @@ Each area answers for one part of the work. **It may use the areas above it in t
 | commands | These commands, the older ones and the maintenance service |
 
 - **A folder here is an area:** `clients/`, `landing/` and `briefs/`. The older command lines are in `older/`, which shrinks as
-  `commands/` takes over, and the maintenance service and the [daily backup](../llm-dlc/operating-notes.md#the-daily-backup-of-itls-journals) are in `services/`. Jobs are in `jobs/` and tests in `lib/tools/`.
+  `commands/` takes over, and the maintenance service, the [daily backup](../llm-dlc/operating-notes.md#the-daily-backup-of-itls-journals) and the [dark run](#the-dark-run) are in `services/`. Jobs are in `jobs/` and tests in `lib/tools/`.
+- **`rules/` says what follows from what happened,** one file for each area. A rule is asked about an event with a reader for the
+  files of a revision, and answers. It writes nothing. So the code that acts and the replays ask the same rule.
 - **The other areas still lie in `llm-dlc/tools`:** publish, proof, viewer, recording and the older helpers of the base.
   `borders.py` says which area each file there belongs to. Give a new one its area.
 - **The old names keep working.** Where a guide, hook, job or pinned file still uses the name of a file that has moved, a short
@@ -128,3 +130,28 @@ Each area answers for one part of the work. **It may use the areas above it in t
 - **A copy of a few tools needs this folder too.** Tests that build a small checkout call `copies.bring`.
 - **A new action gets a row in [actions.md](actions.md),** the list of everything that changes something here and of what `itl` records about it.
   `python3 factory parity show` counts it.
+
+## The dark run
+
+`itl` is meant to take over what the older side does after a landing. In the dark run it already decides which pages to make again,
+which reviews have new evidence and can be requested, and which job results somebody has to look at. **It records that and acts on nothing.**
+
+`python3 factory dark show` says how often both sides agree, where they differ and what is still missing before `itl` may take over.
+`python3 factory now` mentions the dark run only where it is set up, and asks for a person only if it stopped or if nobody has explained a difference.
+
+- **Every minute** `itl-dark-run.timer` starts one pass of [`dark_run.py`](services/dark_run.py). It copies what is new in Git into a journal
+  of its own, asks the rules in `rules/` about each landing and compares their answers with the ledger. A case whose files aren't
+  complete yet waits, and is asked about again with the next landing that has something for it.
+- **The rules run in a box** made by `bwrap`: no network, no other process, no home folder, no ledger. They can write to the journal and nowhere else.
+- **It stops at what it doesn't know,** such as a new kind of entry or a rule that fails, and tries again with the next pass.
+- **A live landing** happened after this journal started and got its decision within an hour, from landed code that includes
+  the latest change to the rules. To count briefs, the comparison looks up the run and leg in the completed controller
+  commands. Setup and domain work for one brief count once. A leg without a unique match adds no brief.
+- **Its journal can go at any time.** Delete `~/.local/state/in-the-loop/dark-run/journal`, and the next pass fills a new one from Git in about 20 seconds.
+  It has to go if a kind in `.itl/events` changed without a new version. The live landings of condition 2 then count from zero again.
+- **Switch it on** from the default checkout, and off with `systemctl --user disable --now itl-dark-run.timer`.
+
+  ```sh
+  cp factory/services/itl-dark-run.* ~/.config/systemd/user/ && systemctl --user daemon-reload
+  systemctl --user enable --now itl-dark-run.timer
+  ```

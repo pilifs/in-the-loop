@@ -1,0 +1,17 @@
+[Unit]
+Description=Let itl decide what follows from new landings, without acting on it
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/code/in-the-loop
+ExecStart=/usr/bin/python3 -m factory.services.dark_run
+Environment=PATH=%h/.local/bin:/usr/bin:/bin
+Environment=PYTHONDONTWRITEBYTECODE=1
+Nice=10
+MemoryMax=1G
+MemorySwapMax=0
+NoNewPrivileges=yes
+TimeoutStartSec=10min
+# It runs every minute. Only what it says itself belongs in the log, and it speaks only when something is wrong.
+SyslogLevel=notice
+LogLevelMax=notice

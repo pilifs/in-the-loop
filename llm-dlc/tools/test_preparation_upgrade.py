@@ -60,10 +60,22 @@ class Upgrade(unittest.TestCase):
             target = root / rel
             target.parent.mkdir(exist_ok=True, parents=True)
             target.write_text(marker)
+        launcher = "llm-dlc/tools/agent_client.py"
+        (root / launcher).write_bytes((managed_recording.ROOT / launcher).read_bytes())
+        client = root / "factory/clients/agent_client.py"
+        client.parent.mkdir(parents=True)
+        client.symlink_to("observed_launch")
+        fixture_jj(root, "describe", "-m", "redirected client")
+        fixture_jj(root, "new")
+        redirected = upgrade.run_common.working_parents(root)[0]
+        client.unlink()
+        client.write_text("observed_launch")
         fixture_jj(root, "describe", "-m", "new toolchain")
         fixture_jj(root, "new")
         line = upgrade.run_common.working_parents(root)[0]
         host = Authority(root)
+        with self.assertRaisesRegex(upgrade.Problem, "recording protocol"):
+            upgrade.check_files(host, base, old, redirected, "setup.md")
         api = SimpleNamespace(read=lambda _: {}, line=lambda _: line, watcher_root=lambda _: root,
                               single_run=SimpleNamespace(setup_record=lambda _: "setup.md"),
                               person_or_watcher=lambda *_: None, handover_lock=lambda *_: contextlib.nullcontext(),

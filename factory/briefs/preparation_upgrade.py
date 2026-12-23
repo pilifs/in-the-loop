@@ -57,9 +57,17 @@ def check_files(host, base, private, line, page):
     # Never resolve competing setup changes, even when a textual merge might succeed.
     conflicts = changed & paths(host, base, line) & paths(host, private, line)
     require(not conflicts, f"competing setup inputs: {sorted(conflicts)[:5]}")
-    for rel, marker in managed_recording.TOOLS.values():
-        require(marker.encode() in host.call("show", line + ":" + rel),
-                "integration revision does not carry the managed recording protocol")
+    # A symlink's blob is its target name, not the worker code.
+    raw = host.call("--literal-pathspecs", "ls-tree", "-z", line, "--", *managed_recording.WORKER_SOURCES)
+    blobs = {}
+    for row in filter(None, raw.split(b"\0")):
+        meta, path = row.decode().split("\t", 1)
+        mode, kind, oid = meta.split()
+        if kind == "blob" and mode in ("100644", "100755"):
+            blobs[path] = oid
+    missing = managed_recording.missing_tools(
+        lambda rel: host.call("cat-file", "blob", blobs[rel]) if rel in blobs else b"")
+    require(not missing, "integration revision does not carry the managed recording protocol: " + ", ".join(missing))
     return changed
 
 

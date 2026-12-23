@@ -394,7 +394,7 @@ RUNNER_TOOLS = ("writer_staging.py", "writer_reviews.py", "review_preparation.py
 
 
 CODE_PARTS = (("jobs", "*.py"), ("jobs/workloads", "*.py"), ("jobs/schema", "*.json"), ("verification", "pipeline.py"), ("verification", "layout.py"),
-              ("verification", "capture.py"), ("verification/schema", "*.json"), *(("llm-dlc/tools", name) for name in RUNNER_TOOLS), *own_code.SHARED)
+              ("verification", "capture.py"), ("verification/schema", "*.json"), *(("llm-dlc/tools", name) for name in RUNNER_TOOLS), ("factory/rules", "*.py"), *own_code.SHARED)
 
 
 def code_files(root=None):

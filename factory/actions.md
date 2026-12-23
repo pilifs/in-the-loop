@@ -22,7 +22,7 @@ An action changes something: a file, a store, a process or something outside thi
 | Ask for a page to be rendered | `llm-dlc/tools/writer_projections.py` `schedule` | ledger | copied |
 | Notice new evidence for a review | `llm-dlc/tools/writer_projections.py` `schedule` | ledger | copied |
 | Publish a rendered page or a review | `llm-dlc/tools/writer_projections.py` `render` | ledger | copied |
-| Say what a landed job result asks of people | `factory/briefs/writer_attention.py` `receipt_fact` | ledger | copied |
+| Say what a landed job result asks of people | `factory/rules/landings.py` `receipt_fact` | ledger | copied |
 | Raise a problem of a job | `factory/briefs/writer_attention.py` `record_job_actions` | ledger | copied |
 | Clear a problem of a job | `factory/briefs/writer_attention.py` `record_job_actions` | ledger | copied |
 | Note an intervention in a run | `factory/briefs/writer_attention.py` `record_report` | ledger | copied |

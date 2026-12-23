@@ -262,13 +262,15 @@ class HistoricalCode(unittest.TestCase):
         git("init", "-q")
         dependencies = ("engine/python/itl_events.py", "lib/python/slot_permission.py")
         for name in (*dependencies, "llm-dlc/tools/agent_client.py", "verification/layout.py",
+                     "llm-dlc/tools/writer_projections.py", "llm-dlc/tools/writer_review_inputs.py",
                      "jobs/pipeline.py", "lib/tools/replay.py", "examples/tools/build.py"):
             path = root / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text("old")
         git("add", ".")
         revision = git("write-tree")
-        for name in (*dependencies, "llm-dlc/tools/factory/__init__.py", "factory/clients/agent_client.py"):
+        for name in (*dependencies, "llm-dlc/tools/factory/__init__.py", "factory/clients/agent_client.py",
+                     "factory/rules/__init__.py", "factory/rules/files.py", "factory/rules/landings.py", "factory/rules/reviews.py"):
             path = root / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text("current")
@@ -276,6 +278,9 @@ class HistoricalCode(unittest.TestCase):
             for name in dependencies:
                 self.assertEqual((code / name).read_text(), "old")
             self.assertIn("import agent_client", (code / "factory/clients/agent_client.py").read_text())
+            self.assertIn("import writer_projections", (code / "factory/rules/landings.py").read_text())
+            self.assertIn("import writer_review_inputs", (code / "factory/rules/reviews.py").read_text())
+            self.assertEqual((code / "factory/rules/files.py").read_text(), "current")
 
 
 class ManifestCases(unittest.TestCase):

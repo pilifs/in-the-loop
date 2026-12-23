@@ -138003,12 +138003,12 @@
       "title": "Python orchestration scripts cleanup plan",
       "status": "open",
       "started": "2026-12-21T20:39:43.448Z",
-      "ended": "2026-12-23T16:37:45.748Z",
+      "ended": "2026-12-23T19:41:16.491Z",
       "models": [
         "claude-opus-5-6"
       ],
-      "turns": 64,
-      "log_sha256": "1abe058ccdd68c977d35e53709d419ff7de80d791c9d52d49c8171925de764fd",
+      "turns": 72,
+      "log_sha256": "d94ed17890f751e27f96a7ec06f014b199c4deaadb79211c86ccabde2d89ad27",
       "manifest": "traces/98159796-01e5-41dc-a107-1230d879f5ec/manifest.json",
       "summary": "traces/98159796-01e5-41dc-a107-1230d879f5ec/summary.md",
       "commits": [
@@ -138441,6 +138441,16 @@
           "change_id": "nwllwxptkqytxxuxktyluktttmwpoqpv",
           "commit_id": null,
           "summary": "Keep three tests independent of the run and machine they run on"
+        },
+        {
+          "change_id": "sqtmpxoytltvompoqlzotspvmzyxpumx",
+          "commit_id": null,
+          "summary": "Back up itl's journals every day"
+        },
+        {
+          "change_id": "lvrqmpmtvsoxxpzmoklszmtqzqrukwkt",
+          "commit_id": null,
+          "summary": "Let itl why show the session behind a commit"
         }
       ]
     },
@@ -138775,12 +138785,12 @@
       "title": null,
       "status": "open",
       "started": "2026-12-21T22:06:12.973Z",
-      "ended": "2026-12-23T15:13:25.079Z",
+      "ended": "2026-12-23T19:44:22.566Z",
       "models": [
         "gpt-6.3-astra"
       ],
-      "turns": 11,
-      "log_sha256": "edf8afbf08cf03389b166c0bddc5cf10753631ad5aaaa3e79ab93f2c0f2760f7",
+      "turns": 12,
+      "log_sha256": "6196807b4581a164c74473316403e6e892434db93fb1efa627a7a9259d50429e",
       "manifest": "traces/01a29aa3-1d99-74c3-a09c-1bd86ae8e646/manifest.json",
       "summary": "traces/01a29aa3-1d99-74c3-a09c-1bd86ae8e646/summary.md",
       "commits": [
@@ -138943,6 +138953,21 @@
           "change_id": "ksuxwntpwsmuyxsynswnpxmnmluvsswm",
           "commit_id": null,
           "summary": "Bound memory when locating sessions in other checkouts"
+        },
+        {
+          "change_id": "ptxszmoklrpqvtkzuxvxrpqqozuslmqk",
+          "commit_id": null,
+          "summary": "Keep daily backups usable after a journal restore"
+        },
+        {
+          "change_id": "nnrxnluzonszrmzustxkqmwrlkkwnzuz",
+          "commit_id": null,
+          "summary": "Check surviving backups after losing the primary disk"
+        },
+        {
+          "change_id": "trsowsrrnmprrykxvnqownnlxvzqnvzr",
+          "commit_id": null,
+          "summary": "Stream hook events when finding the turn behind a commit"
         }
       ]
     },
@@ -139203,12 +139228,12 @@
       "title": "ITL parity with legacy event streams",
       "status": "open",
       "started": "2026-12-23T00:22:21.085Z",
-      "ended": "2026-12-23T18:28:09.374Z",
+      "ended": "2026-12-23T21:51:30.104Z",
       "models": [
         "claude-opus-5-6"
       ],
-      "turns": 36,
-      "log_sha256": "c08fe48cd30190404f34d6679d95826e08aa8420a75abcd0a55f29b979fb4a0e",
+      "turns": 42,
+      "log_sha256": "c539a06390be5c870c0a89b5238831b789207fe3e49b136a794cac1be2c484d2",
       "manifest": "traces/6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/manifest.json",
       "summary": "traces/6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/summary.md",
       "commits": [
@@ -139461,6 +139486,81 @@
           "change_id": "vxurlvnptvpvsqvxtstqllklnnnukxwz",
           "commit_id": null,
           "summary": "Merge the line of 18:27 into the moved tool code"
+        },
+        {
+          "change_id": "lpyylyzotuuxvxqlyoxulowzqzqylkpu",
+          "commit_id": null,
+          "summary": "Save what the job runner looked at with each answer"
+        },
+        {
+          "change_id": "trllnvuktqplrpxpzooknzptnnnkvtmm",
+          "commit_id": null,
+          "summary": "Save what the queue and the run loop looked at with each answer"
+        },
+        {
+          "change_id": "xtunuruorunqwylsyqpkvkoyutkqnzlv",
+          "commit_id": null,
+          "summary": "Record refused landings, their words and what led to a request"
+        },
+        {
+          "change_id": "twtnwtpqsowmywxnmuyskvzlmrwukzql",
+          "commit_id": null,
+          "summary": "Save every row of the queue's log with its change"
+        },
+        {
+          "change_id": "sunlxqkuylyorrzsowmrptlqqvronnwu",
+          "commit_id": null,
+          "summary": "List every action and count what itl records itself"
+        },
+        {
+          "change_id": "skrqnvwkovzlvpuxvsrtkvmryztzwlrv",
+          "commit_id": null,
+          "summary": "Give the rules about landings and reviews a folder of their own"
+        },
+        {
+          "change_id": "wkpztspyzrovrvlkuuowvplrlpqkkkpn",
+          "commit_id": null,
+          "summary": "Replay what job results and review requests asked for"
+        },
+        {
+          "change_id": "vpukwyyyswmnnkssmnvszqntqtqsvwyq",
+          "commit_id": null,
+          "summary": "Let itl decide about landings beside the older side"
+        },
+        {
+          "change_id": "quootkoksnklyyqzxvvlzzwvrrrvlmwq",
+          "commit_id": null,
+          "summary": "Compare the dark run with what the older side did"
+        },
+        {
+          "change_id": "loznunvmrrxknyokoqnlrulxwqlowwqk",
+          "commit_id": null,
+          "summary": "Show how far the dark run of itl is"
+        },
+        {
+          "change_id": "qwkvovtvzrovqlzpxkznwrznsqyqyutm",
+          "commit_id": null,
+          "summary": "Allow a command that replaces no older one"
+        },
+        {
+          "change_id": "rsxsnznuruqllxoqxtrtmyxxytlusvmt",
+          "commit_id": null,
+          "summary": "Try the dark run of itl in made-up trouble"
+        },
+        {
+          "change_id": "knnkpmyrupwzvmolqlvnnllqzqtqupzo",
+          "commit_id": null,
+          "summary": "Let the dark run decide when a review can be requested"
+        },
+        {
+          "change_id": "qtuwrklzpmtttptupyrnxwkuptmmmvyq",
+          "commit_id": null,
+          "summary": "Say why live landings of the dark run may not count"
+        },
+        {
+          "change_id": "vvlzkvsvxtuqrvouzvorxwopvysqxtlx",
+          "commit_id": null,
+          "summary": "Merge the review of the dark run"
         }
       ]
     },
@@ -140305,12 +140405,12 @@
       "title": null,
       "status": "open",
       "started": "2026-12-23T09:18:20.560Z",
-      "ended": "2026-12-23T17:41:08.433Z",
+      "ended": "2026-12-23T21:51:03.904Z",
       "models": [
         "gpt-6.3-astra"
       ],
-      "turns": 5,
-      "log_sha256": "5658e1131d5fafc91c677df5e0619903318548a61418427f6aa38562d36b47bd",
+      "turns": 6,
+      "log_sha256": "ac2568f42ecaa737ddcc85daf4552398d28d08b59256cb682825ac8c5c0f9172",
       "manifest": "traces/01a2a230-e25f-7383-af6e-5357795c2c8e/manifest.json",
       "summary": "traces/01a2a230-e25f-7383-af6e-5357795c2c8e/summary.md",
       "commits": [
@@ -140468,6 +140568,46 @@
           "change_id": "qnyxtroozwtpoqqpmrzvuoxxtkymwoml",
           "commit_id": null,
           "summary": "Keep a replay for metrics triggered by a shared tool"
+        },
+        {
+          "change_id": "omyvqnlmqqnoyxxyrmyunqyppmsyuvks",
+          "commit_id": null,
+          "summary": "Check the moved recording client before a worker upgrade"
+        },
+        {
+          "change_id": "syzykpvrsmqxvnrsurllkylryplwnxmn",
+          "commit_id": null,
+          "summary": "Keep historical landing replays working after the rules split"
+        },
+        {
+          "change_id": "ysvsopmqstsnsqptwlrysmmrynyrmmvv",
+          "commit_id": null,
+          "summary": "Distinguish failed Git listings from absent replay inputs"
+        },
+        {
+          "change_id": "qtuumryuwkurxuywkqxmnukplvmqzlmr",
+          "commit_id": null,
+          "summary": "Replay receipt and review decisions from before the split"
+        },
+        {
+          "change_id": "lklmoxmlktntuqkuztylptvupszkznky",
+          "commit_id": null,
+          "summary": "Rebuild interrupted dark journals and read the writer’s Git objects"
+        },
+        {
+          "change_id": "nouumtosksxruqqsxznvoqyympnywxqm",
+          "commit_id": null,
+          "summary": "Count live dark-run evidence by confirmed brief"
+        },
+        {
+          "change_id": "ypxqkxwvkukmxqtrkzkpwzwlxltzrntn",
+          "commit_id": null,
+          "summary": "Verify the landing record before deciding what follows"
+        },
+        {
+          "change_id": "uykprrvuotxwppsvvnnrunutmkyzxtmp",
+          "commit_id": null,
+          "summary": "Match review receipts and account for missing evidence"
         }
       ]
     },

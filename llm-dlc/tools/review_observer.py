@@ -16,7 +16,7 @@ from records import layout
 import project_plan
 import review_preparation
 from factory.landing import writer_outputs
-import writer_review_inputs
+from factory.rules import reviews
 from factory.landing.writer_ledger import fact_document
 from factory.base.places import scratch
 
@@ -67,7 +67,7 @@ def _inputs(authority, root, view, pins):
     pair = load(base / "comparison.json")
     plan = load(base / "plan.json")
     force = project_plan.in_force(base)
-    _require(writer_review_inputs.registration(pair, Path(case), legacy=True)
+    _require(reviews.registration(pair, Path(case), legacy=True)
              and pair["url"] == plan["url"] and pair.get("assessment") == plan.get("assessment")
              and plan["revisions"] == {"parent": pair["before"], "fix": pair["after"]}
              and review_preparation.sha(base / "comparison.json") == pins["registration"]
