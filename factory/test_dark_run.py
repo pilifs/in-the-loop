@@ -1,4 +1,4 @@
-"""The dark run of landings, in a made-up repository: the feed, the rules and the box."""
+"""The dark run of landings, in a made-up repository: the feed, the rules, the box and the comparison."""
 from collections import Counter
 from datetime import datetime, timezone
 import json
@@ -15,11 +15,13 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from factory import ROOT  # noqa: E402
 from factory.base.refs import PREFIX  # noqa: E402
+from factory.landing import commit_writer  # noqa: E402
 from factory.services import dark_run  # noqa: E402
 sys.path.append(str(ROOT / "engine/python"))
 sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
+NOW = datetime(2026, 12, 23, 12, tzinfo=timezone.utc)
 FAILED = "verification/results/2026/12/20/20261220-120000-a-job/result.json"
 PROBE = """
 import os, socket, subprocess, sys
@@ -106,7 +108,9 @@ class Passes(unittest.TestCase):
         self.repo = Repository(self.tmp / "repo")
         self.enterContext(mock.patch.dict(os.environ, {"XDG_STATE_HOME": str(self.tmp / "state")}))
         self.enterContext(mock.patch.object(dark_run, "REPO", self.repo.root))
-        self.at = dark_run.folder() / "journal"
+        self.at, self.writer, self.followed = dark_run.folder() / "journal", commit_writer.Authority(self.repo.root), set()
+        with self.writer.ledger():
+            pass    # makes an empty one
 
     def run_pass(self) -> dict:
         """One pass as the timer starts it."""
@@ -150,12 +154,60 @@ class Passes(unittest.TestCase):
         words = self.inside()
         python = words.index(sys.executable) + 1
         (self.tmp / "private").touch()
-        (self.repo.root / ".git/itl-writer-v1/events.sqlite").touch()
         with socket.create_server(("127.0.0.1", 0)) as server:
             probe = ["-c", PROBE, str(self.at), str(self.repo.root), str(self.tmp / "private"), str(os.getpid()), str(server.getsockname()[1])]
             boxed, free = (subprocess.run([*start, *probe], capture_output=True, text=True).stdout.splitlines() for start in (words[:python], [sys.executable]))
         self.assertEqual(boxed, ["own folder", "landed files"])
         self.assertEqual(free, [*boxed, "checkout", "refs", "ledger", "private files", "sockets", "processes", "network"])    # so each probe works
+
+    def older_side(self) -> None:
+        """The older side's own code does the follow-up work of every landing that it hasn't seen yet."""
+        from factory.briefs import writer_attention
+        import writer_projections
+        writer = self.writer
+        for oid in self.repo.git("rev-list", "--reverse", PREFIX + "journal").split():
+            said = json.loads(self.repo.git("log", "-1", "--format=%B", oid))
+            if said["kind"] != "CommitLanded" or oid in self.followed:
+                continue
+            self.followed.add(oid)
+            event = {**said, "id": commit_writer.key(["r", oid]), "descriptor": oid}
+            with writer.ledger() as ledger:
+                ledger.insert_event(event, ["projections", "notify"])
+            for worker, act in (("projections", writer_projections.schedule), ("notify", writer_attention.landing)):
+                answer = act(writer, event)
+                with writer.ledger() as ledger:
+                    ledger.db.execute("UPDATE deliveries SET state='done',detail=? WHERE event=? AND consumer=?", (json.dumps(answer), event["id"], worker))
+
+    @cost("tool")
+    def test_its_answers_are_compared_with_those_of_the_older_side(self):
+        self.older_side()
+        status = self.run_pass()
+        self.assertEqual((status["landings"], status["same"], status["unexplained"], status["waiting"], status.get("problem")), (3, 3, [], 0, None))
+        with mock.patch.object(dark_run, "box", side_effect=OSError("nothing is new, so nobody needs it")):
+            self.assertEqual({**self.run_pass(), "at": status["at"]}, status)
+        # A landing that the older side works on later, and one that the two answer differently.
+        self.repo.land({"verification/findings.md": "c"})
+        self.assertEqual({k: self.run_pass()[k] for k in ("landings", "same", "waiting")}, {"landings": 4, "same": 3, "waiting": 1})
+        self.older_side()
+        self.assertEqual({k: self.run_pass()[k] for k in ("landings", "same", "waiting")}, {"landings": 4, "same": 4, "waiting": 0})
+        with mock.patch("writer_projections.wanted", return_value=([], {"metrics"}, [])):
+            self.repo.land({"notes.md": "d"})
+            self.older_side()
+        status = self.run_pass()
+        self.assertEqual((status["same"], status["waiting"]), (4, 0))
+        self.assertEqual([row["what"] for row in status["unexplained"]], [["projections: - metrics"]])
+        self.assertIn("answers 1 landing(s) differently", dark_run.trouble(status, datetime.now(timezone.utc)))
+
+
+class Counts(unittest.TestCase):
+    def test_a_landing_counts_as_live_only_if_landed_rules_of_today_decided_it_soon(self):
+        at = NOW.timestamp()
+        row = {"occurred": NOW.isoformat(), "at": at + 5, "code": "b" * 12}
+        git = {"log": "b" * 40, "rev-list": "d" * 40 + "\n" + "c" * 40}    # b changed a rule after a, then came c and d
+        with mock.patch.object(dark_run, "git", side_effect=lambda verb, *_: git[verb]):
+            counts = [bool(dark_run.live([row | change], [dark_run])) for change in (
+                {}, {"code": "d" * 12}, {"code": "a" * 12}, {"code": "b" * 12 + "-changed"}, {"at": at + 7200}, {"at": None}, {"occurred": None})]
+        self.assertEqual(counts, [True, True, False, False, False, False, False])
 
 
 if __name__ == "__main__":

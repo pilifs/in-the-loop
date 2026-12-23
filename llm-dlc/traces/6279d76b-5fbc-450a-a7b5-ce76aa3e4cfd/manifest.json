@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-23T21:24:25.164Z",
-  "duration_seconds": 75724,
+  "ended": "2026-12-23T21:25:30.891Z",
+  "duration_seconds": 75790,
   "stats": {
     "turns": 41,
-    "api_calls": 1333,
-    "tool_calls": 2297,
+    "api_calls": 1338,
+    "tool_calls": 2303,
     "tool_errors": 39,
     "compactions": 18,
     "peak_context_tokens": 566617,
     "usage": {
-      "input_tokens": 2748,
-      "output_tokens": 2486373,
-      "cache_read_input_tokens": 442677868,
-      "cache_creation_input_tokens": 9316182
+      "input_tokens": 2758,
+      "output_tokens": 2491321,
+      "cache_read_input_tokens": 444602022,
+      "cache_creation_input_tokens": 9326678
     }
   },
   "tools": {
-    "Bash": 2212,
+    "Bash": 2218,
     "Read": 21,
     "Write": 18,
     "Agent": 12,
@@ -310,24 +310,24 @@
     {
       "index": 18,
       "started": "2026-12-23T21:04:43.221Z",
-      "ended": "2026-12-23T21:24:25.164Z",
+      "ended": "2026-12-23T21:25:30.891Z",
       "turns": 0,
-      "api_calls": 55,
+      "api_calls": 60,
       "usage": {
-        "input_tokens": 110,
-        "output_tokens": 83446,
-        "cache_read_input_tokens": 14445246,
-        "cache_creation_input_tokens": 358498
+        "input_tokens": 120,
+        "output_tokens": 88394,
+        "cache_read_input_tokens": 16369400,
+        "cache_creation_input_tokens": 368994
       },
-      "peak_context_tokens": 380049
+      "peak_context_tokens": 390545
     }
   ],
   "log": {
-    "sha256": "25144272d2018ece8d5ce5303f39044e11e3dd6c15365081a8451ef71b4312bb",
-    "bytes": 21766518,
-    "lines": 15647,
+    "sha256": "fa6749957f5fcdf49074a06d722445a7afabfe8612e9d791dde50aeace715495",
+    "bytes": 21801588,
+    "lines": 15682,
     "gzip_bytes": null,
-    "cutId": "5518d031b4ad5e14345bc6ad28e34c2cfb7fb25bf59071cc35b3c47770c42b3e",
+    "cutId": "d5b89aada0c5b38f7f17e04ed83d55b5b1314732b0badd76798d25cbe2a571d6",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -600,24 +600,24 @@
       ],
       "stats": {
         "turns": 0,
-        "api_calls": 75,
-        "tool_calls": 94,
+        "api_calls": 77,
+        "tool_calls": 96,
         "tool_errors": 1,
         "compactions": 1,
         "peak_context_tokens": 558609,
         "usage": {
-          "input_tokens": 152,
-          "output_tokens": 199535,
-          "cache_read_input_tokens": 24352266,
-          "cache_creation_input_tokens": 476078
+          "input_tokens": 156,
+          "output_tokens": 202231,
+          "cache_read_input_tokens": 24887525,
+          "cache_creation_input_tokens": 481658
         }
       },
       "log": {
-        "sha256": "b98f4f14293be921469caf8f9119b51f79359a158ab3c5e8400348f8965301cc",
-        "bytes": 972222,
-        "lines": 498,
+        "sha256": "5acd7704637496b4d316e024cab8a29f995e11959c21e76aad19f41ceace02e7",
+        "bytes": 992827,
+        "lines": 510,
         "gzip_bytes": null,
-        "cutId": "87cf7b21e68a3ad9c7834e1ee57c66394d2d9e968e3dfd986179ef410c751d0c",
+        "cutId": "359e144c38d3e54803d9e88605dc72c50395433e896b7dd6eed161a9b0dc5e9d",
         "generation": 1,
         "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-ad965c27b563f701a"
       }
@@ -1105,6 +1105,14 @@
       "summary": "Let itl decide about landings beside the older side",
       "body": "This is the service of the first dark run. itl decides what follows from every landing and records it, and nothing acts on it. It is not installed.\n\nOnce a minute itl-dark-run.timer is meant to start one pass of factory/services/dark_run.py, so each pass runs the code of today and nothing has to watch itself for new code. A pass copies what is new in Git about landings into a journal of its own, together with its place there. Then it asks the older side's own rules in factory/rules about each landing and records their answers with the version of the code: which pages to make again, which reviews have new evidence, and which job results somebody has to look at.\n\nBoth steps run in a box made by bwrap. There they see no network, no other process, no home folder and nothing of the older side's store, and they can write only to their own journal. A new kind of entry, a new format or a rule that fails ends the pass with a problem in status.json. The next pass tries again.\n\nThe tests use a made-up repository with landings from before and after the landing record. One of them tries nine things inside the box and outside of it. Inside, only reading what has landed and writing to the own folder work.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "25144272d2018ece8d5ce5303f39044e11e3dd6c15365081a8451ef71b4312bb"
+    },
+    {
+      "change_id": "quootkoksnklyyqzxvvlzzwvrrrvlmwq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compare the dark run with what the older side did",
+      "body": "After each pass the dark run now compares its answers with those in the older side's ledger. This is a step of its own outside the box. It opens the ledger only for reading, and only compares landings that the older side has finished.\n\nThe replay of landings already knew how to read the ledger's answers, so both now use the same function. The differences explained in replays/landings/known.json count as explained here too. Any other one is a problem that asks for a person, with the landing and what differs.\n\nA pass also counts what the switching conditions need: how many landings were decided within an hour, by landed code that is no older than the last change to a rule, and how many briefs landed among them.\n\nOne difference has no case to explain it. A private commit that comes in with another landing is closed in Git's record, and the ledger still shows it as open. The pass counts these apart, because new ones keep coming.\n\nOver the whole history 1,467 of 1,516 landings agree, 45 differ for a known reason and 4 were settled by hand in the ledger. None is unexplained.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "fa6749957f5fcdf49074a06d722445a7afabfe8612e9d791dde50aeace715495"
     }
   ],
   "logs": {
@@ -1672,6 +1680,24 @@
       "lines": 498,
       "gzip_bytes": null,
       "cutId": "87cf7b21e68a3ad9c7834e1ee57c66394d2d9e968e3dfd986179ef410c751d0c",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-ad965c27b563f701a",
+      "generation": 1
+    },
+    "fa6749957f5fcdf49074a06d722445a7afabfe8612e9d791dde50aeace715495": {
+      "url": null,
+      "bytes": 21801588,
+      "lines": 15682,
+      "gzip_bytes": null,
+      "cutId": "d5b89aada0c5b38f7f17e04ed83d55b5b1314732b0badd76798d25cbe2a571d6",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "5acd7704637496b4d316e024cab8a29f995e11959c21e76aad19f41ceace02e7": {
+      "url": null,
+      "bytes": 992827,
+      "lines": 510,
+      "gzip_bytes": null,
+      "cutId": "359e144c38d3e54803d9e88605dc72c50395433e896b7dd6eed161a9b0dc5e9d",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-ad965c27b563f701a",
       "generation": 1
     }

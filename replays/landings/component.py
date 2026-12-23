@@ -13,23 +13,40 @@ WATCH = [landings, review_rules, job_attention]
 OUTSIDE_GIT = True
 
 
-def history():
-    root = Path(__file__).parents[2]
-    ledger = commit_writer.Authority(root).directory / "events.sqlite"
-    with sqlite3.connect(f"file:{ledger}?mode=ro", uri=True) as db:
-        rows = db.execute("""SELECT payload, detail, (SELECT state FROM deliveries n WHERE n.event = id AND n.consumer = 'notify')
-                             FROM events JOIN deliveries d ON d.event = id
+def recorded(root):
+    """Each landing that the older side has finished with, and what the ledger says followed from it."""
+    with _ledger(root) as db:
+        rows = db.execute("""SELECT payload, d.detail FROM events JOIN deliveries d ON d.event = id
+                             JOIN deliveries n ON n.event = id AND n.consumer = 'notify' AND n.state = 'done'
                              WHERE kind = 'CommitLanded' AND d.consumer = 'projections' AND d.state = 'done' ORDER BY seq""").fetchall()
         facts = db.execute("SELECT payload FROM events WHERE kind = 'JobReceiptObserved'").fetchall()
     jobs = defaultdict(dict)
     for fact in (json.loads(payload) for payload, in facts):
         jobs[fact["revision"]][fact["job"]] = fact["observations"]
-    for event, recorded, notified in ((json.loads(a), json.loads(b), c) for a, b, c in rows):
-        if "projections" in recorded:  # a few were settled by hand
-            event = {k: event.get(k) for k in ("id", "before", "after", "submission")} | {"changedPaths": event["evidence"].get("changedPaths", [])}
-            read = {"trees": {}, "blobs": {}}
-            decide(Recorded(read, root), event)
-            yield event["id"], {"event": event, "read": read}, _decision(**recorded) | ({"jobs": jobs[event["after"]]} if notified == "done" else {})
+    for event, answer in ((json.loads(a), json.loads(b)) for a, b in rows):
+        # A few were settled by hand, without an answer.
+        yield event, _decision(**answer) | {"jobs": jobs[event["after"]]} if "projections" in answer else None
+
+
+def still_open(root, attempts):
+    """How many of these requests the ledger has not seen ending."""
+    with _ledger(root) as db:
+        return len(attempts & {name for name, in db.execute("SELECT id FROM attempts WHERE state = 'recorded'")})
+
+
+def _ledger(root):
+    return sqlite3.connect(f"file:{commit_writer.Authority(root).directory / 'events.sqlite'}?mode=ro", uri=True)
+
+
+def history():
+    root = Path(__file__).parents[2]
+    for event, answer in recorded(root):
+        if answer is None:
+            continue
+        event = {k: event.get(k) for k in ("id", "before", "after", "submission")} | {"changedPaths": event["evidence"].get("changedPaths", [])}
+        read = {"trees": {}, "blobs": {}}
+        decide(Recorded(read, root), event)
+        yield event["id"], {"event": event, "read": read}, answer
 
 
 def decide(files, event):
