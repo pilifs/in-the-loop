@@ -333,6 +333,17 @@ class Passes(unittest.TestCase):
             dark_run.decide(work, Files(self.repo.root))
         self.assertIn(f"{asked[1][:12]}. KeyError: \"a rule's mistake\"", str(no.exception))
         self.assertEqual([len(asked), dark_run.decide(work, Files(self.repo.root))], [2, 2])
+        landing = next(work.events(kind="CommitLanded"))["event"]
+        for field in ("line", "submission", "attempt"):
+            wrong = {**landing, "data": {**landing["data"], field: "0" * 40}}
+            with self.subTest(field=field), self.assertRaisesRegex(Problem, "descriptor disagree"):
+                list(follows(Files(self.repo.root), wrong))
+        # Never let a second event overwrite the first comparison under the same descriptor.
+        duplicate = {**landing, "id": "second"}
+        both = mock.Mock()
+        both.events.return_value = [{"recorded": {"at": 1000}, "event": event} for event in (landing, duplicate)]
+        with self.assertRaisesRegex(Problem, "same Git descriptor"):
+            dark_run.answers(both)
 
 
 class Words(unittest.TestCase):

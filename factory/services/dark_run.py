@@ -207,7 +207,12 @@ def feed(work) -> int:
 def follows(files, landing: dict):
     """What the rules say follows from a landing: kind, item and facts of each event."""
     from factory.rules import landings
-    event = json.loads(files.call("cat-file", "commit", landing["data"]["landing"]).partition(b"\n\n")[2])
+    data = landing["data"]
+    event = json.loads(files.call("cat-file", "commit", data["landing"]).partition(b"\n\n")[2])
+    if (event.get("schema") != OLDER or event.get("kind") != "CommitLanded"
+            or event.get("after") != data["line"] or event.get("submission") != data["submission"]
+            or event.get("attempt") != data["attempt"]):
+        raise Problem("the landing record and its Git descriptor disagree")
     line, paths = {"line": event["after"]}, event["evidence"].get("changedPaths", [])
     reviews, pages, unclear = landings.wanted(files, event)
     for page in sorted(pages):
@@ -306,7 +311,10 @@ def answers(work) -> tuple[dict, set, float | None]:
             found[cause]["answer"]["ambiguousInputs"].append({"directory": item, "reason": next(text for text, word in UNCLEAR.items() if word == data["reason"])})
         elif kind == "JobReceiptObserved":
             found[cause]["answer"]["jobs"][item] = [[r["reason"], r["level"]] for r in data["reasons"]]
-    return {row["landing"]: row for row in found.values()}, private & over, began
+    by_landing = {row["landing"]: row for row in found.values()}
+    if len(by_landing) != len(found):
+        raise Problem("more than one CommitLanded names the same Git descriptor")
+    return by_landing, private & over, began
 
 
 def compare(work) -> dict:
