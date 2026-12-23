@@ -178,6 +178,17 @@ fn unfinished_writes_are_redone_and_lost_entries_are_noticed() {
         assert_eq!(shared.read(|_, view| Ok(view.late.len())).unwrap().0, 0, "{cut} {rows} {zeros}");
         shared.audit().unwrap();
     }
+    // The last entry is complete but has no proof of a successful sync.
+    // A read without permission to rewrite it cannot promise it or log it.
+    restore(e.end, l.start, 0);
+    fs::set_permissions(&events, std::os::unix::fs::PermissionsExt::from_mode(0o400)).unwrap();
+    if File::options().write(true).open(&events).is_err() {
+        let lost = shared.read(|draft, _| draft.count()).unwrap_err();
+        assert!(matches!(lost.fault, Fault::Storage(Trouble::Io(_))), "{lost:?}");
+        assert_eq!(fs::read(&log).unwrap(), before.1);
+    }
+    fs::set_permissions(&events, std::os::unix::fs::PermissionsExt::from_mode(0o600)).unwrap();
+    assert_eq!(shared.read(|_, view| Ok(view.head.clone())).unwrap().0.sha256, applied.head);
     // A missing first or second line invalidates all the later rows.
     restore(e.end, l.end, 0);
     let lines: Vec<_> = after.1.split_inclusive(|b| *b == b'\n').collect();
@@ -308,6 +319,32 @@ fn damaged_rows_are_made_again_and_a_damaged_journal_is_refused() {
     flip(&events, fs::metadata(&events).unwrap().len() as usize - 100);
     let request = request(99, json!([{"pause": {}}]));
     assert!(matches!(shared.apply(&request, 0).unwrap_err().fault, Fault::Storage(Trouble::Journal(_))));
+}
+
+#[test]
+fn the_first_actor_lookup_rebuilds_rows_from_before_the_actor_index() {
+    let temp = Temp::new();
+    let shared = temp.journal();
+    let mut known = event("K", "e", json!([]), json!([]));
+    known["actor"] = json!({"kind": "service", "id": "Worker", "known": "process"});
+    shared.apply(&request(0, json!([kinds()[0], {"record": known}])), 0).unwrap();
+    let before = shared.audit().unwrap();
+    // Simulate rows left by the earlier writer, which had no actor index
+    // and kept its tables and log under rows/ with the tip next to it.
+    let old = shared.path().join("rows");
+    fs::rename(made(shared.path()), &old).unwrap();
+    fs::rename(old.join("tip"), shared.path().join("tip")).unwrap();
+    let log = named(&old, ".log").remove(0);
+    let mut line = Line::read(&fs::read(&log).unwrap()).unwrap();
+    line.rows.retain(|(key, _)| !key.starts_with("k\tactor\t"));
+    fs::write(&log, line.text()).unwrap();
+
+    let check = request(1, json!([{"check": {"keys": {"actor": "Worker"}, "after": 0}}, {"pause": {}}]));
+    assert!(matches!(shared.apply(&check, 0), Err(Failed { fault: Fault::Refused(Reason::NewerEvent, _), .. })));
+    let filter = Filter { keys: [("actor".into(), "Worker".into())].into(), ..Filter::default() };
+    assert_eq!(shared.read(|draft, _| draft.list(&filter)).unwrap().0[0].event.id, "e");
+    assert_eq!(shared.audit().unwrap(), before);
+    assert_eq!(fs::read_to_string(log).unwrap(), line.text());
 }
 
 #[test]

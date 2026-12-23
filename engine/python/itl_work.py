@@ -299,13 +299,13 @@ class Work:
 
     def items(self, prefix="", *, data=True, limit=None):
         """Items by name, with their selected commands and latest events."""
-        yield from self._pages("items", ["list", "--items", prefix, *([] if data else ["--no-data"])], None, limit)
+        yield from self._pages("items", ["list", "--items", *([] if data else ["--no-data"])], None, limit, "--", prefix)
 
-    def _pages(self, name, args, after, limit):
+    def _pages(self, name, args, after, limit, *words):
         left = limit
         while left is None or left > 0:
             size = 500 if left is None else min(left, 500)
-            page = self._call(*args, "--limit", str(size), *(["--after", str(after)] if after else []))
+            page = self._call(*args, "--limit", str(size), *(["--after", str(after)] if after else []), *words)
             yield from page[name]
             after = page["after"]
             if after is None:

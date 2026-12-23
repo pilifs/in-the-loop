@@ -368,10 +368,17 @@ def cut(name, program, recorder, base, tries, threads, ways=(), ignored=lambda w
     def after(way, at):
         """The disks that a cut can leave after each change, and the changes that `way` can hit."""
         disk, listed, counts, told, place = record(way, at)
-        hit = [n + 1 for n, (what, rest, _) in enumerate(listed) if way == "KILL" or what == "fail"
-               or what == "sync" and int(rest.split()[0]) not in disk.folders]
+        if way == "FAIL" and at and (len(listed) < at or listed[at - 1][0] != "fail"):
+            sys.exit(f"{name}: sync {at} did not fail as requested")
+        hit = []
         last, own, seen, disks = Disk(place.tops).tree(), place.own, set(), []
         for number in range(len(listed) + 1):
+            if number and not at:
+                # New folders have appeared since the initial scan. Only a
+                # regular file can have its sync fail in the recorder.
+                what, rest, _ = listed[number - 1]
+                if way == "KILL" or (what == "sync" and int(rest.split()[0]) in disk.now):
+                    hit.append(number)
             if number and not ignored(*listed[number - 1][:2]):
                 disk.apply(number, *listed[number - 1])
             if number < at:

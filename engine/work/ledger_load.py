@@ -130,18 +130,18 @@ class History:
             if name in chosen or later.get(command["aggregate"], 0) > command["generation"]:
                 self.selected.add(name)
             later[command["aggregate"]] = command["generation"]
-        self.kinds, self.became = tomllib.loads(OTHERS.read_text()), Counter()
+        self.kinds = tomllib.loads(OTHERS.read_text())
         self.blocked = {event["blocker"]: id for id, event in of("JobActionObserved")}
 
     def cause(self, name):
         """The event behind an ID or a command's name, if there is one."""
         return name if name in self.names else self.commands.get(name)
 
-    def new(self, id, event):
+    def new(self, id, event, counts=None):
         """The kind, item, causes, actor and facts that an event of the ledger has in the journal."""
-        return self.landing(id, event) or self.other(id, event)
+        return self.landing(id, event) or self.other(id, event, counts)
 
-    def other(self, id, event):
+    def other(self, id, event, counts):
         """The kinds of ledger_kinds.toml. A field that names an earlier event becomes a cause instead of a fact."""
         kind = event["kind"]
         own = event["payload"] if "payload" in event else {k: v for k, v in event.items() if k not in COMMON}
@@ -153,26 +153,29 @@ class History:
             causes[self.blocked[event["blocker"]]] = None
         elif kind == "BaselineImported":
             causes[self.events[0][0]] = None
-        return kind, event.get("aggregate") or "line/" + event["line"], list(causes), UNKNOWN, self.fit(kind, self.kinds[kind], fields, id)
+        return kind, event.get("aggregate") or "line/" + event["line"], list(causes), UNKNOWN, self.fit(kind, self.kinds[kind], fields, id, counts)
 
-    def fit(self, at, type, value, id):
+    def fit(self, at, type, value, id, counts):
         """A value in the form that its type asks for."""
         if isinstance(type, dict) and ("facts" in type or "optional" in type):
             types = {**type.get("facts", {}), **type.get("optional", {})}
             if missing := {name for name, inner in value.items() if inner is not None} - set(types):
                 sys.exit(f"{at} has fields that nobody declared: {', '.join(sorted(missing))}")
-            return {name: self.fit(f"{at}.{name}", types[name], inner, id) for name, inner in value.items() if inner is not None}
+            return {name: self.fit(f"{at}.{name}", types[name], inner, id, counts) for name, inner in value.items() if inner is not None}
         if isinstance(type, dict) and "list" in type:
-            return [self.fit(at, type["list"], inner, id) for inner in value if inner is not None]
+            return [self.fit(at, type["list"], inner, id, counts) for inner in value if inner is not None]
         if isinstance(type, dict) and "map" in type:
-            return {name: self.fit(at, type["map"][1], inner, id) for name, inner in value.items()}
+            return {name: self.fit(at, type["map"][1], inner, id, counts) for name, inner in value.items()}
         if isinstance(type, dict):
-            self.became["left in the ledger, with a place"] += 1
+            if counts is not None:
+                counts["left in the ledger, with a place"] += 1
             return {"in": "ledger", "id": id}
         if type == "time":
-            self.became["a time in one form"] += 1
+            if counts is not None:
+                counts["a time in one form"] += 1
             return moment(value)
-        self.became["a name, once a number" if type == "name" and not isinstance(value, str) else "the same value"] += 1
+        if counts is not None:
+            counts["a name, once a number" if type == "name" and not isinstance(value, str) else "the same value"] += 1
         return str(value) if type == "name" else value
 
     def landing(self, id, event):
@@ -230,8 +233,12 @@ WORKERS = (*PAGES, "projections", "notify", "private-transfer", "review", "revie
 
 def note(history, id, consumer, state, detail):
     """What becomes of a worker's note or an answer: an event that exists, a new one, or nothing if it says no more."""
-    if detail in (None, {}) or detail.get("state") == "recovered" or consumer in ("projections", "notify"):
+    if detail in (None, {}) or consumer in ("projections", "notify"):
         return None  # The events that these two made name their cause.
+    if not isinstance(detail, dict):
+        return "LedgerNote", {"consumer": consumer, "state": state, "text": {"in": "ledger", "id": id}}
+    if detail.get("state") == "recovered":
+        return None
     if copied := history.copies.get(encoded(detail)):
         return history.names[copied]
     if consumer == "private-transfer":
@@ -272,18 +279,19 @@ def load(ledger, work):
         size += weight
         return f"load-{number}"
 
-    def said(id, consumer, state, text):
+    def said(id, consumer, state, detail):
         """The event for a note, recorded first if it is a new one."""
-        found = note(history, id, consumer, state, json.loads(text) if isinstance(text, str) else text)
+        found = note(history, id, "answer" if consumer is None else consumer, state, detail)
         if isinstance(found, tuple):
             name = key(["note", id, consumer])
-            add(record(name, found[0], 1, history.new(id, events[id])[1], found[1], actor=UNKNOWN, inputs=[history.names[id]]))
+            add(record(name, found[0], 1, items[id], found[1], actor=UNKNOWN, inputs=[history.names[id]]))
             return name
         return found
 
-    events = dict(history.events)
+    items, counts = {}, Counter()
     for id, event in history.events:
-        kind, item, causes, actor, data = history.new(id, event)
+        kind, item, causes, actor, data = history.new(id, event, counts)
+        items[id] = item
         if asked := history.requests.get(id):
             add(record(asked, "ReviewRequested", 1, item, {"jobs": []}, actor=UNKNOWN, inputs=[]))
         name, inputs = history.names[id], [history.names.get(cause, cause) for cause in causes]
@@ -294,11 +302,12 @@ def load(ledger, work):
             command = history.known[name]
             add(issue(name, kind, 1, item, data, expect=command["generation"] - 1, select=name in history.selected, **options))
     # A note can name an event that was recorded later, so all work comes after all events.
-    history.notes = {}
+    history.notes, history.became = {}, counts
     for id, _ in history.events:
         name = history.names[id]
         for row in history.deliveries[id]:
-            text = history.notes[id, row["consumer"]] = said(id, row["consumer"], row["state"], row["detail"])
+            detail = json.loads(row["detail"]) if row["detail"] is not None else None
+            text = history.notes[id, row["consumer"]] = said(id, row["consumer"], row["state"], detail)
             for attempt in range(row["tries"]):
                 # A long retry history can span requests. Settle under the ID
                 # of the request that actually took this claim.
@@ -314,7 +323,8 @@ def load(ledger, work):
         if name != id:
             command = history.known[name]
             if command["state"] != "recorded" or command["answer"] is not None:
-                text = history.notes[id, "answer"] = said(id, "answer", command["state"], command["answer"])
+                # Ledger.command already decoded the answer, even when it is a string.
+                text = history.notes[id, None] = said(id, None, command["state"], command["answer"])
                 add(answer(name, command["state"], text))
     send()
     return history
@@ -376,6 +386,8 @@ def compare(ledger, work, history, git=None):
     chosen = {row["command"] for row in read("SELECT command FROM selections")}
     shown = {event["event"]["id"]: event for event in work.events()}
     timeless, more, alone, samples = Counter(), Counter(), Counter(), {name: Counter() for name in ("run", "commit", "command")}
+    # Count conversions once at import. Re-reading the events for comparison
+    # must leave the import report unchanged.
     for id, document in history.events:
         name = names[id]
         kind, item, causes, actor, data = history.new(id, document)
@@ -392,7 +404,7 @@ def compare(ledger, work, history, git=None):
             samples[lookup][value] += name == id
         if name != id:
             kept, command = history.known[name], shown[name]["command"]
-            same("commands", [kept["state"], kept["generation"], name in chosen, history.notes.get((id, "answer"))],
+            same("commands", [kept["state"], kept["generation"], name in chosen, history.notes.get((id, None))],
                  [command["state"], command["generation"], command["selected"], command["answer"]])
         same("deliveries", [[row["consumer"], row["state"], row["tries"], history.notes[id, row["consumer"]]] for row in history.deliveries[id]],
              [[c["consumer"], c["state"], c["try"], c["note"]] for c in shown[name]["consumers"]])
@@ -416,8 +428,9 @@ def compare(ledger, work, history, git=None):
             # A command is found by its own ID now, and what it caused by its input.
             expected = [names[event["id"]] for event in ledger.lookup(**{lookup: value}) if lookup != "command" or names[event["id"]] == event["id"]]
             actual = {event["event"]["id"]: event["event"]["kind"] for event in work.events(**{"input" if lookup == "command" else lookup: value})}
-            same(f"lookups by {lookup}", expected, [id for id in actual if id in set(expected)])
-            more.update(kind for id, kind in actual.items() if id not in set(expected))
+            wanted = set(expected)
+            same(f"lookups by {lookup}", expected, [id for id in actual if id in wanted])
+            more.update(kind for id, kind in actual.items() if id not in wanted)
     notes = Counter("no note" if note is None else "an event that existed" if note in ours else shown[note]["event"]["kind"] for note in history.notes.values())
     return {"compared": {what: {"checked": n, "different": wrong[what]} for what, n in checked.items()},
             "notes and answers became": dict(notes.most_common()), "found only now": dict(more.most_common()),

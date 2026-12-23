@@ -345,18 +345,28 @@ impl Part {
     /// Linux tells only once. It then takes the data for saved, and later syncs
     /// do nothing.
     pub fn save(&self, from: u64, to: u64) -> io::Result<()> {
-        let size = to.checked_sub(from).and_then(|size| usize::try_from(size).ok()).ok_or_else(|| invalid("boundaries out of order"))?;
-        let mut bytes = vec![0; size];
+        let mut left = to.checked_sub(from).ok_or_else(|| invalid("boundaries out of order"))?;
         let offset = self.seek(from)?;
-        (&self.file).read_exact(&mut bytes)?;
+        let len = self.file.metadata()?.len();
+        if offset > len || left > len - offset { return Err(invalid("save beyond the segment")); }
         match File::options().write(true).open(&self.path) {
             Ok(mut file) => {
                 file.seek(io::SeekFrom::Start(offset))?;
-                file.write_all(&bytes)?;
+                // Catching up may span many groups. Keep memory bounded and
+                // actually write each byte again, even on the same file.
+                let mut bytes = vec![0; left.min(64 * 1024) as usize];
+                while left > 0 {
+                    let n = left.min(bytes.len() as u64) as usize;
+                    (&self.file).read_exact(&mut bytes[..n])?;
+                    file.write_all(&bytes[..n])?;
+                    left -= n as u64;
+                }
                 file.sync_data()
             }
-            // This is all that somebody can do who may only read.
-            Err(e) if matches!(e.kind(), io::ErrorKind::PermissionDenied | io::ErrorKind::ReadOnlyFilesystem) => self.file.sync_data(),
+            // Another sync alone can succeed after the first one lost
+            // the write. Do not confirm it or let a reader cache its rows.
+            Err(e) if matches!(e.kind(), io::ErrorKind::PermissionDenied | io::ErrorKind::ReadOnlyFilesystem) =>
+                Err(io::Error::new(e.kind(), format!("recovering unconfirmed journal entries needs write access ({e})"))),
             Err(e) => Err(e),
         }
     }
@@ -399,10 +409,13 @@ impl Part {
     /// Whether everything from `at` on can be one write that never finished.
     /// Anything else was complete once, so it is damage. After a power cut, a
     /// file system can have a file's new length and give zeros for lost blocks.
-    fn unfinished(&self, at: u64, size: u64) -> io::Result<bool> {
+    fn unfinished(&self, at: u64, size: u64, left: u64) -> io::Result<bool> {
+        // Even a completely blank tail must fit in one frame. Bound the
+        // read before allocating space for a potentially damaged file.
+        if left > (4 + super::MAX_BYTES + HASH_BYTES) as u64 { return Ok(false); }
         self.seek(at)?;
-        let mut rest = Vec::new();
-        (&self.file).read_to_end(&mut rest)?;
+        let mut rest = vec![0; left as usize];
+        (&self.file).read_exact(&mut rest)?;
         let zeros = |bytes: &[u8]| bytes.iter().all(|byte| *byte == 0);
         let Some((length, text)) = rest.split_at_checked(4) else { return Ok(true) };
         if zeros(text) { return Ok(true); }
@@ -410,7 +423,6 @@ impl Part {
         if (1..rest.len()).any(|next| begins(&rest[next..])) { return Ok(false); }
         let (payload, hash) = text.split_at(text.len().saturating_sub(HASH_BYTES));
         if checksum(payload, hash).is_ok() { return Ok(false); }
-        let left = rest.len() as u64;
         // A lost block leaves zeros up to the end, or many of them. A single
         // one can be a space with a flipped bit.
         let lost = text.ends_with(&[0]) || text.windows(2).any(|two| two == [0, 0]);
@@ -434,7 +446,7 @@ impl Part {
             }
         };
         let Some(sha256) = read else {
-            return if self.unfinished(at, size)? { Ok(None) } else { Err(invalid("corrupt journal frame")) };
+            return if self.unfinished(at, size, left)? { Ok(None) } else { Err(invalid("corrupt journal frame")) };
         };
         let line = payload.split(|b| *b == b'\n').next().unwrap();
         let (parent, first, events): (String, u64, Vec<Event<I>>) = serde_json::from_slice(line)?;

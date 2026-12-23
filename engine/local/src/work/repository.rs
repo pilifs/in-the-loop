@@ -80,9 +80,13 @@ impl Home {
         (self.path == other.path, (self.device, self.inode, self.born) == (other.device, other.inode, other.born))
     }
 
+    fn belongs_to(&self, git: &Path) -> Result<bool> {
+        Ok(self.matches(&Self::of(git)?) != (false, false))
+    }
+
     fn check(git: &Path, dir: &Path) -> Result<()> {
         let kept = Self::read(dir)?;
-        if Self::of(git)?.matches(&kept) != (false, false) { return Ok(()); }
+        if kept.belongs_to(git)? { return Ok(()); }
         Err(setup(format!(
             "this journal belongs to {}. If this repository replaces it, run `itl work init --take-over`. \
              If this is a separate copy, run `itl work init --separate`", kept.path,
@@ -158,7 +162,12 @@ impl Site {
             let home = if valid_id(&id) { Home::read(&self.journals.join(&id)).ok() } else { None };
             let Some(home) = home else { continue };
             let how = own.matches(&home);
-            if how != (false, false) { found.push((id, home, how == (true, true) && own.born.is_some())); }
+            // An earlier owner record lacks a creation time. A matching
+            // inode still calls for a choice when the repository has moved.
+            let possible = (own.born.is_none() || home.born.is_none()) && (own.device, own.inode) == (home.device, home.inode);
+            if how != (false, false) || possible {
+                found.push((id, home, how == (true, true) && own.born.is_some()));
+            }
         }
         Ok(found)
     }
@@ -239,9 +248,15 @@ impl Shared {
             (Some(id), Start::TakeOver) => return take(&id),
             (Some(id), Start::Separate) => {
                 let dir = site.here(&id)?;
-                if Home::check(&site.git, &dir).is_ok() { return own(&dir); }
+                // An unreadable home is no evidence that the journal belongs to another copy.
+                if Home::read(&dir)?.belongs_to(&site.git)? { return own(&dir); }
                 // It had one before, but the other repository was copied over it again.
-                if let Some((id, ..)) = site.named()?.iter().find(|(.., same)| *same) {
+                let named = site.named()?;
+                let mut matching = named.iter().filter(|(.., same)| *same);
+                if let Some((id, ..)) = matching.next() {
+                    if matching.next().is_some() {
+                        return Err(setup("several journals belong to this copy. Choose the right one before changing its ID"));
+                    }
                     site.point(id, true)?;
                     return Ok((Self::find(start)?, false));
                 }

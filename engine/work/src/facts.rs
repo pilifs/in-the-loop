@@ -10,7 +10,7 @@ use serde_json::{json, value::RawValue, Map, Value};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 /// The type of one fact.
-#[derive(Debug)]
+#[derive(Debug, PartialEq)]
 enum Type {
     Name,
     Path,
@@ -21,7 +21,7 @@ enum Type {
     Flag,
     Event,
     /// One of these words.
-    Choice(Vec<String>),
+    Choice(BTreeSet<String>),
     List(Box<Type>),
     Map(Box<Type>, Box<Type>),
     Object(Facts),
@@ -30,7 +30,7 @@ enum Type {
 }
 
 /// Facts by name, and whether each has to be there.
-#[derive(Debug)]
+#[derive(Debug, PartialEq)]
 pub(crate) struct Facts(BTreeMap<String, (Type, bool)>);
 
 /// The other events that some facts name. Whoever has the rows looks for them.
@@ -90,14 +90,14 @@ impl Type {
                 _ => return Err("this itl does not know the type".into()),
             }),
             Value::Array(words) => {
-                let words: Vec<_> = words.iter().map(|word| word.as_str().unwrap_or_default().to_owned()).collect();
                 if words.is_empty() { return Err("a choice needs words".into()); }
-                for (i, word) in words.iter().enumerate() {
+                let mut choices = BTreeSet::new();
+                for value in words {
+                    let word = value.as_str().unwrap_or_default();
                     name("a word of a choice", word)?;
-                    if words[..i].contains(word) { return Err("a choice needs different words".into()); }
+                    if !choices.insert(word.to_owned()) { return Err("a choice needs different words".into()); }
                 }
-                // Their order means nothing.
-                Ok(Self::Choice(words.into_iter().collect::<BTreeSet<_>>().into_iter().collect()))
+                Ok(Self::Choice(choices))
             }
             Value::Object(parts) if parts.contains_key("facts") || parts.contains_key("optional") => {
                 let part = |name| match parts.get(name) {
@@ -138,7 +138,7 @@ impl Type {
             Self::Number => "number".into(),
             Self::Flag => "flag".into(),
             Self::Event => "event".into(),
-            Self::Choice(words) => words.clone().into(),
+            Self::Choice(words) => json!(words),
             Self::List(of) => json!({"list": of.write()}),
             Self::Map(key, of) => json!({"map": [key.write(), of.write()]}),
             Self::Object(Facts(all)) => {
@@ -170,7 +170,7 @@ impl Type {
             Self::Time if !text(&time) => expected("a time like 2026-12-23T03:33:20.125Z"),
             Self::Number if value.as_i64().is_none() => expected("a whole number"),
             Self::Flag if !value.is_boolean() => expected("true or false"),
-            Self::Choice(words) if !text(&|text| words.iter().any(|word| word == text)) => expected("one of its words"),
+            Self::Choice(words) if !text(&|text| words.contains(text)) => expected("one of its words"),
             Self::Event => {
                 if Input::read(value).and_then(|input| input.check()).is_err() { return expected("an event"); }
                 named.extend(value.as_str());
@@ -239,8 +239,11 @@ impl Facts {
 impl Kind {
     /// Whether both allow the same. The sentence for people may change.
     pub fn allows_like(&self, other: &Self) -> bool {
-        self.role == other.role && self.facts == other.facts && self.optional == other.optional
-            && self.keys == other.keys && self.latest == other.latest
+        // Before canonical spelling, choices could be recorded in any
+        // order. Only compare parsed types when both are understood.
+        self.role == other.role && self.keys == other.keys && self.latest == other.latest
+            && ((self.facts == other.facts && self.optional == other.optional)
+                || matches!((self.types(), other.types()), (Ok(a), Ok(b)) if a == b))
     }
 
     /// Its facts and their types, unless this version of itl cannot check them.
@@ -274,8 +277,8 @@ impl Kind {
     pub(crate) fn finds(&self, key: &str, value: &str) -> Option<Result<(), String>> {
         let fact = self.keys.get(key)?;
         let kind = self.facts.get(fact).or_else(|| self.optional.get(fact)).map(|kind| Type::read(&kind.value(), 1));
-        // A type that this itl does not know could have any value.
-        let Some(Ok(kind)) = kind else { return Some(Ok(())) };
+        // Keep the ordinary name check for a type this itl cannot interpret.
+        let Some(Ok(kind)) = kind else { return Some(name("the value of a key", value)) };
         let good = match kind {
             // The one way to write a number.
             Type::Number => value.parse::<i64>().is_ok_and(|number| number.to_string() == value).then_some(()).ok_or("a whole number".to_owned()),

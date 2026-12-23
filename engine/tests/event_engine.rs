@@ -505,8 +505,13 @@ fn following_a_segment_keeps_finished_groups_and_cuts_an_unfinished_one() {
         let file = File::options().write(true).open(&events).unwrap();
         file.write_all_at(&whole, 0).unwrap();
         let part = segments::part(&path, &pin).unwrap();
+        // Reject invalid save ranges before an allocation or a rewrite.
+        assert!(part.save(ends[1].1, seen.1).is_err());
+        assert!(part.save(seen.1, ends[2].1 + 1).is_err());
+        assert!(part.save(seen.1, u64::MAX).is_err());
+        assert_eq!(fs::read(&events).unwrap(), whole);
         for at in size(0)..whole.len() {
-            let zero = Some(0).filter(|_| whole[at] != 0 && at + 1 < whole.len());
+            let zero = (whole[at] != 0 && at + 1 < whole.len()).then_some(0);
             for byte in (0..8).map(|bit| whole[at] ^ (1 << bit)).chain(zero) {
                 file.write_all_at(&[byte], at as u64).unwrap();
                 let (mut found, mut from) = (part.group::<Input>(seen.1), seen.1);
@@ -522,6 +527,12 @@ fn following_a_segment_keeps_finished_groups_and_cuts_an_unfinished_one() {
             assert!(follow(&seen).is_err());
             assert_eq!(&fs::read(&events).unwrap(), bytes);
         }
+        // No single unfinished write can occupy more than a frame.
+        fs::write(&events, &whole[..size(0)]).unwrap();
+        let too_big = size(0) as u64 + 4 + (16 << 20) + 64 + 1;
+        fs::OpenOptions::new().write(true).open(&events).unwrap().set_len(too_big).unwrap();
+        assert!(follow(&seen).is_err(), "discarded a tail too large for one write");
+        assert_eq!(fs::metadata(&events).unwrap().len(), too_big);
         let elsewhere = (seen.0.clone(), seen.1 + 1);
         let ahead = (ends[1].0.clone(), ends[2].1);
         // From here the last bytes look like a write that never completed.
