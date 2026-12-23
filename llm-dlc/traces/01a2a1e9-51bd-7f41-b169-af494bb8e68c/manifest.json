@@ -12,30 +12,31 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T07:59:27.000Z",
-  "ended": "2026-12-23T10:01:44.022Z",
-  "duration_seconds": 7337,
+  "ended": "2026-12-23T10:12:41.929Z",
+  "duration_seconds": 7995,
   "stats": {
     "turns": 2,
-    "api_calls": 458,
-    "tool_calls": 921,
+    "api_calls": 493,
+    "tool_calls": 996,
     "tool_errors": 6,
     "compactions": 1,
     "peak_context_tokens": 548769,
     "usage": {
-      "input_tokens": 708699,
-      "output_tokens": 166619,
-      "cache_read_input_tokens": 122369490,
+      "input_tokens": 744239,
+      "output_tokens": 179600,
+      "cache_read_input_tokens": 127531472,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 456,
-    "Bash": 446,
-    "apply_patch": 19
+    "exec": 491,
+    "Bash": 484,
+    "apply_patch": 21
   },
   "files_touched": [
     "examples/tools/targets/test_runtime.py",
     "lib/README.md",
+    "lib/tools/case_selection.py",
     "lib/tools/code_units.py",
     "lib/tools/test_case_selection.py",
     "lib/tools/test_code_units.py",
@@ -75,24 +76,24 @@
     {
       "index": 1,
       "started": "2026-12-23T09:40:31.315Z",
-      "ended": "2026-12-23T10:01:44.022Z",
+      "ended": "2026-12-23T10:12:41.929Z",
       "turns": 0,
-      "api_calls": 109,
+      "api_calls": 144,
       "usage": {
-        "input_tokens": 125613,
-        "output_tokens": 33845,
-        "cache_read_input_tokens": 9089527,
+        "input_tokens": 161153,
+        "output_tokens": 46826,
+        "cache_read_input_tokens": 14251509,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 128703
+      "peak_context_tokens": 163803
     }
   ],
   "log": {
-    "sha256": "d00f763ed305ab3e6da797c3c520c40e4a181a8c64bfa1392cc4f81c7a5cf9b9",
-    "bytes": 5309436,
-    "lines": 3834,
+    "sha256": "5c3276aab15f2148cab9a6e82f016760939f749c872c7244e180267552230653",
+    "bytes": 5609901,
+    "lines": 4144,
     "gzip_bytes": null,
-    "cutId": "1256fc6748e73286b58392aa6eecf83846bb2591b61c4d4f57c8d8eb75d32baa",
+    "cutId": "92f32c925e927c29416b4e4bd89dc81f24405e4192f8c05962356b17f0d47d0e",
     "generation": 1,
     "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c"
   },
@@ -161,6 +162,14 @@
       "summary": "Recognize copied inputs from child commands and sibling paths",
       "body": "A test can read a Python copy with cat or from a nearby checkout whose path starts the same way. Resolve both against the original. For a top-level file or a copy inside this checkout, keep the original read because the mapping needs an external path with a folder. Document the remaining digest caveat.\n\nFour previously missed changes now select their failing cases. The separate digest probes still show the cost of suppressing reads in functions that mention a digest. All 24 selector tests, 586 quick cases, 63 replays and 218 guide checks passed.",
       "log_sha256": "d00f763ed305ab3e6da797c3c520c40e4a181a8c64bfa1392cc4f81c7a5cf9b9"
+    },
+    {
+      "change_id": "mmvttsmkvzpsnrzxxovkruzuunpympym",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recognize history queries through explicit Git and jj paths",
+      "body": "Resolve chained Git directories, explicit metadata and work tree paths, and attached jj repository options. Keep checking queries of HEAD and committed contents even when the working files match a past pass. A separate temporary repository can still use its own records.\n\nNine real read-only query examples distinguish the checkout from a temporary repository. All 24 selector tests, 66 quick cases and 63 saved replays passed.",
+      "log_sha256": "5c3276aab15f2148cab9a6e82f016760939f749c872c7244e180267552230653"
     }
   ],
   "logs": {
@@ -233,6 +242,15 @@
       "lines": 3834,
       "gzip_bytes": null,
       "cutId": "1256fc6748e73286b58392aa6eecf83846bb2591b61c4d4f57c8d8eb75d32baa",
+      "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
+      "generation": 1
+    },
+    "5c3276aab15f2148cab9a6e82f016760939f749c872c7244e180267552230653": {
+      "url": null,
+      "bytes": 5609901,
+      "lines": 4144,
+      "gzip_bytes": null,
+      "cutId": "92f32c925e927c29416b4e4bd89dc81f24405e4192f8c05962356b17f0d47d0e",
       "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
       "generation": 1
     }

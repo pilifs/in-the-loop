@@ -46,7 +46,7 @@ RUNNER = {"lib/tools/unittest_evidence.py", "lib/tools/test_uses/sitecustomize.p
 OURS = re.compile(r"[\w./+-]+\.(?:py|sh)\b")
 MAY_RUN_PYTHON = re.compile(r"python|^(?:ba|da)?sh$|^(?:env|timeout|nice|xargs|bwrap|systemd-run|choom)$|\.(?:py|sh)$")
 ASKS_FOR_ALL = {"ls-files", "grep", "status", "diff", "diff-files", "diff-index", "add", "write-tree",  # what git and jj
-                "log", "rev-list", "for-each-ref"}  # say to these depends on any file or on the history
+                "log", "rev-list", "rev-parse", "show", "ls-tree", "for-each-ref"}  # say to these depends on any file or on the history
 MAIN = "main"  # the test process itself, among what loads a file
 
 
@@ -190,11 +190,7 @@ class Reader:
                 given = {self.input_path(os.path.normpath(os.path.join(where, part))) for a in arguments[1:] for part in re.split("[:=]", a)}
                 found[case].update(("reads", file) for file in given & self.tree.files.keys()
                                    if not file.endswith(".py") or not MAY_RUN_PYTHON.search(program))
-                asked = where  # most of our tests ask a repository of their own, from here
-                for option, a in zip(arguments, arguments[1:]):
-                    if option in ("-C", "-R", "--repository"):
-                        asked = os.path.normpath(os.path.join(asked, a))
-                if program in ("git", "jj") and ASKS_FOR_ALL & set(arguments) and self.inside(asked) is not None:
+                if program in ("git", "jj") and ASKS_FOR_ALL.intersection(arguments) and self.asks_checkout(program, where, arguments):
                     unsure.add(case)
                 named = {self.ours(os.path.normpath(os.path.join(where, text))) for a in arguments for text in OURS.findall(a)} - {None}
                 for file in named:
@@ -204,6 +200,30 @@ class Reader:
                 if (not seen or isolated) and MAY_RUN_PYTHON.search(program) and (named or isolated or "python" in program):
                     unsure.add(case)
         return found, unsure
+
+    def asks_checkout(self, program, where, arguments):
+        """Most tests query a temporary repository. Git can name its metadata and work tree separately."""
+        extra = []
+        args = iter(arguments[1:])
+        for arg in args:
+            if arg == "--":
+                break
+            if program == "git":
+                if arg in ASKS_FOR_ALL:
+                    break  # after the command, -C can mean copy detection or context lines
+                if arg == "-C":
+                    where = os.path.join(where, next(args, ""))
+                elif arg in ("--git-dir", "--work-tree"):
+                    extra.append(next(args, ""))
+                elif arg.startswith(("--git-dir=", "--work-tree=")):
+                    extra.append(arg.partition("=")[2])
+            elif arg in ("-R", "--repository"):
+                where = os.path.join(where, next(args, ""))
+            elif arg.startswith("-R"):
+                where = os.path.join(where, arg[2:].removeprefix("="))
+            elif arg.startswith("--repository="):
+                where = os.path.join(where, arg.partition("=")[2])
+        return any(self.inside(os.path.normpath(os.path.join(where, path))) is not None for path in ("", *extra))
 
     def input_path(self, path):
         """A read or a command argument can name a copy, including one in a sibling checkout."""

@@ -203,12 +203,21 @@ class Recording(unittest.TestCase):
             "C\tT.module\nS\t0\t/repo\tpython3\x1f-m\x1fcode\n"
             "C\tT.list\nS\t1\t/elsewhere\tjj\x1f--repository\x1f/repo\x1fstatus\n"
             "C\tT.own\nS\t1\t/repo\tgit\x1f-C\x1f/elsewhere\x1flog\n"
+            "C\tT.chain\nS\t1\t/elsewhere\tgit\x1f-C\x1f..\x1f-C\x1frepo\x1flog\n"
+            "C\tT.metadata\nS\t1\t/elsewhere\tgit\x1f--git-dir=/repo/.git\x1flog\n"
+            "C\tT.work\nS\t1\t/elsewhere\tgit\x1f--work-tree\x1f/repo\x1fstatus\n"
+            "C\tT.tree\nS\t1\t/repo\tgit\x1fls-tree\x1fHEAD\n"
+            "C\tT.head\nS\t1\t/repo\tgit\x1frev-parse\x1fHEAD\n"
+            "C\tT.blob\nS\t1\t/repo\tgit\x1fshow\x1fHEAD:code.py\n"
+            "C\tT.long\nS\t1\t/elsewhere\tjj\x1f--repository=/repo\x1flog\n"
+            "C\tT.short\nS\t1\t/elsewhere\tjj\x1f-R/repo\x1flog\n"
             "C\tT.copy\nR\t/repo-sibling/tools/shop.py\n")
         reader = case_selection.Reader(Made("/repo", {"code.py": "pass", "tools/shop.py": "pass"}), mock.Mock())
         uses, unsure = reader.uses(folder)
         self.assertEqual(uses["T.data"], {("reads", "code.py"), ("reads", "future.json")})
         self.assertEqual(uses["T.copy"], {("reads", "tools/shop.py")})
-        self.assertEqual(unsure, {"T.module", "T.list"})
+        self.assertEqual(unsure, {"T.module", "T.list", "T.chain", "T.metadata", "T.work", "T.tree",
+                                  "T.head", "T.blob", "T.long", "T.short"})
         (folder / "short.incomplete").touch()
         self.assertIn("", reader.uses(folder)[1])
 
