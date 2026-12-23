@@ -12,6 +12,7 @@ import tempfile
 import artifacts
 from capture_store import CaptureStore
 from commit_writer import BASE, CONTROL, JOURNAL, LINE, PREFIX, WriterError, full_sha, key, path_scope
+import landing_record
 import run_record
 
 CONTROL_FILES = ("watch.json", "continue.md", "first.md", "messages.jsonl")
@@ -315,6 +316,8 @@ def restore(authority, directory, state_root=None):
         bundle = str(source / "refs.bundle")
         authority.call("bundle", "unbundle", bundle)
         artifacts.write_durably(intent, identity.encode())
+        # Whoever asked before the backup can't be at work here. Their requests can be given up.
+        artifacts.write_durably(authority.directory / landing_record.RESTORED, hold.get(landing_record.CHAIN, "").encode())
         capture = CaptureStore()
         for name in descriptor["files"]:
             if name.startswith("capture/"):

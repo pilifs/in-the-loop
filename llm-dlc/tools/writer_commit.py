@@ -352,7 +352,7 @@ def commit(services, authority, only, message, explicit=None):
         return 0
     check_sizes(authority, only)
     max_attempts = 3 if (integration and not explicit) else 1
-    result = None
+    result = replaced = None
     snapshot = candidate = change = None
     parents = []
     own = []
@@ -395,9 +395,10 @@ def commit(services, authority, only, message, explicit=None):
         # jj diff on a merge shows resolutions alone. Validate the entire incoming change from parent one.
         paths = None if len(parents) > 1 and not only else sorted(set(own + traced))
         if integration or explicit:
-            result = submit(services, authority, submission, expected, candidate, paths=paths)
+            result = submit(services, authority, submission, expected, candidate, paths=paths, replaces=replaced)
             if result["state"] not in ("accepted", "satisfied"):
                 if result["state"] == "stale":
+                    replaced = result["attempt"]  # the next try has another submission: it is named after its snapshot
                     abandon_candidate(root, candidate)
                     with authority.lock():
                         authority.command("update-ref", "-d", "refs/itl/writer/v1/prepared/" + key([candidate, change]), candidate)
@@ -417,6 +418,7 @@ def commit(services, authority, only, message, explicit=None):
                 producer=services.state.running_session(),
                 policy=check.policy(candidate),
                 phase=phase,
+                prepared=True,
             )
             # A phase's private commit can be retained before its watcher admits the complete phase.
             result = {"state": "prepared", "submission": submission, "attempt": attempt["attempt"],
@@ -493,6 +495,7 @@ def after_plain_commit(services, authority, transcript, parent, working):
                 producer=sid,
                 policy=Evidence(authority, services).policy(candidate),
                 phase=phase,
+                prepared=True,
             )
     update_view(authority.root, result["candidate"], working["commit_id"], [])
     services.traces.seal_run_records(authority.root / "llm-dlc/loop-summaries")

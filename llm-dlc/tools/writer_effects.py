@@ -7,6 +7,7 @@ import http.client
 import json
 import sqlite3
 import ssl
+import sys
 import threading
 import time
 import urllib.error
@@ -98,6 +99,10 @@ def _intake_window(authority, *, finish=False):
 def maintenance(services, authority):
     """Drain routine landing effects independently of the operator's dispatcher."""
     authority.baseline()
+    try:
+        authority.record.tend()
+    except Exception as exc:  # the deliveries don't depend on it
+        print(f"writer: the landing record was not brought up to date: {exc}", file=sys.stderr)
     due = _due_consumers(authority, MAINTENANCE_CONSUMERS)
     if not due:
         return []
