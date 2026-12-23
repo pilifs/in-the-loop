@@ -632,6 +632,13 @@ class ACaseOfTheTemplate(test_setup.Fixture):
             path.write_text(json.dumps(written))
             self.assertEqual(self.call(setup._expand, path)[1]["changed"], True)
             written = json.loads(path.read_text())
+            # `prepare` expands a case again for what was asked of it, not for a profile or a template that changed since.
+            self.assertFalse(setup.unexpanded(written))
+            case = written["cases"][0]
+            for other in ({"template": {"task": "landed-tests", "runtime": True}}, {"tasks": []}, {"revisions": {**case["revisions"], "fix": "1" * 40}}):
+                self.assertTrue(setup.unexpanded({"cases": [{**case, **other}]}), other)
+            old = {**case, "tasks": [{k: v for k, v in t.items() if k != "expandedFor"} for t in case["tasks"]]}
+            self.assertFalse(setup.unexpanded({"cases": [old]}))
             # The door answers under each repository's own name too, for a test that asks one past the build tool.
             named = [f"https://{host}.example.invalid/" for host in ("more", "own")] + [template.CENTRAL, "https://snapshots.example.invalid/"]
             self.assertEqual(written["cases"][0]["operation"], {"door": {"tools": ["maven"], "names": named}, "repositories": [

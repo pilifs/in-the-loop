@@ -756,8 +756,12 @@ Use [`/run-setup`](../.claude/skills/run-setup/SKILL.md) for a new batch or a mi
 The [setup command](setup.py) writes manifests and records. Only jobs fetch, clone, build and run tests.
 On the S batch, 41 of 49 first jobs failed for setup reasons under the old free-form process (VF-070, VF-072).
 
-- For a new batch, [prepare one request](#prepare-a-request), [pin its inputs](#pin-inputs-and-check-signatures),
-  then [prepare its tasks](#prepare-tasks). Submit each manifest you receive as shown below.
+- For a new batch, [write one request](#prepare-a-request) and run `python3 jobs/setup.py prepare REQUEST --into PAGE`
+  ([`setup_prepare.py`](setup_prepare.py)). It takes the request through every step to its record, commits what it
+  submits and lists what still needs a decision (`exceptions`). Run it again after a timeout (exit 3) or a correction
+  (exit 1): it leaves what is done. It expands a case again only when the case's pins, options or plan changed.
+- The steps can be run one by one as well: [pin the inputs](#pin-inputs-and-check-signatures), then
+  [prepare the tasks](#prepare-tasks). Submit each manifest you receive as shown below.
 - For a [missing task mid-proof](#add-a-task-mid-proof), keep the pin unless its inputs changed.
   For a reassessment, leave the first assessment’s request and records as they are.
 - Only a [verified receipt](#read-the-setup-record) establishes readiness. Keep withheld cases and their reasons.

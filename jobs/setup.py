@@ -4115,6 +4115,22 @@ def auto_mapping(folder, case, task, roles, plan, made):
     return mapping
 
 
+def expansion_of(case: dict) -> str:
+    """What an expansion of this case was asked for: its pins, its template options and its plan."""
+    return sha256(json.dumps([case.get("revisions"), case.get("template"), plan_of(case)], sort_keys=True).encode())
+
+
+def unexpanded(request: dict) -> bool:
+    """Whether a template case has no task yet, or one written for other pins, options or another plan. A task whose
+    template has only learned more since then stays as it is: its operation may be resolved already."""
+    for case in request["cases"]:
+        if case.get("template"):
+            task = next((t for t in case.get("tasks") or [] if t.get("name") == template.TASK), None)
+            if task is None or task.get("expandedFor", expansion_of(case)) != expansion_of(case):
+                return True
+    return False
+
+
 def _expand(args) -> int:
     """Write, for each case that uses the task template, what `jobs/template.py` works out for it: the tools it
     needs (added to the request's), the case's JDK, tools, door and repositories, its `landed-tests` task, and its
@@ -4162,6 +4178,7 @@ def _expand(args) -> int:
             if tool["id"] not in tools:
                 tools[tool["id"]] = tool
                 added.append(tool["id"])
+        made["task"]["expandedFor"] = expansion_of(as_it_was)
         before = {t.get("name"): t for t in case.get("tasks") or [] if isinstance(t, dict)}
         if (before.get(template.TASK) or {}).get("routingSubject"):
             made["task"]["routingSubject"] = before[template.TASK]["routingSubject"]      # what the case said of its task stays over an expansion
@@ -4688,11 +4705,17 @@ def cmd_record(args) -> int:
     return 1 if left else 0
 
 
+def cmd_prepare(args) -> int:
+    import setup_prepare
+    return setup_prepare.run(sys.modules[__name__], args)
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0],
                                      epilog="See jobs/README.md#setup-as-a-tool for submission and recovery.")
     sub = parser.add_subparsers(dest="command", required=True)
-    for name, func, about in (("check", cmd_check, "what the request asks for, and what is wrong with it"),
+    for name, func, about in (("prepare", cmd_prepare, "take the request through every step to its record, and say what needs a decision; run it again to go on"),
+                              ("check", cmd_check, "what the request asks for, and what is wrong with it"),
                               ("pin", cmd_pin, "write the manifest of the pin job; with --run, the pin job's own step"),
                               ("released", cmd_released, "a released-input job's step"),
                               ("lock", cmd_lock, "compose the input lock from what the pin job and the released-input jobs wrote"),
@@ -4716,6 +4739,10 @@ def main(argv=None) -> int:
             p.add_argument("--version", help="with --rebuild: explicit -SNAPSHOT version (default inferred from the pin's build files)")
             p.add_argument("--tool", choices=("maven", "gradle"), help="with --rebuild: build tool for the input repository")
             p.add_argument("--why", help="with --rebuild: rationale recorded on the rebuild entry and judgment")
+        if name == "prepare":
+            p.add_argument("--into", help="the page whose `## Setup record` section is written as well")
+            p.add_argument("--timeout", type=float, default=540, help="the most seconds to wait for jobs before it ends with exit 3 (default 540)")
+            p.add_argument("--no-commit", action="store_true", help="leave the commits after each submission to you")
         if name == "wait":
             p.add_argument("--phase", choices=("pin", "tasks"), default="pin")
             p.add_argument("--timeout", type=float, default=180, help="maximum seconds to wait in this cycle (default 180)")

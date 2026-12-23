@@ -586,6 +586,32 @@ class Fixture(unittest.TestCase):
         return next(e for e in pins["entries"] if e["id"] == name)
 
 
+class WhatPrepareSavesAndSays(unittest.TestCase):
+    def test_a_commit_takes_the_files_a_step_wrote_and_no_other_sessions_job(self):
+        import setup_prepare
+        calls = []
+
+        def answer(argv, **_):
+            calls.append(argv)
+            return subprocess.CompletedProcess(argv, int("sync.py" in str(argv) and failing), "verification/jobs/2026/a.json\nverification/jobs/2026/other.json\nrequest.json\n", "refused")
+        failing = False
+        with unittest.mock.patch.object(setup_prepare.subprocess, "run", side_effect=answer):
+            setup_prepare.saved(setup, ["request.json"], "Submit", "Body", {"a"})
+            self.assertEqual(calls[1][2:], ["commit", "--only", "verification/jobs/2026/a.json", "request.json", "-m", "Submit", "-m", "Body"])
+            failing = True
+            with self.assertRaises(setup_prepare.Stopped) as stop:
+                setup_prepare.saved(setup, ["request.json"], "Submit", "Body", {"a"})
+        self.assertIn("could not be committed: refused", stop.exception.said["why"])
+
+    def test_what_needs_a_look_is_listed_and_nothing_else(self):
+        import setup_prepare
+        document = {"withheld": [{"case": "A", "task": "t", "outcome": "needs-network", "why": "g.ATest.a needs the host x"}],
+                    "ready": [{"case": "B", "task": "t", "testsSetAside": [{"test": "g.BTest.b"}]}, {"case": "C", "task": "t"}],
+                    "unprofiled": [{"case": "C", "lacking": ["mavenFlags: -Dx"]}], "plan": {"tasks": [], "runtime": []}}
+        self.assertEqual([(r["case"], r["what"]) for r in setup_prepare.exceptions(setup, document)],
+                         [("A", "withheld"), ("B", "tests set aside for want of a network"), ("C", "a setting that no build profile holds")])
+
+
 @cost("tool")
 class WhatThePinJobFinds(Fixture):
     @cost("tool")
@@ -1352,6 +1378,46 @@ class ASetupThroughThePipeline(Fixture):
         before = list(Quiet.seen)
         yield
         self.assertEqual(Quiet.seen, before, "a command of a session asked the repository for something")
+
+    @cost("tool")
+    def test_one_command_takes_a_request_to_its_record_and_goes_on_from_where_it_ended(self):
+        asked = self.request(
+            tools=[{"id": "toolchain-3", "kind": "jdk", "path": str(self.toolchain)},
+                   {"id": "wrapper", "kind": "gradle-distribution", "wrapperOf": {"source": "made-up", "revision": self.fix}, "as": "downloads/tool-3.tar.gz"}],
+            pinNetwork="fetch",
+            operation={"base": {"path": str(self.base)}, "view": {"env": "FIXTURE_CACHE"}, "layout": {"maven": "m2"}, "resources": {"cpus": 1, "memory": "256M", "duration": "1m"}})
+        asked["cases"][0].update(tools=["wrapper"], tasks=[{"name": "build", "level": "builds", "steps": [{"name": "build", "run": "bash build.sh"}], "outputs": [{"path": "built.txt"}]}])
+
+        def prepare(code):
+            ran = self.setup("prepare", "request.json", "--into", "SETUP.md", "--timeout", "0", "--no-commit", check=False)
+            self.assertEqual(ran.returncode, code, ran.stdout + ran.stderr)
+            return json.loads(ran.stdout)
+        # A pin that can't be made ends it with the reason. The corrected request is pinned by another job.
+        wrong = json.loads(json.dumps(asked))
+        wrong["cases"][0]["revisions"]["parent"] = "0" * 40
+        for request in (wrong, asked):
+            (self.repo.dir / "request.json").write_text(json.dumps(request))
+            with self.fetching_nothing():
+                said = prepare(3)
+            self.assertEqual((said["step"], said["outcome"], [j["row"] for j in said["jobs"]]), ("pin", "timeout", ["pin"]))
+            self.run_queue("the pin job")
+            if request is wrong:
+                self.assertIn("0" * 40, prepare(1)["why"])
+        with self.fetching_nothing():
+            said = prepare(3)
+        self.assertEqual((said["step"], [j["row"] for j in said["jobs"]]), ("tasks", ["S48-build"]))
+        self.repo.commit("the task")
+        self.repo.pipeline("resolve", "--json", env=self.env)
+        self.run_queue("its resolution")
+        with self.fetching_nothing():
+            said = prepare(0)
+            self.assertEqual((said["ready"], said["withheld"], said["exceptions"]), (1, 0, []))
+            self.assertIn("## Setup record", (self.repo.dir / "SETUP.md").read_text())
+            # The agent's judgment comes last, and the same command puts it into the record.
+            self.setup("judge", "request.json", "--by", "the agent", "--what", "S48 is enough at `builds`.", "--why", "the brief asks for its jar", "--rely", "may")
+            prepare(0)
+        self.assertIn("J1. S48 is enough", (self.repo.dir / "SETUP.md").read_text())
+        self.assertEqual(len(json.loads((self.repo.dir / "verification/batches/made-up-pin.json").read_text())["rows"]["pin"]["history"]), 2)
 
     @cost("tool")
     def test_one_request_is_a_pin_job_a_lock_a_task_made_ready_and_a_record_and_a_mid_proof_ask_goes_the_same_way(self):

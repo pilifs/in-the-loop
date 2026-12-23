@@ -37,6 +37,17 @@ setup made, and each is now a default that is recorded where a domain agent read
   setting does turn verification off or change a file of the pin, the step records it and the review that uses
   the setup says so.
 
+**One command does steps 1a to 4 and writes the record.** Write the request (step 1), then run
+
+```sh
+python3 jobs/setup.py prepare REQUEST --into PAGE
+```
+
+It expands, pins, submits, commits, waits, composes the lock and writes the record. On exit 3 jobs are still under way:
+run it again, it goes on from there. On exit 1 it names what to correct in the request. Then run it again too. When it
+exits 0, read `exceptions`. An empty list needs only your judgment calls (step 5) and one last run, which puts them into
+the record. The steps below are for the exceptions, and for a case that has tasks of its own.
+
 1. **Write the request.** One file, committed beside the batch (`verification/setups/BATCH/request.json` unless
    its `folder` says otherwise), in the form the top of `jobs/setup.py` describes:
    - **the case:** its `source` (a repository, and the bare mirror of it this machine keeps under

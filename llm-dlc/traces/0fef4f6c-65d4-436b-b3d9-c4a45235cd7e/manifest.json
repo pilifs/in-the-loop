@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-23T22:33:34.008Z",
-  "duration_seconds": 52608,
+  "ended": "2026-12-23T22:38:38.634Z",
+  "duration_seconds": 52912,
   "stats": {
     "turns": 23,
-    "api_calls": 754,
-    "tool_calls": 1031,
+    "api_calls": 765,
+    "tool_calls": 1044,
     "tool_errors": 17,
     "compactions": 6,
     "peak_context_tokens": 566351,
     "usage": {
-      "input_tokens": 1546,
-      "output_tokens": 1344726,
-      "cache_read_input_tokens": 260731812,
-      "cache_creation_input_tokens": 3564188
+      "input_tokens": 1568,
+      "output_tokens": 1364720,
+      "cache_read_input_tokens": 265521643,
+      "cache_creation_input_tokens": 3623588
     }
   },
   "tools": {
-    "Bash": 1016,
+    "Bash": 1029,
     "TaskStop": 4,
     "ToolSearch": 3,
     "Write": 3,
@@ -131,24 +131,24 @@
     {
       "index": 6,
       "started": "2026-12-23T22:11:55.397Z",
-      "ended": "2026-12-23T22:33:34.008Z",
+      "ended": "2026-12-23T22:38:38.634Z",
       "turns": 0,
-      "api_calls": 49,
+      "api_calls": 60,
       "usage": {
-        "input_tokens": 98,
-        "output_tokens": 91775,
-        "cache_read_input_tokens": 14572014,
-        "cache_creation_input_tokens": 379710
+        "input_tokens": 120,
+        "output_tokens": 111769,
+        "cache_read_input_tokens": 19361845,
+        "cache_creation_input_tokens": 439110
       },
-      "peak_context_tokens": 401261
+      "peak_context_tokens": 460661
     }
   ],
   "log": {
-    "sha256": "486a5486d543c9ef7d95c800ae9cf8dfbefb5f90bf50d7ad314d8f1e882add8c",
-    "bytes": 8686185,
-    "lines": 7214,
+    "sha256": "0c782e2c52139a7b927cd2a6aa5c6f1645084d913e8078a057e9439884e01ab3",
+    "bytes": 8864112,
+    "lines": 7306,
     "gzip_bytes": null,
-    "cutId": "c79e1184f2ceb11e412a43a8ae0a474c76c22e6643f64fdbb657b873cab0a40d",
+    "cutId": "8c898861e5d4db2e36c82258fc872485374ca4f03047b787b058b8c7483e8981",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -409,6 +409,14 @@
       "summary": "Build a setup's case three times instead of seven",
       "body": "A case of the setup template was built seven times: the fix and the parent in the fetch run, both again with no network, and the fix, the parent and the parent with the fix's tests in a job of its own. That job passed in all of the 169 cases that had one.\n\nThe third build is now a step of the resolution's offline run, so the receipt has its verdict. The job builds nothing: it reads back the archives that the resolution kept, against their inventory, and hands on the records.\n\nThe fetch run can do without its two builds as well. With \"fetch\": \"resolve\" a Gradle case first only asks for the files that its tasks name as inputs, with every task turned off. If an offline step then lacks something, such as a file a test asks for itself, only that step runs behind the open door. This stays off until it has been measured on real cases through the job queue.\n\nRequests that are already expanded keep their tasks: the 63 recorded operations of the Spring Boot setups have the same keys as before.\n\nVerified with a real Gradle 9.8 on a small build of three modules: it asked for the four modules that the tasks need, not for the fifth, and compiled nothing. The changed suites and the quick tests pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "486a5486d543c9ef7d95c800ae9cf8dfbefb5f90bf50d7ad314d8f1e882add8c"
+    },
+    {
+      "change_id": "ksymwtpxrlwnttutqyvxusqrprywszol",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Take a setup from its request to its record with one command",
+      "body": "Setting up a brief took an agent about ten commands in a fixed order, each answer read only to type the next one, and a second turn for the record. Where nothing goes wrong there is nothing to decide between them.\n\n`setup.py prepare REQUEST --into PAGE` does the steps by the commands that already have them: expand, pin, lock, tasks, record. It submits and commits what a step wrote, waits for the jobs and lists in `exceptions` what somebody has to look at. It keeps no state of its own, so the same command goes on after a timeout, a stopped session or a correction. It expands a case again only when the case's pins, options or plan changed: a finished setup is not asked for again because the template has learned more.\n\nThe skill and the setup agent's text name it as the normal way. The single commands stay for the exceptions.\n\nVerified on a made-up project with a runner of its own: a pin that can't be made, its correction, a task, its resolution, the record and a judgment added after it. The quick tests pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "0c782e2c52139a7b927cd2a6aa5c6f1645084d913e8078a057e9439884e01ab3"
     }
   ],
   "logs": {
@@ -697,6 +705,15 @@
       "lines": 7214,
       "gzip_bytes": null,
       "cutId": "c79e1184f2ceb11e412a43a8ae0a474c76c22e6643f64fdbb657b873cab0a40d",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "0c782e2c52139a7b927cd2a6aa5c6f1645084d913e8078a057e9439884e01ab3": {
+      "url": null,
+      "bytes": 8864112,
+      "lines": 7306,
+      "gzip_bytes": null,
+      "cutId": "8c898861e5d4db2e36c82258fc872485374ca4f03047b787b058b8c7483e8981",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }
