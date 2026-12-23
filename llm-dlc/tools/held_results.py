@@ -43,7 +43,7 @@ PINS = {"comparison.json", "routing.json", "handoff.json"}
 JUDGMENTS, CANDIDATES = "verification/review-candidates.json", "verification/review-candidates.md"
 REVIEW = re.compile(r"verification/projects/.+/review\.json")
 RESULT = re.compile(r"verification/results/.+/result\.json")
-MEASURED = re.compile(r"(assessments/[^/]+/)?runs/[^/]+/.+")
+MEASURED = re.compile(r"(?:assessments/[^/]+/)?(?:callers/[^/]+/)?runs/[^/]+/.+")
 QUESTION = "Could somebody use this to harm people who use the project?"
 ASK = (f'{QUESTION} Think of input from outside that skips a check, reads or writes what it should not, mixes up users, or '
        f'makes the program hang or run out of memory. If not, add "attack": "no: REASON" to it. If you cannot rule it '
@@ -205,9 +205,14 @@ def before_a_push(root, places, contents, leaving, public) -> list[str]:
 
 def _in_record(rows, data: bytes) -> list[str]:
     """A job's own record repeats what its program said, so it leaves with the files it brought back or not at all."""
+    # Most jobs mention no held case. A JSON escape can hide a path from a raw byte search.
+    if b"\\/" not in data and b"\\u" not in data and not any(row["case"].encode() in data for row in rows):
+        return []
+    record = json.loads(data)
+    text = json.dumps(record, ensure_ascii=False)
     for row in rows:
-        if row["case"].encode() in data:
-            record = json.loads(data)
+        # A sibling assessment such as follow-up-2 must remain independent of follow-up.
+        if re.search(re.escape(row["case"]) + r"(?![\w.-])", text):
             brought = [output["path"] for output in record.get("outputs") or [] if _part(output["path"], row["case"])]
             if problems := _stopped([row], brought or [f"{row['case']}/runs/{record['id']}"]):
                 return problems

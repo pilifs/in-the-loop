@@ -63,6 +63,13 @@ class Holds(Store):
         # The collector puts what a job measured on the line for every case at once. It only may not leave yet.
         values = CASE + "/assessments/second/runs/a-job/observations.json"
         self.assertEqual((held.before_landing(self.root, [values]), len(self.push({values: "{}"}))), ([], 1))
+        caller = CASE + "/assessments/second/callers/alt/runs/a-job/observations.json"
+        self.assertEqual((held.before_landing(self.root, [caller]), len(self.push({caller: "{}"}))), ([], 1))
+        self.assertTrue(held.before_landing(self.root, [CASE + "/caller/runs/Example.java"]))
+        self.assertTrue(held.before_landing(self.root, [CASE + "/assessments/runs/plan.json"]))
+        record = json.dumps({"id": "a-job", "outputs": [{"path": values}]})
+        self.assertTrue(self.push({JOB: record.replace("/", r"\/")}))
+        self.assertEqual(self.push({JOB: record.replace(CASE, CASE + "-2")}), [])
         self.assertEqual(self.push({JOB: "{}"}), [])
         self.assertTrue(held.before_a_job(self.root, CASE + "/assessments/again", {}))
         self.assertTrue(held.before_landing(self.root, [CASE + "/public/comparison.json"]))

@@ -24,6 +24,8 @@ machine. Only the user reads it and decides, at their own terminal, with [`held_
   would go out, even if a later one takes the file away. Only its registration can go on with the brief:
   its own `comparison.json`, `routing.json` and `handoff.json`.
 - **A case the user keeps stays private.** They can name parts that may be published all the same, such as `runs`.
+  Check those files and their history first. Collected outputs can include claim text, arguments and source
+  files. Permission covers the named paths across outgoing commits and can also release the job's result record.
 
 A push asks the same question and stops at a new finding without an answer. But what a job returned is on the line as
 soon as the job has finished, and the next push publishes it, often before anyone has judged it. So stop a case as soon
@@ -37,10 +39,12 @@ A maintainer first wants to know whether it still happens. Run the case's own pr
 python3 factory result check "$case"          # one job. Several cases can share it
 ```
 
-Ask once the case's own job has returned. Commit the job like any other. It leaves `runs/JOB/release.json` in the case:
+Ask once the case's own job has returned. A held case stops the request before it creates a job. Repeated
+paths in one request run once. Commit the job like any other. It leaves `runs/JOB/release.json` in the case:
 which release, how its class path was put together, what the program said there and what that means for each claim.
 
-- **The controls decide whether it can be compared.** They have to behave there as they did in the case.
+- **The controls decide whether it can be compared.** Stable controls have to behave as they did in the case.
+  Each claim also needs its own named control to match the merged side, even when it changed between revisions.
 - **The pull request's own claim says whether the release has the change yet.** A defect the change brings in can still be
   stopped before it is released.
 - **Dependencies stay as they were tested,** except snapshots, which become the newest release of their line. If the

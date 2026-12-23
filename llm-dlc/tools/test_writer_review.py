@@ -25,6 +25,16 @@ sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
 
+def widget_baseline(root):
+    """Checkpoint the two predicted defects with the plan that answered for them."""
+    import test_review_candidates as sample
+
+    claims = [{"id": claim["id"], "role": claim["role"], "attack": "no: the example only counts synthetic widgets"}
+              for claim in (sample.REGRESSED, sample.LEFT)]
+    (root / sample.CASE / "plan.json").write_text(json.dumps({"claims": claims}))
+    return {str(p.relative_to(root)): p.read_bytes() for p in root.rglob("*") if p.is_file()}
+
+
 class PublishedReviews(unittest.TestCase):
     def test_selector_implementation_changes_only_the_boolean_command_identity(self):
         ordinary = dict(route=dict(formalAttempt={"claim": "old"}))
@@ -288,8 +298,7 @@ class PublishedReviews(unittest.TestCase):
         fixture.setUp()
         self.addCleanup(fixture.doCleanups)
         fixture.publish(sample.review(sample.INTENT, sample.REGRESSED, sample.LEFT))
-        files = {str(p.relative_to(fixture.root)): p.read_bytes() for p in fixture.root.rglob("*") if p.is_file()}
-        run = Outage(self, baseline_files=files)
+        run = Outage(self, baseline_files=widget_baseline(fixture.root))
         before = run.authority.ref(LINE)
         ids = [r["id"] for r in review_candidates.candidates(fixture.root)]
         self.assertEqual(len(ids), 2)
@@ -330,8 +339,7 @@ class PublishedReviews(unittest.TestCase):
         case.setUp()
         self.addCleanup(case.doCleanups)
         root = case.root
-        host = Outage(self, baseline_files={str(p.relative_to(root)): p.read_bytes()
-                                          for p in root.rglob("*") if p.is_file()})
+        host = Outage(self, baseline_files=widget_baseline(root))
         authority = host.authority
         prepare = lambda d: finding_decisions.prepare(root, [d])[0]
         first = prepare(sample.proposal(case.a))
