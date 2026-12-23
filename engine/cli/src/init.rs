@@ -1,6 +1,6 @@
 //! Set up one Git project. Add the missing files, then list what only the people
 //! and agents working there can do. Each run looks again, so a repeat is the check.
-use crate::{capture, catalog, report, sessions::Details, Result};
+use crate::{agents, capture, catalog, report, sessions::Details, Result};
 use itl_adapters::git;
 use itl_local::Store;
 use itl_standard::{Invocation, Outcome};
@@ -35,7 +35,13 @@ pub fn run(args: &[OsString]) -> Result<i32> {
         let status = catalog::run(args)?;
         if status != 0 { return Ok(status); }
     }
-    report::print(Store::read(&root)?, false, |store, _, out| remaining(&root, store, out))?;
+    report::print(Store::read(&root)?, false, |store, _, out| {
+        remaining(&root, store, out)?;
+        if agents::offer(&root) {
+            writeln!(out, "Optional: itl can record the agents that work here. Ask the user, then see itl agents.")?;
+        }
+        Ok(())
+    })?;
     Ok(0)
 }
 
@@ -67,9 +73,7 @@ fn add(root: &Path) -> Result<()> {
 
 fn remaining(root: &Path, store: &Store, out: &mut Vec<u8>) -> Result<()> {
     let mut steps = Vec::new();
-    let path = env::var_os("PATH").unwrap_or_default();
-    let program = |file: fs::Metadata| file.is_file() && file.mode() & 0o111 != 0;
-    if !env::split_paths(&path).any(|dir| dir.join("itl").metadata().is_ok_and(program)) {
+    if agents::on_path("itl", None).is_none() {
         steps.push(format!("Put itl on your PATH, so the commands below work. It is at {}", env::current_exe()?.display()));
     }
 

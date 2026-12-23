@@ -1,4 +1,5 @@
 //! The product composition root. None of these commands are factory commands.
+mod agents;
 mod capture;
 mod events;
 mod catalog;
@@ -24,6 +25,8 @@ const HELP: &str = "itl  ·  local agent history
   itl demo DIRECTORY                Try an offline review in a new folder, no project needed
   itl init                         Set up this Git project and list what is left to do
   itl init --history               Add shared questions about your recorded runs and picks
+  itl agents [on | off]            Record the agents that work in this repository, and see which are
+  itl hook claude                  Take one event from Claude Code on standard input, see itl agents
   itl ask global/outcomes --local  Count unexpected results in this worktree's journal
   itl questions list [--json]      Discover shared and project questions
   itl questions inspect            Locate definitions, bindings and private directories
@@ -244,7 +247,7 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
         ["help"] => help(&[]),
         [] if asked || args.is_empty() => help(&[]),
         // These have a help text of their own.
-        ["init" | "ask" | "questions" | "work", ..] => String::new(),
+        ["init" | "ask" | "questions" | "work" | "agents", ..] => String::new(),
         command if asked => (1..=command.len()).rev().map(|n| help(&command[..n]))
             .find(|text| !text.is_empty()).unwrap_or_default(),
         _ => String::new(),
@@ -252,6 +255,11 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
     if !text.is_empty() {
         // A reader such as head can stop early.
         let _ = std::io::Write::write_all(&mut std::io::stdout(), text.as_bytes());
+        return Ok(0);
+    }
+    // An agent waits for this. Whatever is wrong, it is not for the agent to deal with.
+    if let ["hook", rest @ ..] = words.as_slice() {
+        if let Some(client) = rest.first() { events::hooks::receive(client); }
         return Ok(0);
     }
     if args.first().is_some_and(|a| a == "run") { return capture::run(&args[1..]); }
@@ -332,6 +340,7 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
         }
         ["events", rest @ ..] => events::run(rest)?,
         ["work", rest @ ..] => work::run(rest)?,
+        ["agents", rest @ ..] => agents::run(rest)?,
         ["id"] => println!("{}", fresh()?),
         ["pick", rest @ ..] => return pick::run(rest),
         ["impact", rest @ ..] => impact::run(rest)?,

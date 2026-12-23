@@ -74,6 +74,22 @@ writer without proposing any new observations. This works on an unborn branch.
 Readers refuse pending intents. A torn frame, missing head (including an interrupted first initialization) or divergent tail stops automatic recording. Preserve both files for inspection.
 A tip beside the journal detects mismatches between them. Rolling back both together requires an independently retained head to detect.
 
+## The queue for agents
+
+An agent waits while a [hook](../cli/README.md#record-the-agents-in-a-project) runs, so a hook only puts its event into the
+`queue` folder of the worktree's history. That is one small file and no sync, about 1.5 ms with the shell that starts it.
+The events enter the journal when a session starts, after each turn, after 200 of them and before a live view.
+Each file is removed once its event is committed. A repeated event adds nothing, so a write can break off at any point.
+A power loss can take the last events. If a file is unreadable or the history cannot be written, the events stay in
+the queue, up to 10,000 of them, and `itl agents` says why.
+
+**Before any serious release this write must get much cheaper.** It replays the whole history first,
+about 6 ms per MB or 2 ms per 1,000 events, and each turn adds a payload file. The queue only moves that wait
+from every tool call to the end of a turn, where it keeps growing.
+
+The `agents` folder beside the histories has one file for each repository that is switched on. Its name hashes the
+shared Git folder's path, device and inode, so a clone or a moved repository starts switched off.
+
 ## Private copies
 
 [Saving a snapshot](../cli/README.md#replay-privacy-and-removal) opens the journal

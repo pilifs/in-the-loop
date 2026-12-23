@@ -23,7 +23,7 @@ fn text(path: &Path) -> Result<Option<String>> {
 }
 
 /// The checkout around a folder, and the Git folder its worktrees share.
-fn locate(start: &Path) -> Result<(PathBuf, PathBuf)> {
+pub(crate) fn locate(start: &Path) -> Result<(PathBuf, PathBuf)> {
     let start = start.canonicalize()?;
     let root = start.ancestors().find(|dir| dir.join(".git").symlink_metadata().is_ok())
         .ok_or_else(|| setup("not in a Git repository"))?;

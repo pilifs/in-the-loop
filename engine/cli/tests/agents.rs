@@ -1,0 +1,284 @@
+//! Agent sessions recorded through the hooks of an ordinary Claude Code. A script stands in for the
+//! client. Each call goes through the very line that `itl agents on` puts into the settings.
+use serde_json::{json, Value};
+use std::{
+    collections::BTreeMap, fs, io::Write, os::unix::fs::{symlink, PermissionsExt},
+    path::{Path, PathBuf}, process::{Command, Output, Stdio},
+};
+use tempfile::TempDir;
+
+struct Machine { home: TempDir }
+
+impl Machine {
+    /// A home folder with Claude Code, itl and the user's own settings.
+    fn new() -> Self {
+        let this = Self { home: tempfile::tempdir().unwrap() };
+        fs::create_dir_all(this.path("bin")).unwrap();
+        fs::create_dir_all(this.path(".claude")).unwrap();
+        fs::write(this.path(".claude/settings.json"), OWN).unwrap();
+        fs::write(this.path("running"), "[]").unwrap();
+        this.claude("2.1.335 (Claude Code)");
+        symlink(env!("CARGO_BIN_EXE_itl"), this.path("bin/itl")).unwrap();
+        this
+    }
+
+    fn path(&self, name: &str) -> PathBuf { self.home.path().canonicalize().unwrap().join(name) }
+
+    fn claude(&self, version: &str) {
+        // A shell writes it. A program this process had open for writing could not start yet.
+        let body = format!("#!/bin/sh\ncase $1 in --version) echo '{version}';; agents) cat \"$HOME/running\";; esac");
+        good(self.command(self.home.path(), "sh").args(["-c", "printf '%s' \"$1\" > bin/claude && chmod 700 bin/claude", "sh", &body]).output().unwrap());
+    }
+
+    fn command(&self, dir: &Path, program: &str) -> Command {
+        let mut command = Command::new(program);
+        command.current_dir(dir).env_clear().env("PATH", format!("{}:/usr/bin:/bin", self.path("bin").display()))
+            .env("HOME", self.path("")).env("GIT_CONFIG_NOSYSTEM", "1").env("GIT_CONFIG_GLOBAL", "/dev/null");
+        command
+    }
+
+    fn repository(&self, name: &str) -> PathBuf {
+        let repo = self.path(name);
+        fs::create_dir_all(repo.join("src")).unwrap();
+        self.git(&repo, &["init", "-q", "-b", "main"]);
+        self.git(&repo, &["-c", "user.name=A", "-c", "user.email=a@example.invalid", "commit", "-q", "--allow-empty", "-m", "start"]);
+        repo
+    }
+
+    fn git(&self, repo: &Path, args: &[&str]) -> String { good(self.command(repo, "git").args(args).output().unwrap()) }
+
+    fn itl(&self, repo: &Path, args: &[&str]) -> Output { self.command(repo, "itl").args(args).output().unwrap() }
+
+    fn read(&self, repo: &Path, args: &[&str]) -> String { good(self.itl(repo, args)) }
+
+    fn json(&self, repo: &Path, args: &[&str]) -> Value { serde_json::from_str(&self.read(repo, args)).unwrap() }
+
+    fn settings(&self) -> String { fs::read_to_string(self.path(".claude/settings.json")).unwrap() }
+
+    /// One hook call as Claude Code makes it. It must succeed without a word.
+    fn hook(&self, line: &str, start: &Path, conversation: &str, hook: &str, more: Value) {
+        let mut call = json!({"session_id": conversation, "hook_event_name": hook, "cwd": "/tmp", "prompt": "a private word"});
+        call.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+        let mut child = self.command(Path::new("/"), "sh").args(["-c", line]).env("CLAUDE_PROJECT_DIR", start)
+            .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+        let _ = child.stdin.take().unwrap().write_all(call.to_string().as_bytes());
+        let out = child.wait_with_output().unwrap();
+        assert!(out.status.success() && out.stdout.is_empty() && out.stderr.is_empty(), "{out:?}");
+    }
+
+    /// The line behind one hook in the user's settings. There is no other one of ours.
+    fn line(&self) -> String {
+        let settings: Value = serde_json::from_str(&self.settings()).unwrap();
+        let groups = settings["hooks"]["PreToolUse"].as_array().unwrap();
+        assert_eq!(groups[0]["hooks"][0]["command"], "check");
+        assert_eq!(groups.len(), 2);
+        groups[1]["hooks"][0]["command"].as_str().unwrap().into()
+    }
+
+    fn files(&self, dir: &Path) -> BTreeMap<PathBuf, Vec<u8>> {
+        let mut files = BTreeMap::new();
+        for entry in fs::read_dir(dir).into_iter().flatten() {
+            let path = entry.unwrap().path();
+            assert_eq!(path.metadata().unwrap().permissions().mode() & 0o077, 0, "{path:?}");
+            if path.is_dir() { files.extend(self.files(&path)); } else { files.insert(path.clone(), fs::read(&path).unwrap()); }
+        }
+        files
+    }
+
+    fn state(&self) -> BTreeMap<PathBuf, Vec<u8>> { self.files(&self.path(".local/state/itl")) }
+}
+
+const OWN: &str = r#"{
+  "model": "opus",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "check"
+          }
+        ]
+      }
+    ]
+  }
+}
+"#;
+
+fn good(out: Output) -> String {
+    assert!(out.status.success(), "{out:?}");
+    String::from_utf8(out.stdout).unwrap()
+}
+
+fn unit() -> bool { std::env::var("TEST_COST").as_deref() == Ok("unit") }
+
+#[test]
+fn a_plain_claude_session_is_recorded_once_and_found_again_after_a_resume() {
+    if unit() { return; }
+    let machine = Machine::new();
+    let repo = machine.repository("payments");
+    machine.read(&repo, &["agents", "on"]);
+    let line = machine.line();
+    let hook = |name: &str, more: Value| machine.hook(&line, &repo.join("src"), "conversation-1", name, more);
+    let tool = |name: &str, id: &str| hook(name, json!({"prompt_id": "p1", "tool_name": "Bash", "tool_use_id": id,
+                                                        "tool_input": {"command": "a private word"}}));
+    let sessions = || machine.json(&repo, &["sessions", "--json"])["sessions"].clone();
+
+    hook("SessionStart", json!({"source": "startup"}));
+    let head = machine.git(&repo, &["rev-parse", "HEAD"]).trim().to_owned();
+    machine.git(&repo, &["-c", "user.name=A", "-c", "user.email=a@example.invalid", "commit", "-q", "--allow-empty", "-m", "later"]);
+    hook("UserPromptSubmit", json!({"prompt_id": "p1"}));
+    tool("PreToolUse", "t1");
+    tool("PostToolUse", "t1");
+    tool("PreToolUse", "t2");
+    tool("PostToolUseFailure", "t2");
+    // A tool call only queues, so that the agent does not wait. Whoever looks sees it all the same.
+    let waiting = || machine.state().into_iter().filter(|(path, _)| path.parent().unwrap().ends_with("queue")).collect::<Vec<_>>();
+    let queued = waiting();
+    assert_eq!(queued.len(), 5);
+    assert_eq!((&sessions()[0]["invocations"][0]["agent"]["tools"], waiting().len()), (&json!(2), 0));
+    // A write that broke off before it emptied the queue adds nothing twice.
+    for (path, bytes) in &queued {
+        fs::write(path, bytes).unwrap();
+        fs::set_permissions(path, fs::Permissions::from_mode(0o600)).unwrap();
+    }
+    hook("Stop", json!({"prompt_id": "p1"}));
+    hook("SessionEnd", json!({"prompt_id": "p1", "reason": "prompt_input_exit"}));
+    let once = sessions();
+    assert_eq!(once.as_array().unwrap().len(), 1);
+    let agent = &once[0]["invocations"][0]["agent"];
+    for (name, count) in [("prompts", 1), ("tools", 2), ("failed", 1), ("subagents", 0), ("compactions", 0)] {
+        assert_eq!(agent[name], count, "{name} in {agent}");
+    }
+    assert_eq!((&once[0]["client"], &agent["ended"]), (&json!("Claude"), &json!(true)));
+
+    let tools = machine.json(&repo, &["show", "--tools", "--json"]);
+    let turns = &tools["invocations"][0]["turns"];
+    assert_eq!((turns.as_array().unwrap().len(), &turns[0]["outcome"]), (1, &json!("completed")));
+    let calls: Vec<_> = turns[0]["tools"].as_array().unwrap().iter()
+        .map(|call| (call["tool"].as_str().unwrap(), call["status"].as_str().unwrap(), call["start"].is_string())).collect();
+    assert_eq!(calls, [("command_execution", "completed", true), ("command_execution", "failed", true)]);
+    let shown = machine.read(&repo, &["show"]);
+    // The commit is the one from the start, whatever the agent has committed since.
+    assert!(shown.contains(&format!("on commit {head}")) && shown.contains("Claude  1 prompt, 2 tool calls (1 failed), ended"), "{shown}");
+
+    // The client's own ID leads back to the same session, and compacting is no new start.
+    hook("SessionStart", json!({"source": "resume"}));
+    hook("SessionStart", json!({"source": "compact"}));
+    hook("PostCompact", json!({"trigger": "auto"}));
+    hook("Stop", json!({"prompt_id": "p2"}));
+    let again = sessions();
+    assert_eq!((again.as_array().unwrap().len(), &again[0]["id"]), (1, &once[0]["id"]));
+    assert_eq!((again[0]["invocations"].as_array().unwrap().len(), &again[0]["invocations"][0]), (2, &once[0]["invocations"][0]));
+    assert_eq!(again[0]["invocations"][1]["agent"]["compactions"], 1);
+    // The list has one line for the whole conversation.
+    assert!(machine.read(&repo, &["sessions"]).contains("Claude  1 prompt, 2 tool calls (1 failed), 1 compaction, last active 2"));
+    // Recording can begin in the middle of a conversation, and says so.
+    machine.hook(&line, &repo, "conversation-2", "Stop", json!({}));
+    assert_eq!(sessions()[0]["invocations"][0]["gap"], true);
+
+    for (path, bytes) in machine.state() {
+        for secret in ["a private word", "conversation-1", "payments/src"] {
+            assert!(!bytes.windows(secret.len()).any(|part| part == secret.as_bytes()), "{secret} in {path:?}");
+        }
+    }
+}
+
+#[test]
+fn a_project_that_is_off_and_an_itl_that_fails_cost_the_agent_nothing() {
+    if unit() { return; }
+    let machine = Machine::new();
+    let (on, off) = (machine.repository("on"), machine.repository("off"));
+    let (nested, linked) = (machine.repository("on/vendor/other"), machine.path("linked"));
+    machine.git(&on, &["worktree", "add", "-q", linked.to_str().unwrap()]);
+    machine.read(&on, &["agents", "on"]);
+    let line = machine.line();
+    let start = |dir: &Path, line: &str| machine.hook(line, dir, "conversation", "SessionStart", json!({"source": "startup"}));
+
+    // A run recorded from its output keeps the hooks out by itself.
+    machine.read(&off, &["run", "--tools", "claude", "--", "sh", "-c", "test $ITL_HOOKS = off"]);
+    let before = machine.state();
+    for elsewhere in [&off, &nested, &machine.path(""), &machine.path("gone")] { start(elsewhere, &line); }
+    // The user can leave out one session.
+    start(&on, &format!("export ITL_HOOKS=off; {line}"));
+    // Another program, a missing one, and an itl from before there were hooks, which answers with status 2.
+    fs::remove_file(machine.path("bin/itl")).unwrap();
+    start(&on, &line);
+    symlink("/usr/bin/false", machine.path("bin/itl")).unwrap();
+    start(&on, &line);
+    good(machine.command(&on, "sh").args(["-c", "rm $HOME/bin/itl && printf '#!/bin/sh\necho unknown command >&2; exit 2' > $HOME/bin/itl && chmod 700 $HOME/bin/itl"]).output().unwrap());
+    start(&on, &line);
+    assert_eq!(machine.state(), before);
+
+    // The switch covers the repository's other worktrees. Each has its own history.
+    fs::remove_file(machine.path("bin/itl")).unwrap();
+    symlink(env!("CARGO_BIN_EXE_itl"), machine.path("bin/itl")).unwrap();
+    start(&linked, &line);
+    assert_eq!(machine.json(&linked, &["sessions", "--json"])["sessions"].as_array().unwrap().len(), 1);
+    assert_eq!(machine.json(&on, &["sessions", "--json"])["sessions"], json!([]));
+    // With a damaged history the agent goes on, and the status says why nothing arrives.
+    let history = PathBuf::from(machine.read(&linked, &["path"]).trim());
+    fs::write(history.join("tip"), "?").unwrap();
+    for name in ["UserPromptSubmit", "Stop"] { machine.hook(&line, &linked, "conversation", name, json!({})); }
+    fs::write(machine.path("running"), json!([{"cwd": linked, "sessionId": "conversation", "startedAt": 1}]).to_string()).unwrap();
+    let shown = machine.read(&linked, &["agents"]);
+    assert!(shown.contains(&format!("Not recorded  2 events in {} (", history.join("queue").display())), "{shown}");
+    assert!(shown.contains("1 running, 1 not recorded so far"), "{shown}");
+}
+
+#[test]
+fn the_switch_changes_only_its_own_lines_and_shows_which_sessions_it_misses() {
+    if unit() { return; }
+    let machine = Machine::new();
+    let (one, two) = (machine.repository("one"), machine.repository("two"));
+    let refused = |why: &str| {
+        let out = machine.itl(&one, &["agents", "on"]);
+        assert!(!out.status.success() && String::from_utf8_lossy(&out.stderr).contains(why), "{out:?}");
+        assert_eq!((machine.settings().as_str(), machine.state().len()), (OWN, 0));
+    };
+    // An older Claude Code can drop a whole settings file over a hook that it does not know.
+    machine.claude("2.1.334 (Claude Code)");
+    refused("2.1.335 or later");
+    machine.claude("2.1.1000 (Claude Code)");
+    fs::rename(machine.path("bin/itl"), machine.path("bin/other")).unwrap();
+    fs::copy("/usr/bin/true", machine.path("bin/itl")).unwrap();
+    let out = machine.command(&one, machine.path("bin/other").to_str().unwrap()).args(["agents", "on"]).output().unwrap();
+    assert!(String::from_utf8_lossy(&out.stderr).contains("another itl"), "{out:?}");
+    fs::rename(machine.path("bin/other"), machine.path("bin/itl")).unwrap();
+
+    let offer = "Optional: itl can record the agents that work here.";
+    assert!(machine.read(&one, &["init"]).contains(offer));
+    assert!(machine.read(&one, &["agents"]).starts_with("Off in this repository."));
+    assert_eq!((machine.settings().as_str(), machine.state().len()), (OWN, 0));
+    // Settings that are a link stay one.
+    fs::rename(machine.path(".claude/settings.json"), machine.path("dotfiles.json")).unwrap();
+    symlink("../dotfiles.json", machine.path(".claude/settings.json")).unwrap();
+    machine.read(&one, &["agents", "on"]);
+    let added = machine.settings();
+    machine.read(&one, &["agents", "on"]);
+    machine.read(&two, &["agents", "on"]);
+    assert_eq!(machine.settings(), added);
+    assert!(machine.path(".claude/settings.json").is_symlink());
+    assert!(!machine.read(&one, &["init"]).contains(offer));
+
+    machine.hook(&machine.line(), &one, "seen", "SessionStart", json!({"source": "startup"}));
+    let row = |id: &str, dir: &Path| json!({"cwd": dir, "sessionId": id, "startedAt": 1796562515128u64, "kind": "interactive"});
+    fs::write(machine.path("running"), json!([row("seen", &one), row("seen", &one), row("elsewhere", &two)]).to_string()).unwrap();
+    assert!(machine.read(&one, &["agents"]).contains("1 running, all recorded"));
+    fs::write(machine.path("running"), json!([row("seen", &one), row("missed", &one.join("src"))]).to_string()).unwrap();
+    let shown = machine.read(&one, &["agents"]);
+    assert!(shown.contains("2 running, 1 not recorded so far") && shown.contains("one/src"), "{shown}");
+
+    let left = machine.read(&one, &["agents", "off"]);
+    assert!(left.contains(&format!("  {}\n", two.display())), "{left}");
+    assert_eq!(machine.settings(), added);
+    // A repository that is gone does not hold the hook back.
+    machine.read(&one, &["agents", "on"]);
+    fs::remove_dir_all(&two).unwrap();
+    machine.read(&one, &["agents", "off"]);
+    assert_eq!(machine.settings(), OWN);
+    // Without the hook the switch alone records nothing, and says so.
+    machine.read(&one, &["agents", "on"]);
+    fs::write(machine.path("dotfiles.json"), OWN).unwrap();
+    assert!(machine.read(&one, &["agents"]).contains("the hook is missing"));
+}

@@ -1,5 +1,5 @@
 //! Tool activity reported on stdout, declared by import or observed by the factory.
-use super::{agy, claude, codex, stream::status, Export};
+use super::{agy, claude, codex, hooks, stream::status, Export};
 use itl_local::Store;
 use itl_standard::{Id, Invocation, Outcome};
 use serde::Serialize;
@@ -81,7 +81,7 @@ impl Turn {
     fn item(&mut self, row: &Export, opening: bool) {
         let e = &row.event;
         let name = e.data.get("tool");
-        let name = if self.source == claude::IMPORT {
+        let name = if matches!(self.source, claude::IMPORT | hooks::CLAUDE) {
             let Some(name) = claude::tool(name) else { return };
             name
         } else if matches!(self.source, AGY | agy::IMPORT) {
@@ -125,6 +125,7 @@ pub struct Turns {
     turns: HashMap<Id, Vec<Turn>>,
     unavailable: HashMap<Id, Id>,
     owners: HashMap<Id, (Id, usize, Stage)>,
+    hooked: HashMap<(Id, String), usize>,
 }
 
 #[derive(Serialize)]
@@ -157,7 +158,7 @@ impl Turns {
         if event.version != 1 { return; }
         let source = match event.source.as_str() {
             codex::IMPORT => codex::IMPORT, agy::IMPORT => agy::IMPORT, claude::IMPORT => claude::IMPORT,
-            CODEX => CODEX, AGY => AGY, _ => return,
+            CODEX => CODEX, AGY => AGY, hooks::CLAUDE => return self.hook(store, selected, row), _ => return,
         };
         let Some(&parent) = event.inputs.first() else { return };
         let kind = event.kind.as_str();
@@ -279,16 +280,43 @@ impl Turns {
         }
     }
 
+    // A hook event names its launch first and its turn by a private handle. Group by that handle, so
+    // the calls of parallel agents and a late result stay with the turn they belong to.
+    fn hook(&mut self, store: &Store, selected: impl FnOnce(&Invocation) -> bool, row: &Export) {
+        let event = &row.event;
+        let outcome = match event.kind.as_str() {
+            "PromptSubmitted" | "ToolStarted" | "ToolFinished" => None,
+            "TurnStopped" => Some("completed"),
+            "TurnFailed" => Some("failed"),
+            "TurnInterrupted" => Some("cancelled"),
+            _ => return,
+        };
+        let Some(&launch) = event.inputs.first() else { return };
+        if !store.view().invocation(launch).is_some_and(selected) { return; }
+        let turns = self.turns.entry(launch).or_default();
+        let handle = event.data.get("turn").and_then(Value::as_str).unwrap_or_default();
+        let index = *self.hooked.entry((launch, handle.to_owned())).or_insert_with(|| {
+            turns.push(Turn { source: hooks::CLAUDE, basis: "hooks", ..Turn::default() });
+            turns.len() - 1
+        });
+        if event.kind.starts_with("Tool") { turns[index].item(row, event.kind == "ToolStarted"); }
+        if outcome.is_some() { (turns[index].outcome, turns[index].result) = (outcome, Some(row.id)); }
+    }
+
     pub fn render(&self, out: &mut impl Write, invocation: Id, all: bool, suffix: &str) -> io::Result<()> {
         if let Some(id) = self.unavailable.get(&invocation) {
             writeln!(out, "    tool capture unavailable  → itl events inspect {id}{suffix}")?;
         }
-        for turn in self.turns.get(&invocation).into_iter().flatten() {
+        let turns = self.turns.get(&invocation).map_or(&[][..], Vec::as_slice);
+        // One conversation can have hundreds of turns.
+        let earlier = if all || turns.iter().any(|turn| turn.basis != "hooks") { 0 } else { turns.len().saturating_sub(3) };
+        if earlier > 0 { writeln!(out, "    {earlier} earlier turns  → itl show {invocation} --tools{suffix}")?; }
+        for turn in &turns[earlier..] {
             let client = match turn.source {
-                AGY | agy::IMPORT => "agy", claude::IMPORT => "Claude", _ => "Codex",
+                AGY | agy::IMPORT => "agy", claude::IMPORT | hooks::CLAUDE => "Claude", _ => "Codex",
             };
             let source = match turn.basis {
-                "client" => "client adapter", "stdout" => "observed stdout", _ => "declared import",
+                "client" => "client adapter", "stdout" => "observed stdout", "hooks" => "hooks", _ => "declared import",
             };
             let outcome = turn.outcome.unwrap_or("outcome unknown");
             write!(out, "    {client} turn ({source})  {outcome}  ·  tool entries {}", turn.calls.len())?;
