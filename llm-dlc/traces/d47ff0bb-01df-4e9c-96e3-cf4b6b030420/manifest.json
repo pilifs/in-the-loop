@@ -12,36 +12,36 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-23T09:06:11.393Z",
-  "duration_seconds": 4226,
+  "ended": "2026-12-23T14:34:37.993Z",
+  "duration_seconds": 23933,
   "stats": {
-    "turns": 6,
-    "api_calls": 102,
-    "tool_calls": 191,
-    "tool_errors": 1,
-    "compactions": 1,
-    "peak_context_tokens": 565210,
+    "turns": 12,
+    "api_calls": 509,
+    "tool_calls": 722,
+    "tool_errors": 6,
+    "compactions": 5,
+    "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 222,
-      "output_tokens": 376150,
-      "cache_read_input_tokens": 37775744,
-      "cache_creation_input_tokens": 1028095
+      "input_tokens": 1056,
+      "output_tokens": 1163262,
+      "cache_read_input_tokens": 178764939,
+      "cache_creation_input_tokens": 2965975
     }
   },
   "tools": {
-    "Bash": 171,
-    "SendMessage": 6,
+    "Bash": 694,
+    "SendMessage": 9,
+    "ToolSearch": 5,
+    "Agent": 4,
     "AskUserQuestion": 4,
     "Write": 4,
-    "Agent": 3,
-    "ToolSearch": 2,
-    "ListAgents": 1
+    "ListAgents": 2
   },
   "files_touched": [
+    "engine/work/src/facts.rs",
+    "engine/work/src/model.rs",
     "~/.cache/in-the-loop/reports/itl-why-question-2026-12-23.md",
-    "~/.cache/in-the-loop/reports/itl-work-format-2026-12-23.md",
-    "~/code/in-the-loop-itl-work-format/engine/work/src/facts.rs",
-    "~/code/in-the-loop-itl-work-format/engine/work/src/model.rs"
+    "~/.cache/in-the-loop/reports/itl-work-format-2026-12-23.md"
   ],
   "context_windows": [
     {
@@ -61,24 +61,80 @@
     {
       "index": 1,
       "started": "2026-12-23T08:34:31.723Z",
-      "ended": "2026-12-23T09:06:11.393Z",
+      "ended": "2026-12-23T09:18:02.203Z",
       "turns": 0,
-      "api_calls": 42,
+      "api_calls": 54,
       "usage": {
-        "input_tokens": 90,
-        "output_tokens": 202268,
-        "cache_read_input_tokens": 14661888,
-        "cache_creation_input_tokens": 484436
+        "input_tokens": 114,
+        "output_tokens": 248513,
+        "cache_read_input_tokens": 20978480,
+        "cache_creation_input_tokens": 533283
       },
-      "peak_context_tokens": 505987
+      "peak_context_tokens": 554834
+    },
+    {
+      "index": 2,
+      "started": "2026-12-23T09:18:03.713Z",
+      "ended": "2026-12-23T10:08:39.096Z",
+      "turns": 0,
+      "api_calls": 133,
+      "usage": {
+        "input_tokens": 270,
+        "output_tokens": 217481,
+        "cache_read_input_tokens": 48076242,
+        "cache_creation_input_tokens": 544441
+      },
+      "peak_context_tokens": 565992
+    },
+    {
+      "index": 3,
+      "started": "2026-12-23T10:08:40.486Z",
+      "ended": "2026-12-23T11:36:34.906Z",
+      "turns": 1,
+      "api_calls": 91,
+      "usage": {
+        "input_tokens": 186,
+        "output_tokens": 227255,
+        "cache_read_input_tokens": 33227791,
+        "cache_creation_input_tokens": 542585
+      },
+      "peak_context_tokens": 564136
+    },
+    {
+      "index": 4,
+      "started": "2026-12-23T11:36:36.069Z",
+      "ended": "2026-12-23T13:57:12.022Z",
+      "turns": 3,
+      "api_calls": 142,
+      "usage": {
+        "input_tokens": 292,
+        "output_tokens": 232967,
+        "cache_read_input_tokens": 48311668,
+        "cache_creation_input_tokens": 544961
+      },
+      "peak_context_tokens": 566512
+    },
+    {
+      "index": 5,
+      "started": "2026-12-23T13:57:31.545Z",
+      "ended": "2026-12-23T14:34:37.993Z",
+      "turns": 2,
+      "api_calls": 29,
+      "usage": {
+        "input_tokens": 62,
+        "output_tokens": 63164,
+        "cache_read_input_tokens": 5056902,
+        "cache_creation_input_tokens": 257046
+      },
+      "peak_context_tokens": 278727
     }
   ],
   "log": {
-    "sha256": "9c0497987f25c23e85f990e4f74cd1b1dfe70390855a93b0121d462198b05caa",
-    "bytes": 2255558,
-    "lines": 1338,
+    "sha256": "96bff75d0ff38026d5b5e300c5a4a7679ed327b650b97cddd9ece26850de0ac9",
+    "bytes": 6704881,
+    "lines": 5104,
     "gzip_bytes": null,
-    "cutId": "7c6c218477708235a556291b5e29309fc566b8111f30afba0d423e90c15bdb82",
+    "cutId": "a7f6eea89bc295bea5928aa44045bc7019bd6c1f13c904d9d2a522a6717dc639",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -169,6 +225,35 @@
         "generation": 1,
         "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-a9f0092bdabcd75e3"
       }
+    },
+    {
+      "agent": "agent-ad1393a67d2d5eaa9",
+      "models": [
+        "claude-opus-5-6"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 155,
+        "tool_calls": 225,
+        "tool_errors": 5,
+        "compactions": 1,
+        "peak_context_tokens": 565946,
+        "usage": {
+          "input_tokens": 314,
+          "output_tokens": 390147,
+          "cache_read_input_tokens": 52617477,
+          "cache_creation_input_tokens": 1533187
+        }
+      },
+      "log": {
+        "sha256": "4ad05ee22ca53a174266997168c2c2002321e47087064849e1d77c18ed33d6ae",
+        "bytes": 2236131,
+        "lines": 1239,
+        "gzip_bytes": null,
+        "cutId": "72d45114cf14a21a2cfa28d17ba4db8e6dc735b067d133dbc0bd205d44732b1a",
+        "generation": 1,
+        "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-ad1393a67d2d5eaa9"
+      }
     }
   ],
   "commits": [
@@ -179,47 +264,364 @@
       "summary": "List what the maintainers could be asked, for the user",
       "body": "Proof briefs turn up questions and possible reports for the maintainers of other projects. Confirmed bugs have entries in VF-065, but questions of intent and leads that were only read stayed on the results pages of their briefs. The user asked on 2026-12-23 for all of them in one finding, to go through later, and for this with every proof brief from now on.\n\nVF-065 now begins with that list: fifteen items from the Spring Boot briefs U06 to U50 and V01 to V10, each with its kind, what has to come before a report, and its evidence. The standing rule is with the user's decisions in the operating notes. Only the user contacts maintainers.\n\nChecked with doc_links.py --changed, finding_numbers.py check and test_costs.py run --changed (7 of 7 passed).\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "9c0497987f25c23e85f990e4f74cd1b1dfe70390855a93b0121d462198b05caa"
+    },
+    {
+      "change_id": "ylumlpzrxstuquksurnxnmwqpvlruwuw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let shared events hold only declared facts, with who, when and why",
+      "body": "`itl work` took any field in an event, even a made-up `prompt`. It had no place for who did something, when it happened or what it was based on. No real journal exists yet, so the format can change without converting one.\n\nEach kind of event is now declared with its version, its role and the type of every fact. An event of another kind or with another fact is refused, and so is the rest of its request. No type takes free text. What is left out can say where it is kept. Declarations live in `.itl/events/AREA.toml`. `itl work kinds check` compares them with the journal and `itl work kinds update` copies what is new. The journal keeps every version, and its copy counts. The first area is landings and what follows from them.\n\nAn event names its actor and its inputs, and says when it occurred if its source does. A repeat with other inputs is refused, while another time or actor does not matter. Worker notes and command answers are IDs of events now. A request records who asked, and which tool call or `itl run` it came from if the client says so.\n\nThe store's format number is 2, and journals of trial versions are refused. An older `itl` skips types and fields that it does not know, so they can be added later. The tip has a digest, so a lost table can no longer hide recorded work. A renewal without events covers all that a claim holds.\n\nVerified on a copy of the writer's real ledger. All 13,891 events of its 31 kinds load, and events, deliveries, commands, selections, progress and lookups agree. 8,556 landing records were made again exactly from the events and Git. 737 questions about 36 session journals get the same answers as before the change. 400 pieces of work survived 360 killed commands without a loss or a repeat. At 100,000 events a write takes 36 ms on a busy disk. An audit takes 4.4 to 6.4 seconds depending on load, where the previous build took 6.9 beside it. All 380 changed checks passed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "5dc52dfb6a14ebb30c7178595bd45b7a58b0944ec99cdb30e1bba68186a329d7"
+    },
+    {
+      "change_id": "xlyoqvypxorznntxstppqlwzqvmxxtpu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Decide on what was read while others keep writing to shared work",
+      "body": "A decision reads the shared journal, applies its rules and records something. Until now only the head could protect it, so any other write in between sent it back to read again. In a test with three programs that write without a break, not one decision got through in ten seconds.\n\nA request can now hold checks. Each names one thing the decision rests on: an item's or a value's generation, the state of a command or of a consumer's work, or that no event with certain keys came after a given number. If that moved, the request is refused with one word for it, and nothing of it is recorded. Nothing is recorded for the check itself, and others can go on. In the same test all 29 decisions got through at the first try.\n\nA misspelled key or kind would never be found, so such a check would always hold. The journal refuses a key or a kind that nobody declared, in a check as well as in a list. `itl work apply --help` now describes requests on a page of its own.\n\nAll 381 changed checks passed and 63 replays agreed. `engine/tools/work_probe.py decide` repeats the test under constant writing.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "21ac78ebf5f59fc66e41aa99044d325794682fc54eee37b43bda3093e5b387f2"
+    },
+    {
+      "change_id": "uxsnuoxlxuxywvtsqywzuspqlutuwvnp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask several questions about one moment of shared work",
+      "body": "Two commands can see two different moments of the shared journal, because others write in between. `itl work ask` answers several questions at once. It returns the head and the number of the last event with the answers, so a decision can check that nothing newer came.\n\nA list can now start with the newest event, take several states or everything a consumer has not done, and leave out what the events say. The journal also finds events by the ID of whoever did them, which a session's own view will need. `show`, `list` and `status` ask the same questions one at a time.\n\nTwelve of the hardest questions the factory asks its ledger got the same answers from a journal loaded with the same history. The largest one lists 8,954 deliveries with their events and took 0.3 seconds. An audit of 100,000 events took 4.0 seconds. All 383 changed checks passed.\n\nThe landing record in Git gained one field: the record of an older chain that could no longer be read. The declared kinds have it too. All 115 records that its tests write fit them.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "104b4ac284373e36c7614e85438f2df1f92984ed06f78025340f34427a8f5a3c"
+    },
+    {
+      "change_id": "nokzpwqlrzmyrmkrnxqkpvpwrrmnwkmo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let versions of itl differ on one shared journal",
+      "body": "The first real journal fixes the recorded format, and every checkout can have another version of `itl`. An older one would have stopped at a new word for who acted, how that is known or where a kind of event comes from. It now keeps such words and reads on. It still refuses to record what it cannot check.\n\nA higher format number would have made a later `itl` refuse the first real journals and all of their backups. It now makes the rows again from the journal, as the guide says, and restores the backups. Only those of the trial versions are refused.\n\nRequests stay as strict as before. An unknown word or anything beside an input is an error, so nothing can be hidden there.\n\nA misread tip is reported in a sentence that reads well, and the linter has no remark about these files. All 383 changed checks passed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "93588ca0ac7a685f7c6b6681341b0d668bf446b7017f4f1e06ad4921b030738e"
+    },
+    {
+      "change_id": "mlksomnmpqzxvuyyluklyprtmlqnynou",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep a new shared journal through a power cut",
+      "body": "`itl work init` and `restore` synced everything in the journal's folder, but not the folders above it. After a power cut a file system could have lost the whole journal, although `itl` had confirmed it and the work in it. Usual file systems such as ext4 write these entries along with any sync, but nothing promises that. The folders are now synced before the repository names the journal.\n\nFound by simulating power cuts. A recorder listed every write, sync and rename of the program. From that, a script built what a disk could hold after a cut at each moment, and checked that `itl` still had all it had confirmed. That now holds for a new journal, for ordinary work, for a sealed segment, for rows that are made again and for a restore, about 4,400 disks in all. If a file system leaves zeros in place of an unfinished write, as ext4 can with `data=writeback`, the journal is refused and a backup has to be restored. The guide says so.\n\nAll 377 changed checks passed. The message of 111e04fd86d9 names 383, but that run had 377 too. A later run of the whole series, slow tests included, had 383.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "4e8c5640c72cdc2cd51def9e4bb5af44be65bff54794b0af80d269cc4285c5e8"
+    },
+    {
+      "change_id": "tzqowzzuokqztqpttyxnswyssvrxrsqy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Open a shared journal after a power cut left zeros in it",
+      "body": "The previous commit, d8806f1d512e, said that ext4 leaves zeros in place of an unfinished write only with `data=writeback`. That is wrong. The source of Linux 7.0 shows two ways in the default mode. A write that ends in a block the file already has changes the size on disk at once (`ext4_da_do_write_end`). For new blocks the size changes when their write is submitted, not when it is done (`mpage_map_and_submit_extent`). A power cut can then leave the right length with zeros at the end.\n\nThe shared journal took such an end for damage and stayed closed until a backup was restored. Now a last group whose digest ends in a zero, with nothing but zeros after it, counts as never written. A digest is text, so a finished group cannot look like that. The next writer removes it, as it already did with a write that was cut short. Zeros with other data after them are still damage.\n\nThe change is in the engine's `Part::group`, which only the shared journal uses. Its tests fail without the fix, and also if zeros count when something follows them. The five simulated power cuts ran again on 5,091 disks. Nothing confirmed was missing on any. The only disks refused are 50 with zeros before other data, which would need a disk to save a later write before an earlier one. All 537 changed checks passed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d49759e3e14524473604e056445d25dfe4462690895cfc139eda426c4dd1adc5"
+    },
+    {
+      "change_id": "wsprtzolpyokqtvzzkqupulvoopukxyv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Never lose or deny what the shared journal confirmed",
+      "body": "An independent review found that one flipped bit could make confirmed events vanish. If the length of an entry became too large, `itl work` took that entry and everything after it for one unfinished write. The next question dropped all of it, and the audit was content afterwards. This was so from the start. The engine now tells an unfinished last write from damage exactly: no other group begins after it, it is not a whole group with a wrong length, and it is not longer than its length says. A test flips every bit of two finished groups, one at a time, and each is refused. Zeros before the text of the last write now also count as unfinished, which a power cut could leave.\n\nA repeat is never refused any more. A worker that renewed its claim, said why it failed and settled its work in one request got `leaseLost` when it repeated that request after a lost reply, although all of it was recorded. The claim or renewal now answers with an empty list.\n\nThe message for a missing journal advised `itl work init --separate`. In a sandbox with another state folder that would have taken every checkout away from the real journal. It now names the folder it looked in, and `--separate` works only for the copy of another repository. `init` finds a journal that belongs to this repository if its ID got lost or a restore stopped right before writing it. If only the path or the inode matches, it asks.\n\nA request that makes more than 15 MiB to record is refused as too large and no longer called a damaged journal. The guide says that `itl work` also names an agent whose own recording is off.\n\nAll 546 changed checks passed. The reviewer's trials for these findings behave as intended. In five simulated power cuts with 4,395 disks nothing confirmed was lost, and only one was refused.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "6b3826d9248e7f4bafef2f3c06f12d1d42a2b2afd51f29bbe08ecae9972a5078"
+    },
+    {
+      "change_id": "vzmslprlunnyroykopnrtqnxmwrnlolt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Settle what a shared journal keeps for good",
+      "body": "One number stood for two things, how rows are made and what entries hold. The first command of a later `itl` that only makes its rows in another way would have stopped every older one in every checkout. Yet an older one that had lost its rows went on without a word, whatever was recorded. Now each version keeps its rows in a folder with its own number, and the journal is all they share. An entry that older versions must not miss says so in `needs`. They stop at it and name the version that wrote it. That name is in every entry now.\n\nDeclarations are kept in one form. The order of the words of a choice, or an empty table, no longer makes a declaration count as different or as damage. An event in another journal has one form too, and is found by its ID like any other.\n\nA repeat has to ask for the same changes, but no longer to expect or check the same. Whoever repeats a step after a restart reads again first, and was then told never to retry.\n\nNames take only ASCII, since a sentence in Japanese or Chinese has no spaces. Paths take no spaces. The whole real history fits, 14,123 events with no difference from the ledger.\n\nAn independent review found these before any real journal exists, so nothing has to be converted. I built a pretended later version and let both write to one journal, 1,200 times and with 48 killed commands. Both had all events afterwards, and both audits agreed. All 380 changed checks passed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "a5d8b5c22e5f39415c57d3d229db3678ff423b05a848cf6c432d3faee487bc41"
+    },
+    {
+      "change_id": "zoyorpkyoxzntlpryptollkntvtqorxt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Refuse what can never work in shared work",
+      "body": "A check protects a decision only if it can fail. One with a short commit ID, with a key of another kind or with a time in place of a number could not, and was accepted. So were lists with the same mistakes, whose empty answer looked like a fact. All of these are refused now, and so are a delay for anything but a retry and work grouped by a key that nobody declared.\n\nKinds can only be declared in files. `apply` took a declaration from anybody, past the review that the files get. `itl work kinds check` also names the kinds in the journal that no file here declares.\n\nWork whose lease ran out belonged to nobody, but could not be covered or made due, and the answer said that it was so already. The old ledger does the same. This is now the one wanted difference in the comparison, and 2,000 random histories agree otherwise.\n\nThe message about an unreadable request could repeat what somebody had passed by mistake. It now says where and what belongs there. Only a short misspelled word is shown.\n\nAn independent review found all this. The 387 changed checks passed, and the whole real history, 14,167 events, still loads without a difference.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "eaa61e7bc6cb906ffcb2e4e8ff27c1beeec17d4d16b8ead8490cbb92d57f581f"
+    },
+    {
+      "change_id": "pxmkwpwqqwmlsrnooonokzqwrotqnsww",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Tell nobody of a shared event before it is on disk",
+      "body": "A writer can be killed after it wrote an entry and before it synced it. The next command found the entry, confirmed the repeated request and synced nothing, so a power cut could still take away what had just been confirmed. Now whoever finds such an entry syncs it first. The same goes for the folders that a killed `init` or `restore` left, and for a segment whose start was interrupted. A restored journal gets its rows only once it is in place, so that the next command does the rest if the restore was killed.\n\nWriters no longer sync again what the last one had synced. That takes a write from 15 to 9 ms in a journal of 10,000 events.\n\n`init --separate` finds the repository's own journal again if somebody copied the original over it once more. It started another empty one before.\n\nThe new tool `power_cut.py` found the first of these. It records what a command writes and syncs, kills it after every change, and builds the disks that a power cut could leave. With all scenarios that made 57,446 disks. Nothing confirmed was lost, and no journal was refused. Without any one of the new syncs it finds losses. A short form is a test, with a control that ignores all syncs. The 522 changed checks passed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c24681b511b8094f20d911de288d6700c2a999a5507a9d1a10921668eed75621"
+    },
+    {
+      "change_id": "zxswmmqlvvuryzwvputnlumxvqlpmtnk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Repair the probe of shared work",
+      "body": "Two commits ago the probe began to declare its kinds in a file, and I had not run it since. Its races and decisions failed at once, because a loop took the name of the new function and the throwaway repository had no HEAD.\n\nBoth work again. Ten workers finished 600 pieces of work while 523 of their commands were killed, each once and at the first try. While three programs wrote without a break, 48 decisions with a check got through at the first try, and none that expected nothing new. With 100,000 events a write took 18 ms at a load of 40, and an audit 5.9 seconds. At a load of 20 the audit took 4.0 seconds. The 382 changed checks passed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "78b723d149ae5df2d5c36d42568c80246c6a0919c72dbed52eed65ffa7af8296"
+    },
+    {
+      "change_id": "tklomymtzmwyxuswrpxqomxouslonupt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Write a shared event again if its sync may have failed",
+      "body": "If the disk reports a failed sync, `itl` says so and asks to repeat the request. The repeat found the entry, synced once more and confirmed it. But Linux reports a failed sync only once and then takes the data for saved, so that second sync did nothing. The entry could be gone after the next power cut. Whoever finds an entry that nobody has confirmed now writes it again before the sync. Somebody who may only read still gets an answer.\n\nA single zero byte in the last entry counted as a write that never finished. One flipped bit makes a zero of a space, so the last declaration could disappear if the rows were gone too. A lost block leaves more than one zero, or zeros at the end, and only that counts now.\n\n`power_cut.py` now lets each sync fail as well, asks a question after each kill whose answer has to stay true, and counts refused journals as failures. It proved `init` by running it again, which repaired what it should have checked. It uses a question for that now.\n\nAn independent look at the fixes found the last two, and we both found the first. The tool built 73,991 disks after 370 kills and 104 failed syncs, and nothing was lost or refused. With a second kill or failed sync during the clean-up it was the same on 33,504 more. Without any one of these syncs it finds losses. The 543 changed checks passed, together with the next commit.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "28f40c0848a116c8a8bd45274dc2f427be48afbafdd5bbdc4f35989ccc10b0ed"
+    },
+    {
+      "change_id": "lkkxyzomtntppuzrlwwtzsykkmszzwux",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Give a new repository no journal of a deleted one",
+      "body": "`itl work init` finds a journal again if its ID got lost, by the path and the inode of the Git folder. But ext4 gives the inode of a deleted folder to the next one at once. Whoever deleted a repository and made another at the same path silently went on with the first one's history, 20 times out of 20. The journal now also remembers when the folder was made. If that differs, or the file system does not say it, `init` asks whether the new repository continues the old journal.\n\nAll versions of `itl` share that file, and an older one stopped at any field it did not know. It skips them now, so that this file can still grow.\n\n`itl work backup` stopped with damaged rows if it was the first command of a version, or if another version had begun a new segment. A job that only makes backups would have failed every time. It makes the rows again first, like every other command.\n\nAn independent review found both before any real journal exists. With the fix, 0 of 20 new repositories got an old journal, and backups work with two versions in any order. The 543 changed checks passed, together with the last commit.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ed72d897bdfe90c25e68895749a6f9c736bf2198a59f48b3d4f10807d6f4f3f3"
+    },
+    {
+      "change_id": "vomulmllrttpzuxkrqrwvssxozlnptoy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let a question leave the rows that it had to make",
+      "body": "Two versions of `itl` on one shared journal have rows of their own. If one writes and the other only reads, each question of the second made the same rows again. Since two commits ago it would also have written the entries behind them again, up to 512 KiB for every question, because it can't know whether their writer had synced them. A monitor that asks every few seconds would have worn on the disk for nothing.\n\nThe first question leaves its rows now, unless somebody is using the journal at that moment. After three events of another version, the next question wrote 5,730 bytes, and the ones after it nothing.\n\nRows are only left behind once their entries are saved. The whole power-cut run was repeated with this program: 73,823 disks after 370 kills and 104 failed syncs, and nothing lost or refused. With 100,000 events a write takes 9 ms at a load of 25, and an audit 4.8 seconds. The 382 changed checks passed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e2dcda62d6186371ffc01ad9f9638165f30fd8972894d38eaa2979f4fd5d994f"
+    },
+    {
+      "change_id": "vrpkkynvxpxlrswwqkqltunnntswlunu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Save the entries of another itl once, and drop what no journal needs",
+      "body": "These are my adjustments after the review of this series by a second session, whose nine fixes are the commits before this one. I tried each of them. Five of its new tests fail on the program from before it, and all earlier trials still give the same answers.\n\nIf one version of itl writes to a shared journal and another only reads it, the first question of the second saved the new entries twice. It now saves them once, and the next question writes nothing.\n\nTwo things are gone again: recognizing a repeated request of the first draft of this format, and a test for the rows of that draft. No journal was ever made with it. If itl cannot read whose a journal is, finds several for one repository, or may only read while the last entries are not confirmed, the message now says what to do.\n\nA correction: the messages of 9a50fd75df9b and ccb15e7b2a8e speak of 104 failed syncs. Some of these were syncs of new folders, which had not failed at all. The tool now counts a sync only if it saw it fail, and that leaves 69.\n\nThe complete power-cut run was repeated with this program: 70,984 disks after 370 kills and those 69 failed syncs, and nothing lost or refused. Each of the 19,584 bits of a small journal was flipped, with its rows and without, and every flip was refused. A copy of the real ledger loads without a difference (14,244 events and 8,881 landing records), and 737 questions about session journals get the same answers. The 524 changed checks passed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d2a31cc10b3e3bad086e8df2dd535a1f08ed42d6289ccde29c459ec98680f2c8"
+    },
+    {
+      "change_id": "nmnvtrlusuqomktmkonloqrkuynrvpmm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Spell out a type, so that the merge with the line compiles",
+      "body": "The line no longer imports Duration in engine/local/src/work.rs, and the last commits of this series use it there. Git merges the two without a conflict and a dry run of the landing finds no error, but the result does not compile. With the full name it does, before the merge and after it.\n\nI merged the series with the line at eafedab2ac47 in a private copy, and all tests of the engine pass there. The 384 changed checks passed here.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "96bff75d0ff38026d5b5e300c5a4a7679ed327b650b97cddd9ece26850de0ac9"
     }
   ],
   "logs": {
-    "9c0497987f25c23e85f990e4f74cd1b1dfe70390855a93b0121d462198b05caa": {
+    "104b4ac284373e36c7614e85438f2df1f92984ed06f78025340f34427a8f5a3c": {
+      "bytes": 3394932,
+      "lines": 2243,
+      "gzip_bytes": null,
       "url": null,
+      "cutId": "074036d4d24311b9c1b68d33cdeb0acc63f2f54d901aa2431983e554cb00a724",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "21ac78ebf5f59fc66e41aa99044d325794682fc54eee37b43bda3093e5b387f2": {
+      "bytes": 3192085,
+      "lines": 2079,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "6e151426406b6efaffde5c2c4461de3e2fc8c27cc544b7fa9e65d35e10ee3e63",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "28f40c0848a116c8a8bd45274dc2f427be48afbafdd5bbdc4f35989ccc10b0ed": {
+      "bytes": 5779085,
+      "lines": 4257,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "024a5f7123db88ad0092d5de8ff7d409dbf4d1beace1bdd2662c42f3d6cb51cf",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "3e0e60a26e896ffadfcf88972a6ed6be8d877f8864b3c3cd9447b1c3a91b28a3": {
+      "bytes": 668122,
+      "lines": 307,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "73a6559b1c4406666b3b693045ae093ef67d1870b9749fb9d907fa86db0c7bbf",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-a9f0092bdabcd75e3",
+      "generation": 1
+    },
+    "3e779d3187d86b17ff6113a1e2eceb05cf694d5d3ed8f0867f26f7d22b1cca14": {
+      "bytes": 663501,
+      "lines": 178,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "a654c7f44a3adc106a924eeb1f2cbf6f87df04543d7f8dc479d59556b24635fc",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-ad1393a67d2d5eaa9",
+      "generation": 1
+    },
+    "4ad05ee22ca53a174266997168c2c2002321e47087064849e1d77c18ed33d6ae": {
+      "bytes": 2236131,
+      "lines": 1239,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "72d45114cf14a21a2cfa28d17ba4db8e6dc735b067d133dbc0bd205d44732b1a",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-ad1393a67d2d5eaa9",
+      "generation": 1
+    },
+    "4e8c5640c72cdc2cd51def9e4bb5af44be65bff54794b0af80d269cc4285c5e8": {
+      "bytes": 3705569,
+      "lines": 2521,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "7fde00ff40747b455bd033f5ea2819916586c017a5c2de73b2772e0d4a102169",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "5dc52dfb6a14ebb30c7178595bd45b7a58b0944ec99cdb30e1bba68186a329d7": {
+      "bytes": 3099961,
+      "lines": 2006,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "28354d98f2da716406184aabac089a4ec9b51389f91b653b387e5e836fa2545e",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "6b3826d9248e7f4bafef2f3c06f12d1d42a2b2afd51f29bbe08ecae9972a5078": {
+      "bytes": 4585913,
+      "lines": 3174,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "5cd364b6467c2f246cbbc0cae54123aaa9f00f9935baa8827b6fc845090e8e0a",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "78b723d149ae5df2d5c36d42568c80246c6a0919c72dbed52eed65ffa7af8296": {
+      "bytes": 5399212,
+      "lines": 3877,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "c444f9cb2e8ce52df3d4cc447b693e783ca703cb2030d4feb9433deab1fba78a",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "7bcf7de8a019ecb6a55015749e20f6080d39b666e0e6979be8ff48fa09d15aa0": {
+      "bytes": 843790,
+      "lines": 333,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "d57799278f1dbd9b9a05729bcf5b5cb78d0028b8ffa0e5f874387fc5e68a0d5e",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-ad1393a67d2d5eaa9",
+      "generation": 1
+    },
+    "93588ca0ac7a685f7c6b6681341b0d668bf446b7017f4f1e06ad4921b030738e": {
+      "bytes": 3570853,
+      "lines": 2404,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "ea7fcb894bbc80ea7d1d5392d674950744b77bfdfcfb4e3b389b98957771420b",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "96bff75d0ff38026d5b5e300c5a4a7679ed327b650b97cddd9ece26850de0ac9": {
+      "bytes": 6704881,
+      "lines": 5104,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "a7f6eea89bc295bea5928aa44045bc7019bd6c1f13c904d9d2a522a6717dc639",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "9c0497987f25c23e85f990e4f74cd1b1dfe70390855a93b0121d462198b05caa": {
       "bytes": 2255558,
       "lines": 1338,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "7c6c218477708235a556291b5e29309fc566b8111f30afba0d423e90c15bdb82",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
-    "cb1161ced682ef93773a2b50860f19320b50783640001f62a993aaa710605b09": {
+    "a5d8b5c22e5f39415c57d3d229db3678ff423b05a848cf6c432d3faee487bc41": {
+      "bytes": 4726836,
+      "lines": 3271,
+      "gzip_bytes": null,
       "url": null,
+      "cutId": "b3ec7387240e02af04cf8d695836804b780cb4143f2529c3e758fcfcee9f647f",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "ae9a7855d594e940733e2791c3ca371c5368330318090b6d431c9b7ddcf8ca53": {
+      "bytes": 1025675,
+      "lines": 509,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "5d2f0ea1ad9a7298f823127af7e4b0d9f6ca4408e4363ea86e0065c0db850dd7",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-ad1393a67d2d5eaa9",
+      "generation": 1
+    },
+    "c24681b511b8094f20d911de288d6700c2a999a5507a9d1a10921668eed75621": {
+      "bytes": 5247079,
+      "lines": 3735,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "168b03ca4a438cec12431b45149a3c43bbd08577073e1b76b9d7f1042da03109",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "cb1161ced682ef93773a2b50860f19320b50783640001f62a993aaa710605b09": {
       "bytes": 911927,
       "lines": 365,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "b708d5c48b2020cd4735ef1d47a864a80a55cdda71888c2c0a731375d8a96cab",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-a2d55d08fb5452772",
       "generation": 1
     },
-    "d7e25e89500023b8e7d2d99a6e44edc71dd7ba31ac37f10a7f8931ee7f279c39": {
+    "d2a31cc10b3e3bad086e8df2dd535a1f08ed42d6289ccde29c459ec98680f2c8": {
+      "bytes": 6340586,
+      "lines": 4779,
+      "gzip_bytes": null,
       "url": null,
+      "cutId": "daa7654d3271f75f8a01e786476274980cccaed67520f2adbb7767e7d525fdd3",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "d49759e3e14524473604e056445d25dfe4462690895cfc139eda426c4dd1adc5": {
+      "bytes": 3981705,
+      "lines": 2795,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "f7054e1f802fff97c503638308de177f2598304e64f7d05c3f936eba75b705f1",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "d7e25e89500023b8e7d2d99a6e44edc71dd7ba31ac37f10a7f8931ee7f279c39": {
       "bytes": 1098352,
       "lines": 513,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "472a6dbf073e83af16bed748e5030b087b05def5f48a130a2a53eb4f78026969",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-a328c9ddc249243aa",
       "generation": 1
     },
-    "3e0e60a26e896ffadfcf88972a6ed6be8d877f8864b3c3cd9447b1c3a91b28a3": {
-      "url": null,
-      "bytes": 668122,
-      "lines": 307,
+    "e2dcda62d6186371ffc01ad9f9638165f30fd8972894d38eaa2979f4fd5d994f": {
+      "bytes": 5894693,
+      "lines": 4390,
       "gzip_bytes": null,
-      "cutId": "73a6559b1c4406666b3b693045ae093ef67d1870b9749fb9d907fa86db0c7bbf",
-      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-a9f0092bdabcd75e3",
+      "url": null,
+      "cutId": "4b331c08873b3570f525355900551f076f067d08c77a4b3f9dffa62d3664b8e7",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "eaa61e7bc6cb906ffcb2e4e8ff27c1beeec17d4d16b8ead8490cbb92d57f581f": {
+      "bytes": 5198855,
+      "lines": 3683,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "ea68c7f94514f31571c8c9c9edbf9245b1586f51c6b25b7e01d68d3df93cfa03",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "ed72d897bdfe90c25e68895749a6f9c736bf2198a59f48b3d4f10807d6f4f3f3": {
+      "bytes": 5785092,
+      "lines": 4267,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "5e9a975007994dd53c2adbc8ec945baefb5bd69c84396b01e8034a77215ed5c8",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "f9c841ac6c6061abcf6d36db1b15ba21f0bfcacce2ab1fc827cfa4bf127596dd": {
+      "bytes": 1808768,
+      "lines": 1038,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "05d3e722a9c597e0c52abc00c5cf4caaffe7df0f26e7bf61bf01a8525a6ce225",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-ad1393a67d2d5eaa9",
       "generation": 1
     }
   },
   "redaction_policy": 11,
   "generator": "llm-dlc/tools/sync.py",
-  "workspace": "~/code/in-the-loop"
+  "workspace": "~/code/in-the-loop-itl-work-format"
 }

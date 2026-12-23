@@ -2,23 +2,21 @@
 use super::{certain, chain, repository::{setup, Home, Site}, walk, Audited, Result, Shared, Trouble, View};
 use crate::{fresh, private, snapshot::rename_new};
 use itl_engine::journal::{self, segments, Head};
-use itl_work::{Ask, Draft, Entries, Memory, Request};
+use itl_work::{Actor, Ask, Draft, Entries, Memory, Request};
 use serde::{Deserialize, Serialize};
 use std::{
     fs::{self, DirBuilder, File}, io::{self, BufReader, Write}, os::unix::fs::DirBuilderExt, path::{Path, PathBuf},
 };
 
-/// Which journal was copied, and up to where.
+/// Which journal was copied, and up to where. The journal itself says what
+/// it takes to read it.
 #[derive(Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Label { format: u32, id: String, head: Head, end: u64 }
+struct Label { id: String, head: Head, end: u64 }
 
 impl Label {
     fn read(backup: &Path) -> Result<Self> {
         let bytes = fs::read(backup.join("backup.json")).map_err(|e| setup(format!("no backup in {}: {e}", backup.display())))?;
-        let label: Self = serde_json::from_slice(&bytes).map_err(|e| Trouble::Journal(format!("the backup's label: {e}")))?;
-        if label.format != super::FORMAT { return Err(setup("another version of itl made this backup")); }
-        Ok(label)
+        serde_json::from_slice(&bytes).map_err(|e| Trouble::Journal(format!("the backup's label: {e}")))
     }
 }
 
@@ -64,13 +62,15 @@ impl Shared {
             if audited.head != view.head.sha256 {
                 return Err(setup(format!("{} holds a backup of another head", path.display())));
             }
+            // Whoever made it may have been killed before this.
+            File::open(&into)?.sync_all()?;
             return Ok(Copied { audited, path, new: false });
         }
         let staging = into.join(format!(".new-{}", fresh()?));
         folder(&staging)?;
         let make = || -> Result<Audited> {
             segments::export(self.dir.join("journal"), &view.tip.active().1, view.end, staging.join("journal"))?;
-            let label = Label { format: super::FORMAT, id: self.id.clone(), head: view.head.clone(), end: view.end };
+            let label = Label { id: self.id.clone(), head: view.head.clone(), end: view.end };
             let mut file = File::create_new(staging.join("backup.json"))?;
             file.write_all(&serde_json::to_vec(&label).map_err(io::Error::from)?)?;
             file.sync_all()?;
@@ -87,7 +87,7 @@ impl Shared {
     /// Give a repository without a journal the one in a backup. It starts
     /// paused, so that nobody works on it before a person has looked, and no
     /// earlier claim can finish work in it.
-    pub fn restore(start: &Path, backup: &Path, now: u64) -> Result<(Self, Audited)> {
+    pub fn restore(start: &Path, backup: &Path, by: Actor, itl: Option<String>, now: u64) -> Result<(Self, Audited)> {
         let site = Site::new(start)?;
         let label = Label::read(backup)?;
         if !super::repository::valid_id(&label.id) {
@@ -98,7 +98,7 @@ impl Shared {
         }
         let dir = site.journals.join(&label.id);
         if dir.symlink_metadata().is_ok() {
-            return Err(setup(format!("the journal is already at {}. A restore never replaces one", dir.display())));
+            return Err(setup(format!("the journal is already at {}. A restore never replaces one. `itl work init` finds it", dir.display())));
         }
         let audited = verify(backup)?;
         site.prepare()?;
@@ -106,18 +106,22 @@ impl Shared {
         // The folder's name is the journal's ID, also while it is prepared.
         let inner = staging.join(&label.id);
         folder(&staging)?;
+        let id = format!("restore-{}", fresh()?);
         let make = || -> Result<()> {
             folder(&inner)?;
-            folder(&inner.join("rows"))?;
+            folder(&super::made(&inner))?;
             let journal = backup.join("journal");
             segments::export(&journal, &segments::active(&journal)?, label.end, inner.join("journal"))?;
             Home::of(&site.git)?.save(&inner)?;
             let shared = Shared::open(inner.clone())?;
             shared.rebuild()?;
-            let pause = Request { id: format!("restore-{}", fresh()?), by: Some("itl work restore".into()), expect: None, changes: vec![Ask::Pause {}] };
+            let pause = Request { id, by: Some(by), code: None, call: None, itl, expect: None, changes: vec![Ask::Pause {}] };
             shared.apply(&pause, now).map_err(|failed| Trouble::from(failed.fault))?;
+            // Put it in place without rows. If this is killed before the place
+            // is saved, the next command has to make them, which does it.
+            fs::remove_dir_all(super::made(&inner))?;
             rename_new(&inner, &dir)?;
-            Ok(File::open(&site.journals)?.sync_all()?)
+            Shared::open(dir.clone())?.rebuild()
         };
         let made = make();
         let _ = fs::remove_dir_all(&staging);

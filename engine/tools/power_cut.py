@@ -1,0 +1,445 @@
+"""Cut the power at every moment of some writes, and see whether `itl work` still has all that it confirmed.
+
+    cargo build --release --manifest-path engine/Cargo.toml -p itl
+    python3 engine/tools/power_cut.py engine/target/release/itl [SCENARIO ...] [--tries N]
+
+Nothing is really switched off. A small library, power_cut.c, writes down each change that the program makes to files.
+After each of them this builds disks as a cut could leave them, with everything that was synced and any part of the
+rest. On every one, what was confirmed by then must still be there, and `itl work` must go on from it.
+With `--kills` it does all this once more for every change, after which it kills the command and runs it again. What a
+killed command leaves is there for the next one to see, but not synced. With `--fails` each sync of a file fails once
+instead. Linux then takes the data for saved, so that only writing it again and another sync can save it.
+
+What was not synced can be left in four ways:
+
+- `ordered`: folders keep the order of their changes, as on ext4 and xfs. A write to a file can be cut short.
+- `loose`: folders do not even keep the order.
+- `zeros`: a file has its new length but zeros at its end. ext4 does this too. It saves a new size at once if the last
+  block is long enough (ext4_da_do_write_end), and otherwise once a write is on its way (mpage_map_and_submit_extent).
+- `gap`: the zeros are in the block where the write began, and what follows is there.
+
+After a kill or a failed sync a question comes first, and what it says has to be true after the cut as well.
+
+Prints one JSON object per scenario. Exits with 1 if anything confirmed was `lost`, or if a journal was `refused`, which
+means that `itl` calls it damaged. `--ignore-syncs` is the control: it acts as if no sync had done anything, so it has to
+find losses.
+"""
+import argparse
+import collections
+import contextlib
+from concurrent.futures import ThreadPoolExecutor
+import hashlib
+import json
+import os
+from pathlib import Path
+import pickle
+import random
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
+from itl_work import ACTIVATE, UNKNOWN, claim, record, settle  # noqa: E402
+
+BLOCK = 4096
+KIND = 'schema = "itl-events/v1"\nPiece = { version = 1, role = "input", optional = { names = { list = "name" } } }\n'
+
+
+class Stopped(Exception):
+    """The program refused."""
+
+
+class Place:
+    """A repository and a home folder. Everything that the program may change is in `tops`."""
+
+    def __init__(self, base, program):
+        self.repository, home, self.program = base / "repository", base / "home", program
+        self.tops = [self.repository / ".git", home]
+        self.tops[0].mkdir(parents=True)
+        (self.tops[0] / "HEAD").touch()
+        home.mkdir(mode=0o700)
+        (self.repository / ".itl/events").mkdir(parents=True)
+        (self.repository / ".itl/events/pieces.toml").write_text(KIND)
+        # Neither folder is there yet, so `itl` has to make both last.
+        self.environment = {name: value for name, value in os.environ.items() if not name.startswith("ITL_")}
+        self.environment["XDG_STATE_HOME"] = str(home / "local/state")
+        # How the file `home` of a journal names this repository.
+        self.own = (Path(json.loads(self.itl("init"))["path"]) / "home").read_bytes()
+        shutil.rmtree(home / "local")
+        shutil.rmtree(self.tops[0] / "itl")
+
+    def itl(self, *args, text="", **environment):
+        done = subprocess.run([self.program, "work", *args], cwd=self.repository, input=text, capture_output=True, text=True,
+                              env={**self.environment, **environment})
+        if done.returncode:
+            raise Stopped(done.stderr.strip())
+        return done.stdout
+
+    def events(self):
+        """How many there are. Unlike `init`, a question finds no journal that lost its name."""
+        return json.loads(self.itl("status"))["events"]
+
+
+class Step:
+    """One command, how to tell later that it was confirmed, and how to finish it after a cut."""
+
+    def __init__(self, *args, text="", proof, again=None):
+        self.args, self.text, self.proof = args, text, proof
+        self.again = again or (lambda place, **environment: place.itl(*args, text=text, **environment))
+
+
+def request(id, *changes):
+    text = json.dumps({"id": id, "by": UNKNOWN, "changes": changes})
+    return Step("apply", text=text, proof=lambda place: '"repeated":true' in place.itl("apply", text=text))
+
+
+def event(id, *consumers):
+    return record(id, "Piece", 1, "piece", {"names": ["x" * 40] * 5}, actor=UNKNOWN, inputs=[], consumers=list(consumers))
+
+
+def named(place):
+    return place.events() >= 0
+
+
+INIT = Step("init", proof=named)
+UPDATE = Step("kinds", "update", "--by", "unknown", proof=lambda place: bool(place.itl("kinds", "check")))
+
+
+def writes():
+    """Events, claims and settled work."""
+    for n in range(12):
+        yield request(f"r{n}", event(f"e{n}", "c"))
+        if n % 3 == 0:
+            yield request(f"c{n}", claim("c", 600, event=f"e{n}"))
+            yield request(f"s{n}", settle("c", f"e{n}", f"c{n}", "done"))
+
+
+def started(place, events):
+    for step in (INIT, UPDATE, *(request(f"before-{n}", event(f"b{n}")) for n in range(events))):
+        place.itl(*step.args, text=step.text)
+
+
+def without_rows(place):
+    started(place, 40)
+    for rows in place.tops[1].rglob("rows-*"):
+        shutil.rmtree(rows)
+
+
+def restoring(place):
+    """A repository whose journal is gone, and a backup of it elsewhere."""
+    started(place, 40)
+    safe = place.repository.parent / "safe"
+    safe.mkdir(mode=0o700)
+    backup = json.loads(place.itl("backup", str(safe)))["path"]
+    shutil.rmtree(place.tops[1] / "local")
+
+    def again(other, **environment):
+        try:
+            other.itl("restore", backup, "--by", "person", **environment)
+        except Stopped as stopped:
+            if "`itl work init` finds it" not in str(stopped):
+                raise
+            other.itl("init", **environment)
+
+    return [Step("restore", backup, "--by", "person", proof=named, again=again), request("on", ACTIVATE), request("after", event("a"))]
+
+
+# What happens before, which returns the steps to cut unless they follow here.
+SCENARIOS = {
+    "write": (lambda place: started(place, 2), lambda: [request("r", event("e")), request("s", event("f"))]),
+    "init": (lambda place: None, lambda: [INIT, UPDATE, request("first", event("e"))]),
+    "writes": (lambda place: started(place, 5), lambda: list(writes())),
+    # The 512th entry seals the segment and packs the rows.
+    "rotate": (lambda place: started(place, 500), lambda: list(writes())),
+    "rebuild": (without_rows, lambda: [request("after", event("a"))]),
+    "restore": (restoring, None),
+}
+
+
+class Disk:
+    """Files and folders by inode, as they are and as they were last synced."""
+
+    def __init__(self, tops):
+        self.now, self.safe, self.folders, self.pending = {}, {}, {}, []
+        # Parts of files that were written since the last sync, and those that a failed sync lost.
+        self.fresh, self.lost = collections.defaultdict(list), collections.defaultdict(list)
+        self.tops = {str(top): self._scan(top) for top in tops}
+        self.held = {folder: dict(names) for folder, names in self.folders.items()}
+
+    def _scan(self, folder):
+        inode = folder.stat().st_ino
+        self.folders[inode] = {}
+        for path in folder.iterdir():
+            self.folders[inode][path.name] = self._scan(path) if path.is_dir() else path.stat().st_ino
+            if path.is_file():
+                self.now[path.stat().st_ino] = self.safe[path.stat().st_ino] = path.read_bytes()
+        return inode
+
+    def _find(self, path):
+        """The inode of a path's folder and its last name, or None if it is outside."""
+        for top, inode in self.tops.items():
+            if path.startswith(top + "/"):
+                *folders, name = path[len(top) + 1:].split("/")
+                for folder in folders:
+                    inode = self.folders[inode][folder]
+                return inode, name
+        return None, None
+
+    def _name(self, step, folder, name, inode):
+        """Give a name to an inode, or take it away."""
+        self.pending.append((step, folder, name, inode))
+        self._put(self.folders, folder, name, inode)
+
+    @staticmethod
+    def _put(folders, folder, name, inode):
+        if inode is None:
+            folders[folder].pop(name, None)
+        else:
+            folders[folder][name] = inode
+
+    def apply(self, step, what, rest, data):
+        if what in ("rename", "link"):
+            (old, before), (new, after) = map(self._find, rest.split("\t"))
+            if old is not None and new is not None:
+                inode = self.folders[old][before]
+                if what == "rename":
+                    self._name(step, old, before, None)
+                self._name(step, new, after, inode)
+            return
+        inode, _, rest = rest.partition(" ")
+        inode = int(inode)
+        if what in ("create", "mkdir", "unlink"):
+            folder, name = self._find(rest)
+            if folder is None:
+                return
+            if what == "mkdir":
+                self.folders[inode], self.held[inode] = {}, {}
+            elif what == "create":
+                self.now[inode] = self.safe[inode] = b""
+            self._name(step, folder, name, None if what == "unlink" else inode)
+        elif what == "sync" and inode in self.folders:
+            self.held[inode] = dict(self.folders[inode])
+            self.pending = [change for change in self.pending if change[1] != inode]
+        elif inode in self.now and what in ("sync", "fail"):
+            if what == "sync":
+                self.safe[inode] = self.most(inode)
+            else:
+                self.lost[inode] += self.fresh[inode]
+            self.fresh[inode] = []
+        elif inode in self.now:
+            at, old, end = int(rest), self.now[inode], int(rest) + len(data)
+            self.now[inode] = old[:at].ljust(at, b"\0") + (data + old[end:] if what == "write" else b"")
+            self.fresh[inode].append((at, end))
+            self.lost[inode] = [part for a, b in self.lost[inode] for part in ((a, min(b, at)), (max(a, end), b)) if part[0] < part[1]]
+
+    def most(self, inode):
+        """What can be on the disk at most."""
+        data, old = bytearray(self.now[inode]), self.safe[inode]
+        for a, b in self.lost[inode]:
+            b = min(b, len(data))
+            data[a:b] = old[a:b].ljust(max(b - a, 0), b"\0")
+        return bytes(data)
+
+    def tree(self, folders=None, content=None):
+        """Every file by folder and name."""
+        folders, content = folders or self.folders, content or self.now.get
+
+        def inside(folder):
+            return {name: inside(inode) if inode in folders else content(inode) for name, inode in folders[folder].items()}
+
+        return {top: inside(inode) for top, inode in self.tops.items()}
+
+    def after_cut(self, rand, mode):
+        """One of the disks that a cut can leave now."""
+        folders = {folder: dict(names) for folder, names in self.held.items()}
+        steps = sorted({change[0] for change in self.pending})
+        last = rand.choice([-1, *steps]) if mode not in ("none", "all") else 10**9 if mode == "all" else -1
+        for step, folder, name, inode in self.pending:
+            if rand.random() < 0.5 if mode == "loose" else step <= last:
+                self._put(folders, folder, name, inode)
+
+        def content(inode):
+            old, new = self.safe[inode], self.most(inode)
+            if mode == "none" or old == new:
+                return old
+            if mode == "all":
+                return new
+            if mode == "zeros" and len(new) > len(old):
+                cut = rand.randrange(len(old), len(new))
+                return new[:cut] + bytes(len(new) - cut)
+            if mode == "gap" and len(new) > len(old):
+                end = min(len(new), (len(old) // BLOCK + 1) * BLOCK)
+                # Only the length of an entry is gone. That looks like damage, and `itl` refuses it.
+                if end - len(old) < 5:
+                    return new
+                return new[:len(old)] + bytes(end - len(old)) + new[end:]
+            return rand.choice([old, new, new[:rand.randint(min(len(old), len(new)), len(new))]])
+
+        return self.tree(folders, content)
+
+
+def changes(log):
+    """The records that power_cut.c wrote."""
+    data, at = log.read_bytes(), 0
+    while at < len(data):
+        end = data.index(b"\n", at)
+        head, _, size = data[at:end].decode().rpartition(" ")
+        what, _, rest = head.partition(" ")
+        yield what, rest, data[end + 1:end + 1 + int(size)]
+        at = end + int(size) + 2
+
+
+def lay(tree, folder, top=True):
+    if top:  # The folder itself stays, since a journal knows its repository by it.
+        for path in folder.iterdir():
+            shutil.rmtree(path) if path.is_dir() else path.unlink()
+    else:
+        folder.mkdir(mode=0o700)
+    for name, inside in tree.items():
+        if isinstance(inside, dict):
+            lay(inside, folder / name, False)
+        else:
+            (folder / name).write_bytes(inside)
+            (folder / name).chmod(0o600)
+
+
+def moved(tree, homes):
+    """The same tree for a repository at another place."""
+    return {name: moved(inside, homes) if isinstance(inside, dict) else homes[1] if name == "home" and inside == homes[0] else inside
+            for name, inside in tree.items()}
+
+
+def moved_all(tree, homes):
+    return {top: moved(inside, homes) for top, inside in tree.items()}
+
+
+def judge(place, steps, done, told):
+    """What the program makes of a disk after `done` steps were confirmed, and somebody was told of so many events."""
+    try:
+        if not all(step.proof(place) for step in steps[:done][-3:]):
+            return "lost", "a confirmed step is not there"
+        if told and place.events() < told:
+            return "lost", f"somebody was told of {told} events"
+        for step in steps[done:done + 2]:
+            step.again(place)
+        place.itl("audit")
+        return "fine", ""
+    except Stopped as stopped:
+        return "refused" if "damaged journal" in str(stopped) else "lost", str(stopped)
+
+
+def cut(name, program, recorder, base, tries, threads, ways=(), ignored=lambda what, rest: False):
+    before, steps = SCENARIOS[name]
+    origin = Place(base / "origin", program)
+    made = before(origin)
+    steps, start = steps() if steps else made, Disk(origin.tops).tree()
+    local, places = threading.local(), iter(range(10**9))
+
+    def fresh(tree):
+        """A place of this thread's own with these files, which belongs to the repository there."""
+        if not hasattr(local, "place"):
+            local.place = Place(base / f"place-{next(places)}", program)
+        for top, folder in zip(tree.values(), local.place.tops, strict=True):
+            lay(moved(top, (origin.own, local.place.own)), folder)
+        return local.place
+
+    def record(way, at):
+        """Run all steps. List the changes, how many of them there were when each step was confirmed, and when somebody was
+        told of how many events. That is after some trouble, when another command comes first."""
+        place, log, counts, told = fresh(start), base / f"log-{way}-{at}", [0], (0, 0)
+        log.touch()
+        disk, recording = Disk(place.tops), dict(LD_PRELOAD=str(recorder), POWERCUT_ROOT=str(place.repository.parent), POWERCUT_LOG=str(log))
+        for step in steps:
+            left = max(at - counts[-1], 0)
+            try:
+                place.itl(*step.args, text=step.text, **{f"POWERCUT_{way}": str(left)}, **recording)
+            except Stopped:
+                if not left:
+                    raise
+                with contextlib.suppress(Stopped):
+                    events = json.loads(place.itl("status", **recording))["events"]
+                    told = sum(1 for _ in changes(log)), events
+                step.again(place, **recording)
+            counts.append(sum(1 for _ in changes(log)))
+        return disk, list(changes(log)), counts[1:], told, place
+
+    def after(way, at):
+        """The disks that a cut can leave after each change, and the changes that `way` can hit."""
+        disk, listed, counts, told, place = record(way, at)
+        if way == "FAIL" and at and (len(listed) < at or listed[at - 1][0] != "fail"):
+            sys.exit(f"{name}: sync {at} did not fail as requested")
+        hit = []
+        last, own, seen, disks = Disk(place.tops).tree(), place.own, set(), []
+        for number in range(len(listed) + 1):
+            if number and not at:
+                # New folders have appeared since the initial scan. Only a
+                # regular file can have its sync fail in the recorder.
+                what, rest, _ = listed[number - 1]
+                if way == "KILL" or (what == "sync" and int(rest.split()[0]) in disk.now):
+                    hit.append(number)
+            if number and not ignored(*listed[number - 1][:2]):
+                disk.apply(number, *listed[number - 1])
+            if number < at:
+                continue  # The same as without it.
+            done, known = sum(count <= number for count in counts), told[1] if told[0] <= number else 0
+            for mode, times in (("none", 1), ("all", 1), ("ordered", tries), ("loose", tries), ("zeros", tries), ("gap", 1)):
+                for n in range(times):
+                    tree = disk.after_cut(random.Random(f"{name} {way} {at} {number} {mode} {n}"), mode)
+                    if (key := (done, known, hashlib.sha256(pickle.dumps(tree)).digest())) not in seen:
+                        seen.add(key)
+                        what = " ".join(listed[number - 1][:2]).split("/repositories/")[-1] if number else "nothing"
+                        disks.append((f"{mode}, after {number}: {what}", done, known, moved_all(tree, (own, origin.own))))
+        if disk.tree() != last:
+            sys.exit(f"{name}: the recorder missed a change, so this says nothing")
+        return disks, hit
+
+    def check(job):
+        where, done, told, tree = job
+        return where, *judge(fresh(tree), steps, done, told)
+
+    results, shown, runs, count = collections.Counter(), [], collections.Counter(), 0
+    with ThreadPoolExecutor(threads) as pool:
+        for way in ways or ("KILL",):
+            # The first run is without trouble, and shows where there can be some.
+            todo = [0]
+            for at in todo:
+                disks, hit = after(way, at)
+                if not at and ways:
+                    todo += hit
+                runs[way] += at > 0
+                count += len(disks)
+                for where, result, why in pool.map(check, disks):
+                    results[result] += 1
+                    if result != "fine" and len(shown) < 5:
+                        shown.append({"result": result, "after": f"{way} {at}" if at else "", "cut": where, "why": why[-300:]})
+    print(json.dumps({"scenario": name, "steps": len(steps), "kills": runs["KILL"], "fails": runs["FAIL"], "disks": count,
+                      **{result: results[result] for result in ("fine", "refused", "lost")}, "examples": shown}), flush=True)
+    return results["fine"] == count
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("program", type=Path)
+    parser.add_argument("scenario", nargs="*", help="write, init, writes, rotate, rebuild and restore. All without a name")
+    parser.add_argument("--tries", type=int, default=2, help="disks for each way of losing a part")
+    parser.add_argument("--threads", type=int, default=min(12, os.cpu_count() or 1))
+    parser.add_argument("--kills", action="store_true", help="also kill the command after each change in turn, and run it again")
+    parser.add_argument("--fails", action="store_true", help="also let each sync of a file fail in turn, and run the command again")
+    parser.add_argument("--ignore-syncs", action="store_true", help="as a control, which has to lose something")
+    args = parser.parse_args()
+    if unknown := set(args.scenario) - set(SCENARIOS):
+        parser.error(f"no scenario {', '.join(sorted(unknown))}")
+    ways = [way for way, wanted in (("KILL", args.kills), ("FAIL", args.fails)) if wanted]
+    memory = Path("/dev/shm")
+    with tempfile.TemporaryDirectory(dir=memory if memory.is_dir() else None) as folder:
+        recorder = Path(folder) / "power_cut.so"
+        subprocess.run(["cc", "-O1", "-shared", "-fPIC", "-o", str(recorder), str(Path(__file__).with_suffix(".c")), "-ldl"], check=True)
+        kept = [cut(name, str(args.program.resolve()), recorder, Path(folder) / name, args.tries, args.threads, ways,
+                    lambda what, rest: args.ignore_syncs and what == "sync") for name in args.scenario or SCENARIOS]
+    sys.exit(0 if all(kept) else 1)
+
+
+if __name__ == "__main__":
+    main()

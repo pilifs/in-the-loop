@@ -8,7 +8,7 @@ mod agy;
 mod caller;
 mod claude;
 mod codex;
-pub(crate) use caller::{caller, Caller};
+pub(crate) use caller::{asker, caller, Asker, Caller};
 
 use super::{identity, stage, unpack, visit, Event};
 use crate::{observed, report::History, Result};
@@ -239,7 +239,7 @@ fn accept(client: &Client, input: impl Read) -> Option<(PathBuf, Report)> {
 }
 
 /// The user can leave one session out. A run with a recorder of its own is recorded once, not twice.
-fn left_out() -> bool {
+pub(crate) fn left_out() -> bool {
     env::var_os("ITL_HOOKS").is_some_and(|value| value == "off")
         || ["ITL_EVENT_NATIVE", "ITL_EVENT_INPUT"].iter().any(|name| env::var_os(name).is_some())
 }

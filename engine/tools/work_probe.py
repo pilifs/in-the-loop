@@ -3,11 +3,14 @@
     cargo build --release --manifest-path engine/Cargo.toml -p itl
     cargo build --release --manifest-path engine/Cargo.toml -p itl-local --example work_load
     python3 engine/tools/work_probe.py race engine/target/release/itl
+    python3 engine/tools/work_probe.py decide engine/target/release/itl
     python3 engine/tools/work_probe.py time engine/target/release/itl engine/target/release/examples/work_load
 
 `race` lets workers finish a list of work while their commands are killed at
-random moments. `time` measures single commands on histories of several sizes.
-Both use throwaway folders on the disk of TMPDIR and print one JSON object.
+random moments. `decide` makes decisions while others write without a break,
+once stopping at anything new and once only at what the decision rests on.
+`time` measures single commands on histories of several sizes. All use
+throwaway folders on the disk of TMPDIR and print one JSON object.
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -25,16 +28,35 @@ import time
 import uuid
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
-from itl_work import Unrecorded, Work, claim, record, settle  # noqa: E402
+from itl_work import Refused, Unrecorded, Work, check, claim, record, service, settle  # noqa: E402
+
+ME = service("probe")
+KINDS = """
+schema = "itl-events/v1"
+Piece = { version = 1, role = "input" }
+Made = { version = 1, role = "input" }
+Decided = { version = 1, role = "decision" }
+"""
 
 
 def repository(base, name="repository"):
     (base / name / ".git").mkdir(parents=True)
+    (base / name / ".git/HEAD").touch()
     return base / name
 
 
 def itl(program, where, *args):
     return json.loads(subprocess.run([program, "work", *args], cwd=where, capture_output=True, check=True).stdout)
+
+
+def start(program, base):
+    """A repository whose journal knows the kinds above."""
+    root = repository(base)
+    itl(program, root, "init")
+    (root / ".itl/events").mkdir(parents=True)
+    (root / ".itl/events/probe.toml").write_text(KINDS)
+    subprocess.run([program, "work", "kinds", "update", "--by", "service:probe"], cwd=root, capture_output=True, check=True)
+    return root
 
 
 class Killer:
@@ -70,12 +92,11 @@ class Killer:
 
 
 def race(program, base, workers, pieces, share):
-    root = repository(base)
-    itl(program, root, "init")
-    plain = Work(root, program=program)
+    root = start(program, base)
+    plain = Work(root, program=program, by=ME)
     names = [f"piece-{n}" for n in range(pieces)]
-    for start in range(0, pieces, 500):
-        plain.apply(*(record(name, "Piece", "race", consumers=["worker"]) for name in names[start:start + 500]))
+    for first in range(0, pieces, 500):
+        plain.apply(*(record(name, "Piece", 1, "race", actor=ME, inputs=[], consumers=["worker"]) for name in names[first:first + 500]))
     begin = time.perf_counter()
     killer = Killer(share)
     done, repeats, slowest = [], 0, 0.0
@@ -83,7 +104,7 @@ def race(program, base, workers, pieces, share):
 
     def worker(number):
         nonlocal repeats, slowest
-        work = Work(root, program=program, by=f"worker-{number}", attempts=100, wait=0, run=killer)
+        work = Work(root, program=program, by=service(f"worker-{number}"), attempts=100, wait=0, run=killer)
         while True:
             began = time.perf_counter()
             taken = work.apply(claim("worker", 60))
@@ -92,7 +113,7 @@ def race(program, base, workers, pieces, share):
                 return
             [piece] = held["work"]
             name = piece["event"]["id"]
-            ended = work.apply(settle("worker", name, held["claim"], "done", {"by": number}))
+            ended = work.apply(settle("worker", name, held["claim"], "done", name))
             with lock:
                 done.append(name)
                 repeats += taken["repeated"] + ended["repeated"]
@@ -108,6 +129,50 @@ def race(program, base, workers, pieces, share):
     audit = itl(program, root, "audit")
     return {"pieces": pieces, "workers": workers, "killed": killer.killed, "alreadyRecorded": repeats,
             "secondsPerPiece": round(seconds / pieces, 4), "slowestPieceSeconds": round(slowest, 2), "audit": audit}
+
+
+def decide(program, base, writers, seconds):
+    root = start(program, base)
+    plain, found = Work(root, program=program, by=ME), {}
+    plain.apply(record("seed", "Made", 1, "seed", actor=ME, inputs=[]))
+    for how in ("expect", "check"):
+        end, wrote, tries, took = time.monotonic() + seconds, [0] * writers, [], []
+
+        def write(number):
+            work = Work(root, program=program, by=ME)
+            while time.monotonic() < end:
+                work.apply(record(f"{how}-{number}-{wrote[number]}", "Made", 1, f"other/{number}", actor=ME, inputs=[]))
+                wrote[number] += 1
+
+        def attempt(name):
+            seen = plain.status()
+            assert plain.show("seed")
+            time.sleep(0.02)  # Reading from Git and applying the rules.
+            made = record(name, "Decided", 1, "seed/decision", actor=ME, inputs=["seed"])
+            try:
+                if how == "expect":
+                    plain.apply(made, expect=seen["head"])
+                else:
+                    plain.apply(check(keys={"item": "seed"}, after=seen["events"]), check(item="seed", generation=0), made)
+                return True
+            except Refused as refused:
+                assert refused.reason == "headMoved", refused
+                return False
+
+        with ThreadPoolExecutor(writers) as pool:
+            running = [pool.submit(write, number) for number in range(writers)]
+            while time.monotonic() < end:
+                began, count = time.monotonic(), 1
+                while not (made := attempt(f"{how}-decision-{len(tries)}")) and time.monotonic() < end:
+                    count += 1
+                if made:
+                    tries.append(count)
+                    took.append(1000 * (time.monotonic() - began))
+            for thread in running:
+                thread.result()
+        found[how] = {"decisions": len(tries), "mostTries": max(tries, default=None), "triesOfTheLast": count,
+                      "medianMs": round(statistics.median(took)) if took else None, "otherWritesPerSecond": round(sum(wrote) / seconds)}
+    return {**found, "audit": itl(program, root, "audit")}
 
 
 def times(program, load, base, sizes, rounds):
@@ -128,7 +193,7 @@ def times(program, load, base, sizes, rounds):
         (root / ".git/itl").mkdir()
         (root / ".git/itl/repository").write_text(name + "\n")
         itl(program, root, "init", "--take-over")
-        works[size] = Work(root, program=program)
+        works[size] = Work(root, program=program, by=ME)
     found = {size: {} for size in sizes}
 
     def timed(size, what, act):
@@ -144,7 +209,9 @@ def times(program, load, base, sizes, rounds):
             for size, work in works.items():
                 name = uuid.uuid4().hex
                 timed(size, "one disk sync", lambda: (os.write(sync, bytes(1000)), os.fdatasync(sync)))
-                timed(size, "append", lambda: work.apply(record(name, "Kind1", f"item/{name}", {"text": "x" * 600}, latest=True, consumers=["probe"])))
+                data = {"run": "run-probe", "line": "0" * 40, "finished": "2026-12-23T03:33:20.125Z", "count": 1, "reasons": [],
+                        "files": {f"reviews/case/page-{n}.md": "0" * 64 for n in range(4)}}
+                timed(size, "append", lambda: work.apply(record(name, "Kind2", 1, f"item/{name}", data, actor=ME, inputs=[], consumers=["probe"])))
                 held = timed(size, "claim", lambda: work.one(claim("probe", 60)))
                 timed(size, "settle", lambda: work.apply(settle("probe", name, held["claim"], "done")))
                 timed(size, "claim with nothing due", lambda: work.one(claim("probe", 60)))
@@ -165,6 +232,10 @@ def main():
     one.add_argument("--workers", type=int, default=10)
     one.add_argument("--pieces", type=int, default=600)
     one.add_argument("--killed", type=float, default=0.4, help="share of commands to kill")
+    three = commands.add_parser("decide")
+    three.add_argument("program", type=Path)
+    three.add_argument("--writers", type=int, default=3)
+    three.add_argument("--seconds", type=float, default=10, help="for each of the two ways")
     two = commands.add_parser("time")
     two.add_argument("program", type=Path)
     two.add_argument("load", type=Path)
@@ -177,6 +248,8 @@ def main():
         os.environ["XDG_STATE_HOME"] = str(base / "state")
         if args.command == "race":
             result = race(program, base, args.workers, args.pieces, args.killed)
+        elif args.command == "decide":
+            result = decide(program, base, args.writers, args.seconds)
         else:
             result = times(program, str(args.load.resolve()), base, args.sizes, args.rounds)
     print(json.dumps(result, indent=1))

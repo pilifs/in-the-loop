@@ -2,9 +2,11 @@
 
 Each line is one case. A step holds the time, a request in this crate's format
 and what the ledger answered. The ledger's callers choose the time, so nothing
-here waits. Usage: ledger_oracle.py CASES
+here waits. The ledger keeps any JSON. Here each value becomes a name, and what
+a worker or an answer said becomes an event. Usage: ledger_oracle.py CASES
 """
 import contextlib
+import hashlib
 import json
 from pathlib import Path
 import random
@@ -14,10 +16,34 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "llm-dlc/tools"))
 from writer_ledger import Ledger, encoded  # noqa: E402
 
 FACTS, COMMANDS = ("AgentLegEnded", "ViewPublished", "Note"), ("ContinueRun", "PrepareReview")
-CONSUMERS, ITEMS = ("launch", "review", "public-transfer"), ("run/a", "run/b", "é/😀 c")
+CONSUMERS, ITEMS = ("launch", "review", "public-transfer"), ("run/a", "run/b", "~/{c}")
 # Equal in Python, or alike on screen, but different when saved.
 VALUES = (None, True, 1, 1.0, 0, 0.0, -0.0, 0.1, 1e16, 10**16, 1e-7, 5e-324, 2**63 - 1, -(2**63), "", "1", "é", "e\u0301",
           "\0\x1f\x7f\u2028\U0001f600", [], [[]], {}, {"b": 1, "a": {"é": 2, "z": [1.5]}})
+
+
+SOMEBODY = {"kind": "unknown"}
+KINDS = [{"declare": {"kind": kind, "version": 1, "role": "input", "facts": {"n": "name"}, "optional": {"run": "name", "after": "name"},
+                      "keys": {"run": "run", "commit": "after"}, "latest": kind != "Note"}} for kind in FACTS]
+KINDS += [{"declare": {"kind": kind, "version": 1, "role": "input", "facts": {"n": "name"}, "keys": {"run": "run", "brief": "brief"},
+                       "optional": {"run": "name", "after": "name", "brief": "name"}}} for kind in COMMANDS]
+KINDS += [{"declare": {"kind": "Remark", "version": 1, "role": "input"}}]
+
+
+def name(value):
+    """One name for each spelling of a value."""
+    return hashlib.sha256(encoded(value).encode()).hexdigest()[:16]
+
+
+def event(id, kind, item, data, **more):
+    data = {k: name(v) if k == "n" else v for k, v in data.items()}
+    return {"id": id, "kind": kind, "version": 1, "item": item, "actor": SOMEBODY, "inputs": [], "data": data, **more}
+
+
+def remark(detail):
+    """The event that says what the ledger would keep as text, and its ID."""
+    id = "remark-" + name(detail)
+    return {"record": event(id, "Remark", "remark", {})}, id
 
 
 class Refused(Exception):
@@ -67,15 +93,7 @@ class Case:
             return answer
 
         data = {k: v for k, v in doc.items() if k not in ("id", "kind", "aggregate", "generation")}
-        return {"record": {"id": name, "kind": doc["kind"], "item": doc["aggregate"], "data": data,
-                           "keys": self.keys(doc), "latest": doc["kind"] != "Note",
-                           "generation": doc.get("generation"), "consumers": consumers}}, act
-
-    @staticmethod
-    def keys(doc):
-        payload = doc.get("payload", {})
-        keys = {"run": doc.get("run") or payload.get("run"), "commit": doc.get("after"), "brief": payload.get("brief")}
-        return {k: v for k, v in keys.items() if v}
+        return {"record": event(name, doc["kind"], doc["aggregate"], data, generation=doc.get("generation"), consumers=consumers)}, act
 
     def issuing(self, name, kind, item, payload, consumers, **options):
         def act():
@@ -101,23 +119,31 @@ class Case:
         expect = self.some(None, generation, generation, max(0, generation - 1))
 
         act = self.issuing(name, kind, item, payload, consumers, expected=expect, select=select)
-        return {"issue": {"id": name, "kind": kind, "item": item, "data": payload, "keys": self.keys({"payload": payload}),
-                          "consumers": consumers, "expect": expect, "select": select}}, act
+        return {"issue": event(name, kind, item, payload, consumers=consumers, expect=expect, select=select)}, act
 
     def supersede(self):
-        """What the ledger does in one call takes three changes here."""
+        """What the ledger does in one call takes several changes here."""
         item = self.some(*ITEMS)
         old, name = self.ledger.selected(item), "command-%d" % self.random.randrange(8, 14)
         former = self.ledger.command(old["command"]) if old["command"] else None
         if not former or self.ledger.command(name):
             return self.issue()
         payload, consumers = {"run": "a", "n": self.some(*VALUES)}, self.consumers()
-        act = self.issuing(name, former["kind"], item, payload, consumers, expected=old["generation"], supersede=former["id"])
-        cancelled = {"state": "cancelled", "run": former["payload"]["run"], "supersededBy": name}
-        return [{"answer": {"command": former["id"], "state": "cancelled", "answer": cancelled, "from": ["recorded", "preparing"]}},
-                {"cover": {"consumer": "launch", "event": former["id"], "detail": {"state": "superseded", "successor": name}}},
-                {"issue": {"id": name, "kind": former["kind"], "item": item, "data": payload, "keys": self.keys({"payload": payload}),
-                           "consumers": consumers, "expect": old["generation"]}}], act
+        issue = self.issuing(name, former["kind"], item, payload, consumers, expected=old["generation"], supersede=former["id"])
+        cancelled, answer = remark({"state": "cancelled", "run": former["payload"]["run"], "supersededBy": name})
+        covered = {"state": "superseded", "successor": name}
+        superseded, note = remark(covered)
+
+        def act():
+            answer = issue()
+            self.free(former["id"], "launch")
+            self.ledger.cover_command(former["id"], "launch", covered)
+            return answer
+
+        return [cancelled, superseded,
+                {"answer": {"command": former["id"], "state": "cancelled", "answer": answer, "from": ["recorded", "preparing"]}},
+                {"cover": {"consumer": "launch", "event": former["id"], "note": note}},
+                {"issue": event(name, former["kind"], item, payload, consumers=consumers, expect=old["generation"])}], act
 
     def answer(self):
         if not self.commands:
@@ -129,7 +155,8 @@ class Case:
             row = self.ledger.answer(name, state, answer)
             return {"generation": row["generation"], "state": row["state"]}
 
-        return {"answer": {"command": name, "state": state, "answer": answer}}, act
+        said, id = remark(answer)
+        return [said, {"answer": {"command": name, "state": state, "answer": id}}], act
 
     def claim(self):
         consumer, seconds = self.some(*CONSUMERS, *[lease["consumer"] for lease in self.leases[-3:]]), self.some(0.125, 2, 8, 8)
@@ -147,7 +174,8 @@ class Case:
                 lease = {**lease, "name": lease["event"].get("command", lease["event"]["id"]), "request": request}
                 self.leases.append(lease)
                 self.holder[lease["name"], lease["consumer"]] = request
-                work.append([lease["name"], lease["try"], lease["previous"]])
+                # A first try has nothing to report. The ledger says so with an empty object.
+                work.append([lease["name"], lease["try"], remark(lease["previous"])[1] if lease["previous"] else None])
             return {"work": work, **({"until": round((self.now + seconds) * 1000)} if work else {})}
 
         # The ledger groups reviews in a transaction of its own.
@@ -178,7 +206,8 @@ class Case:
     def settle(self):
         if not (lease := self.lease()):
             return self.claim()
-        outcome, after = self.some("done", "done", "retry", "retry", "blocked", "waiting"), self.some(0, 0.125, 2)
+        outcome = self.some("done", "done", "retry", "retry", "blocked", "waiting")
+        after = self.some(0, 0.125, 2) if outcome == "retry" else 0  # The ledger ignores it otherwise, and itl refuses it.
         detail = {"n": self.some(1, 1.0, "é"), "consecutiveFailures": self.random.randrange(3)}
 
         def act():
@@ -191,7 +220,8 @@ class Case:
                 return {"changed": False}
             raise Refused
 
-        return {"settle": {**self.held(lease), "outcome": outcome, "after": after, "detail": detail}}, act
+        said, note = remark(detail)
+        return [said, {"settle": {**self.held(lease), "outcome": outcome, "after": after, "note": note}}], act
 
     def release(self):
         if not (lease := self.lease()):
@@ -210,29 +240,43 @@ class Case:
             return self.leases[-1]["name"], self.leases[-1]["consumer"]
         return self.some("event-9", *self.docs, *self.commands), self.some(*CONSUMERS)
 
+    def free(self, name, consumer):
+        """A wanted difference. Nobody holds work whose lease ran out, and a retry makes work due that was put off.
+        The ledger leaves both as they are, so work that is covered already gets done once more."""
+        self.ledger.db.execute(
+            "UPDATE deliveries SET state='retry' WHERE event=? AND consumer=? AND (state='leased' AND expiry<=? OR state='pending' AND due>?)",
+            (self.commands.get(name, name), consumer, self.now, self.now))
+
     def retry(self):
         name, consumer = self.target()
         if not self.alone and consumer == "public-transfer":
             return self.cover()  # An earlier change of the same request could still replace the detail.
-        leased, ask = self.random.random() < 0.3, {"consumer": consumer, "event": name}
+        leased, ask, said = self.random.random() < 0.3, {"consumer": consumer, "event": name}, []
         # Whoever asks reads the detail first, and drops the count of failures itself.
         detail = self.delivery(name, consumer)["detail"]
         if consumer == "public-transfer" and detail:
-            ask["detail"] = {k: v for k, v in json.loads(detail).items() if k != "consecutiveFailures"}
+            change, ask["note"] = remark({k: v for k, v in json.loads(detail).items() if k != "consecutiveFailures"})
+            said = [change]
 
         def act():
+            self.free(name, consumer)
             retried = self.ledger.retry(self.commands.get(name, name), consumer, include_leased=leased)
             if retried:
                 self.holder.pop((name, consumer), None)
             return {"changed": retried}
 
-        return {"retry": {**ask, "leased": leased}}, act
+        return [*said, {"retry": {**ask, "leased": leased}}], act
 
     def cover(self):
         name, consumer = self.target()
         detail = {"receipt": self.some(*VALUES)}
-        return ({"cover": {"consumer": consumer, "event": name, "detail": detail}},
-                lambda: {"changed": self.ledger.cover(self.commands.get(name, name), consumer, detail)})
+        said, note = remark(detail)
+
+        def act():
+            self.free(name, consumer)
+            return {"changed": self.ledger.cover(self.commands.get(name, name), consumer, detail)}
+
+        return [said, {"cover": {"consumer": consumer, "event": name, "note": note}}], act
 
     def step(self):
         self.steps += 1
@@ -247,11 +291,12 @@ class Case:
                 answer = [act() for _, act in made]
         except (ValueError, Refused):
             answer, (self.docs, self.commands, self.leases, self.holder) = None, kept
-        changes = [change for asked, _ in made for change in (asked if isinstance(asked, list) else [asked])]
-        # A superseding call has one answer for its three changes.
+        made = [(asked if isinstance(asked, list) else [asked], act) for asked, act in made]
+        # What takes several changes here has one answer, and that is for the last.
         if answer is not None:
-            answer = [a for (asked, _), a in zip(made, answer) for a in ([None] * 2 + [a] if isinstance(asked, list) else [a])]
-        return [round(self.now * 1000), {"id": "request-%d" % self.steps, "changes": changes}, answer]
+            answer = [a for (asked, _), last in zip(made, answer) for a in [None] * (len(asked) - 1) + [last]]
+        changes = [change for asked, _ in made for change in asked]
+        return [round(self.now * 1000), {"id": "request-%d" % self.steps, "by": SOMEBODY, "changes": changes}, answer]
 
     def state(self):
         names = {event: command for command, event in self.commands.items()}
@@ -260,12 +305,13 @@ class Case:
         shown = {name(row["id"]): {"consumers": []} for row in read("SELECT id FROM events ORDER BY seq")}
         for row in read("SELECT * FROM deliveries ORDER BY consumer"):
             shown[name(row["event"])]["consumers"].append([
-                row["consumer"], row["state"], row["tries"], json.loads(row["detail"]) if row["detail"] else None,
+                row["consumer"], row["state"], row["tries"], remark(json.loads(row["detail"]))[1] if row["detail"] else None,
                 round(row["due"] * 1000) if row["state"] in ("pending", "retry") else None,
                 round(row["expiry"] * 1000) if row["state"] == "leased" else None])
         for row in read("SELECT id FROM commands"):
             command = self.ledger.command(row["id"])
-            shown[row["id"]]["command"] = [command[k] for k in ("state", "generation", "answer")]
+            answer = None if command["answer"] is None else remark(command["answer"])[1]
+            shown[row["id"]]["command"] = [command["state"], command["generation"], answer]
         latest = {row["aggregate"]: json.loads(row["payload"])["id"] for row in read("SELECT * FROM views")}
         fields = ("outstanding", "observedThrough", "nextOutstanding", "settledThrough")
         return {
@@ -280,4 +326,5 @@ class Case:
 if __name__ == "__main__":
     for seed in range(int(sys.argv[1])):
         case = Case(seed)
-        print(json.dumps([[case.step() for _ in range(60)], case.state()], allow_nan=False))
+        declared = [0, {"id": "kinds", "by": SOMEBODY, "changes": KINDS}, [None] * len(KINDS)]
+        print(json.dumps([[declared, *(case.step() for _ in range(60))], case.state()], allow_nan=False))

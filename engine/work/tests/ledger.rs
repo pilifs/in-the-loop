@@ -10,11 +10,7 @@ type Step = (u64, Request, Option<Vec<Value>>);
 fn agrees(expected: &Value, reply: &Reply) -> bool {
     let mut actual = serde_json::to_value(reply).unwrap();
     if let Some(work) = actual.get_mut("work").and_then(Value::as_array_mut) {
-        for item in work {
-            let previous = item["previous"].take();
-            // A first try has nothing to report. The ledger says so with an empty object.
-            *item = json!([item["event"]["id"], item["try"], if previous.is_null() { json!({}) } else { previous }]);
-        }
+        for item in work { *item = json!([item["event"]["id"], item["try"], item["previous"]["id"]]); }
     }
     expected.is_null() || expected.as_object().unwrap().iter().all(|(key, value)| &actual[key] == value)
 }
@@ -22,7 +18,7 @@ fn agrees(expected: &Value, reply: &Reply) -> bool {
 fn play<S: Rows<Error = Infallible>>(draft: &mut Draft<S>, steps: &[Step], history: &mut Vec<String>) {
     for (now, request, expected) in steps {
         let decided = draft.decide(request, "", *now);
-        let why = || format!("{}\nledger {expected:?}\nrules {decided:?}", serde_json::to_string(request).unwrap());
+        let why = || format!("{request:?}\nledger {expected:?}\nrules {decided:?}");
         assert_eq!(decided.is_ok(), expected.is_some(), "{}", why());
         assert!(!matches!(&decided, Err(Failed { fault: Fault::Damaged(_) | Fault::Invalid(_), .. })), "{}", why());
         let (Ok(decision), Some(expected)) = (&decided, expected) else { continue };
@@ -38,14 +34,15 @@ fn play<S: Rows<Error = Infallible>>(draft: &mut Draft<S>, steps: &[Step], histo
 
 /// The present in the shape the oracle reports it.
 fn state<S: Rows<Error = Infallible>>(draft: &Draft<S>, expected: &Value) -> Value {
+    // The ledger has no events for what a worker or an answer said.
     let list = |filter: Filter| -> Vec<String> {
-        draft.list(&filter).unwrap().into_iter().map(|listed| listed.event.id).collect()
+        draft.list(&filter).unwrap().into_iter().filter(|listed| listed.event.kind != "Remark").map(|listed| listed.event.id).collect()
     };
     let events: Vec<_> = list(Filter { limit: usize::MAX, ..Filter::default() }).into_iter().map(|id| {
         let shown = draft.show(&id).unwrap().unwrap();
         let consumers: Vec<_> = shown.consumers.iter().map(|row| {
             let due = matches!(row.state, State::Pending | State::Retry).then(|| row.due.unwrap_or(0));
-            json!([row.consumer, row.state, row.tries, row.detail, due, row.until])
+            json!([row.consumer, row.state, row.tries, row.note, due, row.until])
         }).collect();
         let mut body = json!({"consumers": consumers});
         if let Some(command) = shown.command { body["command"] = json!([command.state, command.generation, command.answer]); }

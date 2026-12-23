@@ -53,17 +53,33 @@ fn nearest(parents: impl IntoIterator<Item = String>, sandbox: bool) -> Option<&
         .or_else(|| sandbox.then_some(&claude::CLIENT))
 }
 
+/// The agent that runs this command, as its client names it. Whether itl
+/// records the conversation is another question.
+pub(crate) struct Asker {
+    pub client: &'static Client,
+    pub conversation: String,
+    /// The event that starts the tool call, if the client names the call. It
+    /// has the same ID in whichever checkout's journal the hooks record it.
+    pub call: Option<Id>,
+}
+
+/// None if no agent runs it. One that cannot be named is an error.
+pub(crate) fn asker() -> Result<Option<Asker>, String> {
+    let Some(client) = nearest(parents(), variable("SANDBOX_RUNTIME").is_some()) else { return Ok(None) };
+    let (conversation, call) = (client.inside)()
+        .ok_or_else(|| format!("{} does not name its conversation here", client.title))?;
+    let started = |id: String| identity(client.source, &format!("{}/start", within(session(client.name, &conversation), "call", &id)));
+    Ok(Some(Asker { client, call: call.map(started), conversation }))
+}
+
 /// The agent that runs this command, if itl records its conversation in this checkout.
 pub(crate) fn caller(start: &Path) -> Result<Caller, String> {
     if left_out() { return Err("this session is left out of the recording".into()); }
-    let client = nearest(parents(), variable("SANDBOX_RUNTIME").is_some()).ok_or("no agent runs this command")?;
-    let (conversation, call) = (client.inside)()
-        .ok_or_else(|| format!("{} does not name its conversation here", client.title))?;
+    let Asker { client, conversation, call } = asker()?.ok_or("no agent runs this command")?;
     if !checkout(start).and_then(|(root, git)| Switch::of(&root, &git)).is_ok_and(|switch| switch.is_on()) {
         return Err("recording is off in this repository, see itl agents".into());
     }
     let session = session(client.name, &conversation);
-    let call = call.map(|id| identity(client.source, &format!("{}/start", within(session, "call", &id))));
     Ok(Caller { agent: client.agent(session), session, call })
 }
 
