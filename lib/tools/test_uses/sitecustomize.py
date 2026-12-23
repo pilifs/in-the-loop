@@ -5,7 +5,8 @@ test starts. The test runner names a folder in ITL_TEST_USES. Without that, noth
 here may fail a test.
 
 Each process has a file of its own. It gets a line when something is used for the first time in a test case, at once,
-because tests also kill what they start:
+because tests also kill what they start. Only the test runner writes its lines when it ends, as a write can wait long for
+a busy disk. If it is killed, its run has no record anyway:
 
     P  case  arguments           this process, and the case it was started in
     C  case                      what follows belongs to this case. Empty: to every case of the test file
@@ -18,6 +19,7 @@ because tests also kill what they start:
 A small letter means that every case of the test file uses it, whichever came first: it happened while a module was
 loaded, or in a function whose result is kept, and neither happens again for the next case.
 """
+import atexit
 import os
 import sys
 
@@ -27,40 +29,66 @@ FOLDER = os.environ.get("ITL_TEST_USES")
 SLOT = 3  # of sys.monitoring. The replay tool uses 4
 CUT = 4000  # characters of a program's arguments
 NOT_OURS = tuple({f"{prefix}/{lib}/python3" for prefix in (sys.base_prefix, sys.prefix, "/usr", "/usr/local")
-                  for lib in ("lib", "lib64")} | {"<"})
-_file, _pathname, _seen, _watching = None, None, set(), False
-_now, _kept, _keeping = "", set(), False  # the case the test runner is in, what serves later cases too, whether some of it ran
+                  for lib in ("lib", "lib64")} | {"<", __file__})
+FILL = {"add", "append", "extend", "setdefault", "update"}
+_file, _pathname, _own, _seen, _watching = None, None, None, set(), False
+_now, _keeping = "", False  # the case the test runner is in, whether something that serves later cases ran in it
+_lines = None  # in the test runner: what it writes when it ends
+_known = {}  # id of a code object -> [itself, its line or "" if it isn't ours, the names of its module it may fill, or KEPT]
+KEPT = "what it does serves later cases too"
+
+
+def _line(fields):
+    return "\t".join(str(f).replace("\t", " ").replace("\n", " ") for f in fields) + "\n"
 
 
 def _write(*fields):
-    global _file
-    if _keeping and fields[0] in "FRLSX" and _serves_later_cases():
+    if _keeping and fields[0] in "RLSX" and _serves_later_cases():
         fields = fields[0].lower(), *fields[1:]
-    if _file is not None and fields not in _seen:
+    if fields not in _seen:
         _seen.add(fields)
-        line = "\t".join(str(f).replace("\t", " ").replace("\n", " ") for f in fields) + "\n"
-        data = line.encode(errors="replace")
-        try:
-            if os.write(_file, data) == len(data):
-                return
-        except OSError:
-            pass
-        # Losing observations must never turn a passing test into a failure.
-        fd, _file = _file, None
-        try:
+        _note(_line(fields))
+
+
+def _note(line):
+    if _lines is None:
+        _put(line)
+    else:
+        _lines.append(line)
+
+
+def _put(text):
+    global _file
+    if _file is None:
+        return
+    data, ours = text.encode(errors="replace"), False
+    try:
+        there = os.fstat(_file)
+        ours = (there.st_dev, there.st_ino) == _own  # a program can close every file it has open and open others
+        if ours and os.write(_file, data) == len(data):
+            return
+    except OSError:
+        pass
+    # Losing observations must never turn a passing test into a failure.
+    fd, _file = _file, None
+    try:
+        if ours:
             os.close(fd)
-        except OSError:
-            pass
-        try:
-            os.replace(_pathname, _pathname + ".incomplete")
-        except OSError:
-            pass
+    except OSError:
+        pass
+    try:
+        os.replace(_pathname, _pathname + ".incomplete")
+    except OSError:
+        pass
 
 
 def case(name):
     """What is used from now on belongs to the test case NAME."""
-    global _now, _keeping
+    global _now, _keeping, _lines
     if _file is not None:
+        if _lines is None:
+            _lines = []
+            atexit.register(_end)
         _now, _keeping = name, False
         _seen.clear()
         os.environ["ITL_TEST_CASE"] = name
@@ -69,53 +97,79 @@ def case(name):
             sys.monitoring.restart_events()
 
 
+def _end():
+    global _lines
+    if _lines is not None:  # not in a fork
+        lines, _lines = _lines, None
+        _put("".join(lines))
+
+
 def _open():
-    global _file, _pathname
-    _file = None
+    global _file, _pathname, _own, _now, _keeping, _lines
+    _file, _now, _keeping, _lines = None, "", False, None  # also in a fork of the test runner
     _seen.clear()
     arguments = "\x1f".join(sys.orig_argv)
     # One server starts processes for many cases.
     own = "" if "forkserver" in arguments or "resource_tracker" in arguments else os.environ.get("ITL_TEST_CASE", "")
     _pathname = f"{FOLDER}/{os.getpid()}-{os.urandom(4).hex()}"
     _file = os.open(_pathname, os.O_WRONLY | os.O_CREAT | os.O_APPEND | os.O_CLOEXEC, 0o600)
+    there = os.fstat(_file)
+    _own = there.st_dev, there.st_ino
     _write("P", own, arguments[:CUT])
 
 
-def _keeps(code, names):
-    """Whether what CODE does serves later cases too: it loads a module, functools keeps its result, or it sets a
-    name of its module that is still empty. NAMES are the module's."""
+def _may_fill(code, names):
+    """KEPT for what loads a module or whose result functools keeps. Of others, the names of their module that they set
+    or can fill. NAMES are the module's."""
     if code.co_name == "<module>":
-        return True
+        return KEPT
     found = names
     for part in code.co_qualname.split("."):
         found = found.get(part) if isinstance(found, dict) else getattr(found, "__dict__", {}).get(part)
     if type(found).__name__ == "_lru_cache_wrapper":
-        return True
+        return KEPT
     import opcode  # here, as most processes never get here and each would wait for it
-    sets, steps = opcode.opmap["STORE_GLOBAL"], code.co_code
-    return sets in steps[::2] and any(step == sets and not names.get(code.co_names[number])
-                                      for step, number in zip(steps[::2], steps[1::2]))
+    steps, numbers = code.co_code[::2], code.co_code[1::2]
+    fills = {code.co_names[number] for step, number in zip(steps, numbers) if step == opcode.opmap["STORE_GLOBAL"]}
+    if opcode.opmap["STORE_SUBSCR"] in steps or FILL.intersection(code.co_names):
+        fills.update(name for name in code.co_names if isinstance(names.get(name), (dict, list, set)))
+    return fills
 
 
 def _serves_later_cases():
+    """Whether this happens inside something whose work the next case won't repeat."""
     frame = sys._getframe(2)
-    while frame and frame.f_code not in _kept:
+    while frame:
+        known = _known.get(id(frame.f_code))
+        if known and known[2] is KEPT:
+            return True
         frame = frame.f_back
-    return frame is not None
+    return False
 
 
 def _ran(code, _):
     global _keeping
-    if not code.co_filename.startswith(NOT_OURS):
+    known = _known.get(id(code))
+    if known is None:
+        ours = not code.co_filename.startswith(NOT_OURS)
+        known = _known[id(code)] = [code, _line((code.co_filename, code.co_firstlineno, code.co_qualname)) if ours else "", None]
+    if known[1]:
+        kind = "F\t"
         if _now:
             try:
-                if _keeps(code, sys._getframe(1).f_globals):
-                    _kept.add(code)
-                    _keeping = True
-                    sys.monitoring.restart_events()  # what ran before in this case may run again in here
+                if known[2] is None:
+                    known[2] = _may_fill(code, sys._getframe(1).f_globals)
+                if known[2]:
+                    if known[2] is not KEPT and not all(map(sys._getframe(1).f_globals.get, known[2])):  # one of them is still empty
+                        known[2] = KEPT
+                    if known[2] is KEPT:
+                        _keeping = True
+                        sys.monitoring.restart_events()  # what ran before in this case may run again in here
+                if _keeping and _serves_later_cases():
+                    kind = "f\t"
             except Exception as error:
                 _write("X", type(error).__name__)
-        _write("F", code.co_filename, code.co_firstlineno, code.co_qualname)
+        _note(kind + known[1])
     return sys.monitoring.DISABLE  # until the next case
 
 
@@ -136,7 +190,10 @@ def _reads_code():
 
 
 def _path(given):
-    path = os.path.abspath(os.fsdecode(given))
+    given = os.fsdecode(given)
+    if not os.path.isabs(given) and not os.path.lexists(given):
+        return None  # most likely relative to an open folder, and nothing here says to which
+    path = os.path.abspath(given)
     return path if path == ROOT or path.startswith(ROOT + "/") else None
 
 

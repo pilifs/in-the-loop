@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-23T09:08:45.946Z",
-  "duration_seconds": 4320,
+  "ended": "2026-12-23T09:27:47.190Z",
+  "duration_seconds": 5461,
   "stats": {
     "turns": 5,
-    "api_calls": 109,
-    "tool_calls": 165,
-    "tool_errors": 5,
+    "api_calls": 147,
+    "tool_calls": 207,
+    "tool_errors": 6,
     "compactions": 1,
     "peak_context_tokens": 562496,
     "usage": {
-      "input_tokens": 222,
-      "output_tokens": 300613,
-      "cache_read_input_tokens": 32275744,
-      "cache_creation_input_tokens": 812316
+      "input_tokens": 298,
+      "output_tokens": 363190,
+      "cache_read_input_tokens": 45247098,
+      "cache_creation_input_tokens": 907592
     }
   },
   "tools": {
-    "Bash": 161,
+    "Bash": 203,
     "ListAgents": 1,
     "TaskStop": 1,
     "ToolSearch": 1,
@@ -56,24 +56,24 @@
     {
       "index": 1,
       "started": "2026-12-23T08:46:13.041Z",
-      "ended": "2026-12-23T09:08:45.946Z",
+      "ended": "2026-12-23T09:27:47.190Z",
       "turns": 0,
-      "api_calls": 42,
+      "api_calls": 80,
       "usage": {
-        "input_tokens": 86,
-        "output_tokens": 90589,
-        "cache_read_input_tokens": 8872337,
-        "cache_creation_input_tokens": 271371
+        "input_tokens": 162,
+        "output_tokens": 153166,
+        "cache_read_input_tokens": 21843691,
+        "cache_creation_input_tokens": 366647
       },
-      "peak_context_tokens": 292922
+      "peak_context_tokens": 388198
     }
   ],
   "log": {
-    "sha256": "0cc92e0684c795c157187fe4ca4174410d3d8e26748d3b67f71fe2cfa7ca424b",
-    "bytes": 1736905,
-    "lines": 1185,
+    "sha256": "a227fad7d1bf7d7eb9d048fbc9d4e796c458b6565a4598db5f4961be8a78ed02",
+    "bytes": 2026982,
+    "lines": 1484,
     "gzip_bytes": null,
-    "cutId": "5463b1052f4a906a0a631c5c920bb3f073b4d5e7527c8304f0f7fdf0bdc9d468",
+    "cutId": "42eb60eaec21c13db4075bea2718b65a78fce59e54d409d379380eb424f23d18",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -102,6 +102,14 @@
       "summary": "Notice reordered assignments and changed help texts in the choice by use",
       "body": "Two kinds of change left no trace in the comparison when something else in the file changed too: assignments in another order, and the text a script prints as its help. The first now counts as a change to how the file loads. The second concerns the functions that show the text. In a sample of 1,069 changed files since 15 December the first happened once and the second in 29.\n\nWorkspaces with different versions of this code wrote over each other's records in the shared cache. Each version now has a folder of its own, and what nobody wrote for 30 days goes, whichever version it is from.\n\nVerified with new tests for both rules and the quick tests that the change reaches.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "0cc92e0684c795c157187fe4ca4174410d3d8e26748d3b67f71fe2cfa7ca424b"
+    },
+    {
+      "change_id": "qukopltyzqrtnxtvnzqsnsywwqvrwlkl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Count what one test keeps for the next, and note uses with less delay",
+      "body": "A dictionary or list that a function of our code fills once also serves later tests, just like a cached function. About 30 functions do this. Their work now counts for every test of the file. Before, only the first test that needed the result had it on record.\n\nNoting what a test uses took 6.6 ms for a test of 150 functions on a busy computer and now takes 0.3. The test runner writes its notes when it ends, because each write can wait for the disk, and code is looked up by its identity. A quick run of 225 files waits as long with the recorder as without it, 25 and 26 seconds.\n\nA checkout now takes in only its own runs, with its own version of the code. Another checkout's learner used to take them first. If a program closes all its files, the recorder no longer writes into whatever is opened next, and only that test loses its record. Names relative to an open folder are left out.\n\nVerified with new tests that notice each of 11 faults put in on purpose, and with the quick tests of all files this series reaches.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "a227fad7d1bf7d7eb9d048fbc9d4e796c458b6565a4598db5f4961be8a78ed02"
     }
   ],
   "logs": {
@@ -129,6 +137,15 @@
       "lines": 1185,
       "gzip_bytes": null,
       "cutId": "5463b1052f4a906a0a631c5c920bb3f073b4d5e7527c8304f0f7fdf0bdc9d468",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "a227fad7d1bf7d7eb9d048fbc9d4e796c458b6565a4598db5f4961be8a78ed02": {
+      "url": null,
+      "bytes": 2026982,
+      "lines": 1484,
+      "gzip_bytes": null,
+      "cutId": "42eb60eaec21c13db4075bea2718b65a78fce59e54d409d379380eb424f23d18",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

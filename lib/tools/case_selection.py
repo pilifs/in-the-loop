@@ -138,11 +138,10 @@ def unpacked(path):
 def rows(folder):
     """Yield (case, what loads: MAIN or a script's path, kind, fields) of what one test file's processes wrote."""
     for file in sorted(folder.iterdir()):
-        if file.name.endswith(".incomplete"):
-            yield "", MAIN, "X", ["recording interrupted"]
-            continue
-        case, entry = "", MAIN
-        for line in file.read_text(errors="replace").split("\n"):
+        case, entry, lines = "", MAIN, file.read_text(errors="replace").split("\n")
+        if file.name.endswith(".incomplete"):  # the process could not write all of it
+            yield lines[0].split("\t")[1] if lines[0].startswith("P\t") else "", MAIN, "X", ["recording interrupted"]
+        for line in lines:
             kind, *fields = line.split("\t")
             if kind == "P" and len(fields) == 2:
                 case, arguments = fields[0], fields[1].split("\x1f")
@@ -377,8 +376,8 @@ def compare(run, attempts, choice, seconds):
             "wait": wait((kept + left).values(), jobs), "neededWait": wait(kept.values(), jobs), "failed": failed}
 
 
-def learn(runs=None, store=STORE):
-    """Compare and take in every finished run that still has raw notes."""
+def learn(runs=None, store=STORE, checkout=Path(__file__).resolve().parents[2]):
+    """Compare and take in every finished run of this checkout that still has raw notes."""
     store.mkdir(parents=True, exist_ok=True)
     with (store / "lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
@@ -386,8 +385,9 @@ def learn(runs=None, store=STORE):
         for folder in sorted({p.parents[1] for p in (runs or run_evidence.home()).glob("*/*/uses")}, key=lambda p: p.stat().st_mtime):
             try:
                 run = json.loads((folder / "run.json").read_bytes())
-                if run["result"] == "incomplete" and time.time() - (folder / "run.json").stat().st_mtime < 6 * 3600:
-                    continue  # it is still going
+                if ((run["result"] == "incomplete" or Path(run["root"]) != checkout)
+                        and time.time() - (folder / "run.json").stat().st_mtime < 6 * 3600):
+                    continue  # it is still going, or another checkout takes it in with its own version of this code
                 ready = run["result"] != "incomplete" and run["tree"] and run.get("treeVerified") is not False
             except (OSError, ValueError, KeyError, TypeError):
                 traceback.print_exc()

@@ -122,17 +122,21 @@ class Recording(unittest.TestCase):
     FILES = {"shop.py": "LIMIT = 3\ndef price(): return LIMIT\ndef total(): return 2 * price()\ndef unused(): return 0",
              "till.py": "import shop\nprint(shop.total())", "data.json": "{}", "stock/a.txt": "a",
              "start.sh": '. "${0%/*}/common.sh"\necho $WORD', "common.sh": "WORD=done",
-             "late.py": "import functools\ndef table(): return [1]\nTABLE = table()\n_kept = None\n@functools.cache\ndef once(): return inner()\ndef inner(): return 1\n"
+             "tables.py": "def table(): return [1]\nTABLE = table()",
+             "closes.py": "import os\nos.closerange(3, 200)\nown = open('own.txt', 'w')\ndef after(): own.write('its text')\nafter()",
+             "late.py": "import functools\n_kept = None\n@functools.cache\ndef once(): return inner()\ndef inner(): return 1\n"
                         "def by_hand():\n    global _kept\n    if _kept is None: _kept = made()\n    return _kept\ndef made(): return 1\n"
+                        "_table = {}\ndef looked_up(key):\n    if key not in _table: _table[key] = filled()\n    return _table[key]\ndef filled(): return 1\n"
                         "MODE = 1\ndef switch():\n    global MODE\n    MODE = 2",
              "lone.py": "print('alone')", "given.txt": "x",
              "test_it.py": """
-                import subprocess, sys, unittest
+                import os, subprocess, sys, tempfile, unittest
                 from pathlib import Path
                 import shop
                 HERE = Path(__file__).parent
                 class T(unittest.TestCase):
                     def test_here(self): self.assertEqual(shop.price(), 3)
+                    def test_here_too(self): self.assertEqual(shop.price(), 3)
                     def test_script(self): self.assertEqual(subprocess.check_output([sys.executable, HERE / "till.py"], text=True), "6\\n")
                     def test_alone(self): self.assertEqual(subprocess.check_output([sys.executable, "-I", HERE / "lone.py"], text=True), "alone\\n")
                     def test_shell(self): self.assertEqual(subprocess.check_output(["sh", HERE / "start.sh"], text=True), "done\\n")
@@ -141,11 +145,23 @@ class Recording(unittest.TestCase):
                     def test_lists_the_root(self): self.assertIn("lib", [path.name for path in HERE.parent.iterdir()])
                     def test_given(self): self.assertEqual(subprocess.check_output(["cat", HERE / "given.txt"]), b"x")
                     def test_asks_git(self): self.assertIn(b"shop.py", subprocess.check_output(["git", "ls-files"], cwd=HERE))
+                    def test_closes_files(self):
+                        with tempfile.TemporaryDirectory() as folder:
+                            subprocess.run([sys.executable, HERE / "closes.py"], cwd=folder, check=True)
+                            self.assertEqual((Path(folder) / "own.txt").read_text(), "its text")  # and none of our notes
+                    def test_relative(self):
+                        with tempfile.TemporaryDirectory() as name:
+                            (Path(name) / "b.txt").write_text("")
+                            folder = os.open(name, os.O_RDONLY)
+                            os.close(os.open("b.txt", os.O_RDONLY, dir_fd=folder))
+                            os.close(folder)
                     def late(self):
+                        import tables
                         import late
-                        self.assertEqual(late.once() + late.by_hand(), 2)
+                        self.assertEqual(late.once() + late.by_hand() + late.looked_up("a"), 3)
                     test_late_2 = late
                     def test_late_1(self):
+                        import tables
                         import late
                         late.inner()  # also before the function whose result is kept
                         late.switch()
@@ -208,6 +224,10 @@ class Recording(unittest.TestCase):
         self.assertEqual({c["status"] for c in row["cases"]}, {"passed"}, output)
         run.finish([], [], [])
         case_selection.learn(top / "runs", store)
+        notes = "".join(file.read_text() for file in (top / "runs").glob("*/*/uses/*"))  # another checkout's run is left to that checkout
+        self.assertIn("\tprice\n", notes)
+        self.assertNotIn("\tcase\n", notes)  # the recorder's own functions would only cost time
+        case_selection.learn(top / "runs", store, root)
         self.assertEqual(list((top / "runs").glob("*/*/uses")), [])  # the raw notes are gone
 
         def chosen(name, old, new):
@@ -220,7 +240,7 @@ class Recording(unittest.TestCase):
             return sorted(case.removeprefix("T.test_") for case, why in got.items() if why)
 
         self.assertEqual(chosen("shop.py", "2 * price()", "3 * price()"), ["script"])
-        self.assertEqual(chosen("shop.py", "LIMIT = 3", "LIMIT = 4"), ["here", "script"])
+        self.assertEqual(chosen("shop.py", "LIMIT = 3", "LIMIT = 4"), ["here", "here_too", "script"])
         self.assertEqual(chosen("shop.py", "return 0", "return 1"), [])
         self.assertEqual(chosen("common.sh", "done", "over"), ["shell"])
         self.assertEqual(chosen("data.json", "{}", "[]"), ["reads"])
@@ -228,11 +248,12 @@ class Recording(unittest.TestCase):
         self.assertEqual(chosen("stock/b.txt", "", "b"), ["lists"])
         self.assertEqual(chosen("../b.txt", "", "b"), ["lists_the_root"])
         # What runs only for the first case that needs it serves the others too: loading a module, and results that are kept.
-        recorded = ["given", "here", "late_1", "late_2", "lists", "lists_the_root", "reads", "script", "shell"]
-        for name in ("table", "once", "inner", "made"):
-            self.assertEqual(chosen("late.py", f"def {name}(): return", f"def {name}(): return 0 *"), recorded, name)
+        recorded = ["given", "here", "here_too", "late_1", "late_2", "lists", "lists_the_root", "reads", "relative", "script", "shell"]
+        for file, name in (("tables", "table"), ("late", "once"), ("late", "inner"), ("late", "made"), ("late", "filled")):
+            self.assertEqual(chosen(f"{file}.py", f"def {name}(): return", f"def {name}(): return 0 *"), recorded, name)
         self.assertEqual(chosen("late.py", "MODE = 2", "MODE = 3"), ["late_1"])  # nothing was kept here
-        # Two cases have no record, so they always run: one asks Git for all files, and one starts a process that ignores our settings.
+        # Three cases have no record, so they always run: one asks Git for all files, one starts a process that ignores our settings,
+        # and one a process that closes our file.
         kept = case_selection.Records(store).read("code/test_it.py")[0]["cases"]
         self.assertEqual(sorted(kept), ["T.test_" + case for case in recorded])
 
@@ -246,7 +267,7 @@ class Recording(unittest.TestCase):
             run_evidence.save(top / f"runs/{name}/run.json", {"id": name, "started": "2026-12-23", "scope": "changed", "result": "clean-pass",
                                                               "root": str(top), "tree": "gone", "workers": {"python": 1}})
         with mock.patch.object(case_selection.traceback, "print_exc"):
-            case_selection.learn(top / "runs", top / "store")
+            case_selection.learn(top / "runs", top / "store", top)
         self.assertEqual(list((top / "runs").glob("*/*/uses")), [broken / "1/uses"])
         self.assertIn("Runs that could not be compared: 2", case_selection.report(top / "runs"))
 
