@@ -6,7 +6,13 @@ from ..words import cut, home, when
 
 def place(name: str = "") -> object:
     """The checkout that keeps the runs: the watcher's, unless this one holds the run asked for."""
-    return ROOT if name and (ROOT / f"llm-dlc/loop-summaries/single-{name}").is_dir() else load("queue_state").watcher_root(ROOT)
+    if name and (ROOT / f"llm-dlc/loop-summaries/single-{name}").is_dir():
+        return ROOT
+    queue = load("queue_state")
+    try:
+        return queue.watcher_root(ROOT)
+    except queue.Problem as no:
+        raise Refused(str(no)) from None
 
 
 def known() -> list[dict]:
@@ -46,6 +52,6 @@ def show(name=None):
     runs = load("single_run")
     try:
         data = runs.state(runs.Run(place(name), name), jobs=False)
-    except runs.Problem as no:
+    except (runs.Problem, runs.run_common.Problem) as no:
         raise Refused(str(no), next="factory run show") from None
     return Answer(said(data), data, next="factory job list" if data["running"] else "")

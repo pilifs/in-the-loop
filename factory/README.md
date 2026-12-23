@@ -11,6 +11,13 @@ factory job show --help    # one command explained
 
 Where the starter isn't installed yet, `python3 factory now` does the same from the top of a checkout.
 
+`factory now --json` includes the queue, runs, open jobs, runner, drain, source requests and latest change.
+A stopped run that also appears in the queue asks for help once in the text answer.
+Use `python3 llm-dlc/tools/sync.py writer upcoming` for the integration service's private forecast and its freshness.
+
+`factory change show REVISION` reads the same Git history as the writer. For a commit on the writer line,
+an unreadable or missing follow-up ledger returns 3. Only a successful lookup can report no follow-up work.
+
 ## What every command keeps to
 
 - **An answer has at most 15 lines.** `--full` prints all of them, `--json` all the data. A guide section or a finding is never cut.
