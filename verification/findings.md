@@ -500,29 +500,6 @@ The original public `XXHashFactory.safeInstance()` reaches `XXHashFactory.classI
 - **The fix** is built in the workspace `in-the-loop-brief-setup`, not landed yet: the tests let another process write the stand-in (`test_tier::program` in `lib/src/test_tier.rs`), as `engine/cli/tests/adoption.rs` already does.
 - **Closes when**: that fix is on the line.
 
-### VF-081: the two routes a new reader takes from a fresh checkout have not been walked
-
-- **Importance**: 4
-- **Status**: open, a check to run. `ARCHITECTURE.md` is [`docs/architecture.md`](../docs/architecture.md) now, and the first route goes through [the Java proof loop](../loops/java-formal-verification/README.md#follow-a-claim-to-a-verdict). Two fresh readers followed example 338 on 2026-12-20 and 21, but not from the front page alone.
-- **Raised**: 2026-11-28 by the advisor session (`e61d882b…`), at the user's request, from the last item of the user's routing notes for the new `ARCHITECTURE.md` (workspace `project-structure`, on `3556fdc29e72`).
-- **Found**: the routing pass rewrote the front pages and the child pages a reader moves through:
-  - `ARCHITECTURE.md` and `README.md`;
-  - `examples/README.md`'s *Follow the evidence*;
-  - a new `examples/tools/targets/README.md`;
-  - `jobs/README.md`, `verification/README.md` and `lib/README.md`.
-
-  `test_architecture.py` shows that their links lead somewhere. It doesn't show that a reader, or an agent, can follow them to an answer. The notes ask for two walks, which exercise the two handoffs most likely to drift as the product grows:
-  1. **From Commons IO.** Starting from the README, a reader should reach example 338's registered claim (`claims/bytes.json`), its independent controls, and both opposing receipts: `bytes-parent` refuted and `bytes-fix` established.
-  2. **From a blocked build.** Starting from a job that can't start for want of inputs, a reader should reach its lifecycle row (`jobs/pipeline.py view`), the readiness operation it waits on, and the evidence of which task actually ran (the readiness receipt, and for `tests-run`, the tests that ran).
-- **Needs**: a fresh agent, or a person, in a fresh checkout, with no context from the routing pass, starting only from `README.md`. Record each walk:
-  - the pages and files it passed through;
-  - where it stalled, guessed or needed a command not on the page;
-  - whether it reached each record named above.
-
-  Fix what it finds in the page that owns it, in the same change.
-- **Tracked in**: this entry.
-- **Closes when**: both walks reach every record named above from the front page alone, and any page they found wanting is fixed, with the walks' record attached here.
-
 ### VF-078: a run's reported spend leaves out its last turns, and a run in a workspace of its own is in no published record
 
 - **Importance**: 4
@@ -1032,6 +1009,28 @@ Streams that remember a failure and rethrow the same instance make the first cas
   through `run()`; then resubmit 147 and 148 unchanged. VF-002 stays open.
 
 ## Decided and closed
+
+### VF-081: the two routes a new reader takes from a fresh checkout have not been walked
+
+- **Status**: closed 2026-12-23. Two fresh agents without context walked both routes on 2026-12-23, starting from `README.md`, and neither had to leave the path. The first reached example 338's claim, its controls and both receipts through the Java proof guide. The second took a job that had been blocked since 14 December (`20261214-210208-spring-04-batch-j09-landed-tests-93a445ee`) and reached its row, the readiness it waits for, and the receipt with the build command that ran and its 0 tests. Ten places where they had to guess got a sentence: in `README.md`, the Java proof guide, example 338's page, `jobs/README.md` and `verification/README.md`.
+- **Raised**: 2026-11-28 by the advisor session (`e61d882b…`), at the user's request, from the last item of the user's routing notes for the new `ARCHITECTURE.md` (workspace `project-structure`, on `3556fdc29e72`).
+- **Found**: the routing pass rewrote the front pages and the child pages a reader moves through:
+  - `ARCHITECTURE.md` and `README.md`;
+  - `examples/README.md`'s *Follow the evidence*;
+  - a new `examples/tools/targets/README.md`;
+  - `jobs/README.md`, `verification/README.md` and `lib/README.md`.
+
+  `test_architecture.py` shows that their links lead somewhere. It doesn't show that a reader, or an agent, can follow them to an answer. The notes ask for two walks, which exercise the two handoffs most likely to drift as the product grows:
+  1. **From Commons IO.** Starting from the README, a reader should reach example 338's registered claim (`claims/bytes.json`), its independent controls, and both opposing receipts: `bytes-parent` refuted and `bytes-fix` established.
+  2. **From a blocked build.** Starting from a job that can't start for want of inputs, a reader should reach its lifecycle row (`jobs/pipeline.py view`), the readiness operation it waits on, and the evidence of which task actually ran (the readiness receipt, and for `tests-run`, the tests that ran).
+- **Needs**: a fresh agent, or a person, in a fresh checkout, with no context from the routing pass, starting only from `README.md`. Record each walk:
+  - the pages and files it passed through;
+  - where it stalled, guessed or needed a command not on the page;
+  - whether it reached each record named above.
+
+  Fix what it finds in the page that owns it, in the same change.
+- **Tracked in**: this entry.
+- **Closes when**: both walks reach every record named above from the front page alone, and any page they found wanting is fixed, with the walks' record attached here.
 
 ### VF-084: a commit's trace line can't say which session's command made it
 
