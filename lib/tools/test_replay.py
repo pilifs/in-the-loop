@@ -59,6 +59,27 @@ class Replays(unittest.TestCase):
     def saved(self):
         return {case["id"]: case for case in replay.cases(self.shop).values()}
 
+    def test_a_history_reads_one_listed_tree_and_checks_the_last_batch(self):
+        objects = mock.Mock()
+        objects.git.return_value.stdout = b"100644 blob one\ta.json\0" b"100644 blob two\tb.json\0"
+        with mock.patch.dict(sys.modules, git_objects=objects):
+            import replay_inputs
+            tree = replay_inputs.Tree(self.folder, "project")
+        objects.git.return_value.stdout = b"100644 blob other\ta.json\0"
+        records = [("one", None, b"1"), ("two", None, b"2"), ("one", None, b"1")]
+        objects.blobs.return_value = iter(records)
+        batches = [["a.json", "b.json"], ["a.json"]]
+        self.assertEqual(list(tree.groups(batches)), [{"a.json": 1, "b.json": 2}, {"a.json": 1}])
+        self.assertEqual([k for k, _ in objects.blobs.call_args.args[1]], ["one", "two", "one"])
+
+        def incomplete():
+            yield from records
+            raise RuntimeError("incomplete batch")
+
+        objects.blobs.return_value = incomplete()
+        with self.assertRaisesRegex(RuntimeError, "incomplete batch"):
+            list(tree.groups(batches))
+
     def test_the_fewest_small_records_stand_for_every_branch_without_what_the_code_does_not_use(self):
         replay.save(self.shop)
         self.assertEqual({key: case["input"] for key, case in self.saved().items()},

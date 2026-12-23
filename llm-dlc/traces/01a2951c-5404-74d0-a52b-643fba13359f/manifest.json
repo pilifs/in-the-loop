@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-22T23:56:09.151Z",
-  "duration_seconds": 185767,
+  "ended": "2026-12-23T00:05:14.082Z",
+  "duration_seconds": 186312,
   "stats": {
     "turns": 64,
-    "api_calls": 3839,
-    "tool_calls": 7014,
+    "api_calls": 3873,
+    "tool_calls": 7086,
     "tool_errors": 89,
     "compactions": 12,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 7614640,
-      "output_tokens": 1451009,
-      "cache_read_input_tokens": 1121928569,
+      "input_tokens": 7659829,
+      "output_tokens": 1467740,
+      "cache_read_input_tokens": 1134919744,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 3402,
-    "exec": 3395,
+    "Bash": 3440,
+    "exec": 3429,
     "followup_task": 65,
     "sleep": 45,
     "send_message": 42,
@@ -220,24 +220,24 @@
     {
       "index": 12,
       "started": "2026-12-22T17:57:41.582Z",
-      "ended": "2026-12-22T23:56:09.151Z",
+      "ended": "2026-12-23T00:05:14.082Z",
       "turns": 1,
-      "api_calls": 257,
+      "api_calls": 291,
       "usage": {
-        "input_tokens": 490599,
-        "output_tokens": 79852,
-        "cache_read_input_tokens": 54642656,
+        "input_tokens": 535788,
+        "output_tokens": 96583,
+        "cache_read_input_tokens": 67633831,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 355020
+      "peak_context_tokens": 399932
     }
   ],
   "log": {
-    "sha256": "76d4628a93760a443977b65c6c6a8a6cb80ae41e631ecf8d3888849241a18d75",
-    "bytes": 53938524,
-    "lines": 30394,
+    "sha256": "861a86f4ff8be42d6096e02fe831147cc9a972bc44f6cb29af741beb05eae539",
+    "bytes": 54303467,
+    "lines": 30690,
     "gzip_bytes": null,
-    "cutId": "7b86ce6745567a90b1d839c2f5f156acfa4917002e85a3056a99fd73983c9d33",
+    "cutId": "d5f438a5ce473edd8ff9630e52e68463f5ad21bbee99230b7bee1f7db04d5ef9",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -1426,6 +1426,14 @@
       "summary": "Bind replay exceptions to the precise answers under review",
       "body": "Keep a digest of both answers for each accepted historical difference. Preserve the 59 existing unsaved IDs and their reasons after reproducing every comparison. Defer case writes until history is available. Resolve the jj review base before reading earlier files in a batch so removed tests, changed records and new exceptions are visible. Eight direct tests passed. All 55 saved cases agreed. A read-only replay of 5,619 historical records using an offline landing ledger found 5,558 exact matches and 61 explained differences, including two saved cases.",
       "log_sha256": "76d4628a93760a443977b65c6c6a8a6cb80ae41e631ecf8d3888849241a18d75"
+    },
+    {
+      "change_id": "oxyktrkpusyprwvnnzuvrqqprsomvokt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read replayed project records from the listed Git tree",
+      "body": "Pin setup inputs and published verdicts to the Git objects that identified them. Batch receipt reads while retaining one setup at a time. Share the rule for a task renamed by a plan revision with the production reader. All 241 tests in 11 affected suites passed with no retries or skips. Simulated checkout changes left all 185 verdicts and 307 setup cases unchanged, with the same recorded inputs and outcomes as before. All 55 saved cases passed.",
+      "log_sha256": "861a86f4ff8be42d6096e02fe831147cc9a972bc44f6cb29af741beb05eae539"
     }
   ],
   "logs": {
@@ -2677,6 +2685,15 @@
       "lines": 30394,
       "gzip_bytes": null,
       "cutId": "7b86ce6745567a90b1d839c2f5f156acfa4917002e85a3056a99fd73983c9d33",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "861a86f4ff8be42d6096e02fe831147cc9a972bc44f6cb29af741beb05eae539": {
+      "url": null,
+      "bytes": 54303467,
+      "lines": 30690,
+      "gzip_bytes": null,
+      "cutId": "d5f438a5ce473edd8ff9630e52e68463f5ad21bbee99230b7bee1f7db04d5ef9",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }
