@@ -3354,6 +3354,14 @@
       "summary": "Keep the deferred shadow recorder measurement waiting",
       "body": "The proof briefs start now and need a job runner. Three workspaces still carry this job, so it gets priority -1 and the runner starts with a minimum of 0 (VF-149). The entry is written directly, because pipeline.py prioritize only knows jobs that are on the line, and this one was removed from it.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "7d37f620be2e101128c732a3112d6c1118b5c17ca059a63ef90d23ea35a5d38b"
+    },
+    {
+      "change_id": "uksxpytowtuqwokmqylkltxymvxlsulq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started and the briefs it finished.",
+      "log_sha256": "7d37f620be2e101128c732a3112d6c1118b5c17ca059a63ef90d23ea35a5d38b"
     }
   ],
   "logs": {

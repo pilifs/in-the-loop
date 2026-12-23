@@ -398,12 +398,16 @@ This is an open direction within the admitted run limits. A cycle advances it th
 
 Not yet executed.
 
+| Phase | Attempt | Kind | Status | Model / Effort | Session | Usage | Revision |
+|---|---|---|---|---|---|---|---|
+| setup | 1 | original | running | agy / gemini-4-neon (high) | `9e0220e8-95f` | unknown | `tvrtkolpvywm` |
+
 ### Runtime Bindings
 
 | Phase | State | Rule | Binding Point | Session / Target | Receipt |
 |---|---|---|---|---|---|
 | generate | inactive | disabled | admission | `—` | — |
-| setup | deferred | new | phase-start | `new` | — |
+| setup | running | new | phase-start | `9e0220e8-95f8-4109-8477-ff286463bfb3` | — |
 | domain | deferred | new | phase-start | `new` | — |
 | review | deferred | previous | phase-start | `previous` | — |
 
@@ -423,6 +427,24 @@ Not yet executed.
     "ev-1821ce23ac252572": {
       "at": "2026-12-23T22:32:36Z",
       "kind": "created"
+    },
+    "launch-bind-adc522c1b37010": {
+      "at": "2026-12-23T22:38:07Z",
+      "causalOrder": [
+        "2026-12-23T22:38:07Z",
+        "0-launch",
+        "adc522c1b37010"
+      ],
+      "kind": "runtime-binding"
+    },
+    "launch-run-adc522c1b37010": {
+      "at": "2026-12-23T22:38:07Z",
+      "causalOrder": [
+        "2026-12-23T22:38:07Z",
+        "0-launch",
+        "adc522c1b37010"
+      ],
+      "kind": "run-recorded"
     }
   },
   "briefId": "proof-01-arithmetic",
@@ -459,7 +481,31 @@ Not yet executed.
     "status": "open",
     "summary": "Not yet executed."
   },
-  "runs": [],
+  "runs": [
+    {
+      "at": "2026-12-23T22:38:07Z",
+      "attempt": 1,
+      "attemptKind": "original",
+      "baseRevision": "tvrtkolpvywmmusuyrpznvrywtuvoror",
+      "briefRevision": 1,
+      "causalOrder": [
+        "2026-12-23T22:38:07Z",
+        "0-launch",
+        "adc522c1b37010"
+      ],
+      "client": "agy",
+      "definitionSha256": "cf557e6ac626aa4287e6b75a5fc592a8a71932f6b1805d9a553c01f05800e32b",
+      "effort": "high",
+      "eventId": "launch-run-adc522c1b37010",
+      "model": "gemini-4-neon",
+      "phase": "setup",
+      "runId": "proof-01-arithmetic-setup",
+      "session": "9e0220e8-95f8-4109-8477-ff286463bfb3",
+      "startedAt": "2026-12-23T22:38:07Z",
+      "status": "running",
+      "workspace": "stream-2"
+    }
+  ],
   "runtimeBindings": [
     {
       "bindingPoint": "admission",
@@ -468,14 +514,43 @@ Not yet executed.
       "state": "inactive"
     },
     {
+      "at": "2026-12-23T22:38:07Z",
+      "attempt": 1,
+      "baseRevision": "tvrtkolpvywmmusuyrpznvrywtuvoror",
       "bindingPoint": "phase-start",
+      "causalOrder": [
+        "2026-12-23T22:38:07Z",
+        "0-launch",
+        "adc522c1b37010"
+      ],
       "client": "agy",
+      "definitionSha256": "cf557e6ac626aa4287e6b75a5fc592a8a71932f6b1805d9a553c01f05800e32b",
       "effort": "high",
+      "eventId": "launch-bind-adc522c1b37010",
+      "hostAdmission": {
+        "admitted": {
+          "cycles": 10,
+          "memory": "12G"
+        },
+        "decision": "admitted",
+        "requested": {
+          "cycles": "10",
+          "memory": "12G"
+        }
+      },
       "model": "gemini-4-neon",
       "phase": "setup",
       "requestedSession": "new",
+      "resolvedSession": {
+        "availableOnHost": false,
+        "client": "agy",
+        "session": "9e0220e8-95f8-4109-8477-ff286463bfb3"
+      },
+      "revision": 1,
+      "run": "proof-01-arithmetic-setup",
       "selectionRule": "new",
-      "state": "deferred"
+      "state": "running",
+      "workspace": "stream-2"
     },
     {
       "bindingPoint": "phase-start",

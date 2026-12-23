@@ -13,24 +13,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-11-17T12:37:43.318Z",
-  "ended": "2026-12-23T22:37:11.765Z",
-  "duration_seconds": 3146368,
+  "ended": "2026-12-23T22:37:34.356Z",
+  "duration_seconds": 3146391,
   "stats": {
     "turns": 1135,
-    "api_calls": 13357,
-    "tool_calls": 12055,
+    "api_calls": 13359,
+    "tool_calls": 12056,
     "tool_errors": 119,
     "compactions": 59,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 131713,
-      "output_tokens": 9944877,
-      "cache_read_input_tokens": 4163941192,
-      "cache_creation_input_tokens": 29512861
+      "input_tokens": 131717,
+      "output_tokens": 9947202,
+      "cache_read_input_tokens": 4164285887,
+      "cache_creation_input_tokens": 29515506
     }
   },
   "tools": {
-    "Bash": 11029,
+    "Bash": 11030,
     "SendMessage": 290,
     "Edit": 139,
     "Write": 127,
@@ -1043,24 +1043,24 @@
     {
       "index": 59,
       "started": "2026-12-23T22:28:11.427Z",
-      "ended": "2026-12-23T22:37:11.765Z",
+      "ended": "2026-12-23T22:37:34.356Z",
       "turns": 0,
-      "api_calls": 8,
+      "api_calls": 10,
       "usage": {
-        "input_tokens": 18,
-        "output_tokens": 7205,
-        "cache_read_input_tokens": 1157195,
-        "cache_creation_input_tokens": 149195
+        "input_tokens": 22,
+        "output_tokens": 9530,
+        "cache_read_input_tokens": 1501890,
+        "cache_creation_input_tokens": 151840
       },
-      "peak_context_tokens": 171846
+      "peak_context_tokens": 174491
     }
   ],
   "log": {
-    "sha256": "ed29941dba03fd490b02f155a6f7a8f9deb767a15b52df4e3603aa22cb287532",
-    "bytes": 71075726,
-    "lines": 68417,
+    "sha256": "c082f13f5efde78890a0b5f645ec33df8cf59cd8a6909b0bec1fa7275a6186c7",
+    "bytes": 71084081,
+    "lines": 68430,
     "gzip_bytes": null,
-    "cutId": "7d30b90b0e13ecccf75679fdeef2a4265b2d10d51afe70bf1d7c428c2aca2c0d",
+    "cutId": "263da660cd79eca0a249b0593e9869828fd699631646d8e3a66dc22e1a64bd1a",
     "generation": 1,
     "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962"
   },
@@ -46362,6 +46362,14 @@
       "summary": "Keep the deferred shadow recorder measurement waiting",
       "body": "The proof briefs start now and need a job runner. Three workspaces still carry this job, so it gets priority -1 and the runner starts with a minimum of 0 (VF-149). The entry is written directly, because pipeline.py prioritize only knows jobs that are on the line, and this one was removed from it.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "ed29941dba03fd490b02f155a6f7a8f9deb767a15b52df4e3603aa22cb287532"
+    },
+    {
+      "change_id": "uksxpytowtuqwokmqylkltxymvxlsulq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started and the briefs it finished.",
+      "log_sha256": "c082f13f5efde78890a0b5f645ec33df8cf59cd8a6909b0bec1fa7275a6186c7"
     }
   ],
   "logs": {
@@ -58419,6 +58427,15 @@
       "lines": 68417,
       "gzip_bytes": null,
       "cutId": "7d30b90b0e13ecccf75679fdeef2a4265b2d10d51afe70bf1d7c428c2aca2c0d",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "c082f13f5efde78890a0b5f645ec33df8cf59cd8a6909b0bec1fa7275a6186c7": {
+      "url": null,
+      "bytes": 71084081,
+      "lines": 68430,
+      "gzip_bytes": null,
+      "cutId": "263da660cd79eca0a249b0593e9869828fd699631646d8e3a66dc22e1a64bd1a",
       "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
       "generation": 1
     }
