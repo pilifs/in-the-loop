@@ -40,14 +40,13 @@ class Known:
 
     def line(self, job_id: str) -> list[str]:
         """The job and every job that supersedes it, directly or through another, oldest first."""
-        seen, todo = [], [job_id]
-        while todo:
-            current = todo.pop(0)
-            if current in seen:
-                continue
-            seen.append(current)
-            todo += sorted(self.superseders.get(current, []))
-        return seen
+        line, seen = [job_id], {job_id}
+        for current in line:
+            for later in sorted(self.superseders.get(current, ())):
+                if later not in seen:
+                    line.append(later)
+                    seen.add(later)
+        return line
 
     def ring(self, job_id: str) -> list[str] | None:
         """The jobs from `job_id` back to itself through what each needs, when its needs lead back to it: none of
@@ -86,6 +85,8 @@ class Known:
     def closed_by(self, job_id: str) -> str | None:
         """The later job that did this one's work: it supersedes it, directly or through another, and passed. Such a
         job is closed (the user, 2026-12-23): no runner starts it, and nothing is asked about what it needs."""
+        if job_id not in self.superseders:
+            return None
         found = self.outcome(job_id)
         return found["by"] if found["state"] == "fulfilled" and found["by"] != job_id else None
 

@@ -1911,6 +1911,7 @@ class Runner:
         self.running = {}      # id -> {"plan", "thread", "steps": [Step]}
         self.instance, self.sequence = uuid.uuid4().hex, 0
         self.finished = []     # ids finished in this run
+        self.scan = None       # job states at the last scan, updated as workers finish
         self.release_job = None
         self.release_passed = False
         self.threads = []      # the workers that have not ended: one outlives its job's place in `running` by its release
@@ -2009,8 +2010,10 @@ class Runner:
                 self.held[job_id] = f"its priority {priority_of(job, priorities)} is under this runner's minimum of {min_priority}"
                 continue
             out.append((job, path, source))
-        known = self.known()     # of every job, so only now
-        out = [t for t in out if wanted or not known.closed_by(t[0].get("id") or Path(t[1]).stem)]
+        # A named run explicitly asks for the original job, even after a replacement passed.
+        self.scan = None if wanted else self.known()
+        if self.scan:
+            out = [t for t in out if not self.scan.closed_by(t[0].get("id") or Path(t[1]).stem)]
         out.sort(key=queue_order(priorities))
         return out
 
@@ -2510,6 +2513,8 @@ class Runner:
         with self.lock:
             self.running.pop(job_id, None)
             self.finished.append(job_id)
+            if self.scan:
+                self.scan.statuses.found[job_id] = result["status"]
             if job == self.release_job:
                 self.release_passed = result["status"] == "passed"
         self.release(job_id)
@@ -3948,6 +3953,13 @@ def cmd_run(args):
         for position, (job, path, source) in enumerate(ordered_queue):
             job_id = job["id"]
             refusals.pop(job_id, None)
+            # A completion can wake this pass without triggering a queue scan.
+            # Leave closed jobs out before looking up their prerequisites.
+            if runner.scan and job_id in runner.scan.superseders:
+                with runner.lock:
+                    if runner.scan.closed_by(job_id):
+                        queue.remove((job, path, source))
+                        continue
             needed, fields = format_needed(job)
             if needed > runner.code["formatLevel"]:
                 # A job of a newer line than this runner's code: not invalid, and not this runner's to run. It is
@@ -4022,6 +4034,11 @@ def cmd_run(args):
                 stuck.append(job_id)
                 continue
             with runner.lock, assembly_capacity.locked(runner.state):
+                # The worker that freed this slot could have passed a replacement
+                # since pending() read the queue. Check under the same lock as start.
+                if runner.scan and runner.scan.closed_by(job_id):
+                    queue.remove((job, path, source))
+                    continue
                 memory = runner.reservation(job, job_plan, source)
                 probes = []
                 why = runner.fits(job_plan["cpus"], memory, probes=probes)
@@ -4344,7 +4361,7 @@ def lifecycle_view(config, revs, full=()):
                                              f"with the collect made there",
                        result={"where": "staged-elsewhere", "root": where, **staged_away[job_id]})
         elif later := known.closed_by(job_id):
-            row.update(state="superseded", why=f"{later} asked again for its work and passed")
+            row.update(state="superseded", closedBy=later, why=f"{later} asked again for its work and passed")
         else:
             problems = validate({k: v for k, v in job.items()}, "job.schema.json") or project_problems(job, source)
             try:
@@ -4779,7 +4796,7 @@ def wait_for_collection(args):
                 outcome = "unknown"
             elif states == {"collected"}:
                 outcome = "collected"
-            elif states.intersection(("blocked", "unschedulable", "invalid", "uncommitted", "held")):
+            elif states.intersection(("blocked", "unschedulable", "invalid", "uncommitted", "held", "superseded")):
                 outcome = "held"
             else:
                 waiting = {r["id"] for r in rows if r["state"] == "finished"}

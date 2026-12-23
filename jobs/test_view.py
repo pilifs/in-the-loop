@@ -86,6 +86,7 @@ class CollectorAncestry(unittest.TestCase):
             self.assertEqual((code, doc["outcome"]), (3, "timeout"))
             self.assertTrue(doc["jobs"][0]["windowEndsBy"])
         self.assertEqual(observe("held")[0], 5)
+        self.assertEqual(observe("superseded")[0], 5)
         self.assertEqual(observe("finished", idle=None)[0], 4)
         self.assertEqual(observe("recorded-elsewhere", admission="pending-collection")[0], 3)
         self.assertEqual(observe("recorded-elsewhere", admission="canonical", status="failed")[0], 0)
@@ -756,19 +757,27 @@ class ClosedByALaterJob(unittest.TestCase):
 @cost("tool")
 class ClosedInTheQueue(View):
     def test_no_runner_starts_a_job_whose_work_a_later_one_did_unless_it_is_named(self):
-        repo = self.repo()
+        repo = self.repo(workers=1, poll_seconds=60)
         old = repo.submit2("Asked for first", "build", "--run", "true")
         repo.commit("a job")
         new = Path(repo.pipeline("resubmit", old).stdout.split("wrote ")[1].split(",")[0]).stem
+        repo.pipeline("prioritize", new, "--priority", "10", "--reason", "Run the replacement first")
         repo.commit("the same work again")
         state = lambda: {j["id"]: (j["state"], (j["result"] or {}).get("status")) for j in self.view(repo)[0]["jobs"]}
         self.assertEqual(state(), {old: ("queued", None), new: ("queued", None)})
-        repo.pipeline("run", "--rev", "HEAD", new)
+        # Both are queued. The replacement frees the only slot before the next scan.
+        repo.pipeline("run", "--rev", "HEAD")
+        self.assertEqual(state(), {old: ("superseded", None), new: ("finished", "passed")})
         repo.pipeline("collect")
         self.assertEqual(state(), {old: ("superseded", None), new: ("collected", "passed")})
         repo.pipeline("run", "--rev", "HEAD")
         self.assertEqual(state()[old], ("superseded", None))
-        self.assertTrue(self.view(repo)[0]["idle"])
+        view = self.view(repo)[0]
+        self.assertTrue(view["idle"])
+        closed = next(j for j in view["jobs"] if j["id"] == old)
+        self.assertEqual(closed["closedBy"], new)
+        reason, = closed["operationalReasons"]
+        self.assertEqual((reason["level"], reason["successor"]), ("cleared", new))
         repo.pipeline("run", "--rev", "HEAD", old)
         repo.pipeline("collect")
         self.assertEqual(state()[old], ("collected", "passed"))

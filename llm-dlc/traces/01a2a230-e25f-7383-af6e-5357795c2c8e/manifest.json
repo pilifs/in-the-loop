@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-23T10:30:44.088Z",
-  "duration_seconds": 4344,
+  "ended": "2026-12-23T10:33:38.384Z",
+  "duration_seconds": 4518,
   "stats": {
     "turns": 2,
-    "api_calls": 259,
-    "tool_calls": 511,
+    "api_calls": 271,
+    "tool_calls": 534,
     "tool_errors": 7,
-    "compactions": 0,
-    "peak_context_tokens": 549936,
+    "compactions": 1,
+    "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 540518,
-      "output_tokens": 91695,
-      "cache_read_input_tokens": 85236520,
+      "input_tokens": 585995,
+      "output_tokens": 98985,
+      "cache_read_input_tokens": 86104681,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 258,
-    "Bash": 229,
+    "exec": 269,
+    "Bash": 241,
     "apply_patch": 24
   },
   "files_touched": [
@@ -59,24 +59,38 @@
     {
       "index": 0,
       "started": "2026-12-23T09:18:20.560Z",
-      "ended": "2026-12-23T10:30:44.088Z",
+      "ended": "2026-12-23T10:32:38.236Z",
       "turns": 2,
-      "api_calls": 259,
+      "api_calls": 260,
       "usage": {
-        "input_tokens": 540518,
-        "output_tokens": 91695,
-        "cache_read_input_tokens": 85236520,
+        "input_tokens": 540899,
+        "output_tokens": 97206,
+        "cache_read_input_tokens": 85786453,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 549936
+      "peak_context_tokens": 550314
+    },
+    {
+      "index": 1,
+      "started": "2026-12-23T10:32:38.244Z",
+      "ended": "2026-12-23T10:33:38.384Z",
+      "turns": 0,
+      "api_calls": 11,
+      "usage": {
+        "input_tokens": 45096,
+        "output_tokens": 1779,
+        "cache_read_input_tokens": 318228,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 48933
     }
   ],
   "log": {
-    "sha256": "a8f9dcb16de6c45d1ae068d94eb11a77e4fac13c12ade475f546bee383190812",
-    "bytes": 4662981,
-    "lines": 2084,
+    "sha256": "02901d63bd36190456e29e9ada54186ea8e17941f48548155bd1df0f6b25ac5d",
+    "bytes": 4926718,
+    "lines": 2175,
     "gzip_bytes": null,
-    "cutId": "369b31b5cda2cd31326fa2364060db9c544d6311bdeaf30316421227bcf59150",
+    "cutId": "7bfb346114d7785094ff3517dafd8fb5c2384378a5ead9ea47316aa09bbfa832",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -89,6 +103,14 @@
       "summary": "Keep job view caches out of storage writes",
       "body": "Include the requested mount and filesystem UUID in a reader's cache key. Writers now check the current volume before creating seal locks and while holding the journal lock, even inside a view. Repeated failures no longer retain every earlier caller's traceback.\n\nA disposable fixture admitted a write after simulated mount loss and bypassed another router's mount requirement before this change. Both are refused now. After 300 repeated refusals the traceback has two frames instead of 607. All five storage tests, 150 affected quick suites and 63 saved cases passed.",
       "log_sha256": "a8f9dcb16de6c45d1ae068d94eb11a77e4fac13c12ade475f546bee383190812"
+    },
+    {
+      "change_id": "ntxmrzslxqqyuzwxzmwnqxznlvxnkqpy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Skip queued jobs when a replacement passes between scans",
+      "body": "Publish worker results to the last queue scan under the admission lock. Check for a passed replacement before looking up prerequisites and again before starting work. A named run remains explicit. Identify the passing job in the view and return a hold from exact-ID collection waits.\n\nAn isolated one-worker queue reproduced the duplicate start. The regression now exercises the stale queue, a new scan and the manual exception. The faster traversal preserved the answers of 40,000 small graph and result combinations. All 13 targeted tests, 155 affected quick suites and 63 saved cases passed.",
+      "log_sha256": "02901d63bd36190456e29e9ada54186ea8e17941f48548155bd1df0f6b25ac5d"
     }
   ],
   "logs": {
@@ -98,6 +120,15 @@
       "lines": 2084,
       "gzip_bytes": null,
       "cutId": "369b31b5cda2cd31326fa2364060db9c544d6311bdeaf30316421227bcf59150",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "02901d63bd36190456e29e9ada54186ea8e17941f48548155bd1df0f6b25ac5d": {
+      "url": null,
+      "bytes": 4926718,
+      "lines": 2175,
+      "gzip_bytes": null,
+      "cutId": "7bfb346114d7785094ff3517dafd8fb5c2384378a5ead9ea47316aa09bbfa832",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }
