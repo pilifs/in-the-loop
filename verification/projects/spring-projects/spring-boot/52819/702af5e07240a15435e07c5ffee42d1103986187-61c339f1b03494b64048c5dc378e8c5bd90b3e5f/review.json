@@ -1,0 +1,1285 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-boot/pull/52819",
+  "kind": "landed",
+  "summary": "Spring Boot #52819 · Decode the AMQP virtual host once when the port is omitted",
+  "revisions": {
+    "parent": "702af5e07240a15435e07c5ffee42d1103986187",
+    "fix": "61c339f1b03494b64048c5dc378e8c5bd90b3e5f"
+  },
+  "compare": "https://github.com/spring-projects/spring-boot/compare/702af5e07240a15435e07c5ffee42d1103986187...61c339f1b03494b64048c5dc378e8c5bd90b3e5f",
+  "submittedHead": "f7e51329243fcee086d3af7ef82cd86d8814185e",
+  "targetTip": null,
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "V08.1",
+      "role": "Intent",
+      "basis": "The path after the leading separator encodes one slash inside the virtual host. An explicit 5672 selects the same address.",
+      "deployment": "runtime",
+      "control": "V08.3",
+      "expected": {
+        "parent": {
+          "return": "first read: host mq.example, port 5672, virtual host shop%2Fwest; second read: host mq.example, port 5672, virtual host shop%2Fwest; calls on the client [environment.connectionBuilder]"
+        },
+        "fix": {
+          "return": "first read: host mq.example, port 5672, virtual host shop/west; second read: host mq.example, port 5672, virtual host shop/west; calls on the client [environment.connectionBuilder]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.amqp.rabbitmq.autoconfigure.AmqpRabbitAutoConfiguration",
+        "org.springframework.boot.amqp.rabbitmq.autoconfigure.PropertiesAmqpRabbitConnectionDetails",
+        "org.springframework.boot.amqp.rabbitmq.autoconfigure.RabbitUri"
+      ],
+      "domain": "Use `amqp://mq.example/shop%2Fwest`.",
+      "statement": "The virtual host is `shop%2Fwest` → `shop/west` on each read.",
+      "falsifier": "The merge preserves the escape, drops a segment, uses the fallback or changes the address.",
+      "observerChallenge": {
+        "alternative": "The merge preserves the escape, drops a segment, uses the fallback or changes the address.",
+        "observation": "Use `amqp://mq.example/shop%2Fwest`. The virtual host is `shop%2Fwest` → `shop/west` on each read.",
+        "independentControl": "V08.3 — The URI contributes no virtual host. The independently configured fallback remains observable."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "V08.1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "first read: host mq.example, port 5672, virtual host shop%2Fwest; second read: host mq.example, port 5672, virtual host shop%2Fwest; calls on the client [environment.connectionBuilder]"
+          },
+          "receipt": "runs/20261223-074121-boot-v07-v08-redis-a-v08-5fbe5513/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "V08.1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "first read: host mq.example, port 5672, virtual host shop/west; second read: host mq.example, port 5672, virtual host shop/west; calls on the client [environment.connectionBuilder]"
+          },
+          "receipt": "runs/20261223-074121-boot-v07-v08-redis-a-v08-5fbe5513/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "V08.2",
+      "role": "Variation",
+      "basis": "An explicit default port affects the parser branch while preserving both the endpoint and raw path.",
+      "deployment": "runtime",
+      "control": "V08.3",
+      "expected": {
+        "parent": {
+          "return": "first read: host mq.example, port 5672, virtual host shop/west; second read: host mq.example, port 5672, virtual host shop/west; calls on the client [environment.connectionBuilder]"
+        },
+        "fix": {
+          "return": "first read: host mq.example, port 5672, virtual host shop/west; second read: host mq.example, port 5672, virtual host shop/west; calls on the client [environment.connectionBuilder]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.amqp.rabbitmq.autoconfigure.AmqpRabbitAutoConfiguration",
+        "org.springframework.boot.amqp.rabbitmq.autoconfigure.PropertiesAmqpRabbitConnectionDetails",
+        "org.springframework.boot.amqp.rabbitmq.autoconfigure.RabbitUri"
+      ],
+      "domain": "Change only the port from implicit to explicit in `amqp://mq.example:5672/shop%2Fwest`.",
+      "statement": "Both return `shop/west`. The first two histories disagree on the parent and agree on the merge.",
+      "falsifier": "The explicit form fails on either side, or the merged pair disagrees.",
+      "observerChallenge": {
+        "alternative": "The explicit form fails on either side, or the merged pair disagrees.",
+        "observation": "Change only the port from implicit to explicit in `amqp://mq.example:5672/shop%2Fwest`. Both return `shop/west`. The first two histories disagree on the parent and agree on the merge.",
+        "independentControl": "V08.3 — The URI contributes no virtual host. The independently configured fallback remains observable."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "V08.2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "first read: host mq.example, port 5672, virtual host shop/west; second read: host mq.example, port 5672, virtual host shop/west; calls on the client [environment.connectionBuilder]"
+          },
+          "receipt": "runs/20261223-074121-boot-v07-v08-redis-a-v08-5fbe5513/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "V08.2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "first read: host mq.example, port 5672, virtual host shop/west; second read: host mq.example, port 5672, virtual host shop/west; calls on the client [environment.connectionBuilder]"
+          },
+          "receipt": "runs/20261223-074121-boot-v07-v08-redis-a-v08-5fbe5513/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "V08.3",
+      "role": "Control",
+      "basis": "The URI contributes no virtual host. The independently configured fallback remains observable.",
+      "deployment": "runtime",
+      "control": "V08.3",
+      "expected": {
+        "parent": {
+          "return": "first read: host mq.example, port 5672, virtual host fallback; second read: host mq.example, port 5672, virtual host fallback; calls on the client [environment.connectionBuilder]"
+        },
+        "fix": {
+          "return": "first read: host mq.example, port 5672, virtual host fallback; second read: host mq.example, port 5672, virtual host fallback; calls on the client [environment.connectionBuilder]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.amqp.rabbitmq.autoconfigure.AmqpRabbitAutoConfiguration",
+        "org.springframework.boot.amqp.rabbitmq.autoconfigure.PropertiesAmqpRabbitConnectionDetails",
+        "org.springframework.boot.amqp.rabbitmq.autoconfigure.RabbitUri"
+      ],
+      "domain": "Use `amqp://mq.example` with no path at all.",
+      "statement": "Both return `fallback` on both reads.",
+      "falsifier": "A null, default slash or empty host replaces the configured fallback.",
+      "observerChallenge": {
+        "alternative": "A null, default slash or empty host replaces the configured fallback.",
+        "observation": "Use `amqp://mq.example` with no path at all. Both return `fallback` on both reads.",
+        "independentControl": "The URI contributes no virtual host. The independently configured fallback remains observable."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "V08.3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "first read: host mq.example, port 5672, virtual host fallback; second read: host mq.example, port 5672, virtual host fallback; calls on the client [environment.connectionBuilder]"
+          },
+          "receipt": "runs/20261223-074121-boot-v07-v08-redis-a-v08-5fbe5513/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "V08.3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "first read: host mq.example, port 5672, virtual host fallback; second read: host mq.example, port 5672, virtual host fallback; calls on the client [environment.connectionBuilder]"
+          },
+          "receipt": "runs/20261223-074121-boot-v07-v08-redis-a-v08-5fbe5513/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "V08.4",
+      "role": "Challenge",
+      "basis": "One decoding pass turns the encoded percent into a literal percent and leaves a path plus sign intact. A second decoding would introduce a slash.",
+      "deployment": "runtime",
+      "control": "V08.3",
+      "expected": {
+        "parent": {
+          "return": "java.net.URI's path is team+west%2Fblue; first read: host mq.example, port 5672, virtual host team+west%252Fblue; second read: host mq.example, port 5672, virtual host team+west%252Fblue; calls on the client [environment.connectionBuilder]"
+        },
+        "fix": {
+          "return": "java.net.URI's path is team+west%2Fblue; first read: host mq.example, port 5672, virtual host team+west%2Fblue; second read: host mq.example, port 5672, virtual host team+west%2Fblue; calls on the client [environment.connectionBuilder]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.amqp.rabbitmq.autoconfigure.AmqpRabbitAutoConfiguration",
+        "org.springframework.boot.amqp.rabbitmq.autoconfigure.PropertiesAmqpRabbitConnectionDetails",
+        "org.springframework.boot.amqp.rabbitmq.autoconfigure.RabbitUri"
+      ],
+      "domain": "Use `amqp://mq.example/team+west%252Fblue`. Compute `URI.create(input).getPath().substring(1)` independently before reading the bean twice.",
+      "statement": "Parent repeats `team+west%252Fblue` → merge repeats `team+west%2Fblue`. The independent value is `team+west%2Fblue`.",
+      "falsifier": "The merge introduces a space or slash, leaves the encoded percent intact or changes across reads.",
+      "observerChallenge": {
+        "alternative": "The merge introduces a space or slash, leaves the encoded percent intact or changes across reads.",
+        "observation": "Use `amqp://mq.example/team+west%252Fblue`. Compute `URI.create(input).getPath().substring(1)` independently before reading the bean twice. Parent repeats `team+west%252Fblue` → merge repeats `team+west%2Fblue`. The independent value is `team+west%2Fblue`.",
+        "independentControl": "V08.3 — The URI contributes no virtual host. The independently configured fallback remains observable."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "V08.4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "java.net.URI's path is team+west%2Fblue; first read: host mq.example, port 5672, virtual host team+west%252Fblue; second read: host mq.example, port 5672, virtual host team+west%252Fblue; calls on the client [environment.connectionBuilder]"
+          },
+          "receipt": "runs/20261223-074121-boot-v07-v08-redis-a-v08-5fbe5513/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "V08.4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "java.net.URI's path is team+west%2Fblue; first read: host mq.example, port 5672, virtual host team+west%2Fblue; second read: host mq.example, port 5672, virtual host team+west%2Fblue; calls on the client [environment.connectionBuilder]"
+          },
+          "receipt": "runs/20261223-074121-boot-v07-v08-redis-a-v08-5fbe5513/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "V08.5",
+      "role": "Variation",
+      "basis": "`%2F` is how a URI path writes RabbitMQ’s default virtual host, whose name is one slash.",
+      "deployment": "runtime",
+      "control": "V08.3",
+      "expected": {
+        "parent": {
+          "return": "first read: host mq.example, port 5672, virtual host %2F; second read: host mq.example, port 5672, virtual host %2F; calls on the client [environment.connectionBuilder]"
+        },
+        "fix": {
+          "return": "first read: host mq.example, port 5672, virtual host /; second read: host mq.example, port 5672, virtual host /; calls on the client [environment.connectionBuilder]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.amqp.rabbitmq.autoconfigure.AmqpRabbitAutoConfiguration",
+        "org.springframework.boot.amqp.rabbitmq.autoconfigure.PropertiesAmqpRabbitConnectionDetails",
+        "org.springframework.boot.amqp.rabbitmq.autoconfigure.RabbitUri"
+      ],
+      "domain": "Use `amqp://mq.example/%2F`, the default virtual host written out.",
+      "statement": "The virtual host is `%2F` → `/` on each read.",
+      "falsifier": "The merge keeps the escape, returns an empty name or falls back.",
+      "observerChallenge": {
+        "alternative": "The merge keeps the escape, returns an empty name or falls back.",
+        "observation": "Use `amqp://mq.example/%2F`, the default virtual host written out. The virtual host is `%2F` → `/` on each read.",
+        "independentControl": "V08.3 — The URI contributes no virtual host. The independently configured fallback remains observable."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "V08.5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "first read: host mq.example, port 5672, virtual host %2F; second read: host mq.example, port 5672, virtual host %2F; calls on the client [environment.connectionBuilder]"
+          },
+          "receipt": "runs/20261223-074121-boot-v07-v08-redis-a-v08-5fbe5513/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "V08.5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "first read: host mq.example, port 5672, virtual host /; second read: host mq.example, port 5672, virtual host /; calls on the client [environment.connectionBuilder]"
+          },
+          "receipt": "runs/20261223-074121-boot-v07-v08-redis-a-v08-5fbe5513/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "V08.6",
+      "role": "Variation",
+      "basis": "The changed line decodes three values: the user, the password and the virtual host. The user holds an escaped colon and the password an escaped at sign, so each must be escaped in a URI.",
+      "deployment": "runtime",
+      "control": "V08.3",
+      "expected": {
+        "parent": {
+          "return": "user us%3Aer; password is the escaped text; host mq.example, port 5672, virtual host shop%2Fwest; calls on the client [environment.connectionBuilder]"
+        },
+        "fix": {
+          "return": "user us:er; password is the decoded text; host mq.example, port 5672, virtual host shop/west; calls on the client [environment.connectionBuilder]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.amqp.rabbitmq.autoconfigure.AmqpRabbitAutoConfiguration",
+        "org.springframework.boot.amqp.rabbitmq.autoconfigure.PropertiesAmqpRabbitConnectionDetails",
+        "org.springframework.boot.amqp.rabbitmq.autoconfigure.RabbitUri"
+      ],
+      "domain": "Put an escaped user and password before the host of V08.1. The caller builds the address at run time and says only which form the password has.",
+      "statement": "Parent returns the user, the password and the virtual host as written → merge returns all three decoded.",
+      "falsifier": "The merge decodes the virtual host and leaves the user or the password as written.",
+      "observerChallenge": {
+        "alternative": "The merge decodes the virtual host and leaves the user or the password as written.",
+        "observation": "Put an escaped user and password before the host of V08.1. The caller builds the address at run time and says only which form the password has. Parent returns the user, the password and the virtual host as written → merge returns all three decoded.",
+        "independentControl": "V08.3 — The URI contributes no virtual host. The independently configured fallback remains observable."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "V08.6",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "user us%3Aer; password is the escaped text; host mq.example, port 5672, virtual host shop%2Fwest; calls on the client [environment.connectionBuilder]"
+          },
+          "receipt": "runs/20261223-074121-boot-v07-v08-redis-a-v08-5fbe5513/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "V08.6",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "user us:er; password is the decoded text; host mq.example, port 5672, virtual host shop/west; calls on the client [environment.connectionBuilder]"
+          },
+          "receipt": "runs/20261223-074121-boot-v07-v08-redis-a-v08-5fbe5513/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "V08.7",
+      "role": "Variation",
+      "basis": "The colons of an IPv6 address stand inside its brackets, so this address omits the port too. It takes the changed branch by its second condition.",
+      "deployment": "runtime",
+      "control": "V08.3",
+      "expected": {
+        "parent": {
+          "return": "first read: host [::1], port 5672, virtual host shop%2Fwest; second read: host [::1], port 5672, virtual host shop%2Fwest; calls on the client [environment.connectionBuilder]"
+        },
+        "fix": {
+          "return": "first read: host [::1], port 5672, virtual host shop/west; second read: host [::1], port 5672, virtual host shop/west; calls on the client [environment.connectionBuilder]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.amqp.rabbitmq.autoconfigure.AmqpRabbitAutoConfiguration",
+        "org.springframework.boot.amqp.rabbitmq.autoconfigure.PropertiesAmqpRabbitConnectionDetails",
+        "org.springframework.boot.amqp.rabbitmq.autoconfigure.RabbitUri"
+      ],
+      "domain": "Change only the host of V08.1 to the IPv6 literal `[::1]`.",
+      "statement": "The virtual host is `shop%2Fwest` → `shop/west`. The host stays `[::1]` and the port 5672 on both.",
+      "falsifier": "The merge keeps the escape for an IPv6 host, or reads part of the address as a port.",
+      "observerChallenge": {
+        "alternative": "The merge keeps the escape for an IPv6 host, or reads part of the address as a port.",
+        "observation": "Change only the host of V08.1 to the IPv6 literal `[::1]`. The virtual host is `shop%2Fwest` → `shop/west`. The host stays `[::1]` and the port 5672 on both.",
+        "independentControl": "V08.3 — The URI contributes no virtual host. The independently configured fallback remains observable."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "V08.7",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "first read: host [::1], port 5672, virtual host shop%2Fwest; second read: host [::1], port 5672, virtual host shop%2Fwest; calls on the client [environment.connectionBuilder]"
+          },
+          "receipt": "runs/20261223-074121-boot-v07-v08-redis-a-v08-5fbe5513/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "V08.7",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "first read: host [::1], port 5672, virtual host shop/west; second read: host [::1], port 5672, virtual host shop/west; calls on the client [environment.connectionBuilder]"
+          },
+          "receipt": "runs/20261223-074121-boot-v07-v08-redis-a-v08-5fbe5513/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "V08.8",
+      "role": "Challenge",
+      "basis": "A percent sign that starts no escape is not legal in a URI: `java.net.URI` refuses the address. Spring’s `uriDecode` refuses it as well.",
+      "deployment": "runtime",
+      "control": "V08.3",
+      "expected": {
+        "parent": {
+          "return": "port omitted: first read: host mq.example, port 5672, virtual host 100%; second read: host mq.example, port 5672, virtual host 100%; calls on the client [environment.connectionBuilder] | port given: first read: host throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern), port throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern), virtual host throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern); second read: host throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern), port throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern), virtual host throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern); calls on the client [environment.connectionBuilder]"
+        },
+        "fix": {
+          "return": "port omitted: first read: host throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern), port throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern), virtual host throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern); second read: host throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern), port throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern), virtual host throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern); calls on the client [environment.connectionBuilder] | port given: first read: host throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern), port throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern), virtual host throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern); second read: host throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern), port throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern), virtual host throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern); calls on the client [environment.connectionBuilder]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.amqp.rabbitmq.autoconfigure.AmqpRabbitAutoConfiguration",
+        "org.springframework.boot.amqp.rabbitmq.autoconfigure.PropertiesAmqpRabbitConnectionDetails",
+        "org.springframework.boot.amqp.rabbitmq.autoconfigure.RabbitUri"
+      ],
+      "domain": "Use the virtual host `100%`, with its percent sign unescaped, first without a port and then with `:5672`.",
+      "statement": "Without a port, `100%` is returned as written → every read throws `IllegalArgumentException`. With a port, every read throws on both.",
+      "falsifier": "The merge returns a shortened name in place of an error, or the two forms still disagree.",
+      "observerChallenge": {
+        "alternative": "The merge returns a shortened name in place of an error, or the two forms still disagree.",
+        "observation": "Use the virtual host `100%`, with its percent sign unescaped, first without a port and then with `:5672`. Without a port, `100%` is returned as written → every read throws `IllegalArgumentException`. With a port, every read throws on both.",
+        "independentControl": "V08.3 — The URI contributes no virtual host. The independently configured fallback remains observable."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "V08.8",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "port omitted: first read: host mq.example, port 5672, virtual host 100%; second read: host mq.example, port 5672, virtual host 100%; calls on the client [environment.connectionBuilder] | port given: first read: host throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern), port throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern), virtual host throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern); second read: host throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern), port throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern), virtual host throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern); calls on the client [environment.connectionBuilder]"
+          },
+          "receipt": "runs/20261223-074121-boot-v07-v08-redis-a-v08-5fbe5513/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "V08.8",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "port omitted: first read: host throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern), port throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern), virtual host throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern); second read: host throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern), port throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern), virtual host throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern); calls on the client [environment.connectionBuilder] | port given: first read: host throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern), port throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern), virtual host throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern); second read: host throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern), port throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern), virtual host throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern); calls on the client [environment.connectionBuilder]"
+          },
+          "receipt": "runs/20261223-074121-boot-v07-v08-redis-a-v08-5fbe5513/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "V08.9",
+      "role": "Challenge",
+      "basis": "The client names the virtual host in the `hostname` field of its AMQP 1.0 open frame, as `vhost:` and the name it was given. A broker looks up that name.",
+      "deployment": "runtime",
+      "control": "V08.3",
+      "expected": {
+        "parent": {
+          "return": "host mq.example, port 5672, virtual host shop%2Fwest; the client's open frames name [vhost:shop%2Fwest]; the connection was refused by the peer"
+        },
+        "fix": {
+          "return": "host mq.example, port 5672, virtual host shop/west; the client's open frames name [vhost:shop/west]; the connection was refused by the peer"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.amqp.rabbitmq.autoconfigure.AmqpRabbitAutoConfiguration",
+        "org.springframework.boot.amqp.rabbitmq.autoconfigure.PropertiesAmqpRabbitConnectionDetails",
+        "org.springframework.boot.amqp.rabbitmq.autoconfigure.RabbitUri",
+        "com.rabbitmq.client.amqp.impl.AmqpEnvironmentBuilder"
+      ],
+      "domain": "Let Boot build the real client environment from the address of V08.1. A customizer changes only where it connects, to a peer on loopback that reads the open frame and hangs up.",
+      "statement": "The client asks for `vhost:shop%2Fwest` → `vhost:shop/west`, once.",
+      "falsifier": "The bean gives the decoded name while the client still asks for the escaped one, or the client decodes it a second time.",
+      "observerChallenge": {
+        "alternative": "The bean gives the decoded name while the client still asks for the escaped one, or the client decodes it a second time.",
+        "observation": "Let Boot build the real client environment from the address of V08.1. A customizer changes only where it connects, to a peer on loopback that reads the open frame and hangs up. The client asks for `vhost:shop%2Fwest` → `vhost:shop/west`, once.",
+        "independentControl": "V08.3 — The URI contributes no virtual host. The independently configured fallback remains observable."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "V08.9",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "host mq.example, port 5672, virtual host shop%2Fwest; the client's open frames name [vhost:shop%2Fwest]; the connection was refused by the peer"
+          },
+          "receipt": "runs/20261223-074121-boot-v07-v08-redis-a-v08-5fbe5513/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "V08.9",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "host mq.example, port 5672, virtual host shop/west; the client's open frames name [vhost:shop/west]; the connection was refused by the peer"
+          },
+          "receipt": "runs/20261223-074121-boot-v07-v08-redis-a-v08-5fbe5513/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "V08.10",
+      "role": "Remaining defect",
+      "basis": "RFC 3986 allows an at sign in a path segment, and only one before the first slash ends the user. `java.net.URI` reads the host `mq.example`, no user and the path `/team@west`.",
+      "deployment": "runtime",
+      "control": "V08.3",
+      "expected": {
+        "parent": {
+          "return": "java.net.URI reads host mq.example, user null, path /team@west; host west, port 5672, virtual host fallback, user mq.example/team; calls on the client [environment.connectionBuilder]"
+        },
+        "fix": {
+          "return": "java.net.URI reads host mq.example, user null, path /team@west; host west, port 5672, virtual host fallback, user mq.example/team; calls on the client [environment.connectionBuilder]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.amqp.rabbitmq.autoconfigure.AmqpRabbitAutoConfiguration",
+        "org.springframework.boot.amqp.rabbitmq.autoconfigure.PropertiesAmqpRabbitConnectionDetails",
+        "org.springframework.boot.amqp.rabbitmq.autoconfigure.RabbitUri"
+      ],
+      "domain": "Use `amqp://mq.example/team@west`, whose virtual host holds an unescaped at sign.",
+      "statement": "Both split the address at the at sign: the host is `west`, the user is `mq.example/team` and the virtual host is the fallback.",
+      "falsifier": "Either side returns the host `mq.example` and the virtual host `team@west`.",
+      "observerChallenge": {
+        "alternative": "Either side returns the host `mq.example` and the virtual host `team@west`.",
+        "observation": "Use `amqp://mq.example/team@west`, whose virtual host holds an unescaped at sign. Both split the address at the at sign: the host is `west`, the user is `mq.example/team` and the virtual host is the fallback.",
+        "independentControl": "V08.3 — The URI contributes no virtual host. The independently configured fallback remains observable."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "V08.10",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "java.net.URI reads host mq.example, user null, path /team@west; host west, port 5672, virtual host fallback, user mq.example/team; calls on the client [environment.connectionBuilder]"
+          },
+          "receipt": "runs/20261223-074121-boot-v07-v08-redis-a-v08-5fbe5513/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "V08.10",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "java.net.URI reads host mq.example, user null, path /team@west; host west, port 5672, virtual host fallback, user mq.example/team; calls on the client [environment.connectionBuilder]"
+          },
+          "receipt": "runs/20261223-074121-boot-v07-v08-redis-a-v08-5fbe5513/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261223-074121-boot-v07-v08-redis-a-v08-5fbe5513",
+      "state": "collected",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "4f0aff84cc58697361c0984b374e11d18a739845",
+      "finishedAt": "2026-12-23T07:55:36+00:00",
+      "receiptSha256": "67c714f25b461aa74e96dc6f85b4dce1ddb4888cbf61e7a5eef581af615e5f38",
+      "specification": "../../../../../jobs/2026/12/23/20261223-074121-boot-v07-v08-redis-a-v08-5fbe5513.json",
+      "wallSeconds": 31.6,
+      "evidence": "runs/20261223-074121-boot-v07-v08-redis-a-v08-5fbe5513/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/boot-v01-v10-organic/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25.0.5-8-LTS",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/0ef5c64a8d9a858c99755f89263b2567f0eac385f83f1bdefcb037402cc86a3e.json",
+        "job": "20261222-143843-boot-v01-v10-organic-v08-landed-tests-2716feea",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "V08.3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 20
+    },
+    "timeToFirstUsefulSeconds": 855.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "examples/616-boot-compose-rabbit-vhost/caller/PublicCaller.java (as of 34da303ab808), which the brief names, reads the virtual host of the classic RabbitMQ connection details of a Compose service and connects to it. What is kept is the check of the selected virtual host against what the client then uses. Its Compose lifecycle, broker and classic client are not used, as the brief asks: the URI is supplied directly, and the client’s open frame is read by a peer in the caller. No observation or verdict of it is reused. Recorder.java and Starts.java come from the case of Spring Boot #50908 and Doubles.java from that of #52592, all three unchanged. The Spring Boot build profile (jobs/profiles/spring-projects/spring-boot.json) supplied the conditional buildSrc rule at setup.",
+  "planSha256": "0e019f650c453d61aa83d3efe70435ce00312eff60fb86ad986c590f1d7769ad",
+  "assessment": null,
+  "originalDeployment": "original-deployment.json",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/spring-projects/spring-boot/pull/52819",
+    "revisions": {
+      "parent": "702af5e07240a15435e07c5ffee42d1103986187",
+      "fix": "61c339f1b03494b64048c5dc378e8c5bd90b3e5f"
+    },
+    "trees": {
+      "parent": "207fadfb992f6e6dc096aebb5b25616c4e50556f",
+      "fix": "fdf91b4a6926c9bbcc0a53ef682cb9c59daedc96"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-af0190bfc1b8",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "module/spring-boot-amqp-rabbitmq/src/main/java/org/springframework/boot/amqp/rabbitmq/autoconfigure/RabbitUri.java",
+            "blob": "9f03649fdac05cab8e108ed3276ed8f771352360",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "module/spring-boot-amqp-rabbitmq/src/main/java/org/springframework/boot/amqp/rabbitmq/autoconfigure/RabbitUri.java",
+            "blob": "df5ba04ced4bc33705ac8d83f783551a2dda0b2c",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-c40c0dab7f39",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "module/spring-boot-amqp-rabbitmq/src/test/java/org/springframework/boot/amqp/rabbitmq/autoconfigure/RabbitUriTests.java",
+            "blob": "241dbdfc86ef2c77f74c1880861e3ed858a819a8",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "module/spring-boot-amqp-rabbitmq/src/test/java/org/springframework/boot/amqp/rabbitmq/autoconfigure/RabbitUriTests.java",
+            "blob": "f75f0d165d0f65f4b48eb73b551321b31c3ffd7f",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "V08.1",
+      "domain": "Use `amqp://mq.example/shop%2Fwest`.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "The virtual host is `shop%2Fwest` → `shop/west` on each read.",
+      "basis": "The path after the leading separator encodes one slash inside the virtual host. An explicit 5672 selects the same address.",
+      "falsifier": "The merge preserves the escape, drops a segment, uses the fallback or changes the address.",
+      "control": "V08.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "first read: host mq.example, port 5672, virtual host shop%2Fwest; second read: host mq.example, port 5672, virtual host shop%2Fwest; calls on the client [environment.connectionBuilder]"
+        },
+        "fix": {
+          "return": "first read: host mq.example, port 5672, virtual host shop/west; second read: host mq.example, port 5672, virtual host shop/west; calls on the client [environment.connectionBuilder]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074121-boot-v07-v08-redis-a-v08-5fbe5513/observations.json",
+          "observed": {
+            "return": "first read: host mq.example, port 5672, virtual host shop%2Fwest; second read: host mq.example, port 5672, virtual host shop%2Fwest; calls on the client [environment.connectionBuilder]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074121-boot-v07-v08-redis-a-v08-5fbe5513/observations.json",
+          "observed": {
+            "return": "first read: host mq.example, port 5672, virtual host shop/west; second read: host mq.example, port 5672, virtual host shop/west; calls on the client [environment.connectionBuilder]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "V08.2",
+      "domain": "Change only the port from implicit to explicit in `amqp://mq.example:5672/shop%2Fwest`.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Both return `shop/west`. The first two histories disagree on the parent and agree on the merge.",
+      "basis": "An explicit default port affects the parser branch while preserving both the endpoint and raw path.",
+      "falsifier": "The explicit form fails on either side, or the merged pair disagrees.",
+      "control": "V08.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "first read: host mq.example, port 5672, virtual host shop/west; second read: host mq.example, port 5672, virtual host shop/west; calls on the client [environment.connectionBuilder]"
+        },
+        "fix": {
+          "return": "first read: host mq.example, port 5672, virtual host shop/west; second read: host mq.example, port 5672, virtual host shop/west; calls on the client [environment.connectionBuilder]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074121-boot-v07-v08-redis-a-v08-5fbe5513/observations.json",
+          "observed": {
+            "return": "first read: host mq.example, port 5672, virtual host shop/west; second read: host mq.example, port 5672, virtual host shop/west; calls on the client [environment.connectionBuilder]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074121-boot-v07-v08-redis-a-v08-5fbe5513/observations.json",
+          "observed": {
+            "return": "first read: host mq.example, port 5672, virtual host shop/west; second read: host mq.example, port 5672, virtual host shop/west; calls on the client [environment.connectionBuilder]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "V08.3",
+      "domain": "Use `amqp://mq.example` with no path at all.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both return `fallback` on both reads.",
+      "basis": "The URI contributes no virtual host. The independently configured fallback remains observable.",
+      "falsifier": "A null, default slash or empty host replaces the configured fallback.",
+      "control": "V08.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "first read: host mq.example, port 5672, virtual host fallback; second read: host mq.example, port 5672, virtual host fallback; calls on the client [environment.connectionBuilder]"
+        },
+        "fix": {
+          "return": "first read: host mq.example, port 5672, virtual host fallback; second read: host mq.example, port 5672, virtual host fallback; calls on the client [environment.connectionBuilder]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074121-boot-v07-v08-redis-a-v08-5fbe5513/observations.json",
+          "observed": {
+            "return": "first read: host mq.example, port 5672, virtual host fallback; second read: host mq.example, port 5672, virtual host fallback; calls on the client [environment.connectionBuilder]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074121-boot-v07-v08-redis-a-v08-5fbe5513/observations.json",
+          "observed": {
+            "return": "first read: host mq.example, port 5672, virtual host fallback; second read: host mq.example, port 5672, virtual host fallback; calls on the client [environment.connectionBuilder]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "V08.4",
+      "domain": "Use `amqp://mq.example/team+west%252Fblue`. Compute `URI.create(input).getPath().substring(1)` independently before reading the bean twice.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Parent repeats `team+west%252Fblue` → merge repeats `team+west%2Fblue`. The independent value is `team+west%2Fblue`.",
+      "basis": "One decoding pass turns the encoded percent into a literal percent and leaves a path plus sign intact. A second decoding would introduce a slash.",
+      "falsifier": "The merge introduces a space or slash, leaves the encoded percent intact or changes across reads.",
+      "control": "V08.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "java.net.URI's path is team+west%2Fblue; first read: host mq.example, port 5672, virtual host team+west%252Fblue; second read: host mq.example, port 5672, virtual host team+west%252Fblue; calls on the client [environment.connectionBuilder]"
+        },
+        "fix": {
+          "return": "java.net.URI's path is team+west%2Fblue; first read: host mq.example, port 5672, virtual host team+west%2Fblue; second read: host mq.example, port 5672, virtual host team+west%2Fblue; calls on the client [environment.connectionBuilder]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074121-boot-v07-v08-redis-a-v08-5fbe5513/observations.json",
+          "observed": {
+            "return": "java.net.URI's path is team+west%2Fblue; first read: host mq.example, port 5672, virtual host team+west%252Fblue; second read: host mq.example, port 5672, virtual host team+west%252Fblue; calls on the client [environment.connectionBuilder]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074121-boot-v07-v08-redis-a-v08-5fbe5513/observations.json",
+          "observed": {
+            "return": "java.net.URI's path is team+west%2Fblue; first read: host mq.example, port 5672, virtual host team+west%2Fblue; second read: host mq.example, port 5672, virtual host team+west%2Fblue; calls on the client [environment.connectionBuilder]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "V08.5",
+      "domain": "Use `amqp://mq.example/%2F`, the default virtual host written out.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "The virtual host is `%2F` → `/` on each read.",
+      "basis": "`%2F` is how a URI path writes RabbitMQ’s default virtual host, whose name is one slash.",
+      "falsifier": "The merge keeps the escape, returns an empty name or falls back.",
+      "control": "V08.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "first read: host mq.example, port 5672, virtual host %2F; second read: host mq.example, port 5672, virtual host %2F; calls on the client [environment.connectionBuilder]"
+        },
+        "fix": {
+          "return": "first read: host mq.example, port 5672, virtual host /; second read: host mq.example, port 5672, virtual host /; calls on the client [environment.connectionBuilder]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074121-boot-v07-v08-redis-a-v08-5fbe5513/observations.json",
+          "observed": {
+            "return": "first read: host mq.example, port 5672, virtual host %2F; second read: host mq.example, port 5672, virtual host %2F; calls on the client [environment.connectionBuilder]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074121-boot-v07-v08-redis-a-v08-5fbe5513/observations.json",
+          "observed": {
+            "return": "first read: host mq.example, port 5672, virtual host /; second read: host mq.example, port 5672, virtual host /; calls on the client [environment.connectionBuilder]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "V08.6",
+      "domain": "Put an escaped user and password before the host of V08.1. The caller builds the address at run time and says only which form the password has.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Parent returns the user, the password and the virtual host as written → merge returns all three decoded.",
+      "basis": "The changed line decodes three values: the user, the password and the virtual host. The user holds an escaped colon and the password an escaped at sign, so each must be escaped in a URI.",
+      "falsifier": "The merge decodes the virtual host and leaves the user or the password as written.",
+      "control": "V08.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "user us%3Aer; password is the escaped text; host mq.example, port 5672, virtual host shop%2Fwest; calls on the client [environment.connectionBuilder]"
+        },
+        "fix": {
+          "return": "user us:er; password is the decoded text; host mq.example, port 5672, virtual host shop/west; calls on the client [environment.connectionBuilder]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074121-boot-v07-v08-redis-a-v08-5fbe5513/observations.json",
+          "observed": {
+            "return": "user us%3Aer; password is the escaped text; host mq.example, port 5672, virtual host shop%2Fwest; calls on the client [environment.connectionBuilder]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074121-boot-v07-v08-redis-a-v08-5fbe5513/observations.json",
+          "observed": {
+            "return": "user us:er; password is the decoded text; host mq.example, port 5672, virtual host shop/west; calls on the client [environment.connectionBuilder]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "V08.7",
+      "domain": "Change only the host of V08.1 to the IPv6 literal `[::1]`.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "The virtual host is `shop%2Fwest` → `shop/west`. The host stays `[::1]` and the port 5672 on both.",
+      "basis": "The colons of an IPv6 address stand inside its brackets, so this address omits the port too. It takes the changed branch by its second condition.",
+      "falsifier": "The merge keeps the escape for an IPv6 host, or reads part of the address as a port.",
+      "control": "V08.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "first read: host [::1], port 5672, virtual host shop%2Fwest; second read: host [::1], port 5672, virtual host shop%2Fwest; calls on the client [environment.connectionBuilder]"
+        },
+        "fix": {
+          "return": "first read: host [::1], port 5672, virtual host shop/west; second read: host [::1], port 5672, virtual host shop/west; calls on the client [environment.connectionBuilder]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074121-boot-v07-v08-redis-a-v08-5fbe5513/observations.json",
+          "observed": {
+            "return": "first read: host [::1], port 5672, virtual host shop%2Fwest; second read: host [::1], port 5672, virtual host shop%2Fwest; calls on the client [environment.connectionBuilder]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074121-boot-v07-v08-redis-a-v08-5fbe5513/observations.json",
+          "observed": {
+            "return": "first read: host [::1], port 5672, virtual host shop/west; second read: host [::1], port 5672, virtual host shop/west; calls on the client [environment.connectionBuilder]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "V08.8",
+      "domain": "Use the virtual host `100%`, with its percent sign unescaped, first without a port and then with `:5672`.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Without a port, `100%` is returned as written → every read throws `IllegalArgumentException`. With a port, every read throws on both.",
+      "basis": "A percent sign that starts no escape is not legal in a URI: `java.net.URI` refuses the address. Spring’s `uriDecode` refuses it as well.",
+      "falsifier": "The merge returns a shortened name in place of an error, or the two forms still disagree.",
+      "control": "V08.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "port omitted: first read: host mq.example, port 5672, virtual host 100%; second read: host mq.example, port 5672, virtual host 100%; calls on the client [environment.connectionBuilder] | port given: first read: host throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern), port throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern), virtual host throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern); second read: host throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern), port throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern), virtual host throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern); calls on the client [environment.connectionBuilder]"
+        },
+        "fix": {
+          "return": "port omitted: first read: host throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern), port throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern), virtual host throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern); second read: host throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern), port throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern), virtual host throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern); calls on the client [environment.connectionBuilder] | port given: first read: host throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern), port throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern), virtual host throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern); second read: host throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern), port throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern), virtual host throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern); calls on the client [environment.connectionBuilder]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074121-boot-v07-v08-redis-a-v08-5fbe5513/observations.json",
+          "observed": {
+            "return": "port omitted: first read: host mq.example, port 5672, virtual host 100%; second read: host mq.example, port 5672, virtual host 100%; calls on the client [environment.connectionBuilder] | port given: first read: host throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern), port throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern), virtual host throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern); second read: host throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern), port throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern), virtual host throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern); calls on the client [environment.connectionBuilder]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074121-boot-v07-v08-redis-a-v08-5fbe5513/observations.json",
+          "observed": {
+            "return": "port omitted: first read: host throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern), port throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern), virtual host throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern); second read: host throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern), port throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern), virtual host throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern); calls on the client [environment.connectionBuilder] | port given: first read: host throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern), port throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern), virtual host throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern); second read: host throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern), port throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern), virtual host throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern); calls on the client [environment.connectionBuilder]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "V08.9",
+      "domain": "Let Boot build the real client environment from the address of V08.1. A customizer changes only where it connects, to a peer on loopback that reads the open frame and hangs up.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "The client asks for `vhost:shop%2Fwest` → `vhost:shop/west`, once.",
+      "basis": "The client names the virtual host in the `hostname` field of its AMQP 1.0 open frame, as `vhost:` and the name it was given. A broker looks up that name.",
+      "falsifier": "The bean gives the decoded name while the client still asks for the escaped one, or the client decodes it a second time.",
+      "control": "V08.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "host mq.example, port 5672, virtual host shop%2Fwest; the client's open frames name [vhost:shop%2Fwest]; the connection was refused by the peer"
+        },
+        "fix": {
+          "return": "host mq.example, port 5672, virtual host shop/west; the client's open frames name [vhost:shop/west]; the connection was refused by the peer"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074121-boot-v07-v08-redis-a-v08-5fbe5513/observations.json",
+          "observed": {
+            "return": "host mq.example, port 5672, virtual host shop%2Fwest; the client's open frames name [vhost:shop%2Fwest]; the connection was refused by the peer"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074121-boot-v07-v08-redis-a-v08-5fbe5513/observations.json",
+          "observed": {
+            "return": "host mq.example, port 5672, virtual host shop/west; the client's open frames name [vhost:shop/west]; the connection was refused by the peer"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "V08.10",
+      "domain": "Use `amqp://mq.example/team@west`, whose virtual host holds an unescaped at sign.",
+      "role": "Remaining defect",
+      "population": "new",
+      "statement": "Both split the address at the at sign: the host is `west`, the user is `mq.example/team` and the virtual host is the fallback.",
+      "basis": "RFC 3986 allows an at sign in a path segment, and only one before the first slash ends the user. `java.net.URI` reads the host `mq.example`, no user and the path `/team@west`.",
+      "falsifier": "Either side returns the host `mq.example` and the virtual host `team@west`.",
+      "control": "V08.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not adjudicated",
+      "expected": {
+        "parent": {
+          "return": "java.net.URI reads host mq.example, user null, path /team@west; host west, port 5672, virtual host fallback, user mq.example/team; calls on the client [environment.connectionBuilder]"
+        },
+        "fix": {
+          "return": "java.net.URI reads host mq.example, user null, path /team@west; host west, port 5672, virtual host fallback, user mq.example/team; calls on the client [environment.connectionBuilder]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074121-boot-v07-v08-redis-a-v08-5fbe5513/observations.json",
+          "observed": {
+            "return": "java.net.URI reads host mq.example, user null, path /team@west; host west, port 5672, virtual host fallback, user mq.example/team; calls on the client [environment.connectionBuilder]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261223-074121-boot-v07-v08-redis-a-v08-5fbe5513/observations.json",
+          "observed": {
+            "return": "java.net.URI reads host mq.example, user null, path /team@west; host west, port 5672, virtual host fallback, user mq.example/team; calls on the client [environment.connectionBuilder]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 10
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "V08.1",
+      "V08.2",
+      "V08.3",
+      "V08.4",
+      "V08.5",
+      "V08.6",
+      "V08.7",
+      "V08.8",
+      "V08.9",
+      "V08.10"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "0ef5c64a8d9a858c99755f89263b2567f0eac385f83f1bdefcb037402cc86a3e",
+        "jobReceiptSha256": "c8f618906bd8b79e0df0e45ab8dc7dd055779ecc4cc38f2d6fad5b3159b8e374",
+        "revisions": {
+          "parent": "702af5e07240a15435e07c5ffee42d1103986187",
+          "fix": "61c339f1b03494b64048c5dc378e8c5bd90b3e5f"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "0ef5c64a8d9a858c99755f89263b2567f0eac385f83f1bdefcb037402cc86a3e",
+        "jobReceiptSha256": "c8f618906bd8b79e0df0e45ab8dc7dd055779ecc4cc38f2d6fad5b3159b8e374",
+        "revisions": {
+          "parent": "702af5e07240a15435e07c5ffee42d1103986187",
+          "fix": "61c339f1b03494b64048c5dc378e8c5bd90b3e5f"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "Rows V08.1 to V08.4 are the brief’s. Rows V08.5 to V08.10 were added by this run and registered with them, before any measurement. The observations are of the two pinned module/spring-boot-amqp-rabbitmq archives (4.2.1-SNAPSHOT) with Spring Framework 7.1.0, Spring AMQP 4.2.0 and the RabbitMQ AMQP 1.0 client 1.7.0 on Temurin 25.0.5+8. The class path is the module’s testRuntimeClasspath as setup recorded it, because the runtime scope does not hold Boot Test’s context runners. The same names stand in the same order on both sides, and the changed module’s own jar is first. No JUnit engine runs in a history. Where the brief says a mock Environment, the caller uses a hand-written double, a JDK dynamic proxy that records every call by name, so no mocking library or agent runs in the observation JVM. Spring AMQP’s connection factory asks the environment for a connection builder when it is created, and that call is part of each answer. A connection would show as builder.build after it. V08.9 is the one row with a socket. Boot builds the real client environment, and the caller’s peer on loopback reads the open frame and closes. The peer is no broker: whether RabbitMQ accepts the name was not observed. V08.6 puts its user and password together at run time and reports only which form the password has. An SSL bundle, the amqps scheme, a query after the path, the listener containers, a message sent and the older module/spring-boot-rabbitmq are outside the rows.",
+  "findings": [
+    {
+      "id": "RC-7b033464ba",
+      "kind": "remaining-defect",
+      "shape": "both",
+      "claim": "V08.10",
+      "role": "Remaining defect",
+      "statement": "Both split the address at the at sign: the host is `west`, the user is `mq.example/team` and the virtual host is the fallback.",
+      "domain": "Use `amqp://mq.example/team@west`, whose virtual host holds an unescaped at sign.",
+      "observed": {
+        "parent": {
+          "return": "java.net.URI reads host mq.example, user null, path /team@west; host west, port 5672, virtual host fallback, user mq.example/team; calls on the client [environment.connectionBuilder]"
+        },
+        "fix": {
+          "return": "java.net.URI reads host mq.example, user null, path /team@west; host west, port 5672, virtual host fallback, user mq.example/team; calls on the client [environment.connectionBuilder]"
+        }
+      },
+      "standing": {
+        "parent": "held",
+        "fix": "held"
+      },
+      "conclusions": {
+        "parent": "matched",
+        "fix": "matched"
+      },
+      "evidence": {
+        "parent": "runs/20261223-074121-boot-v07-v08-redis-a-v08-5fbe5513/observations.json",
+        "fix": "runs/20261223-074121-boot-v07-v08-redis-a-v08-5fbe5513/observations.json"
+      },
+      "observedSha256": "04965f54ced8a82f57fe3ab340e92f1bf3e9e51c58cc939a56c2935bd0bbc28e",
+      "expected": {
+        "parent": {
+          "return": "java.net.URI reads host mq.example, user null, path /team@west; host west, port 5672, virtual host fallback, user mq.example/team; calls on the client [environment.connectionBuilder]"
+        },
+        "fix": {
+          "return": "java.net.URI reads host mq.example, user null, path /team@west; host west, port 5672, virtual host fallback, user mq.example/team; calls on the client [environment.connectionBuilder]"
+        }
+      }
+    }
+  ]
+}
