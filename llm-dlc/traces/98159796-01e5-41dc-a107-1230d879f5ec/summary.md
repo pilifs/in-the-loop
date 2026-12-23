@@ -602,6 +602,20 @@ The 476 direct tests passed, and each of six deliberate mistakes was caught. The
 
 Co-Authored-By: Claude Opus 5.6 &lt;noreply@anthropic.com>
 
+### Count a failed agy command as failed
+
+change `splvtutqzzpo` · [log `44c3708e09aa`](https://terminalvalue.net/raw-traces/98159796-01e5-41dc-a107-1230d879f5ec/44c3708e09aa2fd660b8adaa28b5de9463522006ce3dcd5b11e6ee60fa328c9d.jsonl.gz)
+
+To Antigravity (agy) every shell command that ran is done, whatever its exit status was. The recorder of queued turns took that for success. Of 1,735 commands in 66 recorded turns 262 had failed, and 260 of them were stored as completed.
+
+How a command ended stands in agy's own words above its output, so the status now comes from there. A command that agy stopped counts as cancelled. Without such a sentence the record has no status, as for any client that doesn't say. Nothing of the output is stored. Records written before this stay as they are.
+
+The reader in itl had the same rule since this morning, but knew only two of agy's sentences. A failed command with a long output read as unknown there. It now knows them all.
+
+The step that decides is a function of its own, and the replays of recorded turns ask it. Two real turns are saved, without what was said or printed in them. Seven deliberate mistakes were each noticed by a replay or a test. The sentences were checked against agy 1.6.2. All 180 quick test files passed.
+
+Co-Authored-By: Claude Opus 5.6 &lt;noreply@anthropic.com>
+
 ### Record the reviewed brief boot-v01-v02-grpc
 
 change `qoqwouwsvswp` · [log `c4a263b6d4c1`](https://terminalvalue.net/raw-traces/98159796-01e5-41dc-a107-1230d879f5ec/c4a263b6d4c1b9eb83ce5cbc67ee58055adda8a90cf38f20ec1f427e590f6ef9.jsonl.gz)
