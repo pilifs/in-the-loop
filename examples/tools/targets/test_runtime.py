@@ -56,6 +56,50 @@ def fixture_plan(folder, revision="after", task="fixed-security", target="fixtur
         engine="native", gaps="strict", expected="established", outputs={"receipts": f"receipts/{task}"}, folder=str(folder))
 
 
+class Compiled:
+    """`subprocess` for runtime.py, where each different compilation runs once in this process. The recipe gives the
+    same bytes for the same input, and most tests prepare the same few revisions. What fails runs every time, and so
+    does everything while a test watches or replaces the processes."""
+
+    def __init__(self):
+        self.made, self.real = {}, (subprocess.run, subprocess.Popen)
+
+    def __getattr__(self, name):
+        return getattr(subprocess, name)
+
+    def given(self, argument):
+        """What an argument stands for: the content of a file or folder, or its text."""
+        paths = [Path(part) for part in argument.split(os.pathsep)]
+        if not all(p.is_absolute() and p.exists() for p in paths):
+            return argument
+        return tuple(tuple((f.relative_to(p.parent).as_posix() if f != p else f.name, f.read_bytes())
+                           for f in ([p] if p.is_file() else sorted(p.rglob("*"))) if f.is_file()) for p in paths)
+
+    def run(self, argv, **options):
+        tool = Path(argv[0]).name
+        if tool not in ("javac", "jar") or self.real != (subprocess.run, subprocess.Popen):
+            return subprocess.run(argv, **options)
+        out = Path(argv[argv.index("-d" if tool == "javac" else "--file") + 1])
+        key = (argv[0], *(self.given(a) for a in argv[1:] if a != str(out)))
+        if key not in self.made:
+            done = subprocess.run(argv, **options)
+            if done.returncode:
+                return done
+            self.made[key] = done, {f.relative_to(out): f.read_bytes() for f in ([out] if out.is_file() else out.rglob("*")) if f.is_file()}
+        done, files = self.made[key]
+        for name, content in files.items():
+            (out / name).parent.mkdir(parents=True, exist_ok=True)
+            (out / name).write_bytes(content)
+        return done
+
+
+COMPILED = Compiled()
+
+
+def setUpModule():
+    unittest.enterModuleContext(mock.patch.object(runtime, "subprocess", COMPILED))
+
+
 class FixtureCopy(unittest.TestCase):
     def setUp(self):
         self.dir = Path(tempfile.mkdtemp(prefix="test-runtime-"))

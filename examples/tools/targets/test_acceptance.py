@@ -23,6 +23,7 @@ reads files, imports the route's modules, and runs nothing.
 """
 
 import contextlib
+import functools
 import json
 import os
 import re
@@ -39,7 +40,7 @@ ROOT = EXAMPLES.parent
 sys.path.insert(0, str(HERE.parent))
 import build  # noqa: E402
 import result_format  # noqa: E402
-from targets import interfaces, sidecar, workflow, workflow_discovery, workflow_ingest, workflow_refusal  # noqa: E402
+from targets import claim_history, interfaces, sidecar, workflow, workflow_discovery, workflow_ingest, workflow_refusal  # noqa: E402
 from targets.interfaces import Unsupported  # noqa: E402
 
 SHA256 = re.compile(r"^[0-9a-f]{64}$")
@@ -83,6 +84,25 @@ def offline():
         yield
 
 
+listed_results = functools.cache(claim_history.accept.layout.results)  # there are thousands
+
+
+@contextlib.contextmanager
+def once():
+    """Make each plan and each search of the receipts once. A handoff asks for the plans of all the example's tasks,
+    and nothing changes in between."""
+    plans, plan_task, folders = {}, workflow.plan_task, claim_history.evidence_folders
+
+    def planned(folder, example, target, task):
+        if (folder, task) not in plans:
+            plans[folder, task] = plan_task(folder, example, target, task)
+        return plans[folder, task]
+    with mock.patch.multiple(workflow, plan_task=planned, attempts=functools.cache(workflow.attempts)), \
+            mock.patch.object(claim_history.accept.layout, "results", listed_results), \
+            mock.patch.object(claim_history, "evidence_folders", functools.cache(lambda root, folder: list(folders(root, folder)))):
+        yield
+
+
 def base_of(target, revision):
     """A mutant's base revision, else the revision itself."""
     r = target["history"]["revisions"][revision]
@@ -110,26 +130,27 @@ class A1OfflinePlanningOnThePackets(unittest.TestCase):
     def test_every_task_plans_and_hands_off_offline_without_writing(self):
         for folder, example, target in self.examples:
             before = tree(folder)
-            for t in target["tasks"]:
-                with self.subTest(example=example["id"], task=t["id"]):
-                    with offline():
-                        plan = workflow.plan_task(folder, example, target, t["id"])
-                        packet = workflow.handoff(folder, example, target, t["id"])
-                    self.assertIsInstance(plan, (interfaces.TaskPlan, Unsupported))
-                    if isinstance(plan, Unsupported):
-                        self.assertTrue(plan.reason, "a refusal says why")
-                        self.assertFalse(packet["plan"]["executable"])
-                        continue
-                    self.assertEqual((plan.task, plan.kind, plan.expected), (t["id"], t["kind"], t.get("expected")))
-                    if plan.engine == "native":
-                        self.assertNotIn("jbmc", plan.tools["required"] + plan.tools["optional"])
-                    routes = {a["route"] for a in plan.artifacts}
-                    acquisition = bool(routes - {"fixture"}) or any(a.get("libraries") for a in plan.artifacts)
-                    self.assertEqual(plan.network, acquisition,
-                                     f"routes {sorted(routes)}: a task that acquires says so")
-                    self.assertTrue(all(isinstance(g["observed"], bool) for g in packet["gaps"]))
-                    self.assertEqual(packet["commands"][0], f"python3 examples/tools/build.py --plan {example['id']} "
-                                                            f"--task {t['id']}")
+            with once():
+                for t in target["tasks"]:
+                    with self.subTest(example=example["id"], task=t["id"]):
+                        with offline():
+                            plan = workflow.plan_task(folder, example, target, t["id"])
+                            packet = workflow.handoff(folder, example, target, t["id"])
+                        self.assertIsInstance(plan, (interfaces.TaskPlan, Unsupported))
+                        if isinstance(plan, Unsupported):
+                            self.assertTrue(plan.reason, "a refusal says why")
+                            self.assertFalse(packet["plan"]["executable"])
+                            continue
+                        self.assertEqual((plan.task, plan.kind, plan.expected), (t["id"], t["kind"], t.get("expected")))
+                        if plan.engine == "native":
+                            self.assertNotIn("jbmc", plan.tools["required"] + plan.tools["optional"])
+                        routes = {a["route"] for a in plan.artifacts}
+                        acquisition = bool(routes - {"fixture"}) or any(a.get("libraries") for a in plan.artifacts)
+                        self.assertEqual(plan.network, acquisition,
+                                         f"routes {sorted(routes)}: a task that acquires says so")
+                        self.assertTrue(all(isinstance(g["observed"], bool) for g in packet["gaps"]))
+                        self.assertEqual(packet["commands"][0], f"python3 examples/tools/build.py --plan {example['id']} "
+                                                                f"--task {t['id']}")
             self.assertEqual(tree(folder), before, f"{folder.name}: planning or the handoff wrote into the folder")
 
     def test_each_recorded_blocker_is_in_the_handoff_of_every_task_it_blocks(self):
@@ -438,15 +459,21 @@ class A6ReceiptIntegrityOnTheReceipts(unittest.TestCase):
                     self.assertNotIn("scopes", doc["claim"]["target"])
 
     def test_each_receipt_is_its_tasks_current_receipt(self):
-        for folder, task, directory, doc in self.receipts:
+        attempts = {}
+        for folder, task, directory, _ in self.receipts:
+            attempts.setdefault(folder, {}).setdefault(task, []).append(directory)
+        for folder, tasks in attempts.items():
             _, example, target = self.targets[folder.name[:3]]
-            with self.subTest(str(directory.relative_to(EXAMPLES))):
-                with offline():
-                    packet = workflow.handoff(folder, example, target, task)
-                current = workflow.inputs_key(workflow.plan_task(folder, example, target, task))
-                frozen = json.loads((directory / "plan.json").read_text())["key"]
-                self.assertEqual(directory.name in [r["attempt"] for r in packet["receipts"]], current == frozen)
-                self.assertEqual(directory.name in [r["attempt"] for r in packet["staleReceipts"]], current != frozen)
+            with once():
+                for task, directories in tasks.items():
+                    with offline():
+                        packet = workflow.handoff(folder, example, target, task)
+                    current = workflow.inputs_key(workflow.plan_task(folder, example, target, task))
+                    for directory in directories:
+                        with self.subTest(str(directory.relative_to(EXAMPLES))):
+                            frozen = json.loads((directory / "plan.json").read_text())["key"]
+                            self.assertEqual(directory.name in [r["attempt"] for r in packet["receipts"]], current == frozen)
+                            self.assertEqual(directory.name in [r["attempt"] for r in packet["staleReceipts"]], current != frozen)
 
 
 # A pipeline step that runs one task: `build.py N --task T`, or workflow_refusal.py's rerun of a recorded refusal,

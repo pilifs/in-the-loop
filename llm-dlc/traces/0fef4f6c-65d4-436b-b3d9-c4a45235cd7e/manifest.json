@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-23T08:55:58.690Z",
-  "duration_seconds": 3552,
+  "ended": "2026-12-23T08:56:12.918Z",
+  "duration_seconds": 3567,
   "stats": {
     "turns": 5,
-    "api_calls": 83,
-    "tool_calls": 126,
+    "api_calls": 84,
+    "tool_calls": 127,
     "tool_errors": 4,
     "compactions": 1,
     "peak_context_tokens": 562496,
     "usage": {
-      "input_tokens": 168,
-      "output_tokens": 258341,
-      "cache_read_input_tokens": 25970410,
-      "cache_creation_input_tokens": 717849
+      "input_tokens": 170,
+      "output_tokens": 259503,
+      "cache_read_input_tokens": 26168863,
+      "cache_creation_input_tokens": 719407
     }
   },
   "tools": {
-    "Bash": 125,
+    "Bash": 126,
     "Write": 1
   },
   "files_touched": [
@@ -53,24 +53,24 @@
     {
       "index": 1,
       "started": "2026-12-23T08:46:13.041Z",
-      "ended": "2026-12-23T08:55:58.690Z",
+      "ended": "2026-12-23T08:56:12.918Z",
       "turns": 0,
-      "api_calls": 16,
+      "api_calls": 17,
       "usage": {
-        "input_tokens": 32,
-        "output_tokens": 48317,
-        "cache_read_input_tokens": 2567003,
-        "cache_creation_input_tokens": 176904
+        "input_tokens": 34,
+        "output_tokens": 49479,
+        "cache_read_input_tokens": 2765456,
+        "cache_creation_input_tokens": 178462
       },
-      "peak_context_tokens": 198455
+      "peak_context_tokens": 200013
     }
   ],
   "log": {
-    "sha256": "ad399a6c999e7b5a98f59b7cd7f484b79fd2b31ae53e59fef2c15ee3b96dd4b0",
-    "bytes": 1458763,
-    "lines": 926,
+    "sha256": "0d4c798ca598ed050a2e304f8d2d1e3d640a5605e1c5f3429ed11f5612c3f670",
+    "bytes": 1465460,
+    "lines": 932,
     "gzip_bytes": null,
-    "cutId": "18d1e1e9d456a6305d936c65ebcc3542e09f4cfb88a67b938ae02ff878b472ef",
+    "cutId": "17b3b1620ff9d822f59f50fdb2805f5d812721f51d0e127809cefb2b84d76751",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -83,6 +83,14 @@
       "summary": "Record what each test uses and compare a choice made from it",
       "body": "Tests are chosen today by the imports of whole files, so a small change to a much used module runs hundreds of test files. This adds a second choice beside that one. It leaves nothing out yet, and today's selection stays in charge.\n\nWhile tests run, a recorder notes for each test which functions ran, which files it read and which folders it listed, also in the Python scripts it starts. The choice by use runs a test again only if something it used has changed since it last passed. Constants, classes and imports leave no trace when they are used, so for these the text of the code says which functions mention them. A test without a complete record always runs.\n\nAfter every run of changed tests and every default run, a background process at the lowest priority writes what the second choice would have left out and whether any of that failed. 'python3 lib/tools/case_selection.py report' sums this up. ITL_TEST_USES=0 turns the recorder off.\n\nVerified with 16 new tests, which notice each of 15 faults put in on purpose. The whole Python suite ran through an earlier version of the recorder: 342 files, and the one that failed did so because these new tests were not registered yet. An empty Python process starts 0.4 ms later with the recorder.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "ad399a6c999e7b5a98f59b7cd7f484b79fd2b31ae53e59fef2c15ee3b96dd4b0"
+    },
+    {
+      "change_id": "zsywykoopunzuqwnoylxmzqotzxlwosl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Do repeated work once in the two slowest test files",
+      "body": "test_acceptance.py took 235 seconds and test_runtime.py 144. Both did the same work over and over. They now take about 39 and 54 seconds on a busy computer, with every test kept.\n\nbuild.py checked the result schema itself again for each document, which was 97% of the time. It now checks each schema once in a process, with the same messages. For 270 documents, half of them broken on purpose, the old and new answers are the same. This also speeds up the page check of every build.\n\nThe acceptance tests asked for the plan of every task, the receipts of a folder and the list of all job results again for each handoff. They now ask once per example. 134 handoffs made both ways are identical.\n\nThe runtime tests compiled the same few sources about 340 times. A stand-in for subprocess now runs each different compilation once per process, by the content of all its input files. It steps aside when a test watches or replaces the processes, and a compilation that fails always runs again.\n\nAll 123 tests of the three files pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "0d4c798ca598ed050a2e304f8d2d1e3d640a5605e1c5f3429ed11f5612c3f670"
     }
   ],
   "logs": {
@@ -92,6 +100,15 @@
       "lines": 926,
       "gzip_bytes": null,
       "cutId": "18d1e1e9d456a6305d936c65ebcc3542e09f4cfb88a67b938ae02ff878b472ef",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "0d4c798ca598ed050a2e304f8d2d1e3d640a5605e1c5f3429ed11f5612c3f670": {
+      "url": null,
+      "bytes": 1465460,
+      "lines": 932,
+      "gzip_bytes": null,
+      "cutId": "17b3b1620ff9d822f59f50fdb2805f5d812721f51d0e127809cefb2b84d76751",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }
