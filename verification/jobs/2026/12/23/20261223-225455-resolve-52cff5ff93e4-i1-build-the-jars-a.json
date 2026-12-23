@@ -1,0 +1,60 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261223-225455-resolve-52cff5ff93e4-i1-build-the-jars-a",
+  "title": "Resolve readiness 52cff5ff93e4: I1: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "description": "Makes the operation in verification/readiness/52cff5ff93e426ea57a3c642fd781807655ad01be4a062b4b92d9941deeb3bdb.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "52cff5ff93e426ea57a3c642fd781807655ad01be4a062b4b92d9941deeb3bdb"
+    ],
+    "download-admission": [
+      "on-miss"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261223-224500-proof-03-stateful-io-i1-landed-tests-286be86d"
+    ],
+    "paths": [
+      "verification/readiness/52cff5ff93e426ea57a3c642fd781807655ad01be4a062b4b92d9941deeb3bdb.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "I1",
+  "submitted": {
+    "at": "2026-12-23T22:54:55+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the proof-03-stateful-io-setup run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "1013d3098d4fd8b1173b43c4ca5ed2bc14dba641"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "15m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/52cff5ff93e426ea57a3c642fd781807655ad01be4a062b4b92d9941deeb3bdb.json --receipt verification/readiness/receipts/52cff5ff93e426ea57a3c642fd781807655ad01be4a062b4b92d9941deeb3bdb.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/52cff5ff93e426ea57a3c642fd781807655ad01be4a062b4b92d9941deeb3bdb.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
