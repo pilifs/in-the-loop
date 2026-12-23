@@ -524,18 +524,21 @@ impl fmt::Display for Heard {
     }
 }
 
-/// Read the last payload for each status row and check the sessions with gaps in that row.
+/// Read the last payload for each status row. Gaps and delayed loss reports need extra checks.
 /// A damaged payload belongs to that row alone. A damaged journal still fails the whole worktree.
 fn latest<K: Copy + Eq + Hash>(store: &Store, key: impl Fn(Id, itl_standard::Client) -> Option<K>) -> HashMap<K, Result<Heard>> {
     // Such a gap can also mean that recording began in the middle.
     let gaps: HashSet<_> = store.view().invocations().filter(|row| row.gap).map(|row| row.session).collect();
     let mut last = HashMap::new();
+    let mut earlier = HashMap::<_, HashMap<_, _>>::new();
     let mut lost = HashSet::new();
     let mut read = super::entries(store);
     for (_, id, session, sha256) in packs(store) {
         let agent = store.view().session(session).expect("the session of a pack");
         let Some(key) = key(session, agent.client) else { continue };
-        last.insert(key, (id, sha256));
+        if let Some((other, previous, pin)) = last.insert(key, (session, id, sha256)) {
+            if other != session { earlier.entry(key).or_default().insert(other, (previous, pin)); }
+        }
         // Codex and agy share one row per client. A later session cannot clear a loss.
         // Stop checking that row as soon as one event was lost or cannot be read.
         if gaps.contains(&session) && !lost.contains(&key) && read(id, sha256).map_or(true, |entry| entry.event.kind == LOST) {
@@ -543,10 +546,23 @@ fn latest<K: Copy + Eq + Hash>(store: &Store, key: impl Fn(Id, itl_standard::Cli
         }
     }
     drop(read);
-    last.into_iter().map(|(key, (id, sha256))| {
-        let time = unpack(store, sha256).and_then(|mut pack|
-            pack.remove(&id).and_then(|entry| entry.event.occurred).ok_or_else(|| "an event without a time".into()));
-        (key, time.map(|at| Heard { at, lost: lost.contains(&key) }))
+    let mut latest_event = super::entries(store);
+    last.into_iter().map(|(key, (session, id, sha256))| {
+        let heard = latest_event(id, sha256).and_then(|entry| {
+            let mut at = entry.event.occurred.ok_or("an event without a time")?;
+            // A loss is written after the reservation expires, with its original time.
+            // Compare the other conversations in this row if recovery wrote the last entry.
+            if entry.event.kind == LOST {
+                for (other, (previous, pin)) in earlier.remove(&key).unwrap_or_default() {
+                    if other == session { continue; }
+                    if let Some(time) = latest_event(previous, pin).ok().and_then(|e| e.event.occurred) {
+                        at = at.max(time);
+                    }
+                }
+            }
+            Ok(Heard { at, lost: lost.contains(&key) })
+        });
+        (key, heard)
     }).collect()
 }
 

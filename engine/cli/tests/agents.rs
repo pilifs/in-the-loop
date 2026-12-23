@@ -616,10 +616,14 @@ fn codex_and_agy_are_recorded_the_same_way_and_a_failed_command_never_looks_fine
     // Its project is known only from the message, so what there is of one has to do.
     let broken = format!(r#"printf %s '{{"conversationId":"private-7","cwd":"{}","result":"a private wo' | {{ {agy}; }}"#, repo.display());
     machine.call(&mut machine.command(Path::new("/"), "sh"), &broken, json!({}), json!({}));
+    // Another conversation reports before that reservation expires. Its time must survive recovery.
+    hook("SessionStart", json!({"conversationId": "private-11", "rootConversationId": "private-11"}));
+    let before = machine.read(&repo, &["agents"]);
+    let latest = before.lines().find(|line| line.contains("  agy ")).unwrap();
     machine.later();
     let shown = machine.read(&repo, &["agents"]);
     assert_eq!(shown.matches("last event in this worktree 2").count(), 2, "{shown}");
-    assert!(shown.lines().any(|line| line.contains("  agy ") && line.ends_with(", some events were lost")), "{shown}");
+    assert!(shown.contains(&format!("{latest}, some events were lost")), "{shown}");
     hook("SessionStart", json!({"conversationId": "private-10", "rootConversationId": "private-10"}));
     assert!(machine.read(&repo, &["agents"]).lines().any(|line|
         line.contains("  agy ") && line.ends_with(", some events were lost")));
