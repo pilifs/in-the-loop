@@ -12,8 +12,8 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-09T22:57:09Z",
-  "ended": "2026-12-23T23:00:51Z",
-  "duration_seconds": 1209822,
+  "ended": "2026-12-23T23:09:05Z",
+  "duration_seconds": 1210316,
   "stats": {
     "turns": 71,
     "api_calls": 3030,
@@ -733,7 +733,7 @@
     {
       "index": 35,
       "started": "2026-12-23T21:39:28Z",
-      "ended": "2026-12-23T23:00:51Z",
+      "ended": "2026-12-23T23:09:05Z",
       "turns": 1,
       "api_calls": 41,
       "usage": {
@@ -746,11 +746,11 @@
     }
   ],
   "log": {
-    "sha256": "ab80ba6a165418305d0ab450457936e730a6f75effc26806d5d7ecdbdcbe004d",
-    "bytes": 48181182,
-    "lines": 9456,
+    "sha256": "278e34134a3d11762373355e6a3fd780b809e0b0e5478449dc4daa4594b87741",
+    "bytes": 48181259,
+    "lines": 9457,
     "gzip_bytes": null,
-    "cutId": "076e44da5c63b2da079f579b26778e4c1fbf8a1a107ac4d01b8e3ef79f634acc",
+    "cutId": "ffb19782cfe97ed00db88c1232da94850397b8cf113de885fdc82314aa3f2885",
     "generation": 1,
     "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176"
   },
@@ -3434,6 +3434,14 @@
       "summary": "Job results · 1 failed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261223-225553-resolve-0bd3e7ddd419-a2-rebuild-its-unre: failed: 1 failed step(s) in 18.3s, peak 202.6 MiB (estimated 5m00s, 2.0 GiB); 1 output file(s) changed Collected by the shared verification keeper.",
       "log_sha256": "ab80ba6a165418305d0ab450457936e730a6f75effc26806d5d7ecdbdcbe004d"
+    },
+    {
+      "change_id": "usnxrmyyyyqxpoowwzumxklqxrnvpkzq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record why a pin of a shallow mirror has to run twice",
+      "body": "Two setups hit it today. The pin job writes a word that the input lock's schema refuses. The entry names both places and what a fix needs. VF-149 now says how to give the deferred job its priority, since the command it named refuses that job.\n\nChecked in the code, the schema and both setups' reports. Guide links, the affected tests and the saved replays pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "278e34134a3d11762373355e6a3fd780b809e0b0e5478449dc4daa4594b87741"
     }
   ],
   "logs": {
@@ -4925,6 +4933,15 @@
       "lines": 9456,
       "gzip_bytes": null,
       "cutId": "076e44da5c63b2da079f579b26778e4c1fbf8a1a107ac4d01b8e3ef79f634acc",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
+      "generation": 1
+    },
+    "278e34134a3d11762373355e6a3fd780b809e0b0e5478449dc4daa4594b87741": {
+      "url": null,
+      "bytes": 48181259,
+      "lines": 9457,
+      "gzip_bytes": null,
+      "cutId": "ffb19782cfe97ed00db88c1232da94850397b8cf113de885fdc82314aa3f2885",
       "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
       "generation": 1
     }

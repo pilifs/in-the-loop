@@ -13,24 +13,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-11-17T12:37:43.318Z",
-  "ended": "2026-12-23T22:52:26.810Z",
-  "duration_seconds": 3147283,
+  "ended": "2026-12-23T23:04:32.555Z",
+  "duration_seconds": 3148009,
   "stats": {
     "turns": 1135,
-    "api_calls": 13368,
-    "tool_calls": 12067,
+    "api_calls": 13372,
+    "tool_calls": 12071,
     "tool_errors": 119,
     "compactions": 59,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 131741,
-      "output_tokens": 9952680,
-      "cache_read_input_tokens": 4165934823,
-      "cache_creation_input_tokens": 29530975
+      "input_tokens": 131751,
+      "output_tokens": 9954411,
+      "cache_read_input_tokens": 4166711164,
+      "cache_creation_input_tokens": 29538540
     }
   },
   "tools": {
-    "Bash": 11039,
+    "Bash": 11043,
     "SendMessage": 290,
     "Edit": 139,
     "Write": 127,
@@ -1043,24 +1043,24 @@
     {
       "index": 59,
       "started": "2026-12-23T22:28:11.427Z",
-      "ended": "2026-12-23T22:52:26.810Z",
+      "ended": "2026-12-23T23:04:32.555Z",
       "turns": 0,
-      "api_calls": 19,
+      "api_calls": 23,
       "usage": {
-        "input_tokens": 46,
-        "output_tokens": 15008,
-        "cache_read_input_tokens": 3150826,
-        "cache_creation_input_tokens": 167309
+        "input_tokens": 56,
+        "output_tokens": 16739,
+        "cache_read_input_tokens": 3927167,
+        "cache_creation_input_tokens": 174874
       },
-      "peak_context_tokens": 191268
+      "peak_context_tokens": 198918
     }
   ],
   "log": {
-    "sha256": "c3dcd2134615da5eb4e288c771a83bd9d88d8f02adcbee481d207bc4b685feca",
-    "bytes": 71138081,
-    "lines": 68505,
+    "sha256": "594e41258f17bfcc3e305b90e2b7e5f74ec297831416816f622c808b92adf07f",
+    "bytes": 71163128,
+    "lines": 68534,
     "gzip_bytes": null,
-    "cutId": "06ba70e5bed678ebe875ffe370f66b2c5de809afafff53b027c5c40d09efb9bc",
+    "cutId": "7a7dd8257dc0d995006b7805a06fa802cdbfe02da134dd4ea7d39859ecd169e7",
     "generation": 1,
     "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962"
   },
@@ -46434,6 +46434,14 @@
       "summary": "proof-02-collections-pin · 1 passed",
       "body": "Outputs applied for 1 of the 1 job(s); 1 with outputs not applied because they changed since the job's commit. 20261223-224800-proof-02-collections-pin-20597eda: passed: 1 passed step(s) in 5.6s, peak 948.9 MiB (estimated 1h00m, 4.0 GiB); 2 output file(s) changed Applied 1 output(s). 1 output(s) not applied: changed since the job's commit. Collected by the shared verification keeper.",
       "log_sha256": "c3dcd2134615da5eb4e288c771a83bd9d88d8f02adcbee481d207bc4b685feca"
+    },
+    {
+      "change_id": "usnxrmyyyyqxpoowwzumxklqxrnvpkzq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record why a pin of a shallow mirror has to run twice",
+      "body": "Two setups hit it today. The pin job writes a word that the input lock's schema refuses. The entry names both places and what a fix needs. VF-149 now says how to give the deferred job its priority, since the command it named refuses that job.\n\nChecked in the code, the schema and both setups' reports. Guide links, the affected tests and the saved replays pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "594e41258f17bfcc3e305b90e2b7e5f74ec297831416816f622c808b92adf07f"
     }
   ],
   "logs": {
@@ -58518,6 +58526,15 @@
       "lines": 68505,
       "gzip_bytes": null,
       "cutId": "06ba70e5bed678ebe875ffe370f66b2c5de809afafff53b027c5c40d09efb9bc",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "594e41258f17bfcc3e305b90e2b7e5f74ec297831416816f622c808b92adf07f": {
+      "url": null,
+      "bytes": 71163128,
+      "lines": 68534,
+      "gzip_bytes": null,
+      "cutId": "7a7dd8257dc0d995006b7805a06fa802cdbfe02da134dd4ea7d39859ecd169e7",
       "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
       "generation": 1
     }
