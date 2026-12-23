@@ -1,0 +1,58 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261223-224000-older-proofs-again-357-343d681d",
+  "title": "Decide 4 older tasks of example 357 again",
+  "description": "VF-055: the checker had two faults until 2026-11-23 that could prove a false claim. This runs the tasks of 357-gson-repeated-bom that only an older checker has decided, with the current one, and compares each verdict and obligation with the stored receipt.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove"
+    ]
+  },
+  "links": {
+    "findings": [
+      "VF-055"
+    ]
+  },
+  "expected": "every verdict and every obligation is the same as in the stored receipt, and the script exits 0",
+  "case": "357",
+  "batch": {
+    "id": "older-proofs-again",
+    "row": "357",
+    "work": "343d681d1a26f2382d8ef26d387b65628259e0685c3005f7fc2ebb8c7e9505ea"
+  },
+  "submitted": {
+    "by": "the clean-up of the findings list",
+    "at": "2026-12-23T22:40:00+00:00"
+  },
+  "priority": -1,
+  "requires": [
+    "java",
+    "javac",
+    "git",
+    "python3",
+    "jvmcontract",
+    "maven"
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "3G",
+    "duration": "5m",
+    "timeout": "15m"
+  },
+  "steps": [
+    {
+      "name": "run and compare",
+      "run": "python3 verification/experiments/older-proofs-again/again.py run 357 chunked-fix,chunked-parent,plain-fix,plain-parent"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/older-proofs-again/results/357.json",
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed",
+      "required": false
+    }
+  ]
+}

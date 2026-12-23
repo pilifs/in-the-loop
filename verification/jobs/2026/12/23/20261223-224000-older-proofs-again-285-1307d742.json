@@ -1,0 +1,58 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261223-224000-older-proofs-again-285-1307d742",
+  "title": "Decide 4 older tasks of example 285 again",
+  "description": "VF-055: the checker had two faults until 2026-11-23 that could prove a false claim. This runs the tasks of 285-spring-boot-cve-2023-34055-unbounded-http-method-labels that only an older checker has decided, with the current one, and compares each verdict and obligation with the stored receipt.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove"
+    ]
+  },
+  "links": {
+    "findings": [
+      "VF-055"
+    ]
+  },
+  "expected": "every verdict and every obligation is the same as in the stored receipt, and the script exits 0",
+  "case": "285",
+  "batch": {
+    "id": "older-proofs-again",
+    "row": "285",
+    "work": "1307d74296d08161698133e9b944c481ce6251d7ef27e96bdab96898fefc5322"
+  },
+  "submitted": {
+    "by": "the clean-up of the findings list",
+    "at": "2026-12-23T22:40:00+00:00"
+  },
+  "priority": -1,
+  "requires": [
+    "java",
+    "javac",
+    "git",
+    "python3",
+    "jvmcontract",
+    "maven"
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "2G",
+    "duration": "5m",
+    "timeout": "15m"
+  },
+  "steps": [
+    {
+      "name": "run and compare",
+      "run": "python3 verification/experiments/older-proofs-again/again.py run 285 fixed-security,mutant-security,preservation,vulnerable-security"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/older-proofs-again/results/285.json",
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed",
+      "required": false
+    }
+  ]
+}

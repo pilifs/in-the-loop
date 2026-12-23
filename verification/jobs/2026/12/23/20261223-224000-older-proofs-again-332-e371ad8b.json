@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261223-224000-older-proofs-again-332-e371ad8b",
+  "title": "Decide 6 older tasks of example 332 again",
+  "description": "VF-055: the checker had two faults until 2026-11-23 that could prove a false claim. This runs the tasks of 332-paper-initialization that only an older checker has decided, with the current one, and compares each verdict and obligation with the stored receipt.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove"
+    ]
+  },
+  "links": {
+    "findings": [
+      "VF-055"
+    ]
+  },
+  "expected": "every verdict and every obligation is the same as in the stored receipt, and the script exits 0",
+  "case": "332",
+  "batch": {
+    "id": "older-proofs-again",
+    "row": "332",
+    "work": "e371ad8bc4dd0fd063cb794e68c898b5d6c37fa2cbb16b4370cfffd4c8bcd90e"
+  },
+  "submitted": {
+    "by": "the clean-up of the findings list",
+    "at": "2026-12-23T22:40:00+00:00"
+  },
+  "priority": -1,
+  "requires": [
+    "java",
+    "javac",
+    "git",
+    "python3",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "2G",
+    "duration": "5m",
+    "timeout": "15m"
+  },
+  "steps": [
+    {
+      "name": "run and compare",
+      "run": "python3 verification/experiments/older-proofs-again/again.py run 332 init-count-cached,init-count-helper,init-count-live,second-cached,second-helper,second-live 90"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/older-proofs-again/results/332.json",
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed",
+      "required": false
+    }
+  ]
+}

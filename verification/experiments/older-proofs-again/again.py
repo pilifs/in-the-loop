@@ -1,0 +1,144 @@
+#!/usr/bin/env python3
+"""Run decided example tasks again on today's checker and compare the verdicts (VF-055).
+
+On 2026-11-23 two faults of the checker were fixed that could let it prove a false claim (20db45cd35 and 45faa5d32e).
+
+    again.py list                              the decided tasks that no later checker has decided, by example
+    again.py run NNN TASK,TASK [SECONDS]       run them, compare, write results/NNN.json (SECONDS: the checker's limit)
+    again.py manifest CREATED                  the batch that runs them all, a job an example
+
+`run` exits 1 if a verdict or one of its obligations changed or a task gave none. The whole receipt is kept only then:
+all of them together are 107 MB.
+"""
+import collections
+import json
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+FIXES = ("20db45cd35", "45faa5d32e")
+DECIDED = ("established", "refuted")
+REQUIRES = ["java", "javac", "git", "python3", "jvmcontract"]
+
+
+def receipts(task: Path) -> dict[str, dict]:
+    return {f.parent.name: json.loads(f.read_text()) for f in task.glob("20*/result.json")}
+
+
+def newest(found: dict[str, dict]) -> dict | None:
+    decided = [r for r in found.values() if (r.get("conclusion") or {}).get("status") in DECIDED]
+    return max(decided, key=lambda r: r["attempt"]["startedAt"], default=None)
+
+
+def verdict(receipt: dict) -> dict:
+    said = receipt["conclusion"]
+    return {"status": said["status"], "vacuous": said.get("vacuous"),
+            "obligations": {f"{o['kind']} {o['name']}": o["status"] for o in said.get("obligations") or []}}
+
+
+def compare(before: dict, after: dict | None) -> dict:
+    """One task's line: what it was, what it is now, and whether that is the same."""
+    row = {"before": {**verdict(before), "attempt": before["attempt"]["id"], "checker": before["attempt"]["tools"].get("jvmcontract")}}
+    if after is None:
+        return {**row, "after": None, "same": False}
+    row["after"] = {**verdict(after), "attempt": after["attempt"]["id"], "checker": after["attempt"]["tools"].get("jvmcontract"),
+                    "seconds": after["attempt"].get("seconds")}
+    return {**row, "same": verdict(before) == verdict(after)}
+
+
+def old() -> dict[str, dict[str, dict]]:
+    """{example folder: {task: its newest decided receipt}} where no checker with both fixes decided the task."""
+    known: dict[str | None, bool] = {None: False}
+
+    def fixed(commit):
+        if commit not in known:
+            known[commit] = all(subprocess.run(["git", "merge-base", "--is-ancestor", fix, commit], cwd=ROOT, capture_output=True).returncode == 0
+                                for fix in FIXES)
+        return known[commit]
+
+    rows = collections.defaultdict(dict)
+    for task in sorted(ROOT.glob("examples/[0-9]*/receipts/*")):
+        found = receipts(task)
+        last = newest(found)
+        if last and not any(fixed((r["attempt"].get("pipeline") or {}).get("sourceCommit")) for r in found.values()
+                            if (r.get("conclusion") or {}).get("status") in DECIDED):
+            rows[task.parents[1].name][task.name] = last
+    return dict(rows)
+
+
+def run(number: str, tasks: list[str], seconds: str | None) -> int:
+    folder = next(ROOT.glob(f"examples/{number}-*"))
+    before = {t: receipts(folder / "receipts" / t) for t in tasks}
+    out = HERE / "results"
+    out.mkdir(exist_ok=True)
+    said = subprocess.run([sys.executable, "examples/tools/build.py", number, "--tasks", ",".join(tasks),
+                           *(["--checker-seconds", seconds] if seconds else [])], cwd=ROOT, stdout=subprocess.PIPE, text=True).stdout
+    print(said, flush=True)
+    rows = {}
+    for task in tasks:
+        here = folder / "receipts" / task
+        new = {k: v for k, v in receipts(here).items() if k not in before[task]}
+        rows[task] = compare(newest(before[task]), newest(new))
+        if not rows[task]["same"]:
+            rows[task]["said"] = [line for line in said.splitlines() if f"task {task}" in line and "running" not in line]
+            for attempt in new:
+                shutil.copytree(here / attempt, out / "changed" / folder.name / task / attempt)
+    changed = [t for t, r in rows.items() if not r["same"]]
+    (out / f"{number}.json").write_text(json.dumps({"example": folder.name, "tasks": rows, "changed": changed}, indent=1) + "\n")
+    print(f"{folder.name}: {len(tasks) - len(changed)} of {len(tasks)} verdicts are the same" + (f"; changed or missing: {', '.join(changed)}" if changed else ""))
+    return int(bool(changed))
+
+
+def manifest(created: str) -> dict:
+    """A job an example, with the limits its tasks had when they were decided."""
+    rows = []
+    for example, tasks in old().items():
+        jobs = [json.loads(p.read_text()) for r in tasks.values() if (r["attempt"].get("pipeline") or {}).get("jobId")
+                for p in ROOT.glob(f"verification/jobs/**/{r['attempt']['pipeline']['jobId']}.json")]
+        limits = [int(s) for j in jobs for step in j["steps"] for s in re.findall(r"--checker-seconds (\d+)", step.get("run", ""))]
+        memory = max([int(m[:-1]) for j in jobs if (m := (j.get("resources") or {}).get("memory", "")).endswith("G")], default=3)
+        spent = sum(float(r["attempt"].get("seconds") or 0) for r in tasks.values())
+        number = example[:3]
+        builds = "upstream-build" in (ROOT / "examples" / example / "target.json").read_text()
+        minutes = 5 + round(2 * spent / 60)
+        rows.append({"row": number, "vars": {"example": example, "tasks": ",".join(tasks), "count": str(len(tasks)),
+                                             "limit": f" {max(limits)}" if limits else ""},
+                     "override": {"resources": {"cpus": 2.0, "memory": f"{memory}G", "duration": f"{minutes}m", "timeout": f"{3 * minutes}m"},
+                                  **({"requires": [*REQUIRES, "maven"]} if builds else {})}})
+    where = HERE.relative_to(ROOT)
+    return {"schema": "itl-job-batch/v1", "batch": "older-proofs-again", "title": "Older example proofs on today's checker", "created": created,
+            "submitted": {"by": "the clean-up of the findings list"},
+            "template": {
+                "title": "Decide {count} older tasks of example {row} again",
+                "description": "VF-055: the checker had two faults until 2026-11-23 that could prove a false claim. This runs the tasks of {example} "
+                               "that only an older checker has decided, with the current one, and compares each verdict and obligation with the stored receipt.",
+                "purpose": "verify", "workload": "verification", "priority": -1, "labels": {"capability": ["jvmcontract:prove"]}, "links": {"findings": ["VF-055"]},
+                "expected": "every verdict and every obligation is the same as in the stored receipt, and the script exits 0",
+                "requires": REQUIRES,
+                "steps": [{"name": "run and compare", "run": f"python3 {where}/again.py run {{row}} {{tasks}}{{limit}}"}],
+                "outputs": [f"{where}/results/{{row}}.json", {"path": f"{where}/results/changed", "required": False}]},
+            "rows": rows}
+
+
+def main(argv: list[str]) -> int:
+    if argv[:1] == ["list"]:
+        rows = old()
+        for example, tasks in rows.items():
+            print(f"{example}: {', '.join(tasks)}")
+        print(f"{sum(map(len, rows.values()))} tasks of {len(rows)} examples")
+        return 0
+    if argv[:1] == ["run"] and len(argv) in (3, 4):
+        return run(argv[1], argv[2].split(","), argv[3] if len(argv) == 4 else None)
+    if argv[:1] == ["manifest"] and len(argv) == 2:
+        print(json.dumps(manifest(argv[1]), indent=1))
+        return 0
+    print(__doc__, file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

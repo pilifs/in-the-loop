@@ -60,27 +60,6 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
   - When itl records every agent: itl needs a check of its own that says which logs have no complete copy. Then delete `raw_logs_until_itl.py`, its test and its lines in [the guide](../llm-dlc/README.md), and name it in [retired.md](../llm-dlc/retired.md).
 - **Closes when**: the helper logs are published, or the user decides against it, and itl's own check has replaced the tool.
 
-### VF-146: two kinds of Claude Code log entries are left out of the session logs
-
-- **Importance**: 4
-- **Status**: open, not urgent. Nobody is working on it (checked 2026-12-23: no unlanded commit changes the filter). For whoever next changes the session logs' redaction.
-- **Raised**: 2026-12-23 on `claude-vm` by the queue advisor (session `e61d882b…`), at the user's request. Known since 20 December from the warning that every commit prints: `trace_cut: skipped unreviewed claude record type(s): call-started, continued-in`.
-- **Found**:
-  - [`trace_cut.py`](../llm-dlc/tools/trace_cut.py) doesn't know these two types. `normalize` drops such entries and warns. That is the safe side: nothing unreviewed gets into a stored or published log.
-  - Counted in one session's log of 291 MB, by field names only. No contents were read:
-
-    | Type | Entries | Fields besides `type`, `timestamp` and `sessionId` |
-    |---|---|---|
-    | `call-started` | 1,201, from 2026-12-21 on | `toolUseId`, `name`, `input`, `promptUuid`, `lastRowUuid` |
-    | `continued-in` | 1 | `continuedInSessionId` |
-
-  - `input` is presumably the full input of the tool call, such as a command. The log should have it once already, in the assistant's message. Letting it through would repeat it and give redaction more to cover.
-  - What is lost today: when a tool call started, and which session continued this one.
-- **Needs**:
-  - Somebody reviews what both types hold, then adds them to the filter. A suggestion: keep the type and the time through `CLAUDE_METADATA`, and never `input`. Keeping `toolUseId`, `name` or `continuedInSessionId` as well needs a rule of its own and a reader that uses it.
-  - A good moment to land it. Any change to `trace_cut.py` changes the version its results are filed under (`NORMALIZER` in [`capture_store.py`](../llm-dlc/tools/capture_store.py)), so every session's log is processed from the start once. Not while briefs run, and best together with other changes to the redaction of session logs.
-- **Closes when**: a test with made-up entries of both types shows what is kept and that `input` is not, and a commit no longer prints the warning for them.
-
 ### VF-145: the old recording hooks stay until this repository has fully moved to `itl agents`
 
 - **Importance**: 3
@@ -392,7 +371,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 ### VF-121: every change to shared state should be queued, recorded and serialised; source grants, person commands and the trace trailer still are not
 
 - **Importance**: 2
-- **Status**: open. The commit writer (since 2026-12-13) settled case 3 and half of case 2. Left are three commands: `sources allow` and `sources replace`, `allow propose` and `allow approve` while other files are uncommitted, and `review accept`.
+- **Status**: open for one kind of command. The commit writer (since 2026-12-13) settled case 3 and half of case 2. Since 2026-12-23 `allow propose`, `allow approve` and `review accept` commit their decision through `sync.py commit`, also while other files have changes. Left are the source grants, `sources allow` and `sources replace` (case 1).
 - **Raised**: 2026-12-05 by the user, after their terminal commands crossed with incoming work. Written up by the advisor session from the watcher's account and the jj operation log. Nothing is built.
 - **The principle** (the user, 2026-12-05): "We should queue everything vigilantly given the pace at which we are moving." Every command that changes shared state should:
   - record the change on the line as a small change of its own, or as a queued operation;
@@ -426,7 +405,7 @@ The original public `XXHashFactory.safeInstance()` reaches `XXHashFactory.classI
 ### VF-115: values of review kinds are redacted by default; what was built, what the replays showed, and what is left
 
 - **Importance**: 1
-- **Status**: open for the items under *Left*; the change itself is done and tested.
+- **Status**: open for items 3, 4, 5 and 11 under *Left*. The change itself is done and tested. Settled since: the allow list has keyed names (1, checked 2026-12-23), 2 is a stated limit, every line carries policy 10 or later (6), 7 is a stated limit, 8 was applied on 2026-12-05. Item 9 was fixed on 2026-12-23 with policy 12, except for old markers followed by a comma, which only concern logs already published. Item 10 needs nothing at its present size.
 - **Raised**: 2026-12-04 by the redact-by-default work ([brief](../llm-dlc/loops/in-the-loop-redact-by-default-brief.md), [results](../llm-dlc/loops/in-the-loop-redact-by-default-brief-results.md)), after VF-109.
 - **Built** (redaction policy 10, [`specification.md`](../llm-dlc/specification.md#redaction)):
   - A value of a review kind (`public-ip`, `ipv6`, `mac-address`, `other-home-dir`, `auth-header`, `long-token`) is replaced at sealing by `[REDACTED:kind#id]`, unless an approved allow-list entry names the value. What the redactor already removed is removed as before, first.
@@ -546,7 +525,7 @@ The original public `XXHashFactory.safeInstance()` reaches `XXHashFactory.classI
 ### VF-077: the redaction review can't see what is already published, and values leave through encodings, wrapped lines and a person's pane
 
 - **Importance**: 1
-- **Status**: open for five gaps in the process. The open findings of November are settled (an outside review found nothing secret), all 66 proposals were decided on 2026-11-27, and gap 7 was fixed on 2026-12-23 (`d58f7d1907`).
+- **Status**: open for gaps 1 and 5. The open findings of November are settled (an outside review found nothing secret), and all 66 proposals were decided on 2026-11-27. Gap 7 was fixed on 2026-12-23 (`d58f7d1907`). Gaps 2 and 6 went with policy 10, which redacts such values before anybody has to judge them. Gap 3 was measured on 2026-12-23: no wrapped credential in the newest logs of 997 sessions, so no rule is built. Gap 4 no longer matters, since home paths may be written as they are.
 - **Raised**: 2026-11-27, by the user, from a review by an agent outside this checkout. Its session isn't under this repository's project folder, so it isn't published. It went through all 214 open findings:
   - it looked up each one's real value in the local finding-values file under `~/.local/state/llm-traces/`;
   - it read the redacted context, and decoded the encoded values;
@@ -1097,7 +1076,7 @@ Streams that remember a failure and rethrow the same instance make the first cas
 ### VF-055: the native checker chose the declaration-order interface default, accepting a result the JVM refutes
 
 - **Importance**: 1
-- **Status**: fixed in the checker; the recheck of earlier verdicts is open, approved by the user on 2026-12-23. Rerun so far, with no verdict changed: 38 historical and 60 campaign statements and all 187 benchmark claims (`20261124-124601-recheck-the-exact-historical-187-after-t`). Never rerun: about 300 decided tasks of the examples whose receipts are older than both fixes, more than 200 of them proofs.
+- **Status**: fixed in the checker. The recheck of earlier verdicts is under way, approved by the user on 2026-12-23. Rerun before, with no verdict changed: 38 historical and 60 campaign statements and all 187 benchmark claims (`20261124-124601-recheck-the-exact-historical-187-after-t`). Queued since: the 299 decided tasks of 48 examples that only an older checker had decided (216 proved, 83 refuted), a job an example, batch `older-proofs-again` ([script](experiments/older-proofs-again/again.py)). The runner starts them at low priority.
 - **Raised**: 2026-11-23 by the watcher, from the first cycle of jbmc-java-semantics-gap (decision single-jbmc-java-semantics-gap-D001). The advisor session asked for it to be recorded.
 - **Found**:
   - **The bug.** When a class inherits a default method from more than one interface, Java selects the maximally specific one (JLS 9.4.1.3, JVMS 5.4.3.3). The native checker took the default declared first instead. In example 382 (refined default dispatch) both opening verdicts were wrong and contradicted the JVM:
@@ -1111,7 +1090,7 @@ Streams that remember a failure and rethrow the same instance make the first cas
 - **A second checker fix in the same run:** in cycle 3 (commit `oultnyrq`), Astra found that a class initializer the interpreter refused could leave partial state, which a later interpretation in the same process could then see. Now a refused initializer that wrote state stops further interpretation on that machine. Replays on the original JVM were never affected. After the fix, the recheck of the 38 historical statements (`20261123-134806-*`), the 60 original callers (`20261123-134759-*`) and proof-tier conformance (`20261123-135311-*`) all passed, with no verdict changed. The audit below covers it too: any earlier verdict that rested on repeated interpreter runs in one process.
 - **Needs**: an audit of earlier native verdicts that dispatch through inherited interface defaults. The cheapest form is to rerun the native replays of every example with an established or refuted native verdict on the fixed checker, as a job, and compare verdicts. Any change is a finding of its own.
 - **Tracked in**: this finding. Evidence: `llm-dlc/loops/jbmc-java-semantics-gap-results.md` (row 382, "JVM-contradicted"), `verification/java-semantics-gap/scorecard.json`, and the jobs above.
-- **Closes when**: the audit has run and every changed verdict, if any, is recorded.
+- **Closes when**: every row of `python3 jobs/pipeline.py batch older-proofs-again` has passed, and each changed verdict, if any, is recorded. A changed one is in `verification/experiments/older-proofs-again/results/`, with its whole receipt.
 
 ### VF-047: a single-agent run that a client's 5xx error stopped waits for the user, though the user lets the watcher restart it
 
@@ -1329,6 +1308,26 @@ incomplete unwinding and for `around` it reached its call-depth limit. The two J
   through `run()`; then resubmit 147 and 148 unchanged. VF-002 stays open.
 
 ## Decided and closed
+
+### VF-146: two kinds of Claude Code log entries are left out of the session logs
+
+- **Status**: closed 2026-12-23. Both types keep their type and their time, and nothing else (`CLAUDE_METADATA` in `trace_cut.py`). A test with made-up entries holds that `input` and the other fields are left out, and a commit prints no warning for them any more.
+- **Raised**: 2026-12-23 on `claude-vm` by the queue advisor (session `e61d882b…`), at the user's request. Known since 20 December from the warning that every commit prints: `trace_cut: skipped unreviewed claude record type(s): call-started, continued-in`.
+- **Found**:
+  - [`trace_cut.py`](../llm-dlc/tools/trace_cut.py) doesn't know these two types. `normalize` drops such entries and warns. That is the safe side: nothing unreviewed gets into a stored or published log.
+  - Counted in one session's log of 291 MB, by field names only. No contents were read:
+
+    | Type | Entries | Fields besides `type`, `timestamp` and `sessionId` |
+    |---|---|---|
+    | `call-started` | 1,201, from 2026-12-21 on | `toolUseId`, `name`, `input`, `promptUuid`, `lastRowUuid` |
+    | `continued-in` | 1 | `continuedInSessionId` |
+
+  - `input` is presumably the full input of the tool call, such as a command. The log should have it once already, in the assistant's message. Letting it through would repeat it and give redaction more to cover.
+  - What is lost today: when a tool call started, and which session continued this one.
+- **Needs**:
+  - Somebody reviews what both types hold, then adds them to the filter. A suggestion: keep the type and the time through `CLAUDE_METADATA`, and never `input`. Keeping `toolUseId`, `name` or `continuedInSessionId` as well needs a rule of its own and a reader that uses it.
+  - A good moment to land it. Any change to `trace_cut.py` changes the version its results are filed under (`NORMALIZER` in [`capture_store.py`](../llm-dlc/tools/capture_store.py)), so every session's log is processed from the start once. Not while briefs run, and best together with other changes to the redaction of session logs.
+- **Closes when**: a test with made-up entries of both types shows what is kept and that `input` is not, and a commit no longer prints the warning for them.
 
 ### VF-148: two restored job folders keep their repository copy for good
 

@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261223-224000-older-proofs-again-331-a4022756",
+  "title": "Decide 11 older tasks of example 331 again",
+  "description": "VF-055: the checker had two faults until 2026-11-23 that could prove a false claim. This runs the tasks of 331-floor-tiling-proof-reuse that only an older checker has decided, with the current one, and compares each verdict and obligation with the stored receipt.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove"
+    ]
+  },
+  "links": {
+    "findings": [
+      "VF-055"
+    ]
+  },
+  "expected": "every verdict and every obligation is the same as in the stored receipt, and the script exits 0",
+  "case": "331",
+  "batch": {
+    "id": "older-proofs-again",
+    "row": "331",
+    "work": "a4022756f8c57b5cde4f41f634ec1cbb20516e13fc06bd4213a7016b03c3f657"
+  },
+  "submitted": {
+    "by": "the clean-up of the findings list",
+    "at": "2026-12-23T22:40:00+00:00"
+  },
+  "priority": -1,
+  "requires": [
+    "java",
+    "javac",
+    "git",
+    "python3",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "2G",
+    "duration": "9m",
+    "timeout": "27m"
+  },
+  "steps": [
+    {
+      "name": "run and compare",
+      "run": "python3 verification/experiments/older-proofs-again/again.py run 331 caller-exact-preservation,caller-parity-preservation,exact-base-change,exact-iterative,exact-one-tile,exact-recursive,helper-preservation,parity-base-change,parity-iterative,parity-one-tile,parity-recursive 25"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/older-proofs-again/results/331.json",
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed",
+      "required": false
+    }
+  ]
+}
