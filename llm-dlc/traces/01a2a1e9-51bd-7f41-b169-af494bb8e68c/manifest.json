@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T07:59:27.000Z",
-  "ended": "2026-12-23T14:38:28.833Z",
-  "duration_seconds": 23942,
+  "ended": "2026-12-23T14:44:42.996Z",
+  "duration_seconds": 24316,
   "stats": {
     "turns": 3,
-    "api_calls": 962,
-    "tool_calls": 1932,
+    "api_calls": 983,
+    "tool_calls": 1977,
     "tool_errors": 11,
     "compactions": 1,
     "peak_context_tokens": 548769,
     "usage": {
-      "input_tokens": 1113722,
-      "output_tokens": 337890,
-      "cache_read_input_tokens": 283881493,
+      "input_tokens": 1130830,
+      "output_tokens": 348063,
+      "cache_read_input_tokens": 295171429,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 959,
-    "Bash": 930,
-    "apply_patch": 43
+    "exec": 980,
+    "Bash": 952,
+    "apply_patch": 45
   },
   "files_touched": [
     "examples/tools/targets/test_runtime.py",
@@ -77,6 +77,8 @@
     "~/.cache/in-the-loop/main13-review/proto/site/sitecustomize.py",
     "~/.cache/in-the-loop/main13-review/proto/trace_all.py",
     "~/.cache/in-the-loop/main14-review/import-trial/lib/tools/case_selection.py",
+    "~/.cache/in-the-loop/main14-review/safe-trial/lib/tools/case_selection.py",
+    "~/.cache/in-the-loop/main14-review/safe-trial/lib/tools/test_case_selection.py",
     "~/code/in-the-loop-main14-review/lib/README.md",
     "~/code/in-the-loop-main14-review/lib/tools/case_selection.py",
     "~/code/in-the-loop-main14-review/lib/tools/code_units.py",
@@ -101,24 +103,24 @@
     {
       "index": 1,
       "started": "2026-12-23T09:40:31.315Z",
-      "ended": "2026-12-23T14:38:28.833Z",
+      "ended": "2026-12-23T14:44:42.996Z",
       "turns": 1,
-      "api_calls": 613,
+      "api_calls": 634,
       "usage": {
-        "input_tokens": 530636,
-        "output_tokens": 205116,
-        "cache_read_input_tokens": 170601530,
+        "input_tokens": 547744,
+        "output_tokens": 215289,
+        "cache_read_input_tokens": 181891466,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 528864
+      "peak_context_tokens": 545658
     }
   ],
   "log": {
-    "sha256": "0bcb468ca22c9e85f7f67cb357a5b3d011d3d96e072d4eefafc5aa71001363df",
-    "bytes": 8698774,
-    "lines": 8142,
+    "sha256": "d6da62ed8543ba4cd27b81b73b64130b81a95fef6680d2220a35f4f2f439d990",
+    "bytes": 8840113,
+    "lines": 8342,
     "gzip_bytes": null,
-    "cutId": "59813013eda19481a92c011049558aa659e28fcc681ca58625e1ce67f1e1e629",
+    "cutId": "76e1b0aed7ee2d5b71d1b27934a29882ec0bf71fe1d94c15dbf35af505e6c57b",
     "generation": 1,
     "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c"
   },
@@ -267,6 +269,14 @@
       "summary": "Keep quick import checks in scope and separate anonymous commands",
       "body": "Combine the reviewed metadata correction with the Phase 0 and discovery merges. Restrict import representatives to cases in the run. When none of the recorded loaders can participate, keep the available callers. Commands identified only as -c can handle errors differently and each needs a check.\n\nA quick case that imports a constant and a child with a strict exit check both exposed the added import failure after this change. A caller that catches ImportError can still mask another caller in the same interpreter. All 27 selector tests, 583 quick cases, 63 saved replays and 187 guide checks passed.",
       "log_sha256": "0bcb468ca22c9e85f7f67cb357a5b3d011d3d96e072d4eefafc5aa71001363df"
+    },
+    {
+      "change_id": "utnlmtxxxxtuwvurmkrxumlzwnkszvur",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Avoid using tolerant tests to vouch for required imports",
+      "body": "An optional import can work when a case is recorded and fail later without failing the case. Prefer a required caller over a cheap case that explicitly names ImportError or ModuleNotFoundError. Keep the other available callers if that leaves no reliable representative. Document indirect handling as a limit.\n\nThe selected tests exposed all five simulated failures, including the error that the cheapest caller caught. All 27 selector tests, 119 quick cases, 63 stored replays and the guide link check passed.",
+      "log_sha256": "d6da62ed8543ba4cd27b81b73b64130b81a95fef6680d2220a35f4f2f439d990"
     }
   ],
   "logs": {
@@ -429,6 +439,15 @@
       "lines": 8142,
       "gzip_bytes": null,
       "cutId": "59813013eda19481a92c011049558aa659e28fcc681ca58625e1ce67f1e1e629",
+      "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
+      "generation": 1
+    },
+    "d6da62ed8543ba4cd27b81b73b64130b81a95fef6680d2220a35f4f2f439d990": {
+      "url": null,
+      "bytes": 8840113,
+      "lines": 8342,
+      "gzip_bytes": null,
+      "cutId": "76e1b0aed7ee2d5b71d1b27934a29882ec0bf71fe1d94c15dbf35af505e6c57b",
       "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
       "generation": 1
     }

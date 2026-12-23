@@ -461,11 +461,18 @@ class Choice:
                         if number in loads:
                             group, sure = loads[number]
                             checks[group][target, case] |= sure
+
+        def may_handle_import_error(target, case):
+            # Running a function establishes that a case used the module, but a case
+            # with a fallback can still pass if the module no longer imports.
+            names = code.files.get(target, {}).get(case, {}).get("names", ())
+            return "ImportError" in names or "ModuleNotFoundError" in names
+
         for (file, entry), cases in checks.items():
             available = [pair for pair in cases if eligible is None or pair[1] in eligible[pair[0]]]
             if not available:
                 continue
-            sure = [pair for pair in available if cases[pair]]
+            sure = [pair for pair in available if cases[pair] and not may_handle_import_error(*pair)]
             # A slow or skipped loader cannot cover this run. Anonymous children (-c, -m)
             # can be entirely different commands, even when they load the same file.
             if entry == "-c" or (not sure and any(cases.values())):
