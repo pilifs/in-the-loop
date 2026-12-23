@@ -1593,6 +1593,14 @@
       "log_sha256": "a563715e12f54564a8845522687149dd8ed6d492ab92ae1c7c651a8d0089f6e4"
     },
     {
+      "change_id": "rpmvqpmuqzoknswumytvqynkkoxwlyll",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep both paths of a file move in writer commits",
+      "body": "The offline review cleanup moved the local Git reader. The prepared tree kept its old path because jj diff --name-only returned the destination alone. Read both endpoints of a rename from the pinned snapshot before filtering by --only. Keep a copy's unchanged source out of the selection.\n\nReplayed the 316 changed paths against the original snapshot. The regression failed before the fix and passed afterward. Verified independent endpoint selections, a copy, an unrelated edit and a stale retry on disposable repositories, plus 178 affected quick suites and 63 saved replays.",
+      "log_sha256": "5d584fc9b45b952a3c40c9eb1b93d47a3544f06e9459167c638fdd732a610929"
+    },
+    {
       "change_id": "puzvymyvvnmlztmspymzxlpmpqowwktz",
       "commit_id": null,
       "immutable": false,
@@ -2099,6 +2107,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "55c693764e08c37eb831872762e98e701636b44fe96b88651b075ad4fc8e99db",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "5d584fc9b45b952a3c40c9eb1b93d47a3544f06e9459167c638fdd732a610929": {
+      "bytes": 64052034,
+      "lines": 36876,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "f7c9ef872f4e319fe4f6849470745d5f3dd2fda8f2bf2cfe8d566f9e58b80a21",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     },
