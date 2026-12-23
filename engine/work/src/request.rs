@@ -404,6 +404,20 @@ impl Request {
         let changes: Vec<_> = self.changes.iter().filter(|ask| !matches!(ask, Ask::Check(_))).collect();
         digest(&[&self.id, &serde_json::to_string(&changes).expect("a request always encodes")])
     }
+
+    // Early format 2 writers included the head and checks. Only an exact
+    // repeat can be recognized from the digest they left in the journal.
+    pub(crate) fn earlier_digest(&self) -> String {
+        #[derive(Serialize)]
+        struct Earlier<'a> {
+            id: &'a str,
+            #[serde(skip_serializing_if = "Option::is_none")]
+            expect: Option<&'a str>,
+            changes: &'a [Ask],
+        }
+        let earlier = Earlier { id: &self.id, expect: self.expect.as_deref(), changes: &self.changes };
+        digest(&[&serde_json::to_string(&earlier).expect("a request always encodes")])
+    }
 }
 
 impl Declare {

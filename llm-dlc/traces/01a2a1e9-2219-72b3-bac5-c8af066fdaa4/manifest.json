@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T07:59:06.723Z",
-  "ended": "2026-12-23T12:12:32.262Z",
-  "duration_seconds": 15206,
+  "ended": "2026-12-23T12:14:25.787Z",
+  "duration_seconds": 15319,
   "stats": {
     "turns": 2,
-    "api_calls": 521,
-    "tool_calls": 981,
-    "tool_errors": 12,
+    "api_calls": 533,
+    "tool_calls": 1009,
+    "tool_errors": 13,
     "compactions": 0,
-    "peak_context_tokens": 542086,
+    "peak_context_tokens": 548826,
     "usage": {
-      "input_tokens": 536471,
-      "output_tokens": 120980,
-      "cache_read_input_tokens": 173137629,
+      "input_tokens": 543385,
+      "output_tokens": 123703,
+      "cache_read_input_tokens": 179676005,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 484,
-    "Bash": 402,
-    "apply_patch": 59,
+    "exec": 496,
+    "Bash": 412,
+    "apply_patch": 65,
     "sleep": 27,
     "wait": 9
   },
@@ -84,31 +84,33 @@
     "~/code/in-the-loop-itl-work-format-review/engine/work/README.md",
     "~/code/in-the-loop-itl-work-format-review/engine/work/ledger_load.py",
     "~/code/in-the-loop-itl-work-format-review/engine/work/src/facts.rs",
+    "~/code/in-the-loop-itl-work-format-review/engine/work/src/request.rs",
     "~/code/in-the-loop-itl-work-format-review/engine/work/src/rules.rs",
+    "~/code/in-the-loop-itl-work-format-review/engine/work/src/view.rs",
     "~/code/in-the-loop-itl-work-format-review/engine/work/tests/rules.rs"
   ],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-23T07:59:06.723Z",
-      "ended": "2026-12-23T12:12:32.262Z",
+      "ended": "2026-12-23T12:14:25.787Z",
       "turns": 2,
-      "api_calls": 521,
+      "api_calls": 533,
       "usage": {
-        "input_tokens": 536471,
-        "output_tokens": 120980,
-        "cache_read_input_tokens": 173137629,
+        "input_tokens": 543385,
+        "output_tokens": 123703,
+        "cache_read_input_tokens": 179676005,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 542086
+      "peak_context_tokens": 548826
     }
   ],
   "log": {
-    "sha256": "87e60de6ec87f6fa1fd385e6bbdbdb5acba61167106b3139c728a5a3059e592b",
-    "bytes": 4799475,
-    "lines": 4071,
+    "sha256": "e513729b5c2b5c57581a626b630a761aadcd496596bfef885ea47e6ca3118cc8",
+    "bytes": 4877023,
+    "lines": 4181,
     "gzip_bytes": null,
-    "cutId": "b4bf988287f7723b1c709e10eb61e83d50b87be0923c856b61d8c2c78589777c",
+    "cutId": "b5ee4105e026e598c771ee8bf19835051ee3d928768d85dd83bc09c0a1d4d2f7",
     "generation": 1,
     "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4"
   },
@@ -177,6 +179,14 @@
       "summary": "Refuse ambiguous journal recovery and verify the power cut control",
       "body": "An incomplete write must fit in one frame. Refuse an oversized tail before reading or trimming it, and preserve the journal pointer if ownership is missing or several previous journals match. Bound the power cut recorder to its directory and use a mode argument only for opens that supply one. Require positive loss evidence from the negative control. The interrupted write and CLI tests passed along with 544 quick checks and 63 saved replays.",
       "log_sha256": "87e60de6ec87f6fa1fd385e6bbdbdb5acba61167106b3139c728a5a3059e592b"
+    },
+    {
+      "change_id": "zxzsqyorqtxrosmolpqyrvnwwruukktv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep shared work retries and path queries valid across versions",
+      "body": "Recognize an exact request from the earlier writer, including the original placement of checks. Preserve the current request identity for new writes and compare supported field types by meaning. Validate a lookup with the declared path type, which permits longer and non-ASCII paths. Tested retries and conflicts between the two CLI versions and checked a stable journal head. All 385 selected tests and 63 replays passed.",
+      "log_sha256": "e513729b5c2b5c57581a626b630a761aadcd496596bfef885ea47e6ca3118cc8"
     }
   ],
   "logs": {
@@ -249,6 +259,15 @@
       "lines": 4071,
       "gzip_bytes": null,
       "cutId": "b4bf988287f7723b1c709e10eb61e83d50b87be0923c856b61d8c2c78589777c",
+      "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4",
+      "generation": 1
+    },
+    "e513729b5c2b5c57581a626b630a761aadcd496596bfef885ea47e6ca3118cc8": {
+      "url": null,
+      "bytes": 4877023,
+      "lines": 4181,
+      "gzip_bytes": null,
+      "cutId": "b5ee4105e026e598c771ee8bf19835051ee3d928768d85dd83bc09c0a1d4d2f7",
       "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4",
       "generation": 1
     }

@@ -155,6 +155,7 @@ There is no other way to declare a kind. `check` also names those that the journ
   A claim or a renewal that holds nothing any more then has an empty list. So look at `work` or `events` before you go on.
 - A repeat needs the same ID and the same changes. Somebody else can send it, from a newer program and with another time or actor in its events.
   Whoever repeats a step reads again first, so what it expects or checks can differ too.
+  For a request saved by an early format 2 writer, send the original head and checks unchanged. Those writers included both in the request identity.
 - A request that changed nothing leaves no entry, so a repeat is decided anew. A claim can then find work.
 - A refused request records nothing. A message says what is wrong and where, but not what a caller passed by mistake, since that could be anything.
 - A worker whose time ran out cannot finish the work without a new claim. The CLI checks the time after waiting for the lock and loading the journal.

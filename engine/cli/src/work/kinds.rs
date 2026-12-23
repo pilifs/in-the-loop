@@ -111,8 +111,7 @@ fn compare(ask: &Declare, journal: &[Kind]) -> Compared {
     let last = versions.clone().map(|known| known.version).max().unwrap_or(0);
     match versions.clone().find(|known| known.version == ask.version) {
         None => Compared::New,
-        Some(known) if *known == kind => Compared::Same,
-        Some(known) if known.allows_like(&kind) => Compared::Reworded,
+        Some(known) if known.allows_like(&kind) => if known.says == kind.says { Compared::Same } else { Compared::Reworded },
         Some(_) => Compared::Changed { free: last.checked_add(1) },
     }
 }

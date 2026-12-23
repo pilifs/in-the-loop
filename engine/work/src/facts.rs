@@ -10,7 +10,7 @@ use serde_json::{json, value::RawValue, Map, Value};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 /// The type of one fact.
-#[derive(Debug)]
+#[derive(Debug, PartialEq)]
 enum Type {
     Name,
     Path,
@@ -30,7 +30,7 @@ enum Type {
 }
 
 /// Facts by name, and whether each has to be there.
-#[derive(Debug)]
+#[derive(Debug, PartialEq)]
 pub(crate) struct Facts(BTreeMap<String, (Type, bool)>);
 
 /// The other events that some facts name. Whoever has the rows looks for them.
@@ -239,8 +239,11 @@ impl Facts {
 impl Kind {
     /// Whether both allow the same. The sentence for people may change.
     pub fn allows_like(&self, other: &Self) -> bool {
-        self.role == other.role && self.facts == other.facts && self.optional == other.optional
-            && self.keys == other.keys && self.latest == other.latest
+        // Before canonical spelling, choices could be recorded in any
+        // order. Only compare parsed types when both are understood.
+        self.role == other.role && self.keys == other.keys && self.latest == other.latest
+            && ((self.facts == other.facts && self.optional == other.optional)
+                || matches!((self.types(), other.types()), (Ok(a), Ok(b)) if a == b))
     }
 
     /// Its facts and their types, unless this version of itl cannot check them.
@@ -274,8 +277,8 @@ impl Kind {
     pub(crate) fn finds(&self, key: &str, value: &str) -> Option<Result<(), String>> {
         let fact = self.keys.get(key)?;
         let kind = self.facts.get(fact).or_else(|| self.optional.get(fact)).map(|kind| Type::read(&kind.value(), 1));
-        // A type that this itl does not know could have any value.
-        let Some(Ok(kind)) = kind else { return Some(Ok(())) };
+        // Keep the ordinary name check for a type this itl cannot interpret.
+        let Some(Ok(kind)) = kind else { return Some(name("the value of a key", value)) };
         let good = match kind {
             // The one way to write a number.
             Type::Number => value.parse::<i64>().is_ok_and(|number| number.to_string() == value).then_some(()).ok_or("a whole number".to_owned()),

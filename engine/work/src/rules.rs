@@ -237,13 +237,15 @@ impl<S: Rows> Draft<S> {
         let now = settled(self.meta()?.at, now);
         let at = |i| move |fault| Failed { change: Some(i), fault };
         if let Some(past) = self.find::<Asked>(&keys::asked(&request.id))? {
-            if past.digest != asked {
+            let earlier = past.digest != asked;
+            if earlier && past.digest != request.earlier_digest() {
                 return Err(Fault::Conflict(format!("request {} already asked for something else", request.id)).into());
             }
             let entry = self.entry(past.entry).map_err(Fault::Storage)?;
             let mut changes = entry.changes.iter();
             let replies = request.changes.iter().enumerate().map(|(i, ask)| {
-                let change = if let Ask::Check(_) = ask { None } else { changes.next().and_then(Option::as_ref) };
+                // Earlier writers stored a placeholder for each check.
+                let change = if !earlier && matches!(ask, Ask::Check(_)) { None } else { changes.next().and_then(Option::as_ref) };
                 self.reply(ask, change, &request.id, now).map_err(at(i))
             }).collect::<Result<_, _>>()?;
             return Ok(Decision { entry: None, replies, repeated: Some(past.entry) });
@@ -328,10 +330,10 @@ impl<S: Rows> Draft<S> {
     fn declare(&self, ask: &ask::Declare) -> Checked<Option<Change>, S> {
         let kind = Kind::from(ask);
         match self.kind(&kind.kind, kind.version)? {
-            Some(past) if *past == kind => Ok(None),
             Some(past) if !past.allows_like(&kind) => Err(Fault::Conflict(format!(
                 "version {} of {} is declared differently already. Give the change a new version", kind.version, kind.kind,
             ))),
+            Some(past) if past.says == kind.says => Ok(None),
             _ => Ok(Some(Change::Declared(kind))),
         }
     }
