@@ -311,6 +311,52 @@ fn a_trial_keeps_the_original_gap_and_cannot_use_a_late_prerequisite() {
 }
 
 #[test]
+fn sharing_a_sync_preserves_earliest_pick_and_the_pinned_prefix() -> std::io::Result<()> {
+    use itl_engine::{journal::simulation::Memory, selection::{Decision, Order}};
+    use itl_standard::workflow::Workflow;
+
+    let start = |id| row(id, Harness, Started {
+        session: Id(1), at_ms: 1, base: None, instructions: None,
+    });
+    let finish = |id, invocation| row(id, Harness, Finished {
+        invocation: Id(invocation), outcome: Outcome::Exit(0),
+    });
+    let starts = [session(1, 10, Client::Codex), start(2), start(3)];
+    let finishes = [finish(4, 2), finish(5, 3)];
+    let id = Archive::identity("grouped-pick");
+    let new = || Journal::create(Memory::default(), id, Archive);
+    let choose = |writer: &Journal<Archive, Memory>| {
+        let saved = history(writer.bytes(), id, Archive, writer.head()).unwrap();
+        Workflow::read(&saved).unwrap().pick(Id(8), Order::Earliest, &[Id(3), Id(2)]).unwrap()
+    };
+
+    // Combining the finishes into one logical group would change the result.
+    let (merged, _) = new()?.commit(0, &starts)?;
+    let (merged, _) = merged.commit(3, &finishes)?;
+    assert_eq!(choose(&merged).decision, Decision::Tie(vec![0, 1]));
+
+    let (serial, a) = new()?.commit(0, &starts)?;
+    let (serial, b) = serial.commit(3, &finishes[..1])?;
+    let (serial, c) = serial.commit(4, &finishes[1..])?;
+    let pick = choose(&serial);
+    assert_eq!(pick.winner(), Some(Id(2)));
+    let seal: Vec<_> = pick.records(&[Id(6), Id(7)]).unwrap().into_iter()
+        .map(|input| Event { run: 0, input }).collect();
+    let (serial, d) = serial.commit(5, &seal)?;
+
+    let groups: &[&[_]] = &[&starts, &finishes[..1], &finishes[1..], &seal];
+    let (shared, receipts) = new()?.commit_groups(0, groups, |_, _| Ok(()))?;
+    assert_eq!(shared.bytes(), serial.bytes());
+    assert!(receipts.iter().map(|r| r.head()).eq([a.head(), b.head(), c.head(), d.head()]));
+    let saved = history(shared.bytes(), id, Archive, shared.head())?;
+    let early = Workflow::at(&saved, &b.head().sha256).unwrap();
+    assert_eq!(early.steps[0].outcome, Some(Outcome::Exit(0)));
+    assert_eq!(early.steps[1].outcome, None);
+    assert_eq!(Workflow::read(&saved).unwrap().steps[2].pick.as_ref(), Some(&pick));
+    Ok(())
+}
+
+#[test]
 fn a_pick_binds_the_visible_prefix_and_exposes_a_tied_group() {
     use itl_engine::selection::{Decision, Order};
     use itl_standard::workflow::{TrialWindow, Workflow};

@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-23T21:57:50.730Z",
-  "duration_seconds": 77730,
+  "ended": "2026-12-23T21:58:36.993Z",
+  "duration_seconds": 77776,
   "stats": {
     "turns": 43,
-    "api_calls": 1435,
-    "tool_calls": 2432,
+    "api_calls": 1437,
+    "tool_calls": 2434,
     "tool_errors": 39,
     "compactions": 19,
     "peak_context_tokens": 566746,
     "usage": {
-      "input_tokens": 2958,
-      "output_tokens": 2621407,
-      "cache_read_input_tokens": 481733025,
-      "cache_creation_input_tokens": 9887659
+      "input_tokens": 2962,
+      "output_tokens": 2622873,
+      "cache_read_input_tokens": 482547961,
+      "cache_creation_input_tokens": 9889770
     }
   },
   "tools": {
-    "Bash": 2344,
+    "Bash": 2346,
     "Read": 21,
     "Write": 18,
     "Agent": 12,
@@ -324,24 +324,24 @@
     {
       "index": 19,
       "started": "2026-12-23T21:36:31.925Z",
-      "ended": "2026-12-23T21:57:50.730Z",
+      "ended": "2026-12-23T21:58:36.993Z",
       "turns": 2,
-      "api_calls": 52,
+      "api_calls": 54,
       "usage": {
-        "input_tokens": 110,
-        "output_tokens": 73340,
-        "cache_read_input_tokens": 14935341,
-        "cache_creation_input_tokens": 384780
+        "input_tokens": 114,
+        "output_tokens": 74806,
+        "cache_read_input_tokens": 15750277,
+        "cache_creation_input_tokens": 386891
       },
-      "peak_context_tokens": 406988
+      "peak_context_tokens": 409099
     }
   ],
   "log": {
-    "sha256": "9f41b129626bed819981ff02f63f9e628763852f64f4a193c8954089e35bcb7b",
-    "bytes": 23122123,
-    "lines": 16551,
+    "sha256": "f83ec4fdc61e1b1929b6f7aa58835f672cd22721f92f9adb4deb8e94fac62e2c",
+    "bytes": 23132896,
+    "lines": 16564,
     "gzip_bytes": null,
-    "cutId": "c5149986ea62d21d422c74de390a4079b063d6beba8b4472fc080d64050d5cad",
+    "cutId": "816869f98956ad3f693e2064a3d4187893507720c1947f5ae9913531461f26ab",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -1223,6 +1223,14 @@
       "summary": "Join the saved decisions, the landing record and the dark run",
       "body": "The three pieces of the parity plan were built side by side. This joins them. 'python3 factory now' shows the lines of both, and the guide has both sections.\n\nTwo things follow from having them together. The job runner now watches factory/rules as part of its own code, because it loads the review rules when it exports the input of a review. It would otherwise have kept running old rules. And the list of actions names the new place of the rule about job results.\n\nA correction to the commit that added the list of actions: its message says the audit took nine agents a day's work. It took them about an hour.\n\nThe quick tests of everything that the three pieces reach pass, and all 70 saved cases agree.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "9f41b129626bed819981ff02f63f9e628763852f64f4a193c8954089e35bcb7b"
+    },
+    {
+      "change_id": "toxxlklqsttpszprtqyrprzpktvnnupk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the main line into the three pieces of the parity plan",
+      "body": "The line had moved on with work in engine/ only. Nothing of it touches the three pieces. Just the generated pages conflicted, and they are rendered again.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f83ec4fdc61e1b1929b6f7aa58835f672cd22721f92f9adb4deb8e94fac62e2c"
     }
   ],
   "logs": {
@@ -2007,6 +2015,15 @@
       "gzip_bytes": null,
       "cutId": "33ba2000604637719828b67d5f4c4deed62eb6cd4ba92acdd59a7d8cf59253f0",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-ad965c27b563f701a",
+      "generation": 1
+    },
+    "f83ec4fdc61e1b1929b6f7aa58835f672cd22721f92f9adb4deb8e94fac62e2c": {
+      "url": null,
+      "bytes": 23132896,
+      "lines": 16564,
+      "gzip_bytes": null,
+      "cutId": "816869f98956ad3f693e2064a3d4187893507720c1947f5ae9913531461f26ab",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     }
   },

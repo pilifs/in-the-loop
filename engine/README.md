@@ -882,6 +882,24 @@ Rules still own the meaning of their values and must exclude mutable shared stat
 Keep large artifacts outside the log and bind their digests. Store pins independently.
 The format is for local experiments with trusted inputs. It provides neither access control nor proof of origin.
 
+### Share a sync across independent groups
+
+Use [`Journal::commit_groups`](src/journal/grouped.rs) for consecutive requests under one writer lock.
+Pass the first offset and an ordered slice of nonempty event slices. Limit the call to 4,096 events and
+16 MiB plus 68 bytes of framing in total. Every request keeps its v1 bytes, head, receipts and effect IDs.
+[The earliest-pick test](standard/tests/observations.rs) shows why two finishes must keep separate heads.
+Putting them in one logical group can turn a win into a tie.
+
+The engine validates the whole call, asks the `GroupStore` to persist the frames together, then calls
+the witness with the final head and absolute byte end. The host must durably record both and any input
+cursors independently before returning success. Use `commit_groups_with` to record a proposed boundary
+before the body write. Only a successful return from the whole call releases the receipts.
+A rule refusal still has its ordinary place in history. A structural error rejects the call before storage.
+
+On any error discard the writer. A failed write may leave any prefix, even several valid groups.
+Keep the old witness and ordered admission evidence. Verify the complete successor against that evidence
+and rewrite uncertain bytes before publishing. The single-batch resolver below cannot resolve multiple groups.
+
 ### Resolve an uncertain append
 
 Before submitting a batch, retain its ordered inputs and the current head independently.

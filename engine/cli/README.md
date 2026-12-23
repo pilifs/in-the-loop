@@ -15,6 +15,8 @@ With the locked dependencies already cached, add `--offline`.
 Cargo builds the CLI with the graph, journal, standard observations, local storage, Git, jj, command harness and swarm example.
 The build uses Cargo's usual cache and installation location. It requires no verifier, Python interpreter, provider SDK or factory.
 For a smaller binary, add `--no-default-features` to omit jj and swarm support.
+The optional Linux [`inbox-lab` feature](../tools/inbox_lab/README.md) adds `itl inbox-lab` for disposable storage experiments.
+Leave it disabled for normal use.
 
 With Git and Python 3.11+, [check three recorded answers](../../.itl/README.md#ask-a-question-about-this-checkout)
 without saving anything. For a [browser review](#try-a-review-in-your-browser), `itl demo first-review`

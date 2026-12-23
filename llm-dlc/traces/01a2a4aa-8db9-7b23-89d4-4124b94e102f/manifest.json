@@ -1,0 +1,123 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+  "status": "open",
+  "title": null,
+  "first_prompt": "Let's do the foundational build for overhauling how ITL handles storage. Review the documentation carefully, then proceed with the initial implementation for other agents to take over. Ensure that you",
+  "client": {
+    "tool": "codex",
+    "version": "0.180.0"
+  },
+  "models": [
+    "gpt-6.3-astra"
+  ],
+  "started": "2026-12-23T20:50:56.625Z",
+  "ended": "2026-12-23T21:41:49.086Z",
+  "duration_seconds": 3052,
+  "stats": {
+    "turns": 3,
+    "api_calls": 178,
+    "tool_calls": 305,
+    "tool_errors": 6,
+    "compactions": 0,
+    "peak_context_tokens": 320128,
+    "usage": {
+      "input_tokens": 322853,
+      "output_tokens": 50075,
+      "cache_read_input_tokens": 34833527,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "exec": 149,
+    "Bash": 140,
+    "followup_task": 7,
+    "send_message": 6,
+    "spawn_agent": 3
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-23T20:50:56.625Z",
+      "ended": "2026-12-23T21:41:49.086Z",
+      "turns": 3,
+      "api_calls": 178,
+      "usage": {
+        "input_tokens": 322853,
+        "output_tokens": 50075,
+        "cache_read_input_tokens": 34833527,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 320128
+    }
+  ],
+  "log": {
+    "sha256": "0da79d02dcf8df369de8d57177fb3c67d77c8755eff8bb781a51b6ca482cbd58",
+    "bytes": 2718614,
+    "lines": 1415,
+    "gzip_bytes": null,
+    "cutId": "2b5ce7eaa06798b5a2467bc054687a650c69517284ab9b15bdd1a1d6f511986d",
+    "generation": 1,
+    "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "xuqtrnrlsoknowlqpyzmoxlonltxwvvm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Share one journal sync across independent v1 groups",
+      "body": "Keep logical heads, decisions and effect identities unchanged while batching physical writes. The host may bind recovery information before writing and must witness the final head and byte end before receipts escape. A failed call consumes the owner.\n\nCompared serial and grouped bytes, replay, rejection and failed syncs. The real Archive test changes a pick into a tie only in the merged-group control. All 169 selected suites and 64 saved replays passed.",
+      "log_sha256": "1bc07315473eb91686893828c9a6a0f9f0afefd60381af7e451079058f243a49"
+    },
+    {
+      "change_id": "qvmroomzpktuztnvuvlsmuuyvulrxkyz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Build a recoverable shadow inbox and views (verification pending)",
+      "body": "Exercise restricted project capture, a warm private Rust writer and a disposable SQLite consumer behind the Linux inbox-lab feature. Bind each physical batch to its prior witness and planned head before writing. On restart, verify a complete proposed successor, rewrite and read back uncertain bytes, then witness it. Stop on a torn or unexplained tail. Keep production hooks, permissions and journals unchanged.\n\nAdvance projections by verified pages and reject missing or changed keys. Check work retries and lease expiry against serial replay, simulate power cuts and exercise two linked worktrees through recorder interruption and cache loss. The feature workspace passed 363 Rust tests and the lab passed 42 Python tests. The default build and 170 selected suites passed, including 64 saved replays.\n\nJob 20261223-210626-measure-the-opt-in-itl-shadow-writer-and-73ea08ffc781 repeats the fixture tests on a release build and measures per-hook latency, bulk ingestion, projection and compression. Performance and live rollout remain open.",
+      "log_sha256": "5cc08b1cf580a172d80c21644496a22b67cca065554971e73c7ceb7268d55724"
+    },
+    {
+      "change_id": "onqptwwnnvkrmssqxxylzvwmqrpzpozu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Close the shadow recorder shutdown race and report contention",
+      "body": "Build on the reviewed inbox changes. Read the lease only after the lane write while holding the producer lock. Withdraw health before the last scan and retry locked lanes for up to one second. Revalidate current lane names at heartbeat and shutdown. Check lengths before adding framing bytes and retry interrupted reads.\n\nRun opt-out controls before starting the recorder. Keep missing, unexpected, duplicate and refused calls visible in the report even when the trial fails. Keep strict lane sync under the lock while the original release measurements are pending.\n\nAll 365 feature-enabled Rust tests, 49 Python lab tests and 8 selected quick suites passed. Tests cover a real pending frame at shutdown, moved paths, malformed lengths, failure cleanup and lock deadlines.",
+      "log_sha256": "0da79d02dcf8df369de8d57177fb3c67d77c8755eff8bb781a51b6ca482cbd58"
+    }
+  ],
+  "logs": {
+    "1bc07315473eb91686893828c9a6a0f9f0afefd60381af7e451079058f243a49": {
+      "url": null,
+      "bytes": 1181634,
+      "lines": 388,
+      "gzip_bytes": null,
+      "cutId": "462bdd3c61f2cbb44380c90c4877af12bfcf30336849fd9cb3f75349a315db28",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "5cc08b1cf580a172d80c21644496a22b67cca065554971e73c7ceb7268d55724": {
+      "url": null,
+      "bytes": 2144327,
+      "lines": 1022,
+      "gzip_bytes": null,
+      "cutId": "a143ef1ea809e83f83a6259cd9be58fb1ca1784b70af0d51a73e9ba50a7b05e5",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "0da79d02dcf8df369de8d57177fb3c67d77c8755eff8bb781a51b6ca482cbd58": {
+      "url": null,
+      "bytes": 2718614,
+      "lines": 1415,
+      "gzip_bytes": null,
+      "cutId": "2b5ce7eaa06798b5a2467bc054687a650c69517284ab9b15bdd1a1d6f511986d",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop"
+}

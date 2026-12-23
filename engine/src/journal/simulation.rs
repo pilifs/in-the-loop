@@ -49,6 +49,16 @@ impl fmt::Debug for Interrupted {
 
 impl std::error::Error for Interrupted {}
 
+// Keep the serial and grouped controls available to downstream models.
+impl super::grouped::GroupStore for Memory {
+    fn persist_groups(&mut self, start: u64, frames: &[u8]) -> io::Result<()> {
+        if self.bytes.len() as u64 != start {
+            return Err(invalid("journal extent changed"));
+        }
+        self.persist(frames)
+    }
+}
+
 impl Store for Memory {
     fn persist(&mut self, frame: &[u8]) -> io::Result<()> {
         let n = match self.cut {

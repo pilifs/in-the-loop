@@ -15,6 +15,7 @@ pub mod timeline;
 pub use conditional::{Conditional, Recovery};
 mod feed;
 pub use feed::{Feed, Link};
+pub mod grouped;
 pub mod handoff;
 mod pending;
 pub use pending::{Recovered, SingleFlight};
