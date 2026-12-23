@@ -1,0 +1,91 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "3e004806-19ae-4be4-98c9-02223aad07f4",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `briefs/accepted/proof-03-stateful-io.md`. Your role is strictly limited to setup, and you do it through the `/run-setup` skill (`.claude/skills/run-setup/SKILL.md`, whose ",
+  "client": {
+    "tool": "agy",
+    "version": null
+  },
+  "models": [
+    "gemini-4-neon"
+  ],
+  "started": "2026-12-23T22:38:28Z",
+  "ended": "2026-12-23T22:45:21Z",
+  "duration_seconds": 413,
+  "stats": {
+    "turns": 1,
+    "api_calls": 39,
+    "tool_calls": 77,
+    "tool_errors": 4,
+    "compactions": 0,
+    "peak_context_tokens": 183600,
+    "usage": {
+      "input_tokens": 212331,
+      "output_tokens": 36018,
+      "cache_read_input_tokens": 4848851,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 59,
+    "Read": 14,
+    "manage_task": 2,
+    "Edit": 1,
+    "Write": 1
+  },
+  "files_touched": [
+    "verification/setups/proof-03-stateful-io/request.json"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-23T22:38:28Z",
+      "ended": "2026-12-23T22:45:21Z",
+      "turns": 1,
+      "api_calls": 39,
+      "usage": {
+        "input_tokens": 212331,
+        "output_tokens": 36018,
+        "cache_read_input_tokens": 4848851,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 183600
+    }
+  ],
+  "log": {
+    "sha256": "100a7781ab0f7a299e6226f899ec3e96162f9e3283734c8a3f9aa17ea2474f7e",
+    "bytes": 507535,
+    "lines": 120,
+    "gzip_bytes": null,
+    "cutId": "d3a0d9f08d7d8cd1de9d536151e39a0032b63ce604e613900b61d14680880d46",
+    "generation": 1,
+    "stream": "3e004806-19ae-4be4-98c9-02223aad07f4"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "kyuwoszqlnzsuwtqvvoknxtuvprqsozm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask for setup and pin inputs of proof-03-stateful-io (verification pending)",
+      "body": "Created the single setup request verification/setups/proof-03-stateful-io/request.json covering all seven PRs (I1-I7) with landed-tests at tests-run and runtime=true, plus rebuilt-inputs for I4 (commons-io 2.21.0-SNAPSHOT from apache/commons-io master), expanded all case specs, recorded initial judgment calls J1-J3, and submitted pin job 20261223-224500-proof-03-stateful-io-pin-ec36943f (batch proof-03-stateful-io-pin). Verified with setup.py check and test_costs.py run --changed (27/28 suites and 64/64 replays passed; jobs/test_setup_permits.py failed due to host free disk 49.4 GiB < 64.0 GiB early-setup floor, unrelated to setup data files).",
+      "log_sha256": "100a7781ab0f7a299e6226f899ec3e96162f9e3283734c8a3f9aa17ea2474f7e"
+    }
+  ],
+  "logs": {
+    "100a7781ab0f7a299e6226f899ec3e96162f9e3283734c8a3f9aa17ea2474f7e": {
+      "url": null,
+      "bytes": 507535,
+      "lines": 120,
+      "gzip_bytes": null,
+      "cutId": "d3a0d9f08d7d8cd1de9d536151e39a0032b63ce604e613900b61d14680880d46",
+      "stream": "3e004806-19ae-4be4-98c9-02223aad07f4",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-stream-3"
+}
