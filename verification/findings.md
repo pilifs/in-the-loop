@@ -2747,7 +2747,7 @@ that did not execute can also cause refusal.
 
 ## Decided and closed
 
-### VF-NEW-landing-step-cut-off: a hard kill in the middle of a landing could block every later one
+### VF-144: a hard kill in the middle of a landing could block every later one
 
 - **Status**: closed 2026-12-23 by the commit that adds this entry.
 - **Raised**: 2026-12-23 on `claude-vm`, by the tests for how ITL should take part in landings. No sign of it in the maintenance log.
