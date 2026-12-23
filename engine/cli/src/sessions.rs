@@ -482,7 +482,7 @@ pub fn select(view: &itl_standard::View, selector: &str, suffix: &str) -> Result
 }
 
 pub fn show(store: &Store, history: crate::report::History,
-            selector: Option<&str>, display: Display, shared: &Shared, suffix: &str, out: &mut Vec<u8>) -> Result<()> {
+            selector: Option<&str>, display: Display, historical: bool, suffix: &str, out: &mut Vec<u8>) -> Result<()> {
     let view = store.view();
     if display == Display::ListJson { return list(store, history, true, suffix, out); }
     if selector.is_none() && view.invocations().next().is_none() {
@@ -589,7 +589,7 @@ pub fn show(store: &Store, history: crate::report::History,
     }
     uses.reactions.preview(out, session, one.map(|row| row.id), suffix)?;
     if let (None, Some(client)) = (one, conversation(session, view.session(session).unwrap())) {
-        shared.show(session, client, display == Display::Tools, out)?;
+        Shared::find(historical).show(session, client, display == Display::Tools, out)?;
     }
     if one.is_some() {
         writeln!(out, "  full session → itl show {session}{suffix}")?;
@@ -619,9 +619,9 @@ fn covered<'a>(store: &'a Store, details: &Details, commit: &Oid)
 }
 
 // Keep all assertions, including withdrawn ones, independent of active steps.
-fn contributions<'a>(store: &Store, details: &Details, commit: &Oid, head: Option<&str>,
+fn contributions<'a>(store: &Store, details: &Details, commit: &'a Oid, head: Option<&'a str>,
                      rows: impl Iterator<Item = (&'a Invocation, &'a Step)>,
-                     turns: Option<&Turns>, shared: Option<Told>, out: &mut Vec<u8>) -> Result<()> {
+                     turns: Option<&'a Turns>, shared: Option<Told>) -> impl Serialize + 'a {
     use serde_json::{json, Value};
     // Serialize the selected turns directly, without copying their calls
     // into a second JSON tree. Plain reports keep the original fields.
@@ -662,10 +662,7 @@ fn contributions<'a>(store: &Store, details: &Details, commit: &Oid, head: Optio
                 "output": step.output.map(itl_engine::digest_hex)});
             Entry { process, tools: turns.map(|t| t.details(row.id)) }
         }).collect();
-    let report = Report { schema: "itl-contributions/v1", commit, head, assertions, invocations, shared };
-    serde_json::to_writer(&mut *out, &report)?;
-    writeln!(out)?;
-    Ok(())
+    Report { schema: "itl-contributions/v1", commit, head, assertions, invocations, shared }
 }
 
 pub enum Search<'a> {
@@ -750,7 +747,9 @@ pub fn why(store: &Store, history: crate::report::History, commit: &Oid,
     } else { None };
     if json {
         let selected = rows.into_iter().map(|(row, _)| (row, steps[&row.id]));
-        return contributions(store, &details, commit, head.as_deref(), selected, turns.as_ref(), shared.report(commit), out);
+        let report = contributions(store, &details, commit, head.as_deref(), selected, turns.as_ref(), shared.report(commit));
+        serde_json::to_writer(&mut *out, &report)?;
+        return Ok(writeln!(out)?);
     }
     let mut found = false;
     for claim in view.contributors(commit) {

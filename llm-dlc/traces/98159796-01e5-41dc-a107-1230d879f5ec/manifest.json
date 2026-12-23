@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-23T15:00:42.955Z",
-  "duration_seconds": 152460,
+  "ended": "2026-12-23T15:04:13.359Z",
+  "duration_seconds": 152670,
   "stats": {
     "turns": 61,
-    "api_calls": 1120,
-    "tool_calls": 1959,
+    "api_calls": 1128,
+    "tool_calls": 1969,
     "tool_errors": 30,
     "compactions": 19,
     "peak_context_tokens": 566233,
     "usage": {
-      "input_tokens": 2338,
-      "output_tokens": 3129990,
-      "cache_read_input_tokens": 348236013,
-      "cache_creation_input_tokens": 8812229
+      "input_tokens": 2354,
+      "output_tokens": 3140438,
+      "cache_read_input_tokens": 352322786,
+      "cache_creation_input_tokens": 8831175
     }
   },
   "tools": {
-    "Bash": 1898,
+    "Bash": 1908,
     "Read": 21,
     "Write": 19,
     "Agent": 9,
@@ -328,24 +328,24 @@
     {
       "index": 19,
       "started": "2026-12-23T12:50:07.645Z",
-      "ended": "2026-12-23T15:00:42.955Z",
+      "ended": "2026-12-23T15:04:13.359Z",
       "turns": 5,
-      "api_calls": 73,
+      "api_calls": 81,
       "usage": {
-        "input_tokens": 154,
-        "output_tokens": 148903,
-        "cache_read_input_tokens": 19013238,
-        "cache_creation_input_tokens": 475740
+        "input_tokens": 170,
+        "output_tokens": 159351,
+        "cache_read_input_tokens": 23100011,
+        "cache_creation_input_tokens": 494686
       },
-      "peak_context_tokens": 502466
+      "peak_context_tokens": 521412
     }
   ],
   "log": {
-    "sha256": "cd09b642c6da8221dd6f0a08b065b34492cb3651ea176be3378d9a92a9896d89",
-    "bytes": 18468067,
-    "lines": 13939,
+    "sha256": "edea69fc64aae6477513ef23bb327e50f5f56aa982aa4b83ecee92600e305587",
+    "bytes": 18535831,
+    "lines": 14013,
     "gzip_bytes": null,
-    "cutId": "fcdf2ed95d6bae48e53457cb72f47e04819e4dff5bd6fa580594e463873e7b87",
+    "cutId": "3df208b3dfab041a2d05354ff6177c862aff20fe1ec099a9bbb1581a8a865f87",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -1276,6 +1276,14 @@
       "summary": "Say who asked to land a commit",
       "body": "itl why and itl show now also read the journal that all checkouts of a repository share. It is the last step of the plan for the format of itl work, asked for by the agent who built that journal.\n\nitl why COMMIT ends with who asked for the commit to land, in which session, and what came of it. It starts at the events that name the commit, goes back to the requests behind them and on to all that came of these, within one item. So the prepared commit and the landed one tell the same story, and a page made after several landings does not mix them. itl show SESSION ends with what the agent asked for or decided there. A session cannot be turned back into the client's own ID, so the journal can now list the IDs of all who did something, and each is compared.\n\nNothing says which checkout recorded a session. itl searches the journals of all checkouts for it in one pass and prints a command that opens it, also for a tool call or an itl run. A journal where the conversation ran counts before one that only its commands wrote to.\n\nWithout a shared journal every answer stays as it was. One that cannot be read costs one line. With --at or --offline it is left out, because it has no state that goes with them.\n\nA test with stand-in clients covers all three clients, two checkouts, a run whose agent was left out of the recording and a damaged journal, and runs the printed commands. It noticed 14 of 15 deliberate mistakes. The last one only opens more journals than needed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "cd09b642c6da8221dd6f0a08b065b34492cb3651ea176be3378d9a92a9896d89"
+    },
+    {
+      "change_id": "nvyqpvlloyvuluvoyolskmtmxwktzyuo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let the test of the shared journal say who asks",
+      "body": "A follow-up to the format of itl work, 880ccf359f14, refuses a request that does not say who asks while ITL_HOOKS=off is set. The new test for itl why relied on the old behaviour in one place. It now says who asks in every request, so it holds before and after that change.\n\nThe two merge without a conflict, but only this makes the tests pass together. I ran the 123 tests of the program and its two libraries on the merge of both, and the 372 changed checks here.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "edea69fc64aae6477513ef23bb327e50f5f56aa982aa4b83ecee92600e305587"
     }
   ],
   "logs": {
@@ -1807,6 +1815,15 @@
       "lines": 13939,
       "gzip_bytes": null,
       "cutId": "fcdf2ed95d6bae48e53457cb72f47e04819e4dff5bd6fa580594e463873e7b87",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "edea69fc64aae6477513ef23bb327e50f5f56aa982aa4b83ecee92600e305587": {
+      "url": null,
+      "bytes": 18535831,
+      "lines": 14013,
+      "gzip_bytes": null,
+      "cutId": "3df208b3dfab041a2d05354ff6177c862aff20fe1ec099a9bbb1581a8a865f87",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

@@ -367,9 +367,9 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
                     (Some(*id), Display::ToolsJson),
                 _ => return Err("expected sessions [--json] or show [NUMBER | SESSION | INVOCATION] [--tools [--json]] [--at HEAD] [--offline DIR]".into()),
             };
-            let shared = shared::Shared::find(selection.historical());
+            let historical = selection.historical();
             selection.print(|s, history, suffix, out|
-                sessions::show(s, history, selector, display, &shared, suffix, out))?;
+                sessions::show(s, history, selector, display, historical, suffix, out))?;
         }
         ["log"] => {
             let root = git::root(&env::current_dir()?)?;
