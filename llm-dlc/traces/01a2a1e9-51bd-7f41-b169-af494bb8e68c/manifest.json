@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T07:59:27.000Z",
-  "ended": "2026-12-23T11:34:37.650Z",
-  "duration_seconds": 12911,
+  "ended": "2026-12-23T11:43:04.531Z",
+  "duration_seconds": 13418,
   "stats": {
     "turns": 2,
-    "api_calls": 745,
-    "tool_calls": 1509,
-    "tool_errors": 7,
+    "api_calls": 770,
+    "tool_calls": 1558,
+    "tool_errors": 8,
     "compactions": 1,
     "peak_context_tokens": 548769,
     "usage": {
-      "input_tokens": 931860,
-      "output_tokens": 262814,
-      "cache_read_input_tokens": 191637155,
+      "input_tokens": 943708,
+      "output_tokens": 267378,
+      "cache_read_input_tokens": 200498101,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 743,
-    "Bash": 731,
+    "exec": 768,
+    "Bash": 755,
     "apply_patch": 35
   },
   "files_touched": [
@@ -93,24 +93,24 @@
     {
       "index": 1,
       "started": "2026-12-23T09:40:31.315Z",
-      "ended": "2026-12-23T11:34:37.650Z",
+      "ended": "2026-12-23T11:43:04.531Z",
       "turns": 0,
-      "api_calls": 396,
+      "api_calls": 421,
       "usage": {
-        "input_tokens": 348774,
-        "output_tokens": 130040,
-        "cache_read_input_tokens": 78357192,
+        "input_tokens": 360622,
+        "output_tokens": 134604,
+        "cache_read_input_tokens": 87218138,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 348784
+      "peak_context_tokens": 360410
     }
   ],
   "log": {
-    "sha256": "afb7de30bcf0375dda4ba9e819f9cbd9d365152334a9d87b05a20326f90feda9",
-    "bytes": 7212427,
-    "lines": 6265,
+    "sha256": "0c3c4d64149da781a29114f77ef32e9b92ac2285d65e2f2498451d9f31a9fda0",
+    "bytes": 7333672,
+    "lines": 6473,
     "gzip_bytes": null,
-    "cutId": "e11d064f1d749fd8f6b3b254ea52dcf9503b39cdac1d8a58e49754b3a69d3bb8",
+    "cutId": "432258c5f99f38959b64c79fc13fbe3c45780df732bb03a40d5b2dd4810a6bfa",
     "generation": 1,
     "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c"
   },
@@ -227,6 +227,14 @@
       "summary": "Track moving Git answers and Python wrappers that drop recording",
       "body": "Resolve local clone sources from the effective directory. Tags can move even when describe names a fixed commit, and a branch called tree is still a revision outside cat-file. An env or bwrap command can also discard recording after it inherits the correct environment. Keep these cases from reusing incomplete evidence.\n\nFour real wrapper probes and eight local Git examples reproduced the gaps and passed with the correction. Nine earlier path checks, 24 selector tests, 66 quick cases and 63 saved replays passed.",
       "log_sha256": "afb7de30bcf0375dda4ba9e819f9cbd9d365152334a9d87b05a20326f90feda9"
+    },
+    {
+      "change_id": "qzuyzqvstxoyzkpmpnmxxlzmwuyltvzp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Give the external fetch check a distinct case name",
+      "body": "The fetch from a temporary repository shared its synthetic name with a revision query of the real repository. The latter always marked both uncertain, so restoring the branch-name bug still passed the new test.\n\nWith separate names the old behavior fails and the corrected behavior passes. All 24 selector tests, 28 isolated recorder probes, 25 Git and jj checks, 46 quick cases and 63 saved replays passed.",
+      "log_sha256": "0c3c4d64149da781a29114f77ef32e9b92ac2285d65e2f2498451d9f31a9fda0"
     }
   ],
   "logs": {
@@ -353,6 +361,15 @@
       "lines": 6265,
       "gzip_bytes": null,
       "cutId": "e11d064f1d749fd8f6b3b254ea52dcf9503b39cdac1d8a58e49754b3a69d3bb8",
+      "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
+      "generation": 1
+    },
+    "0c3c4d64149da781a29114f77ef32e9b92ac2285d65e2f2498451d9f31a9fda0": {
+      "url": null,
+      "bytes": 7333672,
+      "lines": 6473,
+      "gzip_bytes": null,
+      "cutId": "432258c5f99f38959b64c79fc13fbe3c45780df732bb03a40d5b2dd4810a6bfa",
       "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
       "generation": 1
     }

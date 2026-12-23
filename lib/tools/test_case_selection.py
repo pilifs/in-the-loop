@@ -262,7 +262,7 @@ class Recording(unittest.TestCase):
             "C\tT.ignored\nS\t1\t/repo\tgit\x1fcheck-ignore\x1fcode.py\n"
             "C\tT.clone\nS\t1\t/elsewhere\tgit\x1fclone\x1f-q\x1ffile:///repo\x1fcopy\n"
             "C\tT.clone_other\nS\t1\t/repo\tgit\x1fclone\x1f/elsewhere/a.git\x1f/elsewhere/b\n"
-            "C\tT.branch\nS\t1\t/repo\tgit\x1f--git-dir\x1f/elsewhere/a.git\x1ffetch\x1f/elsewhere/b\x1frefs/heads/main:refs/heads/main\n"
+            "C\tT.own_fetch\nS\t1\t/repo\tgit\x1f--git-dir\x1f/elsewhere/a.git\x1ffetch\x1f/elsewhere/b\x1frefs/heads/main:refs/heads/main\n"
             "C\tT.clone_far\nS\t1\t/repo\tgit\x1fclone\x1fhttp://127.0.0.1/a.git\x1f/elsewhere/b\n"
             f"C\tT.verified\nS\t1\t/repo\tgit\x1frev-parse\x1f--verify\x1f{'a' * 40}^{{commit}}\n"
             "C\tT.relative\nS\t1\t/\tgit\x1fclone\x1frepo\x1fcopy\n"
