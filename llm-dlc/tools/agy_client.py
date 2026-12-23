@@ -259,7 +259,7 @@ def _agy_tool_norm(name: str, params: dict) -> tuple[str, dict]:
 
 
 def after_turn_agy(ac, cwd: Path, conv_id: str, model: str, committed: list[str], log: Path) -> None:
-    """Idempotent post-turn hook fallback for agy runs (commit-trace and Langfuse export)."""
+    """Idempotent post-turn hook fallback for agy runs (commit-trace and capture request)."""
     tool, transcript = ac.root_of(cwd) / "llm-dlc" / "tools" / "sync.py", ac.agy_log_of(conv_id)
     if os.environ.get("AGENT_CLIENT_HOOKS") == "off" or not tool.is_file() or transcript is None:
         return

@@ -284,6 +284,20 @@ merged-PR campaign and the generation phase as well, before several briefs can r
 - **Files:** none of its own. `brief_records.py` keeps what launches, landings and reviewers write into a brief
 - **Removed in:** the change after `ssrvqnzmukry` (2026-12-23)
 
+### langfuse-export
+
+- **Status:** retired
+- **What it was:** the end-of-turn hook and `sync.py langfuse` sent each session's finished turns, redacted, to a Langfuse on
+  the same machine, for browsing them there. `infra/langfuse/up.sh` started one. This machine has no record of any send.
+- **Replaced by:** the published session summaries and metrics, and the viewer. The hook still asks the integration
+  service to capture the session's log.
+- **What stays:** the secrets in an `infra/langfuse/.env` that a checkout still has are redacted, ignored by Git and closed
+  to agents, and so is the form of its keys.
+- **Names:** `sync.py langfuse`, `langfuse-loop.sh`, `hook_unsent`, `infra/langfuse/up.sh`
+- **Files:** `llm-dlc/tools/langfuse-loop.sh`, `llm-dlc/tools/sync_commands/langfuse.py`,
+  `llm-dlc/infra/langfuse/docker-compose.yml`, `llm-dlc/infra/langfuse/up.sh`
+- **Removed in:** the change after `txlqynvkvwnv` (2026-12-23)
+
 ### whole-brief-mode
 
 - **Status:** retired

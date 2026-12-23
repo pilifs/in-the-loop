@@ -30,7 +30,6 @@ check required coreutils "timeout --version | head -n 1 | grep -v uutils"  # GNU
 check required gh       "gh --version"
 check required cargo    "cargo --version"
 check required jsonschema "python3 -c 'import importlib.metadata as m, jsonschema; print(\"jsonschema\", m.version(\"jsonschema\"))'"  # build.py publishes no result it cannot validate
-check optional langfuse "curl -fsS http://localhost:3000/api/public/health"
 echo "Containers / Kubernetes"
 check required docker   "docker version --format 'client {{.Client.Version}}, server {{.Server.Version}}'"
 check required kubectl  "kubectl version --client | head -1"

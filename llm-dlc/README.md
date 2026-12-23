@@ -151,7 +151,6 @@ llm-dlc/
                                     command for a person to run in their own terminal; test_prune_workspaces.py tests it
   infra/
     cdn/                            the Cloudflare Worker that serves the logs
-    langfuse/                       an optional local Langfuse, for browsing traces
 ```
 
 ## Set up
@@ -160,7 +159,6 @@ Once per clone, after the toolchain (`devtools`, from [`examples/setup/ubuntu`](
 
 ```bash
 python3 llm-dlc/tools/sync.py init        # jj config and aliases, and the pinned wrangler
-llm-dlc/infra/langfuse/up.sh              # optional: Langfuse on http://localhost:3000
 ```
 
 ## How a commit points at its session

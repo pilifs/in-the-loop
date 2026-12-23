@@ -341,11 +341,12 @@ class AgySafetyAndHooksTests(unittest.TestCase):
             payload = {"hookEventName": "Stop", "conversationId": CONV_ID, "transcriptPath": str(t_short)}
             buf = io.StringIO()
             hook_services = SimpleNamespace(
-                state=SimpleNamespace(Redactor=lambda: None, log=lambda m: None),
-                traces=SimpleNamespace(langfuse_config=lambda: {"ok": True}, mark_hook_unsent=lambda s, f: None, sid_of=sync.sid_of),
-                operations=SimpleNamespace(hook_export=lambda p, r: seen_path.append(p)),
+                state=SimpleNamespace(log=self.fail),
+                traces=SimpleNamespace(sid_of=sync.sid_of, transcript_of=lambda sid: t_full),
             )
-            with mock.patch.object(sys, "stdin", io.StringIO(json.dumps(payload))), mock.patch.object(sys, "stdout", buf):
+            with mock.patch("writer_workspace.configured", return_value="authority"), \
+                    mock.patch("capture_store.request_capture", side_effect=lambda authority, sid, path: seen_path.append(path)), \
+                    mock.patch.object(sys, "stdin", io.StringIO(json.dumps(payload))), mock.patch.object(sys, "stdout", buf):
                 hook_cmd.run(hook_services)
             self.assertEqual(seen_path, [t_full])
             self.assertEqual(json.loads(buf.getvalue()), {})

@@ -265,7 +265,7 @@ def claude_view(entries: list[dict], *, cursor=None) -> list[dict]:
                 if cursor:
                     state["asked"] = cursor.reference(i)
                 # A prompt's id, as Claude Code gives each entry one: the turn and the line, which do not change
-                # as the log grows (what was sent to Langfuse is remembered by it).
+                # as the log grows.
                 out.append({"type": "user", "timestamp": ts, "uuid": f"codex-{p.get('turn_id') or 'turn'}-{start + i}",
                             "message": {"role": "user", "content": _text(item.get("content"))}})
             elif itype in ("CommandExecution", "FileChange"):

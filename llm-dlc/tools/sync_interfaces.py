@@ -51,7 +51,6 @@ class LocalState:
     CONFIRMATION: str
     CheckCache: Callable
     EXTRA_REDACTIONS: Path
-    HOOK_GRACE: int
     HOOK_LOCK_WAIT: int
     LIVE_SECONDS: int
     Operation: Callable
@@ -189,17 +188,12 @@ class Traces:
     commit_logs: Callable
     end_idle_elsewhere: Callable
     fetch_log: Callable
-    hook_unsent: Callable
-    langfuse_config: Callable
-    langfuse_send: Callable
-    langfuse_todo: Callable
     load_log: Callable
     load_manifest: Callable[[str], dict]
     log_entries: Callable
     log_path: Callable[[str, str], Path]
     log_url: Callable[[str, str], str]
     manifest_path: Callable[[str], Path]
-    mark_hook_unsent: Callable
     metrics_path: Callable
     process: Callable
     publish: Callable
@@ -248,7 +242,6 @@ class Operations:
     cmd_check: Callable
     cmd_sync: Callable
     hook_commit: Callable
-    hook_export: Callable
     listed: Callable
     note_commit_made: Callable
     nudge_queue: Callable

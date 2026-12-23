@@ -867,7 +867,7 @@ def after_turn(cwd: Path, thread: str, model: str, committed: list[str], log: Pa
     (--dangerously-bypass-hook-trust) would also run whatever other hooks nobody reviewed. So the two commands are
     run from here with the payload Codex's hooks give: after a commit made without sync.py, `sync.py hook-commit`
     (it gives the commit its session's trace when the commit is still the working copy's parent; otherwise the
-    next sync does), and at the turn's end `sync.py hook` (finished turns to Langfuse, where that is set up). Both
+    next sync does), and at the turn's end `sync.py hook` (the session's log can be captured). Both
     do nothing twice, so a checkout whose own hooks ran as well is none the worse. A failure is written beside
     the attempt and stops nothing: no trace depends on a hook."""
     tool, transcript = root_of(cwd) / "llm-dlc" / "tools" / "sync.py", rollout_of(thread)
