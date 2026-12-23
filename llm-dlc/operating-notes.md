@@ -765,8 +765,7 @@ message (as a commit of results had done on 2026-11-16). The tests are in `llm-d
   to get its trace line: a named sync renders every other session too.
 - A session's own `metrics.json` or `summary.md` left conflicted by a merge is settled the same way, by rendering:
   `python3 llm-dlc/tools/sync.py sync SESSION`, never by hand. The files are functions of the session's log and
-  manifest. It is to be expected once, when a line whose tools still write the per-call tables into
-  `metrics.json` meets one whose tools do not (2026-11-21).
+  manifest.
 - `check` reads only the commits of `::@`, so a "session … has no manifest" error is not to be expected from
   another workspace's commits.
 - One case is known: a stream that merged another stream's commit into its line stamps that commit with its own
@@ -1461,6 +1460,9 @@ biggest, whoever's it was.
   ([`retired.md`](retired.md#multi-agent-brief)); the text is `FOUNDATION_PROMPT` in `brief_run.py` at the last
   commit that has it.
 - **Folders** (2026-11-15): the user plans to reorganize the folder structure; until then, move no folders.
+- **Questions for maintainers** (2026-12-23): with every proof brief, the watcher adds each question or possible report
+  for another project's maintainers to [the list in VF-065](../verification/findings.md#for-the-user-questions-and-possible-reports),
+  also when it was only read and not run. The user goes through the list later. Agents never contact maintainers.
 - **Workspaces at the end of work**: forgetting a workspace or removing its folder is done at the user's word.
 - **Several briefs at once** (2026-12-22): each stream of briefs keeps one workspace, with one brief at work in it at a
   time ([how to run them](../.claude/skills/orchestrate-run/queue.md#several-briefs-at-once)). Before the next brief

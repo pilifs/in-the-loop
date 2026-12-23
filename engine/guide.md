@@ -52,8 +52,8 @@
 | Run your own domain | [Execution loop](src/lib.rs) and [a policy in a downstream test](tests/core.rs) | All dependencies and product types |
 | Route thousands of histories | [Single-threaded swarm demo](swarm/README.md) | CLI, durable storage, factory and providers |
 | Decide when to share context across projects | [Change the grouping of turns](python/README.md#should-two-projects-share-a-conversation) | Model calls or changes to the original conversation |
-| Explore the offline factory review | [Shared conversations and proposed budget rules](python/README.md#plan-with-constraints) | A running factory, model accounts and network access with cached inputs |
-| Work on the existing factory | [Bridge and reference comparisons](README.md#use-the-engine-from-python) | Product CLI and local observation store |
+| Compare ways to split a conversation or set a budget | [Shared conversations and proposed budget rules](python/README.md#plan-with-constraints) | A running factory, model accounts and network access |
+| Call the engine from another language | [The C library](README.md#use-the-engine-from-python) | Product CLI and local observation store |
 
 ## Start small
 
@@ -75,7 +75,7 @@ Add `graph` for dependency queries, `journal` for persistence and checked recove
 `factory` includes analysis and adds the existing timeout and prompt rules.
 These are compile-time choices. Keep provider discovery, serialization and dispatch out of the replay loop.
 The [CLI](cli/src/main.rs) selects the graph, journal, standard model, local store and adapters directly.
-The factory's [Python bridge](bridge/Cargo.toml) explicitly selects its own features.
+The [C library](bridge/Cargo.toml) explicitly selects its own features.
 Cargo combines features when building several consumers together. Check a single selected package or a separate adopter to see its actual dependencies.
 
 ## Reproduce the boundaries

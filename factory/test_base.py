@@ -1,0 +1,143 @@
+"""The small helpers every area shares."""
+import contextlib
+import io
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from factory import areas, run  # noqa: E402
+from factory.base import git_pinned, own_code, person, places, refs  # noqa: E402
+from factory.base.problem import Problem  # noqa: E402
+sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
+from cost_tier import cost  # noqa: E402
+
+
+class Person(unittest.TestCase):
+    def setUp(self):
+        self.enterContext(mock.patch.dict(os.environ))
+        for mark, _ in person.MARKS:
+            os.environ.pop(mark, None)
+
+    def terminal(self, stdin=True, stdout=True):
+        stack = contextlib.ExitStack()
+        for name, tty in (("stdin", stdin), ("stdout", stdout)):
+            stack.enter_context(mock.patch.object(sys, name, mock.Mock(isatty=lambda tty=tty: tty)))
+        return stack
+
+    def test_a_person_has_a_terminal_on_both_ends_and_no_clients_mark(self):
+        with self.terminal():
+            self.assertTrue(person.at_terminal())
+            for mark, client in person.MARKS:
+                with mock.patch.dict(os.environ, {mark: "x"}):
+                    self.assertEqual((person.client(), person.at_terminal()), (client, False), mark)
+        for ends in ({"stdin": False}, {"stdout": False}):
+            with self.terminal(**ends):
+                self.assertFalse(person.at_terminal(), ends)
+
+    def test_a_session_is_named_by_the_id_its_client_gives(self):
+        self.assertEqual(person.session(), "a session")
+        with mock.patch.dict(os.environ, {"CODEX_THREAD_ID": "t1"}):
+            self.assertEqual(person.session(), "Codex thread t1")
+
+    def test_every_tool_asks_this_one_question(self):
+        for module in ("decisions_store", "sync", "run_record", "single_run", "prune_workspaces", "pipeline"):
+            self.assertIs(areas.load(module).person_at_terminal, person.at_terminal, module)
+
+
+class Refs(unittest.TestCase):
+    def test_recorded_ids_come_from_these_exact_bytes(self):
+        self.assertEqual(refs.encoded({"b": [1, None], "a": "é"}), '{"a":"\\u00e9","b":[1,null]}')
+        self.assertEqual(refs.key(["x"]), "cd65ea2c2ad99e94a85b1b6df72efef9cb2ed0ae933a60c32ce16317f7d7d6aa")  # sha256 of ["x"]
+
+    def test_a_refusal_of_the_writer_is_a_problem_and_still_a_value_error(self):
+        self.assertEqual(refs.path_scope(iter(["z", "a/b", "z"])), ["a/b", "z"])
+        for wrong in (lambda: refs.full_sha("abc"), lambda: refs.identifier("a b"), lambda: refs.path_scope(["../x"]),
+                      lambda: refs.path_scope(iter(["a", "../x"])), lambda: refs.path_scope([1])):
+            self.assertRaises(Problem, wrong)
+            self.assertRaises(ValueError, wrong)
+
+
+class PinnedPaths(unittest.TestCase):
+    @cost("tool")
+    def test_listing_and_reading_round_trip_exact_names_and_binary_contents(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+
+            def git(*args):
+                return subprocess.check_output(["git", "-C", tmp, "-c", "user.name=t", "-c", "user.email=t@example.invalid",
+                                                *args], text=True).strip()
+
+            git("init", "-q")
+            base = git("commit-tree", git("write-tree"), "-m", "base")
+            files = {"multi\nline": b"a\0b\nc", "multi": b"different", 'a"b': b"quotes", "a\tb": b"tab",
+                     "café": b"accent", "last": b"last"}
+            for name, data in files.items():
+                (root / name).write_bytes(data)
+            git("add", ".")
+            pin = git_pinned.GitPinned(root, git("commit-tree", git("write-tree"), "-p", base, "-m", "files"))
+            self.assertEqual(set(pin.list_paths()), set(files))
+            self.assertEqual(pin.regular_paths(list(files)), set(files))
+            self.assertEqual(pin.diff_paths(base), sorted(files))
+            self.assertEqual(pin.read_many(["missing\nname", *files, "last"]), files)
+            self.assertEqual(pin.read_many(["last", "missing"]), {"last": b"last"})
+            with self.assertRaises(ValueError):
+                pin.read_many(["bad\0name"])
+
+
+class OwnCode(unittest.TestCase):
+    @cost("tool")
+    def test_a_program_sees_every_uncommitted_change_to_its_own_files_and_no_other(self):
+        parts = (("jobs", "*.py"), ("verification", "layout.py"))
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+
+            def git(*args):
+                subprocess.run(["git", "-C", tmp, "-c", "user.name=t", "-c", "user.email=t@example.invalid", *args], check=True, capture_output=True)
+
+            for name in ("jobs/run.py", "jobs/test_run.py", "jobs/notes.md", "verification/layout.py", "verification/other.py"):
+                (root / name).parent.mkdir(exist_ok=True)
+                (root / name).write_text(name)
+            git("init", "-q")
+            git("add", ".")
+            git("commit", "-qm", "one")
+            self.assertEqual([p.relative_to(root).as_posix() for p in own_code.files(root, parts)], ["jobs/run.py", "verification/layout.py"])
+            self.assertIs(own_code.committed(root, parts), True)
+            for old, new, clean in (("jobs/run.py", "jobs/test_moved.py", False), ("jobs/test_run.py", "jobs/moved to.py", False), ("jobs/run.py", "run.py", False),
+                                    ("jobs/test_run.py", "jobs/test_moved.py", True), ("jobs/notes.md", "jobs/more.md", True)):
+                (root / old).rename(root / new)
+                self.assertIs(own_code.committed(root, parts), clean, (old, new))
+                git("add", "-A")    # Git names a move only once it knows the new file
+                self.assertIs(own_code.committed(root, parts), clean, (old, new))
+                (root / new).rename(root / old)
+                git("add", "-A")
+            (root / "jobs/run.py").write_text("changed")
+            self.assertIs(own_code.committed(root, parts), False)
+        self.assertIsNone(own_code.committed("/", parts))    # no repository there
+
+
+class Places(unittest.TestCase):
+    def test_scratch_folders_stay_off_the_memory_disk(self):
+        with tempfile.TemporaryDirectory(dir=areas.cache("agent-tmp/factory")) as cache, \
+                mock.patch.dict(os.environ, {"XDG_CACHE_HOME": cache, "TMPDIR": "/tmp/x"}), places.scratch("a-") as folder:
+            self.assertEqual(Path(folder).parent, Path(cache, "in-the-loop/writer-tmp"))
+
+
+class Refusals(unittest.TestCase):
+    def test_an_areas_own_no_ends_a_command_like_the_commands_own(self):
+        calls, said = [], io.StringIO()
+        with mock.patch.dict(run.TABLE, clear=True):
+            @run.command("thing show")
+            def show():
+                """Show it."""
+                raise refs.WriterError("not now")
+            code = run.run(["thing", "show"], record=calls.append, err=lambda line: print(line, file=said))
+        self.assertEqual((code, said.getvalue(), calls[0]["code"]), (run.NO, "factory thing show: not now\n", run.NO))
+
+
+if __name__ == "__main__":
+    unittest.main()

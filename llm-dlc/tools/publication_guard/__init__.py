@@ -10,9 +10,10 @@ import json
 from pathlib import Path
 import re
 
-from commit_writer import Authority, LINE, PREFIX, WriterError, full_sha, key, path_scope
+from commit_writer import Authority
+from factory.base import person
+from factory.base.refs import LINE, PREFIX, WriterError, encoded, full_sha, key, path_scope
 from git_objects import jj_git_directory
-from writer_ledger import encoded
 from .vault import Renderer, manifest, verify
 
 PUBLIC = PREFIX + "public"
@@ -104,7 +105,8 @@ def rehearsal(authority, boundary, *, renderer=None):
             guard.save(ledger, dict(policy=POLICY, verifier=renderer.verifier, generation=1, projected=1,
                                     enabled=True, boundary=boundary, commit=boundary, source=boundary,
                                     baseline=boundary, paths={}, selected=[], publishedAt=now()))
-    authority.transaction([f"create {PUBLIC} {boundary}"])
+    with authority.lock():
+        authority.transaction([f"create {PUBLIC} {boundary}"])
     with guard.custody(renderer):
         yield guard
 
@@ -320,8 +322,7 @@ class Guard:
             return [json.loads(row[0]) for row in ledger.db.execute("SELECT body FROM disclosure_history ORDER BY seq")]
 
     def inspect(self, unit):
-        import sync
-        if not sync.person_at_terminal():
+        if not person.at_terminal():
             raise WriterError("preview requires a person at the terminal")
         with self.authority.ledger() as ledger:
             item = self.units(ledger)[unit]
@@ -334,8 +335,7 @@ class Guard:
         return contents
 
     def decide(self, unit, action, *, generation, reason, follow_up=None):
-        import sync
-        if not sync.person_at_terminal():
+        if not person.at_terminal():
             raise WriterError("disclosure actions require a person at the terminal")
         if not reason.strip() or action not in ("release", "keep", "coordinate", "withdraw", "hold"):
             raise WriterError("select an exact action and provide a private reason")

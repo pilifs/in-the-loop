@@ -15,12 +15,82 @@ import queue_order
 import queue_state
 import run_common
 import single_run
+from sync_commands import writer
 from sync_commands.writer import check_owners
 import test_commit_writer
 import writer_runs
+import writer_workspace
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
+
+
+CASE = "briefs/accepted/proof-backlog-stages-2-3.md"
+
+
+def reviewed_landing(case, fixture, texts):
+    """Use the real scoped landing, race it with a line edit, then lose the answer."""
+    f = fixture
+    base, line, review, comparison = texts
+    common = f.commit("Initial brief", {CASE: base})
+    launched = f.commit("Record launch", {CASE: line})
+    moved = f.commit("Advance the line", {"independent": "unchanged by the review"})
+    f.jj("new", launched)
+    f.send("line", launched)
+    folder = f.root.parent / "shared"
+    f.jj("workspace", "add", "--name", "shared", "-r", common, str(folder))
+    (folder / CASE).write_text(review)
+    writer_workspace.jj(folder, "commit", "-m", "Review", snapshot=True)
+    head, = run_common.working_parents(folder)
+    run = single_run.Run(f.root, "domain")
+    run.update(workspace="shared", memberGeneration=3, legs=[{}])
+    owner = {"name": "reviewed", "state": "final", "runs": {"domain": "domain", "review": "fixer"},
+             "generation": 3, "finalNote": {"status": "ok", "head": [head]}}
+    waiting = {**queue_state.new_entry("next"), "generation": 7,
+               "problem": "domain-start: " + landing.unlanded_workspace("shared")}
+    data = {"entries": [owner, waiting], "defaults": {"workspace": "shared", "setup": "none", "review": "none"}}
+    seen = []
+    original = writer.Evidence.evaluate
+
+    def race(check, request, satisfied):
+        if request["submission"].startswith("land/"):
+            seen.append(request)
+            if len(seen) == 1:
+                f.send("advance", moved, expected=launched)
+        return original(check, request, satisfied)
+
+    def land():
+        return writer_workspace.land(run, "shared", None, f.authority, attempts=3)
+
+    with (mock.patch.object(queue_state, "read", return_value=data),
+          mock.patch.object(run_common, "nested_run_refusal", return_value=None)):
+        blocked = ("domain-start", "shared", waiting["problem"])
+        case.assertFalse(landing.start_obstruction_cleared(f.root, *blocked))
+        with writer_workspace.queue_landing(f.root, {**owner, "finalNote": {"status": "ok", "head": [common]}}):
+            with case.assertRaisesRegex(run_common.Problem, "no longer matches"):
+                land()
+        with writer_workspace.queue_landing(f.root, owner), mock.patch.object(writer.Evidence, "evaluate", race):
+            initial = writer_workspace.refresh
+            with mock.patch.object(writer_workspace, "refresh") as refresh:
+
+                def lose_reply(authority):
+                    if seen and authority.receipt(seen[-1]["submission"]):
+                        raise InterruptedError("lost reply")
+                    return initial(authority)
+
+                refresh.side_effect = lose_reply
+                with case.assertRaisesRegex(run_common.Problem, "lost reply"):
+                    land()
+            receipt = f.authority.receipt(seen[-1]["submission"])
+            case.assertEqual(land()["receipt"], receipt["descriptor"])
+            case.assertEqual(land()["receipt"], receipt["descriptor"])
+        case.assertEqual(len(seen), 2)
+        case.assertEqual(receipt["parents"], [moved, head])
+        case.assertEqual(receipt["predecessor"], seen[0]["attempt"])
+        case.assertEqual(f.authority.call("cat-file", "blob", receipt["after"] + ":" + CASE).decode(), comparison)
+        case.assertTrue(landing.start_obstruction_cleared(f.root, *blocked))
+        case.assertEqual((waiting["generation"], owner["finalNote"]["head"]), (7, [head]))
+        case.assertEqual(run_common.working_parents(folder), [head])
 
 
 @cost("tool")
@@ -131,7 +201,6 @@ class Gates(unittest.TestCase):
     @cost("tool")
     def test_exact_review_head_lands_once_and_clears_only_the_workspace_obstruction(self):
         import durable_brief
-        import maintenance_replay
         from test_durable_brief import _sample_doc
 
         base = _sample_doc()
@@ -141,7 +210,7 @@ class Gates(unittest.TestCase):
         args = ("review", "Checked", "2026-12-15T16:15:49Z")
         reviewed, _ = durable_brief.add_review_notes(base, *args)
         expected, _ = durable_brief.add_review_notes(launch, *args)
-        maintenance_replay.reviewed_landing(self, self.f, [doc["raw"] for doc in (base, launch, reviewed, expected)])
+        reviewed_landing(self, self.f, [doc["raw"] for doc in (base, launch, reviewed, expected)])
 
     @cost("tool")
     def test_an_interrupted_domain_gives_up_its_turn_only_with_nothing_of_it_left(self):

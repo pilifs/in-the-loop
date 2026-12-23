@@ -1,0 +1,87 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "33b75d25-68d0-47ff-97f5-7c7ed7b874c5",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the pre-landing FIXER / REVIEW AGENT for `briefs/accepted/boot-v09-v10-liquibase-mvc.md`. You are reviewing the unlanded commits `b1dedc72c398..9589215495b4` produced by `boot-v09-v10-liquibas",
+  "client": {
+    "tool": "agy",
+    "version": null
+  },
+  "models": [
+    "gemini-4-neon"
+  ],
+  "started": "2026-12-23T09:09:35Z",
+  "ended": "2026-12-23T09:17:01Z",
+  "duration_seconds": 446,
+  "stats": {
+    "turns": 1,
+    "api_calls": 38,
+    "tool_calls": 61,
+    "tool_errors": 11,
+    "compactions": 0,
+    "peak_context_tokens": 222165,
+    "usage": {
+      "input_tokens": 263215,
+      "output_tokens": 27473,
+      "cache_read_input_tokens": 5831268,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 31,
+    "Read": 25,
+    "manage_task": 5
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-23T09:09:35Z",
+      "ended": "2026-12-23T09:17:01Z",
+      "turns": 1,
+      "api_calls": 38,
+      "usage": {
+        "input_tokens": 263215,
+        "output_tokens": 27473,
+        "cache_read_input_tokens": 5831268,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 222165
+    }
+  ],
+  "log": {
+    "sha256": "74ba6c437ca85c648fb7ae1c9af238945242f39412cb7360a3d01693f24d09dd",
+    "bytes": 651035,
+    "lines": 106,
+    "gzip_bytes": null,
+    "cutId": "8ad4407ca36f19fb5dff3260d0be2e9ac309b42c201af748d367858355fae4d9",
+    "generation": 1,
+    "stream": "33b75d25-68d0-47ff-97f5-7c7ed7b874c5"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "okvnswlkysnounxnzoxnupwytkwuuqmn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record pre-landing review notes for boot-v09-v10-liquibase-mvc",
+      "body": "Pre-landing review of b1dedc72c398..9589215495b4 found no defects requiring code or record fixes. Recorded review notes on briefs/accepted/boot-v09-v10-liquibase-mvc.md via brief_records.py review-notes, covering three minor phrasing/scope caveats (V09.8 shared Actuator replacement key, V09 revision 1 provider wording, and V09.10 YAML processor phrasing between plan.json and the results page).\n\nVerified with test_costs.py run --changed --from b1dedc72c398 --slow (14 suites, 270 tests, run ad8c80684069460c9bf163896c51e691), replay.py review --from b1dedc72c398 (63 saved cases agree), test_costs.py lint, project_plan.py check and brief_queue.py project-publish --stage for V09 and V10, doc_links.py, retired.py check, sync.py scan, and test_costs.py run --changed after updating the brief (3 suites, 37 tests, run 2b629b349db14e4c9a2baf0f3920e4f9).",
+      "log_sha256": "74ba6c437ca85c648fb7ae1c9af238945242f39412cb7360a3d01693f24d09dd"
+    }
+  ],
+  "logs": {
+    "74ba6c437ca85c648fb7ae1c9af238945242f39412cb7360a3d01693f24d09dd": {
+      "url": null,
+      "bytes": 651035,
+      "lines": 106,
+      "gzip_bytes": null,
+      "cutId": "8ad4407ca36f19fb5dff3260d0be2e9ac309b42c201af748d367858355fae4d9",
+      "stream": "33b75d25-68d0-47ff-97f5-7c7ed7b874c5",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-stream-5"
+}

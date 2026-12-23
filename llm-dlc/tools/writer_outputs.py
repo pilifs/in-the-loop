@@ -92,9 +92,9 @@ def publish(authority, services, submission, before, files, message, *, fence=No
             abandon_candidate(authority.root, candidate)
         raise WriterError("generated publication is pending: " + json.dumps(result, sort_keys=True))
     import landing
-    import queue_state
+    from factory.base.places import watcher_root
 
-    if queue_state.watcher_root(authority.root).resolve() == authority.root.resolve():
+    if watcher_root(authority.root).resolve() == authority.root.resolve():
         with landing.sync_lock(authority.root):
             try:
                 refresh(authority)

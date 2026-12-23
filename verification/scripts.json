@@ -889,11 +889,9 @@
    "lastWorkedAt": null,
    "replayCheck": {
     "kind": "test",
-    "by": "jobs/test_coexistence.py"
+    "by": "llm-dlc/tools/test_vm_inventory.py"
    },
    "tests": [
-    "jobs/test_coexistence.py",
-    "llm-dlc/tools/test_brief_queue.py",
     "llm-dlc/tools/test_vm_inventory.py",
     "verification/test_capture.py",
     "verification/test_pipeline.py"
@@ -903,7 +901,6 @@
     "jobs/script_inventory.py",
     "lib/benchmark/trusted-kernel/verdict_qualification.py",
     "llm-dlc/tools/brief_queue.py",
-    "llm-dlc/tools/loop_review/runner_inventory.py",
     "llm-dlc/tools/vm_inventory.py",
     "llm-dlc/tools/writer_service.py",
     "verification/experiments/pr-first-attempt-evidence/writer_replay.py",
@@ -1809,6 +1806,31 @@
    "pagesCount": 2,
    "records": [
     "llm-dlc/loops/boolean-predicates-and-word-lemmas-results.md"
+   ],
+   "recordsCount": 1
+  },
+  {
+   "script": "verification/experiments/boot-v05-v06-servlet-tomcat/source_checks.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "briefs/accepted/boot-v05-v06-servlet-tomcat.md",
+    "itl/changes/2026/12/boot-cleanups-same-program-f6d3727a4fc2623e.md"
+   ],
+   "pagesCount": 2,
+   "records": [
+    "llm-dlc/loops/boot-v05-v06-servlet-tomcat-results.md"
    ],
    "recordsCount": 1
   },
@@ -6259,13 +6281,12 @@
    "lastWorkedAt": null,
    "replayCheck": {
     "kind": "test",
-    "by": "jobs/test_coexistence.py"
+    "by": "factory/test_base.py"
    },
    "tests": [
-    "jobs/test_coexistence.py",
+    "factory/test_base.py",
     "jobs/test_script_inventory.py",
     "lib/benchmark/organic-java/test_run.py",
-    "llm-dlc/tools/test_brief_queue.py",
     "verification/test_layout.py",
     "verification/test_pipeline.py"
    ],
@@ -6281,13 +6302,6 @@
     "lib/tools/cost_inventory.py",
     "llm-dlc/tools/backlog_projects.py",
     "llm-dlc/tools/brief_queue.py",
-    "llm-dlc/tools/loop_review/branch.py",
-    "llm-dlc/tools/loop_review/gates.py",
-    "llm-dlc/tools/loop_review/portable.py",
-    "llm-dlc/tools/loop_review/prepared_logs.py",
-    "llm-dlc/tools/loop_review/published.py",
-    "llm-dlc/tools/loop_review/runner_case.py",
-    "llm-dlc/tools/loop_review/runner_inventory.py",
     "llm-dlc/tools/promotion_records.py",
     "llm-dlc/tools/queue_keeping.py",
     "llm-dlc/tools/sync.py",
@@ -6310,10 +6324,9 @@
     "lib/benchmark/organic-java/README.md",
     "llm-dlc/index.json",
     "llm-dlc/specification.md",
-    "llm-dlc/tools/loop_review/admissions.md",
     "verification/README.md"
    ],
-   "pagesCount": 6,
+   "pagesCount": 5,
    "records": [
     "llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md",
     "llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief.md",
@@ -7313,7 +7326,6 @@
     "examples/tools/targets/test_workflow.py",
     "examples/tools/test_build.py",
     "jobs/test_batch.py",
-    "jobs/test_coexistence.py",
     "jobs/test_delayed_setup.py",
     "jobs/test_disk_admission.py",
     "jobs/test_fanout.py",
@@ -7332,8 +7344,6 @@
     "llm-dlc/tools/test_commit_only.py",
     "llm-dlc/tools/test_early_setup.py",
     "llm-dlc/tools/test_job_inputs.py",
-    "llm-dlc/tools/test_loop_inventory.py",
-    "llm-dlc/tools/test_loop_review.py",
     "llm-dlc/tools/test_managed_recording.py",
     "llm-dlc/tools/test_performance.py",
     "llm-dlc/tools/test_preparation_upgrade.py",
@@ -7369,14 +7379,10 @@
     "lib/benchmark/external-upgrades/operator/isolation.py",
     "lib/benchmark/external-upgrades/pin.py",
     "lib/benchmark/run.py",
-    "llm-dlc/tools/benchmark_upcoming.py",
     "llm-dlc/tools/brief_queue.py",
     "llm-dlc/tools/event_demo.py",
     "llm-dlc/tools/evidence_demo.py",
     "llm-dlc/tools/feature-loop.sh",
-    "llm-dlc/tools/loop_review/project_branch.py",
-    "llm-dlc/tools/loop_review/runner_inventory.py",
-    "llm-dlc/tools/loop_review/scope_branch.py",
     "llm-dlc/tools/machine_budget.py",
     "llm-dlc/tools/managed_recording.py",
     "llm-dlc/tools/queue_keeping.py",
@@ -8143,8 +8149,6 @@
     "lib/tools/test_changed_selection.py"
    ],
    "code": [
-    "llm-dlc/tools/loop.py",
-    "llm-dlc/tools/loop_review/session_worker.py",
     "llm-dlc/tools/writer_reviews.py"
    ],
    "pages": [
@@ -8204,8 +8208,6 @@
     "lib/tools/test_changed_selection.py"
    ],
    "code": [
-    "llm-dlc/tools/loop.py",
-    "llm-dlc/tools/loop_review/session_worker.py",
     "llm-dlc/tools/writer_reviews.py"
    ],
    "pages": [
@@ -10122,9 +10124,7 @@
    "tests": [
     "verification/test_workflow_replay.py"
    ],
-   "code": [
-    "llm-dlc/tools/loop.py"
-   ],
+   "code": [],
    "pages": [
     "itl/changes/2026/12/first-change-review-results-5d36f18166de0cd5.md",
     "itl/changes/2026/12/workflow-replay-boundary-42311b22cc3b89c2.md",
@@ -11523,6 +11523,7 @@
    "tests": [
     "jobs/test_formats.py",
     "jobs/test_release_rehearsal.py",
+    "jobs/test_view.py",
     "lib/tools/test_test_costs.py",
     "llm-dlc/tools/test_shared_working_copy.py",
     "loops/java-formal-verification/test_job_packet.py",
@@ -11535,13 +11536,13 @@
    ],
    "pages": [
     "itl/changes/2026/12/parallel-brief-handover-b11cf454a0f5f3fb.md",
+    "itl/changes/2026/12/pipeline-fixture-base-ad7970033d13b727.md",
     "itl/changes/2026/12/reported-worker-polls-bdf2ece329e3924c.md",
     "itl/changes/2026/12/runner-admission-probes-be885cd5248ab838.md",
     "itl/changes/2026/12/runner-release-wakeup-6636587103a00a72.md",
-    "itl/changes/2026/12/step-timeout-journal-896a1d6d43e2909f.md",
-    "itl/changes/2026/12/worker-slot-replay-66e00ced3ea48000.md"
+    "itl/changes/2026/12/step-timeout-journal-896a1d6d43e2909f.md"
    ],
-   "pagesCount": 12,
+   "pagesCount": 13,
    "records": [
     "llm-dlc/loops/build-orchestration.md",
     "llm-dlc/loops/example-targets.md",
@@ -11703,12 +11704,12 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 428,
+  "of": 429,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
    "test": 10,
-   "supported campaign replay": 281,
+   "supported campaign replay": 282,
    "historical-only tool": 103,
    "orphan candidate": 31
   }

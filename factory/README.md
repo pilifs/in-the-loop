@@ -1,0 +1,105 @@
+# factory
+
+The one command for agents in this repository. It answers questions about briefs, runs, jobs and commits, and does the everyday work.
+
+```sh
+factory                    # every command, by what it does
+factory now                # what is running, what waits, and what needs somebody
+factory job show ID        # one job
+factory change check       # what would stop a commit
+factory change commit -m "Summary line" -m "What changed, why, and how it was verified."
+factory job show --help    # one command explained
+```
+
+Where the starter isn't installed yet, `python3 factory now` does the same from the top of a checkout.
+
+`factory now --json` includes the queue, runs, open jobs, runner, drain, source requests and latest change.
+A stopped run that also appears in the queue asks for help once in the text answer.
+Use `python3 llm-dlc/tools/sync.py writer upcoming` for the integration service's private forecast and its freshness.
+
+`factory change show REVISION` reads the same Git history as the writer. For a commit on the writer line,
+an unreadable or missing follow-up ledger returns 3. Only a successful lookup can report no follow-up work.
+
+## What every command keeps to
+
+- **A short answer shows up to 15 lines** followed by any continuation notice and suggested command. `--full` prints all lines and `--json` gives the data. Guide sections, findings and answers passed through from older tools are shown in full.
+- **It names the next useful command** where there is one.
+- **The exit code always means the same:**
+
+| Code | Meaning |
+|---:|---|
+| 0 | Answered, or done |
+| 1 | The answer is no, or it failed |
+| 2 | The command doesn't know these words |
+| 3 | Not now: something else has to happen first |
+| 4 | Only a person may do this |
+
+- **What only a person may do is listed, with the line to type, and never run from here.** The tools behind those lines check for a person themselves.
+- **The call log** in `~/.local/state/in-the-loop/factory/` records the command name, client, duration, exit code and answer length. It omits arguments and answers. Help and unknown commands skip this log.
+
+The older commands keep working. `factory COMMAND --help` says which ones a command answers for.
+When a command runs an older tool, its full output goes to a separate local file under `~/.cache/in-the-loop/factory/`.
+This output can include arguments and answers. The cache keeps the latest 200 logs before each call and protects active logs until they are read.
+The two directories follow `XDG_STATE_HOME` and `XDG_CACHE_HOME` when set.
+
+Keep the receipt from `factory change commit --json`. A prepared revision still awaits admission.
+If the workspace cannot refresh or list the remaining edits, the receipt includes `left: null` and a
+`leftProblem` explanation. Inspect the workspace before continuing. If a command ends without a
+readable receipt, check the writer's history before retrying.
+
+`factory test add FILE ...` accepts repository-relative paths to Python test files and Rust files containing
+tests in `lib` or `engine`. Check the diff after tagging. `factory change check` includes the test register
+for these Rust sources because tests can live directly in a module.
+
+`factory job wait ID ...` waits for admitted receipts for the exact jobs named.
+`factory job wait --batch NAME` waits for the batch to settle. Exit 0 can include blocked, invalid or
+superseded rows and local results still awaiting collection. Check each job's status before using its outputs.
+
+## Install the starter
+
+A person does this once for each machine:
+
+```sh
+sh factory/install.sh
+```
+
+It puts a small script into `~/.local/bin`. The script runs the code of the checkout you stand in, so every workspace uses its own version. It refuses folders that belong to another repository.
+
+## Add a command
+
+A command is a function in `commands/`. Its name, its first line of text and its parameters are the help.
+
+```python
+@command("job show", replaces=["pipeline.py status ID"])
+def show(job, *more):
+    """State, reason and result of a job. With several, a line for each."""
+```
+
+- **Decide nothing here.** Load the area with `areas.load("pipeline")`, ask one function of it, and turn its data into lines with a function that tests can call. A tool that only prints is asked with `areas.tool`. Add its words to `test_older_tools.py`, which checks that the tool knows them.
+- **Say what kind it is.** `ASK` changes nothing and is the default. `CHANGE`, `START` and `PERSON` are the others (`run.py`).
+- **Refuse in words** with `Refused("why", next="factory job list")`.
+- **Load an area only inside the function,** so that `factory --help` stays quick.
+
+## The areas behind the commands
+
+Each area answers for one part of the work. **It may use the areas above it in this table, never one below.** So it can be read, tested and changed without the rest, and a program loads only what it needs.
+
+| Area | Answers for |
+|---|---|
+| base | Small helpers for everyone: who asks, refusals, the writer's names in Git, locks |
+| publish | Session logs, redaction, the archive, releases |
+| clients | Claude Code, Codex and Antigravity |
+| landing | Commits and the line |
+| jobs | Jobs, setup and the storage for proof data |
+| proof | Plans, evidence, reviews and findings |
+| queue | Briefs, their order, and runs |
+| tests | Choosing and running tests |
+| viewer | The export to the viewer |
+| recording | What is recorded for ITL |
+| commands | These commands, the older ones and the maintenance service |
+
+- **Most files still lie in `llm-dlc/tools`.** `borders.py` says which area each one belongs to. Give a new file its area there.
+- **A new link the wrong way fails `test_borders.py`.** Pass in what you need, or move a small helper to `factory/base/`. The links that were there before are listed at the end of `borders.py`. That list only gets shorter.
+- **One question, one place.** What only a person may do asks `base/person.py`. An error meant for whoever asked is a `Problem` from `base/problem.py`, and every entry point prints it without a traceback.
+- **A program that watches its own code** lists it: the job runner in `CODE_PARTS`, the brief queue in `OWN_CODE`. Put a new folder on both lists, or they keep running old code. The maintenance service watches all of `factory/` already.
+- **A copy of a few tools needs `factory/base` next to them.** Tests that build a small checkout bring it along.

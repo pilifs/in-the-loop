@@ -44,17 +44,6 @@
         "host": {"type": "string"},
         "pid": {"type": "integer"},
         "workers": {"type": "integer"},
-        "stallPreview": {
-          "description": "Optional observer settings. These do not affect the step limit or stopping.",
-          "type": "object", "required": ["multiplier", "floor", "purposes"],
-          "properties": {
-            "multiplier": {"type": "number", "exclusiveMinimum": 0},
-            "floor": {"type": "number", "exclusiveMinimum": 0},
-            "polls": {"type": "boolean"},
-            "purposes": {"type": "array", "minItems": 1,
-              "items": {"enum": ["legacy", "build", "resolve", "test", "verify", "maintenance"]}}
-          }
-        },
         "capacity": {
           "description": "Inputs to the local reservation checks on this assignment, in order. The second probe on early work includes foreground headroom. An unavailable physical memory sample is null.",
           "type": "object",
@@ -172,21 +161,6 @@
           "signal": {"description": "The signal that ended the step's process, if one did.", "type": ["string", "null"]},
           "timedOut": {"type": "boolean"},
           "stoppedFor": {"description": "Why the runner stopped the step: stalled (past its timeout, no CPU and no output for the stall window) or ceiling (still working at the runner's max_timeout). Null when it ended by itself or was cancelled.", "enum": ["stalled", "ceiling", null]},
-          "stallPreview": {
-            "description": "Earlier sampling on the same polls. A reported stop is hypothetical.",
-            "type": "object", "required": ["schema", "timeoutSeconds", "journal", "stoppedFor", "overranTimeout"],
-            "properties": {
-              "schema": {"const": "stall-preview/v1"},
-              "timeoutSeconds": {"type": "number", "minimum": 0},
-              "journal": {"$ref": "#/properties/steps/items/properties/timeoutJournal"},
-              "polls": {
-                "description": "All live poll times in elapsed seconds, including polls after an earlier preview stop. Null if omitted for size.",
-                "type": ["array", "null"], "maxItems": 16384, "items": {"type": "number", "minimum": 0}
-              },
-              "stoppedFor": {"enum": ["stalled", "ceiling", null]},
-              "overranTimeout": {"type": "boolean"}
-            }
-          },
           "timeoutJournal": {
             "description": "Ordered stall observations as [elapsedSeconds, cpuSeconds or null, outputBytes] and the final monotonic poll. A truncated journal holds only a prefix.",
             "type": "object", "required": ["schema", "samples", "lastPoll", "truncated"],

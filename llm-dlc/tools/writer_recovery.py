@@ -12,6 +12,7 @@ import tempfile
 import artifacts
 from capture_store import CaptureStore
 from commit_writer import BASE, CONTROL, JOURNAL, LINE, PREFIX, WriterError, full_sha, key, path_scope
+import landing_record
 import run_record
 
 CONTROL_FILES = ("watch.json", "continue.md", "first.md", "messages.jsonl")
@@ -127,8 +128,7 @@ def _backup(authority, destination, state_root, witness, version):
         for binding in bindings:
             sid, sha = binding["session"], binding["sha256"]
             if binding.get("cutId"):
-                restored = capture.restore(sid, sha, binding["cutId"])
-                if not restored:
+                if not capture.restore(sid, sha, binding["cutId"], return_plain=False):
                     raise WriterError("cannot back up missing accepted cut " + sha)
             elif binding.get("access") == "ordinary":
                 obj = artifacts.home() / "spool/ordinary" / sha[:2] / (sha + ".gz")
@@ -315,6 +315,8 @@ def restore(authority, directory, state_root=None):
         bundle = str(source / "refs.bundle")
         authority.call("bundle", "unbundle", bundle)
         artifacts.write_durably(intent, identity.encode())
+        # Whoever asked before the backup can't be at work here. Their requests can be given up.
+        artifacts.write_durably(authority.directory / landing_record.RESTORED, hold.get(landing_record.CHAIN, "").encode())
         capture = CaptureStore()
         for name in descriptor["files"]:
             if name.startswith("capture/"):
@@ -344,7 +346,7 @@ def restore(authority, directory, state_root=None):
         for binding in descriptor["bindings"]:
             sid, sha = binding["session"], binding["sha256"]
             if binding.get("cutId"):
-                if not capture.restore(sid, sha, binding["cutId"]):
+                if not capture.restore(sid, sha, binding["cutId"], return_plain=False):
                     raise WriterError("restored cut is missing " + sha)
             elif binding.get("access") == "ordinary":
                 with contextlib.closing(artifacts.Archive()) as archive:

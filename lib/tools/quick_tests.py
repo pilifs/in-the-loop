@@ -18,7 +18,7 @@ from unittest_evidence import name
 LIMIT = 0.2  # seconds. A test that takes longer waits for `test_costs.py run --changed --slow`.
 TIMES = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "in-the-loop/python-case-seconds.json"
 # These read the whole repository, so no import tells when a change concerns them. They run whole with every change.
-EVERYWHERE = ("llm-dlc/tools/test_architecture.py", "llm-dlc/tools/test_loop_inventory.py", "verification/test_workflow_replay.py")
+EVERYWHERE = ("llm-dlc/tools/test_architecture.py", "verification/test_workflow_replay.py")
 
 
 def times(path=TIMES):

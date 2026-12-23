@@ -37,8 +37,7 @@ llm-dlc/
   session-notes/<session-id>.md     optional hand-written note, shown at the top of that session's summary
   traces/README.md                  every session added up: tokens, tools, commits, logs (generated)
   traces/metrics.json               every session added up as data, for charts (generated)
-  traces/loops.md                   every loop added up: time, tokens and cost by category, loop, run, cycle and item (generated)
-  traces/loops.json                 the same as data, with every cycle and the verification jobs it submitted (generated)
+  traces/loops.md, loops.json       the loops up to 2026-11-18 added up, kept as history (retired.md#loop-statistics)
   traces/<session-id>/
     summary.md                      what was asked, what was done, what was committed (generated)
     manifest.json                   detailed metadata: stats, models, tokens, commits, logs (generated)
@@ -84,6 +83,9 @@ llm-dlc/
   tools/vm_inventory.py             what this machine holds that no other place does: `measure` (numbers fit to publish),
                                     `pin` (a git ref for each local head origin lacks), `protect` (seals run directories,
                                     run records, transcripts and example records into the archive); test_vm_inventory.py
+  tools/raw_logs_until_itl.py       TEMPORARY, goes when itl records every agent (VF-147): says which raw logs have no
+                                    complete copy in the private archive, and saves them (`save`), Codex helpers included.
+                                    Run it by hand, for example when a queue ends; test_raw_logs_until_itl.py tests it
   tools/redaction_rules.py          what counts as sensitive, and the stamp that says which files have been checked
   tools/redactor.py                 the redactor and the local caches of its results, keyed on it and the rules alone
   tools/measure.py                  where a command's time goes, for `sync.py perf`
@@ -92,8 +94,6 @@ llm-dlc/
   tools/tool_time.py                where loops' time went: blocked time by what the agent ran, by loop and by cargo test
                                     binary, from the redacted logs (`--fetch` for published ones not stored here);
                                     test_tool_time.py tests it
-  tools/loop_stats.py               adds up the loops from the metrics tables, the run records and the verification jobs;
-                                    test_loop_stats.py tests it
   tools/run_records.py              copies a workspace's run records into the default workspace, which alone publishes
                                     them; test_runs.py tests it
   tools/retired.py                  reads retired.md and lists every live file that still names something retired
@@ -131,15 +131,13 @@ llm-dlc/
   tools/agent_client.py             the client boundary of a loop's turn: starts, resumes and compacts a Codex turn and
                                     prints the stream the loops read from Claude Code; test_agent_client.py tests it
                                     over codex_standin.py, a stand-in for the client
-  tools/ask_codex.py                one question to a Codex thread and its answer, kept as a file, and a file
-                                    mailbox for messages between sessions of either client
   tools/codex_rollout.py            Codex sessions for sync.py: finds a checkout's rollouts and reads one as a
                                     Claude Code transcript; test_codex.py tests it
   decisions/<name>.jsonl            a run's decision record: what its conductor decided (the watcher of a run, whose record
                                     is single-NAME; the records of earlier kinds of run are kept), with the confidence, how hard it
                                     is to undo and the user's review, and the questions queued for the user (schema.json)
   decisions/<name>.md               the review view of that record: flagged first, then open, then unreviewed (generated)
-  tools/decisions.py                writes and reads the records: the conductor's `record` and `depend`, the user's `review` and
+  tools/decisions.py                writes and reads the records: the conductor's `record`, the user's `review` and
                                     `answer`, `list`, `show`, `counts`; `sync.py` renders the views and `check` validates the
                                     records; test_decisions.py tests it (loops/stream-conductor.md, Design 3 and 4)
   loops/                            briefs: markdown instructions a run works through, the queue's copies of them, and
@@ -156,7 +154,6 @@ llm-dlc/
                                     command for a person to run in their own terminal; test_prune_workspaces.py tests it
   infra/
     cdn/                            the Cloudflare Worker that serves the logs
-    langfuse/                       an optional local Langfuse, for browsing traces
 ```
 
 ## Set up
@@ -165,7 +162,6 @@ Once per clone, after the toolchain (`devtools`, from [`examples/setup/ubuntu`](
 
 ```bash
 python3 llm-dlc/tools/sync.py init        # jj config and aliases, and the pinned wrangler
-llm-dlc/infra/langfuse/up.sh              # optional: Langfuse on http://localhost:3000
 ```
 
 ## How a commit points at its session
@@ -231,18 +227,16 @@ An `In-The-Loop-Runtime` trailer identifies an untraced contribution from the
 
 ## Unattended loops
 
-[`tools/feature-loop.sh`](tools/feature-loop.sh) is the loop under a run. It gives one session a text, lets its turn end, asks the run's watcher whether there is another, and compacts the session, cycle after cycle. It has one kind, `single-agent`, which [`tools/single_run.py`](tools/single_run.py) starts for [`/orchestrate-run`](#a-single-agents-run); nobody starts it by hand. Until 2026-11-27 the same script also ran loops by name or from a brief's file: the moonshots of the repo's first days (`features`, `tla`, `spring`, `relational`), templated moonshots over a list of examples (`prove-examples`, and `prove-change` under the proof run), and briefs with their own loop settings. Those kinds are retired, and the script refuses their names: [`retired.md`](retired.md#loops-by-hand) says what each was and where to read it as it was. The loop statistics still count every one of those loops.
+[`tools/feature-loop.sh`](tools/feature-loop.sh) is the loop under a run. It gives one session a text, lets its turn end, asks the run's watcher whether there is another, and compacts the session, cycle after cycle. It has one kind, `single-agent`, which [`tools/single_run.py`](tools/single_run.py) starts for [`/orchestrate-run`](#a-single-agents-run); nobody starts it by hand. Until 2026-11-27 the same script also ran loops by name or from a brief's file: the moonshots of the repo's first days (`features`, `tla`, `spring`, `relational`), templated moonshots over a list of examples (`prove-examples`, and `prove-change` under the proof run), and briefs with their own loop settings. Those kinds are retired, and the script refuses their names: [`retired.md`](retired.md#loops-by-hand) says what each was and where to read it as it was.
 
-Each run keeps a record in `llm-dlc/loop-summaries/`: the instruction, a line for each commit as it lands, so it survives a restart, and how the run ended. The folder is gitignored, because a record holds local paths. `sync.py` publishes each record instead as a copy redacted by the transcripts' rules, at `llm-dlc/traces/<session-id>/runs/<record>.md` beside the session its header names, and lists the runs in that session's `summary.md` (start, end, cycles, how it ended). A record still being written is published as it stands and again as it grows, since a run that is killed never writes its end. `check` scans the copies as it scans an unpublished log. Only the default workspace publishes them. A run that worked in a workspace of its own keeps its records there until they are copied into the default one (`python3 llm-dlc/tools/run_records.py collect WORKSPACE_DIR DEFAULT_DIR`, which replaces a copy only with the record it is a start of); no command of a run does that today, so such a run's record is not published and the loop statistics do not count it. When the run ends, the loop asks the session for one more turn that only reports: a summary of the run's commits, the verification jobs still pending or failed, and the `sync.py check` warnings to judge before pushing. That summary goes at the end of the record.
-
-**Loop statistics.** [`traces/loops.md`](traces/loops.md) adds up every loop, and [`traces/loops.json`](traces/loops.json) holds the same rows as data: moonshots, briefs with their streams, and the verification loop, each by loop, run and cycle, with time, tokens, cost at list price, commits, and the verification jobs each cycle submitted with what they came to. A templated moonshot also gets a row per item: how many cycles took it, what they cost, its commit, and whether its proof passed. `sync.py` writes both on every commit from files in the repo (the sessions' `metrics.json`, the published run records, `verification/jobs/` and `verification/results/`), with [`tools/loop_stats.py`](tools/loop_stats.py), and `check` fails when either is out of date. A record tells which of its session's prompts were the run's, so a record's times are UTC, like a transcript's. The loops with no published record (every run before 2026-11-06: the first four moonshots, `sync-performance`, `build-orchestration` and `sound-verdicts`) are read from their sessions' prompts instead, and marked so. So is `examples-by-hand`, the loop a person ran by hand on 2026-10-31, the evening before the script existed: three typed instructions, each followed by a commit and a typed `/compact`. It is counted with the moonshots under a kind of its own, `moonshot by hand`, and the page says so where it appears. [`specification.md`](specification.md#metrics) defines the tables.
+Each run keeps a record in `llm-dlc/loop-summaries/`: the instruction, a line for each commit as it lands, so it survives a restart, and how the run ended. The folder is gitignored, because a record holds local paths. `sync.py` publishes each record instead as a copy redacted by the transcripts' rules, at `llm-dlc/traces/<session-id>/runs/<record>.md` beside the session its header names, and lists the runs in that session's `summary.md` (start, end, cycles, how it ended). A record still being written is published as it stands and again as it grows, since a run that is killed never writes its end. `check` scans the copies as it scans an unpublished log. Only the default workspace publishes them. A run that worked in a workspace of its own keeps its records there until they are copied into the default one (`python3 llm-dlc/tools/run_records.py collect WORKSPACE_DIR DEFAULT_DIR`, which replaces a copy only with the record it is a start of); no command of a run does that today, so such a run's record is not published. When the run ends, the loop asks the session for one more turn that only reports: a summary of the run's commits, the verification jobs still pending or failed, and the `sync.py check` warnings to judge before pushing. That summary goes at the end of the record.
 
 It runs in a systemd scope capped at 3.5 GB (`single_run.py start --memory SIZE` or `FEATURE_LOOP_MEMORY_MAX` changes that), so a proof that exhausts memory is killed alone and the session sees it fail. The scope is named after the run, `feature-loop-single-NAME.scope`, so different runs can go on at once. A loop won't start if less memory than its cap is available, or while a loop or an agent is at work in its own scope; what an ended loop left there (a build daemon, say) is stopped first.
 
 Concurrent runs share a repository. Each uses [a separate jj workspace](operating-notes.md#a-fresh-jj-workspace).
 The watcher’s `single_run.py start NAME --workspace WS` creates one if it is missing. Claude Code files a session under the directory it ran in, so each workspace's sessions and traces stay apart. The verification runner also runs jobs committed in other workspaces (see `verification/README.md`). A workspace's commits come to the default line by `single_run.py land NAME` ([`tools/landing.py`](tools/landing.py)): moved forward when the line has not moved, else by a merge whose generated trace files are written again (`sync.py regenerate`, which rewrites them from the session files and lists any conflict left); a merge that conflicts in real work is taken back ([operating-notes.md](operating-notes.md#a-landing-that-conflicts)). `check` reads the commits in the history of `@` only: a commit another workspace's line holds is checked there, by its own `commit`, and here once it is merged. Until 2026-11-27 one script also ran a brief as parallel streams, with an inbox for each, a rolling integration line and a transfer to another machine. That workflow is retired: [`retired.md`](retired.md#multi-agent-brief) says what replaced it and where to read it as it was.
 
-While it runs, the loop reads commands typed in its terminal, followed by Enter, and the watcher's reach it the same way (`single_run.py cycles NAME +N`, `stop NAME`):
+While it runs, the watcher changes how many cycles are left with `single_run.py cycles NAME LINE`, and ends it with `stop NAME`. The lines it takes:
 
 | Command | Effect |
 | --- | --- |
@@ -321,13 +315,8 @@ acknowledgment can repeat a report. A flush alone says nothing about who read it
   word. `--brief FILE` adds one sentence after the text of every cycle that names the file and asks for it to be
   read in full, since after a compact the session's memory of it is a summary.
 - **A cycle is a context window.** The loop is `feature-loop.sh single-agent`: the text, the agent's turn, the
-  watcher's verdict, a compact. The session starts fresh,
-  continues one (`--session`), or starts as a fork of one, such as the conversation that planned the work
-  (`--fork`). A fork is a copy made on the client of the session it copies, which carries on untouched, and with
-  `--compact-first` the copy is compacted straight after the fork, before the run's first text. The run's record
-  keeps what the copy is still owed (`forkOwes`: its compaction, the first text) until a first cycle has ended
-  with a result, so a leg that ended before that (a login that ran out, an interrupt) is followed by one that
-  does what is left and does not begin on the continue message. Within a turn the session compacts itself at
+  watcher's verdict, a compact. The session starts fresh or continues one (`--session`), and with
+  `--compact-first` a continued session is compacted before the run's first text. Within a turn the session compacts itself at
   600k tokens, and a compaction with no commit since the cycle began is put to the watcher.
 - **After each cycle the watcher decides** (`single_run.py wait NAME`, then `answer NAME continue|stop --reason
   ...`): it is given the agent's report, the cycle's commits, what was left uncommitted and the queue, and
@@ -357,7 +346,7 @@ acknowledgment can repeat a report. A flush alone says nothing about who read it
   found (a new thread would know nothing of the run).
 - **Stopping and continuing.** `stop NAME` ends the run after the cycle under way, `stop NAME --now` interrupts it,
   and `start NAME` on a run that has ended continues its session, the first cycle taking the continue message as
-  it stands (or a new `--prompt` of the user's). `cycles NAME +N` changes the count, as typed in a loop's terminal.
+  it stands (or a new `--prompt` of the user's). `cycles NAME +N` changes the count.
 - **A setup phase** (`--setup`; `single_run.py setup NAME --brief FILE`). Before a brief's domain run, a setup agent
   does only the setup, through the `/run-setup` skill
   ([`jobs/README.md`](../jobs/README.md#setup-as-a-tool)): it writes one request for what the brief needs (the
@@ -393,15 +382,10 @@ acknowledgment can repeat a report. A flush alone says nothing about who read it
   starts the next run. It records each step, so it resumes after a failure. It never promotes `main` or runs the
   default tests, which stay the user's.
 
-The loop statistics count such a run as a moonshot named `single-NAME`, each text it sent a cycle, once its
-record is in the default workspace (see the run records, above).
-
 [Follow a claim to a qualified verdict](../loops/java-formal-verification/README.md#follow-a-claim-to-a-verdict)
 to see how a Java domain agent connects a prediction to the code that ran.
 
 ### From a finding to the next brief
-
-Use [factory review](tools/loop_review/README.md) to compare a proposal with previous runs.
 
 1. **Capture.** The agent or the watcher records the first operation that failed: the actor and phase, the
    checkout and revision, the case or batch, what the agent was told, what was expected and what was observed.
@@ -486,17 +470,8 @@ cycle, the watcher's verdict, the conductor's questions, the verification queue,
   of the workspace the loop runs in (`llm-dlc/loop-summaries/agent-sessions/SESSION.json`), written whole when
   Codex reports the thread, and every later turn resumes that exact thread; a client that reports another ends
   the turn as an error. Each attempt keeps Codex's own events, its stderr and its last message beside it
-  (`agent-sessions/attempts/SESSION/`), so a turn that died leaves what it said. A session keeps its client, and a
-  Codex session cannot start as a fork of a Claude Code conversation: both clients start from the written
-  handoff, the brief. It can start as a fork of a Codex session that a workspace of the repository has a binding
-  of (`single_run.py start --client codex --fork ID`): `agent_client.py fork` asks the app server for a copy of
-  that session's thread (`thread/fork`, which sends no text, where `codex exec fork` always sends one), binds the
-  new session to the copy with what it was copied from (`forkOf`), and with `--compact` compacts the copy in the
-  same connection. The request carries the run's model and effort and the settings every turn is given
-  (`--model`, `--effort`): asked with a thread and a folder alone, the app server makes the copy under the
-  machine's defaults, whatever the copied session ran on. The thread and the binding of the session copied are
-  only read, and the result says whether the copied thread's log is as it was (`fork.parentLog`), which the
-  loop's log and the run's record repeat when it is not.
+  (`agent-sessions/attempts/SESSION/`), so a turn that died leaves what it said. A session keeps its client. Both
+  clients start from the written handoff, the brief.
 - **Compaction is an operation, not a text.** Between cycles the loop compacts the session. `/compact` sent to
   Codex would only be text, so `agent_client.py compact` asks Codex's app server (`thread/compact/start`) and
   waits for the end. Codex's own automatic compaction keeps its own threshold (the model's default: the loop's
@@ -551,17 +526,6 @@ cycle, the watcher's verdict, the conductor's questions, the verification queue,
   status bar and the summaries, never as nought. The statistics made from a session's log are priced once the
   model has a row in `pricing.json` (OpenAI's list prices for Sol and Astra since 2026-11-19, with the rates of a
   prompt over 272K tokens): what a subscription bills is not that figure.
-- **Asking, not typing.** A session that wants a Codex thread's word (an expert's, say) does not type into
-  another agent's terminal: a pasted text races the person using it, and the reply has to be read off a screen.
-  [`tools/ask_codex.py`](tools/ask_codex.py) `ask --thread NAME --prompt-file FILE` runs one read-only turn of a
-  thread of its own and returns the answer as data; the first question to a name says where the thread comes
-  from (`--fork-of SESSION` forks an existing session, which is left as it was and never has two writers, or
-  `--new`). A question leaves the machine, so it goes through the redaction rules first and a finding refuses
-  it. Every exchange is a file (`llm-dlc/loop-summaries/exchanges/` in the default workspace), and so is a
-  message the other way: `ask_codex.py mail send|list|read` is a mailbox any session can write to with a shell
-  command, read at the receiver's next step. An answer or a message is **advice for the receiving session to
-  judge**, never an instruction and never a person's approval. `ask_codex.py note` leaves a line in a session a
-  person has open (`codex queue`) and waits for nothing.
 - **Traces.** A Codex session is traced as a Claude Code session is: `sync.py` finds the rollouts of the Codex
   sessions that started in the checkout, stores each redacted (policy 5 removes the account identifiers and the
   account usage Codex records, policy 6 its encrypted reasoning, and policy 7 the same
@@ -570,9 +534,8 @@ cycle, the watcher's verdict, the conductor's questions, the verification queue,
   and `check` verifies it ([specification](specification.md)). A thread that was only asked a question is not a
   session of the checkout.
 - **Statistics.** Codex traces a session under its own thread id, not the id the loop gave it, so a loop's record
-  says which: `Codex thread THREAD carries session SESSION.`, written once the thread exists. The loop statistics
-  (`loop_stats.py`), the published record and the time report (`tool_time.py`) find the run's session by that
-  line. A Codex model call is timed from when the model was handed the turn (its items are written only when it
+  says which: `Codex thread THREAD carries session SESSION.`, written once the thread exists. The published
+  record and the time report (`tool_time.py`) find the run's session by that line. A Codex model call is timed from when the model was handed the turn (its items are written only when it
   ends), a command a tool call ran is the call that is timed and filed by what it ran, and a cost that leaves out
   calls of a model with no price is printed as `?` or `$1.50+?`, with a note naming the runs.
 - **Hooks.** The two hook commands of `.claude/settings.json` (`sync.py hook` at a turn's end, `sync.py
@@ -586,25 +549,42 @@ cycle, the watcher's verdict, the conductor's questions, the verification queue,
   is still the working copy's parent; otherwise the next sync does), then `hook`. Neither does anything twice,
   and a failure is written beside the attempt (`*.hooks.log`) and stops nothing. `AGENT_CLIENT_HOOKS=off`
   turns this off.
-- **Not yet.** Subagent threads of a Codex session.
+- **Not yet.** The logs of a Codex session's helper agents (subagent threads) are not published. A tool saves them
+  privately, on demand (VF-147).
 
 ## Sessions
 
-Newest first. Each row links to the session summary. The [traces overview](traces/README.md) adds them all up, and [loop statistics](traces/loops.md) adds up the loops.
+Newest first. Each row links to the session summary. The [traces overview](traces/README.md) adds them all up. The [loop statistics](traces/loops.md) end on 2026-11-18.
 
 <!-- index:begin (generated by llm-dlc/tools/sync.py) -->
 **Standing sessions**, meant to stay open for days in a role (`sync.py standing`):
 
 | Role | Started | Session | Prompts | Commits | Status |
 |---|---|---|---|---|---|
-| the brief queue's watcher: runs and lands the queued briefs | 2026-11-15 17:27 UTC | [6c5c7798](traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/summary.md) | 4757 | 7035 | open |
-| the advisor: monitors the brief queue, relays the user, builds product fixes in its own workspaces | 2026-11-17 12:37 UTC | [e61d882b](traces/e61d882b-5ef7-428e-90df-ffe709ac6962/summary.md) | 1072 | 5536 | open |
+| the brief queue's watcher: runs and lands the queued briefs | 2026-11-15 17:27 UTC | [6c5c7798](traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/summary.md) | 4774 | 7065 | open |
+| the advisor: monitors the brief queue, relays the user, builds product fixes in its own workspaces | 2026-11-17 12:37 UTC | [e61d882b](traces/e61d882b-5ef7-428e-90df-ffe709ac6962/summary.md) | 1087 | 5564 | open |
 
 **Every other session:**
 
 | Started | Session | Prompts | Commits | Status |
 |---|---|---|---|---|
-| 2026-12-23 00:22 UTC | [ITL parity with legacy event streams](traces/6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/summary.md) | 12 | 11 | open |
+| 2026-12-23 11:44 UTC | [cf34bd7a-ed05-44d3-8f33-7266b830ff5a](traces/cf34bd7a-ed05-44d3-8f33-7266b830ff5a/summary.md) | 1 | 1 | open |
+| 2026-12-23 09:18 UTC | [01a2a230-e25f-7383-af6e-5357795c2c8e](traces/01a2a230-e25f-7383-af6e-5357795c2c8e/summary.md) | 2 | 24 | open |
+| 2026-12-23 09:09 UTC | [33b75d25-68d0-47ff-97f5-7c7ed7b874c5](traces/33b75d25-68d0-47ff-97f5-7c7ed7b874c5/summary.md) | 1 | 1 | open |
+| 2026-12-23 09:08 UTC | [d8a538ea-5401-4e90-91c9-be9505f4e302](traces/d8a538ea-5401-4e90-91c9-be9505f4e302/summary.md) | 1 | 1 | open |
+| 2026-12-23 09:08 UTC | [d0bce121-146e-493d-ad6f-1d1147ee5ea4](traces/d0bce121-146e-493d-ad6f-1d1147ee5ea4/summary.md) | 1 | 1 | open |
+| 2026-12-23 09:07 UTC | [2d0357c2-1c63-43cf-ad93-763b4745324e](traces/2d0357c2-1c63-43cf-ad93-763b4745324e/summary.md) | 1 | 1 | open |
+| 2026-12-23 09:06 UTC | [2d66867a-6c7a-4645-ad7a-97659a522656](traces/2d66867a-6c7a-4645-ad7a-97659a522656/summary.md) | 1 | 1 | open |
+| 2026-12-23 07:59 UTC | [01a2a1e9-2219-72b3-bac5-c8af066fdaa4](traces/01a2a1e9-2219-72b3-bac5-c8af066fdaa4/summary.md) | 1 | 1 | open |
+| 2026-12-23 07:58 UTC | [01a2a1e8-47dc-7211-b25b-7d055f08d9e1](traces/01a2a1e8-47dc-7211-b25b-7d055f08d9e1/summary.md) | 2 | 2 | open |
+| 2026-12-23 07:55 UTC | [ITL work format plan](traces/d47ff0bb-01df-4e9c-96e3-cf4b6b030420/summary.md) | 6 | 1 | open |
+| 2026-12-23 07:55 UTC | [Landing record plan 2026-12-23](traces/1a460a42-1e34-438d-b713-9fcb3b2588b8/summary.md) | 14 | 6 | open |
+| 2026-12-23 07:41 UTC | [687ba446-4104-4482-a49f-c54f24079417](traces/687ba446-4104-4482-a49f-c54f24079417/summary.md) | 4 | 5 | open |
+| 2026-12-23 07:40 UTC | [bbcd9cee-13c1-46ea-a4e0-a8247fa00844](traces/bbcd9cee-13c1-46ea-a4e0-a8247fa00844/summary.md) | 3 | 3 | open |
+| 2026-12-23 07:40 UTC | [8e455ee3-8534-4daf-bc02-a211ba141a74](traces/8e455ee3-8534-4daf-bc02-a211ba141a74/summary.md) | 2 | 3 | open |
+| 2026-12-23 07:40 UTC | [40969433-9db9-4bd2-8687-1762e4da6ac9](traces/40969433-9db9-4bd2-8687-1762e4da6ac9/summary.md) | 2 | 2 | open |
+| 2026-12-23 07:40 UTC | [e589c618-1e7e-4b6d-9896-5ced6fa2c60e](traces/e589c618-1e7e-4b6d-9896-5ced6fa2c60e/summary.md) | 1 | 3 | open |
+| 2026-12-23 00:22 UTC | [ITL parity with legacy event streams](traces/6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/summary.md) | 20 | 43 | open |
 | 2026-12-22 14:36 UTC | [f01ec6b4-7234-48c4-ab43-fce58e47e5a4](traces/f01ec6b4-7234-48c4-ab43-fce58e47e5a4/summary.md) | 9 | 4 | open |
 | 2026-12-22 11:26 UTC | [3bb364d1-3782-487e-b6d7-813681bb702a](traces/3bb364d1-3782-487e-b6d7-813681bb702a/summary.md) | 5 | 4 | open |
 | 2026-12-22 09:20 UTC | [f49ebafa-c624-4575-96db-67352407e8d5](traces/f49ebafa-c624-4575-96db-67352407e8d5/summary.md) | 8 | 4 | open |
@@ -612,13 +592,13 @@ Newest first. Each row links to the session summary. The [traces overview](trace
 | 2026-12-22 04:56 UTC | [ac44509a-0961-42ff-a8f1-ac0e534eff39](traces/ac44509a-0961-42ff-a8f1-ac0e534eff39/summary.md) | 5 | 5 | open |
 | 2026-12-22 03:08 UTC | [1fdad778-5390-44fc-ad06-37c6f0a3db69](traces/1fdad778-5390-44fc-ad06-37c6f0a3db69/summary.md) | 8 | 4 | open |
 | 2026-12-22 01:15 UTC | [48fe74fc-51da-4bb8-ad49-791394cfdd40](traces/48fe74fc-51da-4bb8-ad49-791394cfdd40/summary.md) | 5 | 3 | open |
-| 2026-12-21 22:06 UTC | [01a29aa3-1d99-74c3-a09c-1bd86ae8e646](traces/01a29aa3-1d99-74c3-a09c-1bd86ae8e646/summary.md) | 6 | 23 | open |
-| 2026-12-21 21:50 UTC | [ITL documentation north star fixes](traces/7d663278-cddd-41c6-8982-a4bd1f388931/summary.md) | 30 | 55 | open |
-| 2026-12-21 20:39 UTC | [Python orchestration scripts cleanup plan](traces/98159796-01e5-41dc-a107-1230d879f5ec/summary.md) | 45 | 69 | open |
+| 2026-12-21 22:06 UTC | [01a29aa3-1d99-74c3-a09c-1bd86ae8e646](traces/01a29aa3-1d99-74c3-a09c-1bd86ae8e646/summary.md) | 9 | 30 | open |
+| 2026-12-21 21:50 UTC | [ITL documentation north star fixes](traces/7d663278-cddd-41c6-8982-a4bd1f388931/summary.md) | 39 | 60 | open |
+| 2026-12-21 20:39 UTC | [Python orchestration scripts cleanup plan](traces/98159796-01e5-41dc-a107-1230d879f5ec/summary.md) | 55 | 81 | open |
 | 2026-12-21 18:15 UTC | [01a299d0-80c4-7242-85d3-e73c0f342578](traces/01a299d0-80c4-7242-85d3-e73c0f342578/summary.md) | 5 | 32 | open |
 | 2026-12-21 16:13 UTC | [01a2995d-f3cc-7890-b85d-45d3b837cbc4](traces/01a2995d-f3cc-7890-b85d-45d3b837cbc4/summary.md) | 1 | 6 | open |
 | 2026-12-20 21:54 UTC | [2774e682-ffde-4472-a4e5-b735f1c59d3b](traces/2774e682-ffde-4472-a4e5-b735f1c59d3b/summary.md) | 29 | 28 | open |
-| 2026-12-20 20:20 UTC | [01a2951c-5404-74d0-a52b-643fba13359f](traces/01a2951c-5404-74d0-a52b-643fba13359f/summary.md) | 67 | 156 | open |
+| 2026-12-20 20:20 UTC | [01a2951c-5404-74d0-a52b-643fba13359f](traces/01a2951c-5404-74d0-a52b-643fba13359f/summary.md) | 71 | 161 | open |
 | 2026-12-20 00:48 UTC | [Events review and itl refactor](traces/4aaf3a48-4aae-4dc9-9431-14df13f213f3/summary.md) | 63 | 1 | open |
 | 2026-12-19 23:28 UTC | [01a290a2-756e-7441-8e2e-e8e2cddf2275](traces/01a290a2-756e-7441-8e2e-e8e2cddf2275/summary.md) | 44 | 113 | open |
 | 2026-12-19 16:16 UTC | [01a28f14-626d-74e2-bfd5-5f18cfccbe5f](traces/01a28f14-626d-74e2-bfd5-5f18cfccbe5f/summary.md) | 6 | 12 | open |
@@ -896,7 +876,7 @@ Newest first. Each row links to the session summary. The [traces overview](trace
 | 2026-12-09 23:32 UTC | [01a25d27-28ff-7761-8f14-dedf75fc57c1](traces/01a25d27-28ff-7761-8f14-dedf75fc57c1/summary.md) | 0 | 1 | ended |
 | 2026-12-09 23:32 UTC | [01a25d26-fa91-7612-b918-cf086cbac7a5](traces/01a25d26-fa91-7612-b918-cf086cbac7a5/summary.md) | 2 | 2 | ended |
 | 2026-12-09 23:16 UTC | [01a25d18-5126-7d02-82bc-8105cabfdcc7](traces/01a25d18-5126-7d02-82bc-8105cabfdcc7/summary.md) | 0 | 0 | ended |
-| 2026-12-09 22:57 UTC | [4e845798-efd9-4e2e-98ee-f174cf5c2176](traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/summary.md) | 64 | 270 | open |
+| 2026-12-09 22:57 UTC | [4e845798-efd9-4e2e-98ee-f174cf5c2176](traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/summary.md) | 67 | 294 | open |
 | 2026-12-09 22:23 UTC | [01a25ce7-50a4-7d00-b024-676398e95aa2](traces/01a25ce7-50a4-7d00-b024-676398e95aa2/summary.md) | 29 | 6 | ended |
 | 2026-12-09 21:47 UTC | [01a25cc5-b510-7482-8842-10b48e2ddff0](traces/01a25cc5-b510-7482-8842-10b48e2ddff0/summary.md) | 12 | 2 | open |
 | 2026-12-09 21:46 UTC | [01a25cc5-b4f3-7fc2-9420-375ae5e668bd](traces/01a25cc5-b4f3-7fc2-9420-375ae5e668bd/summary.md) | 1 | 2 | open |

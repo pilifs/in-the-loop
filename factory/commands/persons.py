@@ -1,0 +1,40 @@
+"""What only a person decides. `factory` shows the line to type and never runs it, whoever asks. The tools behind these
+lines check for a person themselves."""
+from ..run import PERSON, command
+
+SYNC, JOBS, RUNS = "python3 llm-dlc/tools/sync.py", "python3 jobs/pipeline.py", "python3 llm-dlc/tools/single_run.py"
+
+
+@command("source allow", PERSON, person=f"{JOBS} sources allow URL --reason TEXT")
+def source_allow(url):
+    """Let this machine fetch from an outside source."""
+
+
+@command("source replace", PERSON, person=f"{JOBS} sources replace GONE STAND_IN --reason TEXT")
+def source_replace(gone, stand_in):
+    """Ask a stand-in where a repository is gone."""
+
+
+@command("run message", PERSON, person=f"{RUNS} message NAME TEXT")
+def run_message(name, text):
+    """Change what a run is told when it continues."""
+
+
+@command("redaction approve", PERSON, person=f"{SYNC} allow approve ID")
+def redaction_approve(id):
+    """Let a value stay readable in the logs."""
+
+
+@command("redaction accept", PERSON, person=f"{SYNC} review accept ID --reason TEXT")
+def redaction_accept(id):
+    """Settle a finding as a false alarm."""
+
+
+@command("log withdraw", PERSON, person=f"{SYNC} unpublish SESSION SHA256 --reason TEXT")
+def log_withdraw(session, sha256):
+    """Take a published log down."""
+
+
+@command("release promote", PERSON, person=f"{SYNC} release --rev REVISION --queue")
+def release_promote(revision):
+    """Move main forward to a revision of develop."""

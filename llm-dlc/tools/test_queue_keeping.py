@@ -6,7 +6,6 @@ Everything is made up: test_landing.py's checkout, with a stand-in for jobs/pipe
 folder (a finished job is a folder of results, the jobs waiting are the lines of a file)."""
 from __future__ import annotations
 
-import io
 import json
 import os
 import sys
@@ -326,7 +325,7 @@ class KeepingTheQueue(test_landing.Fixture):
         self.assertEqual((batch["left"], batch["jobs"][0]["job"], batch["jobs"][0]["why"]), (0, self.OTHER, "missing JDK"))
         self.run.update(legs=[{}, {}])
         self.assertIsNone(queue_keeping.setup_batch(self.run, status))
-        self.assertIsNone(queue_keeping.start_runner(self.run, {"jobs": [{"id": self.JOB, "state": "queued", "result": {"status": "passed"}}]}))
+        self.assertIsNone(queue_keeping.ensure_runner(self.root, {"jobs": [{"id": self.JOB, "state": "queued", "result": {"status": "passed"}}]}, run=self.run))
 
         # The old runner has gone since view began. Four completed jobs await
         # collection, even though that view still says queued or deferred.
@@ -338,7 +337,7 @@ class KeepingTheQueue(test_landing.Fixture):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(json.dumps({"id": job, "status": "passed" if job == self.JOB else "failed"}))
         with mock.patch.object(queue_keeping, "detached") as spawn:
-            self.assertIsNone(queue_keeping.start_runner(self.run, status))
+            self.assertIsNone(queue_keeping.ensure_runner(self.root, status, run=self.run))
             self.assertIsNone(queue_keeping.ensure_runner(self.root, status))
             spawn.assert_not_called()
         path.write_text(json.dumps({"id": ids[-1], "status": "cancelled"}))
@@ -356,12 +355,12 @@ class KeepingTheQueue(test_landing.Fixture):
         self.run.update(runner={"pid": os.getpid()})  # a runner still at work
         self.waiting(f"{self.JOB} queued", f"{self.OTHER} deferred")
         status = queue_keeping.queue(self.root)
-        self.assertIsNone(queue_keeping.start_runner(self.run, status))
-        self.assertIsNone(queue_keeping.start_runner(self.run, status))
+        self.assertIsNone(queue_keeping.ensure_runner(self.root, status, run=self.run))
+        self.assertIsNone(queue_keeping.ensure_runner(self.root, status, run=self.run))
         self.assertEqual((self.state / "nudges").read_text(), "nudged\n")  # once
         self.assertEqual(self.run.read()["nudged"], [self.JOB, self.OTHER])
         self.waiting()
-        self.assertIsNone(queue_keeping.start_runner(self.run, queue_keeping.queue(self.root)))
+        self.assertIsNone(queue_keeping.ensure_runner(self.root, queue_keeping.queue(self.root), run=self.run))
         self.assertEqual(self.run.read()["nudged"], [])  # forgotten once nothing waits
 
     def test_no_runner_is_started_while_admission_is_stopped_and_one_is_once_it_is_lifted(self):
@@ -369,9 +368,9 @@ class KeepingTheQueue(test_landing.Fixture):
         self.waiting(f"{self.JOB} queued")
         status = queue_keeping.queue(self.root)
         draining = {**status, "drain": {"at": "2026-12-03T10:00:00+00:00", "reason": "the disk is filling"}}
-        self.assertIsNone(queue_keeping.start_runner(self.run, draining))
+        self.assertIsNone(queue_keeping.ensure_runner(self.root, draining, run=self.run))
         self.assertEqual((self.run.read().get("runner"), (self.state / "ran").exists(), (self.state / "nudges").exists()), (None, False, False))
-        self.assertEqual(queue_keeping.start_runner(self.run, {**status, "drain": None})["jobs"], [self.JOB])
+        self.assertEqual(queue_keeping.ensure_runner(self.root, {**status, "drain": None}, run=self.run)["jobs"], [self.JOB])
         self.wait_for_runner()
 
     def test_the_queue_is_read_as_data_and_a_queue_nobody_could_read_is_unknown_not_empty(self):
@@ -639,7 +638,7 @@ class KeeperDecisions(unittest.TestCase):
 
     def test_shared_runner_and_collection_distinguish_the_submission_owner(self):
         self.status["jobs"].append({"id": "two", "state": "queued", "submitted": {"run": "single-other"}})
-        runner = queue_keeping.start_runner(self.run, self.status)
+        runner = queue_keeping.ensure_runner(self.root, self.status, run=self.run)
         self.assertEqual(runner["owners"], {"one": "boot", "two": "other"})
         self.assertEqual(self.run.read()["runner"]["owners"], runner["owners"])
         self.row.update(state="finished", purpose="resolve")

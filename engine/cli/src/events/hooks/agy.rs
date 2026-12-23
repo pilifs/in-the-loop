@@ -14,20 +14,26 @@ pub const CLIENT: Client = Client {
     oldest: [1, 5, 22],
     // The hook runs in the folder of the settings.
     start: Start::Message(|call| call.text("cwd").map(PathBuf::from)),
+    // A subagent has a conversation of its own, and names the one it works for.
+    conversation: |call| call.text("rootConversationId").or_else(|| call.text("conversationId")),
     read,
     inside: || {
         // One variable has the whole call. Only its ID is read.
-        let call = variable("ANTIGRAVITY_SOURCE_METADATA")
-            .and_then(|json| Call::of(json.as_bytes())?.inside("tool").inside("toolCall").text("id"));
+        let call = variable("ANTIGRAVITY_SOURCE_METADATA").as_deref().and_then(call_id);
         Some((variable("ANTIGRAVITY_ROOT_CONVERSATION_ID").or_else(|| variable("ANTIGRAVITY_CONVERSATION_ID"))?, call))
     },
 };
 
+fn call_id(metadata: &str) -> Option<String> {
+    // Only a loss report can use part of a message. A command needs a complete assignment.
+    let call = Call::of(metadata.as_bytes());
+    if !call.whole { return None; }
+    call.inside("tool").inside("toolCall").text("id")
+}
+
 fn read(call: &Call) -> Option<Report> {
     let own = call.text("conversationId")?;
-    // A subagent has a conversation of its own, and names the one it works for.
-    let root = call.text("rootConversationId").unwrap_or_else(|| own.clone());
-    let subagent = own != root;
+    let subagent = Some(&own) != (CLIENT.conversation)(call).as_ref();
     let kind = match CLIENT.kind(&call.text("hookEventName")?)? {
         "SessionStarted" if subagent => "SubagentStarted",
         // The hook comes before every request to the model. The first one after a rest starts a turn.
@@ -39,7 +45,7 @@ fn read(call: &Call) -> Option<Report> {
         },
         kind => kind,
     };
-    let mut report = Report::new(&CLIENT, &root, kind);
+    let mut report = Report::new(&CLIENT, call, kind)?;
     if subagent { report.set("agent", &report.within("agent", &own)); }
     if kind == "SessionStarted" { report.set("mode", "startup"); }
     if !matches!(kind, "ToolStarted" | "ToolFinished") { return Some(report); }
@@ -74,11 +80,16 @@ mod tests {
 
     #[test]
     fn a_failed_command_counts_as_failed_although_agy_names_no_error() {
+        let assignment = r#"{"tool":{"toolCall":{"id":"mark"}}}"#;
+        assert_eq!(call_id(assignment).as_deref(), Some("mark"));
+        assert_eq!(call_id(&assignment[..assignment.len() - 1]), None);
+        assert_eq!(call_id(&format!("{assignment}!")), None);
+
         let call = |hook: &str, more: Value| {
             let mut call = json!({"hookEventName": hook, "conversationId": "mark-root", "rootConversationId": "mark-root",
                                   "cwd": "/mark", "lastUserInput": "mark", "modelName": "mark", "transcriptPath": "/mark"});
             call.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
-            let report = read(&Call::of(call.to_string().as_bytes())?)?;
+            let report = read(&Call::of(call.to_string().as_bytes()))?;
             let kept = format!("{} {} {:?} {}", report.session, report.kind, report.key, Value::from(report.data.clone()));
             assert!(!kept.contains("mark"), "{kept}");
             Some(report)

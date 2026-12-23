@@ -69,7 +69,7 @@ def prepared(root, case, *, extra=(), inputs=None):
     import project_evidence
     import project_pr
     import review_preparation
-    from writer_workspace import scratch
+    from factory.base.places import scratch
     name = scope(root, case)
     pair = load(root / name / "comparison.json")
     if project_pr.folder(pair) != name:
@@ -115,7 +115,7 @@ def _proposal_files(proposals):
 @contextlib.contextmanager
 def visible_case(root, name, stage, *, extra=()):
     """Build a small read-only input set. Never follow a stage symlink into a sibling checkout."""
-    from writer_workspace import scratch
+    from factory.base.places import scratch
     with scratch("finding-inputs-") as tmp:
         tree = Path(tmp)
         def take(rel, source=root):

@@ -8,7 +8,7 @@ import hashlib
 import time
 
 import artifacts
-from commit_writer import WriterError
+from factory.base.refs import WriterError
 import promotion
 import served_logs
 import trace_uploader

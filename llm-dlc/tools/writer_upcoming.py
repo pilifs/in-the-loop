@@ -161,7 +161,7 @@ def _boundary(writer, root, runs):
 
 def _read_jobs(root):
     import run_common
-    from writer_workspace import scratch
+    from factory.base.places import scratch
 
     # The observer has its own ceiling. Never buffer unbounded pipeline output
     # in the service or interpret a failed or partial view as an empty queue.

@@ -165,16 +165,6 @@ def record(root, directory, pin, action):
                   "Launch in the plan worktree for attribution.", file=sys.stderr)
     else:
         added = group.flush()
-    # A narrowed checkout may lack the frozen discovery inputs. Keep the
-    # registration and its caller even when the separate link cannot be made.
-    if case.pair.get("mergeIntake") and case.plan["claims"]:
-        try:
-            import workflow_events
-            workflow_events.intake(group, case)
-            added.extend(group.flush())
-        except Exception as exc:
-            print(f"ITL merge link gap ({type(exc).__name__}). Recover with import-java CASE --plan-only --workflow.",
-                  file=sys.stderr)
     return added
 
 
@@ -524,7 +514,7 @@ def _plans(by_id, only=None, *, on_gap=None, evidence=None):
     import job_evidence
     import writer_events
     if evidence is None:
-        evidence = job_evidence.Evidence.for_plans(by_id, on_gap=on_gap, only=only, include_unlinked=only is not None)
+        evidence = job_evidence.Evidence.for_plans(by_id, on_gap=on_gap, only=only, include_plans=only is not None)
     by_id = evidence.rows
     accepted = {}
     for edition in evidence.editions.values():
@@ -582,22 +572,12 @@ def _plans(by_id, only=None, *, on_gap=None, evidence=None):
                             raise ValueError("different reused measurement")
                         attempt["measurement"] = dict(**reused["data"], event=reused["id"])
                 claim["attempts"].append(attempt)
-    for ident, linked in evidence.plans.items():
-        # The collector also indexes standalone registrations. The full
-        # claims view checks membership only for round-linked plans, just
-        # as when it builds its own index. Selected plans still check both.
-        if (only is None and "origin" not in linked) or (only is not None and ident not in only):
-            continue
-        plan = groups[ident]
-        if [fields(c, "event claim") for c in plan["claims"]] != linked["claims"]:
+    # The collector also indexes registrations nobody asked about. Only
+    # selected plans are compared with their registration.
+    for ident in only or ():
+        registration = evidence.plans.get(ident)
+        if registration and [fields(c, "event claim") for c in groups[ident]["claims"]] != registration["claims"]:
             raise ValueError("claims differ from the recorded registration")
-        if "origin" not in linked:
-            continue
-        plan["origin"] = linked["origin"]
-        links = {r["event"]: r["link"] for r in linked["registrations"] if "link" in r}
-        for revision in plan["revisions"]:
-            if revision["event"] in links:
-                revision["link"] = links[revision["event"]]
     return groups
 
 
@@ -648,14 +628,11 @@ def connect_turns(rows, turns, *, on_gap=None, evidence=None):
     details = {}
     for plan in _plans(by_id, only, on_gap=on_gap, evidence=evidence).values():
         summary = _summary(plan)
-        links = {r["event"]: r["link"] for r in plan["revisions"] if "link" in r}
         for action in plan["actions"]:
             turn = selected.get(action.get("selection"))
             if turn is None:
                 continue
             detail = dict(**fields(action, "event kind registration revision blocker firstBlockerSha256"), **summary)
-            if link := links.get(action["registration"]):
-                detail.update(origin=plan["origin"], link=link)
             details[action["event"]] = turn, detail
     for row in actions:
         if row["id"] in details:
@@ -697,16 +674,11 @@ def describe_side(side):
 def describe(reports):
     for report in reports:
         print(report["case"], report["planSha256"][:12])
-        if origin := report.get("origin"):
-            print("  merge", origin["merge"], "discovery", origin["discovery"], "selection", origin["selection"])
-            print("  admission", origin["parent"], "round", origin["round"], origin["slot"], origin["membership"])
         for revision in report["revisions"]:
             label = ["after evidence"] if revision.get("afterEvidence") else []
             print("  revision", revision["revision"], *revision.get("kinds", []), *label, revision["event"])
             if "blocker" in revision:
                 print("    registered blocker", revision["blocker"])
-            if "link" in revision:
-                print("    merge link", revision["link"])
         for action in report["actions"]:
             print(" ", action["kind"], "revision", action["revision"], "invocation", action["invocation"] or "unconfirmed", action["event"])
             if "selection" in action:

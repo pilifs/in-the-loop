@@ -10,7 +10,8 @@ import uuid
 
 import change_log
 from commit_writer import Authority, LINE, WriterError, key
-from writer_workspace import abandon_candidate, jj, private_phase, refresh, scratch
+from factory.base.places import scratch
+from writer_workspace import abandon_candidate, jj, private_phase, refresh
 
 
 def selected(paths, only):
@@ -19,12 +20,11 @@ def selected(paths, only):
     return [p for p in paths if any(q == "." or p == q or p.startswith(q + "/") for q in only)]
 
 
-def check_sizes(authority, only):
+def _oversized_file(authority, only, tracked):
     import checkpoint
 
-    # jj can exclude an oversized new file from a snapshot. Detect it by name and size before freezing the scope.
     names = authority.call(
-        "--literal-pathspecs", "ls-files", "--others", "--modified", "--exclude-standard", "-z", "--", *(only or [])
+        "--literal-pathspecs", "ls-files", "--others", tracked, "--exclude-standard", "-z", "--", *(only or [])
     )
     for raw in set(filter(None, names.split(b"\0"))):
         path = authority.root / raw.decode()
@@ -32,8 +32,22 @@ def check_sizes(authority, only):
             size = path.lstat().st_size
         except FileNotFoundError:
             continue
-        if path.is_file() and size > checkpoint.MAX_BLOB:
-            raise WriterError(f"{raw.decode()}: {size} bytes exceeds the {checkpoint.MAX_BLOB}-byte admission limit")
+        if size > checkpoint.MAX_BLOB and path.is_file():
+            return f"{raw.decode()}: {size} bytes exceeds the {checkpoint.MAX_BLOB}-byte admission limit"
+    return None
+
+
+def check_sizes(authority, only):
+    # jj can leave an oversized new file out of its snapshot. Check before freezing the scope.
+    # Git can read every tracked file for --modified even with a short path list. If every
+    # selected file fits, including unchanged ones, we don't need to know which ones changed.
+    if only:
+        # An unreadable name or directory may belong to an unchanged file.
+        with contextlib.suppress(OSError, UnicodeDecodeError):
+            if _oversized_file(authority, only, "--cached") is None:
+                return
+    if problem := _oversized_file(authority, only, "--modified"):
+        raise WriterError(problem)
 
 
 @contextlib.contextmanager
@@ -329,18 +343,22 @@ def update_view(root, candidate, snapshot, other_parents):
 
 def commit(services, authority, only, message, explicit=None):
     import landing
-    import queue_state
+    from factory.base.places import watcher_root
     import run_common
     from sync_commands.writer import submit
     from writer_checks import Evidence
 
     root = authority.root
-    integration = queue_state.watcher_root(root).resolve() == root.resolve()
+    integration = watcher_root(root).resolve() == root.resolve()
     phase = None if integration else private_phase(root)
     if explicit and phase:
         if "domain" in phase:
             raise WriterError("review pending: commit privately without --submission or --expected. The watcher lands this brief")
         raise WriterError("a proof phase submits through its watcher's scoped landing")
+    # A receipt can be visible before the journal. Settle the step before
+    # returning that receipt or refreshing the integration checkout.
+    if explicit or integration:
+        authority.settle_before_retry()
     if explicit and (prior := authority.receipt(explicit["submission"])):
         if integration:
             with landing.sync_lock(root), contextlib.suppress(WriterError):
@@ -352,7 +370,7 @@ def commit(services, authority, only, message, explicit=None):
         return 0
     check_sizes(authority, only)
     max_attempts = 3 if (integration and not explicit) else 1
-    result = None
+    result = replaced = None
     snapshot = candidate = change = None
     parents = []
     own = []
@@ -395,9 +413,10 @@ def commit(services, authority, only, message, explicit=None):
         # jj diff on a merge shows resolutions alone. Validate the entire incoming change from parent one.
         paths = None if len(parents) > 1 and not only else sorted(set(own + traced))
         if integration or explicit:
-            result = submit(services, authority, submission, expected, candidate, paths=paths)
+            result = submit(services, authority, submission, expected, candidate, paths=paths, replaces=replaced)
             if result["state"] not in ("accepted", "satisfied"):
                 if result["state"] == "stale":
+                    replaced = result["attempt"]  # the next try has another submission: it is named after its snapshot
                     abandon_candidate(root, candidate)
                     with authority.lock():
                         authority.command("update-ref", "-d", "refs/itl/writer/v1/prepared/" + key([candidate, change]), candidate)
@@ -417,6 +436,7 @@ def commit(services, authority, only, message, explicit=None):
                 producer=services.state.running_session(),
                 policy=check.policy(candidate),
                 phase=phase,
+                prepared=True,
             )
             # A phase's private commit can be retained before its watcher admits the complete phase.
             result = {"state": "prepared", "submission": submission, "attempt": attempt["attempt"],
@@ -460,9 +480,10 @@ def after_plain_commit(services, authority, transcript, parent, working):
     from capture_store import register_activity
     from sync_commands.writer import submit
     from writer_checks import Evidence
-    import queue_state
+    from factory.base.places import watcher_root
 
     source = parent["commit_id"]
+    authority.settle_before_retry()
     if authority.ancestor(source, authority.ref(LINE)):
         return
     sid = services.traces.sid_of(transcript)
@@ -479,7 +500,7 @@ def after_plain_commit(services, authority, transcript, parent, working):
         candidate, change, traced = prepare(services, authority, source, parents, paths, parent["description"])
         services.operations.note_commit_made(change, sid)
         paths = sorted(set(paths + traced))
-        if queue_state.watcher_root(authority.root) == authority.root.resolve():
+        if watcher_root(authority.root) == authority.root.resolve():
             result = submit(services, authority, submission, parents[0], candidate, paths=paths)
             if result["state"] not in ("accepted", "satisfied"):
                 raise WriterError("plain commit awaits admission: " + submission)
@@ -493,6 +514,7 @@ def after_plain_commit(services, authority, transcript, parent, working):
                 producer=sid,
                 policy=Evidence(authority, services).policy(candidate),
                 phase=phase,
+                prepared=True,
             )
     update_view(authority.root, result["candidate"], working["commit_id"], [])
     services.traces.seal_run_records(authority.root / "llm-dlc/loop-summaries")

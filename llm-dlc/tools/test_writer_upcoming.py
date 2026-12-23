@@ -12,16 +12,49 @@ import time
 import unittest
 from unittest import mock
 
-import benchmark_upcoming
 import brief_queue
+from commit_writer import Authority
 import queue_state
 import run_record
 import upcoming_work as work
 import writer_ledger
 import writer_upcoming as upcoming
+from factory.base.places import scratch
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
+
+
+@contextlib.contextmanager
+def fixture(njobs, count):
+    """A throwaway writer with two waiting briefs, COUNT deliveries and NJOBS jobs."""
+    with scratch("upcoming-fixture-") as folder:
+        root = Path(folder)
+        subprocess.run(["git", "init", "--quiet", str(root)], check=True)
+        authority = Authority(root)
+        base = authority.descriptor({"kind": "fixture"})
+        authority.initialize(base, "upcoming-fixture")
+        with queue_state.locked(root, "initialize the fixture") as queue:
+            queue["entries"].extend(queue_state.new_entry(n) for n in ("alpha", "beta"))
+        with authority.ledger() as ledger:
+            authority.reconcile(ledger)
+            with ledger.transaction():
+                for i in range(count):
+                    event = ledger.fact("upcoming-fixture", "ProjectionRequested", "metrics", str(i),
+                                        {"revision": base}, ["metrics"])
+                    if i % 20:
+                        ledger.cover(event["id"], "metrics", {"state": "covered"})
+        (authority.directory / "maintenance-health.json").write_text(json.dumps({
+            "schema": "maintenance-health/v1", "heartbeat": time.time(), "state": "active",
+            "interval": 15, "verification": "watcher", "polling": "watcher-only"}))
+        jobs = {"schema": "itl-job-lifecycle/v1", "idle": False, "runner": {"atWork": True},
+                "snapshot": {"queueHeads": [base], "revision": base,
+                             "views": dict.fromkeys(("queue", "live", "collected", "otherHeads"), "available")},
+                "jobs": [{"id": f"20261215-110000-sample-{i}", "state": "collected" if i % 20 else "queued",
+                          "result": {"status": "passed"} if i % 20 else None,
+                          "submitted": {"session": "private-placeholder"}, "batch": "test-series",
+                          "title": "a private job title", "why": "private job note"} for i in range(njobs)]}
+        yield authority, jobs
 
 
 def options(*args):
@@ -193,7 +226,15 @@ class Projection(unittest.TestCase):
                                    (files, {applied: {}}), (files, {folder + "/outputs/" + mutable: {}})]:
                 with mock.patch.dict(target, change):
                     self.assertEqual(observe()["group"], "attention")
-            del files[applied]
+            with mock.patch.dict(files):
+                del files[applied]
+                self.assertEqual(observe()["group"], "attention")
+            # Even matching pins and lock entries cannot establish a non-finite measurement.
+            pin["entries"][0]["size"] = json.loads("1e999")
+            changed = hashlib.sha256(json.dumps(pin).encode()).hexdigest()
+            lock["from"][0]["sha256"] = changed
+            for output in receipt["outputs"]:
+                output["sha256"] = changed
             self.assertEqual(observe()["group"], "attention")
             import queue_events
             for args in ((None, "a"), (landing, Path("a"))):
@@ -280,7 +321,7 @@ class PrivateCache(unittest.TestCase):
 
     @cost("tool")
     def test_cache_reads_are_private_atomic_filtered_and_never_trigger_refresh(self):
-        with benchmark_upcoming.fixture(20, 40) as (writer, jobs):
+        with fixture(20, 40) as (writer, jobs):
             head = subprocess.check_output(["git", "rev-parse", "refs/itl/writer/v1/line"], cwd=writer.root, text=True)
             self.assertEqual(head.strip(), jobs["snapshot"]["revision"])
             clock = time.time()
@@ -319,7 +360,7 @@ class PrivateCache(unittest.TestCase):
 
     @cost("tool")
     def test_idle_refresh_coalesces_until_lease_expiry_and_spool_finish(self):
-        with benchmark_upcoming.fixture(0, 1) as (writer, jobs):
+        with fixture(0, 1) as (writer, jobs):
             head = subprocess.check_output(["git", "rev-parse", "refs/itl/writer/v1/line"], cwd=writer.root, text=True)
             self.assertEqual(head.strip(), jobs["snapshot"]["revision"])
             now = time.time()
@@ -350,7 +391,7 @@ class PrivateCache(unittest.TestCase):
 
     @cost("tool")
     def test_continuous_movement_discards_publication_with_bounded_retry(self):
-        with benchmark_upcoming.fixture(0, 1) as (writer, jobs):
+        with fixture(0, 1) as (writer, jobs):
             head = subprocess.check_output(["git", "rev-parse", "refs/itl/writer/v1/line"], cwd=writer.root, text=True)
             self.assertEqual(head.strip(), jobs["snapshot"]["revision"])
             self.assertTrue(upcoming._refresh(writer, read_jobs=lambda _: jobs))
@@ -399,7 +440,7 @@ class PrivateCache(unittest.TestCase):
     def test_a_new_commit_or_an_open_merge_in_a_run_s_workspace_calls_for_no_attention(self):
         # 2026-12-21: each commit of a run at work, and a merge being resolved, showed as "required job head
         # unavailable" until the next refresh, because the view of the jobs was older or knew one parent at most.
-        with benchmark_upcoming.fixture(0, 1) as (writer, jobs):
+        with fixture(0, 1) as (writer, jobs):
             root = writer.root
             base = subprocess.check_output(["git", "rev-parse", "refs/itl/writer/v1/line"], cwd=root, text=True).strip()
             self.assertEqual(base, jobs["snapshot"]["revision"])
@@ -439,7 +480,7 @@ class PrivateCache(unittest.TestCase):
 
     @cost("tool")
     def test_read_refuses_permission_change_mixed_version_and_pause_generation(self):
-        with benchmark_upcoming.fixture(0, 1) as (writer, jobs):
+        with fixture(0, 1) as (writer, jobs):
             head = subprocess.check_output(["git", "rev-parse", "refs/itl/writer/v1/line"], cwd=writer.root, text=True)
             self.assertEqual(head.strip(), jobs["snapshot"]["revision"])
             self.assertTrue(upcoming._refresh(writer, read_jobs=lambda _: jobs))
@@ -472,7 +513,7 @@ class PrivateCache(unittest.TestCase):
 
     @cost("tool")
     def test_ledger_without_new_event_restore_and_broken_pipeline(self):
-        with benchmark_upcoming.fixture(0, 1) as (writer, jobs):
+        with fixture(0, 1) as (writer, jobs):
             head = subprocess.check_output(["git", "rev-parse", "refs/itl/writer/v1/line"], cwd=writer.root, text=True)
             self.assertEqual(head.strip(), jobs["snapshot"]["revision"])
             read = lambda: upcoming.read(writer, options())

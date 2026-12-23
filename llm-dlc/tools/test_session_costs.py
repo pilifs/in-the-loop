@@ -7,7 +7,6 @@ from __future__ import annotations
 import io
 import json
 import os
-import sys
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
@@ -150,13 +149,6 @@ class WhatATurnCost(unittest.TestCase):
         after = costs.account(self.root, result(4.5, n=3))
         self.assertEqual((after["turnUsd"], after["sessionUsd"], after["basis"]), (1.5, 54.5, "ledger"))
 
-    def test_a_forked_sessions_first_turn_is_counted_from_the_session_it_was_forked_from(self):
-        costs.account(self.root, result(40.0, n=1), fresh=True)
-        seen = costs.before(self.root, "fork-of-it", "claude", fork_of=CLAUDE)
-        self.assertEqual((seen["parentUsd"], seen["fresh"]), (40.0, False))
-        row = costs.account(self.root, result(40.3, session="fork-of-it", n=2), seen=seen, kind="fork")
-        self.assertEqual((row["turnUsd"], row["sessionUsd"], row["basis"]), (0.3, 40.3, "fork"))
-
     def test_cents_are_whole_and_never_a_float_away_from_the_dollars(self):
         self.assertEqual([costs.cents(v) for v in (0.07, 5.0, 75.81, 0.001, 0.0)], [7, 500, 7581, 1, 0])
 
@@ -204,13 +196,16 @@ class TheLinesOfALoopLog(unittest.TestCase):
             with redirect_stdout(out), redirect_stderr(err):
                 self.assertEqual(costs.main(["log", str(log)]), 2)
             self.assertIn("nothing is added up", err.getvalue())
-            # the run's own record beside the log says which client carried it, and whether the session was continued
-            (Path(tmp) / "watch.json").write_text(json.dumps({"client": "claude", "continued": True}))
-            out = io.StringIO()
-            with redirect_stdout(out):
-                self.assertEqual(costs.main(["log", str(log), "--json"]), 0)
-            doc = json.loads(out.getvalue())
-            self.assertEqual((doc["usd"], doc["client"], doc["unknownTurns"]), (20.29, "claude", 1))
+            # Both continuing a session and copying it carried the earlier total into the first line.
+            for watch, total, unknown in (({"continued": True}, 20.29, 1),
+                                          ({"continued": False, "fork": CLAUDE}, 20.29, 1),
+                                          ({"continued": False, "fork": None}, 514.33, 0)):
+                with self.subTest(watch=watch):
+                    (Path(tmp) / "watch.json").write_text(json.dumps({"client": "claude", **watch}))
+                    with redirect_stdout(io.StringIO()) as out:
+                        self.assertEqual(costs.main(["log", str(log), "--json"]), 0)
+                    doc = json.loads(out.getvalue())
+                    self.assertEqual((doc["usd"], doc["client"], doc["unknownTurns"]), (total, "claude", unknown))
 
 
 if __name__ == "__main__":

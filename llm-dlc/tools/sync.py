@@ -11,8 +11,7 @@ Layout (llm-dlc/specification.md has the full spec, llm-dlc/README.md the proced
                                                      model and tool call is built on demand (sync.py events)
   llm-dlc/traces/<session-id>/runs/<record>.md       checked in: a feature-loop.sh run of the session, redacted
   llm-dlc/traces/metrics.json                        checked in: those tables added up over all sessions
-  llm-dlc/traces/loops.json, loops.md                checked in: the loops added up by category, loop, run, cycle
-                                                     and item, as data and as a page (loop_stats.py)
+  llm-dlc/traces/loops.json, loops.md                checked in: the loops up to 2026-11-18 added up, kept as history
   llm-dlc/traces/<session-id>/logs/<sha256>.jsonl.gz gitignored: immutable redacted log snapshots
   llm-dlc/decisions/<name>.md                        checked in: a parallel run's decisions, rendered from its
                                                      record <name>.jsonl (decisions.py, which writes the record)
@@ -31,7 +30,7 @@ Identifiers:
 
 Commands:
   sync.py writer                submit a pinned change, look up its receipt, reconcile local effects
-  sync.py hook                  Claude Code Stop/SessionEnd hook: Langfuse only, leaves the repo alone
+  sync.py hook                  Stop/SessionEnd hook: asks for the session's log to be captured, leaves the repo alone
   sync.py hook-commit           Claude Code PostToolUse hook: traces a plain `jj commit` or `git commit`
   sync.py trace [REV]           what a commit's LLM-Trace lines resolve to now: the session, its summary, and its
                                 log, public, withdrawn or pending and where it waits
@@ -44,11 +43,13 @@ Commands:
                                 were last synced (--all: every one); only what a transcript gained since
                                 the last sync is redacted, --full redacts it all and trusts no cache;
                                 in the default workspace, also publishes the loops' run records (runs/)
+  sync.py render [--all | ID...] [--full]
+                                another name for sync.py sync, with the same session selection and rendering
   sync.py commit -m MSG [-m ..] finish @ with trailers matching its manifest (alias: jj trace-commit);
                                 each -m is one paragraph, as in git; then runs `check` on the result,
                                 counting its notes, and fails if it finds an error
   sync.py regenerate            after a merge: rewrite index.json, traces/README.md, traces/metrics.json,
-                                traces/loops.json, traces/loops.md, README.md's index table and the decision
+                                README.md's index table and the decision
                                 views from the session files and decision records, which settles their
                                 conflicts; lists any other conflict and exits 1 if one is left. It also
                                 takes from the repository's other workspaces the logs of the merged sessions
@@ -167,10 +168,6 @@ Commands:
   sync.py init                  per-clone jj config (file size limit, trace-push alias)
   sync.py perf [N] [COMMAND]    where the last N commands' time went: phases, bytes, cache hits,
                                 subprocesses, network requests (LLM_TRACES_PERF=1 prints each as it ends)
-  sync.py langfuse SID[:live]... | --all | --pending
-                                send one or more sessions' finished turns to Langfuse by hand (commit and sync never do;
-                                the Stop hook does at the end of each turn); --pending lists the sessions
-                                with turns to send, --all sends them (tools/langfuse-loop.sh waits for more)
 
 A change whose message carries an In-The-Loop-Runtime trailer was contributed from a released copy on a
 user's machine, where nothing was traced (runtime mode, retired on 2026-11-27: llm-dlc/retired.md). No
@@ -192,19 +189,12 @@ import re
 import shutil
 import signal
 import socket
-import string
 import subprocess
 import sys
-import tempfile
-import threading
 import time
 import traceback
-import urllib.error
-import urllib.parse
-import urllib.request
 import zlib
 from collections import Counter
-from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from functools import partial
 from pathlib import Path
@@ -213,7 +203,6 @@ import decisions  # llm-dlc/tools/decisions.py
 import detections  # llm-dlc/tools/detections.py: what a scan found, by the content's digest, for the whole machine
 import codex_rollout  # llm-dlc/tools/codex_rollout.py: Codex sessions, read as Claude Code transcripts
 import agy_transcript  # llm-dlc/tools/agy_transcript.py: Antigravity (agy) sessions, read as Claude Code transcripts
-import loop_stats  # llm-dlc/tools/loop_stats.py
 import sync_interfaces
 import trace_literals
 import trace_publisher
@@ -221,13 +210,12 @@ import session_table
 import trace_uploader
 import decisions_store
 from decisions_store import (ALLOWLIST, ALLOWLIST_SCHEMA, NOT_HELD, NOT_SHOWN, REVIEWED, REVIEWED_SCHEMA,
-                             in_agent_session, masked_excerpt)
+                             in_agent_session, masked_excerpt, person_at_terminal)
 import trace_store
 from trace_store import TraceInputError, published_as, sealed_again
 import served_logs
-from served_logs import CDN_BASE, NotInStandIn
+from served_logs import CDN_BASE
 import git_objects
-from git_objects import git_blob_id
 import repo_context
 from repo_context import (CHANGES, CHANGES_README, DECISIONS, INDEX, JJ, LEGACY_TRACES, LOOP_SUMMARIES, METRICS_ROLLUP,
                          OWN_REPO, OWN_TRACES, PRICING, REPO, SESSION_NOTES, STANDING, STATE, SUMMARY_TEMPLATE, TRACES,
@@ -238,11 +226,11 @@ import redaction_rules  # llm-dlc/tools/redaction_rules.py
 import redactor  # llm-dlc/tools/redactor.py: what decides a cached result
 import transfers  # llm-dlc/tools/transfers.py: the host's one transfer budget, which admits every request below
 from measure import perf  # llm-dlc/tools/measure.py
-from redactor import LocalCache, _mask, decoded, decompress, gz_digest, prefix_digests, sha256
-from redaction_rules import MARKER_ID, NEVER_REVIEWED, REDACTION_POLICY, REVIEW_PATTERNS, older_than_stamp, unkeyed_id
+from redactor import LocalCache, _mask, decompress, gz_digest, prefix_digests, sha256
+from redaction_rules import NEVER_REVIEWED, REDACTION_POLICY, REVIEW_PATTERNS, older_than_stamp, unkeyed_id
 
 INDEX_SCHEMA = trace_publisher.INDEX_SCHEMA
-LANGFUSE_ENV = CHANGES / "infra" / "langfuse" / ".env"
+LANGFUSE_ENV = CHANGES / "infra" / "langfuse" / ".env"  # of a retired local service: still redacted where a checkout has it
 EXTRA_REDACTIONS = Path.home() / ".config" / "llm-traces" / "redact.txt"
 SCHEMA = "llm-trace-manifest/v1"
 # Published logs (SHA-256 prefixes) whose findings a person reviewed and left up, so `check` does
@@ -270,7 +258,6 @@ TRAILER = "LLM-Trace"
 TRAILER_RE =re.compile(rf"^{TRAILER}: (\S+)(?: sha256:([0-9a-f]{{64}}))?\s*$", re.M)
 LINK_TRAILERS = ("LLM-Trace-Summary", "LLM-Trace-Log")  # convenience links next to LLM-Trace
 DEFAULT_BRANCH = "main"        # summary links point at the published copy on this branch
-MAX_ATTR = 64 * 1024           # truncate large tool outputs sent to Langfuse
 LIVE_SECONDS = 600             # a transcript written this recently may have an unfinished turn
 EDIT_TOOLS = {"Edit", "Write", "NotebookEdit", "MultiEdit", "apply_patch",  # apply_patch: Codex
               "edit_file", "write_file", "replace_file_content", "multi_replace_file_content", "write_to_file"}  # agy
@@ -397,7 +384,7 @@ def personal_literals() -> tuple[list[tuple[str, str, int, str]], str]:
     secrets = [v for k, v in env.items() if re.search(r"SECRET|PASSWORD|KEY|SALT|AUTH|DATABASE_URL", k)
                and len(v) >= 12 and not re.fullmatch(r"[a-z][a-z0-9+.\-]*://[^@]*", v)]
     pk, sk = env.get("LANGFUSE_INIT_PROJECT_PUBLIC_KEY"), env.get("LANGFUSE_INIT_PROJECT_SECRET_KEY")
-    if pk and sk:  # the Basic auth header sync.py sends to Langfuse
+    if pk and sk:  # the Basic auth header built from them
         secrets.append(base64.b64encode(f"{pk}:{sk}".encode()).decode())
     secrets += trace_literals.storage_literals()
     secrets += rotating_literals()
@@ -567,8 +554,8 @@ _ASKED: frozenset[str] | None = None
 
 
 def asked_threads() -> frozenset[str]:
-    """The Codex threads ask_codex.py asked a question of: a consultation, kept as an exchange file where the
-    asking session's run is, and not a session of this checkout. A forked one starts from a session of somewhere
+    """The Codex threads that were only asked a question (llm-dlc/retired.md#questions-to-codex): a consultation, kept
+    as an exchange file where the asking session's run is, and not a session of this checkout. A forked one starts from a session of somewhere
     else, which is not this repository's to publish."""
     global _ASKED
     if _ASKED is None:
@@ -1345,12 +1332,6 @@ def repo_web_url() -> str | None:
     return f"https://{m[1] or m[2] or m[3]}/{m[4]}" if m else None
 
 
-def summary_url(sid: str) -> str:
-    rel = f"{summary_path(sid).relative_to(REPO)}"
-    base = repo_web_url()
-    return f"{base}/blob/{DEFAULT_BRANCH}/{rel}" if base else rel
-
-
 def _is_session_trailer(line: str, sid: str) -> bool:
     return bool(re.match(rf"^{TRAILER}: {re.escape(sid)}(\s|$)", line)
                 or (re.match(rf"^({'|'.join(LINK_TRAILERS)}): ", line) and f"/{sid}/" in line))
@@ -1601,18 +1582,6 @@ def render_rollup(manifests: dict[str, dict] | None = None, found: list[tuple[di
     return trace_publisher.render_rollup(services(), manifests, found)
 
 
-# The loops added up (loop_stats.py): which prompts of which session were a loop's, by the published
-# run records, and what the verification jobs a cycle submitted came to. Paths by function, not by
-# constant, so that a test that points TRACES and REPO elsewhere points these there too.
-
-def loops_data_path() -> Path:
-    return trace_publisher.loops_data_path(services())
-
-
-def loops_page_path() -> Path:
-    return trace_publisher.loops_page_path(services())
-
-
 def proposed_sources() -> list[dict]:
     """The sources this machine's jobs fetched from outside its allow list and no person has answered yet
     (jobs/pipeline.py `proposed_sources`, the user's rule of 2026-11-29): none when the pipeline cannot be read."""
@@ -1633,38 +1602,6 @@ def verification_layout():
     layout = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(layout)
     return layout
-
-
-def verification_jobs() -> list[dict]:
-    """Each verification job (verification/jobs/ID.json) with what its result, if it has one, says
-    it took (verification/results/ID/result.json), as loop_stats reads them. A file that is not
-    JSON, or not a job, is left out: the pipeline's own `validate` is what reports it."""
-    layout = verification_layout()
-    out = []
-    for path in layout.jobs(REPO).values():
-        try:
-            job = json.loads(path.read_text())
-            submitted, links = job.get("submitted") or {}, job.get("links") or {}
-            row = {"id": job["id"], "at": submitted.get("at"), "session": submitted.get("session"),
-                   "supersedes": job.get("supersedes"), "examples": links.get("examples") or []}
-            result = (layout.find_result(REPO, job["id"]) or REPO / layout.result_rel(job["id"])) / "result.json"
-            if result.exists():
-                r = json.loads(result.read_text())
-                usage = r.get("usage") or {}
-                row.update(status=r.get("status"), wall_seconds=usage.get("wallSeconds") or r.get("wallSeconds"),
-                           cpu_seconds=usage.get("cpuSeconds"), peak_memory_bytes=usage.get("peakMemoryBytes"))
-        except (ValueError, KeyError, TypeError, AttributeError, OSError):
-            continue
-        out.append(row)
-    return out
-
-
-def render_loops(manifests: dict[str, dict] | None = None, found: list[tuple[dict, dict]] | None = None) -> tuple[str, str]:
-    return trace_publisher.render_loops(services(), manifests, found)
-
-
-def loops_warnings() -> list[str]:
-    return trace_publisher.loops_warnings(services())
 
 
 def metrics_problems(sid: str, m: dict, data, redact: Redactor, checks: CheckCache | None = None,
@@ -1705,32 +1642,6 @@ def render_traces_readme(manifests: dict[str, dict] | None = None) -> str:
     return trace_publisher.render_traces_readme(services(), manifests)
 
 
-# --------------------------------------------------------------------------- Langfuse (OTLP/JSON)
-
-def _id(n: int, *parts: str) -> str:
-    return hashlib.sha256("/".join(parts).encode()).hexdigest()[: 2 * n]
-
-
-def _attr(key: str, value) -> dict:
-    if isinstance(value, bool):
-        v = {"boolValue": value}
-    elif isinstance(value, int):
-        v = {"intValue": str(value)}
-    else:
-        s = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
-        v = {"stringValue": s if len(s) <= MAX_ATTR else s[:MAX_ATTR] + "…[truncated]"}
-    return {"key": key, "value": v}
-
-
-def _span(trace_id, span_id, parent, name, start, end, attrs) -> dict:
-    s = {"traceId": trace_id, "spanId": span_id, "name": name, "kind": 1,
-         "startTimeUnixNano": str(start), "endTimeUnixNano": str(max(end, start)),
-         "attributes": [_attr(k, v) for k, v in attrs.items() if v not in (None, "", [])]}
-    if parent:
-        s["parentSpanId"] = parent
-    return s
-
-
 def turns_of(entries: list[dict]) -> list[list[dict]]:
     turns, cur = [], None
     for e in entries:
@@ -1740,105 +1651,6 @@ def turns_of(entries: list[dict]) -> list[list[dict]]:
         elif cur is not None and e.get("type") in ("assistant", "user"):
             cur.append(e)
     return turns
-
-
-def turn_spans(sid: str, n: int, turn: list[dict], m: dict) -> list[dict]:
-    prompt = turn[0]
-    tid = _id(16, sid, prompt["uuid"])
-    root = _id(8, tid, "root")
-    spans, tools, msgs, last_ts, answer = [], {}, {}, ts_ns(prompt["timestamp"]), ""
-    for e in turn[1:]:
-        t = ts_ns(e.get("timestamp"))
-        if e["type"] == "assistant":
-            msg = e.get("message") or {}
-            key = msg.get("id") or e.get("uuid")
-            g = msgs.setdefault(key, {"start": last_ts, "end": t, "msg": msg, "blocks": []})
-            g["end"] = t
-            g["blocks"] += blocks(msg)
-            for b in blocks(msg):
-                if b.get("type") == "tool_use":
-                    tools[b.get("id")] = {"name": b.get("name"), "input": b.get("input"), "start": t}
-                elif b.get("type") == "text" and b.get("text", "").strip():
-                    answer = b["text"]
-        else:
-            for b in blocks(e.get("message")):
-                if b.get("type") == "tool_result" and b.get("tool_use_id") in tools:
-                    tools[b["tool_use_id"]].update(end=t, output=b.get("content"), error=b.get("is_error"))
-        last_ts = t or last_ts
-    for key, g in msgs.items():
-        u = g["msg"].get("usage") or {}
-        spans.append(_span(tid, _id(8, tid, "gen", key), root, "llm", g["start"], g["end"], {
-            "langfuse.observation.type": "generation",
-            "gen_ai.request.model": g["msg"].get("model"),
-            "gen_ai.usage.input_tokens": int(u.get("input_tokens") or 0),
-            "gen_ai.usage.output_tokens": int(u.get("output_tokens") or 0),
-            "langfuse.observation.usage_details": {k: int(v) for k, v in u.items() if isinstance(v, int)},
-            "langfuse.observation.output": [b for b in g["blocks"] if b.get("type") != "thinking" or b.get("thinking")],
-        }))
-    for tu_id, tool in tools.items():
-        spans.append(_span(tid, _id(8, tid, "tool", tu_id), root, tool["name"] or "tool",
-                           tool["start"], tool.get("end", tool["start"]), {
-            "langfuse.observation.type": "tool",
-            "langfuse.observation.input": tool["input"],
-            "langfuse.observation.output": tool.get("output"),
-            "langfuse.observation.level": "ERROR" if tool.get("error") else None,
-        }))
-    end = max([last_ts] + [ts_ns(e.get("timestamp")) for e in turn])
-    spans.append(_span(tid, root, None, f"turn {n}", ts_ns(prompt["timestamp"]), end, {
-        "langfuse.trace.name": m.get("title") or "claude-code session",
-        "session.id": sid,
-        "langfuse.trace.input": text_of(prompt.get("message")),
-        "langfuse.trace.output": answer,
-        "langfuse.trace.tags": ["claude-code"],
-        "langfuse.trace.metadata.turn": n,
-        "langfuse.trace.metadata.manifest": str(manifest_path(sid).relative_to(REPO)),
-        # None (left out) for a session no sync has stored a log of yet: its turns are sent all the same
-        "langfuse.trace.metadata.log_sha256": (m.get("log") or {}).get("sha256"),
-    }))
-    return spans
-
-
-def langfuse_state(sid: str) -> dict:
-    """What has been sent of a session: "exported", the prompt uuids of the turns sent; "complete",
-    the log found to have nothing more to send; "hook_cursor", where the Stop hook reads from."""
-    try:
-        state = json.loads((STATE / f"{sid}.json").read_text())
-    except (OSError, ValueError):
-        return {"exported": []}
-    return state if isinstance(state, dict) and isinstance(state.get("exported"), list) else {"exported": []}
-
-
-def save_langfuse_state(sid: str, state: dict) -> None:
-    atomic_write(STATE / f"{sid}.json", json.dumps(state))
-
-
-def export_langfuse(sid: str, entries: list[dict], m: dict, live: bool, first_turn: int = 1) -> int:
-    """Send the turns of entries not sent yet. first_turn: the number of the first turn in entries,
-    when they are the end of a transcript."""
-    if (config := langfuse_config()) is None:
-        return 0
-    host, pk, sk = config
-    done = set(langfuse_state(sid)["exported"])
-    turns = turns_of(entries)
-    if live:  # the last turn may still be running; the Stop hook exports it when it ends
-        turns = turns[:-1]
-    pending = [(n, t) for n, t in enumerate(turns, first_turn) if t[0]["uuid"] not in done]
-    if not pending:
-        return 0
-    spans = [s for n, t in pending for s in turn_spans(sid, n, t, m)]
-    body = {"resourceSpans": [{"resource": {"attributes": [_attr("service.name", "claude-code")]},
-                               "scopeSpans": [{"scope": {"name": "llm-traces/sync.py"}, "spans": spans}]}]}
-    req = urllib.request.Request(f"{host}/api/public/otel/v1/traces", data=gzip.compress(json.dumps(body).encode()),
-                                 method="POST", headers={
-        "Content-Type": "application/json", "Content-Encoding": "gzip",
-        "Authorization": "Basic " + base64.b64encode(f"{pk}:{sk}".encode()).decode()})
-    perf.count("network requests langfuse")
-    with urllib.request.urlopen(req, timeout=15) as r:
-        r.read()
-    state = langfuse_state(sid)  # read again: keep what else it records
-    state["exported"] = sorted(set(state["exported"]) | done | {t[0]["uuid"] for _, t in pending})
-    save_langfuse_state(sid, state)
-    return len(pending)
 
 
 # --------------------------------------------------------------------------- CDN upload
@@ -2178,7 +1990,7 @@ def recover_step(step: dict) -> str:
 
 HOOK_LOCK_WAIT = 15  # seconds hook-commit waits for another operation (its hook times out at 60)
 # How each command takes the repository lock; commands not listed take none: the Stop hook writes
-# only its Langfuse cursor, and hook-commit takes it itself, once it knows the call was a commit.
+# nothing here, and hook-commit takes it itself, once it knows the call was a commit.
 LOCKING = {"check": "shared", "scan": "shared", "sync": "exclusive", "render": "exclusive", "commit": "exclusive", "push": "exclusive",
            "upload": "exclusive", "unpublish": "exclusive", "stamp": "exclusive", "allow": "exclusive",
            "review": "exclusive", "delegate": "exclusive", "init": "exclusive", "regenerate": "exclusive", "adopt-logs": "exclusive",
@@ -2196,8 +2008,7 @@ def _terminated(signum, frame) -> None:
 def process(transcript: Path, redact: Redactor, status: str, live: bool, current: bool,
             publishing: bool = False, cache: LocalCache | None = None, render: bool = True) -> dict:
     """Bring a session's own tracked files up to date; the caller rebuilds the global ones once,
-    with write_index. Langfuse is not contacted: the Stop hook sends turns. live: the last turn may be
-    unfinished. current: the session is the one running now, so @ is its working copy.
+    with write_index. live: the last turn may be unfinished. current: the session is the one running now, so @ is its working copy.
     publishing: @ is a trace record, which carries every session with log no commit points at yet.
     render: also rewrite the session's summary.md and metrics.json. An ordinary commit does not (see RENDERING):
     it writes the manifest, which is what its trailer is checked against, and makes the other two only when the
@@ -2234,186 +2045,8 @@ def process(transcript: Path, redact: Redactor, status: str, live: bool, current
 # as a promotion and a push ask); it always scans them for what the redactor would change.
 
 
-def langfuse_config() -> tuple[str, str, str] | None:
-    env = read_env(LANGFUSE_ENV)
-    host, pk, sk = env.get("LANGFUSE_HOST"), env.get("LANGFUSE_INIT_PROJECT_PUBLIC_KEY"), env.get("LANGFUSE_INIT_PROJECT_SECRET_KEY")
-    return (host, pk, sk) if host and pk and sk else None
-
-
-def langfuse_todo() -> list[str]:
-    """Sessions that may have finished turns not yet sent to Langfuse, cheaply: those whose
-    end-of-turn hook did not finish a send (hook_unsent), and those with a stored log not marked as
-    fully sent. A session whose latest log was found fully sent, once it had ended, is marked in its
-    state file by that log's sha."""
-    todo = [sid for sid, _ in hook_unsent()]
-    for sid, m in all_manifests().items():
-        sha = (m.get("log") or {}).get("sha256")
-        state_file = STATE / f"{sid}.json"
-        try:
-            marked = json.loads(state_file.read_text()).get("complete") if state_file.exists() else None
-        except ValueError:
-            marked = None
-        if sha and marked != sha and sid not in todo:
-            todo.append(sid)
-    return todo
-
-
-HOOK_GRACE = 120  # seconds: longer than the hooks' 60 s timeout, so a hook still running is not reported
-
-
-def hook_unsent(older_than: float = 0) -> list[tuple[str, str]]:
-    """(session, since) for each session whose end-of-turn hook started a send that did not finish:
-    Langfuse was down, or the hook failed, timed out or was killed. The mark is set before a hook
-    reads anything and cleared only after everything it found was sent, so a session without it has
-    had every finished turn sent. older_than: only marks set at least that many seconds ago."""
-    found = []
-    for f in sorted(STATE.glob("*-*-*-*-*.json")) if STATE.is_dir() else []:  # sessions', not the caches
-        if not re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", f.stem):
-            continue
-        try:
-            since = json.loads(f.read_text()).get("hook_unsent")
-        except (OSError, ValueError, AttributeError):
-            continue
-        try:
-            age = time.time() - datetime.fromisoformat(since).timestamp() if since else None
-        except (TypeError, ValueError):
-            age = older_than
-        if age is not None and age >= older_than:
-            found.append((f.stem, since))
-    return found
-
-
-def mark_hook_unsent(sid: str, unsent: bool) -> None:
-    """Set or clear the mark that hook_unsent reads, keeping the rest of the state."""
-    state = langfuse_state(sid)
-    if unsent:
-        state["hook_unsent"] = state.get("hook_unsent") or datetime.now(timezone.utc).isoformat(timespec="seconds")
-    elif "hook_unsent" in state:
-        del state["hook_unsent"]
-    else:
-        return
-    save_langfuse_state(sid, state)
-
-
-def langfuse_send(sid: str, live: bool | None = None) -> None:
-    """Send one session's finished turns: from its transcript while that is on this machine, as the
-    Stop hook does, which covers turns no commit has stored yet; otherwise from its stored log. A
-    session still running (written in the last LIVE_SECONDS, or `live`) keeps its last turn for its
-    Stop hook, and its log is not marked done, so a later run looks at that turn again."""
-    if langfuse_config() is None:  # nothing is sent, so nothing is complete
-        raise OSError("no Langfuse configured (llm-dlc/infra/langfuse/.env)")
-    transcript = claude_project_dir() / f"{sid}.jsonl"
-    if transcript.exists():
-        if live is None:
-            live = time.time() - transcript.stat().st_mtime < LIVE_SECONDS
-        hook_export(transcript, Redactor(), live=live)
-        mark_hook_unsent(sid, False)
-        return
-    m = load_manifest(sid)
-    data = load_log(sid, m["log"]["sha256"]) if m.get("log") else None
-    if data is None:
-        if not m.get("log"):  # no transcript and no log was ever stored: nothing can be sent, now or later
-            print(f"{sid}: nothing to send, no transcript on this machine and no stored log", file=sys.stderr)
-            mark_hook_unsent(sid, False)
-        return
-    live = m.get("status") != "ended" if live is None else live
-    export_langfuse(sid, log_entries(data), m, live=live)
-    if not live:  # a live log kept its last turn back: it is not done
-        state = langfuse_state(sid)
-        state["complete"] = m["log"]["sha256"]
-        save_langfuse_state(sid, state)
-        mark_hook_unsent(sid, False)
-
-
-def cmd_langfuse(args: list[str]) -> int:
-    """Send these sessions' finished turns to Langfuse by hand, redacted as the Stop hook does them:
-    for sessions whose hook ran while Langfuse was down or failed (langfuse_send). Commit and sync never contact
-    Langfuse. The first failure stops it, and only sent turns are recorded, so a rerun resumes.
-    --pending lists the sessions that may have turns to send; --all sends for all of them."""
-    from sync_commands.langfuse import run as command
-    return command(services(), args)
-
-
-_MAY_BREAK = re.compile(rb"[\r\x0b\x0c\x1c-\x1e\x80-\xff]")
-
-
-def lines_in(raw: bytes) -> int:
-    """len(decoded(raw).splitlines()): how many lines Rules.__call__ reads, and so writes, for these
-    bytes of a transcript, cut after a newline. Bytes without a carriage return, another ASCII line
-    break or a non-ASCII byte decode to themselves in any ASCII-compatible encoding."""
-    if not _MAY_BREAK.search(raw):
-        return raw.count(b"\n") + (not raw.endswith(b"\n") and bool(raw))
-    return len(decoded(raw).splitlines())
-
-
-def hook_export(transcript: Path, redact: Redactor, live: bool = False) -> int:
-    """Send a transcript's finished turns, reading it from the hook's cursor: the start of the first
-    turn not sent yet, or of the unfinished last line when every turn was sent. Turns before it are
-    never sent again, so it is enough to redact and parse what follows it. The cursor is used only
-    when the transcript's bytes before it have the recorded SHA-256 under the same rules and tools,
-    so a replaced or truncated transcript is read whole, as is every one under --full
-    (LLM_TRACES_FULL=1). It records the number of turns before it and the last title there, which
-    the turns after it are numbered and named by. Without a cursor, the log `sync` last made of the
-    transcript is reused (redacted_incrementally; the cache is not saved). The cursor moves only
-    after a send succeeds, and over whole lines of the transcript: one that the decoder or the
-    redactor splits in two (a carriage return, a raw U+2028) is read as the lines it gives.
-    live: the last turn may still be running, so it is not sent and the cursor stays before it."""
-    sid, fingerprint = sid_of(transcript), sha256(f"{redact.fingerprint()}\0{tools_digest()}".encode())
-    raw = transcript.read_bytes()
-    if codex_rollout.is_rollout(transcript) or agy_transcript.is_agy_transcript(transcript):
-        # A Codex or agy log is read whole: a line means what it means only among the others (which response an item
-        # belongs to), so there is no cursor to read on from. What was sent is remembered by each prompt's id.
-        with perf.phase("redact"):
-            log = redacted_incrementally(raw, sid, sid, redact, None if full_audit([]) else transcript_cache(redact))
-        return export_langfuse(sid, log_entries(log), {**load_manifest(sid), "title": None}, live=live)
-    state, start, turns_before, title = langfuse_state(sid), 0, 0, None
-    cursor = state.get("hook_cursor")
-    if (isinstance(cursor, dict) and not full_audit([]) and cursor.get("fingerprint") == fingerprint
-            and 0 < cursor.get("source_bytes", -1) <= len(raw)
-            and sha256(memoryview(raw)[:cursor["source_bytes"]]) == cursor.get("source_sha256")):
-        start, turns_before, title = cursor["source_bytes"], cursor["turns"], cursor["title"]
-        perf.count("transcript bytes not read again (hook cursor)", start)
-    with perf.phase("redact"):
-        if start:
-            log = redact(decoded(raw[start:]))
-        else:
-            log = redacted_incrementally(raw, sid, sid, redact, None if full_audit([]) else transcript_cache(redact))
-    perf.count("transcript bytes redacted (hook)", len(raw) - start)
-    raw_lines = raw[start:].split(b"\n")
-    counts = [lines_in(line + b"\n") for line in raw_lines[:-1]] + [lines_in(raw_lines[-1])]
-    log_lines = log.split(b"\n")[:-1]  # Rules.__call__ ends every line it writes with a newline
-    if sum(counts) != len(log_lines):  # never, as the redactor works: read it all, move no cursor
-        counts, raw_lines = [], [b""]
-        lines = [read_jsonl(log)]
-    else:
-        at = [0]
-        for n in counts:
-            at.append(at[-1] + n)
-        lines = [read_jsonl(b"\n".join(log_lines[a:b])) for a, b in zip(at, at[1:])]  # read_jsonl(log), by raw line
-    entries = [e for found in lines for e in found]
-    for e in entries:
-        if e.get("type") == "ai-title":
-            title = e.get("aiTitle") or title
-    m = {**load_manifest(sid), "title": title}
-    sent = export_langfuse(sid, entries, m, live=live, first_turn=turns_before + 1)
-    done = set(langfuse_state(sid)["exported"])
-    offset, title = start, cursor["title"] if start else None
-    for raw_line, found in zip(raw_lines[:-1], lines):  # the last is unfinished, or empty
-        if any(is_prompt(e) and e.get("uuid") not in done for e in found):
-            break
-        turns_before += sum(1 for e in found if is_prompt(e))
-        title = next((e.get("aiTitle") for e in reversed(found) if e.get("type") == "ai-title" and e.get("aiTitle")), title)
-        offset += len(raw_line) + 1
-    if offset > start:
-        state = langfuse_state(sid)
-        state["hook_cursor"] = {"fingerprint": fingerprint, "source_bytes": offset,
-                                "source_sha256": sha256(memoryview(raw)[:offset]), "turns": turns_before, "title": title}
-        save_langfuse_state(sid, state)
-    return sent
-
-
 def cmd_hook() -> None:
-    """Stop and SessionEnd: send finished turns to Langfuse, and leave the repo alone. A transcript
+    """Stop and SessionEnd: ask the capture worker for the session's log, and leave the repo alone. A transcript
     is kept on disk until a commit or a push records it, so nothing depends on this running. Codex's Stop hook
     gives the same payload (`transcript_path` is the session's rollout), and so does agent_client.py after a
     turn it ran."""
@@ -2654,24 +2287,6 @@ def refresh_metrics(here: set[str], redact: Redactor, states: LocalCache) -> int
     return trace_publisher.refresh_metrics(services(), here, redact, states)
 
 
-def bound_metrics() -> int:
-    """Rewrite each metrics.json that still holds its per-call tables (every one written before 2026-11-21) as the
-    file without them. It needs no log: the file is metrics.bounded of what it held, which is what a rendering
-    from the same log gives. A session rendered just now is already so. Returns how many files changed."""
-    changed = 0
-    for sid in all_manifests():
-        path = metrics_path(sid)
-        if not path.exists():
-            continue
-        with path.open() as stream:
-            if metrics.WHOLE_SCHEMA not in stream.read(200):
-                continue
-        changed += write_if_changed(path, metrics.dumps(metrics.bounded(json.loads(path.read_text()))))
-    if changed:
-        print(f"{changed} session(s): metrics.json rewritten without its per-call tables (sync.py events SESSION builds them)")
-    return changed
-
-
 def cmd_events(args: list[str]) -> int:
     """`sync.py events SESSION [--to FILE]`: the row for each model call and each tool call of a session, which its
     metrics.json names by digest and does not hold. Built from the session's current log, its manifest and the
@@ -2843,10 +2458,6 @@ def remember_marked(redact: Redactor, where: str | None = None) -> int:
         kept.update(new)
         perf.count("marked values kept", len(new))
     return len(new)
-
-
-def person_at_terminal() -> bool:
-    return decisions_store.person_at_terminal(in_agent_session=in_agent_session)
 
 
 # --------------------------------------------------------------------------- a person's decisions, and a record of them
@@ -3050,10 +2661,9 @@ def show_finding(prefix: str, limit: int = 4) -> int:
 def cmd_stamp(args: list[str]) -> int:
     """After a change to the rules: apply them to everything, then record that, so that the files
     of this moment aren't scanned again. Findings in those files stop being reported at that point.
-    An open error refuses the stamp, since it must be fixed or settled first. An open warning does
-    not: it goes on the allow list as a proposal, unless it is there already, and `check` warns
-    about the proposal until a person approves or drops it. With --equivalent, the rules keep the
-    date of their last stamp instead, if they give the same results as the stamped ones."""
+    An open error refuses the stamp, since it must be fixed or settled first. A value of a review
+    kind does not: it is redacted, and nothing waits for a person. With --equivalent, the rules keep
+    the date of their last stamp instead, if they give the same results as the stamped ones."""
     from sync_commands.stamp import run as command
     return command(services(), args)
 
@@ -3768,6 +3378,9 @@ def tests_gate(skipped: str | None) -> bool:
     if not tool.exists():
         return True
     if skipped is not None:
+        if not person_at_terminal():
+            print("refused: only a person, at their own terminal, can push without a passed default test run", file=sys.stderr)
+            return False
         print(f"pushing without a passed default test run, as asked: {skipped}", file=sys.stderr)
         return True
     # Not captured: when the gate runs the default run, its output is what a failure is read from.
@@ -3813,7 +3426,8 @@ LOGS_PUBLISHED = f"(::remote_bookmarks() ~ {ONLY_ON_DEVELOP})"
 
 def checked_files(manifests: dict[str, dict]) -> dict[str, Path]:
     """The tracked files that `check` reads and scans, by repo path: what a push may publish."""
-    paths = [INDEX, TRACES_README, METRICS_ROLLUP, loops_data_path(), loops_page_path(), REVIEWED, ALLOWLIST]
+    # The last loop statistics stay published as they were (llm-dlc/retired.md#loop-statistics).
+    paths = [INDEX, TRACES_README, METRICS_ROLLUP, TRACES / "loops.json", TRACES / "loops.md", REVIEWED, ALLOWLIST]
     for sid in manifests:
         paths += [manifest_path(sid), summary_path(sid), metrics_path(sid), notes_path(sid), *run_copies(sid)]
     return {str(p.relative_to(REPO)): p for p in paths if p.exists()}
@@ -4260,20 +3874,12 @@ class TrailerCursor:
     def __init__(self, trusted: bool = True) -> None:
         common = git_objects.git(REPO, "rev-parse", "--path-format=absolute", "--git-common-dir")
         repo = common.stdout.decode().strip() if common.returncode == 0 else str(REPO.resolve())
-        def cursor_for(location):
-            key = hashlib.sha256(f"{location}\0cursor/{CURSOR_VERSION}".encode()).hexdigest()[:16]
-            return STATE / "trailer-cursors" / f"{key}.json"
-        self.path = cursor_for(repo)
-        # The previous format keyed the same facts by checkout. Import a donor
-        # cursor only under the same version and normal immutable-ancestry check.
+        key = hashlib.sha256(f"{repo}\0cursor/{CURSOR_VERSION}".encode()).hexdigest()[:16]
+        self.path = STATE / "trailer-cursors" / f"{key}.json"
         mine = {}
         if trusted:
-            for candidate in (self.path, cursor_for(REPO.resolve()), cursor_for(Path(repo).parent)):
-                try:
-                    mine = json.loads(candidate.read_text())
-                    break
-                except (OSError, ValueError):
-                    continue
+            with contextlib.suppress(OSError, ValueError):
+                mine = json.loads(self.path.read_text())
         mine = mine if isinstance(mine, dict) else {}
         self.heads: list[str] = list(mine.get("heads") or [])
         self.commits: dict[str, dict] = dict(mine.get("commits") or {})
@@ -4353,7 +3959,6 @@ def listed_elsewhere(wanted: set[tuple[str, str]], paths) -> tuple[dict[tuple[st
     return resolved, ambiguous
 
 
-CONFLICT_MARKER_RE = re.compile(r"^(?:<{7,}|>{7,})", re.M)  # a hunk's first and last line, in every marker style
 RESOLVE_LIST_RE = re.compile(r"^(.+?)\s+\d+-sided conflict")  # a line of `jj resolve --list`
 
 
@@ -4750,7 +4355,7 @@ class TraceReader:
                     if self.archive:
                         dest = paths[-1]
                     else:
-                        from writer_workspace import scratch
+                        from factory.base.places import scratch
                         self.scratch = self.scratch or scratch("trace-read-")
                         dest = Path(self.scratch.name) / (sha + ".gz")
                     self.bound.state.atomic_write(dest, gz, private=True)
@@ -4940,9 +4545,9 @@ def regenerate_projections() -> int:
 
 def cmd_regenerate(args: list[str]) -> int:
     """After a merge: rewrite the files generated from the per-session files (index.json,
-    traces/README.md, traces/metrics.json, traces/loops.json, traces/loops.md, and README.md's
+    traces/README.md, traces/metrics.json, and README.md's
     index table), whether or not they conflict. Two lines that each committed a session conflict in
-    the first four, and in the loops' two when either ran a loop, and a clean textual
+    all of them, and a clean textual
     merge of them can still be wrong; every input (a session's manifest and metrics.json) is in a
     directory of its own, so it merges cleanly and regenerating is always the right resolution.
     The decision views (llm-dlc/decisions/*.md) are rewritten from their records the same way.
@@ -4995,10 +4600,6 @@ def check_global_files(manifests: dict[str, dict], redact: Redactor, rendered: b
         found = metrics_files(manifests)
         if not METRICS_ROLLUP.exists() or METRICS_ROLLUP.read_text() != render_rollup(found=found):
             errors.append("llm-dlc/traces/metrics.json does not match the session metrics (run sync)")
-        for path, text in zip((loops_data_path(), loops_page_path()), render_loops(found=found)):
-            if not path.exists() or path.read_text() != text:
-                errors.append(f"{path.relative_to(REPO)} does not match the session metrics, the run records and "
-                              "the verification jobs (run sync)")
     for listed in (REVIEWED, ALLOWLIST, *sorted(DECISIONS.glob("*.jsonl"))):
         if listed.exists() and (leaks := decision_file_leaks(listed.read_text(), redact)):
             errors.append(f"unredacted {leaks} in {listed.relative_to(REPO)}")
@@ -5070,8 +4671,29 @@ def runtime_made(desc: str) -> bool:
     return bool(RUNTIME_TRAILER_RE.search(desc))
 
 
+def help_of(cmd: str) -> str:
+    """What this module's own text says of one command: its lines under `Commands:`."""
+    said, taken = [], False
+    for line in __doc__.partition("\nCommands:\n")[2].splitlines():
+        if not line.startswith("  "):
+            break
+        if line.startswith("  sync.py "):
+            taken = line.split()[1] == cmd
+        if taken:
+            said.append(line[2:])
+    return "\n".join(said)
+
+
 def main(argv: list[str]) -> int:
     cmd = argv[0] if argv else ""
+    # `writer` and `push` explain themselves. The others would take the word for an argument, or not
+    # look at it at all: `init --help` changed the clone's settings, and `upload --help` uploaded.
+    # A session ID cannot start with a dash. Elsewhere a later --help can be
+    # data, for example the message given to commit -m.
+    options = argv[1:] if cmd in ("init", "upload", "hook", "hook-commit", "sync", "render", "scan") else argv[1:2]
+    if cmd not in ("writer", "push") and any(a in ("-h", "--help") for a in options) and (said := help_of(cmd)):
+        print(said)
+        return 0
     if cmd == "push":
         from sync_commands.push import usage
         if (answer := usage(argv[1:])) is not None:
@@ -5126,7 +4748,7 @@ def services() -> sync_interfaces.Services:
         state=sync_interfaces.LocalState(
             remember_marked=remember_marked, tools_digest=tools_digest,
             Ambiguous=Ambiguous, Busy=Busy, CHECK_CACHE=CHECK_CACHE, CONFIRMATION=CONFIRMATION, CheckCache=CheckCache,
-            EXTRA_REDACTIONS=EXTRA_REDACTIONS, HOOK_GRACE=HOOK_GRACE, HOOK_LOCK_WAIT=HOOK_LOCK_WAIT,
+            EXTRA_REDACTIONS=EXTRA_REDACTIONS, HOOK_LOCK_WAIT=HOOK_LOCK_WAIT,
             LIVE_SECONDS=LIVE_SECONDS, Operation=Operation, PERF_LOG=PERF_LOG, PLAIN_COMMIT=PLAIN_COMMIT,
             REDACTION_POLICY=REDACTION_POLICY, Redactor=Redactor, SCAN_CACHE=SCAN_CACHE, STANDING=STANDING,
             STATE=STATE, ScanCache=ScanCache, run_command=_cmd, kinds_of=_kinds_of, mask=_mask, skipped=_skipped,
@@ -5158,26 +4780,24 @@ def services() -> sync_interfaces.Services:
             SUMMARY_TEMPLATE=SUMMARY_TEMPLATE, TRACES_README_TEMPLATE=TRACES_README_TEMPLATE, blocks=blocks,
             cmd_upload=cmd_upload, edited_paths=edited_paths, metrics_files=metrics_files,
             promotion_watermark=promotion_watermark, publication_gate=publication_gate, publishes_runs=publishes_runs,
-            put_log=put_log, remote_matches=remote_matches, render_loops=render_loops, render_rollup=render_rollup,
+            put_log=put_log, remote_matches=remote_matches, render_rollup=render_rollup,
             render_traces_readme=render_traces_readme, served=served, session_dir=session_dir,
             session_metrics=session_metrics, store_log=store_log, text_of=text_of, turns_of=turns_of,
-            verification_jobs=verification_jobs, wrangler_get=wrangler_get, wrangler_holds=wrangler_holds,
+            wrangler_get=wrangler_get, wrangler_holds=wrangler_holds,
             wrangler_put=wrangler_put,
             CDN_BUCKET=CDN_BUCKET, CDN_DIR=CDN_DIR, CHANGES_README=CHANGES_README,
-            CONFLICT_MARKER_RE=CONFLICT_MARKER_RE, GZIP_LEVEL=GZIP_LEVEL, INDEX=INDEX, INDEX_BEGIN=INDEX_BEGIN,
-            INDEX_END=INDEX_END, METRICS_ROLLUP=METRICS_ROLLUP, NODE=NODE,
+            GZIP_LEVEL=GZIP_LEVEL, INDEX=INDEX, METRICS_ROLLUP=METRICS_ROLLUP, NODE=NODE,
             REHEARSAL_CHECKOUT=REHEARSAL_CHECKOUT, REHEARSAL_MARK=REHEARSAL_MARK, SCHEMA=SCHEMA, TRACES=TRACES,
             TRACES_README=TRACES_README, UPLOADS=UPLOADS, UploadRecord=UploadRecord, UploadStopped=UploadStopped,
             Uploader=Uploader, WRANGLER=WRANGLER, adoption=adoption, adoption_problems=adoption_problems,
-            all_manifests=all_manifests, bound_metrics=bound_metrics, cdn_folder=cdn_folder,
+            all_manifests=all_manifests, cdn_folder=cdn_folder,
             trace_reader=TraceReader, session_files=partial(trace_store.SessionFiles, git_objects, REPO, TRACES, SESSION_NOTES),
             with_publications=with_publications,
             claude_project_dir=claude_project_dir, commit_logs=commit_logs, end_idle_elsewhere=end_idle_elsewhere,
-            fetch_log=fetch_log, hook_unsent=hook_unsent, langfuse_config=langfuse_config,
-            langfuse_send=langfuse_send, langfuse_todo=langfuse_todo, load_log=load_log, load_manifest=load_manifest,
-            log_entries=log_entries, log_path=log_path, log_url=log_url, loops_data_path=loops_data_path,
-            loops_page_path=loops_page_path, loops_warnings=loops_warnings, manifest_path=manifest_path,
-            mark_hook_unsent=mark_hook_unsent, metrics_path=metrics_path, process=process, publish=publish,
+            fetch_log=fetch_log, load_log=load_log, load_manifest=load_manifest,
+            log_entries=log_entries, log_path=log_path, log_url=log_url,
+            manifest_path=manifest_path,
+            metrics_path=metrics_path, process=process, publish=publish,
             publish_runs=publish_runs, published_as=published_as, purge_url=purge_url, real_cdn=real_cdn,
             record_publication=record_publication, redacted_now=redacted_now, refresh_metrics=refresh_metrics,
             rehearsal_checkout=rehearsal_checkout, rehearsal_state=rehearsal_state, render_elsewhere=render_elsewhere,
@@ -5191,9 +4811,9 @@ def services() -> sync_interfaces.Services:
         ),
         operations=sync_interfaces.Operations(
             checked_files=checked_files, journal_update=journal_update,
-            adopt_logs=adopt_logs, beside=beside,
+            beside=beside,
             check_global_files=check_global_files, check_sessions=check_sessions, check_trailers=check_trailers,
-            cmd_check=cmd_check, cmd_sync=cmd_sync, hook_commit=hook_commit, hook_export=hook_export, listed=listed,
+            cmd_check=cmd_check, cmd_sync=cmd_sync, hook_commit=hook_commit, listed=listed,
             note_commit_made=note_commit_made, nudge_queue=nudge_queue, only_report=only_report,
             pilot_release=pilot_release, proposed_sources=proposed_sources, publish_pending_logs=publish_pending_logs,
             record_bindings=record_bindings, records_budget=records_budget, rehearse_release=rehearse_release,
@@ -5208,11 +4828,6 @@ def services() -> sync_interfaces.Services:
 def rehearse_release(args):
     import rehearsal
     return rehearsal.cmd_rehearse(services(), args)
-
-
-def checkpoint_revision(args):
-    import checkpoint
-    return checkpoint.cmd_checkpoint(services(), args)
 
 
 def record_bindings(commits, tip):
@@ -5296,11 +4911,6 @@ def run(cmd: str, args: list[str]) -> int:
         return writer_command(services(), args)
     if cmd == "_policy":
         # Standalone diagnostics can request a verdict; the machine's private policy inputs stay here.
-        if args == ["findings"]:
-            redact = Redactor()
-            text = sys.stdin.buffer.read().decode()
-            print(json.dumps([*redact.leaks(text), *redact.review(text)]))
-            return 0
         if args[:1] == ["detections"]:
             return detections.main(args[1:], redact=Redactor(), state=STATE)
         if args[:1] == ["profile"]:
@@ -5355,8 +4965,6 @@ def run(cmd: str, args: list[str]) -> int:
         return cmd_adopt_logs(args)
     elif cmd == "standing":
         return cmd_standing(args)
-    elif cmd == "langfuse":
-        return cmd_langfuse(args)
     elif cmd == "perf":
         return cmd_perf(args)
     elif cmd == "init":

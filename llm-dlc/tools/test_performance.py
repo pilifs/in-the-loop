@@ -21,6 +21,8 @@ import tempfile
 import threading
 import time
 import unittest
+import urllib.error
+import urllib.request
 import uuid
 from collections import Counter
 from dataclasses import replace
@@ -429,7 +431,7 @@ class Snapshots(unittest.TestCase):
 
 
 class Sync(unittest.TestCase):
-    def test_global_files_are_rebuilt_once_and_langfuse_is_not_contacted(self):
+    def test_global_files_are_rebuilt_once_and_the_network_is_not_contacted(self):
         with tempfile.TemporaryDirectory() as d:
             for name in ("a", "b", "c"):
                 (Path(d) / f"{name}.jsonl").write_text("")
@@ -446,31 +448,15 @@ class Sync(unittest.TestCase):
                     mock.patch.object(sync, "write_index") as index, \
                     mock.patch.object(sync, "refresh_metrics", return_value=0) as elsewhere, \
                     mock.patch.object(sync, "render_elsewhere", return_value=0), \
-                    mock.patch.object(sync, "bound_metrics", return_value=0) as bound, \
                     mock.patch.object(sync, "commit_index", return_value=None), \
                     mock.patch.object(sync, "repo_web_url", return_value=None), \
                     mock.patch.object(sync, "Redactor", return_value=mock.Mock(fingerprint=lambda: "f")), \
                     mock.patch.object(sync.subprocess, "Popen", side_effect=AssertionError("started a process")), \
-                    mock.patch.object(sync.urllib.request, "urlopen", side_effect=AssertionError("network")), \
-                    mock.patch.object(sync, "export_langfuse", side_effect=AssertionError("waited on Langfuse")), \
+                    mock.patch.object(urllib.request, "urlopen", side_effect=AssertionError("network")), \
                     mock.patch("sys.stdout", io.StringIO()):
                 sync.cmd_sync([])
         index.assert_called_once_with()
         self.assertEqual(elsewhere.call_args.args[0], {"a", "b", "c"})  # the transcripts here are processed instead
-        bound.assert_called_once_with()  # and a file still holding its per-call tables is rewritten at this rendering
-
-    def test_the_exporter_stops_at_the_first_failure(self):
-        # Langfuse configured and no transcript on this machine, whatever this machine has: the stored log is sent.
-        empty = Path(tempfile.mkdtemp(prefix="langfuse-test-"))
-        self.addCleanup(shutil.rmtree, empty)
-        with mock.patch.object(sync, "langfuse_config", return_value=("http://stub.invalid", "pk", "sk")), \
-                mock.patch.object(sync, "claude_project_dir", return_value=empty), \
-                mock.patch.object(sync, "load_manifest", return_value={"log": {"sha256": "0" * 64}}), \
-                mock.patch.object(sync, "load_log", return_value=b'{"type":"user"}\n'), \
-                mock.patch.object(sync, "export_langfuse", side_effect=OSError("down")) as export, \
-                mock.patch.object(sync, "log"):
-            self.assertEqual(sync.cmd_langfuse(["s1", "s2:live"]), 1)
-        export.assert_called_once()
 
     def test_the_other_workspaces_folders_are_one_jj_call_whatever_their_number(self):
         """`workspace_roots` is asked once by every command that looks for a log in another workspace. A call for
@@ -496,13 +482,24 @@ class Sync(unittest.TestCase):
                 self.assertEqual(len(asked), calls, asked)
                 self.assertTrue(all(a[0] == "--ignore-working-copy" for a in asked), asked)   # no snapshot, as before
 
-    def test_the_stop_hook_reads_nothing_without_langfuse(self):
-        with mock.patch.object(sync, "langfuse_config", return_value=None), \
-                mock.patch.object(sync, "Redactor", side_effect=AssertionError("redacted")), \
-                mock.patch("sys.stdin", io.StringIO(json.dumps({"transcript_path": "/nonexistent.jsonl"}))), \
-                mock.patch.object(sync, "log") as log:
-            sync.cmd_hook()
-        log.assert_not_called()
+    def test_the_stop_hook_asks_for_a_capture_and_reads_nothing_itself(self):
+        with tempfile.TemporaryDirectory() as d:
+            here, other = Path(d) / f"{uuid.UUID(int=1)}.jsonl", Path(d) / f"{uuid.UUID(int=2)}.jsonl"
+            here.write_text("")
+            other.write_text("")
+            for authority, path, asked in (("writer", here, 1),
+                                           (None, here, 0),  # a clone without the integration service
+                                           ("writer", other, 0),  # not where the session's transcript is
+                                           ("writer", Path(d) / "gone.jsonl", 0)):
+                with mock.patch("writer_workspace.configured", return_value=authority), \
+                        mock.patch("capture_store.request_capture") as request, \
+                        mock.patch.object(sync, "transcript_of", return_value=here), \
+                        mock.patch.object(sync, "Redactor", side_effect=AssertionError("redacted")), \
+                        mock.patch("sys.stdin", io.StringIO(json.dumps({"transcript_path": str(path)}))), \
+                        mock.patch.object(sync, "log") as log:
+                    sync.cmd_hook()
+                self.assertEqual(request.call_count, asked, path)
+                log.assert_not_called()
 
 
 class Stamp(unittest.TestCase):
@@ -634,7 +631,7 @@ class Caches(unittest.TestCase):
         for _ in range(300):
             raw = bytes(rng.choice(b"ab\n\r\xe2\x82\xac\xff\xc3\xa9 ") for _ in range(rng.randint(0, 40)))
             path.write_bytes(raw)
-            self.assertEqual(sync.decoded(raw), path.read_text(errors="replace"), raw)
+            self.assertEqual(redactor.decoded(raw), path.read_text(errors="replace"), raw)
 
     def grow(self, full: bytes, rng: random.Random, cache: sync.LocalCache, steps: int = 25) -> int:
         """Sync ever longer prefixes of full, cut anywhere; each log must be the full redaction."""
@@ -643,7 +640,7 @@ class Caches(unittest.TestCase):
             raw = full[:cut]
             before = cache.entries.get("s1", {}).get("source_bytes", 0)
             data = sync.redacted_incrementally(raw, "s1", "s1", self.r, cache)
-            self.assertEqual(data, self.r(sync.decoded(raw)), cut)
+            self.assertEqual(data, self.r(redactor.decoded(raw)), cut)
             reused += before > 0 and len(raw) >= before
             sync.store_log("s1", data)
         return reused
@@ -661,14 +658,14 @@ class Caches(unittest.TestCase):
         first = sync.redacted_incrementally(full, "s1", "s1", self.r, cache)
         sync.store_log("s1", first)
         rewritten = (USER + "@corp" + ".test").encode() + full[len(USER) + 10:] + made_up_transcript(rng, 3)
-        self.assertEqual(sync.redacted_incrementally(rewritten, "s1", "s1", self.r, cache), self.r(sync.decoded(rewritten)))
-        sync.store_log("s1", self.r(sync.decoded(rewritten)))
+        self.assertEqual(sync.redacted_incrementally(rewritten, "s1", "s1", self.r, cache), self.r(redactor.decoded(rewritten)))
+        sync.store_log("s1", self.r(redactor.decoded(rewritten)))
         entry = cache.entries["s1"]
         sync.log_path("s1", entry["log_sha256"]).write_bytes(gzip.compress(b'{"other":1}\n' * 9999))
         longer = rewritten + made_up_transcript(rng, 3)
         loads = mock.Mock(wraps=sync.load_log)
         with mock.patch.object(sync, "load_log", loads):
-            self.assertEqual(sync.redacted_incrementally(longer, "s1", "s1", self.r, cache), self.r(sync.decoded(longer)))
+            self.assertEqual(sync.redacted_incrementally(longer, "s1", "s1", self.r, cache), self.r(redactor.decoded(longer)))
         loads.assert_called_once()
 
     def test_entries_under_another_fingerprint_or_a_full_audit_are_not_used(self):
@@ -689,7 +686,7 @@ class Caches(unittest.TestCase):
         reviewed = MadeUpRedactor()
         for seed in range(8):
             rng = random.Random(100 + seed)
-            full = self.r(sync.decoded(made_up_transcript(rng, 80)))
+            full = self.r(redactor.decoded(made_up_transcript(rng, 80)))
             scans = sync.ScanCache(self.r, path=None)
             for cut in sorted({full.rfind(b"\n", 0, rng.randrange(len(full))) + 1 for _ in range(10)} | {len(full)}):
                 data = full[:cut]
@@ -921,7 +918,7 @@ class WorkspaceBytes(unittest.TestCase):
         sync.PRICING.write_text("{}")
         bound = sync.services()
         self.bound = replace(bound, repo=replace(bound.repo, workspace_roots=lambda: []),
-                             traces=replace(bound.traces, withdrawn_logs=set, verification_jobs=lambda: []))
+                             traces=replace(bound.traces, withdrawn_logs=set))
         self.local = self.bound.traces.log_path("s1", self.sha)
         _, self.held = sync.artifacts.ordinary_log_paths(self.sha)
         sync.artifacts.retain_log(self.local, self.held, self.sha)
@@ -1392,7 +1389,7 @@ class Checks(unittest.TestCase):
                 sync.refresh_metrics(set(), self.r, redactor.LocalCache(None, "a third"))
             self.assertEqual(sync.metrics_path("s1").read_text(), "kept\n")
 
-    def test_a_file_that_holds_its_per_call_tables_is_rewritten_without_them_and_the_rows_are_built_again(self):
+    def test_a_file_leaves_out_its_per_call_tables_and_the_rows_are_built_again_from_the_log(self):
         import metrics
         from test_metrics import at, prompt, reply, usage
         entries = [prompt(at(0), "go"), reply(at(0, 1), "a", usage(output=10)), reply(at(0, 5), "b", usage(read=700, output=20))]
@@ -1404,13 +1401,12 @@ class Checks(unittest.TestCase):
                                 "cache_read_input_tokens": whole["totals"]["cache_read_tokens"],
                                 "cache_creation_input_tokens": whole["totals"]["cache_write_tokens"]}}
         sync.manifest_path("s1").write_text(json.dumps(m))
-        sync.metrics_path("s1").write_text(metrics.dumps(whole))  # as every session's file was until 2026-11-21
         problems = lambda rendered: sync.metrics_problems("s1", m, data, self.r, rendered=rendered)[0]
-        self.assertEqual(problems(False), [])                     # between two renderings it is read as it is
-        self.assertEqual(problems(True), ["s1: metrics.json still holds its per-call tables (run sync)"])
-        with mock.patch("sys.stdout", io.StringIO()):
-            self.assertEqual((sync.bound_metrics(), sync.bound_metrics()), (1, 0))  # no log is read for it
-        self.assertEqual(sync.metrics_path("s1").read_text(), sync.session_metrics("s1", m, sync.log_entries(data), self.r))
+        sync.metrics_path("s1").write_text(metrics.dumps(whole))  # as every session's file was until 2026-11-21
+        unknown = "s1: metrics.json has unknown schema " + metrics.WHOLE_SCHEMA
+        self.assertEqual(problems(False), [unknown])
+        self.assertEqual(problems(True), [unknown, "s1: metrics.json does not match the log and manifest (run sync)"])
+        sync.metrics_path("s1").write_text(sync.session_metrics("s1", m, sync.log_entries(data), self.r))
         self.assertEqual(problems(True), [])
         file = json.loads(sync.metrics_path("s1").read_text())
         self.assertEqual((file["schema"], file["events"]["calls"], "calls" in file), (metrics.SCHEMA, 2, False))
@@ -1606,7 +1602,7 @@ class Fingerprints(unittest.TestCase):
                         self.assertEqual(json.loads(finding.communicate("\n")[0]), c)
                     self.assertEqual(json.loads(verifier.communicate("\n")[0]), b)
                 self.assertEqual(json.loads(old.communicate("\n")[0]), a)
-    SOURCES = ("sync.py", "redactor.py", "cache_files.py", "verified_bytes.py", "redaction_rules.py", "measure.py", "metrics.py", "loop_stats.py",
+    SOURCES = ("sync.py", "redactor.py", "cache_files.py", "verified_bytes.py", "redaction_rules.py", "measure.py", "metrics.py",
                "trace_uploader.py", "trace_literals.py", "trace_publisher.py", "session_table.py", "trace_publication.py", "repo_context.py", "git_objects.py", "served_logs.py", "trace_store.py", "decisions_store.py", "sync_interfaces.py", "decisions.py", "codex_rollout.py", "agy_transcript.py", "transfers.py", "transfer_budget.py", "artifacts.py", "policy_client.py", "detections.py")
 
     def imports(self, name: str) -> set[str]:
@@ -1624,11 +1620,11 @@ class Fingerprints(unittest.TestCase):
     def test_redactor_runs_nothing_from_sync_or_metrics(self):
         allowed = set(sys.stdlib_module_names) | {"__future__"}
         self.assertEqual(self.imports("redactor.py") - allowed, {"redaction_rules", "measure", "cache_files", "verified_bytes", "detections"})
-        self.assertEqual(self.imports("repo_context.py") - allowed, {"redactor", "measure"})
+        self.assertEqual(self.imports("repo_context.py") - allowed, {"cache_files", "measure"})
         self.assertEqual(self.imports("git_objects.py") - allowed, {"measure"})
         self.assertEqual(self.imports("served_logs.py") - allowed, {"measure", "transfer_budget"})
         self.assertEqual(self.imports("trace_store.py") - allowed, set())
-        self.assertEqual(self.imports("decisions_store.py") - allowed, {"measure", "repo_context", "redactor", "redaction_rules"})
+        self.assertEqual(self.imports("decisions_store.py") - allowed, {"factory", "measure", "repo_context", "redactor", "redaction_rules"})
         self.assertEqual(self.imports("sync_interfaces.py") - allowed, set())
         self.assertEqual(self.imports("measure.py") - allowed, set())
         self.assertEqual(self.imports("redaction_rules.py") - allowed, set())
@@ -1691,6 +1687,7 @@ class Fingerprints(unittest.TestCase):
     def fingerprints(self, edited: str | None) -> tuple[str, str]:
         with tempfile.TemporaryDirectory() as d:
             shutil.copytree(self.TOOLS / "sync_commands", Path(d) / "sync_commands")
+            shutil.copytree(self.TOOLS.parents[1] / "factory/base", Path(d) / "factory/base")
             for name in self.SOURCES:
                 shutil.copy(self.TOOLS / name, d)
             if edited:
@@ -2095,7 +2092,7 @@ class Rendering(SyncFixture):
         with mock.patch.object(sync, "render_traces_readme", return_value="another overview"), \
                 mock.patch.object(sync, "INDEX", sync.TRACES / "no-index.json"), \
                 mock.patch.object(sync, "metrics_files", return_value=[]), mock.patch.object(sync, "render_rollup", return_value="x"), \
-                mock.patch.object(sync, "render_loops", return_value=("x", "y")), mock.patch.object(sync, "DECISIONS", sync.REPO / "decisions"):
+                mock.patch.object(sync, "DECISIONS", sync.REPO / "decisions"):
             self.assertEqual(sync.check_global_files(manifests, redact, rendered=False), [])
             self.assertIn("llm-dlc/traces/README.md does not match the manifests (run sync)", sync.check_global_files(manifests, redact))
 
@@ -2297,6 +2294,7 @@ class PublicationGate(unittest.TestCase):
             self.assertEqual(subprocess.check_output(["git", "status", "--porcelain"]), b"")
             calls = []
             svc = mock.Mock()
+            svc.repo.REPO = Path(folder)
             svc.repo.uncommitted_work.return_value = []
             svc.operations.without_skip_tests.side_effect = sync.without_skip_tests
             svc.operations.tests_gate.side_effect = lambda _: calls.append("tests") or True
@@ -2315,6 +2313,24 @@ class PublicationGate(unittest.TestCase):
                 lock.assert_not_called()
                 self.assertEqual(sync.main(["push", *flags]), 0)
                 self.assertEqual(calls, ["tests", "journal", "upload", ("remote", flags)])
+                with mock.patch("writer_workspace.configured", return_value=object()):  # refused before a test or a new name
+                    self.assertEqual((sync.main(["push", *flags]), len(calls)), (1, 4))
+
+    @cost("tool")
+    def test_a_question_for_help_does_nothing_else(self):
+        with mock.patch.object(sync, "run", side_effect=AssertionError("ran")), mock.patch.object(sync, "Operation", side_effect=AssertionError("locked")):
+            commands = ("init", "upload", "sync", "render", "commit", "regenerate", "check", "scan", "review", "allow", "release", "checkpoint")
+            calls = [(name, "--help") for name in commands]
+            calls.extend([("init", "--local", "-h"), ("upload", "--all", "--help"), ("render", "--full", "-h")])
+            for cmd, *args in calls:
+                with self.subTest(cmd=cmd, args=args), contextlib.redirect_stdout(io.StringIO()) as out:
+                    self.assertEqual(sync.main([cmd, *args]), 0)
+                    self.assertTrue(out.getvalue().startswith(f"sync.py {cmd}"), cmd)
+                    self.assertTrue(all(line.startswith((f"sync.py {cmd}", "      ")) for line in out.getvalue().splitlines()), cmd)
+        with mock.patch.object(sync, "run", return_value=0) as run, mock.patch.object(sync, "save_perf"), \
+                mock.patch("writer_workspace.configured", return_value=object()), mock.patch.object(sync, "rehearsal_problem", return_value=None):
+            self.assertEqual(sync.main(["commit", "-m", "--help"]), 0)
+            run.assert_called_once_with("commit", ["-m", "--help"])
 
     """push's last step before `jj git push`: the revision it publishes holds, byte for byte, the
     trace files that `check` read on disk, and every log its new commits point at is uploaded."""
@@ -2457,305 +2473,6 @@ class PublicationGate(unittest.TestCase):
                 self.assertEqual(sync.cmd_push(["--bookmark", "main"]), 0 if pushed else 1)
             gate.assert_called_once_with('bookmarks(exact:"main")')
             self.assertEqual(run.called, pushed)
-
-
-class HookCursor(unittest.TestCase):
-    """The Stop hook reads a transcript from its cursor and sends what reading it whole sends."""
-
-    def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
-        root = Path(self.tmp.name)
-        self.state_new, self.state_old = root / "state-new", root / "state-old"
-        self.sent = []
-        self.down = False
-
-        def urlopen(req, timeout=None):
-            if self.down:
-                raise OSError("down")
-            self.sent.append(json.loads(gzip.decompress(req.data)))
-            return mock.MagicMock()
-        self.patches = [mock.patch.object(sync, "REPO", root), mock.patch.object(sync, "TRACES", root / "traces"),
-                        mock.patch.object(sync, "langfuse_config", return_value=("http://stub.invalid", "pk", "sk")),
-                        mock.patch.object(sync.urllib.request, "urlopen", side_effect=urlopen)]
-        for p in self.patches:
-            p.start()
-        sync.TRANSCRIPT_CACHE.unlink(missing_ok=True)
-        sync.save_manifest("s1", {"session_id": "s1", "log": {"sha256": "0" * 64}})
-        self.transcript = root / "project" / "s1.jsonl"
-        self.transcript.parent.mkdir()
-        self.transcript.write_bytes(b"")
-        self.r = MadeUpRedactor()
-
-    def tearDown(self):
-        for p in reversed(self.patches):
-            p.stop()
-        self.tmp.cleanup()
-
-    def reference(self):
-        """The hook as it was: redact and parse the whole transcript."""
-        entries = sync.read_jsonl(self.r(self.transcript.read_text(errors="replace")))
-        m = {**sync.load_manifest("s1"), **sync.summarize(entries, self.r.string(str(sync.REPO)))}
-        return sync.export_langfuse("s1", entries, m, live=False)
-
-    def both(self):
-        """What the reference and the hook send, each with its own state."""
-        out = []
-        for state, run in ((self.state_old, self.reference), (self.state_new, lambda: sync.hook_export(self.transcript, self.r))):
-            with mock.patch.object(sync, "STATE", state):
-                try:
-                    run()
-                except OSError:
-                    pass
-            out.append(self.sent[:])
-            self.sent.clear()
-        return out
-
-    @staticmethod
-    def turn(rng, n):
-        ts = lambda k: "2026-11-03T10:%02d:%02dZ" % (n % 60, k)
-        text = lambda: random_text(rng)
-        lines = [{"type": "user", "uuid": f"p{n}-{rng.random()}", "timestamp": ts(0), "message": {"role": "user", "content": text()}}]
-        for k in range(rng.randint(0, 3)):
-            tid = f"t{n}.{k}"
-            lines.append({"type": "assistant", "timestamp": ts(2 * k + 1), "message": {
-                "id": f"m{n}.{k}", "model": "made-up-model", "usage": {"input_tokens": k, "output_tokens": 1},
-                "content": [{"type": "text", "text": text()}, {"type": "tool_use", "id": tid, "name": "Bash", "input": {"command": text()}}]}})
-            lines.append({"type": "user", "timestamp": ts(2 * k + 2), "message": {"content": [
-                {"type": "tool_result", "tool_use_id": tid, "content": text(), "is_error": rng.random() < 0.2}]}})
-        if rng.random() < 0.3:
-            lines.append({"type": "ai-title", "aiTitle": "title " + text()})
-        out = []
-        for e in lines:
-            line = json.dumps(e, ensure_ascii=rng.random() < 0.5).encode()
-            out.append(line + rng.choice([b"\n", b"\n", b"\n", b"\r\n", b"\r", b"\xe2\x80\xa8"]))
-            if rng.random() < 0.15:  # noise: a broken line, a raw line separator, invalid UTF-8
-                out.append(rng.choice([b"{broken", b'{"type":"progress","t":"a\xe2\x80\xa8b"}', b"\xff\xfe", b""]) + b"\n")
-        return b"".join(out)
-
-    def test_it_sends_what_reading_everything_sends(self):
-        turns = 0
-        for seed in range(12):
-            rng = random.Random(seed)
-            for d in (self.state_new, self.state_old):
-                shutil.rmtree(d, ignore_errors=True)
-            data, n, unfinished = b"", 0, b""
-            self.transcript.write_bytes(b"")
-            for step in range(10):
-                if step == 6 and seed % 3 == 0:  # replaced: another transcript under the same name
-                    data, n = b"", 100
-                for _ in range(rng.randint(0, 3)):
-                    data += unfinished
-                    unfinished = b""
-                    data += self.turn(rng, n)
-                    n += 1
-                if rng.random() < 0.3:  # cut mid-line, finished at the next step
-                    cut = rng.randint(1, len(data)) if data else 0
-                    data, unfinished = data[:cut], data[cut:]
-                self.transcript.write_bytes(data)
-                self.down = rng.random() < 0.2
-                old, new = self.both()
-                self.assertEqual(new, old, f"seed {seed}, step {step}")
-                turns += sum(1 for b in new for s in b["resourceSpans"][0]["scopeSpans"][0]["spans"] if "parentSpanId" not in s)
-        self.assertGreater(turns, 100)
-
-    def lengths(self):
-        """The length of each text the hook redacts."""
-        seen = []
-        real = MadeUpRedactor.__call__
-        return seen, mock.patch.object(MadeUpRedactor, "__call__", lambda r, text: seen.append(len(text)) or real(r, text))
-
-    def test_a_codex_log_is_sent_turn_by_turn_and_no_turn_twice(self):
-        # Codex's Stop hook, and agent_client.py after a turn it ran, give the session's rollout as the transcript.
-        thread = "00000000-0000-7000-8000-00000000000c"
-        at = lambda s: f"2026-01-01T00:00:{s:02d}.000Z"
-
-        def turn(n, second):
-            return [
-                {"timestamp": at(second), "type": "event_msg", "payload": {"type": "item_completed", "turn_id": f"turn-{n}", "item": {
-                    "type": "UserMessage", "content": [{"type": "text", "text": f"made-up prompt {n}"}]}}},
-                {"timestamp": at(second + 2), "type": "response_item", "payload": {"type": "message", "role": "assistant",
-                                                                                 "content": [{"type": "output_text", "text": f"reply {n}"}]}},
-                {"timestamp": at(second + 2), "type": "token_usage_record", "payload": {
-                    "response_id": f"resp_{n}", "usage": {"input_tokens": 10, "output_tokens": 2}}},
-                {"timestamp": at(second + 3), "type": "event_msg", "payload": {"type": "task_complete", "turn_id": f"turn-{n}"}},
-            ]
-        meta = [{"timestamp": at(0), "type": "session_meta", "payload": {"id": thread, "cwd": "/repo", "cli_version": "0.0"}},
-                {"timestamp": at(0), "type": "turn_context", "payload": {"model": "gpt-made-up", "effort": "low"}}]
-        text = lambda entries: "".join(json.dumps(e) + "\n" for e in entries).encode()
-        rollout = self.transcript.parent / f"rollout-2026-01-01T00-00-00-{thread}.jsonl"
-        sync.save_manifest(thread, {"session_id": thread, "log": {"sha256": "0" * 64}})
-        with mock.patch.object(sync, "STATE", self.state_new):
-            rollout.write_bytes(text(meta + turn(1, 1) + turn(2, 10)))
-            self.assertEqual(sync.hook_export(rollout, self.r), 2)
-            self.assertEqual(sync.hook_export(rollout, self.r), 0)
-            rollout.write_bytes(text(meta + turn(1, 1) + turn(2, 10) + turn(3, 20)))
-            self.assertEqual(sync.hook_export(rollout, self.r, live=True), 0)  # the last turn may still be running
-            self.assertEqual(sync.hook_export(rollout, self.r), 1)
-            self.assertEqual(sync.langfuse_state(thread)["exported"], sorted(f"codex-turn-{n}-{i}" for n, i in ((1, 2), (2, 6), (3, 10))))
-        names = [s["name"] for b in self.sent for s in b["resourceSpans"][0]["scopeSpans"][0]["spans"] if "parentSpanId" not in s]
-        self.assertEqual(names, ["turn 1", "turn 2", "turn 3"])
-
-    def test_it_reads_only_what_follows_the_cursor(self):
-        rng = random.Random(1)
-        first, second = self.turn(rng, 0) + self.turn(rng, 1), self.turn(rng, 2)
-        unix = lambda b: b.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
-        first, second = unix(first), unix(second)
-        self.transcript.write_bytes(first)
-        seen, patch = self.lengths()
-        with mock.patch.object(sync, "STATE", self.state_new), patch:
-            self.assertEqual(sync.hook_export(self.transcript, self.r), 2)
-            self.transcript.write_bytes(first + second)
-            self.assertEqual(sync.hook_export(self.transcript, self.r), 1)
-            self.assertEqual(sync.hook_export(self.transcript, self.r), 0)
-        self.assertEqual(seen[2:], [len(second.decode(errors="replace")), 0])  # the first read is in two calls
-        names = [s["name"] for b in self.sent for s in b["resourceSpans"][0]["scopeSpans"][0]["spans"] if "parentSpanId" not in s]
-        self.assertEqual(names, ["turn 1", "turn 2", "turn 3"])
-
-    def test_it_reads_everything_when_the_cursor_cannot_be_trusted(self):
-        rng = random.Random(2)
-        data = self.turn(rng, 0).replace(b"\r\n", b"\n").replace(b"\r", b"\n")
-        self.transcript.write_bytes(data)
-        with mock.patch.object(sync, "STATE", self.state_new):
-            sync.hook_export(self.transcript, self.r)
-            changed = data.replace(b"10:00:00", b"10:00:01", 1)  # same length, other bytes
-            for label, content, patch in (
-                    ("replaced", changed, mock.patch.dict("os.environ", {})),
-                    ("--full", changed, mock.patch.dict("os.environ", {"LLM_TRACES_FULL": "1"})),
-                    ("other tools", changed, mock.patch.object(sync, "tools_digest", return_value="other")),
-                    ("other rules", changed, mock.patch.object(MadeUpRedactor, "fingerprint", return_value="other"))):
-                self.transcript.write_bytes(content)
-                seen, counting = self.lengths()
-                with patch, counting:
-                    sync.hook_export(self.transcript, self.r)
-                self.assertEqual(sum(seen), len(content.decode(errors="replace")), label)
-
-    def test_the_state_keeps_what_else_it_records(self):
-        self.state_new.mkdir()
-        (self.state_new / "s1.json").write_text(json.dumps({"exported": ["x"], "complete": "c" * 64}))
-        self.transcript.write_bytes(self.turn(random.Random(3), 0))
-        with mock.patch.object(sync, "STATE", self.state_new):
-            sync.hook_export(self.transcript, self.r)
-            state = sync.langfuse_state("s1")
-        self.assertEqual(state["complete"], "c" * 64)
-        self.assertIn("x", state["exported"])
-        self.assertEqual(len(state["exported"]), 2)
-        self.assertEqual(state["hook_cursor"]["turns"], 1)
-
-    def run_hook(self, transcript):
-        with mock.patch("sys.stdin", io.StringIO(json.dumps({"transcript_path": str(transcript)}))), \
-                mock.patch.object(sync, "Redactor", MadeUpRedactor), mock.patch("sys.stderr", io.StringIO()):
-            sync.cmd_hook()
-
-    def roots(self):
-        return {s["spanId"]: s for b in self.sent for s in b["resourceSpans"][0]["scopeSpans"][0]["spans"]
-                if "parentSpanId" not in s}
-
-    def test_a_failed_send_is_marked_until_one_succeeds(self):
-        """Langfuse down, or the hook killed after its POST but before it saved its state: the session
-        stays marked (check warns, langfuse --all retries), and a later hook sends every turn under the
-        same ids, so nothing is lost and a resend overwrites rather than duplicates."""
-        sid = str(uuid.UUID(int=7))
-        transcript = self.transcript.with_name(f"{sid}.jsonl")
-        rng = random.Random(5)
-        unix = lambda b: b.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
-        turns = [unix(self.turn(rng, n)) for n in range(3)]
-        real = sync.export_langfuse
-
-        def killed_after_post(*a, **k):
-            real(*a, **k)  # the POST went through...
-            raise SystemExit("killed")  # ...and the hook died before export_langfuse returned
-        with mock.patch.object(sync, "STATE", self.state_new):
-            transcript.write_bytes(turns[0])
-            self.run_hook(transcript)
-            self.assertEqual(sync.hook_unsent(), [])
-            transcript.write_bytes(b"".join(turns[:2]))
-            self.down = True
-            self.run_hook(transcript)
-            self.assertEqual([s for s, _ in sync.hook_unsent()], [sid])
-            self.assertEqual(sync.hook_unsent(older_than=sync.HOOK_GRACE), [])  # too recent for check
-            self.assertIn(sid, sync.langfuse_todo())
-            self.down = False
-            transcript.write_bytes(b"".join(turns))
-            with mock.patch.object(sync, "export_langfuse", killed_after_post):
-                with self.assertRaises(SystemExit):
-                    self.run_hook(transcript)
-            self.assertEqual([s for s, _ in sync.hook_unsent()], [sid])
-            before = len(self.roots())
-            self.run_hook(transcript)
-            self.assertEqual(sync.hook_unsent(), [])
-        names = sorted(s["name"] for s in self.roots().values())
-        self.assertEqual(names, ["turn 1", "turn 2", "turn 3"])
-        self.assertEqual(len(self.roots()), before)  # the retry resent turns 2-3 under the ids already sent
-
-    def test_a_session_that_wrote_no_transcript_is_not_marked(self):
-        missing = self.transcript.with_name(f"{uuid.UUID(int=25)}.jsonl")  # SessionEnd of a session with no message
-        with mock.patch.object(sync, "STATE", self.state_new):
-            self.run_hook(missing)
-            self.assertEqual(sync.hook_unsent(), [])
-        self.assertEqual(self.sent, [])
-
-    def test_a_manual_send_of_a_running_session_keeps_its_last_turn(self):
-        sid = str(uuid.UUID(int=8))
-        transcript = self.transcript.with_name(f"{sid}.jsonl")
-        rng = random.Random(6)
-        unix = lambda b: b.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
-        transcript.write_bytes(b"".join(unix(self.turn(rng, n)) for n in range(2)))
-        sync.save_manifest(sid, {"session_id": sid, "log": {"sha256": "0" * 64}})
-        with mock.patch.object(sync, "STATE", self.state_new), \
-                mock.patch.object(sync, "claude_project_dir", return_value=transcript.parent), \
-                mock.patch.object(sync, "Redactor", MadeUpRedactor):
-            self.assertEqual(sync.cmd_langfuse([f"{sid}:live"]), 0)
-            self.assertEqual(sorted(s["name"] for s in self.roots().values()), ["turn 1"])
-            self.assertIn(sid, sync.langfuse_todo())  # not marked done while its last turn is held back
-            os.utime(transcript, (time.time() - 3600,) * 2)
-            self.assertEqual(sync.cmd_langfuse([sid]), 0)  # written long enough ago: not live
-        self.assertEqual(sorted(s["name"] for s in self.roots().values()), ["turn 1", "turn 2"])
-
-    def test_check_warns_about_a_hook_that_did_not_finish(self):
-        sid = str(uuid.UUID(int=9))
-        self.state_new.mkdir()
-        (self.state_new / f"{sid}.json").write_text(json.dumps({"exported": [], "hook_unsent": "2026-11-01T00:00:00+00:00"}))
-        (self.state_new / "scan-cache.json").write_text(json.dumps({"hook_unsent": "not a session"}))
-        with mock.patch.object(sync, "STATE", self.state_new):
-            self.assertEqual(sync.hook_unsent(older_than=sync.HOOK_GRACE), [(sid, "2026-11-01T00:00:00+00:00")])
-
-    def test_one_langfuse_command_sends_several_sessions_and_names_those_left(self):
-        a, b, c = (str(uuid.UUID(int=n)) for n in (21, 22, 23))
-        sent = []
-
-        def send(sid, live):
-            if sid == b:
-                raise OSError("connection refused")
-            sent.append((sid, live))
-        with mock.patch.object(sync, "langfuse_send", send):
-            self.assertEqual(sync.cmd_langfuse([a, f"{c}:live", a]), 0)
-            self.assertEqual(sent, [(a, None), (c, True)])  # each once, in order, :live kept per session
-            sent.clear()
-            err = io.StringIO()
-            with contextlib.redirect_stderr(err), mock.patch.object(sync, "log", lambda m: print(m, file=err)):
-                self.assertEqual(sync.cmd_langfuse([a, b, c]), 1)
-        self.assertEqual(sent, [(a, None)])  # the first failure stops it
-        self.assertIn(f"python3 llm-dlc/tools/sync.py langfuse {b} {c}", err.getvalue())
-
-    def test_a_session_with_nothing_to_send_is_not_warned_about_again(self):
-        sid = str(uuid.UUID(int=24))  # its hook failed, and neither its transcript nor a log of it exists
-        self.state_new.mkdir()
-        (self.state_new / f"{sid}.json").write_text(json.dumps({"exported": [], "hook_unsent": "2026-11-01T00:00:00+00:00"}))
-        with mock.patch.object(sync, "STATE", self.state_new), \
-                mock.patch.object(sync, "claude_project_dir", return_value=self.transcript.parent), \
-                contextlib.redirect_stderr(io.StringIO()) as err:
-            self.assertEqual(sync.cmd_langfuse([sid]), 0)
-            self.assertEqual(sync.hook_unsent(), [])
-        self.assertIn("nothing to send", err.getvalue())
-
-    def test_lines_in_counts_what_the_redactor_reads(self):
-        rng = random.Random(4)
-        for _ in range(300):
-            raw = made_up_transcript(rng, rng.randint(0, 3))
-            for piece in raw.split(b"\n"):
-                for line in (piece, piece + b"\n"):
-                    self.assertEqual(sync.lines_in(line), len(sync.decoded(line).splitlines()), line)
-                    self.assertEqual(sync.lines_in(line), self.r(sync.decoded(line)).count(b"\n"), line)
 
 
 class Uploads(unittest.TestCase):
@@ -3145,7 +2862,7 @@ class Uploads(unittest.TestCase):
             response.__enter__.return_value = response
             return response
         return [mock.patch.object(trace_uploader, "R2_CREDENTIALS", creds),
-                mock.patch.object(sync.urllib.request, "urlopen", side_effect=urlopen),
+                mock.patch.object(urllib.request, "urlopen", side_effect=urlopen),
                 mock.patch.object(sync, "wrangler_put", side_effect=AssertionError("wrangler used with an R2 token"))]
 
     def test_with_an_r2_token_puts_go_to_the_s3_api_and_upload_the_same(self):
@@ -3182,7 +2899,7 @@ class Uploads(unittest.TestCase):
         with contextlib.ExitStack() as stack:
             for p in self.made_up_r2():
                 stack.enter_context(p)
-            real = sync.urllib.request.urlopen.side_effect
+            real = urllib.request.urlopen.side_effect
 
             def urlopen(req, timeout=None):  # as R2 answers a create-if-absent put of a key that is there
                 url = sync.CDN_BASE + req.full_url.split(f"/{sync.CDN_BUCKET}", 1)[1]
@@ -3190,7 +2907,7 @@ class Uploads(unittest.TestCase):
                     self.r2_requests.append(req)
                     raise urllib.error.HTTPError(req.full_url, 412, "Precondition Failed", {}, None)
                 return real(req, timeout)
-            sync.urllib.request.urlopen.side_effect = urlopen
+            urllib.request.urlopen.side_effect = urlopen
             code, out, err = self.run_upload(sync.cmd_upload)
         puts = [r for r in self.r2_requests if r.get_method() == "PUT"]
         self.assertTrue(all({k.lower(): v for k, v in r.header_items()}["if-none-match"] == "*" for r in puts))  # every put only creates
@@ -3222,10 +2939,10 @@ class Uploads(unittest.TestCase):
         patches = self.made_up_r2()
         stack.enter_context(patches[0])
         body = f"<Error><Code>SignatureDoesNotMatch</Code><AWSAccessKeyId>{self.r2_key_id}</AWSAccessKeyId></Error>".encode()
-        error = sync.urllib.error.HTTPError("https://x", 403, "Forbidden", {}, io.BytesIO(body))
+        error = urllib.error.HTTPError("https://x", 403, "Forbidden", {}, io.BytesIO(body))
         # Closed here, not collected later inside another test, whose captured stderr its ResourceWarning would join.
         self.addCleanup(error.close)
-        with stack, mock.patch.object(sync.urllib.request, "urlopen", side_effect=error):
+        with stack, mock.patch.object(urllib.request, "urlopen", side_effect=error):
             with self.assertRaises(RuntimeError) as raised:
                 sync.R2Client.from_file().delete(sync.CDN_BUCKET, "raw-traces/s1/x.jsonl.gz")
         self.assertIn("HTTP 403 SignatureDoesNotMatch", str(raised.exception))

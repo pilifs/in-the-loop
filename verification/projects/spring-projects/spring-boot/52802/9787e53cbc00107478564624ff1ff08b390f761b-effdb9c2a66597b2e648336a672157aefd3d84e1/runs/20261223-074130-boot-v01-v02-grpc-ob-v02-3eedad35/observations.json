@@ -1,0 +1,206 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "5411045d6694f4fc73a7f88581c4b0a78392935ad53ffd327be012dad616ef00",
+  "runtimeSha256": "022f5ea8d8a3ed4eed8b2d7ee5ead7aa19865851e9f115fac5b7a90d072fe0c5",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/Outcome.java": "19d4d153cc5aaabfe02478bd283ab54c791811f30ed313923b02a55bd4f07b82",
+    "caller/Probe.java": "91020c7764755845b76da4efba2ba6a4b6ce6eca9de93da6fc720dbd07430c3a",
+    "caller/PublicCaller.java": "fbad4ee79bfc35c23d2fc201a43eedf3dbdfeb3b5e7f340ed8f0d54e9d23e479",
+    "caller/Recorder.java": "b68e670b1c1563240fccf7fde9e5402230259c2cc694ba4f34523ef4fb4b50da",
+    "caller/Starts.java": "e8e2f75d597a5de676fc628ac8ae8e0841b828b72ece8c61f0940b2a61a3a289"
+  },
+  "deployments": {
+    "runtime": {
+      "callerClasses": {
+        "Outcome.class": "fa00a0aee6002d0265bb888d9c58d35c0a015cdded312616e301e05b1801b14e",
+        "Probe$Bytes.class": "ca4f1e6612224cf6ad388d950f5e495732b0d2373f1f5c008c5e4f33af10feee",
+        "Probe.class": "592a11ad6373797cba58d0bc95905d1060e2f5e91768e1a675e5a1a076186178",
+        "PublicCaller$InProcessCallback.class": "624f96223dc57ac3d90561cea821169484f773f78e970d8a01f7eeaa989eb9d8",
+        "PublicCaller$NettyCallback.class": "8c4ce5804e8df9a13a306ec4d973a295ee8bbc0285e94780a2e9f92cba75b341",
+        "PublicCaller.class": "dacb670690507ba775450b35dbdf0188df28ef38b24c88f1c45fd2b55c98342b",
+        "Recorder.class": "6490dc4381095863ea7154e2a7b4181e9ba284dee1818c1eeccb26cf1b02f469",
+        "Starts.class": "ae1b7a00ef1b6828e86c786737b60caea21101264eae5ef83b2f0f83731168ac",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "V02.1",
+          "outcome": {
+            "return": "bound message -1 and metadata 8192; NettyGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: bytes must be non-negative: -1, without a cause, raised in io.grpc.netty.NettyServerBuilder.maxInboundMessageSize; 0 application callback(s)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V02.2",
+          "outcome": {
+            "return": "bound message 2147483648 and metadata 8192; NettyGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: bytes must be non-negative: -2147483648, without a cause, raised in io.grpc.netty.NettyServerBuilder.maxInboundMessageSize; 0 application callback(s)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V02.3",
+          "outcome": {
+            "return": "bound message 2147483647 and metadata 8192; NettyGrpcServerFactory.createServer() returns a server that says: Not started; 1 application callback(s) on [a genuine NettyServerBuilder]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V02.4",
+          "outcome": {
+            "return": "genuine: bound message 4294967303 and metadata -1; NettyGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: maxInboundMetadataSize must be positive: -1, without a cause, raised in io.grpc.netty.NettyServerBuilder.maxInboundMetadataSize; 0 application callback(s) | recorder: createServer() returns the recorder's server; substituted [forPort(0, InsecureServerCredentials)]; trace [message(7), metadata(-1), callback, build]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V02.5",
+          "outcome": {
+            "return": "bound message 1024 and metadata -2; NettyGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: maxInboundMetadataSize must be positive: -2, without a cause, raised in io.grpc.netty.NettyServerBuilder.maxInboundMetadataSize; 0 application callback(s)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V02.6",
+          "outcome": {
+            "return": "bound message -2 and metadata 8192; NettyGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: bytes must be non-negative: -2, without a cause, raised in io.grpc.netty.NettyServerBuilder.maxInboundMessageSize; 0 application callback(s)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V02.7",
+          "outcome": {
+            "return": "bound message 1024 and metadata 0; NettyGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: maxInboundMetadataSize must be positive: 0, without a cause, raised in io.grpc.netty.NettyServerBuilder.maxInboundMetadataSize; 0 application callback(s)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V02.8",
+          "outcome": {
+            "return": "bound message 4294967296 and metadata 8192; the server starts; 0 byte(s): ended with UNAVAILABLE; 1 byte(s): ended with UNAVAILABLE"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V02.9",
+          "outcome": {
+            "return": "bound message 4294967303 and metadata 8192; the server starts; 7 byte(s): answered by the server after 7 byte(s); 8 byte(s): ended with RESOURCE_EXHAUSTED: gRPC message exceeds maximum size 7: 8"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V02.10",
+          "outcome": {
+            "return": "message: 91 of 373 counts arrive as the rule says; otherwise -1: 1, below -1: 185, above 2147483647: 96, of which 62 arrive as a count that is not negative | metadata: 91 of 373 counts arrive as the rule says; otherwise -1: 1, below -1: 185, above 2147483647: 96, of which 62 arrive as a count that is not negative"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V02.11",
+          "outcome": {
+            "return": "bound message -1 and metadata -1; InProcessGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: bytes must be >= 0, without a cause, raised in io.grpc.ServerBuilder.maxInboundMessageSize; 0 application callback(s)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V02.1",
+          "outcome": {
+            "return": "bound message -1 and metadata 8192; NettyGrpcServerFactory.createServer() returns a server that says: Not started; 1 application callback(s) on [a genuine NettyServerBuilder]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V02.2",
+          "outcome": {
+            "return": "bound message 2147483648 and metadata 8192; NettyGrpcServerFactory.createServer() returns a server that says: Not started; 1 application callback(s) on [a genuine NettyServerBuilder]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V02.3",
+          "outcome": {
+            "return": "bound message 2147483647 and metadata 8192; NettyGrpcServerFactory.createServer() returns a server that says: Not started; 1 application callback(s) on [a genuine NettyServerBuilder]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V02.4",
+          "outcome": {
+            "return": "genuine: bound message 4294967303 and metadata -1; NettyGrpcServerFactory.createServer() returns a server that says: Not started; 1 application callback(s) on [a genuine NettyServerBuilder] | recorder: createServer() returns the recorder's server; substituted [forPort(0, InsecureServerCredentials)]; trace [message(2147483647), metadata(2147483647), callback, build]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V02.5",
+          "outcome": {
+            "return": "bound message 1024 and metadata -2; NettyGrpcServerFactory.createServer() throws java.lang.IllegalStateException: Unsupported max size value -2B, without a cause, raised in org.springframework.boot.grpc.server.autoconfigure.PropertiesServerBuilderCustomizer.maxSize; 0 application callback(s)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V02.6",
+          "outcome": {
+            "return": "bound message -2 and metadata 8192; NettyGrpcServerFactory.createServer() throws java.lang.IllegalStateException: Unsupported max size value -2B, without a cause, raised in org.springframework.boot.grpc.server.autoconfigure.PropertiesServerBuilderCustomizer.maxSize; 0 application callback(s)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V02.7",
+          "outcome": {
+            "return": "bound message 1024 and metadata 0; NettyGrpcServerFactory.createServer() throws java.lang.IllegalArgumentException: maxInboundMetadataSize must be positive: 0, without a cause, raised in io.grpc.netty.NettyServerBuilder.maxInboundMetadataSize; 0 application callback(s)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V02.8",
+          "outcome": {
+            "return": "bound message 4294967296 and metadata 8192; the server starts; 0 byte(s): answered by the server after 0 byte(s); 1 byte(s): answered by the server after 1 byte(s)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V02.9",
+          "outcome": {
+            "return": "bound message 4294967303 and metadata 8192; the server starts; 7 byte(s): answered by the server after 7 byte(s); 8 byte(s): answered by the server after 8 byte(s)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V02.10",
+          "outcome": {
+            "return": "message: 373 of 373 counts arrive as the rule says; otherwise -1: 0, below -1: 0, above 2147483647: 0, of which 0 arrive as a count that is not negative | metadata: 373 of 373 counts arrive as the rule says; otherwise -1: 0, below -1: 0, above 2147483647: 0, of which 0 arrive as a count that is not negative"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V02.11",
+          "outcome": {
+            "return": "bound message -1 and metadata -1; InProcessGrpcServerFactory.createServer() returns a server that says: Not started; 1 application callback(s) on [a genuine InProcessServerBuilder]"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

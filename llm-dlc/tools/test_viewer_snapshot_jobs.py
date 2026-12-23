@@ -3,7 +3,8 @@ import hashlib
 import json
 import unittest
 
-from viewer_snapshot import job_history
+import queue_state
+from viewer_snapshot import job_history, watcher_history
 from viewer_snapshot.snapshot_inventory import Audit
 
 
@@ -41,6 +42,32 @@ def read(tree):
     return ({k: row["data"] for (t, k), row in audit.rows.items()}, audit.details["jobs"], audit)
 
 
+class QueueJournal(unittest.TestCase):
+    def test_a_missing_or_damaged_event_is_named_and_the_others_are_still_read(self):
+        def line(action):
+            return queue_state.row_bytes(dict(action=action, name="example", time="2026-12-07T22:15:00Z"))
+
+        start, resume = line("start"), line("resume")
+        first, second = queue_state.journal_name(1, start), queue_state.journal_name(2, resume)
+        for found, disposition, why in ((None, "missing", "missing journal bytes"),
+                                        (start.rstrip() + b" ", "invalid", "malformed journal or digest mismatch")):
+            files = {queue_state.JOURNAL: line("add"), first: found, second: resume}
+
+            class Tree:
+                def list_paths(self, *prefixes):
+                    return list(files)
+
+                def read_many(self, paths):
+                    return {p: files[p] for p in reversed(paths) if files[p] is not None}
+
+            audit = Audit()
+            rows, (problem,) = watcher_history._journal(Tree(), audit)
+            self.assertEqual([r["action"] for r in rows], ["add", "resume"])
+            self.assertEqual(problem, dict(path=first, why=why))
+            source, = (s for s in audit.inputs.values() if s["locator"] == first)
+            self.assertEqual(source["disposition"], disposition)
+
+
 class JobHistory(unittest.TestCase):
     def test_flat_index_matches_own_receipt_and_recovers_old_facets(self):
         name = "20261122-142310-check-every-jackson-feed-from-the-unused"
@@ -54,7 +81,6 @@ class JobHistory(unittest.TestCase):
         self.assertEqual(len(audit.provenance["job"][name]), 3)
 
     def test_turns_stay_in_private_metadata_and_require_exact_receipt_types(self):
-        from loop_review import capture, turn_protocol
         from viewer_export import wire
         submitted = dict(session="submitter", run="single-owner", turn=dict(leg=2, cycle=1))
         tree = fixture(spec=dict(submitted=submitted))
@@ -63,16 +89,6 @@ class JobHistory(unittest.TestCase):
         expected = dict(leg=2, cycle=1, sessionSha256=wire.logical_hash(["job-session/v1", "submitter"]))
         self.assertEqual(details["submissionTurns"], {"one": expected})
         self.assertNotIn("turn", rows["one"])
-        key = "verification/jobs/one.json"
-        job = json.loads(tree[key])
-        fact = capture.project(job, None, {}, [])
-        self.assertEqual(fact["submissionTurn"], expected)
-        self.assertEqual(fact["submissionThreadSha256"], turn_protocol.identity("thread", "submitter"))
-        self.assertNotIn("submissionThreadSha256", rows["one"])
-        self.assertNotIn("submissionThreadSha256",
-                         capture.project(dict(job, submitted=dict(submitted, session=None)), None, {}, []))
-        self.assertNotIn("submitter", json.dumps(fact))
-        self.assertNotIn("submissionTurn", capture.project({"id": "old"}, None, {}, []))
         path = "verification/results/one/result.json"
         receipt = json.loads(tree[path])
         for retyped in (True, 1.0):

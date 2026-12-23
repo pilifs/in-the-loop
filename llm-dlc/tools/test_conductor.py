@@ -4,7 +4,6 @@ Run: python3 llm-dlc/tools/test_conductor.py"""
 import contextlib
 import io
 import json
-import os
 import tempfile
 import time
 import unittest
@@ -23,6 +22,12 @@ def call(*argv):
 
 
 class ConductorTest(unittest.TestCase):
+    def send(self, *lines):
+        """What the watcher's `cycles` and `stop` do: single_run.py appends under the same lock."""
+        for line in lines:
+            with conductor.command_lock(self.dir):
+                conductor.publish_locked(self.dir, line)
+
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
@@ -57,18 +62,12 @@ class ConductorTest(unittest.TestCase):
                 t.join()
         self.assertEqual(sorted(e["n"] for e in conductor.read_events(self.dir)), list(range(1, 9)))
 
-    def test_wait_returns_the_event_that_needs_a_verdict_with_how_to_answer_it(self):
-        self.ask(tokens=600000)
-        status, out, _ = call("wait", self.dir, "--timeout", 0)
-        event = json.loads(out)
-        self.assertEqual((status, event["n"], event["tokens"]), (0, 1, 600000))
-        self.assertIn(f"decide {self.dir} 1", event["answer"])
-        self.assertGreater(event["secondsLeft"], 0)
-
-    def test_wait_times_out_while_nothing_needs_judging(self):
+    def test_the_event_that_needs_a_verdict_is_pending_and_one_that_needs_none_is_not(self):
         conductor.append_event(self.dir, type="compaction", cycle=1, needsVerdict=False)
-        status, out, _ = call("wait", self.dir, "--timeout", 0)
-        self.assertEqual((status, json.loads(out)["type"]), (3, "timeout"))
+        self.assertIsNone(conductor.pending(self.dir))
+        self.ask(tokens=600000)
+        event = conductor.pending(self.dir)
+        self.assertEqual((event["n"], event["tokens"], conductor.answers(event)), (2, 600000, ("continue", "stop")))
 
     def test_a_verdict_answers_its_event_once(self):
         self.ask()
@@ -76,7 +75,7 @@ class ConductorTest(unittest.TestCase):
         self.assertEqual(conductor.read_verdict(self.dir, 1)["reason"], "three commits since the cycle began")
         self.assertEqual(call("decide", self.dir, 1, "stop", "--reason", "changed my mind")[0], 2)
         self.assertEqual(conductor.read_verdict(self.dir, 1)["verdict"], "continue")
-        self.assertEqual(call("wait", self.dir, "--timeout", 0)[0], 3)  # answered: nothing left to judge
+        self.assertIsNone(conductor.pending(self.dir))  # answered: nothing left to judge
 
     def test_an_event_that_asks_for_nothing_takes_no_verdict(self):
         conductor.append_event(self.dir, type="compaction", cycle=1, needsVerdict=False)
@@ -86,20 +85,21 @@ class ConductorTest(unittest.TestCase):
     def test_a_question_taken_back_is_no_longer_waited_for(self):
         self.ask()
         conductor.append_event(self.dir, type="withdrawn", event=1)
-        self.assertEqual(call("wait", self.dir, "--timeout", 0)[0], 3)
+        self.assertIsNone(conductor.pending(self.dir))
 
     def test_an_event_past_its_deadline_is_no_longer_waited_for_and_a_late_verdict_says_so(self):
         self.ask(seconds=-1)
-        self.assertEqual(call("wait", self.dir, "--timeout", 0)[0], 3)
+        self.assertIsNone(conductor.pending(self.dir))
         status, out, _ = call("decide", self.dir, 1, "continue", "--reason", "late")
         self.assertEqual(status, 0)
         self.assertIn("after its deadline", out)
 
     def test_the_loop_s_end_is_reported_once(self):
         conductor.append_event(self.dir, type="ended", status=1, record="llm-dlc/loop-summaries/made-up.md")
-        status, out, _ = call("wait", self.dir, "--timeout", 0)
-        self.assertEqual((status, json.loads(out)["type"], json.loads(out)["status"]), (0, "ended", 1))
-        self.assertEqual(call("wait", self.dir, "--timeout", 0)[0], 3)
+        event = conductor.pending(self.dir)
+        self.assertEqual((event["type"], event["status"]), ("ended", 1))
+        (self.dir / "ended.seen").write_text("told\n")  # what `single_run.py wait` leaves once it has said so
+        self.assertIsNone(conductor.pending(self.dir))
 
     def test_a_half_written_line_is_skipped(self):
         self.ask()
@@ -107,17 +107,10 @@ class ConductorTest(unittest.TestCase):
             f.write('{"n": 2, "type": "compac')
         self.assertEqual(len(conductor.read_events(self.dir)), 1)
 
-    def test_events_lists_each_with_its_verdict(self):
-        self.ask()
-        call("decide", self.dir, 1, "stop", "--reason", "the same test has failed since the cycle began")
-        _, out, _ = call("events", self.dir)
-        self.assertEqual(json.loads(out.splitlines()[0])["verdict"]["verdict"], "stop")
-
     def test_a_question_takes_only_its_own_answers(self):
         conductor.append_event(self.dir, type="cycle", item="007", needsVerdict=True, deadline=time.time() + 600,
                                answers=["finished", "continue", "waiting"])
-        status, out, _ = call("wait", self.dir, "--timeout", 0)
-        self.assertIn("finished|continue|waiting", json.loads(out)["answer"])
+        self.assertEqual(conductor.answers(conductor.pending(self.dir)), ("finished", "continue", "waiting"))
         status, _, err = call("decide", self.dir, 1, "stop", "--reason", "made up")
         self.assertEqual(status, 2)
         self.assertIn("takes finished or continue or waiting, not stop", err)
@@ -130,16 +123,16 @@ class ConductorTest(unittest.TestCase):
         answer = threading.Timer(0.5, lambda: conductor.cmd_decide(self.dir, 1, "waiting", "its last proof  is queued"))
         answer.start()
         status, out, _ = call("ask", self.dir, "cycle", "--answers", "finished,continue,waiting", "--wait", 30,
-                              "cycle=3", "item=007", "itemCycle=2")
+                              "cycle=3", "item=007")
         answer.join()
         self.assertEqual((status, out.splitlines()[-1]), (0, "waiting\tits last proof is queued"))  # decide printed too
         asked = conductor.read_events(self.dir)[0]
-        self.assertEqual((asked["cycle"], asked["item"], asked["itemCycle"]), (3, "007", 2), "an item stays text")
+        self.assertEqual((asked["cycle"], asked["item"]), (3, "007"), "an item stays text")
         self.assertEqual(call("ask", self.dir, "example", "--answers", "continue,stop", "--wait", 0.2)[1], "none\n")
 
     def test_a_note_asks_nothing(self):
-        call("note", self.dir, "cycle-start", "cycle=1", "item=901", "itemCycle=1")
-        self.assertEqual(call("wait", self.dir, "--timeout", 0)[0], 3)
+        call("note", self.dir, "cycle-start", "cycle=1", "item=901")
+        self.assertIsNone(conductor.pending(self.dir))
         self.assertEqual(conductor.read_events(self.dir)[0]["type"], "cycle-start")
 
     def test_commands_cannot_be_taken_while_an_append_is_open(self):
@@ -156,11 +149,11 @@ class ConductorTest(unittest.TestCase):
 
         def take():
             reading.set()
-            return conductor.cmd_commands(self.dir)
+            return conductor.cmd_commands(self.dir, 0)
 
         with mock.patch.object(conductor, "open", pause, create=True), ThreadPoolExecutor(3) as pool, \
                 contextlib.redirect_stdout(io.StringIO()) as out:
-            writing = pool.submit(conductor.cmd_command, self.dir, "stop")
+            writing = pool.submit(self.send, "stop")
             try:
                 self.assertTrue(opened.wait(2))
                 readers = [pool.submit(take) for _ in range(2)]
@@ -169,14 +162,14 @@ class ConductorTest(unittest.TestCase):
                 self.assertFalse(any(f.done() for f in readers))
             finally:
                 resume.set()
-            self.assertEqual(writing.result(), 0)
-            self.assertEqual([r.result() for r in readers], [0, 0])
-            self.assertEqual(out.getvalue(), "stop\n")
-        self.assertEqual(call("commands", self.dir)[1], "")
+            writing.result()
+            # One reader takes the line. The other finds it taken and not acknowledged yet.
+            taken = [r.exception() for r in readers]
+            self.assertEqual(sorted(type(e).__name__ for e in taken), ["NoneType", "SystemExit"])
+            self.assertEqual(out.getvalue().splitlines()[1:], ["stop"])
 
     def test_a_taken_batch_is_not_replayed_if_the_loop_dies_before_acknowledging(self):
-        for command in ("stop", "+2"):
-            call("command", self.dir, command)
+        self.send("stop", "+2")
         watch = self.dir / "watch.json"
         watch.write_text(json.dumps(dict(legs=[{}])))
         token, *lines = call("commands", self.dir, "--leg", 1)[1].splitlines()
@@ -184,7 +177,7 @@ class ConductorTest(unittest.TestCase):
         pending = self.dir / f"commands.1.{token}.pending"
         # Death before applying and a lost reply after applying are
         # indistinguishable. Replaying +2 could increase the count twice.
-        call("command", self.dir, "stop")
+        self.send("stop")
         with self.assertRaisesRegex(SystemExit, "no acknowledgement"):
             call("commands", self.dir, "--leg", 1)
         self.assertEqual(pending.read_text(), "stop\n+2\n")
@@ -203,17 +196,8 @@ class ConductorTest(unittest.TestCase):
         watch.unlink()
         with self.assertRaisesRegex(SystemExit, "different run leg"):
             call("commands", self.dir, "--leg", 1)
-        call("command", self.dir, "   ")
+        self.send("   ")
         self.assertFalse((self.dir / "commands").exists())
-
-    def test_command_lines_are_handed_to_the_loop_once(self):
-        # A loop whose shell predates receipts still calls commands without --leg.
-        self.dir.mkdir()
-        (self.dir / "watch.json").write_text(json.dumps(dict(legs=[{}])))
-        call("command", self.dir, "stop")
-        call("command", self.dir, "+", "2")
-        self.assertEqual(call("commands", self.dir)[1], "stop\n+ 2\n")
-        self.assertEqual(call("commands", self.dir)[1], "")
 
 
 class DecisionRecordTest(unittest.TestCase):

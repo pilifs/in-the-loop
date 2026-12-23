@@ -10,7 +10,7 @@ from pathlib import Path
 import json
 import subprocess
 
-ALLOWED_ROOT_DIRS = frozenset({"briefs", "docs", "engine", "examples", "itl", "jobs", "lib", "llm-dlc", "loops", "verification"})
+ALLOWED_ROOT_DIRS = frozenset({"briefs", "docs", "engine", "examples", "factory", "itl", "jobs", "lib", "llm-dlc", "loops", "replays", "verification"})
 
 
 def stray_root_folders(repo: Path) -> list[str]:
@@ -83,18 +83,11 @@ def run(services: Services, args: list[str]=(), redact=None, notes_listed: bool=
     notes += found_notes + unbound_notes
     with perf.phase("global files"):
         errors += services.operations.check_global_files(manifests, redact, rendered)
-        warnings += services.traces.loops_warnings()
         if not rendered:
             notes.append("the summaries, the metrics, the index and the overview are rendered at a promotion or by "
                          "`sync.py sync`, not at each commit: `check --rendered` compares them with the manifests and logs")
     with perf.phase("run records"):
         notes += services.traces.run_notes(redact)
-    if unsent := services.traces.hook_unsent(older_than=services.state.HOOK_GRACE):
-        # One warning and one command for them all: `sync.py langfuse` takes several sessions.
-        since = ", ".join(f"{sid} since {when}" for sid, when in unsent)
-        warnings.append(f"Langfuse may be missing turns of {len(unsent)} session(s) whose end-of-turn hook has not "
-                        f"finished a send ({since}); with Langfuse up, run: python3 llm-dlc/tools/sync.py langfuse "
-                        + " ".join(sid for sid, _ in unsent))
     warnings += services.decisions.open_escalations()
     over, large = services.operations.records_budget()
     errors += over

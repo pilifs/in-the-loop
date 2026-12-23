@@ -107,8 +107,7 @@ pub fn print(store: Store, offline: bool,
     let mut output = Vec::new();
     render(&store, &suffix, &mut output)?;
     drop(store);
-    io::stdout().lock().write_all(&output)?;
-    Ok(())
+    Ok(crate::inference::stdout().write_all(&output)?)
 }
 
 pub fn issues(out: &mut impl Write, view: &View, detailed: bool, suffix: &str) -> io::Result<()> {

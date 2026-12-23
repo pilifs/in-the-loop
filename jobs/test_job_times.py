@@ -145,7 +145,7 @@ class TheQueueOfManyWorkspaces(unittest.TestCase):
 
         def git(*args, check=True, binary=False):
             if args[0] == "ls-tree":
-                return mock.Mock(stdout="\n".join(files[args[3]]) + "\n", returncode=0)
+                return mock.Mock(stdout="".join(f"b10b {path}\n" for path in files[args[3]]), returncode=0)
             if args[0] == "log" and "--full-history" in args:
                 self.assertTrue(binary)
                 rev = args[-3]
@@ -159,7 +159,7 @@ class TheQueueOfManyWorkspaces(unittest.TestCase):
                 return mock.Mock(stdout="c0ffee\n", returncode=0)
             raise AssertionError(args)
 
-        def show_many(commit, paths):
+        def show_many(commit, paths, blobs):
             read.extend((commit, p) for p in paths)
             return {p: json.dumps({"id": Path(p).stem, "title": Path(p).stem}).encode() for p in paths}
 

@@ -10,10 +10,10 @@ import threading
 import unittest
 from unittest import mock
 
-import benchmark_upcoming
 from commit_writer import LINE, WriterError
 import queue_keeping
 import run_record
+from test_writer_upcoming import fixture
 import writer_maintenance as control
 import writer_polls
 import writer_service as service
@@ -27,7 +27,7 @@ from cost_tier import cost  # noqa: E402
 class Maintenance(unittest.TestCase):
     def setUp(self):
         self.enterContext(mock.patch.object(service, "REQUIRED", set()))  # minimal synthetic implementation
-        self.authority, self.jobs = self.enterContext(benchmark_upcoming.fixture(0, 0))
+        self.authority, self.jobs = self.enterContext(fixture(0, 0))
         self.root = self.authority.root
         self.assertEqual(self.authority.ref(LINE), subprocess.check_output(
             ["git", "rev-parse", LINE], cwd=self.root, text=True).strip())
@@ -212,7 +212,7 @@ class Preflight(unittest.TestCase):
     @cost("tool")
     def test_clean_admitted_handlers_load_in_a_fresh_process_and_dirty_code_stops(self):
         from commit_writer import Authority
-        from writer_workspace import scratch
+        from factory.base.places import scratch
 
         with scratch("maintenance-service-") as root:
             root = Path(root)

@@ -1,0 +1,523 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261223-074211-boot-v09-v10-liquiba-v09-1c73a9f9",
+  "title": "Review https://github.com/spring-projects/spring-boot/pull/52810 on the pinned landed change",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 27.3s, peak 327.3 MiB (estimated 10m00s, 6.0 GiB); 3 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/23/20261223-074211-boot-v09-v10-liquiba-v09-1c73a9f9.json",
+    "sha256": "ec26abb865bf5b764dde436a82218cebaf34886ee53eb495581ab759f275c782",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261223-074211-boot-v09-v10-liquiba-v09-1c73a9f9",
+      "title": "Review https://github.com/spring-projects/spring-boot/pull/52810 on the pinned landed change",
+      "description": "Spring Boot #52810 · Carry a deprecated Liquibase label list into its replacement key",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "public:jvm"
+        ]
+      },
+      "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+      "case": "pr-spring-boot-52810-569251d8eaa1",
+      "batch": {
+        "id": "boot-v09-v10-liquibase-mvc-observations",
+        "row": "v09",
+        "work": "1c73a9f9e40b49a8c822d67e0c8c992092486318f9d181f37e3cb5ced97ee7ea"
+      },
+      "submitted": {
+        "run": "single-boot-v09-v10-liquibase-mvc",
+        "phase": "domain",
+        "at": "2026-12-23T07:42:11Z"
+      },
+      "needs": [
+        {
+          "readiness": "7c93186c04ac028ee8e029774c69b32dc808df87bf4a46618e52576d2bb075ac"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac"
+      ],
+      "resources": {
+        "cpus": 3,
+        "memory": "6G",
+        "duration": "10m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Check registered project claims",
+          "run": "python3 llm-dlc/tools/project_worker.py verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813 4006a8997a89cc9050641faa3e3b954324ca0426685b658168ad0afbaf69c31a",
+          "phase": "other"
+        }
+      ],
+      "outputs": [
+        "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/runs"
+      ],
+      "projectWork": {
+        "directory": "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813",
+        "key": "4006a8997a89cc9050641faa3e3b954324ca0426685b658168ad0afbaf69c31a",
+        "inputs": {
+          "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/comparison.json": "6078d3f094a414fe984b62e6fab0179b7ec1651870d99240d8d6f86e91fdf0e1",
+          "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/plan.json": "6a7f96e866482d82b45de6ef6690a696860e11c414697a9f9176250743c49488",
+          "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/handoff.json": "3ee50469d5624080eb5c6b5ac21fcacbc9f83c09e5a301711706dcca7077a82a",
+          "llm-dlc/tools/project_worker.py": "482ec8d101ef8d2d1af352545a64dff06bcec706e4ea2680efa2bd3059753b56",
+          "llm-dlc/tools/project_evidence.py": "d3aa70c16b65f84a0f8eadf7c4e5ab7d19c4aeb9e33989cbf33027d718164a8a",
+          "llm-dlc/tools/project_reuse.py": "7fc5e1bee8af446bf888718b5f1f30f11c7f0e0111ccf4b760d19fdcb94dc6f9",
+          "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+          "jobs/project_inputs.py": "5796d7fda8ba8668d296eb31eb5cddb6caf8344996eaac014d730299458a8873",
+          "examples/tools/targets/public_comparison.py": "f4db6d648d235537f7fe9a8d45c3f165e6844cc7926ad010936fd38cc5e21b98",
+          "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+          "llm-dlc/tools/project_environment.py": "70b041f9bb0bc77659e191bded2c27987b7e30da184e7fab246a71873d3769e7",
+          "llm-dlc/tools/project_routing.py": "75e95efa23e54268b7a6a1819d3541155505592b0123f9285fde5da988514b8b",
+          "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/public/comparison.json": "1f691c3f26fe9ff3537a1fa9d16b9dc2da587bc1b140cca788cf5ad2e6c9a343",
+          "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/public/runtime.json": "5bddce3a39e1fba89e8d78c4e1d1a5fe628dffb9064427d2fdbac6d3a859cd3f",
+          "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/public/caller/ChangedKeys.java": "d85568f5e18e05683420cfbeb12f0f5f18f8af95210fc1da3464f76d4929fb01",
+          "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/public/caller/PublicCaller.java": "2bca7c2a70059bc8cdd782580530570b95a3aa0acce21c084cc6bc3d65b8ba65"
+        }
+      },
+      "format": 6
+    }
+  },
+  "sourceCommit": "94d609159d24d9806fd9efdab31f2a86dd562feb",
+  "runnerRoles": {
+    "source": "94d609159d24d9806fd9efdab31f2a86dd562feb",
+    "requiredLevel": 6,
+    "capabilities": [
+      "projectWork"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "d3b8ad3ca81901c7c7de06ca5a74c962785cecd5",
+        "digest": "564be11bcf7de9136b105d05cc0a2e5eb8693e2eb0e5262eae7cac0901ab6fed",
+        "formatLevel": 11
+      },
+      "inputs": [
+        {
+          "key": "7c93186c04ac028ee8e029774c69b32dc808df87bf4a46618e52576d2bb075ac",
+          "bundleDigest": "fe6ad7f4f58212687f4a5e46cfa7d783c3ca67e7d69636212e950c619a255992",
+          "resolvedBy": {
+            "job": "20261222-145135-resolve-7c93186c04ac-v09-build-the-jars",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "d3b8ad3ca81901c7c7de06ca5a74c962785cecd5",
+        "digest": "564be11bcf7de9136b105d05cc0a2e5eb8693e2eb0e5262eae7cac0901ab6fed",
+        "formatLevel": 11
+      }
+    }
+  },
+  "startedAt": "2026-12-23T08:00:47+00:00",
+  "finishedAt": "2026-12-23T08:01:54+00:00",
+  "wallSeconds": 67.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3603131,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "fb0e026a9db140cd80a76b89571dd784",
+      "sequence": 7,
+      "active": [
+        5
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 5,
+          "cpus": 3.0,
+          "memoryBytes": 9663676416
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 3.0,
+          "memoryBytes": 9663676416,
+          "availableBytes": 75474038784
+        }
+      ]
+    },
+    "code": {
+      "digest": "564be11bcf7de9136b105d05cc0a2e5eb8693e2eb0e5262eae7cac0901ab6fed",
+      "commit": "d3b8ad3ca81901c7c7de06ca5a74c962785cecd5",
+      "formatLevel": 11
+    }
+  },
+  "limits": {
+    "cpus": 3.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 2400.0
+  },
+  "estimate": {
+    "cpus": 3.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 343236608,
+    "wallSeconds": 27.3,
+    "cpuSeconds": 49.0,
+    "memoryOfEstimate": 0.05,
+    "durationOfEstimate": 0.05
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813 4006a8997a89cc9050641faa3e3b954324ca0426685b658168ad0afbaf69c31a",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 27.0746596979443,
+        "truncated": false
+      },
+      "timeoutSeconds": 2400.0,
+      "cancelled": false,
+      "wallSeconds": 27.275,
+      "cpuSeconds": 48.991,
+      "cpuThrottledSeconds": 0.005,
+      "peakMemoryBytes": 343236608,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-check-registered-project-claim.log",
+        "lines": 24,
+        "bytes": 20069,
+        "sha256": "08d78e70f137f1bc8065da7afa2f0825026ddc0d150ff337c41495c968ddcd9b",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "liquibase parent V09.1 {'return': 'in the Liquibase JAR label-filter has java.util.List<java.lang.String>, labels has no type and is replaced by spring.liquibase.label-filter; label-filter is null; the binder gives nothing bound; sources [configurationProperties, systemProperties, systemEnvironment,",
+        "liquibase parent V09.2 {'return': 'label-filter is null; the binder gives nothing bound; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo, defaultProperties]; migrate-defaultProperties is absent'}",
+        "liquibase parent V09.3 {'return': 'label-filter is a,b; the binder gives 2 items [a, b]; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo, defaultProperties]; migrate-defaultProperties is absent'}",
+        "liquibase parent V09.4 {'return': 'label-filter is live; the binder gives 1 items [live]; sources [configurationProperties, commandLineArgs, systemProperties, systemEnvironment, random, applicationInfo, defaultProperties]; migrate-defaultProperties is absent'}",
+        "liquibase parent V09.5 {'return': 'label-filter is live; the binder gives 1 items [live]; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo, defaultProperties]; migrate-defaultProperties is absent; defaultProperties holds spring.liquibase.label-filter=liv",
+        "liquibase parent V09.12 {'return': 'getLabelFilter() is null'}",
+        "liquibase fix V09.1 {'return': 'in the Liquibase JAR label-filter has java.util.List<java.lang.String>, labels has java.util.List<java.lang.String> and is replaced by spring.liquibase.label-filter; label-filter is a,b; the binder gives 2 items [a, b]; sources [configurationProperties, systemProperti",
+        "liquibase fix V09.2 {'return': 'label-filter is b,a; the binder gives 2 items [b, a]; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo, migrate-defaultProperties, defaultProperties]; migrate-defaultProperties holds spring.liquibase.label-filter=b,a'}",
+        "liquibase fix V09.3 {'return': 'label-filter is a,b; the binder gives 2 items [a, b]; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo, defaultProperties]; migrate-defaultProperties is absent'}",
+        "liquibase fix V09.4 {'return': 'label-filter is live; the binder gives 1 items [live]; sources [configurationProperties, commandLineArgs, systemProperties, systemEnvironment, random, applicationInfo, migrate-defaultProperties, defaultProperties]; migrate-defaultProperties holds spring.liquibase.labe",
+        "liquibase fix V09.5 {'return': 'label-filter is a,b; the binder gives 2 items [a, b]; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo, migrate-defaultProperties, defaultProperties]; migrate-defaultProperties holds spring.liquibase.label-filter=a,b; defa",
+        "liquibase fix V09.12 {'return': 'getLabelFilter() is [a, b]'}",
+        "liquibase-variable parent V09.11 {'return': 'SPRING_LIQUIBASE_LABELS=a,b; label-filter is null; the binder gives nothing bound; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo]; migrate-systemEnvironment is absent'}",
+        "liquibase-variable fix V09.11 {'return': 'SPRING_LIQUIBASE_LABELS=a,b; label-filter is a,b; the binder gives 2 items [a, b]; sources [configurationProperties, systemProperties, migrate-systemEnvironment, systemEnvironment, random, applicationInfo]; migrate-systemEnvironment holds spring.liquibase.la",
+        "liquibase-console parent V09.9 {'return': \"label-filter is null; the migrator reports SEVERE | Property source 'defaultProperties': | Key: spring.liquibase.labels | Reason: Replacement key 'spring.liquibase.label-filter' uses an incompatible target type\"}",
+        "liquibase-console parent V09.10 {'return': 'the binder reads [a, b] under the old key; label-filter is null; the binder gives nothing bound; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo, defaultProperties]; migrate-defaultProperties is absent; the mi",
+        "liquibase-console fix V09.9 {'return': \"label-filter is a,b; the migrator reports WARNING | Property source 'defaultProperties': | Key: spring.liquibase.labels | Replacement: spring.liquibase.label-filter\"}",
+        "liquibase-console fix V09.10 {'return': 'the binder reads [a, b] under the old key; label-filter is null; the binder gives nothing bound; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo, defaultProperties]; migrate-defaultProperties is absent; the migra",
+        "modules parent V09.6 {'return': '30 keys, 30 of them packaged once in the 8 JARs, 0 with a type; the metadata reader agrees on 30: activemq spring.activemq.pool.maximum-active-session-per-connection : no type > spring.activemq.pool.max-sessions-per-connection; actuator-autoconfigure management.trace",
+        "modules parent V09.7 {'return': '29 replacement keys, 29 of them packaged once on the class path: management.httpexchanges.recording.enabled : java.lang.Boolean in spring-boot-actuator-autoconfigure; management.httpexchanges.recording.include : java.util.Set<org.springframework.boot.actuate.web.exch",
+        "modules parent V09.8 {'return': '30 old keys set; migrate-defaultProperties is absent; 0 of 29 replacements resolve'}",
+        "modules fix V09.6 {'return': '30 keys, 30 of them packaged once in the 8 JARs, 30 with a type; the metadata reader agrees on 30: activemq spring.activemq.pool.maximum-active-session-per-connection : java.lang.Integer > spring.activemq.pool.max-sessions-per-connection; actuator-autoconfigure manageme",
+        "modules fix V09.7 {'return': '29 replacement keys, 29 of them packaged once on the class path: management.httpexchanges.recording.enabled : java.lang.Boolean in spring-boot-actuator-autoconfigure; management.httpexchanges.recording.include : java.util.Set<org.springframework.boot.actuate.web.exchang",
+        "modules fix V09.8 {'return': '30 old keys set; migrate-defaultProperties is present; 29 of 29 replacements resolve: {management.httpexchanges.recording.enabled=v01, management.httpexchanges.recording.include=v02, server.max-http-request-header-size=v03, spring.activemq.pool.max-sessions-per-connecti"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/runs/20261223-074211-boot-v09-v10-liquiba-v09-1c73a9f9/execution.json",
+      "change": "added",
+      "bytes": 129515,
+      "sha256": "e8d5a65563a22824ac7ce0dacafc7050bf482fc60249deac29da032639b367ea",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/runs/20261223-074211-boot-v09-v10-liquiba-v09-1c73a9f9/observations.json",
+      "change": "added",
+      "bytes": 26132,
+      "sha256": "23597d679eec8fb85de70436c36ac8e23d34824a1c953b03429b7cfa23477817",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/runs/20261223-074211-boot-v09-v10-liquiba-v09-1c73a9f9/runtime.json",
+      "change": "added",
+      "bytes": 55144,
+      "sha256": "47111cf75ea7ad3df8a395ab0c4b7ea20181affd30d93a1cf61f413ed618908b",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-23T08:03:57+00:00",
+    "applied": [
+      "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/runs/20261223-074211-boot-v09-v10-liquiba-v09-1c73a9f9/execution.json",
+      "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/runs/20261223-074211-boot-v09-v10-liquiba-v09-1c73a9f9/observations.json",
+      "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/runs/20261223-074211-boot-v09-v10-liquiba-v09-1c73a9f9/runtime.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "70b48c873d88527448ec01b9b18eab9b0c9d15a6d6dbd994e7a88bbb66b9de9d",
+    "disk": {
+      "resultBytes": 274432,
+      "retainedBytes": 4084285440
+    }
+  },
+  "attempt": {
+    "id": "20261223-074211-boot-v09-v10-liquiba-v09-1c73a9f9.001.464483",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261223-074211-boot-v09-v10-liquiba-v09-1c73a9f9/001-464483",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "7c93186c04ac028ee8e029774c69b32dc808df87bf4a46618e52576d2bb075ac",
+      "view": "/srv/in-the-loop/proof-data/work/20261223-074211-boot-v09-v10-liquiba-v09-1c73a9f9/20261223-074211-boot-v09-v10-liquiba-v09-1c73a9f9.001.464483/readiness/7c93186c04ac028e",
+      "env": "BOOTV_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261223-074211-boot-v09-v10-liquiba-v09-1c73a9f9/20261223-074211-boot-v09-v10-liquiba-v09-1c73a9f9.001.464483/readiness/7c93186c04ac028e/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261223-074211-boot-v09-v10-liquiba-v09-1c73a9f9/20261223-074211-boot-v09-v10-liquiba-v09-1c73a9f9.001.464483/readiness/7c93186c04ac028e/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261223-074211-boot-v09-v10-liquiba-v09-1c73a9f9/20261223-074211-boot-v09-v10-liquiba-v09-1c73a9f9.001.464483/readiness/7c93186c04ac028e/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_RETAINED_JARS": "/home/filip/.cache/in-the-loop/readiness/produced/5ecc3440ddd359ba6b8d19d34a55683f8897a61afc96172c9196c9a18c931f99",
+        "ITL_RETAINED_JARS_DIGEST": "5ecc3440ddd359ba6b8d19d34a55683f8897a61afc96172c9196c9a18c931f99"
+      },
+      "bundleDigest": "fe6ad7f4f58212687f4a5e46cfa7d783c3ca67e7d69636212e950c619a255992",
+      "receiptAt": "2026-12-22T15:27:12+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/spring-boot.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261222-145135-resolve-7c93186c04ac-v09-build-the-jars",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0.01,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "gradle"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 38.4,
+  "declared": [
+    {
+      "path": "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 3
+      },
+      "producer": "20261223-074211-boot-v09-v10-liquiba-v09-1c73a9f9.001.464483"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1116.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 67.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 38.4,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 27.3,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 49.0,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 27.3
+    },
+    "queue": {
+      "writtenAt": "2026-12-23T07:56:55+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-23T07:58:19+00:00",
+      "admittedAt": "2026-12-23T08:00:47+00:00",
+      "startedAt": "2026-12-23T08:00:47+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 148.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 232.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "deferred",
+          "why": "waiting for shared memory capacity",
+          "at": "2026-12-23T07:58:26+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261223T080154Z-534581e8b28de1e5",
+      "outputs": "20261223T080154Z-659329750319e07a",
+      "diff": "20261223T080154Z-77290305b7fd061f"
+    }
+  },
+  "storage": {
+    "allocation": "20261223-074211-boot-v09-v10-liquiba-v09-1c73a9f9.001.464483",
+    "generation": "360810cb567b54aa7e59209e5384f055",
+    "access": "ordinary",
+    "review": {
+      "members": 86,
+      "bytes": 2782354,
+      "allocation": "ad7cebd5acdb2b92297730852d3927c6",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 240262881280,
+    "peakBytes": 4194160640,
+    "endBytes": 4084260864,
+    "retainedBytes": 4084260864,
+    "samples": 5,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4194140160,
+        "bytes": 4084240384,
+        "inodes": 157343
+      }
+    }
+  }
+}

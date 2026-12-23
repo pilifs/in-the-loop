@@ -1,0 +1,161 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "687ba446-4104-4482-a49f-c54f24079417",
+  "status": "open",
+  "title": null,
+  "first_prompt": "Review and implement `~/code/in-the-loop/.git/itl-writer-v1/run-inputs/bb9ccbd3c8c8041c6a191e5d8cb2377c30b271c7dbe81b1758d1e955d665df27`. The last few runs have gone quite well, so be aspirational wit",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.357"
+  },
+  "models": [
+    "claude-opus-5-6"
+  ],
+  "started": "2026-12-23T07:41:12.755Z",
+  "ended": "2026-12-23T08:20:46.370Z",
+  "duration_seconds": 2374,
+  "stats": {
+    "turns": 4,
+    "api_calls": 65,
+    "tool_calls": 131,
+    "tool_errors": 2,
+    "compactions": 0,
+    "peak_context_tokens": 551567,
+    "usage": {
+      "input_tokens": 138,
+      "output_tokens": 159267,
+      "cache_read_input_tokens": 24869835,
+      "cache_creation_input_tokens": 537450
+    }
+  },
+  "tools": {
+    "Bash": 123,
+    "Write": 4,
+    "WebSearch": 3,
+    "ToolSearch": 1
+  },
+  "files_touched": [
+    "/srv/in-the-loop/proof-data/scratch/boot-v09-v10-liquibase-mvc/ab82fd3f366b08d5ba0301b2771c5e28/V09/PublicCaller.java",
+    "/srv/in-the-loop/proof-data/scratch/boot-v09-v10-liquibase-mvc/ab82fd3f366b08d5ba0301b2771c5e28/V10/PublicCaller.java",
+    "/srv/in-the-loop/proof-data/scratch/boot-v09-v10-liquibase-mvc/ab82fd3f366b08d5ba0301b2771c5e28/audit.py",
+    "/srv/in-the-loop/proof-data/scratch/boot-v09-v10-liquibase-mvc/ab82fd3f366b08d5ba0301b2771c5e28/page.template.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-23T07:41:12.755Z",
+      "ended": "2026-12-23T08:20:46.370Z",
+      "turns": 4,
+      "api_calls": 65,
+      "usage": {
+        "input_tokens": 138,
+        "output_tokens": 159267,
+        "cache_read_input_tokens": 24869835,
+        "cache_creation_input_tokens": 537450
+      },
+      "peak_context_tokens": 551567
+    }
+  ],
+  "log": {
+    "sha256": "781113291d3d72cbec7cbf6597aaed1b1c4d10e7d8d23d1d5512569e33d61121",
+    "bytes": 1417007,
+    "lines": 818,
+    "gzip_bytes": null,
+    "cutId": "04bc693c2355983f801f7ab041f73364928c0bb03ef0b9ed2173c514810b9413",
+    "generation": 1,
+    "stream": "687ba446-4104-4482-a49f-c54f24079417"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "xynpymskyrtqzrxytyukrpysywykyqrv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register the Liquibase and MVC Boot comparisons from the brief's index",
+      "body": "The domain run of boot-v09-v10-liquibase-mvc registers its two merged pull requests (V09 #52810, V10 #52871) with brief_queue.py project-register --part on the shared setup request verification/setups/boot-v01-v10-organic/request.json. The command names V01 to V08 as left to the other briefs of that setup. Each comparison holds the pinned parent and landing, and its routing decision reproduces the digest the admitted brief's comparison index names. No plan, job or measurement exists yet.\n\nVerified by the command itself (two entries in state submitted, submission batch 4b696100d9f4, both routing digests equal to the index) and by test_costs.py run --changed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "1c6b31bb6ba4965068970077bec73ee58ee2253921140d9ed5cfd0f8e5016d4d"
+    },
+    {
+      "change_id": "kuuyqkvqqloquvrryqqkozunylkwpwnp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register 22 predictions on two Spring Boot comparisons (verification pending)",
+      "body": "The domain run of boot-v09-v10-liquibase-mvc freezes its plans before any measurement: for each of the two merged pull requests a public caller, the deployments it runs on and the predicted answer of every history on the parent and on the landing. Ten rows are the brief's and twelve are added by this run. Seventeen predict a difference between the revisions and five predict none.\n\nV09 (#52810) starts an application with the properties migrator and a deprecated Liquibase label list, and reads the replacement, the bound list, the order of the property sources and the migrated value on its own. It also reads the packaged type of the 30 changed keys in each of the eight changed JARs. Added rows read the replacements' own types, migrate all 30 keys in one application, read the migrator's report, supply the list as indexed keys and as an environment variable, and bind the module's LiquibaseProperties. V10 (#52871) registers resource customizers in a fixed sequence with changing priorities and reads the callbacks, the registrations they were handed and both finished handlers. Added rows give a customizer the primary mark, let a customizer add a resolver of its own to the chain, and request a file.\n\nTwo added rows predict a defect. An indexed list, which is what YAML gives, is neither migrated nor reported on either revision. A primary customizer that adds its own resolver keeps it on the parent and loses it on the landing when the chain property is on, because Boot's customizer runs last and replaces the chain. The Liquibase class path leaves out one optional module more than the brief names: the Docker Compose listener refuses to start any application without a compose file.\n\nNothing has been measured. Every predicted value comes from the pinned sources and class files. Both callers compile against both sides without a warning, project_plan.py check passes for both and the domain gate admits all 22 claims. test_costs.py run --changed passed (14 suites, 154 tests, run 6cd0eb49dfc84a81a17e8baa91db6e90). The jobs of batch boot-v09-v10-liquibase-mvc-observations wait for the runner: 20261223-074211-boot-v09-v10-liquiba-v09-1c73a9f9 and 20261223-074211-boot-v09-v10-liquiba-v10-82b5b884.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "78659415bb74879aa33426822bc415939d408895c6551db8e73a6260ede97c2b"
+    },
+    {
+      "change_id": "klpuuupzwpyuoypvvtwnwzrnsqzouznp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the project's own reader in two V09 rows and measure again (verification pending)",
+      "body": "Revision 1 of the plan for Spring Boot #52810 corrects which class two rows say they load. V09.6 and V09.7 named the JSON parser, a class of a dependency, without a class of the project beside it, and the publisher refuses that. Both now name Spring Boot's metadata reader. For V09.7 the caller asks that reader for each type as well and stops if it disagrees with the parser.\n\nThe revision was made after the first job had measured the case. No prediction, input, class path or control changes, and all 24 sides of that job equal the registered predictions. Because the caller's bytes change, the whole case is measured again by 20261223-074211-boot-v09-v10-liquiba-v09-739d853d, which supersedes 20261223-074211-boot-v09-v10-liquiba-v09-1c73a9f9. The frozen plan and the first receipt stay on file. V10 keeps its job, whose 20 sides also equal their predictions.\n\nVerified by project_plan.py check, by compiling the caller against both sides of every class path without a warning, and by test_costs.py run --changed (14 suites, 152 tests, run c9d0150f83944e75a3034523f3949797).\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "9b82c2bc4f7988c951d67c41e87a20a148448e26acea80c29ea4ad97a32f11d6"
+    },
+    {
+      "change_id": "kkzuvvoznlssmosoqnxqswzwqstytvxy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Report two Spring Boot comparisons, 22 rows as predicted",
+      "body": "Adds the results page of the brief boot-v09-v10-liquibase-mvc and one outcome note. Both cases are measured on their original builds: 22 histories on each revision, the brief's ten rows and twelve added. All 44 observations equal the predictions first registered at 94d609159d24. Seventeen histories changed and five stayed the same, four of them controls.\n\nV09 (#52810): the type added to the packaged metadata is what lets the properties migrator copy an old Liquibase label list, in order, into its replacement. The same holds for all 30 changed keys. An explicit new key in the same source loses to the migrated old one, and a list written as a YAML list is neither migrated nor reported on either revision. V10 (#52871): every resource customizer now runs once for each mapping in priority order, and the last setting reaches the response. An application that had marked its customizer as primary and added a resolver of its own loses that resolver when the chain property is on.\n\nV09 was measured twice, because the publisher refused which class two rows named. The page says so. Three finding assessments are prepared as open questions for the maintainers and wait for the watcher. Nothing was drafted or sent upstream.\n\nVerified by a script that holds each side to its registered value in the collected record and in the staged review (88 comparisons, 0 problems, and it reports an altered prediction), that finds all 800 launch entries at setup's digests, and that the predictions in force are the first ones. The link, plan, finding-number and retired-name checks pass, and test_costs.py run --changed passed (3 suites, 37 tests, run 35e4ed88e4c84c8d8021b21c3164cf43).\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "1ccefa63b39edaef0beb7a2213aa24b0a695eb28d3a065bdd31a60a37d1275e2"
+    },
+    {
+      "change_id": "snzumzsmqzsmzwqnmpwlspyvlwquytps",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say that V10.9 shows the lost resolver too",
+      "body": "The results page of boot-v09-v10-liquibase-mvc counted V10.9 among the rows that changed as intended without a further word. Both contexts of that row now start, which is intended, and both lose the application's resolver as V10.8 does.\n\nThe slower tests and all replays that this run's commits reach pass from the brief's base b1dedc72c398 (14 suites, 270 tests, run c974a9c5063a478a9014742141a62e89). Every replay agrees or differs for a reason already on file.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "781113291d3d72cbec7cbf6597aaed1b1c4d10e7d8d23d1d5512569e33d61121"
+    }
+  ],
+  "logs": {
+    "1c6b31bb6ba4965068970077bec73ee58ee2253921140d9ed5cfd0f8e5016d4d": {
+      "url": null,
+      "bytes": 407493,
+      "lines": 158,
+      "gzip_bytes": null,
+      "cutId": "cf81c2b31dc2c3d97407f1e75be2b345a4accef44d0fb18b9b60610d9edcab48",
+      "stream": "687ba446-4104-4482-a49f-c54f24079417",
+      "generation": 1
+    },
+    "78659415bb74879aa33426822bc415939d408895c6551db8e73a6260ede97c2b": {
+      "url": null,
+      "bytes": 1014670,
+      "lines": 462,
+      "gzip_bytes": null,
+      "cutId": "13d5994c99ff02807b7ebdbd4149baef3c2985f9fd96818788443e178db5e963",
+      "stream": "687ba446-4104-4482-a49f-c54f24079417",
+      "generation": 1
+    },
+    "9b82c2bc4f7988c951d67c41e87a20a148448e26acea80c29ea4ad97a32f11d6": {
+      "url": null,
+      "bytes": 1278247,
+      "lines": 668,
+      "gzip_bytes": null,
+      "cutId": "10d0d9a1c7ce59ca4efc45178dac4e3226008d512efaedb90e6012c895a5f3b5",
+      "stream": "687ba446-4104-4482-a49f-c54f24079417",
+      "generation": 1
+    },
+    "1ccefa63b39edaef0beb7a2213aa24b0a695eb28d3a065bdd31a60a37d1275e2": {
+      "url": null,
+      "bytes": 1391366,
+      "lines": 786,
+      "gzip_bytes": null,
+      "cutId": "f5bd4a53eb64c9318a41e25309adca6b13b73f22dee121dd16f3f2f4683db988",
+      "stream": "687ba446-4104-4482-a49f-c54f24079417",
+      "generation": 1
+    },
+    "781113291d3d72cbec7cbf6597aaed1b1c4d10e7d8d23d1d5512569e33d61121": {
+      "url": null,
+      "bytes": 1417007,
+      "lines": 818,
+      "gzip_bytes": null,
+      "cutId": "04bc693c2355983f801f7ab041f73364928c0bb03ef0b9ed2173c514810b9413",
+      "stream": "687ba446-4104-4482-a49f-c54f24079417",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-stream-5"
+}

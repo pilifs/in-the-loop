@@ -4,7 +4,7 @@
 - [Check a reviewer’s answer offline](.itl/README.md#ask-a-question-about-this-checkout) with the pinned Commons Pool sample.
 - [Explore a loop](loops/README.md) or [review a past run](loops/README.md#review-a-run) without starting an agent.
 - [Review a Java pull request](llm-dlc/project-proof.md) from pinned revisions.
-- [Follow a brief through the factory](briefs/README.md) or [test a runner policy against recorded jobs](llm-dlc/tools/loop_review/README.md).
+- [Follow a brief through the factory](briefs/README.md).
 
 **What does a Java change mean for its callers?**
 

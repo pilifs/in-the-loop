@@ -33,7 +33,7 @@ TOOLS = Path(__file__).parent
 # These are the workflows that operate on a queue entry in memory. Reports of the same
 # shape are built elsewhere; the durable-file check applies to every production module.
 QUEUE_WORKFLOWS = {"brief_queue", "brief_intake", "intake_delivery", "early_setup", "early_dispatch", "project_register",
-                   "queue_merge", "queue_order", "dead_letter", "session_record"}
+                   "queue_order", "dead_letter", "session_record"}
 ENTRY_NAMES = {"entry", "e", "child", "parent", "target", "made", "old", "mine"}
 QUEUE_SCHEMA = json.loads((TOOLS / "queue.schema.json").read_bytes())
 ENTRY_FIELDS = set(QUEUE_SCHEMA["$defs"]["entry"]["properties"]) | {"nextStep"}

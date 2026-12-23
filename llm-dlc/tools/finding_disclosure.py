@@ -351,7 +351,7 @@ def deliver(authority, event):
     from commit_writer import LINE, WriterError, key
     from publication_guard import current
     import writer_outputs
-    from writer_workspace import scratch
+    from factory.base.places import scratch
 
     guard = current(authority.root)
     if not guard:

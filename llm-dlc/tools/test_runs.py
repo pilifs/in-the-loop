@@ -6,7 +6,6 @@ Every value here is made up, and those that look like secrets are assembled at r
 this file's own transcript raises no finding."""
 import io
 import json
-import re
 import tempfile
 import time
 import unittest
@@ -172,6 +171,13 @@ class Runs(unittest.TestCase):
         (self.summaries / NAME).write_text(record(sid=OTHER))
         (self.summaries / "made-up-integration.md").write_text("# Integration check of made-up.md\n\nsession " + SID + "\n")
         (self.summaries / "2026-11-01-110000-no-session.md").write_text("# Feature loop: x\n\nStarted somewhere.\n")
+        # A session mentioned in prose or a truncated header cannot authorize publication.
+        (self.summaries / "mention.md").write_text(f"# Feature loop: x\n\nStarted somewhere, session {SID}.\n")
+        (self.summaries / "partial.md").write_text(record().split(", made-up-model")[0])
+        # A legacy header can omit its zone. A carrier for another session cannot take its record.
+        legacy = self.summaries / "legacy.md"
+        legacy.write_text(record(OTHER).replace(" UTC,", ",") + f"Codex thread {SID} carries session {SID}.\n")
+        self.assertIn((legacy, OTHER), sync.run_records())
         sync.cmd_sync([])
         self.assertFalse(sync.TRACES.joinpath(OTHER).exists())
         self.assertEqual(list(sync.session_dir(SID).glob("runs/*")), [])

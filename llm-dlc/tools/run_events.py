@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 
 from commit_writer import key
-from factory_events import Events, Group, checked_link, fields, identity
+from factory_events import Group, checked_link, fields, identity
 from factory_launch import destination
 from writer_ledger import Ledger, fact_document
 import writer_events

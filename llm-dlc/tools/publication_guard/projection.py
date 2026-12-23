@@ -5,7 +5,7 @@ from collections import defaultdict
 from datetime import datetime, timezone
 import time
 
-from commit_writer import LINE, WriterError, key
+from factory.base.refs import LINE, WriterError, key
 from git_objects import git_blob_id
 from . import PUBLIC, dispositions, now
 
@@ -205,7 +205,8 @@ def project(guard):
         # Re-render from the durable ledger boundary before accepting any more output.
         actual = authority.ref(PUBLIC)
         if actual != commit:
-            authority.transaction([f"verify {LINE} {line}", f"update {PUBLIC} {commit} {actual}"])
+            with authority.lock():  # or a killed Git leaves the line locked, and nothing lands any more
+                authority.transaction([f"verify {LINE} {line}", f"update {PUBLIC} {commit} {actual}"])
         if (latest["projected"] == latest["generation"] and old == commit and latest["source"] == line
                 and latest.get("missing", {}) == missing and latest.get("verified", {}) == verified):
             return guard.view()

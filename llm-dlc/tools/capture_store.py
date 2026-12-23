@@ -17,11 +17,10 @@ import time
 import agy_transcript
 import artifacts
 import codex_rollout
-from commit_writer import LINE, WriterError, key
+from factory.base.refs import WriterError, encoded, identifier, key
 from capture_index import CaptureIndex
 import trace_cut
 import cache_files
-from writer_ledger import encoded
 
 FORMAT = "itl-redacted-cut/v1"
 WORKER_LOG_LIMIT = 512 * 1024
@@ -74,19 +73,13 @@ def normalize_suffix(raw, start=0, state=None):
 
 
 class CaptureStore:
-    def __init__(self, directory=None, *, legacy=False, progress=False):
-        self.legacy = legacy
+    def __init__(self, directory=None, *, progress=False):
         self.progress = progress
         self.root = Path(directory) if directory is not None else artifacts.home() / "trace-cuts"
 
     @classmethod
     def producer(cls, authority):
-        # The change introducing packed storage must itself be admissible by the
-        # version currently reading the line. Keep v1 objects until that reader lands.
-        tools = LINE + ":llm-dlc/tools/"
-        legacy = (authority.command("cat-file", "-e", tools + "capture_index.py").returncode != 0
-                  and authority.command("cat-file", "-e", tools + "capture_store.py").returncode == 0)
-        return cls(legacy=legacy, progress=True)
+        return cls(progress=True)
 
     def object(self, sha):
         if not isinstance(sha, str) or len(sha) != 64 or any(c not in "0123456789abcdef" for c in sha):
@@ -128,8 +121,7 @@ class CaptureStore:
     def save_cut(self, directory, cut):
         identity = key(cut)
         stored = cut.copy()
-        if not self.legacy:
-            stored["segmentCount"] = len(stored.pop("segments"))
+        stored["segmentCount"] = len(stored.pop("segments"))
         save(directory / "cuts" / identity, stored, replace=False)
         return identity
 
@@ -174,7 +166,6 @@ class CaptureStore:
             and old.get("checkpointSha256") == checkpoint_digest(old)
             and (prior["session"], prior["stream"], prior["normalizer"], prior["scanner"], prior["policySelection"])
             == (session, stream, NORMALIZER, scanner, policy_selection)
-            and (not self.legacy or "segments" in prior)
             and load(self.root / "bindings" / key([session, prior["sha256"]]) / old["cutId"])
             == {"stream": stream, "cutId": old["cutId"]}
         )
@@ -185,9 +176,7 @@ class CaptureStore:
             verified, plain = self.verify(prior, old["cutId"], session, old["sha256"], store,
                                           running=running, return_plain=return_plain)
             timing["verifyPrefix"] = time.monotonic() - tick
-            if self.legacy and not all(self.object(p["sha256"]).exists() for p in verified["segments"]):
-                verified = None
-            elif len(raw) == prior_end:
+            if len(raw) == prior_end:
                 for warning in trace_cut.format_unknown_warnings(old.get("unknownRecordTypes", {})):
                     print(warning, file=sys.stderr)
                 return verified, {
@@ -263,9 +252,6 @@ class CaptureStore:
                 rescanned += 1
             else:
                 data = self.read_object(segment, store)
-            if self.legacy and not self.object(segment).exists():
-                store.check_space(len(data))
-                artifacts.write_durably(self.object(segment), data, replace=False)
             item = {
                 "stream": stream,
                 "generation": generation,
@@ -344,62 +330,103 @@ class CaptureStore:
         return cut, state, b"".join(chunks) if return_plain else b""
 
     def record_renditions(self, directory, new, chunks, store):
-        """Qualify earlier frozen prefixes of this same source generation under the newly selected policy."""
+        """Qualify earlier frozen prefixes of this same source generation under the newly selected policy.
+
+        They are all prefixes of one text, so a single pass over the new one gives the digest of each. Until
+        2026-12-23 each was put together again from its first record. That took 51 minutes for a log with 1,732
+        earlier cuts, and every hand-over, commit and landing that needed the log waited."""
         policy = [new["scanner"], new["policySelection"]]
-        for path in list((directory / "cuts").iterdir()):
+        earlier = []
+        for path in (directory / "cuts").iterdir():
             old = load(path)
             if (
                 old["generation"] != new["generation"]
                 or old["normalizer"] != new["normalizer"]
                 or old["session"] != new["session"]
+                or old["stream"] != new["stream"]
                 or old["sourceEnd"] > new["sourceEnd"]
                 or [old["scanner"], old["policySelection"]] == policy
             ):
                 continue
-            old = store.expand(old)
-            count = len(old["segments"])
-            parts = new["segments"][:count]
-            if [(p["sourceStart"], p["sourceEnd"]) for p in parts] != [
-                (p["sourceStart"], p["sourceEnd"]) for p in old["segments"]
-            ]:
+            count = len(old["segments"]) if "segments" in old else old["segmentCount"]
+            # A cached prefix skips CaptureIndex.expand, including its type check.
+            if type(count) is not int or count < 0:
+                raise WriterError("invalid capture segment count")
+            if not count or count > len(new["segments"]):
                 continue
-            plain = b"".join(chunks[:count])
-            sha = digest(plain)
-            if old["sha256"] == sha:
-                continue
-            corrected = {
-                **new,
-                "segments": parts,
-                "sourceEnd": old["sourceEnd"],
-                "sha256": sha,
-                "head": key(parts[-1]) if parts else None,
-                "bytes": len(plain),
-                "lines": plain.count(b"\n"),
-            }
-            cut_id = self.save_cut(directory, corrected)
-            ref = {"stream": new["stream"], "cutId": cut_id}
-            save(self.root / "bindings" / key([new["session"], sha]) / cut_id, ref, replace=False)
+            # A loose v1 cut carries its own boundaries. A matching head in the
+            # index cannot verify those copies. Release each list as we go.
+            if "segments" in old:
+                if any((part["sourceStart"], part["sourceEnd"]) != (fresh["sourceStart"], fresh["sourceEnd"])
+                       for part, fresh in zip(old["segments"], new["segments"])):
+                    continue
+                del old["segments"]
+            earlier.append((count, path.name, old))
+        if not earlier:
+            return
+        wanted = {count for count, _, _ in earlier}
+        prefixes, running, size, lines = {}, hashlib.sha256(), 0, 0
+        for count, data in enumerate(chunks, 1):
+            running.update(data)
+            size += len(data)
+            lines += data.count(b"\n")
+            if count in wanted:
+                prefixes[count] = {"sha256": running.hexdigest(), "bytes": size, "lines": lines}
+                if len(prefixes) == len(wanted):
+                    break
+        # A cut whose digest stays the same needs no successor.
+        changed = [row for row in earlier if row[0] in prefixes and row[2]["sha256"] != prefixes[row[0]]["sha256"]]
+        heads = {old["head"] for _, _, old in changed if "segmentCount" in old}
+        chains, saved = {}, {}
+        for count, name, old in sorted(changed, key=lambda row: row[0], reverse=True):
+            if "segmentCount" in old:
+                # The longest packed cut of a policy comes first. Its verified chain holds the shorter ones.
+                identity = old["scanner"], old["head"]
+                if chains.get(identity, (None,))[0] != count:
+                    chains.update(self._prefix_boundaries(store.expand(old), new, heads))
+                if not chains[identity][1]:
+                    continue
+            if (count, old["sourceEnd"]) not in saved:
+                parts = new["segments"][:count]
+                corrected = {**new, **prefixes[count], "segments": parts, "sourceEnd": old["sourceEnd"],
+                             "head": key(parts[-1])}
+                cut_id = self.save_cut(directory, corrected)
+                ref = {"stream": new["stream"], "cutId": cut_id}
+                binding = self.root / "bindings" / key([new["session"], corrected["sha256"]]) / cut_id
+                save(binding, ref, replace=False)
+                saved[count, old["sourceEnd"]] = ref
             lookup = key([new["session"], old["sha256"], *policy])
             target = self.root / "renditions" / lookup
             if not target.exists():
                 save(
                     target,
                     {
-                        **ref,
+                        **saved[count, old["sourceEnd"]],
                         "named": old["sha256"],
-                        "sha256": sha,
-                        "bytes": len(plain),
-                        "namedCut": path.name,
+                        "sha256": prefixes[count]["sha256"],
+                        "bytes": prefixes[count]["bytes"],
+                        "namedCut": name,
                         "availableAt": time.time(),
                     },
                     replace=False,
                 )
 
+    @staticmethod
+    def _prefix_boundaries(old, new, heads):
+        """For each of HEADS on OLD's chain: its record count, and whether NEW's records end in the same places."""
+        found, alike, parts = {}, True, old["segments"]
+        for i, (part, fresh) in enumerate(zip(parts, new["segments"]), 1):
+            alike = alike and (part["sourceStart"], part["sourceEnd"]) == (fresh["sourceStart"], fresh["sourceEnd"])
+            head = parts[i]["predecessor"] if i < len(parts) else old["head"]
+            if head in heads:
+                found[old["scanner"], head] = (i, alike)
+        return found
+
     def rendition(self, session, named, redact):
         policy = key(sorted(set(redact.approved_ids()) | set(redact.reviewed)))
         row = load(self.root / "renditions" / key([session, named, redact.fingerprint(), policy]))
         if row:
-            held = self.restore(session, row["sha256"], row["cutId"])
+            held = self.restore(session, row["sha256"], row["cutId"], return_plain=False)
             if not held:
                 raise WriterError("the qualified successor cut needs restoration")
             cut, _ = held
@@ -518,7 +545,6 @@ class CaptureStore:
 
 def request_capture(authority, sid, source):
     """The hook returns after recording intent. One active worker drains all coalesced requests."""
-    from commit_writer import identifier
     import run_common
 
     identifier(sid)
@@ -574,7 +600,6 @@ def capture_pending(services, authority, sid):
 
 
 def capture_session(services, authority, sid, *, register=True):
-    from commit_writer import identifier
     import re
 
     if not re.fullmatch(r"[A-Za-z0-9_-]+", identifier(sid)):

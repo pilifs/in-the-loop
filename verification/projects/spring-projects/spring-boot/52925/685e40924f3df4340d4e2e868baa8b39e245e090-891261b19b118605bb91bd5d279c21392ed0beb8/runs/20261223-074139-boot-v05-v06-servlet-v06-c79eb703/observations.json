@@ -1,0 +1,165 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "9d83c3faec364d0a075c25da65a71fc7f344d603782eb220ec780fcbe8d55f96",
+  "runtimeSha256": "e4974f0aeda6a222232aa6b364c39bb7a5ed3341f764feba6a2611a270a0c8dc",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "94128af6e2d5e7d0c8bfa2799efb3e7f909c7c6d2378f23daa80ecb978f0eebc"
+  },
+  "deployments": {
+    "runtime": {
+      "callerClasses": {
+        "PublicCaller$Settings.class": "d2298afcf4ca6c54240a15bec5f085b9bd2099e5e65b4c691ef616843a1ce532",
+        "PublicCaller$Writer.class": "feb1fa525ba29ce9d75f12b0af88446a03d9b4bf846be6fd0779599db4c1e899",
+        "PublicCaller.class": "5cd026339737967fa2dc3f1f40a9ccab3a01303614671e6bd952ca9106a1d0af",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "V06.1",
+          "outcome": {
+            "return": "16 callbacks; getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; connector NEW"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V06.2",
+          "outcome": {
+            "return": "16 callbacks; getters [4097, 6145, 3, 3, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; connector NEW"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V06.3",
+          "outcome": {
+            "return": "15 callbacks; getters [4097, 3333, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; connector NEW"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V06.4",
+          "outcome": {
+            "return": "capped: getters [4097, 6145, 3, 3, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; after setMaxThreads(41) alone: getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V06.5",
+          "outcome": {
+            "return": "fresh handler: getters [8192, 8192, 200, 10, 2147483647, 100, 200, 8192, 60000, 1, 2097152], stored maxKeepAliveRequests 100 | 1 maxThreads 200 to 41 | 2 minSpareThreads 10 to 5 | 3 maxQueueSize 2147483647 to 73 | 4 maxHttpRequestHeaderSize 8192 to 4097 | 5 maxHttpResponseHeaderSize 8192 to 6145 | 6 maxSwallowSize 2097152 to 8193 | 7 none of them | 8 none of them | 9 none of them | 10 none of them | 11 none of them | 12 connectionTimeout 60000 to 1501 | 13 maxConnections 8192 to 127 | 14 acceptCount 100 to 17 | 15 processorCache 200 to 29 | 16 stored maxKeepAliveRequests 100 to 31"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V06.6",
+          "outcome": {
+            "return": "getters before [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193]; bound to a local port true, getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 31, 8193]; after destroy [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193]; connector NEW"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V06.7",
+          "outcome": {
+            "return": "AjpNioProtocol fresh [200, 10, 2147483647, 100, 200, 8192, -1], stored maxKeepAliveRequests 100; after 16 callbacks [41, 5, 73, 17, 29, 127, 1501], stored maxKeepAliveRequests 100; connector NEW"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V06.8",
+          "outcome": {
+            "return": "9 callbacks; getters [3331, 3333, 47, 7, 79, 19, -1, 131, -1, 1, -1], stored maxKeepAliveRequests -1; connector NEW"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V06.9",
+          "outcome": {
+            "return": "Boot: complete getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; zero response limit 3333; capped [3, 3], then raised [41, 5] | no fault: complete getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; zero response limit 3333; capped [3, 3], then raised [41, 5] | accept count and connections swapped: complete getters [4097, 6145, 41, 5, 73, 127, 29, 17, 1501, 1, 8193], stored maxKeepAliveRequests 31; zero response limit 3333; capped [3, 3], then raised [41, 5] | keep-alive limit left out: complete getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 100; zero response limit 3333; capped [3, 3], then raised [41, 5] | zero limit written: complete getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; zero response limit 0; capped [3, 3], then raised [41, 5] | capped spare count stored: complete getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; zero response limit 3333; capped [3, 3], then raised [41, 3]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V06.1",
+          "outcome": {
+            "return": "16 callbacks; getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; connector NEW"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V06.2",
+          "outcome": {
+            "return": "16 callbacks; getters [4097, 6145, 3, 3, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; connector NEW"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V06.3",
+          "outcome": {
+            "return": "15 callbacks; getters [4097, 3333, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; connector NEW"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V06.4",
+          "outcome": {
+            "return": "capped: getters [4097, 6145, 3, 3, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; after setMaxThreads(41) alone: getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V06.5",
+          "outcome": {
+            "return": "fresh handler: getters [8192, 8192, 200, 10, 2147483647, 100, 200, 8192, 60000, 1, 2097152], stored maxKeepAliveRequests 100 | 1 maxThreads 200 to 41 | 2 minSpareThreads 10 to 5 | 3 maxQueueSize 2147483647 to 73 | 4 maxHttpRequestHeaderSize 8192 to 4097 | 5 maxHttpResponseHeaderSize 8192 to 6145 | 6 maxSwallowSize 2097152 to 8193 | 7 none of them | 8 none of them | 9 none of them | 10 none of them | 11 none of them | 12 connectionTimeout 60000 to 1501 | 13 maxConnections 8192 to 127 | 14 acceptCount 100 to 17 | 15 processorCache 200 to 29 | 16 stored maxKeepAliveRequests 100 to 31"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V06.6",
+          "outcome": {
+            "return": "getters before [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193]; bound to a local port true, getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 31, 8193]; after destroy [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193]; connector NEW"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V06.7",
+          "outcome": {
+            "return": "AjpNioProtocol fresh [200, 10, 2147483647, 100, 200, 8192, -1], stored maxKeepAliveRequests 100; after 16 callbacks [41, 5, 73, 17, 29, 127, 1501], stored maxKeepAliveRequests 100; connector NEW"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V06.8",
+          "outcome": {
+            "return": "9 callbacks; getters [3331, 3333, 47, 7, 79, 19, -1, 131, -1, 1, -1], stored maxKeepAliveRequests -1; connector NEW"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V06.9",
+          "outcome": {
+            "return": "Boot: complete getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; zero response limit 3333; capped [3, 3], then raised [41, 5] | no fault: complete getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; zero response limit 3333; capped [3, 3], then raised [41, 5] | accept count and connections swapped: complete getters [4097, 6145, 41, 5, 73, 127, 29, 17, 1501, 1, 8193], stored maxKeepAliveRequests 31; zero response limit 3333; capped [3, 3], then raised [41, 5] | keep-alive limit left out: complete getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 100; zero response limit 3333; capped [3, 3], then raised [41, 5] | zero limit written: complete getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; zero response limit 0; capped [3, 3], then raised [41, 5] | capped spare count stored: complete getters [4097, 6145, 41, 5, 73, 17, 29, 127, 1501, 1, 8193], stored maxKeepAliveRequests 31; zero response limit 3333; capped [3, 3], then raised [41, 3]"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

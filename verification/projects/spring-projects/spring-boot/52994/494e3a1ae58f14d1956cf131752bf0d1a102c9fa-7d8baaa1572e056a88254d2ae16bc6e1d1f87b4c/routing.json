@@ -1,0 +1,710 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/spring-projects/spring-boot/pull/52994",
+  "revisions": {
+    "parent": "494e3a1ae58f14d1956cf131752bf0d1a102c9fa",
+    "fix": "7d8baaa1572e056a88254d2ae16bc6e1d1f87b4c"
+  },
+  "trees": {
+    "parent": "be32c2deb04f65ce23174171707cb9e8741dad13",
+    "fix": "c20cb29c2c2a571a5a4eb055670fee69f7c0393f"
+  },
+  "changedFiles": 46,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-af0190bfc1b8",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "build-plugin/spring-boot-gradle-plugin/src/main/java/org/springframework/boot/gradle/tasks/bundling/BootArchiveSupport.java",
+          "blob": "c1589cd4a2b8430bc51fcaeb422f1bda0b3d1441",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "build-plugin/spring-boot-gradle-plugin/src/main/java/org/springframework/boot/gradle/tasks/bundling/BootArchiveSupport.java",
+          "blob": "f5e73fb06675fcdcde3e6db525da1e33b0d724f4",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "build-plugin/spring-boot-maven-plugin/src/main/java/org/springframework/boot/maven/ProcessAotMojo.java",
+          "blob": "e656d8b8a79076bb038982b9fedd22595a3aed03",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "build-plugin/spring-boot-maven-plugin/src/main/java/org/springframework/boot/maven/ProcessAotMojo.java",
+          "blob": "e1ccdf53400f16d9dd69fe3fd3329a0be644f92b",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "build-plugin/spring-boot-maven-plugin/src/main/java/org/springframework/boot/maven/ProcessTestAotMojo.java",
+          "blob": "0c3e967eabd7dc54b6154fb288a4f65c83dd9d66",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "build-plugin/spring-boot-maven-plugin/src/main/java/org/springframework/boot/maven/ProcessTestAotMojo.java",
+          "blob": "0cf46a499d5375cdc5189e1ab570111c184439c9",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "core/spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/web/WebProperties.java",
+          "blob": "260617440b891749c0a7c317756c4c238e807097",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "core/spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/web/WebProperties.java",
+          "blob": "0145b16d09b76d13af66edf54e819107cc4bdc0c",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "core/spring-boot-test/src/main/java/org/springframework/boot/test/mock/web/SpringBootMockServletContext.java",
+          "blob": "b58b0256e4367c613a1a466b3dee2e7f56930a62",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "core/spring-boot-test/src/main/java/org/springframework/boot/test/mock/web/SpringBootMockServletContext.java",
+          "blob": "71e94ed58bc10e0d3f261f72c1a6b173c77a7371",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "loader/spring-boot-loader-tools/src/main/java/org/springframework/boot/loader/tools/Packager.java",
+          "blob": "8920163c165fa9dc94f7576070b21d9689362345",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "loader/spring-boot-loader-tools/src/main/java/org/springframework/boot/loader/tools/Packager.java",
+          "blob": "5525bedae424369eed941492aa21abfa9044f5ab",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "loader/spring-boot-loader-tools/src/main/java/org/springframework/boot/loader/tools/ZipHeaderPeekInputStream.java",
+          "blob": "37ab4112128bf0be9c94592ea515dfb50fbc5365",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "loader/spring-boot-loader-tools/src/main/java/org/springframework/boot/loader/tools/ZipHeaderPeekInputStream.java",
+          "blob": "bb87793adf3e1430196adbea451b656daf15ba54",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "module/spring-boot-actuator/src/main/java/org/springframework/boot/actuate/endpoint/invoker/cache/CachingOperationInvoker.java",
+          "blob": "719f9f90fb728478803137e503aef91a2f9b648c",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "module/spring-boot-actuator/src/main/java/org/springframework/boot/actuate/endpoint/invoker/cache/CachingOperationInvoker.java",
+          "blob": "c98465a80e196467271441f48333674ba765d8d4",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "module/spring-boot-devtools/src/main/java/org/springframework/boot/devtools/env/DevToolsHomePropertiesPostProcessor.java",
+          "blob": "6d5d088ed2e3766b2037aa2059eefb1407337a2e",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "module/spring-boot-devtools/src/main/java/org/springframework/boot/devtools/env/DevToolsHomePropertiesPostProcessor.java",
+          "blob": "88bea8171fa6078be1861ace8fbd672a041e5062",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "module/spring-boot-devtools/src/main/java/org/springframework/boot/devtools/env/DevToolsPropertyDefaultsPostProcessor.java",
+          "blob": "d12c6075f3cfda683d0dec8d4902c1298d927daa",
+          "mode": "100755",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "module/spring-boot-devtools/src/main/java/org/springframework/boot/devtools/env/DevToolsPropertyDefaultsPostProcessor.java",
+          "blob": "0d1233d6d713ed259dafd9b4d7fa716cf5761ace",
+          "mode": "100755",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "module/spring-boot-freemarker/src/main/java/org/springframework/boot/freemarker/autoconfigure/FreeMarkerProperties.java",
+          "blob": "b5d36f0a44699e870373513b2e538bd5f5bcaf38",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "module/spring-boot-freemarker/src/main/java/org/springframework/boot/freemarker/autoconfigure/FreeMarkerProperties.java",
+          "blob": "2b1e9e63fdb2528164a9639520a5a58133e1123f",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "module/spring-boot-graphql/src/main/java/org/springframework/boot/graphql/autoconfigure/GraphQlProperties.java",
+          "blob": "6c48d8fd7ef9090fd8c2e8a09f9f886e8e74de65",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "module/spring-boot-graphql/src/main/java/org/springframework/boot/graphql/autoconfigure/GraphQlProperties.java",
+          "blob": "f8f9c9cdcdd73f9cef7b8f62adf95cf4c882942c",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "module/spring-boot-jdbc/src/main/java/org/springframework/boot/jdbc/docker/compose/PostgresEnvironment.java",
+          "blob": "b77781077bf89fc10b7efbd18103883c99b783c3",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "module/spring-boot-jdbc/src/main/java/org/springframework/boot/jdbc/docker/compose/PostgresEnvironment.java",
+          "blob": "297ed8405112ab05c2c16e83db66f399c110e0d6",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "module/spring-boot-r2dbc/src/main/java/org/springframework/boot/r2dbc/docker/compose/PostgresEnvironment.java",
+          "blob": "cbb1ade1e9753a51b678a4311fd1f37a30fc0791",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "module/spring-boot-r2dbc/src/main/java/org/springframework/boot/r2dbc/docker/compose/PostgresEnvironment.java",
+          "blob": "2c8eb45e90f893aa22488c94f3b652a993a75299",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "module/spring-boot-web-server/src/main/java/org/springframework/boot/web/server/Compression.java",
+          "blob": "32be1b17b681b89fd2575bc24f77ecf178688d30",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "module/spring-boot-web-server/src/main/java/org/springframework/boot/web/server/Compression.java",
+          "blob": "53b13a0a546f0328680a055bfa816efcb15d3bf5",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-c40c0dab7f39",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs",
+      "rationale": [
+        "The changed file is an upstream test source or fixture."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "buildSrc/src/test/java/org/springframework/boot/build/context/properties/SingleRowTests.java",
+          "blob": "7c00b2bf8c6f7e5f8fc21011a20060b470a276fa",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "buildSrc/src/test/java/org/springframework/boot/build/context/properties/SingleRowTests.java",
+          "blob": "c4bc58877cb345df95a5dbf8dedd9a07fc7a1180",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "buildpack/spring-boot-buildpack-platform/src/test/java/org/springframework/boot/buildpack/platform/docker/LogUpdateEventTests.java",
+          "blob": "aef21b303267acfe02611264fc2a603b91488027",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "buildpack/spring-boot-buildpack-platform/src/test/java/org/springframework/boot/buildpack/platform/docker/LogUpdateEventTests.java",
+          "blob": "8a36dfd9f32504d038de5859d792607bef852cdc",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "cli/spring-boot-cli/src/test/java/org/springframework/boot/cli/command/init/AbstractHttpClientMockTests.java",
+          "blob": "cd38ad7ee24fd02daae06410cf6c7b25ba5ccaa7",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "cli/spring-boot-cli/src/test/java/org/springframework/boot/cli/command/init/AbstractHttpClientMockTests.java",
+          "blob": "45f83936751c7b9dc829acc5b3bbd88c0ac7d2d1",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "configuration-metadata/spring-boot-configuration-metadata-changelog-generator/src/test/java/org/springframework/boot/configurationmetadata/changelog/ChangelogGeneratorTests.java",
+          "blob": "9a4f0c6644b2da7c2822071d622fd11eaf5a630a",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "configuration-metadata/spring-boot-configuration-metadata-changelog-generator/src/test/java/org/springframework/boot/configurationmetadata/changelog/ChangelogGeneratorTests.java",
+          "blob": "d5187e1ddcffcf5b8b49527a8b62e23073cfc184",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "configuration-metadata/spring-boot-configuration-processor/src/test/java/org/springframework/boot/configurationsample/fieldvalues/FieldValues.java",
+          "blob": "b5820351af6b922f69813614441bab1e544fe9ce",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "configuration-metadata/spring-boot-configuration-processor/src/test/java/org/springframework/boot/configurationsample/fieldvalues/FieldValues.java",
+          "blob": "66c0bc6b32c72b00ea067be34f421660db198ed1",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "core/spring-boot-autoconfigure/src/test/java/org/springframework/boot/autoconfigure/AutoConfigurationImportSelectorTests.java",
+          "blob": "f7f011d8b80b33f18fa1c25a4bcb52767fc8cfb3",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "core/spring-boot-autoconfigure/src/test/java/org/springframework/boot/autoconfigure/AutoConfigurationImportSelectorTests.java",
+          "blob": "85080c550e6849c69fec589072b4a07ed6b13d36",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "core/spring-boot-autoconfigure/src/test/java/org/springframework/boot/autoconfigure/condition/OnClassConditionAutoConfigurationImportFilterTests.java",
+          "blob": "fd6448492a9bb279aac591120252520aa3697153",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "core/spring-boot-autoconfigure/src/test/java/org/springframework/boot/autoconfigure/condition/OnClassConditionAutoConfigurationImportFilterTests.java",
+          "blob": "f3312a2f91b467b34c22b11e3faca47aaef92a17",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "core/spring-boot-autoconfigure/src/test/java/org/springframework/boot/autoconfigure/ssl/PropertiesSslBundleTests.java",
+          "blob": "b4c9293f16575feff983269b28bf70c34dc481fc",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "core/spring-boot-autoconfigure/src/test/java/org/springframework/boot/autoconfigure/ssl/PropertiesSslBundleTests.java",
+          "blob": "96da5b30a32dd4339d457e3b33ca3ed3bff1333a",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "core/spring-boot-test/src/test/java/org/springframework/boot/test/json/AbstractJsonMarshalTesterTests.java",
+          "blob": "ec302c3a295595ea9cb6603923cc8623d4adea02",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "core/spring-boot-test/src/test/java/org/springframework/boot/test/json/AbstractJsonMarshalTesterTests.java",
+          "blob": "5468b1fea1f0fdb39b09daff0afffc8bd30e49bc",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "core/spring-boot-test/src/test/java/org/springframework/boot/test/json/ObjectContentAssertTests.java",
+          "blob": "7ea97fa0d176e5b05b23fe6f03be08bf734a8bba",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "core/spring-boot-test/src/test/java/org/springframework/boot/test/json/ObjectContentAssertTests.java",
+          "blob": "e3d23f2ee7b9ebd2938f16c536d2609237a8c41b",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "core/spring-boot/src/test/java/org/springframework/boot/DefaultApplicationArgumentsTests.java",
+          "blob": "1c42e1d25982baa65f0a37aade7115c871541fcb",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "core/spring-boot/src/test/java/org/springframework/boot/DefaultApplicationArgumentsTests.java",
+          "blob": "dd3d279429cb32233268e8d79d8e303d3b907e9f",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "core/spring-boot/src/test/java/org/springframework/boot/SpringApplicationAotProcessorTests.java",
+          "blob": "ee2f4450ca703c26098485248527452c7525821e",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "core/spring-boot/src/test/java/org/springframework/boot/SpringApplicationAotProcessorTests.java",
+          "blob": "9030c3858b3a835f2348661dd39673010fc8a936",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "core/spring-boot/src/test/java/org/springframework/boot/env/OriginTrackedPropertiesLoaderTests.java",
+          "blob": "cb24fc753e75de15667905ca224a525bb0573a2e",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "core/spring-boot/src/test/java/org/springframework/boot/env/OriginTrackedPropertiesLoaderTests.java",
+          "blob": "a155fac9af5b46982df1de2e248e7f69fd6ff029",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "core/spring-boot/src/test/java/org/springframework/boot/ssl/pem/PemSslStoreBundleTests.java",
+          "blob": "d5c60a03ed290e65d4a7eb393e8c8eaf84c4c9ce",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "core/spring-boot/src/test/java/org/springframework/boot/ssl/pem/PemSslStoreBundleTests.java",
+          "blob": "76c659275536a4dd22bb66aa8c1ccbb706a76656",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "documentation/spring-boot-actuator-docs/src/test/java/org/springframework/boot/actuate/docs/quartz/QuartzEndpointDocumentationTests.java",
+          "blob": "d7a0d75a8bb63fd6ed7e00bf5f439d851ec45a83",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "documentation/spring-boot-actuator-docs/src/test/java/org/springframework/boot/actuate/docs/quartz/QuartzEndpointDocumentationTests.java",
+          "blob": "9ba790b54a17dade90b58c5859938f74622372f5",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "loader/spring-boot-loader/src/test/java/org/springframework/boot/loader/zip/FileDataBlockTests.java",
+          "blob": "1f29f67b72936cf3e7ac9964746ae3ad22f81ac8",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "loader/spring-boot-loader/src/test/java/org/springframework/boot/loader/zip/FileDataBlockTests.java",
+          "blob": "f0d28931c2b57877d86f180ba3de9c8c8e4cf543",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "loader/spring-boot-loader/src/test/java/org/springframework/boot/loader/zip/ZipCentralDirectoryFileHeaderRecordTests.java",
+          "blob": "782af9a68a67380469e9648be02487014cd2ca37",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "loader/spring-boot-loader/src/test/java/org/springframework/boot/loader/zip/ZipCentralDirectoryFileHeaderRecordTests.java",
+          "blob": "c602717011690a237290eef748f1e26d106bef58",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "loader/spring-boot-loader/src/test/java/org/springframework/boot/loader/zip/ZipDataDescriptorRecordTests.java",
+          "blob": "17ce8084873cd4877928e28ba7fc9f5c44aff42b",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "loader/spring-boot-loader/src/test/java/org/springframework/boot/loader/zip/ZipDataDescriptorRecordTests.java",
+          "blob": "c976c0805bc62892a788780ef012ca8a2e8b5df3",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "loader/spring-boot-loader/src/test/java/org/springframework/boot/loader/zip/ZipEndOfCentralDirectoryRecordTests.java",
+          "blob": "84c4f76b1443f9d181165d820cedf45f45b42ac3",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "loader/spring-boot-loader/src/test/java/org/springframework/boot/loader/zip/ZipEndOfCentralDirectoryRecordTests.java",
+          "blob": "b657d3056eb2dfe2db2724e5a1a417e3e6282379",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "loader/spring-boot-loader/src/test/java/org/springframework/boot/loader/zip/ZipLocalFileHeaderRecordTests.java",
+          "blob": "619d1019713790456a4875f4e9ff00218b909c2e",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "loader/spring-boot-loader/src/test/java/org/springframework/boot/loader/zip/ZipLocalFileHeaderRecordTests.java",
+          "blob": "081f97161676129e4e88b6b060a668f9e6e70a64",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "module/spring-boot-actuator/src/test/java/org/springframework/boot/actuate/endpoint/annotation/DiscoveredOperationMethodTests.java",
+          "blob": "70040bf98db14e96748bd0a377a5211f4f351299",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "module/spring-boot-actuator/src/test/java/org/springframework/boot/actuate/endpoint/annotation/DiscoveredOperationMethodTests.java",
+          "blob": "9ae2a57d2b0f83e9639d7d73466c1030668b4b58",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "module/spring-boot-data-r2dbc/src/test/java/org/springframework/boot/data/r2dbc/autoconfigure/DataR2dbcRepositoriesAutoConfigurationTests.java",
+          "blob": "c7527d9efd89763581d10a7103e4a9b9c2c64617",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "module/spring-boot-data-r2dbc/src/test/java/org/springframework/boot/data/r2dbc/autoconfigure/DataR2dbcRepositoriesAutoConfigurationTests.java",
+          "blob": "ceeca7b82578c2feb181519ffb760adad4140836",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "module/spring-boot-devtools/src/test/java/org/springframework/boot/devtools/livereload/FrameTests.java",
+          "blob": "9aae41fb08a521eb9e8def303e9597c14d30dc66",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "module/spring-boot-devtools/src/test/java/org/springframework/boot/devtools/livereload/FrameTests.java",
+          "blob": "ad9c7cc17896b6c2eb4f0b8617f2ffb56b36abd0",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "module/spring-boot-devtools/src/test/java/org/springframework/boot/devtools/restart/RestartApplicationListenerTests.java",
+          "blob": "fd148e70ee0077138346b8f14e2781d2f92198f8",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "module/spring-boot-devtools/src/test/java/org/springframework/boot/devtools/restart/RestartApplicationListenerTests.java",
+          "blob": "3dc51c8fa8f421cc55f6c3ba73672c361dd60734",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "module/spring-boot-devtools/src/test/java/org/springframework/boot/devtools/restart/RestarterTests.java",
+          "blob": "a4fb459e474399fe56e623e06be25126e4dd3bf5",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "module/spring-boot-devtools/src/test/java/org/springframework/boot/devtools/restart/RestarterTests.java",
+          "blob": "557b2beebcba758a918fb4497d0fc0a296915c11",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "module/spring-boot-devtools/src/test/java/org/springframework/boot/devtools/restart/classloader/RestartClassLoaderTests.java",
+          "blob": "ffbde9218b7ce379db6b42face7a5125a2b8d6c6",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "module/spring-boot-devtools/src/test/java/org/springframework/boot/devtools/restart/classloader/RestartClassLoaderTests.java",
+          "blob": "32a12093cd2ef6d00c93446b180da34204386836",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "module/spring-boot-hibernate/src/test/java/org/springframework/boot/hibernate/autoconfigure/metrics/HibernateMetricsAutoConfigurationTests.java",
+          "blob": "8fb4817c33c9ee3f7af261176f7186f6c4f3de9c",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "module/spring-boot-hibernate/src/test/java/org/springframework/boot/hibernate/autoconfigure/metrics/HibernateMetricsAutoConfigurationTests.java",
+          "blob": "addc7098c81b8c40a18142dac11cb42f544b281b",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "module/spring-boot-jetty/src/test/java/org/springframework/boot/jetty/servlet/JettyServletWebServerFactoryTests.java",
+          "blob": "ba14b9fc6b1ee12c97849a4912aef897ab784f80",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "module/spring-boot-jetty/src/test/java/org/springframework/boot/jetty/servlet/JettyServletWebServerFactoryTests.java",
+          "blob": "24e0b23e3bffc899d79c34ae05f573a149c465ac",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "module/spring-boot-web-server/src/testFixtures/java/org/springframework/boot/web/server/servlet/AbstractServletWebServerFactoryTests.java",
+          "blob": "53176e402d1bfa76f54d971c2c67a3296d9b7a38",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "module/spring-boot-web-server/src/testFixtures/java/org/springframework/boot/web/server/servlet/AbstractServletWebServerFactoryTests.java",
+          "blob": "202093df9c0d8f94b54d1666845b5c95a1ad1ee8",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "test-support/spring-boot-test-support/src/test/java/org/springframework/boot/testsupport/classpath/ModifiedClassPathExtensionOverridesParameterizedTests.java",
+          "blob": "df41647b633d7ff6cd3a0058d964faa1e5faba2a",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "test-support/spring-boot-test-support/src/test/java/org/springframework/boot/testsupport/classpath/ModifiedClassPathExtensionOverridesParameterizedTests.java",
+          "blob": "e27878754c03eaed308384825227e0918f1fc446",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    },
+    {
+      "id": "subject-54c12695335f",
+      "subject": "unresolved",
+      "consumer": "unknown",
+      "relation": "intent",
+      "method": "unknown",
+      "decision": "open",
+      "minimumInput": "complete pinned source or packaging evidence",
+      "rationale": [
+        "Identify this file's consumer from the pinned packaging or a built artifact."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "config/checkstyle/checkstyle.xml",
+          "blob": "d30dc9a000b3103c722ba7898072324398835786",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "config/checkstyle/checkstyle.xml",
+          "blob": "33ec5a7ade943a65d146161e0a9b9b9e41c72100",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "What does the change to unresolved mean for unknown?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": "Identify this file's consumer from the pinned packaging or a built artifact.",
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}

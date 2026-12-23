@@ -4,9 +4,9 @@ from __future__ import annotations
 import os
 from pathlib import Path
 import re
-import sys
 
-import loop_stats
+from factory.base.person import at_terminal as person_at_terminal  # noqa: F401
+from factory.base.problem import Problem
 import run_common
 
 NAME = re.compile(r"[a-z0-9][a-z0-9-]{0,47}")
@@ -74,10 +74,6 @@ def resolve_review(review_client: str | None, review_model: str | None, review_e
     return client, model, effort
 
 
-class Problem(Exception):
-    pass
-
-
 def single_parent(queue: dict) -> bool:
     """Whether this admitted domain leg owns its case work in the parent session."""
     return (queue.get("phase") == "domain"
@@ -108,19 +104,13 @@ class Run(run_common.Run):
         return bool(loop.get("pid")) and not loop.get("ended") and run_common.alive(loop["pid"])
 
 
-def person_at_terminal() -> bool:
-    """Whether a person is typing this command (as sync.py's person_at_terminal): a session's shell is not one,
-    Claude Code's, Codex's, or Antigravity's, whose commands may have a terminal but carry its mark."""
-    return sys.stdin.isatty() and sys.stdout.isatty() and not (
-        os.environ.get("CLAUDECODE") or os.environ.get("CODEX_THREAD_ID") or os.environ.get("CODEX_SESSION_ID")
-        or os.environ.get("ANTIGRAVITY_AGENT") or os.environ.get("ANTIGRAVITY_CONVERSATION_ID"))
-
-
 def thread_named(data: dict) -> str | None:
     """The Codex thread a run's last record names (feature-loop.sh writes the line once the thread exists)."""
+    from trace_publisher import RECORD_THREAD
+
     for leg in reversed(data.get("legs") or []):
         try:
-            found = loop_stats.RECORD_THREAD.search(Path(leg.get("record") or "").read_text())
+            found = RECORD_THREAD.search(Path(leg.get("record") or "").read_text())
         except OSError:
             continue
         if found:

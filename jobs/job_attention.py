@@ -81,6 +81,8 @@ def reasons(row, cleared=None, incidents=None):
                     add(kind, "action", "receipt", when)
             if not found:
                 add("job-passed", "info", "receipt", when)
+    elif state == "superseded":
+        add("passed-successor", "cleared", "queue", successor=row.get("closedBy") or (cleared or {}).get(job))
     elif state == "recorded-elsewhere":
         add("receipt-on-other-head", "info", "queue", commit=receipt.get("commit"))
     elif state in ("invalid", "unschedulable", "blocked", "uncommitted"):

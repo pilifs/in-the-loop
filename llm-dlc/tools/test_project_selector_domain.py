@@ -1,6 +1,5 @@
 """A new ordinary public comparison can qualify a complete finite domain from its own collected job."""
 import copy
-import json
 import os
 from pathlib import Path
 import subprocess

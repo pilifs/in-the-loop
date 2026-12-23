@@ -1,0 +1,248 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "1f691c3f26fe9ff3537a1fa9d16b9dc2da587bc1b140cca788cf5ad2e6c9a343",
+  "runtimeSha256": "47111cf75ea7ad3df8a395ab0c4b7ea20181affd30d93a1cf61f413ed618908b",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/ChangedKeys.java": "d85568f5e18e05683420cfbeb12f0f5f18f8af95210fc1da3464f76d4929fb01",
+    "caller/PublicCaller.java": "2bca7c2a70059bc8cdd782580530570b95a3aa0acce21c084cc6bc3d65b8ba65"
+  },
+  "deployments": {
+    "liquibase": {
+      "callerClasses": {
+        "ChangedKeys.class": "1f24dce48b46496abb796d8297ca375b8b5eedde7d8cff161eee66b5667597b4",
+        "PublicCaller$Empty.class": "bafeb1da7f3a4bebaa988bf89033034de3403d810078f9e21c9849cd4886f08e",
+        "PublicCaller$Reading.class": "45c395fef85376dce998d6ce4c3a90cf1e71a745ca0c05695a1f63e5c2b50a16",
+        "PublicCaller.class": "f1079948e407c21baa973714451826797201d0053096c9369f4592802d04c691",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "V09.1",
+          "outcome": {
+            "return": "in the Liquibase JAR label-filter has java.util.List<java.lang.String>, labels has no type and is replaced by spring.liquibase.label-filter; label-filter is null; the binder gives nothing bound; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo, defaultProperties]; migrate-defaultProperties is absent"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V09.2",
+          "outcome": {
+            "return": "label-filter is null; the binder gives nothing bound; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo, defaultProperties]; migrate-defaultProperties is absent"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V09.3",
+          "outcome": {
+            "return": "label-filter is a,b; the binder gives 2 items [a, b]; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo, defaultProperties]; migrate-defaultProperties is absent"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V09.4",
+          "outcome": {
+            "return": "label-filter is live; the binder gives 1 items [live]; sources [configurationProperties, commandLineArgs, systemProperties, systemEnvironment, random, applicationInfo, defaultProperties]; migrate-defaultProperties is absent"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V09.5",
+          "outcome": {
+            "return": "label-filter is live; the binder gives 1 items [live]; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo, defaultProperties]; migrate-defaultProperties is absent; defaultProperties holds spring.liquibase.label-filter=live; defaultProperties holds spring.liquibase.labels=a,b"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V09.12",
+          "outcome": {
+            "return": "getLabelFilter() is null"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V09.1",
+          "outcome": {
+            "return": "in the Liquibase JAR label-filter has java.util.List<java.lang.String>, labels has java.util.List<java.lang.String> and is replaced by spring.liquibase.label-filter; label-filter is a,b; the binder gives 2 items [a, b]; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo, migrate-defaultProperties, defaultProperties]; migrate-defaultProperties holds spring.liquibase.label-filter=a,b"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V09.2",
+          "outcome": {
+            "return": "label-filter is b,a; the binder gives 2 items [b, a]; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo, migrate-defaultProperties, defaultProperties]; migrate-defaultProperties holds spring.liquibase.label-filter=b,a"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V09.3",
+          "outcome": {
+            "return": "label-filter is a,b; the binder gives 2 items [a, b]; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo, defaultProperties]; migrate-defaultProperties is absent"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V09.4",
+          "outcome": {
+            "return": "label-filter is live; the binder gives 1 items [live]; sources [configurationProperties, commandLineArgs, systemProperties, systemEnvironment, random, applicationInfo, migrate-defaultProperties, defaultProperties]; migrate-defaultProperties holds spring.liquibase.label-filter=a,b"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V09.5",
+          "outcome": {
+            "return": "label-filter is a,b; the binder gives 2 items [a, b]; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo, migrate-defaultProperties, defaultProperties]; migrate-defaultProperties holds spring.liquibase.label-filter=a,b; defaultProperties holds spring.liquibase.label-filter=live; defaultProperties holds spring.liquibase.labels=a,b"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V09.12",
+          "outcome": {
+            "return": "getLabelFilter() is [a, b]"
+          },
+          "prediction": "matched"
+        }
+      ]
+    },
+    "liquibase-variable": {
+      "callerClasses": {
+        "ChangedKeys.class": "1f24dce48b46496abb796d8297ca375b8b5eedde7d8cff161eee66b5667597b4",
+        "PublicCaller$Empty.class": "bafeb1da7f3a4bebaa988bf89033034de3403d810078f9e21c9849cd4886f08e",
+        "PublicCaller$Reading.class": "45c395fef85376dce998d6ce4c3a90cf1e71a745ca0c05695a1f63e5c2b50a16",
+        "PublicCaller.class": "f1079948e407c21baa973714451826797201d0053096c9369f4592802d04c691",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "V09.11",
+          "outcome": {
+            "return": "SPRING_LIQUIBASE_LABELS=a,b; label-filter is null; the binder gives nothing bound; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo]; migrate-systemEnvironment is absent"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V09.11",
+          "outcome": {
+            "return": "SPRING_LIQUIBASE_LABELS=a,b; label-filter is a,b; the binder gives 2 items [a, b]; sources [configurationProperties, systemProperties, migrate-systemEnvironment, systemEnvironment, random, applicationInfo]; migrate-systemEnvironment holds spring.liquibase.label-filter=a,b"
+          },
+          "prediction": "matched"
+        }
+      ]
+    },
+    "liquibase-console": {
+      "callerClasses": {
+        "ChangedKeys.class": "1f24dce48b46496abb796d8297ca375b8b5eedde7d8cff161eee66b5667597b4",
+        "PublicCaller$Empty.class": "bafeb1da7f3a4bebaa988bf89033034de3403d810078f9e21c9849cd4886f08e",
+        "PublicCaller$Reading.class": "45c395fef85376dce998d6ce4c3a90cf1e71a745ca0c05695a1f63e5c2b50a16",
+        "PublicCaller.class": "f1079948e407c21baa973714451826797201d0053096c9369f4592802d04c691",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "V09.9",
+          "outcome": {
+            "return": "label-filter is null; the migrator reports SEVERE | Property source 'defaultProperties': | Key: spring.liquibase.labels | Reason: Replacement key 'spring.liquibase.label-filter' uses an incompatible target type"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V09.10",
+          "outcome": {
+            "return": "the binder reads [a, b] under the old key; label-filter is null; the binder gives nothing bound; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo, defaultProperties]; migrate-defaultProperties is absent; the migrator reports nothing"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V09.9",
+          "outcome": {
+            "return": "label-filter is a,b; the migrator reports WARNING | Property source 'defaultProperties': | Key: spring.liquibase.labels | Replacement: spring.liquibase.label-filter"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V09.10",
+          "outcome": {
+            "return": "the binder reads [a, b] under the old key; label-filter is null; the binder gives nothing bound; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo, defaultProperties]; migrate-defaultProperties is absent; the migrator reports nothing"
+          },
+          "prediction": "matched"
+        }
+      ]
+    },
+    "modules": {
+      "callerClasses": {
+        "ChangedKeys.class": "1f24dce48b46496abb796d8297ca375b8b5eedde7d8cff161eee66b5667597b4",
+        "PublicCaller$Empty.class": "bafeb1da7f3a4bebaa988bf89033034de3403d810078f9e21c9849cd4886f08e",
+        "PublicCaller$Reading.class": "45c395fef85376dce998d6ce4c3a90cf1e71a745ca0c05695a1f63e5c2b50a16",
+        "PublicCaller.class": "f1079948e407c21baa973714451826797201d0053096c9369f4592802d04c691",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "V09.6",
+          "outcome": {
+            "return": "30 keys, 30 of them packaged once in the 8 JARs, 0 with a type; the metadata reader agrees on 30: activemq spring.activemq.pool.maximum-active-session-per-connection : no type > spring.activemq.pool.max-sessions-per-connection; actuator-autoconfigure management.trace.http.enabled : no type > management.httpexchanges.recording.enabled; actuator-autoconfigure management.trace.http.include : no type > management.httpexchanges.recording.include; actuator-autoconfigure management.trace.include : no type > management.httpexchanges.recording.include; artemis spring.artemis.pool.maximum-active-session-per-connection : no type > spring.artemis.pool.max-sessions-per-connection; data-cassandra spring.data.cassandra.compression : no type > spring.cassandra.compression; data-cassandra spring.data.cassandra.connection.connect-timeout : no type > spring.cassandra.connection.connect-timeout; data-cassandra spring.data.cassandra.connection.init-query-timeout : no type > spring.cassandra.connection.init-query-timeout; data-cassandra spring.data.cassandra.contact-points : no type > spring.cassandra.contact-points; data-cassandra spring.data.cassandra.controlconnection.timeout : no type > spring.cassandra.controlconnection.timeout; data-cassandra spring.data.cassandra.pool.heartbeat-interval : no type > spring.cassandra.pool.heartbeat-interval; data-cassandra spring.data.cassandra.pool.idle-timeout : no type > spring.cassandra.pool.idle-timeout; data-cassandra spring.data.cassandra.request.page-size : no type > spring.cassandra.request.page-size; data-cassandra spring.data.cassandra.request.throttler.type : no type > spring.cassandra.request.throttler.type; data-cassandra spring.data.cassandra.request.timeout : no type > spring.cassandra.request.timeout; groovy-templates spring.groovy.template.configuration.auto-escape : no type > spring.groovy.template.auto-escape; groovy-templates spring.groovy.template.configuration.auto-indent : no type > spring.groovy.template.auto-indent; groovy-templates spring.groovy.template.configuration.auto-indent-string : no type > spring.groovy.template.auto-indent-string; groovy-templates spring.groovy.template.configuration.auto-new-line : no type > spring.groovy.template.auto-new-line; groovy-templates spring.groovy.template.configuration.base-template-class : no type > spring.groovy.template.base-template-class; groovy-templates spring.groovy.template.configuration.cache-templates : no type > spring.groovy.template.cache; groovy-templates spring.groovy.template.configuration.declaration-encoding : no type > spring.groovy.template.declaration-encoding; groovy-templates spring.groovy.template.configuration.expand-empty-elements : no type > spring.groovy.template.expand-empty-elements; groovy-templates spring.groovy.template.configuration.locale : no type > spring.groovy.template.locale; groovy-templates spring.groovy.template.configuration.new-line-string : no type > spring.groovy.template.new-line-string; groovy-templates spring.groovy.template.configuration.resource-loader-path : no type > spring.groovy.template.resource-loader-path; groovy-templates spring.groovy.template.configuration.use-double-quotes : no type > spring.groovy.template.use-double-quotes; liquibase spring.liquibase.labels : no type > spring.liquibase.label-filter; reactor spring.reactor.stacktrace-mode.enabled : no type > spring.reactor.debug-agent.enabled; web-server server.max-http-header-size : no type > server.max-http-request-header-size"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V09.7",
+          "outcome": {
+            "return": "29 replacement keys, 29 of them packaged once on the class path: management.httpexchanges.recording.enabled : java.lang.Boolean in spring-boot-actuator-autoconfigure; management.httpexchanges.recording.include : java.util.Set<org.springframework.boot.actuate.web.exchanges.Include> in spring-boot-actuator-autoconfigure; server.max-http-request-header-size : org.springframework.util.unit.DataSize in spring-boot-web-server; spring.activemq.pool.max-sessions-per-connection : java.lang.Integer in spring-boot-activemq; spring.artemis.pool.max-sessions-per-connection : java.lang.Integer in spring-boot-artemis; spring.cassandra.compression : org.springframework.boot.cassandra.autoconfigure.CassandraProperties$Compression in spring-boot-cassandra; spring.cassandra.connection.connect-timeout : java.time.Duration in spring-boot-cassandra; spring.cassandra.connection.init-query-timeout : java.time.Duration in spring-boot-cassandra; spring.cassandra.contact-points : java.util.List<java.lang.String> in spring-boot-cassandra; spring.cassandra.controlconnection.timeout : java.time.Duration in spring-boot-cassandra; spring.cassandra.pool.heartbeat-interval : java.time.Duration in spring-boot-cassandra; spring.cassandra.pool.idle-timeout : java.time.Duration in spring-boot-cassandra; spring.cassandra.request.page-size : java.lang.Integer in spring-boot-cassandra; spring.cassandra.request.throttler.type : org.springframework.boot.cassandra.autoconfigure.CassandraProperties$ThrottlerType in spring-boot-cassandra; spring.cassandra.request.timeout : java.time.Duration in spring-boot-cassandra; spring.groovy.template.auto-escape : java.lang.Boolean in spring-boot-groovy-templates; spring.groovy.template.auto-indent : java.lang.Boolean in spring-boot-groovy-templates; spring.groovy.template.auto-indent-string : java.lang.String in spring-boot-groovy-templates; spring.groovy.template.auto-new-line : java.lang.Boolean in spring-boot-groovy-templates; spring.groovy.template.base-template-class : java.lang.Class<? extends groovy.text.markup.BaseTemplate> in spring-boot-groovy-templates; spring.groovy.template.cache : java.lang.Boolean in spring-boot-groovy-templates; spring.groovy.template.declaration-encoding : java.lang.String in spring-boot-groovy-templates; spring.groovy.template.expand-empty-elements : java.lang.Boolean in spring-boot-groovy-templates; spring.groovy.template.locale : java.util.Locale in spring-boot-groovy-templates; spring.groovy.template.new-line-string : java.lang.String in spring-boot-groovy-templates; spring.groovy.template.resource-loader-path : java.lang.String in spring-boot-groovy-templates; spring.groovy.template.use-double-quotes : java.lang.Boolean in spring-boot-groovy-templates; spring.liquibase.label-filter : java.util.List<java.lang.String> in spring-boot-liquibase; spring.reactor.debug-agent.enabled : java.lang.Boolean in spring-boot"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "V09.8",
+          "outcome": {
+            "return": "30 old keys set; migrate-defaultProperties is absent; 0 of 29 replacements resolve"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V09.6",
+          "outcome": {
+            "return": "30 keys, 30 of them packaged once in the 8 JARs, 30 with a type; the metadata reader agrees on 30: activemq spring.activemq.pool.maximum-active-session-per-connection : java.lang.Integer > spring.activemq.pool.max-sessions-per-connection; actuator-autoconfigure management.trace.http.enabled : java.lang.Boolean > management.httpexchanges.recording.enabled; actuator-autoconfigure management.trace.http.include : java.util.Set<org.springframework.boot.actuate.web.exchanges.Include> > management.httpexchanges.recording.include; actuator-autoconfigure management.trace.include : java.util.Set<org.springframework.boot.actuate.web.exchanges.Include> > management.httpexchanges.recording.include; artemis spring.artemis.pool.maximum-active-session-per-connection : java.lang.Integer > spring.artemis.pool.max-sessions-per-connection; data-cassandra spring.data.cassandra.compression : org.springframework.boot.cassandra.autoconfigure.CassandraProperties$Compression > spring.cassandra.compression; data-cassandra spring.data.cassandra.connection.connect-timeout : java.time.Duration > spring.cassandra.connection.connect-timeout; data-cassandra spring.data.cassandra.connection.init-query-timeout : java.time.Duration > spring.cassandra.connection.init-query-timeout; data-cassandra spring.data.cassandra.contact-points : java.util.List<java.lang.String> > spring.cassandra.contact-points; data-cassandra spring.data.cassandra.controlconnection.timeout : java.time.Duration > spring.cassandra.controlconnection.timeout; data-cassandra spring.data.cassandra.pool.heartbeat-interval : java.time.Duration > spring.cassandra.pool.heartbeat-interval; data-cassandra spring.data.cassandra.pool.idle-timeout : java.time.Duration > spring.cassandra.pool.idle-timeout; data-cassandra spring.data.cassandra.request.page-size : java.lang.Integer > spring.cassandra.request.page-size; data-cassandra spring.data.cassandra.request.throttler.type : org.springframework.boot.cassandra.autoconfigure.CassandraProperties$ThrottlerType > spring.cassandra.request.throttler.type; data-cassandra spring.data.cassandra.request.timeout : java.time.Duration > spring.cassandra.request.timeout; groovy-templates spring.groovy.template.configuration.auto-escape : java.lang.Boolean > spring.groovy.template.auto-escape; groovy-templates spring.groovy.template.configuration.auto-indent : java.lang.Boolean > spring.groovy.template.auto-indent; groovy-templates spring.groovy.template.configuration.auto-indent-string : java.lang.String > spring.groovy.template.auto-indent-string; groovy-templates spring.groovy.template.configuration.auto-new-line : java.lang.Boolean > spring.groovy.template.auto-new-line; groovy-templates spring.groovy.template.configuration.base-template-class : java.lang.Class<? extends groovy.text.markup.BaseTemplate> > spring.groovy.template.base-template-class; groovy-templates spring.groovy.template.configuration.cache-templates : java.lang.Boolean > spring.groovy.template.cache; groovy-templates spring.groovy.template.configuration.declaration-encoding : java.lang.String > spring.groovy.template.declaration-encoding; groovy-templates spring.groovy.template.configuration.expand-empty-elements : java.lang.Boolean > spring.groovy.template.expand-empty-elements; groovy-templates spring.groovy.template.configuration.locale : java.util.Locale > spring.groovy.template.locale; groovy-templates spring.groovy.template.configuration.new-line-string : java.lang.String > spring.groovy.template.new-line-string; groovy-templates spring.groovy.template.configuration.resource-loader-path : java.lang.String > spring.groovy.template.resource-loader-path; groovy-templates spring.groovy.template.configuration.use-double-quotes : java.lang.Boolean > spring.groovy.template.use-double-quotes; liquibase spring.liquibase.labels : java.util.List<java.lang.String> > spring.liquibase.label-filter; reactor spring.reactor.stacktrace-mode.enabled : java.lang.Boolean > spring.reactor.debug-agent.enabled; web-server server.max-http-header-size : org.springframework.util.unit.DataSize > server.max-http-request-header-size"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V09.7",
+          "outcome": {
+            "return": "29 replacement keys, 29 of them packaged once on the class path: management.httpexchanges.recording.enabled : java.lang.Boolean in spring-boot-actuator-autoconfigure; management.httpexchanges.recording.include : java.util.Set<org.springframework.boot.actuate.web.exchanges.Include> in spring-boot-actuator-autoconfigure; server.max-http-request-header-size : org.springframework.util.unit.DataSize in spring-boot-web-server; spring.activemq.pool.max-sessions-per-connection : java.lang.Integer in spring-boot-activemq; spring.artemis.pool.max-sessions-per-connection : java.lang.Integer in spring-boot-artemis; spring.cassandra.compression : org.springframework.boot.cassandra.autoconfigure.CassandraProperties$Compression in spring-boot-cassandra; spring.cassandra.connection.connect-timeout : java.time.Duration in spring-boot-cassandra; spring.cassandra.connection.init-query-timeout : java.time.Duration in spring-boot-cassandra; spring.cassandra.contact-points : java.util.List<java.lang.String> in spring-boot-cassandra; spring.cassandra.controlconnection.timeout : java.time.Duration in spring-boot-cassandra; spring.cassandra.pool.heartbeat-interval : java.time.Duration in spring-boot-cassandra; spring.cassandra.pool.idle-timeout : java.time.Duration in spring-boot-cassandra; spring.cassandra.request.page-size : java.lang.Integer in spring-boot-cassandra; spring.cassandra.request.throttler.type : org.springframework.boot.cassandra.autoconfigure.CassandraProperties$ThrottlerType in spring-boot-cassandra; spring.cassandra.request.timeout : java.time.Duration in spring-boot-cassandra; spring.groovy.template.auto-escape : java.lang.Boolean in spring-boot-groovy-templates; spring.groovy.template.auto-indent : java.lang.Boolean in spring-boot-groovy-templates; spring.groovy.template.auto-indent-string : java.lang.String in spring-boot-groovy-templates; spring.groovy.template.auto-new-line : java.lang.Boolean in spring-boot-groovy-templates; spring.groovy.template.base-template-class : java.lang.Class<? extends groovy.text.markup.BaseTemplate> in spring-boot-groovy-templates; spring.groovy.template.cache : java.lang.Boolean in spring-boot-groovy-templates; spring.groovy.template.declaration-encoding : java.lang.String in spring-boot-groovy-templates; spring.groovy.template.expand-empty-elements : java.lang.Boolean in spring-boot-groovy-templates; spring.groovy.template.locale : java.util.Locale in spring-boot-groovy-templates; spring.groovy.template.new-line-string : java.lang.String in spring-boot-groovy-templates; spring.groovy.template.resource-loader-path : java.lang.String in spring-boot-groovy-templates; spring.groovy.template.use-double-quotes : java.lang.Boolean in spring-boot-groovy-templates; spring.liquibase.label-filter : java.util.List<java.lang.String> in spring-boot-liquibase; spring.reactor.debug-agent.enabled : java.lang.Boolean in spring-boot"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "V09.8",
+          "outcome": {
+            "return": "30 old keys set; migrate-defaultProperties is present; 29 of 29 replacements resolve: {management.httpexchanges.recording.enabled=v01, management.httpexchanges.recording.include=v02, server.max-http-request-header-size=v03, spring.activemq.pool.max-sessions-per-connection=v04, spring.artemis.pool.max-sessions-per-connection=v05, spring.cassandra.compression=v06, spring.cassandra.connection.connect-timeout=v07, spring.cassandra.connection.init-query-timeout=v08, spring.cassandra.contact-points=v09, spring.cassandra.controlconnection.timeout=v10, spring.cassandra.pool.heartbeat-interval=v11, spring.cassandra.pool.idle-timeout=v12, spring.cassandra.request.page-size=v13, spring.cassandra.request.throttler.type=v14, spring.cassandra.request.timeout=v15, spring.groovy.template.auto-escape=v16, spring.groovy.template.auto-indent=v17, spring.groovy.template.auto-indent-string=v18, spring.groovy.template.auto-new-line=v19, spring.groovy.template.base-template-class=v20, spring.groovy.template.cache=v21, spring.groovy.template.declaration-encoding=v22, spring.groovy.template.expand-empty-elements=v23, spring.groovy.template.locale=v24, spring.groovy.template.new-line-string=v25, spring.groovy.template.resource-loader-path=v26, spring.groovy.template.use-double-quotes=v27, spring.liquibase.label-filter=v28, spring.reactor.debug-agent.enabled=v29}"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

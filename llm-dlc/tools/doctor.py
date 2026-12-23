@@ -198,9 +198,9 @@ def tools() -> list[dict]:
             helped = subprocess.run(["claude", "--help"], capture_output=True, text=True, timeout=60).stdout
         except (OSError, subprocess.TimeoutExpired):
             pass
-    flags = [f for f in ("--fork-session", "--session-id", "--autocompact", "--effort") if f not in helped]
-    tool("claude", out("claude", "--version"), "Claude Code with --fork-session, --session-id, --autocompact and --effort",
-         "blocking", "a run is a loop of headless sessions, which may start as a fork of this one (llm-dlc/tools/feature-loop.sh)",
+    flags = [f for f in ("--session-id", "--autocompact", "--effort") if f not in helped]
+    tool("claude", out("claude", "--version"), "Claude Code with --session-id, --autocompact and --effort",
+         "blocking", "a run is a loop of headless sessions (llm-dlc/tools/feature-loop.sh)",
          "update Claude Code" + (f": this one lacks {', '.join(flags)}" if helped and flags else ""),
          ok=bool(helped) and not flags)
     agy_found = "agy installed" if shutil.which("agy") else None

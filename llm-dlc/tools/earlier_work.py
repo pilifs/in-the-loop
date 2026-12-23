@@ -53,6 +53,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+from factory.base import problem
 from project_pr import PULL  # a pull request's link, as the queue reads a list of them
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -89,7 +90,7 @@ ASK = ("For each case, record in the results page what earlier evidence or fixtu
        "and at which revision, or that it reused none.")
 
 
-class Problem(ValueError):
+class Problem(problem.Problem, ValueError):
     """An input that could not be read."""
 
 

@@ -73,7 +73,7 @@ The watcher, queue, jobs and publication remain in their current locations.
 ## Check a change
 
 On Linux with Python 3.11+, the repository test dependencies and cached Cargo inputs, run `bash loops/check.sh`.
-Add `--history` for the [historical run control](java-formal-verification/runs/README.md#check-a-historical-import) and the [full December comparison](java-formal-verification/README.md#reproduce-the-policy-comparison).
+Add `--history` for the [historical run control](java-formal-verification/runs/README.md#check-a-historical-import).
 It checks the scopes, disposable submission and clean receiver, scheduling, readiness writes, canonical inputs,
 experiment recovery, equal-cost plans, both scripted covers and the recorder's request boundary and recovery.
 It runs no proof queue, real agent or network request.

@@ -7,7 +7,6 @@ from __future__ import annotations
 import contextlib
 import io
 import json
-import os
 import re
 import sqlite3
 import stat
@@ -210,6 +209,28 @@ class Store(unittest.TestCase):
         elsewhere = self.scans(r)
         elsewhere.entries.clear()
         self.assertEqual((elsewhere.hits("s1", sha, log)["review"], seen), (found["review"], []))
+
+    def test_a_scan_started_before_a_login_refresh_cannot_clear_the_new_literal(self):
+        def login(value):
+            policy = MadeUp(pairs=[*PAIRS, (value, "[REDACTED:local-secret]", 0, "local-secret")])
+            policy.rotating = frozenset([value])
+            return policy
+
+        value = "made-up-" + "second-" + "login"
+        before, after = login("made-up-" + "first-" + "login"), login(value)
+        # The older process can still be scanning when the new value is first logged.
+        # Check both the checkout's cache and a second checkout using the shared store.
+        for path in (sync.SCAN_CACHE, self.state / "other.json"):
+            for growing in (False, True):
+                with self.subTest(cache=path.name, growing=growing):
+                    sid = f"{path.stem}-{growing}"
+                    raw = (json.dumps({sid: value}) + "\n").replace("second", r"\u0073econd").encode()
+                    warm = self.scans(before)
+                    self.assertFalse(before.cached_leaks(warm.hits(sid, sync.sha256(raw), raw)))
+                    warm.save()
+                    data = raw + (b'{"more":1}\n' if growing else b"")
+                    found = sync.ScanCache(after, path).hits(sid, sync.sha256(data), lambda: data, len(data))
+                    self.assertIn("local-secret", after.cached_leaks(found))
 
     def test_a_decision_is_read_when_it_is_asked_for_and_a_change_of_rules_or_literals_finds_nothing_stale(self):
         log = LINE.encode()

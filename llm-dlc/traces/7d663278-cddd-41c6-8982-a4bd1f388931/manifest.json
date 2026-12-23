@@ -12,44 +12,49 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T21:50:29.434Z",
-  "ended": "2026-12-23T04:46:06.851Z",
-  "duration_seconds": 111337,
+  "ended": "2026-12-23T13:36:36.706Z",
+  "duration_seconds": 143167,
   "stats": {
-    "turns": 30,
-    "api_calls": 1326,
-    "tool_calls": 2159,
-    "tool_errors": 24,
-    "compactions": 22,
+    "turns": 39,
+    "api_calls": 1524,
+    "tool_calls": 2514,
+    "tool_errors": 30,
+    "compactions": 25,
     "peak_context_tokens": 566517,
     "usage": {
-      "input_tokens": 2714,
-      "output_tokens": 2389514,
-      "cache_read_input_tokens": 397093529,
-      "cache_creation_input_tokens": 10368058
+      "input_tokens": 3130,
+      "output_tokens": 2896209,
+      "cache_read_input_tokens": 464262433,
+      "cache_creation_input_tokens": 11653881
     }
   },
   "tools": {
-    "Bash": 2103,
-    "Read": 22,
-    "Write": 11,
+    "Bash": 2443,
+    "Read": 26,
+    "Write": 14,
+    "ToolSearch": 7,
+    "TaskStop": 6,
+    "Agent": 5,
     "SendMessage": 5,
-    "ToolSearch": 5,
     "ListAgents": 4,
-    "TaskStop": 4,
-    "Agent": 3,
+    "Skill": 2,
     "AskUserQuestion": 1,
-    "Skill": 1
+    "Edit": 1
   },
   "files_touched": [
     "~/.cache/in-the-loop/reports/multi-brief-cleanup-plan-2026-12-22.md",
     "~/.cache/in-the-loop/reports/multi-brief-streams-plan-2026-12-22.md",
+    "~/.cache/in-the-loop/reports/parallel-streams-landing-2026-12-23.md",
     "~/.cache/in-the-loop/reports/parallel-streams-review-2026-12-23.md",
     "~/.cache/in-the-loop/reports/queue-cleanup-landing-2026-12-22.md",
     "~/.cache/in-the-loop/reports/replay-first-foundation-plan-2026-12-22.md",
     "~/.cache/in-the-loop/reports/replay-first-north-star-notes-2026-12-23.md",
     "~/.cache/in-the-loop/reports/replay-foundation-landing-2026-12-23.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/multi-brief-orchestration.md",
-    "~/code/in-the-loop-replay-foundation/lib/tools/replay.py"
+    "~/.claude/settings.json",
+    "~/code/in-the-loop-replay-foundation/lib/tools/replay.py",
+    "~/code/in-the-loop-replay-foundation/llm-dlc/tools/raw_logs_until_itl.py",
+    "~/code/in-the-loop-replay-foundation/llm-dlc/tools/test_raw_logs_until_itl.py"
   ],
   "context_windows": [
     {
@@ -363,28 +368,128 @@
     {
       "index": 22,
       "started": "2026-12-23T04:18:53.441Z",
-      "ended": "2026-12-23T04:46:06.851Z",
-      "turns": 4,
-      "api_calls": 68,
+      "ended": "2026-12-23T05:24:26.944Z",
+      "turns": 5,
+      "api_calls": 79,
       "usage": {
-        "input_tokens": 138,
-        "output_tokens": 120936,
-        "cache_read_input_tokens": 22845517,
-        "cache_creation_input_tokens": 452208
+        "input_tokens": 162,
+        "output_tokens": 147209,
+        "cache_read_input_tokens": 28344082,
+        "cache_creation_input_tokens": 522164
       },
-      "peak_context_tokens": 473759
+      "peak_context_tokens": 543715
+    },
+    {
+      "index": 23,
+      "started": "2026-12-23T06:19:46.926Z",
+      "ended": "2026-12-23T10:29:53.354Z",
+      "turns": 4,
+      "api_calls": 98,
+      "usage": {
+        "input_tokens": 208,
+        "output_tokens": 234659,
+        "cache_read_input_tokens": 37163306,
+        "cache_creation_input_tokens": 543450
+      },
+      "peak_context_tokens": 565001
+    },
+    {
+      "index": 24,
+      "started": "2026-12-23T10:29:55.528Z",
+      "ended": "2026-12-23T11:42:10.934Z",
+      "turns": 2,
+      "api_calls": 60,
+      "usage": {
+        "input_tokens": 124,
+        "output_tokens": 160244,
+        "cache_read_input_tokens": 19064519,
+        "cache_creation_input_tokens": 416899
+      },
+      "peak_context_tokens": 438450
+    },
+    {
+      "index": 25,
+      "started": "2026-12-23T12:37:42.765Z",
+      "ended": "2026-12-23T13:36:36.706Z",
+      "turns": 2,
+      "api_calls": 29,
+      "usage": {
+        "input_tokens": 60,
+        "output_tokens": 85519,
+        "cache_read_input_tokens": 5442514,
+        "cache_creation_input_tokens": 255518
+      },
+      "peak_context_tokens": 277069
     }
   ],
   "log": {
-    "sha256": "a0356f601c559736b7bd3e2831564c0b9579103d1323e6eb3d774fa3e372b8bb",
-    "bytes": 24260848,
-    "lines": 14897,
+    "sha256": "2b4cef2e5f9c35428152d89e09e87385f1a8900242ef0a3040ea93705893b90e",
+    "bytes": 27070412,
+    "lines": 17508,
     "gzip_bytes": null,
-    "cutId": "a31f43026fed8571a0c16b31d383de8a4f11b6a2df967a0626ffa0a13f11c604",
+    "cutId": "4b2057740f06044bc06a4286692a2e0076cd9f78f91ffaddb3257db325355081",
     "generation": 1,
     "stream": "7d663278-cddd-41c6-8982-a4bd1f388931"
   },
   "subagents": [
+    {
+      "agent": "agent-a114bbf19fa9a07ab",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 5,
+        "tool_calls": 6,
+        "tool_errors": 0,
+        "compactions": 0,
+        "peak_context_tokens": 100331,
+        "usage": {
+          "input_tokens": 10,
+          "output_tokens": 5905,
+          "cache_read_input_tokens": 177166,
+          "cache_creation_input_tokens": 100329
+        }
+      },
+      "log": {
+        "sha256": "1ac81ad2dd0c3894f794309ca72c372b35d9c539139effcb18895ed853fa4a47",
+        "bytes": 265600,
+        "lines": 44,
+        "gzip_bytes": null,
+        "cutId": "b4d705873e13cc2160300f1d3aa20e814d7fc6650b3ddf134df9ffb1fc3f0503",
+        "generation": 1,
+        "stream": "7d663278-cddd-41c6-8982-a4bd1f388931/agent-a114bbf19fa9a07ab"
+      }
+    },
+    {
+      "agent": "agent-a32ea0b606290a6a5",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 3,
+        "tool_calls": 5,
+        "tool_errors": 0,
+        "compactions": 0,
+        "peak_context_tokens": 31283,
+        "usage": {
+          "input_tokens": 6,
+          "output_tokens": 3048,
+          "cache_read_input_tokens": 23008,
+          "cache_creation_input_tokens": 31281
+        }
+      },
+      "log": {
+        "sha256": "1b88884f09404e46ffaba0a15a695c8dcf91125b6f53fe1c1b5b3e82d5c9f76a",
+        "bytes": 79153,
+        "lines": 35,
+        "gzip_bytes": null,
+        "cutId": "99744ee084e481861d5b1327ec23ada59011113be68d4cc5744a0e65c1310750",
+        "generation": 1,
+        "stream": "7d663278-cddd-41c6-8982-a4bd1f388931/agent-a32ea0b606290a6a5"
+      }
+    },
     {
       "agent": "agent-a32f0e016c1bb55cd",
       "models": [
@@ -409,7 +514,7 @@
         "bytes": 1788099,
         "lines": 819,
         "gzip_bytes": null,
-        "cutId": "7596c7648c3531711d9dec5f62d90b6bd76f2082358d0e9973ddb82eaabda606",
+        "cutId": "57e66e6892dae803ee0655eb06a4ed8b386eb3ea7c4ef60a09a041eff8ddb987",
         "generation": 1,
         "stream": "7d663278-cddd-41c6-8982-a4bd1f388931/agent-a32f0e016c1bb55cd"
       }
@@ -438,7 +543,7 @@
         "bytes": 1466801,
         "lines": 804,
         "gzip_bytes": null,
-        "cutId": "e5acbcf635f96069c7ddbb0eb8c245b4e84ee2e590cb22061ab97bfabdccd836",
+        "cutId": "e871b2a2636e4ba6ec49d75715b61fcd1a3c666584d3c2e9aa673048e67c8db7",
         "generation": 1,
         "stream": "7d663278-cddd-41c6-8982-a4bd1f388931/agent-aa7e33f23747d4b8d"
       }
@@ -467,7 +572,7 @@
         "bytes": 2047904,
         "lines": 769,
         "gzip_bytes": null,
-        "cutId": "c9eadb09ba33ca75f9ed6dba5a24bf0a93fc134c21122b9b6d422a036d027bd6",
+        "cutId": "2878c515a3a03e07aa443994616177f4644944cb9a3869bb564005c796d61ccb",
         "generation": 1,
         "stream": "7d663278-cddd-41c6-8982-a4bd1f388931/agent-abbabf9c076aa132e"
       }
@@ -913,9 +1018,58 @@
       "summary": "Run briefs side by side, one in each workspace",
       "body": "The brief queue had one turn at a time. queue_order.turns now gives every workspace its own: briefs that share a workspace take turns as before, and briefs with different ones (their setting workspace) run side by side. brief_queue.py next goes through every turn, so one call starts a brief in each free workspace. next --finished RUN hands over the brief RUN belongs to and leaves the others as they are. A brief that cannot go on stops no other. The report has the others under others, and a bare --finished needs exactly one stopped run. With one workspace the order is what it was: the recorded queue log still gives the same 84 starts.\n\nA reviewed brief can land after a conflict. Its landing could only take the exact reviewed head, so a conflict with another brief had no way out. writer_workspace.land now prepares the same kind of folder as land-candidate does. The watcher settles the conflict there, commits the merge and repeats the call. The reviewed head lands unchanged, together with that merge, and the folder is released. land-candidate stays closed for such a head.\n\nA run waits 45 minutes for the watcher's answer instead of 15, because one watcher can have several runs. The queue does not move a workspace while a loop is at work in it, and a brief that has begun keeps its workspace. The guides, the specification and the run skill say how to run several briefs at once. A hold still stops every launch, reviews and restarts included.\n\nVerified: test_costs.py run --changed --slow passed all 200 test files (3,045 tests, none skipped). After it came one line in writer_polls.py and a renamed variable in upcoming_work.py, checked with the three writer test files that use the poll, test_writer_upcoming.py and the quick run (184 of 184). Two rehearsals with stand-in agents and the real commit writer: five briefs at once through review, final pass and landing in mixed order, and a reviewed brief landing after a conflict.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "a0356f601c559736b7bd3e2831564c0b9579103d1323e6eb3d774fa3e372b8bb"
+    },
+    {
+      "change_id": "ytmsunyszmukovtoqpzqlrmwlquusvsq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Correct every earlier cut of a session log in one pass",
+      "body": "When the redaction policy, one of its literals or an approval changes, a save gives each earlier cut of the log its corrected successor. Each successor was put together again from the log's first record. On 2026-12-23 that took 51 minutes for the watcher's log with 1,732 earlier cuts, of which redacting the whole current log took 56 seconds. Five finished runs, and another session's commit for 41 minutes, waited for the same lock.\n\nAll of those cuts are prefixes of one text. A single pass over the new text now gives the digest of each, and the chain of each earlier policy is read once instead of once for each cut. A cut whose digest stays the same gets no successor, as before, and its chain is no longer read here. Restoring, transferring or publishing that cut still verifies it.\n\nVerified on a copy of that log: 97 corrected cuts, their bindings and 193 successor records, all equal to what the earlier code had written that morning, with none missing in either direction, in 53 seconds on a loaded machine. A new unit test compares each successor with a fresh redaction of its records. The earlier code gives the same results there and reads nine chains instead of two. Quick tests: 176 of 176 files, 63 replays agree.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "76bd3c63cf856a7cd2a89903a4eadba3d42e7b9273d543a5490b75539dacca16"
+    },
+    {
+      "change_id": "skrrnmlxvmupnsypttsrnzqqtsmxmoox",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add a temporary tool that saves the raw logs no commit saves",
+      "body": "A commit saves the raw log of the session that makes it and of no other. The logs of Codex helper agents, of sessions that never commit, and what a session writes after its last commit stayed on one disk. raw_logs_until_itl.py says which logs of this project have no complete copy in the private archive, and saves them when somebody runs it with 'save'. Nothing runs it by itself. It is marked for deletion when itl records every agent.\n\nCodex helper logs stay private for now, by the user's decision. The tool links those not yet published into one folder on this machine, sorted by main session, and VF-147 sends its reader there. Long tool outputs of Claude Code go to the archive under a kind of their own, marked as probably deletable. VF-147 now names the cause, where everything is, what publishing takes, and that itl needs a check of its own before the tool goes.\n\nNo manifest, redacted log or published file changes. One new test covers the tool. All tests the change reaches pass, slow ones included. A first real run saved 450 tool outputs and the logs that were behind. Every output matched its local file by digest after the store had returned it.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "0021c3224438b5c84da97b8641cf5ac1586f3226f6627e99ec9dc63445af0a62"
+    },
+    {
+      "change_id": "mvlktkqutrywvumlxonxnpmmnuukskoy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say that withdrawing the tool outputs deletes nothing",
+      "body": "VF-147 named the withdraw command next to the open decision to delete the 450 tool outputs. That command only hides entries of the private archive. No tool deletes stored bytes yet, and the finding now says so.\n\nChecked in artifacts.py (withdraw) and with doc_links.py --changed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "cc669d2f9f55ca5e9c6638df58e5dde3aa5c6ca93af378fb4b09a119a54ad70a"
+    },
+    {
+      "change_id": "suklwolprknquyxukzrylwynusysvvsw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let the temporary raw log tool name damage and go on after a failure",
+      "body": "Two reviews of raw_logs_until_itl.py named cases that it got wrong. None of them has happened so far: all 14,923 saved parts were read back whole. A damaged part of a saved log counted as waiting for the upload, with exit 0. It is now named and the check fails. A part that somebody withdrew no longer counts as saved. An unreadable Antigravity database ends the run instead of hiding its logs. A Codex log whose first entry is cut off is saved instead of left out. One log that can't be saved no longer keeps the others from it.\n\nThis replaces the reviews' own versions, 9dfef1f57bc5 and 01e1d78710fc, which should not land. They leave out logs from a folder beside the checkout that is no registered workspace. in-the-loop-vf088-rewrite is such a folder and belongs to this project, so its logs would go missing without a word. Their check for a file rewritten at the same length is left out too: clients only add to these files, and none of the 2,939 saved so far was ever rewritten.\n\nVerified with the tool's one test, which takes 0.2 s and notices when any of 13 rules is undone. On the real logs the tool finds the same 2,805 files as before, under the same names and sessions, and a check takes 0.6 s.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "bc1abcbe4b67a1c9aaf261fe4cb3ab95e77450c40f4638f40cc2d0442f270acb"
+    },
+    {
+      "change_id": "ynoqoxmpkxvtrsupvkyylpnwqutxlmku",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Save Codex logs whose first entry says nothing",
+      "body": "main:9's review of raw_logs_until_itl.py had one more case. A first entry that can be read but is empty stopped the whole run, and one that names no folder left its log out without a word. Such a log is now saved like one whose first entry is cut off. A log that got shorter no longer shows a negative size.\n\nVerified with the tool's one test, which notices when any of 16 rules is undone. On the real logs the tool finds the same 2,807 files as the version on the line, under the same names and sessions. No real log has such a first entry so far.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "2b4cef2e5f9c35428152d89e09e87385f1a8900242ef0a3040ea93705893b90e"
     }
   ],
   "logs": {
+    "0021c3224438b5c84da97b8641cf5ac1586f3226f6627e99ec9dc63445af0a62": {
+      "bytes": 26530016,
+      "lines": 17057,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "92d131c5e8b214636371821d2a0de31c3110a29dd902d4877e431d1320d4fef1",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
     "0c9524aa34a7f5188ef47ceee7f82c9907643c20936c67717bb8cae2b454572b": {
       "bytes": 2573437,
       "lines": 1797,
@@ -923,6 +1077,33 @@
       "url": null,
       "cutId": "ae8c39bd917995e75b0d6e98c4a3b750aeecbf684c33c381503ae189251f1d68",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "138c121d747bb855ebc33615906a5ef78f9b20d97e5e9292004f67e118f880ea": {
+      "bytes": 21040733,
+      "lines": 12704,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "46f3794c809c0fb7748be125d8e8737b0074cb487819942a84e4e134d1cc6e24",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "1ac81ad2dd0c3894f794309ca72c372b35d9c539139effcb18895ed853fa4a47": {
+      "bytes": 265600,
+      "lines": 44,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "b4d705873e13cc2160300f1d3aa20e814d7fc6650b3ddf134df9ffb1fc3f0503",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931/agent-a114bbf19fa9a07ab",
+      "generation": 1
+    },
+    "1b88884f09404e46ffaba0a15a695c8dcf91125b6f53fe1c1b5b3e82d5c9f76a": {
+      "bytes": 79153,
+      "lines": 35,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "99744ee084e481861d5b1327ec23ada59011113be68d4cc5744a0e65c1310750",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931/agent-a32ea0b606290a6a5",
       "generation": 1
     },
     "22e5c23d9feb6c96123dd060000bf50a8541d529a9e8a27cf9813410b127bb01": {
@@ -940,6 +1121,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "fb11ef0a5c5a6296209adc144f7c819b38cef2279c6d3975611a279f8f1b8445",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "2b4cef2e5f9c35428152d89e09e87385f1a8900242ef0a3040ea93705893b90e": {
+      "bytes": 27070412,
+      "lines": 17508,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "4b2057740f06044bc06a4286692a2e0076cd9f78f91ffaddb3257db325355081",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     },
@@ -988,6 +1178,15 @@
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931/agent-a32f0e016c1bb55cd",
       "generation": 1
     },
+    "5b71a9c9a9d96ad5900fd792c61506ea4f05456aafc7f74a6637fe584afae5fe": {
+      "bytes": 21176749,
+      "lines": 12767,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "e675a09388b0d38737c6187e072a8429516fcf590697be115c23dcdf3a561cd4",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
     "5bae8ce1094e5058f218f577abe9d93e1ef99af476dcad44f4a41cbbc71f589c": {
       "bytes": 3260938,
       "lines": 2529,
@@ -1033,6 +1232,15 @@
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931/agent-abbabf9c076aa132e",
       "generation": 1
     },
+    "76bd3c63cf856a7cd2a89903a4eadba3d42e7b9273d543a5490b75539dacca16": {
+      "bytes": 25203082,
+      "lines": 15648,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "14edf6066c7e69b9111a89d41c78f6f9c9522681ffcb9d9cb8aaecb09dd21d02",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
     "77af538b73700dea7fc702a93355b5c32e7a95ccc0ee7b090eb7847a7ab454ab": {
       "bytes": 1823631,
       "lines": 1226,
@@ -1048,6 +1256,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "371e34b8da6000e449be51af975ae196087482c26906a56fbf7b7dba7616efe1",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "8f7a758a93c1581f676e732884f5add36e0f0af522dbe4a58a0e06dd87a04c7f": {
+      "bytes": 21291349,
+      "lines": 12871,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "e7846b6df6f631e51ee05fea3be841c284269ad723a75bf73e3f89dc3cd0f443",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     },
@@ -1078,12 +1295,39 @@
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     },
+    "a0356f601c559736b7bd3e2831564c0b9579103d1323e6eb3d774fa3e372b8bb": {
+      "bytes": 24260848,
+      "lines": 14897,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "a31f43026fed8571a0c16b31d383de8a4f11b6a2df967a0626ffa0a13f11c604",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "a0a145b0d95c3a93518ff68b8ad332653a8dc35c3e61e3b5371c921894367091": {
+      "bytes": 21775119,
+      "lines": 13278,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "95d0e7be2edafc525cb83bf542f894668d6a4d34552fb07027eeb63c453e61fc",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
     "a572fbac2c918c05f62cd5a81c6841d249c3b9f0b5888c3689d6599105a8009e": {
       "bytes": 7419666,
       "lines": 4551,
       "gzip_bytes": null,
       "url": null,
       "cutId": "5c0421de51bf46946fdffa985ae154172fc4db532d8dec7cfe8bd9ad4f9d93d4",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "b14bc76128f1e591a2ce1aff0175d560df9fe380548c441220b92547b5483240": {
+      "bytes": 21691765,
+      "lines": 13163,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "646619e0f81de58c39631018ec2baab2775a50f82f3fc8c33b6547be90496701",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     },
@@ -1114,6 +1358,15 @@
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     },
+    "bc1abcbe4b67a1c9aaf261fe4cb3ab95e77450c40f4638f40cc2d0442f270acb": {
+      "bytes": 26938069,
+      "lines": 17396,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "de58c7ffa5173f7914b9933ffb4371fdb051435126dc58c0317d8f238563afa6",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
     "c0fdbf86b1b5056bcf4dd1a160579d1cf2608628b3cb9b5972e2ee3505ae93d4": {
       "bytes": 2196950,
       "lines": 1490,
@@ -1129,6 +1382,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "a1edf4700d85534c21778544a98c97e9ce1d99c9097f12f8f9b168855202229e",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "cc669d2f9f55ca5e9c6638df58e5dde3aa5c6ca93af378fb4b09a119a54ad70a": {
+      "bytes": 26562024,
+      "lines": 17092,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "c8f60ca73ed7d21fea4913ed10fa1fbf2777ee34bdfd9b6ce8936d9d6c9fa894",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     },
@@ -1210,60 +1472,6 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "a48cdc38d0e9263bc87d67dab9ac08c866a9e4152721c3099066d7cad87314e9",
-      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
-      "generation": 1
-    },
-    "138c121d747bb855ebc33615906a5ef78f9b20d97e5e9292004f67e118f880ea": {
-      "url": null,
-      "bytes": 21040733,
-      "lines": 12704,
-      "gzip_bytes": null,
-      "cutId": "46f3794c809c0fb7748be125d8e8737b0074cb487819942a84e4e134d1cc6e24",
-      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
-      "generation": 1
-    },
-    "5b71a9c9a9d96ad5900fd792c61506ea4f05456aafc7f74a6637fe584afae5fe": {
-      "url": null,
-      "bytes": 21176749,
-      "lines": 12767,
-      "gzip_bytes": null,
-      "cutId": "e675a09388b0d38737c6187e072a8429516fcf590697be115c23dcdf3a561cd4",
-      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
-      "generation": 1
-    },
-    "8f7a758a93c1581f676e732884f5add36e0f0af522dbe4a58a0e06dd87a04c7f": {
-      "url": null,
-      "bytes": 21291349,
-      "lines": 12871,
-      "gzip_bytes": null,
-      "cutId": "e7846b6df6f631e51ee05fea3be841c284269ad723a75bf73e3f89dc3cd0f443",
-      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
-      "generation": 1
-    },
-    "b14bc76128f1e591a2ce1aff0175d560df9fe380548c441220b92547b5483240": {
-      "url": null,
-      "bytes": 21691765,
-      "lines": 13163,
-      "gzip_bytes": null,
-      "cutId": "646619e0f81de58c39631018ec2baab2775a50f82f3fc8c33b6547be90496701",
-      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
-      "generation": 1
-    },
-    "a0a145b0d95c3a93518ff68b8ad332653a8dc35c3e61e3b5371c921894367091": {
-      "url": null,
-      "bytes": 21775119,
-      "lines": 13278,
-      "gzip_bytes": null,
-      "cutId": "95d0e7be2edafc525cb83bf542f894668d6a4d34552fb07027eeb63c453e61fc",
-      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
-      "generation": 1
-    },
-    "a0356f601c559736b7bd3e2831564c0b9579103d1323e6eb3d774fa3e372b8bb": {
-      "url": null,
-      "bytes": 24260848,
-      "lines": 14897,
-      "gzip_bytes": null,
-      "cutId": "a31f43026fed8571a0c16b31d383de8a4f11b6a2df967a0626ffa0a13f11c604",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     }

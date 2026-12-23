@@ -129,7 +129,7 @@ def observe(group, tree, name, *, receipt=None, paths=None, inputs=()):
 
 
 def local_tree(root, revision):
-    from loop_review.pinned import LocalTree
+    from local_tree import LocalTree
     if not isinstance(revision, str) or not re.fullmatch("[0-9a-f]{40}", revision):
         raise ValueError("expected a full local commit ID")
     tree = LocalTree(root, revision)

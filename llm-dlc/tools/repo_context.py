@@ -5,8 +5,8 @@ import shutil
 import subprocess
 import time
 
+from cache_files import atomic_write as _write_atomically
 from measure import perf
-from redactor import atomic_write as _write_atomically
 
 REPO = Path(__file__).resolve().parents[2]
 CHANGES = REPO / "llm-dlc"
@@ -52,7 +52,7 @@ def kept_from_tests(path: Path) -> None:
 
 
 def atomic_write(path: Path, data: str | bytes, private: bool = False) -> None:
-    """redactor.atomic_write, which no test may point at this checkout's traces (kept_from_tests)."""
+    """cache_files.atomic_write, which no test may point at this checkout's traces (kept_from_tests)."""
     kept_from_tests(path)
     _write_atomically(path, data, private)
 

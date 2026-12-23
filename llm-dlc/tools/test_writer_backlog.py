@@ -60,7 +60,7 @@ class Backlog(unittest.TestCase):
         self.enterContext(mock.patch.object(queue_state, "read", return_value=state))
         self.enterContext(mock.patch.object(run_common, "nested_run_refusal", return_value=None))
         self.enterContext(mock.patch.object(run_common, "loops_in", return_value=[]))
-        self.enterContext(mock.patch.object(single_run, "start_client", return_value=("claude", {"model": "fixture"}, None)))
+        self.enterContext(mock.patch.object(single_run, "start_client", return_value=("claude", {"model": "fixture"})))
         self.enterContext(mock.patch.object(single_run, "has_session", return_value=True))
         spawn = self.enterContext(mock.patch.object(run_common, "detached", side_effect=[111111, 222222, 333333, 444444]))
         self.enterContext(mock.patch.object(single_run.landing, "commit_pending_decisions"))

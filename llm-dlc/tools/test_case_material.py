@@ -114,17 +114,6 @@ class WhatTheChecksName(unittest.TestCase):
                 self.assertEqual(case_material.main(["check", "--json", str(marked)]), 1)
             self.assertEqual([row["check"] for row in json.loads(out.getvalue())["files"][str(marked)]], ["search-for-a-fault", "raw-listing"])
 
-    def test_what_a_session_was_given_is_recorded_by_digest_and_by_what_the_checks_count_with_none_of_its_text(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            (root / "brief.md").write_text("The parent lacks the property; the fix has it.\n")
-            (root / "hints.md").write_text(f"What the class holds:\n{LISTING}\n")
-            rows = case_material.given(root, ["brief.md", "hints.md", "not-there.md", "brief.md"])
-        self.assertEqual([(row["path"], row["named"]) for row in rows], [("brief.md", {}), ("hints.md", {"raw-listing": 1})])
-        self.assertEqual((rows[0]["sha256"], rows[0]["bytes"], rows[0]["lines"]),
-                         (hashlib.sha256(b"The parent lacks the property; the fix has it.\n").hexdigest(), 47, 1))
-        self.assertEqual({key for row in rows for key in row}, {"path", "sha256", "bytes", "lines", "named"})
-
 
 class RawOutputKeptInAFile(unittest.TestCase):
     def setUp(self):

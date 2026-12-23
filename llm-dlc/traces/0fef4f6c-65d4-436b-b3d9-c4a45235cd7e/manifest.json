@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-23T13:59:04.111Z",
-  "duration_seconds": 21738,
+  "ended": "2026-12-23T14:25:42.022Z",
+  "duration_seconds": 23336,
   "stats": {
     "turns": 6,
-    "api_calls": 448,
-    "tool_calls": 580,
+    "api_calls": 471,
+    "tool_calls": 612,
     "tool_errors": 10,
     "compactions": 3,
     "peak_context_tokens": 566351,
     "usage": {
-      "input_tokens": 904,
-      "output_tokens": 873583,
-      "cache_read_input_tokens": 150537328,
-      "cache_creation_input_tokens": 2015845
+      "input_tokens": 950,
+      "output_tokens": 898786,
+      "cache_read_input_tokens": 160433109,
+      "cache_creation_input_tokens": 2063090
     }
   },
   "tools": {
-    "Bash": 572,
+    "Bash": 604,
     "TaskStop": 4,
     "ToolSearch": 2,
     "ListAgents": 1,
@@ -84,24 +84,24 @@
     {
       "index": 3,
       "started": "2026-12-23T13:02:00.733Z",
-      "ended": "2026-12-23T13:59:04.111Z",
+      "ended": "2026-12-23T14:25:42.022Z",
       "turns": 0,
-      "api_calls": 101,
+      "api_calls": 124,
       "usage": {
-        "input_tokens": 202,
-        "output_tokens": 158931,
-        "cache_read_input_tokens": 28121634,
-        "cache_creation_input_tokens": 386818
+        "input_tokens": 248,
+        "output_tokens": 184134,
+        "cache_read_input_tokens": 38017415,
+        "cache_creation_input_tokens": 434063
       },
-      "peak_context_tokens": 408369
+      "peak_context_tokens": 455614
     }
   ],
   "log": {
-    "sha256": "95bf54051ce6ec6327c581b8bdfbfcfd7bbfa2d666ed5b778074022cb89533fb",
-    "bytes": 4733871,
-    "lines": 4082,
+    "sha256": "06665be8e3a9000378cae116d8e551ea67cb562680015ff207f6ba746d421cda",
+    "bytes": 4906258,
+    "lines": 4298,
     "gzip_bytes": null,
-    "cutId": "20ff84cb2e1b4119fb266312aca7c97fbd56238bf81eded1c74de67397c59a7c",
+    "cutId": "8ac4f75a0c26171620af0b377c176cd30ce0285fc04a48214bd733126cf11104",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -234,6 +234,14 @@
       "summary": "Let only tests that surely need a file check its import lines",
       "body": "Since the last commit, the first test that loaded a file checks that it still loads. That can be a slow test, which a quick check leaves out. A broken import line of metrics.py showed it: quick tests failed in test_agent_client.py, and none of them was chosen.\n\nNow any test can do the check that surely needs the file, and the quickest of them does. These are the tests that ran a function of the file in the test process itself and the one that loaded it first. A test that only starts another process for it doesn't count, because that process has its own search path. The mark is set when a record is read, so the records have a new format and start anew.\n\nVerified with the tests of both files, which notice when any part of the rule is taken out, and with the quick check.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "95bf54051ce6ec6327c581b8bdfbfcfd7bbfa2d666ed5b778074022cb89533fb"
+    },
+    {
+      "change_id": "ttsptpuqtkuzpwkmozvwumqysyulkrry",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the landed Phase 0 into the faster tests",
+      "body": "The line gained Phase 0 (62deee03fbe3), the session log fix and the lock changes of the landing record. Phase 0 removes about 50,000 lines, so this series is joined with it and tested again before it lands.\n\nThere was one conflict, in test_queue_keeping.py. The test keeps the new call of ensure_runner from Phase 0 and the wait for the stand-in's marker from this series. Everything else arrives unchanged.\n\nVerified with the quick tests that the joined series reaches: 202 of 202 files pass and 63 replays agree. The slower tests run on this commit next.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "06665be8e3a9000378cae116d8e551ea67cb562680015ff207f6ba746d421cda"
     }
   ],
   "logs": {
@@ -378,6 +386,15 @@
       "lines": 4082,
       "gzip_bytes": null,
       "cutId": "20ff84cb2e1b4119fb266312aca7c97fbd56238bf81eded1c74de67397c59a7c",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "06665be8e3a9000378cae116d8e551ea67cb562680015ff207f6ba746d421cda": {
+      "url": null,
+      "bytes": 4906258,
+      "lines": 4298,
+      "gzip_bytes": null,
+      "cutId": "8ac4f75a0c26171620af0b377c176cd30ce0285fc04a48214bd733126cf11104",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

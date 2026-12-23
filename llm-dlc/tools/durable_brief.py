@@ -1,6 +1,5 @@
 """Versioned durable brief records (`durable-brief/v1`): parsing, validation, definition-only
-digests, revision amendments with 3-way conflict reconciliation, defaults adoption, idempotent
-causal event delivery, clean-checkout portability preview, and shareable results export.
+digests, amendments that name the revision they change, and idempotent causal event delivery.
 
 Standard library only.
 """
@@ -19,7 +18,6 @@ from pathlib import Path
 import agent_client
 import brief_artifacts
 import queue_settings
-import run_common
 import run_record
 
 FORMAT = "durable-brief/v1"
@@ -70,83 +68,6 @@ LEGACY_KEY_RE = re.compile(r"^\s*queue\.([A-Za-z0-9_]+)\s*:\s*(.*?)\s*$")
 DURABLE_HEADER_KEYS = frozenset(("format", "briefId", "revision", "definitionSha256", "predecessor", "recordKind"))
 HOST_AUTHORITY = ("capacity", "sourceGrants", "credentials", "liveBudgets", "queueHolds")
 
-# Completeness contract: every key in queue_settings.DEFAULTS has a canonical location in definition.
-SETTING_PATHS: dict[str, tuple[str, ...]] = {
-    # Setup phase (5)
-    "setupClient": ("settings", "phases", "setup", "client"),
-    "setup": ("settings", "phases", "setup", "model"),
-    "setupEffort": ("settings", "phases", "setup", "effort"),
-    "setupFirst": ("prompts", "setup", "inlineFirst"),
-    "setupContinue": ("prompts", "setup", "inlineContinue"),
-    # Domain phase (10)
-    "client": ("settings", "phases", "domain", "client"),
-    "model": ("settings", "phases", "domain", "model"),
-    "effort": ("settings", "phases", "domain", "effort"),
-    "session": ("settings", "phases", "domain", "session"),
-    "handover": ("settings", "phases", "domain", "handover"),
-    "handoverCompactAt": ("settings", "phases", "domain", "handoverCompactAt"),
-    "prompt": ("settings", "phases", "domain", "prompt"),
-    "proofMode": ("settings", "phases", "domain", "proofMode"),
-    "first": ("prompts", "domain", "inlineFirst"),
-    "continue": ("prompts", "domain", "inlineContinue"),
-    # Execution / placement / post-run (7)
-    "ending": ("settings", "execution", "ending"),
-    "earlySetup": ("settings", "execution", "earlySetup"),
-    "workspace": ("settings", "execution", "workspace"),
-    "holdAfter": ("settings", "execution", "holdAfter"),
-    "memory": ("settings", "execution", "memory"),
-    "cycles": ("settings", "execution", "cycles"),
-    "kind": ("settings", "execution", "kind"),
-    # Review-fixer phase (9)
-    "review": ("settings", "phases", "review", "model"),
-    "reviewClient": ("settings", "phases", "review", "client"),
-    "reviewEffort": ("settings", "phases", "review", "effort"),
-    "reviewSession": ("settings", "phases", "review", "session"),
-    "reviewCycles": ("settings", "phases", "review", "cycles"),
-    "reviewHandover": ("settings", "phases", "review", "handover"),
-    "reviewCompactAt": ("settings", "phases", "review", "compactAt"),
-    "reviewFirst": ("prompts", "review", "inlineFirst"),
-    "reviewContinue": ("prompts", "review", "inlineContinue"),
-}
-
-# Completeness contract: every launch argument in single_run.py (start, setup, review)
-# is either mapped into definition/delivery or explicitly classified as controller-ephemeral.
-LAUNCH_FLAG_REPRESENTATION: dict[str, str] = {
-    "client": "settings.phases.<phase>.client",
-    "model": "settings.phases.<phase>.model",
-    "effort": "settings.phases.<phase>.effort",
-    "session": "settings.phases.<phase>.session",
-    "fork": "settings.launchArgs.fork / runtimeRules",
-    "workspace": "settings.execution.workspace",
-    "memory": "settings.execution.memory",
-    "cycles": "settings.execution.cycles",
-    "compact_at": "settings.phases.<phase>.compactAt / settings.launchArgs.compactAt",
-    "compact_first": "settings.launchArgs.compactFirst",
-    "prompt": "prompts.<phase>.first",
-    "prompt_file": "prompts.<phase>.first",
-    "continue": "prompts.<phase>.continue",
-    "continue_file": "prompts.<phase>.continue",
-    "brief": "identity.lineage.copyPath / body",
-    "start_revision": "settings.launchArgs.startRevision / runtimeBindings.baseRevision",
-    "verdict_wait": "settings.launchArgs.verdictWait",
-    "verification": "settings.launchArgs.verification",
-    "no_verification": "settings.launchArgs.verification",
-    "summary_interval": "settings.launchArgs.summaryInterval",
-    "change_plan": "settings.launchArgs.changePlan",
-    "record": "settings.phases.<phase>.recordPath",
-    "base": "runtimeBindings.reviewRange.base",
-    "head": "runtimeBindings.reviewRange.head",
-    "domain_run": "runtimeBindings.domainRun",
-    # Controller-ephemeral arguments (bound per attempt by the watcher, not static definition settings)
-    "name": "controller-ephemeral:runtimeBindings.run",
-    "leg_id": "controller-ephemeral:runtimeBindings.leg",
-    "queue_leg": "controller-ephemeral:writer-reservation",
-    "force": "controller-ephemeral:setup-wait-override",
-    "queue_record": "controller-ephemeral:derived-from-definition",
-    "command": "controller-ephemeral:subcommand",
-    "root": "controller-ephemeral:checkout-root",
-}
-
 # Parts of v1 that nothing uses since 2026-12-22 (llm-dlc/retired.md). Every reader of the format still asks for them:
 # a new definition carries these values, `members: {}` and `wholeBrief: {}`, and an older one keeps its own.
 NO_GENERATION = {"enabled": False, "client": "codex", "model": "none", "effort": "ultra", "session": "previous",
@@ -184,7 +105,7 @@ ALLOWED_DEFINITION_KEYS = frozenset((
 ))
 
 ALLOWED_SETTINGS_KEYS = frozenset(("phases", "execution", "origins", "launchArgs", "requestedEnvelope", "defaultsSnapshot", "artifacts"))
-LAUNCH_ARG_KEYS = frozenset(("fork", "compactAt", "compactFirst", "startRevision", "verdictWait",
+LAUNCH_ARG_KEYS = frozenset(("compactAt", "compactFirst", "startRevision", "verdictWait",
                              "verification", "summaryInterval", "changePlan"))
 ALLOWED_EXECUTION_KEYS = frozenset(("kind", "workspace", "memory", "cycles", "holdAfter", "ending", "earlySetup", "aimsToUnblock", "placement"))
 ALLOWED_PHASE_KEYS = {
@@ -210,7 +131,6 @@ ALLOWED_PROMPT_PHASE_KEYS = frozenset((
     "withheld",
 ))
 
-EXPLICIT_ORIGINS = frozenset(("entry", "frontmatter", "cli", "amended", "rebinding", "workflow"))
 
 
 class Problem(queue_settings.Problem):
@@ -218,14 +138,7 @@ class Problem(queue_settings.Problem):
 
 
 class ConflictError(Problem):
-    """Immutable revision conflict or unmergeable concurrent edit."""
-
-    def __init__(self, message: str, *, expected: str | None = None, actual: str | None = None,
-                 conflicts: list[dict] | None = None):
-        super().__init__(message)
-        self.expected = expected
-        self.actual = actual
-        self.conflicts = conflicts or []
+    """Another payload for an immutable revision, or an edit of a revision that is no longer the current one."""
 
 
 def now_utc() -> str:
@@ -280,15 +193,6 @@ def definition_digest(body: str, definition: dict) -> str:
         + b"\n"
     )
     return sha256_bytes(raw)
-
-
-def _get_nested(obj: dict, path: tuple[str, ...], default=None):
-    cur = obj
-    for part in path:
-        if not isinstance(cur, dict) or part not in cur:
-            return default
-        cur = cur[part]
-    return cur
 
 
 def _extract_marked_json(text: str, start_marker: str, end_marker: str, label: str) -> tuple[dict | None, tuple[int, int] | None]:
@@ -571,8 +475,6 @@ def validate_delivery(delivery: dict, brief_id: str, expected_sha: str) -> dict:
     if delivery.get("definitionSha256") != expected_sha:
         raise ConflictError(
             f"delivery.definitionSha256 ({delivery.get('definitionSha256')}) differs from definition ({expected_sha})",
-            expected=expected_sha,
-            actual=delivery.get("definitionSha256"),
         )
     for list_key in ("runtimeBindings", "changelog", "runs", "annotations"):
         if list_key in delivery and not isinstance(delivery[list_key], list):
@@ -663,8 +565,6 @@ def parse(text: str, *, strict: bool = True, root: Path | None = None, check_pla
     if claimed != computed:
         raise ConflictError(
             f"definitionSha256 mismatch for {brief_id} rev {revision}: header claims {claimed}, actual content hashes to {computed}",
-            expected=claimed,
-            actual=computed,
         )
 
     if delivery is None:
@@ -698,8 +598,7 @@ def read_admitted(path: Path, digest: str) -> dict:
     except OSError as exc:
         raise Problem(f"cannot read admitted brief {path}: {exc}") from None
     if doc.get("definitionSha256") != digest or doc["header"]["recordKind"] != "runnable":
-        raise ConflictError(f"{path} differs from the admitted durable brief {digest}",
-                            expected=digest, actual=doc.get("definitionSha256"))
+        raise ConflictError(f"{path} differs from the admitted durable brief {digest}")
     return doc
 
 
@@ -893,24 +792,14 @@ def build(
     flat_settings: dict[str, str],
     origins: dict[str, str],
     root: Path | None = None,
-    record_kind: str = "runnable",
     revision: int = 1,
     predecessor: str | None = None,
     queue_name: str | None = None,
-    intent: str | None = None,
     lineage: dict | None = None,
     placement: dict | None = None,
-    launch_args: dict | None = None,
-    requested_envelope: dict | None = None,
-    defaults_snapshot: dict | None = None,
-    prompts: dict | None = None,
     raw_review: dict | None = None,
     actor: str = "brief_queue.py",
     reason: str = "Initial durable brief creation",
-    changelog_kind: str = "created",
-    event_ref: str | None = None,
-    at: str | None = None,
-    delivery: dict | None = None,
     embed_templates: bool = True,
     artifacts: dict | None = None,
 ) -> dict:
@@ -939,16 +828,15 @@ def build(
     lin = copy.deepcopy(lineage) if isinstance(lineage, dict) else {"kind": "commissioned"}
     lin.setdefault("kind", "commissioned")
 
-    embedded_prompts = copy.deepcopy(prompts) if prompts is not None else build_prompts(root, flat, embed_templates=embed_templates)
-
-    if defaults_snapshot is None and root is not None:
+    defaults_snapshot = {}
+    if root is not None:
         kinds_path = root / queue_settings.KINDS
         defaults_snapshot = {
             "kindsFile": queue_settings.KINDS if kinds_path.is_file() else None,
             "kindsSha256": sha256_bytes(kinds_path.read_bytes()) if kinds_path.is_file() else None,
         }
 
-    envelope = copy.deepcopy(requested_envelope) if requested_envelope is not None else {
+    envelope = {
         "memory": flat["memory"],
         "cycles": int(flat["cycles"]) if str(flat["cycles"]).isdigit() else flat["cycles"],
         "reviewCycles": int(flat["reviewCycles"]) if str(flat["reviewCycles"]).isdigit() else flat["reviewCycles"],
@@ -956,14 +844,14 @@ def build(
 
     definition = {
         "schema": FORMAT,
-        "recordKind": record_kind,
+        "recordKind": "runnable",
         "identity": {
             "briefId": brief_id,
             "queueName": queue_name or brief_id,
             "family": None,
             "revision": revision,
             "predecessor": predecessor,
-            "intent": intent or flat.get("kind") or "product",
+            "intent": flat.get("kind") or "product",
             "lineage": lin,
         },
         "settings": {
@@ -1010,11 +898,11 @@ def build(
                 "placement": placement or {"position": "end", "other": None},
             },
             "origins": orig,
-            "launchArgs": copy.deepcopy(launch_args or {}),
+            "launchArgs": {},
             "requestedEnvelope": envelope,
-            "defaultsSnapshot": copy.deepcopy(defaults_snapshot or {}),
+            "defaultsSnapshot": defaults_snapshot,
         },
-        "prompts": embedded_prompts,
+        "prompts": build_prompts(root, flat, embed_templates=embed_templates),
         "members": {},
         "wholeBrief": {},
         "dependencies": {},
@@ -1027,31 +915,25 @@ def build(
     norm_body = normalize_body(brief_artifacts.with_section(body, artifacts))
     def_sha = definition_digest(norm_body, definition)
 
-    if delivery is None:
-        stamp = at or now_utc()
-        deliv = empty_delivery(brief_id, def_sha)
-        deliv["runtimeBindings"] = _default_bindings(definition)
-        ev_id = _make_event_id(changelog_kind, brief_id, def_sha, event_ref or "init")
-        deliv["changelog"].append({
-            "eventId": ev_id,
-            "at": stamp,
-            "priorRevision": None,
-            "newRevision": revision,
-            "priorDefinitionSha256": predecessor,
-            "newDefinitionSha256": def_sha,
-            "actor": actor,
-            "kind": changelog_kind,
-            "affected": ["definition", "body"],
-            "changes": [],
-            "reason": reason,
-            "eventRef": event_ref,
-        })
-        deliv["appliedEvents"][ev_id] = {"at": stamp, "kind": changelog_kind}
-    else:
-        deliv = copy.deepcopy(delivery)
-        deliv["briefId"] = brief_id
-        deliv["definitionSha256"] = def_sha
-        validate_delivery(deliv, brief_id, def_sha)
+    stamp = now_utc()
+    delivery = empty_delivery(brief_id, def_sha)
+    delivery["runtimeBindings"] = _default_bindings(definition)
+    ev_id = _make_event_id("created", brief_id, def_sha, "init")
+    delivery["changelog"].append({
+        "eventId": ev_id,
+        "at": stamp,
+        "priorRevision": None,
+        "newRevision": revision,
+        "priorDefinitionSha256": predecessor,
+        "newDefinitionSha256": def_sha,
+        "actor": actor,
+        "kind": "created",
+        "affected": ["definition", "body"],
+        "changes": [],
+        "reason": reason,
+        "eventRef": None,
+    })
+    delivery["appliedEvents"][ev_id] = {"at": stamp, "kind": "created"}
 
     doc = {
         "kind": "durable",
@@ -1062,11 +944,11 @@ def build(
             "revision": revision,
             "definitionSha256": def_sha,
             "predecessor": predecessor,
-            "recordKind": record_kind,
+            "recordKind": "runnable",
         },
         "body": norm_body,
         "definition": definition,
-        "delivery": deliv,
+        "delivery": delivery,
         "definitionSha256": def_sha,
     }
     doc["raw"] = render(doc)
@@ -1302,7 +1184,7 @@ def write_atomic(path: Path, text: str) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Diffing, amending, 3-way stale/concurrent edit reconciliation, defaults adoption
+# Amending: a new revision that names the one it changes, with what changed
 # ---------------------------------------------------------------------------
 
 def _flatten_dict(obj: dict, prefix: str = "") -> dict[str, object]:
@@ -1316,116 +1198,24 @@ def _flatten_dict(obj: dict, prefix: str = "") -> dict[str, object]:
     return out
 
 
-def diff_docs(before: dict, after: dict) -> dict:
-    """Structured revision diff between two parsed durable briefs."""
+def _changes(before: dict, after: dict) -> tuple[list[dict], list[str]]:
+    """The definition fields that differ between two revisions, and the body's unified diff (empty when it is the same)."""
     b_flat = _flatten_dict(canonical_definition_payload(before["definition"]))
     a_flat = _flatten_dict(canonical_definition_payload(after["definition"]))
-    # Ignore pure identity revision/predecessor counters in semantic diff, report separately
-    meta_keys = {"identity.revision", "identity.predecessor"}
-    changes = []
-    for key in sorted(set(b_flat) | set(a_flat)):
-        if key in meta_keys:
-            continue
-        bv, av = b_flat.get(key), a_flat.get(key)
-        if bv != av:
-            changes.append({"field": key, "before": bv, "after": av})
-    body_diff = list(difflib.unified_diff(
+    counters = {"identity.revision", "identity.predecessor"}
+    fields = [{"field": key, "before": b_flat.get(key), "after": a_flat.get(key)}
+              for key in sorted((b_flat.keys() | a_flat.keys()) - counters) if b_flat.get(key) != a_flat.get(key)]
+    return fields, list(difflib.unified_diff(
         before["body"].splitlines(),
         after["body"].splitlines(),
         fromfile=f"rev-{before['header']['revision']}",
         tofile=f"rev-{after['header']['revision']}",
         lineterm="",
     ))
-    return {
-        "briefId": after["header"]["briefId"],
-        "fromRevision": before["header"]["revision"],
-        "toRevision": after["header"]["revision"],
-        "fromSha256": before["definitionSha256"],
-        "toSha256": after["definitionSha256"],
-        "bodyChanged": before["body"] != after["body"],
-        "bodyDiff": body_diff,
-        "fieldChanges": changes,
-        "deliveryRunsAdded": len(after["delivery"].get("runs") or []) - len(before["delivery"].get("runs") or []),
-        "deliveryChangelogAdded": len(after["delivery"].get("changelog") or []) - len(before["delivery"].get("changelog") or []),
-    }
-
-
-def _merge_body_3way(base: str, current: str, proposed: str) -> tuple[str | None, list[dict]]:
-    if current == proposed or base == current:
-        return proposed, []
-    if base == proposed:
-        return current, []
-    base_lines = base.splitlines(keepends=True)
-    cur_lines = current.splitlines(keepends=True)
-    prop_lines = proposed.splitlines(keepends=True)
-
-    def _ops(a, b):
-        sm = difflib.SequenceMatcher(None, a, b)
-        return [op for op in sm.get_opcodes() if op[0] != "equal"]
-
-    cur_ops = _ops(base_lines, cur_lines)
-    prop_ops = _ops(base_lines, prop_lines)
-    # Check for overlapping ranges in base_lines
-    for _, c1, c2, _, _ in cur_ops:
-        for _, p1, p2, _, _ in prop_ops:
-            overlap = (c1 < p2 and p1 < c2) or (c1 == c2 == p1 == p2)
-            if overlap:
-                return None, [{
-                    "field": "body",
-                    "reason": "overlapping prose edits in authored Markdown body",
-                    "base": "".join(base_lines[min(c1, p1):max(c2, p2)]),
-                    "current": "".join(cur_lines),
-                    "proposed": "".join(prop_lines),
-                }]
-
-    # Disjoint hunks: apply both in ascending base-line order
-    tagged = [(c1, c2, cur_lines[j1:j2]) for _, c1, c2, j1, j2 in cur_ops] + [
-        (p1, p2, prop_lines[j1:j2]) for _, p1, p2, j1, j2 in prop_ops
-    ]
-    tagged.sort(key=lambda item: (item[0], item[1]))
-    out: list[str] = []
-    pos = 0
-    for start, end, repl in tagged:
-        out.extend(base_lines[pos:start])
-        out.extend(repl)
-        pos = end
-    out.extend(base_lines[pos:])
-    return normalize_body("".join(out)), []
-
-
-def _merge_dict_3way(base, current, proposed, prefix: str = "") -> tuple[object, list[dict]]:
-    if current == proposed or base == current:
-        return copy.deepcopy(proposed), []
-    if base == proposed:
-        return copy.deepcopy(current), []
-    if isinstance(base, dict) and isinstance(current, dict) and isinstance(proposed, dict):
-        merged = {}
-        conflicts = []
-        for k in sorted(set(base) | set(current) | set(proposed)):
-            sub = f"{prefix}.{k}" if prefix else k
-            in_b, in_c, in_p = k in base, k in current, k in proposed
-            bv, cv, pv = base.get(k), current.get(k), proposed.get(k)
-            if in_c and in_p:
-                val, sub_conf = _merge_dict_3way(bv if in_b else None, cv, pv, sub)
-                merged[k] = val
-                conflicts.extend(sub_conf)
-            elif in_c and not in_p:
-                if in_b and cv == bv:
-                    continue  # proposed deleted unchanged key
-                conflicts.append({"field": sub, "reason": "concurrent delete vs modify", "base": bv, "current": cv, "proposed": None})
-            elif in_p and not in_c:
-                if in_b and pv == bv:
-                    continue  # current deleted unchanged key
-                if not in_b:
-                    merged[k] = copy.deepcopy(pv)
-                else:
-                    conflicts.append({"field": sub, "reason": "concurrent modify vs delete", "base": bv, "current": None, "proposed": pv})
-        return merged, conflicts
-    return None, [{"field": prefix or "root", "reason": "conflicting concurrent edits", "base": base, "current": current, "proposed": proposed}]
 
 
 def _apply_settings_updates(definition: dict, updates: dict[str, str], *, origin_label: str = "amended",
-                            root: Path | None = None, embed_templates: bool = True) -> dict:
+                            root: Path | None = None) -> dict:
     """Apply flat `queue_settings.DEFAULTS` key updates cleanly onto a copy of DEFINITION."""
     new_def = copy.deepcopy(definition)
     flat = extract_flat_settings(new_def)
@@ -1507,7 +1297,7 @@ def _apply_settings_updates(definition: dict, updates: dict[str, str], *, origin
 
     # Rebinding or changing an unrelated setting must not adopt the receiving checkout's templates.
     prompts = copy.deepcopy(new_def.get("prompts") or {})
-    rebuilt = build_prompts(root, flat, embed_templates=embed_templates)
+    rebuilt = build_prompts(root, flat)
     for phase_name in ("domain", "setup", "review"):
         if phase_name not in rebuilt:
             prompts.pop(phase_name, None)
@@ -1558,130 +1348,51 @@ def amend(
     kind: str = "settings-change",
     body: str | None = None,
     settings_updates: dict[str, str] | None = None,
-    prompt_updates: dict[str, dict] | None = None,
     lineage_updates: dict | None = None,
     placement_update: dict | None = None,
     artifacts: dict | None = None,
     origin_label: str = "amended",
     event_ref: str | None = None,
-    at: str | None = None,
     root: Path | None = None,
-    reconcile_base: dict | None = None,
     check_plan: bool = False,
 ) -> dict:
-    """Create a new immutable revision of a durable brief with predecessor check and 3-way reconciliation."""
+    """Create a new immutable revision of a durable brief. EXPECTED, a digest or a revision number, names the one it changes."""
     if not reason or not str(reason).strip():
         raise Problem("amendment requires a non-empty reason")
     if kind not in CHANGELOG_KINDS:
         raise Problem(f"unsupported changelog kind {kind!r}")
 
-    def _apply_edits(base_doc: dict) -> tuple[str, dict]:
-        next_body = normalize_body(body) if body is not None else base_doc["body"]
-        next_def = copy.deepcopy(base_doc["definition"])
-        if settings_updates:
-            next_def = _apply_settings_updates(next_def, settings_updates, origin_label=origin_label, root=root)
-        if prompt_updates:
-            prompts = next_def.setdefault("prompts", {})
-            for phase_name, pfields in prompt_updates.items():
-                cur_p = prompts.setdefault(phase_name, {})
-                cur_p.update(pfields)
-                if "inlineFirst" in pfields:
-                    cur_p["firstInline"] = bool(pfields["inlineFirst"])
-                    if pfields["inlineFirst"]:
-                        cur_p["first"] = pfields["inlineFirst"]
-                if "inlineContinue" in pfields:
-                    cur_p["continueInline"] = bool(pfields["inlineContinue"])
-                    if pfields["inlineContinue"]:
-                        cur_p["continue"] = pfields["inlineContinue"]
-        if lineage_updates:
-            next_def["identity"].setdefault("lineage", {}).update(copy.deepcopy(lineage_updates))
-        if artifacts is not None:
-            next_def["settings"]["artifacts"] = copy.deepcopy(artifacts)
-        if placement_update is not None:
-            next_def["settings"]["execution"]["placement"] = copy.deepcopy(placement_update)
-        return next_body, next_def
-
-    reconciled_from: list[str] | None = None
-    if _expected_matches(current, expected):
-        merged_body, merged_def = _apply_edits(current)
-    else:
-        if reconcile_base is None or not _expected_matches(reconcile_base, expected):
-            raise ConflictError(
-                f"stale predecessor for {current['header']['briefId']}: expected {expected}, "
-                f"current is rev {current['header']['revision']} ({current['definitionSha256']})",
-                expected=str(expected),
-                actual=current["definitionSha256"],
-            )
-        proposed_body, proposed_def = _apply_edits(reconcile_base)
-        merged_body, body_conflicts = _merge_body_3way(reconcile_base["body"], current["body"], proposed_body)
-        # Strip revision/predecessor before 3-way dict merge so counter bumps don't false-conflict
-        base_clean = copy.deepcopy(reconcile_base["definition"])
-        cur_clean = copy.deepcopy(current["definition"])
-        prop_clean = copy.deepcopy(proposed_def)
-        for d in (base_clean, cur_clean, prop_clean):
-            d["identity"].pop("revision", None)
-            d["identity"].pop("predecessor", None)
-        merged_def, dict_conflicts = _merge_dict_3way(base_clean, cur_clean, prop_clean)
-        all_conflicts = [*body_conflicts, *dict_conflicts]
-        if all_conflicts:
-            names = ", ".join(c["field"] for c in all_conflicts[:5])
-            raise ConflictError(
-                f"concurrent edit conflict on {current['header']['briefId']} ({names}): resolve manually before amending",
-                expected=reconcile_base["definitionSha256"],
-                actual=current["definitionSha256"],
-                conflicts=all_conflicts,
-            )
-        reconciled_from = [reconcile_base["definitionSha256"], current["definitionSha256"]]
+    if not _expected_matches(current, expected):
+        raise ConflictError(
+            f"stale predecessor for {current['header']['briefId']}: expected {expected}, "
+            f"current is rev {current['header']['revision']} ({current['definitionSha256']})")
+    next_body = normalize_body(body) if body is not None else current["body"]
+    next_def = copy.deepcopy(current["definition"])
+    if settings_updates:
+        next_def = _apply_settings_updates(next_def, settings_updates, origin_label=origin_label, root=root)
+    if lineage_updates:
+        next_def["identity"].setdefault("lineage", {}).update(copy.deepcopy(lineage_updates))
+    if artifacts is not None:
+        next_def["settings"]["artifacts"] = copy.deepcopy(artifacts)
+    if placement_update is not None:
+        next_def["settings"]["execution"]["placement"] = copy.deepcopy(placement_update)
 
     old_rev = current["header"]["revision"]
     old_sha = current["definitionSha256"]
-    merged_def["identity"]["revision"] = old_rev + 1
-    merged_def["identity"]["predecessor"] = old_sha
-    if merged_def["identity"]["lineage"].get("kind") == "commissioned":
-        merged_def["identity"]["lineage"] = {**merged_def["identity"]["lineage"], "kind": "amendment"}
+    next_def["identity"]["revision"] = old_rev + 1
+    next_def["identity"]["predecessor"] = old_sha
+    if next_def["identity"]["lineage"].get("kind") == "commissioned":
+        next_def["identity"]["lineage"] = {**next_def["identity"]["lineage"], "kind": "amendment"}
 
-    validate_definition(merged_def, root=root, check_plan=check_plan)
-    merged_body = normalize_body(brief_artifacts.with_section(merged_body, merged_def["settings"].get("artifacts")))
-    new_sha = definition_digest(merged_body, merged_def)
+    validate_definition(next_def, root=root, check_plan=check_plan)
+    next_body = normalize_body(brief_artifacts.with_section(next_body, next_def["settings"].get("artifacts")))
+    new_sha = definition_digest(next_body, next_def)
     if new_sha == old_sha:
         return copy.deepcopy(current)
 
     # Preserve all prior delivery history (runs, bindings, results, changelog, annotations, appliedEvents)
     delivery = copy.deepcopy(current["delivery"])
     delivery["definitionSha256"] = new_sha
-
-    temp_after = {
-        "header": {**current["header"], "revision": old_rev + 1, "definitionSha256": new_sha, "predecessor": old_sha},
-        "body": merged_body,
-        "definition": merged_def,
-        "delivery": delivery,
-        "definitionSha256": new_sha,
-    }
-    diff = diff_docs(current, temp_after)
-    affected = [c["field"] for c in diff["fieldChanges"]]
-    if diff["bodyChanged"]:
-        affected.insert(0, "body")
-    stamp = at or now_utc()
-    ev_id = _make_event_id(kind, current["header"]["briefId"], old_sha, new_sha, event_ref or stamp)
-    entry = {
-        "eventId": ev_id,
-        "at": stamp,
-        "priorRevision": old_rev,
-        "newRevision": old_rev + 1,
-        "priorDefinitionSha256": old_sha,
-        "newDefinitionSha256": new_sha,
-        "actor": actor,
-        "kind": kind,
-        "affected": affected,
-        "changes": diff["fieldChanges"],
-        **({"bodyDiff": diff["bodyDiff"]} if diff["bodyChanged"] else {}),
-        **({"reconciledFrom": reconciled_from} if reconciled_from else {}),
-        "reason": reason,
-        "eventRef": event_ref,
-    }
-    delivery["changelog"].append(entry)
-    delivery["appliedEvents"][ev_id] = {"at": stamp, "kind": kind}
-
     result = {
         "kind": "durable",
         "format": FORMAT,
@@ -1691,109 +1402,35 @@ def amend(
             "revision": old_rev + 1,
             "definitionSha256": new_sha,
             "predecessor": old_sha,
-            "recordKind": merged_def["recordKind"],
+            "recordKind": next_def["recordKind"],
         },
-        "body": merged_body,
-        "definition": merged_def,
+        "body": next_body,
+        "definition": next_def,
         "delivery": delivery,
         "definitionSha256": new_sha,
     }
+    fields, body_diff = _changes(current, result)
+    body_changed = current["body"] != next_body
+    stamp = now_utc()
+    ev_id = _make_event_id(kind, current["header"]["briefId"], old_sha, new_sha, event_ref or stamp)
+    delivery["changelog"].append({
+        "eventId": ev_id,
+        "at": stamp,
+        "priorRevision": old_rev,
+        "newRevision": old_rev + 1,
+        "priorDefinitionSha256": old_sha,
+        "newDefinitionSha256": new_sha,
+        "actor": actor,
+        "kind": kind,
+        "affected": [*(["body"] if body_changed else []), *(c["field"] for c in fields)],
+        "changes": fields,
+        **({"bodyDiff": body_diff} if body_changed else {}),
+        "reason": reason,
+        "eventRef": event_ref,
+    })
+    delivery["appliedEvents"][ev_id] = {"at": stamp, "kind": kind}
     result["raw"] = render(result)
     return result
-
-
-def adopt_defaults(
-    doc: dict,
-    *,
-    queue_data: dict,
-    root: Path,
-    actor: str,
-    reason: str | None = None,
-    preview: bool = False,
-    include_explicit: bool = False,
-    at: str | None = None,
-) -> tuple[dict, dict]:
-    """Preview or explicitly adopt current checkout/queue ambient defaults into a durable brief."""
-    if not preview and (not reason or not reason.strip()):
-        raise Problem("adopting updated defaults requires --reason")
-    cur_flat = extract_flat_settings(doc["definition"])
-    cur_origins = dict((doc["definition"].get("settings") or {}).get("origins") or {})
-    entry_sim = {
-        "name": doc["definition"]["identity"].get("queueName") or doc["header"]["briefId"],
-        "kind": cur_flat["kind"],
-        "settings": {k: v for k, v in cur_flat.items() if (not include_explicit and cur_origins.get(k) in EXPLICIT_ORIGINS)},
-        **({queue_settings.SETTINGS_BY: "kind"} if queue_data.get("kinds") else {}),
-    }
-    ambient, ambient_origins = queue_settings.resolved(queue_data, entry_sim)
-
-    updates: dict[str, str] = {}
-    changes = []
-    for k in sorted(queue_settings.DEFAULTS):
-        if k in ("earlySetup", "ending"):
-            continue  # This authorization never comes from a checkout or queue default.
-        if not include_explicit and cur_origins.get(k) in EXPLICIT_ORIGINS:
-            continue
-        if ambient.get(k) != cur_flat.get(k):
-            updates[k] = ambient[k]
-            changes.append({"field": k, "before": cur_flat.get(k), "after": ambient.get(k), "newOrigin": ambient_origins.get(k)})
-
-    # Also detect prompt template text changes on disk for non-inline prompts
-    rebuilt_prompts = build_prompts(root, {**cur_flat, **updates}, embed_templates=True)
-    prompt_changes = []
-    prompt_updates: dict[str, dict] = {}
-    for pname, new_p in rebuilt_prompts.items():
-        old_p = (doc["definition"].get("prompts") or {}).get(pname) or {}
-        if not old_p.get("firstInline") and new_p.get("first") and new_p.get("first") != old_p.get("first"):
-            prompt_changes.append({"phase": pname, "field": "first", "oldSha": old_p.get("templateSha256"), "newSha": new_p.get("templateSha256")})
-            prompt_updates.setdefault(pname, {})["first"] = new_p["first"]
-            prompt_updates[pname]["templateSha256"] = new_p.get("templateSha256")
-        if not old_p.get("continueInline") and new_p.get("continue") and new_p.get("continue") != old_p.get("continue"):
-            prompt_changes.append({"phase": pname, "field": "continue", "oldSha": old_p.get("templateSha256"), "newSha": new_p.get("templateSha256")})
-            prompt_updates.setdefault(pname, {})["continue"] = new_p["continue"]
-            prompt_updates[pname]["templateSha256"] = new_p.get("templateSha256")
-
-    report = {
-        "briefId": doc["header"]["briefId"],
-        "currentRevision": doc["header"]["revision"],
-        "currentSha256": doc["definitionSha256"],
-        "preview": preview,
-        "settingChanges": changes,
-        "promptTemplateChanges": prompt_changes,
-        "hasChanges": bool(changes or prompt_changes),
-    }
-    if preview or not report["hasChanges"]:
-        return doc, report
-
-    amended = amend(
-        doc,
-        expected=doc["definitionSha256"],
-        actor=actor,
-        reason=reason or "",
-        kind="defaults-adoption",
-        settings_updates=updates or None,
-        prompt_updates=prompt_updates or None,
-        origin_label="defaults-adoption",
-        root=root,
-        at=at,
-    )
-    # Record updated kinds snapshot & per-key ambient origins
-    kinds_path = root / queue_settings.KINDS
-    amended["definition"]["settings"]["defaultsSnapshot"] = {
-        "kindsFile": queue_settings.KINDS if kinds_path.is_file() else None,
-        "kindsSha256": sha256_bytes(kinds_path.read_bytes()) if kinds_path.is_file() else None,
-        "adoptedAt": at or now_utc(),
-    }
-    for c in changes:
-        amended["definition"]["settings"]["origins"][c["field"]] = f"defaults-adoption ({c['newOrigin']})"
-    new_sha = definition_digest(amended["body"], amended["definition"])
-    amended["header"]["definitionSha256"] = new_sha
-    amended["definitionSha256"] = new_sha
-    amended["delivery"]["definitionSha256"] = new_sha
-    amended["delivery"]["changelog"][-1]["newDefinitionSha256"] = new_sha
-    amended["raw"] = render(amended)
-    report["newRevision"] = amended["header"]["revision"]
-    report["newSha256"] = new_sha
-    return amended, report
 
 
 # ---------------------------------------------------------------------------
@@ -1878,10 +1515,10 @@ def review_annotations(doc: dict, run: str):
 
 
 def deliver_event(doc: dict, event: dict) -> tuple[dict, bool]:
-    """Idempotently apply a runtime binding, run, result, annotation, or changelog event.
+    """Idempotently apply a runtime binding, run, result or annotation event.
 
     Returns (updated_doc, applied_bool). Applying the same eventId twice produces exactly one entry.
-    Delayed delivery preserves causal ordering and never overwrites a newer result-correction.
+    Delayed delivery preserves causal ordering and never overwrites a newer result.
     NEVER mutates `body`, `definition`, or `definitionSha256`.
     """
     if not isinstance(event, dict) or not event.get("eventId") or not event.get("kind"):
@@ -1898,7 +1535,6 @@ def deliver_event(doc: dict, event: dict) -> tuple[dict, bool]:
     at = event.get("at") or now_utc()
     payload = copy.deepcopy(event.get("payload") or {})
     causal = event.get("causalOrder") or [at, ev_id]
-    changes = event.get("changes") or []
 
     if kind == "runtime-binding":
         phase = payload.get("phase")
@@ -1960,79 +1596,48 @@ def deliver_event(doc: dict, event: dict) -> tuple[dict, bool]:
             runs[idx] = {**runs[idx], **payload}
         runs.sort(key=lambda r: (str(r.get("startedAt") or r.get("at") or ""), r.get("attempt") or 0, str(r.get("runId") or "")))
 
-    elif kind in ("result-recorded", "result-correction"):
+    elif kind == "result-recorded":
         results = delivery.setdefault("results", empty_delivery(out["header"]["briefId"], out["definitionSha256"])["results"])
-        # Evidence and publication may arrive separately from a verdict. Order each
-        # field independently so a delayed receipt can fill a gap without undoing a correction.
+        # The earliest v1 records have one order for the whole correction. Use it
+        # until a field receives its own order, even if other fields already have one.
         orders = results.setdefault("_fieldCausalOrder", {})
         incoming = _causal_key({"causalOrder": causal})
-
-        def accepts(field):
-            prior = orders.get(field, results.get("_lastCorrectionCausal"))
+        for k in ("status", "summary", "scope", "consumedDefinitionSha256", "consumedRevision", "resultRevision", "publicationState"):
+            if k not in payload:
+                continue
+            prior = orders.get(k, results.get("_lastCorrectionCausal"))
             if prior and incoming < _causal_key({"causalOrder": prior}):
-                return False
-            orders[field] = causal
-            return True
-
-        for k in ("status", "summary", "scope", "consumedDefinitionSha256", "consumedRevision",
-                  "resultRevision", "publicationState", "bootstrapRecovered"):
-            if k in payload and accepts(k):
-                if kind == "result-correction" and not event.get("changes") and results.get(k) != payload[k]:
-                    changes.append({"field": f"results.{k}", "before": results.get(k), "after": payload[k]})
-                results[k] = payload[k]
+                continue
+            orders[k] = causal
+            results[k] = payload[k]
         if "caveats" in payload:
             existing_cav = list(results.get("caveats") or [])
             for c in payload["caveats"]:
                 if c not in existing_cav:
                     existing_cav.append(c)
             results["caveats"] = existing_cav
-        if "items" in payload:
-            existing_items = list(results.get("items") or [])
-            by_id = {it.get("id"): i for i, it in enumerate(existing_items) if it.get("id")}
-            for item in payload["items"]:
-                iid = item.get("id")
-                if not iid:
-                    existing_items.append(item)
-                    continue
-                if iid not in by_id:
-                    by_id[iid] = len(existing_items)
-                    existing_items.append({"id": iid})
-                target = existing_items[by_id[iid]]
-                for key, value in item.items():
-                    if key != "id" and accepts(f"items.{iid}.{key}"):
-                        target[key] = value
-            results["items"] = existing_items
-        if "evidenceLinks" in payload:
-            existing_links = list(results.get("evidenceLinks") or [])
-            seen_paths = {(l.get("path"), l.get("label")) for l in existing_links}
-            for link in payload["evidenceLinks"]:
-                lk = (link.get("path"), link.get("label"))
-                if lk not in seen_paths:
-                    existing_links.append(link)
-                    seen_paths.add(lk)
-            results["evidenceLinks"] = existing_links
 
     elif kind == "annotation":
         ann = {**payload, "eventId": ev_id, "at": at, "causalOrder": causal}
         delivery.setdefault("annotations", []).append(ann)
         delivery["annotations"].sort(key=_causal_key)
 
-    elif kind != "changelog":
+    else:
         raise Problem(f"unsupported delivery event kind {kind!r}")
 
-    # Append changelog entry if requested or for result/annotation/changelog events
-    if event.get("recordChangelog", kind in ("result-recorded", "result-correction", "annotation", "changelog")):
+    # Append changelog entry if requested or for result and annotation events
+    if event.get("recordChangelog", kind in ("result-recorded", "annotation")):
         ch = {
             "eventId": ev_id,
             "at": at,
-            "priorRevision": event.get("priorRevision", out["header"]["revision"]),
-            "newRevision": event.get("newRevision", out["header"]["revision"]),
-            "priorDefinitionSha256": event.get("priorDefinitionSha256", out["definitionSha256"]),
-            "newDefinitionSha256": event.get("newDefinitionSha256", out["definitionSha256"]),
+            "priorRevision": out["header"]["revision"],
+            "newRevision": out["header"]["revision"],
+            "priorDefinitionSha256": out["definitionSha256"],
+            "newDefinitionSha256": out["definitionSha256"],
             "actor": event.get("actor") or "queue",
-            "kind": event.get("changelogKind") or (kind if kind in CHANGELOG_KINDS else "result-recorded"),
+            "kind": event.get("changelogKind") or "result-recorded",
             "affected": event.get("affected") or [kind],
-            "changes": changes,
+            "changes": [],
             "reason": event.get("reason") or f"Delivered event {kind}",
             "eventRef": event.get("eventRef") or ev_id,
             "causalOrder": causal,
@@ -2044,436 +1649,6 @@ def deliver_event(doc: dict, event: dict) -> tuple[dict, bool]:
     assert definition_digest(out["body"], out["definition"]) == out["definitionSha256"]
     out["raw"] = render(out)
     return out, True
-
-
-# ---------------------------------------------------------------------------
-# Clean-checkout portability & import preview (strictly zero side effects)
-# ---------------------------------------------------------------------------
-
-def portability_check(doc: dict, root: Path, *, queue_data: dict | None = None) -> dict:
-    """Preview a durable brief on a receiving checkout with ZERO launch, release, or spend side effects."""
-    import single_run
-    import queue_state
-
-    flat = extract_flat_settings(doc["definition"])
-    phases = doc["definition"]["settings"]["phases"]
-    rules = doc["definition"]["runtimeRules"]["phases"]
-    missing: list[dict] = []
-    phase_checks: dict[str, dict] = {}
-    qdata = queue_data or {}
-
-    for phase in ("setup", "domain", "review"):
-        pdoc = phases[phase]
-        if not pdoc.get("enabled"):
-            phase_checks[phase] = {"state": "inactive", "enabled": False}
-            continue
-        client = pdoc["client"]
-        model = pdoc["model"]
-        effort = pdoc["effort"]
-        if phase == "review":
-            client, model, effort = run_record.resolve_review(client, model, effort, flat["client"], flat["model"])
-        entry_info: dict = {
-            "enabled": True,
-            "client": client,
-            "model": model,
-            "effort": effort,
-            "sessionRule": rules[phase]["session"]["rule"],
-            "requestedSession": rules[phase]["session"]["value"],
-            "bindingPoint": rules[phase]["session"]["bindingPoint"],
-        }
-        try:
-            planned = agent_client.plan(client, model, effort)
-            entry_info["clientPlan"] = planned
-        except agent_client.Problem as exc:
-            entry_info["state"] = "unavailable-prerequisite"
-            missing.append({
-                "kind": "client-model-effort",
-                "phase": phase,
-                "target": f"{client}/{model}/{effort}",
-                "detail": str(exc),
-                "rebindHint": f"brief_queue.py brief rebind FILE --{phase}-profile ... --reason ...",
-            })
-            phase_checks[phase] = entry_info
-            continue
-
-        srule = rules[phase]["session"]["rule"]
-        sval = rules[phase]["session"]["value"]
-        if isinstance(sval, str) and sval.startswith("[WITHHELD:"):
-            entry_info["state"] = "deferred"
-            entry_info["sessionStatus"] = f"withheld ({doc['header']['recordKind']})"
-        elif srule == "fixed":
-            flagged = queue_state.flag_of(qdata, sval) if qdata else None
-            if flagged:
-                entry_info["state"] = "unavailable-prerequisite"
-                entry_info["sessionStatus"] = "flagged-policy-stop"
-                missing.append({
-                    "kind": "flagged-session",
-                    "phase": phase,
-                    "target": sval,
-                    "detail": f"session {sval} has a recorded policy stop ({flagged.get('entry')})",
-                    "rebindHint": f"brief_queue.py brief rebind FILE --session new --reason \"rebind off flagged session {sval}\"",
-                })
-            else:
-                # Check both checkout root and named workspace (plus agy/codex bindings)
-                ws_name = flat.get("workspace")
-                known_ws = run_common.workspaces(root) if (root / ".jj").exists() else {}
-                search_folders = [root]
-                if ws_name and known_ws.get(ws_name):
-                    search_folders.insert(0, known_ws[ws_name])
-                for f in known_ws.values():
-                    if f and f not in search_folders:
-                        search_folders.append(f)
-                found_folder = next((f for f in search_folders if f.is_dir() and single_run.has_session(f, client, sval)), None)
-                if found_folder:
-                    entry_info["state"] = "bound"
-                    entry_info["sessionStatus"] = "available"
-                    if client in ("codex", "agy"):
-                        bpath = agent_client.state_dir(found_folder) / f"{sval}.json"
-                        try:
-                            entry_info["bindingFile"] = str(bpath.relative_to(found_folder))
-                        except ValueError:
-                            entry_info["bindingFile"] = str(bpath)
-                else:
-                    entry_info["state"] = "unavailable-prerequisite"
-                    entry_info["sessionStatus"] = "missing"
-                    binding_hint = f"llm-dlc/loop-summaries/agent-sessions/{sval}.json" if client in ("codex", "agy") else f"Claude transcript for {sval}"
-                    missing.append({
-                        "kind": "session",
-                        "phase": phase,
-                        "target": sval,
-                        "client": client,
-                        "detail": f"fixed {client} session {sval} is not present on this host ({binding_hint})",
-                        "rebindHint": f"brief_queue.py brief rebind FILE --session new --reason \"rebind missing host session {sval}\"",
-                    })
-        else:
-            entry_info["state"] = "deferred"
-            entry_info["sessionStatus"] = f"late-bound ({srule})"
-        phase_checks[phase] = entry_info
-
-    # Check the referenced workspace and evidence links
-    ws = flat.get("workspace")
-    ws_exists = bool(ws and (root / ".jj").exists() and ws in run_common.workspaces(root))
-    evidence_checks = []
-    for link in (doc["delivery"].get("results") or {}).get("evidenceLinks") or []:
-        p = link.get("path")
-        if not p or re.match(r"^[a-z][a-z0-9+.-]*://", p):
-            evidence_checks.append({**link, "resolved": None})
-            continue
-        target = root / p
-        ok = target.is_file()
-        sha_ok = ok and (not link.get("sha256") or sha256_bytes(target.read_bytes()) == link["sha256"])
-        evidence_checks.append({**link, "exists": ok, "digestMatches": sha_ok})
-        if not ok:
-            missing.append({
-                "kind": "evidence-link",
-                "phase": "results",
-                "target": p,
-                "detail": f"evidence path {p} not found in this checkout",
-                "rebindHint": "check out the result revision containing this evidence",
-            })
-        elif not sha_ok:
-            missing.append({
-                "kind": "evidence-link-digest",
-                "phase": "results",
-                "target": p,
-                "detail": f"evidence path {p} differs from pinned SHA-256 {link['sha256']}",
-                "rebindHint": "restore the evidence at the recorded result revision",
-            })
-
-    try:
-        brief_artifacts.check(root, doc["definition"]["settings"].get("artifacts"))
-    except (OSError, queue_settings.Problem) as exc:
-        missing.append({"kind": "brief-artifacts", "phase": "input", "detail": str(exc),
-                        "rebindHint": "restore the approved brief artifact folder at its accepted revision"})
-
-    # Show how this checkout's ambient defaults differ (proving pinned settings were retained!)
-    local_diff = []
-    if queue_data is not None and doc["header"]["recordKind"] == "runnable":
-        norm_q = {"defaults": {}, "entries": [], **queue_data}
-        _, adopt_preview = adopt_defaults(doc, queue_data=norm_q, root=root, actor="preview", preview=True)
-        local_diff = adopt_preview["settingChanges"]
-
-    return {
-        "briefId": doc["header"]["briefId"],
-        "revision": doc["header"]["revision"],
-        "definitionSha256": doc["definitionSha256"],
-        "recordKind": doc["header"]["recordKind"],
-        "runnable": doc["header"]["recordKind"] == "runnable",
-        "sideEffects": "none",
-        "portable": not missing,
-        "pinnedPlan": {
-            "phases": phases,
-            "execution": doc["definition"]["settings"]["execution"],
-            "requestedEnvelope": doc["definition"]["settings"].get("requestedEnvelope"),
-        },
-        "hostAuthority": list(HOST_AUTHORITY),
-        "workspace": {"name": ws, "existsLocally": ws_exists},
-        "phases": phase_checks,
-        "missingPrerequisites": missing,
-        "evidenceLinks": evidence_checks,
-        "localAmbientDefaultsDiffer": local_diff,
-    }
-
-
-# ---------------------------------------------------------------------------
-# Shareable results export & privacy / embargo enforcement
-# ---------------------------------------------------------------------------
-
-HOME_PATH_RE = re.compile(r"(?:/(?:home|Users)/[A-Za-z0-9._-]+(?:/[^\s`\"'<>)]*)?|~/[^\s`\"'<>)]+)")
-LOCAL_TRACE_RE = re.compile(r"(?:llm-dlc/loop-summaries/agent-sessions/[^\s`\"'<>)]+|\.claude/projects/[^\s`\"'<>)]+)")
-SESSION_UUID_RE = re.compile(r"\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b", re.IGNORECASE)
-
-
-def _session_ids(value):
-    """Collect IDs from session fields, including old values in a definition diff.
-
-    Other UUIDs, such as the pilot's filesystem identity, are evidence.
-    """
-    if isinstance(value, list):
-        for item in value:
-            yield from _session_ids(item)
-    elif isinstance(value, dict):
-        for key, item in value.items():
-            field = str(value.get("field", key)) if key in ("before", "after") else key
-            if "session" in field.lower() or field in ("actor", "forkOf", "threadOrConversationId"):
-                yield from SESSION_UUID_RE.findall(json.dumps(item))
-            elif isinstance(item, (dict, list)):
-                yield from _session_ids(item)
-
-
-def _scrub_value(value, *, embargoed: list[str], withheld: list[dict], field_path: str,
-                 sessions: set[str], withhold_host_paths: bool = True, withhold_traces: bool = True):
-    if isinstance(value, str):
-        updated = value
-        if sessions and sessions.intersection(SESSION_UUID_RE.findall(updated)):
-            updated = SESSION_UUID_RE.sub(lambda m: "[WITHHELD:host-session]" if m[0] in sessions else m[0], updated)
-            withheld.append({"field": field_path, "label": "withheld:executable-only",
-                             "reason": "reference to a host session withheld from shareable copy"})
-        for term in embargoed:
-            if term and term in updated:
-                updated = updated.replace(term, "[WITHHELD:embargoed-evaluator]")
-                withheld.append({
-                    "field": field_path,
-                    "label": "withheld:embargoed-evaluator",
-                    "reason": "embargoed evaluator material is withheld until its target round seals",
-                })
-        if withhold_traces and LOCAL_TRACE_RE.search(updated):
-            updated = LOCAL_TRACE_RE.sub("[WITHHELD:local-trace]", updated)
-            withheld.append({
-                "field": field_path,
-                "label": "withheld:local-trace",
-                "reason": "host-local session binding or transcript path withheld from shareable export",
-            })
-        if withhold_host_paths and HOME_PATH_RE.search(updated):
-            updated = HOME_PATH_RE.sub("[WITHHELD:host-path]", updated)
-            withheld.append({
-                "field": field_path,
-                "label": "withheld:host-path",
-                "reason": "host home directory path withheld from shareable export",
-            })
-        return updated
-    if isinstance(value, list):
-        return [_scrub_value(v, embargoed=embargoed, sessions=sessions, withheld=withheld, field_path=f"{field_path}[{i}]",
-                             withhold_host_paths=withhold_host_paths, withhold_traces=withhold_traces)
-                for i, v in enumerate(value)]
-    if isinstance(value, dict):
-        return {k: _scrub_value(v, embargoed=embargoed, sessions=sessions, withheld=withheld, field_path=f"{field_path}.{k}",
-                                withhold_host_paths=withhold_host_paths, withhold_traces=withhold_traces)
-                for k, v in value.items()}
-    return value
-
-
-def to_shareable(
-    doc: dict,
-    *,
-    root: Path | None = None,
-    withhold_prompts: bool = True,
-    withhold_sessions: bool = True,
-    withhold_host_paths: bool = True,
-    withhold_traces: bool = True,
-    embargoed_terms: list[str] | None = None,
-) -> dict:
-    """Produce a `recordKind: shareable-result` copy enforcing privacy and embargo boundaries.
-
-    Preserves source revision/digest, result grades, caveats, withheld-field labels, and approved evidence links.
-    Scrubs private prompts, local paths/traces, and embargoed evaluator material including older changelog values.
-    """
-    out = copy.deepcopy(doc)
-    source_sha = doc["definitionSha256"]
-    source_rev = doc["header"]["revision"]
-    if doc["header"]["recordKind"] == "shareable-result":
-        lineage = doc["definition"]["identity"]["lineage"]
-        source_sha = lineage.get("sourceDefinitionSha256", source_sha)
-        source_rev = lineage.get("sourceRevision", source_rev)
-    embargoed = [term for term in embargoed_terms or [] if term]
-    withheld: list[dict] = list(out["definition"].get("withheld") or [])
-
-    # Attached guidance and file names are execution inputs. Drop them from
-    # historical diffs as well, including revisions that disabled attachments.
-    attached = out["definition"]["settings"].pop("artifacts", None)
-    if attached and attached["enabled"]:
-        out["body"] = brief_artifacts.strip_section(out["body"])
-        withheld.append({"field": "settings.artifacts", "label": "withheld:executable-only",
-                         "reason": "execution attachments omitted from shareable copy"})
-    history = out["delivery"].get("changelog") or []
-    had_attachments = (attached or {}).get("enabled") or any(
-        str(k).startswith("settings.artifacts") for ch in history for k in ch.get("affected") or [])
-    for ch in history:
-        if any(str(k).startswith("settings.artifacts") for k in ch.get("affected") or []):
-            ch["affected"] = [k for k in ch["affected"] if not str(k).startswith("settings.artifacts")]
-            ch["changes"] = [row for row in ch.get("changes") or []
-                             if not str(row.get("field")).startswith("settings.artifacts")]
-        # A body diff may contain the router or a guidance line as context.
-        if had_attachments:
-            ch.pop("bodyDiff", None)
-    out["definition"]["recordKind"] = "shareable-result"
-    out["definition"]["identity"]["lineage"] = {
-        **(out["definition"]["identity"].get("lineage") or {}),
-        "sourceDefinitionSha256": source_sha,
-        "sourceRevision": source_rev,
-    }
-    if withhold_host_paths:
-        src_path = out["definition"]["identity"]["lineage"].get("sourcePath")
-        if src_path and (str(src_path).startswith("/") or str(src_path).startswith("~")):
-            out["definition"]["identity"]["lineage"]["sourcePath"] = "[WITHHELD:host-path]"
-            withheld.append({
-                "field": "identity.lineage.sourcePath",
-                "label": "withheld:host-path",
-                "reason": "author home directory path withheld from shareable copy",
-            })
-
-    if withhold_prompts:
-        for pname, pdoc in (out["definition"].get("prompts") or {}).items():
-            for pkey in ("first", "continue", "inlineFirst", "inlineContinue"):
-                if pdoc.get(pkey):
-                    pdoc[pkey] = ""
-                    pdoc["withheld"] = True
-            withheld.append({
-                "field": f"prompts.{pname}",
-                "label": "withheld:private-prompt" if (pdoc.get("firstInline") or pdoc.get("continueInline")) else "withheld:executable-only",
-                "reason": "executable prompt text withheld from shareable results copy",
-            })
-
-    if withhold_sessions:
-        for pname, pdoc in (out["definition"]["settings"]["phases"]).items():
-            sval = pdoc.get("session")
-            if sval and sval not in ("previous", "new", "fresh", "none"):
-                pdoc["session"] = "[WITHHELD:host-session]"
-                withheld.append({
-                    "field": f"settings.phases.{pname}.session",
-                    "label": "withheld:executable-only",
-                    "reason": "host-specific provider session ID withheld from shareable results copy",
-                })
-        for pname, rdoc in ((out["definition"].get("runtimeRules") or {}).get("phases") or {}).items():
-            srule = rdoc.get("session") if isinstance(rdoc, dict) else None
-            if isinstance(srule, dict) and srule.get("value") not in (None, "previous", "new", "fresh", "none"):
-                srule["value"] = "[WITHHELD:host-session]"
-                withheld.append({
-                    "field": f"runtimeRules.phases.{pname}.session.value",
-                    "label": "withheld:executable-only",
-                    "reason": "host-specific provider session ID withheld from shareable results copy",
-                })
-        for binding in out["delivery"].get("runtimeBindings") or []:
-            if binding.get("requestedSession") not in (None, "previous", "new", "fresh", "none"):
-                binding["requestedSession"] = "[WITHHELD:host-session]"
-            if binding.get("selectionRule") not in (None, "previous", "new", "fresh", "none", "disabled", "external-import", "fixed"):
-                binding["selectionRule"] = "[WITHHELD:host-session]"
-            if isinstance(binding.get("handover"), dict) and binding["handover"].get("session") not in (None, "previous", "new", "fresh", "none"):
-                binding["handover"]["session"] = "[WITHHELD:host-session]"
-            if isinstance(binding.get("resolvedSession"), dict):
-                rs = binding["resolvedSession"]
-                if rs.get("session"):
-                    rs["session"] = "[WITHHELD:host-session]"
-                if rs.get("threadOrConversationId"):
-                    rs["threadOrConversationId"] = "[WITHHELD:host-session]"
-                if isinstance(rs.get("parent"), dict) and rs["parent"].get("session"):
-                    rs["parent"]["session"] = "[WITHHELD:host-session]"
-                if isinstance(rs.get("forkOf"), dict):
-                    if rs["forkOf"].get("session"):
-                        rs["forkOf"]["session"] = "[WITHHELD:host-session]"
-                    if rs["forkOf"].get("thread"):
-                        rs["forkOf"]["thread"] = "[WITHHELD:host-session]"
-                if rs.get("bindingFile"):
-                    rs["bindingFile"] = "[WITHHELD:local-trace]"
-                    withheld.append({
-                        "field": f"runtimeBindings.{binding.get('phase')}.resolvedSession.bindingFile",
-                        "label": "withheld:local-trace",
-                        "reason": "local session binding path withheld from shareable results copy",
-                    })
-        for run_row in out["delivery"].get("runs") or []:
-            if run_row.get("session") not in (None, "previous", "new", "fresh", "none"):
-                run_row["session"] = "[WITHHELD:host-session]"
-
-    for ch in out["delivery"].get("changelog") or []:
-        for change in ch.get("changes") or []:
-            fld = str(change.get("field") or "")
-            if withhold_prompts and (fld.startswith("prompts.") or fld in ("first", "continue", "setupFirst", "setupContinue", "reviewFirst", "reviewContinue")):
-                if change.get("before"):
-                    change["before"] = "[WITHHELD:private-prompt]"
-                if change.get("after"):
-                    change["after"] = "[WITHHELD:private-prompt]"
-                withheld.append({
-                    "field": f"delivery.changelog.{ch.get('eventId')}.{fld}",
-                    "label": "withheld:private-prompt",
-                    "reason": "historical prompt value withheld from shareable copy",
-                })
-            if withhold_sessions and (fld in ("session", "generateSession", "reviewSession")
-                                      or fld.endswith((".session", ".session.value"))):
-                changed_s = False
-                for side in ("before", "after"):
-                    if change.get(side) not in (None, "", "previous", "new", "fresh", "none", "parent-fork"):
-                        change[side] = "[WITHHELD:host-session]"
-                        changed_s = True
-                if changed_s:
-                    withheld.append({
-                        "field": f"delivery.changelog.{ch.get('eventId')}.{fld}",
-                        "label": "withheld:executable-only",
-                        "reason": "historical host session ID withheld from shareable copy",
-                    })
-    # Preserve approved evidence links only
-    results = out["delivery"].get("results") or {}
-    approved_links = []
-    for i, link in enumerate(results.get("evidenceLinks") or []):
-        path = str(link.get("path") or "")
-        if (link.get("approved") is True and not HOME_PATH_RE.search(path)
-                and not LOCAL_TRACE_RE.search(path) and not any(term in path for term in embargoed)):
-            approved_links.append(link)
-        else:
-            withheld.append({
-                "field": f"delivery.results.evidenceLinks[{i}]",
-                "label": "withheld:unapproved-evidence-link",
-                "reason": "unapproved or host-local evidence link withheld from shareable copy",
-            })
-    results["evidenceLinks"] = approved_links
-    results["publicationState"] = "shareable-copy"
-    results["sourceDefinitionSha256"] = source_sha
-    results["sourceRevision"] = source_rev
-    out["delivery"]["results"] = results
-
-    sessions = set(_session_ids([doc["definition"], doc["delivery"]])) if withhold_sessions else set()
-    for section in ("body", "definition", "delivery"):
-        out[section] = _scrub_value(
-            out[section], embargoed=embargoed, sessions=sessions, withheld=withheld, field_path=section,
-            withhold_host_paths=withhold_host_paths, withhold_traces=withhold_traces,
-        )
-
-    # Deduplicate withheld labels deterministically
-    dedup = []
-    seen_w = set()
-    for w in withheld:
-        wk = (w.get("field"), w.get("label"))
-        if wk not in seen_w:
-            seen_w.add(wk)
-            dedup.append(w)
-    out["definition"]["withheld"] = dedup
-
-    new_sha = definition_digest(out["body"], out["definition"])
-    out["header"]["recordKind"] = "shareable-result"
-    out["header"]["definitionSha256"] = new_sha
-    out["definitionSha256"] = new_sha
-    out["delivery"]["definitionSha256"] = new_sha
-    out["raw"] = render(out)
-    return out
 
 
 def admitted_as(doc: dict, entry: dict) -> bool:

@@ -1,0 +1,2730 @@
+{
+  "schema": "project-execution/v1",
+  "url": "https://github.com/spring-projects/spring-boot/pull/52810",
+  "revisions": {
+    "parent": "fbf092964d437bb92ffa7b75c3c6c0f405c8b666",
+    "fix": "94454de261456c8f81d8f2b14904c3627250f813"
+  },
+  "job": "20261223-074211-boot-v09-v10-liquiba-v09-739d853d",
+  "planSha256": "7f8488217ee67f32635372d29af98f2602e4c5d6eeec900eae5bc083f4bad84b",
+  "handoffSha256": "3ee50469d5624080eb5c6b5ac21fcacbc9f83c09e5a301711706dcca7077a82a",
+  "rows": [
+    {
+      "claim": "V09.1",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "in the Liquibase JAR label-filter has java.util.List<java.lang.String>, labels has no type and is replaced by spring.liquibase.label-filter; label-filter is null; the binder gives nothing bound; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo, defaultProperties]; migrate-defaultProperties is absent"
+      }
+    },
+    {
+      "claim": "V09.2",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "label-filter is null; the binder gives nothing bound; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo, defaultProperties]; migrate-defaultProperties is absent"
+      }
+    },
+    {
+      "claim": "V09.3",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "label-filter is a,b; the binder gives 2 items [a, b]; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo, defaultProperties]; migrate-defaultProperties is absent"
+      }
+    },
+    {
+      "claim": "V09.4",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "label-filter is live; the binder gives 1 items [live]; sources [configurationProperties, commandLineArgs, systemProperties, systemEnvironment, random, applicationInfo, defaultProperties]; migrate-defaultProperties is absent"
+      }
+    },
+    {
+      "claim": "V09.5",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "label-filter is live; the binder gives 1 items [live]; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo, defaultProperties]; migrate-defaultProperties is absent; defaultProperties holds spring.liquibase.label-filter=live; defaultProperties holds spring.liquibase.labels=a,b"
+      }
+    },
+    {
+      "claim": "V09.12",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "getLabelFilter() is null"
+      }
+    },
+    {
+      "claim": "V09.1",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "in the Liquibase JAR label-filter has java.util.List<java.lang.String>, labels has java.util.List<java.lang.String> and is replaced by spring.liquibase.label-filter; label-filter is a,b; the binder gives 2 items [a, b]; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo, migrate-defaultProperties, defaultProperties]; migrate-defaultProperties holds spring.liquibase.label-filter=a,b"
+      }
+    },
+    {
+      "claim": "V09.2",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "label-filter is b,a; the binder gives 2 items [b, a]; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo, migrate-defaultProperties, defaultProperties]; migrate-defaultProperties holds spring.liquibase.label-filter=b,a"
+      }
+    },
+    {
+      "claim": "V09.3",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "label-filter is a,b; the binder gives 2 items [a, b]; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo, defaultProperties]; migrate-defaultProperties is absent"
+      }
+    },
+    {
+      "claim": "V09.4",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "label-filter is live; the binder gives 1 items [live]; sources [configurationProperties, commandLineArgs, systemProperties, systemEnvironment, random, applicationInfo, migrate-defaultProperties, defaultProperties]; migrate-defaultProperties holds spring.liquibase.label-filter=a,b"
+      }
+    },
+    {
+      "claim": "V09.5",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "label-filter is a,b; the binder gives 2 items [a, b]; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo, migrate-defaultProperties, defaultProperties]; migrate-defaultProperties holds spring.liquibase.label-filter=a,b; defaultProperties holds spring.liquibase.label-filter=live; defaultProperties holds spring.liquibase.labels=a,b"
+      }
+    },
+    {
+      "claim": "V09.12",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "getLabelFilter() is [a, b]"
+      }
+    },
+    {
+      "claim": "V09.11",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "SPRING_LIQUIBASE_LABELS=a,b; label-filter is null; the binder gives nothing bound; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo]; migrate-systemEnvironment is absent"
+      }
+    },
+    {
+      "claim": "V09.11",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "SPRING_LIQUIBASE_LABELS=a,b; label-filter is a,b; the binder gives 2 items [a, b]; sources [configurationProperties, systemProperties, migrate-systemEnvironment, systemEnvironment, random, applicationInfo]; migrate-systemEnvironment holds spring.liquibase.label-filter=a,b"
+      }
+    },
+    {
+      "claim": "V09.9",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "label-filter is null; the migrator reports SEVERE | Property source 'defaultProperties': | Key: spring.liquibase.labels | Reason: Replacement key 'spring.liquibase.label-filter' uses an incompatible target type"
+      }
+    },
+    {
+      "claim": "V09.10",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "the binder reads [a, b] under the old key; label-filter is null; the binder gives nothing bound; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo, defaultProperties]; migrate-defaultProperties is absent; the migrator reports nothing"
+      }
+    },
+    {
+      "claim": "V09.9",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "label-filter is a,b; the migrator reports WARNING | Property source 'defaultProperties': | Key: spring.liquibase.labels | Replacement: spring.liquibase.label-filter"
+      }
+    },
+    {
+      "claim": "V09.10",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "the binder reads [a, b] under the old key; label-filter is null; the binder gives nothing bound; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo, defaultProperties]; migrate-defaultProperties is absent; the migrator reports nothing"
+      }
+    },
+    {
+      "claim": "V09.6",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "30 keys, 30 of them packaged once in the 8 JARs, 0 with a type; the metadata reader agrees on 30: activemq spring.activemq.pool.maximum-active-session-per-connection : no type > spring.activemq.pool.max-sessions-per-connection; actuator-autoconfigure management.trace.http.enabled : no type > management.httpexchanges.recording.enabled; actuator-autoconfigure management.trace.http.include : no type > management.httpexchanges.recording.include; actuator-autoconfigure management.trace.include : no type > management.httpexchanges.recording.include; artemis spring.artemis.pool.maximum-active-session-per-connection : no type > spring.artemis.pool.max-sessions-per-connection; data-cassandra spring.data.cassandra.compression : no type > spring.cassandra.compression; data-cassandra spring.data.cassandra.connection.connect-timeout : no type > spring.cassandra.connection.connect-timeout; data-cassandra spring.data.cassandra.connection.init-query-timeout : no type > spring.cassandra.connection.init-query-timeout; data-cassandra spring.data.cassandra.contact-points : no type > spring.cassandra.contact-points; data-cassandra spring.data.cassandra.controlconnection.timeout : no type > spring.cassandra.controlconnection.timeout; data-cassandra spring.data.cassandra.pool.heartbeat-interval : no type > spring.cassandra.pool.heartbeat-interval; data-cassandra spring.data.cassandra.pool.idle-timeout : no type > spring.cassandra.pool.idle-timeout; data-cassandra spring.data.cassandra.request.page-size : no type > spring.cassandra.request.page-size; data-cassandra spring.data.cassandra.request.throttler.type : no type > spring.cassandra.request.throttler.type; data-cassandra spring.data.cassandra.request.timeout : no type > spring.cassandra.request.timeout; groovy-templates spring.groovy.template.configuration.auto-escape : no type > spring.groovy.template.auto-escape; groovy-templates spring.groovy.template.configuration.auto-indent : no type > spring.groovy.template.auto-indent; groovy-templates spring.groovy.template.configuration.auto-indent-string : no type > spring.groovy.template.auto-indent-string; groovy-templates spring.groovy.template.configuration.auto-new-line : no type > spring.groovy.template.auto-new-line; groovy-templates spring.groovy.template.configuration.base-template-class : no type > spring.groovy.template.base-template-class; groovy-templates spring.groovy.template.configuration.cache-templates : no type > spring.groovy.template.cache; groovy-templates spring.groovy.template.configuration.declaration-encoding : no type > spring.groovy.template.declaration-encoding; groovy-templates spring.groovy.template.configuration.expand-empty-elements : no type > spring.groovy.template.expand-empty-elements; groovy-templates spring.groovy.template.configuration.locale : no type > spring.groovy.template.locale; groovy-templates spring.groovy.template.configuration.new-line-string : no type > spring.groovy.template.new-line-string; groovy-templates spring.groovy.template.configuration.resource-loader-path : no type > spring.groovy.template.resource-loader-path; groovy-templates spring.groovy.template.configuration.use-double-quotes : no type > spring.groovy.template.use-double-quotes; liquibase spring.liquibase.labels : no type > spring.liquibase.label-filter; reactor spring.reactor.stacktrace-mode.enabled : no type > spring.reactor.debug-agent.enabled; web-server server.max-http-header-size : no type > server.max-http-request-header-size"
+      }
+    },
+    {
+      "claim": "V09.7",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "29 replacement keys, 29 of them packaged once on the class path: management.httpexchanges.recording.enabled : java.lang.Boolean in spring-boot-actuator-autoconfigure; management.httpexchanges.recording.include : java.util.Set<org.springframework.boot.actuate.web.exchanges.Include> in spring-boot-actuator-autoconfigure; server.max-http-request-header-size : org.springframework.util.unit.DataSize in spring-boot-web-server; spring.activemq.pool.max-sessions-per-connection : java.lang.Integer in spring-boot-activemq; spring.artemis.pool.max-sessions-per-connection : java.lang.Integer in spring-boot-artemis; spring.cassandra.compression : org.springframework.boot.cassandra.autoconfigure.CassandraProperties$Compression in spring-boot-cassandra; spring.cassandra.connection.connect-timeout : java.time.Duration in spring-boot-cassandra; spring.cassandra.connection.init-query-timeout : java.time.Duration in spring-boot-cassandra; spring.cassandra.contact-points : java.util.List<java.lang.String> in spring-boot-cassandra; spring.cassandra.controlconnection.timeout : java.time.Duration in spring-boot-cassandra; spring.cassandra.pool.heartbeat-interval : java.time.Duration in spring-boot-cassandra; spring.cassandra.pool.idle-timeout : java.time.Duration in spring-boot-cassandra; spring.cassandra.request.page-size : java.lang.Integer in spring-boot-cassandra; spring.cassandra.request.throttler.type : org.springframework.boot.cassandra.autoconfigure.CassandraProperties$ThrottlerType in spring-boot-cassandra; spring.cassandra.request.timeout : java.time.Duration in spring-boot-cassandra; spring.groovy.template.auto-escape : java.lang.Boolean in spring-boot-groovy-templates; spring.groovy.template.auto-indent : java.lang.Boolean in spring-boot-groovy-templates; spring.groovy.template.auto-indent-string : java.lang.String in spring-boot-groovy-templates; spring.groovy.template.auto-new-line : java.lang.Boolean in spring-boot-groovy-templates; spring.groovy.template.base-template-class : java.lang.Class<? extends groovy.text.markup.BaseTemplate> in spring-boot-groovy-templates; spring.groovy.template.cache : java.lang.Boolean in spring-boot-groovy-templates; spring.groovy.template.declaration-encoding : java.lang.String in spring-boot-groovy-templates; spring.groovy.template.expand-empty-elements : java.lang.Boolean in spring-boot-groovy-templates; spring.groovy.template.locale : java.util.Locale in spring-boot-groovy-templates; spring.groovy.template.new-line-string : java.lang.String in spring-boot-groovy-templates; spring.groovy.template.resource-loader-path : java.lang.String in spring-boot-groovy-templates; spring.groovy.template.use-double-quotes : java.lang.Boolean in spring-boot-groovy-templates; spring.liquibase.label-filter : java.util.List<java.lang.String> in spring-boot-liquibase; spring.reactor.debug-agent.enabled : java.lang.Boolean in spring-boot"
+      }
+    },
+    {
+      "claim": "V09.8",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "30 old keys set; migrate-defaultProperties is absent; 0 of 29 replacements resolve"
+      }
+    },
+    {
+      "claim": "V09.6",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "30 keys, 30 of them packaged once in the 8 JARs, 30 with a type; the metadata reader agrees on 30: activemq spring.activemq.pool.maximum-active-session-per-connection : java.lang.Integer > spring.activemq.pool.max-sessions-per-connection; actuator-autoconfigure management.trace.http.enabled : java.lang.Boolean > management.httpexchanges.recording.enabled; actuator-autoconfigure management.trace.http.include : java.util.Set<org.springframework.boot.actuate.web.exchanges.Include> > management.httpexchanges.recording.include; actuator-autoconfigure management.trace.include : java.util.Set<org.springframework.boot.actuate.web.exchanges.Include> > management.httpexchanges.recording.include; artemis spring.artemis.pool.maximum-active-session-per-connection : java.lang.Integer > spring.artemis.pool.max-sessions-per-connection; data-cassandra spring.data.cassandra.compression : org.springframework.boot.cassandra.autoconfigure.CassandraProperties$Compression > spring.cassandra.compression; data-cassandra spring.data.cassandra.connection.connect-timeout : java.time.Duration > spring.cassandra.connection.connect-timeout; data-cassandra spring.data.cassandra.connection.init-query-timeout : java.time.Duration > spring.cassandra.connection.init-query-timeout; data-cassandra spring.data.cassandra.contact-points : java.util.List<java.lang.String> > spring.cassandra.contact-points; data-cassandra spring.data.cassandra.controlconnection.timeout : java.time.Duration > spring.cassandra.controlconnection.timeout; data-cassandra spring.data.cassandra.pool.heartbeat-interval : java.time.Duration > spring.cassandra.pool.heartbeat-interval; data-cassandra spring.data.cassandra.pool.idle-timeout : java.time.Duration > spring.cassandra.pool.idle-timeout; data-cassandra spring.data.cassandra.request.page-size : java.lang.Integer > spring.cassandra.request.page-size; data-cassandra spring.data.cassandra.request.throttler.type : org.springframework.boot.cassandra.autoconfigure.CassandraProperties$ThrottlerType > spring.cassandra.request.throttler.type; data-cassandra spring.data.cassandra.request.timeout : java.time.Duration > spring.cassandra.request.timeout; groovy-templates spring.groovy.template.configuration.auto-escape : java.lang.Boolean > spring.groovy.template.auto-escape; groovy-templates spring.groovy.template.configuration.auto-indent : java.lang.Boolean > spring.groovy.template.auto-indent; groovy-templates spring.groovy.template.configuration.auto-indent-string : java.lang.String > spring.groovy.template.auto-indent-string; groovy-templates spring.groovy.template.configuration.auto-new-line : java.lang.Boolean > spring.groovy.template.auto-new-line; groovy-templates spring.groovy.template.configuration.base-template-class : java.lang.Class<? extends groovy.text.markup.BaseTemplate> > spring.groovy.template.base-template-class; groovy-templates spring.groovy.template.configuration.cache-templates : java.lang.Boolean > spring.groovy.template.cache; groovy-templates spring.groovy.template.configuration.declaration-encoding : java.lang.String > spring.groovy.template.declaration-encoding; groovy-templates spring.groovy.template.configuration.expand-empty-elements : java.lang.Boolean > spring.groovy.template.expand-empty-elements; groovy-templates spring.groovy.template.configuration.locale : java.util.Locale > spring.groovy.template.locale; groovy-templates spring.groovy.template.configuration.new-line-string : java.lang.String > spring.groovy.template.new-line-string; groovy-templates spring.groovy.template.configuration.resource-loader-path : java.lang.String > spring.groovy.template.resource-loader-path; groovy-templates spring.groovy.template.configuration.use-double-quotes : java.lang.Boolean > spring.groovy.template.use-double-quotes; liquibase spring.liquibase.labels : java.util.List<java.lang.String> > spring.liquibase.label-filter; reactor spring.reactor.stacktrace-mode.enabled : java.lang.Boolean > spring.reactor.debug-agent.enabled; web-server server.max-http-header-size : org.springframework.util.unit.DataSize > server.max-http-request-header-size"
+      }
+    },
+    {
+      "claim": "V09.7",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "29 replacement keys, 29 of them packaged once on the class path: management.httpexchanges.recording.enabled : java.lang.Boolean in spring-boot-actuator-autoconfigure; management.httpexchanges.recording.include : java.util.Set<org.springframework.boot.actuate.web.exchanges.Include> in spring-boot-actuator-autoconfigure; server.max-http-request-header-size : org.springframework.util.unit.DataSize in spring-boot-web-server; spring.activemq.pool.max-sessions-per-connection : java.lang.Integer in spring-boot-activemq; spring.artemis.pool.max-sessions-per-connection : java.lang.Integer in spring-boot-artemis; spring.cassandra.compression : org.springframework.boot.cassandra.autoconfigure.CassandraProperties$Compression in spring-boot-cassandra; spring.cassandra.connection.connect-timeout : java.time.Duration in spring-boot-cassandra; spring.cassandra.connection.init-query-timeout : java.time.Duration in spring-boot-cassandra; spring.cassandra.contact-points : java.util.List<java.lang.String> in spring-boot-cassandra; spring.cassandra.controlconnection.timeout : java.time.Duration in spring-boot-cassandra; spring.cassandra.pool.heartbeat-interval : java.time.Duration in spring-boot-cassandra; spring.cassandra.pool.idle-timeout : java.time.Duration in spring-boot-cassandra; spring.cassandra.request.page-size : java.lang.Integer in spring-boot-cassandra; spring.cassandra.request.throttler.type : org.springframework.boot.cassandra.autoconfigure.CassandraProperties$ThrottlerType in spring-boot-cassandra; spring.cassandra.request.timeout : java.time.Duration in spring-boot-cassandra; spring.groovy.template.auto-escape : java.lang.Boolean in spring-boot-groovy-templates; spring.groovy.template.auto-indent : java.lang.Boolean in spring-boot-groovy-templates; spring.groovy.template.auto-indent-string : java.lang.String in spring-boot-groovy-templates; spring.groovy.template.auto-new-line : java.lang.Boolean in spring-boot-groovy-templates; spring.groovy.template.base-template-class : java.lang.Class<? extends groovy.text.markup.BaseTemplate> in spring-boot-groovy-templates; spring.groovy.template.cache : java.lang.Boolean in spring-boot-groovy-templates; spring.groovy.template.declaration-encoding : java.lang.String in spring-boot-groovy-templates; spring.groovy.template.expand-empty-elements : java.lang.Boolean in spring-boot-groovy-templates; spring.groovy.template.locale : java.util.Locale in spring-boot-groovy-templates; spring.groovy.template.new-line-string : java.lang.String in spring-boot-groovy-templates; spring.groovy.template.resource-loader-path : java.lang.String in spring-boot-groovy-templates; spring.groovy.template.use-double-quotes : java.lang.Boolean in spring-boot-groovy-templates; spring.liquibase.label-filter : java.util.List<java.lang.String> in spring-boot-liquibase; spring.reactor.debug-agent.enabled : java.lang.Boolean in spring-boot"
+      }
+    },
+    {
+      "claim": "V09.8",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "30 old keys set; migrate-defaultProperties is present; 29 of 29 replacements resolve: {management.httpexchanges.recording.enabled=v01, management.httpexchanges.recording.include=v02, server.max-http-request-header-size=v03, spring.activemq.pool.max-sessions-per-connection=v04, spring.artemis.pool.max-sessions-per-connection=v05, spring.cassandra.compression=v06, spring.cassandra.connection.connect-timeout=v07, spring.cassandra.connection.init-query-timeout=v08, spring.cassandra.contact-points=v09, spring.cassandra.controlconnection.timeout=v10, spring.cassandra.pool.heartbeat-interval=v11, spring.cassandra.pool.idle-timeout=v12, spring.cassandra.request.page-size=v13, spring.cassandra.request.throttler.type=v14, spring.cassandra.request.timeout=v15, spring.groovy.template.auto-escape=v16, spring.groovy.template.auto-indent=v17, spring.groovy.template.auto-indent-string=v18, spring.groovy.template.auto-new-line=v19, spring.groovy.template.base-template-class=v20, spring.groovy.template.cache=v21, spring.groovy.template.declaration-encoding=v22, spring.groovy.template.expand-empty-elements=v23, spring.groovy.template.locale=v24, spring.groovy.template.new-line-string=v25, spring.groovy.template.resource-loader-path=v26, spring.groovy.template.use-double-quotes=v27, spring.liquibase.label-filter=v28, spring.reactor.debug-agent.enabled=v29}"
+      }
+    }
+  ],
+  "roleAdmission": {
+    "eligible": [
+      "V09.1",
+      "V09.2",
+      "V09.3",
+      "V09.4",
+      "V09.5",
+      "V09.6",
+      "V09.7",
+      "V09.8",
+      "V09.9",
+      "V09.10",
+      "V09.11",
+      "V09.12"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "7c93186c04ac028ee8e029774c69b32dc808df87bf4a46618e52576d2bb075ac",
+        "jobReceiptSha256": "6783bd098dc9c940ff8ef3b65cfafdc83a994ecadc56decb6f63f8dc30b4f197",
+        "revisions": {
+          "parent": "fbf092964d437bb92ffa7b75c3c6c0f405c8b666",
+          "fix": "94454de261456c8f81d8f2b14904c3627250f813"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "7c93186c04ac028ee8e029774c69b32dc808df87bf4a46618e52576d2bb075ac",
+        "jobReceiptSha256": "6783bd098dc9c940ff8ef3b65cfafdc83a994ecadc56decb6f63f8dc30b4f197",
+        "revisions": {
+          "parent": "fbf092964d437bb92ffa7b75c3c6c0f405c8b666",
+          "fix": "94454de261456c8f81d8f2b14904c3627250f813"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "classpathFrom": {
+    "liquibase": {
+      "receipt": "7c93186c04ac028ee8e029774c69b32dc808df87bf4a46618e52576d2bb075ac",
+      "module": "module/spring-boot-liquibase",
+      "modules": [
+        "module/spring-boot-liquibase",
+        "core/spring-boot-properties-migrator"
+      ],
+      "exceptions": [
+        {
+          "how": "without",
+          "what": ":module:spring-boot-actuator-autoconfigure",
+          "why": "Its metadata changed in the same landing, and the brief keeps the other changed modules’ JARs off the Liquibase class path."
+        },
+        {
+          "how": "without",
+          "what": ":core:spring-boot-docker-compose",
+          "why": "An optional dependency of the module. Its listener starts Docker Compose for every application and refuses to start one without a compose file, on both revisions."
+        }
+      ]
+    },
+    "liquibase-variable": {
+      "receipt": "7c93186c04ac028ee8e029774c69b32dc808df87bf4a46618e52576d2bb075ac",
+      "module": "module/spring-boot-liquibase",
+      "modules": [
+        "module/spring-boot-liquibase",
+        "core/spring-boot-properties-migrator"
+      ],
+      "exceptions": [
+        {
+          "how": "without",
+          "what": ":module:spring-boot-actuator-autoconfigure",
+          "why": "Its metadata changed in the same landing, and the brief keeps the other changed modules’ JARs off the Liquibase class path."
+        },
+        {
+          "how": "without",
+          "what": ":core:spring-boot-docker-compose",
+          "why": "An optional dependency of the module. Its listener starts Docker Compose for every application and refuses to start one without a compose file, on both revisions."
+        }
+      ]
+    },
+    "liquibase-console": {
+      "receipt": "7c93186c04ac028ee8e029774c69b32dc808df87bf4a46618e52576d2bb075ac",
+      "module": "module/spring-boot-liquibase",
+      "modules": [
+        "module/spring-boot-liquibase",
+        "core/spring-boot-properties-migrator"
+      ],
+      "exceptions": [
+        {
+          "how": "without",
+          "what": ":module:spring-boot-actuator-autoconfigure",
+          "why": "Its metadata changed in the same landing, and the brief keeps the other changed modules’ JARs off the Liquibase class path."
+        },
+        {
+          "how": "without",
+          "what": ":core:spring-boot-docker-compose",
+          "why": "An optional dependency of the module. Its listener starts Docker Compose for every application and refuses to start one without a compose file, on both revisions."
+        },
+        {
+          "how": "without",
+          "what": ":core:spring-boot-testcontainers",
+          "why": "An optional dependency of the module that needs SLF4J, which this class path leaves out."
+        },
+        {
+          "how": "without",
+          "what": "org.slf4j:slf4j-api",
+          "why": "No SLF4J provider is on the class path. Left in, the API would take the migrator’s report and discard it. Without it the report reaches java.util.logging."
+        }
+      ]
+    },
+    "modules": {
+      "receipt": "7c93186c04ac028ee8e029774c69b32dc808df87bf4a46618e52576d2bb075ac",
+      "module": "module/spring-boot-activemq",
+      "modules": [
+        "module/spring-boot-activemq",
+        "module/spring-boot-actuator-autoconfigure",
+        "module/spring-boot-artemis",
+        "module/spring-boot-data-cassandra",
+        "module/spring-boot-groovy-templates",
+        "module/spring-boot-liquibase",
+        "module/spring-boot-reactor",
+        "module/spring-boot-web-server",
+        "core/spring-boot-properties-migrator"
+      ],
+      "exceptions": [
+        {
+          "how": "without",
+          "what": ":core:spring-boot-docker-compose",
+          "why": "An optional dependency of the module. Its listener starts Docker Compose for every application and refuses to start one without a compose file, on both revisions."
+        }
+      ]
+    }
+  },
+  "retainedArtifacts": {
+    "reused": true,
+    "digest": "5ecc3440ddd359ba6b8d19d34a55683f8897a61afc96172c9196c9a18c931f99"
+  },
+  "measurement": {
+    "schema": "project-measurement/v1",
+    "key": "505139fd2dff845926703c3d9e68b263666415541b6ab672c90322f7ce27c7a1",
+    "fields": {
+      "plan": "df7172e9d1b17bfb4dc4d22872343f8577f34ff829ae83a9f38f55f9d322260a",
+      "handoff": "4a78e7a8e9ed15ee3f2891bff829f607ade50b5a58f4b89e6df51c0381f30673",
+      "jdk": "01388e3c529b7c7315e1337653b56a338777a87bea8b420c83ddef0489d740b1",
+      "orderedClasspaths": "58a5b2ba44b8c588a58d95ff566b67cf0c34253683453dcf0fca47f21c026575",
+      "caller": "de6c8311da255353bd2f47dc8062aa084f361efbf119ecf1938427eb1ae11d36",
+      "inputs": "9cb9b2d5d70d940e5e3a1b7090b673739e8f4abfefec70dbd10dca3128eaf93f",
+      "runtime": "6b3e87d74d458ea2bd47a86f7500ffc5297f1298091e0fdf7d20ef1ba03631cf",
+      "classOrigins": "892debd87524e5773114c6590961e0324456ed363fc0590f89e304aec985bc2c",
+      "measurement": "db6bd1c0b685ccb583434092dc835bbcb1b4c5b113d2da48fa9ceb7a7f9cbd72"
+    },
+    "records": {
+      "observations.json": "fd18c9aab13a2eeac5322f7b5c8527c7afb38e2898eacb4f265fdcfeadc5d604",
+      "runtime.json": "9c25a3db843e1f2eda178fcfd7767a4b0ef5908f557bf5543431e56df1fd5695"
+    }
+  },
+  "classpath": {
+    "liquibase": {
+      "fix": [
+        {
+          "file": "fix/spring-boot-liquibase-4.0.11-SNAPSHOT.jar",
+          "sha256": "ad8cddf5000857033e025ff88511b219a3cde01001c98493ab3cc831144c6cf5"
+        },
+        {
+          "file": "fix/spring-boot-properties-migrator-4.0.11-SNAPSHOT.jar",
+          "sha256": "9094d626f93e196c88ed3cb629e0e403600e6eb2b89c3a10e4f3143957dc14c1"
+        },
+        {
+          "file": "fix/spring-boot-jdbc-4.0.11-SNAPSHOT.jar",
+          "sha256": "607ec3adca07f103a13d985b047ab93ec76c9e30983852ecf6f077a95021563e"
+        },
+        {
+          "file": "fix/spring-boot-testcontainers-4.0.11-SNAPSHOT.jar",
+          "sha256": "9e7d4d7132ae301932433b05c0e51306c260028292b90baa1bb23eb9d21685a5"
+        },
+        {
+          "file": "fix/spring-boot-autoconfigure-4.0.11-SNAPSHOT.jar",
+          "sha256": "1ed144a23455f3680f2085988edcf630a4c80d7b943a9cb1513b3d4227d05168"
+        },
+        {
+          "file": "fix/spring-boot-sql-4.0.11-SNAPSHOT.jar",
+          "sha256": "7fe3be68c66e3f8c91f484406e909c817ded99e8d5a5b0cc98bf4a093d3db20b"
+        },
+        {
+          "file": "fix/spring-boot-transaction-4.0.11-SNAPSHOT.jar",
+          "sha256": "d93a3a6bfb8e222a248bcc523ce0c099c3140da7cad2cca552b02870f5536147"
+        },
+        {
+          "file": "fix/spring-boot-test-autoconfigure-4.0.11-SNAPSHOT.jar",
+          "sha256": "e0fae7f79e24f15c23016809a76f01c8aad6db09a15dde64112ad4d9f847411c"
+        },
+        {
+          "file": "fix/spring-boot-test-4.0.11-SNAPSHOT.jar",
+          "sha256": "ef1d558d6acd6e7bdc5e361c51f3ab71051b16c0461d22a97a546559774f5e7f"
+        },
+        {
+          "file": "fix/spring-boot-actuator-4.0.11-SNAPSHOT.jar",
+          "sha256": "87ac9d469c9510b7dc7f62b00697c92771de65529c999f4fea8a7965acaa4359"
+        },
+        {
+          "file": "fix/spring-boot-persistence-4.0.11-SNAPSHOT.jar",
+          "sha256": "e4609c57da4ccd377cfbef1a76bc00726201edfe13b3b70463cd4774d927dacb"
+        },
+        {
+          "file": "fix/spring-boot-4.0.11-SNAPSHOT.jar",
+          "sha256": "a3c126f132dfaf9a0b441139a4a5dae6d3aabdb8e38f23f12dab6a11ce182f6d"
+        },
+        {
+          "file": "dependencies/liquibase-core-5.0.4.jar",
+          "sha256": "00d0a18af81a12583d03524b6e685b26e3734183d965a6d79c1e9479d5e1c115"
+        },
+        {
+          "file": "dependencies/testcontainers-jdbc-2.0.5.jar",
+          "sha256": "0f7fe603a32692c33739cf99d638206f9060ca47615bf0141ca2eb32d33d764a"
+        },
+        {
+          "file": "dependencies/spring-context-7.0.11.jar",
+          "sha256": "23a1e8889b4e17acdac8b56011abe6bb760e5450fe6e2e6954cbeca7d1a2a09d"
+        },
+        {
+          "file": "dependencies/spring-jdbc-7.0.11.jar",
+          "sha256": "c8fa92f7112f8ceddef8b6410c7f6e99c1506a157f7139b19dece98c1fc72f37"
+        },
+        {
+          "file": "dependencies/spring-test-7.0.11.jar",
+          "sha256": "a85d0f72ab6a6c21f2268e9d29c785f6f129a5c7b90a3ebe7f63da93972e2f46"
+        },
+        {
+          "file": "dependencies/spring-tx-7.0.11.jar",
+          "sha256": "818670a3002427cbd3db1cf3c53a1e3b9635730547e178558a2fc13f5ab56d5f"
+        },
+        {
+          "file": "dependencies/spring-aop-7.0.11.jar",
+          "sha256": "28d59e3ae4a1ee80732afec263e5d8f491e7afd3e4a99afeadba01ff912dc211"
+        },
+        {
+          "file": "dependencies/spring-beans-7.0.11.jar",
+          "sha256": "3e9e2d03bae9f4b728e776ce08e5a17dcdf88cf6b1dcd0ce2a9ecd98f36bac68"
+        },
+        {
+          "file": "dependencies/spring-expression-7.0.11.jar",
+          "sha256": "a01dcd8612b8312bcc11eddfa55c0ef8f099b3e85604797d426cfd1d226eb9bc"
+        },
+        {
+          "file": "dependencies/spring-core-7.0.11.jar",
+          "sha256": "0a062b6d1a31b75edb016f79ddb0c70387aa3b5331de0a3b768a70ed3e3aaf26"
+        },
+        {
+          "file": "dependencies/testcontainers-database-commons-2.0.5.jar",
+          "sha256": "0ebbc62bdcfb315cb840a63fbaa148b455927666d9034b5e5c00009d84c755b0"
+        },
+        {
+          "file": "dependencies/testcontainers-2.0.5.jar",
+          "sha256": "0466f481343d5f350a91274cd7bf984308cbaf90d706247fd1cf4b1a8010c2e1"
+        },
+        {
+          "file": "dependencies/commons-compress-1.27.1.jar",
+          "sha256": "293d80f54b536b74095dcd7ea3cf0a29bbfc3402519281332495f4420d370d16"
+        },
+        {
+          "file": "dependencies/jackson-core-3.1.8.jar",
+          "sha256": "762caa009970e8c35527fcc2cfbde50afed0d6a195ee4a7fac22d80fea72c471"
+        },
+        {
+          "file": "dependencies/jackson-databind-3.1.8.jar",
+          "sha256": "2e7583c96f3eaf11591a727c75278b25a0f1227d29a7c5e8306f252f441bfb58"
+        },
+        {
+          "file": "dependencies/commons-codec-1.19.0.jar",
+          "sha256": "5c3881e4f556855e9c532927ee0c9dfde94cc66760d5805c031a59887070af5f"
+        },
+        {
+          "file": "dependencies/opencsv-5.12.0.jar",
+          "sha256": "f1c55d80a92c8ecfe3f15fb71785d5b156f3674cb5b9ad55dcfd378ffeed2960"
+        },
+        {
+          "file": "dependencies/commons-text-1.15.0.jar",
+          "sha256": "58d2da30f058512a1e7f914e39241deca4dff5c27a085b4ed2faa9e7208067f6"
+        },
+        {
+          "file": "dependencies/commons-lang3-3.19.0.jar",
+          "sha256": "32733ab4bc90b45b63eb72677d886961003fd4ed113e07b1028f9877cb2ac735"
+        },
+        {
+          "file": "dependencies/commons-logging-1.3.6.jar",
+          "sha256": "f8ead8943401081dea0aa824b5b1ba40a0e4ed297a572a0f02258150a0b62357"
+        },
+        {
+          "file": "dependencies/micrometer-observation-1.16.9.jar",
+          "sha256": "68f23f0b3f0b1504dbe0f38e0b0a9490a482c529898ba7b9a0af571d4ef77982"
+        },
+        {
+          "file": "dependencies/micrometer-commons-1.16.9.jar",
+          "sha256": "3ea89e8df962ff2d87dd831558df6fc58fb084c8ef9e1230928033772eb623c5"
+        },
+        {
+          "file": "dependencies/jspecify-1.0.1.jar",
+          "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66"
+        },
+        {
+          "file": "dependencies/docker-java-api-3.7.1.jar",
+          "sha256": "dad153d484b1f4ef009e2fdbad27e07aeb3191122da52b8985507ac504300081"
+        },
+        {
+          "file": "dependencies/docker-java-transport-zerodep-3.7.1.jar",
+          "sha256": "b89bdb1754160323597f9ea32a7fe7a4a3aa8f5b3b43b88e8d71fff3b267ab21"
+        },
+        {
+          "file": "dependencies/slf4j-api-2.0.20.jar",
+          "sha256": "7e1446499b359675d8aabe6af2de86b85e72ae8a2a932c0b40d0e5ba57097439"
+        },
+        {
+          "file": "dependencies/snakeyaml-2.5.jar",
+          "sha256": "e6682acf1ace77508ef13649cbf4f8d09d2cf5457bdb61d25ffb6ac0233d78dd"
+        },
+        {
+          "file": "dependencies/commons-collections4-4.6.0.jar",
+          "sha256": "4e0d0896bac5356cead277bac0283f09813e14417e3e84e0c86b573b54d218a3"
+        },
+        {
+          "file": "dependencies/commons-io-2.22.0.jar",
+          "sha256": "2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758"
+        },
+        {
+          "file": "dependencies/jackson-annotations-2.21.jar",
+          "sha256": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b"
+        },
+        {
+          "file": "dependencies/duct-tape-1.0.8.jar",
+          "sha256": "31cef12ddec979d1f86d7cf708c41a17da523d05c685fd6642e9d0b2addb7240"
+        },
+        {
+          "file": "dependencies/annotations-17.0.0.jar",
+          "sha256": "195fb0da046d55bb042e91543484cf1da68b02bb7afbfe031f229e45ac84b3f2"
+        },
+        {
+          "file": "dependencies/docker-java-transport-3.7.1.jar",
+          "sha256": "d15eec8034bf0f92c2a48ca9172691804048115c96dc853272f9486fa2695c3c"
+        },
+        {
+          "file": "dependencies/jna-5.18.1.jar",
+          "sha256": "260c4b1e22b1db9e110ee441c4f13ce115f841fa48c41d78750986214b395557"
+        },
+        {
+          "file": "fix/spring-boot-configuration-metadata-4.0.11-SNAPSHOT.jar",
+          "sha256": "b6b8526abf96c1a6ab67f64034da52d3f2e97cc6675e391e7727dea3ec3f499c"
+        }
+      ],
+      "parent": [
+        {
+          "file": "parent/spring-boot-liquibase-4.0.11-SNAPSHOT.jar",
+          "sha256": "ed228a5eeb2de223a115aa7b72df1b57e79cce831b6475a4c9e918c155e49efa"
+        },
+        {
+          "file": "parent/spring-boot-properties-migrator-4.0.11-SNAPSHOT.jar",
+          "sha256": "9094d626f93e196c88ed3cb629e0e403600e6eb2b89c3a10e4f3143957dc14c1"
+        },
+        {
+          "file": "parent/spring-boot-jdbc-4.0.11-SNAPSHOT.jar",
+          "sha256": "607ec3adca07f103a13d985b047ab93ec76c9e30983852ecf6f077a95021563e"
+        },
+        {
+          "file": "parent/spring-boot-testcontainers-4.0.11-SNAPSHOT.jar",
+          "sha256": "9e7d4d7132ae301932433b05c0e51306c260028292b90baa1bb23eb9d21685a5"
+        },
+        {
+          "file": "parent/spring-boot-autoconfigure-4.0.11-SNAPSHOT.jar",
+          "sha256": "1ed144a23455f3680f2085988edcf630a4c80d7b943a9cb1513b3d4227d05168"
+        },
+        {
+          "file": "parent/spring-boot-sql-4.0.11-SNAPSHOT.jar",
+          "sha256": "7fe3be68c66e3f8c91f484406e909c817ded99e8d5a5b0cc98bf4a093d3db20b"
+        },
+        {
+          "file": "parent/spring-boot-transaction-4.0.11-SNAPSHOT.jar",
+          "sha256": "d93a3a6bfb8e222a248bcc523ce0c099c3140da7cad2cca552b02870f5536147"
+        },
+        {
+          "file": "parent/spring-boot-test-autoconfigure-4.0.11-SNAPSHOT.jar",
+          "sha256": "e0fae7f79e24f15c23016809a76f01c8aad6db09a15dde64112ad4d9f847411c"
+        },
+        {
+          "file": "parent/spring-boot-test-4.0.11-SNAPSHOT.jar",
+          "sha256": "ef1d558d6acd6e7bdc5e361c51f3ab71051b16c0461d22a97a546559774f5e7f"
+        },
+        {
+          "file": "parent/spring-boot-actuator-4.0.11-SNAPSHOT.jar",
+          "sha256": "87ac9d469c9510b7dc7f62b00697c92771de65529c999f4fea8a7965acaa4359"
+        },
+        {
+          "file": "parent/spring-boot-persistence-4.0.11-SNAPSHOT.jar",
+          "sha256": "e4609c57da4ccd377cfbef1a76bc00726201edfe13b3b70463cd4774d927dacb"
+        },
+        {
+          "file": "parent/spring-boot-4.0.11-SNAPSHOT.jar",
+          "sha256": "a3c126f132dfaf9a0b441139a4a5dae6d3aabdb8e38f23f12dab6a11ce182f6d"
+        },
+        {
+          "file": "dependencies/liquibase-core-5.0.4.jar",
+          "sha256": "00d0a18af81a12583d03524b6e685b26e3734183d965a6d79c1e9479d5e1c115"
+        },
+        {
+          "file": "dependencies/testcontainers-jdbc-2.0.5.jar",
+          "sha256": "0f7fe603a32692c33739cf99d638206f9060ca47615bf0141ca2eb32d33d764a"
+        },
+        {
+          "file": "dependencies/spring-context-7.0.11.jar",
+          "sha256": "23a1e8889b4e17acdac8b56011abe6bb760e5450fe6e2e6954cbeca7d1a2a09d"
+        },
+        {
+          "file": "dependencies/spring-jdbc-7.0.11.jar",
+          "sha256": "c8fa92f7112f8ceddef8b6410c7f6e99c1506a157f7139b19dece98c1fc72f37"
+        },
+        {
+          "file": "dependencies/spring-test-7.0.11.jar",
+          "sha256": "a85d0f72ab6a6c21f2268e9d29c785f6f129a5c7b90a3ebe7f63da93972e2f46"
+        },
+        {
+          "file": "dependencies/spring-tx-7.0.11.jar",
+          "sha256": "818670a3002427cbd3db1cf3c53a1e3b9635730547e178558a2fc13f5ab56d5f"
+        },
+        {
+          "file": "dependencies/spring-aop-7.0.11.jar",
+          "sha256": "28d59e3ae4a1ee80732afec263e5d8f491e7afd3e4a99afeadba01ff912dc211"
+        },
+        {
+          "file": "dependencies/spring-beans-7.0.11.jar",
+          "sha256": "3e9e2d03bae9f4b728e776ce08e5a17dcdf88cf6b1dcd0ce2a9ecd98f36bac68"
+        },
+        {
+          "file": "dependencies/spring-expression-7.0.11.jar",
+          "sha256": "a01dcd8612b8312bcc11eddfa55c0ef8f099b3e85604797d426cfd1d226eb9bc"
+        },
+        {
+          "file": "dependencies/spring-core-7.0.11.jar",
+          "sha256": "0a062b6d1a31b75edb016f79ddb0c70387aa3b5331de0a3b768a70ed3e3aaf26"
+        },
+        {
+          "file": "dependencies/testcontainers-database-commons-2.0.5.jar",
+          "sha256": "0ebbc62bdcfb315cb840a63fbaa148b455927666d9034b5e5c00009d84c755b0"
+        },
+        {
+          "file": "dependencies/testcontainers-2.0.5.jar",
+          "sha256": "0466f481343d5f350a91274cd7bf984308cbaf90d706247fd1cf4b1a8010c2e1"
+        },
+        {
+          "file": "dependencies/commons-compress-1.27.1.jar",
+          "sha256": "293d80f54b536b74095dcd7ea3cf0a29bbfc3402519281332495f4420d370d16"
+        },
+        {
+          "file": "dependencies/jackson-core-3.1.8.jar",
+          "sha256": "762caa009970e8c35527fcc2cfbde50afed0d6a195ee4a7fac22d80fea72c471"
+        },
+        {
+          "file": "dependencies/jackson-databind-3.1.8.jar",
+          "sha256": "2e7583c96f3eaf11591a727c75278b25a0f1227d29a7c5e8306f252f441bfb58"
+        },
+        {
+          "file": "dependencies/commons-codec-1.19.0.jar",
+          "sha256": "5c3881e4f556855e9c532927ee0c9dfde94cc66760d5805c031a59887070af5f"
+        },
+        {
+          "file": "dependencies/opencsv-5.12.0.jar",
+          "sha256": "f1c55d80a92c8ecfe3f15fb71785d5b156f3674cb5b9ad55dcfd378ffeed2960"
+        },
+        {
+          "file": "dependencies/commons-text-1.15.0.jar",
+          "sha256": "58d2da30f058512a1e7f914e39241deca4dff5c27a085b4ed2faa9e7208067f6"
+        },
+        {
+          "file": "dependencies/commons-lang3-3.19.0.jar",
+          "sha256": "32733ab4bc90b45b63eb72677d886961003fd4ed113e07b1028f9877cb2ac735"
+        },
+        {
+          "file": "dependencies/commons-logging-1.3.6.jar",
+          "sha256": "f8ead8943401081dea0aa824b5b1ba40a0e4ed297a572a0f02258150a0b62357"
+        },
+        {
+          "file": "dependencies/micrometer-observation-1.16.9.jar",
+          "sha256": "68f23f0b3f0b1504dbe0f38e0b0a9490a482c529898ba7b9a0af571d4ef77982"
+        },
+        {
+          "file": "dependencies/micrometer-commons-1.16.9.jar",
+          "sha256": "3ea89e8df962ff2d87dd831558df6fc58fb084c8ef9e1230928033772eb623c5"
+        },
+        {
+          "file": "dependencies/jspecify-1.0.1.jar",
+          "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66"
+        },
+        {
+          "file": "dependencies/docker-java-api-3.7.1.jar",
+          "sha256": "dad153d484b1f4ef009e2fdbad27e07aeb3191122da52b8985507ac504300081"
+        },
+        {
+          "file": "dependencies/docker-java-transport-zerodep-3.7.1.jar",
+          "sha256": "b89bdb1754160323597f9ea32a7fe7a4a3aa8f5b3b43b88e8d71fff3b267ab21"
+        },
+        {
+          "file": "dependencies/slf4j-api-2.0.20.jar",
+          "sha256": "7e1446499b359675d8aabe6af2de86b85e72ae8a2a932c0b40d0e5ba57097439"
+        },
+        {
+          "file": "dependencies/snakeyaml-2.5.jar",
+          "sha256": "e6682acf1ace77508ef13649cbf4f8d09d2cf5457bdb61d25ffb6ac0233d78dd"
+        },
+        {
+          "file": "dependencies/commons-collections4-4.6.0.jar",
+          "sha256": "4e0d0896bac5356cead277bac0283f09813e14417e3e84e0c86b573b54d218a3"
+        },
+        {
+          "file": "dependencies/commons-io-2.22.0.jar",
+          "sha256": "2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758"
+        },
+        {
+          "file": "dependencies/jackson-annotations-2.21.jar",
+          "sha256": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b"
+        },
+        {
+          "file": "dependencies/duct-tape-1.0.8.jar",
+          "sha256": "31cef12ddec979d1f86d7cf708c41a17da523d05c685fd6642e9d0b2addb7240"
+        },
+        {
+          "file": "dependencies/annotations-17.0.0.jar",
+          "sha256": "195fb0da046d55bb042e91543484cf1da68b02bb7afbfe031f229e45ac84b3f2"
+        },
+        {
+          "file": "dependencies/docker-java-transport-3.7.1.jar",
+          "sha256": "d15eec8034bf0f92c2a48ca9172691804048115c96dc853272f9486fa2695c3c"
+        },
+        {
+          "file": "dependencies/jna-5.18.1.jar",
+          "sha256": "260c4b1e22b1db9e110ee441c4f13ce115f841fa48c41d78750986214b395557"
+        },
+        {
+          "file": "parent/spring-boot-configuration-metadata-4.0.11-SNAPSHOT.jar",
+          "sha256": "b6b8526abf96c1a6ab67f64034da52d3f2e97cc6675e391e7727dea3ec3f499c"
+        }
+      ]
+    },
+    "liquibase-variable": {
+      "fix": [
+        {
+          "file": "fix/spring-boot-liquibase-4.0.11-SNAPSHOT.jar",
+          "sha256": "ad8cddf5000857033e025ff88511b219a3cde01001c98493ab3cc831144c6cf5"
+        },
+        {
+          "file": "fix/spring-boot-properties-migrator-4.0.11-SNAPSHOT.jar",
+          "sha256": "9094d626f93e196c88ed3cb629e0e403600e6eb2b89c3a10e4f3143957dc14c1"
+        },
+        {
+          "file": "fix/spring-boot-jdbc-4.0.11-SNAPSHOT.jar",
+          "sha256": "607ec3adca07f103a13d985b047ab93ec76c9e30983852ecf6f077a95021563e"
+        },
+        {
+          "file": "fix/spring-boot-testcontainers-4.0.11-SNAPSHOT.jar",
+          "sha256": "9e7d4d7132ae301932433b05c0e51306c260028292b90baa1bb23eb9d21685a5"
+        },
+        {
+          "file": "fix/spring-boot-autoconfigure-4.0.11-SNAPSHOT.jar",
+          "sha256": "1ed144a23455f3680f2085988edcf630a4c80d7b943a9cb1513b3d4227d05168"
+        },
+        {
+          "file": "fix/spring-boot-sql-4.0.11-SNAPSHOT.jar",
+          "sha256": "7fe3be68c66e3f8c91f484406e909c817ded99e8d5a5b0cc98bf4a093d3db20b"
+        },
+        {
+          "file": "fix/spring-boot-transaction-4.0.11-SNAPSHOT.jar",
+          "sha256": "d93a3a6bfb8e222a248bcc523ce0c099c3140da7cad2cca552b02870f5536147"
+        },
+        {
+          "file": "fix/spring-boot-test-autoconfigure-4.0.11-SNAPSHOT.jar",
+          "sha256": "e0fae7f79e24f15c23016809a76f01c8aad6db09a15dde64112ad4d9f847411c"
+        },
+        {
+          "file": "fix/spring-boot-test-4.0.11-SNAPSHOT.jar",
+          "sha256": "ef1d558d6acd6e7bdc5e361c51f3ab71051b16c0461d22a97a546559774f5e7f"
+        },
+        {
+          "file": "fix/spring-boot-actuator-4.0.11-SNAPSHOT.jar",
+          "sha256": "87ac9d469c9510b7dc7f62b00697c92771de65529c999f4fea8a7965acaa4359"
+        },
+        {
+          "file": "fix/spring-boot-persistence-4.0.11-SNAPSHOT.jar",
+          "sha256": "e4609c57da4ccd377cfbef1a76bc00726201edfe13b3b70463cd4774d927dacb"
+        },
+        {
+          "file": "fix/spring-boot-4.0.11-SNAPSHOT.jar",
+          "sha256": "a3c126f132dfaf9a0b441139a4a5dae6d3aabdb8e38f23f12dab6a11ce182f6d"
+        },
+        {
+          "file": "dependencies/liquibase-core-5.0.4.jar",
+          "sha256": "00d0a18af81a12583d03524b6e685b26e3734183d965a6d79c1e9479d5e1c115"
+        },
+        {
+          "file": "dependencies/testcontainers-jdbc-2.0.5.jar",
+          "sha256": "0f7fe603a32692c33739cf99d638206f9060ca47615bf0141ca2eb32d33d764a"
+        },
+        {
+          "file": "dependencies/spring-context-7.0.11.jar",
+          "sha256": "23a1e8889b4e17acdac8b56011abe6bb760e5450fe6e2e6954cbeca7d1a2a09d"
+        },
+        {
+          "file": "dependencies/spring-jdbc-7.0.11.jar",
+          "sha256": "c8fa92f7112f8ceddef8b6410c7f6e99c1506a157f7139b19dece98c1fc72f37"
+        },
+        {
+          "file": "dependencies/spring-test-7.0.11.jar",
+          "sha256": "a85d0f72ab6a6c21f2268e9d29c785f6f129a5c7b90a3ebe7f63da93972e2f46"
+        },
+        {
+          "file": "dependencies/spring-tx-7.0.11.jar",
+          "sha256": "818670a3002427cbd3db1cf3c53a1e3b9635730547e178558a2fc13f5ab56d5f"
+        },
+        {
+          "file": "dependencies/spring-aop-7.0.11.jar",
+          "sha256": "28d59e3ae4a1ee80732afec263e5d8f491e7afd3e4a99afeadba01ff912dc211"
+        },
+        {
+          "file": "dependencies/spring-beans-7.0.11.jar",
+          "sha256": "3e9e2d03bae9f4b728e776ce08e5a17dcdf88cf6b1dcd0ce2a9ecd98f36bac68"
+        },
+        {
+          "file": "dependencies/spring-expression-7.0.11.jar",
+          "sha256": "a01dcd8612b8312bcc11eddfa55c0ef8f099b3e85604797d426cfd1d226eb9bc"
+        },
+        {
+          "file": "dependencies/spring-core-7.0.11.jar",
+          "sha256": "0a062b6d1a31b75edb016f79ddb0c70387aa3b5331de0a3b768a70ed3e3aaf26"
+        },
+        {
+          "file": "dependencies/testcontainers-database-commons-2.0.5.jar",
+          "sha256": "0ebbc62bdcfb315cb840a63fbaa148b455927666d9034b5e5c00009d84c755b0"
+        },
+        {
+          "file": "dependencies/testcontainers-2.0.5.jar",
+          "sha256": "0466f481343d5f350a91274cd7bf984308cbaf90d706247fd1cf4b1a8010c2e1"
+        },
+        {
+          "file": "dependencies/commons-compress-1.27.1.jar",
+          "sha256": "293d80f54b536b74095dcd7ea3cf0a29bbfc3402519281332495f4420d370d16"
+        },
+        {
+          "file": "dependencies/jackson-core-3.1.8.jar",
+          "sha256": "762caa009970e8c35527fcc2cfbde50afed0d6a195ee4a7fac22d80fea72c471"
+        },
+        {
+          "file": "dependencies/jackson-databind-3.1.8.jar",
+          "sha256": "2e7583c96f3eaf11591a727c75278b25a0f1227d29a7c5e8306f252f441bfb58"
+        },
+        {
+          "file": "dependencies/commons-codec-1.19.0.jar",
+          "sha256": "5c3881e4f556855e9c532927ee0c9dfde94cc66760d5805c031a59887070af5f"
+        },
+        {
+          "file": "dependencies/opencsv-5.12.0.jar",
+          "sha256": "f1c55d80a92c8ecfe3f15fb71785d5b156f3674cb5b9ad55dcfd378ffeed2960"
+        },
+        {
+          "file": "dependencies/commons-text-1.15.0.jar",
+          "sha256": "58d2da30f058512a1e7f914e39241deca4dff5c27a085b4ed2faa9e7208067f6"
+        },
+        {
+          "file": "dependencies/commons-lang3-3.19.0.jar",
+          "sha256": "32733ab4bc90b45b63eb72677d886961003fd4ed113e07b1028f9877cb2ac735"
+        },
+        {
+          "file": "dependencies/commons-logging-1.3.6.jar",
+          "sha256": "f8ead8943401081dea0aa824b5b1ba40a0e4ed297a572a0f02258150a0b62357"
+        },
+        {
+          "file": "dependencies/micrometer-observation-1.16.9.jar",
+          "sha256": "68f23f0b3f0b1504dbe0f38e0b0a9490a482c529898ba7b9a0af571d4ef77982"
+        },
+        {
+          "file": "dependencies/micrometer-commons-1.16.9.jar",
+          "sha256": "3ea89e8df962ff2d87dd831558df6fc58fb084c8ef9e1230928033772eb623c5"
+        },
+        {
+          "file": "dependencies/jspecify-1.0.1.jar",
+          "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66"
+        },
+        {
+          "file": "dependencies/docker-java-api-3.7.1.jar",
+          "sha256": "dad153d484b1f4ef009e2fdbad27e07aeb3191122da52b8985507ac504300081"
+        },
+        {
+          "file": "dependencies/docker-java-transport-zerodep-3.7.1.jar",
+          "sha256": "b89bdb1754160323597f9ea32a7fe7a4a3aa8f5b3b43b88e8d71fff3b267ab21"
+        },
+        {
+          "file": "dependencies/slf4j-api-2.0.20.jar",
+          "sha256": "7e1446499b359675d8aabe6af2de86b85e72ae8a2a932c0b40d0e5ba57097439"
+        },
+        {
+          "file": "dependencies/snakeyaml-2.5.jar",
+          "sha256": "e6682acf1ace77508ef13649cbf4f8d09d2cf5457bdb61d25ffb6ac0233d78dd"
+        },
+        {
+          "file": "dependencies/commons-collections4-4.6.0.jar",
+          "sha256": "4e0d0896bac5356cead277bac0283f09813e14417e3e84e0c86b573b54d218a3"
+        },
+        {
+          "file": "dependencies/commons-io-2.22.0.jar",
+          "sha256": "2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758"
+        },
+        {
+          "file": "dependencies/jackson-annotations-2.21.jar",
+          "sha256": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b"
+        },
+        {
+          "file": "dependencies/duct-tape-1.0.8.jar",
+          "sha256": "31cef12ddec979d1f86d7cf708c41a17da523d05c685fd6642e9d0b2addb7240"
+        },
+        {
+          "file": "dependencies/annotations-17.0.0.jar",
+          "sha256": "195fb0da046d55bb042e91543484cf1da68b02bb7afbfe031f229e45ac84b3f2"
+        },
+        {
+          "file": "dependencies/docker-java-transport-3.7.1.jar",
+          "sha256": "d15eec8034bf0f92c2a48ca9172691804048115c96dc853272f9486fa2695c3c"
+        },
+        {
+          "file": "dependencies/jna-5.18.1.jar",
+          "sha256": "260c4b1e22b1db9e110ee441c4f13ce115f841fa48c41d78750986214b395557"
+        },
+        {
+          "file": "fix/spring-boot-configuration-metadata-4.0.11-SNAPSHOT.jar",
+          "sha256": "b6b8526abf96c1a6ab67f64034da52d3f2e97cc6675e391e7727dea3ec3f499c"
+        }
+      ],
+      "parent": [
+        {
+          "file": "parent/spring-boot-liquibase-4.0.11-SNAPSHOT.jar",
+          "sha256": "ed228a5eeb2de223a115aa7b72df1b57e79cce831b6475a4c9e918c155e49efa"
+        },
+        {
+          "file": "parent/spring-boot-properties-migrator-4.0.11-SNAPSHOT.jar",
+          "sha256": "9094d626f93e196c88ed3cb629e0e403600e6eb2b89c3a10e4f3143957dc14c1"
+        },
+        {
+          "file": "parent/spring-boot-jdbc-4.0.11-SNAPSHOT.jar",
+          "sha256": "607ec3adca07f103a13d985b047ab93ec76c9e30983852ecf6f077a95021563e"
+        },
+        {
+          "file": "parent/spring-boot-testcontainers-4.0.11-SNAPSHOT.jar",
+          "sha256": "9e7d4d7132ae301932433b05c0e51306c260028292b90baa1bb23eb9d21685a5"
+        },
+        {
+          "file": "parent/spring-boot-autoconfigure-4.0.11-SNAPSHOT.jar",
+          "sha256": "1ed144a23455f3680f2085988edcf630a4c80d7b943a9cb1513b3d4227d05168"
+        },
+        {
+          "file": "parent/spring-boot-sql-4.0.11-SNAPSHOT.jar",
+          "sha256": "7fe3be68c66e3f8c91f484406e909c817ded99e8d5a5b0cc98bf4a093d3db20b"
+        },
+        {
+          "file": "parent/spring-boot-transaction-4.0.11-SNAPSHOT.jar",
+          "sha256": "d93a3a6bfb8e222a248bcc523ce0c099c3140da7cad2cca552b02870f5536147"
+        },
+        {
+          "file": "parent/spring-boot-test-autoconfigure-4.0.11-SNAPSHOT.jar",
+          "sha256": "e0fae7f79e24f15c23016809a76f01c8aad6db09a15dde64112ad4d9f847411c"
+        },
+        {
+          "file": "parent/spring-boot-test-4.0.11-SNAPSHOT.jar",
+          "sha256": "ef1d558d6acd6e7bdc5e361c51f3ab71051b16c0461d22a97a546559774f5e7f"
+        },
+        {
+          "file": "parent/spring-boot-actuator-4.0.11-SNAPSHOT.jar",
+          "sha256": "87ac9d469c9510b7dc7f62b00697c92771de65529c999f4fea8a7965acaa4359"
+        },
+        {
+          "file": "parent/spring-boot-persistence-4.0.11-SNAPSHOT.jar",
+          "sha256": "e4609c57da4ccd377cfbef1a76bc00726201edfe13b3b70463cd4774d927dacb"
+        },
+        {
+          "file": "parent/spring-boot-4.0.11-SNAPSHOT.jar",
+          "sha256": "a3c126f132dfaf9a0b441139a4a5dae6d3aabdb8e38f23f12dab6a11ce182f6d"
+        },
+        {
+          "file": "dependencies/liquibase-core-5.0.4.jar",
+          "sha256": "00d0a18af81a12583d03524b6e685b26e3734183d965a6d79c1e9479d5e1c115"
+        },
+        {
+          "file": "dependencies/testcontainers-jdbc-2.0.5.jar",
+          "sha256": "0f7fe603a32692c33739cf99d638206f9060ca47615bf0141ca2eb32d33d764a"
+        },
+        {
+          "file": "dependencies/spring-context-7.0.11.jar",
+          "sha256": "23a1e8889b4e17acdac8b56011abe6bb760e5450fe6e2e6954cbeca7d1a2a09d"
+        },
+        {
+          "file": "dependencies/spring-jdbc-7.0.11.jar",
+          "sha256": "c8fa92f7112f8ceddef8b6410c7f6e99c1506a157f7139b19dece98c1fc72f37"
+        },
+        {
+          "file": "dependencies/spring-test-7.0.11.jar",
+          "sha256": "a85d0f72ab6a6c21f2268e9d29c785f6f129a5c7b90a3ebe7f63da93972e2f46"
+        },
+        {
+          "file": "dependencies/spring-tx-7.0.11.jar",
+          "sha256": "818670a3002427cbd3db1cf3c53a1e3b9635730547e178558a2fc13f5ab56d5f"
+        },
+        {
+          "file": "dependencies/spring-aop-7.0.11.jar",
+          "sha256": "28d59e3ae4a1ee80732afec263e5d8f491e7afd3e4a99afeadba01ff912dc211"
+        },
+        {
+          "file": "dependencies/spring-beans-7.0.11.jar",
+          "sha256": "3e9e2d03bae9f4b728e776ce08e5a17dcdf88cf6b1dcd0ce2a9ecd98f36bac68"
+        },
+        {
+          "file": "dependencies/spring-expression-7.0.11.jar",
+          "sha256": "a01dcd8612b8312bcc11eddfa55c0ef8f099b3e85604797d426cfd1d226eb9bc"
+        },
+        {
+          "file": "dependencies/spring-core-7.0.11.jar",
+          "sha256": "0a062b6d1a31b75edb016f79ddb0c70387aa3b5331de0a3b768a70ed3e3aaf26"
+        },
+        {
+          "file": "dependencies/testcontainers-database-commons-2.0.5.jar",
+          "sha256": "0ebbc62bdcfb315cb840a63fbaa148b455927666d9034b5e5c00009d84c755b0"
+        },
+        {
+          "file": "dependencies/testcontainers-2.0.5.jar",
+          "sha256": "0466f481343d5f350a91274cd7bf984308cbaf90d706247fd1cf4b1a8010c2e1"
+        },
+        {
+          "file": "dependencies/commons-compress-1.27.1.jar",
+          "sha256": "293d80f54b536b74095dcd7ea3cf0a29bbfc3402519281332495f4420d370d16"
+        },
+        {
+          "file": "dependencies/jackson-core-3.1.8.jar",
+          "sha256": "762caa009970e8c35527fcc2cfbde50afed0d6a195ee4a7fac22d80fea72c471"
+        },
+        {
+          "file": "dependencies/jackson-databind-3.1.8.jar",
+          "sha256": "2e7583c96f3eaf11591a727c75278b25a0f1227d29a7c5e8306f252f441bfb58"
+        },
+        {
+          "file": "dependencies/commons-codec-1.19.0.jar",
+          "sha256": "5c3881e4f556855e9c532927ee0c9dfde94cc66760d5805c031a59887070af5f"
+        },
+        {
+          "file": "dependencies/opencsv-5.12.0.jar",
+          "sha256": "f1c55d80a92c8ecfe3f15fb71785d5b156f3674cb5b9ad55dcfd378ffeed2960"
+        },
+        {
+          "file": "dependencies/commons-text-1.15.0.jar",
+          "sha256": "58d2da30f058512a1e7f914e39241deca4dff5c27a085b4ed2faa9e7208067f6"
+        },
+        {
+          "file": "dependencies/commons-lang3-3.19.0.jar",
+          "sha256": "32733ab4bc90b45b63eb72677d886961003fd4ed113e07b1028f9877cb2ac735"
+        },
+        {
+          "file": "dependencies/commons-logging-1.3.6.jar",
+          "sha256": "f8ead8943401081dea0aa824b5b1ba40a0e4ed297a572a0f02258150a0b62357"
+        },
+        {
+          "file": "dependencies/micrometer-observation-1.16.9.jar",
+          "sha256": "68f23f0b3f0b1504dbe0f38e0b0a9490a482c529898ba7b9a0af571d4ef77982"
+        },
+        {
+          "file": "dependencies/micrometer-commons-1.16.9.jar",
+          "sha256": "3ea89e8df962ff2d87dd831558df6fc58fb084c8ef9e1230928033772eb623c5"
+        },
+        {
+          "file": "dependencies/jspecify-1.0.1.jar",
+          "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66"
+        },
+        {
+          "file": "dependencies/docker-java-api-3.7.1.jar",
+          "sha256": "dad153d484b1f4ef009e2fdbad27e07aeb3191122da52b8985507ac504300081"
+        },
+        {
+          "file": "dependencies/docker-java-transport-zerodep-3.7.1.jar",
+          "sha256": "b89bdb1754160323597f9ea32a7fe7a4a3aa8f5b3b43b88e8d71fff3b267ab21"
+        },
+        {
+          "file": "dependencies/slf4j-api-2.0.20.jar",
+          "sha256": "7e1446499b359675d8aabe6af2de86b85e72ae8a2a932c0b40d0e5ba57097439"
+        },
+        {
+          "file": "dependencies/snakeyaml-2.5.jar",
+          "sha256": "e6682acf1ace77508ef13649cbf4f8d09d2cf5457bdb61d25ffb6ac0233d78dd"
+        },
+        {
+          "file": "dependencies/commons-collections4-4.6.0.jar",
+          "sha256": "4e0d0896bac5356cead277bac0283f09813e14417e3e84e0c86b573b54d218a3"
+        },
+        {
+          "file": "dependencies/commons-io-2.22.0.jar",
+          "sha256": "2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758"
+        },
+        {
+          "file": "dependencies/jackson-annotations-2.21.jar",
+          "sha256": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b"
+        },
+        {
+          "file": "dependencies/duct-tape-1.0.8.jar",
+          "sha256": "31cef12ddec979d1f86d7cf708c41a17da523d05c685fd6642e9d0b2addb7240"
+        },
+        {
+          "file": "dependencies/annotations-17.0.0.jar",
+          "sha256": "195fb0da046d55bb042e91543484cf1da68b02bb7afbfe031f229e45ac84b3f2"
+        },
+        {
+          "file": "dependencies/docker-java-transport-3.7.1.jar",
+          "sha256": "d15eec8034bf0f92c2a48ca9172691804048115c96dc853272f9486fa2695c3c"
+        },
+        {
+          "file": "dependencies/jna-5.18.1.jar",
+          "sha256": "260c4b1e22b1db9e110ee441c4f13ce115f841fa48c41d78750986214b395557"
+        },
+        {
+          "file": "parent/spring-boot-configuration-metadata-4.0.11-SNAPSHOT.jar",
+          "sha256": "b6b8526abf96c1a6ab67f64034da52d3f2e97cc6675e391e7727dea3ec3f499c"
+        }
+      ]
+    },
+    "liquibase-console": {
+      "fix": [
+        {
+          "file": "fix/spring-boot-liquibase-4.0.11-SNAPSHOT.jar",
+          "sha256": "ad8cddf5000857033e025ff88511b219a3cde01001c98493ab3cc831144c6cf5"
+        },
+        {
+          "file": "fix/spring-boot-properties-migrator-4.0.11-SNAPSHOT.jar",
+          "sha256": "9094d626f93e196c88ed3cb629e0e403600e6eb2b89c3a10e4f3143957dc14c1"
+        },
+        {
+          "file": "fix/spring-boot-jdbc-4.0.11-SNAPSHOT.jar",
+          "sha256": "607ec3adca07f103a13d985b047ab93ec76c9e30983852ecf6f077a95021563e"
+        },
+        {
+          "file": "fix/spring-boot-autoconfigure-4.0.11-SNAPSHOT.jar",
+          "sha256": "1ed144a23455f3680f2085988edcf630a4c80d7b943a9cb1513b3d4227d05168"
+        },
+        {
+          "file": "fix/spring-boot-sql-4.0.11-SNAPSHOT.jar",
+          "sha256": "7fe3be68c66e3f8c91f484406e909c817ded99e8d5a5b0cc98bf4a093d3db20b"
+        },
+        {
+          "file": "fix/spring-boot-transaction-4.0.11-SNAPSHOT.jar",
+          "sha256": "d93a3a6bfb8e222a248bcc523ce0c099c3140da7cad2cca552b02870f5536147"
+        },
+        {
+          "file": "fix/spring-boot-test-autoconfigure-4.0.11-SNAPSHOT.jar",
+          "sha256": "e0fae7f79e24f15c23016809a76f01c8aad6db09a15dde64112ad4d9f847411c"
+        },
+        {
+          "file": "fix/spring-boot-test-4.0.11-SNAPSHOT.jar",
+          "sha256": "ef1d558d6acd6e7bdc5e361c51f3ab71051b16c0461d22a97a546559774f5e7f"
+        },
+        {
+          "file": "fix/spring-boot-actuator-4.0.11-SNAPSHOT.jar",
+          "sha256": "87ac9d469c9510b7dc7f62b00697c92771de65529c999f4fea8a7965acaa4359"
+        },
+        {
+          "file": "fix/spring-boot-persistence-4.0.11-SNAPSHOT.jar",
+          "sha256": "e4609c57da4ccd377cfbef1a76bc00726201edfe13b3b70463cd4774d927dacb"
+        },
+        {
+          "file": "fix/spring-boot-4.0.11-SNAPSHOT.jar",
+          "sha256": "a3c126f132dfaf9a0b441139a4a5dae6d3aabdb8e38f23f12dab6a11ce182f6d"
+        },
+        {
+          "file": "dependencies/liquibase-core-5.0.4.jar",
+          "sha256": "00d0a18af81a12583d03524b6e685b26e3734183d965a6d79c1e9479d5e1c115"
+        },
+        {
+          "file": "dependencies/testcontainers-jdbc-2.0.5.jar",
+          "sha256": "0f7fe603a32692c33739cf99d638206f9060ca47615bf0141ca2eb32d33d764a"
+        },
+        {
+          "file": "dependencies/spring-context-7.0.11.jar",
+          "sha256": "23a1e8889b4e17acdac8b56011abe6bb760e5450fe6e2e6954cbeca7d1a2a09d"
+        },
+        {
+          "file": "dependencies/spring-jdbc-7.0.11.jar",
+          "sha256": "c8fa92f7112f8ceddef8b6410c7f6e99c1506a157f7139b19dece98c1fc72f37"
+        },
+        {
+          "file": "dependencies/spring-test-7.0.11.jar",
+          "sha256": "a85d0f72ab6a6c21f2268e9d29c785f6f129a5c7b90a3ebe7f63da93972e2f46"
+        },
+        {
+          "file": "dependencies/spring-tx-7.0.11.jar",
+          "sha256": "818670a3002427cbd3db1cf3c53a1e3b9635730547e178558a2fc13f5ab56d5f"
+        },
+        {
+          "file": "dependencies/spring-aop-7.0.11.jar",
+          "sha256": "28d59e3ae4a1ee80732afec263e5d8f491e7afd3e4a99afeadba01ff912dc211"
+        },
+        {
+          "file": "dependencies/spring-beans-7.0.11.jar",
+          "sha256": "3e9e2d03bae9f4b728e776ce08e5a17dcdf88cf6b1dcd0ce2a9ecd98f36bac68"
+        },
+        {
+          "file": "dependencies/spring-expression-7.0.11.jar",
+          "sha256": "a01dcd8612b8312bcc11eddfa55c0ef8f099b3e85604797d426cfd1d226eb9bc"
+        },
+        {
+          "file": "dependencies/spring-core-7.0.11.jar",
+          "sha256": "0a062b6d1a31b75edb016f79ddb0c70387aa3b5331de0a3b768a70ed3e3aaf26"
+        },
+        {
+          "file": "dependencies/testcontainers-database-commons-2.0.5.jar",
+          "sha256": "0ebbc62bdcfb315cb840a63fbaa148b455927666d9034b5e5c00009d84c755b0"
+        },
+        {
+          "file": "dependencies/testcontainers-2.0.5.jar",
+          "sha256": "0466f481343d5f350a91274cd7bf984308cbaf90d706247fd1cf4b1a8010c2e1"
+        },
+        {
+          "file": "dependencies/commons-compress-1.27.1.jar",
+          "sha256": "293d80f54b536b74095dcd7ea3cf0a29bbfc3402519281332495f4420d370d16"
+        },
+        {
+          "file": "dependencies/jackson-core-3.1.8.jar",
+          "sha256": "762caa009970e8c35527fcc2cfbde50afed0d6a195ee4a7fac22d80fea72c471"
+        },
+        {
+          "file": "dependencies/jackson-databind-3.1.8.jar",
+          "sha256": "2e7583c96f3eaf11591a727c75278b25a0f1227d29a7c5e8306f252f441bfb58"
+        },
+        {
+          "file": "dependencies/commons-codec-1.19.0.jar",
+          "sha256": "5c3881e4f556855e9c532927ee0c9dfde94cc66760d5805c031a59887070af5f"
+        },
+        {
+          "file": "dependencies/opencsv-5.12.0.jar",
+          "sha256": "f1c55d80a92c8ecfe3f15fb71785d5b156f3674cb5b9ad55dcfd378ffeed2960"
+        },
+        {
+          "file": "dependencies/commons-text-1.15.0.jar",
+          "sha256": "58d2da30f058512a1e7f914e39241deca4dff5c27a085b4ed2faa9e7208067f6"
+        },
+        {
+          "file": "dependencies/commons-lang3-3.19.0.jar",
+          "sha256": "32733ab4bc90b45b63eb72677d886961003fd4ed113e07b1028f9877cb2ac735"
+        },
+        {
+          "file": "dependencies/commons-logging-1.3.6.jar",
+          "sha256": "f8ead8943401081dea0aa824b5b1ba40a0e4ed297a572a0f02258150a0b62357"
+        },
+        {
+          "file": "dependencies/micrometer-observation-1.16.9.jar",
+          "sha256": "68f23f0b3f0b1504dbe0f38e0b0a9490a482c529898ba7b9a0af571d4ef77982"
+        },
+        {
+          "file": "dependencies/micrometer-commons-1.16.9.jar",
+          "sha256": "3ea89e8df962ff2d87dd831558df6fc58fb084c8ef9e1230928033772eb623c5"
+        },
+        {
+          "file": "dependencies/jspecify-1.0.1.jar",
+          "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66"
+        },
+        {
+          "file": "dependencies/docker-java-api-3.7.1.jar",
+          "sha256": "dad153d484b1f4ef009e2fdbad27e07aeb3191122da52b8985507ac504300081"
+        },
+        {
+          "file": "dependencies/docker-java-transport-zerodep-3.7.1.jar",
+          "sha256": "b89bdb1754160323597f9ea32a7fe7a4a3aa8f5b3b43b88e8d71fff3b267ab21"
+        },
+        {
+          "file": "dependencies/snakeyaml-2.5.jar",
+          "sha256": "e6682acf1ace77508ef13649cbf4f8d09d2cf5457bdb61d25ffb6ac0233d78dd"
+        },
+        {
+          "file": "dependencies/commons-collections4-4.6.0.jar",
+          "sha256": "4e0d0896bac5356cead277bac0283f09813e14417e3e84e0c86b573b54d218a3"
+        },
+        {
+          "file": "dependencies/commons-io-2.22.0.jar",
+          "sha256": "2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758"
+        },
+        {
+          "file": "dependencies/jackson-annotations-2.21.jar",
+          "sha256": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b"
+        },
+        {
+          "file": "dependencies/duct-tape-1.0.8.jar",
+          "sha256": "31cef12ddec979d1f86d7cf708c41a17da523d05c685fd6642e9d0b2addb7240"
+        },
+        {
+          "file": "dependencies/annotations-17.0.0.jar",
+          "sha256": "195fb0da046d55bb042e91543484cf1da68b02bb7afbfe031f229e45ac84b3f2"
+        },
+        {
+          "file": "dependencies/docker-java-transport-3.7.1.jar",
+          "sha256": "d15eec8034bf0f92c2a48ca9172691804048115c96dc853272f9486fa2695c3c"
+        },
+        {
+          "file": "dependencies/jna-5.18.1.jar",
+          "sha256": "260c4b1e22b1db9e110ee441c4f13ce115f841fa48c41d78750986214b395557"
+        },
+        {
+          "file": "fix/spring-boot-configuration-metadata-4.0.11-SNAPSHOT.jar",
+          "sha256": "b6b8526abf96c1a6ab67f64034da52d3f2e97cc6675e391e7727dea3ec3f499c"
+        }
+      ],
+      "parent": [
+        {
+          "file": "parent/spring-boot-liquibase-4.0.11-SNAPSHOT.jar",
+          "sha256": "ed228a5eeb2de223a115aa7b72df1b57e79cce831b6475a4c9e918c155e49efa"
+        },
+        {
+          "file": "parent/spring-boot-properties-migrator-4.0.11-SNAPSHOT.jar",
+          "sha256": "9094d626f93e196c88ed3cb629e0e403600e6eb2b89c3a10e4f3143957dc14c1"
+        },
+        {
+          "file": "parent/spring-boot-jdbc-4.0.11-SNAPSHOT.jar",
+          "sha256": "607ec3adca07f103a13d985b047ab93ec76c9e30983852ecf6f077a95021563e"
+        },
+        {
+          "file": "parent/spring-boot-autoconfigure-4.0.11-SNAPSHOT.jar",
+          "sha256": "1ed144a23455f3680f2085988edcf630a4c80d7b943a9cb1513b3d4227d05168"
+        },
+        {
+          "file": "parent/spring-boot-sql-4.0.11-SNAPSHOT.jar",
+          "sha256": "7fe3be68c66e3f8c91f484406e909c817ded99e8d5a5b0cc98bf4a093d3db20b"
+        },
+        {
+          "file": "parent/spring-boot-transaction-4.0.11-SNAPSHOT.jar",
+          "sha256": "d93a3a6bfb8e222a248bcc523ce0c099c3140da7cad2cca552b02870f5536147"
+        },
+        {
+          "file": "parent/spring-boot-test-autoconfigure-4.0.11-SNAPSHOT.jar",
+          "sha256": "e0fae7f79e24f15c23016809a76f01c8aad6db09a15dde64112ad4d9f847411c"
+        },
+        {
+          "file": "parent/spring-boot-test-4.0.11-SNAPSHOT.jar",
+          "sha256": "ef1d558d6acd6e7bdc5e361c51f3ab71051b16c0461d22a97a546559774f5e7f"
+        },
+        {
+          "file": "parent/spring-boot-actuator-4.0.11-SNAPSHOT.jar",
+          "sha256": "87ac9d469c9510b7dc7f62b00697c92771de65529c999f4fea8a7965acaa4359"
+        },
+        {
+          "file": "parent/spring-boot-persistence-4.0.11-SNAPSHOT.jar",
+          "sha256": "e4609c57da4ccd377cfbef1a76bc00726201edfe13b3b70463cd4774d927dacb"
+        },
+        {
+          "file": "parent/spring-boot-4.0.11-SNAPSHOT.jar",
+          "sha256": "a3c126f132dfaf9a0b441139a4a5dae6d3aabdb8e38f23f12dab6a11ce182f6d"
+        },
+        {
+          "file": "dependencies/liquibase-core-5.0.4.jar",
+          "sha256": "00d0a18af81a12583d03524b6e685b26e3734183d965a6d79c1e9479d5e1c115"
+        },
+        {
+          "file": "dependencies/testcontainers-jdbc-2.0.5.jar",
+          "sha256": "0f7fe603a32692c33739cf99d638206f9060ca47615bf0141ca2eb32d33d764a"
+        },
+        {
+          "file": "dependencies/spring-context-7.0.11.jar",
+          "sha256": "23a1e8889b4e17acdac8b56011abe6bb760e5450fe6e2e6954cbeca7d1a2a09d"
+        },
+        {
+          "file": "dependencies/spring-jdbc-7.0.11.jar",
+          "sha256": "c8fa92f7112f8ceddef8b6410c7f6e99c1506a157f7139b19dece98c1fc72f37"
+        },
+        {
+          "file": "dependencies/spring-test-7.0.11.jar",
+          "sha256": "a85d0f72ab6a6c21f2268e9d29c785f6f129a5c7b90a3ebe7f63da93972e2f46"
+        },
+        {
+          "file": "dependencies/spring-tx-7.0.11.jar",
+          "sha256": "818670a3002427cbd3db1cf3c53a1e3b9635730547e178558a2fc13f5ab56d5f"
+        },
+        {
+          "file": "dependencies/spring-aop-7.0.11.jar",
+          "sha256": "28d59e3ae4a1ee80732afec263e5d8f491e7afd3e4a99afeadba01ff912dc211"
+        },
+        {
+          "file": "dependencies/spring-beans-7.0.11.jar",
+          "sha256": "3e9e2d03bae9f4b728e776ce08e5a17dcdf88cf6b1dcd0ce2a9ecd98f36bac68"
+        },
+        {
+          "file": "dependencies/spring-expression-7.0.11.jar",
+          "sha256": "a01dcd8612b8312bcc11eddfa55c0ef8f099b3e85604797d426cfd1d226eb9bc"
+        },
+        {
+          "file": "dependencies/spring-core-7.0.11.jar",
+          "sha256": "0a062b6d1a31b75edb016f79ddb0c70387aa3b5331de0a3b768a70ed3e3aaf26"
+        },
+        {
+          "file": "dependencies/testcontainers-database-commons-2.0.5.jar",
+          "sha256": "0ebbc62bdcfb315cb840a63fbaa148b455927666d9034b5e5c00009d84c755b0"
+        },
+        {
+          "file": "dependencies/testcontainers-2.0.5.jar",
+          "sha256": "0466f481343d5f350a91274cd7bf984308cbaf90d706247fd1cf4b1a8010c2e1"
+        },
+        {
+          "file": "dependencies/commons-compress-1.27.1.jar",
+          "sha256": "293d80f54b536b74095dcd7ea3cf0a29bbfc3402519281332495f4420d370d16"
+        },
+        {
+          "file": "dependencies/jackson-core-3.1.8.jar",
+          "sha256": "762caa009970e8c35527fcc2cfbde50afed0d6a195ee4a7fac22d80fea72c471"
+        },
+        {
+          "file": "dependencies/jackson-databind-3.1.8.jar",
+          "sha256": "2e7583c96f3eaf11591a727c75278b25a0f1227d29a7c5e8306f252f441bfb58"
+        },
+        {
+          "file": "dependencies/commons-codec-1.19.0.jar",
+          "sha256": "5c3881e4f556855e9c532927ee0c9dfde94cc66760d5805c031a59887070af5f"
+        },
+        {
+          "file": "dependencies/opencsv-5.12.0.jar",
+          "sha256": "f1c55d80a92c8ecfe3f15fb71785d5b156f3674cb5b9ad55dcfd378ffeed2960"
+        },
+        {
+          "file": "dependencies/commons-text-1.15.0.jar",
+          "sha256": "58d2da30f058512a1e7f914e39241deca4dff5c27a085b4ed2faa9e7208067f6"
+        },
+        {
+          "file": "dependencies/commons-lang3-3.19.0.jar",
+          "sha256": "32733ab4bc90b45b63eb72677d886961003fd4ed113e07b1028f9877cb2ac735"
+        },
+        {
+          "file": "dependencies/commons-logging-1.3.6.jar",
+          "sha256": "f8ead8943401081dea0aa824b5b1ba40a0e4ed297a572a0f02258150a0b62357"
+        },
+        {
+          "file": "dependencies/micrometer-observation-1.16.9.jar",
+          "sha256": "68f23f0b3f0b1504dbe0f38e0b0a9490a482c529898ba7b9a0af571d4ef77982"
+        },
+        {
+          "file": "dependencies/micrometer-commons-1.16.9.jar",
+          "sha256": "3ea89e8df962ff2d87dd831558df6fc58fb084c8ef9e1230928033772eb623c5"
+        },
+        {
+          "file": "dependencies/jspecify-1.0.1.jar",
+          "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66"
+        },
+        {
+          "file": "dependencies/docker-java-api-3.7.1.jar",
+          "sha256": "dad153d484b1f4ef009e2fdbad27e07aeb3191122da52b8985507ac504300081"
+        },
+        {
+          "file": "dependencies/docker-java-transport-zerodep-3.7.1.jar",
+          "sha256": "b89bdb1754160323597f9ea32a7fe7a4a3aa8f5b3b43b88e8d71fff3b267ab21"
+        },
+        {
+          "file": "dependencies/snakeyaml-2.5.jar",
+          "sha256": "e6682acf1ace77508ef13649cbf4f8d09d2cf5457bdb61d25ffb6ac0233d78dd"
+        },
+        {
+          "file": "dependencies/commons-collections4-4.6.0.jar",
+          "sha256": "4e0d0896bac5356cead277bac0283f09813e14417e3e84e0c86b573b54d218a3"
+        },
+        {
+          "file": "dependencies/commons-io-2.22.0.jar",
+          "sha256": "2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758"
+        },
+        {
+          "file": "dependencies/jackson-annotations-2.21.jar",
+          "sha256": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b"
+        },
+        {
+          "file": "dependencies/duct-tape-1.0.8.jar",
+          "sha256": "31cef12ddec979d1f86d7cf708c41a17da523d05c685fd6642e9d0b2addb7240"
+        },
+        {
+          "file": "dependencies/annotations-17.0.0.jar",
+          "sha256": "195fb0da046d55bb042e91543484cf1da68b02bb7afbfe031f229e45ac84b3f2"
+        },
+        {
+          "file": "dependencies/docker-java-transport-3.7.1.jar",
+          "sha256": "d15eec8034bf0f92c2a48ca9172691804048115c96dc853272f9486fa2695c3c"
+        },
+        {
+          "file": "dependencies/jna-5.18.1.jar",
+          "sha256": "260c4b1e22b1db9e110ee441c4f13ce115f841fa48c41d78750986214b395557"
+        },
+        {
+          "file": "parent/spring-boot-configuration-metadata-4.0.11-SNAPSHOT.jar",
+          "sha256": "b6b8526abf96c1a6ab67f64034da52d3f2e97cc6675e391e7727dea3ec3f499c"
+        }
+      ]
+    },
+    "modules": {
+      "fix": [
+        {
+          "file": "fix/spring-boot-activemq-4.0.11-SNAPSHOT.jar",
+          "sha256": "50f3bc9878a648674a86196f2c56bf3d70c64ea6200824b2e5b1a07ebf5399af"
+        },
+        {
+          "file": "fix/spring-boot-actuator-autoconfigure-4.0.11-SNAPSHOT.jar",
+          "sha256": "287b25c077c120b2a622eed941443d7fdcd964ad23daebbcaea811774c3bc1a1"
+        },
+        {
+          "file": "fix/spring-boot-artemis-4.0.11-SNAPSHOT.jar",
+          "sha256": "c06a46b73902675ef7245d63338db05d79ee485633f89c1df6fe4e3779dff6b6"
+        },
+        {
+          "file": "fix/spring-boot-data-cassandra-4.0.11-SNAPSHOT.jar",
+          "sha256": "2e4d83355116f94038145a107e0f3e5d9adc6f30083a963260cc18682191402f"
+        },
+        {
+          "file": "fix/spring-boot-groovy-templates-4.0.11-SNAPSHOT.jar",
+          "sha256": "b42a0f574031a9eea17b0530eccad96b0d7c7f00f4aca8e1ee2850c84484b154"
+        },
+        {
+          "file": "fix/spring-boot-liquibase-4.0.11-SNAPSHOT.jar",
+          "sha256": "ad8cddf5000857033e025ff88511b219a3cde01001c98493ab3cc831144c6cf5"
+        },
+        {
+          "file": "fix/spring-boot-reactor-4.0.11-SNAPSHOT.jar",
+          "sha256": "38a15117e28da0e1827f342faab135d9f1418e823cb488e9de16164141cde3e9"
+        },
+        {
+          "file": "fix/spring-boot-web-server-4.0.11-SNAPSHOT.jar",
+          "sha256": "063c23d761f6b286ab00b60c7762798163691b3aee8ed5b50c8979363e55ad83"
+        },
+        {
+          "file": "fix/spring-boot-properties-migrator-4.0.11-SNAPSHOT.jar",
+          "sha256": "9094d626f93e196c88ed3cb629e0e403600e6eb2b89c3a10e4f3143957dc14c1"
+        },
+        {
+          "file": "fix/spring-boot-jms-4.0.11-SNAPSHOT.jar",
+          "sha256": "7646a55fd84fa87c5b936dc331c1d6c2041d038ea93feb855455066828f45bb9"
+        },
+        {
+          "file": "dependencies/activemq-broker-6.1.8.jar",
+          "sha256": "4f21c8d4db44455b45dd63a94d106675cea45b6c7686d3ac521d782b0789cd39"
+        },
+        {
+          "file": "dependencies/activemq-openwire-legacy-6.1.8.jar",
+          "sha256": "dfa27475789d6856aa2dd964bed6444f66a943a8815b245ac588026f43c0b062"
+        },
+        {
+          "file": "dependencies/activemq-client-6.1.8.jar",
+          "sha256": "c2b496d155bee296eaeed753403767d1fdae95068ec2632acc383bb42672474f"
+        },
+        {
+          "file": "fix/spring-boot-testcontainers-4.0.11-SNAPSHOT.jar",
+          "sha256": "9e7d4d7132ae301932433b05c0e51306c260028292b90baa1bb23eb9d21685a5"
+        },
+        {
+          "file": "fix/spring-boot-autoconfigure-4.0.11-SNAPSHOT.jar",
+          "sha256": "1ed144a23455f3680f2085988edcf630a4c80d7b943a9cb1513b3d4227d05168"
+        },
+        {
+          "file": "fix/spring-boot-transaction-4.0.11-SNAPSHOT.jar",
+          "sha256": "d93a3a6bfb8e222a248bcc523ce0c099c3140da7cad2cca552b02870f5536147"
+        },
+        {
+          "file": "dependencies/jakarta.transaction-api-2.0.1.jar",
+          "sha256": "50c0a7c760c13ae6c042acf182b28f0047413db95b4636fb8879bcffab5ba875"
+        },
+        {
+          "file": "dependencies/pooled-jms-3.1.9.jar",
+          "sha256": "a6c0ea576159a59a6d6fa694ea01b86db6939372572b8b4beb8c040ae1909087"
+        },
+        {
+          "file": "dependencies/testcontainers-activemq-2.0.5.jar",
+          "sha256": "c93642f9dbc8ef5dd44534ebbc5689914b58eb11dfc929a9be2a80f656f7ac8f"
+        },
+        {
+          "file": "fix/spring-boot-persistence-4.0.11-SNAPSHOT.jar",
+          "sha256": "e4609c57da4ccd377cfbef1a76bc00726201edfe13b3b70463cd4774d927dacb"
+        },
+        {
+          "file": "fix/spring-boot-4.0.11-SNAPSHOT.jar",
+          "sha256": "a3c126f132dfaf9a0b441139a4a5dae6d3aabdb8e38f23f12dab6a11ce182f6d"
+        },
+        {
+          "file": "dependencies/jakarta.jms-api-3.1.0.jar",
+          "sha256": "6605e08075ab389c359451c7854808cf4b1575e1ea6317e534e9d4df088096df"
+        },
+        {
+          "file": "dependencies/spring-jms-7.0.11.jar",
+          "sha256": "92ac4b10d90f9bb4994346c50fe84bb20c9c1d2aa87af0868519b371dc5f5ea0"
+        },
+        {
+          "file": "dependencies/testcontainers-2.0.5.jar",
+          "sha256": "0466f481343d5f350a91274cd7bf984308cbaf90d706247fd1cf4b1a8010c2e1"
+        },
+        {
+          "file": "dependencies/commons-compress-1.27.1.jar",
+          "sha256": "293d80f54b536b74095dcd7ea3cf0a29bbfc3402519281332495f4420d370d16"
+        },
+        {
+          "file": "dependencies/jackson-core-3.1.8.jar",
+          "sha256": "762caa009970e8c35527fcc2cfbde50afed0d6a195ee4a7fac22d80fea72c471"
+        },
+        {
+          "file": "dependencies/jackson-databind-3.1.8.jar",
+          "sha256": "2e7583c96f3eaf11591a727c75278b25a0f1227d29a7c5e8306f252f441bfb58"
+        },
+        {
+          "file": "dependencies/spring-tx-7.0.11.jar",
+          "sha256": "818670a3002427cbd3db1cf3c53a1e3b9635730547e178558a2fc13f5ab56d5f"
+        },
+        {
+          "file": "dependencies/spring-context-7.0.11.jar",
+          "sha256": "23a1e8889b4e17acdac8b56011abe6bb760e5450fe6e2e6954cbeca7d1a2a09d"
+        },
+        {
+          "file": "dependencies/spring-aop-7.0.11.jar",
+          "sha256": "28d59e3ae4a1ee80732afec263e5d8f491e7afd3e4a99afeadba01ff912dc211"
+        },
+        {
+          "file": "dependencies/spring-messaging-7.0.11.jar",
+          "sha256": "b0ba253ba0711194ea72bf036c9ad6fc0e9841089e30aed913915466cca290b2"
+        },
+        {
+          "file": "dependencies/spring-beans-7.0.11.jar",
+          "sha256": "3e9e2d03bae9f4b728e776ce08e5a17dcdf88cf6b1dcd0ce2a9ecd98f36bac68"
+        },
+        {
+          "file": "dependencies/spring-expression-7.0.11.jar",
+          "sha256": "a01dcd8612b8312bcc11eddfa55c0ef8f099b3e85604797d426cfd1d226eb9bc"
+        },
+        {
+          "file": "dependencies/spring-core-7.0.11.jar",
+          "sha256": "0a062b6d1a31b75edb016f79ddb0c70387aa3b5331de0a3b768a70ed3e3aaf26"
+        },
+        {
+          "file": "dependencies/jackson-databind-2.21.8.jar",
+          "sha256": "ad77f2285717e2f34c319d988b7c85783a47d0b33f33a501d1fcbf196e61bbaa"
+        },
+        {
+          "file": "dependencies/jackson-core-2.21.8.jar",
+          "sha256": "604ef7765013daf5cde192e40bc4c8412c4ca93f4aaf7bf8e9a62fad1e1026bb"
+        },
+        {
+          "file": "dependencies/commons-codec-1.19.0.jar",
+          "sha256": "5c3881e4f556855e9c532927ee0c9dfde94cc66760d5805c031a59887070af5f"
+        },
+        {
+          "file": "dependencies/commons-lang3-3.19.0.jar",
+          "sha256": "32733ab4bc90b45b63eb72677d886961003fd4ed113e07b1028f9877cb2ac735"
+        },
+        {
+          "file": "dependencies/commons-logging-1.3.6.jar",
+          "sha256": "f8ead8943401081dea0aa824b5b1ba40a0e4ed297a572a0f02258150a0b62357"
+        },
+        {
+          "file": "dependencies/commons-pool2-2.12.1.jar",
+          "sha256": "5273c8bc8c0dca2211175c0d27efbd7228efae99689aac001a8e1ef8e872e9ef"
+        },
+        {
+          "file": "dependencies/jakarta.annotation-api-3.0.0.jar",
+          "sha256": "b01f55552284cfb149411e64eabca75e942d26d2e1786b32914250e4330afaa2"
+        },
+        {
+          "file": "dependencies/micrometer-observation-1.16.9.jar",
+          "sha256": "68f23f0b3f0b1504dbe0f38e0b0a9490a482c529898ba7b9a0af571d4ef77982"
+        },
+        {
+          "file": "dependencies/micrometer-commons-1.16.9.jar",
+          "sha256": "3ea89e8df962ff2d87dd831558df6fc58fb084c8ef9e1230928033772eb623c5"
+        },
+        {
+          "file": "dependencies/jspecify-1.0.1.jar",
+          "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66"
+        },
+        {
+          "file": "dependencies/docker-java-api-3.7.1.jar",
+          "sha256": "dad153d484b1f4ef009e2fdbad27e07aeb3191122da52b8985507ac504300081"
+        },
+        {
+          "file": "dependencies/docker-java-transport-zerodep-3.7.1.jar",
+          "sha256": "b89bdb1754160323597f9ea32a7fe7a4a3aa8f5b3b43b88e8d71fff3b267ab21"
+        },
+        {
+          "file": "dependencies/slf4j-api-2.0.20.jar",
+          "sha256": "7e1446499b359675d8aabe6af2de86b85e72ae8a2a932c0b40d0e5ba57097439"
+        },
+        {
+          "file": "dependencies/jackson-annotations-2.21.jar",
+          "sha256": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b"
+        },
+        {
+          "file": "dependencies/hawtbuf-1.11.jar",
+          "sha256": "c6b45db967f3b2b3e28fd2f0724b1730a89d3f5aa9eef3664de29caba219593e"
+        },
+        {
+          "file": "dependencies/duct-tape-1.0.8.jar",
+          "sha256": "31cef12ddec979d1f86d7cf708c41a17da523d05c685fd6642e9d0b2addb7240"
+        },
+        {
+          "file": "dependencies/annotations-17.0.0.jar",
+          "sha256": "195fb0da046d55bb042e91543484cf1da68b02bb7afbfe031f229e45ac84b3f2"
+        },
+        {
+          "file": "dependencies/docker-java-transport-3.7.1.jar",
+          "sha256": "d15eec8034bf0f92c2a48ca9172691804048115c96dc853272f9486fa2695c3c"
+        },
+        {
+          "file": "dependencies/jna-5.18.1.jar",
+          "sha256": "260c4b1e22b1db9e110ee441c4f13ce115f841fa48c41d78750986214b395557"
+        },
+        {
+          "file": "dependencies/commons-io-2.16.1.jar",
+          "sha256": "f41f7baacd716896447ace9758621f62c1c6b0a91d89acee488da26fc477c84f"
+        },
+        {
+          "file": "fix/spring-boot-actuator-4.0.11-SNAPSHOT.jar",
+          "sha256": "87ac9d469c9510b7dc7f62b00697c92771de65529c999f4fea8a7965acaa4359"
+        },
+        {
+          "file": "dependencies/micrometer-core-1.16.9.jar",
+          "sha256": "dd7d53584c4621750abda338f6b1fa09c8d0787724bb8cb414f9647d98991fd2"
+        },
+        {
+          "file": "dependencies/reactor-core-3.8.9.jar",
+          "sha256": "e5b376048e4458a19bac9d67e976ef235370100aa008a01b93d7a957e71af0f9"
+        },
+        {
+          "file": "dependencies/jakarta.servlet-api-6.1.0.jar",
+          "sha256": "8a31f465f3593bf2351531a5c952014eb839da96a605b5825b93dd54714c48c4"
+        },
+        {
+          "file": "dependencies/spring-security-config-7.0.9.jar",
+          "sha256": "e5d601491dfa3399264e26e0580350c10964c9d55c850e4f8518dde0c002ad22"
+        },
+        {
+          "file": "dependencies/spring-web-7.0.11.jar",
+          "sha256": "04844c4992ea921b9da879fbdcab93de2936a69c89682d840c115d4a6bb45fb7"
+        },
+        {
+          "file": "dependencies/spring-security-core-7.0.9.jar",
+          "sha256": "0f4469ed469d6c90eeb18fe4a299b263ae2ead84393a05ec7be32b8807f959ff"
+        },
+        {
+          "file": "dependencies/reactive-streams-1.0.4.jar",
+          "sha256": "f75ca597789b3dac58f61857b9ac2e1034a68fa672db35055a8fb4509e325f28"
+        },
+        {
+          "file": "dependencies/spring-security-crypto-7.0.9.jar",
+          "sha256": "6cbf19d147e542653fa1f5ecc4473646172dd2a46c45ca49c0c659e36010a844"
+        },
+        {
+          "file": "dependencies/HdrHistogram-2.2.2.jar",
+          "sha256": "22d1d4316c4ec13a68b559e98c8256d69071593731da96136640f864fa14fad8"
+        },
+        {
+          "file": "dependencies/LatencyUtils-2.0.3.jar",
+          "sha256": "a32a9ffa06b2f4e01c5360f8f9df7bc5d9454a5d373cd8f361347fa5a57165ec"
+        },
+        {
+          "file": "dependencies/artemis-jakarta-server-2.43.0.jar",
+          "sha256": "d0d4654e029976ba60e768a14b6f8fa337dd5f557f357408bbb4d9d8eef489fe"
+        },
+        {
+          "file": "dependencies/artemis-jakarta-service-extensions-2.43.0.jar",
+          "sha256": "74262918c36799de86cfd3014762871baa56289a022a0fb565fdafecdaf14de7"
+        },
+        {
+          "file": "dependencies/artemis-jakarta-client-2.43.0.jar",
+          "sha256": "ebc4651d25d58cecb1fec4f54da5701ef991ceffc76e151ea46f15bb4e93681a"
+        },
+        {
+          "file": "dependencies/artemis-server-2.43.0.jar",
+          "sha256": "ace2137a12d0a8087cbc94cc1df9934f891842e3da013491e39c89a15059e4fe"
+        },
+        {
+          "file": "dependencies/caffeine-3.2.4.jar",
+          "sha256": "9d9d2cfd681fd9272ded3d27c9930db12f89f732345975aa113ebc223bbf1224"
+        },
+        {
+          "file": "dependencies/artemis-jdbc-store-2.43.0.jar",
+          "sha256": "b574159807ef75cb26967588add1a3613842974918684a1d59183d79ab2a6a7a"
+        },
+        {
+          "file": "dependencies/commons-dbcp2-2.13.0.jar",
+          "sha256": "db6f0ed71cd16c8830902db9f56095fa2ee16acc2674f84b7cb5bdc98df19392"
+        },
+        {
+          "file": "dependencies/commons-configuration2-2.11.0.jar",
+          "sha256": "48957fc3a0d9fbd221fe4f5ff6d0294ce6646ea139793c36706703da59402683"
+        },
+        {
+          "file": "dependencies/commons-text-1.12.0.jar",
+          "sha256": "de023257ff166044a56bd1aa9124e843cd05dac5806cc705a9311f3556d5a15f"
+        },
+        {
+          "file": "dependencies/artemis-core-client-2.43.0.jar",
+          "sha256": "fd738af9c3e932a3b70bf9091a639781f8e48e0125ab5a2adf6fca596f53bd7c"
+        },
+        {
+          "file": "dependencies/artemis-selector-2.43.0.jar",
+          "sha256": "550ecf05107a03513c9891c15acf8cd48a4c50260ffabe85898f3c40b78f36b6"
+        },
+        {
+          "file": "dependencies/artemis-journal-2.43.0.jar",
+          "sha256": "ac091e15efacc9526e1e21b38ed2ff9660d99eb1e983544ed219e1af3931c95b"
+        },
+        {
+          "file": "dependencies/artemis-lockmanager-api-2.43.0.jar",
+          "sha256": "3739624a120dfc50fdaad19c50f71f63b5a95b44b436ad64f887d08c0920704f"
+        },
+        {
+          "file": "dependencies/artemis-commons-2.43.0.jar",
+          "sha256": "bbb79b0eda07926d9e1be1141b9bf6aa360997d73df1a1c4fbeb5a757f0de142"
+        },
+        {
+          "file": "dependencies/commons-beanutils-1.11.0.jar",
+          "sha256": "9e44ba68ec9a3f21286fa2a8bbb003b735c0f69101bb43144b79f4f8aaa74709"
+        },
+        {
+          "file": "dependencies/pem-keystore-3.0.0.jar",
+          "sha256": "173f806f725c721eed0a04a618a704dfe374ad225208a1e3b4a7edd383cdcc66"
+        },
+        {
+          "file": "dependencies/asn-one-0.6.0.jar",
+          "sha256": "e4f70fd92849b52240048b8ebace0c9a17d3bb7b9c882b3c7778cec3458495f5"
+        },
+        {
+          "file": "dependencies/netty-transport-native-epoll-4.2.20.Final-linux-x86_64.jar",
+          "sha256": "3f13d5fc5b96d1a02209c0082be84b4308736da8abcff18285fbbef3a333143a"
+        },
+        {
+          "file": "dependencies/netty-transport-classes-epoll-4.2.20.Final.jar",
+          "sha256": "814438f990be4eddb997f4bee67617e19bab8554d9ee2c7bd8c9c8adb970bf69"
+        },
+        {
+          "file": "dependencies/netty-transport-native-kqueue-4.2.20.Final-osx-x86_64.jar",
+          "sha256": "053143c77b10fa7d90ec76a92b0cd4904c6708df6ce48552ef51475e474635e5"
+        },
+        {
+          "file": "dependencies/netty-transport-classes-kqueue-4.2.20.Final.jar",
+          "sha256": "62be6151dfb8a76a3902e2f0b7ce410482e91015e8ecdc89ee9e0944c30cf6eb"
+        },
+        {
+          "file": "dependencies/netty-handler-proxy-4.2.20.Final.jar",
+          "sha256": "9fd508051bb39829117e4dbfa2d0b485aafb88d2d627ae6ec1fed5a3faa3842a"
+        },
+        {
+          "file": "dependencies/netty-codec-http-4.2.20.Final.jar",
+          "sha256": "d08b0d473c48c61ebb2bc4d145111fa1777832aee4d2be1024891e904e36eaf5"
+        },
+        {
+          "file": "dependencies/netty-handler-4.2.20.Final.jar",
+          "sha256": "211dbbba074298046b37f841ad9ca89ed91968f6b9e97400c99ab4e6177b1f96"
+        },
+        {
+          "file": "dependencies/netty-codec-4.2.20.Final.jar",
+          "sha256": "f6616d7c26c6198c7fa3d94e20a1a0d17e8ef9fc2433de792f4009cf38b00c15"
+        },
+        {
+          "file": "dependencies/netty-codec-socks-4.2.20.Final.jar",
+          "sha256": "8510f0ceee40a4254760b2927431e2403a6588c4068022e2440356acfc5e24c1"
+        },
+        {
+          "file": "dependencies/netty-codec-haproxy-4.2.20.Final.jar",
+          "sha256": "7c39ebbb12a0669756957e84f9a8c60ce4572b88eb739a52b5e87df099a0891b"
+        },
+        {
+          "file": "dependencies/netty-transport-native-unix-common-4.2.20.Final.jar",
+          "sha256": "6f600d5cbd3ce39e50680de66b00d7e6a9652dac7d08a5b022101d717cb7fb52"
+        },
+        {
+          "file": "dependencies/netty-codec-compression-4.2.20.Final.jar",
+          "sha256": "7ebae4ac80c01e2d279d0e50d377bcdaf0cf8f2f65797e0578afc810a66ab57d"
+        },
+        {
+          "file": "dependencies/netty-codec-protobuf-4.2.20.Final.jar",
+          "sha256": "dc995dcfc841c8593c482604d38aab0fa414e9a7c8ea49dc36ebf188064a6470"
+        },
+        {
+          "file": "dependencies/netty-codec-marshalling-4.2.20.Final.jar",
+          "sha256": "49ceb3f4f29f7f29a9acbb31b134b1c886d8fb843278d8dab530bf83cd6dfd0d"
+        },
+        {
+          "file": "dependencies/netty-codec-base-4.2.20.Final.jar",
+          "sha256": "5a66da26b86d7eecedd9e0d8fe0e22ef1733bbf873e476cb9b860afbed22210c"
+        },
+        {
+          "file": "dependencies/netty-transport-4.2.20.Final.jar",
+          "sha256": "ff4f1f8158c714c1b485ef10cf2456fbd3c1b2930256b70287aeb7dc3ad94783"
+        },
+        {
+          "file": "dependencies/netty-buffer-4.2.20.Final.jar",
+          "sha256": "794136fc6be78e44a286c2b1420a182e135c6d06eb8c397030c1551ee50acccd"
+        },
+        {
+          "file": "dependencies/netty-resolver-4.2.20.Final.jar",
+          "sha256": "cb7a6027e4f366fb28dcea7e1f7088ca16bd23c2cc38e8ddfdac77a77bd144dc"
+        },
+        {
+          "file": "dependencies/netty-common-4.2.20.Final.jar",
+          "sha256": "5807fef7eb619bc0a5d1c0e6c83199ea9bca8503203a3eb73cfdccec2d215743"
+        },
+        {
+          "file": "dependencies/jgroups-5.3.13.Final.jar",
+          "sha256": "55d86426ed741523dffc08f4c1a5ab1f2d693176ca399479b3f2e4e3fd3b0d4e"
+        },
+        {
+          "file": "dependencies/jctools-core-4.0.5.jar",
+          "sha256": "d65e5f38bcd0984e26f87187687f1f70dd52740c4d5e046f8d104e01ab5db95f"
+        },
+        {
+          "file": "dependencies/commons-collections-3.2.2.jar",
+          "sha256": "eeeae917917144a68a741d4c0dff66aa5c5c5fd85593ff217bced3fc8ca783b8"
+        },
+        {
+          "file": "dependencies/activemq-artemis-native-2.0.0.jar",
+          "sha256": "b4022172b60397e0205644afde431446d86959182f2ed71246fcdff86cb6c78e"
+        },
+        {
+          "file": "fix/spring-boot-cassandra-4.0.11-SNAPSHOT.jar",
+          "sha256": "4d38a9cd1225b320494fd5b5a3f83454f10f4aeecd2a9d39777b120318e1ccdd"
+        },
+        {
+          "file": "fix/spring-boot-data-commons-4.0.11-SNAPSHOT.jar",
+          "sha256": "8d7f584e05f44e8343bf21ba922e2e6b6012d153aafeabc5963fff0eb7afdce1"
+        },
+        {
+          "file": "dependencies/spring-data-cassandra-5.0.9.jar",
+          "sha256": "e7964cc5bd5feed5b55f507acb23346e2517b504dc51286067357d01fe3e1f5f"
+        },
+        {
+          "file": "dependencies/java-driver-query-builder-4.19.4.jar",
+          "sha256": "67fb128114cc81283dd43f04ca40f2bf7053bc05ffac3014077846699cd17d33"
+        },
+        {
+          "file": "dependencies/java-driver-core-4.19.4.jar",
+          "sha256": "4f91aba057f04ac3573e69facc9e0337da0a0ffcf3f2cc3ea5a811643d30b19d"
+        },
+        {
+          "file": "dependencies/spring-data-commons-4.0.9.jar",
+          "sha256": "097b2910db2801722f8068e648fb994964312042230235e4f8c24da990e52f1d"
+        },
+        {
+          "file": "dependencies/metrics-core-4.1.18.jar",
+          "sha256": "a735eb5b62f425181efa53aefa5b7edad2b0e48cd0fa91105aa0ec1a45169e0b"
+        },
+        {
+          "file": "dependencies/native-protocol-1.5.2.jar",
+          "sha256": "190dc40f3c63d6d803c48f90d457e06c65e6c5d955e47d4735dc9954a6743655"
+        },
+        {
+          "file": "dependencies/java-driver-guava-shaded-4.19.4.jar",
+          "sha256": "d2398d8bb42bc08afce09366209923c00dd56b6f762911f44fe89537cb432421"
+        },
+        {
+          "file": "dependencies/config-1.4.1.jar",
+          "sha256": "4c0aa7e223c75c8840c41fc183d4cd3118140a1ee503e3e08ce66ed2794c948f"
+        },
+        {
+          "file": "dependencies/jnr-posix-3.1.15.jar",
+          "sha256": "c38ecfccd24e5f21f17a62e45d5bd454842c5db17ed42b01b868f9206d0e99e7"
+        },
+        {
+          "file": "dependencies/HdrHistogram-2.1.12.jar",
+          "sha256": "9b47fbae444feaac4b7e04f0ea294569e4bc282bc69d8c2ce2ac3f23577281e2"
+        },
+        {
+          "file": "dependencies/jnr-ffi-2.2.11.jar",
+          "sha256": "a9c0bde792514d92e89f19de0412c5e26ee72db5989140242b2902a43b7ac7f5"
+        },
+        {
+          "file": "dependencies/jnr-constants-0.10.3.jar",
+          "sha256": "a617b0d8463d3ea36435bd1611113dedb3749157afd2269908ab306c992aefed"
+        },
+        {
+          "file": "dependencies/jffi-1.3.9.jar",
+          "sha256": "d73c0f00a5ce9dbf3cb5e5bb2691a326ca3882205ec9a06ceb9006537127e661"
+        },
+        {
+          "file": "dependencies/jffi-1.3.9-native.jar",
+          "sha256": "bddfe460d528c68a71d0d4c9d30122f28f6f182f9ebb4be8f65e7090c4ca881c"
+        },
+        {
+          "file": "dependencies/asm-commons-9.2.jar",
+          "sha256": "be4ce53138a238bb522cd781cf91f3ba5ce2f6ca93ec62d46a162a127225e0a6"
+        },
+        {
+          "file": "dependencies/asm-util-9.2.jar",
+          "sha256": "ff5b3cd331ae8a9a804768280da98f50f424fef23dd3c788bb320e08c94ee598"
+        },
+        {
+          "file": "dependencies/asm-analysis-9.2.jar",
+          "sha256": "878fbe521731c072d14d2d65b983b1beae6ad06fda0007b6a8bae81f73f433c4"
+        },
+        {
+          "file": "dependencies/asm-tree-9.2.jar",
+          "sha256": "aabf9bd23091a4ebfc109c1f3ee7cf3e4b89f6ba2d3f51c5243f16b3cffae011"
+        },
+        {
+          "file": "dependencies/asm-9.2.jar",
+          "sha256": "b9d4fe4d71938df38839f0eca42aaaa64cf8b313d678da036f0cb3ca199b47f5"
+        },
+        {
+          "file": "dependencies/jnr-a64asm-1.0.0.jar",
+          "sha256": "53ae5ea7fa5c284e8279aa348e7b9de4548b0cae10bfd058fa217c791875e4cf"
+        },
+        {
+          "file": "dependencies/jnr-x86asm-1.0.2.jar",
+          "sha256": "39f3675b910e6e9b93825f8284bec9f4ad3044cd20a6f7c8ff9e2f8695ebf21e"
+        },
+        {
+          "file": "fix/spring-boot-webmvc-test-4.0.11-SNAPSHOT.jar",
+          "sha256": "3eb75d2d19968e12b39ba6f3c683ba65c4113672bd2b6c706d8de53951626fcc"
+        },
+        {
+          "file": "fix/spring-boot-webmvc-4.0.11-SNAPSHOT.jar",
+          "sha256": "3a23c1e32b941dfc7210a18ace79db6da6d538bafdcb04c9d6382b7b80b7e778"
+        },
+        {
+          "file": "fix/spring-boot-servlet-4.0.11-SNAPSHOT.jar",
+          "sha256": "e7ee333407363f57d5266806e38f0797ef5d004b85363d2ea661dc91070dc7aa"
+        },
+        {
+          "file": "fix/spring-boot-http-converter-4.0.11-SNAPSHOT.jar",
+          "sha256": "cfd0f102ac37ed67bec165d3997e43e38a8f887aa17b83392872c979f88fd249"
+        },
+        {
+          "file": "fix/spring-boot-test-autoconfigure-4.0.11-SNAPSHOT.jar",
+          "sha256": "e0fae7f79e24f15c23016809a76f01c8aad6db09a15dde64112ad4d9f847411c"
+        },
+        {
+          "file": "fix/spring-boot-test-4.0.11-SNAPSHOT.jar",
+          "sha256": "ef1d558d6acd6e7bdc5e361c51f3ab71051b16c0461d22a97a546559774f5e7f"
+        },
+        {
+          "file": "dependencies/groovy-xml-5.0.8.jar",
+          "sha256": "91688845e2db9be44f697dcd86f5fe1c4da19f6d896749b8f0e0392788d0d7b9"
+        },
+        {
+          "file": "dependencies/groovy-5.0.8.jar",
+          "sha256": "942993eee2a6a8f5fcbc1bc76c1ab18d179d598c9b29c8fc96a0138b162e0fa8"
+        },
+        {
+          "file": "dependencies/groovy-templates-5.0.8.jar",
+          "sha256": "8256cceced5efc462dfa8c32b9a05abb20990e3535d2829fa709b571fa51f35f"
+        },
+        {
+          "file": "dependencies/spring-webmvc-7.0.11.jar",
+          "sha256": "9dea3c2a55aae6e7b340e1bf31e673418032c1cbd743876d7d5f948284fbfe81"
+        },
+        {
+          "file": "dependencies/spring-test-7.0.11.jar",
+          "sha256": "a85d0f72ab6a6c21f2268e9d29c785f6f129a5c7b90a3ebe7f63da93972e2f46"
+        },
+        {
+          "file": "fix/spring-boot-jdbc-4.0.11-SNAPSHOT.jar",
+          "sha256": "607ec3adca07f103a13d985b047ab93ec76c9e30983852ecf6f077a95021563e"
+        },
+        {
+          "file": "fix/spring-boot-sql-4.0.11-SNAPSHOT.jar",
+          "sha256": "7fe3be68c66e3f8c91f484406e909c817ded99e8d5a5b0cc98bf4a093d3db20b"
+        },
+        {
+          "file": "dependencies/liquibase-core-5.0.4.jar",
+          "sha256": "00d0a18af81a12583d03524b6e685b26e3734183d965a6d79c1e9479d5e1c115"
+        },
+        {
+          "file": "dependencies/testcontainers-jdbc-2.0.5.jar",
+          "sha256": "0f7fe603a32692c33739cf99d638206f9060ca47615bf0141ca2eb32d33d764a"
+        },
+        {
+          "file": "dependencies/spring-jdbc-7.0.11.jar",
+          "sha256": "c8fa92f7112f8ceddef8b6410c7f6e99c1506a157f7139b19dece98c1fc72f37"
+        },
+        {
+          "file": "dependencies/testcontainers-database-commons-2.0.5.jar",
+          "sha256": "0ebbc62bdcfb315cb840a63fbaa148b455927666d9034b5e5c00009d84c755b0"
+        },
+        {
+          "file": "dependencies/opencsv-5.12.0.jar",
+          "sha256": "f1c55d80a92c8ecfe3f15fb71785d5b156f3674cb5b9ad55dcfd378ffeed2960"
+        },
+        {
+          "file": "dependencies/commons-text-1.15.0.jar",
+          "sha256": "58d2da30f058512a1e7f914e39241deca4dff5c27a085b4ed2faa9e7208067f6"
+        },
+        {
+          "file": "dependencies/snakeyaml-2.5.jar",
+          "sha256": "e6682acf1ace77508ef13649cbf4f8d09d2cf5457bdb61d25ffb6ac0233d78dd"
+        },
+        {
+          "file": "dependencies/commons-collections4-4.6.0.jar",
+          "sha256": "4e0d0896bac5356cead277bac0283f09813e14417e3e84e0c86b573b54d218a3"
+        },
+        {
+          "file": "dependencies/commons-io-2.22.0.jar",
+          "sha256": "2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758"
+        },
+        {
+          "file": "fix/spring-boot-configuration-metadata-4.0.11-SNAPSHOT.jar",
+          "sha256": "b6b8526abf96c1a6ab67f64034da52d3f2e97cc6675e391e7727dea3ec3f499c"
+        }
+      ],
+      "parent": [
+        {
+          "file": "parent/spring-boot-activemq-4.0.11-SNAPSHOT.jar",
+          "sha256": "d59a6730e6ef8c492e8065c3fd4315daf02912ef7c348809034511199a20c4d1"
+        },
+        {
+          "file": "parent/spring-boot-actuator-autoconfigure-4.0.11-SNAPSHOT.jar",
+          "sha256": "0073fa5457c83986752b3cd369b4af164831ce21714dc8cade24c3f953c4e9ce"
+        },
+        {
+          "file": "parent/spring-boot-artemis-4.0.11-SNAPSHOT.jar",
+          "sha256": "8e8db022828f19e488fb61ee1cef2475c8e10a53bf000ddaff03cf3a7d2fb1e3"
+        },
+        {
+          "file": "parent/spring-boot-data-cassandra-4.0.11-SNAPSHOT.jar",
+          "sha256": "33913e60c1e7b15f39c514d89591f17a11fb2067bf5c680dd805103aea7d8ba2"
+        },
+        {
+          "file": "parent/spring-boot-groovy-templates-4.0.11-SNAPSHOT.jar",
+          "sha256": "f3a527ae0357705ef19ea9c7a8372b8e136f538b9ab1e533ff651723ffaef7bc"
+        },
+        {
+          "file": "parent/spring-boot-liquibase-4.0.11-SNAPSHOT.jar",
+          "sha256": "ed228a5eeb2de223a115aa7b72df1b57e79cce831b6475a4c9e918c155e49efa"
+        },
+        {
+          "file": "parent/spring-boot-reactor-4.0.11-SNAPSHOT.jar",
+          "sha256": "0548562f26a48b970ad8c7943fd7c68894020ef7528629807523beeeff1cf86f"
+        },
+        {
+          "file": "parent/spring-boot-web-server-4.0.11-SNAPSHOT.jar",
+          "sha256": "2eeec38e2c3025b0a38b73e3cf366f712c7483b7252fab666f01d955bf1ee013"
+        },
+        {
+          "file": "parent/spring-boot-properties-migrator-4.0.11-SNAPSHOT.jar",
+          "sha256": "9094d626f93e196c88ed3cb629e0e403600e6eb2b89c3a10e4f3143957dc14c1"
+        },
+        {
+          "file": "parent/spring-boot-jms-4.0.11-SNAPSHOT.jar",
+          "sha256": "7646a55fd84fa87c5b936dc331c1d6c2041d038ea93feb855455066828f45bb9"
+        },
+        {
+          "file": "dependencies/activemq-broker-6.1.8.jar",
+          "sha256": "4f21c8d4db44455b45dd63a94d106675cea45b6c7686d3ac521d782b0789cd39"
+        },
+        {
+          "file": "dependencies/activemq-openwire-legacy-6.1.8.jar",
+          "sha256": "dfa27475789d6856aa2dd964bed6444f66a943a8815b245ac588026f43c0b062"
+        },
+        {
+          "file": "dependencies/activemq-client-6.1.8.jar",
+          "sha256": "c2b496d155bee296eaeed753403767d1fdae95068ec2632acc383bb42672474f"
+        },
+        {
+          "file": "parent/spring-boot-testcontainers-4.0.11-SNAPSHOT.jar",
+          "sha256": "9e7d4d7132ae301932433b05c0e51306c260028292b90baa1bb23eb9d21685a5"
+        },
+        {
+          "file": "parent/spring-boot-autoconfigure-4.0.11-SNAPSHOT.jar",
+          "sha256": "1ed144a23455f3680f2085988edcf630a4c80d7b943a9cb1513b3d4227d05168"
+        },
+        {
+          "file": "parent/spring-boot-transaction-4.0.11-SNAPSHOT.jar",
+          "sha256": "d93a3a6bfb8e222a248bcc523ce0c099c3140da7cad2cca552b02870f5536147"
+        },
+        {
+          "file": "dependencies/jakarta.transaction-api-2.0.1.jar",
+          "sha256": "50c0a7c760c13ae6c042acf182b28f0047413db95b4636fb8879bcffab5ba875"
+        },
+        {
+          "file": "dependencies/pooled-jms-3.1.9.jar",
+          "sha256": "a6c0ea576159a59a6d6fa694ea01b86db6939372572b8b4beb8c040ae1909087"
+        },
+        {
+          "file": "dependencies/testcontainers-activemq-2.0.5.jar",
+          "sha256": "c93642f9dbc8ef5dd44534ebbc5689914b58eb11dfc929a9be2a80f656f7ac8f"
+        },
+        {
+          "file": "parent/spring-boot-persistence-4.0.11-SNAPSHOT.jar",
+          "sha256": "e4609c57da4ccd377cfbef1a76bc00726201edfe13b3b70463cd4774d927dacb"
+        },
+        {
+          "file": "parent/spring-boot-4.0.11-SNAPSHOT.jar",
+          "sha256": "a3c126f132dfaf9a0b441139a4a5dae6d3aabdb8e38f23f12dab6a11ce182f6d"
+        },
+        {
+          "file": "dependencies/jakarta.jms-api-3.1.0.jar",
+          "sha256": "6605e08075ab389c359451c7854808cf4b1575e1ea6317e534e9d4df088096df"
+        },
+        {
+          "file": "dependencies/spring-jms-7.0.11.jar",
+          "sha256": "92ac4b10d90f9bb4994346c50fe84bb20c9c1d2aa87af0868519b371dc5f5ea0"
+        },
+        {
+          "file": "dependencies/testcontainers-2.0.5.jar",
+          "sha256": "0466f481343d5f350a91274cd7bf984308cbaf90d706247fd1cf4b1a8010c2e1"
+        },
+        {
+          "file": "dependencies/commons-compress-1.27.1.jar",
+          "sha256": "293d80f54b536b74095dcd7ea3cf0a29bbfc3402519281332495f4420d370d16"
+        },
+        {
+          "file": "dependencies/jackson-core-3.1.8.jar",
+          "sha256": "762caa009970e8c35527fcc2cfbde50afed0d6a195ee4a7fac22d80fea72c471"
+        },
+        {
+          "file": "dependencies/jackson-databind-3.1.8.jar",
+          "sha256": "2e7583c96f3eaf11591a727c75278b25a0f1227d29a7c5e8306f252f441bfb58"
+        },
+        {
+          "file": "dependencies/spring-tx-7.0.11.jar",
+          "sha256": "818670a3002427cbd3db1cf3c53a1e3b9635730547e178558a2fc13f5ab56d5f"
+        },
+        {
+          "file": "dependencies/spring-context-7.0.11.jar",
+          "sha256": "23a1e8889b4e17acdac8b56011abe6bb760e5450fe6e2e6954cbeca7d1a2a09d"
+        },
+        {
+          "file": "dependencies/spring-aop-7.0.11.jar",
+          "sha256": "28d59e3ae4a1ee80732afec263e5d8f491e7afd3e4a99afeadba01ff912dc211"
+        },
+        {
+          "file": "dependencies/spring-messaging-7.0.11.jar",
+          "sha256": "b0ba253ba0711194ea72bf036c9ad6fc0e9841089e30aed913915466cca290b2"
+        },
+        {
+          "file": "dependencies/spring-beans-7.0.11.jar",
+          "sha256": "3e9e2d03bae9f4b728e776ce08e5a17dcdf88cf6b1dcd0ce2a9ecd98f36bac68"
+        },
+        {
+          "file": "dependencies/spring-expression-7.0.11.jar",
+          "sha256": "a01dcd8612b8312bcc11eddfa55c0ef8f099b3e85604797d426cfd1d226eb9bc"
+        },
+        {
+          "file": "dependencies/spring-core-7.0.11.jar",
+          "sha256": "0a062b6d1a31b75edb016f79ddb0c70387aa3b5331de0a3b768a70ed3e3aaf26"
+        },
+        {
+          "file": "dependencies/jackson-databind-2.21.8.jar",
+          "sha256": "ad77f2285717e2f34c319d988b7c85783a47d0b33f33a501d1fcbf196e61bbaa"
+        },
+        {
+          "file": "dependencies/jackson-core-2.21.8.jar",
+          "sha256": "604ef7765013daf5cde192e40bc4c8412c4ca93f4aaf7bf8e9a62fad1e1026bb"
+        },
+        {
+          "file": "dependencies/commons-codec-1.19.0.jar",
+          "sha256": "5c3881e4f556855e9c532927ee0c9dfde94cc66760d5805c031a59887070af5f"
+        },
+        {
+          "file": "dependencies/commons-lang3-3.19.0.jar",
+          "sha256": "32733ab4bc90b45b63eb72677d886961003fd4ed113e07b1028f9877cb2ac735"
+        },
+        {
+          "file": "dependencies/commons-logging-1.3.6.jar",
+          "sha256": "f8ead8943401081dea0aa824b5b1ba40a0e4ed297a572a0f02258150a0b62357"
+        },
+        {
+          "file": "dependencies/commons-pool2-2.12.1.jar",
+          "sha256": "5273c8bc8c0dca2211175c0d27efbd7228efae99689aac001a8e1ef8e872e9ef"
+        },
+        {
+          "file": "dependencies/jakarta.annotation-api-3.0.0.jar",
+          "sha256": "b01f55552284cfb149411e64eabca75e942d26d2e1786b32914250e4330afaa2"
+        },
+        {
+          "file": "dependencies/micrometer-observation-1.16.9.jar",
+          "sha256": "68f23f0b3f0b1504dbe0f38e0b0a9490a482c529898ba7b9a0af571d4ef77982"
+        },
+        {
+          "file": "dependencies/micrometer-commons-1.16.9.jar",
+          "sha256": "3ea89e8df962ff2d87dd831558df6fc58fb084c8ef9e1230928033772eb623c5"
+        },
+        {
+          "file": "dependencies/jspecify-1.0.1.jar",
+          "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66"
+        },
+        {
+          "file": "dependencies/docker-java-api-3.7.1.jar",
+          "sha256": "dad153d484b1f4ef009e2fdbad27e07aeb3191122da52b8985507ac504300081"
+        },
+        {
+          "file": "dependencies/docker-java-transport-zerodep-3.7.1.jar",
+          "sha256": "b89bdb1754160323597f9ea32a7fe7a4a3aa8f5b3b43b88e8d71fff3b267ab21"
+        },
+        {
+          "file": "dependencies/slf4j-api-2.0.20.jar",
+          "sha256": "7e1446499b359675d8aabe6af2de86b85e72ae8a2a932c0b40d0e5ba57097439"
+        },
+        {
+          "file": "dependencies/jackson-annotations-2.21.jar",
+          "sha256": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b"
+        },
+        {
+          "file": "dependencies/hawtbuf-1.11.jar",
+          "sha256": "c6b45db967f3b2b3e28fd2f0724b1730a89d3f5aa9eef3664de29caba219593e"
+        },
+        {
+          "file": "dependencies/duct-tape-1.0.8.jar",
+          "sha256": "31cef12ddec979d1f86d7cf708c41a17da523d05c685fd6642e9d0b2addb7240"
+        },
+        {
+          "file": "dependencies/annotations-17.0.0.jar",
+          "sha256": "195fb0da046d55bb042e91543484cf1da68b02bb7afbfe031f229e45ac84b3f2"
+        },
+        {
+          "file": "dependencies/docker-java-transport-3.7.1.jar",
+          "sha256": "d15eec8034bf0f92c2a48ca9172691804048115c96dc853272f9486fa2695c3c"
+        },
+        {
+          "file": "dependencies/jna-5.18.1.jar",
+          "sha256": "260c4b1e22b1db9e110ee441c4f13ce115f841fa48c41d78750986214b395557"
+        },
+        {
+          "file": "dependencies/commons-io-2.16.1.jar",
+          "sha256": "f41f7baacd716896447ace9758621f62c1c6b0a91d89acee488da26fc477c84f"
+        },
+        {
+          "file": "parent/spring-boot-actuator-4.0.11-SNAPSHOT.jar",
+          "sha256": "87ac9d469c9510b7dc7f62b00697c92771de65529c999f4fea8a7965acaa4359"
+        },
+        {
+          "file": "dependencies/micrometer-core-1.16.9.jar",
+          "sha256": "dd7d53584c4621750abda338f6b1fa09c8d0787724bb8cb414f9647d98991fd2"
+        },
+        {
+          "file": "dependencies/reactor-core-3.8.9.jar",
+          "sha256": "e5b376048e4458a19bac9d67e976ef235370100aa008a01b93d7a957e71af0f9"
+        },
+        {
+          "file": "dependencies/jakarta.servlet-api-6.1.0.jar",
+          "sha256": "8a31f465f3593bf2351531a5c952014eb839da96a605b5825b93dd54714c48c4"
+        },
+        {
+          "file": "dependencies/spring-security-config-7.0.9.jar",
+          "sha256": "e5d601491dfa3399264e26e0580350c10964c9d55c850e4f8518dde0c002ad22"
+        },
+        {
+          "file": "dependencies/spring-web-7.0.11.jar",
+          "sha256": "04844c4992ea921b9da879fbdcab93de2936a69c89682d840c115d4a6bb45fb7"
+        },
+        {
+          "file": "dependencies/spring-security-core-7.0.9.jar",
+          "sha256": "0f4469ed469d6c90eeb18fe4a299b263ae2ead84393a05ec7be32b8807f959ff"
+        },
+        {
+          "file": "dependencies/reactive-streams-1.0.4.jar",
+          "sha256": "f75ca597789b3dac58f61857b9ac2e1034a68fa672db35055a8fb4509e325f28"
+        },
+        {
+          "file": "dependencies/spring-security-crypto-7.0.9.jar",
+          "sha256": "6cbf19d147e542653fa1f5ecc4473646172dd2a46c45ca49c0c659e36010a844"
+        },
+        {
+          "file": "dependencies/HdrHistogram-2.2.2.jar",
+          "sha256": "22d1d4316c4ec13a68b559e98c8256d69071593731da96136640f864fa14fad8"
+        },
+        {
+          "file": "dependencies/LatencyUtils-2.0.3.jar",
+          "sha256": "a32a9ffa06b2f4e01c5360f8f9df7bc5d9454a5d373cd8f361347fa5a57165ec"
+        },
+        {
+          "file": "dependencies/artemis-jakarta-server-2.43.0.jar",
+          "sha256": "d0d4654e029976ba60e768a14b6f8fa337dd5f557f357408bbb4d9d8eef489fe"
+        },
+        {
+          "file": "dependencies/artemis-jakarta-service-extensions-2.43.0.jar",
+          "sha256": "74262918c36799de86cfd3014762871baa56289a022a0fb565fdafecdaf14de7"
+        },
+        {
+          "file": "dependencies/artemis-jakarta-client-2.43.0.jar",
+          "sha256": "ebc4651d25d58cecb1fec4f54da5701ef991ceffc76e151ea46f15bb4e93681a"
+        },
+        {
+          "file": "dependencies/artemis-server-2.43.0.jar",
+          "sha256": "ace2137a12d0a8087cbc94cc1df9934f891842e3da013491e39c89a15059e4fe"
+        },
+        {
+          "file": "dependencies/caffeine-3.2.4.jar",
+          "sha256": "9d9d2cfd681fd9272ded3d27c9930db12f89f732345975aa113ebc223bbf1224"
+        },
+        {
+          "file": "dependencies/artemis-jdbc-store-2.43.0.jar",
+          "sha256": "b574159807ef75cb26967588add1a3613842974918684a1d59183d79ab2a6a7a"
+        },
+        {
+          "file": "dependencies/commons-dbcp2-2.13.0.jar",
+          "sha256": "db6f0ed71cd16c8830902db9f56095fa2ee16acc2674f84b7cb5bdc98df19392"
+        },
+        {
+          "file": "dependencies/commons-configuration2-2.11.0.jar",
+          "sha256": "48957fc3a0d9fbd221fe4f5ff6d0294ce6646ea139793c36706703da59402683"
+        },
+        {
+          "file": "dependencies/commons-text-1.12.0.jar",
+          "sha256": "de023257ff166044a56bd1aa9124e843cd05dac5806cc705a9311f3556d5a15f"
+        },
+        {
+          "file": "dependencies/artemis-core-client-2.43.0.jar",
+          "sha256": "fd738af9c3e932a3b70bf9091a639781f8e48e0125ab5a2adf6fca596f53bd7c"
+        },
+        {
+          "file": "dependencies/artemis-selector-2.43.0.jar",
+          "sha256": "550ecf05107a03513c9891c15acf8cd48a4c50260ffabe85898f3c40b78f36b6"
+        },
+        {
+          "file": "dependencies/artemis-journal-2.43.0.jar",
+          "sha256": "ac091e15efacc9526e1e21b38ed2ff9660d99eb1e983544ed219e1af3931c95b"
+        },
+        {
+          "file": "dependencies/artemis-lockmanager-api-2.43.0.jar",
+          "sha256": "3739624a120dfc50fdaad19c50f71f63b5a95b44b436ad64f887d08c0920704f"
+        },
+        {
+          "file": "dependencies/artemis-commons-2.43.0.jar",
+          "sha256": "bbb79b0eda07926d9e1be1141b9bf6aa360997d73df1a1c4fbeb5a757f0de142"
+        },
+        {
+          "file": "dependencies/commons-beanutils-1.11.0.jar",
+          "sha256": "9e44ba68ec9a3f21286fa2a8bbb003b735c0f69101bb43144b79f4f8aaa74709"
+        },
+        {
+          "file": "dependencies/pem-keystore-3.0.0.jar",
+          "sha256": "173f806f725c721eed0a04a618a704dfe374ad225208a1e3b4a7edd383cdcc66"
+        },
+        {
+          "file": "dependencies/asn-one-0.6.0.jar",
+          "sha256": "e4f70fd92849b52240048b8ebace0c9a17d3bb7b9c882b3c7778cec3458495f5"
+        },
+        {
+          "file": "dependencies/netty-transport-native-epoll-4.2.20.Final-linux-x86_64.jar",
+          "sha256": "3f13d5fc5b96d1a02209c0082be84b4308736da8abcff18285fbbef3a333143a"
+        },
+        {
+          "file": "dependencies/netty-transport-classes-epoll-4.2.20.Final.jar",
+          "sha256": "814438f990be4eddb997f4bee67617e19bab8554d9ee2c7bd8c9c8adb970bf69"
+        },
+        {
+          "file": "dependencies/netty-transport-native-kqueue-4.2.20.Final-osx-x86_64.jar",
+          "sha256": "053143c77b10fa7d90ec76a92b0cd4904c6708df6ce48552ef51475e474635e5"
+        },
+        {
+          "file": "dependencies/netty-transport-classes-kqueue-4.2.20.Final.jar",
+          "sha256": "62be6151dfb8a76a3902e2f0b7ce410482e91015e8ecdc89ee9e0944c30cf6eb"
+        },
+        {
+          "file": "dependencies/netty-handler-proxy-4.2.20.Final.jar",
+          "sha256": "9fd508051bb39829117e4dbfa2d0b485aafb88d2d627ae6ec1fed5a3faa3842a"
+        },
+        {
+          "file": "dependencies/netty-codec-http-4.2.20.Final.jar",
+          "sha256": "d08b0d473c48c61ebb2bc4d145111fa1777832aee4d2be1024891e904e36eaf5"
+        },
+        {
+          "file": "dependencies/netty-handler-4.2.20.Final.jar",
+          "sha256": "211dbbba074298046b37f841ad9ca89ed91968f6b9e97400c99ab4e6177b1f96"
+        },
+        {
+          "file": "dependencies/netty-codec-4.2.20.Final.jar",
+          "sha256": "f6616d7c26c6198c7fa3d94e20a1a0d17e8ef9fc2433de792f4009cf38b00c15"
+        },
+        {
+          "file": "dependencies/netty-codec-socks-4.2.20.Final.jar",
+          "sha256": "8510f0ceee40a4254760b2927431e2403a6588c4068022e2440356acfc5e24c1"
+        },
+        {
+          "file": "dependencies/netty-codec-haproxy-4.2.20.Final.jar",
+          "sha256": "7c39ebbb12a0669756957e84f9a8c60ce4572b88eb739a52b5e87df099a0891b"
+        },
+        {
+          "file": "dependencies/netty-transport-native-unix-common-4.2.20.Final.jar",
+          "sha256": "6f600d5cbd3ce39e50680de66b00d7e6a9652dac7d08a5b022101d717cb7fb52"
+        },
+        {
+          "file": "dependencies/netty-codec-compression-4.2.20.Final.jar",
+          "sha256": "7ebae4ac80c01e2d279d0e50d377bcdaf0cf8f2f65797e0578afc810a66ab57d"
+        },
+        {
+          "file": "dependencies/netty-codec-protobuf-4.2.20.Final.jar",
+          "sha256": "dc995dcfc841c8593c482604d38aab0fa414e9a7c8ea49dc36ebf188064a6470"
+        },
+        {
+          "file": "dependencies/netty-codec-marshalling-4.2.20.Final.jar",
+          "sha256": "49ceb3f4f29f7f29a9acbb31b134b1c886d8fb843278d8dab530bf83cd6dfd0d"
+        },
+        {
+          "file": "dependencies/netty-codec-base-4.2.20.Final.jar",
+          "sha256": "5a66da26b86d7eecedd9e0d8fe0e22ef1733bbf873e476cb9b860afbed22210c"
+        },
+        {
+          "file": "dependencies/netty-transport-4.2.20.Final.jar",
+          "sha256": "ff4f1f8158c714c1b485ef10cf2456fbd3c1b2930256b70287aeb7dc3ad94783"
+        },
+        {
+          "file": "dependencies/netty-buffer-4.2.20.Final.jar",
+          "sha256": "794136fc6be78e44a286c2b1420a182e135c6d06eb8c397030c1551ee50acccd"
+        },
+        {
+          "file": "dependencies/netty-resolver-4.2.20.Final.jar",
+          "sha256": "cb7a6027e4f366fb28dcea7e1f7088ca16bd23c2cc38e8ddfdac77a77bd144dc"
+        },
+        {
+          "file": "dependencies/netty-common-4.2.20.Final.jar",
+          "sha256": "5807fef7eb619bc0a5d1c0e6c83199ea9bca8503203a3eb73cfdccec2d215743"
+        },
+        {
+          "file": "dependencies/jgroups-5.3.13.Final.jar",
+          "sha256": "55d86426ed741523dffc08f4c1a5ab1f2d693176ca399479b3f2e4e3fd3b0d4e"
+        },
+        {
+          "file": "dependencies/jctools-core-4.0.5.jar",
+          "sha256": "d65e5f38bcd0984e26f87187687f1f70dd52740c4d5e046f8d104e01ab5db95f"
+        },
+        {
+          "file": "dependencies/commons-collections-3.2.2.jar",
+          "sha256": "eeeae917917144a68a741d4c0dff66aa5c5c5fd85593ff217bced3fc8ca783b8"
+        },
+        {
+          "file": "dependencies/activemq-artemis-native-2.0.0.jar",
+          "sha256": "b4022172b60397e0205644afde431446d86959182f2ed71246fcdff86cb6c78e"
+        },
+        {
+          "file": "parent/spring-boot-cassandra-4.0.11-SNAPSHOT.jar",
+          "sha256": "4d38a9cd1225b320494fd5b5a3f83454f10f4aeecd2a9d39777b120318e1ccdd"
+        },
+        {
+          "file": "parent/spring-boot-data-commons-4.0.11-SNAPSHOT.jar",
+          "sha256": "8d7f584e05f44e8343bf21ba922e2e6b6012d153aafeabc5963fff0eb7afdce1"
+        },
+        {
+          "file": "dependencies/spring-data-cassandra-5.0.9.jar",
+          "sha256": "e7964cc5bd5feed5b55f507acb23346e2517b504dc51286067357d01fe3e1f5f"
+        },
+        {
+          "file": "dependencies/java-driver-query-builder-4.19.4.jar",
+          "sha256": "67fb128114cc81283dd43f04ca40f2bf7053bc05ffac3014077846699cd17d33"
+        },
+        {
+          "file": "dependencies/java-driver-core-4.19.4.jar",
+          "sha256": "4f91aba057f04ac3573e69facc9e0337da0a0ffcf3f2cc3ea5a811643d30b19d"
+        },
+        {
+          "file": "dependencies/spring-data-commons-4.0.9.jar",
+          "sha256": "097b2910db2801722f8068e648fb994964312042230235e4f8c24da990e52f1d"
+        },
+        {
+          "file": "dependencies/metrics-core-4.1.18.jar",
+          "sha256": "a735eb5b62f425181efa53aefa5b7edad2b0e48cd0fa91105aa0ec1a45169e0b"
+        },
+        {
+          "file": "dependencies/native-protocol-1.5.2.jar",
+          "sha256": "190dc40f3c63d6d803c48f90d457e06c65e6c5d955e47d4735dc9954a6743655"
+        },
+        {
+          "file": "dependencies/java-driver-guava-shaded-4.19.4.jar",
+          "sha256": "d2398d8bb42bc08afce09366209923c00dd56b6f762911f44fe89537cb432421"
+        },
+        {
+          "file": "dependencies/config-1.4.1.jar",
+          "sha256": "4c0aa7e223c75c8840c41fc183d4cd3118140a1ee503e3e08ce66ed2794c948f"
+        },
+        {
+          "file": "dependencies/jnr-posix-3.1.15.jar",
+          "sha256": "c38ecfccd24e5f21f17a62e45d5bd454842c5db17ed42b01b868f9206d0e99e7"
+        },
+        {
+          "file": "dependencies/HdrHistogram-2.1.12.jar",
+          "sha256": "9b47fbae444feaac4b7e04f0ea294569e4bc282bc69d8c2ce2ac3f23577281e2"
+        },
+        {
+          "file": "dependencies/jnr-ffi-2.2.11.jar",
+          "sha256": "a9c0bde792514d92e89f19de0412c5e26ee72db5989140242b2902a43b7ac7f5"
+        },
+        {
+          "file": "dependencies/jnr-constants-0.10.3.jar",
+          "sha256": "a617b0d8463d3ea36435bd1611113dedb3749157afd2269908ab306c992aefed"
+        },
+        {
+          "file": "dependencies/jffi-1.3.9.jar",
+          "sha256": "d73c0f00a5ce9dbf3cb5e5bb2691a326ca3882205ec9a06ceb9006537127e661"
+        },
+        {
+          "file": "dependencies/jffi-1.3.9-native.jar",
+          "sha256": "bddfe460d528c68a71d0d4c9d30122f28f6f182f9ebb4be8f65e7090c4ca881c"
+        },
+        {
+          "file": "dependencies/asm-commons-9.2.jar",
+          "sha256": "be4ce53138a238bb522cd781cf91f3ba5ce2f6ca93ec62d46a162a127225e0a6"
+        },
+        {
+          "file": "dependencies/asm-util-9.2.jar",
+          "sha256": "ff5b3cd331ae8a9a804768280da98f50f424fef23dd3c788bb320e08c94ee598"
+        },
+        {
+          "file": "dependencies/asm-analysis-9.2.jar",
+          "sha256": "878fbe521731c072d14d2d65b983b1beae6ad06fda0007b6a8bae81f73f433c4"
+        },
+        {
+          "file": "dependencies/asm-tree-9.2.jar",
+          "sha256": "aabf9bd23091a4ebfc109c1f3ee7cf3e4b89f6ba2d3f51c5243f16b3cffae011"
+        },
+        {
+          "file": "dependencies/asm-9.2.jar",
+          "sha256": "b9d4fe4d71938df38839f0eca42aaaa64cf8b313d678da036f0cb3ca199b47f5"
+        },
+        {
+          "file": "dependencies/jnr-a64asm-1.0.0.jar",
+          "sha256": "53ae5ea7fa5c284e8279aa348e7b9de4548b0cae10bfd058fa217c791875e4cf"
+        },
+        {
+          "file": "dependencies/jnr-x86asm-1.0.2.jar",
+          "sha256": "39f3675b910e6e9b93825f8284bec9f4ad3044cd20a6f7c8ff9e2f8695ebf21e"
+        },
+        {
+          "file": "parent/spring-boot-webmvc-test-4.0.11-SNAPSHOT.jar",
+          "sha256": "3eb75d2d19968e12b39ba6f3c683ba65c4113672bd2b6c706d8de53951626fcc"
+        },
+        {
+          "file": "parent/spring-boot-webmvc-4.0.11-SNAPSHOT.jar",
+          "sha256": "3a23c1e32b941dfc7210a18ace79db6da6d538bafdcb04c9d6382b7b80b7e778"
+        },
+        {
+          "file": "parent/spring-boot-servlet-4.0.11-SNAPSHOT.jar",
+          "sha256": "e7ee333407363f57d5266806e38f0797ef5d004b85363d2ea661dc91070dc7aa"
+        },
+        {
+          "file": "parent/spring-boot-http-converter-4.0.11-SNAPSHOT.jar",
+          "sha256": "cfd0f102ac37ed67bec165d3997e43e38a8f887aa17b83392872c979f88fd249"
+        },
+        {
+          "file": "parent/spring-boot-test-autoconfigure-4.0.11-SNAPSHOT.jar",
+          "sha256": "e0fae7f79e24f15c23016809a76f01c8aad6db09a15dde64112ad4d9f847411c"
+        },
+        {
+          "file": "parent/spring-boot-test-4.0.11-SNAPSHOT.jar",
+          "sha256": "ef1d558d6acd6e7bdc5e361c51f3ab71051b16c0461d22a97a546559774f5e7f"
+        },
+        {
+          "file": "dependencies/groovy-xml-5.0.8.jar",
+          "sha256": "91688845e2db9be44f697dcd86f5fe1c4da19f6d896749b8f0e0392788d0d7b9"
+        },
+        {
+          "file": "dependencies/groovy-5.0.8.jar",
+          "sha256": "942993eee2a6a8f5fcbc1bc76c1ab18d179d598c9b29c8fc96a0138b162e0fa8"
+        },
+        {
+          "file": "dependencies/groovy-templates-5.0.8.jar",
+          "sha256": "8256cceced5efc462dfa8c32b9a05abb20990e3535d2829fa709b571fa51f35f"
+        },
+        {
+          "file": "dependencies/spring-webmvc-7.0.11.jar",
+          "sha256": "9dea3c2a55aae6e7b340e1bf31e673418032c1cbd743876d7d5f948284fbfe81"
+        },
+        {
+          "file": "dependencies/spring-test-7.0.11.jar",
+          "sha256": "a85d0f72ab6a6c21f2268e9d29c785f6f129a5c7b90a3ebe7f63da93972e2f46"
+        },
+        {
+          "file": "parent/spring-boot-jdbc-4.0.11-SNAPSHOT.jar",
+          "sha256": "607ec3adca07f103a13d985b047ab93ec76c9e30983852ecf6f077a95021563e"
+        },
+        {
+          "file": "parent/spring-boot-sql-4.0.11-SNAPSHOT.jar",
+          "sha256": "7fe3be68c66e3f8c91f484406e909c817ded99e8d5a5b0cc98bf4a093d3db20b"
+        },
+        {
+          "file": "dependencies/liquibase-core-5.0.4.jar",
+          "sha256": "00d0a18af81a12583d03524b6e685b26e3734183d965a6d79c1e9479d5e1c115"
+        },
+        {
+          "file": "dependencies/testcontainers-jdbc-2.0.5.jar",
+          "sha256": "0f7fe603a32692c33739cf99d638206f9060ca47615bf0141ca2eb32d33d764a"
+        },
+        {
+          "file": "dependencies/spring-jdbc-7.0.11.jar",
+          "sha256": "c8fa92f7112f8ceddef8b6410c7f6e99c1506a157f7139b19dece98c1fc72f37"
+        },
+        {
+          "file": "dependencies/testcontainers-database-commons-2.0.5.jar",
+          "sha256": "0ebbc62bdcfb315cb840a63fbaa148b455927666d9034b5e5c00009d84c755b0"
+        },
+        {
+          "file": "dependencies/opencsv-5.12.0.jar",
+          "sha256": "f1c55d80a92c8ecfe3f15fb71785d5b156f3674cb5b9ad55dcfd378ffeed2960"
+        },
+        {
+          "file": "dependencies/commons-text-1.15.0.jar",
+          "sha256": "58d2da30f058512a1e7f914e39241deca4dff5c27a085b4ed2faa9e7208067f6"
+        },
+        {
+          "file": "dependencies/snakeyaml-2.5.jar",
+          "sha256": "e6682acf1ace77508ef13649cbf4f8d09d2cf5457bdb61d25ffb6ac0233d78dd"
+        },
+        {
+          "file": "dependencies/commons-collections4-4.6.0.jar",
+          "sha256": "4e0d0896bac5356cead277bac0283f09813e14417e3e84e0c86b573b54d218a3"
+        },
+        {
+          "file": "dependencies/commons-io-2.22.0.jar",
+          "sha256": "2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758"
+        },
+        {
+          "file": "parent/spring-boot-configuration-metadata-4.0.11-SNAPSHOT.jar",
+          "sha256": "b6b8526abf96c1a6ab67f64034da52d3f2e97cc6675e391e7727dea3ec3f499c"
+        }
+      ]
+    }
+  },
+  "observations": "observations.json",
+  "jdk": "25.0.5"
+}

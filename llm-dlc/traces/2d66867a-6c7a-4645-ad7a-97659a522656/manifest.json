@@ -1,0 +1,87 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "2d66867a-6c7a-4645-ad7a-97659a522656",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the pre-landing FIXER / REVIEW AGENT for `briefs/accepted/boot-v03-v04-mongodb-lombok.md`. You are reviewing the unlanded commits `b1dedc72c398..97913dc69230` produced by `boot-v03-v04-mongodb",
+  "client": {
+    "tool": "agy",
+    "version": null
+  },
+  "models": [
+    "gemini-4-neon"
+  ],
+  "started": "2026-12-23T09:06:56Z",
+  "ended": "2026-12-23T09:12:41Z",
+  "duration_seconds": 345,
+  "stats": {
+    "turns": 1,
+    "api_calls": 34,
+    "tool_calls": 55,
+    "tool_errors": 4,
+    "compactions": 0,
+    "peak_context_tokens": 172243,
+    "usage": {
+      "input_tokens": 199317,
+      "output_tokens": 24704,
+      "cache_read_input_tokens": 4121600,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 27,
+    "Read": 27,
+    "manage_task": 1
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-23T09:06:56Z",
+      "ended": "2026-12-23T09:12:41Z",
+      "turns": 1,
+      "api_calls": 34,
+      "usage": {
+        "input_tokens": 199317,
+        "output_tokens": 24704,
+        "cache_read_input_tokens": 4121600,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 172243
+    }
+  ],
+  "log": {
+    "sha256": "bb8d158d99d302f95219d6ebee6a213306f688c8fbb7dab95d28a439f9eb1edb",
+    "bytes": 465503,
+    "lines": 94,
+    "gzip_bytes": null,
+    "cutId": "3f2d575bbfa43a57880f6e8cb3267ba4d5fe6a35937371fa95cf7d09593b4d61",
+    "generation": 1,
+    "stream": "2d66867a-6c7a-4645-ad7a-97659a522656"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "ztrkvsyrwwluoslpzrrqvtxoknzluzqo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record pre-landing review notes for boot-v03-v04-mongodb-lombok",
+      "body": "Records Review & Fixer Notes on briefs/accepted/boot-v03-v04-mongodb-lombok.md via brief_records.py review-notes after reviewing b1dedc72c398..97913dc69230. No code or results edits were needed: all 36 observations across 18 rows match pre-registered predictions and collected receipts, slow tests (14 files, 270 tests) and 63 replays pass, and doc_links reports 0 unresolved links.",
+      "log_sha256": "bb8d158d99d302f95219d6ebee6a213306f688c8fbb7dab95d28a439f9eb1edb"
+    }
+  ],
+  "logs": {
+    "bb8d158d99d302f95219d6ebee6a213306f688c8fbb7dab95d28a439f9eb1edb": {
+      "url": null,
+      "bytes": 465503,
+      "lines": 94,
+      "gzip_bytes": null,
+      "cutId": "3f2d575bbfa43a57880f6e8cb3267ba4d5fe6a35937371fa95cf7d09593b4d61",
+      "stream": "2d66867a-6c7a-4645-ad7a-97659a522656",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-stream-2"
+}

@@ -4,7 +4,6 @@ from collections import defaultdict
 from attempt_events import measurement_key
 import claim_events
 from factory_events import checked_link, fields, identity, key
-import round_plans
 import writer_events
 
 
@@ -185,6 +184,70 @@ def _observations(by_id, only):
     return selected
 
 
+def registered_plans(by_id, *, only=None):
+    """Keep repeated revision positions, but count each execution once per set of bytes."""
+    plans, revisions = {}, {}
+    sources = None if only is None else {source for source, _ in only}
+    for plan in by_id.values():
+        if plan["kind"] != "PlanRecorded" or not plan["source"].startswith("java/"):
+            continue
+        # A selected turn cannot refer to a registration from another
+        # case. A missing digest within its own case is still ambiguous.
+        if sources is not None and plan["source"] not in sources:
+            continue
+        data = plan["data"]
+        pin = data["planSha256"]
+        ident = plan["source"], pin
+        if only is not None and ident not in only:
+            continue
+        if plan["source"] != "java/" + data["case"] or plan["key"] != key("plan", data["revision"], pin):
+            raise ValueError("registration belongs to a different case or plan")
+        entry = plans.setdefault(ident, dict(planSha256=pin, registrations=[], executions=[]))
+        entry["registrations"].append(dict(event=plan["id"], revision=data["revision"]))
+        refs = plan["inputs"]
+        if data["revision"]:
+            previous, *refs = refs
+            prior = by_id[previous]
+            if (prior["source"] != plan["source"] or prior["kind"] != "PlanRecorded"
+                    or prior["data"]["revision"] != data["revision"] - 1):
+                raise ValueError("missing earlier registration")
+        claims = []
+        for ref in refs:
+            claim = by_id.get(ref)
+            if (not claim or claim["source"] != plan["source"] or claim["kind"] != "ClaimRegistered"
+                    or any(claim["data"][k] != data[k] for k in ("case", "planSha256"))
+                    or revisions.setdefault(ident, claim["data"]["revisions"]) != claim["data"]["revisions"]):
+                raise ValueError("claim differs from the registered plan")
+            claims.append(dict(event=ref, claim=claim["data"]["claim"]))
+        if entry.setdefault("claims", claims) != claims:
+            raise ValueError("different claims for identical plan bytes")
+    if not plans:
+        return plans
+    for row in by_id.values():
+        if row["kind"] != "ExecutionRecorded" or not row["source"].startswith("java/"):
+            continue
+        if sources is not None and row["source"] not in sources:
+            continue
+        data = row["data"]
+        ident = row["source"], data.get("planSha256")
+        entry = plans.get(ident)
+        if not entry:
+            continue
+        result, setup = (by_id[i] for i in row["inputs"])
+        registration = entry["registrations"][0]
+        job = data["job"]
+        if (row["key"] != key("execution", job, data["executionSha256"])
+                or (result["source"], result["kind"]) != ("collector/" + job, "JobCollected")
+                or result["data"]["job"] != job or result["key"] != result["data"]["receiptSha256"]
+                or (setup["source"], setup["kind"]) != (row["source"], "SetupAvailable")
+                or setup["data"]["revisions"] != revisions.get(ident)
+                or setup["data"]["url"] != by_id[registration["event"]]["data"]["url"]
+                or setup["key"] != data["handoffSha256"]):
+            raise ValueError("execution differs from its collector or setup")
+        entry["executions"].append(dict(event=row["id"], result=result["id"], **fields(data, "job count fulfilled")))
+    return plans
+
+
 class Evidence:
     """Check job evidence once for the projections that share a cutoff."""
 
@@ -217,9 +280,9 @@ class Evidence:
         self.rows = {i: r for i, r in by_id.items() if i not in rejected} if rejected else by_id
 
     @classmethod
-    def for_plans(cls, by_id, *, on_gap, only=None, include_unlinked=True):
+    def for_plans(cls, by_id, *, on_gap, only=None, include_plans=True):
         evidence = cls(by_id, on_gap=on_gap, only=only)
-        evidence.plans = round_plans.index(evidence.rows, only=only, include_unlinked=include_unlinked, on_gap=on_gap)
+        evidence.plans = registered_plans(evidence.rows, only=only) if include_plans else {}
         evidence.editions = writer_events.review_editions(evidence.rows.values(), judgments=evidence.judgments,
                                                          on_gap=on_gap)
         return evidence
@@ -236,7 +299,7 @@ def connect(rows, groups, *, on_gap=None):
         for run in plan["executions"]:
             if result := results.get(run["result"]):
                 result.setdefault("plans", []).append(dict(case=source[5:], planSha256=pin, execution=run["event"],
-                                                           **fields(plan, "origin registrations")))
+                                                           registrations=plan["registrations"]))
     # Keep the original journal order across worker and reuse observations.
     for event in by_id:
         if event in evidence.reuse:
@@ -274,12 +337,8 @@ def connect(rows, groups, *, on_gap=None):
 def describe(result, *, detailed):
     for plan in result.get("plans", []):
         print("    Java execution", plan["execution"], "plan", plan["planSha256"][:12], plan["case"])
-        if origin := plan.get("origin"):
-            print("      merge", origin["merge"], "membership", origin["membership"])
         for revision in plan["registrations"]:
             print("      matching revision", revision["revision"], "registration", revision["event"])
-            if "link" in revision:
-                print("        merge link", revision["link"])
     for field, label in (("measurementsFrom", "measured by"), ("measurementsUsedBy", "measurements reused by")):
         for link in result.get(field, []):
             print("    ", label, link["job"], "→", link["result"], "via", link["event"])

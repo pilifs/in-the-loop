@@ -3925,20 +3925,6 @@ def render(document: dict) -> str:
         "\n\n".join(f"### {title}\n\n{bodies[name]}" for name, title in SECTIONS) + "\n"
 
 
-def sections(text: str) -> dict | None:
-    """The five sections of a page's setup record, by name, or None when the page has no such record. A section
-    that is not there is absent from the answer: a reader says which."""
-    m = re.search(rf"^{re.escape(HEADING)}[ \t]*$(.*?)(?=^#{{1,2}} |\Z)", text, flags=re.M | re.S)
-    if not m:
-        return None
-    found = {}
-    for name, title in SECTIONS:
-        body = re.search(rf"^### {re.escape(title)}[ \t]*$(.*?)(?=^#{{1,3}} |\Z)", m.group(1), flags=re.M | re.S)
-        if body and body.group(1).strip():
-            found[name] = body.group(1).strip()
-    return found
-
-
 def into_page(text: str, section: str) -> str:
     m = re.search(rf"^{re.escape(HEADING)}[ \t]*$.*?(?=^#{{1,2}} |\Z)", text, flags=re.M | re.S)
     return text.replace(m.group(0), section + ("\n" if m.end() < len(text) else ""), 1) if m else text.rstrip() + "\n\n" + section

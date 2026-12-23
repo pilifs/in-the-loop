@@ -36,7 +36,7 @@ import copy
 import datetime as dt
 import difflib
 import fcntl
-from functools import cache
+import functools
 import gzip
 import hashlib
 import importlib.util
@@ -113,6 +113,8 @@ worker_slots = records.load("jobs_worker_slots", Path(__file__).resolve().parent
 runner_capacity = records.load("jobs_runner_capacity", Path(__file__).resolve().parent / "runner_capacity.py")
 # A manifest's rows as ordinary jobs, and the map from rows to jobs.
 batch = records.load("jobs_batch", Path(__file__).resolve().parent / "batch.py")
+from factory.base import own_code
+from factory.base.person import at_terminal as person_at_terminal
 import storage
 import storage_cli
 import storage_review
@@ -159,7 +161,6 @@ DEFAULTS = {
         # Past its timeout a step is stopped only once it has stalled: under 1% of a CPU and no new output for this
         # long. A step still working is left to finish, up to max_timeout, and its result says it overran.
         "stall_window": "10m",
-        "stall_preview": False,       # optional earlier sampling, never a reason to stop work
         "build_memory": "3G",         # for building jvmcontract when a job needs it and it is not cached
         # What the machine keeps free. No job starts that would take available memory under it, and when the machine
         # falls under it anyway (an agent's build, a session growing), the runner stops its newest job, so the kernel
@@ -387,18 +388,17 @@ def stamp_format(job, keep=True):
     return job
 
 
+# The export reader also requalifies private model selections before exposing them to a job.
+RUNNER_TOOLS = ("writer_staging.py", "writer_reviews.py", "review_preparation.py", "project_lean.py")
+
+
+CODE_PARTS = (("jobs", "*.py"), ("jobs/workloads", "*.py"), ("jobs/schema", "*.json"), ("verification", "pipeline.py"), ("verification", "layout.py"),
+              ("verification", "capture.py"), ("verification/schema", "*.json"), *(("llm-dlc/tools", name) for name in RUNNER_TOOLS), *own_code.SHARED)
+
+
 def code_files(root=None):
     """The files a runner's behaviour is made of: the pipeline's own modules, its workloads and the schemas."""
-    root = Path(root or CODE)
-    found = [p for folder, pattern in (("jobs", "*.py"), ("jobs/workloads", "*.py"), ("jobs/schema", "*.json"), ("verification", "pipeline.py"),
-                                       ("verification", "layout.py"), ("verification", "capture.py"), ("verification/schema", "*.json"))
-             for p in sorted((root / folder).glob(pattern)) if not p.name.startswith("test_")]
-    # The export reader also requalifies private model selections before exposing them to a job.
-    for name in ("writer_staging.py", "writer_reviews.py", "review_preparation.py", "project_lean.py"):
-        path = root / "llm-dlc/tools" / name
-        if path.is_file():
-            found.append(path)
-    return sorted(set(found))
+    return own_code.files(root or CODE, CODE_PARTS)
 
 
 def code_digest(root=None, files=None):
@@ -558,13 +558,6 @@ def workload_name(job) -> str:
 
 def workload_of(job):
     return workload(workload_name(job))
-
-
-def __getattr__(name):
-    # The verdict patterns were a constant of this module while it was the verification pipeline's alone.
-    if name == "SIGNALS":
-        return workload("verification").SIGNALS
-    raise AttributeError(name)
 
 
 def example_job_parts(example_id, task=None):
@@ -742,49 +735,6 @@ def grant_source(path, url, reason, at):
     return grant
 
 
-def person_at_terminal():
-    """A check that an agent's shell fails, as sync.py's does for the allow list: it has no terminal, and Claude
-    Code, Codex, and Antigravity each mark the environment of the commands they run."""
-    return sys.stdin.isatty() and sys.stdout.isatty() and not \
-        (os.environ.get("CLAUDECODE") or os.environ.get("CODEX_THREAD_ID") or os.environ.get("CODEX_SESSION_ID")
-         or os.environ.get("ANTIGRAVITY_AGENT") or os.environ.get("ANTIGRAVITY_CONVERSATION_ID"))
-
-
-PREVIEW_POLL_LIMIT = 16_384
-
-
-def _bound_poll_history(result):
-    """Leave room for collection metadata under the new-file size limit."""
-    previews = [s["stallPreview"] for s in result.get("steps", []) if "polls" in (s.get("stallPreview") or {})]
-    if previews and len(json.dumps(result, indent=2, ensure_ascii=False).encode()) >= 768 * 1024:
-        for preview in previews:
-            preview["polls"] = None
-
-
-def _preview_settings(value):
-    """Normalize only duration strings. Preserve numeric settings in existing receipts."""
-    if value is False:
-        return False
-    invalid = "stall_preview needs a positive multiplier and floor, a list of purposes and optional boolean polls"
-    if (not isinstance(value, dict) or set(value) - {"polls"} != {"multiplier", "floor", "purposes"}
-            or type(value.get("polls", False)) is not bool
-            or not isinstance(value["purposes"], list) or not value["purposes"]
-            or any(p not in ("legacy", *PURPOSES) for p in value["purposes"])):
-        sys.exit(invalid)
-    settings = dict(value)
-    if not settings.get("polls"):
-        settings.pop("polls", None)
-    try:
-        if isinstance(settings["floor"], str):
-            settings["floor"] = parse_seconds(settings["floor"])
-        if any(type(n) not in (float, int) or n <= 0 or not math.isfinite(n)
-               for n in (settings["multiplier"], settings["floor"])):
-            sys.exit(invalid)
-    except (ValueError, OverflowError):
-        sys.exit(invalid)
-    return settings
-
-
 def load_config(args=None):
     config = DEFAULTS
     files = [ROOT / HERE / "pipeline.toml", machine_config(), ROOT / HERE / "pipeline.local.toml"]
@@ -824,7 +774,6 @@ def load_config(args=None):
     runner["log_max_bytes"] = parse_bytes(runner["log_max_bytes"])
     runner["max_timeout"] = parse_seconds(runner["max_timeout"])
     runner["stall_window"] = parse_seconds(runner["stall_window"])
-    runner["stall_preview"] = _preview_settings(runner["stall_preview"])
     runner["cpus"] = float(runner["cpus"])
     runner["workers"] = int(runner["workers"])
     runner["machine_name"] = str(runner.get("machine_name") or "").strip() or socket.gethostname()
@@ -1132,14 +1081,15 @@ def show(commit, path):
     return proc.stdout if proc.returncode == 0 else None
 
 
-def show_many(commit, paths):
+def show_many(commit, paths, blobs=None):
     """The bytes of several files at the commit, by path, from one git process (None for a file that is not there).
     A queue of a few hundred job files is read in a fraction of a second this way, where a `git show` each took
-    seconds: the runner reads the queue again while it runs."""
+    seconds: the runner reads the queue again while it runs. BLOBS: each file's Git object, where a listing gave it.
+    For 4,250 files that takes 0.1 s, and looking each up by its path took 1.6."""
     if not paths:
         return {}
     proc = subprocess.run(["git", "cat-file", "--batch"], cwd=ROOT, capture_output=True,
-                          input="".join(f"{commit}:{p}\n" for p in paths).encode())
+                          input="".join(f"{blobs[p] if blobs else f'{commit}:{p}'}\n" for p in paths).encode())
     out, at, found = proc.stdout, 0, {}
     for path in paths:
         end = out.find(b"\n", at)
@@ -1205,15 +1155,21 @@ def _batch_last_commits(rev, paths):
     return found
 
 
+job_id_of = functools.cache(layout.job_id_of)    # asked of every job file at every workspace's commit
+
+
 def committed_jobs(rev, needs_source=None, diagnostics=None, held=None):
     """Every job file in the commit's tree, as (job, path, source commit). The source commit is the job's own
     revision if it names one, else the last commit that touched the file: the code the job was written for.
     `needs_source(job id)` may say which jobs it is wanted for (a job that has run needs none); the others come
     with None. HELD: job files, by the id their path gives, that the caller has from another commit already and
     that are left out here, unread (queued_jobs)."""
-    listing = git("ls-tree", "-r", "--name-only", rev, "--", JOBS + "/").stdout.split()
-    paths = sorted(p for p in listing if layout.job_id_of(p) and not (held and layout.job_id_of(p) in held))
-    blobs = show_many(rev, paths)
+    listing = dict(reversed(line.split(" ", 1)) for line in
+                   git("ls-tree", "-r", "--format=%(objectname) %(path)", rev, "--", JOBS + "/").stdout.splitlines())
+    paths = sorted(p for p in listing if (job_id := job_id_of(p)) and not (held and job_id in held))
+    if not paths:
+        return []
+    blobs = show_many(rev, paths, listing)
     parsed = []
     need_log = []
     jj_workspace = (ROOT / ".jj").exists()
@@ -1222,7 +1178,7 @@ def committed_jobs(rev, needs_source=None, diagnostics=None, held=None):
             if diagnostics is None:
                 print(f"warn  {p}: {problem} at {rev[:12]}", file=sys.stderr)
             else:  # for a view: the file is in the queue and is not a job, and a reader is told which and where
-                diagnostics.append({"path": p, "revision": rev, "id": layout.job_id_of(p), "problem": problem})
+                diagnostics.append({"path": p, "revision": rev, "id": job_id_of(p), "problem": problem})
         try:
             job = json.loads(blobs[path])
         except (TypeError, ValueError) as e:
@@ -1273,7 +1229,7 @@ def queued_jobs(revs, needs_source=None, diagnostics=None):
             job_id = job.get("id") or Path(path).stem
             if job_id not in seen:
                 seen.add(job_id)
-                held.add(layout.job_id_of(path))
+                held.add(job_id_of(path))
                 jobs.append((job, path, source))
     return jobs
 
@@ -1330,8 +1286,7 @@ def job_problems(job):
             problems.append("invalid early setup identity")
         elif setup_permits.tagged(job) and job.get("batch") and job["batch"].get("work") != batch.work_identity(job):
             problems.append("the setup specification changed after its immutable work identity was registered")
-        if job_spool(job) < 0:
-            problems.append("the job's spool allowance must be nonnegative")
+        job_spool(job)  # refuses an allowance that is no number
     except (KeyError, TypeError, ValueError) as exc:
         problems.append(str(exc))
     for key in ["id", "title", "description", "purpose" if is_v2(job) else "capabilities", "resources", "steps"]:
@@ -1663,12 +1618,6 @@ def environment(host, adapter=None):
     return _ENVIRONMENT[adapter.NAME]
 
 
-def missing_tools(requires):
-    """Which of these requirements this machine lacks, as the verification workload looks for them (the name every
-    job of the first format was checked by; a job's own workload answers for it in `Runner.prepare`)."""
-    return workload("verification").missing(requires)
-
-
 # Logs
 
 
@@ -1688,11 +1637,6 @@ def scan_log(log_path, patterns):
                         signals.append({"tool": tool, "kind": kind, "line": lines, "text": line[:300],
                                         "groups": [g for g in m.groups() if g is not None]})
     return signals, counts, lines
-
-
-def scan_signals(log_path):
-    """A log's verdict lines as the verification workload reads them."""
-    return workload("verification").scan(log_path)
 
 
 def signal_verdicts(steps, skip=()):
@@ -1796,54 +1740,6 @@ def session_cpu_seconds(sid):
 StepProgress = timeout_policy.StepProgress
 
 
-def preview_timeout(job, result, timeout):
-    """A lower job threshold can affect a step only when below its existing limit, including any override."""
-    preview = result["runner"].get("stallPreview")
-    if (not preview or (job.get("purpose") or "legacy") not in preview["purposes"]
-            or "timeout" in job.get("resources", {})):
-        return None
-    limit = timeout_policy.job_limit(result["estimate"]["durationSeconds"], {}, result["runner"]["maxTimeoutSeconds"],
-                                     multiplier=preview["multiplier"], floor=preview["floor"])
-    return limit if limit < timeout else None
-
-
-class StallPreview:
-    """Share the worker's polls and any common samples. Only the live rule has authority to stop a step."""
-    def __init__(self, timeout, ceiling, stall_window, *, polls=False):
-        self.policy = StepProgress(timeout, ceiling, stall_window)
-        self.decision = None
-        self.keep_polls = polls
-        self.polls = [] if polls else None
-
-    def poll(self, live, elapsed, sample):
-        # The live clock continues after the preview stops. Drop the entire
-        # vector on overflow so no prefix can be mistaken for a full clock.
-        if self.polls is not None:
-            if len(self.polls) < PREVIEW_POLL_LIMIT:
-                self.polls.append(elapsed)
-            else:
-                self.polls = None
-        if self.decision or self.policy.truncated:
-            return live.stop(elapsed, sample)
-        once = cache(sample)
-        stop = live.stop(elapsed, once)
-        try:
-            self.decision = self.policy.stop(elapsed, once)
-        except (OSError, ValueError):
-            # Losing an extra measurement invalidates the preview alone.
-            self.policy.truncated = True
-        return stop
-
-    def record(self):
-        journal = self.policy.journal()
-        journal["samples"] = [row.copy() for row in journal["samples"]]
-        record = {"schema": "stall-preview/v1", "timeoutSeconds": self.policy.timeout,
-                  "journal": journal, "stoppedFor": self.decision, "overranTimeout": self.policy.overran}
-        if self.keep_polls:
-            record["polls"] = self.polls.copy() if self.polls is not None else None
-        return record
-
-
 def step_timeout(limit, spec):
     """Give the rule exactly the arguments available in a time review."""
     if not spec.get("timeout"):
@@ -1867,8 +1763,6 @@ class Step:
         self.stall_window, self.ceiling, self.oom_score_adj = stall_window, ceiling, oom_score_adj
         self.prefix = list(prefix or [])   # what the step's command is run under: a sandbox with no network, say
         self.pid = None
-        self.preview_timeout = None
-        self.preview_polls = False
         self.cancelled = False
         self.urgent = False      # cancelled for the machine's memory: killed at once, with no 15 s to wind down
 
@@ -1915,8 +1809,6 @@ class Step:
         timed_out, terminating, kill_at = False, False, float("inf")
         stopped_for = None
         policy = StepProgress(timeout, self.ceiling, self.stall_window)
-        preview = (StallPreview(self.preview_timeout, self.ceiling, self.stall_window, polls=self.preview_polls)
-                   if self.preview_timeout is not None else None)
         with open(log_path, "wb") as log:
             proc = subprocess.Popen(self.command(wrapper), stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
                                     env=env, start_new_session=True)
@@ -1947,7 +1839,7 @@ class Step:
                 if not terminating and self.cancelled:
                     stop = "cancelled"
                 elif not terminating:
-                    stop = preview.poll(policy, elapsed, sample) if preview else policy.stop(elapsed, sample)
+                    stop = policy.stop(elapsed, sample)
                 if stop and self.urgent:
                     timed_out, terminating, stopped_for = False, True, stop
                     self.stop(signal.SIGKILL)
@@ -1979,7 +1871,6 @@ class Step:
             "stoppedFor": stopped_for if stopped_for != "cancelled" else None,
             "overranTimeout": policy.overran,
             "timeoutJournal": policy.journal(),
-            **({"stallPreview": preview.record()} if preview else {}),
             "timeoutSeconds": timeout,
             "cancelled": self.cancelled,
             "wallSeconds": round(wall, 3),
@@ -2010,6 +1901,7 @@ class Runner:
         self.running = {}      # id -> {"plan", "thread", "steps": [Step]}
         self.instance, self.sequence = uuid.uuid4().hex, 0
         self.finished = []     # ids finished in this run
+        self.scan = None       # job states at the last scan, updated as workers finish
         self.release_job = None
         self.release_passed = False
         self.threads = []      # the workers that have not ended: one outlives its job's place in `running` by its release
@@ -2073,7 +1965,8 @@ class Runner:
             done.add(job_id)
         # A result staged in another workspace of this repository and not collected there yet: done as well. Its
         # collect is made there, and running the job here would give it a second result.
-        for job_id, row in sorted(((workspace_elsewhere() or {}).get("finished") or {}).items()):
+        self.staged_away = (workspace_elsewhere() or {}).get("finished") or {}
+        for job_id, row in sorted(self.staged_away.items()):
             if job_id not in done and job_id not in self.told_elsewhere:
                 self.told_elsewhere.add(job_id)
                 print(f"note  {job_id}: its result is staged in the workspace {row.get('root') or 'of another runner'} and not collected "
@@ -2108,15 +2001,19 @@ class Runner:
                 self.held[job_id] = f"its priority {priority_of(job, priorities)} is under this runner's minimum of {min_priority}"
                 continue
             out.append((job, path, source))
+        # A named run explicitly asks for the original job, even after a replacement passed.
+        self.scan = None if wanted else self.known(staged_away=self.staged_away)
+        if self.scan:
+            out = [t for t in out if not self.scan.closed_by(t[0].get("id") or Path(t[1]).stem)]
         out.sort(key=queue_order(priorities))
         return out
 
     def reservation(self, job, job_plan, source):
         return workload_of(job).reservation(self, job, job_plan, source)
 
-    def known(self):
+    def known(self, *, staged_away=None):
         """What is known of every job right now, for the prerequisites of the ones that wait."""
-        return scheduling.Known(getattr(self, "specs", {}), Statuses(self.state), self.running)
+        return scheduling.Known(getattr(self, "specs", {}), Statuses(self.state), self.running, staged_away=staged_away)
 
     def early_observations(self, decisions):
         """Current counts, grouped by setup run. A concurrent wait is not a causal estimate."""
@@ -2487,7 +2384,6 @@ class Runner:
                        "pid": os.getpid(), "workers": self.runner["workers"], "cpus": self.runner["cpus"],
                        "memoryBudgetBytes": self.runner["memory"], "maxTimeoutSeconds": self.runner["max_timeout"],
                        "stallWindowSeconds": self.runner["stall_window"],
-                       **({"stallPreview": setting} if (setting := self.runner.get("stall_preview")) else {}),
                        **({"assignment": entry["assignment"]} if "assignment" in entry else {}),
                        **({"capacity": entry["capacity"]} if "capacity" in entry else {}),
                        **({"code": {k: self.code[k] for k in ("digest", "commit", "formatLevel")}} if getattr(self, "code", None) else {})},
@@ -2596,8 +2492,6 @@ class Runner:
             with router.writer() as db:
                 db.execute("INSERT OR REPLACE INTO settings VALUES(?,?)", ("collect/" + attempt.id, str(disk.used(out))))
                 router.event(db, "reserve collection", attempt.id)
-        if (self.runner.get("stall_preview") or {}).get("polls"):
-            _bound_poll_history(result)
         write_json(out / "result.json", result)
         shutil.copy2(out / "result.json", attempt.folder / "result.json")  # the attempt's own, whatever is staged next
         attempt.finished(result["status"])
@@ -2610,6 +2504,8 @@ class Runner:
         with self.lock:
             self.running.pop(job_id, None)
             self.finished.append(job_id)
+            if self.scan:
+                self.scan.statuses.found[job_id] = result["status"]
             if job == self.release_job:
                 self.release_passed = result["status"] == "passed"
         self.release(job_id)
@@ -2803,7 +2699,6 @@ class Runner:
             env["TMPDIR"] = str(entry["attempt"].bulk / "tmp")
         env["VERIFY_SOURCE_TREE"] = git("rev-parse", result["sourceCommit"] + "^{tree}").stdout.strip()
         failed = False
-        polls_left = PREVIEW_POLL_LIMIT
         for i, spec in enumerate(job["steps"], 1):
             entry["stage"] = f"execute step {i}"
             name = spec.get("name") or f"step {i}"
@@ -2887,9 +2782,6 @@ class Runner:
             step = Step(f"vjob-{scope_id(job['id'])}-{i}", self.isolation, result["limits"]["cpus"],
                         result["limits"]["memoryLimitBytes"], self.runner["stall_window"], self.runner["max_timeout"],
                         self.runner["job_oom_score_adj"], prefix=box)
-            step.preview_timeout = preview_timeout(job, result, timeout)
-            if step.preview_timeout is not None:
-                step.preview_polls = result["runner"]["stallPreview"].get("polls", False)
             entry["steps"].append(step)
             if entry.get("memoryStop"):  # stopped between the check above and now
                 step.urgent = step.cancelled = True
@@ -2899,11 +2791,6 @@ class Runner:
             step_env["ITL_TEST_RUNS"] = str(diagnostics)
             outcome = step.run(run, cwd, step_env, log, log.with_suffix(".stats"),
                                self.wrapper, timeout)
-            if (polls := outcome.get("stallPreview", {}).get("polls")) is not None:
-                if len(polls) <= polls_left:
-                    polls_left -= len(polls)
-                else:
-                    outcome["stallPreview"]["polls"] = None
             if diagnostics.exists():
                 if diagnostics.is_symlink() or not diagnostics.is_dir() or any(
                         p.is_symlink() or not (p.is_dir() or p.is_file()) for p in diagnostics.rglob("*")):
@@ -3899,14 +3786,8 @@ def cmd_resolve(args):
 
 
 def code_committed(root=None):
-    """Whether the code a runner's checkout holds is its last commit's: nothing of it changed or new in the working
-    copy. None where git cannot say (no repository of git's there)."""
-    root = Path(root or CODE)
-    proc = run_quiet(["git", "-C", str(root), "status", "--porcelain", "--untracked-files=all", "--", "jobs", "verification/pipeline.py",
-                      "verification/layout.py", "verification/capture.py", "verification/schema"], cwd=root)
-    if proc.returncode != 0:
-        return None
-    return not [line for line in proc.stdout.splitlines() if line.strip() and "/test_" not in line and "__pycache__" not in line]
+    """Whether the code a runner's checkout holds is its last commit's. None where git cannot say (no repository of git's there)."""
+    return own_code.committed(root or CODE, CODE_PARTS)
 
 
 def handed_over(runner, landed):
@@ -4056,6 +3937,13 @@ def cmd_run(args):
         for position, (job, path, source) in enumerate(ordered_queue):
             job_id = job["id"]
             refusals.pop(job_id, None)
+            # A completion can wake this pass without triggering a queue scan.
+            # Leave closed jobs out before looking up their prerequisites.
+            if runner.scan and job_id in runner.scan.superseders:
+                with runner.lock:
+                    if runner.scan.closed_by(job_id):
+                        queue.remove((job, path, source))
+                        continue
             needed, fields = format_needed(job)
             if needed > runner.code["formatLevel"]:
                 # A job of a newer line than this runner's code: not invalid, and not this runner's to run. It is
@@ -4130,6 +4018,11 @@ def cmd_run(args):
                 stuck.append(job_id)
                 continue
             with runner.lock, assembly_capacity.locked(runner.state):
+                # The worker that freed this slot could have passed a replacement
+                # since pending() read the queue. Check under the same lock as start.
+                if runner.scan and runner.scan.closed_by(job_id):
+                    queue.remove((job, path, source))
+                    continue
                 memory = runner.reservation(job, job_plan, source)
                 probes = []
                 why = runner.fits(job_plan["cpus"], memory, probes=probes)
@@ -4232,7 +4125,7 @@ def cmd_run(args):
     (runner.state / "runner.json").unlink(missing_ok=True)
     finished = runner.finished
     print(f"finished {len(finished)} job(s)" + (f": {', '.join(finished)}" if finished else "") +
-          ("; collect them with: python3 verification/pipeline.py collect" if finished else ""))
+          ("; collect them with: python3 jobs/pipeline.py collect" if finished else ""))
     if selected and not runner.release_passed:
         print(f"No passing rehearsal from this invocation. Inspect python3 jobs/pipeline.py status {selected['id']}", file=sys.stderr)
         return 1
@@ -4296,11 +4189,23 @@ def live_claims(directory):
     return claims
 
 
-def lifecycle_view(config, revs, full=()):
+def collected_detail(job_id, folder, *, with_steps=False):
+    """Read a named result once so its summary and any requested steps describe the same attempt."""
+    receipt = json.loads((folder / "result.json").read_text())
+    if not isinstance(receipt, dict) or receipt.get("id") != job_id:
+        raise ValueError(f"expected a receipt for {job_id}")
+    steps = receipt.get("steps", [])
+    if with_steps and (not isinstance(steps, list) or any(not isinstance(step, dict) or not step.get("name") for step in steps)):
+        raise ValueError("invalid receipt steps")
+    result = result_view(receipt, "collected", folder.relative_to(ROOT).as_posix())
+    return {"result": result, **({"steps": steps} if with_steps else {})}
+
+
+def lifecycle_view(config, revs, full=(), *, with_steps=False):
     """The one view of every job: its admission, its scheduling state with the reason, its claim, its attempts,
     its result and what was collected of it (`itl-job-lifecycle/v1`). `status`, `wait` and the keepers render or
     read this; nothing else decides what state a job is in. `full`: job ids whose collected receipt is opened
-    (every other collected job is given from the index)."""
+    (every other collected job is given from the index). Only include steps for explicitly named jobs when asked."""
     state = config["runner"]["state_dir"]
     rev = revs[0]
     diagnostics, available = [], {"queue": "available", "live": "available", "collected": "available", "otherHeads": "available"}
@@ -4318,7 +4223,7 @@ def lifecycle_view(config, revs, full=()):
     except OSError as e:
         available["live"] = f"unavailable: {e}"
     finished = {i for i, r in staged.items() if r.get("status") != "cancelled"}
-    collected = set(layout.results(ROOT))
+    collected = layout.results(ROOT)
     index = collected_index()
     try:
         heads = recorded_on_heads()
@@ -4372,7 +4277,7 @@ def lifecycle_view(config, revs, full=()):
     permits = permits_now(state)
     priorities = load_priorities(rev) if available["queue"] == "available" else {}
     specs = {job.get("id") or Path(path).stem: job for job, path, _ in queue}
-    known = scheduling.Known(specs, Statuses(state), set(claims) | away)
+    known = scheduling.Known(specs, Statuses(state), set(claims) | away, staged_away=staged_away)
     ordered_queue, _, urgent = setup_order(permits, sorted(queue, key=queue_order(priorities)))
     capture = originals()
     try:    # when each job was written, announced, first seen by a runner and admitted, as recorded (jobs/job_times.py)
@@ -4414,11 +4319,9 @@ def lifecycle_view(config, revs, full=()):
                 row["result"].update(corroborate_result(job_id, elsewhere[job_id], canonical_result_tip()))
         elif job_id in collected:
             entry = index.get(job_id)
-            folder = layout.find_result(ROOT, job_id)
             if job_id in full or entry is None:
                 try:
-                    row["result"] = result_view(json.loads((folder / "result.json").read_text()), "collected",
-                                                folder.relative_to(ROOT).as_posix())
+                    row.update(collected_detail(job_id, collected[job_id], with_steps=with_steps and job_id in full))
                 except (OSError, ValueError) as e:
                     row["result"] = {"where": "collected", "status": None, "problem": f"its receipt cannot be read: {e}"}
             else:
@@ -4451,6 +4354,8 @@ def lifecycle_view(config, revs, full=()):
             row.update(state="finished", why=f"its result is staged in the workspace {where}, whose runner ran it, and comes "
                                              f"with the collect made there",
                        result={"where": "staged-elsewhere", "root": where, **staged_away[job_id]})
+        elif later := known.closed_by(job_id):
+            row.update(state="superseded", closedBy=later, why=f"{later} asked again for its work and passed")
         else:
             problems = validate({k: v for k, v in job.items()}, "job.schema.json") or project_problems(job, source)
             try:
@@ -4677,7 +4582,7 @@ def disk_view(config, said):
             "admissions": str(Path(r["state_dir"]) / DISK_ADMISSIONS)}
 
 
-def view_of(args):
+def view_of(args, *, with_steps=False):
     config = load_config(args)
     try:
         revs = [resolve(args.rev)] if getattr(args, "rev", None) else queue_revs()
@@ -4696,7 +4601,8 @@ def view_of(args):
                 "drain": drain_mark(config["runner"]["state_dir"]), "disk": disk_view(config, None),
                 "idle": None, "totals": {"unit": "jobs", "of": 0, "byState": {}}, "priorities": {"uncommittedChanges": False},
                 "lastCollect": None, "readiness": [], "jobs": []}
-    return lifecycle_view(config, revs, full=set(getattr(args, "ids", None) or []))
+    with storage.one_look():
+        return lifecycle_view(config, revs, full=set(getattr(args, "ids", None) or []), with_steps=with_steps)
 
 
 ID_MADE = re.compile(r"^(\d{4})(\d{2})(\d{2})-\d{6}-")
@@ -4747,7 +4653,7 @@ def unsaid_reason(row: dict) -> str | None:
 def legacy_rows(view):
     """`status --json` as it was before the view: lines of text by heading. Kept for whoever still reads it; a row
     of a job that will not start as things are carries "; cannot run here:", as an unrunnable one always did."""
-    rows = {"pending": [], "running": [], "finished, not collected": [], "recorded on another head": [], "collected": []}
+    rows = {"pending": [], "running": [], "finished, not collected": [], "recorded on another head": [], "collected": [], "superseded": []}
     rev = view["snapshot"]["revision"] or "?"
     for job in view["jobs"]:
         line = f"{job['id']}  {job.get('title') or ''}"
@@ -4768,6 +4674,8 @@ def legacy_rows(view):
             rows["finished, not collected"].append(f"{line}  [{job['result']['status']}{where_staged(job['result'])}]")
         elif state == "running":
             rows["running"].append(f"{line}  ({where_running(job['claim'])})")
+        elif state == "superseded":
+            rows["superseded"].append(f"{line}  ({job['why']})")
         else:
             p = job.get("plan")
             fit = {"unschedulable": "; cannot run here: ", "invalid": "; cannot run here: not a valid job: ",
@@ -4783,37 +4691,6 @@ def legacy_rows(view):
             waited = f"; {job_times.said(times)}" if times.get("waitingSeconds", 0) >= 60 else ""
             rows["pending"].append(f"{mark}{line}{asked}{fit + job['why'] if fit else ''}{waited}")
     return {**rows, "not committed": [job["id"] for job in view["jobs"] if job["state"] == "uncommitted"]}
-
-
-def superseded_by_pass(view) -> dict:
-    """The jobs whose work a later job did: each job not yet collected, running or finished, by the first job in its
-    chain of supersessions (`supersededBy`, followed through) that was collected as passed. The scheduler reads the
-    same chain (jobs/scheduling.py); this is only for showing: `status` leaves these out unless asked (--all), and
-    the view and `status --json` keep every job as it is."""
-    jobs = {job["id"]: job for job in view["jobs"]}
-    passed = {i for i, job in jobs.items() if job["state"] == "collected" and (job.get("result") or {}).get("status") == "passed"}
-    out = {}
-    for job_id, job in jobs.items():
-        if job["state"] in ("collected", "running", "finished", "recorded-elsewhere", "uncommitted"):
-            continue
-        seen, todo = set(), list(job.get("supersededBy") or [])
-        while todo:
-            later = todo.pop(0)
-            if later in seen:
-                continue
-            seen.add(later)
-            if later in passed:
-                out[job_id] = later
-                break
-            todo += list((jobs.get(later) or {}).get("supersededBy") or [])
-    return out
-
-
-def status_line_job(line: str) -> str:
-    """The job id a line of `legacy_rows` is about: its first word, after the priority mark a pending line may carry."""
-    if line.startswith("[priority ") and "]  " in line:
-        line = line.split("]  ", 1)[1]
-    return line.split("  ", 1)[0]
 
 
 def transfer_cases():
@@ -4913,7 +4790,7 @@ def wait_for_collection(args):
                 outcome = "unknown"
             elif states == {"collected"}:
                 outcome = "collected"
-            elif states.intersection(("blocked", "unschedulable", "invalid", "uncommitted", "held")):
+            elif states.intersection(("blocked", "unschedulable", "invalid", "uncommitted", "held", "superseded")):
                 outcome = "held"
             else:
                 waiting = {r["id"] for r in rows if r["state"] == "finished"}
@@ -5017,19 +4894,13 @@ def cmd_status(args):
     if proposed:
         print(f"{len(proposed)} source(s) fetched from outside the list wait for a person's answer: " +
               ", ".join(r["folder"] for r in proposed) + " (`pipeline.py sources`)")
-    # A job whose work a later job did (it superseded it and passed) is no longer waiting for anything: left out of
-    # the list unless asked, and counted. Its state, and the scheduler's, are untouched (superseded_by_pass).
-    done_later = {} if args.all else superseded_by_pass(view)
     for name, lines in rows.items():
-        if name == "collected" and not args.all:
+        if name in ("collected", "superseded") and not args.all:
             print(f"{name}: {len(lines)}" + ("  (--all lists them)" if lines else ""))
             continue
-        shown = [l for l in lines if status_line_job(l) not in done_later]
-        print(f"{name}: {len(shown)}")
-        for l in shown:
+        print(f"{name}: {len(lines)}")
+        for l in lines:
             print("  " + l)
-    if done_later:
-        print(f"superseded by a job that passed: {len(done_later)}  (--all lists them; `view` has each job's state and supersededBy)")
     for job in view["jobs"]:
         if job["state"] == "invalid" and "revision" in job:
             print(f"not a job: {job['why']}")
@@ -5168,7 +5039,7 @@ def cmd_prioritize(args):
             jobs[job_id] = {"priority": args.priority, "reason": args.reason, "at": iso(now())}
     document["jobs"] = dict(sorted(jobs.items()))
     write_json(path, {"description": "The verification queue's priorities, by job id; higher runs first, and a "
-                      "priority here overrides the job's own. Set with: python3 verification/pipeline.py prioritize",
+                      "priority here overrides the job's own. Set with: python3 jobs/pipeline.py prioritize",
                       "jobs": document["jobs"]})
     print(f"{'cleared' if args.clear else 'set'} {len(args.ids)} job(s) in {PRIORITIES}; commit it so the runner sees it")
     return 0
@@ -5791,7 +5662,7 @@ def collect_locked(args, config, receipts):
             write_json(dest / "pipeline-error.json", result["pipelineError"])
         diff_kept = keep_diff(src / "changes.diff", dest, result) if (src / "changes.diff").exists() else None
         applied, conflicts, kept = [], [], []
-        apply = result["status"] == "passed" or args.apply_failed
+        apply = result["status"] == "passed"
         for out in result["outputs"]:
             rel = out["path"]
             if out["change"] == "deleted":
@@ -6417,8 +6288,7 @@ def submitted_by(args, at, before=None):
     for field in ("by", "session", "run", "phase", "turn"):
         submitted.pop(field, None)
     # The session that submits: Codex marks its commands with its thread, and one started from a Claude Code session
-    # may still carry that session's id beside it, so its own comes first. The loop statistics
-    # (llm-dlc/tools/loop_stats.py) tie a job to the loop cycle that submitted it by this id.
+    # may still carry that session's id beside it, so its own comes first.
     if session := getattr(args, "session", None) or os.environ.get("ANTIGRAVITY_CONVERSATION_ID") or os.environ.get("CODEX_THREAD_ID") or os.environ.get("CLAUDE_CODE_SESSION_ID"):
         submitted["session"] = session
     if getattr(args, "by", None):
@@ -6992,7 +6862,6 @@ def main(argv=None):
     p.add_argument("--keeper", action="store_true", help="require explicit job IDs and an uncontested result index")
     p.add_argument("--reindex", action="store_true", help="rebuild result indexes and journaled batch maps from durable records")
     p.add_argument("--state-dir")
-    p.add_argument("--apply-failed", action="store_true", help="apply the outputs of jobs that did not pass too")
     staging = p.add_mutually_exclusive_group()
     staging.add_argument("--keep-staged", action="store_true", help="retain staged results until a follow-up --release-staged confirms commit admission")
     staging.add_argument("--release-staged", action="store_true", help="release already-collected staged results after their commit has been admitted")

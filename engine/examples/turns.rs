@@ -1,4 +1,5 @@
-//! Pipe engine/turn_oracle.py into this example with a new journal path.
+//! Reads verified turns and the expected answers on standard input and writes a new journal at the path given.
+//! The script that produced them is retired (llm-dlc/retired.md#factory-review).
 use itl_engine::journal::{history, Identity, Journal, Local};
 use itl_engine::journal::simulation::{Cut, Simulation};
 use itl_engine::turns::{Digest, Outcome, Review, Turn};

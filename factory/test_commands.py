@@ -1,0 +1,280 @@
+"""What the first questions say, on data in the form the areas give."""
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from factory import commands, words  # noqa: E402,F401
+from factory.areas import Said  # noqa: E402
+from factory.commands import changes, jobs, now, queue, runs, tests  # noqa: E402
+from factory.run import Refused  # noqa: E402
+sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
+from cost_tier import cost  # noqa: E402
+
+LONG = "2020-01-02T03:04:05Z"
+
+
+def brief(name, state, **more):
+    return {"name": name, "state": state, "nextStep": "domain-start", "agent": "claude a-model high, session new", "runs": {}, "source": "~/b.md", **more}
+
+
+class Queue(unittest.TestCase):
+    def test_unreadable_queue_and_missing_watcher_are_reported_as_refusals(self):
+        from factory import run
+        with (tempfile.TemporaryDirectory() as tmp, mock.patch.object(queue, "ROOT", Path(tmp)),
+              mock.patch.object(runs, "ROOT", Path(tmp))):
+            state = runs.load("queue_state")
+            file = Path(tmp) / state.QUEUE
+            file.parent.mkdir(parents=True)
+            file.write_text("{")
+            with mock.patch.object(state, "watcher_root", side_effect=state.Problem("no watcher")):
+                for words in (["queue", "list"], ["run", "show"], ["run", "show", "a"]):
+                    calls, errors = [], []
+                    code = run.run(words, out=self.fail, err=errors.append, record=calls.append)
+                    self.assertEqual((code, len(errors), len(calls)), (run.NO, 1, 1))
+                    self.assertIn("cannot read" if words[0] == "queue" else "no watcher", errors[0])
+
+    def test_what_is_at_work_and_what_waits_is_said_and_the_finished_are_only_counted(self):
+        view = {"queue": [brief("old", "done", nextStep=None), brief("a", "domain"), brief("b", "queued"), brief("stuck", "setup")],
+                "deadLetter": [{"name": "stuck", "since": LONG, "blocker": {"why": "its client\nrefused"}}],
+                "needsAPerson": [{"run": "a", "reason": "sign in"}], "hold": {"at": LONG, "reason": "the user decides"}}
+        self.assertEqual(queue.said(view), [
+            "on hold since 2 Jan 2020: the user decides", "at work: 1", "  a  domain, next domain-start  (claude a-model high)",
+            "waiting: 1", "  b  queued, next domain-start  (claude a-model high)", "needs a person: a: sign in",
+            "set aside: stuck  since 2 Jan 2020: its client refused", "finished: 1"])
+        self.assertEqual(queue.said(view, short=True)[1:], ["at work: a. Waiting: 1, first b", "needs a person: a: sign in"])
+        self.assertEqual(queue.said({"queue": [], "deadLetter": [], "needsAPerson": []}, short=True), ["the queue is running", "at work: nothing. Waiting: 0"])
+
+    def test_one_brief_says_what_its_runs_cost_and_how_a_step_ended(self):
+        said = queue.one(brief("a", "done", nextStep=None, runs={"domain": "a (stopped)"}, costs={"domain": {"usd": 1.5}},
+                               finalNote={"status": "skipped", "at": LONG, "reason": "nothing changed"}))
+        self.assertEqual(said, ["a  done", "  agent: claude a-model high, session new", "  domain run: a (stopped)  $1.50",
+                                "  last changes: skipped 2 Jan 2020: nothing changed", "  text: ~/b.md"])
+
+
+class Runs(unittest.TestCase):
+    def run_(self, **more):
+        return {"name": "a", "running": False, "elapsed": "2 h", "ended": LONG, "client": "claude", "model": "m", "effort": None, "workspace": "w",
+                "session": "s", "cycle": {"cycle": 2, "state": "ended"}, "question": None, "spent": None, "turnCosts": None, "commits": [], **more}
+
+    def test_a_run_at_work_says_what_it_asks_and_one_that_ended_whether_it_landed(self):
+        working = runs.said(self.run_(running=True, question={"n": 3, "type": "stop"}, spent=2.0, turnCosts={"turns": 4}, commits=["abc Do it"]))
+        self.assertEqual(working, ["a  running for 2 h", "  claude m  in w, session s", "  asks (question 3): stop",
+                                   "  cycle 2 ended, $2.00 in 4 turns", "  commits: 1, last: Do it"])
+        self.assertIn("ended 2 Jan 2020, not landed", runs.said(self.run_())[0])
+        self.assertIn("landed as 0123456789ab", runs.said(self.run_(landed="0123456789abcdef"))[0])
+        self.assertEqual(runs.said(self.run_(workspaceGone=True))[1:], ["  claude m  in w (gone), session s", "  cycle 2 ended"])
+
+    def test_the_runs_at_work_are_named_and_who_needs_a_person_comes_first(self):
+        rows = [{"name": "a", "running": False, "needs": "sign in"}, {"name": "b", "running": True, "started": LONG, "workspace": "w"}]
+        self.assertEqual(runs.at_work(rows), ["needs a person: a: sign in", "b  since 2 Jan 2020, in w"])
+        self.assertEqual(runs.at_work([]), ["none at work"])
+
+
+class Jobs(unittest.TestCase):
+    def view(self, *rows, **more):
+        return {"jobs": [{"id": f"j{n}", "state": state, "why": why} for n, (state, why) in enumerate(rows)],
+                "runner": {"atWork": False, "elsewhere": None}, **more}
+
+    def test_open_jobs_are_grouped_by_the_kind_of_reason(self):
+        view = self.view(("collected", None), ("superseded", "j9 did it"), ("blocked", "input b4f90595d171 was withheld (absent): x: y"),
+                         ("blocked", "input 7eb2de810b59aa was withheld (absent): z"), ("queued", None))
+        self.assertEqual(jobs.said(view), ["3 open (2 blocked, 1 queued), the runner is not running",
+                                           "  2 blocked: input was withheld (absent)  (like j3)", "  1 queued: no reason given  (like j4)"])
+        self.assertEqual(jobs.said(view, "queued")[1:], ["  1 queued: no reason given  (like j4)"])
+        self.assertEqual(jobs.said(view, groups=1)[1:], ["  2 blocked: input was withheld (absent)"])
+
+    def test_a_stop_and_a_source_nobody_allowed_are_said(self):
+        view = self.view(drain={"at": LONG, "reason": "a move"}, sources={"asked": [{"url": "https://x.example/", "wantedBy": ["a", "b"]}]})
+        view["runner"]["elsewhere"] = {"root": "/w"}
+        self.assertEqual(jobs.said(view), ["0 open, the runner is at work in /w", "no new job starts since 2 Jan 2020: a move",
+                                           "needs a person: https://x.example/ is not an allowed source, wanted by 2 job(s)"])
+
+    def test_now_keeps_runs_and_holds_in_json_and_asks_once_per_stopped_run(self):
+        view = self.view(("queued", None), drain={"at": LONG, "reason": "a move"},
+                         sources={"asked": [{"url": "https://x.example/", "wantedBy": ["j0"]}]})
+        activity = [{"name": "a", "running": False, "needs": "sign in again"},
+                    {"name": "b", "running": True, "workspace": "w", "started": LONG}]
+        briefs = {"queue": [], "deadLetter": [], "needsAPerson": [{"run": "a", "reason": "sign in"}]}
+        with (mock.patch.object(queue, "view", return_value=briefs), mock.patch.object(jobs, "view", return_value=view),
+              mock.patch.object(changes, "line", return_value={"last": None, "maintenance": {"state": None}}),
+              mock.patch.object(runs, "known", return_value=activity) as known):
+            answer = now.now()
+        known.assert_called_once_with()
+        self.assertEqual(answer.data["runs"], activity)
+        for key in ("jobs", "runner", "drain", "sources"):
+            self.assertEqual(answer.data[key], view[key])
+        self.assertEqual([s for s in answer.lines if s.startswith("needs a person: a:")], ["needs a person: a: sign in again"])
+        self.assertTrue(any("b  since" in s for s in answer.lines))
+
+    def test_one_job_says_its_result_and_what_asked_again_for_it(self):
+        row = {"id": "j", "state": "collected", "title": "A proof", "supersededBy": ["k"],
+               "result": {"status": "failed", "summary": "1 failed", "attention": ["look"], "finishedAt": LONG, "host": "vm", "path": "results/j"}}
+        self.assertEqual(jobs.one(row), ["j  collected, failed", "  A proof", "  result: 1 failed", "  needs attention: look",
+                                         "  finished 2 Jan 2020 on vm", "  files: results/j", "  asked again as: k"])
+
+    def test_a_failed_job_shows_the_steps_that_failed_and_their_last_words(self):
+        step = {"name": "prove", "status": "failed", "exitCode": 1, "tail": ["a", "b", "c", "   ~~^^", "d", ""], "log": {"path": "logs/1.log"}}
+        row = {"id": "j", "state": "collected", "title": "A proof", "result": {"status": "failed", "path": "r/j"}}
+        self.assertEqual(jobs.one(row, [{"name": "build", "status": "passed"}, step, {"name": "next", "status": "skipped"}])[2:],
+                         ["  step prove: failed, exit 1", "    b", "    c", "    d", "    log: r/j/logs/1.log", "  files: r/j"])
+        stopped = {"name": "x", "status": "timeout"}
+        self.assertEqual(jobs.broken([stopped] * 4, "r"), ["  step x: timeout"] * 2 + ["  and 2 more steps that did not pass"])
+        no_path = {**step, "log": {"bytes": 40}}
+        with mock.patch.object(jobs, "load") as load:
+            view = load.return_value.view_of
+            view.return_value = {"snapshot": {"views": {}}, "runner": {"atWork": False}, "jobs": [{**row, "steps": [no_path]}]}
+            answer = jobs.show("j")
+            self.assertTrue(view.call_args.kwargs["with_steps"])
+            self.assertEqual(answer.data["steps"], [no_path])
+            self.assertIn("  step prove: failed, exit 1", answer.lines)
+            self.assertFalse(any("log:" in line for line in answer.lines))
+            jobs.listing()
+            self.assertFalse(view.call_args.kwargs["with_steps"])
+        self.assertIn("  receipt: unavailable", jobs.one({**row, "result": {"problem": "unavailable"}}))
+
+
+class Changes(unittest.TestCase):
+    @cost("tool")
+    def test_a_question_uses_the_writers_history_and_never_creates_its_ledger(self):
+        from factory.run import LATER, Refused
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(changes, "ROOT", Path(tmp)):
+            def git(*args):
+                return subprocess.check_output(["git", "-C", tmp, "-c", "user.name=t", "-c", "user.email=t@example.invalid",
+                                                *args], text=True, stdin=subprocess.DEVNULL).strip()    # an empty -m reads it
+
+            git("init", "-q")
+            self.assertEqual(changes.said_line(changes.line()), ["no commit yet"])
+            tree = git("write-tree")
+            empty = git("commit-tree", tree, "-m", "")
+            other = git("commit-tree", tree, "-m", "local replacement")
+            git("update-ref", "HEAD", empty)
+            git("replace", empty, other)
+            self.assertEqual(changes.show().data["summary"], "")
+            git("update-ref", changes.LINE, empty)
+            database = Path(tmp) / ".git/itl-writer-v1/events.sqlite"
+            with self.assertRaises(Refused) as missing:
+                changes.show()
+            self.assertEqual(missing.exception.code, LATER)
+            self.assertFalse(database.exists())
+            with changes.load("writer_ledger").Ledger(database) as ledger:
+                ledger.insert_event({"id": "one", "kind": "CommitAccepted", "after": empty}, ["notify"])
+                row, = changes.show().data["followUp"]
+                self.assertEqual((row["consumer"], row["state"]), ("notify", "pending"))
+
+    def test_a_commit_says_where_it_landed_and_only_what_is_left_to_follow(self):
+        data = {"commit": "0123456789abcdef", "summary": "Do it", "made": LONG, "on": {"the line": True, "develop": False},
+                "followUp": [{"consumer": "notify", "state": "done"}, {"consumer": "metrics", "state": "pending"}]}
+        self.assertEqual(changes.said(data), ["0123456789ab  Do it", "  made 2 Jan 2020, on the line", "  follow-up work: 1 done, 1 pending",
+                                              "    metrics is pending"])
+        self.assertEqual(changes.said({**data, "on": {"the line": False}})[1:], ["  made 2 Jan 2020, not landed"])
+        self.assertEqual(changes.said_line({"last": data, "maintenance": {"state": "active", "restart": "new code"}})[1],
+                         "maintenance is active, needs a restart: new code")
+
+
+def test_run(last, *suites, code=0, more=""):
+    account = {"run": "r1", "suites": [{"target": t, "state": state, "firstFailure": {"names": names, "log": "a/output.log"}} for t, state, names in suites]}
+    return Said(code, f"{more}\nITL test evidence {json.dumps(account)}\ndefault tier: {last}\n", Path("/l"))
+
+
+class Checks(unittest.TestCase):
+    def test_a_test_run_is_one_line_when_it_passes_and_says_what_failed_and_where_to_read(self):
+        self.assertEqual(tests.said(test_run("9 of 9 passed", more="replays: 3 agree"), 4.4), ["tests: 9 of 9 passed (4 s)"])
+        failed = test_run("8 of 9 passed; failed: x.py", ("x.py", "failed/incomplete", ["A.a", "A.b", "A.c", "A.d"]), ("y.py", "verified-retry", ["B.b"]),
+                          code=1, more="jobs: 3 records agree, 2 differ for a known reason\nturns: 1 records agree, 1 differ")
+        self.assertEqual(tests.said(failed, 0), [
+            "tests: 8 of 9 passed (0 s)", "  failed: x.py", "    A.a", "    A.b", "    A.c", "    and 1 more", "    log: ~/.local/state/in-the-loop/test-runs/r1/a/output.log",
+            "  failed once, passed again: y.py", "    B.b", "    log: ~/.local/state/in-the-loop/test-runs/r1/a/output.log", "  turns: 1 records agree, 1 differ"])
+        self.assertEqual(tests.said(Said(2, "a\nno such revision\n", Path("/l")), 1),
+                         ["the tests did not run to their end (exit 2, 1 s)", "  a", "  no such revision", "  all it said: /l"])
+
+    def test_only_a_changed_test_asks_for_the_slow_check_of_the_register(self):
+        self.assertEqual(list(changes.checks(["jobs/pipeline.py"], None)), ["tests", "guides", "retired names"])
+        asked = changes.checks(["jobs/test_view.py"], "abc")
+        self.assertEqual(asked["test register"][1:], ("lint",))
+        self.assertEqual((asked["tests"][-2:], asked["guides"][1:]), (("--from", "abc"), ("--from", "abc")))
+        paths = ("lib/src/module.rs", "lib/tests/case.rs", "engine/cli/src/module.rs")
+        for file in paths:
+            self.assertIn("test register", changes.checks([file], None))
+        ok, failed = Said(0, "", Path("/l")), Said(1, "tag failed", Path("/l"))
+        with mock.patch.object(tests, "tool", side_effect=[ok, ok, ok, failed]) as tool:
+            self.assertEqual(tests.add(*paths).data["files"], paths)
+            self.assertEqual(tool.call_args_list, [mock.call(tests.RUNNER, "estimate"), mock.call(tests.RUNNER, "tag", *paths)])
+            result = tests.add(*paths)
+            self.assertEqual(result.code, 1)
+            self.assertIn("tagging failed", result.lines[0])
+        selection = mock.Mock()
+        selection.changed_paths.return_value = ["jobs/test_old.py", "jobs/new.py"]
+        with (mock.patch.object(changes, "load", return_value=selection),
+              mock.patch.object(changes, "changed", return_value=[]) as left,
+              mock.patch.object(changes, "tool", return_value=ok)):
+            self.assertIn("test register", changes.check().data)
+            selection.changed_paths.assert_called_once_with(changes.ROOT, None)
+            left.assert_not_called()
+            selection.changed_paths.side_effect = SystemExit("unknown revision")
+            with self.assertRaisesRegex(Refused, "unknown revision"):
+                changes.check(from_="missing")
+
+    def test_every_check_is_one_line_unless_it_stops_the_commit(self):
+        self.assertEqual(changes.said_check("guides", Said(0, "x", Path("/l"))), ["ok    guides"])
+        self.assertEqual(changes.said_check("guides", Said(1, "a.md: no such page", Path("/l"))), ["STOP  guides", "  a.md: no such page", "  all it said: /l"])
+        self.assertEqual(changes.said_check("tests", test_run("9 of 9 passed")), ["ok    tests: 9 of 9 passed"])
+
+
+class Commits(unittest.TestCase):
+    RECEIPT = {"state": "prepared", "candidate": "0123456789abcdef", "submission": "commit/1", "integrity": {"status": "pending-admission"}}
+
+    def commit(self, run, *left, **words):
+        with mock.patch.object(changes, "tool", return_value=run) as asked, mock.patch.object(changes, "changed", return_value=list(left)):
+            return changes.commit_change(**words), asked.call_args.args
+
+    def test_a_commit_says_its_id_its_state_and_what_stayed_behind(self):
+        done, asked = self.commit(Said(0, f"note\n{json.dumps(self.RECEIPT)}\n", Path("/l")), "a", "b", m=["Do it", "Because."], only=["x", "y"])
+        self.assertEqual(asked[1:], ("commit", "--only", "x", "y", "-m", "Do it", "-m", "Because."))
+        self.assertEqual((done.code, done.lines), (0, ["0123456789ab  Do it", "  prepared, waits for its landing", "  submission: commit/1", "  left uncommitted: a, b"]))
+        landed = {**self.RECEIPT, "state": "landed", "integrity": {"errors": 0}}
+        self.assertEqual(changes.said_commit(landed, "Do it", [])[1::2], ["  landed, 0 error(s)", "  left uncommitted: nothing"])
+        accepted = {"state": "accepted", "submission": "commit/1", "candidate": self.RECEIPT["candidate"],
+                    "evidence": {"integrity": {"status": "passed", "commits": 3, "errors": 0}}}
+        self.assertIn("3 commits, 0 errors, integrity passed", changes.said_landing(accepted)[1])
+        with (mock.patch.object(changes, "tool", return_value=Said(0, json.dumps(accepted), Path("/l"))),
+              mock.patch.object(changes, "changed", side_effect=Refused("stale workspace"))):
+            answer = changes.commit_change(m=["Do it"])
+        self.assertEqual((answer.code, answer.data["submission"], answer.data["left"]), (0, "commit/1", None))
+        self.assertIn("accepted, 0 error(s)", answer.lines[1])
+        self.assertIn("stale workspace", answer.data["leftProblem"])
+        accepted["workspaceView"] = {"state": "pending", "reason": "refresh failed"}
+        answer, _ = self.commit(Said(0, json.dumps(accepted), Path("/l")), m=["Do it"])
+        self.assertIsNone(answer.data["left"])
+        self.assertIn("refresh failed", answer.lines[-1])
+
+    def test_a_refused_commit_says_so_in_the_tools_words(self):
+        for text in ("no receipt\n", "{truncated\n"):
+            done, _ = self.commit(Said(0, text, Path("/l")), m=["Do it"])
+            self.assertEqual(done.code, 1)
+            self.assertIn("check the history before retrying", done.lines[0])
+        done, _ = self.commit(Said(1, "commit: the summary is too long\n", Path("/l")), m=["Do it"])
+        self.assertEqual((done.code, done.lines[0]), (1, "not committed (exit 1)"))
+        self.assertIn("  commit: the summary is too long", done.lines)
+        self.assertRaises(Refused, changes.commit_change)
+        resolution = {"state": "needs-resolution", "workspace": "watcher-merge-a"}
+        with mock.patch.object(changes, "tool", return_value=Said(1, json.dumps(resolution), Path("/l"))):
+            answer = changes.land("abc")
+        self.assertEqual((answer.code, answer.data["workspace"]), (1, "watcher-merge-a"))
+
+
+class Words(unittest.TestCase):
+    def test_a_time_is_as_long_as_it_has_to_be(self):
+        from datetime import datetime, timezone
+        now = datetime(2026, 12, 23, 10, tzinfo=timezone.utc)
+        for stamp, said in (("2026-12-23T09:30:12Z", "09:30Z"), ("2026-12-23T01:30:00+02:00", "22 Dec 23:30Z"), (LONG, "2 Jan 2020"), (None, "?"), ("soon", "soon")):
+            self.assertEqual(words.when(stamp, now), said)
+        self.assertEqual((words.cut("a  b\nc"), words.cut("x" * 9, 5)), ("a b c", "xxxx…"))
+
+
+if __name__ == "__main__":
+    unittest.main()

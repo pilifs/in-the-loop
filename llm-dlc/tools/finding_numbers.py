@@ -41,8 +41,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from factory.base.problem import Problem
 from queue_lock import writer
-import run_common
 
 REPO = Path(__file__).resolve().parents[2]
 PAGE = "verification/findings.md"
@@ -65,10 +65,6 @@ KEPT = ("itl/changes/", "llm-dlc/traces/", "llm-dlc/index.json", "llm-dlc/decisi
         "verification/projects/", "verification/setups/")
 # A brief as it was queued: the user's text, and for a Proof Workflow case the file its frozen copy is compared with.
 KEPT_NAMED = re.compile(r"llm-dlc/loops/[^/]+-brief\.md")
-
-
-class Problem(Exception):
-    pass
 
 
 def kept(path: str) -> bool:
@@ -260,7 +256,7 @@ def at_landing(root: Path) -> dict | None:
     try:
         out = number(root, others=others, originals=originals, include_left=False)
     except Problem as e:
-        raise run_common.Problem(f"source landed, the finding numbers are still due: {e}") from None
+        raise Problem(f"source landed, the finding numbers are still due: {e}") from None
     paths = [*out["files"], *([MAP] if out["numbered"] else [])]
     sync = root / "llm-dlc" / "tools" / "sync.py"
     if paths and sync.exists():
@@ -280,10 +276,10 @@ def at_landing(root: Path) -> dict | None:
             # commit, which every later numbering would take for another session's work.
             still = uncommitted(root)
             if still is not None and not (set(paths) & still):
-                raise run_common.Problem(f"source landed and its findings are numbered and committed; the check after that "
+                raise Problem(f"source landed and its findings are numbered and committed; the check after that "
                                          f"commit reported: {said}")
             put_back(root, originals)  # as they were: the next landing finds the same entries waiting
-            raise run_common.Problem(f"source landed, the finding numbers are still due: recording them needs attention, and "
+            raise Problem(f"source landed, the finding numbers are still due: recording them needs attention, and "
                                      f"every file is as it was, so that landing again numbers again: {said}")
     return out
 
@@ -324,10 +320,7 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
                 print(json.dumps(number(root, dry_run=True), indent=1))
                 return 0
             with writer(root):
-                try:
-                    print(json.dumps(at_landing(root), indent=1))  # as a landing does it: numbered, and committed
-                except run_common.Problem as e:
-                    raise Problem(str(e)) from None
+                print(json.dumps(at_landing(root), indent=1))  # as a landing does it: numbered, and committed
             return 0
         if a.command == "resolve":
             numbered = read_map(root)

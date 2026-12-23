@@ -820,6 +820,25 @@ class Integration(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "retained copy"):
                 case.collect(events.Group(None))
 
+    def test_retained_claims_require_exact_finite_json_even_when_both_copies_agree(self):
+        from attempt_events import _verify_registration
+        origin = dict(case="old", path="plan", planSha256="pin")
+        plan = dict(schema="project-review-plan/v1", url="project", revisions={}, claims=[dict(limit=1)])
+        records = {"plan": ("pin", plan), "old/handoff.json": ("h", {}),
+                   "old/runs/job/execution.json": ("e", {}), "old/runs/job/observations.json": ("o", {})}
+
+        def check(limit):
+            _verify_registration(origin, records, "job", dict(plan, claims=[dict(limit=limit)]), "h", "e", "o")
+
+        check(1)
+        for value in (True, 1.0):
+            with self.assertRaises(ValueError):
+                check(value)
+        for value in (float("nan"), float("inf"), -float("inf")):
+            plan["claims"][0]["limit"] = value
+            with self.assertRaises(ValueError):
+                check(value)
+
     def test_reused_measurements_and_withheld_questions_follow_different_receipts(self):
         import claim_events
         from unittest.mock import patch
@@ -969,7 +988,7 @@ class Integration(unittest.TestCase):
         case.register(events.Group(None))
         read = Path.read_bytes
         review = case.directory / "review.json"
-        with patch("loop_review.pinned.LocalTree") as tree:
+        with patch("local_tree.LocalTree") as tree:
             with self.assertRaisesRegex(ValueError, "full prior commit"):
                 reassessment_events.pinned(root, "HEAD", [])
             tree.assert_not_called()
@@ -2181,111 +2200,29 @@ class Integration(unittest.TestCase):
         payload["cause"] = "other"
         self.assertEqual(writer_events.submissions(early + [late])[0]["result"]["receipts"], [])
 
-    def test_retained_wave_links_discovery_admission_launch_and_each_reviewed_side(self):
-        from unittest.mock import patch
-        import workflow_events
-        folder = events.ROOT / "verification/projects/apache/commons-text/770"
-        case = events.Java(events.ROOT, next(folder.glob("*/assessments/packaged-caller-qualification")))
-        group = events.Group(None)
-        with patch("subprocess.run", side_effect=AssertionError("external command")):
-            handle = workflow_events.observe(group, case)
-        rows = [dict(r, id=events.identity(r["source"], r["key"])) for r in group.rows]
-        report, = workflow_events.cases(rows)
-        self.assertEqual(report["event"], handle)
-        observed = next(r for r in rows if r["id"] == report["discovery"])
-        self.assertEqual(observed["key"], case.pair["mergeIntake"]["observation"])
-        self.assertTrue(any(ref["key"].startswith("details/") for ref in observed["data"]["source"]))
-        admitted = report["admission"]
-        self.assertEqual(admitted["entry"], case.pair["entry"])
-        self.assertEqual(admitted["requestedSettings"]["domain"]["session"], "fresh")
-        self.assertEqual(admitted["settings"]["domain"]["session"], "new")
-        self.assertEqual([s["stage"] for s in report["phases"]], ["generate", "setup", "domain"])
-        phase = report["phases"][-1]
-        self.assertTrue(phase["finished"])
-        self.assertEqual(phase["invocation"]["client"], "codex")
-        self.assertEqual(phase["handoffSha256"], case.handoff_pin)
-        inputs = next(r["inputs"] for r in rows if r["id"] == phase["event"])
-        for task in case.handoff["tasks"]:
-            ref = events.identity("collector/" + task["job"], task["jobReceiptSha256"])
-            self.assertIn(ref, inputs)
-        self.assertEqual(len(report["sides"]), 18)
-        for r in rows:
-            if r["kind"] in ("MergeObserved", "RoundMemberAdmitted", "PhaseStarted", "PhaseInputsChecked"):
-                self.assertFalse({"reason", "by", "prompt", "title", "profile", "question"} & r["data"].keys())
-        self.assertNotIn('"prompt"', json.dumps(admitted))
-        case.pair["mergeIntake"]["observation"] = "a" * 64
-        with self.assertRaisesRegex(ValueError, "delegated comparison"):
-            workflow_events.observe(events.Group(None), case)
-
-    def test_refused_membership_is_not_an_admission_even_with_a_comparison(self):
-        import workflow_events
-        folder = events.ROOT / "verification/projects/fasterxml/jackson-core/1807"
-        case = events.Java(events.ROOT, next(folder.glob("*-*")))
-        group = events.Group(None)
-        with self.assertRaisesRegex(ValueError, "no matching admitted membership"):
-            workflow_events.observe(group, case)
-        # Group.flush is the only write boundary.
-        self.assertFalse(any(r["kind"] == "RoundMemberAdmitted" for r in group.rows))
-
-    def test_source_only_handoff_checks_the_review_of_the_existing_owner(self):
-        import workflow_events
-        folder = events.ROOT / "verification/projects/fasterxml/jackson-core/1807"
-        case = events.Java(events.ROOT, next(folder.glob("*/assessments/intake-07-source-handoff")))
-        group = events.Group(None)
-        workflow_events.observe(group, case)
-        report, = workflow_events.cases([dict(r, id=events.identity(r["source"], r["key"])) for r in group.rows])
-        self.assertEqual(report["phases"], [])
-        self.assertEqual(report["sides"], [])
-        linked = report["admission"]["existing"]
-        self.assertEqual(linked["newStarts"], 0)
-        self.assertEqual(linked["reviewSha256"], case.review_pin)
-        case.review_pin = "0" * 64
-        with self.assertRaisesRegex(ValueError, "source handoff"):
-            workflow_events.source_review(case, workflow_events.membership(case)[0])
-
-    def test_restoring_frozen_input_adds_a_check_without_replacing_a_phase_start(self):
-        from unittest.mock import patch
-        import workflow_events
-        folder = events.ROOT / "verification/projects/apache/commons-text/770"
-        case = events.Java(events.ROOT, next(folder.glob("*/assessments/packaged-caller-qualification")))
-        before, after = events.Group(None), events.Group(None)
-        glob = Path.glob
-        def without_brief(path, pattern):
-            return (p for p in glob(path, pattern) if p.name != "brief.md")
-        with patch.object(Path, "glob", without_brief):
-            workflow_events.observe(before, case)
-        workflow_events.observe(after, case)
-        def index(group):
-            return {events.identity(r["source"], r["key"]): r for r in group.rows}
-        first, second = index(before), index(after)
-        self.assertEqual([r for r in first.values() if r["kind"] == "PhaseStarted"],
-                         [r for r in second.values() if r["kind"] == "PhaseStarted"])
-        for ident in first.keys() & second.keys():
-            self.assertEqual(first[ident], second[ident])
-        self.assertTrue(any(r["data"].get("gap") == "missing frozen brief" for r in first.values()))
-        self.assertFalse(any(r["data"].get("gap") for r in second.values()))
-
-    def test_historical_handoff_is_selected_by_exact_path_and_launch_digest(self):
-        from unittest.mock import Mock
-        import workflow_events
-        folder = events.ROOT / "verification/projects/apache/commons-text/770"
-        case = events.Java(events.ROOT, next(folder.glob("*/assessments/packaged-caller-qualification")))
-        raw = (case.directory / "handoff.json").read_bytes()
-        original = events.digest(raw)
-        case.handoff_pin = events.digest(raw + b"\n")
-        tree = Mock()
-        tree.version.return_value = ("1" * 40, raw)
+    def test_a_job_names_every_registration_of_its_plan_bytes_and_refuses_another_setup(self):
+        folder = events.ROOT / "verification/projects/stleary/json-java/1078"
+        directory = next(folder.glob("*-*")) / "assessments/recovered-handoff"
+        case = events.Java(events.ROOT, directory)
+        # Revision 4 returns to the bytes of revision 2. Nothing says which of the two a run used.
+        returned = case.force["revisions"][1]["planSha256"]
+        case.force["revisions"].append(dict(revision=4, planSha256=returned))
         group = events.Group(None)
         case.register(group)
-        workflow_events.launches(group, case, "membership", tree)
-        tree.version.assert_called_once_with(case.path + "/handoff.json", original)
-        phase, = [r for r in group.rows if r["kind"] == "PhaseInputsChecked" and r["data"]["stage"] == "domain"]
-        self.assertEqual(phase["data"]["handoffRevision"], "1" * 40)
-        self.assertIn(events.identity(case.source, original), phase["inputs"])
-        self.assertNotIn(case.setup, phase["inputs"])
-        tree.version.return_value = ("1" * 40, raw + b"\n")
-        with self.assertRaisesRegex(ValueError, "digest differs"):
-            workflow_events.launches(events.Group(None), case, "membership", tree)
+        for execution in sorted(directory.glob("runs/*/execution.json")):
+            case.execution(group, execution.parent.name)
+        rows = [dict(r, id=events.identity(r["source"], r["key"])) for r in group.rows]
+        plans = [p for g in events.job_activity(rows)[1] for r in g["results"] for p in r["plans"]]
+        self.assertEqual(sorted([r["revision"] for r in p["registrations"]] for p in plans), [[2, 4], [2, 4], [3]])
+        self.assertEqual({p["planSha256"] for p in plans if len(p["registrations"]) == 2}, {returned})
+
+        setup = [dict(r, data=dict(r["data"], url="another")) if r["kind"] == "SetupAvailable" else r for r in rows]
+        with self.assertRaisesRegex(ValueError, "setup"):
+            events.job_activity(setup)
+        unused = next(r["id"] for r in rows if r["kind"] == "ClaimRegistered")
+        claim = [dict(r, kind="Other") if r["id"] == unused else r for r in rows]
+        with self.assertRaisesRegex(ValueError, "claim differs"):
+            events.job_activity(claim)
 
     def test_historical_brief_keeps_the_pinned_choice_and_only_matching_phase_starts(self):
         import intake_events

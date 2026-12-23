@@ -1,0 +1,82 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "boot-v01-v02-grpc-observations",
+  "created": "2026-12-23T07:41:30Z",
+  "title": "Review https://github.com/spring-projects/spring-boot/pull/52802 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "v02",
+      "override": {
+        "title": "Review https://github.com/spring-projects/spring-boot/pull/52802 on the pinned landed change",
+        "description": "Spring Boot #52802 · Apply inbound size limits before Netty builds a gRPC server",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "pr-spring-boot-52802-438de3f79283",
+        "labels": {
+          "capability": [
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac"
+        ],
+        "needs": [
+          {
+            "readiness": "4442145b60ac075525450e4b936574966e9d74ccc487a3cb1e80f04450e7902f"
+          }
+        ],
+        "projectWork": {
+          "directory": "verification/projects/spring-projects/spring-boot/52802/9787e53cbc00107478564624ff1ff08b390f761b-effdb9c2a66597b2e648336a672157aefd3d84e1",
+          "key": "a4d383acc4be82dc33e40d75e887c1cd840133561e55f678dcbbb12d1c88c915",
+          "inputs": {
+            "verification/projects/spring-projects/spring-boot/52802/9787e53cbc00107478564624ff1ff08b390f761b-effdb9c2a66597b2e648336a672157aefd3d84e1/comparison.json": "99dd9373f8290c74cfb1adf524b88f78752cfa82984103f19ce688fbf2dd4d1a",
+            "verification/projects/spring-projects/spring-boot/52802/9787e53cbc00107478564624ff1ff08b390f761b-effdb9c2a66597b2e648336a672157aefd3d84e1/plan.json": "3025b3083fe4bbe2c468d6bcdfcece8e9a98c02eda30ff011ca45af747d38bd9",
+            "verification/projects/spring-projects/spring-boot/52802/9787e53cbc00107478564624ff1ff08b390f761b-effdb9c2a66597b2e648336a672157aefd3d84e1/handoff.json": "abcc650e9d25969572e7a8d244340cd3ccfb5f6682e2a3b05a2a7b9310b775aa",
+            "llm-dlc/tools/project_worker.py": "482ec8d101ef8d2d1af352545a64dff06bcec706e4ea2680efa2bd3059753b56",
+            "llm-dlc/tools/project_evidence.py": "d3aa70c16b65f84a0f8eadf7c4e5ab7d19c4aeb9e33989cbf33027d718164a8a",
+            "llm-dlc/tools/project_reuse.py": "7fc5e1bee8af446bf888718b5f1f30f11c7f0e0111ccf4b760d19fdcb94dc6f9",
+            "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+            "jobs/project_inputs.py": "5796d7fda8ba8668d296eb31eb5cddb6caf8344996eaac014d730299458a8873",
+            "examples/tools/targets/public_comparison.py": "f4db6d648d235537f7fe9a8d45c3f165e6844cc7926ad010936fd38cc5e21b98",
+            "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+            "llm-dlc/tools/project_environment.py": "70b041f9bb0bc77659e191bded2c27987b7e30da184e7fab246a71873d3769e7",
+            "llm-dlc/tools/project_routing.py": "75e95efa23e54268b7a6a1819d3541155505592b0123f9285fde5da988514b8b",
+            "verification/projects/spring-projects/spring-boot/52802/9787e53cbc00107478564624ff1ff08b390f761b-effdb9c2a66597b2e648336a672157aefd3d84e1/public/comparison.json": "5411045d6694f4fc73a7f88581c4b0a78392935ad53ffd327be012dad616ef00",
+            "verification/projects/spring-projects/spring-boot/52802/9787e53cbc00107478564624ff1ff08b390f761b-effdb9c2a66597b2e648336a672157aefd3d84e1/public/runtime.json": "91ae70becbee257f2a6eeece8842b24964e20cbb3042ba928272280a3deb8ac2",
+            "verification/projects/spring-projects/spring-boot/52802/9787e53cbc00107478564624ff1ff08b390f761b-effdb9c2a66597b2e648336a672157aefd3d84e1/public/caller/Outcome.java": "19d4d153cc5aaabfe02478bd283ab54c791811f30ed313923b02a55bd4f07b82",
+            "verification/projects/spring-projects/spring-boot/52802/9787e53cbc00107478564624ff1ff08b390f761b-effdb9c2a66597b2e648336a672157aefd3d84e1/public/caller/Probe.java": "91020c7764755845b76da4efba2ba6a4b6ce6eca9de93da6fc720dbd07430c3a",
+            "verification/projects/spring-projects/spring-boot/52802/9787e53cbc00107478564624ff1ff08b390f761b-effdb9c2a66597b2e648336a672157aefd3d84e1/public/caller/PublicCaller.java": "fbad4ee79bfc35c23d2fc201a43eedf3dbdfeb3b5e7f340ed8f0d54e9d23e479",
+            "verification/projects/spring-projects/spring-boot/52802/9787e53cbc00107478564624ff1ff08b390f761b-effdb9c2a66597b2e648336a672157aefd3d84e1/public/caller/Recorder.java": "b68e670b1c1563240fccf7fde9e5402230259c2cc694ba4f34523ef4fb4b50da",
+            "verification/projects/spring-projects/spring-boot/52802/9787e53cbc00107478564624ff1ff08b390f761b-effdb9c2a66597b2e648336a672157aefd3d84e1/public/caller/Starts.java": "e8e2f75d597a5de676fc628ac8ae8e0841b828b72ece8c61f0940b2a61a3a289"
+          }
+        },
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 3,
+          "memory": "6G",
+          "duration": "10m"
+        },
+        "steps": [
+          {
+            "name": "Check registered project claims",
+            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/spring-projects/spring-boot/52802/9787e53cbc00107478564624ff1ff08b390f761b-effdb9c2a66597b2e648336a672157aefd3d84e1 a4d383acc4be82dc33e40d75e887c1cd840133561e55f678dcbbb12d1c88c915",
+            "phase": "other"
+          }
+        ],
+        "outputs": [
+          "verification/projects/spring-projects/spring-boot/52802/9787e53cbc00107478564624ff1ff08b390f761b-effdb9c2a66597b2e648336a672157aefd3d84e1/runs"
+        ],
+        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
+      },
+      "projectParent": "boot-v01-v02-grpc"
+    }
+  ],
+  "submitted": {
+    "run": "single-boot-v01-v02-grpc",
+    "phase": "domain"
+  }
+}

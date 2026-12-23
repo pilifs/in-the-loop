@@ -191,7 +191,7 @@ class Workspaces(unittest.TestCase):
         sync.manifest_path(sid).write_text(json.dumps(m, indent=2) + "\n")
         sync.summary_path(sid).write_text(f"# {title}\n")
         doc = metrics.session(m, [], [], json.loads(PRICING.read_text()), lambda s: s)
-        sync.metrics_path(sid).write_text(metrics.dumps(doc))
+        sync.metrics_path(sid).write_text(metrics.dumps(metrics.bounded(doc)))
         sync.write_index()
 
     def traced(self, message: str, sid: str, sha: str) -> str:

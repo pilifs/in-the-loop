@@ -1,0 +1,255 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-boot/pull/53003",
+  "revisions": {
+    "parent": "e27cc0d10a1d2ae929429e8c0b690a74c4229078",
+    "fix": "aaae5bb09c4f38c0038c9390c1f51727cbd9ee04"
+  },
+  "entry": "org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetails",
+  "questions": [
+    {
+      "id": "V03.1",
+      "role": "Intent",
+      "basis": "There are zero option pairs to introduce. Compare against the literal URI assembled from the supplied host and database.",
+      "deployment": "runtime",
+      "control": "V03.3",
+      "expected": {
+        "parent": {
+          "return": "text String(28)=mongodb://db.example/orders?; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null"
+        },
+        "fix": {
+          "return": "text String(27)=mongodb://db.example/orders; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetails",
+        "org.springframework.boot.mongodb.autoconfigure.MongoProperties",
+        "com.mongodb.ConnectionString"
+      ],
+      "args": [
+        "replica set unset"
+      ],
+      "history": "Leave the replica set unset. Read the exact string and parsed fields.",
+      "prediction": "`U?` → `U`. Both give `orders`, the one-element host list `[db.example]` and a null replica set.",
+      "refutation": "A trailing delimiter on the merge, a missing path or a driver field inconsistent with the fixture."
+    },
+    {
+      "id": "V03.2",
+      "role": "Variation",
+      "basis": "Whitespace-only text supplies no usable replica set name. The blank input and absence should have the same effect.",
+      "deployment": "runtime",
+      "control": "V03.3",
+      "expected": {
+        "parent": {
+          "return": "text String(28)=mongodb://db.example/orders?; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null"
+        },
+        "fix": {
+          "return": "text String(27)=mongodb://db.example/orders; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetails",
+        "org.springframework.boot.mongodb.autoconfigure.MongoProperties",
+        "com.mongodb.ConnectionString"
+      ],
+      "args": [
+        "replica set",
+        "   "
+      ],
+      "history": "Set only the replica set name to three ASCII spaces.",
+      "prediction": "`U?` → `U`. The replica set remains null on both.",
+      "refutation": "A whitespace option or a delimiter survives on the merge, or this input differs from absence."
+    },
+    {
+      "id": "V03.3",
+      "role": "Control",
+      "basis": "One actual option requires a separator and the driver independently exposes the name.",
+      "deployment": "runtime",
+      "control": "V03.3",
+      "expected": {
+        "parent": {
+          "return": "text String(42)=mongodb://db.example/orders?replicaSet=rs0; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set String(3)=rs0"
+        },
+        "fix": {
+          "return": "text String(42)=mongodb://db.example/orders?replicaSet=rs0; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set String(3)=rs0"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetails",
+        "org.springframework.boot.mongodb.autoconfigure.MongoProperties",
+        "com.mongodb.ConnectionString"
+      ],
+      "args": [
+        "replica set",
+        "rs0"
+      ],
+      "history": "Set the replica set name to `rs0`.",
+      "prediction": "Both give `U?replicaSet=rs0`, database `orders` and required name `rs0`.",
+      "refutation": "A missing, doubled or misplaced delimiter, or a null or different required name."
+    },
+    {
+      "id": "V03.4",
+      "role": "Challenge",
+      "basis": "An empty query and an absent query have different URI representations. A captured driver object should preserve its earlier values while the next call sees the new properties.",
+      "deployment": "runtime",
+      "control": "V03.3",
+      "expected": {
+        "parent": {
+          "return": "A: text String(42)=mongodb://db.example/orders?replicaSet=rs0; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set String(3)=rs0 | B after setReplicaSetName(null): text String(28)=mongodb://db.example/orders?; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null | A read again is unchanged: true | raw query of A String(14)=replicaSet=rs0, of B String(0)="
+        },
+        "fix": {
+          "return": "A: text String(42)=mongodb://db.example/orders?replicaSet=rs0; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set String(3)=rs0 | B after setReplicaSetName(null): text String(27)=mongodb://db.example/orders; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null | A read again is unchanged: true | raw query of A String(14)=replicaSet=rs0, of B null"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetails",
+        "org.springframework.boot.mongodb.autoconfigure.MongoProperties",
+        "com.mongodb.ConnectionString"
+      ],
+      "args": [
+        "capture, clear, read both",
+        "rs0"
+      ],
+      "history": "Keep the same details object. Obtain A with `rs0`, clear the name using `setReplicaSetName(null)` and obtain B. Reread A after B. Feed B’s text to `java.net.URI.create(...).getRawQuery()`.",
+      "prediction": "On both, A keeps its first text and `rs0`. B loses the replica set on both. Its raw query is the empty string → null.",
+      "refutation": "A changes, B retains the old option, or the merged raw query is present even though the parsed replica set is null."
+    },
+    {
+      "id": "V03.5",
+      "role": "Challenge",
+      "basis": "One real option needs one separator before it. The parent joins an empty first element to it with `&`. By its class file the driver skips an empty option.",
+      "deployment": "runtime",
+      "control": "V03.3",
+      "expected": {
+        "parent": {
+          "return": "text String(52)=mongodb://user:@db.example/orders?&authSource=authdb; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null; credential of String(4)=user from String(6)=authdb; raw query String(18)=&authSource=authdb"
+        },
+        "fix": {
+          "return": "text String(51)=mongodb://user:@db.example/orders?authSource=authdb; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null; credential of String(4)=user from String(6)=authdb; raw query String(17)=authSource=authdb"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetails",
+        "org.springframework.boot.mongodb.autoconfigure.MongoProperties",
+        "com.mongodb.ConnectionString"
+      ],
+      "args": [
+        "authentication database",
+        "user",
+        "authdb"
+      ],
+      "history": "Set the user name `user` and the authentication database `authdb`, and no password or replica set. Read the text, the parsed values, the credential and the generic URI’s raw query.",
+      "prediction": "The query is `&authSource=authdb` → `authSource=authdb`. Both parse the same credential source, `authdb`.",
+      "refutation": "The merge keeps a separator before the first option, drops `authSource`, or either side parses another credential source."
+    },
+    {
+      "id": "V03.6",
+      "role": "Control",
+      "basis": "Two real options need one `?` and one `&`. The change concerns an absent first option only.",
+      "deployment": "runtime",
+      "control": "V03.3",
+      "expected": {
+        "parent": {
+          "return": "text String(66)=mongodb://user:@db.example/orders?replicaSet=rs0&authSource=authdb; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set String(3)=rs0; credential of String(4)=user from String(6)=authdb; raw query String(32)=replicaSet=rs0&authSource=authdb"
+        },
+        "fix": {
+          "return": "text String(66)=mongodb://user:@db.example/orders?replicaSet=rs0&authSource=authdb; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set String(3)=rs0; credential of String(4)=user from String(6)=authdb; raw query String(32)=replicaSet=rs0&authSource=authdb"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetails",
+        "org.springframework.boot.mongodb.autoconfigure.MongoProperties",
+        "com.mongodb.ConnectionString"
+      ],
+      "args": [
+        "authentication database",
+        "user",
+        "authdb",
+        "rs0"
+      ],
+      "history": "The same user name and authentication database, with the replica set name `rs0`.",
+      "prediction": "Both give the query `replicaSet=rs0&authSource=authdb`, in that order, and parse both values.",
+      "refutation": "The order changes, a separator is missing or doubled, or either parsed value is lost."
+    },
+    {
+      "id": "V03.7",
+      "role": "Control",
+      "basis": "An explicit URI goes to the driver’s constructor as it is, and the driver keeps the text it was given.",
+      "deployment": "runtime",
+      "control": "V03.3",
+      "expected": {
+        "parent": {
+          "return": "text String(28)=mongodb://db.example/orders?; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null"
+        },
+        "fix": {
+          "return": "text String(28)=mongodb://db.example/orders?; database String(6)=orders; hosts size=1 / [0]=String(10)=db.example; required replica set null"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetails",
+        "org.springframework.boot.mongodb.autoconfigure.MongoProperties",
+        "com.mongodb.ConnectionString"
+      ],
+      "args": [
+        "explicit uri",
+        "mongodb://db.example/orders?"
+      ],
+      "history": "Set the URI property itself to `U?`. The host and database properties stay set and are ignored.",
+      "prediction": "Both return the text `U?` as it was given.",
+      "refutation": "Either side changes the caller’s own text."
+    },
+    {
+      "id": "V03.8",
+      "role": "Challenge",
+      "basis": "By its class file `ConnectionString.equals` compares the parsed values and not the text, and `MongoClientSettings` is built from the parsed values.",
+      "deployment": "runtime",
+      "control": "V03.3",
+      "expected": {
+        "parent": {
+          "return": "without a replica set, against the text without a query: same text false, equal driver objects true, equal client settings true | with rs0, against the same: same text false, equal driver objects false, equal client settings false"
+        },
+        "fix": {
+          "return": "without a replica set, against the text without a query: same text true, equal driver objects true, equal client settings true | with rs0, against the same: same text false, equal driver objects false, equal client settings false"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetails",
+        "org.springframework.boot.mongodb.autoconfigure.MongoProperties",
+        "com.mongodb.ConnectionString",
+        "com.mongodb.MongoClientSettings"
+      ],
+      "args": [
+        "driver equality"
+      ],
+      "history": "Compare Boot’s object for an unset replica set with `new ConnectionString(U)`: by text, by `equals`, and by the client settings each gives. Repeat with `rs0`.",
+      "prediction": "The texts differ → are the same. The driver objects and the client settings are equal on both. With `rs0` all three differ on both.",
+      "refutation": "The driver objects or the settings differ on the parent, or `rs0` makes no difference to them."
+    },
+    {
+      "id": "V03.9",
+      "role": "Challenge",
+      "basis": "Of five names four are unusable, and of the four user and database combinations one gives an option. That is 4 × 3 = 12 inputs without an option, 4 × 1 = 4 with `authSource` alone and 4 with `rs0`.",
+      "deployment": "runtime",
+      "control": "V03.3",
+      "expected": {
+        "parent": {
+          "return": "20 inputs; text as assembled from them 4, a question mark and nothing after it 12, an empty option before the first 4, anything else []; database, host and replica set parsed as given 20"
+        },
+        "fix": {
+          "return": "20 inputs; text as assembled from them 20, a question mark and nothing after it 0, an empty option before the first 0, anything else []; database, host and replica set parsed as given 20"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetails",
+        "org.springframework.boot.mongodb.autoconfigure.MongoProperties",
+        "com.mongodb.ConnectionString"
+      ],
+      "args": [
+        "sweep"
+      ],
+      "history": "All 20 combinations of a replica set name (null, empty, three spaces, a tab, `rs0`), a user name or none, and an authentication database or none. Compare each text with one assembled from the inputs by the caller.",
+      "prediction": "Texts as assembled: 4 → 20. On the parent 12 end in a bare `?` and 4 have an empty option before `authSource`. All 20 parse to the given values on both.",
+      "refutation": "A merged text differs from the assembled one, the parent’s counts differ, or an input parses to another value."
+    }
+  ]
+}

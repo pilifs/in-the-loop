@@ -653,6 +653,272 @@
     }
    ]
   },
+  "RC-413dccbf96": {
+   "assessments": [
+    {
+     "actor": "Claude Code session 687ba446-4104-4482-a49f-c54f24079417",
+     "at": "2026-12-23T08:14:55.226696+00:00",
+     "version": 1,
+     "previous": null,
+     "proposal": {
+      "action": "draft-question",
+      "assessor": "Domain session of boot-v09-v10-liquibase-mvc",
+      "basis": "The documentation says the migrator analyzes the environment, prints diagnostics and migrates properties at runtime. Its warning names only properties that are added late.",
+      "checks": [
+       {
+        "detail": "The replacement is unset and the report is empty.",
+        "evidence": "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/runs/20261223-074211-boot-v09-v10-liquiba-v09-739d853d/observations.json",
+        "result": "reproduced",
+        "target": "Parent fbf092964d43"
+       },
+       {
+        "detail": "The replacement is unset and the report is empty.",
+        "evidence": "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/runs/20261223-074211-boot-v09-v10-liquiba-v09-739d853d/observations.json",
+        "result": "reproduced",
+        "target": "Merge 94454de26145"
+       },
+       {
+        "detail": "The guide promises diagnostics and names late sources as the exception.",
+        "evidence": "https://github.com/spring-projects/spring-boot/blob/94454de261456c8f81d8f2b14904c3627250f813/documentation/spring-boot-docs/src/docs/antora/modules/ROOT/pages/upgrading.adoc",
+        "result": "source-only",
+        "target": "Documentation"
+       },
+       {
+        "detail": "Child names are visited for map types only.",
+        "evidence": "https://github.com/spring-projects/spring-boot/blob/94454de261456c8f81d8f2b14904c3627250f813/core/spring-boot-properties-migrator/src/main/java/org/springframework/boot/context/properties/migrator/PropertiesMigrationReporter.java",
+        "result": "source-only",
+        "target": "Migrator source"
+       }
+      ],
+      "control": "V09.9 supplies the same list as one value in the same deployment. The migrator reports it on both builds, as an error on the parent and as a warning on the merge.",
+      "date": "2026-12-23",
+      "fixes": [],
+      "id": "RC-413dccbf96",
+      "impact": "demonstrated",
+      "inputs": [
+       "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/plan.json",
+       "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/public/caller/PublicCaller.java",
+       "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/public/runtime.json",
+       "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/original-deployment.json"
+      ],
+      "interpretation": "ambiguous",
+      "issues": [],
+      "lastTested": "2026-12-23",
+      "limits": "The indexed names were supplied directly. That a YAML list becomes these names was checked with the YAML processor of Spring Framework alone, outside Boot. Only this key was run.",
+      "obligation": "Does the migrator report or migrate a deprecated list property in the indexed form that a YAML list takes?",
+      "origin": "pre-existing",
+      "prediction": "On both builds the replacement is null, no migrated source exists and the report is empty, while the binder reads the two items under the old key.",
+      "public": true,
+      "rationale": "The input is ordinary and the omission is silent, which defeats the purpose of the tool for this key. The pull request did not set out to change it, and no statement excludes lists. A maintainer may still call the documentation a best effort.",
+      "reach": "An application that writes the old key as a YAML list and adds the migrator to find what to change. It starts without a message and without its labels.",
+      "review": "reviewed",
+      "revisit": "The migrator looks at indexed child names, or its documentation says that list properties in indexed form are not covered.",
+      "scope": "The deprecated key spring.liquibase.labels supplied as two indexed entries in default properties, with the properties migrator on the class path, on the two pinned 4.0.11-SNAPSHOT builds.",
+      "search": "On 2026-12-23, one web search per behavior limited to GitHub, and the public threads #52810, #52871, #43490 and #50877. Issue #27854 reported the same gap for map properties, which was closed since. None was found for lists. Closed issues and release notes were not searched one by one.",
+      "subject": "spring-projects/spring-boot #52810 · V09.10 · RC-413dccbf96 · fbf092964d43 → 94454de26145",
+      "summary": "Both builds leave the replacement unset and report nothing. The same list written as one comma-separated value is reported on both builds and migrated on the merge.",
+      "surface": "public-api",
+      "title": "The properties migrator neither migrates nor reports an old list key given as a YAML list",
+      "upstream": "no-match"
+     },
+     "binding": {
+      "id": "RC-413dccbf96",
+      "revisions": {
+       "parent": "fbf092964d437bb92ffa7b75c3c6c0f405c8b666",
+       "fix": "94454de261456c8f81d8f2b14904c3627250f813"
+      },
+      "url": "https://github.com/spring-projects/spring-boot/pull/52810",
+      "pullRequest": "landed",
+      "assessment": null,
+      "review": "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/review.json",
+      "claim": "V09.10",
+      "kind": "remaining-defect",
+      "statement": "Both leave the replacement unset and report nothing, although Boot’s own binder reads `[a, b]` under the old key.",
+      "question": null,
+      "domain": "Supply the old key as an indexed list, `spring.liquibase.labels[0]=a` and `[1]=b`, which is how a YAML list reaches the environment. Read the replacement and the migrator’s report.",
+      "role": "Remaining defect",
+      "expected": {
+       "parent": {
+        "return": "the binder reads [a, b] under the old key; label-filter is null; the binder gives nothing bound; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo, defaultProperties]; migrate-defaultProperties is absent; the migrator reports nothing"
+       },
+       "fix": {
+        "return": "the binder reads [a, b] under the old key; label-filter is null; the binder gives nothing bound; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo, defaultProperties]; migrate-defaultProperties is absent; the migrator reports nothing"
+       }
+      },
+      "polarity": "matched-defect",
+      "triggerReason": "matched-defect",
+      "triggerReview": "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/review.json",
+      "standing": {
+       "parent": "held",
+       "fix": "held"
+      },
+      "observedSha256": "167833259a9b5f5123f679620f790ea60c0d5ddf1864ed0f1b207942bf7efe94",
+      "conclusions": {
+       "parent": "matched",
+       "fix": "matched"
+      },
+      "supersededBy": null,
+      "claimSha256": "b084e81d883ec69cde53f977bf7c670d833920bfb60a85f1d9085b211f84449f",
+      "controlHeld": true,
+      "controls": "fb640e81b85290fc5c8abe45b9292fd73df01e1e860213b99baa900f7e9cec03",
+      "deployment": "f3169c4f6cd4f90e8b66852e55b4e77076aa009cf9eabbbbe74883b0232ccb3a",
+      "receipts": {
+       "parent": "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/runs/20261223-074211-boot-v09-v10-liquiba-v09-739d853d/observations.json",
+       "fix": "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/runs/20261223-074211-boot-v09-v10-liquiba-v09-739d853d/observations.json"
+      },
+      "original": "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/review.json",
+      "files": {
+       "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/original-deployment.json": "adf495ab21596a64494022a022c82403604d9b1cf3d33039783bdae6930d133f",
+       "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/plan.json": "7f8488217ee67f32635372d29af98f2602e4c5d6eeec900eae5bc083f4bad84b",
+       "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/public/caller/PublicCaller.java": "72f22b3d027b0ce6d4124a2ee43732ae9dcef2a0916300aa4ca2c53a449295ac",
+       "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/public/runtime.json": "ab5cfcf8c4d6e714658fcc15730978a17dfb5024a59551ae2ae626c6578382b4",
+       "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/runs/20261223-074211-boot-v09-v10-liquiba-v09-739d853d/observations.json": "fd18c9aab13a2eeac5322f7b5c8527c7afb38e2898eacb4f265fdcfeadc5d604"
+      }
+     },
+     "evidenceSha256": "198087746040bdd1987ac54c28dd003558c4f8c7aa4820b0e55b3412157dc60b",
+     "revision": "920cf01310a21f8038c2b457bb95a41d239da93312d0a6cb34239a8bd27d7867"
+    }
+   ]
+  },
+  "RC-4f6b74999f": {
+   "assessments": [
+    {
+     "actor": "Claude Code session e589c618-1e7e-4b6d-9896-5ced6fa2c60e",
+     "at": "2026-12-23T08:10:02.835176+00:00",
+     "version": 1,
+     "previous": null,
+     "proposal": {
+      "action": "hold",
+      "assessor": "Claude Opus 5.6, domain session of boot-v01-v02-grpc",
+      "basis": "GrpcChannelFactoryCustomizer is a public extension point, and the landed test channelFactoryCustomizerCanReplaceInProcessTargets replaces the in-process targets with it. That test asks supports alone. Boot already skips the policy when the name or the entry’s target starts with in-process:, which shows the intent to set none on in-process channels.",
+      "checks": [
+       {
+        "detail": "supports is true. createChannel throws IllegalStateException: directServerAddress is set (test), which forbids the use of load-balancing policy. No callback.",
+        "evidence": "verification/projects/spring-projects/spring-boot/52984/05c8ed6977e1f6efe40897da09f94992bee503bf-f28642af3ed7ec3480af952a7eda2eb90e54b7e4/runs/20261223-074130-boot-v01-v02-grpc-ob-v01-7eaadaea/observations.json",
+        "result": "reproduced",
+        "target": "Parent 05c8ed6977e1"
+       },
+       {
+        "detail": "The same two answers. The merge changes neither.",
+        "evidence": "verification/projects/spring-projects/spring-boot/52984/05c8ed6977e1f6efe40897da09f94992bee503bf-f28642af3ed7ec3480af952a7eda2eb90e54b7e4/runs/20261223-074130-boot-v01-v02-grpc-ob-v01-7eaadaea/observations.json",
+        "result": "reproduced",
+        "target": "Merge f28642af3ed7"
+       },
+       {
+        "detail": "With a channel property for the same name whose target is in-process, both pins create an open channel and call the customizer once.",
+        "evidence": "verification/projects/spring-projects/spring-boot/52984/05c8ed6977e1f6efe40897da09f94992bee503bf-f28642af3ed7ec3480af952a7eda2eb90e54b7e4/runs/20261223-074130-boot-v01-v02-grpc-ob-v01-7eaadaea/observations.json",
+        "result": "absent",
+        "target": "Control V01.10 on both pins"
+       },
+       {
+        "detail": "defaultLoadBalancingPolicy requires that no direct server address is set. An in-process builder made for a name always has one.",
+        "evidence": "https://github.com/grpc/grpc-java/blob/c0ba89f3492e448c4a9bb5f43832d1d06422a299/core/src/main/java/io/grpc/internal/ManagedChannelImplBuilder.java",
+        "result": "source-only",
+        "target": "gRPC 1.84.1 builder"
+       },
+       {
+        "detail": "It falls back to the default channel settings and skips the policy only if the name or that target starts with the in-process or unix prefix.",
+        "evidence": "https://github.com/spring-projects/spring-boot/blob/f28642af3ed7ec3480af952a7eda2eb90e54b7e4/module/spring-boot-grpc-client/src/main/java/org/springframework/boot/grpc/client/autoconfigure/PropertiesGrpcChannelBuilderCustomizer.java",
+        "result": "source-only",
+        "target": "Boot property customizer"
+       },
+       {
+        "detail": "It asserts that supports is true for the mapped name and creates no channel.",
+        "evidence": "https://github.com/spring-projects/spring-boot/blob/f28642af3ed7ec3480af952a7eda2eb90e54b7e4/module/spring-boot-grpc-client/src/test/java/org/springframework/boot/grpc/client/autoconfigure/GrpcClientAutoConfigurationTests.java",
+        "result": "source-only",
+        "target": "Landed test of the replaced mapping"
+       }
+      ],
+      "control": "V01.10 adds one property for the same name with an in-process target. Both pins then create the channel and call the builder customizer. V01.3 creates the literal in-process target on both.",
+      "date": "2026-12-23",
+      "fixes": [],
+      "id": "RC-4f6b74999f",
+      "impact": "demonstrated",
+      "inputs": [
+       "verification/projects/spring-projects/spring-boot/52984/05c8ed6977e1f6efe40897da09f94992bee503bf-f28642af3ed7ec3480af952a7eda2eb90e54b7e4/public/caller/PublicCaller.java",
+       "verification/projects/spring-projects/spring-boot/52984/05c8ed6977e1f6efe40897da09f94992bee503bf-f28642af3ed7ec3480af952a7eda2eb90e54b7e4/public/runtime.json",
+       "verification/projects/spring-projects/spring-boot/52984/05c8ed6977e1f6efe40897da09f94992bee503bf-f28642af3ed7ec3480af952a7eda2eb90e54b7e4/original-deployment.json",
+       "verification/projects/spring-projects/spring-boot/52984/05c8ed6977e1f6efe40897da09f94992bee503bf-f28642af3ed7ec3480af952a7eda2eb90e54b7e4/plan.json"
+      ],
+      "interpretation": "ambiguous",
+      "issues": [],
+      "lastTested": "2026-12-23",
+      "limits": "One name and one mapping on snapshot builds. No released archive was run. The property customizer is the same file on both pins, so earlier 4.1 releases are likely to behave the same, which was not tested.",
+      "obligation": "Should a factory that supports a name after an application replaced its mapping also create a channel for it, without a channel property that repeats the target?",
+      "origin": "pre-existing",
+      "prediction": "On both pins supports(\"custom\") is true, createChannel(\"custom\") throws IllegalStateException about the load-balancing policy, and no in-process builder callback runs.",
+      "public": true,
+      "rationale": "The two answers of one factory about one name disagree on a public path, and the cause and a workaround are known. No text promises that a replaced mapping needs no channel property, so the obligation is ambiguous and not a settled breach.",
+      "reach": "Any application that sets virtual targets on InProcessGrpcChannelFactory for a name without a channel property and then creates that channel. No affected project was found. fit4j, which the pull request names, builds its mapping from the channel properties and is not affected.",
+      "review": "reviewed",
+      "revisit": "A maintainer states whether such a name needs a channel property, or an application is found that meets the exception.",
+      "scope": "Spring Boot 4.1.4-SNAPSHOT at the two pins with Spring gRPC 1.1.2 and gRPC 1.84.1. A GrpcChannelFactoryCustomizer sets virtual targets on the in-process factory, and the name has no channel property.",
+      "search": "On 2026-12-23 searched issues and pull requests of spring-projects/spring-boot and spring-projects/spring-grpc for directServerAddress, for in-process with load-balancing policy, and for supportsLoadBalancing and setVirtualTargets. No matching report. Read both pull requests and the mirror history of the property customizer.",
+      "subject": "spring-projects/spring-boot #52984 · V01.9 · RC-4f6b74999f · original · 05c8ed6977e1 → f28642af3ed7",
+      "summary": "On both builds the in-process factory says it supports the name, and createChannel for the same name throws IllegalStateException. Boot sets the default load-balancing policy for a name it finds no entry for, and gRPC refuses a policy on an in-process builder. With an entry whose target is in-process, the channel is created.",
+      "surface": "extension",
+      "title": "A channel name that only an application maps to an in-process target is supported and cannot be created",
+      "upstream": "no-match"
+     },
+     "binding": {
+      "id": "RC-4f6b74999f",
+      "revisions": {
+       "parent": "05c8ed6977e1f6efe40897da09f94992bee503bf",
+       "fix": "f28642af3ed7ec3480af952a7eda2eb90e54b7e4"
+      },
+      "url": "https://github.com/spring-projects/spring-boot/pull/52984",
+      "pullRequest": "landed",
+      "assessment": null,
+      "review": "verification/projects/spring-projects/spring-boot/52984/05c8ed6977e1f6efe40897da09f94992bee503bf-f28642af3ed7ec3480af952a7eda2eb90e54b7e4/review.json",
+      "claim": "V01.9",
+      "kind": "remaining-defect",
+      "statement": "Both answer `true` and then throw `IllegalStateException`: `directServerAddress is set (test), which forbids the use of load-balancing policy`. No callback runs.",
+      "question": null,
+      "domain": "Hide the Netty builder from the context, so that the in-process factory is its only `GrpcChannelFactory`. Register the customizer of V01.4 and no channel property. Ask the injected factory for `supports(\"custom\")`, then `createChannel(\"custom\")`.",
+      "role": "Remaining defect",
+      "expected": {
+       "parent": {
+        "return": "getBean(GrpcChannelFactory) gives InProcessGrpcChannelFactory among {inProcessGrpcChannelFactory=InProcessGrpcChannelFactory}; supports(custom) = true; createChannel(custom) throws java.lang.IllegalStateException: directServerAddress is set (test), which forbids the use of load-balancing policy, without a cause, raised in io.grpc.internal.ManagedChannelImplBuilder.defaultLoadBalancingPolicy; in-process callbacks []"
+       },
+       "fix": {
+        "return": "getBean(GrpcChannelFactory) gives InProcessGrpcChannelFactory among {inProcessGrpcChannelFactory=InProcessGrpcChannelFactory}; supports(custom) = true; createChannel(custom) throws java.lang.IllegalStateException: directServerAddress is set (test), which forbids the use of load-balancing policy, without a cause, raised in io.grpc.internal.ManagedChannelImplBuilder.defaultLoadBalancingPolicy; in-process callbacks []"
+       }
+      },
+      "polarity": "matched-defect",
+      "triggerReason": "matched-defect",
+      "triggerReview": "verification/projects/spring-projects/spring-boot/52984/05c8ed6977e1f6efe40897da09f94992bee503bf-f28642af3ed7ec3480af952a7eda2eb90e54b7e4/review.json",
+      "standing": {
+       "parent": "held",
+       "fix": "held"
+      },
+      "observedSha256": "0876170aca62f9d5ca7ca64530b63198a849db3e91d093a38562a924d2f669c8",
+      "conclusions": {
+       "parent": "matched",
+       "fix": "matched"
+      },
+      "supersededBy": null,
+      "claimSha256": "34a5a09c091a3f8b3eddbcc11a0300fbe8631b916a339d96c9c6b9d69245f8ff",
+      "controlHeld": true,
+      "controls": "fc7811f556f39bd488c2a30d448e7d87c0145f2934259140a1b57b1e9e578240",
+      "deployment": "211c7715d9e9486c97a17ce28442601d7f5143e0c71b75dc2cc59fe02c1403a8",
+      "receipts": {
+       "parent": "verification/projects/spring-projects/spring-boot/52984/05c8ed6977e1f6efe40897da09f94992bee503bf-f28642af3ed7ec3480af952a7eda2eb90e54b7e4/runs/20261223-074130-boot-v01-v02-grpc-ob-v01-7eaadaea/observations.json",
+       "fix": "verification/projects/spring-projects/spring-boot/52984/05c8ed6977e1f6efe40897da09f94992bee503bf-f28642af3ed7ec3480af952a7eda2eb90e54b7e4/runs/20261223-074130-boot-v01-v02-grpc-ob-v01-7eaadaea/observations.json"
+      },
+      "original": "verification/projects/spring-projects/spring-boot/52984/05c8ed6977e1f6efe40897da09f94992bee503bf-f28642af3ed7ec3480af952a7eda2eb90e54b7e4/review.json",
+      "files": {
+       "verification/projects/spring-projects/spring-boot/52984/05c8ed6977e1f6efe40897da09f94992bee503bf-f28642af3ed7ec3480af952a7eda2eb90e54b7e4/original-deployment.json": "8ea87625b9f9a3a171e160c950d6cf1ccce2f315cb85b7bd56a5226693ddf763",
+       "verification/projects/spring-projects/spring-boot/52984/05c8ed6977e1f6efe40897da09f94992bee503bf-f28642af3ed7ec3480af952a7eda2eb90e54b7e4/plan.json": "756b874e8374e7f2f7047af3b8a24ab4e2d200e3e177e55cef4420a72eacfa04",
+       "verification/projects/spring-projects/spring-boot/52984/05c8ed6977e1f6efe40897da09f94992bee503bf-f28642af3ed7ec3480af952a7eda2eb90e54b7e4/public/caller/PublicCaller.java": "2dd0ca9f99bae2788142c3eb41db46911e2f82a622fea1ca4a2814c21ab01ea0",
+       "verification/projects/spring-projects/spring-boot/52984/05c8ed6977e1f6efe40897da09f94992bee503bf-f28642af3ed7ec3480af952a7eda2eb90e54b7e4/public/runtime.json": "feaa6e09d6e26b82b683d0d71a649b52672305a505579b28914f96178bfbdbd9",
+       "verification/projects/spring-projects/spring-boot/52984/05c8ed6977e1f6efe40897da09f94992bee503bf-f28642af3ed7ec3480af952a7eda2eb90e54b7e4/runs/20261223-074130-boot-v01-v02-grpc-ob-v01-7eaadaea/observations.json": "56472958001f5f02666b6d72d1ab254f5d2a591f8468bad7652f9eb53af97b3d"
+      }
+     },
+     "evidenceSha256": "4542ccb74c4e71566baa2d3d266a6dcd0d5a4a0f2afb6b2df121a5dd10ece50e",
+     "revision": "43333963bd03963f877b3d5eb90bc7289b7810fc116318310dda9d4d08bf5f14"
+    }
+   ]
+  },
   "RC-54dc3ee1c3": {
    "classification": "artefact",
    "why": "All three claims of the first assessment, the control among them, threw RuntimeException on both revisions. The later assessment processor-path-1 registers that failure as a missing-dependency control (the processor path without org.jspecify's annotations: RuntimeException caused by NoClassDefFoundError) and observes it on both revisions, while with the path complete the same histories return their values. The failure was the deployment's, not the change's. The first run kept no cause chain, so this rests on the later assessment reproducing it.",
@@ -660,6 +926,127 @@
    "at": "2026-12-04",
    "observedSha256": "c7a80e8d2af4301c4561a3db646cf62e473db2cd0ca87be505f36d2f5c9ce16d",
    "evidence": "verification/projects/micronaut-projects/micronaut-core/14581/e63b92c178b05bc16a590bf53d94937ab1c5e91b-d9ef39aeed1a3c93a04a664b705a77eaedc52057/assessments/processor-path-1/review.md"
+  },
+  "RC-576af1b270": {
+   "assessments": [
+    {
+     "actor": "Claude Code session 687ba446-4104-4482-a49f-c54f24079417",
+     "at": "2026-12-23T08:14:55.871521+00:00",
+     "version": 1,
+     "previous": null,
+     "proposal": {
+      "action": "draft-question",
+      "assessor": "Domain session of boot-v09-v10-liquibase-mvc",
+      "basis": "The pull request sets out to let an application’s customizer work beside the enabled chain. Each call of resourceChain creates a new chain, and Boot’s customizer calls it with no order of its own.",
+      "checks": [
+       {
+        "detail": "Both handlers hold the caching, own and path resolvers.",
+        "evidence": "verification/projects/spring-projects/spring-boot/52871/8fd61afa69e2559a86390f01aff2c17c45f21f52-a0d427d4b53e22dacc61b99efcdedc5243b19366/runs/20261223-074211-boot-v09-v10-liquiba-v10-82b5b884/observations.json",
+        "result": "absent",
+        "target": "Parent 8fd61afa69e2"
+       },
+       {
+        "detail": "Both handlers hold the caching and path resolvers.",
+        "evidence": "verification/projects/spring-projects/spring-boot/52871/8fd61afa69e2559a86390f01aff2c17c45f21f52-a0d427d4b53e22dacc61b99efcdedc5243b19366/runs/20261223-074211-boot-v09-v10-liquiba-v10-82b5b884/observations.json",
+        "result": "reproduced",
+        "target": "Merge a0d427d4b53e"
+       },
+       {
+        "detail": "Boot’s customizer calls resourceChain on each registration and declares no order.",
+        "evidence": "https://github.com/spring-projects/spring-boot/blob/a0d427d4b53e22dacc61b99efcdedc5243b19366/module/spring-boot-webmvc/src/main/java/org/springframework/boot/webmvc/autoconfigure/WebMvcAutoConfiguration.java",
+        "result": "source-only",
+        "target": "Merge source"
+       }
+      ],
+      "control": "V10.7 uses the same customizer with the chain property off, and both builds keep the resolver. V10.6 shows that the parent ignores the property once a customizer is primary.",
+      "date": "2026-12-23",
+      "fixes": [],
+      "id": "RC-576af1b270",
+      "impact": "demonstrated",
+      "inputs": [
+       "verification/projects/spring-projects/spring-boot/52871/8fd61afa69e2559a86390f01aff2c17c45f21f52-a0d427d4b53e22dacc61b99efcdedc5243b19366/plan.json",
+       "verification/projects/spring-projects/spring-boot/52871/8fd61afa69e2559a86390f01aff2c17c45f21f52-a0d427d4b53e22dacc61b99efcdedc5243b19366/public/caller/PublicCaller.java",
+       "verification/projects/spring-projects/spring-boot/52871/8fd61afa69e2559a86390f01aff2c17c45f21f52-a0d427d4b53e22dacc61b99efcdedc5243b19366/public/runtime.json",
+       "verification/projects/spring-projects/spring-boot/52871/8fd61afa69e2559a86390f01aff2c17c45f21f52-a0d427d4b53e22dacc61b99efcdedc5243b19366/original-deployment.json"
+      ],
+      "interpretation": "ambiguous",
+      "issues": [],
+      "lastTested": "2026-12-23",
+      "limits": "Read from the finished handlers. No request went through the resolver. Transformers were not read. Release 4.2.1 was not tested: the merge commit is a snapshot of that line.",
+      "obligation": "When every customizer is applied, does a resolver that an application adds to the resource chain survive Boot’s own chain customizer?",
+      "origin": "introduced",
+      "prediction": "The parent has the caching, own and path resolvers. The merge has the caching and path resolvers. The customizer is called once per mapping on both.",
+      "public": true,
+      "rationale": "By its source WebFlux has behaved this way since #43494, so the merge may be the intended alignment and the chain a setting that Boot owns once the property is on. The application that worked before has no warning and, by V10.9, no order that helps.",
+      "reach": "An application on 4.2.0 that marked its customizer as primary, which is what makes it start with the chain enabled, and that adds a resolver. After the update its resolver is not consulted.",
+      "review": "reviewed",
+      "revisit": "The maintainers say who owns the chain when the property is on, Boot’s customizer gets an order, or the chain keeps earlier resolvers.",
+      "scope": "One primary ResourceHandlerRegistrationCustomizer that adds a resolver through resourceChain, with spring.web.resources.chain.enabled set to true, on the two pinned 4.2.1-SNAPSHOT builds.",
+      "search": "On 2026-12-23, one web search per behavior limited to GitHub, and the public threads #52810, #52871, #43490 and #50877. #52871 and #43490 concern which customizers are called. Neither mentions a replaced chain. Closed issues and release notes were not searched one by one.",
+      "subject": "spring-projects/spring-boot #52871 · V10.8 · RC-576af1b270 · 8fd61afa69e2 → a0d427d4b53e",
+      "summary": "On the parent both default handlers keep the application’s resolver. On the merge both lose it, and the application starts without a message. Boot’s own customizer runs last and replaces the chain.",
+      "surface": "public-api",
+      "title": "With the resource chain enabled, a primary customizer’s own resource resolver is dropped after #52871",
+      "upstream": "no-match"
+     },
+     "binding": {
+      "id": "RC-576af1b270",
+      "revisions": {
+       "parent": "8fd61afa69e2559a86390f01aff2c17c45f21f52",
+       "fix": "a0d427d4b53e22dacc61b99efcdedc5243b19366"
+      },
+      "url": "https://github.com/spring-projects/spring-boot/pull/52871",
+      "pullRequest": "landed",
+      "assessment": null,
+      "review": "verification/projects/spring-projects/spring-boot/52871/8fd61afa69e2559a86390f01aff2c17c45f21f52-a0d427d4b53e22dacc61b99efcdedc5243b19366/review.json",
+      "claim": "V10.8",
+      "kind": "remaining-defect",
+      "statement": "`[CachingResourceResolver, OwnResolver, PathResourceResolver]` → `[CachingResourceResolver, PathResourceResolver]`, with `[C1, C2]` on both. The application’s resolver is dropped and nothing says so.",
+      "question": null,
+      "domain": "Mark C as primary and set `spring.web.resources.chain.enabled=true`.",
+      "role": "Remaining defect",
+      "expected": {
+       "parent": {
+        "return": "started, customize called [C1, C2], /webjars/** has useLastModified=true and [CachingResourceResolver, OwnResolver, PathResourceResolver], /** has useLastModified=true and [CachingResourceResolver, OwnResolver, PathResourceResolver]"
+       },
+       "fix": {
+        "return": "started, customize called [C1, C2], /webjars/** has useLastModified=true and [CachingResourceResolver, PathResourceResolver], /** has useLastModified=true and [CachingResourceResolver, PathResourceResolver]"
+       }
+      },
+      "polarity": "matched-defect",
+      "triggerReason": "matched-defect",
+      "triggerReview": "verification/projects/spring-projects/spring-boot/52871/8fd61afa69e2559a86390f01aff2c17c45f21f52-a0d427d4b53e22dacc61b99efcdedc5243b19366/review.json",
+      "standing": {
+       "parent": "held",
+       "fix": "held"
+      },
+      "observedSha256": "5b3333983973bb6a3340d25c426701e6f8f69ff2f52da912a246f6b33065a450",
+      "conclusions": {
+       "parent": "matched",
+       "fix": "matched"
+      },
+      "supersededBy": null,
+      "claimSha256": "6b9b8d7b2573ba82feb4c1f5413304ca4ef710c28ec5b90563984375f6de0948",
+      "controlHeld": true,
+      "controls": "810b53f2cac27c6edd6dc985296ae3ef15e60756a270691bd6a623a7893757db",
+      "deployment": "d3a705f9005f6831f5ece74d2ade62bede06bec2353fb6e7d8342b4e3ba3d962",
+      "receipts": {
+       "parent": "verification/projects/spring-projects/spring-boot/52871/8fd61afa69e2559a86390f01aff2c17c45f21f52-a0d427d4b53e22dacc61b99efcdedc5243b19366/runs/20261223-074211-boot-v09-v10-liquiba-v10-82b5b884/observations.json",
+       "fix": "verification/projects/spring-projects/spring-boot/52871/8fd61afa69e2559a86390f01aff2c17c45f21f52-a0d427d4b53e22dacc61b99efcdedc5243b19366/runs/20261223-074211-boot-v09-v10-liquiba-v10-82b5b884/observations.json"
+      },
+      "original": "verification/projects/spring-projects/spring-boot/52871/8fd61afa69e2559a86390f01aff2c17c45f21f52-a0d427d4b53e22dacc61b99efcdedc5243b19366/review.json",
+      "files": {
+       "verification/projects/spring-projects/spring-boot/52871/8fd61afa69e2559a86390f01aff2c17c45f21f52-a0d427d4b53e22dacc61b99efcdedc5243b19366/original-deployment.json": "7dfc8777682b32beca18f5a7143039ed6e2655548017660d25deb94ebdb37882",
+       "verification/projects/spring-projects/spring-boot/52871/8fd61afa69e2559a86390f01aff2c17c45f21f52-a0d427d4b53e22dacc61b99efcdedc5243b19366/plan.json": "0f6696d743599ed190727d143f4a483c9226473c603ec41aae4652ce263dc1f8",
+       "verification/projects/spring-projects/spring-boot/52871/8fd61afa69e2559a86390f01aff2c17c45f21f52-a0d427d4b53e22dacc61b99efcdedc5243b19366/public/caller/PublicCaller.java": "4eeabbb1f30da59f5d0cc62fc67bee2267edbad37fde3cebd9fc9ff37ad53ec3",
+       "verification/projects/spring-projects/spring-boot/52871/8fd61afa69e2559a86390f01aff2c17c45f21f52-a0d427d4b53e22dacc61b99efcdedc5243b19366/public/runtime.json": "2af1d8679d31c344d7fe6e18cb7154ad3197de397c3194ff6d2a51a2162e4cda",
+       "verification/projects/spring-projects/spring-boot/52871/8fd61afa69e2559a86390f01aff2c17c45f21f52-a0d427d4b53e22dacc61b99efcdedc5243b19366/runs/20261223-074211-boot-v09-v10-liquiba-v10-82b5b884/observations.json": "a8b23fe4b27a9310aa5667cc6c27d67d72eeeefae5e17d709b51f91c46ddc395"
+      }
+     },
+     "evidenceSha256": "64df4625a71e23c812d3c663a668e3ee7d89c7f2841a74d6739bf8fa295cb68c",
+     "revision": "501679b1ca24ed7a0d1d6f6f0ae0ba88cd77eed3e70fd78b719fe96fd3eeaac3"
+    }
+   ]
   },
   "RC-6c3b5df6bd": {
    "assessments": [
@@ -1129,6 +1516,156 @@
      },
      "evidenceSha256": "554e4eca8d7e73d4f5ecb0a2cb5e97bc6914c5147a8892c09aded2fa364fe696",
      "revision": "93062e523595157ac726e1c476aff37d800ff105f24ad0f451b02772a1073573"
+    }
+   ]
+  },
+  "RC-7b033464ba": {
+   "assessments": [
+    {
+     "actor": "Claude Code session bbcd9cee-13c1-46ea-a4e0-a8247fa00844",
+     "at": "2026-12-23T08:01:22.180490+00:00",
+     "version": 1,
+     "previous": null,
+     "proposal": {
+      "action": "draft-question",
+      "assessor": "Claude Opus 5.6, domain session of boot-v07-v08-redis-amqp",
+      "attempts": [
+       "Before registration, ConnectionFactory.setUri of RabbitMQ's Java client 5.37.1 was run alone on the same address, with no Spring class. It gave host mq.example, port 5672 and virtual host team@west. That run is not kept as evidence."
+      ],
+      "basis": "For a defect: RabbitMQ's URI specification defines the virtual host as an RFC 3986 segment, and a segment may hold an at sign. Only an at sign before the first slash ends the user. Spring Boot accepted that specification as the reference when it began to decode addresses in issue 52623. Against: Boot documents the property as an address and shows only simple examples, it also takes forms the specification does not, such as a host alone, and escaping the at sign avoids the case. No Boot text says that every AMQP URI is accepted.",
+      "checks": [
+       {
+        "detail": "Host west, port 5672, virtual host fallback, user mq.example/team.",
+        "evidence": "verification/projects/spring-projects/spring-boot/52819/702af5e07240a15435e07c5ffee42d1103986187-61c339f1b03494b64048c5dc378e8c5bd90b3e5f/runs/20261223-074121-boot-v07-v08-redis-a-v08-5fbe5513/observations.json",
+        "result": "reproduced",
+        "target": "Parent 702af5e07240"
+       },
+       {
+        "detail": "Host west, port 5672, virtual host fallback, user mq.example/team.",
+        "evidence": "verification/projects/spring-projects/spring-boot/52819/702af5e07240a15435e07c5ffee42d1103986187-61c339f1b03494b64048c5dc378e8c5bd90b3e5f/runs/20261223-074121-boot-v07-v08-redis-a-v08-5fbe5513/observations.json",
+        "result": "reproduced",
+        "target": "Merge 61c339f1b034"
+       },
+       {
+        "detail": "Host mq.example and the fallback on both builds.",
+        "evidence": "verification/projects/spring-projects/spring-boot/52819/702af5e07240a15435e07c5ffee42d1103986187-61c339f1b03494b64048c5dc378e8c5bd90b3e5f/runs/20261223-074121-boot-v07-v08-redis-a-v08-5fbe5513/observations.json",
+        "result": "absent",
+        "target": "An address without a path, V08.3"
+       },
+       {
+        "detail": "The text after the scheme is split at its first at sign, before the path is looked for.",
+        "evidence": "https://github.com/spring-projects/spring-boot/blob/61c339f1b03494b64048c5dc378e8c5bd90b3e5f/module/spring-boot-amqp-rabbitmq/src/main/java/org/springframework/boot/amqp/rabbitmq/autoconfigure/RabbitUri.java#L90",
+        "result": "source-only",
+        "target": "The split at the merge"
+       },
+       {
+        "detail": "The same statement on the same line.",
+        "evidence": "https://github.com/spring-projects/spring-boot/blob/702af5e07240a15435e07c5ffee42d1103986187/module/spring-boot-amqp-rabbitmq/src/main/java/org/springframework/boot/amqp/rabbitmq/autoconfigure/RabbitUri.java#L90",
+        "result": "source-only",
+        "target": "The same split at the parent"
+       },
+       {
+        "detail": "The virtual host is a segment in the sense of RFC 3986, and the user part ends before the host.",
+        "evidence": "https://www.rabbitmq.com/docs/uri-spec",
+        "result": "source-only",
+        "target": "RabbitMQ URI specification"
+       }
+      ],
+      "control": "V08.3 reads an address without a path on both builds and gets host mq.example and the fallback. V08.1 changes only the path and keeps the host mq.example on both. In V08.10 itself the URI class of the JDK reads host mq.example, no user and the path /team@west from the same text.",
+      "date": "2026-12-23",
+      "fixes": [],
+      "id": "RC-7b033464ba",
+      "impact": "demonstrated",
+      "inputs": [
+       "verification/projects/spring-projects/spring-boot/52819/702af5e07240a15435e07c5ffee42d1103986187-61c339f1b03494b64048c5dc378e8c5bd90b3e5f/plan.json",
+       "verification/projects/spring-projects/spring-boot/52819/702af5e07240a15435e07c5ffee42d1103986187-61c339f1b03494b64048c5dc378e8c5bd90b3e5f/original-deployment.json",
+       "verification/projects/spring-projects/spring-boot/52819/702af5e07240a15435e07c5ffee42d1103986187-61c339f1b03494b64048c5dc378e8c5bd90b3e5f/public/comparison.json",
+       "verification/projects/spring-projects/spring-boot/52819/702af5e07240a15435e07c5ffee42d1103986187-61c339f1b03494b64048c5dc378e8c5bd90b3e5f/public/runtime.json",
+       "verification/projects/spring-projects/spring-boot/52819/702af5e07240a15435e07c5ffee42d1103986187-61c339f1b03494b64048c5dc378e8c5bd90b3e5f/public/caller/PublicCaller.java",
+       "verification/projects/spring-projects/spring-boot/52819/702af5e07240a15435e07c5ffee42d1103986187-61c339f1b03494b64048c5dc378e8c5bd90b3e5f/public/caller/Doubles.java",
+       "verification/projects/spring-projects/spring-boot/52819/702af5e07240a15435e07c5ffee42d1103986187-61c339f1b03494b64048c5dc378e8c5bd90b3e5f/public/caller/Starts.java",
+       "verification/projects/spring-projects/spring-boot/52819/702af5e07240a15435e07c5ffee42d1103986187-61c339f1b03494b64048c5dc378e8c5bd90b3e5f/public/caller/Recorder.java"
+      ],
+      "interpretation": "ambiguous",
+      "issues": [],
+      "lastTested": "2026-12-23",
+      "limits": "One address was run. The older RabbitMQ module holds the same statement at the landing and was read, not run. No released version was tested, and no connection was attempted.",
+      "obligation": "Should an address that RabbitMQ's URI grammar allows select the host and virtual host that the grammar gives it, or does Boot support a smaller form in which an at sign must always be escaped?",
+      "origin": "pre-existing",
+      "prediction": "Registered before measurement as a remaining defect: both builds return host west, port 5672, the fallback virtual host and the user mq.example/team. Both did.",
+      "public": true,
+      "rationale": "The reading is reproducible and the wrong host is a poor way to fail, but whether the address is supported is the maintainers' to say. A question is the right form. Filing it is the user's decision.",
+      "reach": "An application that sets spring.amqp.rabbitmq.address to such an address. The bean is public, and Boot builds the client's connection settings from the same bean, so by the source the client would connect to the host west. That connection was not made.",
+      "review": "reviewed",
+      "revisit": "A maintainer states which addresses are supported, 3328 is taken up, or a released version is run with the same address.",
+      "scope": "The AMQP 1.0 connection details bean on the two pinned 4.2.1-SNAPSHOT builds, for one address with no user, no port and the virtual host team@west written without an escape.",
+      "search": "On 2026-12-23 five searches of the open and closed issues and pull requests of spring-projects/spring-boot: RabbitUri, rabbit virtual host address, RabbitProperties parse address vhost, spring.rabbitmq.addresses at sign, and titles with rabbitmq addresses password uri. Nearest results: 52623, 52644, 52818 and 52819 on decoding escaped values, 6424 on inconsistent parsing of addresses, and the open 3328, which would hand the URI to RabbitMQ's own parser. None describes an unescaped at sign.",
+      "subject": "spring-projects/spring-boot #52819 · V08.10 · RC-7b033464ba · original · 702af5e07240 → 61c339f1b034",
+      "summary": "Both builds read the address as user mq.example/team at host west with the fallback virtual host. RabbitMQ's URI grammar and its own Java client read host mq.example and virtual host team@west. The merge neither adds nor removes this. Escaped as %40 the at sign is no separator for Boot.",
+      "surface": "public-api",
+      "title": "An unescaped at sign in the virtual host of an AMQP address changes the host Boot connects to",
+      "upstream": "no-match"
+     },
+     "binding": {
+      "id": "RC-7b033464ba",
+      "revisions": {
+       "parent": "702af5e07240a15435e07c5ffee42d1103986187",
+       "fix": "61c339f1b03494b64048c5dc378e8c5bd90b3e5f"
+      },
+      "url": "https://github.com/spring-projects/spring-boot/pull/52819",
+      "pullRequest": "landed",
+      "assessment": null,
+      "review": "verification/projects/spring-projects/spring-boot/52819/702af5e07240a15435e07c5ffee42d1103986187-61c339f1b03494b64048c5dc378e8c5bd90b3e5f/review.json",
+      "claim": "V08.10",
+      "kind": "remaining-defect",
+      "statement": "Both split the address at the at sign: the host is `west`, the user is `mq.example/team` and the virtual host is the fallback.",
+      "question": null,
+      "domain": "Use `amqp://mq.example/team@west`, whose virtual host holds an unescaped at sign.",
+      "role": "Remaining defect",
+      "expected": {
+       "parent": {
+        "return": "java.net.URI reads host mq.example, user null, path /team@west; host west, port 5672, virtual host fallback, user mq.example/team; calls on the client [environment.connectionBuilder]"
+       },
+       "fix": {
+        "return": "java.net.URI reads host mq.example, user null, path /team@west; host west, port 5672, virtual host fallback, user mq.example/team; calls on the client [environment.connectionBuilder]"
+       }
+      },
+      "polarity": "matched-defect",
+      "triggerReason": "matched-defect",
+      "triggerReview": "verification/projects/spring-projects/spring-boot/52819/702af5e07240a15435e07c5ffee42d1103986187-61c339f1b03494b64048c5dc378e8c5bd90b3e5f/review.json",
+      "standing": {
+       "parent": "held",
+       "fix": "held"
+      },
+      "observedSha256": "04965f54ced8a82f57fe3ab340e92f1bf3e9e51c58cc939a56c2935bd0bbc28e",
+      "conclusions": {
+       "parent": "matched",
+       "fix": "matched"
+      },
+      "supersededBy": null,
+      "claimSha256": "7ed39243759ab1393faffc3e48dd6bc8fa2c84321d9c04da9f8c8fcff9d20509",
+      "controlHeld": true,
+      "controls": "4a4d66a812e63d8e6786267cfee3e9033cc473a3a62833ae00a8cfe8d6816822",
+      "deployment": "6c8682cf33b860ee0eee12f2d6c5cf6b84be01f8f3433710d5337a2136dabe01",
+      "receipts": {
+       "parent": "verification/projects/spring-projects/spring-boot/52819/702af5e07240a15435e07c5ffee42d1103986187-61c339f1b03494b64048c5dc378e8c5bd90b3e5f/runs/20261223-074121-boot-v07-v08-redis-a-v08-5fbe5513/observations.json",
+       "fix": "verification/projects/spring-projects/spring-boot/52819/702af5e07240a15435e07c5ffee42d1103986187-61c339f1b03494b64048c5dc378e8c5bd90b3e5f/runs/20261223-074121-boot-v07-v08-redis-a-v08-5fbe5513/observations.json"
+      },
+      "original": "verification/projects/spring-projects/spring-boot/52819/702af5e07240a15435e07c5ffee42d1103986187-61c339f1b03494b64048c5dc378e8c5bd90b3e5f/review.json",
+      "files": {
+       "verification/projects/spring-projects/spring-boot/52819/702af5e07240a15435e07c5ffee42d1103986187-61c339f1b03494b64048c5dc378e8c5bd90b3e5f/original-deployment.json": "0b0a1545bb0cc18a80c003a86d6d83c052ff7954d94e0585758f744c1398dc5c",
+       "verification/projects/spring-projects/spring-boot/52819/702af5e07240a15435e07c5ffee42d1103986187-61c339f1b03494b64048c5dc378e8c5bd90b3e5f/plan.json": "0e019f650c453d61aa83d3efe70435ce00312eff60fb86ad986c590f1d7769ad",
+       "verification/projects/spring-projects/spring-boot/52819/702af5e07240a15435e07c5ffee42d1103986187-61c339f1b03494b64048c5dc378e8c5bd90b3e5f/public/caller/Doubles.java": "21e5ab0b9b708a11c26b24072ff50b35f30dc33040018f1f29fa5120bc39cbb3",
+       "verification/projects/spring-projects/spring-boot/52819/702af5e07240a15435e07c5ffee42d1103986187-61c339f1b03494b64048c5dc378e8c5bd90b3e5f/public/caller/PublicCaller.java": "0f795bf1ee5b1042f74a470c39329cd616b77678733d31425a3be8f35179d203",
+       "verification/projects/spring-projects/spring-boot/52819/702af5e07240a15435e07c5ffee42d1103986187-61c339f1b03494b64048c5dc378e8c5bd90b3e5f/public/caller/Recorder.java": "b68e670b1c1563240fccf7fde9e5402230259c2cc694ba4f34523ef4fb4b50da",
+       "verification/projects/spring-projects/spring-boot/52819/702af5e07240a15435e07c5ffee42d1103986187-61c339f1b03494b64048c5dc378e8c5bd90b3e5f/public/caller/Starts.java": "e8e2f75d597a5de676fc628ac8ae8e0841b828b72ece8c61f0940b2a61a3a289",
+       "verification/projects/spring-projects/spring-boot/52819/702af5e07240a15435e07c5ffee42d1103986187-61c339f1b03494b64048c5dc378e8c5bd90b3e5f/public/comparison.json": "f95ce55abd2c6eb47d6afa5878be5725c14a1b7e86649d4d2869536a578fea2e",
+       "verification/projects/spring-projects/spring-boot/52819/702af5e07240a15435e07c5ffee42d1103986187-61c339f1b03494b64048c5dc378e8c5bd90b3e5f/public/runtime.json": "ff3f42f1b03c7e184c5af0a78b9e3dd08cfa2b8a0bbb8def57a857957d320112",
+       "verification/projects/spring-projects/spring-boot/52819/702af5e07240a15435e07c5ffee42d1103986187-61c339f1b03494b64048c5dc378e8c5bd90b3e5f/runs/20261223-074121-boot-v07-v08-redis-a-v08-5fbe5513/observations.json": "ebdac0b46cd7bc30dc280a57597889664ffddb586ff004944d779909f91c2b58"
+      }
+     },
+     "evidenceSha256": "096a23f04397f87967e8e2fa7f6b36ecc32f84c27b22c70917aa85cf664bd35f",
+     "revision": "4d1ce45e33b3957edc1ecfba7feead984685c0d7cd0633fe9fabc400ec6296cf"
     }
    ]
   },
@@ -1722,6 +2259,145 @@
    "at": "2026-12-04",
    "observedSha256": "c7a80e8d2af4301c4561a3db646cf62e473db2cd0ca87be505f36d2f5c9ce16d",
    "evidence": "verification/projects/micronaut-projects/micronaut-core/14581/e63b92c178b05bc16a590bf53d94937ab1c5e91b-d9ef39aeed1a3c93a04a664b705a77eaedc52057/assessments/processor-path-1/review.md"
+  },
+  "RC-feff4f90fb": {
+   "assessments": [
+    {
+     "actor": "Claude Code session 687ba446-4104-4482-a49f-c54f24079417",
+     "at": "2026-12-23T08:14:55.226696+00:00",
+     "version": 1,
+     "previous": null,
+     "proposal": {
+      "action": "draft-question",
+      "assessor": "Domain session of boot-v09-v10-liquibase-mvc",
+      "basis": "The documentation says the migrator temporarily migrates properties at runtime. It does not say what happens when the replacement is already set. The migrator adds a source directly before the original one and does not look for a competing value there.",
+      "checks": [
+       {
+        "detail": "The new key resolves to its own value. No migrated source exists.",
+        "evidence": "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/runs/20261223-074211-boot-v09-v10-liquiba-v09-739d853d/observations.json",
+        "result": "absent",
+        "target": "Parent fbf092964d43"
+       },
+       {
+        "detail": "The new key resolves to the old list. The default map still holds the explicit value.",
+        "evidence": "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/runs/20261223-074211-boot-v09-v10-liquiba-v09-739d853d/observations.json",
+        "result": "reproduced",
+        "target": "Merge 94454de26145"
+       },
+       {
+        "detail": "The guide describes runtime migration and states no precedence for two keys in one source.",
+        "evidence": "https://github.com/spring-projects/spring-boot/blob/94454de261456c8f81d8f2b14904c3627250f813/documentation/spring-boot-docs/src/docs/antora/modules/ROOT/pages/upgrading.adoc",
+        "result": "source-only",
+        "target": "Documentation"
+       },
+       {
+        "detail": "The migrated source is added before the original, without a check for the replacement.",
+        "evidence": "https://github.com/spring-projects/spring-boot/blob/94454de261456c8f81d8f2b14904c3627250f813/core/spring-boot-properties-migrator/src/main/java/org/springframework/boot/context/properties/migrator/PropertiesMigrationReporter.java",
+        "result": "source-only",
+        "target": "Migrator source"
+       }
+      ],
+      "control": "V09.3 sets the new key alone and both builds return it. V09.4 sets the new key on the command line, and there it wins on both builds.",
+      "date": "2026-12-23",
+      "effects": [
+       {
+        "comparison": "The parent keeps the explicit value and the merge does not.",
+        "origin": "introduced",
+        "property": "The Liquibase pair"
+       },
+       {
+        "comparison": "The migrator code is the same on both sides.",
+        "origin": "pre-existing",
+        "property": "The rule of the migrator"
+       }
+      ],
+      "fixes": [],
+      "id": "RC-feff4f90fb",
+      "impact": "demonstrated",
+      "inputs": [
+       "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/plan.json",
+       "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/public/caller/PublicCaller.java",
+       "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/public/runtime.json",
+       "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/original-deployment.json"
+      ],
+      "interpretation": "ambiguous",
+      "issues": [],
+      "lastTested": "2026-12-23",
+      "limits": "Read in one environment and through one binder. Liquibase did not run. By the source, any pair of keys with equal types behaves this way before and after the change. Only the Liquibase pair was run.",
+      "obligation": "When one source sets both the old and the new key, does the migrator keep the explicit value of the new key?",
+      "origin": "mixed",
+      "prediction": "The parent gives live. The merge gives the list a, b, although the default map still stores live under the new key.",
+      "public": true,
+      "rationale": "The merge gives this pair the same rule as every other migrated pair, so the observation may be the accepted cost of the rule. The report at startup does name the old key. Intent is for the maintainers to state.",
+      "reach": "An application that sets both keys, for example while it supports two Boot versions, and adds the migrator. It then filters change sets by the old labels.",
+      "review": "reviewed",
+      "revisit": "The maintainers state the precedence, or an application reports a changed set of labels after this release.",
+      "scope": "One default property map that holds spring.liquibase.labels and spring.liquibase.label-filter, with the properties migrator on the class path, on the two pinned 4.0.11-SNAPSHOT builds.",
+      "search": "On 2026-12-23, one web search per behavior limited to GitHub, and the public threads #52810, #52871, #43490 and #50877. None describes a source that sets both keys. Closed issues and release notes were not searched one by one.",
+      "subject": "spring-projects/spring-boot #52810 · V09.5 · RC-feff4f90fb · fbf092964d43 → 94454de26145",
+      "summary": "With both keys in one source the parent resolves the new key to its own value. The merge resolves it to the value of the old key. The source still holds the explicit value. Which value should win is not stated.",
+      "surface": "public-api",
+      "title": "A migrated old key overrides an explicit new key in the same property source",
+      "upstream": "no-match"
+     },
+     "binding": {
+      "id": "RC-feff4f90fb",
+      "revisions": {
+       "parent": "fbf092964d437bb92ffa7b75c3c6c0f405c8b666",
+       "fix": "94454de261456c8f81d8f2b14904c3627250f813"
+      },
+      "url": "https://github.com/spring-projects/spring-boot/pull/52810",
+      "pullRequest": "landed",
+      "assessment": null,
+      "review": "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/review.json",
+      "claim": "V09.5",
+      "kind": "remaining-defect",
+      "statement": "Predicted `[live]` → `[a, b]` even though the original source still stores `live` for the current key.",
+      "question": null,
+      "domain": "Put both spellings in the same default map, legacy `a,b` and explicit replacement `live`. Read the resolved list and the original map entry separately.",
+      "role": "Remaining defect",
+      "expected": {
+       "parent": {
+        "return": "label-filter is live; the binder gives 1 items [live]; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo, defaultProperties]; migrate-defaultProperties is absent; defaultProperties holds spring.liquibase.label-filter=live; defaultProperties holds spring.liquibase.labels=a,b"
+       },
+       "fix": {
+        "return": "label-filter is a,b; the binder gives 2 items [a, b]; sources [configurationProperties, systemProperties, systemEnvironment, random, applicationInfo, migrate-defaultProperties, defaultProperties]; migrate-defaultProperties holds spring.liquibase.label-filter=a,b; defaultProperties holds spring.liquibase.label-filter=live; defaultProperties holds spring.liquibase.labels=a,b"
+       }
+      },
+      "polarity": "matched-defect",
+      "triggerReason": "matched-defect",
+      "triggerReview": "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/review.json",
+      "standing": {
+       "parent": "held",
+       "fix": "held"
+      },
+      "observedSha256": "9ea7baee51e777441b3164b7b5e74d41c1603039400fb66e507547bfdf03591f",
+      "conclusions": {
+       "parent": "matched",
+       "fix": "matched"
+      },
+      "supersededBy": null,
+      "claimSha256": "926b07de0ba15dd18ebd7290e512813f15e2bcdc2b1398fad8cf1badc12254e8",
+      "controlHeld": true,
+      "controls": "fb640e81b85290fc5c8abe45b9292fd73df01e1e860213b99baa900f7e9cec03",
+      "deployment": "f3169c4f6cd4f90e8b66852e55b4e77076aa009cf9eabbbbe74883b0232ccb3a",
+      "receipts": {
+       "parent": "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/runs/20261223-074211-boot-v09-v10-liquiba-v09-739d853d/observations.json",
+       "fix": "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/runs/20261223-074211-boot-v09-v10-liquiba-v09-739d853d/observations.json"
+      },
+      "original": "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/review.json",
+      "files": {
+       "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/original-deployment.json": "adf495ab21596a64494022a022c82403604d9b1cf3d33039783bdae6930d133f",
+       "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/plan.json": "7f8488217ee67f32635372d29af98f2602e4c5d6eeec900eae5bc083f4bad84b",
+       "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/public/caller/PublicCaller.java": "72f22b3d027b0ce6d4124a2ee43732ae9dcef2a0916300aa4ca2c53a449295ac",
+       "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/public/runtime.json": "ab5cfcf8c4d6e714658fcc15730978a17dfb5024a59551ae2ae626c6578382b4",
+       "verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/runs/20261223-074211-boot-v09-v10-liquiba-v09-739d853d/observations.json": "fd18c9aab13a2eeac5322f7b5c8527c7afb38e2898eacb4f265fdcfeadc5d604"
+      }
+     },
+     "evidenceSha256": "444bbc210df8b69fe63acae6b65d388e007996998739c26c491f0ecb186898e2",
+     "revision": "b0d4d8dbac78577ae3a797225769464200672692ed1aecc6e1621163b3445213"
+    }
+   ]
   }
  }
 }

@@ -14,7 +14,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from run_record import Problem
+from factory.base.problem import Problem
 
 GRANT = "AGENT_CLIENT_ITL_JOURNAL_WRITE"
 SCHEMA = "managed-recording/v1"

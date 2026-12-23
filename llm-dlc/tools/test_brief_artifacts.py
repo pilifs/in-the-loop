@@ -67,11 +67,6 @@ class Attachments(unittest.TestCase):
         disabled = durable_brief.amend(again, expected=again["definitionSha256"], actor="author",
                                        artifacts={"enabled": False}, reason="Remove help")
         self.assertNotIn("Read the experiment", durable_brief.render_definition_only(disabled))
-        for current in (again, disabled):
-            shared = durable_brief.to_shareable(current)
-            durable_brief.parse(shared["raw"])
-            for phrase in ("Read the experiment", planned["router"], "other/results.bin"):
-                self.assertNotIn(phrase, shared["raw"])
         (self.dest / "other/results.bin").write_bytes(b"\0\1\3")
         with self.assertRaisesRegex(ba.Problem, "differ"):
             ba.check(self.root, planned)

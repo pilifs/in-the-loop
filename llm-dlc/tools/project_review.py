@@ -1049,17 +1049,6 @@ def publication_lock(root, pair):
     return immutable.publication_lock(root / "verification/.state/project-reviews" / digest(str(folder(pair)).encode()))
 
 
-def matches_source_handoff(pair, review, admission, handoff, plan, plan_sha256):
-    """Verify the same publication identities from disk or from an immutable Git tree."""
-    return (review.get("state") == "reported" and review.get("assessment") == pair.get("assessment")
-            and review.get("revisions") == plan["revisions"] and review.get("url") == pair["url"]
-            and review.get("sourceEvidence") == handoff and plan["route"]["kind"] == "pinned-source"
-            and admission["routingSha256"] == handoff["routingSha256"] == pair["routingSha256"]
-            and admission["planSha256"] == project_routing.digest(plan)
-            and review.get("planSha256") == plan_sha256
-            and admission["handoffSha256"] == project_routing.digest(handoff))
-
-
 def publish(root, pair, view):
     from writer_workspace import configured
     if authority := configured(root):

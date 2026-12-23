@@ -3,11 +3,11 @@ from __future__ import annotations
 
 from collections import Counter
 import json
-import os
 from pathlib import Path
 import re
 import sys
 
+from factory.base.person import at_terminal as person_at_terminal, in_agent_session  # noqa: F401
 from measure import perf
 from repo_context import CHANGES
 from redactor import Redactor, _mask, finding_id as keyed_finding_id, markers_in
@@ -63,18 +63,6 @@ def shown_mask(row: dict, *, person_at_terminal) -> str:
     terminal, so a caller that is neither (a script, a pipe) gets none either. The words around the marker
     (`review show`) are what an agent judges it by."""
     return NOT_SHOWN if row.get("level") == "redacted" and row.get("masked") != NOT_HELD and not person_at_terminal() else row["masked"]
-
-
-def in_agent_session() -> bool:
-    """Whether this command was started by an agent's session (Claude Code, Codex, or Antigravity)."""
-    return bool(os.environ.get("CLAUDECODE") or os.environ.get("CODEX_THREAD_ID") or os.environ.get("CODEX_SESSION_ID")
-                or os.environ.get("ANTIGRAVITY_AGENT") or os.environ.get("ANTIGRAVITY_CONVERSATION_ID"))
-
-
-def person_at_terminal(*, in_agent_session=in_agent_session) -> bool:
-    """A check that an agent's shell fails: it has no terminal, and Claude Code and Codex each mark the environment
-    of the commands they run (Codex may give a command a terminal, so the mark is what tells)."""
-    return sys.stdin.isatty() and sys.stdout.isatty() and not in_agent_session()
 
 
 def masked_excerpt(redact: Redactor, line: str, at: int, length: int, reach: int = 80) -> str:

@@ -18,6 +18,44 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
+### VF-147: the logs of Codex helper agents are not published
+
+- **Status**: open, not urgent. The user decided on 2026-12-23: private for now, to be published later. The private copies are complete up to that day.
+- **Raised**: 2026-12-23 on `claude-vm` by the queue advisor (session `e61d882b…`), at the user's request. Found by the session that worked on the slow log save (main:6).
+- **Found**:
+  - A commit saves the raw log of the session that makes it, and of no other. Until 2026-12-13 a commit saved every session of its checkout, and a Codex helper agent counted as a session. 893 of their logs have a record of their own in `llm-dlc/traces/`, and 621 of those are public. The commit path that went live that day (`6f3ea36adb`) ended this. From 14 December on no helper log was saved or published, 875 in all.
+  - Everything else that was missing has the same cause: 14 main sessions that never made a commit, and 71 logs without the last minutes after their last commit. Two more main sessions are older than the archive.
+  - On 2026-12-23 main:6's session copied 969 logs and 71 missing ends (1.21 GB) to the private archive and compared each with its local file by digest.
+  - The statistics miss these helpers too, because they are computed from the manifests. The 843 helpers used about 2.9 billion tokens, roughly 15% of this project's Codex tokens since 14 December.
+- **Where the logs are**: on `claude-vm` in `~/.local/share/in-the-loop/unpublished-codex-helper-logs/`. It has one folder for each main session, one file for each helper, and a README. The files are raw and unredacted. The private archive holds each as `transcripts/codex/FILE`, filed under the main session.
+- **The tool outputs beside them**: Claude Code keeps long tool outputs in files of their own, and the log often lacks their text. 450 of them (92 MB) are in the private archive too, kept apart from the logs: `python3 llm-dlc/tools/artifacts.py list --kind tool-output`. They can probably be deleted. That decision is open and a person's. `artifacts.py withdraw --kind tool-output` would only hide them: no tool deletes stored bytes from the archive yet.
+- **Until itl records every agent**: `python3 llm-dlc/tools/raw_logs_until_itl.py` says which logs have no complete private copy, and `save` saves them and adds new helper logs to the folder above. Nothing runs it by itself. Sessions that ran in a scratch folder are left out (the user's decision).
+- **Take care**: several places use `subagent_files`, also through `transcripts_of` in [`sync.py`](../llm-dlc/tools/sync.py). Two matter most here. `seal_transcripts` puts the raw logs into the private archive. `sync_session` lists the redacted ones under `subagents` in the session's manifest, and a promotion publishes what the manifests list. A fix inside `subagent_files` would therefore also publish the redacted logs of Codex helpers, and count them in metrics and costs.
+- **Needs**:
+  - To publish them: read some of the redacted logs first, and measure what a save then costs. A helper's first entry names its main session (`session_id`), so its log can be listed under `subagents` in that session's manifest. 110 of the logs come from Codex's own "guardian" helper. Decide whether they are worth publishing.
+  - When itl records every agent: itl needs a check of its own that says which logs have no complete copy. Then delete `raw_logs_until_itl.py`, its test and its lines in [the guide](../llm-dlc/README.md), and name it in [retired.md](../llm-dlc/retired.md).
+- **Closes when**: the helper logs are published, or the user decides against it, and itl's own check has replaced the tool.
+
+### VF-146: two kinds of Claude Code log entries are left out of the session logs
+
+- **Status**: open, not urgent. Nobody is working on it (checked 2026-12-23: no unlanded commit changes the filter). For whoever next changes the session logs' redaction.
+- **Raised**: 2026-12-23 on `claude-vm` by the queue advisor (session `e61d882b…`), at the user's request. Known since 20 December from the warning that every commit prints: `trace_cut: skipped unreviewed claude record type(s): call-started, continued-in`.
+- **Found**:
+  - [`trace_cut.py`](../llm-dlc/tools/trace_cut.py) doesn't know these two types. `normalize` drops such entries and warns. That is the safe side: nothing unreviewed gets into a stored or published log.
+  - Counted in one session's log of 291 MB, by field names only. No contents were read:
+
+    | Type | Entries | Fields besides `type`, `timestamp` and `sessionId` |
+    |---|---|---|
+    | `call-started` | 1,201, from 2026-12-21 on | `toolUseId`, `name`, `input`, `promptUuid`, `lastRowUuid` |
+    | `continued-in` | 1 | `continuedInSessionId` |
+
+  - `input` is presumably the full input of the tool call, such as a command. The log should have it once already, in the assistant's message. Letting it through would repeat it and give redaction more to cover.
+  - What is lost today: when a tool call started, and which session continued this one.
+- **Needs**:
+  - Somebody reviews what both types hold, then adds them to the filter. A suggestion: keep the type and the time through `CLAUDE_METADATA`, and never `input`. Keeping `toolUseId`, `name` or `continuedInSessionId` as well needs a rule of its own and a reader that uses it.
+  - A good moment to land it. Any change to `trace_cut.py` changes the version its results are filed under (`NORMALIZER` in [`capture_store.py`](../llm-dlc/tools/capture_store.py)), so every session's log is processed from the start once. Not while briefs run, and best together with other changes to the redaction of session logs.
+- **Closes when**: a test with made-up entries of both types shows what is kept and that `input` is not, and a commit no longer prints the warning for them.
+
 ### VF-145: the old recording hooks stay until this repository has fully moved to `itl agents`
 
 - **Status**: open, deferred on purpose. The user decided on 2026-12-23 to keep the old hooks until the migration is complete. For the owner of the `itl` command line ([`engine/`](../engine/README.md)).
@@ -28,14 +66,14 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
   - **Codex is the exception to watch.** Its windows share one background process with the variables of the window that started it. If that was the launcher, the new hook also stays silent in windows opened later by the plain name.
   - **The launcher needs them.** Without these entries it still records that a client started and ended, but no prompts or tool calls.
 - **Needs**:
-  - Until then: leave the entries and the launcher in place. As the old hooks stay longer, their guide should say that they store most Claude Code results as `unknown` (point 3 of [VF-143](#vf-143-itl-agents-can-report-a-recording-that-has-stopped-and-lost-events-leave-no-mark)).
+  - Until then: leave the entries and the launcher in place. As the old hooks stay longer, their guide should say that they store most Claude Code results as `unknown` (point 3 of [VF-143](#vf-143-itl-agents-can-report-a-recording-that-has-stopped-and-lost-events-leave-no-mark)). It does since 2026-12-23.
   - Before the removal: the new recording is on here, and a check shows every session, command and job recorded exactly once, for Claude Code, Codex and agy. Nobody starts sessions through the launcher any more. The user confirms that the migration is complete.
   - The removal: take out the entries in all three files, together with the launcher and the test that requires them (`test_hook_matrix_is_guarded_and_does_not_bypass_existing_hooks`). Keep the hooks for commit and turn traces (`sync.py hook` and `hook-commit`) and agy's safety hook (`agy_guard.py`). [`evidence_coverage.py`](../llm-dlc/tools/evidence_coverage.py) and [`evidence_match.py`](../llm-dlc/tools/evidence_match.py) read the events already recorded through the same module, so that reader stays or gets a replacement.
 - **Closes when**: the user has confirmed the migration, no hook file calls `native_session.py` any more, the trace and safety hooks still run, and a new session of each client is recorded exactly once.
 
 ### VF-143: `itl agents` can report a recording that has stopped, and lost events leave no mark
 
-- **Status**: open. For the owner of the `itl` command line ([`engine/`](../engine/README.md)). The user asked for these four points to be recorded together (2026-12-23). Nothing is recorded through these hooks until someone runs `itl agents on`, so they affect no history yet.
+- **Status**: open. Points 1 to 3 are settled (2026-12-23), 4 remains. `itl agents` shows when each running session was last heard from, and names `disableAllHooks`. A lost event now leaves a mark, whatever the cause: `itl agents` shows it, and the history gets an `EventLost` and a gap. The [agent tests](../engine/cli/tests/agents.rs) cover both. The [guide of the old hooks](../llm-dlc/native-sessions.md#what-each-provider-can-report) says what their results are worth. For the owner of the `itl` command line ([`engine/`](../engine/README.md)). The user asked for these four points to be recorded together (2026-12-23). Nothing is recorded through these hooks until someone runs `itl agents on`, so they affect no history yet.
 - **Raised**: 2026-12-23 on `claude-vm` by the queue advisor (session `e61d882b…`), from reading the Claude Code integration that landed as `aa3b502e79c0` (series tip `25ae08536e53`) and its independent review. No test was run. Points 1 and 2 come from the code and have not been reproduced. Points 3 and 4 are measured.
 - **Found**:
   1. **The status can say "all recorded" when nothing arrives any more.**
@@ -150,6 +188,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ### VF-136: the runner's pinned clock contract no longer matches jobs/pipeline.py, so test_loop_inventory fails
 
+- **Retired (2026-12-23, change `plmltwnq`):** this entry names `loop_review`, which is no longer in the repository. See [`llm-dlc/retired.md#factory-review`](../llm-dlc/retired.md#factory-review) for what replaced it and the last commit that has it.
 - **Status**: open pending a default run of the corrected inventory. The focused clock and reservation controls pass.
 - **Raised**: 2026-12-21 by the watcher (session `6c5c7798…`). The `--changed` selection for `600acb41` (208 of 210 files passed) showed it, and it fails at the base commit `10fe2414` too.
 - **Found**:
@@ -1063,7 +1102,8 @@ The original public `XXHashFactory.safeInstance()` reaches `XXHashFactory.classI
   2. Have `single_run.py land` copy the run's records into the default workspace before its commit (`run_records.collect` does the copying), and decide whether the records already in a workspace are brought in once.
 - **Tracked in**: this entry.
 - **Update 2026-11-28** (the generic-jobs-pipeline run, [results](../llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md)): not addressed by the jobs pipeline, and said where it shows: a result's `timing` reports queue wait, elapsed time, preparation and the requested steps with a state each (`measured`, `derived`, `partial`, `not-run`, `unknown`), and model spend is not in it: it belongs to the run's record, with its existing owner.
-- **Closes when**: a run's reported spend equals the client's total for its session, and a run that worked in a workspace of its own is a row of `llm-dlc/traces/loops.md` after it lands.
+- **Update 2026-12-23**: the loop statistics are no longer computed ([why](../llm-dlc/retired.md#loop-statistics)), so a run's place in them is no longer part of this. The reported spend and the missing record remain.
+- **Closes when**: a run's reported spend equals the client's total for its session, and the record of a run that worked in a workspace of its own is published after it lands.
 
 ### VF-077: the redaction review can't see what is already published, and values leave through encodings, wrapped lines and a person's pane
 
@@ -1487,6 +1527,33 @@ The original public `XXHashFactory.safeInstance()` reaches `XXHashFactory.classI
 - **Status**: open: a register. The user asked on 2026-11-24 for every real-world bug a run finds in another project, a defect in released or merged upstream code shown by a replayed JVM witness, to be kept here until it is followed up. An entry is done when it has been confirmed and either reported upstream by the user or dismissed with a reason. The finding closes when every entry is done. Runs and watchers add new entries here, not elsewhere.
 - **Raised**: 2026-11-24 by the watcher, at the user's request (relayed by the advisor), after the queued run `organic-pr-20-additional-cases` (Astra 6.2 at max effort, session `c3caedf3`).
 - **Nothing outward-facing from an agent**: an agent prepares a report and its reproduction. The user files it, or decides not to.
+
+#### For the user: questions and possible reports
+
+What the maintainers of another project could be asked or told, collected for the user to go through (asked for on 2026-12-23).
+It also holds what is not confirmed yet, and questions of intent. A confirmed bug gets an entry below as well.
+**The watcher adds to this list with every proof brief.** Only the user contacts maintainers. A row goes once the user has filed or dismissed it, with the decision recorded.
+
+| Item | What to raise | Kind, and what comes first | Evidence |
+|---|---|---|---|
+| **U17.8** [#52826](https://github.com/spring-projects/spring-boot/pull/52826) `RC-096bb4d998` | Listing JUL loggers throws `NullPointerException` once after a logger was garbage collected. Introduced by this change ([entry 38](#entries)). | **Report.** First run the reproduction on a released version. By reading, 4.0.11, 4.1.4 and 4.2.1 have the same code. | [notes](projects/spring-projects/spring-boot/52826/15845e127061aeb72719ea9dbbd6680a8718c809-5367599f12c19caa933e79ccaf1a6dd296219aa0/evidence-notes.md) |
+| **U44.5** [#53002](https://github.com/spring-projects/spring-boot/pull/53002) `RC-6c3e89a91f` | `toString()`, `hashCode()` and `equals` on a `MappedObject` projection never return. They recurse until the stack is full. Older than this change. | **Report** of small weight. Nothing in Boot was seen to call them. | [notes](projects/spring-projects/spring-boot/53002/d93dbb17cbffa7d5e76f27efcb7cd79a009250cd-e27cc0d10a1d2ae929429e8c0b690a74c4229078/evidence-notes.md) |
+| **V10.8** [#52871](https://github.com/spring-projects/spring-boot/pull/52871) `RC-576af1b270` | An application marked its resource handler customizer `@Primary` and adds a resolver of its own. With the resource chain switched on, that resolver is now dropped without a message. Introduced by this change, which is planned for 4.2.1. | **Question,** the strongest of them. The other reading: the chain belongs to Boot once the property is on. 4.2.1 was not run. | [results](../llm-dlc/loops/boot-v09-v10-liquibase-mvc-results.md) |
+| **V08.10** [#52819](https://github.com/spring-projects/spring-boot/pull/52819) `RC-7b033464ba` | `amqp://mq.example/team@west` is read as host `west`. RabbitMQ’s URI rules allow an `@` in the virtual host. The same before and after this change. | **Question.** No text found promises that Boot accepts every AMQP URI. | [results](../llm-dlc/loops/boot-v07-v08-redis-amqp-results.md) |
+| **V08.8** [#52819](https://github.com/spring-projects/spring-boot/pull/52819) | `amqp://mq.example/100%` worked while the port was left out. Now every read throws `IllegalArgumentException`, as it already did with a port. | **Mention at most,** for example with V08.10. The address is no legal URI. | [results](../llm-dlc/loops/boot-v07-v08-redis-amqp-results.md) |
+| **V04.8** [#53001](https://github.com/spring-projects/spring-boot/pull/53001) | If a property’s instance getter reads a static field, the configuration metadata loses its description and default value. The property still binds. Introduced by this change. | **Report or question** of low weight. A text search found no such case in Boot’s own classes. | [results](../llm-dlc/loops/boot-v03-v04-mongodb-lombok-results.md) |
+| **V05** [#52994](https://github.com/spring-projects/spring-boot/pull/52994) | The new Checkstyle rule against `new T[]` in a declaration is escaped twice in the XML, so it misses `new Class<?>[]`. | **Report** of low weight. Only read so far. First run Checkstyle 10.12.4 with the landed file on one such line. | [results](../llm-dlc/loops/boot-v05-v06-servlet-tomcat-results.md) |
+| **U49, outside the rows** | `spring.task.execution.pool.keep-alive` under one second is cut to zero, which `ThreadPoolExecutor` refuses. So the application’s executor would fail at the start. | **Possible report.** Only read and tried on the JDK alone. First run it on Boot. | [results](../llm-dlc/loops/boot-u46-u50-customization-results.md) |
+| **V09.5** [#52810](https://github.com/spring-projects/spring-boot/pull/52810) `RC-feff4f90fb` | If one property source sets both `spring.liquibase.labels` and its replacement, the properties migrator lets the old value win over the explicit new one. The rule is older. This change brings the pair under it. | **Question:** should an explicit new value win? | [results](../llm-dlc/loops/boot-v09-v10-liquibase-mvc-results.md) |
+| **V09.10** [#52810](https://github.com/spring-projects/spring-boot/pull/52810) `RC-413dccbf96` | A deprecated key written as a YAML list is neither migrated nor reported. Older than this change. Issue #27854 fixed the same gap for maps. | **Question** or small report. | [results](../llm-dlc/loops/boot-v09-v10-liquibase-mvc-results.md) |
+| **V01.9** [#52984](https://github.com/spring-projects/spring-boot/pull/52984) `RC-4f6b74999f` | A channel name that an application maps itself is reported as supported, but creating the channel throws. Boot sets a load-balancing policy, which gRPC refuses on an in-process channel. Older than this change. One channel property avoids it. | **Question:** should such a name need a channel property? | [results](../llm-dlc/loops/boot-v01-v02-grpc-results.md) |
+| **U35.5** [#50799](https://github.com/spring-projects/spring-boot/pull/50799) `RC-d45a747ada` | With overall gRPC health disabled, `check("")` always answers `SERVING`, also when an indicator is down. | **Question:** what should the overall name answer when it is disabled? | [notes](projects/spring-projects/spring-boot/50799/d107f342f06ba4cc6b95cacc0e1bf91d646406d1-ace30667b88cb92237105522fc48e8d9fbe1ca5c/evidence-notes.md) |
+| **U13.5** [#52829](https://github.com/spring-projects/spring-boot/pull/52829) `RC-1962e6ae62` | A second `configure` call with `common-messages` unset now keeps the earlier common messages. Before, it cleared them. | **Question:** is that intended? | [notes](projects/spring-projects/spring-boot/52829/bab1d6ef59066459ced0ed18b5620d5d13374fc8-00eb79cfdf1e23790a25f63ecfd64ff4123bd8de/evidence-notes.md) |
+| **U30.5** [#50432](https://github.com/spring-projects/spring-boot/pull/50432) `RC-7573bff741` | With `leave-group-on-close` unset, Boot now assigns `false` and can override an application’s `true`. The pull request says nothing changes unless the property is set. | **Question.** Reaches only a configurer that runs before Boot’s. | [notes](projects/spring-projects/spring-boot/50432/42e725db10c06054db8960b587e891fea0add6ae-66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4/evidence-notes.md) |
+| **U25.6** [#52509](https://github.com/spring-projects/spring-boot/pull/52509) `RC-19e660450e` | A notified thread that waits to get its monitor back is printed as `waiting on`, without the owner. The JDK prints `waiting to re-lock in wait()`. | **Suggestion at most.** The run recommends no report. | [notes](projects/spring-projects/spring-boot/52509/5ee8f7edb16522881c9b37ae06bdda3d7ddd173b-fc1dc39b342644ada72cc43f39ad7abde976ac67/evidence-notes.md) |
+
+All of them concern Spring Boot and come from the briefs U06 to U50 and V01 to V10.
+Older candidates are not repeated here. They are in the [generated index](review-candidates.md) and under [Candidates to sort](#candidates-to-sort).
 
 #### Entries
 
@@ -1961,6 +2028,7 @@ Streams that remember a failure and rethrow the same instance make the first cas
 
 ### VF-051: a second runner in the agent's workspace killed the watcher's runs of the same six jobs
 
+- **Retired (2026-12-23, change `ntztsszu`):** this entry names `test_coexistence.py`, which is no longer in the repository. See [`llm-dlc/retired.md#one-off-measurements`](../llm-dlc/retired.md#one-off-measurements) for what replaced it and the last commit that has it.
 - **Status**: open.
 - **Raised**: 2026-11-21 by the watcher of the single-agent run `external-upgrade-evaluation`, from the six results
   collected as `torsqylr` and the user's systemd journal.
@@ -2772,9 +2840,13 @@ that did not execute can also cause refusal.
   - In throwaway repositories with the real code, 99 of 105 such kills blocked all later landings. The step takes about 14 ms per landing, so it was unlikely.
   - Saving a request had the same gap. It could leave out the ref that says whose work a commit is.
 - **Fixed by**: the writer saves the step before Git starts, and the next holder of the writer lock finishes or drops it. Git inherits the lock, so nobody gets in while it still runs. None of 231 kills blocked anything, and a kill at every single point is repaired ([tests](../llm-dlc/tools/test_writer_recovery.py)). This costs about 20 ms per landing.
+- **Followed up 2026-12-23**: recovery judged a lock file by its age alone, so after ten seconds it could delete the lock of a living Git process. That process then failed, and its update was lost. Two reviews found this in throwaway repositories. Now a lock stays, however old it is, if it was there before the step was saved or has another value in it than the step writes ([test](../llm-dlc/tools/test_writer_recovery.py), `test_recovery_leaves_the_locks_of_other_processes_alone`).
+- **Followed up again 2026-12-23**: recovery and the maintenance service also swept the empty locks of all other attempts under `ended/`. That could delete the lock of a living Git process, and one unreadable file there blocked every landing after an interrupted one. The sweep is gone, because a change clears the names it writes anyway (`test_a_landing_leaves_the_locks_of_other_attempts_alone`).
+- **Also fixed 2026-12-23**: the publication guard changed its ref and checked the line without the writer lock, so its step wasn't saved. A hard kill there left the line locked, and nothing could land any more. The guard has only run in rehearsals so far. It takes the writer lock now ([test](../llm-dlc/tools/test_publication_guard.py), `test_a_killed_git_blocks_neither_the_next_landing_nor_the_guard`).
 - **Not covered**:
+  - A lock that another Git process takes on a writer ref after the step was saved when it is empty (checks or deletes) or writes the same object ID, so nothing tells it from the step's own. Change the refs under `refs/itl/writer/v1/` only with the writer's lock.
+  - A lock that a dead process left before the step now stays too. Landings then stop with Git's message, which names the file. Delete it by hand once no Git process is running.
   - Deleting refs (`writer gc`, rollback) keeps Git's plain transaction. After a kill there, leftover lock files have to be deleted by hand. Both run by hand while the writer is paused.
-  - The publication guard changes its own refs without the writer lock, and keeps the plain transaction too.
   - A real power loss wasn't tested. Git and the writer both write to disk before anything moves.
 
 ### VF-141: commits through the writer had stopped archiving the private run records

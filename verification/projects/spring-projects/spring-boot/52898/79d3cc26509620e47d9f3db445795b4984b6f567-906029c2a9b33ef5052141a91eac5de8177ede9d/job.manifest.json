@@ -1,0 +1,81 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "boot-v07-v08-redis-amqp-observations",
+  "created": "2026-12-23T07:41:21Z",
+  "title": "Review https://github.com/spring-projects/spring-boot/pull/52898 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "v07",
+      "override": {
+        "title": "Review https://github.com/spring-projects/spring-boot/pull/52898 on the pinned landed change",
+        "description": "Spring Boot #52898 · Keep reactive Redis timeouts when the nested configuration becomes independent",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "pr-spring-boot-52898-ef2d3a9b69e6",
+        "labels": {
+          "capability": [
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac"
+        ],
+        "needs": [
+          {
+            "readiness": "cd58faa2feda822f2136f81acc4aa84a98a2bf91af26b1f4cd150dfd597d762c"
+          }
+        ],
+        "projectWork": {
+          "directory": "verification/projects/spring-projects/spring-boot/52898/79d3cc26509620e47d9f3db445795b4984b6f567-906029c2a9b33ef5052141a91eac5de8177ede9d",
+          "key": "a1e67e261ee49612ca0fa4a82eb37927033f2c35a2d65f4a96df7cb1c27b2e9b",
+          "inputs": {
+            "verification/projects/spring-projects/spring-boot/52898/79d3cc26509620e47d9f3db445795b4984b6f567-906029c2a9b33ef5052141a91eac5de8177ede9d/comparison.json": "2348fc0c0d49e003838c304439fd662b2cea24a32ca830e8894409ed21da5052",
+            "verification/projects/spring-projects/spring-boot/52898/79d3cc26509620e47d9f3db445795b4984b6f567-906029c2a9b33ef5052141a91eac5de8177ede9d/plan.json": "45b295411b0b8aa05f1c1bcec6182b2bc0ce4bc5b9f7ccaed499834b9ee8cd78",
+            "verification/projects/spring-projects/spring-boot/52898/79d3cc26509620e47d9f3db445795b4984b6f567-906029c2a9b33ef5052141a91eac5de8177ede9d/handoff.json": "b71bfaca466013e427a8fa456c6626ac91d683771ea1c839903cb44a9ba0fc6d",
+            "llm-dlc/tools/project_worker.py": "482ec8d101ef8d2d1af352545a64dff06bcec706e4ea2680efa2bd3059753b56",
+            "llm-dlc/tools/project_evidence.py": "d3aa70c16b65f84a0f8eadf7c4e5ab7d19c4aeb9e33989cbf33027d718164a8a",
+            "llm-dlc/tools/project_reuse.py": "7fc5e1bee8af446bf888718b5f1f30f11c7f0e0111ccf4b760d19fdcb94dc6f9",
+            "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+            "jobs/project_inputs.py": "5796d7fda8ba8668d296eb31eb5cddb6caf8344996eaac014d730299458a8873",
+            "examples/tools/targets/public_comparison.py": "f4db6d648d235537f7fe9a8d45c3f165e6844cc7926ad010936fd38cc5e21b98",
+            "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+            "llm-dlc/tools/project_environment.py": "70b041f9bb0bc77659e191bded2c27987b7e30da184e7fab246a71873d3769e7",
+            "llm-dlc/tools/project_routing.py": "75e95efa23e54268b7a6a1819d3541155505592b0123f9285fde5da988514b8b",
+            "verification/projects/spring-projects/spring-boot/52898/79d3cc26509620e47d9f3db445795b4984b6f567-906029c2a9b33ef5052141a91eac5de8177ede9d/public/comparison.json": "964a0af9e1f0d8e4893bf51806fd2c161866947236b2d38dc4726efa8624e746",
+            "verification/projects/spring-projects/spring-boot/52898/79d3cc26509620e47d9f3db445795b4984b6f567-906029c2a9b33ef5052141a91eac5de8177ede9d/public/runtime.json": "36fb82eb386a77dfd4f88ce48e903616646521f9eb666b3879fd62d96e3f586c",
+            "verification/projects/spring-projects/spring-boot/52898/79d3cc26509620e47d9f3db445795b4984b6f567-906029c2a9b33ef5052141a91eac5de8177ede9d/public/caller/Doubles.java": "21e5ab0b9b708a11c26b24072ff50b35f30dc33040018f1f29fa5120bc39cbb3",
+            "verification/projects/spring-projects/spring-boot/52898/79d3cc26509620e47d9f3db445795b4984b6f567-906029c2a9b33ef5052141a91eac5de8177ede9d/public/caller/PublicCaller.java": "add32645e4d6ad46832714d42c219bcc64c69d5a13ff3bbdfb052242f74ab159",
+            "verification/projects/spring-projects/spring-boot/52898/79d3cc26509620e47d9f3db445795b4984b6f567-906029c2a9b33ef5052141a91eac5de8177ede9d/public/caller/Recorder.java": "b68e670b1c1563240fccf7fde9e5402230259c2cc694ba4f34523ef4fb4b50da",
+            "verification/projects/spring-projects/spring-boot/52898/79d3cc26509620e47d9f3db445795b4984b6f567-906029c2a9b33ef5052141a91eac5de8177ede9d/public/caller/Starts.java": "e8e2f75d597a5de676fc628ac8ae8e0841b828b72ece8c61f0940b2a61a3a289"
+          }
+        },
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 3,
+          "memory": "6G",
+          "duration": "10m"
+        },
+        "steps": [
+          {
+            "name": "Check registered project claims",
+            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/spring-projects/spring-boot/52898/79d3cc26509620e47d9f3db445795b4984b6f567-906029c2a9b33ef5052141a91eac5de8177ede9d a1e67e261ee49612ca0fa4a82eb37927033f2c35a2d65f4a96df7cb1c27b2e9b",
+            "phase": "other"
+          }
+        ],
+        "outputs": [
+          "verification/projects/spring-projects/spring-boot/52898/79d3cc26509620e47d9f3db445795b4984b6f567-906029c2a9b33ef5052141a91eac5de8177ede9d/runs"
+        ],
+        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
+      },
+      "projectParent": "boot-v07-v08-redis-amqp"
+    }
+  ],
+  "submitted": {
+    "run": "single-boot-v07-v08-redis-amqp",
+    "phase": "domain"
+  }
+}

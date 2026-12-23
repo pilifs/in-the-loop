@@ -8,7 +8,7 @@ from factory_events import Java, digest, fields, identity, job_result, key
 
 def pinned(root, commit, paths):
     """Read a fixed set of local files. Never follow a branch, replacement or remote."""
-    from loop_review.pinned import LocalTree
+    from local_tree import LocalTree
     if not re.fullmatch("[0-9a-f]{40}", commit):
         raise ValueError("expected a full prior commit")
     try:

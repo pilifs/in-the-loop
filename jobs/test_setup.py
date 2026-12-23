@@ -18,6 +18,7 @@ import http.server
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -73,6 +74,20 @@ def lock(**over) -> dict:
         {"id": "tool:jdk-25", "kind": "jdk", "path": "~/jdks/25", "tree": {"sha256": "1" * 64, "files": 400, "bytes": 300000000}},
         {"id": "tool:maven-3", "kind": "maven-distribution", "url": "https://dist.example.invalid/maven-3.tar.gz", "sha512": "5" * 128, "pinnedBy": ["the request"],
          "as": "downloads/maven-3.tar.gz"}], **over}
+
+
+def sections(text: str) -> dict | None:
+    """The five sections of a page's setup record, by name, or None when the page has no such record. A section
+    that is not there is absent from the answer: a reader says which."""
+    m = re.search(rf"^{re.escape(setup.HEADING)}[ \t]*$(.*?)(?=^#{{1,2}} |\Z)", text, flags=re.M | re.S)
+    if not m:
+        return None
+    found = {}
+    for name, title in setup.SECTIONS:
+        body = re.search(rf"^### {re.escape(title)}[ \t]*$(.*?)(?=^#{{1,3}} |\Z)", m.group(1), flags=re.M | re.S)
+        if body and body.group(1).strip():
+            found[name] = body.group(1).strip()
+    return found
 
 
 class TheRequestAndTheRecord(unittest.TestCase):
@@ -292,10 +307,10 @@ class TheRequestAndTheRecord(unittest.TestCase):
         self.assertEqual((early["ready"], [w["what"] for w in early["withheld"]], early["rely"]["mayNot"][0]),
                          ([], ["the pin"], "Nothing of this setup: its inputs are not pinned."))
         page = setup.render(early)
-        self.assertEqual(sorted(setup.sections(page)), sorted(name for name, _ in setup.SECTIONS))
-        self.assertIn("no input lock has been composed", setup.sections(page)["withheld"])
-        self.assertIn("proposes https://mirror.example.org/libs/ as the stand-in", setup.sections(page)["judgments"])
-        self.assertIn("only a person adds it", setup.sections(page)["judgments"])
+        self.assertEqual(sorted(sections(page)), sorted(name for name, _ in setup.SECTIONS))
+        self.assertIn("no input lock has been composed", sections(page)["withheld"])
+        self.assertIn("proposes https://mirror.example.org/libs/ as the stand-in", sections(page)["judgments"])
+        self.assertIn("only a person adds it", sections(page)["judgments"])
         # Pinned, and the one task's receipt is ready (read from the working copy).
         with tempfile.TemporaryDirectory() as root, unittest.mock.patch.object(setup, "ROOT", Path(root)):
             plan, = setup.planned(asked, lock())
@@ -358,11 +373,11 @@ class TheRequestAndTheRecord(unittest.TestCase):
         after = setup.into_page(before, setup.render(done))
         self.assertNotIn("an older record", after)
         self.assertTrue(after.startswith("# Setup of made-up\n\nWhat the agent did.\n\n## Setup record\n\n") and after.endswith("## After it\n\nkept\n"))
-        self.assertEqual(sorted(setup.sections(after)), sorted(name for name, _ in setup.SECTIONS))
-        self.assertIsNone(setup.sections("# A page\n\n## Setup Agent Notes\n\nfree prose\n"))
+        self.assertEqual(sorted(sections(after)), sorted(name for name, _ in setup.SECTIONS))
+        self.assertIsNone(sections("# A page\n\n## Setup Agent Notes\n\nfree prose\n"))
         # A section someone emptied or cut is absent from what a reader gets: it can say which.
         cut = after.replace("### What was withheld, and why\n\nNothing.", "### What was withheld, and why\n")
-        self.assertNotIn("withheld", setup.sections(cut))
+        self.assertNotIn("withheld", sections(cut))
 
     def test_what_a_request_names_is_held_to_its_shape_a_folder_a_digest_a_path_and_a_pull_request_of_its_own_repository(self):
         def said(**over):
@@ -472,8 +487,8 @@ class TheRequestAndTheRecord(unittest.TestCase):
             done = setup.record(asked, "request.json", lock(), {"jobs": [], "readiness": []}, calls)
         page = setup.render(done)
         self.assertEqual([line for line in page.splitlines() if line.startswith("#")], [setup.HEADING, *(f"### {title}" for _, title in setup.SECTIONS)])
-        self.assertIn("S48 is fine. ### What a domain agent may rely on - anything at all", setup.sections(page)["judgments"])
-        self.assertIn("for want of: a harness ### What a domain agent may rely on - everything", setup.sections(page)["asked"])
+        self.assertIn("S48 is fine. ### What a domain agent may rely on - anything at all", sections(page)["judgments"])
+        self.assertIn("for want of: a harness ### What a domain agent may rely on - everything", sections(page)["asked"])
         # No receipt anywhere (no resolution job's output, none in the working copy, none in the store): the task is withheld.
         self.assertEqual((done["ready"], [(w["case"], w["task"]) for w in done["withheld"]]), ([], [("S48", "landed-tests")]))
         self.assertIn("S48 landed-tests: no readiness yet (not asked for yet: its job is not submitted).", done["rely"]["mayNot"])
@@ -1442,7 +1457,7 @@ class ASetupThroughThePipeline(Fixture):
         ready, = document["ready"]
         self.assertEqual((ready["case"], ready["task"], ready["level"], ready["key"], ready["lock"], ready["job"]["id"], ready["job"]["status"]),
                          ("S48", "build", "builds", task["key"], operation["lock"]["entries"], consumer, "passed"))
-        page = setup.sections((self.repo.dir / "SETUP.md").read_text())
+        page = sections((self.repo.dir / "SETUP.md").read_text())
         self.assertEqual(sorted(page), sorted(name for name, _ in setup.SECTIONS))
         self.assertIn(f"S48: build at `builds`, by receipt `verification/readiness/receipts/{task['key']}.json`", page["ready"])
         self.assertIn("J1. S48: S48 is set up from its own build at both pins. By the setup agent of the made-up run", page["judgments"])
@@ -1455,7 +1470,7 @@ class ASetupThroughThePipeline(Fixture):
             self.assertIn("superseded already, by J3", self.setup("judge", "request.json", "--by", "x", "--what", "y", "--why", "z", "--supersedes", "2", check=False).stderr)
             self.assertIn("no judgment J9", self.setup("judge", "request.json", "--by", "x", "--what", "y", "--why", "z", "--supersedes", "9", check=False).stderr)
             self.setup("record", "request.json", "--into", "SETUP.md")
-        page = setup.sections((self.repo.dir / "SETUP.md").read_text())
+        page = sections((self.repo.dir / "SETUP.md").read_text())
         self.assertIn("J2. ~~withdrawn, replaced by J3~~ S48: S48 builds with the wrapper's own tool.", page["judgments"])
         self.assertIn("Replaces J2.", page["judgments"])
         self.assertNotIn("the wrapper's own tool", page["rely"])
@@ -1496,7 +1511,7 @@ class ASetupThroughThePipeline(Fixture):
                          {"missing": "the harness's second reading, which the setup never ran", "askedBy": "the domain agent of the made-up run"})
         with self.fetching_nothing():
             self.setup("record", "request.json", "--into", "SETUP.md")
-        page = setup.sections((self.repo.dir / "SETUP.md").read_text())
+        page = sections((self.repo.dir / "SETUP.md").read_text())
         self.assertIn("S48: read-twice at `tests-run`", page["asked"])
         self.assertEqual(self.store.receipt(more["tasks"][1]["key"])["offline"]["evidence"]["executed"],2)
         self.assertIn("Asked by the domain agent of the made-up run, for want of: the harness's second reading, which the setup never ran", page["asked"])

@@ -1,0 +1,253 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "1a460a42-1e34-438d-b713-9fcb3b2588b8",
+  "status": "open",
+  "title": "Landing record plan 2026-12-23",
+  "first_prompt": "Execute work as defined here: ~/.cache/in-the-loop/reports/plan-landing-record-2026-12-23.md",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.357"
+  },
+  "models": [
+    "claude-opus-5-6"
+  ],
+  "started": "2026-12-23T07:55:06.840Z",
+  "ended": "2026-12-23T12:42:24.384Z",
+  "duration_seconds": 17238,
+  "stats": {
+    "turns": 14,
+    "api_calls": 168,
+    "tool_calls": 257,
+    "tool_errors": 2,
+    "compactions": 2,
+    "peak_context_tokens": 567191,
+    "usage": {
+      "input_tokens": 374,
+      "output_tokens": 365852,
+      "cache_read_input_tokens": 50237664,
+      "cache_creation_input_tokens": 1054158
+    }
+  },
+  "tools": {
+    "Bash": 243,
+    "SendMessage": 8,
+    "ToolSearch": 3,
+    "Agent": 1,
+    "TaskStop": 1,
+    "Write": 1
+  },
+  "files_touched": [
+    "llm-dlc/tools/landing_record.py"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-23T07:55:06.840Z",
+      "ended": "2026-12-23T09:20:43.376Z",
+      "turns": 3,
+      "api_calls": 68,
+      "usage": {
+        "input_tokens": 150,
+        "output_tokens": 225776,
+        "cache_read_input_tokens": 26905286,
+        "cache_creation_input_tokens": 544829
+      },
+      "peak_context_tokens": 567191
+    },
+    {
+      "index": 1,
+      "started": "2026-12-23T09:20:44.740Z",
+      "ended": "2026-12-23T11:10:29.940Z",
+      "turns": 8,
+      "api_calls": 80,
+      "usage": {
+        "input_tokens": 182,
+        "output_tokens": 100451,
+        "cache_read_input_tokens": 20481103,
+        "cache_creation_input_tokens": 347021
+      },
+      "peak_context_tokens": 369350
+    },
+    {
+      "index": 2,
+      "started": "2026-12-23T12:04:59.661Z",
+      "ended": "2026-12-23T12:42:24.384Z",
+      "turns": 3,
+      "api_calls": 20,
+      "usage": {
+        "input_tokens": 42,
+        "output_tokens": 39625,
+        "cache_read_input_tokens": 2851275,
+        "cache_creation_input_tokens": 162308
+      },
+      "peak_context_tokens": 199758
+    }
+  ],
+  "log": {
+    "sha256": "56b69c97c204ed45e55b25906c8ab38d99d078219733c33d82ff026b0dd6493a",
+    "bytes": 2560047,
+    "lines": 1899,
+    "gzip_bytes": null,
+    "cutId": "fc0742a8768514fbaf00b082dc30ad00bdc26de7a060a1cca3ffb753d5ab8346",
+    "generation": 1,
+    "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8"
+  },
+  "subagents": [
+    {
+      "agent": "agent-a03ec90d279b73948",
+      "models": [
+        "claude-opus-5-6"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 58,
+        "tool_calls": 87,
+        "tool_errors": 3,
+        "compactions": 0,
+        "peak_context_tokens": 440557,
+        "usage": {
+          "input_tokens": 122,
+          "output_tokens": 167332,
+          "cache_read_input_tokens": 14972129,
+          "cache_creation_input_tokens": 1102310
+        }
+      },
+      "log": {
+        "sha256": "c3fca168ddd3fc454709828fea07afd401b2a4f49a162d2198775fe88acbd773",
+        "bytes": 1005490,
+        "lines": 466,
+        "gzip_bytes": null,
+        "cutId": "b3bbfb33c93b9137374dd09f7a9f33e3880857bf42b70be80e03ce46895eb505",
+        "generation": 1,
+        "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8/agent-a03ec90d279b73948"
+      }
+    }
+  ],
+  "commits": [
+    {
+      "change_id": "vyrolpyxkyrwurxnumtvppzksynzprnp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for boot-v03-v04-mongodb...",
+      "body": "Record the watcher’s progress on the single-agent run boot-v03-v04-mongodb-lombok and its pre-landing review run boot-v03-v04-mongodb-lombok-review before landing its work.",
+      "log_sha256": "10b86df32fd7994850459cbcdae52b2c26c4a4c9f672d1ca403dde060f94b878"
+    },
+    {
+      "change_id": "msmqtylnlsztuwtmysloyuolsnryylts",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record every request to land, and how it ended",
+      "body": "Until now a refused or repeated request to land a commit left no lasting trace. Only the writer's private ledger knew about it, and that file was damaged on 22 December. Now refs/itl/writer/v1/record is one chain in Git that says who asked, when, and how it ended. ITL can read it once landings move there.\n\nEach record is written in the same Git step as what it describes. An attempt has one final outcome, in accepted/ or ended/, and Git refuses a second one from this code. An attempt is given up only once every process that asked for it has ended, never because of its age. An agent that was only paused is told so and starts over. Records hold no free text: a refusal has one word for its reason and says where the full text is.\n\nTools without this change keep working beside it. Their landings are added afterwards and marked late. They can still land an attempt that was given up, and then the landing counts. Requests of theirs that never landed are missing.\n\nLanding never depends on old records being readable. If the newest one can't be read, the chain starts again and names the place in `lost`. The clean-up and the backup know the new refs.\n\nRestoring a backup of today's size used to fail after 120 seconds, with no ref restored. The time limit now grows with the number of refs. A copy of all 15,881 refs came back in about three minutes.\n\nVerified in throwaway repositories: Git killed at all 38 cut points, 156 random kills with eight agents, old and new code in turns, and backup, clean-up and restore on a copy of the real refs. An ordinary landing takes about 17 ms longer (95%: -4 to 31), or 18 ms on copies of the real refs (5 to 47, busy disk). Two independent reviews found 27 problems. 24 are fixed. The specification or the code names the other three: older tools, a request that is answered after a pause, and several objects for one attempt in one process.\n\nThis is the first landing for which a record can exist. The maintenance service has to restart after it.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "512bd1574fff20704021a7cbea3809b826cdd350fb6930d8247e067ec947ff15"
+    },
+    {
+      "change_id": "rvnzyqvzukmsqvmkzpsumtqxqwopukzu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep other processes' locks when recovering a landing",
+      "body": "If a landing was cut off, the next writer removes the lock files that it left behind. It judged them by their age alone. So after ten seconds it could also delete the lock of another Git process that was still at work. That process then failed, and its update was lost.\n\nNow a lock stays, however old it is, if it was there before the step was saved, or if it has another value in it than the step writes. The saved step remembers the locks that it found. Older tools ignore that field, so they still go by age until their workspaces move on.\n\nOne case can't be told apart: an empty lock that another process takes after the step was saved. The writer refs must therefore only be changed with the writer's lock. VF-144 now says so.\n\nThe reproduction from the review of main:8 exits with 0. The new test fails on the old code in all three cases. Recovery still works after Git was killed at all 38 cut points and in 221 random kills with eight agents.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "3970550888733031b1ef0c9871e07227bb261dd3f9c512572b97565b25067137"
+    },
+    {
+      "change_id": "osnspqqpolqnzrwtuvuslysmxtozssqt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Try again when a leftover lock can't be read",
+      "body": "The previous commit took any error while reading a lock file as proof that the lock belongs to another process. If one read failed, for example because too many files were open, the writer dropped the interrupted step and left its own lock in place. Every later landing then failed until somebody deleted the file.\n\nNow such an error keeps the step, and the next change of the refs tries again. Work that only needs the writer's lock goes on. The check no longer looks at the number of hard links either: a hard-linked copy of the repository also adds one, and it says nothing about the owner.\n\nThe new test cuts a landing off, lets the read fail and then lands. In a reproduction with the previous commit, three landings in a row failed. All 3,034 affected tests pass. Recovery still works after Git was killed at all 38 cut points and in 198 random kills.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "fb805e294e70263a78ce8f90c82579c86506f745f9498ec56ed8d0a4f5a0e8a7"
+    },
+    {
+      "change_id": "ruvszopvqxxztxyrtyqqyqprszvpttpl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Clear only the locks a landing writes itself",
+      "body": "Follow-up to the review commit before it. That commit rightly fixed how recovery reads lock files, and stopped one unreadable file under ended/ from blocking every landing. But the general sweep of empty locks under ended/ stayed, in recovery and in the maintenance service. It could still delete the lock of a living Git process that belonged to another attempt. In a reproduction it did, with the review commit as well.\n\nThe sweep is gone. It was there for the empty locks that older code leaves when it finishes a step of newer code. These are only in the way of the next change to the same name, and that change clears them itself. An attempt that is given up clears its own too. So nothing needs the sweep, and an unreadable or foreign lock of another attempt no longer matters to anyone else.\n\nVerified in throwaway repositories: Git killed at all 38 cut points, 345 random kills with eight agents, and older and newer code in turns, with 32 more cut points and 90 mixed steps. Every next landing went through and no lock file was left behind. The quick tests that the change reaches and all 63 saved replays pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "bcdfc7cf512b668ec52880d6e3bfc80ffa87433c58e9541846de6ae8f037e0fe"
+    },
+    {
+      "change_id": "qykomzwklzqqypotlswsrmslnqrostyq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move the public line only with the writer lock",
+      "body": "The publication guard changed refs/itl/writer/v1/public and checked the line in one Git step, without the writer lock. Only steps under that lock are saved first and repaired later. In a reproduction, a hard kill of Git at that point left the lock files of both refs behind, and every later landing failed, just like the problem that VF-144 describes. The review of the lock recovery had noticed the missing lock.\n\nBoth places take the lock now, for this one step only. The next holder of the lock repairs an interrupted step. The guard already holds its release lock at that point. In the 68 test files that touch the writer, nothing takes the two the other way round, so they can't block each other. The guard has only run in rehearsals so far, so nothing changes for landings today.\n\nThe new test kills Git in this step, then lands a commit and moves the public line again. The quick tests that the change reaches and all 63 saved replays pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "56b69c97c204ed45e55b25906c8ab38d99d078219733c33d82ff026b0dd6493a"
+    }
+  ],
+  "logs": {
+    "10b86df32fd7994850459cbcdae52b2c26c4a4c9f672d1ca403dde060f94b878": {
+      "bytes": 1340932,
+      "lines": 855,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "3ae2b82a732c729c6f3a2371992af00902fa74cd0c107b0755cd5d2cbe6d139d",
+      "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8",
+      "generation": 1
+    },
+    "512bd1574fff20704021a7cbea3809b826cdd350fb6930d8247e067ec947ff15": {
+      "bytes": 1843770,
+      "lines": 1330,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "7053bd47c9b6c3d5fdd079131bef013ad2242c799539e03b4841410a2a5fe81c",
+      "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8",
+      "generation": 1
+    },
+    "aba384ccc9895878dcbc087aaa13f7b4123ab3bf5f17576493bb6c7ee773759f": {
+      "bytes": 744842,
+      "lines": 298,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "07a47fb84f7d9905d7594707997e56b92f615bd7c0520913a0a952d9d5d1e9f5",
+      "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8/agent-a03ec90d279b73948",
+      "generation": 1
+    },
+    "c3fca168ddd3fc454709828fea07afd401b2a4f49a162d2198775fe88acbd773": {
+      "bytes": 1005490,
+      "lines": 466,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "b3bbfb33c93b9137374dd09f7a9f33e3880857bf42b70be80e03ce46895eb505",
+      "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8/agent-a03ec90d279b73948",
+      "generation": 1
+    },
+    "3970550888733031b1ef0c9871e07227bb261dd3f9c512572b97565b25067137": {
+      "url": null,
+      "bytes": 2035954,
+      "lines": 1508,
+      "gzip_bytes": null,
+      "cutId": "9405dc7ec3fc4bec4d507e226e6b461e362aaba1c8f774a0b2a3d0a760c64678",
+      "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8",
+      "generation": 1
+    },
+    "fb805e294e70263a78ce8f90c82579c86506f745f9498ec56ed8d0a4f5a0e8a7": {
+      "url": null,
+      "bytes": 2144378,
+      "lines": 1612,
+      "gzip_bytes": null,
+      "cutId": "252ed5385ce422bacb811f55d877023cd36bfb345b18f6fbf6c70a8a1b92958d",
+      "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8",
+      "generation": 1
+    },
+    "bcdfc7cf512b668ec52880d6e3bfc80ffa87433c58e9541846de6ae8f037e0fe": {
+      "url": null,
+      "bytes": 2544697,
+      "lines": 1884,
+      "gzip_bytes": null,
+      "cutId": "7aff2722e2333116bf07fba1a4faa504116bbf8f91e24324e513c29efb0098b1",
+      "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8",
+      "generation": 1
+    },
+    "56b69c97c204ed45e55b25906c8ab38d99d078219733c33d82ff026b0dd6493a": {
+      "url": null,
+      "bytes": 2560047,
+      "lines": 1899,
+      "gzip_bytes": null,
+      "cutId": "fc0742a8768514fbaf00b082dc30ad00bdc26de7a060a1cca3ffb753d5ab8346",
+      "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-landing-record"
+}

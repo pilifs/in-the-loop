@@ -15,6 +15,8 @@ import uuid
 import artifacts
 from commit_writer import BASE, CONTROL, FORMAT, JOURNAL, LINE, PREFIX, WriterError, key, review_aliases
 import git_objects
+import landing_record
+from landing_record import CHAIN, ENDED
 from writer_ledger import snapshot
 import writer_recovery
 from writer_workspace import jj
@@ -72,6 +74,8 @@ def descriptors(authority, refs):
                        "-T", 'commit_id ++ " " ++ change_id ++ "\\n"').splitlines():
             oid, change = line.split()
             known.add(PREPARED + key([oid, change]))
+    records = landing_record.check(authority, refs)
+    known.update(name for name in refs if name == CHAIN or name.startswith(ENDED))
     if known != set(refs):
         raise WriterError("unknown writer ref ownership: " + sorted(known ^ set(refs))[0])
     # Check the entire retained journal against accepted and checked receipts.
@@ -84,7 +88,7 @@ def descriptors(authority, refs):
         at, tip = receipts[at]["previous"], receipts[at]["before"]
     if seen != set(receipts) or tip != authority.baseline()["after"]:
         raise WriterError("writer receipts do not cover this journal")
-    return requests, receipts, prepared
+    return requests, receipts, prepared, records
 
 
 def dependencies(authority, ledger, refs):
@@ -145,7 +149,7 @@ def select(authority, ledger, keep_days, now, *, preview=False):
         raise WriterError("retention needs a consistent writer barrier")
     if not all(refs.get(r) for r in (BASE, LINE, JOURNAL)) or ledger.cursor() != refs[JOURNAL]:
         raise WriterError("reconcile the admitted journal before collecting private pins")
-    requests, receipts, prepared = descriptors(authority, refs)
+    requests, receipts, prepared, records = descriptors(authority, refs)
     roots, named = dependencies(authority, ledger, refs)
     canonical = {authority.baseline()["after"], *(doc["after"] for doc in receipts.values())}
     private = private_ancestors(authority, prepared, refs)
@@ -170,9 +174,12 @@ def select(authority, ledger, keep_days, now, *, preview=False):
                 and doc["before"] != refs[LINE])
         successor = refs.get(ACCEPTED + key(doc["submission"]))
         replaced = (row["state"] == "superseded" and successor and receipts[successor]["attempt"] != attempt)
-        if (not late and not replaced) or attempt in named or doc.get("phase"):
+        waiting = any(row["kind"] != landing_record.REFUSED for row in records.get(attempt, ()))
+        if (not late and not replaced) or attempt in named or doc.get("phase") or waiting:
             roots.add(oid)
             continue
+        if ENDED + key(attempt) in refs:  # the chain keeps the record itself
+            aliases = [*aliases, ENDED + key(attempt)]
         stale.add(doc["candidate"])
         eligible[oid] = (doc["candidate"], aliases, "stale" if late else "superseded")
     for candidate, alias in prepared.items():
@@ -190,7 +197,7 @@ def select(authority, ledger, keep_days, now, *, preview=False):
         if oid in young or oid in protected or candidate in protected:
             continue
         for alias in aliases:
-            targets[alias] = {"oid": oid, "candidate": candidate, "reason": reason}
+            targets[alias] = {"oid": refs[alias], "candidate": candidate, "reason": reason}
     return {
         "before": key(refs), "after": key({name: oid for name, oid in refs.items() if name not in targets}),
         "tip": refs[LINE], "barrier": mode["ref"], "generation": mode["generation"],

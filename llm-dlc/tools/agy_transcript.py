@@ -65,16 +65,6 @@ def is_agy_transcript(path: Path) -> bool:
             and bool(SESSION_ID.fullmatch(parts[-4])) and parts[-5] == "brain")
 
 
-def preferred_transcript(path: Path) -> Path:
-    """For an Antigravity `transcript.jsonl` (such as a hook's transcriptPath), prefer sibling `transcript_full.jsonl`
-    when it exists so traces keep untruncated tool results."""
-    if path.name == "transcript.jsonl" and is_agy_transcript(path):
-        full = path.with_name("transcript_full.jsonl")
-        if full.is_file():
-            return full
-    return path
-
-
 def session_id(path: Path) -> str | None:
     """The conversation UUID of an Antigravity transcript path, or None if PATH is not one."""
     return path.parents[2].name if is_agy_transcript(path) else None
@@ -174,11 +164,6 @@ def subagent_files(path: Path, sid: str) -> list[tuple[str, Path]]:
         return subagent_transcripts(sid)
     subdir = path.parent / sid / "subagents"
     return [(s.stem, s) for s in sorted(subdir.glob("*.jsonl"))] if subdir.is_dir() else []
-
-
-def title_of(sid: str, home: Path | None = None) -> str | None:
-    rows = _query_db("SELECT title FROM conversation_summaries WHERE conversation_id = ?", (sid,), home=home)
-    return str(rows[0][0]) if rows and rows[0][0] else None
 
 
 # --------------------------------------------------------------------------- reading as a transcript

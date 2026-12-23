@@ -1,10 +1,26 @@
 """Offline display of selection results. All branches are evaluated before export."""
+from base64 import b64encode
 from dataclasses import asdict
-from pathlib import Path
-import sys
+from hashlib import sha256
+from html import escape
+import json
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "llm-dlc/tools"))
-from loop_review import document
+
+def page(title, body, data, style, script):
+    """One stylesheet, one program and inert data. The page's own policy lets nothing else load or run."""
+    def allowed(text):
+        return "'sha256-" + b64encode(sha256(text.encode()).digest()).decode() + "'"
+
+    # Not even a closing script tag in the data can end its element.
+    payload = json.dumps(data, sort_keys=True, separators=(",", ":"), allow_nan=False).replace("<", r"\u003c")
+    policy = ("default-src 'none'; base-uri 'none'; form-action 'none'; "
+              f"style-src {allowed(style)}; script-src {allowed(script)}")
+    return f"""<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="{policy}">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{escape(title)} · In the Loop</title><style>{style}</style></head>
+<body>{body}<script id="report" type="application/json">{payload}</script><script>{script}</script></body></html>"""
 
 
 def render(h, source, finish, collected, pins, waiting, study=None):
@@ -42,7 +58,7 @@ def render(h, source, finish, collected, pins, waiting, study=None):
     data = dict(files=results, waits=scenarios, cases=cases, withheld=finish.withheld, outside=source["outside"], other=source["otherSchemas"], pins=pins,
                 intact=sum(finish.impact.status(k) == "supported" for k in links), citations=len(links))
     title = "Which later results can we use?" if study else "Would waiting change the result?"
-    return document.render(title, BODY, data, STYLE, SCRIPT).encode()
+    return page(title, BODY, data, STYLE, SCRIPT).encode()
 
 
 BODY = """

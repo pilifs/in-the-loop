@@ -70,15 +70,4 @@ if (cover["reconsider"] != ["cover", "book"] or len(cover["reuse"]) != 12 or
 print("Pelican · verified both alternate covers with the distributed client")
 PY
 )
-# Build the optional reader in scratch so testing cannot change auto-detection.
-cargo build --offline --locked --release --manifest-path engine/Cargo.toml -p itl-bridge
-for mode in python rust; do
-    PYTHONPATH=llm-dlc/tools ITL_ENGINE="$mode" python3 -m unittest \
-        test_loop_inventory.RunnerInventory.test_clock_and_reservation_contracts_share_scope_and_keep_exact_identities \
-        test_loop_exchange.SignedProgress.test_typed_canonical_boundaries_reject_ambiguous_or_deep_values \
-        test_loop_exchange.SignedProgress.test_witness_rejects_129_containers_before_admission_on_both_readers
-    if [[ $# -eq 1 ]]; then
-        ITL_ENGINE="$mode" python3 "$java/compare_policy.py"
-    fi
-done
 python3 engine/tools/recorder_probe.py --binary "$CARGO_TARGET_DIR/release/itl"

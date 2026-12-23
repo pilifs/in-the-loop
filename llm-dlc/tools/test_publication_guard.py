@@ -56,7 +56,7 @@ class Guarded(Sandbox):
                                contributors=["author"], answers={"author": decision}, dependencies=dependencies)
 
     def decide(self, unit, action, **kw):
-        with mock.patch("sync.person_at_terminal", return_value=True):
+        with mock.patch("factory.base.person.at_terminal", return_value=True):
             self.g.decide(unit, action, generation=self.g.view()["generation"], reason="synthetic", **kw)
 
     @cost("tool")
@@ -106,7 +106,7 @@ class Guarded(Sandbox):
             self.g.egress({**signed, "signature": "ff" * 64}, dest, data, release)
         release.assert_not_called()
         with self.assertRaises(ValueError):
-            with mock.patch("sync.person_at_terminal", return_value=False):
+            with mock.patch("factory.base.person.at_terminal", return_value=False):
                 self.g.decide(u, "release", generation=1, reason="test")
         self.decide(u, "coordinate", follow_up="2027-01-01")
         with self.assertRaises(ValueError):
@@ -129,6 +129,20 @@ class Guarded(Sandbox):
         self.g.pause()
         self.assertFalse(self.g.view()["active"])
         self.assertTrue(publication_guard.protected(self.root))
+
+    @cost("tool")
+    def test_a_killed_git_blocks_neither_the_next_landing_nor_the_guard(self):
+        self.source(self.admit({"doc.md": "visible"}))
+        hook = self.root / ".git/hooks/reference-transaction"
+        hook.parent.mkdir(exist_ok=True)
+        hook.write_text('#!/bin/sh\n[ "$1" = prepared ] && grep -q refs/itl/writer/v1/public && kill -9 $PPID\nexit 0\n')
+        hook.chmod(0o755)
+        with mock.patch.object(commit_writer, "LEFT_OVER", 0):
+            with self.assertRaisesRegex(commit_writer.WriterError, "exit status -9"):
+                self.g.project()
+            hook.unlink()
+            self.admit({"next.md": "x"})
+            self.assertTrue(self.g.project()["active"])
 
     @cost("tool")
     def test_exact_commit_requires_explicit_metadata_and_all_paths(self):
@@ -178,7 +192,7 @@ class Guarded(Sandbox):
             self.decide(uid, "release")
         self.source(pin)
         self.assertEqual(self.g.project()["commit"], self.base)
-        with mock.patch("sync.person_at_terminal", return_value=True):
+        with mock.patch("factory.base.person.at_terminal", return_value=True):
             folder = Path(self.tmp.name) / "preview"
             preview = disclosure.run(self.root, ["preview", uid, "--to", str(folder)])
             self.assertEqual((folder / "doc.md").read_bytes(), b"visible")

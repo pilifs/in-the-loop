@@ -83,42 +83,6 @@ class PublishedReviews(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "different jobs"):
             writer_projections.schedule(host, event)
 
-    def test_metrics_render_materializes_only_top_level_result_receipts(self):
-        import writer_commit
-
-        root = "verification/results/"
-        top1 = root + "2026/12/07/20261207-a/result.json"
-        nested = root + "2026/12/07/20261207-a/outputs/sub/result.json"
-        top2 = root + "flat-job/result.json"
-        nested_flat = root + "flat-job/outputs/link/result.json"
-        ls_out = b"\0".join(p.encode() for p in (top1, nested, top2, nested_flat)) + b"\0"
-
-        authority = mock.MagicMock()
-        authority.root = Path("unused")
-        authority.ref.return_value = "a" * 40
-        authority.ancestor.return_value = True
-        authority.call.return_value = ls_out
-        seen_results = []
-
-        @contextlib.contextmanager
-        def fake_prep(*args, **kwargs):
-            yield Path("nonexistent-metrics-folder")
-
-        def fake_materialize(_auth, _before, results, _folder):
-            seen_results.extend(results)
-
-        with (
-            mock.patch.object(writer_projections, "metric_scope", return_value={"sessions": None}),
-            mock.patch.object(writer_projections, "_awaiting_private_transfer", return_value=None),
-            mock.patch.object(writer_commit, "preparation", fake_prep),
-            mock.patch.object(writer_outputs, "materialize", side_effect=fake_materialize),
-        ):
-            out = writer_projections.render(
-                None, authority, {"handler": "metrics", "revision": "a" * 40}
-            )
-        self.assertEqual(out["state"], "not-applicable")
-        self.assertEqual(seen_results, [top1, top2])
-
     def test_leases_group_only_due_cases_of_one_brief_and_isolate_legacy_commands(self):
         import tempfile
         from writer_ledger import Ledger

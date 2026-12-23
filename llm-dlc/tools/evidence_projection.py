@@ -192,7 +192,7 @@ def project(streams, native, on_gap):
         if checked is None:
             # A stream without a collector can still have claims and published editions.
             checked = job_evidence.Evidence.for_plans(
-                {r["id"]: r for r in rows if r["version"] == 1}, on_gap=gap, include_unlinked=False)
+                {r["id"]: r for r in rows if r["version"] == 1}, on_gap=gap, include_plans=False)
         legs = run_events.legs(rows, clients, on_gap=gap)
         assigned = {}
         submitted = defaultdict(list)

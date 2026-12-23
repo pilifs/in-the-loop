@@ -1,0 +1,118 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a2a1e8-47dc-7211-b25b-7d055f08d9e1",
+  "status": "open",
+  "title": null,
+  "first_prompt": "Review the work in main:10 for any possible issues or optimizations, then if high confidence / no regrets you can update code directly in a new workspace, otherwise make notes.",
+  "client": {
+    "tool": "codex",
+    "version": "0.180.0"
+  },
+  "models": [
+    "gpt-6.3-astra"
+  ],
+  "started": "2026-12-23T07:58:35.746Z",
+  "ended": "2026-12-23T10:55:44.357Z",
+  "duration_seconds": 10629,
+  "stats": {
+    "turns": 2,
+    "api_calls": 432,
+    "tool_calls": 771,
+    "tool_errors": 4,
+    "compactions": 0,
+    "peak_context_tokens": 521906,
+    "usage": {
+      "input_tokens": 515058,
+      "output_tokens": 146676,
+      "cache_read_input_tokens": 136073820,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "exec": 431,
+    "Bash": 320,
+    "apply_patch": 20
+  },
+  "files_touched": [
+    "~/code/in-the-loop-landing-record-review/llm-dlc/specification.md",
+    "~/code/in-the-loop-landing-record-review/llm-dlc/tools/commit_writer.py",
+    "~/code/in-the-loop-landing-record-review/llm-dlc/tools/landing_record.py",
+    "~/code/in-the-loop-landing-record-review/llm-dlc/tools/sync_commands/writer.py",
+    "~/code/in-the-loop-landing-record-review/llm-dlc/tools/test_landing_record.py",
+    "~/code/in-the-loop-landing-record-review/llm-dlc/tools/test_writer_gc.py",
+    "~/code/in-the-loop-landing-record-review/llm-dlc/tools/test_writer_recovery.py",
+    "~/code/in-the-loop-landing-record-review/llm-dlc/tools/test_writer_unblock.py",
+    "~/code/in-the-loop-landing-record-review/llm-dlc/tools/writer_gc.py",
+    "~/code/in-the-loop-writer-lock-review/llm-dlc/specification.md",
+    "~/code/in-the-loop-writer-lock-review/llm-dlc/tools/commit_writer.py",
+    "~/code/in-the-loop-writer-lock-review/llm-dlc/tools/landing_record.py",
+    "~/code/in-the-loop-writer-lock-review/llm-dlc/tools/test_writer_recovery.py"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-23T07:58:35.746Z",
+      "ended": "2026-12-23T10:55:44.357Z",
+      "turns": 2,
+      "api_calls": 432,
+      "usage": {
+        "input_tokens": 515058,
+        "output_tokens": 146676,
+        "cache_read_input_tokens": 136073820,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 521906
+    }
+  ],
+  "log": {
+    "sha256": "2d79c8f9f08c0104f009442011f1cb9dc92435cb0610a70a720a2a2907e1b062",
+    "bytes": 4083873,
+    "lines": 3373,
+    "gzip_bytes": null,
+    "cutId": "c46daa10be4070404a2921bbf9e75e7d4a9defaa6215931fdcbbcbad8ee0bb0c",
+    "generation": 1,
+    "stream": "01a2a1e8-47dc-7211-b25b-7d055f08d9e1"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "qnyytkwolzvmutstwlullwmzsxsszrqv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link the V briefs' pages and correct two statements on V09",
+      "body": "The five parallel Boot briefs have landed, so the user's list in VF-065 now links their results pages.\n\nThe review of the Liquibase brief found two imprecise statements. V09.8 fills 29 replacements for 30 old keys, because two Actuator keys share one and got the same value there. And in the first plan V09.6 already named Spring Boot's metadata reader beside the JSON parser, so only V09.7 named the parser alone. Both were checked against the frozen plan and its first revision. No measurement or prediction changes.\n\nChecked with doc_links.py --changed, finding_numbers.py check and test_costs.py run --changed (3 of 3 passed).\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "b86f3d6430464e3273d70f484d81ceedced03535494cfed6e55a9b63e57c9298"
+    },
+    {
+      "change_id": "mmrrtroqvzvxwwmmrqkumomuyzmklwpk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bound writer lock reads and validate saved lock identities",
+      "body": "An unexpected pipe at a lock path could block recovery while it held the writer lock. A symlink or whitespace-only file could also be mistaken for the remains of an interrupted Git update. Inspect only single-link regular files, cap the read at the largest possible Git value plus one byte, and validate the complete saved identity before clearing anything.\n\nLimit the maintenance sweep to names the writer generates. Document the remaining ambiguity for clients that bypass the writer lock and prepare the same value or an empty verification.\n\nThe 20 recovery tests passed, including a live Git transaction on an unrelated ref. The full affected run from 41f78c9e passed 3,033 tests across 198 targets without retries or skips. All 63 saved replays agreed and the 65 historical differences had existing explanations.",
+      "log_sha256": "2d79c8f9f08c0104f009442011f1cb9dc92435cb0610a70a720a2a2907e1b062"
+    }
+  ],
+  "logs": {
+    "b86f3d6430464e3273d70f484d81ceedced03535494cfed6e55a9b63e57c9298": {
+      "url": null,
+      "bytes": 3476910,
+      "lines": 2675,
+      "gzip_bytes": null,
+      "cutId": "58cde84bb6b1e73576c9293377ba6770d0cca6d23db9f38cbbdbda134efdcf8e",
+      "stream": "01a2a1e8-47dc-7211-b25b-7d055f08d9e1",
+      "generation": 1
+    },
+    "2d79c8f9f08c0104f009442011f1cb9dc92435cb0610a70a720a2a2907e1b062": {
+      "url": null,
+      "bytes": 4083873,
+      "lines": 3373,
+      "gzip_bytes": null,
+      "cutId": "c46daa10be4070404a2921bbf9e75e7d4a9defaa6215931fdcbbcbad8ee0bb0c",
+      "stream": "01a2a1e8-47dc-7211-b25b-7d055f08d9e1",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop"
+}

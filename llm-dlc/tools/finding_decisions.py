@@ -5,7 +5,6 @@ Reapplying a recorded request has no effect. A declined report is a separate hum
 """
 from __future__ import annotations
 
-import json
 import subprocess
 from datetime import datetime, timezone
 
