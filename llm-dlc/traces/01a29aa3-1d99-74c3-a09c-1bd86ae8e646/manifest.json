@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-21T22:06:12.973Z",
-  "ended": "2026-12-23T19:25:35.020Z",
-  "duration_seconds": 163162,
+  "ended": "2026-12-23T19:28:55.705Z",
+  "duration_seconds": 163363,
   "stats": {
     "turns": 12,
-    "api_calls": 1829,
-    "tool_calls": 3750,
+    "api_calls": 1851,
+    "tool_calls": 3789,
     "tool_errors": 47,
     "compactions": 5,
     "peak_context_tokens": 539794,
     "usage": {
-      "input_tokens": 2950352,
-      "output_tokens": 625072,
-      "cache_read_input_tokens": 491998794,
+      "input_tokens": 2968638,
+      "output_tokens": 630370,
+      "cache_read_input_tokens": 496052111,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1805,
-    "exec": 1804,
-    "apply_patch": 131,
+    "exec": 1826,
+    "Bash": 1821,
+    "apply_patch": 132,
     "sleep": 8,
     "send_message_to_user_async": 2
   },
@@ -249,24 +249,24 @@
     {
       "index": 5,
       "started": "2026-12-23T18:43:18.992Z",
-      "ended": "2026-12-23T19:25:35.020Z",
+      "ended": "2026-12-23T19:28:55.705Z",
       "turns": 1,
-      "api_calls": 81,
+      "api_calls": 103,
       "usage": {
-        "input_tokens": 164309,
-        "output_tokens": 25066,
-        "cache_read_input_tokens": 9101166,
+        "input_tokens": 182595,
+        "output_tokens": 30364,
+        "cache_read_input_tokens": 13154483,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 173159
+      "peak_context_tokens": 191224
     }
   ],
   "log": {
-    "sha256": "aa3cf08cfdde0a7a3da84ecf8a76e40a7e51f1d7f0e2ff07b78acc483becdbb0",
-    "bytes": 20456832,
-    "lines": 15291,
+    "sha256": "22612310fa1cfcb5454aa023e9392ff8ed26e6f6052a9709b660e2a508b3fecb",
+    "bytes": 20626886,
+    "lines": 15470,
     "gzip_bytes": null,
-    "cutId": "00aa1c1ce46e7da08e648d125aa1504d19f27cfc82733c0d6e28384c92b6b7ac",
+    "cutId": "676c14a6e3aae0f9d3366095ec3281ea243d44e10aafa1e2f63feeacad594be8",
     "generation": 1,
     "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646"
   },
@@ -535,6 +535,14 @@
       "summary": "Keep daily backups usable after a journal restore",
       "body": "The documented exchange leaves a damaged ID.back beside the live journal. Preserve it in the archive and limit replay, event counts and prefix checks to checkout IDs. Check the restored journal offline before the exchange and keep writers out until replay succeeds.\n\nInstall the verified archive from disk, protect existing copies, and clean up only marked staging directories. Count only dated regular archives, retain the first monthly copy and keep factory now useful when backups are inaccessible.\n\nRan 1,520 affected quick tests and 64 saved replays, checked guide links and exercised two disks with private synthetic journals, a Git bundle, a SQLite ledger and a full restore. On three runs with a 48 MiB archive, median peak memory fell from 87,072 to 55,868 KiB.",
       "log_sha256": "aa3cf08cfdde0a7a3da84ecf8a76e40a7e51f1d7f0e2ff07b78acc483becdbb0"
+    },
+    {
+      "change_id": "nnrxnluzonszrmzustxkqmwrlkkwnzuz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check surviving backups after losing the primary disk",
+      "body": "A fresh primary directory had no baseline and let a missing journal pass on both disks. Fall back to the newest good secondary archive if the primary has none. Keep reporting a problem across repeated attempts until the journal is back.\n\nReproduced the loss with disposable Git, SQLite and itl histories, then verified the warning against the surviving archive. All 31 focused tests, 113 quick affected tests, 64 replays, guide links and the test inventory passed.",
+      "log_sha256": "22612310fa1cfcb5454aa023e9392ff8ed26e6f6052a9709b660e2a508b3fecb"
     }
   ],
   "logs": {
@@ -832,6 +840,15 @@
       "lines": 15291,
       "gzip_bytes": null,
       "cutId": "00aa1c1ce46e7da08e648d125aa1504d19f27cfc82733c0d6e28384c92b6b7ac",
+      "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646",
+      "generation": 1
+    },
+    "22612310fa1cfcb5454aa023e9392ff8ed26e6f6052a9709b660e2a508b3fecb": {
+      "url": null,
+      "bytes": 20626886,
+      "lines": 15470,
+      "gzip_bytes": null,
+      "cutId": "676c14a6e3aae0f9d3366095ec3281ea243d44e10aafa1e2f63feeacad594be8",
       "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646",
       "generation": 1
     }

@@ -66,6 +66,16 @@ def good(names) -> list[str]:
     return sorted(name for name in names if (copy := NAME.fullmatch(name)) and not copy[3])
 
 
+def previous(places: list[Path]) -> Path | None:
+    """The first disk records the outcome on all disks. If it was lost, use the latest surviving good copy."""
+    first, *others = places
+    copies = good(copies_in(first))
+    if copies:
+        return first / copies[-1]
+    return max((place / name for place in others if place.is_dir() for name in good(copies_in(place))),
+               key=lambda path: path.name, default=None)
+
+
 def spare(names) -> set[str]:
     """The good copies that may go. Each day keeps its last one for a while, and each month its first one for good."""
     copies = good(names)
@@ -227,8 +237,8 @@ def save(root: Path, itl: Path, places: list[Path], now: datetime) -> tuple[str,
             with tarfile.open(new) as tar:
                 tar.extractall(copy, filter="data")
             problems += unreadable(root, copy)
-            for name in good(copies_in(first))[-1:]:
-                problems += shrunk(first / name, copy)
+            if last := previous(places):
+                problems += shrunk(last, copy)
             tips = [json.loads((folder / "tip").read_bytes())["head"]["next"] for folder in journals(copy) if (folder / "tip").exists()]
             said = f"{len(tips)} journals with {sum(tips):,} events"
         except Exception as no:

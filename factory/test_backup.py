@@ -147,6 +147,18 @@ class Copies(unittest.TestCase):
         (self.tmp / "away").rename(self.itl / TWO)
         self.assertEqual(self.save(3), [])
 
+    def test_the_other_disk_catches_a_lost_journal_after_losing_the_first_disk(self):
+        self.assertEqual(self.save(0), [])
+        self.places[0].rename(self.tmp / "lost")
+        self.places[0].mkdir()
+        (self.itl / ONE).rename(self.tmp / "away")
+        for day in (1, 2):
+            self.assertIn("gone since the last good copy", self.save(day)[0])
+        self.assertTrue((self.places[1] / named(0)).is_file())
+        self.assertTrue((self.places[0] / named(2, ".problem")).is_file())
+        (self.tmp / "away").rename(self.itl / ONE)
+        self.assertEqual(self.save(3), [])
+
     def test_the_journals_are_copied_whatever_happens_to_the_rest(self):
         self.assertEqual(self.save(0), [])
         (self.places[0] / named(0)).write_bytes(b"damaged since")
