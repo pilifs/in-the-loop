@@ -36,7 +36,7 @@ _file, _pathname, _own, _seen, _watching = None, None, None, set(), False
 _now, _keeping = "", False  # the case the test runner is in, whether something that serves later cases ran in it
 _lines = None  # in the test runner: what it writes when it ends
 _known = {}  # id of a code object -> [itself, its line or "" if it isn't ours, the names of its module it may fill, or KEPT]
-_watched = {}  # id of a code object that may fill some -> (the names of its module, how full they were in this case)
+_watched = {}  # id of a code object -> (its module globals, their state on entry)
 KEPT = "what it does serves later cases too"
 
 
@@ -60,7 +60,7 @@ def _note(line, inside=()):
 
 def _settle():
     """At the end of a case. If a function filled something of its module, what ran in it serves later cases too."""
-    filled = {key for key, (names, sizes) in _watched.items() if any(_size(names.get(n)) > size for n, size in sizes.items())}
+    filled = {key for key, (names, before) in _watched.items() if any(_state(names.get(n)) != old for n, old in before.items())}
     for n in range(len(_lines) - 1, -1, -1):
         if type(_lines[n]) is tuple:
             inside, line = _lines[n]
@@ -148,12 +148,27 @@ def _may_fill(code, names):
     steps, numbers = code.co_code[::2], code.co_code[1::2]
     fills = {code.co_names[number] for step, number in zip(steps, numbers) if step == opcode.opmap["STORE_GLOBAL"]}
     if opcode.opmap["STORE_SUBSCR"] in steps or FILL.intersection(code.co_names):
-        fills.update(name for name in code.co_names if isinstance(names.get(name), (dict, list, set)))
+        fills.update(name for name in code.co_names if issubclass(type(names.get(name)), (dict, list, set)))
     return fills
 
 
-def _size(value):
-    return len(value) if isinstance(value, (dict, list, set)) else int(bool(value))
+def _state(value):
+    """Notice replacement as well as growth, without asking user objects for truth or equality."""
+    kind = type(value)
+    if value is None:
+        return None
+    for base in (dict, list, set):
+        if issubclass(kind, base):
+            # Share the use if the table is too large to snapshot or changes during iteration.
+            if base.__len__(value) > 1024:
+                return object()
+            try:
+                if base is dict:
+                    return tuple((id(k), id(v)) for k, v in dict.items(value))
+                return tuple(map(id, base.__iter__(value)))
+            except RuntimeError:
+                return object()
+    return bool(value) if any(kind is t for t in (int, float, bool, str, bytes, tuple)) else id(value)
 
 
 def _inside():
@@ -187,7 +202,7 @@ def _ran(code, _):
                         _keeping = True
                     else:
                         names = sys._getframe(1).f_globals
-                        _watched[id(code)] = names, {name: _size(names.get(name)) for name in known[2]}
+                        _watched[id(code)] = names, {name: _state(names.get(name)) for name in known[2]}
                     sys.monitoring.restart_events()  # what ran before in this case may run again in here
                 if _keeping or _watched:
                     inside = _inside()

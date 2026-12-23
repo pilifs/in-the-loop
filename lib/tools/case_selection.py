@@ -47,8 +47,7 @@ OURS = re.compile(r"[\w./+-]+\.(?:py|sh)\b")
 MAY_RUN_PYTHON = re.compile(r"python|^(?:ba|da)?sh$|^(?:env|timeout|nice|xargs|bwrap|systemd-run|choom)$|\.(?:py|sh)$")
 ABOUT_FILES = {"ls-files", "grep", "status", "diff", "diff-files", "diff-index", "add", "write-tree"}  # questions to git and
 ABOUT_HISTORY = {"log", "rev-list", "rev-parse", "show", "ls-tree", "for-each-ref"}  # jj whose answer any commit can change
-FIXED = re.compile(r"\^?[0-9a-f]{40}(?![0-9a-f])")  # a commit by its full id always has the same content and history
-MOVING = re.compile(r"HEAD|@|\b(?:main|develop|origin|refs)\b|^--(?:all|branches|remotes|tags|cached|staged)$")
+FIXED = re.compile(r"[0-9a-f]{40}(?::.+|\.\.\.?[0-9a-f]{40})?")
 MAIN = "main"  # the test process itself, among what loads a file
 
 
@@ -192,9 +191,7 @@ class Reader:
                 given = {self.input_path(os.path.normpath(os.path.join(where, part))) for a in arguments[1:] for part in re.split("[:=]", a)}
                 found[case].update(("reads", file) for file in given & self.tree.files.keys()
                                    if not file.endswith(".py") or not MAY_RUN_PYTHON.search(program))
-                asks = ABOUT_FILES.intersection(arguments) or ABOUT_HISTORY.intersection(arguments) and not (
-                    any(map(FIXED.match, arguments)) and not any(map(MOVING.search, arguments)))
-                if program in ("git", "jj") and asks and self.asks_checkout(program, where, arguments):
+                if program in ("git", "jj") and self.asks_checkout(program, where, arguments):
                     unsure.add(case)
                 named = {self.ours(os.path.normpath(os.path.join(where, text))) for a in arguments for text in OURS.findall(a)} - {None}
                 for file in named:
@@ -207,6 +204,22 @@ class Reader:
 
     def asks_checkout(self, program, where, arguments):
         """Most tests query a temporary repository. Git can name its metadata and work tree separately."""
+        if not ABOUT_FILES.intersection(arguments):
+            index = next((i for i, arg in enumerate(arguments) if arg in ABOUT_HISTORY), None)
+            if index is None:
+                return False
+            # A second ref, an open range (SHA..) or decorations can change even with a full id.
+            options = arguments[index + 1:]
+            if program == "git" and arguments[index] != "for-each-ref":
+                if "--" in options:
+                    options = options[:options.index("--")]  # remaining arguments name paths
+                refs = [arg for arg in options if arg not in ("--count", "--parents", "--format=%H", "--name-only", "-r", "-z", "-rz")]
+                if refs and all(FIXED.fullmatch(arg) for arg in refs):
+                    return False
+            if (program == "jj" and arguments[index - 1:index + 1] == ["file", "show"]
+                    and len(options) >= 3 and options[0] == "-r" and re.fullmatch("[0-9a-f]{40}", options[1])
+                    and all(arg == "--" or not arg.startswith("-") for arg in options[2:])):
+                return False
         extra = []
         args = iter(arguments[1:])
         for arg in args:

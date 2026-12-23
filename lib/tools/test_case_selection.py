@@ -127,8 +127,13 @@ class Recording(unittest.TestCase):
              "closes.py": "import os\nos.closerange(3, 200)\nown = open('own.txt', 'w')\ndef after(): own.write('its text')\nafter()",
              "late.py": "import functools\n_kept = None\n@functools.cache\ndef once(): return inner()\ndef inner(): return 1\n"
                         "def by_hand():\n    global _kept\n    if _kept is None: _kept = made()\n    return _kept\ndef made(): return 1\n"
-                        "_table = {'seed': 0}\ndef looked_up(key):\n    if key not in _table: _table[key] = filled() if key == 'a' else more()\n    return _table[key]\n"
+                        "_table = {'seed': 0, 'b': None}\ndef looked_up(key):\n    if _table.get(key) is None: _table[key] = filled() if key == 'a' else more()\n    return _table[key]\n"
                         "def filled(): return 1\ndef more(): return 1\n"
+                        "_slots = [None]\n_zero = None\ndef populate():\n    global _zero\n"
+                        "    if _slots[0] is None: _slots[0] = slot()\n    if _zero is None: _zero = zero()\n"
+                        "def slot(): return 1\ndef zero(): return 0\n"
+                        "class Handle:\n    def __bool__(self): raise RuntimeError('do not test this handle')\n"
+                        "def install():\n    global handle\n    handle = Handle()\n"
                         "NAMES = {'x': 1}\ndef reads():\n    out = []\n    out.append(NAMES['x'])\n    return own()\ndef own(): return 1\n"
                         "MODE = 1\ndef switch():\n    global MODE\n    MODE = 2",
              "lone.py": "print('alone')", "given.txt": "x", "../top.py": "# top",
@@ -188,6 +193,7 @@ class Recording(unittest.TestCase):
                     def late(self):
                         import tables
                         import late
+                        late.populate()
                         self.assertEqual(late.once() + late.by_hand() + late.looked_up("a"), 3)
                     test_late_2 = late
                     def test_late_1(self):
@@ -195,6 +201,7 @@ class Recording(unittest.TestCase):
                         import late
                         late.inner()  # also before the function whose result is kept
                         late.switch()
+                        late.install()
                         self.late()
                         late.reads()
                     def test_late_3(self):
@@ -219,6 +226,12 @@ class Recording(unittest.TestCase):
             f"C\tT.fixed\nS\t1\t/repo\tgit\x1fshow\x1f{'a' * 40}:code.py\n"
             f"C\tT.diff\nS\t1\t/repo\tgit\x1fdiff\x1f{'a' * 40}\n"
             f"C\tT.since\nS\t1\t/repo\tgit\x1flog\x1f{'a' * 40}..HEAD\n"
+            f"C\tT.open\nS\t1\t/repo\tgit\x1frev-list\x1f{'a' * 40}..\n"
+            f"C\tT.refs\nS\t1\t/repo\tgit\x1flog\x1f{'a' * 40}\x1ffeature\n"
+            f"C\tT.tags\nS\t1\t/repo\tgit\x1flog\x1f--format=%D\x1f{'a' * 40}\n"
+            f"C\tT.pair\nS\t1\t/repo\tgit\x1frev-list\x1f{'a' * 40}..{'b' * 40}\n"
+            f"C\tT.path\nS\t1\t/repo\tgit\x1fls-tree\x1f-z\x1f{'a' * 40}\x1f--\x1fcode.py\n"
+            f"C\tT.jj\nS\t1\t/repo\tjj\x1ffile\x1fshow\x1f-r\x1f{'a' * 40}\x1fcode.py\n"
             "C\tT.long\nS\t1\t/elsewhere\tjj\x1f--repository=/repo\x1flog\n"
             "C\tT.short\nS\t1\t/elsewhere\tjj\x1f-R/repo\x1flog\n"
             "C\tT.copy\nR\t/repo-sibling/tools/shop.py\n")
@@ -227,7 +240,7 @@ class Recording(unittest.TestCase):
         self.assertEqual(uses["T.data"], {("reads", "code.py"), ("reads", "future.json")})
         self.assertEqual(uses["T.copy"], {("reads", "tools/shop.py")})
         self.assertEqual(unsure, {"T.module", "T.diff", "T.since", "T.list", "T.chain", "T.metadata", "T.work", "T.tree",
-                                  "T.head", "T.blob", "T.long", "T.short"})
+                                  "T.head", "T.blob", "T.long", "T.short", "T.open", "T.refs", "T.tags"})
         (folder / "short.incomplete").touch()
         self.assertIn("", reader.uses(folder)[1])
 
@@ -305,7 +318,8 @@ class Recording(unittest.TestCase):
         # What runs only for the first case that needs it serves the others too: loading a module, and results that are kept.
         recorded = ["copy", "copy_cat", "copy_elsewhere", "copy_hashed", "copy_local", "copy_read", "copy_top", "given", "here", "here_too",
                     "late_1", "late_2", "late_3", "late_4", "lists", "lists_the_root", "reads", "relative", "script", "shell"]
-        for file, name in (("tables", "table"), ("late", "once"), ("late", "inner"), ("late", "made"), ("late", "filled"), ("late", "more")):
+        for file, name in (("tables", "table"), ("late", "once"), ("late", "inner"), ("late", "made"),
+                           ("late", "filled"), ("late", "more"), ("late", "slot"), ("late", "zero")):
             self.assertEqual(chosen(f"{file}.py", f"def {name}(): return", f"def {name}(): return 0 *"), recorded, name)
         self.assertEqual(chosen("late.py", "MODE = 2", "MODE = 3"), ["late_1"])  # nothing was kept here
         self.assertEqual(chosen("late.py", "def own(): return", "def own(): return 0 *"), ["late_1"])  # nor here: it only reads a table
