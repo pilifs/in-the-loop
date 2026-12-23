@@ -1,7 +1,5 @@
 """Whether a setup accounts for every task that its comparison's plan names. What was handed over had landed as complete."""
-import json
 from pathlib import Path
-import subprocess
 
 import setup
 
@@ -10,19 +8,37 @@ ROOT = Path(__file__).parents[2]
 
 
 def history():
-    listed = subprocess.run(["git", "-C", ROOT, "ls-files", "verification/projects"], capture_output=True, text=True, check=True)
-    for path in (ROOT / p for p in listed.stdout.splitlines() if p.endswith("/handoff.json")):
-        handed, plan = json.loads(path.read_bytes()), path.with_name("plan.json")
-        if not handed.get("setup") or not plan.is_file():
+    from replay_inputs import Tree
+
+    tree = Tree(ROOT, "verification/projects", "verification/setups", "verification/readiness")
+    paths = [p for p in tree.files if p.startswith("verification/projects/") and p.endswith("/handoff.json")]
+    records = []
+    for path, handed in zip(paths, tree.read(paths), strict=True):
+        folder = Path(path).parent
+        plan, frozen = str(folder / "plan.json"), str(folder / "plan-revisions/frozen.json")
+        if not handed.get("setup") or plan not in tree.files:
             continue
-        request, name = json.loads((ROOT / handed["setup"]["request"]).read_bytes()), handed["setup"]["case"]
-        case = next(c for c in request["cases"] if c["case"] == name)
-        receipts = {t["receiptKey"]: json.loads(r.read_bytes()) for t in handed["tasks"] if (r := ROOT / t["receipt"]).is_file()}
+        request = handed["setup"]["request"]
+        if request not in tree.files:
+            raise FileNotFoundError(f"{path} has no committed setup request")
+        inputs = [plan, request, *(t["receipt"] for t in handed["tasks"])]
+        if frozen in tree.files:
+            inputs.append(frozen)
+        if all(p in tree.files for p in inputs):
+            records.append((folder, handed, inputs, frozen))
+
+    # Batch the Git reads, retaining only the inputs to the current setup.
+    groups = tree.groups(inputs for _, _, inputs, _ in records)
+    for (folder, handed, inputs, frozen), files in zip(records, groups, strict=True):
+        plan, request = files[inputs[0]], files[inputs[1]]
+        case = next(c for c in request["cases"] if c["case"] == handed["setup"]["case"])
+        receipts = {t["receiptKey"]: files[t["receipt"]] for t in handed["tasks"]}
         if len(receipts) == len(handed["tasks"]) and not any("metadata" in r for r in receipts.values()):  # else kept in private
-            yield str(path.parent.relative_to(ROOT / "verification/projects")), {
-                "plan": json.loads(plan.read_bytes()), "ready": {t["task"]: {"key": t["receiptKey"], "level": t["level"]} for t in handed["tasks"]},
+            held = setup.revised_tasks(files[frozen], plan) if frozen in files else set()
+            yield str(folder.relative_to("verification/projects")), {
+                "plan": plan, "ready": {t["task"]: {"key": t["receiptKey"], "level": t["level"]} for t in handed["tasks"]},
                 "asked": [t["name"] for t in case.get("tasks") or []], "serves": handed.get("serves", []),
-                "receipts": receipts, "held": sorted(setup.revision_named(path.parent)), "copies": sorted(setup.copies_of(case))}, []
+                "receipts": receipts, "held": sorted(held), "copies": sorted(setup.copies_of(case))}, []
 
 
 def answer(given):

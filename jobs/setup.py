@@ -3342,9 +3342,14 @@ def revision_named(directory) -> set[str]:
     # something else, or a role dropped in one revision and added back under another task in the next, gave nothing.)
     kept = Path(directory, "plan-revisions", "frozen.json")
     try:
-        frozen, current = plan_tasks(json.loads(kept.read_text())), plan_tasks(json.loads(Path(directory, "plan.json").read_text()))
+        return revised_tasks(json.loads(kept.read_text()), json.loads(Path(directory, "plan.json").read_text()))
     except (OSError, ValueError, AttributeError):
         return set()
+
+
+def revised_tasks(original, plan) -> set[str]:
+    """Tasks serving a role the original plan did not assign to them."""
+    frozen, current = plan_tasks(original), plan_tasks(plan)
     return {name for name, roles in current.items() if any(role not in frozen.get(name, []) for role in roles)}
 
 

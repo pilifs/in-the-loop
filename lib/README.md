@@ -1515,13 +1515,19 @@ python3 lib/tools/replay.py run COMPONENT --code REV    # what would an earlier 
   where the records are and how to ask, and run `replay.py save NAME`. The tool chooses a few small records that take every
   branch. Where records hold what people or agents wrote, define `public`, so that none of it is saved.
 
-Saved cases are public. The history is not copied anywhere. Where it is missing, a component says "not run".
+Saved cases are public. History stays on its source machine. Where it is missing, a component says "not run".
+A saved correction records the original answer and its replacement. For other accepted differences, `known.json`
+keeps each reason with the affected record IDs and digests of the changed fields and their old and new values.
+A new difference on one of those records still warns. Use `replay.py review --from REV` to inspect changed
+answers and reasons, removed cases and tests, and the results of replaying saved cases.
 
 #### Replace a test by a replay
 
 `python3 lib/tools/replay.py break COMPONENT --tests FILE::Class.test` changes the code on purpose, one place at a time, and
-lists the changes that the replays miss and the test notices. If there are none, the test adds nothing here and can go.
-If they matter, a small unit test usually shows them. Keep tests of what a replay can't show: a crash, two writers at once, a real process, a proof.
+lists the changes that the replays miss and the test notices. Compare only after both the replays and the original
+test pass. A skipped or incomplete test gives no evidence for removal. The comparison covers only the code reached
+by the saved cases. Keep checks for behavior outside that code, including process exit, crashes, concurrent writes
+and proofs. A small unit test can often preserve a distinction the replays miss.
 
 ### Recover from a failed check
 

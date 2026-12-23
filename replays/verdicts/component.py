@@ -1,7 +1,6 @@
 """The verdict on each question of a published assessment, and its outcome, as its review recorded them."""
 import json
 from pathlib import Path
-import subprocess
 
 import finite_review
 import project_assessment
@@ -14,10 +13,11 @@ LATER = ("reuse", "sourceEvidence", "consumerEvidence", "firstEvidence", "finite
 
 
 def history():
-    listed = subprocess.run(["git", "-C", ROOT, "ls-tree", "-r", "--name-only", "HEAD", "--", "verification/projects"],
-                            capture_output=True, text=True, check=True).stdout.splitlines()
-    for path in (p for p in listed if p.endswith("/review.json")):
-        review = json.loads((ROOT / path).read_bytes())
+    from replay_inputs import Tree
+
+    tree = Tree(ROOT, "verification/projects")
+    paths = [p for p in tree.files if p.endswith("/review.json")]
+    for path, review in zip(paths, tree.read(paths), strict=True):
         if {"qualifiedQuestions", "routing"} <= review.keys() and not any(review.get(step) for step in LATER):
             yield path.removeprefix("verification/projects/").removesuffix("/review.json"), \
                 {"claims": review["claims"], "routing": review["routing"]}, verdicts(review)
