@@ -124,7 +124,7 @@ fn show(root: &Path, git: &Path, settings: &Settings) -> Result<()> {
             println!("But the hook calls {}, which is not there, so nothing is recorded. {repair}", program.display()),
         Some(_) => {}
     }
-    if let Some(events) = hooks::unwritten(root)? { println!("  Not recorded  {events}"); }
+    if let Some(events) = hooks::unwritten(root)? { println!("  {events}"); }
     // A conversation stays with the worktree it started in, and that is the folder Claude Code lists.
     let mut known = HashMap::new();
     let list = running();

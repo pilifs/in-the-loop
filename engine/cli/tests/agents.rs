@@ -9,25 +9,30 @@ use tempfile::TempDir;
 
 struct Machine { home: TempDir }
 
-impl Machine {
-    /// A home folder with Claude Code, itl and the user's own settings.
-    fn new() -> Self {
-        let this = Self { home: tempfile::tempdir().unwrap() };
-        fs::create_dir_all(this.path("bin")).unwrap();
-        fs::create_dir_all(this.path(".claude")).unwrap();
-        fs::write(this.path(".claude/settings.json"), OWN).unwrap();
-        fs::write(this.path("running"), "[]").unwrap();
-        this.claude("2.1.335 (Claude Code)");
-        symlink(env!("CARGO_BIN_EXE_itl"), this.path("bin/itl")).unwrap();
-        this
-    }
+/// A home folder with Claude Code, itl and the user's own settings.
+fn machine() -> Machine {
+    let this = Machine { home: tempfile::tempdir().unwrap() };
+    fs::create_dir_all(this.path("bin")).unwrap();
+    fs::create_dir_all(this.path(".claude")).unwrap();
+    fs::write(this.path(".claude/settings.json"), OWN).unwrap();
+    fs::write(this.path("running"), "[]").unwrap();
+    this.script("claude", &client("2.1.335"));
+    symlink(env!("CARGO_BIN_EXE_itl"), this.path("bin/itl")).unwrap();
+    this
+}
 
+/// Claude Code as far as itl asks it: its version, and the sessions that run.
+fn client(version: &str) -> String {
+    format!("#!/bin/sh\ncase $1 in --version) echo '{version} (Claude Code)';; agents) cat \"$HOME/running\";; esac")
+}
+
+impl Machine {
     fn path(&self, name: &str) -> PathBuf { self.home.path().canonicalize().unwrap().join(name) }
 
-    fn claude(&self, version: &str) {
-        // A shell writes it. A program this process had open for writing could not start yet.
-        let body = format!("#!/bin/sh\ncase $1 in --version) echo '{version}';; agents) cat \"$HOME/running\";; esac");
-        good(self.command(self.home.path(), "sh").args(["-c", "printf '%s' \"$1\" > bin/claude && chmod 700 bin/claude", "sh", &body]).output().unwrap());
+    /// A shell writes it. A program that this process had open for writing could not start yet.
+    fn script(&self, name: &str, body: &str) {
+        let write = "rm -f \"bin/$1\"; printf '%s' \"$2\" > \"bin/$1\" && chmod 700 \"bin/$1\"";
+        good(self.command(self.home.path(), "sh").args(["-c", write, "sh", name, body]).output().unwrap());
     }
 
     fn command(&self, dir: &Path, program: &str) -> Command {
@@ -110,12 +115,10 @@ fn good(out: Output) -> String {
     String::from_utf8(out.stdout).unwrap()
 }
 
-fn unit() -> bool { std::env::var("TEST_COST").as_deref() == Ok("unit") }
-
 #[test]
 fn a_plain_claude_session_is_recorded_once_and_found_again_after_a_resume() {
-    if unit() { return; }
-    let machine = Machine::new();
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let machine = machine();
     let repo = machine.repository("payments");
     machine.read(&repo, &["agents", "on"]);
     let line = machine.line();
@@ -186,8 +189,8 @@ fn a_plain_claude_session_is_recorded_once_and_found_again_after_a_resume() {
 
 #[test]
 fn a_project_that_is_off_and_an_itl_that_fails_cost_the_agent_nothing() {
-    if unit() { return; }
-    let machine = Machine::new();
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let machine = machine();
     let (on, off) = (machine.repository("on"), machine.repository("off"));
     let (nested, linked) = (machine.repository("on/vendor/other"), machine.path("linked"));
     machine.git(&on, &["worktree", "add", "-q", linked.to_str().unwrap()]);
@@ -206,7 +209,7 @@ fn a_project_that_is_off_and_an_itl_that_fails_cost_the_agent_nothing() {
     start(&on, &line);
     symlink("/usr/bin/false", machine.path("bin/itl")).unwrap();
     start(&on, &line);
-    good(machine.command(&on, "sh").args(["-c", "rm $HOME/bin/itl && printf '#!/bin/sh\necho unknown command >&2; exit 2' > $HOME/bin/itl && chmod 700 $HOME/bin/itl"]).output().unwrap());
+    machine.script("itl", "#!/bin/sh\necho unknown command >&2; exit 2");
     start(&on, &line);
     assert_eq!(machine.state(), before);
 
@@ -222,14 +225,14 @@ fn a_project_that_is_off_and_an_itl_that_fails_cost_the_agent_nothing() {
     for name in ["UserPromptSubmit", "Stop"] { machine.hook(&line, &linked, "conversation", name, json!({})); }
     fs::write(machine.path("running"), json!([{"cwd": linked, "sessionId": "conversation", "startedAt": 1}]).to_string()).unwrap();
     let shown = machine.read(&linked, &["agents"]);
-    assert!(shown.contains(&format!("Not recorded  2 events in {} (", history.join("queue").display())), "{shown}");
+    assert!(shown.contains(&format!("Events still wait to be written: 2 in {} (", history.join("queue").display())), "{shown}");
     assert!(shown.contains("1 running, 1 not recorded so far"), "{shown}");
 }
 
 #[test]
 fn the_switch_changes_only_its_own_lines_and_shows_which_sessions_it_misses() {
-    if unit() { return; }
-    let machine = Machine::new();
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let machine = machine();
     let (one, two) = (machine.repository("one"), machine.repository("two"));
     let refused = |why: &str| {
         let out = machine.itl(&one, &["agents", "on"]);
@@ -237,9 +240,9 @@ fn the_switch_changes_only_its_own_lines_and_shows_which_sessions_it_misses() {
         assert_eq!((machine.settings().as_str(), machine.state().len()), (OWN, 0));
     };
     // An older Claude Code can drop a whole settings file over a hook that it does not know.
-    machine.claude("2.1.334 (Claude Code)");
+    machine.script("claude", &client("2.1.334"));
     refused("2.1.335 or later");
-    machine.claude("2.1.1000 (Claude Code)");
+    machine.script("claude", &client("2.1.1000"));
     fs::rename(machine.path("bin/itl"), machine.path("bin/other")).unwrap();
     fs::copy("/usr/bin/true", machine.path("bin/itl")).unwrap();
     let out = machine.command(&one, machine.path("bin/other").to_str().unwrap()).args(["agents", "on"]).output().unwrap();

@@ -137,17 +137,18 @@ pub(crate) fn write(root: &Path) -> Result<()> {
     Ok(())
 }
 
-/// Write the queue as the end of a turn does, but say what could not be written and why.
+/// Write the queue as the end of a turn does, but say what is left of it and why.
 pub(crate) fn unwritten(root: &Path) -> Result<Option<String>> {
     let result = write(root);
     let queue = Queue::of(root)?;
-    let all = queue.files()?.len();
-    let (count, why) = match result {
-        Err(error) => (all, error.to_string()),
+    let (all, dir) = (queue.files()?.len(), queue.path().display());
+    Ok(match result {
+        // A sandbox can forbid it here, and the next hook succeeds.
+        Err(error) => Some(format!("Events still wait to be written: {all} in {dir} ({error})")),
         // Others can arrive at any moment and are fine.
-        Ok(()) => (all.saturating_sub(waiting(&queue)?.len()), "damaged or from a newer itl".into()),
-    };
-    Ok((count > 0).then(|| format!("{count} events in {} ({why})", queue.path().display())))
+        Ok(()) => Some(all.saturating_sub(waiting(&queue)?.len())).filter(|unread| *unread > 0)
+            .map(|unread| format!("Events damaged or from a newer itl: {unread} in {dir}")),
+    })
 }
 
 /// The records for some queued events. They depend only on the history so far and on these events, so
