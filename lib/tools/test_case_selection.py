@@ -153,7 +153,12 @@ class Recording(unittest.TestCase):
                             self.assertEqual(data.read(), "{}")
                         with self.assertRaises(FileNotFoundError):
                             Path("settings.json").read_text()
-                    def test_lists(self): self.assertEqual(len(list((HERE / "stock").iterdir())), 1)
+                        with self.assertRaises(FileNotFoundError):
+                            Path("optional/settings.json").read_text()
+                    def test_lists(self):
+                        self.assertEqual(len(list((HERE / "stock").iterdir())), 1)
+                        with self.assertRaises(FileNotFoundError):
+                            list(Path("optional").iterdir())
                     def test_lists_the_root(self): self.assertIn("lib", [path.name for path in HERE.parent.iterdir()])
                     def test_given(self):
                         self.assertEqual(subprocess.check_output(["cat", HERE / "given.txt"]), b"x")
@@ -184,6 +189,8 @@ class Recording(unittest.TestCase):
                             shutil.copy(HERE.parent / "top.py", folder)
                             self.assertIn("top", (Path(folder) / "top.py").read_text())
                     def test_relative(self):
+                        with self.assertRaises(FileNotFoundError):
+                            os.listdir("optional")
                         with tempfile.TemporaryDirectory() as name:
                             (Path(name) / "b.txt").write_text("")
                             folder = os.open(name, os.O_RDONLY)
@@ -311,6 +318,9 @@ class Recording(unittest.TestCase):
         self.assertEqual(chosen("common.sh", "done", "over"), ["shell"])
         self.assertEqual(chosen("data.json", "{}", "[]"), ["reads"])
         self.assertEqual(chosen("../settings.json", "", "{}"), ["lists_the_root", "reads"])
+        (root / "optional").mkdir()
+        self.assertEqual(chosen("../optional/settings.json", "", "{}"), ["lists", "lists_the_root", "reads", "relative"])
+        self.assertEqual(chosen("../optional/other", "", "x"), ["lists", "lists_the_root", "relative"])
         self.assertEqual(chosen("given.txt", "x", "y"), ["given"])
         self.assertEqual(chosen("stock/a.txt", "a", "b"), ["given"])
         self.assertEqual(chosen("stock/b.txt", "", "b"), ["lists"])

@@ -270,7 +270,7 @@ def _event(event, args):
                 if (path := _path(path, relative_to_cwd=mode is not None, copies=True)) and not _of_no_use(path):
                     _write("R", path)
         elif event in ("os.listdir", "os.scandir"):
-            if not isinstance(args[0], int) and (path := _path(args[0] or ".")) and not _of_no_use(None):
+            if not isinstance(args[0], int) and (path := _path(args[0] or ".", relative_to_cwd=True)) and not _of_no_use(None):
                 _write("L", path)
         elif event == "subprocess.Popen":
             _started(args[1], args[2], args[3])

@@ -180,8 +180,8 @@ class Reader:
                         found[case].add(("loads", file, entry if entry in (MAIN, "-c") else self.ours(entry) or "-c"))
             elif kind in "RL":
                 path = self.input_path(fields[0])
-                # A file that isn't there counts too, as it can appear. Below a folder that isn't ours, nothing does.
-                if path is not None and (kind == "L" or path in self.tree.files or path.rpartition("/")[0] in self.tree.folders):
+                # A missing input can appear together with its parent directory.
+                if path is not None:
                     found[case].add(("reads", path + "/" if kind == "L" else path))
             elif kind == "X":
                 unsure.add(case)
