@@ -404,8 +404,8 @@ The original public `XXHashFactory.safeInstance()` reaches `XXHashFactory.classI
 
 ### VF-115: values of review kinds are redacted by default; what was built, what the replays showed, and what is left
 
-- **Importance**: 1
-- **Status**: open for items 3, 4, 5 and 11 under *Left*. The change itself is done and tested. Settled since: the allow list has keyed names (1, checked 2026-12-23), 2 is a stated limit, every line carries policy 10 or later (6), 7 is a stated limit, 8 was applied on 2026-12-05. Item 9 was fixed on 2026-12-23 with policy 12, except for old markers followed by a comma, which only concern logs already published. Item 10 needs nothing at its present size.
+- **Importance**: 3
+- **Status**: open for items 3 and 4 under *Left*, both small. The change itself is done and tested. Settled since: the allow list has keyed names (1, checked 2026-12-23), 2, 5 and 7 are stated limits, every line carries policy 10 or later (6), 8 was applied on 2026-12-05, and `review accept` refuses a value that is already redacted (11, 2026-12-23). Item 9 was fixed on 2026-12-23 with policy 12, except for old markers followed by a comma, which only concern logs already published. Item 10 needs nothing at its present size. For item 3 the user decides whether the ids of the reviewed findings get a key too. Item 4 matters only once a watcher is delegated again.
 - **Raised**: 2026-12-04 by the redact-by-default work ([brief](../llm-dlc/loops/in-the-loop-redact-by-default-brief.md), [results](../llm-dlc/loops/in-the-loop-redact-by-default-brief-results.md)), after VF-109.
 - **Built** (redaction policy 10, [`specification.md`](../llm-dlc/specification.md#redaction)):
   - A value of a review kind (`public-ip`, `ipv6`, `mac-address`, `other-home-dir`, `auth-header`, `long-token`) is replaced at sealing by `[REDACTED:kind#id]`, unless an approved allow-list entry names the value. What the redactor already removed is removed as before, first.
@@ -521,80 +521,6 @@ The original public `XXHashFactory.safeInstance()` reaches `XXHashFactory.classI
 - **Update 2026-11-28** (the generic-jobs-pipeline run, [results](../llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md)): not addressed by the jobs pipeline, and said where it shows: a result's `timing` reports queue wait, elapsed time, preparation and the requested steps with a state each (`measured`, `derived`, `partial`, `not-run`, `unknown`), and model spend is not in it: it belongs to the run's record, with its existing owner.
 - **Update 2026-12-23**: the loop statistics are no longer computed ([why](../llm-dlc/retired.md#loop-statistics)), so a run's place in them is no longer part of this. The reported spend and the missing record remain.
 - **Closes when**: a run's reported spend equals the client's total for its session, and the record of a run that worked in a workspace of its own is published after it lands.
-
-### VF-077: the redaction review can't see what is already published, and values leave through encodings, wrapped lines and a person's pane
-
-- **Importance**: 1
-- **Status**: open for gaps 1 and 5. The open findings of November are settled (an outside review found nothing secret), and all 66 proposals were decided on 2026-11-27. Gap 7 was fixed on 2026-12-23 (`d58f7d1907`). Gaps 2 and 6 went with policy 10, which redacts such values before anybody has to judge them. Gap 3 was measured on 2026-12-23: no wrapped credential in the newest logs of 997 sessions, so no rule is built. Gap 4 no longer matters, since home paths may be written as they are.
-- **Raised**: 2026-11-27, by the user, from a review by an agent outside this checkout. Its session isn't under this repository's project folder, so it isn't published. It went through all 214 open findings:
-  - it looked up each one's real value in the local finding-values file under `~/.local/state/llm-traces/`;
-  - it read the redacted context, and decoded the encoded values;
-  - it searched the 418 published logs.
-
-  It wrote nothing into the repository. The advisor wrote this entry from its report, with the queue's watcher's own account of gaps 1, 6 and 7.
-- **Found**:
-  - **No credential or secret among the 214.**
-    - **The 66 proposals:** every one was checked against its real value, and all are false positives. `fde27a45`, for one, is Spring test code that builds a cookie, not a cookie header.
-    - **The other flagged values:** there was a list of open IDs to check one by one, with their masked output, taking an estimated 40 minutes. All of them are test or build output:
-      - `f765fecb` is base64 JSON from a threetenbp test trace, not a JWT;
-      - `ea0a3087` is UTF-16 base64 of test timestamps;
-      - `fc1ee9fa`, `f15ea246` and `7ce5842e` are base64 of JavaParser file paths;
-      - `a12825d0` and `97093444` are Gradle warnings with temporary-folder paths;
-      - `57e1c50a`, `be7b7889` and `9f0e6b04` are Base58 test values and the Base58 alphabet;
-      - `1ed07dd0` is a Debian source path;
-      - 13 long strings in session `6c5c7798` are fragments of two encrypted Codex reasoning blobs;
-      - the 20 "public IPs" are version numbers and RFC or JVM-spec section numbers, plus `192.0.2.1`, the reserved documentation address a sandbox check uses.
-    - **The groups not yet proposed are harmless too:**
-      - apt package-list cache names;
-      - build-cache and branch names (`L05-…`, `P01-fix-<sha>`, `gradle-full-L15-<sha>`), some with a leading `n` left from an escaped `\n`;
-      - Codex rollout file names, test and class names, temporary paths, decision ids and job names.
-  - **One real redaction miss: `56b88bc7`, low risk.**
-    - **What leaked:** a 160-character base64 string that decodes to a `file:` URL under the user's home folder. It's a threetenbp test artifact, printed by a test run in Codex session `01a20c2d-af08`.
-    - **Why it slipped through:** the rule that turns the home folder into `~` reads only plain text, and this was encoded.
-    - **Where it is:** 110 times in 56 published logs of `01a20c2d-af08`, and twice in `01a20dfe-f82d`. `review` doesn't list the second session at all (gap 2 below).
-    - **The exposure:** only the account name, which is already public as the author of every commit and appears throughout `llm-dlc/allowlist.json` and `llm-dlc/index.json`.
-    - **No other copy:** a search of the published logs for the home path, base64-encoded at every byte offset, found this value only.
-  - **The process gaps, which matter more than any one value:**
-    1. **A person's pane, captured into a published log.**
-       - **What happened:** on 2026-11-23, session `6c5c7798` (the queue's watcher) read pane `main:1` with `tmux capture-pane` while the user was running `sync.py allow`. That command prints values unmasked, and `allow approve` prints every proposed value in full. The output is now in that session's published logs.
-       - **The exposure so far:** wrapped at the pane's width, the capture became 14 new long-token findings, each appearing 586 times. They are fragments of two encrypted Codex reasoning blobs, so harmless, and `main:1` holds no unmasked value today.
-       - **It happened again on 2026-11-27,** at a smaller scale. Tracing one of those findings, a masking step of the watcher's printed an unmasked 29-character fragment into its log. That is under the 40-character threshold, so no rule flagged it.
-    2. **Nothing reviews what is already published.**
-       - `check` fails only on errors, and it skips logs already uploaded, so a warning never blocks a push.
-       - A finding that exists only in published logs never appears in `review`, so no person decides it.
-    3. **The redactor reads line by line.** A value wrapped across lines, as a terminal capture wraps it, is caught on its first line only: the encrypted-blob rule caught the first line of each wrapped blob. The rest is flagged only as a long-string warning, and a wrapped API key would leak the same way.
-    4. **Encoded forms of personal values are not matched.** The home-folder rule misses base64, and other encodings, of the home path.
-    5. **Short session ids in `review` are ambiguous.**
-       - The eight-character ids name several sessions each: `01a20c2d` matches 2 Codex sessions, `01a2134f` matches 7 and `01a212fe` matches 6.
-       - The consequence: an agent that checks "one member of each family" can look in the wrong session.
-    6. **`review show` is too slow, and shows too little, for triage.**
-       - **Speed:** it takes about 4 minutes a finding (VF-070 item 6).
-       - **Context:** for several families (`nL1…`, `M19…`) it printed no surrounding context at all, so a masked check couldn't classify them.
-       - **The result:** on 2026-11-27, 214 open warnings stood before a promotion, about 150 of them unproposed. Settling them took an outside pass over the real values, because the masked path made judging each family impractical.
-    7. **No read-only way for an agent to see `allow`'s usage.** The classifier rightly denied `sync.py allow approve --help` from the watcher's session, because `sync.py push` ignores `--help`. That leaves reading the source as the only way.
-- **Needs**:
-  - **The user's decisions** (only a person approves or accepts):
-    - approve the 66 proposals, which the reviewer found all harmless;
-    - accept `56b88bc7`. The reviewer recommends accepting it. Removing it would mean adding the encoded strings to `~/.config/llm-traces/redact.txt` and running `sync.py unpublish` on 56 or more logs, for no real gain;
-    - say whether the masked checks of the list above should be dropped. Every value on it is resolved here.
-  - **Fixes, one per gap:**
-    1. **Keep sensitive output in a terminal agents don't read, and make commands less sensitive where possible** (the user's direction, 2026-11-27):
-       - **Two places to work.** The user runs sensitive commands in a separate tmux session that agents never read. They run everything else in their usual session, where agents may read the panes, so that they can help and can see when work is done. An operating rule says so: agents read the user's usual session freely, and never read the sensitive one.
-       - **Less sensitive by design.** A command that can be made less sensitive without losing what it is for is made so. For example, `sync.py allow` and `allow approve` print masked values by default; unmasking takes an explicit flag, and only the unmasked output belongs in the sensitive session.
-       - **Commands that say what they are.** A command whose output may hold a real value is designated sensitive, for instance in its usage text. When it runs outside a terminal of its own, it says so before it prints. That way the user and agents know which session it belongs in. Most commands stay ordinary, and run where agents can watch.
-    2. **Show published-only findings in `review`,** marked as already public, so that a person decides them like any other.
-    3. **Match values across a wrap.** When a rule matches a value at the end of a line, check the next line for its continuation, as a terminal wraps a long token.
-    4. **Match encoded personal values.** Add rules for the home path base64-encoded at each of its three byte offsets, plus any other encoding a run is seen to print. Then rescan, with `sync.py stamp`.
-    5. **Make the ids `review` prints unique,** and accept any unique prefix.
-    6. **Make triage practical:**
-       - `review show` gives the context of every occurrence in seconds, not minutes (with VF-070 item 6);
-       - `review` groups a family of findings by its pattern, so that one decision with a reason covers the family.
-    7. **Make every `sync.py` subcommand honour `--help`** and print its usage without acting (the hazard in the `sync-push-ignores-help` note).
-- **Tracked in**: this entry. Gap 4 is related to VF-070 item 5, which aims to treat run-made names as non-secret.
-- **Update 2026-11-28** (the generic-jobs-pipeline run, [results](../llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md)): one item of it is built: a new job carries the run its submitter works in (`submitted.run`, read from the loop's systemd scope, apart from the source revision and from who collects), and the lifecycle view gives the ids of the occurrences sealed in the private archive and nothing of their content. The redaction review itself is as it was.
-- **Closes when**:
-  - the user has decided `56b88bc7` and the 66 proposals;
-  - each of gaps 1 to 7 has a fix, with a test, or is dismissed by the user.
 
 ### VF-070: what stops or slows an unattended setup phase: a register from the organic PR queue of 2026-11-25 and 26
 
@@ -1308,6 +1234,79 @@ incomplete unwinding and for `around` it reached its call-depth limit. The two J
   through `run()`; then resubmit 147 and 148 unchanged. VF-002 stays open.
 
 ## Decided and closed
+
+### VF-077: the redaction review can't see what is already published, and values leave through encodings, wrapped lines and a person's pane
+
+- **Status**: closed 2026-12-23. All seven gaps are settled. 1: `allow approve` and `review accept` mask values unless `--show-values` is given, and the [operating notes](../llm-dlc/operating-notes.md) say which terminal agents may read. 2 and 6 went with policy 10, which redacts such values before anybody has to judge them. 3 was measured: no wrapped credential in the newest logs of 997 sessions, so no rule is built. 4 no longer matters, since home paths may be written as they are. 5: a Codex session is named by 13 characters, which hold its whole start time. 7 was fixed the same day (`d58f7d1907`). The open findings of November had been settled before, and all 66 proposals were decided on 2026-11-27.
+- **Raised**: 2026-11-27, by the user, from a review by an agent outside this checkout. Its session isn't under this repository's project folder, so it isn't published. It went through all 214 open findings:
+  - it looked up each one's real value in the local finding-values file under `~/.local/state/llm-traces/`;
+  - it read the redacted context, and decoded the encoded values;
+  - it searched the 418 published logs.
+
+  It wrote nothing into the repository. The advisor wrote this entry from its report, with the queue's watcher's own account of gaps 1, 6 and 7.
+- **Found**:
+  - **No credential or secret among the 214.**
+    - **The 66 proposals:** every one was checked against its real value, and all are false positives. `fde27a45`, for one, is Spring test code that builds a cookie, not a cookie header.
+    - **The other flagged values:** there was a list of open IDs to check one by one, with their masked output, taking an estimated 40 minutes. All of them are test or build output:
+      - `f765fecb` is base64 JSON from a threetenbp test trace, not a JWT;
+      - `ea0a3087` is UTF-16 base64 of test timestamps;
+      - `fc1ee9fa`, `f15ea246` and `7ce5842e` are base64 of JavaParser file paths;
+      - `a12825d0` and `97093444` are Gradle warnings with temporary-folder paths;
+      - `57e1c50a`, `be7b7889` and `9f0e6b04` are Base58 test values and the Base58 alphabet;
+      - `1ed07dd0` is a Debian source path;
+      - 13 long strings in session `6c5c7798` are fragments of two encrypted Codex reasoning blobs;
+      - the 20 "public IPs" are version numbers and RFC or JVM-spec section numbers, plus `192.0.2.1`, the reserved documentation address a sandbox check uses.
+    - **The groups not yet proposed are harmless too:**
+      - apt package-list cache names;
+      - build-cache and branch names (`L05-…`, `P01-fix-<sha>`, `gradle-full-L15-<sha>`), some with a leading `n` left from an escaped `\n`;
+      - Codex rollout file names, test and class names, temporary paths, decision ids and job names.
+  - **One real redaction miss: `56b88bc7`, low risk.**
+    - **What leaked:** a 160-character base64 string that decodes to a `file:` URL under the user's home folder. It's a threetenbp test artifact, printed by a test run in Codex session `01a20c2d-af08`.
+    - **Why it slipped through:** the rule that turns the home folder into `~` reads only plain text, and this was encoded.
+    - **Where it is:** 110 times in 56 published logs of `01a20c2d-af08`, and twice in `01a20dfe-f82d`. `review` doesn't list the second session at all (gap 2 below).
+    - **The exposure:** only the account name, which is already public as the author of every commit and appears throughout `llm-dlc/allowlist.json` and `llm-dlc/index.json`.
+    - **No other copy:** a search of the published logs for the home path, base64-encoded at every byte offset, found this value only.
+  - **The process gaps, which matter more than any one value:**
+    1. **A person's pane, captured into a published log.**
+       - **What happened:** on 2026-11-23, session `6c5c7798` (the queue's watcher) read pane `main:1` with `tmux capture-pane` while the user was running `sync.py allow`. That command prints values unmasked, and `allow approve` prints every proposed value in full. The output is now in that session's published logs.
+       - **The exposure so far:** wrapped at the pane's width, the capture became 14 new long-token findings, each appearing 586 times. They are fragments of two encrypted Codex reasoning blobs, so harmless, and `main:1` holds no unmasked value today.
+       - **It happened again on 2026-11-27,** at a smaller scale. Tracing one of those findings, a masking step of the watcher's printed an unmasked 29-character fragment into its log. That is under the 40-character threshold, so no rule flagged it.
+    2. **Nothing reviews what is already published.**
+       - `check` fails only on errors, and it skips logs already uploaded, so a warning never blocks a push.
+       - A finding that exists only in published logs never appears in `review`, so no person decides it.
+    3. **The redactor reads line by line.** A value wrapped across lines, as a terminal capture wraps it, is caught on its first line only: the encrypted-blob rule caught the first line of each wrapped blob. The rest is flagged only as a long-string warning, and a wrapped API key would leak the same way.
+    4. **Encoded forms of personal values are not matched.** The home-folder rule misses base64, and other encodings, of the home path.
+    5. **Short session ids in `review` are ambiguous.**
+       - The eight-character ids name several sessions each: `01a20c2d` matches 2 Codex sessions, `01a2134f` matches 7 and `01a212fe` matches 6.
+       - The consequence: an agent that checks "one member of each family" can look in the wrong session.
+    6. **`review show` is too slow, and shows too little, for triage.**
+       - **Speed:** it takes about 4 minutes a finding (VF-070 item 6).
+       - **Context:** for several families (`nL1…`, `M19…`) it printed no surrounding context at all, so a masked check couldn't classify them.
+       - **The result:** on 2026-11-27, 214 open warnings stood before a promotion, about 150 of them unproposed. Settling them took an outside pass over the real values, because the masked path made judging each family impractical.
+    7. **No read-only way for an agent to see `allow`'s usage.** The classifier rightly denied `sync.py allow approve --help` from the watcher's session, because `sync.py push` ignores `--help`. That leaves reading the source as the only way.
+- **Needs**:
+  - **The user's decisions** (only a person approves or accepts):
+    - approve the 66 proposals, which the reviewer found all harmless;
+    - accept `56b88bc7`. The reviewer recommends accepting it. Removing it would mean adding the encoded strings to `~/.config/llm-traces/redact.txt` and running `sync.py unpublish` on 56 or more logs, for no real gain;
+    - say whether the masked checks of the list above should be dropped. Every value on it is resolved here.
+  - **Fixes, one per gap:**
+    1. **Keep sensitive output in a terminal agents don't read, and make commands less sensitive where possible** (the user's direction, 2026-11-27):
+       - **Two places to work.** The user runs sensitive commands in a separate tmux session that agents never read. They run everything else in their usual session, where agents may read the panes, so that they can help and can see when work is done. An operating rule says so: agents read the user's usual session freely, and never read the sensitive one.
+       - **Less sensitive by design.** A command that can be made less sensitive without losing what it is for is made so. For example, `sync.py allow` and `allow approve` print masked values by default; unmasking takes an explicit flag, and only the unmasked output belongs in the sensitive session.
+       - **Commands that say what they are.** A command whose output may hold a real value is designated sensitive, for instance in its usage text. When it runs outside a terminal of its own, it says so before it prints. That way the user and agents know which session it belongs in. Most commands stay ordinary, and run where agents can watch.
+    2. **Show published-only findings in `review`,** marked as already public, so that a person decides them like any other.
+    3. **Match values across a wrap.** When a rule matches a value at the end of a line, check the next line for its continuation, as a terminal wraps a long token.
+    4. **Match encoded personal values.** Add rules for the home path base64-encoded at each of its three byte offsets, plus any other encoding a run is seen to print. Then rescan, with `sync.py stamp`.
+    5. **Make the ids `review` prints unique,** and accept any unique prefix.
+    6. **Make triage practical:**
+       - `review show` gives the context of every occurrence in seconds, not minutes (with VF-070 item 6);
+       - `review` groups a family of findings by its pattern, so that one decision with a reason covers the family.
+    7. **Make every `sync.py` subcommand honour `--help`** and print its usage without acting (the hazard in the `sync-push-ignores-help` note).
+- **Tracked in**: this entry. Gap 4 is related to VF-070 item 5, which aims to treat run-made names as non-secret.
+- **Update 2026-11-28** (the generic-jobs-pipeline run, [results](../llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md)): one item of it is built: a new job carries the run its submitter works in (`submitted.run`, read from the loop's systemd scope, apart from the source revision and from who collects), and the lifecycle view gives the ids of the occurrences sealed in the private archive and nothing of their content. The redaction review itself is as it was.
+- **Closes when**:
+  - the user has decided `56b88bc7` and the 66 proposals;
+  - each of gaps 1 to 7 has a fix, with a test, or is dismissed by the user.
 
 ### VF-146: two kinds of Claude Code log entries are left out of the session logs
 

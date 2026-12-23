@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-23T22:46:19.923Z",
-  "duration_seconds": 53435,
+  "ended": "2026-12-23T22:49:28.726Z",
+  "duration_seconds": 53623,
   "stats": {
     "turns": 20,
-    "api_calls": 689,
-    "tool_calls": 994,
+    "api_calls": 696,
+    "tool_calls": 1005,
     "tool_errors": 14,
     "compactions": 7,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 1430,
-      "output_tokens": 1435914,
-      "cache_read_input_tokens": 239774240,
-      "cache_creation_input_tokens": 3877247
+      "input_tokens": 1444,
+      "output_tokens": 1446584,
+      "cache_read_input_tokens": 241458815,
+      "cache_creation_input_tokens": 3909905
     }
   },
   "tools": {
-    "Bash": 948,
+    "Bash": 959,
     "Agent": 12,
     "SendMessage": 11,
     "Write": 10,
@@ -151,24 +151,24 @@
     {
       "index": 7,
       "started": "2026-12-23T22:33:11.628Z",
-      "ended": "2026-12-23T22:46:19.923Z",
+      "ended": "2026-12-23T22:49:28.726Z",
       "turns": 0,
-      "api_calls": 26,
+      "api_calls": 33,
       "usage": {
-        "input_tokens": 52,
-        "output_tokens": 28986,
-        "cache_read_input_tokens": 4618413,
-        "cache_creation_input_tokens": 205127
+        "input_tokens": 66,
+        "output_tokens": 39656,
+        "cache_read_input_tokens": 6302988,
+        "cache_creation_input_tokens": 237785
       },
-      "peak_context_tokens": 226678
+      "peak_context_tokens": 259336
     }
   ],
   "log": {
-    "sha256": "c006bee50ccb52c5687e7dc87c3161db720127ea22a402c83296a7ade0727669",
-    "bytes": 9065798,
-    "lines": 7776,
+    "sha256": "70ceab5b65fa320639fd2269312a2210b785d124eac9d4cc4c59dbd76e489712",
+    "bytes": 9174228,
+    "lines": 7843,
     "gzip_bytes": null,
-    "cutId": "e07bba24936be633cdbc75fcd32ee352a52b469eab2832f339dedeed9758be9f",
+    "cutId": "1aec9ce81f563060c1ee2dcf61a9b7eacfff14388d9ba20bf1c075d670c9ac3e",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -778,6 +778,14 @@
       "summary": "Ignore quoted entries when listing the open findings",
       "body": "`factory finding list` leaves out what stands in a code block, so a quoted heading neither hides an entry nor adds one. INK-R found and fixed this in 646e5fc8a578. That commit is taken over here without its fix of the setup permit test, because the work on brief setup has one already.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "c006bee50ccb52c5687e7dc87c3161db720127ea22a402c83296a7ade0727669"
+    },
+    {
+      "change_id": "rqpmurylxolwownktxoptxlrvrrqwmww",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Mask the values a person decides on unless they ask to see them",
+      "body": "`allow approve` and `review accept` printed every real value. An agent that reads the terminal then has them in its own log, which is published. That happened on 2026-11-23, without harm. Both now print masked values, and the real ones with --show-values, as the user decided on 2026-11-27. The operating notes say that agents may read the user's usual tmux session and never the one for such commands.\n\n`review accept` refuses a value whose place in the logs a marker already holds, and points to `allow propose`. Accepting it had only let later logs keep the value.\n\n`review` names a Codex session by 13 characters instead of 8. These ids begin with the time, and the first 8 are the same for sessions started within a minute.\n\nThis closes VF-077 and settles item 11 of VF-115. Tests hold the masking, the flag, the refusal and the session names. 147 of 147 reached test files pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "70ceab5b65fa320639fd2269312a2210b785d124eac9d4cc4c59dbd76e489712"
     }
   ],
   "logs": {
@@ -1201,6 +1209,15 @@
       "lines": 7776,
       "gzip_bytes": null,
       "cutId": "e07bba24936be633cdbc75fcd32ee352a52b469eab2832f339dedeed9758be9f",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "70ceab5b65fa320639fd2269312a2210b785d124eac9d4cc4c59dbd76e489712": {
+      "url": null,
+      "bytes": 9174228,
+      "lines": 7843,
+      "gzip_bytes": null,
+      "cutId": "1aec9ce81f563060c1ee2dcf61a9b7eacfff14388d9ba20bf1c075d670c9ac3e",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }

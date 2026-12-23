@@ -269,9 +269,13 @@ only a slow test notices shows at the landing, not at the commit that caused it.
   host or a customer's detail into a prompt or a command.
 - The key the markers' ids are made under, and the record of the values they stand for, are this machine's private
   state (`finding-ids.key` and `finding-values.json` in the tools' state folder). Don't read, print or copy
-  either: the tools read them, and `sync.py allow approve` shows a value to the person who decides. Tests make
+  either: the tools read them, and `sync.py allow approve --show-values` shows a value to the person who decides. Tests make
   their own key in their own state folder (`XDG_STATE_HOME`, which the test runner sets), and compute an id only
   after they have pointed the state folder there: an id made before is under another key.
+- What a terminal shows can end up in a published log, because an agent that reads a pane has it in its session
+  (VF-077). The user runs commands that print real values, such as those with `--show-values`, in a tmux session of
+  its own. Never read that one. Their usual session may be read (the user, 2026-11-27). A command that can print a
+  real value masks it unless a flag asks for it.
 - Redaction decisions are a person's unless `python3 llm-dlc/tools/sync.py delegate status` says a person
   delegated them to a run's watcher. A watcher that wants that asks (`sync.py delegate request --run NAME`) and
   tells the user the code; it never sets it up for itself, and a worker never decides. `sync.py delegate off`

@@ -42,10 +42,12 @@ def run(services: Services, args: list[str]) -> int:
         return services.decisions.show_finding(args[1])
     if (status := services.decisions.delegated_review(args)) is not None:
         return status
+    show = "--show-values" in head  # a real value belongs in a terminal that no agent reads (VF-077)
+    args = [a for i, a in enumerate(args) if a != "--show-values" or i >= len(head)]
     ids = args[1:args.index("--reason")] if "--reason" in args else []
     reason = " ".join(args[args.index("--reason") + 1:]).strip() if "--reason" in args else ""
     if args[0] != "accept" or not ids or not reason:
-        print("usage: sync.py review [show ID | accept ID... [--checkpoint REV] --reason TEXT | --checkpoint REV | "
+        print("usage: sync.py review [show ID | accept ID... [--checkpoint REV] [--show-values] --reason TEXT | --checkpoint REV | "
               "withhold SESSION SHA256 --reason TEXT | mask ID... --reason TEXT | escalate ID... --reason TEXT | "
               "close ESCALATION --reason TEXT]", file=sys.stderr)
         return 2
@@ -68,9 +70,16 @@ def run(services: Services, args: list[str]) -> int:
             print(f"cannot accept {prefix}: it matches {len(matches)} open finding(s), or its kind can never be waived",
                   file=sys.stderr)
             return 1
+        if found[matches[0]].get("level") == "redacted":  # accepted, it would stay in later logs with nobody having approved it
+            print(f"cannot accept {prefix}: the logs hold a marker in its place, so nothing waits for a decision. To have the value "
+                  "itself in later logs, use `sync.py allow propose` and `allow approve`", file=sys.stderr)
+            return 1
         chosen[matches[0]] = found[matches[0]]
     for fid, f in chosen.items():
-        print(f"{fid[:8]}  {f['kind']}  ×{f['count']}  in {', '.join(sorted(f['where']))}\n    {f['value']}")
+        print(f"{fid[:8]}  {f['kind']}  ×{f['count']}  in {', '.join(sorted(f['where']))}\n    "
+              + (f["value"] if show else services.state.mask(f["value"])))
+    if not show:
+        print("The values are masked. --show-values prints them, for a terminal that no agent reads.")
     if input(f"Reason: {reason}\nType \"{services.state.CONFIRMATION}\" to record {len(chosen)} finding(s): ").strip() != services.state.CONFIRMATION:
         print("nothing recorded")
         return 1

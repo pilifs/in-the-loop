@@ -125,7 +125,7 @@ Commands:
   sync.py review --checkpoint REV
                                 the values a checkpoint of REV is refused for that the remote does not
                                 already hold, masked, with path and blob, and the refusals no acceptance clears
-  sync.py review accept ID... [--checkpoint REV] --reason TEXT
+  sync.py review accept ID... [--checkpoint REV] [--show-values] --reason TEXT
                                 record findings as false positives; a person at a terminal only
   sync.py allow                 the allow list: values a person approved, which stay in a log as found, and
                                 proposals for one
@@ -134,6 +134,7 @@ Commands:
                                 its marker (an agent may; optional, for a log's readability: nothing waits
                                 for it); commits the proposal (--no-commit leaves it in @)
   sync.py allow approve [ID...] approve proposals, all or those named; a person at a terminal only;
+                                shows masked values, and the real ones with --show-values;
                                 commits the decision (--no-commit leaves it in @). The value stays in
                                 every log made afterwards, and is put back in a log not uploaded yet when
                                 that log is sealed again before its upload
@@ -2358,7 +2359,7 @@ def texts_to_check(redact: Redactor, everything: bool = False, transcripts: Loca
     with whatever it was found to hold, unless `everything` asks for it. With `transcripts`, a
     transcript is redacted only from where its last stored log ends (redacted_now)."""
     for where, _, _, content, _ in scan_targets(redact, everything, transcripts):
-        yield where[:8], (content if isinstance(content, bytes) else content()).decode(errors="replace")
+        yield decisions_store.session_word(where), (content if isinstance(content, bytes) else content()).decode(errors="replace")
 
 
 def scan_targets(redact: Redactor, everything: bool, transcripts: LocalCache | None,
@@ -2453,7 +2454,7 @@ def remember_marked(redact: Redactor, where: str | None = None) -> int:
     new = {fid: pair for fid, pair in redact.marked.items() if fid not in kept}
     if new:
         remember_findings({fid: {"level": "redacted", "kind": kind, "value": value, "count": 0,
-                                 "where": {where[:8]} if where else set()} for fid, (kind, value) in new.items()})
+                                 "where": {decisions_store.session_word(where)} if where else set()} for fid, (kind, value) in new.items()})
         kept.update(new)
         perf.count("marked values kept", len(new))
     return len(new)
@@ -2642,7 +2643,7 @@ def show_finding(prefix: str, limit: int = 4) -> int:
     redacted = f["level"] == "redacted"
     needle = redaction_rules.marker(f["kind"], matches[0]) if redacted else f["value"]
     for where, _, _, content, _ in scan_targets(redact, False, transcripts, checks):
-        if where[:8] not in f["where"]:
+        if not any(where.startswith(word) for word in f["where"]):
             continue
         text = (content if isinstance(content, bytes) else content()).decode(errors="replace")
         for line in text.splitlines():

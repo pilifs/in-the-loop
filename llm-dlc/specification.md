@@ -459,7 +459,7 @@ Use `python3 llm-dlc/tools/sync.py review show ID` for masked context. A marker 
 
 ```bash
 python3 llm-dlc/tools/sync.py review                               # open findings, masked, with ids
-python3 llm-dlc/tools/sync.py review accept <id>... --reason "why"  # a person, at a terminal
+python3 llm-dlc/tools/sync.py review accept <id>... --reason "why"  # a person, at a terminal; --show-values prints the real values
 python3 llm-dlc/tools/sync.py review --checkpoint REV               # what a checkpoint of REV is refused for
 python3 llm-dlc/tools/sync.py review accept <id>... --checkpoint REV --reason "why"  # a person, for a checkpoint
 ```
@@ -478,7 +478,7 @@ Listing is open to anyone. Accepting is a person's decision: the command shows t
 ```bash
 python3 llm-dlc/tools/sync.py allow                                       # entries: approved values, proposals by id and kind
 python3 llm-dlc/tools/sync.py allow propose <id>... --reason "why"         # anyone, an agent included; optional; commits it (--no-commit)
-python3 llm-dlc/tools/sync.py allow approve [<id>...] [--no-commit]        # a person, at a terminal; commits it
+python3 llm-dlc/tools/sync.py allow approve [<id>...] [--show-values]      # a person, at a terminal; commits it (--no-commit)
 python3 llm-dlc/tools/sync.py allow rekey [--dry-run] [--no-commit]        # a person, at a terminal: name the entries under this machine's key
 python3 llm-dlc/tools/sync.py allow rekey --copy PATH [--dry-run]          # anyone, on a copy of the list
 python3 llm-dlc/tools/sync.py allow vouch                                   # a person, at a terminal: see below

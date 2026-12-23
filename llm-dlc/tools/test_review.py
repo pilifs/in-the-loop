@@ -144,6 +144,14 @@ class Authorization(unittest.TestCase):
                 self.assertNotIn(HOME_A, path.read_text())
                 self.assertEqual((entry["kind"], entry["reason"]), ("other-home-dir", reason))
                 self.assertEqual(sync.reviewed_problems(), [])
+                for flags, shown in (([], False), (["--show-values"], True)):  # masked unless the person asks (VF-077)
+                    with mock.patch("builtins.input", return_value="no"), mock.patch("sys.stdout", io.StringIO()) as out:
+                        self.assertEqual(sync.cmd_review(["accept", fid[:8], *flags, "--reason", "about --show-values"]), 1)
+                    self.assertEqual(HOME_A in out.getvalue(), shown)
+                open_now[fid]["level"] = "redacted"  # in the logs as a marker: accepting it would only let later ones keep it
+                with mock.patch("sys.stderr", io.StringIO()) as err:
+                    self.assertEqual(sync.cmd_review(["accept", fid[:8], "--reason", reason]), 1)
+                self.assertIn("allow propose", err.getvalue())
 
 
 class Allowlist(unittest.TestCase):
@@ -193,9 +201,11 @@ class Allowlist(unittest.TestCase):
 
     def test_a_person_approves_without_a_scan_and_the_value_is_left_out(self):
         sync.cmd_allow(["propose", self.fid[:8], "--reason", "a version"])
-        terminal, answer = self.as_person("no")
-        with terminal, answer:
-            self.assertEqual(sync.cmd_allow(["approve"]), 1)
+        for flags, shown in (([], False), (["--show-values"], True)):  # masked unless the person asks (VF-077)
+            terminal, answer = self.as_person("no")
+            with terminal, answer, mock.patch("sys.stdout", io.StringIO()) as out:
+                self.assertEqual(sync.cmd_allow(["approve", *flags]), 1)
+            self.assertEqual(self.IP in out.getvalue(), shown)
         terminal, answer = self.as_person()
         with terminal, answer:
             self.assertEqual(sync.cmd_allow(["approve"]), 0)
@@ -520,6 +530,13 @@ class Stamp(unittest.TestCase):
             copy.write_text(text.replace(f"REDACTION_POLICY = {policy}", f"REDACTION_POLICY = {policy + 1}"))
             with mock.patch.object(redaction_rules, "__file__", str(copy)):
                 self.assertNotEqual(redaction_rules.source_hash(), self.current)
+
+
+class Sessions(unittest.TestCase):
+    def test_sessions_of_one_minute_have_different_words_and_a_random_id_keeps_eight_characters(self):
+        self.assertEqual([sync.decisions_store.session_word(s) for s in ("01a20c2d-af08-7ce1-8dbf-d2c3fac4a7ec", "01a20c2d-b1c4-7f02-8dbf-d2c3fac4a7ec",
+                                                                         "d47ff0bb-01df-4e9c-96e3-cf4b6b030420")],
+                         ["01a20c2d-af08", "01a20c2d-b1c4", "d47ff0bb"])
 
 
 class Excerpts(unittest.TestCase):
