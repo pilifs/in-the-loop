@@ -2,7 +2,7 @@
 import json
 from types import SimpleNamespace
 
-from factory.base.refs import WriterError
+from factory.landing.commit_writer import WriterError
 import git_objects
 
 

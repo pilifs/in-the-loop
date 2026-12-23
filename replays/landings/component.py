@@ -9,6 +9,11 @@ from factory.rules import landings, reviews as review_rules
 from factory.rules.files import Recorded
 import job_attention
 
+if landings.__name__ == "writer_projections":  # --code before the rules moved
+    from factory.briefs import writer_attention as attention
+else:
+    attention = landings
+
 WATCH = [landings, review_rules, job_attention]
 OUTSIDE_GIT = True
 
@@ -35,8 +40,8 @@ def history():
 def decide(files, event):
     event = {**event, "submission": event.get("submission") or "", "evidence": {"changedPaths": event["changedPaths"]}}
     reviews, consumers, problems = landings.wanted(files, event)
-    jobs = {receipt.job: landings.receipt_fact("", event["after"], receipt)["observations"]
-            for receipt in landings.landed_receipts(files, event["after"], event["changedPaths"])}
+    jobs = {receipt.job: attention.receipt_fact("", event["after"], receipt)["observations"]
+            for receipt in attention.landed_receipts(files, event["after"], event["changedPaths"])}
     return _decision(reviews, sorted(consumers), problems) | {"jobs": jobs}
 
 

@@ -770,9 +770,11 @@ def under_todays_names(code):
         relative = path.relative_to(ROOT)
         new = code / relative
         old = renamed.get(relative.as_posix(), path.stem)
-        if path.parent.name != "commands" and not new.exists() and (path.name == "__init__.py" or (tools / f"{old}.py").is_file()):
+        # The recorded-input reader belongs to the case, just like component.py.
+        adapter = path.name == "__init__.py" or relative.as_posix() == "factory/rules/files.py"
+        if path.parent.name != "commands" and not new.exists() and (adapter or (tools / f"{old}.py").is_file()):
             new.parent.mkdir(parents=True, exist_ok=True)
-            new.write_text(path.read_text() if path.name == "__init__.py" else f"import sys\n\nimport {old}\n\nsys.modules[__name__] = {old}\n")
+            new.write_text(path.read_text() if adapter else f"import sys\n\nimport {old}\n\nsys.modules[__name__] = {old}\n")
 
 
 def main(argv=None):

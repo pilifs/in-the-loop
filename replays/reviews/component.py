@@ -10,6 +10,20 @@ from factory.rules.files import Recorded
 WATCH = [reviews]
 OUTSIDE_GIT = True
 
+if reviews.__name__ == "writer_review_inputs":  # --code before readiness was a separate function
+    from types import SimpleNamespace
+    from unittest.mock import patch
+    import writer_reviews
+
+    def ready(files, revision, event):
+        """Stop the old intake at its request to register, with only the recorded files and revision."""
+        reader = SimpleNamespace(call=files.call, command=files.command, ref=lambda _: revision)
+        with patch.object(writer_reviews, "register") as register:
+            answer = writer_reviews.intake(reader, event)
+            return register.call_args.args[2] if register.called else answer
+else:
+    ready = reviews.ready
+
 
 def history():
     root = Path(__file__).parents[2]
@@ -27,7 +41,7 @@ def history():
 
 
 def decide(files, given):
-    found = reviews.ready(files, given["revision"], given["event"])
+    found = ready(files, given["revision"], given["event"])
     return {"waitsFor": found.get("reason"), "member": found.get("member"), "jobs": [job["id"] for job in found.get("jobs", ())]}
 
 

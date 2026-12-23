@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-23T21:03:11.194Z",
-  "duration_seconds": 42291,
+  "ended": "2026-12-23T21:05:28.669Z",
+  "duration_seconds": 42428,
   "stats": {
     "turns": 6,
-    "api_calls": 1180,
-    "tool_calls": 2453,
+    "api_calls": 1193,
+    "tool_calls": 2483,
     "tool_errors": 34,
     "compactions": 3,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 1624304,
-      "output_tokens": 401556,
-      "cache_read_input_tokens": 325208519,
+      "input_tokens": 1647058,
+      "output_tokens": 405981,
+      "cache_read_input_tokens": 327627233,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1167,
-    "exec": 1166,
-    "apply_patch": 114,
+    "Bash": 1182,
+    "exec": 1179,
+    "apply_patch": 116,
     "sleep": 5,
     "send_message_to_user_async": 1
   },
@@ -92,6 +92,8 @@
     "~/code/in-the-loop-axe-dark-review/llm-dlc/tools/managed_recording.py",
     "~/code/in-the-loop-axe-dark-review/llm-dlc/tools/test_preparation_upgrade.py",
     "~/code/in-the-loop-axe-dark-review/llm-dlc/tools/test_writer_review.py",
+    "~/code/in-the-loop-axe-dark-review/replays/landings/component.py",
+    "~/code/in-the-loop-axe-dark-review/replays/reviews/component.py",
     "~/code/in-the-loop-axe-domains-review/factory/README.md",
     "~/code/in-the-loop-axe-domains-review/factory/areas.py",
     "~/code/in-the-loop-axe-domains-review/factory/borders.py",
@@ -193,24 +195,24 @@
     {
       "index": 3,
       "started": "2026-12-23T18:43:44.963Z",
-      "ended": "2026-12-23T21:03:11.194Z",
+      "ended": "2026-12-23T21:05:28.669Z",
       "turns": 1,
-      "api_calls": 77,
+      "api_calls": 90,
       "usage": {
-        "input_tokens": 169532,
-        "output_tokens": 22928,
-        "cache_read_input_tokens": 8841048,
+        "input_tokens": 192286,
+        "output_tokens": 27353,
+        "cache_read_input_tokens": 11259762,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 178337
+      "peak_context_tokens": 200925
     }
   ],
   "log": {
-    "sha256": "57b9147b62b952f4b57a96d503895a4793906bacad4b4855847e14f51eba2e88",
-    "bytes": 14017122,
-    "lines": 9752,
+    "sha256": "1a62461cb1de5f6e01ca849566f5a77d21fa6e989de79b1ee1e019456a69f65c",
+    "bytes": 14218247,
+    "lines": 9871,
     "gzip_bytes": null,
-    "cutId": "0e470efbf80c324301156aaf231f7b99b95d716db7b39398f157afb5548b8c86",
+    "cutId": "e5a55b30b7cdb42d0032d65e8ab819cbc2ef219f04c13e0aa8f2c5bc7fad3219",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -487,6 +489,14 @@
       "summary": "Distinguish failed Git listings from absent replay inputs",
       "body": "Check the result of the tree listing before recording missing paths. An unavailable revision previously looked like a successful read with no entries. A review could then wait for a missing plan even though its revision was unreadable.\n\nConfirmed a failed read and a real deletion with both readers. The regression test also verifies that a retry still finds the file and the saved result works offline. All 1,636 affected quick tests and 70 saved replays passed on the combined review of the landing and review split.",
       "log_sha256": "57b9147b62b952f4b57a96d503895a4793906bacad4b4855847e14f51eba2e88"
+    },
+    {
+      "change_id": "qtuumryuwkurxuywkqxmnukplvmqzlmr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Replay receipt and review decisions from before the split",
+      "body": "Give old revisions the recorded input reader and use their own receipt and review handlers. Stop the earlier intake at registration and compare the jobs it selected. The saved cases can then ask the older code about all three decisions.\n\nAll 70 saved cases matched on five revisions. Deliberately changing the old projection, receipt and review decisions changed 12, 7 and 1 cases respectively. Earlier code also matched full landing and review history except for the documented differences. All 179 affected quick tests passed.",
+      "log_sha256": "1a62461cb1de5f6e01ca849566f5a77d21fa6e989de79b1ee1e019456a69f65c"
     }
   ],
   "logs": {
@@ -793,6 +803,15 @@
       "lines": 9752,
       "gzip_bytes": null,
       "cutId": "0e470efbf80c324301156aaf231f7b99b95d716db7b39398f157afb5548b8c86",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "1a62461cb1de5f6e01ca849566f5a77d21fa6e989de79b1ee1e019456a69f65c": {
+      "url": null,
+      "bytes": 14218247,
+      "lines": 9871,
+      "gzip_bytes": null,
+      "cutId": "e5a55b30b7cdb42d0032d65e8ab819cbc2ef219f04c13e0aa8f2c5bc7fad3219",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }

@@ -270,7 +270,7 @@ class HistoricalCode(unittest.TestCase):
         git("add", ".")
         revision = git("write-tree")
         for name in (*dependencies, "llm-dlc/tools/factory/__init__.py", "factory/clients/agent_client.py",
-                     "factory/rules/__init__.py", "factory/rules/landings.py", "factory/rules/reviews.py"):
+                     "factory/rules/__init__.py", "factory/rules/files.py", "factory/rules/landings.py", "factory/rules/reviews.py"):
             path = root / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text("current")
@@ -280,6 +280,7 @@ class HistoricalCode(unittest.TestCase):
             self.assertIn("import agent_client", (code / "factory/clients/agent_client.py").read_text())
             self.assertIn("import writer_projections", (code / "factory/rules/landings.py").read_text())
             self.assertIn("import writer_review_inputs", (code / "factory/rules/reviews.py").read_text())
+            self.assertEqual((code / "factory/rules/files.py").read_text(), "current")
 
 
 class ManifestCases(unittest.TestCase):
