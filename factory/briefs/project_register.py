@@ -72,29 +72,39 @@ def owner(root, home, run, data):
     return record, entry["copy"]
 
 
-def comparison(source, case, lock, expected, run):
-    """The admitted decision digest covers the PR, revisions, complete source routing and both trees."""
-    url = project_pr.canonical(case["pullRequest"])
-    owner_name, repo, number = project_pr.identity(url)
+def reproduced(url, before, after):
+    """The comparison of one pull request and the routing decision its two pinned trees give in the local mirror."""
+    owner_name, repo, _ = project_pr.identity(url)
     project = f"{owner_name}/{repo}"
-    before, after = (project_pr.sha(case["revisions"][side], side) for side in ("parent", "fix"))
     pair = dict(schema="project-pr-comparison/v1", kind="landed", url=url, repository=project,
                 before=before, after=after, compare=f"https://github.com/{project}/compare/{before}...{after}")
     mirror = routing.mirror_for(pair)
+    return pair, mirror, routing.classify(routing.tree_packet(pair, mirror)) if mirror else None
+
+
+def contradiction(decision, expected):
+    """How a decision differs from the one its brief's index names, or None."""
+    given = routing.digest(decision)
+    return f"the pinned trees give decision {given} and the index names {expected}" if given != expected else None
+
+
+def comparison(source, case, lock, expected, run):
+    """The admitted decision digest covers the PR, revisions, complete source routing and both trees."""
+    url = project_pr.canonical(case["pullRequest"])
+    before, after = (project_pr.sha(case["revisions"][side], side) for side in ("parent", "fix"))
+    pair, mirror, decision = reproduced(url, before, after)
     if not mirror:
         raise Problem(f"{url}: the project mirror is unavailable")
+    project, number = pair["repository"], project_pr.identity(url)[2]
     trees = [(role["as"], row["commit"], row["tree"]) for row in lock["entries"]
              if row["kind"] == "revision" and row["source"] == case["source"]
              for role in row["cases"] if role["case"] == case["case"]]
-    decision = routing.classify(routing.tree_packet(pair, mirror))
-    reproduced = routing.digest(decision)
     # Say which check failed. The admitted index stays the authority: a person corrects it, and nothing is registered meanwhile.
     differs = ("the complete source inventory is missing" if not decision["complete"]
                else f"the route is {decision['decision']}" if decision["decision"] not in ("build-proof", "focused")
                else "the input lock pins other trees" if sorted(trees) != sorted(
                    (side, pin, decision["trees"][side]) for side, pin in case["revisions"].items())
-               else f"the pinned trees give decision {reproduced} and the index names {expected}" if reproduced != expected
-               else None)
+               else contradiction(decision, expected))
     if differs:
         raise Problem(f"{url}: the pinned revisions, trees or executable routing differ from the comparison index: {differs}")
     steps = int(routing.git(mirror, "rev-list", "--count", "--first-parent", before + ".." + after))
@@ -125,6 +135,69 @@ def comparison_index(body):
             raise Problem("expected one decision hash for each indexed case")
         index.append((cells[1], digest[1]))
     return index
+
+
+def named_pair(body, name):
+    """The pull request and the two commits that a brief's own section on a case names, or None."""
+    section = re.search(rf"^## {re.escape(name)}(?![\w-]).*?(?=^## |\Z)", body, re.M | re.S)
+    found = section and re.search(r"https://github\.com/([\w.-]+/[\w.-]+)/compare/([0-9a-f]{40})\.\.\.([0-9a-f]{40})", section[0])
+    pull = found and re.search(rf"https://github\.com/{re.escape(found[1])}/pull/[0-9]+", section[0])
+    return (project_pr.canonical(pull[0]), found[2], found[3]) if pull else None
+
+
+def index_check(body):
+    """What registration would say of a brief's index, as far as the brief and this machine's mirrors can tell before
+    any setup: the cases whose digest their pinned trees contradict, and those that can't be judged here yet."""
+    wrong, open_ = [], []
+    for name, expected in comparison_index(body):
+        pair = named_pair(body, name)
+        decision = reproduced(*pair)[2] if pair else None
+        if decision is None or not decision["complete"]:
+            open_.append(name)
+        elif said := contradiction(decision, expected):
+            wrong.append(f"{name}: {said}")
+    return wrong, open_
+
+
+def registers(plan):
+    """Whether a brief with these settings registers its comparisons itself."""
+    return plan.get("kind") == "pull-requests" and plan.get("proofMode") == "as-briefed"
+
+
+def has_index(body):
+    return bool(re.search(r"^## Comparison index[ \t]*$", body, flags=re.M))
+
+
+def before_domain(root, entry, plan):
+    """What would stop the domain run's registration, said before the run is started: one wrong digest let a whole brief
+    end without a measurement on 2026-12-22. None when nothing would, or when the brief registers nothing."""
+    durable = entry.get("durableBrief") or {}
+    if not registers(plan) or not durable.get("definitionSha256"):
+        return None
+    try:
+        body = durable_brief.read_admitted(root / entry["copy"], durable["definitionSha256"])["body"]
+        if not has_index(body):
+            return None
+        if request := asked_setup(root, entry):
+            # A brief that uses another one's setup registers its own part of it.
+            prepare(root, request, body, run_record.Run(root, entry["name"]), part=request.parent.name != entry["name"])
+        elif wrong := index_check(body)[0]:
+            raise Problem("; ".join(wrong))
+    except (Problem, AttributeError, KeyError, OSError, TypeError, ValueError, subprocess.TimeoutExpired, evidence.job_setup.Problem) as exc:
+        return {"waitingFor": "registration", "why": f"the domain run could not register its comparisons: {exc}",
+                "next": f"correct the brief's index with brief_queue.py intake update {entry['name']}, or continue the setup if its cases are "
+                        "wrong. Then run brief_queue.py next again"}
+    return None
+
+
+def asked_setup(root, entry):
+    """The request that the record page of this brief's own setup run was written from, or None."""
+    run = (entry.get("runs") or {}).get("setup")
+    page = ((run_record.Run(root, run).read().get("setup") or {}).get("record")) if run else None
+    if not page or not (root / page).is_file():
+        return None
+    found = re.search(r"^Written by `jobs/setup\.py record` from `(verification/[^`]+/request\.json)`", (root / page).read_text(), re.M)
+    return Path(found[1]) if found else None
 
 
 def prepare(root, request_path, body, run, part=False):

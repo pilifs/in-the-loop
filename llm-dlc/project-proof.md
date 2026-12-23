@@ -58,6 +58,12 @@ the one in the index. The decision covers each changed file's Git mode as well a
 written without modes differs for an executable file. The index belongs to the admitted brief:
 its owner corrects it, and no case of the batch is registered meanwhile.
 
+The same checks run earlier, so that a wrong index is not found after a whole setup. `intake preview` reproduces each
+decision from the pull request and the full comparison link in the case's own section, and refuses a new brief or a new
+text that contradicts them. It warns about a case it can't judge yet, for instance because the mirror lacks its commits.
+Before a domain run starts, the queue tries the whole registration on the finished setup and writes nothing. If it would
+be refused, the brief waits with `waitingFor: registration` and the reason, and no session is started.
+
 The domain entry reserves the case paths. Its workspace gets `comparison.json`, `routing.json` and
 an ordered submission record under `verification/project-submissions/`. Repeating the registration
 reopens the same files. The command creates no child entries, jobs, commits or reviews.

@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-23T22:03:30.993Z",
-  "duration_seconds": 50805,
+  "ended": "2026-12-23T22:11:41.475Z",
+  "duration_seconds": 51295,
   "stats": {
     "turns": 23,
-    "api_calls": 680,
-    "tool_calls": 917,
-    "tool_errors": 16,
+    "api_calls": 704,
+    "tool_calls": 958,
+    "tool_errors": 17,
     "compactions": 5,
     "peak_context_tokens": 566351,
     "usage": {
-      "input_tokens": 1392,
-      "output_tokens": 1218465,
-      "cache_read_input_tokens": 233493177,
-      "cache_creation_input_tokens": 3067766
+      "input_tokens": 1446,
+      "output_tokens": 1251899,
+      "cache_read_input_tokens": 245601613,
+      "cache_creation_input_tokens": 3183043
     }
   },
   "tools": {
-    "Bash": 904,
+    "Bash": 945,
     "TaskStop": 4,
     "Write": 3,
     "ListAgents": 2,
@@ -116,24 +116,24 @@
     {
       "index": 5,
       "started": "2026-12-23T18:42:46.881Z",
-      "ended": "2026-12-23T22:03:30.993Z",
+      "ended": "2026-12-23T22:11:41.475Z",
       "turns": 4,
-      "api_calls": 44,
+      "api_calls": 68,
       "usage": {
-        "input_tokens": 90,
-        "output_tokens": 77580,
-        "cache_read_input_tokens": 12252568,
-        "cache_creation_input_tokens": 420441
+        "input_tokens": 144,
+        "output_tokens": 111014,
+        "cache_read_input_tokens": 24361004,
+        "cache_creation_input_tokens": 535718
       },
-      "peak_context_tokens": 442912
+      "peak_context_tokens": 558187
     }
   ],
   "log": {
-    "sha256": "55a641c983676bd1e3ba3722cb8631a02d3c3da33fbd8c66acf45355fd4cea5b",
-    "bytes": 7555944,
-    "lines": 6471,
+    "sha256": "13063e994fdd239b45ed31a6a390cef78b7d0ac7d4c220b912844833beb6fcf7",
+    "bytes": 7907615,
+    "lines": 6737,
     "gzip_bytes": null,
-    "cutId": "eab69de2689c5c1d8160bdafc1a5c985fb1b553e5f77407ee5389f6ce1e94e30",
+    "cutId": "b9542ee3cb84c268b7a11894250a0c617b9f424de7a20225f2ca851511ca9580",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -370,6 +370,14 @@
       "summary": "Defer measuring the shadow recorder until the machine is quiet",
       "body": "The user deferred the measurement job of the shadow inbox lab, because other work would distort its timings. A queued job cannot be put on hold, and the next runner would have started this one, so its file leaves the queue. It never ran. The new finding says what is still unmeasured and how to queue the job again.\n\nChecked with a dry run that the instructions recreate the same job. The job files are valid, guide links are clean, and 27 tests and 64 saved replays pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "55a641c983676bd1e3ba3722cb8631a02d3c3da33fbd8c66acf45355fd4cea5b"
+    },
+    {
+      "change_id": "wrvxlvvyynuolmmtqpuxtlusqqkskwot",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check a brief's comparison index before its setup and its domain run",
+      "body": "On 2026-12-22 the brief boot-u36-u40 went through its whole setup, a domain run and a review, and ended without a measurement: one digest of its comparison index was wrong, and only registration, inside the domain run, compared it with the pinned commits.\n\nIntake now reproduces each decision with the registration's own code and refuses a new brief or a new text that its pinned commits contradict. It warns about cases it can't judge yet. Before a domain run starts, the queue tries the whole registration on the finished setup without writing anything, and the brief waits with the reason if it would be refused. Tried on the 16 admitted briefs with an index: of 74 cases only U37 is refused, with the digest it should have. Each brief takes under two seconds.\n\nThree smaller causes of setup faults go with it. An agent's run gets a folder of its own for temporary files, where five runs in two days had none and failed a test in the sandbox. Tests no longer inherit the permit of an early setup, which failed four suites. The Spring Boot profile builds the 3.5 line on Java 17, which five setups proposed one after the other: 71 recorded Boot cases get the JDK they were built on, seven of which were set by hand.\n\nVerified with the changed suites, 1,617 quick tests and 64 replays.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "13063e994fdd239b45ed31a6a390cef78b7d0ac7d4c220b912844833beb6fcf7"
     }
   ],
   "logs": {
@@ -631,6 +639,15 @@
       "lines": 6471,
       "gzip_bytes": null,
       "cutId": "eab69de2689c5c1d8160bdafc1a5c985fb1b553e5f77407ee5389f6ce1e94e30",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "13063e994fdd239b45ed31a6a390cef78b7d0ac7d4c220b912844833beb6fcf7": {
+      "url": null,
+      "bytes": 7907615,
+      "lines": 6737,
+      "gzip_bytes": null,
+      "cutId": "b9542ee3cb84c268b7a11894250a0c617b9f424de7a20225f2ca851511ca9580",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

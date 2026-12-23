@@ -891,6 +891,11 @@ def _locked_loop(run: Run, observation=None, *, launch_env=None, refused=False) 
             env["FEATURE_LOOP_EVENT_ATTEMPTS"] = "1"
             if folder_name := launch_env.get("ITL_EVENT_ATTEMPT_ROSTER"):
                 env["FEATURE_LOOP_EVENT_ROSTER"] = folder_name
+    # A folder of the run's own for temporary files. The queue often starts a run where none is set, and a test that then
+    # used /tmp failed inside the sandbox, which hides it: five runs met that on 2026-12-22.
+    scratch = agent_client.tmp_of(run.name)
+    scratch.mkdir(parents=True, exist_ok=True)
+    env["TMPDIR"] = str(scratch)
     env["ITL_HOOKS"] = "off"  # the leg has a recorder of its own, or none: it is not part of the watcher's session
     env.pop("ITL_SETUP_ROUTING_INDEX",None)
     env.pop("ITL_EARLY_SETUP", None)

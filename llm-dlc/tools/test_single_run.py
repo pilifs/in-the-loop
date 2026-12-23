@@ -163,19 +163,21 @@ class LoopEnvironment(unittest.TestCase):
             for setting, selected in (("", None), ("/failed", None), ("/chosen", ("/chosen", "new"))):
                 run.update(folder=tmp, session="test", model="model", effort="medium", memory="none",
                            verdictWait=1, legs=[{}])
-                with mock.patch.dict(os.environ, ITL_EVENT_CLI="/parent", ITL_EVENT_LEGS=setting,
+                with mock.patch.dict(os.environ, ITL_EVENT_CLI="/parent", ITL_EVENT_LEGS=setting, XDG_CACHE_HOME=tmp,
                                      ITL_EVENT_LEG="previous", ITL_EVENT_INPUT="old", ITL_EVENT_INVOCATION="old",
                                      ITL_EVENT_ATTEMPTS="1", ITL_EVENT_ATTEMPT_ROSTER="/stale"):
                     self.assertEqual(single_run._locked_loop(run, selected), 0)
                 env = launch.call_args.kwargs["env"]
                 self.assertFalse(any(k.startswith("ITL_EVENT_") for k in env))
                 self.assertEqual(env["ITL_HOOKS"], "off")
+                self.assertEqual(env["TMPDIR"], str(Path(tmp) / "in-the-loop/agent-tmp/fixture"))  # whatever the watcher has
+                self.assertTrue(Path(env["TMPDIR"]).is_dir())
                 self.assertEqual((env.get("FEATURE_LOOP_EVENT_CLI"), env.get("FEATURE_LOOP_EVENT_BINDING")),
                                  selected or (None, None))
                 self.assertNotIn("FEATURE_LOOP_EVENT_ATTEMPTS", env)
                 self.assertNotIn("FEATURE_LOOP_EVENT_ROSTER", env)
             self.assertEqual(launch.call_count, 3)
-            with mock.patch.dict(os.environ, ITL_EVENT_LEGS="/chosen", ITL_EVENT_ATTEMPTS="1",
+            with mock.patch.dict(os.environ, ITL_EVENT_LEGS="/chosen", ITL_EVENT_ATTEMPTS="1", XDG_CACHE_HOME=tmp,
                                  ITL_EVENT_ATTEMPT_ROSTER="/private", ITL_EVENT_INVOCATION=""):
                 self.assertEqual(single_run._locked_loop(run, ("/chosen", "new")), 0)
             env = launch.call_args.kwargs["env"]
