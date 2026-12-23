@@ -16,7 +16,7 @@ mod work;
 use itl_adapters::{git, Commit};
 use itl_standard::{Fact, Id, Oid, Record, Source};
 use std::{env, ffi::OsString, io::Write, path::{Path, PathBuf}};
-use itl_local::{fresh, Known, Store};
+use itl_local::{fresh, Known, State, Store};
 
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
@@ -157,6 +157,10 @@ const HELP: &str = "itl  ·  local agent history
   itl replay [DIRECTORY]            Verify and rebuild history without running commands
   itl snapshot DIRECTORY [--at HEAD]  Copy the full current history for private replay
   itl path                          Locate this worktree's private history
+  itl history [--json]              Show the format of this worktree's history and what it takes on the disk
+  itl history upgrade               Check it and keep all payloads in one file, so that a write needs fewer syncs
+                                    An older itl refuses the history after this
+  itl history downgrade             Check it and give each payload its own file again, for an older itl
 ";
 const JJ: &str = if cfg!(feature = "jj") {
     "  Use jj:@- or jj:ID for a saved revision in a colocated checkout.\n"
@@ -333,7 +337,7 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
             let parts = params.get(1).map(|s| s.parse()).transpose()?.unwrap_or(itl_swarm::DEFAULT_PARTITIONS.min(agents));
             writeln!(inference::stdout(), "local simulation  {}", itl_swarm::demo(agents, parts)?)?;
         }
-        ["replay" | "compare" | "path" | "snapshot", ..] => {
+        ["replay" | "compare" | "path" | "snapshot" | "history", ..] => {
             let cwd = env::current_dir()?;
             let root = cwd.ancestors().find(|p| p.join(".git").exists()).ok_or("no Git worktree")?;
             match words.as_slice() {
@@ -351,6 +355,13 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
                     eprintln!("Full private history · keep this head separately · {}", head.sha256);
                     println!("{}", path.display());
                 }
+                ["history", change @ ("upgrade" | "downgrade")] => {
+                    Store::may_write(root)?;
+                    let head = if *change == "upgrade" { Store::upgrade(root)? } else { Store::downgrade(root)? };
+                    writeln!(inference::stdout(), "{}\nThe head is still {}", state(&Store::state(root)?), head.sha256)?;
+                }
+                ["history"] => writeln!(inference::stdout(), "{}", state(&Store::state(root)?))?,
+                ["history", "--json"] => writeln!(inference::stdout(), "{}", serde_json::to_string(&Store::state(root)?)?)?,
                 _ => return Err("unexpected argument".into()),
             }
         }
@@ -449,6 +460,13 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
         _ => return Err("unknown command or arguments, see itl help".into()),
     }
     Ok(0)
+}
+
+fn state(state: &State) -> String {
+    let Some(format) = state.format else { return "Nothing is recorded in this worktree yet".into() };
+    let size = |bytes: u64| if bytes < 1_000_000 { format!("{} KB", bytes.div_ceil(1000)) } else { format!("{:.1} MB", bytes as f64 / 1e6) };
+    format!("Format {format} · {} records · {} files · {} · {} more for faster lookups",
+            state.records, state.files, size(state.bytes), size(state.rows))
 }
 
 fn main() {

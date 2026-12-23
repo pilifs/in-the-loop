@@ -12,7 +12,8 @@ instead. Linux then takes the data for saved, so that only writing it again and 
 
 What was not synced can be left in four ways:
 
-- `ordered`: folders keep the order of their changes, as on ext4 and xfs. A write to a file can be cut short.
+- `ordered`: folders keep the order of their changes, as on ext4 and xfs. A write to a file can be cut short, also one
+  that replaces bytes in place.
 - `loose`: folders do not even keep the order.
 - `zeros`: a file has its new length but zeros at its end. ext4 does this too. It saves a new size at once if the last
   block is long enough (ext4_da_do_write_end), and otherwise once a write is on its way (mpage_map_and_submit_extent).
@@ -186,6 +187,13 @@ def notes(place, *steps):
         place.itl(*step.args, text=step.text)
 
 
+def in_format(number):
+    return lambda place: json.loads(place.itl("history", "--json"))["format"] == number and place.events() >= 2
+
+
+UPGRADE, DOWNGRADE = Step("history", "upgrade", proof=in_format(2)), Step("history", "downgrade", proof=in_format(1))
+
+
 def many(name, count):
     return noted(*(f"{name}/{n}" for n in range(count)))
 
@@ -203,6 +211,11 @@ SCENARIOS = {
     "checkout/append": (lambda place: notes(place, noted("x"), noted("y")), lambda: [noted("a"), noted("b", "c", size=60)]),
     # The rows of so many events go to a table.
     "checkout/rotate": (lambda place: notes(place, many("x", 1200)), lambda: [many("y", 1200), noted("b")]),
+    # The same with one file for all payloads, and the change to that and back.
+    "one-file/append": (lambda place: notes(place, noted("x"), UPGRADE, noted("y")), lambda: [noted("a"), noted("b", "c", size=60), noted("a", "d")]),
+    "one-file/rotate": (lambda place: notes(place, UPGRADE, many("x", 1200)), lambda: [many("y", 1200), noted("b")]),
+    "one-file/upgrade": (lambda place: notes(place, noted("x"), noted("y")), lambda: [UPGRADE, noted("a")]),
+    "one-file/downgrade": (lambda place: notes(place, noted("x"), UPGRADE, noted("y")), lambda: [DOWNGRADE, noted("a")]),
 }
 
 
@@ -327,7 +340,8 @@ class Disk:
                 if end - len(old) < 5:
                     return new
                 return new[:len(old)] + bytes(end - len(old)) + new[end:]
-            return rand.choice([old, new, new[:rand.randint(min(len(old), len(new)), len(new))]])
+            end = rand.randint(0 if len(old) == len(new) else min(len(old), len(new)), len(new))
+            return rand.choice([old, new, new[:end] + (old[end:] if len(old) == len(new) else b"")])
 
         return self.tree(folders, content)
 

@@ -2,6 +2,7 @@
 import contextlib
 from datetime import datetime, timedelta, timezone
 import fcntl
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -34,10 +35,28 @@ def record(journal: Path, events: str) -> None:
     (journal / "new").replace(journal / "tip")
 
 
+def record_in_one_file(journal: Path, events: str, payloads: str, *, confirmed: bool = True) -> None:
+    """The same in the second format: both files grow in place, and then one of the two slots says how far they count."""
+    journal.mkdir(parents=True, exist_ok=True)
+    (journal / "tip").write_text(json.dumps({"head": {"next": 0}, "pending": [], "this history needs a newer itl": 2}))
+    (journal / "events").write_text(events)
+    (journal / "payloads").write_text(payloads)
+    turn = max(backup.ends(journal).get("turn", 0) + 1, 1)
+    tip = json.dumps({"turn": turn, "head": {"next": len(events)}, "events": len(events), "payloads": len(payloads)})
+    if not (journal / "ends").exists():
+        (journal / "ends").write_bytes(bytes(8192))
+    if confirmed:
+        with (journal / "ends").open("r+b") as file:
+            file.seek(4096 * (turn % 2))
+            file.write(f'{{"sha256":"{hashlib.sha256(tip.encode()).hexdigest()}","tip":{tip}}}'.encode().ljust(4096, b"\0"))
+
+
 def asked(words, where, copy) -> str:
     if words[:2] != ["itl", "replay"]:
         return ""
     folder = Path(words[2])
+    if known := backup.ends(folder):
+        return "" if all((folder / name).stat().st_size == known[name] for name in ("events", "payloads")) else "damaged"
     return "" if json.loads((folder / "tip").read_bytes())["head"]["next"] == (folder / "events").stat().st_size else "damaged"
 
 
@@ -104,6 +123,32 @@ class Copies(unittest.TestCase):
             self.assertEqual(self.save(0), [])
         with tarfile.open(self.places[1] / named(0)) as tar:
             self.assertEqual([tar.extractfile(f"itl/{ONE}/{name}").read() for name in ("events", "queue/event")], [b"first.", b"second."])
+
+    def test_a_journal_with_one_file_for_all_payloads_is_copied_up_to_what_was_confirmed(self):
+        journal, held = self.itl / ONE, backup.held
+        record_in_one_file(journal, "first.", "a")
+        record_in_one_file(journal, "first.second.", "ab")
+        record_in_one_file(journal, "first.second.torn", "abc", confirmed=False)
+
+        @contextlib.contextmanager
+        def goes_on(folder, *how):
+            with held(folder, *how):
+                yield
+            if folder == journal:    # the next writer cuts what was not confirmed, and writes over a slot
+                record_in_one_file(journal, "first.second.third.", "abd")
+        with mock.patch.object(backup, "held", goes_on):
+            self.assertEqual(self.save(0), [])
+        with tarfile.open(self.places[0] / named(0)) as tar:
+            self.assertEqual([tar.extractfile(f"itl/{ONE}/{name}").read() for name in ("events", "payloads")], [b"first.second.", b"ab"])
+        self.assertEqual(backup.events(journal), len("first.second.third."))
+        self.assertEqual(self.save(1), [])
+        # An older slot counts if the newest one is torn. Without the right name in its tip this is the first format again.
+        with (journal / "ends").open("r+b") as file:
+            file.seek(4096 * (backup.ends(journal)["turn"] % 2) + 100)
+            file.write(b"torn")
+        self.assertEqual(backup.events(journal), len("first.second."))
+        record(journal, "first.second.third.")
+        self.assertEqual((backup.ends(journal), self.save(2)), ({}, []))
 
     def test_after_a_restore_the_damaged_folder_is_saved_but_no_longer_live(self):
         self.assertEqual(self.save(0), [])

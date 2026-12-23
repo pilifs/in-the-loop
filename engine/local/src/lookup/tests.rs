@@ -1,13 +1,13 @@
 use super::*;
-use crate::{fresh, sound, STOP};
+use crate::{fresh, sound, switch::{state_of, upgrade}, STOP};
 use itl_standard::{Client, View};
 use std::{fs::DirBuilder, os::unix::fs::{DirBuilderExt, PermissionsExt}};
 
 // Syncs cost nothing in memory. engine/tools/power_cut.py shows what a power cut does.
-struct Temp(PathBuf);
+pub(crate) struct Temp(pub PathBuf);
 
 impl Temp {
-    fn new() -> Self {
+    pub(crate) fn new() -> Self {
         let shm = Path::new("/dev/shm");
         let base = if shm.is_dir() { shm.to_owned() } else { std::env::temp_dir() };
         let dir = base.join(format!("itl-lookup-{}", fresh().unwrap()));
@@ -16,16 +16,26 @@ impl Temp {
         Self(dir)
     }
 
-    fn dir(&self) -> PathBuf { self.0.join("s") }
+    pub(crate) fn dir(&self) -> PathBuf { self.0.join("s") }
+}
+
+/// Run a test with a history in each format.
+fn both(test: impl Fn(&Temp, u32)) {
+    for format in [1, 2] {
+        let temp = Temp::new();
+        if format == 2 { upgrade(&temp.dir()).unwrap(); }
+        test(&temp, format);
+        assert_eq!(state_of(&temp.dir()).unwrap().format, Some(format));
+    }
 }
 
 impl Drop for Temp {
     fn drop(&mut self) { let _ = fs::remove_dir_all(&self.0); }
 }
 
-fn folder(path: &Path) { DirBuilder::new().mode(0o700).create(path).unwrap(); }
+pub(crate) fn folder(path: &Path) { DirBuilder::new().mode(0o700).create(path).unwrap(); }
 
-fn copy(from: &Path, to: &Path) {
+pub(crate) fn copy(from: &Path, to: &Path) {
     folder(to);
     for file in fs::read_dir(from).unwrap() {
         let file = file.unwrap();
@@ -34,19 +44,34 @@ fn copy(from: &Path, to: &Path) {
     }
 }
 
-fn writer(dir: &Path) -> Lookup { Lookup::add_to(dir.to_owned(), Duration::ZERO).unwrap() }
-fn reader(dir: &Path) -> Lookup { Lookup::read(dir.to_owned()).unwrap().unwrap() }
-fn full(dir: &Path) -> Store { Store::lock(dir.to_owned(), false).unwrap().indexed().unwrap().0 }
+pub(crate) fn writer(dir: &Path) -> Lookup { Lookup::add_to(dir.to_owned(), Duration::ZERO).unwrap() }
+pub(crate) fn read(dir: &Path) -> Result<Option<Lookup>> { Lookup::read(Store::open(dir.to_owned(), false, Duration::ZERO)?) }
+pub(crate) fn reader(dir: &Path) -> Lookup { read(dir).unwrap().unwrap() }
 
 /// Record anything, also what no writer would.
 fn force(dir: &Path, records: Vec<Record>) {
-    let mut open = writer(dir);
-    if open.past.head.next == 0 { super::super::begin(dir, "s").unwrap(); }
+    let open = writer(dir);
+    if open.ends.is_none() && open.past.head.next == 0 { super::super::begin(dir, "s").unwrap(); }
+    stage(&open, &records);
     let pending = super::super::group_of(records).unwrap();
     let before = open.past.head.clone();
     let (frame, head) = tail::frame(Archive::identity("s"), Archive, &before, &pending).unwrap();
-    commit(dir, open.lock.as_ref().unwrap(), &Tip { head: before, pending }, open.past.end, &frame, &head).unwrap();
-    open.past.journal = None;
+    match &open.ends {
+        None => commit(dir, open.lock.as_ref().unwrap(), &Tip { head: before, pending }, open.past.end, &frame, &head).unwrap(),
+        Some(ends) => {
+            let (payloads, _) = open.past.payloads.take(&pending, ends.payloads, |digest| open.past.payloads.holds(digest)).unwrap();
+            ends.commit(dir, &frame, &payloads, &head).unwrap();
+        }
+    }
+}
+
+/// Give a writer the payloads that these records name.
+fn stage(open: &impl Known, records: &[Record]) {
+    for record in records {
+        let Fact::Extension { topic, sha256, .. } = record.fact else { continue };
+        let n = (0..3).find(|n| itl_engine::sha256(&[*n]) == sha256).unwrap();
+        let _ = open.stage_attachment(topic, &[n]).unwrap();
+    }
 }
 
 struct Dice(u64);
@@ -59,7 +84,7 @@ impl Dice {
 }
 
 const IDS: u64 = 60;
-fn id(n: u64) -> Id { Id(u128::from(n) << 100 | u128::from(n)) }
+pub(crate) fn id(n: u64) -> Id { Id(u128::from(n) << 100 | u128::from(n)) }
 fn oid(n: u64) -> Oid { Oid::try_from(format!("{n:040x}")).unwrap() }
 
 /// Few names, so that repeats, conflicts and missing causes are common.
@@ -74,13 +99,13 @@ fn record(dice: &mut Dice) -> Record {
         4 => (Source::Harness, Fact::Gap { invocation: other }),
         5 => ([Source::Operator, Source::Extension][dice.roll(3) as usize / 2], Fact::Linked { session: other, commit: oid(dice.roll(5)) }),
         6 => (Source::Operator, Fact::Withdrawn { assertion: other }),
-        n => (Source::Extension, Fact::Extension { topic: [payload::APPLICATION, payload::DETAIL][n as usize - 7], cause: other, sha256: [dice.roll(3) as u8; 32] }),
+        n => (Source::Extension, Fact::Extension { topic: [payload::APPLICATION, payload::DETAIL][n as usize - 7], cause: other, sha256: itl_engine::sha256(&[dice.roll(3) as u8]) }),
     };
     Record::new(new, source, fact)
 }
 
 /// Every question gets the answer of a full replay.
-fn agree(dir: &Path, lookup: &Lookup) {
+pub(crate) fn agree(dir: &Path, lookup: &Lookup) {
     let (store, history) = Store::lock(dir.to_owned(), false).unwrap().indexed().unwrap();
     let (view, history): (&View, _) = (store.view(), history.unwrap());
     let mut launches = HashMap::new();
@@ -103,7 +128,10 @@ fn agree(dir: &Path, lookup: &Lookup) {
         assert!(groups.iter().map(|group| &group.head).eq(heads.iter().filter(|head| head.next > from)));
         assert!(groups.iter().flat_map(|group| &group.attachments).eq(attached.iter().filter(|row| row.offset >= from)));
     }
-    for row in &attached { assert_eq!(lookup.attachment(row.id).unwrap().as_ref(), Some(row)); }
+    for row in &attached {
+        assert_eq!(lookup.attachment(row.id).unwrap().as_ref(), Some(row));
+        assert_eq!(lookup.payload(row.sha256).unwrap(), store.payload(row.sha256).unwrap());
+    }
     for head in &heads { assert_eq!(lookup.revision(&head.sha256).unwrap().as_ref(), Some(head)); }
     let near = format!("{}{}", &heads[0].sha256[..63], if heads[0].sha256.ends_with('0') { '1' } else { '0' });
     for wrong in [near.as_str(), &"0".repeat(64), "short", ""] { assert_eq!(lookup.revision(wrong).unwrap(), None); }
@@ -111,16 +139,20 @@ fn agree(dir: &Path, lookup: &Lookup) {
 
 #[test]
 fn a_lookup_answers_like_a_full_replay_of_any_history() {
-    let temp = Temp::new();
-    let dir = temp.dir();
+    // Another version of itl trusts rows with the same number. So if one of these digests changes, raise ROWS.
+    assert_eq!(ROWS, 1);
+    both(|temp, format| replayed(&temp.dir(), ["e77f04c148725916d85d715445c8a09524cbce71681b4d6cafcdf0dd26bd5578", "68d003049d0fcf9f6937842c91f3c1647ccdd5b901fd5bcd52908055dbcd2124"][format as usize - 1]));
+}
+
+fn replayed(dir: &Path, expected: &str) {
     let mut dice = Dice(0x9e37_79b9_7f4a_7c15);
     // The same decisions as a full replay, before anything is written.
     let judge = |records: &[Record]| {
         let events: Vec<_> = records.iter().map(|input| Event { run: 0, input: input.clone() }).collect();
-        let open = writer(&dir);
+        let open = writer(dir);
         let decided = open.past.enter(&mut Changed::new(), open.past.end, &events).unwrap();
         drop(open);
-        let mut store = Store::lock(dir.clone(), true).unwrap().indexed().unwrap().0;
+        let mut store = Store::lock(dir.to_owned(), true).unwrap().indexed().unwrap().0;
         let mut expected = vec![];
         store.index.replay(store.count(), &events, |_, decision, _| expected.push(decision)).unwrap();
         assert_eq!(decided, expected);
@@ -131,9 +163,11 @@ fn a_lookup_answers_like_a_full_replay_of_any_history() {
         if round % 4 > 0 {
             // There can be evidence of mistakes, though no writer adds any.
             if !judge(&records).into_iter().all(sound) {
-                assert!(writer(&dir).append_with_head(records.clone()).is_err());
+                let open = writer(dir);
+                stage(&open, &records);
+                assert!(open.append_with_head(records.clone()).is_err());
             }
-            force(&dir, records);
+            force(dir, records);
         } else {
             loop {
                 let mut fine = judge(&records).into_iter().map(sound);
@@ -142,21 +176,26 @@ fn a_lookup_answers_like_a_full_replay_of_any_history() {
             }
             if records.is_empty() { records.push(session(IDS + round)); }
             // An older itl writes without the rows.
-            if round % 8 == 0 { writer(&dir).append_with_head(records).unwrap(); } else {
-                Store::lock(dir.clone(), true).unwrap().indexed().unwrap().0.append(records).unwrap();
+            if round % 8 == 0 {
+                let open = writer(dir);
+                stage(&open, &records);
+                open.append_with_head(records).unwrap();
+            } else {
+                let store = Store::lock(dir.to_owned(), true).unwrap().indexed().unwrap().0;
+                stage(&store, &records);
+                store.append(records).unwrap();
             }
         }
-        if round % 6 == 0 || round > 66 { agree(&dir, &reader(&dir)); }
-        if round % 30 == 5 { agree(&dir, &Lookup::offline(dir.clone()).unwrap()); }
+        if round % 6 == 0 || round > 66 { agree(dir, &reader(dir)); }
+        if round % 30 == 5 { agree(dir, &Lookup::offline(dir.to_owned()).unwrap()); }
     }
     // The rows survive many rotations, and hold the same as those of a fresh start.
-    writer(&dir).settle();
-    let kept = reader(&dir);
+    writer(dir).settle();
+    let kept = reader(dir);
     assert!(kept.past.base.get().is_some() && !kept.past.layers.borrow().tables.is_empty());
     let rows = rows(&kept);
-    assert_eq!(rows, self::rows(&Lookup::offline(dir.clone()).unwrap()));
-    // Another version of itl trusts rows with the same number. So if this fails, raise ROWS and then change the digest.
-    assert_eq!((ROWS, itl_engine::digest_hex(itl_engine::sha256(format!("{rows:?}").as_bytes())).as_str()), (1, "d213d132115d367b3d0a66d294fdbe21737503ba645ee085f25f2f7916e955ad"));
+    assert_eq!(rows, self::rows(&Lookup::offline(dir.to_owned()).unwrap()));
+    assert_eq!(itl_engine::digest_hex(itl_engine::sha256(format!("{rows:?}").as_bytes())), expected);
 }
 
 fn rows(lookup: &Lookup) -> Vec<(String, String)> {
@@ -165,7 +204,7 @@ fn rows(lookup: &Lookup) -> Vec<(String, String)> {
 
 #[test]
 fn a_table_is_mended_even_if_nobody_asked_for_its_damaged_part() {
-    let temp = Temp::new();
+    both(|temp, _| {
     let dir = temp.dir();
     let records = |from: u64| (from..from + 400).map(session).collect::<Vec<_>>();
     writer(&dir).append_with_head(records(0)).unwrap();
@@ -182,18 +221,20 @@ fn a_table_is_mended_even_if_nobody_asked_for_its_damaged_part() {
     drop(open);
     assert!(reader(&dir).past.layers.borrow().all().unwrap().all(|row| row.is_ok()));
     agree(&dir, &reader(&dir));
+    });
 }
 
 #[test]
 fn rows_and_journal_together_do_not_pass_for_another_checkout() {
-    let temp = Temp::new();
+    both(|temp, _| {
     for n in 0..3 { writer(&temp.dir()).append_with_head(vec![session(n)]).unwrap(); }
     let other = temp.0.join("other");
     copy(&temp.dir(), &other);
-    assert!(Lookup::read(other.clone()).is_err() && Lookup::add_to(other, Duration::ZERO).is_err());
+    assert!(read(&other).is_err() && Lookup::add_to(other, Duration::ZERO).is_err());
+    });
 }
 
-fn session(n: u64) -> Record {
+pub(crate) fn session(n: u64) -> Record {
     Record::new(id(n), Source::Harness, Fact::Session { agent: Agent { id: id(1000 + n), client: Client::Other } })
 }
 
@@ -205,7 +246,7 @@ fn tables(dir: &Path) -> Vec<PathBuf> {
 
 #[test]
 fn damaged_or_missing_rows_never_hide_what_was_recorded() {
-    let temp = Temp::new();
+    both(|temp, _| {
     let dir = temp.dir();
     for n in 0..40 { writer(&dir).append_with_head(vec![session(n)]).unwrap(); }
     let tip = made(&dir).join("tip");
@@ -259,8 +300,9 @@ fn damaged_or_missing_rows_never_hide_what_was_recorded() {
         agree(&dir, &reader(&dir));
         writer(&dir).append_with_head(vec![next()]).unwrap();
         agree(&dir, &reader(&dir));
-        assert!(Past::load(&dir, "s", Rc::new(Captured::open(&dir.join("events"), full(&dir).history().unwrap().head().clone()).unwrap())).is_ok(), "{what}");
+        assert!(reader(&dir).past.base.get().is_some(), "{what}");
     }
+    });
 }
 
 #[test]
@@ -281,7 +323,7 @@ fn a_damaged_journal_is_refused_also_where_nothing_new_was_written() {
     for (what, bytes, pin) in cases {
         fs::write(&events, bytes).unwrap();
         fs::write(&tip, pin).unwrap();
-        assert!(Lookup::read(dir.clone()).is_err(), "{what}");
+        assert!(read(&dir).is_err(), "{what}");
         assert!(Lookup::add_to(dir.clone(), Duration::ZERO).is_err(), "{what}");
     }
     fs::write(&events, &good).unwrap();
@@ -307,7 +349,7 @@ fn a_damaged_journal_is_refused_also_where_nothing_new_was_written() {
 }
 
 /// One group with a payload.
-fn event(dir: &Path, n: u64) -> Result<Head> {
+pub(crate) fn event(dir: &Path, n: u64) -> Result<Head> {
     let open = Lookup::add_to(dir.to_owned(), Duration::ZERO)?;
     let mut rows = vec![];
     if open.session(id(1))?.is_none() { rows.push(session(1)); }
@@ -337,7 +379,7 @@ fn a_writer_that_stops_or_fails_at_any_point_loses_and_repeats_nothing() {
             STOP.set(None);
             for dir in [stopped.join("s"), dir] {
                 if matches!(point, "announced" | "written") && (fails || dir.starts_with(&stopped)) {
-                    assert!(Lookup::read(dir.clone()).is_err_and(|error| error.is::<super::super::Unfinished>()));
+                    assert!(read(&dir).is_err_and(|error| error.is::<super::super::Unfinished>()));
                 }
                 event(&dir, 20).unwrap();
                 event(&dir, 21).unwrap();
@@ -413,7 +455,7 @@ fn an_interrupted_write_is_finished_from_whatever_a_power_cut_left_of_it() {
         folder(&dir);
         fs::write(dir.join("events"), text).unwrap();
         fs::set_permissions(dir.join("events"), fs::Permissions::from_mode(0o600)).unwrap();
-        assert!(Lookup::read(dir.clone()).unwrap().is_none());
+        assert!(read(&dir).unwrap().is_none());
         event(&dir, 20).unwrap();
         agree(&dir, &reader(&dir));
         fs::remove_file(dir.join("tip")).unwrap();

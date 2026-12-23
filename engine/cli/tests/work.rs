@@ -1,5 +1,5 @@
 //! Shared work through the exact binary, with its Python client.
-use std::process::Command;
+use std::process::{Command, Stdio};
 
 #[test]
 fn checkouts_share_work_and_every_failure_stops_the_caller() {
@@ -15,12 +15,15 @@ fn checkouts_share_work_and_every_failure_stops_the_caller() {
 #[cfg(target_os = "linux")]
 fn a_power_cut_takes_nothing_that_was_confirmed() {
     if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
-    for (args, kept) in [
-        (["write", "--kills", "--fails"].as_slice(), true), (&["init", "rebuild", "restore"], true), (&["write", "--ignore-syncs"], false),
-        (&["checkout/first", "checkout/append"], true), (&["checkout/append", "--ignore-syncs"], false),
-    ] {
-        let done = Command::new("python3").args(["-E", "-s", "-B", "../tools/power_cut.py", env!("CARGO_BIN_EXE_itl"), "--tries", "1"]).args(args)
-            .output().expect("run power_cut.py");
+    let cuts: [(&[&str], bool); 6] = [
+        (&["write", "--kills", "--fails"], true), (&["init", "rebuild", "restore"], true), (&["write", "--ignore-syncs"], false),
+        (&["checkout/first", "checkout/append"], true), (&["one-file/append", "one-file/upgrade", "one-file/downgrade"], true),
+        (&["checkout/append", "one-file/append", "--ignore-syncs"], false),
+    ];
+    let start = |args| Command::new("python3").args(["-E", "-s", "-B", "../tools/power_cut.py", env!("CARGO_BIN_EXE_itl"), "--tries", "1", "--threads", "6"])
+        .args(args).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().expect("run power_cut.py");
+    for ((args, kept), done) in cuts.map(|(args, kept)| ((args, kept), start(args))) {
+        let done = done.wait_with_output().unwrap();
         let said = String::from_utf8_lossy(&done.stdout);
         let scenarios: Vec<_> = args.iter().copied().take_while(|arg| !arg.starts_with("--")).collect();
         let reports: Vec<serde_json::Value> = said.lines().map(serde_json::from_str).collect::<Result<_, _>>().unwrap();

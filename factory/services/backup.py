@@ -15,6 +15,7 @@ from __future__ import annotations
 import contextlib
 from datetime import datetime, timedelta, timezone
 import fcntl
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -106,6 +107,25 @@ def held(folder: Path, how=fcntl.LOCK_SH):
         os.close(fd)
 
 
+def ends(folder: Path) -> dict:
+    """How far the growing files of a journal count, if it is in itl's second format. Its file `ends` has two slots, and a
+    power cut can have torn one of them. See engine/local/src/ends.rs."""
+    found = []
+    with contextlib.suppress(FileNotFoundError, ValueError, AttributeError):
+        if json.loads((folder / "tip").read_bytes()).get("this history needs a newer itl") == 2:
+            slots = (folder / "ends").read_bytes()
+            for slot in (slots[:4096].rstrip(b"\0"), slots[4096:].rstrip(b"\0")):
+                text = slot.partition(b'"tip":')[2][:-1]
+                if hashlib.sha256(text).hexdigest().encode() in slot:
+                    found.append(json.loads(text))
+    return max(found, key=lambda tip: tip["turn"], default={})
+
+
+def events(folder: Path) -> int:
+    """How many events a journal says it has."""
+    return (ends(folder) or json.loads((folder / "tip").read_bytes()))["head"]["next"]
+
+
 def pack(tar: tarfile.TarFile, itl: Path) -> None:
     """Everything in itl's folder, each journal as it was at one moment."""
     name = lambda path: str(path.relative_to(itl.parent))
@@ -128,12 +148,17 @@ def pack(tar: tarfile.TarFile, itl: Path) -> None:
             # Writers give up after two seconds. But the journal only grows, so it is enough to see where it ends. A new
             # one has neither file yet.
             with held(folder):
-                files = [path.open("rb") for path in (folder / "tip", folder / "events") if path.exists()]
-                ends = [tar.gettarinfo(arcname=name(Path(file.name)), fileobj=file) for file in files]
-            for end, file in zip(ends, files):
+                files = [path.open("rb") for path in map(folder.joinpath, ("tip", "events", "payloads")) if path.exists()]
+                parts = [tar.gettarinfo(arcname=name(Path(file.name)), fileobj=file) for file in files]
+                # What follows the confirmed end can still be cut. And the file that says where it is changes in place.
+                known = ends(folder)
+                for part in parts:
+                    part.size = min(part.size, known.get(Path(part.name).name, part.size))
+                add(folder / "ends")
+            for part, file in zip(parts, files):
                 with file:
-                    tar.addfile(end, file)
-            add(*(path for path in sorted(folder.iterdir()) if path.name not in ("queue", "tip", "events")))
+                    tar.addfile(part, file)
+            add(*(path for path in sorted(folder.iterdir()) if path.name not in ("queue", "tip", "events", "payloads", "ends")))
         else:
             add(folder, *sorted(folder.rglob("*")))
 
@@ -239,8 +264,8 @@ def save(root: Path, itl: Path, places: list[Path], now: datetime) -> tuple[str,
             problems += unreadable(root, copy)
             if last := previous(places):
                 problems += shrunk(last, copy)
-            tips = [json.loads((folder / "tip").read_bytes())["head"]["next"] for folder in journals(copy) if (folder / "tip").exists()]
-            said = f"{len(tips)} journals with {sum(tips):,} events"
+            counts = [events(folder) for folder in journals(copy) if (folder / "tip").exists()]
+            said = f"{len(counts)} journals with {sum(counts):,} events"
         except Exception as no:
             problems.append(f"the copy could not be tried: {no!r}")
         # The first place comes last. Install the verified file itself there, without reading it all into memory.

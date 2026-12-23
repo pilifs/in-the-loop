@@ -12,13 +12,18 @@ use std::{
 pub mod agents;
 #[cfg(all(feature = "inbox-lab", target_os = "linux"))]
 pub mod inbox;
+mod ends;
+use ends::Ends;
 mod lookup;
 pub use lookup::{hook_launches, Lookup};
 mod rows;
 mod snapshot;
 pub mod work;
 mod payload;
+use payload::Payloads;
 pub use payload::{DETAIL, APPLICATION, MissingPayload, PAYLOAD_LIMIT};
+mod switch;
+pub use switch::State;
 
 pub type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
@@ -41,13 +46,39 @@ struct Tip {
     pending: Vec<Event<Record>>,
 }
 
-impl Tip {
-    /// None if nothing was recorded yet.
-    fn load(dir: &Path, stream: &str) -> Result<Option<Self>> {
+/// The tip of a history in a later format. An older itl refuses it and prints this name in its error.
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Fence {
+    head: Head,
+    pending: Vec<()>,
+    #[serde(rename = "this history needs a newer itl")]
+    format: u32,
+}
+
+/// What a history's folder holds.
+enum Found {
+    Nothing,
+    First(Tip),
+    Second(Ends),
+}
+
+impl Found {
+    fn load(dir: &Path, stream: &str) -> Result<Self> {
         let (journal, tip) = (private(&dir.join("events"), false)?, private(&dir.join("tip"), false)?);
         match (journal, tip) {
-            (true, true) => Ok(Some(serde_json::from_slice(&fs::read(dir.join("tip"))?)?)),
-            (false, false) => Ok(None),
+            (true, true) => {
+                let text = fs::read(dir.join("tip"))?;
+                match serde_json::from_slice(&text) {
+                    Ok(tip) => Ok(Self::First(tip)),
+                    Err(error) => match serde_json::from_slice(&text) {
+                        Ok(Fence { format: 2, .. }) => Ok(Self::Second(Ends::load(dir)?)),
+                        Ok(Fence { .. }) => Err("this history needs a newer itl".into()),
+                        Err(_) => Err(error.into()),
+                    }
+                }
+            }
+            (false, false) => Ok(Self::Nothing),
             (false, true) => Err("missing journal".into()),
             (true, false) => {
                 // The first writer can stop between the two. It has written at most the header by then.
@@ -55,11 +86,13 @@ impl Tip {
                 let mut bytes = Vec::new();
                 File::open(dir.join("events"))?.take(header.len() as u64 + 1).read_to_end(&mut bytes)?;
                 if !torn(&bytes, &header) { return Err("missing journal head".into()); }
-                Ok(None)
+                Ok(Self::Nothing)
             }
         }
     }
+}
 
+impl Tip {
     /// Its content is synced, its name is not.
     fn save(&self, dir: &Path) -> Result<()> {
         let text = serde_json::to_vec(self)?;
@@ -190,17 +223,12 @@ pub trait Known {
     fn session(&self, id: Id) -> Result<Option<Agent>>;
     fn parents(&self, commit: &Oid) -> Result<Option<Vec<Oid>>>;
     fn invocation(&self, id: Id) -> Result<Option<Invocation>>;
-    /// Return the committed head. A speculative view never escapes, so this consumes the handle even on error.
-    fn append_with_head(self, rows: Vec<Record>) -> Result<Head> where Self: Sized;
-
-    fn payload(&self, digest: [u8; 32]) -> Result<Vec<u8>> { payload::load(self.path(), digest) }
-
+    fn payload(&self, digest: [u8; 32]) -> Result<Vec<u8>>;
     /// Stage shared bytes once. Each record in this group has its own ID
     /// and cause, even when it shares the payload with another record.
-    fn stage_attachment(&self, topic: u32, bytes: &[u8]) -> Result<impl Fn(Id, Id) -> Record + use<Self>> {
-        if !self.writable() { return Err("read-only store".into()); }
-        payload::stage(self.path(), topic, bytes)
-    }
+    fn stage_attachment(&self, topic: u32, bytes: &[u8]) -> Result<impl Fn(Id, Id) -> Record + use<Self>>;
+    /// Return the committed head. A speculative view never escapes, so this consumes the handle even on error.
+    fn append_with_head(self, rows: Vec<Record>) -> Result<Head> where Self: Sized;
 }
 
 /// Every group has to fit in a frame. Check the product limit before persisting any intent. Half a v1
@@ -214,13 +242,12 @@ fn group_of(rows: Vec<Record>) -> Result<Vec<Event<Record>>> {
     Ok(events)
 }
 
-// Only a writer can hold the directory lock beyond capture. A reader
-// keeps an open file until detached, even for an earlier revision.
+// A reader keeps an open file until detached, even for an earlier revision.
 enum Access {
     Empty,
     Reader(Captured),
     Detached,
-    Writer { lock: File, head: Option<Head> },
+    Writer { head: Option<Head>, ends: Option<Ends> },
 }
 
 /// A consistent view. Readers release the shared lock before verification.
@@ -228,7 +255,10 @@ enum Access {
 pub struct Store {
     dir: PathBuf,
     stream: String,
+    /// Only a writer holds the lock beyond capture.
+    lock: Option<File>,
     access: Access,
+    payloads: Payloads,
     resume: Option<LocalResume<Archive>>,
     revision: Option<String>,
     index: Owner<Index>,
@@ -254,8 +284,9 @@ fn check_private(meta: &fs::Metadata, directory: bool) -> Result<()> {
     Ok(())
 }
 
-// A writer may extend this file after capture. Never reopen it by name
-// or infer its physical end from a requested revision.
+// What a file of the history holds at this head. A writer may extend it
+// after capture. Never reopen it by name or infer its physical end from a
+// requested revision.
 struct Captured {
     head: Head,
     file: File,
@@ -268,6 +299,13 @@ impl Captured {
         let meta = file.metadata()?;
         check_private(&meta, false)?;
         Ok(Self { head, file, length: meta.len() })
+    }
+
+    /// In the second format whatever follows the confirmed end does not count.
+    fn until(path: &Path, head: Head, end: u64) -> Result<Self> {
+        let all = Self::open(path, head)?;
+        if all.length < end { return Err(ends::Missing.into()); }
+        Ok(Self { length: end, ..all })
     }
 
     fn reader(&self) -> Prefix<'_> { self.reader_at(0) }
@@ -292,6 +330,18 @@ impl Read for Prefix<'_> {
         }
         self.offset += n as u64;
         Ok(n)
+    }
+}
+
+impl io::Seek for Prefix<'_> {
+    fn seek(&mut self, to: io::SeekFrom) -> io::Result<u64> {
+        let to = match to {
+            io::SeekFrom::Start(at) => Some(at),
+            io::SeekFrom::Current(by) => self.offset.checked_add_signed(by),
+            io::SeekFrom::End(by) => self.source.length.checked_add_signed(by),
+        };
+        self.offset = to.filter(|at| *at <= self.source.length).ok_or(io::ErrorKind::InvalidInput)?;
+        Ok(self.offset)
     }
 }
 
@@ -477,7 +527,8 @@ impl Store {
     pub fn may_write(root: &Path) -> Result<()> {
         let dir = location(root, false)?;
         writable(&dir)?;
-        for (name, mode) in [("writer.lock", libc::W_OK), ("events", libc::R_OK | libc::W_OK), ("tip", libc::R_OK)] {
+        for (name, mode) in [("writer.lock", libc::W_OK), ("events", libc::R_OK | libc::W_OK), ("tip", libc::R_OK),
+                             ("payloads", libc::R_OK | libc::W_OK), ("ends", libc::R_OK | libc::W_OK)] {
             let file = dir.join(name);
             if private(&file, false)? { require_access(&dir, &file, mode)?; }
         }
@@ -570,36 +621,75 @@ impl Store {
 
     // Establish the physical boundary before releasing a reader's lock.
     // Only indexed_at or history can expose the verified observations.
-    fn lock_within(dir: PathBuf, write: bool, wait: Duration) -> Result<Self> {
-        let stream = dir.file_name().and_then(|p| p.to_str()).ok_or("missing stream ID")?.to_owned();
-        let access = Self::access(&dir, &stream, write, wait)?;
-        Ok(Self { dir, stream, access, resume: None, revision: None, index: Owner::new(Index, 1) })
+    fn lock_within(dir: PathBuf, write: bool, wait: Duration) -> Result<Self> { Ok(Self::open(dir, write, wait)?.released()) }
+
+    /// A reader has captured all that it needs.
+    fn released(mut self) -> Self {
+        if !self.writable() { self.lock = None; }
+        self
     }
 
     /// Read a checkout's own history. If its last write was interrupted, finish that first. A copy stays as it
-    /// is, and so does a history that this command may not write to.
-    fn lock_live(dir: PathBuf) -> Result<Self> {
-        match Self::lock(dir.clone(), false) {
-            Err(error) if error.is::<Unfinished>() => {
-                if Self::lock(dir.clone(), true).is_err() { return Err(error); }
-                Self::lock(dir, false)
-            }
-            store => store,
-        }
+    /// is, and so does a history that this command may not write to. The lock is still held.
+    fn live(dir: PathBuf) -> Result<Self> {
+        let store = Self::open(dir.clone(), false, BRIEF);
+        let unfinished = match &store {
+            Err(error) => error.is::<Unfinished>(),
+            Ok(store) => store.unsettled()?,
+        };
+        if !unfinished { return store; }
+        drop(store);
+        // This also gives its lock back before the history is opened again.
+        let settled = Self::open(dir.clone(), true, BRIEF).map(drop);
+        if settled.as_ref().is_err_and(|error| error.is::<ends::Missing>()) { settled?; }
+        Self::open(dir, false, BRIEF)
     }
 
-    fn access(dir: &Path, stream: &str, write: bool, wait: Duration) -> Result<Access> {
-        if !private(dir, true)? { return Ok(Access::Empty); }
-        let lock = busy_lock(dir, write, wait)?;
-        let Some(mut tip) = Tip::load(dir, stream)? else {
-            return Ok(if write { Access::Writer { lock, head: None } } else { Access::Empty });
+    fn lock_live(dir: PathBuf) -> Result<Self> { Ok(Self::live(dir)?.released()) }
+
+    /// Whether a writer of the second format has left something behind the confirmed ends.
+    fn unsettled(&self) -> Result<bool> {
+        let more = |file: &Captured| Ok::<_, io::Error>(file.file.metadata()?.len() > file.length);
+        Ok(match (&self.access, &self.payloads.file) {
+            (Access::Reader(journal), Some(payloads)) => more(journal)? || more(payloads)?,
+            _ => false,
+        })
+    }
+
+    /// Open a history under its lock.
+    fn open(dir: PathBuf, write: bool, wait: Duration) -> Result<Self> {
+        let stream = dir.file_name().and_then(|p| p.to_str()).ok_or("missing stream ID")?.to_owned();
+        let lock = if private(&dir, true)? { Some(busy_lock(&dir, write, wait)?) } else { None };
+        let (access, payloads) = match &lock {
+            Some(lock) => Self::access(&dir, &stream, write, lock)?,
+            None => (Access::Empty, Payloads::first(&dir)),
         };
-        if !write {
-            if !tip.pending.is_empty() { return Err(Unfinished.into()); }
-            return Ok(Access::Reader(Captured::open(&dir.join("events"), tip.head)?));
+        Ok(Self { dir, stream, lock, access, payloads, resume: None, revision: None, index: Owner::new(Index, 1) })
+    }
+
+    fn access(dir: &Path, stream: &str, write: bool, lock: &File) -> Result<(Access, Payloads)> {
+        let path = dir.join("events");
+        let first = Payloads::first(dir);
+        match Found::load(dir, stream)? {
+            Found::Nothing if write => Ok((Access::Writer { head: None, ends: None }, first)),
+            Found::Nothing => Ok((Access::Empty, first)),
+            Found::First(mut tip) => {
+                if !write {
+                    if !tip.pending.is_empty() { return Err(Unfinished.into()); }
+                    return Ok((Access::Reader(Captured::open(&path, tip.head)?), first));
+                }
+                if !tip.pending.is_empty() { reconcile(dir, stream, lock, &mut tip)?; }
+                Ok((Access::Writer { head: Some(tip.head), ends: None }, first))
+            }
+            Found::Second(mut ends) => {
+                if write && ends.unsettled(dir)? { ends = ends.settle(dir, lookup::known(dir))?; }
+                // Somebody could have been told of what is there.
+                if ends.torn && !write && ends.unsettled(dir)? { return Err(Unfinished.into()); }
+                let payloads = Payloads::second(dir, &ends)?;
+                if !write { return Ok((Access::Reader(Captured::until(&path, ends.head, ends.events)?), payloads)); }
+                Ok((Access::Writer { head: Some(ends.head.clone()), ends: Some(ends) }, payloads))
+            }
         }
-        if !tip.pending.is_empty() { reconcile(dir, stream, &lock, &mut tip)?; }
-        Ok(Access::Writer { lock, head: Some(tip.head) })
     }
 
     fn indexed(self) -> Result<(Self, Option<History<Archive>>)> {
@@ -658,7 +748,7 @@ impl Store {
     /// Return the committed group boundary only after clearing the intent.
     /// Keep it across external work to check the full prefix on return.
     pub fn append_with_head(mut self, rows: Vec<Record>) -> Result<Head> {
-        let Access::Writer { lock, head } = &self.access else { return Err("read-only store".into()); };
+        let (Access::Writer { head, ends }, Some(lock)) = (&self.access, &self.lock) else { return Err("read-only store".into()); };
         let pending = group_of(rows)?;
         let first = self.count();
         let mut valid = true;
@@ -672,7 +762,13 @@ impl Store {
             }
         };
         let (frame, after) = tail::frame(Archive::identity(&self.stream), Archive, &before, &pending)?;
-        commit(&self.dir, lock, &Tip { head: before, pending }, end, &frame, &after)?;
+        match ends {
+            None => commit(&self.dir, lock, &Tip { head: before, pending }, end, &frame, &after)?,
+            Some(ends) => {
+                let (payloads, _) = self.payloads.take(&pending, ends.payloads, |digest| self.payloads.sound(self.payloads.place(digest)?, digest))?;
+                ends.commit(&self.dir, &frame, &payloads, &after)?;
+            }
+        }
         Ok(after)
     }
 }
@@ -688,6 +784,8 @@ impl Known for Store {
     fn session(&self, id: Id) -> Result<Option<Agent>> { Ok(self.view().session(id)) }
     fn parents(&self, commit: &Oid) -> Result<Option<Vec<Oid>>> { Ok(self.view().parents(commit).map(<[Oid]>::to_vec)) }
     fn invocation(&self, id: Id) -> Result<Option<Invocation>> { Ok(self.view().invocation(id).cloned()) }
+    fn payload(&self, digest: [u8; 32]) -> Result<Vec<u8>> { Store::payload(self, digest) }
+    fn stage_attachment(&self, topic: u32, bytes: &[u8]) -> Result<impl Fn(Id, Id) -> Record + use<>> { Store::stage_attachment(self, topic, bytes) }
     fn append_with_head(self, rows: Vec<Record>) -> Result<Head> { Store::append_with_head(self, rows) }
 }
 

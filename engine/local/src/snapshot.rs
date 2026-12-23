@@ -1,6 +1,6 @@
 //! Take a private copy while cooperating writers continue to append.
 //! Only a complete, verified copy gets the stream name.
-use super::{fresh, location, payload, private, Access, Captured, Result, Store, Tip};
+use super::{fresh, location, payload::{self, Payloads}, private, Access, Captured, Result, Store, Tip};
 use itl_engine::journal::{self, Head};
 use itl_standard::{project, Archive, Index};
 use std::{
@@ -14,9 +14,9 @@ use std::{
 // already present at capture must fail verification, even if a subsequent
 // append would have made that tail valid.
 struct SnapshotSource {
-    dir: PathBuf,
     stream: String,
     journal: Captured,
+    payloads: Payloads,
 }
 
 impl SnapshotSource {
@@ -26,7 +26,7 @@ impl SnapshotSource {
         if expected.is_some_and(|pin| pin != journal.head.sha256) {
             return Err("snapshot requires the current head, see itl impact --head".into());
         }
-        Ok(Self { dir: source.dir, stream: source.stream, journal })
+        Ok(Self { stream: source.stream, journal, payloads: source.payloads })
     }
 
     fn stage(self, dir: &Path) -> Result<Head> {
@@ -42,7 +42,7 @@ impl SnapshotSource {
         for topic in [payload::DETAIL, payload::APPLICATION] {
             for (_, _, _, digest) in payload::attachments_in(index.state(0).unwrap(), topic, 0..self.journal.head.next) {
                 if copied.insert(digest) {
-                    payload::save(dir, &payload::load(&self.dir, digest)?)?;
+                    payload::save(dir, &self.payloads.load(digest)?)?;
                 }
             }
         }

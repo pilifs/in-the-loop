@@ -107,8 +107,31 @@ A tip beside the journal detects mismatches between them. Rolling back both toge
 head to detect. [`power_cut.py`](../tools/power_cut.py) cuts the power at every moment of some appends:
 
 ```sh
-python3 engine/tools/power_cut.py engine/target/release/itl checkout/first checkout/append checkout/rotate --kills --fails
+python3 engine/tools/power_cut.py engine/target/release/itl checkout/first checkout/append one-file/append one-file/upgrade --kills --fails
 ```
+
+### The second format
+
+`itl history upgrade` changes a checkout's history to it, `itl history downgrade` changes it back, and neither happens
+by itself. `events` stays as it is, with the same bytes and heads. What changes is how a write gets there:
+
+| File | First format | Second format |
+|---|---|---|
+| payloads | a file `data-*` for each | one file `payloads`, where each has its length in front and its digest behind |
+| what is confirmed | `tip`, a new file each time | [`ends`](src/ends.rs), two slots of 4 KB that take turns |
+| syncs per write | five | `events` and `payloads` at the same time, then a slot |
+
+The content is synced before the slot that confirms it. So a slot never counts anything that is not on the disk, and a
+torn slot leaves the one before it.
+
+- **What follows the ends was never confirmed.** The next command, also a question, keeps every whole group there whose
+  payloads are there too, writes and syncs it again, and cuts the rest. Nobody was told that this was recorded.
+- In a private copy nobody can finish anything. If a slot is torn and something follows the ends, the copy is refused.
+- If something is missing that the slots or the rows have seen as confirmed, no command writes or cuts anything.
+- The tip only says that a newer `itl` is needed, in a way that all older versions refuse. It gets its name after
+  everything else is ready. The first write in the new format syncs that name once more, since whoever switched can have
+  been stopped before that.
+- Payload files from before stay where they are. A snapshot is always in the first format.
 
 ## The queue for agents
 
@@ -131,8 +154,8 @@ In a full queue the name gets the ending `.lost`, and the losses of a session in
 There is no mark if the hook ends before it has read the project and the session, if not even an empty file can be
 created, or if a power loss takes the file as well. A file that `itl` cannot read stays, and `itl agents` counts it.
 
-This write takes a few milliseconds at any age of the history, plus five syncs. On a slow disk the syncs are what an
-agent waits for at the end of a turn.
+This write takes a few milliseconds at any age of the history, plus the syncs: five in the first format, two in the
+[second](#the-second-format). On a slow disk the syncs are what an agent waits for at the end of a turn.
 
 The `agents` folder beside the histories has one file for each repository that is switched on. Its name hashes the
 shared Git folder's path, device and inode, so a clone or a moved repository starts switched off.

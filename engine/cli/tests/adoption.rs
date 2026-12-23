@@ -293,6 +293,48 @@ fn recording_reconciles_an_identical_lost_reply_before_accepting_more_work() {
 }
 
 #[test]
+fn a_history_with_one_file_for_all_payloads_answers_the_same_and_can_go_back() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (tmp, repo) = dirty();
+    let append = |key: &str| {
+        let mut child = itl(&repo, &["events", "append"]).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+        let event = serde_json::json!([{"source": "test", "key": key, "kind": "Noted", "version": 1, "inputs": [], "data": {"key": key}}]);
+        child.stdin.take().unwrap().write_all(event.to_string().as_bytes()).unwrap();
+        good(child.wait_with_output().unwrap());
+    };
+    let changes = || read(&repo, &["events", "changes", "--stream"]);
+    assert!(read(&repo, &["history"]).contains("Nothing is recorded"));
+    append("a");
+    read(&repo, &["run", "--label", "first", "--", "true"]);
+    let before = (changes(), read(&repo, &["replay"]), read(&repo, &["show"]));
+    let head = read(&repo, &["impact", "--head"]);
+    assert!(read(&repo, &["history", "upgrade"]).contains(head.trim()));
+    assert_eq!((changes(), read(&repo, &["replay"]), read(&repo, &["show"])), before);
+    append("b");
+    read(&repo, &["run", "--label", "second", "--", "true"]);
+    let dir = PathBuf::from(read(&repo, &["path"]).trim());
+    // Every older version stops at the tip and prints the name of the field that it does not know.
+    assert!(fs::read_to_string(dir.join("tip")).unwrap().contains("this history needs a newer itl"));
+    let state: serde_json::Value = serde_json::from_str(&read(&repo, &["history", "--json"])).unwrap();
+    assert_eq!((&state["format"], state["head"].as_str().unwrap()), (&2.into(), read(&repo, &["impact", "--head"]).trim()));
+    // A write that stopped before it was confirmed leaves nothing that a question would show.
+    let shown = (changes(), read(&repo, &["replay"]), read(&repo, &["show"]));
+    fs::OpenOptions::new().append(true).open(dir.join("events")).unwrap().write_all(b"half a group").unwrap();
+    assert_eq!((changes(), read(&repo, &["replay"]), read(&repo, &["show"])), shown);
+    let safe = tmp.path().join("safe");
+    fs::DirBuilder::new().mode(0o700).create(&safe).unwrap();
+    let copy = PathBuf::from(read(&repo, &["snapshot", safe.to_str().unwrap()]).trim());
+    assert!(!copy.join("ends").exists() && copy.join("tip").exists());
+    // Only the hint at the end names the copy.
+    let but_last = |text: &str| text.trim_end().rsplit_once('\n').unwrap().0.to_owned();
+    assert_eq!(but_last(&read(&repo, &["replay", copy.to_str().unwrap()])), but_last(&shown.1));
+    read(&repo, &["history", "downgrade"]);
+    assert_eq!((changes(), read(&repo, &["replay"]), read(&repo, &["show"])), shown);
+    append("c");
+    assert!(!dir.join("payloads").exists() && read(&repo, &["history"]).starts_with("Format 1"));
+}
+
+#[test]
 fn replace_an_observed_output_without_reusing_the_old_review() {
     if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
     let (tmp, repo) = dirty();

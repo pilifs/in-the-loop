@@ -3290,6 +3290,25 @@ history still exists, take a new snapshot and open it at the original
 head with `--at`. Replay, new snapshots and JSON reports require the files
 they read. A digest mismatch still stops the reader.
 
+### Wait less for the disk
+
+At first each payload of an event has a file of its own, and a write waits for the disk five times. After
+`itl history upgrade`, all new payloads of this worktree go into one file, and a write waits for one sync of its data
+and then for a very small one. On a slow disk it takes half the time or less.
+
+```sh
+itl history
+itl history upgrade
+```
+
+- **Update every program that uses this worktree first**, also the one in the hooks. An older `itl` refuses the history
+  from then on, and its error says `this history needs a newer itl`.
+- IDs, heads and answers stay the same, and `itl` checks the whole history before it changes anything. An older `itl`
+  can still read a new snapshot.
+- `itl history downgrade` goes back. It gives each payload its own file again.
+
+[What is in the files](../local/README.md#the-second-format), and what a power cut can do to them.
+
 ### What stays on disk
 
 By default the journal stores IDs, commit ancestry, client category, start time, exit or signal status, gaps and explicit associations.

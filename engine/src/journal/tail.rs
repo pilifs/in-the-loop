@@ -74,6 +74,23 @@ pub fn group<I: DeserializeOwned>(reader: &mut impl Read, at: u64) -> io::Result
     Group::decode(&payload, sha256, at)
 }
 
+/// The next frame that [sealed] made, with its digest. None at the end.
+pub fn unsealed(reader: &mut impl Read) -> io::Result<Option<(Vec<u8>, String)>> {
+    let mut bytes = Vec::new();
+    Ok(read_frame(reader, &mut bytes)?.map(|sha256| (bytes, sha256)))
+}
+
+/// Any bytes in a frame of their own, for files beside a journal.
+pub fn sealed(bytes: &[u8]) -> io::Result<Vec<u8>> {
+    let mut frame = super::Frame::default();
+    io::Write::write_all(&mut frame, bytes)?;
+    frame.seal();
+    Ok(frame.0)
+}
+
+/// What a frame adds to its content: the length in front and the digest behind.
+pub const AROUND: u64 = 4 + HASH_BYTES as u64;
+
 struct Kept(Vec<u8>);
 
 impl Store for Kept {
@@ -153,6 +170,13 @@ mod tests {
         let text = String::from_utf8(first[4..first.len() - 64].to_vec()).unwrap().replacen("[true,[]]", "[false,[]]", 1);
         let forged = [&(text.len() as u32).to_le_bytes()[..], text.as_bytes(), super::super::sha256_hex(text.as_bytes()).as_bytes()].concat();
         assert!(Groups::after(bounds[0].0.clone(), bounds[0].1, Even, &forged[..]).next().unwrap().is_err());
+        // Other content gets the same protection.
+        let other = [sealed(b"a\nb")?, sealed(b"")?].concat();
+        let mut reader = &other[..];
+        assert_eq!(unsealed(&mut reader)?.unwrap(), (b"a\nb".to_vec(), super::super::sha256_hex(b"a\nb")));
+        assert_eq!(unsealed(&mut reader)?.unwrap().0, b"");
+        assert!(unsealed(&mut reader)?.is_none() && unsealed(&mut &other[..9]).is_err());
+        assert_eq!(other.len() as u64, 3 + 2 * AROUND);
         // A changed byte, a missing end and a length beyond any frame.
         for damaged in [[&first[..20], b"x", &first[21..]].concat(), first[..first.len() - 1].to_vec(), vec![255; 8]] {
             assert!(group::<u64>(&mut &damaged[..], 0).is_err());

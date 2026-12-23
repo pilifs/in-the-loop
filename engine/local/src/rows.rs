@@ -92,20 +92,28 @@ pub(crate) fn read_file(path: impl AsRef<Path>) -> io::Result<Vec<u8>> {
     Ok(bytes)
 }
 
-/// Read what [save] wrote.
-pub(crate) fn load<T: DeserializeOwned>(path: &Path) -> Result<T> {
+/// One value as text with its digest, for a file of its own or a part of one.
+pub(crate) fn seal(value: &impl Serialize) -> Result<Vec<u8>> {
+    let mut sealed = Sealed { sha256: String::new(), tip: to_raw_value(value).map_err(io::Error::from)? };
+    sealed.sha256 = sealed.digest();
+    Ok(serde_json::to_vec(&sealed).map_err(io::Error::from)?)
+}
+
+pub(crate) fn unseal<T: DeserializeOwned>(text: &[u8]) -> Result<T> {
     let bad = |why: String| Trouble::Rows(format!("cannot read the tip: {why}"));
-    let text = read_file(path).map_err(|e| bad(e.to_string()))?;
-    let sealed: Sealed = serde_json::from_slice(&text).map_err(|e| bad(e.to_string()))?;
+    let sealed: Sealed = serde_json::from_slice(text).map_err(|e| bad(e.to_string()))?;
     if sealed.digest() != sealed.sha256 { return Err(bad("wrong digest".into())); }
     serde_json::from_str(sealed.tip.get()).map_err(|e| bad(e.to_string()))
 }
 
+/// Read what [save] wrote.
+pub(crate) fn load<T: DeserializeOwned>(path: &Path) -> Result<T> {
+    unseal(&read_file(path).map_err(|e| Trouble::Rows(format!("cannot read the tip: {e}")))?)
+}
+
 /// Replace the tip in a folder of rows.
 pub(crate) fn save(rows: &Path, tip: &impl Serialize) -> Result<()> {
-    let mut sealed = Sealed { sha256: String::new(), tip: to_raw_value(tip).map_err(io::Error::from)? };
-    sealed.sha256 = sealed.digest();
-    let text = serde_json::to_vec(&sealed).map_err(io::Error::from)?;
+    let text = seal(tip)?;
     payload::install(&rows.join(format!("new-{}", fresh()?)), &rows.join("tip"), |file| file.write_all(&text))?;
     Ok(File::open(rows)?.sync_all()?)
 }

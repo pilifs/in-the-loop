@@ -6,7 +6,9 @@
 //! Opening checks the last group that the rows know and all that follow. What
 //! came before was checked when its rows were made. A full read, a snapshot
 //! and a backup check all of it again.
-use super::{commit, payload, rows::{self, Layers, Line, Listing, Pair, Trouble}, Access, Captured, Known, Result, Store, Tip};
+use super::{
+    commit, payload::{self, ChangedPayload, Payloads}, rows::{self, Layers, Line, Listing, Pair, Trouble}, Access, Captured, Ends, Known, Result, Store, Tip,
+};
 use itl_engine::{journal::{segments::Group, tail::{self, Groups}, Head}, Event};
 use itl_standard::{apply, Agent, Archive, Decision, Fact, Id, Invocation, Oid, Outcome, Present, Record, Source};
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
@@ -63,6 +65,9 @@ mod keys {
     pub fn agent(id: Id) -> String { format!("a{id}") }
     pub fn withdrawn(assertion: Id) -> String { format!("w{assertion}") }
     pub fn launch(session: Id) -> String { format!("l{session}") }
+    /// The second format's payloads: the byte where each begins, and how far they are known.
+    pub fn payload(digest: [u8; 32]) -> String { format!("d{}", itl_engine::digest_hex(digest)) }
+    pub const PAYLOADS: &str = "p";
     /// Half of the digest finds it. The rest is compared in the journal.
     pub fn head(sha256: &str) -> Option<String> { Some(format!("h{}", sha256.get(..32)?)) }
 }
@@ -103,6 +108,7 @@ struct Past {
     stream: String,
     layers: RefCell<Layers>,
     journal: Option<Rc<Captured>>,
+    payloads: Rc<Payloads>,
     head: Head,
     /// The last group's place in the journal.
     from: u64,
@@ -117,18 +123,18 @@ struct Past {
 
 impl Past {
     /// Before the first group.
-    fn new(dir: &Path, stream: &str, journal: Option<Rc<Captured>>) -> rows::Result<Self> {
+    fn new(dir: &Path, stream: &str, journal: Option<Rc<Captured>>, payloads: Rc<Payloads>) -> rows::Result<Self> {
         let (header, head) = tail::beginning(Archive::identity(stream), &Archive)?;
         Ok(Self {
             dir: dir.to_owned(), stream: stream.to_owned(), layers: RefCell::new(Layers::open(&made(dir), &[])?),
-            journal, head, from: 0, end: header.len() as u64,
+            journal, payloads, head, from: 0, end: header.len() as u64,
             base: Cell::new(None), lines: 0, logged: 0, late: vec![], read: RefCell::default(),
         })
     }
 
     /// The rows as the last command left them. Whatever is wrong with them, a
     /// full read tells whether they or the journal are damaged.
-    fn load(dir: &Path, stream: &str, journal: Rc<Captured>) -> rows::Result<Self> {
+    fn load(dir: &Path, stream: &str, journal: Rc<Captured>, payloads: Rc<Payloads>) -> rows::Result<Self> {
         let folder = made(dir);
         if !super::private(&folder, true)? { return Err(Trouble::Rows("none yet".into())); }
         // A folder can be copied to another name, rows and all. Its journal still says whose it is.
@@ -143,7 +149,7 @@ impl Past {
         };
         let mut past = Self {
             dir: dir.to_owned(), stream: stream.to_owned(), layers: RefCell::new(Layers::open(&folder, &tables)?),
-            journal: Some(journal), head, from, end,
+            journal: Some(journal), payloads, head, from, end,
             base: Cell::new(Some(end)), lines: 0, logged: 0, late: vec![], read: RefCell::default(),
         };
         for (line, length) in Line::follow(&log, end) {
@@ -161,9 +167,11 @@ impl Past {
         let last = self.group(self.from)?;
         if (&last.head, last.end) != (&self.head, self.end) { return Err(Trouble::Rows("they are about another history".into())); }
         let mut groups = Groups::after(self.head.clone(), self.end, Archive, BufReader::new(journal.reader_at(self.end)));
+        let mut brought = self.brought(self.cell(keys::PAYLOADS)?)?;
         while self.head != journal.head {
             let group = groups.next().ok_or_else(|| Trouble::Rows("they go on after the journal's end".into()))??;
-            let mut rows = Changed::new();
+            // Payloads only arrive with groups. Which one brought them makes no difference.
+            let mut rows = std::mem::take(&mut brought);
             self.enter(&mut rows, self.end, &group.events)?;
             self.end_group(&mut rows, &group.events, &group.head, group.end)?;
             let line = Line { from: self.end, end: group.end, head: group.head, rows: pairs(rows) };
@@ -171,13 +179,24 @@ impl Past {
             self.absorb(line);
         }
         if self.end != journal.length { return Err(Trouble::Journal("it goes on after its head".into())); }
+        if !brought.is_empty() { return Err(Trouble::Rows("they lack payloads".into())); }
         Ok(self)
     }
 
-    /// Read and check the whole journal.
-    fn replay(dir: &Path, stream: &str, journal: Rc<Captured>) -> rows::Result<Self> {
-        let mut past = Self::new(dir, stream, Some(journal.clone()))?;
+    /// Where the payloads are that the rows do not know yet.
+    fn brought(&self, known: Option<u64>) -> rows::Result<Changed> {
         let mut rows = Changed::new();
+        let Some(file) = self.payloads.file.as_ref().filter(|file| known != Some(file.length)) else { return Ok(rows) };
+        if known.is_some_and(|known| known > file.length) { return Err(Trouble::Rows("they go on after the payloads' end".into())); }
+        for (digest, at) in self.payloads.places(&self.stream, known)? { put(&mut rows, keys::payload(digest), &at); }
+        if !rows.is_empty() { put(&mut rows, keys::PAYLOADS.into(), &file.length); }
+        Ok(rows)
+    }
+
+    /// Read and check the whole journal.
+    fn replay(dir: &Path, stream: &str, journal: Rc<Captured>, payloads: Rc<Payloads>) -> rows::Result<Self> {
+        let mut past = Self::new(dir, stream, Some(journal.clone()), payloads)?;
+        let mut rows = past.brought(None)?;
         let mut groups = Groups::all(Archive::identity(stream), Archive, BufReader::new(journal.reader_at(0)))?;
         while past.head != journal.head {
             let group = groups.next().ok_or_else(|| Trouble::Journal("history does not reach the exact pinned head".into()))??;
@@ -200,7 +219,7 @@ impl Past {
         let found = self.layers.borrow().get(key);
         let found = match (found, &self.journal) {
             // Only what is read gets checked, so damage can show this late. Read the journal instead.
-            (Err(Trouble::Rows(_)), Some(journal)) if self.head == journal.head => {
+            (Err(Trouble::Rows(_)), Some(journal)) if self.end >= journal.length => {
                 self.mend(journal.clone())?;
                 self.layers.borrow().get(key)
             }
@@ -211,7 +230,11 @@ impl Past {
 
     /// Take all rows from the journal again.
     fn mend(&self, journal: Rc<Captured>) -> rows::Result<()> {
-        *self.layers.borrow_mut() = Self::replay(&self.dir, &self.stream, journal)?.layers.into_inner();
+        let end = journal.length;
+        let mut layers = Self::replay(&self.dir, &self.stream, journal, self.payloads.clone())?.layers.into_inner();
+        // Those of groups that are not written yet.
+        for line in self.late.iter().filter(|line| line.from >= end) { layers.add(line.rows.clone()); }
+        *self.layers.borrow_mut() = layers;
         self.base.set(None);
         // A reader cannot save them. Without a tip the next writer does.
         let _ = fs::remove_file(made(&self.dir).join("tip"));
@@ -269,6 +292,9 @@ impl Past {
         put(rows, keys::head(&head.sha256).expect("a full digest"), &Boundary(head.next, end, mixed));
         Ok(())
     }
+
+    /// Whether the files lack so many of the rows that the next command had better find them there.
+    fn behind(&self) -> bool { self.base.get().is_none() || self.late.len() > LINES / 8 }
 
     /// Leave the rows for the next command. Nothing depends on this, so a
     /// failure only makes that one slower.
@@ -417,6 +443,27 @@ pub struct Lookup {
     /// The lock of a writer.
     lock: Option<fs::File>,
     past: Past,
+    /// How far the files are confirmed, in the second format.
+    ends: Option<Ends>,
+    ready: Vec<Ready>,
+}
+
+/// A group that was judged. The history as this handle sees it has it already.
+struct Ready { from: u64, before: Head, group: Rc<Group<Record>>, frame: Vec<u8>, payloads: Vec<u8> }
+
+/// The last head that the rows know, if they can be read.
+pub(super) fn known(dir: &Path) -> Option<Head> {
+    let Base { head, end, .. } = rows::load(&made(dir).join("tip")).ok()?;
+    let log = rows::read_file(made(dir).join(log(end))).unwrap_or_default();
+    Some(Line::follow(&log, end).last().map_or(head, |(line, _)| line.head))
+}
+
+/// Remove the rows. The next command makes them again.
+pub(super) fn forget(dir: &Path) -> Result<()> {
+    match fs::remove_dir_all(made(dir)) {
+        Err(e) if e.kind() != io::ErrorKind::NotFound => Err(e.into()),
+        _ => Ok(()),
+    }
 }
 
 impl Lookup {
@@ -428,56 +475,103 @@ impl Lookup {
     pub fn patient_writer(root: &Path) -> Result<Self> { Self::add_to(super::location(root, true)?, super::PATIENT) }
 
     fn add_to(dir: PathBuf, wait: Duration) -> Result<Self> {
-        let Store { dir, stream, access, .. } = Store::lock_within(dir, true, wait)?;
-        let Access::Writer { lock, head } = access else { return Err("no writer".into()) };
+        let Store { dir, stream, lock, access, payloads, .. } = Store::open(dir, true, wait)?;
+        let Access::Writer { head, ends } = access else { return Err("no writer".into()) };
+        let payloads = Rc::new(payloads);
         let past = match head {
             Some(head) => {
                 let journal = Rc::new(Captured::open(&dir.join("events"), head)?);
-                Past::load(&dir, &stream, journal.clone()).and_then(Past::follow).or_else(|_| Past::replay(&dir, &stream, journal))?
+                Past::load(&dir, &stream, journal.clone(), payloads.clone()).and_then(Past::follow)
+                    .or_else(|_| Past::replay(&dir, &stream, journal, payloads))?
             }
-            None => Past::new(&dir, &stream, None)?,
+            None => Past::new(&dir, &stream, None, payloads)?,
         };
-        Ok(Self { lock: Some(lock), past })
+        let mut open = Self { lock, past, ends, ready: vec![] };
+        // Also if this command then adds nothing, the next one should not have to do the same work.
+        if open.past.behind() { open.settle(); }
+        Ok(open)
     }
 
     /// Open the history of a checkout to read it. None if nothing is recorded.
     pub fn reader(root: &Path) -> Result<Option<Self>> {
         let dir = super::location(root, false)?;
-        let lookup = match Self::read(dir.clone()) {
-            Err(error) if error.is::<super::Unfinished>() => {
-                if Self::add_to(dir.clone(), super::BRIEF).is_err() { return Err(error); }
-                Self::read(dir.clone())?
-            }
-            lookup => lookup?,
-        };
-        let Some(lookup) = lookup else { return Ok(None) };
+        let Some(lookup) = Self::read(Store::live(dir.clone())?)? else { return Ok(None) };
         // The rows that this read had to make spare the next one the work. But never wait for that, and never
         // mind if this command may not write there.
-        if lookup.past.base.get().is_none() || lookup.past.late.len() > LINES / 8 {
-            let _ = Self::add_to(dir, Duration::ZERO).map(|mut writer| writer.settle());
-        }
+        if lookup.past.behind() { let _ = Self::add_to(dir, Duration::ZERO); }
         Ok(Some(lookup))
     }
 
     /// Open a private copy, without its rows. This checks all of it.
     pub fn offline(dir: PathBuf) -> Result<Self> {
-        let Store { dir, stream, access, .. } = Store::lock_copy(dir)?;
+        let Store { dir, stream, access, payloads, .. } = Store::lock_copy(dir)?;
         let Access::Reader(journal) = access else { return Err("missing journal".into()) };
-        Ok(Self { past: Past::replay(&dir, &stream, Rc::new(journal))?, lock: None })
+        Ok(Self { past: Past::replay(&dir, &stream, Rc::new(journal), Rc::new(payloads))?, lock: None, ends: None, ready: vec![] })
     }
 
-    fn read(dir: PathBuf) -> Result<Option<Self>> {
-        let stream = dir.file_name().and_then(|p| p.to_str()).ok_or("missing stream ID")?.to_owned();
-        if !super::private(&dir, true)? { return Ok(None); }
-        let lock = super::busy_lock(&dir, false, super::BRIEF)?;
-        let Some(tip) = Tip::load(&dir, &stream)? else { return Ok(None) };
-        if !tip.pending.is_empty() { return Err(super::Unfinished.into()); }
-        let journal = Rc::new(Captured::open(&dir.join("events"), tip.head)?);
+    /// Read a history that was opened under its lock.
+    fn read(store: Store) -> Result<Option<Self>> {
+        let Store { dir, stream, lock, access: Access::Reader(journal), payloads, .. } = store else { return Ok(None) };
+        let (journal, payloads) = (Rc::new(journal), Rc::new(payloads));
         // The next writer may replace the tables, so open them under the lock. All else can be read later.
-        let past = Past::load(&dir, &stream, journal.clone());
+        let past = Past::load(&dir, &stream, journal.clone(), payloads.clone());
         drop(lock);
-        let past = past.and_then(Past::follow).or_else(|_| Past::replay(&dir, &stream, journal))?;
-        Ok(Some(Self { lock: None, past }))
+        let past = past.and_then(Past::follow).or_else(|_| Past::replay(&dir, &stream, journal, payloads))?;
+        Ok(Some(Self { lock: None, past, ends: None, ready: vec![] }))
+    }
+
+    /// Judge records and add them to what the next [Self::confirm] writes. If they do not fit, nothing changes.
+    fn prepare(&mut self, records: Vec<Record>) -> Result<Head> {
+        if self.lock.is_none() { return Err("read-only store".into()); }
+        let past = &self.past;
+        let pending = super::group_of(records)?;
+        let mut rows = Changed::new();
+        if !past.enter(&mut rows, past.end, &pending)?.into_iter().all(super::sound) {
+            return Err("conflicting or unsupported observation".into());
+        }
+        let (before, from) = (past.head.clone(), past.end);
+        let (frame, head) = tail::frame(Archive::identity(&past.stream), Archive, &before, &pending)?;
+        let end = from + frame.len() as u64;
+        past.end_group(&mut rows, &pending, &head, end)?;
+        let confirmed = self.ends.as_ref().map_or(0, |ends| ends.payloads);
+        let place = confirmed + self.ready.iter().map(|ready| ready.payloads.len() as u64).sum::<u64>();
+        let (payloads, places) = past.payloads.take(&pending, place, |digest| match past.cell(&keys::payload(digest))? {
+            // One that waits to be written too.
+            Some(at) if at >= confirmed => Ok(true),
+            place => past.payloads.sound(place, digest),
+        })?;
+        for (digest, at) in places { put(&mut rows, keys::payload(digest), &at); }
+        if !payloads.is_empty() { put(&mut rows, keys::PAYLOADS.into(), &(place + payloads.len() as u64)); }
+
+        let line = Line { from, end, head: head.clone(), rows: pairs(rows) };
+        let group = Rc::new(Group { parent: before.sha256.clone(), first: before.next, events: pending, head: head.clone(), end });
+        self.past.read.get_mut().insert(from, group.clone());
+        self.past.late.push(line.clone());
+        self.past.absorb(line);
+        self.ready.push(Ready { from, before, group, frame, payloads });
+        Ok(head)
+    }
+
+    /// Write all groups that wait. Drop the handle if this fails, since the next writer has to look what is there.
+    fn confirm(&mut self) -> Result<()> {
+        let ready = std::mem::take(&mut self.ready);
+        let (Some(last), Some(lock)) = (ready.last(), &self.lock) else { return Ok(()) };
+        let (dir, head) = (&self.past.dir, &last.group.head);
+        match &mut self.ends {
+            None => for Ready { from, before, group, frame, .. } in &ready {
+                // The first group brings the file with it.
+                if before.next == 0 { super::begin(dir, &self.past.stream)?; }
+                commit(dir, lock, &Tip { head: before.clone(), pending: group.events.clone() }, *from, frame, &group.head)?;
+            },
+            Some(ends) => {
+                let join = |part: fn(&Ready) -> &[u8]| ready.iter().map(part).collect::<Vec<_>>().concat();
+                *ends = ends.commit(dir, &join(|ready| &ready.frame), &join(|ready| &ready.payloads), head)?;
+                self.past.payloads = Rc::new(Payloads::second(dir, ends)?);
+            }
+        }
+        self.past.journal = Some(Rc::new(Captured::open(&dir.join("events"), head.clone())?));
+        self.settle();
+        Ok(())
     }
 
     /// Leave the rows for the next command. Nothing depends on this, so a failure only makes that one slower.
@@ -607,29 +701,31 @@ impl Known for Lookup {
         })?))
     }
 
-    fn append_with_head(mut self, records: Vec<Record>) -> Result<Head> {
-        let lock = self.lock.as_ref().ok_or("read-only store")?;
-        let pending = super::group_of(records)?;
-        let mut rows = Changed::new();
-        if !self.past.enter(&mut rows, self.past.end, &pending)?.into_iter().all(super::sound) {
-            return Err("conflicting or unsupported observation".into());
+    fn payload(&self, digest: [u8; 32]) -> Result<Vec<u8>> {
+        let payloads = &self.past.payloads;
+        if let Some(bytes) = payloads.staged(digest) { return Ok(bytes); }
+        // The first format has a file for each. Rows about others can be left from a change of the format.
+        let place = || if payloads.file.is_some() { self.past.cell(&keys::payload(digest)) } else { Ok(None) };
+        match (payloads.load_from(place()?, digest), &self.past.journal) {
+            (Err(error), Some(journal)) if payloads.file.is_some() && error.is::<ChangedPayload>() => {
+                self.past.mend(journal.clone())?;
+                payloads.load_from(place()?, digest)
+            }
+            (found, _) => found,
         }
-        // The first group brings the file with it.
-        if self.past.head.next == 0 { super::begin(&self.past.dir, &self.past.stream)?; }
-        let (before, from) = (self.past.head.clone(), self.past.end);
-        let (frame, head) = tail::frame(Archive::identity(&self.past.stream), Archive, &before, &pending)?;
-        let end = from + frame.len() as u64;
-        self.past.end_group(&mut rows, &pending, &head, end)?;
-        let intent = Tip { head: before, pending };
-        commit(&self.past.dir, lock, &intent, from, &frame, &head)?;
-        let line = Line { from, end, head: head.clone(), rows: pairs(rows) };
-        self.past.late.push(line.clone());
-        self.past.absorb(line);
-        self.past.journal = Some(Rc::new(Captured::open(&self.past.dir.join("events"), head.clone())?));
-        self.settle();
+    }
+
+    fn stage_attachment(&self, topic: u32, bytes: &[u8]) -> Result<impl Fn(Id, Id) -> Record + use<>> {
+        if !self.writable() { return Err("read-only store".into()); }
+        self.past.payloads.stage(topic, bytes)
+    }
+
+    fn append_with_head(mut self, records: Vec<Record>) -> Result<Head> {
+        let head = self.prepare(records)?;
+        self.confirm()?;
         Ok(head)
     }
 }
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;

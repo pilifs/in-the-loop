@@ -12,27 +12,27 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:06.840Z",
-  "ended": "2026-12-23T22:54:46.751Z",
-  "duration_seconds": 53980,
+  "ended": "2026-12-23T23:32:23.445Z",
+  "duration_seconds": 56237,
   "stats": {
     "turns": 24,
-    "api_calls": 333,
-    "tool_calls": 587,
-    "tool_errors": 10,
-    "compactions": 5,
+    "api_calls": 376,
+    "tool_calls": 640,
+    "tool_errors": 12,
+    "compactions": 6,
     "peak_context_tokens": 567191,
     "usage": {
-      "input_tokens": 712,
-      "output_tokens": 797518,
-      "cache_read_input_tokens": 105452666,
-      "cache_creation_input_tokens": 2644376
+      "input_tokens": 798,
+      "output_tokens": 956950,
+      "cache_read_input_tokens": 117714919,
+      "cache_creation_input_tokens": 3021507
     }
   },
   "tools": {
-    "Bash": 561,
+    "Bash": 612,
     "SendMessage": 8,
     "Write": 7,
-    "Read": 4,
+    "Read": 6,
     "ToolSearch": 4,
     "Agent": 1,
     "ListAgents": 1,
@@ -121,24 +121,38 @@
     {
       "index": 5,
       "started": "2026-12-23T22:20:57.999Z",
-      "ended": "2026-12-23T22:54:46.751Z",
+      "ended": "2026-12-23T23:02:45.158Z",
       "turns": 0,
-      "api_calls": 56,
+      "api_calls": 61,
       "usage": {
-        "input_tokens": 112,
-        "output_tokens": 186239,
-        "cache_read_input_tokens": 20924786,
-        "cache_creation_input_tokens": 493412
+        "input_tokens": 122,
+        "output_tokens": 235911,
+        "cache_read_input_tokens": 23583783,
+        "cache_creation_input_tokens": 541470
       },
-      "peak_context_tokens": 514963
+      "peak_context_tokens": 563021
+    },
+    {
+      "index": 6,
+      "started": "2026-12-23T23:02:47.663Z",
+      "ended": "2026-12-23T23:32:23.445Z",
+      "turns": 0,
+      "api_calls": 38,
+      "usage": {
+        "input_tokens": 76,
+        "output_tokens": 109760,
+        "cache_read_input_tokens": 9603256,
+        "cache_creation_input_tokens": 329073
+      },
+      "peak_context_tokens": 350624
     }
   ],
   "log": {
-    "sha256": "2121763d18deac8a9b98cf6361a14064a0f5838302e99e112f7c78c3f761050f",
-    "bytes": 6348200,
-    "lines": 4050,
+    "sha256": "ded44b844fac1c75d7c8b9a8dab0a80c45c68d4881165b699df3f51fdb3f352d",
+    "bytes": 7029917,
+    "lines": 4457,
     "gzip_bytes": null,
-    "cutId": "123ca185e27bf9e81e4a2987131f1a2f171708e035049f20709c9db54314ede7",
+    "cutId": "5a54cf7381dacdf491366535cf3ac7558707548217aeea011dc359e6ca73b4ad",
     "generation": 1,
     "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8"
   },
@@ -229,6 +243,14 @@
       "summary": "Write to itl's history without reading all of it",
       "body": "Each itl events append, each end of an agent's turn and each itl run read the whole history twice before adding to it. On the busiest checkout, with 65,000 records, one event took 130 to 200 ms, and with 32 programs writing half of the events were refused. itl events changes read everything too, although two services ask it all the time.\n\nThese commands now look up the few records they need. Rows beside the journal say in which group each record is and what became of it. They are the sorted tables that the shared journal already uses, moved to rows.rs so that both stores share them. Each block has to have the digest that leads to it, so a missing row is noticed and never taken for 'not recorded'. Then the command replays the journal and makes the rows again. The last known group is read back in full, and so is everything after it, also what an older itl wrote.\n\nA write no longer finds damage in an old part of the journal unless it reads that part. Full reads, itl replay, snapshots and the daily backup still check everything. Whatever decides if something may run (--once, --request, declared inputs, pick, link) still replays the history first.\n\nThe next command finishes an append that was interrupted, whether it reads or writes. It writes the group again even if it looks complete, because Linux reports a failed sync only once. Before a journal's first group, the names of its folders are synced as well. A review by a second agent reproduced four ways to lose or block a write around a power cut, and its patches for recovery, for the readers in the engine and for files with a second name are included.\n\nThe files and digests of the journal stay the same. Older versions of itl can go on reading and writing it, and ignore the folder rows-1, which can be deleted at any time.\n\nVerified on private copies of all 92 journals of this machine: 4,137 comparisons with the installed itl, including conflicts, retries, unknown inputs, wrong launches and turns between both versions, without a difference. power_cut.py now knows a checkout's journal: 5,923 simulated disks with kills and failed syncs, all fine. The installed version gets stuck on 30 of 93. One event takes about 8 ms on the busy machine at 1,000, 65,000 and 1 million records.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "2121763d18deac8a9b98cf6361a14064a0f5838302e99e112f7c78c3f761050f"
+    },
+    {
+      "change_id": "lxnqptwuxworlpksnpsqulknqlmkvryx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Offer a second history format that needs two short syncs",
+      "body": "Until now each payload of an event has a file of its own, and a write waits for the disk five times, one after the other. On the system disk, where all histories live, that is most of what an agent waits for.\n\nitl history upgrade changes the history of one worktree to a second format. All new payloads go into one file. A write adds to that file and to the journal, syncs both at the same time, and then confirms them with a small second sync. Two slots of 4 KB take turns for that, so a torn one leaves the one before it. The journal itself stays as it is, with the same bytes and heads.\n\nNothing changes by itself. An older itl refuses an upgraded history, and its own error says that a newer one is needed. itl history downgrade goes back, also with thousands of payloads in a few seconds, and a snapshot is always in the first format.\n\nWhat follows the confirmed end can come from a writer that was killed or from a power cut. The next command keeps every whole group whose payloads are there, writes and syncs it again, and cuts the rest. If something is missing that was confirmed, no command changes anything. In a private copy a torn slot with content behind it is refused, since nobody can finish it there.\n\nThe daily backup copies the growing files up to what was confirmed, and reads the slots while it holds the lock. The appending code now judges groups first and writes them together, which the next step needs for several writers.\n\nVerified on private copies of all 92 journals of this machine: upgraded histories gave the same 4,137 answers as the installed itl with the first format, and that version could read them again after the way back. 7,880 simulated power cuts with kills and failed syncs were all fine. They found one gap in a first version, a switch that was killed before the name of the new tip was synced. A small program in Python wrote the format from its description, and itl gave the same answers. On the busy machine one event took 6 to 7 ms instead of 9 on the data disk, and half to a third of the time on the system disk.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ded44b844fac1c75d7c8b9a8dab0a80c45c68d4881165b699df3f51fdb3f352d"
     }
   ],
   "logs": {
@@ -310,6 +332,15 @@
       "lines": 4050,
       "gzip_bytes": null,
       "cutId": "123ca185e27bf9e81e4a2987131f1a2f171708e035049f20709c9db54314ede7",
+      "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8",
+      "generation": 1
+    },
+    "ded44b844fac1c75d7c8b9a8dab0a80c45c68d4881165b699df3f51fdb3f352d": {
+      "url": null,
+      "bytes": 7029917,
+      "lines": 4457,
+      "gzip_bytes": null,
+      "cutId": "5a54cf7381dacdf491366535cf3ac7558707548217aeea011dc359e6ca73b4ad",
       "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8",
       "generation": 1
     }
