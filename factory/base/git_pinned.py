@@ -41,11 +41,10 @@ class GitPinned:
         return raw.decode("utf-8", errors="replace")
 
     def list_paths(self, *prefixes: str) -> list[str]:
-        args = ["ls-tree", "-r", "--name-only", self.sha]
+        args = ["ls-tree", "-r", "-z", "--name-only", self.sha]
         if prefixes:
             args.extend(["--", *prefixes])
-        out = self._git_text(*args)
-        return [line for line in out.split("\n") if line]
+        return [os.fsdecode(p) for p in self._git_bytes(*args).split(b"\0") if p]
 
     def regular_paths(self, paths: Sequence[str]) -> set[str]:
         """Check mode and exact path in this pin without materializing large evidence files."""
@@ -56,22 +55,28 @@ class GitPinned:
             for row in filter(None, raw.split(b"\0")):
                 meta, path = row.split(b"\t", 1)
                 if meta.startswith((b"100644 blob ", b"100755 blob ")):
-                    files.add(path.decode("utf-8"))
+                    files.add(os.fsdecode(path))
         return files.intersection(paths)
 
     def read_many(self, paths: Sequence[str]) -> dict[str, bytes]:
         if not paths:
             return {}
         unique_paths = list(dict.fromkeys(paths))
-        spec = "".join(f"{self.sha}:{p}\n" for p in unique_paths).encode("utf-8")
-        buf = self._git_bytes("cat-file", "--batch", input_bytes=spec)
+        if any("\0" in path for path in unique_paths):
+            raise ValueError("a Git path cannot contain NUL")
+        # A newline in a filename would split the request and shift every reply
+        # after it. Only batches with such names need Git's newer -Z protocol.
+        nul = any("\n" in path for path in unique_paths)
+        separator = "\0" if nul else "\n"
+        spec = os.fsencode("".join(f"{self.sha}:{p}{separator}" for p in unique_paths))
+        buf = self._git_bytes("cat-file", "--batch", *(["-Z"] if nul else []), input_bytes=spec)
         result: dict[str, bytes] = {}
         pos = 0
         total = len(buf)
         for path in unique_paths:
             if pos >= total:
                 break
-            nl = buf.index(0x0A, pos)
+            nl = buf.index(ord(separator), pos)
             header = buf[pos:nl].decode("utf-8", errors="replace")
             pos = nl + 1
             if header.endswith(" missing"):
@@ -100,4 +105,4 @@ class GitPinned:
         raw = self._git_bytes(
             "diff", "--no-ext-diff", "--name-only", "--no-renames", "-z", old_sha, target, "--"
         )
-        return sorted(p.decode("utf-8") for p in raw.split(b"\x00") if p)
+        return sorted(os.fsdecode(p) for p in raw.split(b"\x00") if p)

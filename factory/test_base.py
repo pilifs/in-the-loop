@@ -2,15 +2,19 @@
 import contextlib
 import io
 import os
+import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from factory import areas, run  # noqa: E402
-from factory.base import person, places, refs  # noqa: E402
+from factory.base import git_pinned, person, places, refs  # noqa: E402
 from factory.base.problem import Problem  # noqa: E402
+sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
+from cost_tier import cost  # noqa: E402
 
 
 class Person(unittest.TestCase):
@@ -58,9 +62,35 @@ class Refs(unittest.TestCase):
             self.assertRaises(ValueError, wrong)
 
 
+class PinnedPaths(unittest.TestCase):
+    @cost("tool")
+    def test_listing_and_reading_round_trip_exact_names_and_binary_contents(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+
+            def git(*args):
+                return subprocess.check_output(["git", "-C", tmp, "-c", "user.name=t", "-c", "user.email=t@example.invalid",
+                                                *args], text=True).strip()
+
+            git("init", "-q")
+            base = git("commit-tree", git("write-tree"), "-m", "base")
+            files = {"multi\nline": b"a\0b\nc", "multi": b"different", 'a"b': b"quotes", "a\tb": b"tab",
+                     "café": b"accent", "last": b"last"}
+            for name, data in files.items():
+                (root / name).write_bytes(data)
+            git("add", ".")
+            pin = git_pinned.GitPinned(root, git("commit-tree", git("write-tree"), "-p", base, "-m", "files"))
+            self.assertEqual(set(pin.list_paths()), set(files))
+            self.assertEqual(pin.regular_paths(list(files)), set(files))
+            self.assertEqual(pin.diff_paths(base), sorted(files))
+            self.assertEqual(pin.read_many(["missing\nname", *files, "last"]), files)
+            self.assertEqual(pin.read_many(["last", "missing"]), {"last": b"last"})
+            with self.assertRaises(ValueError):
+                pin.read_many(["bad\0name"])
+
+
 class Places(unittest.TestCase):
     def test_scratch_folders_stay_off_the_memory_disk(self):
-        import tempfile
         with tempfile.TemporaryDirectory(dir=areas.cache("agent-tmp/factory")) as cache, \
                 mock.patch.dict(os.environ, {"XDG_CACHE_HOME": cache, "TMPDIR": "/tmp/x"}), places.scratch("a-") as folder:
             self.assertEqual(Path(folder).parent, Path(cache, "in-the-loop/writer-tmp"))
