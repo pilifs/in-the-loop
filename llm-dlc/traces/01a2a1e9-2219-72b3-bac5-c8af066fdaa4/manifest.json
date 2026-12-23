@@ -1,0 +1,94 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4",
+  "status": "open",
+  "title": null,
+  "first_prompt": "Review the work in main:11 for any possible issues or optimizations, then if high confidence / no regrets you can update code directly in a new workspace, otherwise make notes.",
+  "client": {
+    "tool": "codex",
+    "version": "0.180.0"
+  },
+  "models": [
+    "gpt-6.3-astra"
+  ],
+  "started": "2026-12-23T07:59:06.723Z",
+  "ended": "2026-12-23T08:08:12.299Z",
+  "duration_seconds": 546,
+  "stats": {
+    "turns": 1,
+    "api_calls": 63,
+    "tool_calls": 111,
+    "tool_errors": 3,
+    "compactions": 0,
+    "peak_context_tokens": 142070,
+    "usage": {
+      "input_tokens": 133143,
+      "output_tokens": 14287,
+      "cache_read_input_tokens": 6334032,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "exec": 63,
+    "Bash": 44,
+    "apply_patch": 4
+  },
+  "files_touched": [
+    "engine/cli/src/work.rs",
+    "engine/local/src/work.rs",
+    "engine/local/src/work/tests.rs",
+    "engine/work/README.md",
+    "engine/work/src/rules.rs",
+    "engine/work/tests/rules.rs"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-23T07:59:06.723Z",
+      "ended": "2026-12-23T08:08:12.299Z",
+      "turns": 1,
+      "api_calls": 63,
+      "usage": {
+        "input_tokens": 133143,
+        "output_tokens": 14287,
+        "cache_read_input_tokens": 6334032,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 142070
+    }
+  ],
+  "log": {
+    "sha256": "607f116c3a50fe1a1e1cbd68b7313ef70e7aba29d19b06bf07e30c852424dfcf",
+    "bytes": 1105091,
+    "lines": 498,
+    "gzip_bytes": null,
+    "cutId": "369a9e804cd72b3b88ab93e70ed5f4d7b26a1baea3070d9a841be19dd589dcdd",
+    "generation": 1,
+    "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "wkwtzxkrwwwkvtpxwvmpokkynpkpvwsp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check work leases under lock and group by all indexed keys",
+      "body": "A caller waiting for the journal could finish a lease that had expired while it waited. Sample the clock after loading the locked view on each attempt. Resolve kind and item from the first due event, skip earlier entries in the group scan, and renew each event only once even for an immediate expiry. Reproduced the race with a blocked CLI process and verified the refusal after the fix. The changed tests passed with 366 checks and 63 replays. The test inventory and guide links passed their checks.",
+      "log_sha256": "607f116c3a50fe1a1e1cbd68b7313ef70e7aba29d19b06bf07e30c852424dfcf"
+    }
+  ],
+  "logs": {
+    "607f116c3a50fe1a1e1cbd68b7313ef70e7aba29d19b06bf07e30c852424dfcf": {
+      "url": null,
+      "bytes": 1105091,
+      "lines": 498,
+      "gzip_bytes": null,
+      "cutId": "369a9e804cd72b3b88ab93e70ed5f4d7b26a1baea3070d9a841be19dd589dcdd",
+      "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-itl-work-review"
+}

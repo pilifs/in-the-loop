@@ -300,6 +300,28 @@ fn a_backup_needs_the_requested_head_and_its_snapshots() {
 }
 
 #[test]
+fn a_lease_can_expire_while_the_writer_waits_or_rebuilds() {
+    let temp = Temp::new();
+    let shared = temp.journal();
+    let script = script();
+    for request in &script[..3] { shared.apply(request, 0).unwrap(); }
+    let before = shared.audit().unwrap();
+    // Force a read failure during the decision, after the first clock reading.
+    let table = named(&shared.path().join("rows"), ".table").remove(0);
+    fs::write(table, b"damaged").unwrap();
+    let reads = std::cell::Cell::new(0);
+    let finish = shared.apply_with_clock(&script[3], || {
+        assert!(matches!(File::open(shared.path()).unwrap().try_lock(), Err(TryLockError::WouldBlock)));
+        let at = reads.get() * 5000;
+        reads.set(reads.get() + 1);
+        at
+    });
+    assert_eq!(reads.get(), 2);
+    assert!(matches!(finish.unwrap_err().fault, Fault::Refused(Reason::LeaseLost, _)));
+    assert_eq!(shared.audit().unwrap(), before);
+}
+
+#[test]
 fn many_workers_finish_each_piece_of_work_once() {
     let temp = Temp::new();
     let shared = temp.journal().limited(Limits { entries: 20, bytes: 1 << 20 });

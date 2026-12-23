@@ -65,6 +65,33 @@ fn a_repeated_request_acts_once() {
 }
 
 #[test]
+fn grouped_claims_use_the_first_due_event_and_renew_each_match_once() {
+    for group in ["kind", "item", "run"] {
+        let mut j = Journal::new();
+        let event = |id, kind, item, run, after| record(id, json!({
+            "kind": kind, "item": item, "keys": {"run": run}, "consumers": [{"name": "c", "after": after}],
+        }));
+        j.send("r1", 0, json!([
+            event("later", "K", "i", "x", 10),
+            event("first", "K", "i", "x", 0),
+            event("kind", "K", "j", "y", 0),
+            event("item", "L", "i", "y", 0),
+            event("run", "L", "j", "x", 0),
+            event("last", "K", "i", "x", 0),
+        ])).unwrap();
+        let ask = json!([{"claim": {"consumer": "c", "seconds": 5, "group": group}}]);
+        let taken = j.send("r2", 0, ask).unwrap();
+        let ids: Vec<_> = taken["work"].as_array().unwrap().iter().map(|w| &w["event"]["id"]).collect();
+        assert_eq!(ids, ["first", group, "last"]);
+        // Renewing for zero seconds expires the work immediately. A duplicate
+        // must not attempt to renew the now expired lease a second time.
+        let renew = json!([{"renew": {"consumer": "c", "events": ["last", "first", "last"], "claim": "r2", "seconds": 0}}]);
+        assert_eq!(j.send("r3", 1, renew).unwrap()["events"], json!(["last", "first"]));
+        assert_eq!(j.send("r4", 1, claim(1)).unwrap()["work"][0]["event"]["id"], "first");
+    }
+}
+
+#[test]
 fn a_clock_set_back_neither_extends_nor_revives_a_claim() {
     let mut j = Journal::new();
     j.send("r1", 1000, json!([record("e", json!({}))])).unwrap();

@@ -425,10 +425,19 @@ impl Shared {
         })
     }
 
-    /// Carry out a request, or say why not. After an I/O error it may still
-    /// have been recorded, so repeat it with the same ID.
+    /// Carry out a request at a supplied time, for tests and imports.
     pub fn apply(&self, request: &Request, now: u64) -> Answer<Applied> {
-        let (mut applied, mended) = self.mended(|| self.session().map_err(Fault::Storage)?.apply(request, now))?;
+        self.apply_with_clock(request, || now)
+    }
+
+    /// Read the clock in Unix milliseconds after waiting for the writer lock
+    /// and loading the rows. A lease may expire during either, or during a
+    /// rebuild. After an I/O error repeat the request with the same ID.
+    pub fn apply_with_clock(&self, request: &Request, now: impl Fn() -> u64) -> Answer<Applied> {
+        let (mut applied, mended) = self.mended(|| {
+            let mut session = self.session().map_err(Fault::Storage)?;
+            session.apply(request, now())
+        })?;
         applied.warning = mended.or(applied.warning);
         Ok(applied)
     }

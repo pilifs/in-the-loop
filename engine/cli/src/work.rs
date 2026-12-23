@@ -17,7 +17,7 @@ const HELP: &str = r#"itl work  ·  events, work and commands shared by every ch
     itl work apply                      Read one JSON request from stdin. Make all its changes or none
     itl work claim CONSUMER --seconds N Take the oldest due work. "work" is empty if there is none
         [--limit N | --event ID | --group KEY]
-                                        --group also takes all due work with the same value for KEY
+                                        --group also takes all due work with the same kind, item or declared key value
     itl work renew CONSUMER EVENT... --claim ID --seconds N
     itl work settle CONSUMER EVENT --claim ID --outcome done|retry|blocked|waiting [--after SECONDS] [--detail JSON]
     itl work release CONSUMER EVENT --claim ID
@@ -161,7 +161,7 @@ fn apply(request: &Request) -> Result<()> {
         7 => Failure { text: format!("{}. Repeat with --id {}", failure.text, request.id), ..failure },
         _ => failure,
     };
-    let Applied { replies, repeated, head, warning } = shared.apply(request, now()).map_err(|failed| again(refused(failed)))?;
+    let Applied { replies, repeated, head, warning } = shared.apply_with_clock(request, now).map_err(|failed| again(refused(failed)))?;
     warn(warning);
     print(&json!({"request": request.id, "head": head, "repeated": repeated, "replies": replies}))
         .map_err(|e| again(Failure { code: 7, text: format!("recorded, but the reply was lost: {e}") }).into())

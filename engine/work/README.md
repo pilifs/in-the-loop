@@ -28,6 +28,7 @@ for item in held["work"]:
 - An **event** is saved once and handed to **consumers**. Each consumer's copy is separate work.
 - A **command** is an event that expects an answer. The latest one issued for an **item** is selected, and its generation counts up. Pass the generation you saw as `expect`, and only one of two competing callers succeeds.
 - **Keys** such as `run` or `commit` are how an event is found later. Declare them when recording it.
+  The journal also indexes `kind` and `item`. A grouped claim takes all due work for that consumer that shares the first due event's value for the chosen key.
 
 How long to wait before a retry, which errors are temporary and who may activate work are decisions for the caller.
 
@@ -39,7 +40,7 @@ How long to wait before a retry, which errors are temporary and who may activate
   Three things are told as they are now instead: the work a claim still holds, a command's state and whether work is paused.
 - A request that changed nothing leaves no entry, so a repeat is decided anew. A claim can then find work.
 - A refused request records nothing.
-- A worker whose time ran out cannot finish the work without a new claim.
+- A worker whose time ran out cannot finish the work without a new claim. The CLI checks the time after waiting for the lock and loading the journal.
 - Work claimed before a pause can be given back or retried, but not finished as done.
 - A clock that steps back by up to five minutes is held. One further behind is believed.
 

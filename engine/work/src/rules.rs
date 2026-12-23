@@ -344,9 +344,9 @@ impl<S: Rows> Draft<S> {
         // Walk one index in the order the events were recorded. Nothing before
         // the consumer's first open event can be due.
         let tally: Tally = self.find(&keys::tally(&ask.consumer))?.unwrap_or_default();
-        let start = keys::number(tally.first.saturating_sub(1));
-        let due = |prefix: String, limit: usize| -> Checked<Vec<String>, S> {
-            let (mut from, mut events) = (prefix.clone() + &start, Vec::new());
+        let due = |prefix: String, first: u64, limit: usize| -> Checked<Vec<String>, S> {
+            let mut from = prefix.clone() + &keys::number(first.saturating_sub(1));
+            let mut events = Vec::new();
             while events.len() < limit {
                 let Some((key, _)) = self.after(&prefix, &from)? else { break };
                 let id = self.indexed(&key)?;
@@ -357,11 +357,18 @@ impl<S: Rows> Draft<S> {
         };
         let events = match (&ask.event, &ask.group) {
             (Some(id), _) => if ready(id)? { vec![id.clone()] } else { vec![] },
-            (None, None) => due(keys::open(&ask.consumer), ask.limit)?,
+            (None, None) => due(keys::open(&ask.consumer), tally.first, ask.limit)?,
             (None, Some(name)) => {
-                let first = due(keys::open(&ask.consumer), 1)?;
-                let value = match first.first() { Some(id) => self.known(id)?.keys.remove(name), None => None };
-                match value { Some(value) => due(keys::index(name, &value), usize::MAX)?, None => first }
+                let first = due(keys::open(&ask.consumer), tally.first, 1)?;
+                let Some(id) = first.first() else { return Ok(None) };
+                let mut known = self.known(id)?;
+                // The two built-in indexes take their values from the event.
+                let value = match name.as_str() {
+                    "kind" => Some(self.event(&known)?.kind),
+                    "item" => Some(self.event(&known)?.item),
+                    _ => known.keys.remove(name),
+                };
+                match value { Some(value) => due(keys::index(name, &value), known.seq, usize::MAX)?, None => first }
             }
         };
         Ok((!events.is_empty()).then(|| Change::Leased {
@@ -371,8 +378,11 @@ impl<S: Rows> Draft<S> {
 
     fn renew(&self, ask: &ask::Renew, now: u64) -> Checked<Option<Change>, S> {
         let mut events = Vec::new();
+        let mut seen = BTreeSet::new();
         for id in &ask.events {
-            if self.delivery(id, &ask.consumer)?.is_some_and(|row| held(&row, &ask.claim, now)) { events.push(id.clone()); }
+            if seen.insert(id) && self.delivery(id, &ask.consumer)?.is_some_and(|row| held(&row, &ask.claim, now)) {
+                events.push(id.clone());
+            }
         }
         if events.is_empty() { return Err(lost(&ask.claim)); }
         let until = now + millis(ask.seconds);
