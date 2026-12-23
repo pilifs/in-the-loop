@@ -12,54 +12,56 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-23T09:26:05.155Z",
-  "duration_seconds": 465,
+  "ended": "2026-12-23T09:28:33.631Z",
+  "duration_seconds": 613,
   "stats": {
     "turns": 1,
-    "api_calls": 57,
-    "tool_calls": 106,
-    "tool_errors": 0,
+    "api_calls": 72,
+    "tool_calls": 137,
+    "tool_errors": 2,
     "compactions": 0,
-    "peak_context_tokens": 226279,
+    "peak_context_tokens": 244288,
     "usage": {
-      "input_tokens": 217220,
-      "output_tokens": 13151,
-      "cache_read_input_tokens": 7221946,
+      "input_tokens": 235419,
+      "output_tokens": 18309,
+      "cache_read_input_tokens": 10751383,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 57,
-    "Bash": 47,
-    "apply_patch": 2
+    "exec": 72,
+    "Bash": 61,
+    "apply_patch": 4
   },
   "files_touched": [
+    "llm-dlc/tools/durable_brief.py",
     "llm-dlc/tools/session_costs.py",
     "llm-dlc/tools/single_run.py",
+    "llm-dlc/tools/test_durable_brief.py",
     "llm-dlc/tools/test_session_costs.py"
   ],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-23T09:18:20.560Z",
-      "ended": "2026-12-23T09:26:05.155Z",
+      "ended": "2026-12-23T09:28:33.631Z",
       "turns": 1,
-      "api_calls": 57,
+      "api_calls": 72,
       "usage": {
-        "input_tokens": 217220,
-        "output_tokens": 13151,
-        "cache_read_input_tokens": 7221946,
+        "input_tokens": 235419,
+        "output_tokens": 18309,
+        "cache_read_input_tokens": 10751383,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 226279
+      "peak_context_tokens": 244288
     }
   ],
   "log": {
-    "sha256": "425b40519d6e3e66a0a97afdb37f7f20e411688ac30931509b3287728530011c",
-    "bytes": 1843006,
-    "lines": 435,
+    "sha256": "60f3987adfb16b44f853ad794b509c34258dfb5353a96445b347d5a394232b2d",
+    "bytes": 2012157,
+    "lines": 561,
     "gzip_bytes": null,
-    "cutId": "17b2d9227a80c87f9052052e17d081b47dbb691560511b1d49253ed2408dc2ca",
+    "cutId": "726b75ff1a6b36c40d87a0360ac393318a10b4376c482c9b1445460381579075",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -72,6 +74,14 @@
       "summary": "Exclude inherited balances from historical session costs",
       "body": "The old log format gave Claude's cumulative cost. Runs that began as a copy inherited the parent's balance. After session copying retired, a reader could count the entire first balance as spending by the new run. Let the watcher and the log reader recognize that history from the saved run header.\n\nThe regression fixture counted 514.33 dollars instead of 20.29 and one turn of unknown cost. All 14 cost tests pass, as do first-cycle checks for copied, continued and new sessions, 158 quick test suites and 63 saved replays.",
       "log_sha256": "425b40519d6e3e66a0a97afdb37f7f20e411688ac30931509b3287728530011c"
+    },
+    {
+      "change_id": "smkmsytlnnonzykprmwlylwzlttvrxko",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep delayed landings from undoing earlier brief corrections",
+      "body": "Early v1 briefs stored one correction time before per-field ordering was introduced. Continue to honor that time on fields without their own order, even if a separate publication receipt has arrived. New correction events remain unsupported.\n\nAn older landing changed a corrected failure to completed before this fix. All 120 orderings of five deliveries now match the pre-retirement reader on an original v1 correction. All 44 durable brief and intake tests, 151 quick suites and 63 saved replays passed.",
+      "log_sha256": "60f3987adfb16b44f853ad794b509c34258dfb5353a96445b347d5a394232b2d"
     }
   ],
   "logs": {
@@ -81,6 +91,15 @@
       "lines": 435,
       "gzip_bytes": null,
       "cutId": "17b2d9227a80c87f9052052e17d081b47dbb691560511b1d49253ed2408dc2ca",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "60f3987adfb16b44f853ad794b509c34258dfb5353a96445b347d5a394232b2d": {
+      "url": null,
+      "bytes": 2012157,
+      "lines": 561,
+      "gzip_bytes": null,
+      "cutId": "726b75ff1a6b36c40d87a0360ac393318a10b4376c482c9b1445460381579075",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }
