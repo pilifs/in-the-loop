@@ -561,6 +561,23 @@ pub(crate) fn heard(store: &Store) -> HashMap<&'static str, Result<Heard>> {
     latest(store, |_, kind| CLIENTS.iter().find(|client| client.kind == kind && client.name != "claude").map(|client| client.name))
 }
 
+/// Which of these conversations and tool starts were recorded by hooks here? A command
+/// can introduce the session on its own. Check the selected calls in pack order so one
+/// payload can answer many of them.
+pub(crate) fn recorded(store: &Store, ids: &HashSet<Id>) -> (HashSet<Id>, HashSet<Id>) {
+    let (mut sessions, mut starts) = (HashSet::new(), HashSet::new());
+    let mut read = super::entries(store);
+    for (_, id, session, pin) in packs(store) {
+        if ids.contains(&session) { sessions.insert(session); }
+        if !ids.contains(&id) { continue; }
+        let Some(client) = store.view().session(session).and_then(|a| conversation(session, a)) else { continue };
+        if read(id, pin).is_ok_and(|entry| entry.event.kind == "ToolStarted" && entry.event.source == client.source) {
+            starts.insert(id);
+        }
+    }
+    (sessions, starts)
+}
+
 /// The events of a session name it as their cause. Those of a command name one launch.
 fn packs(store: &Store) -> impl DoubleEndedIterator<Item = (u64, Id, Id, [u8; 32])> + '_ {
     store.attachments(APPLICATION).filter(|(_, _, cause, _)| store.view().session(*cause).is_some())
