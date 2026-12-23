@@ -9,6 +9,8 @@ Everything else is the generic workload's.
 import json
 import os
 
+from factory.base import decided
+
 NAME = "resolution"
 core = None
 
@@ -55,6 +57,8 @@ def step_env(runner, job, result, work, env) -> None:
     # an operation names: the resolver and the door ask them in the repository's place (readiness.replacements).
     if runner.runner.get("fetch_replace"):
         env["ITL_FETCH_REPLACE"] = json.dumps(runner.runner["fetch_replace"])
+    lists, digest = core.readiness.lists_in_force(runner.runner["fetch_allow"], json.loads(env["ITL_FETCH_RULE"]), runner.runner.get("fetch_replace") or {})
+    decided.save(core.times_file(runner.state).parent, "sources/lists", digest, lists, {"job": job["id"]})
     if os.environ.get("ITL_FETCH_QUEUE"):      # another queue than the machine's own (a test's)
         env["ITL_FETCH_QUEUE"] = os.environ["ITL_FETCH_QUEUE"]
 

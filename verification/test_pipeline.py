@@ -16,6 +16,7 @@ import sys
 import tempfile
 import time
 import unittest
+from datetime import datetime, timezone
 from pathlib import Path
 from unittest import mock
 
@@ -23,6 +24,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import layout  # noqa: E402
 import pipeline  # noqa: E402
+import admission_look  # noqa: E402
+from factory.base import decided  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
@@ -112,7 +115,20 @@ class Repo:
         return layout.find_result(self.dir, job_id) or layout.new_result(self.dir, job_id)
 
     def close(self):
-        shutil.rmtree(self.dir, ignore_errors=True)
+        try:
+            self.decide_again()
+        finally:
+            shutil.rmtree(self.dir, ignore_errors=True)
+
+    def decide_again(self):
+        """Every pass that a runner kept here is decided once more from its row alone. A difference means that the runner looked at
+        something that the row lacks."""
+        for folder in {path.parent for path in self.dir.rglob(decided.NAME.format(datetime.now(timezone.utc)))}:
+            for row in decided.rows(folder, admission_look.DECISION):
+                basis, answer = row["basis"], row["answer"]
+                said = {"started": answer["started"], "jobs": {job: a["state"] for job, a in answer["jobs"].items() if job in basis["order"]}}
+                again = admission_look.answers(basis)
+                assert again == said, f"decided again from its row: {again}, and not {said}\n{json.dumps(row, indent=1)}"
 
 
 class RunnerWakeupTest(unittest.TestCase):

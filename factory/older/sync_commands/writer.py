@@ -412,15 +412,15 @@ def run(services: Services, argv: list[str]) -> int:
             import math
             if not math.isfinite(args.interval) or args.interval <= 0:
                 raise WriterError("consumer interval must be positive")
-            from factory.landing import landing_record
+            from factory.base import person
 
             if args.handover and (args.consumer != "maintenance" or args.once):
                 raise WriterError("--handover requires continuous maintenance")
             if not args.once:
                 _log_serve(sys.stdout, args.consumer, f"started interval={args.interval:g}s")
             # Child commands inherit the service identity. Restore the caller's identity when this pass ends.
-            previous = os.environ.get(landing_record.SERVICE)
-            landing_record.serve(args.consumer)
+            previous = os.environ.get(person.SERVICE)
+            person.serve(args.consumer)
             try:
                 if args.consumer == "maintenance":
                     from factory.services import writer_service
@@ -459,9 +459,9 @@ def run(services: Services, argv: list[str]) -> int:
                 raise
             finally:
                 if previous is None:
-                    os.environ.pop(landing_record.SERVICE, None)
+                    os.environ.pop(person.SERVICE, None)
                 else:
-                    os.environ[landing_record.SERVICE] = previous
+                    os.environ[person.SERVICE] = previous
         elif args.action == "capture":
             from capture_store import capture_pending, capture_session
 

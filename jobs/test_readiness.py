@@ -154,6 +154,7 @@ class OneRequestResolvesTheWholeTask(NestedBuild):
                           ["m2/g/nested-tool/2.0/nested-tool-2.0.pom", "m2/g/nested-tool/2.0/nested-tool-2.0.module",
                            "m2/g/nested-tool/2.0/nested-tool-2.0.jar"]])
         self.assertEqual(receipt["fetch"]["files"], 5)
+        self.assertEqual(receipt["resolvedBy"]["sourceLists"], readiness.lists_in_force([self.url], readiness.fetch_rule(), {})[1])
         # The repository is this machine's own loopback: nothing left the machine, no request took a turn, nothing to warn of.
         self.assertEqual((receipt["fetch"]["outside"], "warnings" in receipt), ({"files": 0, "bytes": 0}, False))
         # What the task reads beside its base is in the receipt: a bare path is declared, and nothing vouches for it.

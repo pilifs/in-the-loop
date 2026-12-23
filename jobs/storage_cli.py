@@ -1,7 +1,9 @@
 """Entry points for the proof-storage journal."""
+import contextlib
 import json
 import sqlite3
 
+from factory.base import decided
 import storage
 import storage_capacity
 
@@ -76,6 +78,15 @@ def run(args, pipeline):
             if archive:
                 archive.close()
 
+    @contextlib.contextmanager
+    def kept(**asked):
+        """Yields what the step looks at. Its answer is kept with that, whether it was done or what held it."""
+        looked = {"asked": asked}
+        with decided.answering(pipeline.times_file(config["state_dir"]).parent, "storage/" + action, args.allocation, looked,
+                               no=storage.Held) as answer:
+            yield looked
+            answer["done"] = True
+
     try:
         if action == "init":
             result = router.initialize()
@@ -129,7 +140,8 @@ def run(args, pipeline):
         elif action == "review":
             result = router.record_review(args.allocation, args.disposition, access)
         elif action == "release":
-            result = router.release(args.allocation, args.generation, eligibility, access=access)
+            with kept(generation=args.generation) as seen:
+                result = router.release(args.allocation, args.generation, eligibility, access=access, seen=seen)
         elif action == "undo":
             result = router.undo(args.allocation, access)
         elif action == "reconcile":
@@ -141,7 +153,9 @@ def run(args, pipeline):
         elif action == "project-rename":
             result = router.rename_project(args.old, args.new)
         else:
-            result = router.purge(args.allocation, enabled=config.get("storage_purge") is True, eligible=eligibility, access=access)
+            enabled = config.get("storage_purge") is True
+            with kept(enabled=enabled) as seen:
+                result = router.purge(args.allocation, enabled=enabled, eligible=eligibility, access=access, seen=seen)
         print(json.dumps(result if result is not None else {"completed": action}, indent=2))
     except (storage.Held, OSError, sqlite3.Error) as exc:
         print("storage held:", exc)

@@ -1,5 +1,6 @@
 """The small helpers every area shares."""
 import contextlib
+from datetime import datetime, timedelta, timezone
 import io
 import os
 import subprocess
@@ -11,7 +12,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from factory import areas, run  # noqa: E402
-from factory.base import git_pinned, own_code, person, places, refs  # noqa: E402
+from factory.base import decided, git_pinned, own_code, person, places, refs  # noqa: E402
 from factory.base.problem import Problem  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
@@ -47,6 +48,65 @@ class Person(unittest.TestCase):
     def test_every_tool_asks_this_one_question(self):
         for module in ("decisions_store", "sync", "run_record", "single_run", "prune_workspaces", "pipeline"):
             self.assertIs(areas.load(module).person_at_terminal, person.at_terminal, module)
+
+
+class Decided(unittest.TestCase):
+    def setUp(self):
+        self.folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
+
+    def save(self, answer="wait", free=1, **more):
+        return decided.save(self.folder, "jobs/start", "job-1", {"free": free}, {"state": answer}, **more)
+
+    def test_a_row_is_kept_when_the_answer_or_what_it_looked_at_changes(self):
+        for _ in range(2):
+            self.assertTrue(self.save(by="Codex thread t1", code="c1"))
+            self.assertTrue(decided.save(self.folder, "jobs/start", "job-2", {"free": 1}, {"state": "wait"}))
+        self.save(free=2, by="another session")
+        self.save("start", free=2)
+        rows, me = list(decided.rows(self.folder, "jobs/start")), person.actor()
+        self.assertEqual([(r["about"], r["basis"]["free"], r["answer"]["state"], r["by"]) for r in rows],
+                         [("job-1", 1, "wait", "Codex thread t1"), ("job-2", 1, "wait", me), ("job-1", 2, "wait", "another session"),
+                          ("job-1", 2, "start", me)])
+        self.assertRegex(rows[0]["at"], r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$")
+        [file] = self.folder.iterdir()
+        self.assertEqual(file.stat().st_mode & 0o777, 0o600)
+
+    def test_an_unfinished_row_spoils_no_other(self):
+        self.save()
+        [file] = self.folder.iterdir()
+        with file.open("a") as out:
+            out.write('{"decision": "jobs/start", "about": "job-1", "at"')
+        self.save()
+        self.save(free=2)
+        self.assertEqual([r["basis"]["free"] for r in decided.rows(self.folder)], [1, 1, 2])
+
+    def test_what_cannot_be_saved_stops_nothing_and_is_counted(self):
+        said = io.StringIO()
+        with contextlib.redirect_stderr(said), mock.patch.object(decided, "NAME", "missing/{:%Y-%m}.jsonl"):
+            self.assertFalse(self.save())
+        self.assertIn("jobs/start of job-1: what it looked at was not saved (FileNotFoundError", said.getvalue())
+        self.assertEqual([(g["decision"], g["about"], g["error"]) for g in decided.gaps(self.folder)], [("jobs/start", "job-1", "FileNotFoundError")])
+        with contextlib.redirect_stderr(said):
+            self.assertFalse(decided.save(self.folder / "gone", "queue/next", "b", {}, {}))    # nowhere to count it either
+        self.assertEqual(decided.gaps(self.folder / "gone"), [])
+        now = datetime.now(timezone.utc)
+        self.assertRegex(decided.lately(self.folder, now), r"^1 decision\(s\) .* The last was jobs/start of job-1 \(FileNotFoundError\)")
+        self.assertEqual(decided.lately(self.folder, now + timedelta(days=3)), "")
+
+    def test_a_refusal_is_an_answer_and_every_other_error_is_none(self):
+        for error in (Problem("the queue is held"), OSError("no disk")):
+            with self.assertRaises(type(error)), decided.answering(self.folder, "runs/start", "r", {"hold": 1}) as answer:
+                raise error
+        with decided.answering(self.folder, "runs/start", "r", {"hold": 0}) as answer:
+            answer["started"] = 7
+        self.assertEqual([r["answer"] for r in decided.rows(self.folder)], [{"refused": "the queue is held"}, {"started": 7}])
+
+    def test_all_workspaces_of_a_repository_share_one_folder(self):
+        (self.folder / "main/.jj/repo").mkdir(parents=True)
+        (self.folder / "other/.jj").mkdir(parents=True)
+        (self.folder / "other/.jj/repo").write_text("../../main/.jj/repo")
+        self.assertEqual(decided.folder(self.folder / "other"), decided.folder(self.folder / "main"))
+        self.assertEqual(decided.folder(self.folder), self.folder / "llm-dlc/loop-summaries")
 
 
 class Refs(unittest.TestCase):

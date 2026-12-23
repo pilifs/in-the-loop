@@ -108,8 +108,10 @@ class Release(unittest.TestCase):
             ref = r.publish(stage, key, "resolver", role="test")
         r.record_review(key, "producer finished")
         generation = r.explain(allocation=key)[0]["generation"]
+        seen = {}
         with self.assertRaises(storage.Held):
-            r.release(key, generation, lambda row: None)
+            r.release(key, generation, lambda row: None, seen=seen)
+        self.assertEqual((seen["allocation"]["generation"], seen["holds"]), (generation, ["unverified archive custody"]))
         with r.writer() as db:
             db.execute("UPDATE allocations SET archive=? WHERE id=?", ("test receipt", key))
             file = r.live(r.get(db, key)) / "input"

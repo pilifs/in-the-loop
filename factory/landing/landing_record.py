@@ -22,15 +22,12 @@ import os
 from pathlib import Path
 import threading
 
+from factory.base.person import actor
 from factory.landing.commit_writer import JOURNAL, LINE, PREFIX, WriterError, full_sha, identifier, key
 
 CHAIN, ENDED, ACCEPTED = PREFIX + "record", PREFIX + "ended/", PREFIX + "accepted/"
 FAMILY = "itl-landing-record/"  # whatever its version
 SCHEMA, VERSION = FAMILY + "v1", 1
-# How each client names its session to the commands it runs. A Codex sub-agent has a thread of its own and counts for the
-# session that started it, as in itl's hooks (engine/cli/src/events/hooks).
-CLIENTS = {"agy": ["ANTIGRAVITY_CONVERSATION_ID"], "codex": ["CODEX_SESSION_ID", "CODEX_THREAD_ID"], "claude": ["CLAUDE_CODE_SESSION_ID"]}
-SERVICE = "ITL_WRITER_SERVICE"  # set by a service for itself and its commands: its name, then the sessions it was started in
 RESTORED = "restored-record"  # the newest record that came from a backup
 NOTE = "landing-record.json"  # what was open at some record, so that nobody has to read the chain from its start
 NOTE_EVERY = 200  # records
@@ -71,44 +68,6 @@ GENERATED, OWN = ("projection/", "review/", "review-batch/", "classification/"),
 
 def now():
     return datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
-
-
-def _parents():
-    """The names of the processes above this one, nearest first."""
-    pid = os.getppid()
-    while pid:
-        try:
-            head, _, rest = Path(f"/proc/{pid}/stat").read_text().rpartition(")")
-            name = head.partition("(")[2]
-            yield os.path.basename(os.readlink(f"/proc/{pid}/exe")) if name == "exe" else name  # agy's sandbox
-        except OSError:
-            return
-        pid = int(rest.split()[1])
-
-
-def _sessions():
-    return ",".join(os.environ.get(name, "") for names in CLIENTS.values() for name in names)
-
-
-def serve(name):
-    """This process and the commands it runs are a service from now on. An agent it starts gets a session of its own."""
-    os.environ[SERVICE] = f"{name} {_sessions()}"
-
-
-def actor():
-    """Who asks, and how we know."""
-    from artifacts import person_at_terminal
-
-    service, _, started_in = os.environ.get(SERVICE, "").partition(" ")
-    if service and started_in == _sessions():
-        return {"kind": "service", "id": service, "known": "process"}
-    found = {client: said[0] for client, names in CLIENTS.items() if (said := [os.environ[n] for n in names if os.environ.get(n)])}
-    if found:
-        # An agent that another one started has the variables of both. The nearest one runs this command.
-        nearest = next((name for name in _parents() if name in found), None) if len(found) > 1 else None
-        client = nearest or next(iter(found))
-        return {"kind": "agent", "client": client, "id": found[client], "known": "session"}
-    return {"kind": "person", "known": "terminal"} if person_at_terminal() else {"kind": "unknown"}
 
 
 def _stat(pid):

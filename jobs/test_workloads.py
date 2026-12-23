@@ -4,11 +4,13 @@
   python3 jobs/test_workloads.py
 """
 
+import json
 import os
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 HERE = Path(__file__).resolve().parent
@@ -16,6 +18,8 @@ sys.path.insert(0, str(HERE))
 os.environ["VERIFY_MACHINE_CONFIG"] = ""        # this machine's runner settings are not a test's
 os.environ.setdefault("ITL_ORIGINALS_OFF", "1")
 import pipeline  # noqa: E402
+import readiness  # noqa: E402
+from factory.base import decided  # noqa: E402
 
 
 class WhichWorkload(unittest.TestCase):
@@ -35,6 +39,21 @@ class WhichWorkload(unittest.TestCase):
         for adapter in (generic, verification):
             self.assertEqual([name for name in asked if not hasattr(adapter, name)], [], adapter.NAME)
             self.assertIs(adapter.core, pipeline)
+
+    def test_every_version_of_the_source_lists_is_kept_once_under_the_digest_that_a_receipt_names(self):
+        settings = {**pipeline.DEFAULTS["runner"], "readiness_dir": "store", "fetch_allow": ["https://one.example/"]}
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(pipeline, "times_file", lambda state: Path(folder) / "times"):
+            digests = []
+            for more in ([], [], ["https://two.example/"]):
+                settings["fetch_allow"] += more
+                env = {}
+                pipeline.workload("resolution").step_env(SimpleNamespace(runner=settings, state=Path(folder)), {"id": "job"}, {}, Path(folder), env)
+                with mock.patch.dict(os.environ, env):
+                    allowed = json.loads(env["ITL_FETCH_ALLOW"])
+                    digests.append(readiness.lists_in_force(allowed, readiness.fetch_rule(), readiness.replacements())[1])
+            rows = list(decided.rows(folder, "sources/lists"))
+        self.assertEqual([r["about"] for r in rows], [digests[0], digests[2]])
+        self.assertEqual(rows[1]["basis"]["allow"], ["https://one.example/", "https://two.example/"])
 
     def test_a_missing_tool_is_named_and_the_collectors_own_paths_are_known(self):
         self.assertEqual(pipeline.workload("verification").missing(["no-such-tool-anywhere"]), ["no-such-tool-anywhere"])

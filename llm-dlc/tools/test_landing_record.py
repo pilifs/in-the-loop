@@ -14,6 +14,7 @@ from unittest import mock
 import artifacts
 from factory.landing import commit_writer
 from factory.landing.commit_writer import Authority, JOURNAL, LINE, WriterError
+from factory.base import person
 from factory.landing import landing_record
 from factory.landing.landing_record import CHAIN, Record, Step
 from factory.older.sync_commands import writer
@@ -21,7 +22,7 @@ from factory.older.sync_commands import writer
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
-VARIABLES = (*(name for names in landing_record.CLIENTS.values() for name in names), landing_record.SERVICE)
+VARIABLES = (*(name for names in person.CLIENTS.values() for name in names), person.SERVICE)
 
 
 class Actor(unittest.TestCase):
@@ -29,7 +30,7 @@ class Actor(unittest.TestCase):
         services = mock.Mock()
         seen = []
         def serve(*_):
-            seen.append(landing_record.actor())
+            seen.append(person.actor())
             return []
 
         with (mock.patch.dict(os.environ), mock.patch.object(writer, "Authority"),
@@ -39,21 +40,21 @@ class Actor(unittest.TestCase):
             os.environ["CODEX_THREAD_ID"] = "caller"
             self.assertEqual(writer.run(services, ["serve", "notify", "--once"]), 0)
             self.assertEqual(seen, [{"kind": "service", "id": "notify", "known": "process"}])
-            self.assertEqual(landing_record.actor()["kind"], "agent")
-            landing_record.serve("maintenance")
+            self.assertEqual(person.actor()["kind"], "agent")
+            person.serve("maintenance")
             with mock.patch("factory.landing.writer_effects.consume", side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt):
                 writer.run(services, ["serve", "notify", "--once"])
-            self.assertEqual(landing_record.actor()["id"], "maintenance")
+            self.assertEqual(person.actor()["id"], "maintenance")
 
     def test_who_asks(self):
         def who(*parents, **env):
-            with mock.patch.dict(os.environ, env), mock.patch.object(landing_record, "_parents", lambda: iter(parents)):
-                return landing_record.actor()
+            with mock.patch.dict(os.environ, env), mock.patch.object(person, "_parents", lambda: iter(parents)):
+                return person.actor()
 
         def agent(client, session):
             return {"kind": "agent", "client": client, "id": session, "known": "session"}
 
-        with mock.patch.dict(os.environ), mock.patch.object(artifacts, "person_at_terminal", lambda: False):
+        with mock.patch.dict(os.environ), mock.patch.object(person, "at_terminal", lambda: False):
             for name in VARIABLES:
                 os.environ.pop(name, None)
             self.assertEqual(who(), {"kind": "unknown"})
@@ -62,10 +63,10 @@ class Actor(unittest.TestCase):
             self.assertEqual(who("bash", "codex", "bash", "claude", **both), agent("codex", "one"))
             self.assertEqual(who("bash", "claude", "bash", "codex", **both), agent("claude", "two"))
             self.assertEqual(who("bash", "systemd", **both), agent("codex", "one"))
-            with mock.patch.object(artifacts, "person_at_terminal", lambda: True):
+            with mock.patch.object(person, "at_terminal", lambda: True):
                 self.assertEqual(who(), {"kind": "person", "known": "terminal"})
             os.environ.update(both)
-            landing_record.serve("maintenance")
+            person.serve("maintenance")
             service = {"kind": "service", "id": "maintenance", "known": "process"}
             self.assertEqual([who("claude"), who("codex"), who()], [service] * 3)  # whoever started it, and also once they are gone
             self.assertEqual(who("claude", CLAUDE_CODE_SESSION_ID="started by the service"), agent("claude", "started by the service"))

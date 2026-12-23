@@ -68,21 +68,31 @@ def demand(cpu, memory, *, download=0, spool=0):
     return {"cpus": cpu, "memory": memory, "downloads": download, "spool": spool}
 
 
-def reason(state, data, request, reserve=False):
-    if not data:
-        return None
-    p = data["policy"]
-    usage = list(data["controllers"].values())
-    for claim in (Path(state) / "claims").glob("*"):
+def look(state, data):
+    """All that `judge` needs to know, read at one moment."""
+    usage, claim = list(data["controllers"].values()), None
+    for path in (Path(state) / "claims").glob("*"):
         try:
-            record = json.loads(claim.read_bytes())
+            record = json.loads(path.read_bytes())
         except FileNotFoundError:
             continue
         except ValueError:
-            return "a runner claim is being published"
+            claim = "a runner claim is being published"
+            break
         if "resources" not in record:
-            return "an earlier runner has an unpriced claim; waiting for its job boundary"
+            claim = "an earlier runner has an unpriced claim; waiting for its job boundary"
+            break
         usage.append(record["resources"])
+    available = [int(line.split()[1]) * 1024 for line in Path("/proc/meminfo").read_text().splitlines() if line.startswith("MemAvailable:")]
+    return {"policy": data["policy"], "usage": usage, "claim": claim, "spoolFree": shutil.disk_usage(state).free,
+            "availableBytes": available[0] if available else None}
+
+
+def judge(seen, request, reserve=False):
+    """Why the shared budget has no room for this request, or None."""
+    if seen["claim"]:
+        return seen["claim"]
+    p, usage = seen["policy"], seen["usage"]
     limits = {"cpus": p["cpus"], "memory": p["memoryGiB"] * 2**30, "downloads": p["downloads"],
               "spool": p["spoolGiB"] * 2**30}
     if reserve:
@@ -93,21 +103,30 @@ def reason(state, data, request, reserve=False):
             return f"requires {request[key]} {key} above the local limit {limit}; needs a larger budget or host"
         if request[key] + sum(u[key] for u in usage) > limit:
             return f"waiting for shared {key} capacity"
-    free = shutil.disk_usage(state).free
-    if free < request["spool"]:
+    if seen["spoolFree"] < request["spool"]:
         return "waiting for free spool space"
     # The normal runner also enforces its physical memory floor while jobs run.
-    for line in Path("/proc/meminfo").read_text().splitlines():
-        if line.startswith("MemAvailable:") and int(line.split()[1]) * 1024 < p["memoryFloorGiB"] * 2**30 + request["memory"]:
-            return "waiting for the physical memory floor"
+    if seen["availableBytes"] is not None and seen["availableBytes"] < p["memoryFloorGiB"] * 2**30 + request["memory"]:
+        return "waiting for the physical memory floor"
     return None
 
 
-def reserve(state, owner, request, speculative=False, *, early=False, leave_for_domain=False):
+def reason(state, data, request, reserve=False, *, seen=None):
+    """The same for this machine now. SEEN takes what was looked at."""
+    if not data:
+        return None
+    seen = {} if seen is None else seen
+    seen.update(look(state, data))
+    return judge(seen, request, reserve)
+
+
+def reserve(state, owner, request, speculative=False, *, early=False, leave_for_domain=False, seen=None):
+    seen = {} if seen is None else seen
     with locked(state):
         data = read(state)
         if not data:
             return "the host has no assembly budget"
+        seen.update(policy=data["policy"], controllers=dict(data["controllers"]), request=request)
         if owner in data["controllers"]:
             return None if data["controllers"][owner] == request else "controller reservation identity changed"
         # Other launches can reserve after the dispatcher counts active sessions.
@@ -120,7 +139,7 @@ def reserve(state, owner, request, speculative=False, *, early=False, leave_for_
             tested["cpus"] += data["policy"]["sessionCPUs"]
             tested["memory"] += data["policy"]["sessionGiB"] * 2**30
             tested["spool"] += data["policy"]["sessionSpoolGiB"] * 2**30
-        why = reason(state, data, tested, speculative)
+        why = reason(state, data, tested, speculative, seen=seen)
         if why is None:
             data["controllers"][owner] = request
             write(Path(state) / "assembly-budget.json", data)
@@ -142,17 +161,23 @@ def headroom(data):
                   download=1, spool=p["sessionSpoolGiB"] * 2**30)
 
 
-def early_reason(state, data, request, *, fetch):
-    if not data:
-        return "early setup awaits the shared machine budget"
-    if fetch and data["policy"]["downloads"] < 2:
+def judge_early(seen, request, fetch):
+    if fetch and seen["policy"]["downloads"] < 2:
         return "early setup leaves the last download slot for foreground work"
-    spare = headroom(data)
+    spare = headroom(seen)
     # A local task takes no download slot. Resolutions reserve at the first outside miss.
     spare["downloads"] = int(bool(request["downloads"]))
     tested = {k: request[k] + spare[k] for k in spare}
-    if why := reason(state, data, tested):
+    if why := judge(seen, tested):
         return f"early setup leaves foreground capacity: {why}"
+
+
+def early_reason(state, data, request, *, fetch, seen=None):
+    if not data:
+        return "early setup awaits the shared machine budget"
+    seen = {} if seen is None else seen
+    seen.update(look(state, data))
+    return judge_early(seen, request, fetch)
 
 
 def _download_available(state, data, reserve=0):
