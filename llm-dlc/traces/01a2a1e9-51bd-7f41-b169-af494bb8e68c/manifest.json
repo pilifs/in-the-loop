@@ -1,0 +1,101 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
+  "status": "open",
+  "title": null,
+  "first_prompt": "Review the work in main:13 for any possible issues or optimizations, then if high confidence / no regrets you can update code directly in a new workspace, otherwise make notes.",
+  "client": {
+    "tool": "codex",
+    "version": "0.180.0"
+  },
+  "models": [
+    "gpt-6.3-astra"
+  ],
+  "started": "2026-12-23T07:59:27.000Z",
+  "ended": "2026-12-23T09:02:58.030Z",
+  "duration_seconds": 3811,
+  "stats": {
+    "turns": 2,
+    "api_calls": 253,
+    "tool_calls": 505,
+    "tool_errors": 6,
+    "compactions": 0,
+    "peak_context_tokens": 446605,
+    "usage": {
+      "input_tokens": 479928,
+      "output_tokens": 96123,
+      "cache_read_input_tokens": 65435335,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "exec": 252,
+    "Bash": 243,
+    "apply_patch": 10
+  },
+  "files_touched": [
+    "examples/tools/targets/test_runtime.py",
+    "lib/README.md",
+    "lib/tools/test_case_selection.py",
+    "lib/tools/test_code_units.py",
+    "lib/tools/test_uses/sitecustomize.py",
+    "~/.cache/in-the-loop/main13-review/draft/lib/tools/code_units.py",
+    "~/.cache/in-the-loop/main13-review/proto/evaluate.py",
+    "~/.cache/in-the-loop/main13-review/proto/failures.py",
+    "~/.cache/in-the-loop/main13-review/proto/link.py",
+    "~/.cache/in-the-loop/main13-review/proto/misses.py",
+    "~/.cache/in-the-loop/main13-review/proto/model.py",
+    "~/.cache/in-the-loop/main13-review/proto/site/sitecustomize.py",
+    "~/.cache/in-the-loop/main13-review/proto/trace_all.py"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-23T07:59:27.000Z",
+      "ended": "2026-12-23T09:02:58.030Z",
+      "turns": 2,
+      "api_calls": 253,
+      "usage": {
+        "input_tokens": 479928,
+        "output_tokens": 96123,
+        "cache_read_input_tokens": 65435335,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 446605
+    }
+  ],
+  "log": {
+    "sha256": "dabd6c4c532aa056e85235c2e2261c4fa6ccbfcf478912a2e6a3ef927007dead",
+    "bytes": 3429914,
+    "lines": 2083,
+    "gzip_bytes": null,
+    "cutId": "b17f80db8016e4be8b7d7d33ee9af3fdb45ecaaf8f7740a89a60d4d6004971c7",
+    "generation": 1,
+    "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "zooqkkqnnslvqklkrvuxwnyokylqxwzu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep missed tests visible in usage comparisons and cached builds",
+      "body": "A script's cheapest caller passed while another invocation failed, and a missing recording could suppress a case. Keep the script callers, require evidence of a pass and preserve failures across incomplete retries. Scope the dependency caches to one tree and let optional recording failures leave tests alone.\n\nAn invalid inherited compiler release produced a cache hit instead of the compiler error. Respect environment options and return the current command on a hit. The quick run 13b92ae266344bf2ac26c931ab4cc7ff passed 2,162 tests and 63 replays. The inventory lint and guide link check passed.",
+      "log_sha256": "dabd6c4c532aa056e85235c2e2261c4fa6ccbfcf478912a2e6a3ef927007dead"
+    }
+  ],
+  "logs": {
+    "dabd6c4c532aa056e85235c2e2261c4fa6ccbfcf478912a2e6a3ef927007dead": {
+      "url": null,
+      "bytes": 3429914,
+      "lines": 2083,
+      "gzip_bytes": null,
+      "cutId": "b17f80db8016e4be8b7d7d33ee9af3fdb45ecaaf8f7740a89a60d4d6004971c7",
+      "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-main13-review"
+}

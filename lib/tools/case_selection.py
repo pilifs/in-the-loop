@@ -58,6 +58,7 @@ class Tree:
 
     def __init__(self, root, files):
         self.root, self.files, self.folders, self.tails = Path(root), files, defaultdict(set), defaultdict(list)
+        self.version = functools.cache(self._version)
         for path in files:
             folder, _, name = path.rpartition("/")
             if path.endswith((".py", ".sh")) and folder:
@@ -80,8 +81,7 @@ class Tree:
             return path if path in self.files else None
         return max((p for p in self.tails.get(path.rpartition("/")[2], ()) if path.endswith("/" + p)), key=len, default=None)
 
-    @functools.cache
-    def version(self, thing):
+    def _version(self, thing):
         """The content of a file, the names in a folder (`folder/`), or None."""
         if not thing.endswith("/"):
             return self.files.get(thing)
@@ -138,6 +138,9 @@ def unpacked(path):
 def rows(folder):
     """Yield (case, what loads: MAIN or a script's path, kind, fields) of what one test file's processes wrote."""
     for file in sorted(folder.iterdir()):
+        if file.name.endswith(".incomplete"):
+            yield "", MAIN, "X", ["recording interrupted"]
+            continue
         case, entry = "", MAIN
         for line in file.read_text(errors="replace").split("\n"):
             kind, *fields = line.split("\t")
@@ -159,6 +162,8 @@ class Reader:
     def __init__(self, tree, units):
         self.tree, self.units = tree, units
         self.ours = functools.cache(tree.ours)
+        self.unit = functools.cache(self._unit)
+        self.sourced = functools.cache(self._sourced)
 
     def uses(self, folder):
         """({case: uses}, the cases of which something went unseen). The case "" stands for all of them."""
@@ -175,7 +180,7 @@ class Reader:
             elif kind in "RL":
                 path = self.inside(fields[0])
                 # A file that isn't there counts too, as it can appear. Below a folder that isn't ours, nothing does.
-                if path is not None and (kind == "L" or path in self.tree.files or "/" in path and path.rpartition("/")[0] in self.tree.folders):
+                if path is not None and (kind == "L" or path in self.tree.files or path.rpartition("/")[0] in self.tree.folders):
                     found[case].add(("reads", path + "/" if kind == "L" else path))
             elif kind == "X":
                 unsure.add(case)
@@ -183,8 +188,10 @@ class Reader:
                 seen, where, arguments = fields[0] == "1", fields[1], fields[2].split("\x1f")
                 program = Path(arguments[0]).name
                 given = {self.inside(os.path.normpath(os.path.join(where, part))) for a in arguments[1:] for part in re.split("[:=]", a)}
-                found[case].update(("reads", file) for file in given & self.tree.files.keys() if not file.endswith(".py"))
-                places = [where, *(os.path.join(where, a) for option, a in zip(arguments, arguments[1:]) if option in ("-C", "-R"))]
+                found[case].update(("reads", file) for file in given & self.tree.files.keys()
+                                   if not file.endswith(".py") or not MAY_RUN_PYTHON.search(program))
+                places = [where, *(os.path.normpath(os.path.join(where, a)) for option, a in zip(arguments, arguments[1:])
+                                   if option in ("-C", "-R", "--repository"))]
                 if program in ("git", "jj") and ASKS_FOR_ALL & set(arguments) and any(self.inside(place) is not None for place in places):
                     unsure.add(case)
                 named = {self.ours(os.path.normpath(os.path.join(where, text))) for a in arguments for text in OURS.findall(a)} - {None}
@@ -192,7 +199,7 @@ class Reader:
                     found[case].update(("reads", f) for f in ([file] if file.endswith(".sh") else ()))
                     found[case].update(("reads", f) for f in self.sourced(file) if f.endswith(".sh"))
                 isolated = "python" in program and any(re.fullmatch(r"-\w*[IES]\w*", a) for a in arguments[1:3])
-                if (not seen or isolated) and MAY_RUN_PYTHON.search(program) and (named or isolated):
+                if (not seen or isolated) and MAY_RUN_PYTHON.search(program) and (named or isolated or "python" in program):
                     unsure.add(case)
         return found, unsure
 
@@ -201,8 +208,7 @@ class Reader:
         root = str(self.tree.root)
         return "" if path == root else path[len(root) + 1:] if path.startswith(root + "/") else None
 
-    @functools.cache
-    def unit(self, file, line, function):
+    def _unit(self, file, line, function):
         """The unit that a function belongs to: itself, the one around it, or for a lambda the statement it is in."""
         units = self.units.of(self.tree.files[file])
         if function == "<module>":
@@ -212,8 +218,7 @@ class Reader:
             name = name.rpartition(".")[0]
         return name or next((n for n, u in units.items() for first, last in u["lines"] if first <= line <= last), LOAD)
 
-    @functools.cache
-    def sourced(self, script):
+    def _sourced(self, script):
         """The shell scripts that a shell script names, also through others."""
         found, todo = set(), [script]
         while todo:
@@ -291,8 +296,14 @@ class Choice:
             if not self.units.of(old) or not self.units.of(new):
                 return None, new is None  # whoever only loaded a file that is gone may do without it now
             changes = code_units.difference(self.units.of(old), self.units.of(new))
+            # A changed file can have identical per-name digests (reordered initializers, for example).
+            if not changes:
+                return None, False
             units = code.concerned(file, changes)
-            return units | {(file, LOAD)} if LOAD in changes else units - {(file, LOAD)}, IMPORTS in changes or SCRIPT in changes
+            if SCRIPT in changes:
+                # A script can branch on its arguments. One caller cannot check the other paths.
+                units.add((file, SCRIPT))
+            return units | {(file, LOAD)} if LOAD in changes else units - {(file, LOAD)}, IMPORTS in changes
 
         chosen, checks = {}, defaultdict(dict)  # checks: what loads a file with other import lines -> {(target, case)}
         for target in targets:
@@ -315,6 +326,8 @@ class Choice:
                         why[number] = whole.get(thing) or f"it ran {thing}: {more[0]}"
                     elif kind == "reads" and thing in changed:
                         why[number] = f"it {'listed' if thing.endswith('/') else 'read'} {thing}"
+                    elif kind == "loads" and (thing, SCRIPT) in units and more[0] != MAIN:
+                        why[number] = f"it ran a process that loaded {thing}, whose script changed"
                     elif kind == "loads" and thing in imports:
                         loads[number] = (thing, target if more[0] == MAIN else more[0])
                 shared = next((why[n] for n in run["all"] if n in why), None)
@@ -346,7 +359,8 @@ def compare(run, attempts, choice, seconds):
     """What the choice by use would have left out of a run, and which of that failed."""
     firsts = {a["target"]: a for a in attempts if a["number"] == 1 and a["cases"]}
     chosen = choice.of(list(firsts), seconds)
-    stayed = {a["target"]: run_evidence.failure_names(a) for a in attempts if a["number"] == 2}
+    passed_again = {a["target"]: {c["name"] for c in a["cases"] if c["status"] == "passed"}
+                    for a in attempts if a["number"] == 2 and a.get("complete", True)}
     kept, left, failed, unknown = Counter(), Counter(), [], 0
     for target, attempt in firsts.items():
         for case in attempt["cases"]:
@@ -355,8 +369,7 @@ def compare(run, attempts, choice, seconds):
             unknown += name not in chosen[target]
             (left if out else kept)[target] += case["seconds"] + (attempt.get("setup") or {}).get(case["name"].rpartition(".")[0], 0)
             if case["status"] in ("failed", "error"):
-                again = stayed.get(target)
-                failed.append({"target": target, "case": name, "leftOut": out, "stayed": again is None or case["name"] in again,
+                failed.append({"target": target, "case": name, "leftOut": out, "stayed": case["name"] not in passed_again.get(target, ()),
                                "why": chosen[target].get(name, "no record"), "log": attempt["log"]})
     jobs = run["workers"]["python"]
     cases = sum(len(a["cases"]) for a in firsts.values())
@@ -372,15 +385,20 @@ def learn(runs=None, store=STORE):
         fcntl.flock(lock, fcntl.LOCK_EX)
         records, units = Records(store), Units(store)
         for folder in sorted({p.parents[1] for p in (runs or run_evidence.home()).glob("*/*/uses")}, key=lambda p: p.stat().st_mtime):
-            run = json.loads((folder / "run.json").read_bytes())
-            if run["result"] == "incomplete" and time.time() - (folder / "run.json").stat().st_mtime < 6 * 3600:
-                continue  # it is still going
-            if run["result"] != "incomplete" and run["tree"] and run.get("treeVerified") is not False:
+            try:
+                run = json.loads((folder / "run.json").read_bytes())
+                if run["result"] == "incomplete" and time.time() - (folder / "run.json").stat().st_mtime < 6 * 3600:
+                    continue  # it is still going
+                ready = run["result"] != "incomplete" and run["tree"] and run.get("treeVerified") is not False
+            except (OSError, ValueError, KeyError, TypeError):
+                traceback.print_exc()
+                continue  # preserve the notes for recovery and process the other runs
+            if ready:
                 try:
                     said = take_in(folder, run, records, units)
                 except Exception as error:  # the next run still counts
                     traceback.print_exc()
-                    said = {"run": run["id"], "started": run["started"], "scope": run["scope"], "error": f"{type(error).__name__}: {error}"}
+                    said = {"run": folder.name, "started": run.get("started") or "", "scope": run.get("scope"), "error": f"{type(error).__name__}: {error}"}
                 run_evidence.save(folder / "by-use.json", said)
             for notes in folder.glob("*/uses"):
                 shutil.rmtree(notes, ignore_errors=True)
@@ -400,7 +418,9 @@ def take_in(folder, run, records, units):
     for attempt in attempts:
         if attempt["complete"]:
             uses, unsure = reader.uses(notes(attempt))
-            passed = {case_name(c["name"]) for c in attempt["cases"] if c["status"] in ("passed", "skipped")}
+            # A skipped test or a failed recorder provides no evidence of the test's dependencies.
+            passed = {case_name(c["name"]) for c in attempt["cases"] if c["status"] == "passed"
+                      and any(row[0] == "ran" for row in uses.get(case_name(c["name"]), ()))}
             if "" not in unsure and passed - unsure:
                 records.add(attempt["target"], tree, uses, passed - unsure)
     return said

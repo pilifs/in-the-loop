@@ -28,17 +28,33 @@ SLOT = 3  # of sys.monitoring. The replay tool uses 4
 CUT = 4000  # characters of a program's arguments
 NOT_OURS = tuple({f"{prefix}/{lib}/python3" for prefix in (sys.base_prefix, sys.prefix, "/usr", "/usr/local")
                   for lib in ("lib", "lib64")} | {"<"})
-_file, _seen, _watching = None, set(), False
+_file, _pathname, _seen, _watching = None, None, set(), False
 _now, _kept, _keeping = "", set(), False  # the case the test runner is in, what serves later cases too, whether some of it ran
 
 
 def _write(*fields):
+    global _file
     if _keeping and fields[0] in "FRLSX" and _serves_later_cases():
         fields = fields[0].lower(), *fields[1:]
     if _file is not None and fields not in _seen:
         _seen.add(fields)
         line = "\t".join(str(f).replace("\t", " ").replace("\n", " ") for f in fields) + "\n"
-        os.write(_file, line.encode(errors="replace"))
+        data = line.encode(errors="replace")
+        try:
+            if os.write(_file, data) == len(data):
+                return
+        except OSError:
+            pass
+        # Losing observations must never turn a passing test into a failure.
+        fd, _file = _file, None
+        try:
+            os.close(fd)
+        except OSError:
+            pass
+        try:
+            os.replace(_pathname, _pathname + ".incomplete")
+        except OSError:
+            pass
 
 
 def case(name):
@@ -54,12 +70,14 @@ def case(name):
 
 
 def _open():
-    global _file
+    global _file, _pathname
+    _file = None
     _seen.clear()
     arguments = "\x1f".join(sys.orig_argv)
     # One server starts processes for many cases.
     own = "" if "forkserver" in arguments or "resource_tracker" in arguments else os.environ.get("ITL_TEST_CASE", "")
-    _file = os.open(f"{FOLDER}/{os.getpid()}-{os.urandom(4).hex()}", os.O_WRONLY | os.O_CREAT | os.O_APPEND | os.O_CLOEXEC, 0o600)
+    _pathname = f"{FOLDER}/{os.getpid()}-{os.urandom(4).hex()}"
+    _file = os.open(_pathname, os.O_WRONLY | os.O_CREAT | os.O_APPEND | os.O_CLOEXEC, 0o600)
     _write("P", own, arguments[:CUT])
 
 
@@ -125,7 +143,8 @@ def _path(given):
 def _started(arguments, folder, env):
     env = os.environ if env is None else env
     get = getattr(env, "get", None)
-    seen = bool(get and get("ITL_TEST_USES") == FOLDER and HERE in (get("PYTHONPATH") or ""))
+    seen = bool(get and get("ITL_TEST_USES") == FOLDER and get("ITL_TEST_CASE") == os.environ.get("ITL_TEST_CASE")
+                and HERE in os.fsdecode(get("PYTHONPATH") or "").split(os.pathsep))
     arguments = [arguments] if isinstance(arguments, (str, bytes, os.PathLike)) else list(arguments)
     _write("S", int(seen), os.fsdecode(folder) if folder else os.getcwd(), "\x1f".join(os.fsdecode(a) for a in arguments)[:CUT])
 

@@ -1646,7 +1646,13 @@ The records are in `~/.cache/in-the-loop/test-uses`. Set `ITL_TEST_USES=0` to ru
 - What a test leaves for the next one in the same process. Loaded modules, results that `functools` keeps, and names of a
   module that were still empty do count for every test of the file.
 
-A Python process that ignores the recorder’s settings, for example with `-I`, leaves its test without a record.
+A skipped case, a case without recorded execution or an unobserved Python process (for example with `-I`)
+cannot establish a new pass. A change to a script's main block keeps all recorded child invocations because
+they can take different branches. If the file changed but the per-name comparison finds no difference, the
+comparison keeps its users too. Reordered initializers can change the result of loading a module.
+
+The report counts a failed case as recovered only when a complete retry records that case passing.
+An unreadable run manifest leaves its notes available for recovery and the learner goes on to the next run.
 
 A file under `verification/projects/OWNER/REPO/NUMBER/` selects the case’s tests, imports and callers
 naming its path, directory or repository. A generic name such as `result.json` would otherwise select

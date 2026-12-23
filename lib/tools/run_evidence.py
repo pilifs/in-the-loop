@@ -44,10 +44,13 @@ def keeps_uses(scope, workload, environ=os.environ):
 
 def learn_later(folder, environ=os.environ):
     """Take in what a finished run noted, on its own, so that nobody waits for it."""
-    with (folder / "learn.log").open("wb") as log:
-        subprocess.Popen(["nice", "-n", "19", sys.executable, str(TEST_USES.with_name("case_selection.py")), "learn"],
-                         stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, start_new_session=True,
-                         env={k: v for k, v in environ.items() if k not in ("ITL_TEST_USES", "ITL_TEST_CASE")})
+    try:
+        with (folder / "learn.log").open("wb") as log:
+            subprocess.Popen(["nice", "-n", "19", sys.executable, str(TEST_USES.with_name("case_selection.py")), "learn"],
+                             stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, start_new_session=True,
+                             env={k: v for k, v in environ.items() if k not in ("ITL_TEST_USES", "ITL_TEST_CASE")})
+    except OSError as exc:
+        print(f"Could not start the optional test comparison: {exc}", file=sys.stderr)
 
 
 def save(path, doc):

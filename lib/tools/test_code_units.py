@@ -42,6 +42,9 @@ class Differences(unittest.TestCase):
     def test_a_file_that_does_not_parse_has_no_units(self):
         self.assertIsNone(read("def broken(:"))
 
+    def test_base_class_and_metaclass_are_distinct(self):
+        self.assertEqual(code_units.difference(read("class A(B): pass"), read("class A(metaclass=B): pass")), {"A": "changed"})
+
 
 class Concerned(unittest.TestCase):
     def concerned(self, files, path, changes):
@@ -77,8 +80,22 @@ class Concerned(unittest.TestCase):
         self.assertEqual(self.concerned(files, "rules.py", {"RATE": "changed"}), ["start:hand", "work:step"])
 
     def test_a_functions_own_variable_hides_a_global_of_the_same_name(self):
-        files = {"shop.py": "path = 1\ndef own(path): return path\ndef shared(): return path"}
-        self.assertEqual(self.concerned(files, "shop.py", {"path": "changed"}), ["shop:shared"])
+        files = {"shop.py": """
+                    path = 1
+                    def own(path): return path
+                    def shared(): return path
+                    def default(path=path): return path
+                    def nested():
+                        def inner(path): return path
+                        return inner(path)
+                    def items(): return path, [path for path in range(3)]
+                    """}
+        self.assertEqual(self.concerned(files, "shop.py", {"path": "changed"}),
+                         ["shop:default", "shop:items", "shop:nested", "shop:shared"])
+
+    def test_dotted_import_through_a_namespace_package(self):
+        files = {"p/a.py": "RATE = 2", "p/u.py": "import p.a\ndef f(): return p.a.RATE"}
+        self.assertEqual(self.concerned(files, "p/a.py", {"RATE": "changed"}), ["u:f"])
 
     def test_a_class_concerns_its_methods_its_subclasses_and_whoever_mentions_it(self):
         files = {"shop.py": "class Shop:\n    size = 1\n    def open(self): return self.size\ndef make(): return Shop()",

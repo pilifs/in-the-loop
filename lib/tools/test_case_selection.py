@@ -13,7 +13,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import case_selection
 import code_units
 import run_evidence
-from cost_tier import cost
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
@@ -78,6 +77,23 @@ class Choosing(unittest.TestCase):
             self.records.add("tools/test_a.py", Made("/repo", {**self.FILES, "tools/shop.py": other + f"0{n}".replace("0", "")}), self.CASES, {"T.test_other"})
         self.assertEqual(set(self.chosen()), {"other"})
 
+    def test_script_arguments_can_reach_different_branches(self):
+        script = "tools/cli.py"
+        text = "import sys\nif __name__ == '__main__' and 'slow' in sys.argv: sys.exit(0)"
+        users = dict.fromkeys(("T.test_fast", "T.test_slow"), {("loads", script, "-c"), ("ran", script, code_units.LOAD)})
+        self.records.add("test_cli.py", Made("/repo", {script: text}), users, set(users))
+        tree = Made("/repo", {script: text.replace("exit(0)", "exit(1)")})
+        answer = case_selection.Choice(tree, self.units, self.records).of(["test_cli.py"], {})["test_cli.py"]
+        self.assertEqual({case for case, why in answer.items() if why}, set(users))
+
+    def test_reordering_assignments_can_break_an_import_without_changing_any_one_name(self):
+        file = "tools/defaults.py"
+        users = {"T.test_it": {("ran", file, code_units.LOAD)}}
+        self.records.add("test_defaults.py", Made("/repo", {file: "X = 1\nY = X"}), users, set(users))
+        tree = Made("/repo", {file: "Y = X\nX = 1"})
+        answer = case_selection.Choice(tree, self.units, self.records).of(["test_defaults.py"], {})
+        self.assertTrue(answer["test_defaults.py"]["T.test_it"])
+
     def test_the_comparison_names_a_failure_that_the_choice_by_use_would_have_left_out(self):
         case = lambda name, status: {"name": "test_a." + name, "status": status, "seconds": 2.0}
         first = {"target": "tools/test_a.py", "number": 1, "log": "x/output.log", "setup": {"test_a.T": 0.5},
@@ -88,6 +104,9 @@ class Choosing(unittest.TestCase):
         said = case_selection.compare(run, [first, again], case_selection.Choice(tree, self.units, self.records), self.TIMES)
         self.assertEqual((said["cases"], said["withoutRecord"], said["seconds"], said["needed"]), (4, 1, 10.0, 5.0))
         self.assertEqual([(f["case"], f["leftOut"], f["stayed"]) for f in said["failed"]], [("T.test_price", True, True), ("T.test_other", True, False)])
+        for retry in (dict(complete=False, cases=[]), dict(complete=True, cases=[case("T.test_price", "skipped")])):
+            said = case_selection.compare(run, [first, {**again, **retry}], case_selection.Choice(tree, self.units, self.records), self.TIMES)
+            self.assertTrue(all(f["stayed"] for f in said["failed"]))
 
 
 class Recording(unittest.TestCase):
@@ -124,6 +143,38 @@ class Recording(unittest.TestCase):
                         late.switch()
                         self.late()
                 """}
+
+    def test_arguments_and_missing_inputs_count_for_the_case(self):
+        folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        (folder / "notes").write_text(
+            "C\tT.data\nR\t/repo/future.json\nS\t1\t/repo\tcat\x1fcode.py\n"
+            "C\tT.module\nS\t0\t/repo\tpython3\x1f-m\x1fcode\n"
+            "C\tT.list\nS\t1\t/elsewhere\tjj\x1f--repository\x1f/repo\x1fstatus\n")
+        reader = case_selection.Reader(Made("/repo", {"code.py": "pass"}), mock.Mock())
+        uses, unsure = reader.uses(folder)
+        self.assertEqual(uses["T.data"], {("reads", "code.py"), ("reads", "future.json")})
+        self.assertEqual(unsure, {"T.module", "T.list"})
+        (folder / "short.incomplete").touch()
+        self.assertIn("", reader.uses(folder)[1])
+
+    def test_a_missing_record_or_a_skip_cannot_establish_a_pass(self):
+        store = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        slot = store / "attempt"
+        (slot / "uses").mkdir(parents=True)
+        cases = [{"name": f"T.{name}", "status": status, "seconds": 1}
+                 for name, status in (("skipped", "skipped"), ("unseen", "passed"), ("ok", "passed"))]
+        run_evidence.save(slot / "attempt.json", dict(number=1, log="attempt/output.log", target="test_a.py", cases=cases, complete=True))
+        run = dict(id="one", tree="tree", root="/repo", started="today", scope="changed", workers={"python": 1})
+        records = case_selection.Records(store)
+        tree = Made("/repo", {"test_a.py": "def ok(): pass"})
+        with mock.patch.object(case_selection.Tree, "committed", return_value=tree):
+            case_selection.take_in(store, run, records, mock.Mock())
+            self.assertFalse(records.read("test_a.py"))
+            (slot / "uses" / "notes").write_text("C\tT.ok\nF\t/repo/test_a.py\t1\tok\nC\tT.skipped\nF\t/repo/test_a.py\t1\tok\n")
+            units = mock.Mock()
+            units.of.return_value = code_units.units(tree.files["test_a.py"])
+            case_selection.take_in(store, run, records, units)
+        self.assertEqual(set(records.read("test_a.py")[0]["cases"]), {"T.ok"})
 
     @cost("tool")
     def test_what_a_run_notes_decides_which_cases_a_later_change_needs(self):
@@ -179,13 +230,16 @@ class Recording(unittest.TestCase):
 
     def test_a_run_that_cannot_be_read_is_reported_and_does_not_stop_the_others(self):
         top = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        broken = top / "runs/bad"
+        (broken / "1/uses").mkdir(parents=True)
+        (broken / "run.json").write_text("{")
         for name in ("a", "b"):
             (top / f"runs/{name}/1/uses").mkdir(parents=True)
             run_evidence.save(top / f"runs/{name}/run.json", {"id": name, "started": "2026-12-23", "scope": "changed", "result": "clean-pass",
                                                               "root": str(top), "tree": "gone", "workers": {"python": 1}})
         with mock.patch.object(case_selection.traceback, "print_exc"):
             case_selection.learn(top / "runs", top / "store")
-        self.assertEqual(list((top / "runs").glob("*/*/uses")), [])
+        self.assertEqual(list((top / "runs").glob("*/*/uses")), [broken / "1/uses"])
         self.assertIn("Runs that could not be compared: 2", case_selection.report(top / "runs"))
 
 

@@ -19,7 +19,7 @@ import unittest
 FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef)
 VALUES = {"class", "const", "import"}  # what no record of running code shows
 LOAD, IMPORTS, SCRIPT = "<load>", "<imports>", "<script>"  # other top-level statements, import lines, `if __name__ == ...`
-FORMAT = 2  # of what `units` returns: kept answers of another format are worked out again
+FORMAT = 3  # of what `units` returns: kept answers of another format are worked out again
 DOTTED = re.compile(r"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*")
 BY_NAME = {"object", "multiple", "getattr", "setattr", "hasattr", "delattr"}  # patch.object(x, "name"), getattr(x, "name")
 
@@ -54,11 +54,32 @@ def _chain(node):
     return ".".join([root.id if root else "?", *reversed(parts)]), root
 
 
+def _local_bindings(function):
+    """Bindings of this function. A nested scope cannot hide a global read by the outer function."""
+    todo = [function.args, *function.body]
+    while todo:
+        node = todo.pop()
+        if isinstance(node, (*FUNCTIONS, ast.ClassDef, ast.Lambda, ast.GeneratorExp, ast.ListComp, ast.SetComp, ast.DictComp)):
+            continue
+        if isinstance(node, ast.arg):
+            yield node.arg
+        elif isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):
+            yield node.id
+        todo.extend(ast.iter_child_nodes(node))
+
+
 def _mentions(nodes):
     """What some code mentions: free names, those used as they are, attribute chains, strings that can be names, its
     own imports, and Python files it names."""
     names, plain, bound, kept, chains, strings, imports, files = set(), set(), set(), set(), set(), set(), {}, set()
     inner = set()  # nodes that are part of a longer chain
+    for top in nodes:
+        if isinstance(top, FUNCTIONS):
+            bound.update(_local_bindings(top))
+            # An argument and its default can have the same name in different scopes.
+            for expr in (*top.decorator_list, top.args, top.returns):
+                if expr is not None:
+                    kept.update(n.id for n in ast.walk(expr) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load))
     for node in (n for top in nodes for n in ast.walk(top)):  # outer nodes come first
         if isinstance(node, ast.Attribute) and id(node) not in inner:
             chain, root = _chain(node)
@@ -75,8 +96,6 @@ def _mentions(nodes):
                 inner.add(id(root))
         elif isinstance(node, ast.Global):
             kept.update(node.names)
-        elif isinstance(node, ast.arg):
-            bound.add(node.arg)
         elif isinstance(node, (ast.Import, ast.ImportFrom)):
             imports.update(_target(node, alias) for alias in node.names)
         elif isinstance(node, ast.Constant) and isinstance(node.value, str):
@@ -84,13 +103,10 @@ def _mentions(nodes):
                 files.add(node.value)
             elif len(node.value) < 100 and DOTTED.fullmatch(node.value):
                 strings.add(node.value)
-        elif isinstance(node, ast.Name):
-            if isinstance(node.ctx, ast.Store):
-                bound.add(node.id)
-            else:
-                names.add(node.id)
-                if id(node) not in inner:
-                    plain.add(node.id)
+        elif isinstance(node, ast.Name) and not isinstance(node.ctx, ast.Store):
+            names.add(node.id)
+            if id(node) not in inner:
+                plain.add(node.id)
     # A function's own variable hides a global of that name. Constants in capitals count all the same.
     local = {n for n in bound - kept if not n[:1].isupper()} if all(isinstance(n, FUNCTIONS) for n in nodes) else set()
     return {"names": sorted(names - local), "plain": sorted(plain - local), "chains": sorted(chains),
@@ -135,7 +151,7 @@ def units(text):
         if isinstance(node, FUNCTIONS):
             add(node.name, "def", [node], lines=span(node))
         elif isinstance(node, ast.ClassDef):
-            own = [*node.bases, *(k.value for k in node.keywords), *node.decorator_list]
+            own = [*node.bases, *node.keywords, *getattr(node, "type_params", ()), *node.decorator_list]
             for part in node.body:
                 if isinstance(part, FUNCTIONS):
                     add(f"{node.name}.{part.name}", "def", [part], lines=span(part))
@@ -236,6 +252,9 @@ class Code:
     def _follow(self, path, target, rest, who, seen=()):
         """Link WHO to TARGET, an import in the file PATH, with the attributes REST after it. False: not ours."""
         files, name = self._imported(path, target)
+        # A namespace package has no __init__.py. Resolve the dotted submodule itself.
+        if not files and not name and rest:
+            return self._follow(path, target + "." + rest[0], rest[1:], who, seen)
         for file in files:
             self._attribute(file, [name, *rest] if name else rest, who, seen)
         return bool(files)
