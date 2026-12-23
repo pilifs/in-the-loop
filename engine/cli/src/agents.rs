@@ -202,7 +202,7 @@ fn show(root: &Path, git: &Path, problems: &BTreeMap<&str, String>) -> Result<()
     if found.is_empty() { println!("  {NONE}."); }
     for (client, program) in found {
         let last = || vec![match heard.as_ref().and_then(|times| times.get(client.name).map(Result::as_ref).transpose()) {
-            Ok(Some(at)) => format!("last event in this worktree {at}"),
+            Ok(Some(heard)) => format!("last event in this worktree {heard}"),
             Ok(None) => "no event in this worktree so far".into(),
             Err(error) => format!("cannot read what has arrived ({error})"),
         }];
@@ -271,10 +271,10 @@ fn sessions(git: &Path, current: &Worktree) -> Vec<String> {
             hooks::reported(root, tree.read()?, &ids)
         });
         let last = match times.as_ref().and_then(|times| times.get(id).map(Result::as_ref).transpose()) {
-            Ok(Some(at)) if *at >= start => format!("last event {at}"),
-            Ok(at) => {
+            Ok(Some(heard)) if heard.at >= start => format!("last event {heard}"),
+            Ok(heard) => {
                 silent += 1;
-                at.map_or("no event yet".into(), |at| format!("no event since, the last one {at}"))
+                heard.map_or("no event yet".into(), |heard| format!("no event since, the last one {heard}"))
             }
             Err(error) => format!("cannot read what has arrived ({error})"),
         };

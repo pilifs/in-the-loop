@@ -308,7 +308,10 @@ fn summary(details: &Details, row: &Invocation, name: Option<String>, agent: Opt
     let links = if details.incomplete.contains(&row.id) { "  step links unknown" } else { "" };
     // A hook cannot see how the process ended. Say what it did see.
     let state = match agent {
-        Some(seen) => format!("{seen}{}", if row.gap { "  recorded from the middle on" } else { "" }),
+        Some(seen) => {
+            let gap = if seen.lost > 0 { "  some events were lost" } else if row.gap { "  recorded from the middle on" } else { "" };
+            format!("{seen}{gap}")
+        }
         None => status(row.outcome, row.gap),
     };
     format!("{name}{label}{state}{links}")

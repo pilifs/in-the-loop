@@ -16,6 +16,7 @@ pub const CLIENT: Client = Client {
     oldest: [0, 150, 0],
     // The hook runs in the folder of the session. The message can name the one that a command ran in.
     start: Start::Process(|| env::current_dir().ok()),
+    conversation: claude::CLIENT.conversation,
     read: |call| claude::read(&CLIENT, call, "turn_id", tool),
     // As in the hooks, a subagent counts for the session that started it. CODEX_THREAD_ID is its own.
     inside: || Some((variable("CODEX_SESSION_ID")?, variable("CODEX_TOOL_CALL_ID"))),
@@ -54,7 +55,7 @@ mod tests {
             let mut call = json!({"session_id": "mark-session", "turn_id": "mark-turn", "cwd": "/mark", "hook_event_name": hook,
                                   "model": "mark", "prompt": "mark", "last_assistant_message": "mark"});
             call.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
-            let report = (CLIENT.read)(&Call::of(call.to_string().as_bytes())?)?;
+            let report = (CLIENT.read)(&Call::of(call.to_string().as_bytes()))?;
             let kept = format!("{} {} {:?} {}", report.session, report.kind, report.key, Value::from(report.data.clone()));
             assert!(!kept.contains("mark"), "{kept}");
             Some(report)

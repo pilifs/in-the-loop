@@ -14,20 +14,20 @@ pub const CLIENT: Client = Client {
     oldest: [1, 5, 22],
     // The hook runs in the folder of the settings.
     start: Start::Message(|call| call.text("cwd").map(PathBuf::from)),
+    // A subagent has a conversation of its own, and names the one it works for.
+    conversation: |call| call.text("rootConversationId").or_else(|| call.text("conversationId")),
     read,
     inside: || {
         // One variable has the whole call. Only its ID is read.
         let call = variable("ANTIGRAVITY_SOURCE_METADATA")
-            .and_then(|json| Call::of(json.as_bytes())?.inside("tool").inside("toolCall").text("id"));
+            .and_then(|json| Call::of(json.as_bytes()).inside("tool").inside("toolCall").text("id"));
         Some((variable("ANTIGRAVITY_ROOT_CONVERSATION_ID").or_else(|| variable("ANTIGRAVITY_CONVERSATION_ID"))?, call))
     },
 };
 
 fn read(call: &Call) -> Option<Report> {
     let own = call.text("conversationId")?;
-    // A subagent has a conversation of its own, and names the one it works for.
-    let root = call.text("rootConversationId").unwrap_or_else(|| own.clone());
-    let subagent = own != root;
+    let subagent = Some(&own) != (CLIENT.conversation)(call).as_ref();
     let kind = match CLIENT.kind(&call.text("hookEventName")?)? {
         "SessionStarted" if subagent => "SubagentStarted",
         // The hook comes before every request to the model. The first one after a rest starts a turn.
@@ -39,7 +39,7 @@ fn read(call: &Call) -> Option<Report> {
         },
         kind => kind,
     };
-    let mut report = Report::new(&CLIENT, &root, kind);
+    let mut report = Report::new(&CLIENT, call, kind)?;
     if subagent { report.set("agent", &report.within("agent", &own)); }
     if kind == "SessionStarted" { report.set("mode", "startup"); }
     if !matches!(kind, "ToolStarted" | "ToolFinished") { return Some(report); }
@@ -78,7 +78,7 @@ mod tests {
             let mut call = json!({"hookEventName": hook, "conversationId": "mark-root", "rootConversationId": "mark-root",
                                   "cwd": "/mark", "lastUserInput": "mark", "modelName": "mark", "transcriptPath": "/mark"});
             call.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
-            let report = read(&Call::of(call.to_string().as_bytes())?)?;
+            let report = read(&Call::of(call.to_string().as_bytes()))?;
             let kept = format!("{} {} {:?} {}", report.session, report.kind, report.key, Value::from(report.data.clone()));
             assert!(!kept.contains("mark"), "{kept}");
             Some(report)
