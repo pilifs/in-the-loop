@@ -8,6 +8,7 @@ temporary directory, and CLAUDE_CONFIG_DIR points beside it."""
 from __future__ import annotations
 
 import contextlib
+import hashlib
 import io
 import json
 import os
@@ -424,6 +425,11 @@ class SingleRunTest(unittest.TestCase):
                          "before that turn (the compaction between the two cycles is a turn of its own, and not the cycle's)")
         self.tool("answer", "thing", "stop", "--reason", "The thing works.")
         ended = self.wait(kind="ended")
+        # The verdict names what the watcher was shown, and who judged.
+        n, judged = second["event"]["n"], json.loads((self.run_dir() / f"verdict-{second['event']['n']}.json").read_text())
+        shown = (self.run_dir() / f"assessment-{n}.json").read_bytes()
+        self.assertEqual((json.loads(shown), judged["assessment"]), (second["cycle"], hashlib.sha256(shown).hexdigest()))
+        self.assertTrue(judged["by"]["kind"])
         self.assertEqual((ended["event"]["status"], ended["state"]["running"]), (0, False))
         self.assertEqual(len(ended["state"]["commits"]), 2)
         self.assertEqual(self.prompts()[:4], [PROMPT, "/compact", CONTINUE, "/compact"])
@@ -592,20 +598,24 @@ class SingleRunTest(unittest.TestCase):
         self.go.write_text("go\n")
         ended = self.wait(kind="ended")  # with no question: the stop was applied before one was asked
         self.assertEqual((ended["event"]["status"], len(ended["state"]["commits"])), (0, 1))
-        self.assertEqual([e["type"] for e in conductor.read_events(self.run_dir())], ["cycle-start", "ended"])
+        events = conductor.read_events(self.run_dir())
+        self.assertEqual([e["type"] for e in events], ["cycle-start", "decided", "ended"])
+        self.assertEqual((events[1]["decision"], events[1]["basis"]), ("stop", "asked"))    # someone's word, and not the count
         # The loop took the command and its file is gone, and the status is a run's that ended by itself: that a
         # stop was asked of this leg is in the run's own state, for whoever reads how it ended.
         self.assertFalse(any((self.run_dir() / name).exists() for name in ("commands", "commands.taken")))
         applied, = self.run_dir().glob("commands.1.*.applied-0")
         self.assertEqual(applied.read_text(), "stop\n")
         asked = json.loads((self.run_dir() / "watch.json").read_text())["stopAsked"]
-        self.assertEqual((asked["now"], asked["leg"], bool(asked["at"])), (False, 1, True))
+        self.assertEqual((asked["now"], asked["leg"], bool(asked["at"]), bool(asked["by"]["kind"])), (False, 1, True, True))
         status, _, err = self.tool("start", "thing", "--session", PARENT, ok=False)
         self.assertEqual(status, 1)
         self.assertIn("has its session", err)
         again = self.start(modes="commit")
         self.assertEqual((again["session"], again["firstCycleTakes"], again["newSession"]), (started["session"], "the continue message", False))
         self.assertIsNone(json.loads((self.run_dir() / "watch.json").read_text())["stopAsked"], "asked of the leg before, not of this one")
+        aside, = self.run_dir().glob("leg-1.*.events.jsonl")
+        self.assertEqual([json.loads(line) for line in aside.read_text().splitlines()], events, "what the leg before said is kept")
         self.wait()
         self.tool("answer", "thing", "stop", "--reason", "Enough.")
         ended = self.wait(kind="ended")

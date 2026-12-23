@@ -19,6 +19,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
+from factory.base import decided
 from factory.briefs import brief_queue
 import test_single_run
 
@@ -663,6 +664,23 @@ class TheHold(HeldQueue):
         self.assertEqual(self.steps[-1], "waiting: setup-start")
         actions = [json.loads(l)["action"] for l in brief_queue.queue_state.journal_bytes(self.root).decode().splitlines() if json.loads(l)["action"] != "transition"]
         self.assertEqual([a for a in actions if a in ("hold", "held", "resume")], ["hold", "held", "held", "resume"])
+        # What each step looked at is kept with its answer. The second look at the hold saw nothing new.
+        kept = [(r["about"], r["basis"]["step"], bool(r["basis"]["queue"]["hold"]), r["answer"]["stop"])
+                for r in decided.rows(decided.folder(self.root), "queue/next")]
+        self.assertEqual(kept, [("ended", "domain-land", True, None), ("ended", "checkpoint", True, None), ("ended", "cleanup", True, None),
+                                ("waiting", "setup-start", True, "held"), ("waiting", "setup-start", False, {"started": "waiting"})])
+
+    def test_a_change_and_its_row_in_the_log_are_saved_together_or_not_at_all(self):
+        rows = lambda: [r["action"] for r in map(json.loads, brief_queue.queue_state.journal_lines(self.root))]
+        with self.assertRaises(KeyboardInterrupt), brief_queue.locked(self.root) as data:
+            brief_queue.queue_state.transition(data, "hold", "person", "test", record={"since": "now", "by": "someone", "reason": None})
+            brief_queue.log(self.root, "hold", None)
+            raise KeyboardInterrupt
+        self.assertEqual((brief_queue.read(self.root).get("hold"), rows()), (None, []))
+        with mock.patch.object(brief_queue.queue_state, "append_command", side_effect=AssertionError("a row written by itself")):
+            self.queue("hold")
+        self.assertEqual((bool(brief_queue.read(self.root)["hold"]), rows()), (True, ["transition", "hold"]))
+        self.assertTrue(all(json.loads(line)["by"] for line in brief_queue.queue_state.journal_lines(self.root)))
 
 
 class TheHoldAfter(HeldQueue):

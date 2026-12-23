@@ -13,7 +13,8 @@ python3 factory job show --help    # one command explained
 
 Type it from the top of a checkout. Every workspace runs its own version, and there is nothing to install.
 
-`python3 factory now --json` includes the queue, runs, open jobs, runner, drain, source requests, latest change and what is wrong with the daily backup.
+`python3 factory now --json` includes the queue, runs, open jobs, runner, drain, source requests, latest change, what is wrong with the daily backup
+and which decisions could not save what they looked at.
 A stopped run that also appears in the queue asks for help once in the text answer.
 Use `python3 llm-dlc/tools/sync.py writer upcoming` for the integration service's private forecast and its freshness.
 
@@ -54,6 +55,29 @@ for these Rust sources because tests can live directly in a module.
 `python3 factory job wait ID ...` waits for admitted receipts for the exact jobs named.
 `python3 factory job wait --batch NAME` waits for the batch to settle. Exit 0 can include blocked, invalid or
 superseded rows and local results still awaiting collection. Check each job's status before using its outputs.
+
+## What a decision looked at
+
+The runner, the brief queue and the run loop keep what a decision rested on together with its answer, so that anyone can ask the same
+question again later. A dark run of ITL is compared with these rows. **Nothing decides from them.** They are private to this machine:
+one file a month, `itl-decisions-YYYY-MM.jsonl`, in `.jj/repo`, which every workspace shares. The daily backup includes them.
+
+| Decision | Written by | Anything else about it |
+|---|---|---|
+| `jobs/start` | the runner, when the answer for a job is new. One row for the whole queue | `jobs/admission_look.py` decides again from the row |
+| `keeper/act` | the keeper of jobs, refusals included | |
+| `storage/release`, `storage/purge` | `pipeline.py storage` | |
+| `sources/lists` | the runner, once for each version of the lists | the receipt names the version under `resolvedBy` |
+| `queue/next`, `queue/wake` | each step of the queue, and each wake-up | holds, order and settings are in the queue's own log, in the same save |
+| `runs/start`, `runs/early` | each start of an agent and of an early setup, refusals included | what stays in Git or in the writer's ledger is named by its ID |
+| `runs/go-on`, `runs/command` | the watcher's verdicts, and `stop` and `cycles` | the report is in the run's private folder as `assessment-N.json`. A restart keeps the files of the leg before as `leg-N.*` |
+
+What a job's output replaced is in the job's own result, under `collected.before`.
+
+- **Keep the rule and its reading apart** when you change one of these: read first, decide from what was read, and save exactly that.
+- **A row never stops or delays anything.** If one can't be saved, `python3 factory now` says so for two days.
+- **Every runner test decides its passes again** from the rows (`Repo.close` in `verification/test_pipeline.py`). It fails when the runner
+  looks at something new that the row lacks.
 
 ## Add a command
 

@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-23T21:25:11.337Z",
-  "duration_seconds": 75770,
+  "ended": "2026-12-23T21:25:21.676Z",
+  "duration_seconds": 75781,
   "stats": {
     "turns": 41,
-    "api_calls": 1336,
-    "tool_calls": 2301,
+    "api_calls": 1337,
+    "tool_calls": 2302,
     "tool_errors": 39,
     "compactions": 18,
     "peak_context_tokens": 566617,
     "usage": {
-      "input_tokens": 2754,
-      "output_tokens": 2490124,
-      "cache_read_input_tokens": 443825754,
-      "cache_creation_input_tokens": 9323380
+      "input_tokens": 2756,
+      "output_tokens": 2490855,
+      "cache_read_input_tokens": 444212999,
+      "cache_creation_input_tokens": 9325158
     }
   },
   "tools": {
-    "Bash": 2216,
+    "Bash": 2217,
     "Read": 21,
     "Write": 18,
     "Agent": 12,
@@ -310,24 +310,24 @@
     {
       "index": 18,
       "started": "2026-12-23T21:04:43.221Z",
-      "ended": "2026-12-23T21:25:11.337Z",
+      "ended": "2026-12-23T21:25:21.676Z",
       "turns": 0,
-      "api_calls": 58,
+      "api_calls": 59,
       "usage": {
-        "input_tokens": 116,
-        "output_tokens": 87197,
-        "cache_read_input_tokens": 15593132,
-        "cache_creation_input_tokens": 365696
+        "input_tokens": 118,
+        "output_tokens": 87928,
+        "cache_read_input_tokens": 15980377,
+        "cache_creation_input_tokens": 367474
       },
-      "peak_context_tokens": 387247
+      "peak_context_tokens": 389025
     }
   ],
   "log": {
-    "sha256": "df53133e56e1442a5a00e0fcad768fa0649a7515bc36ca08b655254ee973f71a",
-    "bytes": 21787560,
-    "lines": 15667,
+    "sha256": "fcd076578133a622ef7bf8bb4529a92ffaa5337a0982d590e01e47e933fd8565",
+    "bytes": 21792000,
+    "lines": 15673,
     "gzip_bytes": null,
-    "cutId": "df8136b024e635c442dcba3e5604b4ac2a09fe063ad6f92d9c3ec0ea01a10194",
+    "cutId": "9ec9ffc229a8ab7562e7e4f6bddd8dfad073429c135766da2e596684bb84a9d1",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -1089,6 +1089,14 @@
       "summary": "Save what the job runner looked at with each answer",
       "body": "Whether a job may start depends on what runs, free memory and disk, the shared budget, permits and holds. Until now only the answer was kept, as a text, so nobody could check later whether another program would have decided the same. A dark run of ITL needs exactly that.\n\nThe runner now keeps each pass over its queue that gives a job a new answer: the order, what it read of every job and the answer. jobs/admission_look.py decides again from that row alone, and every test that starts a runner compares the two when it ends. Leaving one check out of the repeated decision made a test fail, as it should.\n\nThree more decisions keep their basis. A collected result says what file each output replaced, by its digest. A release or purge of proof storage keeps what held the copy, also when the answer was no. The runner keeps each version of the lists of allowed sources once, and a receipt names the version by its digest.\n\nThe rows are private to this machine, in one file a month that all workspaces share, and the daily backup includes them. Nothing decides from them. If a row can't be saved, the decision stands and 'python3 factory now' says so. The function that names who acts moved from the landing record to factory/base, because all of these rows need it. The shared budget is now read first and judged after, with the same answers.\n\nVerified with the runner, collect, readiness, setup, storage and view tests, all passing.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "df53133e56e1442a5a00e0fcad768fa0649a7515bc36ca08b655254ee973f71a"
+    },
+    {
+      "change_id": "trllnvuktqplrpxpzooknzptnnnkvtmm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Save what the queue and the run loop looked at with each answer",
+      "body": "Each step of the brief queue, each start of an agent, each wake-up and each action of the job keeper now keeps what it rested on together with its answer. Refusals count as answers. Until now a refused start was only an error text, a keeper that held back left nothing, and the settings in force at a start were not kept.\n\nThree things were lost before and are kept now. Adding, moving, removing, holding, releasing and resuming a brief, and its settings, write their row in the queue's log in the same save as the change, so a crash can't leave one without the other. Each change of state in that log names who made it. A restart of a run keeps the questions, verdicts and assessments of the leg before under its number, where it used to delete them.\n\nA stop is now recorded as a stop. The loop turned 'stop' into 'no cycles left' and later said that the count had run out. It now says that someone asked for it, the run's record says who, and 'single_run.py stop' takes a reason. A verdict names who judged and the digest of the picture the watcher was shown.\n\nThe replay of recorded queue commands differs in the one intended field, the name in a change of state, and has it as its new answer. Verified with the tests of the queue, the runs, the loop, reviews, early setup, the keeper and the writer's launches, all passing.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "fcd076578133a622ef7bf8bb4529a92ffaa5337a0982d590e01e47e933fd8565"
     }
   ],
   "logs": {
@@ -1621,6 +1629,15 @@
       "gzip_bytes": null,
       "cutId": "359e144c38d3e54803d9e88605dc72c50395433e896b7dd6eed161a9b0dc5e9d",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-ad965c27b563f701a",
+      "generation": 1
+    },
+    "fcd076578133a622ef7bf8bb4529a92ffaa5337a0982d590e01e47e933fd8565": {
+      "url": null,
+      "bytes": 21792000,
+      "lines": 15673,
+      "gzip_bytes": null,
+      "cutId": "9ec9ffc229a8ab7562e7e4f6bddd8dfad073429c135766da2e596684bb84a9d1",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     }
   },

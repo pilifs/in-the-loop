@@ -3,6 +3,7 @@
 from contextvars import ContextVar
 import time
 
+from factory.base import decided
 from factory.landing.commit_writer import WriterError, key
 
 SCOPE = "brief-queue"
@@ -99,6 +100,11 @@ def deliver(authority, event, *, poll=None, inspect=None):
                 e.get("generation", 0) == payload["memberGeneration"] for e in members
             ):
                 reason = "stale-member-generation"
+        decided.save(decided.folder(root), "queue/wake", payload.get("run") or SCOPE,
+                     {"command": cmd["id"], "asked": payload, "polling": selected, "hold": state.get("hold"),
+                      "entries": [{k: e.get(k) for k in ("name", "generation", "runs")} for e in state.get("entries", [])
+                                  if payload.get("run") in (e.get("name"), *(e.get("runs") or {}).values())]},
+                     {"state": reason or ("authorized" if selected["authority"] == "armed" else "watcher-attention")})
         if reason or selected["authority"] != "armed":
             answer = {"state": reason or "watcher-attention", "mutations": 0, "source": payload["source"]}
             with ledger.transaction():

@@ -35,7 +35,8 @@ The loop's side, for feature-loop.sh:
     conductor.py ask DIR TYPE --answers A,B --wait SECONDS [KEY=VALUE ...]
         append the question, wait for its verdict, and print `VERDICT<TAB>REASON`, or `none` after the deadline
     conductor.py note DIR TYPE [KEY=VALUE ...]
-        append an event that asks nothing: where the loop is, for whoever watches
+        append an event that asks nothing: where the loop is, for whoever watches. After each cycle a `decided` event says
+        whether the run goes on and on whose word: the watcher's, a stop that was asked for, or the loop's own rule
     conductor.py commands DIR --leg N [--ack ID REMAINING]
         print the lines the watcher sent. A loop claims one batch for its leg,
         then acknowledges the batch after applying the ordered lines.
@@ -55,8 +56,9 @@ Standard library only.
 from __future__ import annotations
 
 import argparse
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 import fcntl
+import hashlib
 import json
 import os
 import re
@@ -64,6 +66,8 @@ import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+
+from factory.base import decided, person
 
 REPO = Path(__file__).resolve().parents[2]
 
@@ -120,6 +124,26 @@ def read_verdict(directory: Path, n: int) -> dict | None:
     except (FileNotFoundError, ValueError):
         return None
     return v if isinstance(v, dict) and v.get("verdict") in VERDICTS else None
+
+
+def assessment_path(directory: Path, n: int) -> Path:
+    return directory / f"assessment-{n}.json"
+
+
+def keep_assessment(directory: Path, n: int, assessment: dict) -> None:
+    """The picture of the cycle that the watcher is given with question N, as a file. The verdict names its digest."""
+    path = assessment_path(directory, n)
+    try:
+        path.with_suffix(".tmp").write_text(json.dumps(assessment, indent=1) + "\n")
+        os.replace(path.with_suffix(".tmp"), path)
+    except (OSError, TypeError) as error:
+        decided.missed(_rows(directory), "runs/go-on", directory.name, error)
+
+
+def _rows(directory: Path) -> Path:
+    """The folder of the saved decisions, for a run directory CHECKOUT/llm-dlc/loop-summaries/NAME or one in any other place."""
+    folder = directory.resolve()
+    return decided.folder(folder.parents[2]) if folder.parent.name == "loop-summaries" else folder.parent
 
 
 def pending(directory: Path) -> dict | None:
@@ -211,9 +235,13 @@ def cmd_decide(directory: Path, n: int, verdict: str, reason: str, confidence: s
         print(f"event {n} already has its verdict: {read_verdict(directory, n)['verdict']}", file=sys.stderr)
         return 2
     late = event.get("deadline", 0) <= time.time()
+    by, digest = person.actor(), None
+    with suppress(OSError):    # a question that no `wait` has shown has no assessment
+        digest = hashlib.sha256(assessment_path(directory, n).read_bytes()).hexdigest()
     tmp = verdict_path(directory, n).with_suffix(".tmp")
-    tmp.write_text(json.dumps({"verdict": verdict, "reason": " ".join(reason.split()), "time": now()}) + "\n")
+    tmp.write_text(json.dumps({"verdict": verdict, "reason": " ".join(reason.split()), "time": now(), "by": by, "assessment": digest}) + "\n")
     os.replace(tmp, verdict_path(directory, n))
+    decided.save(_rows(directory), "runs/go-on", directory.name, {"event": event, "assessment": digest}, {"verdict": verdict, "late": late}, by=by)
     print(f"event {n}: {verdict}" + (" (after its deadline: the loop was no longer waiting for it)" if late else ""))
     if not late:  # a verdict the loop no longer waited for decided nothing
         try:

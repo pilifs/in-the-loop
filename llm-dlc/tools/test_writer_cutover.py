@@ -23,7 +23,7 @@ from factory.landing import writer_commit
 from factory.landing import writer_effects
 from factory.briefs import writer_polls
 from factory.briefs import writer_runs
-from factory.base import places
+from factory.base import decided, places
 from factory.landing import writer_workspace
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
@@ -250,6 +250,12 @@ class Cutover(unittest.TestCase):
         replacement = writer_runs.register(host.authority, sync.services(), run, args)
         self.assertNotEqual(replacement["id"], original["id"])
         self.assertTrue(writer_runs.reserve(host.authority, run, replacement))
+        # Each answer is kept with what it rests on, a refusal too.
+        kept = [r for r in decided.rows(decided.folder(host.root), "runs/start")
+                if r["basis"]["asked"]["step"] == "reserve"]
+        self.assertEqual([r["answer"] for r in kept], [{"refused": "member generation or selected parent changed"}, {"reserved": True}])
+        chosen = [r["basis"]["selected"]["parent/" + run.name]["command"] for r in kept]
+        self.assertEqual((chosen[0], bool(chosen[0])), (chosen[1], True))
         self.assertFalse(writer_runs.reserve(host.authority, run, replacement))
         self.assertEqual(
             subprocess.check_output(["git", "-C", str(host.root), "rev-parse", LINE], text=True).strip(), later

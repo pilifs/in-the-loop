@@ -123,14 +123,14 @@ class HostBudget:
     def configure(self, limits):
         self.capacity.configure(self.state, limits)
 
-    def reserve(self, run, phase, *, early=False, leave_for_domain=False):
+    def reserve(self, run, phase, *, early=False, leave_for_domain=False, seen=None):
         """Reserve one session for RUN, or say why it has to wait. Asking again for the same run is no second charge."""
         limits = self.limits()
         if limits is None:
             return None
         request = self.capacity.demand(limits["sessionCPUs"], limits["sessionGiB"] * 2**30,
                                        spool=limits["sessionSpoolGiB"] * 2**30)
-        return self.capacity.reserve(self.state, run, request, phase != "domain", early=early, leave_for_domain=leave_for_domain)
+        return self.capacity.reserve(self.state, run, request, phase != "domain", early=early, leave_for_domain=leave_for_domain, seen=seen)
 
     def release(self, run):
         self.capacity.release(self.state, run)

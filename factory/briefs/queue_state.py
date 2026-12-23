@@ -1008,7 +1008,7 @@ def audit_rows(before, after, events):
             for op in causes:
                 if op["event"] == "dead-letter" and b["placement"] == "entries":
                     op["supersededBy"] = "concurrent withdrawal"
-        rows.append({"action": "transition", "time": stamp, "name": name, "id": f"{tx}/{len(rows)}",
+        rows.append({"action": "transition", "time": stamp, "by": who(), "name": name, "id": f"{tx}/{len(rows)}",
                      "before": a, "after": b, "operations": causes})
     return rows
 

@@ -118,6 +118,7 @@ from pathlib import Path
 from factory.clients import agent_client
 from factory.briefs import conductor
 import doctor
+from factory.base import decided, person
 from factory.landing import landing
 from factory.briefs import queue_keeping
 import managed_recording
@@ -387,7 +388,7 @@ def start_queue_record(a, data):
 
 
 def prepare_leg_files(run, new, prompt, given):
-    """Write the messages and clear the conductor files belonging to the previous leg."""
+    """Write the messages and set the conductor files of the previous leg aside, under its number."""
     run.dir.mkdir(parents=True, exist_ok=True)
     set_message(run, given or (run.message.read_text() if run.message.exists() else DEFAULT_CONTINUE + "\n"),
                 "at the start" if new else "at a restart")
@@ -399,8 +400,9 @@ def prepare_leg_files(run, new, prompt, given):
             path = run.dir / name
             if path.exists():
                 path.rename(run.dir / f"{name}.{leg}.{time.time_ns()}.unconfirmed")
-        for stale in ("events.jsonl", "ended.seen", *[p.name for p in run.dir.glob("verdict-*.json")]):
-            (run.dir / stale).unlink(missing_ok=True)
+        for path in (run.dir / "events.jsonl", run.dir / "ended.seen", *run.dir.glob("verdict-*.json"), *run.dir.glob("assessment-*.json")):
+            if path.exists():
+                path.rename(run.dir / f"leg-{leg}.{time.time_ns()}.{path.name}")
 
 
 def setup_wait_gate(run: Run) -> dict | None:
@@ -1463,6 +1465,7 @@ def next_thing(run: Run, interval: float) -> dict | None:
                          f"--reason TEXT [--confidence medium]"}
         if event.get("type") == "run":
             out["cycle"] = assessment(run, event)
+            conductor.keep_assessment(run.dir, event["n"], out["cycle"])
         return out
     loop = data.get("loop") or {}
     if not loop.get("started"):
@@ -1587,12 +1590,15 @@ def queue_command(run, data, line, *, stop=None):
             from factory.briefs import writer_runs
             if writer_runs.process_identity(loop.get("pid")) != loop["processIdentity"]:
                 raise Problem("the controller process changed before the command could be sent")
+        at, by = conductor.now(), person.actor()
         if stop is not None:
-            run.update(stopAsked={"at": conductor.now(), "leg": leg, **stop})
+            run.update(stopAsked={"at": at, "leg": leg, "by": by, **stop})
         if line is not None:
             conductor.publish_locked(run.dir, line)
         else:
             os.killpg(int(current["loop"]["pid"]), signal.SIGINT)
+        decided.save(decided.folder(run.root), "runs/command", run.name, {"asked": at, "leg": leg, "loop": loop},
+                     {"sent": line or "interrupt", **(stop or {})}, by=by)
 
 
 def cmd_cycles(run: Run, line: str) -> int:
@@ -1609,7 +1615,7 @@ def cmd_cycles(run: Run, line: str) -> int:
     return 0
 
 
-def cmd_stop(run: Run, now: bool) -> int:
+def cmd_stop(run: Run, now: bool, reason: str | None = None) -> int:
     from factory.landing.writer_workspace import configured
     data = run.read()
     loop = data.get("loop") or {}
@@ -1635,7 +1641,7 @@ def cmd_stop(run: Run, now: bool) -> int:
         return 0
     # The dispatcher needs the fact that this leg was asked to stop even
     # when the loop has applied the command and ended with status zero.
-    queue_command(run, data, None if now else "stop", stop={"now": bool(now)})
+    queue_command(run, data, None if now else "stop", stop={"now": bool(now), **({"reason": reason} if reason else {})})
     if now:
         print(f"interrupted the run {run.name} (pid {loop['pid']}) mid-cycle: what it had not committed stays in the "
               f"working copy, and `single_run.py start {run.name}` continues the session")
@@ -2247,6 +2253,7 @@ def build_parser() -> argparse.ArgumentParser:
     c.add_argument("line")
     t = named("stop", "end the run after the cycle under way")
     t.add_argument("--now", action="store_true")
+    t.add_argument("--reason", help="why, for the run's private record")
     named("collect", "collect and commit the verification results that are back")
     j = named("jobs", "block until the verification queue is clear, keeping it meanwhile")
     j.add_argument("--timeout", type=float, default=3300)
@@ -2314,7 +2321,7 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
         if args.command == "cycles":
             return cmd_cycles(run, args.line)
         if args.command == "stop":
-            return cmd_stop(run, args.now)
+            return cmd_stop(run, args.now, args.reason)
         if args.command == "collect":
             return cmd_collect(run)
         if args.command == "jobs":

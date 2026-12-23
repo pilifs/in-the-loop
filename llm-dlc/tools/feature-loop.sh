@@ -390,7 +390,7 @@ apply() {
     "" | "?" | status) standing; return ;;
     help | h) printf '%s\n' "$HELP"; return ;;
     stop | q | quit) line=0 ;;
-    inf | unlimited) remaining=inf; standing; return ;;
+    inf | unlimited) remaining=inf stop_asked=; standing; return ;;
   esac
   if [[ "$line" =~ ^([-+=]?)([0-9]*)$ && -n "$line" ]]; then
     n=${BASH_REMATCH[2]:-1}
@@ -402,6 +402,8 @@ apply() {
       -) [[ "$remaining" == inf ]] && { log "no limit to lower; =N sets one, 0 stops"; return; }
          remaining=$(( remaining > n ? remaining - n : 0 )) ;;
     esac
+    # Someone's word ends the loop then, and not the count it was started with.
+    if [[ "$remaining" == 0 ]]; then stop_asked=1; else stop_asked=; fi
     standing
   else
     log "not a command: $1"
@@ -419,6 +421,7 @@ trap cleanup EXIT
 # $cycle had no value then, the trap itself failed (`cycle: unbound variable`), and the loop ended with status 1 and
 # a record with no last line.
 cycle=0
+stop_asked=
 loop_event_session=
 cycle_invocation=
 cycle_selection=
@@ -836,6 +839,7 @@ while :; do
   read -r cycle remaining <"$STATE"
   if [[ "$remaining" == 0 ]]; then
     log "stopped, as asked, before cycle $(( cycle + 1 ))"
+    tell decided "cycle=$cycle" "session=$SESSION_ID" "decision=stop" "basis=asked" "left=0"
     (( cycle > 0 )) && summarize
     note; note "Ended $(stamp) after $cycle cycle(s)."
     log "record of the run: $SUMMARY"
@@ -948,11 +952,16 @@ while :; do
   read -r _ left <"$STATE"
   decision_basis=count
   [[ "$left" == 0 ]] || judge_run
+  observed_decision=$decision
+  if [[ "$decision_basis" == count ]]; then
+    observed_decision=not-asked
+    if [[ -n "$stop_asked" ]]; then observed_decision=stop decision_basis=asked; fi
+  fi
+  committed=no
+  [[ "$before" != "$after" ]] && committed=yes
+  tell decided "cycle=$cycle" "session=$SESSION_ID" "decision=$observed_decision" "basis=$decision_basis" "committed=$committed" \
+    "left=$left" "unwatched=$unwatched"
   if [[ -n "$cycle_selection" ]]; then
-    observed_decision=$decision
-    [[ "$decision_basis" == count ]] && observed_decision=not-asked
-    committed=no
-    [[ "$before" != "$after" ]] && committed=yes
     observe_loop decision "$STATE.turn" "$cycle_invocation" "$cycle_selection" "$observed_decision" "$decision_basis" "$committed"
   fi
   if [[ -n "$run_unanswered" ]]; then

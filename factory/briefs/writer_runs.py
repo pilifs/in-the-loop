@@ -18,6 +18,7 @@ from factory.briefs import queue_state
 import run_common
 from factory.briefs.run_record import Run
 from factory.landing.writer_checks import Evidence
+from factory.briefs import launch_look
 from factory.briefs import writer_polls
 
 
@@ -439,8 +440,20 @@ def _out_of_turn(data, entry, run, phase):
 
 
 def register(authority, services, run, args, *, extra=None, generation=None, dependency=None):
-    record = run.read()
+    """The command that starts the next leg of RUN, or the refusal."""
+    given = {k: getattr(args, k, None) for k in ("workspace", "leg_id", "start_revision", "session")}
     data = queue_state.read(run.root)
+    with authority.ledger() as ledger:
+        looked = launch_look.look(authority, ledger, run, data, queue=json.loads(getattr(args, "queue_record", None) or "null"),
+                                  step="select", generation=generation, dependency=dependency, **given)
+    with launch_look.kept(run, looked) as answer:
+        command = _register(authority, services, run, args, data, extra=extra, generation=generation, dependency=dependency)
+        answer.update(command=command["id"], state=command["state"])
+    return command
+
+
+def _register(authority, services, run, args, data, *, extra, generation, dependency):
+    record = run.read()
     queue = json.loads(args.queue_record) if getattr(args, "queue_record", None) else record.get("queue") or {}
     if (record.get("queue") or {}).get("phase") == "final" and record.get("session") and queue != record["queue"]:
         raise WriterError("the final review must keep its original handover")
@@ -713,8 +726,9 @@ def register(authority, services, run, args, *, extra=None, generation=None, dep
         )
 
 
-def blocked(authority, ledger, run, command):
-    payload = command["payload"]
+def blocked(authority, ledger, run, command, data=None):
+    """Why this launch may not go on, or None. DATA is the queue, if the caller has read it."""
+    data, payload = data or queue_state.read(run.root), command["payload"]
     if authority.mode()["mode"] != "active" or ledger.selected(command["aggregate"])["command"] != command["id"]:
         return "run or writer generation superseded"
     if ledger.selected("run-control/" + run.name)["generation"] != payload.get("runControl", 0):
@@ -724,7 +738,6 @@ def blocked(authority, ledger, run, command):
         pin = ledger.command(selected["command"])["payload"]
         if (pin["parent"], str(pin["memberGeneration"])) != (payload["parent"], str(payload["memberGeneration"])):
             return "member generation or selected parent changed"
-    data = queue_state.read(run.root)
     entry = next((r for r in data.get("entries", []) if r["name"] == payload.get("entry")), None)
     if why := _out_of_turn(data, entry, run, payload.get("phase")):
         return why
@@ -793,62 +806,75 @@ def blocked(authority, ledger, run, command):
 
 
 def reserve(authority, run, command, folder=None):
+    """The last check before the agent starts, and its place on the machine. Under the writer's lock."""
     with authority.lock(), authority.ledger() as ledger, ledger.transaction():
-        current = ledger.command(command["id"])
-        if current["state"] not in ("recorded", "preparing"):
-            return False
-        if reason := blocked(authority, ledger, run, current):
-            raise WriterError(reason)
-        if review := current["payload"].get("review"):
-            if current["payload"]["phase"] == "final":
-                _check_final_turn(ledger, current["payload"]["entry"],
-                                  current["payload"]["memberGeneration"], run.name)
-            if not folder or run_common.workspaces(run.root).get(review["workspace"]) != folder:
-                raise WriterError("review workspace no longer matches the launch ticket")
-            check_review_workspace(authority, folder, review)
-        elif private_head := current["payload"].get("privateHead"):
-            if not folder:
-                raise WriterError("private continuation requires its workspace")
-            parents = run_common.working_parents(folder)
-            if parents != [private_head] or not authority.ancestor(current["payload"]["parent"], private_head):
-                raise WriterError("prepared private workspace head changed at launch authorization")
-        elif folder is not None:
-            parents = run_common.working_parents(folder)
-            expected = current["payload"]["parent"]
-            if current["payload"].get("phase") == "review":
-                if not parents or not authority.ancestor(expected, parents[0]):
-                    raise WriterError("prepared review workspace does not descend from authorized parent")
-            elif parents != [expected]:
-                raise WriterError("prepared workspace parent changed at launch authorization")
-        payload = current["payload"]
-        if payload.get("entry") and payload.get("brief"):
-            selected = ledger.selected("brief/" + payload["entry"])
-            approval = ledger.command(selected["command"])
-            if (approval and approval["kind"] == "ApproveBriefGeneration" and approval["state"] == "recorded"
-                    and approval["payload"] == payload["brief"]):
-                # Older imports left the selection recorded. This reservation consumes it.
-                ledger.answer(approval["id"], "completed", {"state": "selected", **selected})
-        if payload.get("entry") and payload.get("phase") in ("domain", "setup"):
-            from factory.briefs import machine_budget
+        data = queue_state.read(run.root)
+        looked = launch_look.look(authority, ledger, run, data, folder=folder, step="reserve", command=command["id"])
+        with launch_look.kept(run, looked) as answer:
+            answer["reserved"] = _reserve(authority, ledger, run, command, folder, data, looked)
+        return answer["reserved"]
 
-            if reason := machine_budget.HostBudget(run.root).reserve(run.name, payload["phase"]):
-                raise WriterError("capacity unavailable: " + str(reason))
-        ledger.answer(
-            command["id"], "launching", {"reservation": command["id"], "parent": command["payload"]["parent"]}
-        )
-        ledger.fact(
-            authority.baseline()["repository"],
-            "LaunchAgentLeg",
-            command["aggregate"],
-            command["id"],
-            {
-                "run": run.name,
-                "leg": command["payload"]["leg"],
-                "reservation": command["id"],
-                "parent": command["payload"]["parent"],
-            },
-        )
-        return True
+
+def _reserve(authority, ledger, run, command, folder, data, looked):
+    current = ledger.command(command["id"])
+    if current["state"] not in ("recorded", "preparing"):
+        return False
+    if reason := blocked(authority, ledger, run, current, data):
+        raise WriterError(reason)
+    if review := current["payload"].get("review"):
+        if current["payload"]["phase"] == "final":
+            _check_final_turn(ledger, current["payload"]["entry"],
+                              current["payload"]["memberGeneration"], run.name)
+        if not folder or run_common.workspaces(run.root).get(review["workspace"]) != folder:
+            raise WriterError("review workspace no longer matches the launch ticket")
+        check_review_workspace(authority, folder, review)
+    elif private_head := current["payload"].get("privateHead"):
+        if not folder:
+            raise WriterError("private continuation requires its workspace")
+        parents = run_common.working_parents(folder)
+        if parents != [private_head] or not authority.ancestor(current["payload"]["parent"], private_head):
+            raise WriterError("prepared private workspace head changed at launch authorization")
+    elif folder is not None:
+        parents = run_common.working_parents(folder)
+        expected = current["payload"]["parent"]
+        if current["payload"].get("phase") == "review":
+            if not parents or not authority.ancestor(expected, parents[0]):
+                raise WriterError("prepared review workspace does not descend from authorized parent")
+        elif parents != [expected]:
+            raise WriterError("prepared workspace parent changed at launch authorization")
+    payload = current["payload"]
+    if payload.get("entry") and payload.get("brief"):
+        selected = ledger.selected("brief/" + payload["entry"])
+        approval = ledger.command(selected["command"])
+        if (approval and approval["kind"] == "ApproveBriefGeneration" and approval["state"] == "recorded"
+                and approval["payload"] == payload["brief"]):
+            # Older imports left the selection recorded. This reservation consumes it.
+            ledger.answer(approval["id"], "completed", {"state": "selected", **selected})
+    if payload.get("entry") and payload.get("phase") in ("domain", "setup"):
+        from factory.briefs import machine_budget
+
+        budget = {}
+        reason = machine_budget.HostBudget(run.root).reserve(run.name, payload["phase"], seen=budget)
+        if looked:
+            looked["budget"] = budget
+        if reason:
+            raise WriterError("capacity unavailable: " + str(reason))
+    ledger.answer(
+        command["id"], "launching", {"reservation": command["id"], "parent": command["payload"]["parent"]}
+    )
+    ledger.fact(
+        authority.baseline()["repository"],
+        "LaunchAgentLeg",
+        command["aggregate"],
+        command["id"],
+        {
+            "run": run.name,
+            "leg": command["payload"]["leg"],
+            "reservation": command["id"],
+            "parent": command["payload"]["parent"],
+        },
+    )
+    return True
 
 
 def started(authority, run, identity, pid):
@@ -1244,8 +1270,11 @@ def _drive(services, authority, command):
             answer = {"run": run.name, "state": "launch_unknown", "reservation": command["id"]}
             ledger.answer(command["id"], "launch_unknown", answer)
             return answer
-        if reason := blocked(authority, ledger, run, current):
-            raise WriterError(reason)
+        data = queue_state.read(run.root)
+        with launch_look.kept(run, launch_look.look(authority, ledger, run, data, step="drive", command=command["id"])) as answer:
+            if reason := blocked(authority, ledger, run, current, data):
+                raise WriterError(reason)
+            answer["allowed"] = True
     path = authority.directory / "run-inputs" / command["payload"]["envelope"]
     raw = path.read_bytes()
     if hashlib.sha256(raw).hexdigest() != path.name:

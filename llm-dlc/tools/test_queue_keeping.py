@@ -16,6 +16,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+from factory.base import decided
 from factory.briefs import keeper_receipts
 from factory.briefs import queue_keeping
 from factory.briefs import queue_state
@@ -657,6 +658,9 @@ class KeeperDecisions(unittest.TestCase):
         for fields in ({"verification": "off"}, {"verification": "on", "stopAsked": True}):
             self.run.update(**fields)
             self.assertEqual(self.serve()["outcomes"][0]["state"], "deferred")
+        kept = decided.rows(decided.folder(self.root), "keeper/act")
+        self.assertEqual([(list(r["basis"]["refused"].values()), r["basis"]["owners"]["boot"]["verification"], r["answer"]) for r in kept],
+                         [(["boot has ended or doesn't keep its jobs"], on, {"act": []}) for on in ("off", "on")])
         self.run.update(stopAsked=False)
         self.status["jobs"].append({"id": "other", "state": "queued"})
         deferred, started = self.serve()["outcomes"]
