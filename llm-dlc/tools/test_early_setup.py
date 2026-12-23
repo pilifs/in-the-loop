@@ -377,6 +377,22 @@ class Advance(unittest.TestCase):
         self.assertNotIn(("land", run), self.actions)
         self.assertTrue(q.read(self.root)["hold"])
 
+    def test_a_prepared_setup_can_land_at_its_turn_without_its_domain_run(self):
+        run = self.prepare()
+        self.done(run)
+        with q.locked(self.root) as data:
+            queue_state.transition(data["entries"][0], "remove", "person", "finished active")
+        out = q.cmd_next(self.root, False, hold_before_domain=True)
+        entry = self.entry("one")
+        self.assertIn(("land", run), self.actions)
+        self.assertEqual((entry["preparation"]["state"], out["heldAt"]), ("consumed", "domain-start"))
+        self.assertNotIn("domain", entry["runs"])
+        self.assertIn("hold-before-domain", q.read(self.root)["hold"]["reason"])
+        # The next look starts nothing either, with or without the option.
+        for option in (False, True):
+            self.assertEqual(q.cmd_next(self.root, False, hold_before_domain=option)["heldAt"], "domain-start")
+        self.assertNotIn("domain", self.entry("one")["runs"])
+
     def withheld_fixture(self):
         from unittest.mock import Mock
         import setup_permits

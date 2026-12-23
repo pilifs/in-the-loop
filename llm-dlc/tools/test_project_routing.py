@@ -727,12 +727,13 @@ class AsBriefed(unittest.TestCase):
             return None if args[-1].endswith("^2") else PAIR["before"].encode()
         self.enterContext(patch.object(routing, "git", side_effect=git))
 
-    def cli(self, *, success=False):
+    def cli(self, *options, success=False):
         import contextlib
         import io
         with contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(io.StringIO()) as err:
-            result = brief_queue.main(["project-register", str(self.path), "--json"], root=self.root)
+            result = brief_queue.main(["project-register", str(self.path), "--json", *options], root=self.root)
         self.assertEqual(result, 0 if success else 1, err.getvalue())
+        self.said = err.getvalue()
         return json.loads(out.getvalue()) if success else err.getvalue()
 
     def test_register_reopen_without_child_entries_or_publication(self):
@@ -799,6 +800,41 @@ class AsBriefed(unittest.TestCase):
         self.assertEqual([row["setup"]["case"] for row in rows], ["P1", "P2", "P3", "P4", "P5"])
         parent, = brief_queue.read(self.home)["entries"]
         self.assertEqual(parent["ownedCases"], [str(project_pr.folder(pair)) for pair in self.pairs])
+
+    def test_two_briefs_register_their_parts_of_one_setup(self):
+        whole = self.index["body"]
+        def only(*names):
+            rows = whole.splitlines()
+            return "\n".join(rows[:4] + [row for row in rows[4:] if row.split()[1] in names])
+        self.index["body"] = only("P1", "P2")
+        # Left out without a word, the other three may have been forgotten.
+        self.assertIn("(not in the index: P3, P4, P5)", self.cli())
+        self.assertFalse((self.root / project_pr.PROJECTS).exists())
+        first = self.cli("--part", success=True)
+        self.assertEqual([row["setup"]["case"] for row in first], ["P1", "P2"])
+        self.assertIn("P3, P4, P5", self.said)
+        mine, = brief_queue.read(self.home)["entries"]
+        self.assertEqual(mine["ownedCases"], [str(project_pr.folder(pair)) for pair in self.pairs[:2]])
+        # A part keeps the other checks: cases the setup has, in its order, with the digests of the pinned trees.
+        rows = {name: next(row for row in whole.splitlines() if row.startswith(f"| {name} |")) for name in ("P3", "P4")}
+        for wrong, refusal in ((only() + "\n" + rows["P4"] + "\n" + rows["P3"], "in order"),
+                               (only("P3").replace("| P3 |", "| P9 |"), "in order"),
+                               (only("P3").replace(rows["P3"].split("`")[1], "d" * 64), "the index names " + "d" * 64)):
+            self.index["body"] = wrong
+            self.assertIn(refusal, self.cli("--part"))
+        # Another brief owns its own part, and neither can take a case of the other.
+        with brief_queue.locked(self.home) as data:
+            entry, = data["entries"]
+            entry.update(name="first", state="queued", done=[], runs={})
+            data["entries"].append({**brief_queue.queue_state.new_entry("campaign"), "state": "domain",
+                                    "runs": {"domain": self.run.name}, "done": ["domain-start"], "copy": "brief.md",
+                                    "durableBrief": {"definitionSha256": self.queued["definitionSha256"]}})
+        self.index["body"] = only("P2", "P3")
+        self.assertIn("already belongs to first", self.cli("--part"))
+        self.index["body"] = only("P3", "P4", "P5")
+        second = self.cli("--part", success=True)
+        self.assertEqual([row["setup"]["case"] for row in second], ["P3", "P4", "P5"])
+        self.assertNotEqual(first[0]["submissionBatch"], second[0]["submissionBatch"])
 
     def test_registered_domain_owns_the_whole_observation_batch_across_replays(self):
         import os
