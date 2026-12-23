@@ -31,10 +31,12 @@ A maintainer first wants to know whether it still happens. Run the case's own pr
 python3 factory result check "$case"          # one job. Several cases can share it
 ```
 
-Ask once the case's own job has returned. Commit the job like any other. It leaves `runs/JOB/release.json` in the case:
+Ask once the case's own job has returned. A held case stops the request before it creates a job. Repeated
+paths in one request run once. Commit the job like any other. It leaves `runs/JOB/release.json` in the case:
 which release, how its class path was put together, what the program said there and what that means for each claim.
 
-- **The controls decide whether it can be compared.** They have to behave there as they did in the case.
+- **The controls decide whether it can be compared.** Stable controls have to behave as they did in the case.
+  Each claim also needs its own named control to match the merged side, even when it changed between revisions.
 - **The pull request's own claim says whether the release has the change yet.** A defect the change brings in can still be
   stopped before it is released.
 - **Dependencies stay as they were tested,** except snapshots, which become the newest release of their line. If the

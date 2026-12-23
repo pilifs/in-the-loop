@@ -21,6 +21,7 @@ import os
 from pathlib import Path
 import pwd
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -31,6 +32,7 @@ for place in (ROOT, ROOT / "jobs", ROOT / "examples/tools", ROOT / "llm-dlc/tool
     if str(place) not in sys.path:
         sys.path.append(str(place))
 from factory.base.problem import Problem  # noqa: E402
+import held_results  # noqa: E402
 
 SCHEMA = "release-check/v1"
 CARDS = "verification/upstream-projects.json"
@@ -39,6 +41,7 @@ BUILT = re.compile(r"(?P<artifact>.+?)-(?P<version>\d[\w.]*?(?:-(?:alpha|beta|rc
                    r"(?:-(?P<classifier>tests|test-fixtures))?\.jar", re.I)
 STABLE = re.compile(r"\d+(\.\d+)*([.-](Final|RELEASE|GA|jre))?", re.I)
 UNRELEASED = re.compile(r"-SNAPSHOT|-\d{8}\.\d{6}-\d+|[.-](M|RC|alpha|beta)[-.]?\d*$", re.I)
+SNAPSHOT = re.compile(r"-SNAPSHOT|-\d{8}\.\d{6}-\d+$", re.I)
 CONTROLS = ("control", "preservation")
 
 
@@ -54,7 +57,7 @@ def newest(versions, like: str, line: int = 0) -> str | None:
     """The newest stable one of VERSIONS, or the newest of any kind where a project has no stable one yet. LINE says how
     many leading numbers it shares with the version LIKE. Some projects once numbered by date, so a date only follows a date."""
     dated = lambda version: numbers(version)[:1] > (9999,)
-    fitting = [v for v in versions if numbers(v) and dated(v) == dated(like) and numbers(v)[:line] == numbers(like)[:line] and "SNAPSHOT" not in v]
+    fitting = [v for v in versions if numbers(v) and dated(v) == dated(like) and numbers(v)[:line] == numbers(like)[:line] and not SNAPSHOT.search(v)]
     return max([v for v in fitting if STABLE.fullmatch(v)] or fitting, key=lambda v: (numbers(v), [int(n) for n in re.findall(r"\d+", v)]), default=None)
 
 
@@ -97,17 +100,26 @@ def standing(claims: list[dict], tested: dict, released: dict) -> dict:
     broken = [name for name in controls if released.get(name) != both[name]["fix"]]
     intent = [name for name, seen in both.items() if role.get(name) == "intent" and seen["parent"] != seen["fix"]]
     sides = {side: bool(intent) and all(released.get(name) == both[name][side] for name in intent) for side in ("parent", "fix")}
-    said = {}
+    # A control can change between parent and merge or be available only on the merged side.
+    # In either case an unrelated stable control cannot establish this claim's comparison.
+    specific = {c["id"]: c["control"] for c in claims if c.get("control") and role[c["id"]] not in CONTROLS}
+    said, unavailable = {}, {}
     for name, seen in tested.items():
         now = released.get(name) or {"problem": "not run"}
-        if "problem" in now:
+        control = specific.get(name)
+        if control and ("fix" not in tested.get(control, {}) or control not in released
+                        or released[control] != tested[control]["fix"] or "problem" in released[control]):
+            unavailable[name] = control
+            said[name] = "not comparable"
+        elif "problem" in now or "fix" not in seen:
             said[name] = "not comparable"
         elif now == seen.get("fix"):
             said[name] = "same"
         else:
             said[name] = "as before the change" if now == seen.get("parent") else "different"
     return {"comparable": bool(controls) and not broken, "controls": controls, "broken": broken,
-            "hasChange": True if sides["fix"] else False if sides["parent"] else None, "claims": said}
+            "hasChange": True if sides["fix"] else False if sides["parent"] else None, "claims": said,
+            **({"unavailableControl": unavailable} if unavailable else {})}
 
 
 def worded(standing: dict, claim: str, version: str) -> str:
@@ -116,6 +128,8 @@ def worded(standing: dict, claim: str, version: str) -> str:
     if not standing["comparable"]:
         why = f"its controls {', '.join(standing['broken'])} behave differently there" if standing["broken"] else "the case has no control that could show it"
         return f"can't be compared with {version}: {why}"
+    if control := standing.get("unavailableControl", {}).get(claim):
+        return f"can't be compared with {version}: control {control} is missing or differs from the tested change"
     if said == "same":
         return f"still happens in {version}"
     if said == "as before the change" and standing["hasChange"] is False:
@@ -347,7 +361,12 @@ def parsed(named: str) -> tuple[str, str]:
 
 
 def fetch(root: Path, folder: Path, cases: list[str]) -> int:
-    published = Published(folder)
+    # Keep staged downloads and readiness scratch separate from any earlier use of this folder.
+    with tempfile.TemporaryDirectory(prefix="fetch-", dir=folder) as scratch:
+        return _fetch(root, folder, cases, Published(Path(scratch)))
+
+
+def _fetch(root: Path, folder: Path, cases: list[str], published) -> int:
     for number, (case, job) in enumerate(map(parsed, cases)):
         source = tested(root, case, job)
         card = card_of(root, source["plan"]["url"])
@@ -365,7 +384,6 @@ def fetch(root: Path, folder: Path, cases: list[str]) -> int:
             answer = {"problem": str(error)}
         (folder / f"{number}.json").write_text(json.dumps(answer))
         print(case, answer.get("problem") or " and ".join(attempt["release"] for attempt in answer["attempts"]), flush=True)
-    shutil.rmtree(folder / "staging")
     return 0
 
 
@@ -402,13 +420,22 @@ def run(root: Path, folder: Path, cases: list[str]) -> int:
 
 def job(root: Path, cases: list[str]) -> tuple[dict, list[str]]:
     """The job that checks CASES, and the jobs whose results it needs."""
-    cases = [case.rstrip("/") for case in cases]
+    try:
+        cases = list(dict.fromkeys((root / case).resolve().relative_to(root.resolve()).as_posix() for case in cases))
+    except (OSError, ValueError):
+        raise Problem("name a comparison folder in this checkout") from None
+    if not cases or any(not case.startswith("verification/projects/") or "@" in case for case in cases):
+        raise Problem("name a comparison folder under verification/projects")
+    # Existing plans can predate the safety question. Active holds still cover their release checks.
+    for case in cases:
+        if why := held_results.before_a_job(root, case, {}):
+            raise Problem(why[0])
     plans = {case: load(root / case / "plan.json") for case in cases}
     for case, plan in plans.items():
         if (plan.get("route") or {}).get("kind") != "public-comparison":
             raise Problem(f"{case}: it has no program of its own that could run on a release")
     jobs = {case: last_job(root, case, plan) for case, plan in plans.items()}
-    named = " ".join(f"{case}@{jobs[case]}" for case in cases)
+    named = shlex.join(f"{case}@{jobs[case]}" for case in cases)
     entries = [load(root / case / "comparison.json").get("entry") for case in cases]
     tool, folder, many = "python3 llm-dlc/tools/release_check.py", "out/release-check", len(cases) > 1
     return {

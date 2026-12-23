@@ -12,6 +12,7 @@ import unittest
 from unittest import mock
 
 import release_check as rc
+import held_results
 from factory.base.problem import Problem
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
@@ -23,6 +24,7 @@ OLD, NEW, SAME = {"return": "old"}, {"return": "new"}, {"return": "1"}
 
 class Versions(unittest.TestCase):
     def test_the_newest_release_is_stable_and_never_a_date_from_long_ago(self):
+        self.assertIsNone(rc.newest(["1.0-snapshot", "1.0-20261204.102030-1"], "1.0-SNAPSHOT"))
         for versions, like, line, wanted in (
                 (["1.6.4", "1.6.8", "1.7.0-rc0"], "1.6.4-SNAPSHOT", 0, "1.6.8"), (["2.22.0", "20030203.000550"], "2.23.0-SNAPSHOT", 0, "2.22.0"),
                 (["20250517", "20260522", "1.0"], "20260814", 0, "20260522"), (["1.0.0-alpha5", "1.0.0-alpha6"], "1.0.0-alpha7-SNAPSHOT", 0, "1.0.0-alpha6"),
@@ -53,6 +55,18 @@ class ClassPath(unittest.TestCase):
 
 
 class Standing(unittest.TestCase):
+    def test_each_claim_needs_its_own_control_even_when_another_control_is_stable(self):
+        claims = [*PLAN[:2], {**PLAN[2], "control": "second"}, {"id": "second", "role": "Control"}]
+        tested = {"q2": {"fix": SAME, "parent": SAME}, "q3": {"fix": NEW, "parent": OLD}, "second": {"fix": NEW}}
+        released = {"q2": SAME, "q3": NEW, "second": NEW}
+        for side in ({"fix": NEW}, {"parent": OLD, "fix": NEW}):
+            tested["second"] = side
+            self.assertEqual(rc.standing(claims, tested, released)["claims"]["q3"], "same")
+            for failed in (OLD, {"problem": "missing"}):
+                checked = rc.standing(claims, tested, {**released, "second": failed})
+                self.assertEqual(checked["claims"]["q3"], "not comparable")
+                self.assertIn("control second", rc.worded(checked, "q3", "1.0"))
+
     def said(self, **released):
         tested = {"q1": {"parent": OLD, "fix": NEW}, "q2": {"parent": SAME, "fix": SAME}, "q3": {"parent": SAME, "fix": {"return": "broken"}}}
         found = rc.standing(PLAN, tested, {"q1": NEW, "q2": SAME, "q3": {"return": "broken"}, **released})
@@ -91,8 +105,19 @@ class OnAMachine(unittest.TestCase):
         self.assertEqual((inputs, spec["case"], spec["outputs"], [s["network"] for s in spec["steps"]]), (["second"], "pr-tool-7", [CASE + "/runs"], ["host", "none"]))
         self.assertTrue(all(step["run"].endswith(f" {CASE}@second") for step in spec["steps"]))
         self.write(CASE + "/runs/third/observations.json", {})
-        spec, inputs = rc.job(self.root, [CASE, CASE])
-        self.assertEqual((inputs, "case" in spec), ([], False))
+        spec, inputs = rc.job(self.root, [CASE, "./" + CASE])
+        self.assertEqual((inputs, spec["outputs"]), ([], [CASE + "/runs"]))
+        other = CASE + "-another"
+        self.write(other + "/plan.json", rc.load(self.root / CASE / "plan.json"))
+        self.write(other + "/comparison.json", {"entry": "pr-tool-8"})
+        spec, inputs = rc.job(self.root, [CASE, other])
+        self.assertEqual((inputs, spec["outputs"]), (["second"], [CASE + "/runs", other + "/runs"]))
+        self.assertNotIn("case", spec)
+        with mock.patch.dict(os.environ, XDG_STATE_HOME=str(self.root / "state")):
+            held_results.add(self.root, CASE, "private synthetic case", sessions=[])
+            with self.assertRaisesRegex(Problem, "H1") as caught:
+                rc.job(self.root, ["./" + CASE])
+            self.assertNotIn("acme", str(caught.exception))
 
     @cost("tool")
     def test_the_same_program_runs_on_the_published_jar(self):
@@ -116,7 +141,10 @@ class OnAMachine(unittest.TestCase):
         with (mock.patch.object(rc, "Published", return_value=published), mock.patch.dict(os.environ, {"VERIFY_JOB_ID": "check"}), contextlib.redirect_stdout(io.StringIO()) as out):
             work = self.root / "out"
             (work / "staging").mkdir(parents=True)
+            saved = work / "staging/other"
+            saved.write_text("independent")
             rc.fetch(self.root, work, [CASE + "@first"])
+            self.assertEqual(saved.read_text(), "independent")
             rc.run(self.root, work, [CASE + "@first"])
             self.assertIn(f"{CASE} q3: still happens in 1.1", out.getvalue())
             found = rc.latest(self.root, CASE)
@@ -125,7 +153,6 @@ class OnAMachine(unittest.TestCase):
             self.assertEqual(found["notes"], ["can't be compared with 2.0: its controls q2 behave differently there"], "the newest one came first")
             # A project nobody has written down the group of is said as that, and the job goes on with the others.
             self.write(rc.CARDS, {"projects": {}})
-            (work / "staging").mkdir()
             rc.fetch(self.root, work, [CASE + "@first"])
             rc.run(self.root, work, [CASE + "@first"])
             self.assertIn("write down the Maven group", rc.latest(self.root, CASE)["problem"])

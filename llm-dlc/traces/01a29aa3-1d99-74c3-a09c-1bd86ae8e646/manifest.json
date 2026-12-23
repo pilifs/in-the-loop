@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-21T22:06:12.973Z",
-  "ended": "2026-12-23T19:44:22.566Z",
-  "duration_seconds": 164290,
+  "ended": "2026-12-23T23:19:34.575Z",
+  "duration_seconds": 177202,
   "stats": {
-    "turns": 12,
-    "api_calls": 1961,
-    "tool_calls": 3994,
-    "tool_errors": 50,
-    "compactions": 5,
+    "turns": 13,
+    "api_calls": 2192,
+    "tool_calls": 4429,
+    "tool_errors": 54,
+    "compactions": 6,
     "peak_context_tokens": 539794,
     "usage": {
-      "input_tokens": 3080294,
-      "output_tokens": 661803,
-      "cache_read_input_tokens": 524074868,
+      "input_tokens": 3367403,
+      "output_tokens": 732797,
+      "cache_read_input_tokens": 568099421,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1936,
-    "Bash": 1910,
-    "apply_patch": 138,
+    "exec": 2164,
+    "Bash": 2104,
+    "apply_patch": 150,
     "sleep": 8,
-    "send_message_to_user_async": 2
+    "send_message_to_user_async": 3
   },
   "files_touched": [
     "engine/local/src/work.rs",
@@ -121,6 +121,12 @@
     "~/.cache/in-the-loop/spy-enhancements-review/preview/engine/cli/src/named.rs",
     "~/.cache/in-the-loop/spy-enhancements-review/preview/engine/cli/tests/agents.rs",
     "~/.cache/in-the-loop/spy-enhancements-review/preview/engine/local/src/lib.rs",
+    "~/.cache/in-the-loop/spy-proof-outcomes-review/draft/factory/landing/writer_checks.py",
+    "~/.cache/in-the-loop/spy-proof-outcomes-review/draft/llm-dlc/tools/checkpoint.py",
+    "~/.cache/in-the-loop/spy-proof-outcomes-review/draft/llm-dlc/tools/held_results.py",
+    "~/.cache/in-the-loop/spy-proof-outcomes-review/draft/llm-dlc/tools/release_check.py",
+    "~/.cache/in-the-loop/spy-proof-outcomes-review/draft/llm-dlc/tools/test_held_results.py",
+    "~/.cache/in-the-loop/spy-proof-outcomes-review/draft/llm-dlc/tools/test_release_check.py",
     "~/code/in-the-loop-itl-prealpha-review/engine/cli/README.md",
     "~/code/in-the-loop-itl-prealpha-review/engine/cli/build.rs",
     "~/code/in-the-loop-itl-prealpha-review/engine/cli/src/init.rs",
@@ -180,7 +186,18 @@
     "~/code/in-the-loop-spy-parity-review/engine/cli/src/sessions.rs",
     "~/code/in-the-loop-spy-parity-review/engine/cli/src/shared.rs",
     "~/code/in-the-loop-spy-parity-review/engine/cli/tests/agents.rs",
-    "~/code/in-the-loop-spy-parity-review/engine/local/src/lib.rs"
+    "~/code/in-the-loop-spy-parity-review/engine/local/src/lib.rs",
+    "~/code/in-the-loop-spy-proof-outcomes-review/factory/older/event_demo.py",
+    "~/code/in-the-loop-spy-proof-outcomes-review/llm-dlc/finding-confirmation.md",
+    "~/code/in-the-loop-spy-proof-outcomes-review/llm-dlc/tools/checkpoint.py",
+    "~/code/in-the-loop-spy-proof-outcomes-review/llm-dlc/tools/held_results.py",
+    "~/code/in-the-loop-spy-proof-outcomes-review/llm-dlc/tools/release_check.py",
+    "~/code/in-the-loop-spy-proof-outcomes-review/llm-dlc/tools/test_held_results.py",
+    "~/code/in-the-loop-spy-proof-outcomes-review/llm-dlc/tools/test_performance.py",
+    "~/code/in-the-loop-spy-proof-outcomes-review/llm-dlc/tools/test_release_check.py",
+    "~/code/in-the-loop-spy-proof-outcomes-review/llm-dlc/tools/test_viewer_export_integration.py",
+    "~/code/in-the-loop-spy-proof-outcomes-review/llm-dlc/tools/test_writer_review.py",
+    "~/code/in-the-loop-spy-proof-outcomes-review/verification/experiments/finding-confirmation/README.md"
   ],
   "context_windows": [
     {
@@ -256,24 +273,38 @@
     {
       "index": 5,
       "started": "2026-12-23T18:43:18.992Z",
-      "ended": "2026-12-23T19:44:22.566Z",
+      "ended": "2026-12-23T21:06:08.401Z",
       "turns": 1,
-      "api_calls": 213,
+      "api_calls": 229,
       "usage": {
-        "input_tokens": 294251,
-        "output_tokens": 61797,
-        "cache_read_input_tokens": 41177240,
+        "input_tokens": 304297,
+        "output_tokens": 70472,
+        "cache_read_input_tokens": 46081818,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 301257
+      "peak_context_tokens": 311209
+    },
+    {
+      "index": 6,
+      "started": "2026-12-23T21:06:08.413Z",
+      "ended": "2026-12-23T23:19:34.575Z",
+      "turns": 1,
+      "api_calls": 215,
+      "usage": {
+        "input_tokens": 277063,
+        "output_tokens": 62319,
+        "cache_read_input_tokens": 39119975,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 284369
     }
   ],
   "log": {
-    "sha256": "6196807b4581a164c74473316403e6e892434db93fb1efa627a7a9259d50429e",
-    "bytes": 21573250,
-    "lines": 16401,
+    "sha256": "831cdef9e076622ce987b741c7f1707eb02782063842776718ca42ef8e89d28a",
+    "bytes": 24051502,
+    "lines": 18228,
     "gzip_bytes": null,
-    "cutId": "477e77f72adb4ba9f9144ea775e4d3d24e8a88ffadee779f559987799c21ae30",
+    "cutId": "c96d357aca77256b36dcecec6ba851b1bdda1131ee879b6414dddd4dc8663c5b",
     "generation": 1,
     "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646"
   },
@@ -558,6 +589,14 @@
       "summary": "Stream hook events when finding the turn behind a commit",
       "body": "Integrate the reviewed daily backup and session lookup. Keep only turns that can overlap the commit second and read their hook records one pack at a time. A missing pack still prevents a turn claim. If the path to another checkout cannot be printed as JSON, omit only that path and retain the report.\n\nUse synthetic conversation IDs in the Git fixtures and cover a fresh checkout and a non-UTF-8 state path. Clarify how ties inside one second and short Git IDs work.\n\nRan 1,917 affected quick tests, 64 saved replays, 648 compatibility comparisons, guide link checks and test registration lint. A synthetic session with 7,601 tool starts returned identical output while median peak memory fell from 26,456 to 18,056 KiB across three trials.",
       "log_sha256": "6196807b4581a164c74473316403e6e892434db93fb1efa627a7a9259d50429e"
+    },
+    {
+      "change_id": "xztxqtskuroymtqmnnkmsvwzuzuxrlxw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Require each release claim to match its own control",
+      "body": "A second, stable control could mask a failed check specific to a claim. Compare that control with the tested fix even when the parent was unavailable or different. Avoid duplicate cases and snapshot versions, check holds before scheduling, and remove only temporary files owned by the fetch.\n\nIn a simulation using observations from 94 public comparisons, withholding the named control still reported five positive results before this change and none after it. All seven release tests, the 34 quick tests and 64 replays passed, along with guide and tier checks.",
+      "log_sha256": "831cdef9e076622ce987b741c7f1707eb02782063842776718ca42ef8e89d28a"
     }
   ],
   "logs": {
@@ -873,6 +912,15 @@
       "lines": 16401,
       "gzip_bytes": null,
       "cutId": "477e77f72adb4ba9f9144ea775e4d3d24e8a88ffadee779f559987799c21ae30",
+      "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646",
+      "generation": 1
+    },
+    "831cdef9e076622ce987b741c7f1707eb02782063842776718ca42ef8e89d28a": {
+      "url": null,
+      "bytes": 24051502,
+      "lines": 18228,
+      "gzip_bytes": null,
+      "cutId": "c96d357aca77256b36dcecec6ba851b1bdda1131ee879b6414dddd4dc8663c5b",
       "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646",
       "generation": 1
     }
