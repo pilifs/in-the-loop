@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-23T09:41:27.384Z",
-  "duration_seconds": 1387,
+  "ended": "2026-12-23T09:44:08.515Z",
+  "duration_seconds": 1548,
   "stats": {
     "turns": 1,
-    "api_calls": 143,
-    "tool_calls": 277,
+    "api_calls": 159,
+    "tool_calls": 308,
     "tool_errors": 4,
     "compactions": 0,
-    "peak_context_tokens": 362023,
+    "peak_context_tokens": 377241,
     "usage": {
-      "input_tokens": 353705,
-      "output_tokens": 45849,
-      "cache_read_input_tokens": 32837998,
+      "input_tokens": 369110,
+      "output_tokens": 51010,
+      "cache_read_input_tokens": 38745546,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 143,
-    "Bash": 125,
-    "apply_patch": 9
+    "exec": 159,
+    "Bash": 137,
+    "apply_patch": 12
   },
   "files_touched": [
     "llm-dlc/tools/brief_intake.py",
@@ -41,6 +41,7 @@
     "llm-dlc/tools/test_brief_intake.py",
     "llm-dlc/tools/test_durable_brief.py",
     "llm-dlc/tools/test_session_costs.py",
+    "llm-dlc/tools/test_writer_cutover.py",
     "llm-dlc/tools/test_writer_recovery.py",
     "llm-dlc/tools/writer_commit.py"
   ],
@@ -48,24 +49,24 @@
     {
       "index": 0,
       "started": "2026-12-23T09:18:20.560Z",
-      "ended": "2026-12-23T09:41:27.384Z",
+      "ended": "2026-12-23T09:44:08.515Z",
       "turns": 1,
-      "api_calls": 143,
+      "api_calls": 159,
       "usage": {
-        "input_tokens": 353705,
-        "output_tokens": 45849,
-        "cache_read_input_tokens": 32837998,
+        "input_tokens": 369110,
+        "output_tokens": 51010,
+        "cache_read_input_tokens": 38745546,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 362023
+      "peak_context_tokens": 377241
     }
   ],
   "log": {
-    "sha256": "87f7705847e8493a55b435e8e9323dc582b6045bcb7d2d806324e2e9cdd61541",
-    "bytes": 2963843,
-    "lines": 1130,
+    "sha256": "abc23ec5e63c49a89a9fac040c9bedf4732f298dcbb8a594c4e90abaa448c008",
+    "bytes": 3086085,
+    "lines": 1262,
     "gzip_bytes": null,
-    "cutId": "9214bd80c57a033b132f19e2fe2eaf8b30536a2494061624e3269600fa4cbac2",
+    "cutId": "5ab28a962b62ba54ae8967677ba4b7957a7ff1d79fb7d1c687e75225884b1c14",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -102,6 +103,14 @@
       "summary": "Settle interrupted writer steps before commit retries return",
       "body": "An explicit submission could reuse its receipt and a plain commit hook could recognize its tip while the journal still pointed to an older revision. Check the existing recovery marker before those shortcuts and before refreshing the integration checkout. A private phase still cannot submit on its own.\n\nThe new regression test failed on the previous writer. All 11 interruption tests, 151 quick suites, 63 saved replays and cost lint passed.",
       "log_sha256": "87f7705847e8493a55b435e8e9323dc582b6045bcb7d2d806324e2e9cdd61541"
+    },
+    {
+      "change_id": "vkoktsxnsrlnmwkonuovmzspzszwoxlv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Avoid reading unrelated files to size a scoped commit",
+      "body": "On an index with stale timestamps, Git can read every tracked file for ls-files --modified before filtering by path. Check the selected tracked and untracked names first. If any could be too large, or a name or directory cannot be read, use the original change check. Unscoped commits keep that check.\n\nA one-file selection on 512 files went from roughly 16 MiB to 7 KiB of reads. All 94 comparison cases agreed, including unchanged oversized files, unstaged edits, directories, ignored files and a non-UTF-8 name. All six cutover tests, 151 quick suites and 63 saved replays passed.",
+      "log_sha256": "abc23ec5e63c49a89a9fac040c9bedf4732f298dcbb8a594c4e90abaa448c008"
     }
   ],
   "logs": {
@@ -138,6 +147,15 @@
       "lines": 1130,
       "gzip_bytes": null,
       "cutId": "9214bd80c57a033b132f19e2fe2eaf8b30536a2494061624e3269600fa4cbac2",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "abc23ec5e63c49a89a9fac040c9bedf4732f298dcbb8a594c4e90abaa448c008": {
+      "url": null,
+      "bytes": 3086085,
+      "lines": 1262,
+      "gzip_bytes": null,
+      "cutId": "5ab28a962b62ba54ae8967677ba4b7957a7ff1d79fb7d1c687e75225884b1c14",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }
