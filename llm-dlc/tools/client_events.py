@@ -25,6 +25,44 @@ AGY_TOOLS = {
 }
 
 
+# What agy says of its own before it says how a command ended: two lines if the output is long, one if the
+# command went on in the background.
+AGY_PREFACE = ("The tool's output was truncated due to being too long.",
+               "Here is a preview with the middle of the output truncated:", "Duration: ")
+AGY_NOT_RUN = "Command failed to run: "
+
+
+def agy_ended(output):
+    """How a shell command ended, as agy says above everything that the command printed. Reads no further than that."""
+    for line in output.splitlines() if isinstance(output, str) else ():
+        if not line or line.startswith(AGY_PREFACE):
+            continue
+        if line == "Command was terminated by signal or canceled.":
+            return "cancelled"  # by agy. A command that dies by a signal has an exit status.
+        if line.startswith(AGY_NOT_RUN):
+            return "failed"
+        code = re.fullmatch(r"Command exited with code (-?\d+)\.", line)
+        return ("completed" if code[1] == "0" else "failed") if code else None
+
+
+def agy_step(step):
+    """A tool step of agy as its recording keeps it: (tool, state, how it ended). None for any other step."""
+    info = step.get("tool_info") or {}
+    name = step.get("tool_name") or info.get("name")
+    state = step.get("state")
+    if (step.get("step_type") != "tool" or not isinstance(name, str) or name not in AGY_TOOLS or info.get("name", name) != name
+            or state not in ("ACTIVE", "DONE", "ERROR", "CANCELED")):
+        return None
+    if state == "ACTIVE":
+        return name, state, None
+    if state == "CANCELED":
+        return name, state, "cancelled"
+    if state == "ERROR" or info.get("error"):
+        return name, state, "failed"
+    # To agy a command that ran is done, whatever its exit status was.
+    return name, state, agy_ended(info.get("output")) if name == "run_command" else "completed"
+
+
 def now():
     return datetime.now(timezone.utc).isoformat()
 
@@ -240,15 +278,10 @@ class Recording:
         self.flush()
 
     def step(self, step, envelope=None):
-        """Observe an agy step without matching by display order or reading its output."""
-        if step.get("step_type") != "tool":
+        """Observe an agy step without matching by display order."""
+        if not (known := agy_step(step)):
             return
-        info = step.get("tool_info") or {}
-        name = step.get("tool_name") or info.get("name")
-        state = step.get("state")
-        if (not isinstance(name, str) or name not in AGY_TOOLS or info.get("name", name) != name
-                or state not in ("ACTIVE", "DONE", "ERROR", "CANCELED")):
-            return
+        name, state, status = known
         for conversation in (envelope, step.get("conversation_id")):
             if not conversation:
                 continue
@@ -257,8 +290,6 @@ class Recording:
             self.check_conversation(conversation, "step")
         index = step.get("step_index")
         handle = (self.conversation, name, index) if type(index) is int and index >= 0 else None
-        status = "cancelled" if state == "CANCELED" else (
-            "failed" if state == "ERROR" or info.get("error") else "completed")
         self._tool(AGY_TOOLS[name], handle, state == "ACTIVE", status)
 
     def item(self, kind, item):

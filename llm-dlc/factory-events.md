@@ -495,8 +495,11 @@ receive skipped rows alongside the usable activity.
 
 Agy reports command, file read and file change steps. An explicit start and
 finish pair by tool name and step index in one conversation and attempt.
-A finish alone stays visible. A completed command has no separate exit code
-in this stream. A failed tool can precede a successful turn, and a child
+A finish alone stays visible. To agy every command that ran is done. So its
+status comes from what agy says above the output, such as `Command exited
+with code 1.` Without such a sentence the status is missing. Turns recorded
+before 2026-12-23 show a failed command as completed.
+A failed tool can precede a successful turn, and a child
 can exit zero even when the adapter reports failure. When a result names a
 different conversation from the binding, observation stops. A conversation
 ID in an earlier step alone never establishes a binding.

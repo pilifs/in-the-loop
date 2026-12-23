@@ -549,7 +549,8 @@ print(json.dumps(dict(added=[])))
                              prompt={"sha256": hashlib.sha256(b"test").hexdigest()}, started="now")
                 stream = [dict(event="init", conversation_id=init)] if init else []
                 stream.extend([dict(event="step_update", step_update=dict(conversation_id=step,
-                               step_type="tool", tool_name="run_command", step_index=1, state="DONE")),
+                               step_type="tool", tool_name="run_command", step_index=1, state="DONE",
+                               tool_info=dict(output="Command exited with code 0."))),
                                dict(event="result", conversation_id=envelope,
                                     result=dict(status="SUCCESS", conversation_id=result))])
                 child = SimpleNamespace(stdout=[json.dumps(x) + "\n" for x in stream])
@@ -609,6 +610,13 @@ print(json.dumps(dict(added=[])))
             agy_client._read_agy_stream(agent_client, agy_client.kept_events(SimpleNamespace(stdout=rows()), attempt), attempt, self.session,
                                         self.dir, "local", "high", 1, None, None, SimpleNamespace(items=0), mock.Mock())
 
+    def test_only_agys_own_words_say_how_a_command_ended(self):
+        """The replays of recorded turns have the other sentences."""
+        from client_events import agy_ended
+        self.assertEqual(agy_ended("Command failed to run: EOF.\n\nNo output from the command."), "failed")
+        for output in (None, "", "The command is done.", "ok\nCommand exited with code 0."):
+            self.assertIsNone(agy_ended(output))
+
     def test_itl_pairs_only_explicit_tool_steps_on_the_same_client_attempt(self):
         import client_events
         history = mock.Mock()
@@ -648,7 +656,7 @@ print(json.dumps(dict(added=[])))
         task = rest.pop()
         self.assertEqual((task["tool"], task["status"]), ("manage_task", "completed"))
         self.assertTrue(task["start"] and task["finish"])
-        self.assertEqual(len(rest), 5)
+        self.assertEqual([t.get("status") for t in rest], [None, "completed", None, None, "failed"])
         self.assertFalse(any(t["start"] and t["finish"] for t in rest))
         self.assertFalse(any(t.get("exit") is not None for t in rest))
         self.assertNotIn("private", json.dumps(rows))

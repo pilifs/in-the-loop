@@ -1,0 +1,323 @@
+{
+ "id": "9a057f35 001-20261215T034347Z-1107710",
+ "input": {
+  "client": "agy",
+  "events": [
+   {
+    "event": "init",
+    "conversation_id": "text 1",
+    "init": {}
+   },
+   {
+    "event": "step_update"
+   },
+   {
+    "step_update": {
+     "state": "DONE",
+     "step_type": "tool",
+     "tool_info": {
+      "name": "run_command",
+      "output": "Command was terminated by signal or canceled.\ntext 201"
+     }
+    }
+   },
+   {
+    "step_update": {
+     "state": "DONE",
+     "step_type": "tool",
+     "tool_info": {
+      "name": "run_command",
+      "output": "Command exited with code 1.\ntext 217"
+     }
+    }
+   },
+   {
+    "event": "step_update",
+    "step_update": {
+     "step_index": 141,
+     "state": "ACTIVE",
+     "step_type": "tool",
+     "tool_info": {
+      "name": "run_command"
+     }
+    }
+   },
+   {
+    "event": "step_update",
+    "step_update": {
+     "step_index": 141,
+     "state": "DONE",
+     "step_type": "tool",
+     "tool_info": {
+      "name": "run_command",
+      "parameters": {
+       "CommandLine": "text 227"
+      },
+      "output": "The tool's output was truncated due to being too long.\n\nHere is a preview with the middle of the output truncated:\nCommand exited with code 0.\ntext 228"
+     }
+    }
+   },
+   {
+    "event": "step_update",
+    "step_update": {
+     "state": "DONE",
+     "step_type": "tool",
+     "tool_info": {
+      "name": "write_file",
+      "parameters": {
+       "Path": "text 254"
+      }
+     }
+    }
+   },
+   {
+    "event": "step_update",
+    "step_update": {
+     "state": "DONE",
+     "step_type": "checkpoint",
+     "usage": {
+      "field 7": 1
+     }
+    }
+   },
+   {
+    "event": "step_update",
+    "step_update": {
+     "state": "ERROR",
+     "step_type": "tool",
+     "tool_info": {
+      "name": "read_file",
+      "parameters": {
+       "Path": "text 275"
+      },
+      "error": {
+       "message": "text 277"
+      }
+     }
+    }
+   },
+   {
+    "event": "step_update",
+    "step_update": {
+     "step_type": "tool",
+     "tool_name": "text 44"
+    }
+   },
+   {
+    "event": "step_update",
+    "step_update": {
+     "state": "DONE",
+     "step_type": "agent_response"
+    }
+   },
+   {
+    "event": "step_update",
+    "step_update": {
+     "step_index": 247,
+     "step_type": "agent_response",
+     "text_delta": "text 576"
+    }
+   },
+   {
+    "event": "step_update",
+    "step_update": {
+     "step_index": 247,
+     "state": "DONE",
+     "step_type": "agent_response"
+    }
+   },
+   {
+    "event": "result",
+    "result": {
+     "conversation_id": "text 1",
+     "status": "SUCCESS",
+     "response": "text 577",
+     "usage": {
+      "input_tokens": 713282,
+      "output_tokens": 86904,
+      "thinking_tokens": 44832,
+      "cache_read_tokens": 24869901
+     }
+    }
+   }
+  ],
+  "stderr": ""
+ },
+ "answer": {
+  "subtype": "success",
+  "steps": 5,
+  "text": "3808751278f5",
+  "usage": {
+   "input_tokens": 713282,
+   "cache_read_input_tokens": 24869901,
+   "cache_creation_input_tokens": 0,
+   "output_tokens": 86904,
+   "reasoning_output_tokens": 44832
+  },
+  "totals": {
+   "input_tokens": 713282,
+   "cache_read_tokens": 24869901,
+   "output_tokens": 86904,
+   "thinking_tokens": 44832
+  },
+  "commits": [],
+  "said": [
+   {
+    "type": "system",
+    "subtype": "init",
+    "session_id": "session",
+    "client": "agy",
+    "thread_id": "text 1",
+    "model": "model",
+    "cwd": "/work"
+   },
+   {
+    "type": "assistant",
+    "session_id": "session",
+    "message": {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "tool_use",
+       "id": "agy-step-141",
+       "name": "Bash",
+       "input": {
+        "command": ""
+       }
+      }
+     ]
+    }
+   },
+   {
+    "type": "user",
+    "session_id": "session",
+    "message": {
+     "role": "user",
+     "content": [
+      {
+       "type": "tool_result",
+       "tool_use_id": "agy-step-141",
+       "content": "The tool's output was truncated due to being too long.\n\nHere is a preview with the middle of the output truncated:\nCommand exited with code 0.\ntext 228",
+       "is_error": false
+      }
+     ]
+    }
+   },
+   {
+    "type": "assistant",
+    "session_id": "session",
+    "message": {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "tool_use",
+       "id": "agy-step-None",
+       "name": "Write",
+       "input": {
+        "Path": "text 254",
+        "file_path": "text 254"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "type": "user",
+    "session_id": "session",
+    "message": {
+     "role": "user",
+     "content": [
+      {
+       "type": "tool_result",
+       "tool_use_id": "agy-step-None",
+       "content": "",
+       "is_error": false
+      }
+     ]
+    }
+   },
+   {
+    "type": "system",
+    "subtype": "compact_boundary",
+    "session_id": "session",
+    "compact_metadata": {
+     "trigger": "auto",
+     "reported_input_tokens": null
+    }
+   },
+   {
+    "type": "assistant",
+    "session_id": "session",
+    "message": {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "tool_use",
+       "id": "agy-step-None",
+       "name": "Read",
+       "input": {
+        "Path": "text 275",
+        "file_path": "text 275"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "type": "user",
+    "session_id": "session",
+    "message": {
+     "role": "user",
+     "content": [
+      {
+       "type": "tool_result",
+       "tool_use_id": "agy-step-None",
+       "content": "text 277",
+       "is_error": true
+      }
+     ]
+    }
+   },
+   {
+    "type": "assistant",
+    "session_id": "session",
+    "message": {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "text",
+       "text": "text 576"
+      }
+     ]
+    }
+   }
+  ],
+  "tools": [
+   [
+    "run_command",
+    "DONE",
+    "cancelled"
+   ],
+   [
+    "run_command",
+    "DONE",
+    "failed"
+   ],
+   [
+    "run_command",
+    "DONE",
+    "completed"
+   ],
+   [
+    "write_file",
+    "DONE",
+    "completed"
+   ],
+   [
+    "read_file",
+    "ERROR",
+    "failed"
+   ]
+  ]
+ }
+}
