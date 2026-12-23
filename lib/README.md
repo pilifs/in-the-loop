@@ -1504,7 +1504,8 @@ python3 lib/tools/replay.py run --history               # and every record on th
 python3 lib/tools/replay.py run COMPONENT --code REV    # what would an earlier version have answered?
 ```
 
-`run --changed` includes the first and `--slow` the second. A difference is a warning.
+`run --changed` includes the first and `--slow` the second. With `--code REV`, today's cases ask the tools
+from that revision, including the Python helpers for client turns and verdicts. A difference is a warning.
 
 - **You didn't intend it:** find the cause. The line names the case and what changed in its answer.
 - **You did:** `replay.py accept COMPONENT --why "..."` keeps the new answer beside the recorded one, with the reason.
@@ -1608,7 +1609,8 @@ A change reaches a Python test file in one of these ways:
 - Its code, or that of a module it imports, names the changed file.
 - It runs a script that imports a changed module.
 
-Two test files read the whole repository and run whole with every change ([quick_tests.py](tools/quick_tests.py)). Of the others only
+The checks for area imports, queue and credential ownership, and workflow replays run in full with every change
+([quick_tests.py](tools/quick_tests.py)). Of the other tests only
 the quick tests run without `--slow`. A test is quick when it took at most 0.2 seconds in one of its last three runs here,
 its share of its class's set-up included. A test without a time also runs, and so does one whose own text changed.
 

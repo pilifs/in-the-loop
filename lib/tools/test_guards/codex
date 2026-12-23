@@ -2,8 +2,7 @@
 # A guard, first on the PATH of every test the runner starts (lib/tools/test_costs.py, tests_own): a test that
 # reaches this machine's own client fails here, with the reason, where it used to start the real one with the
 # user's login (until 2026-12-04 a test of `single_run.py generate` asked the real Codex to render its prompt,
-# which wrote into ~/.codex and fetched from the network). A test runs a stand-in: for Codex,
-# AGENT_CLIENT_CODEX=factory/clients/codex_standin.py; for Claude Code, a script of its own first on PATH.
+# which wrote into ~/.codex and fetched from the network).
 name=$(basename "$0")
-echo "$name: a test reached this machine's real $name client (arguments: $*). Give the test a stand-in: AGENT_CLIENT_CODEX=factory/clients/codex_standin.py for Codex, a script of its own first on PATH for Claude Code. This guard is lib/tools/test_guards/$name" >&2
+echo "$name: a test reached this machine's real $name client (arguments: $*). For Codex, set AGENT_CLIENT_CODEX=factory/clients/codex_standin.py in the test. For Claude Code, put a stand-in first on PATH. This guard is lib/tools/test_guards/$name" >&2
 exit 97

@@ -237,6 +237,12 @@ class Preflight(unittest.TestCase):
             before = a.ref(LINE)
             expected, admitted = service.code(a)
             self.assertEqual(expected, admitted)
+            # The running service checks its original paths before it can start the new preflight.
+            previous = {"jobs/pipeline.py", *("llm-dlc/tools/" + f for f in (
+                "sync.py", "writer_service.py", "writer_effects.py", "writer_maintenance.py", "writer_upcoming.py",
+                "queue_keeping.py", "writer_reviews.py", "sync_commands/writer.py"))}
+            with mock.patch.object(service, "REQUIRED", previous):
+                self.assertEqual(service.restart_reason(a, "before-the-split"), ("new-code", admitted))
             check = [sys.executable, "-B", "llm-dlc/tools/writer_service.py", "--preflight", expected]
             checked = subprocess.run(check, cwd=root, capture_output=True, text=True)
             self.assertEqual((checked.returncode, checked.stdout.strip()), (0, expected), checked.stderr)

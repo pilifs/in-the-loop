@@ -258,6 +258,8 @@ class RunningATier(unittest.TestCase):
                 said = subprocess.run([str(guard), "exec", "made-up"], capture_output=True, text=True)
                 self.assertEqual(said.returncode, 97)
                 self.assertIn(f"a test reached this machine's real {client} client", said.stderr)
+                standin = next(word.split("=", 1)[1] for word in said.stderr.split() if word.startswith("AGENT_CLIENT_CODEX="))
+                self.assertTrue((tc.ROOT / standin).is_file() and os.access(tc.ROOT / standin, os.X_OK), standin)
                 self.assertEqual(said.stdout, "")
 
     @cost("tool")

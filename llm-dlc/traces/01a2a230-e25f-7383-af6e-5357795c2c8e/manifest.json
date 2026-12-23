@@ -12,27 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-23T14:49:54.898Z",
-  "duration_seconds": 19894,
+  "ended": "2026-12-23T17:24:42.228Z",
+  "duration_seconds": 29182,
   "stats": {
-    "turns": 4,
-    "api_calls": 818,
-    "tool_calls": 1660,
-    "tool_errors": 20,
-    "compactions": 1,
+    "turns": 5,
+    "api_calls": 1025,
+    "tool_calls": 2099,
+    "tool_errors": 24,
+    "compactions": 2,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 1061524,
-      "output_tokens": 278021,
-      "cache_read_input_tokens": 242830173,
+      "input_tokens": 1385372,
+      "output_tokens": 349598,
+      "cache_read_input_tokens": 288555389,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 813,
-    "Bash": 759,
-    "apply_patch": 87,
-    "sleep": 1
+    "exec": 1016,
+    "Bash": 982,
+    "apply_patch": 98,
+    "sleep": 2,
+    "send_message_to_user_async": 1
   },
   "files_touched": [
     "factory/README.md",
@@ -82,6 +83,19 @@
     "~/.cache/in-the-loop/codex-main8/followup/merged-tests/llm-dlc/tools/session_costs.py",
     "~/.cache/in-the-loop/codex-main8/followup/merged-tests/llm-dlc/tools/test_turn_split.py",
     "~/.cache/in-the-loop/codex-main8/followup/report.md",
+    "~/code/in-the-loop-axe-domains-review/factory/test_borders.py",
+    "~/code/in-the-loop-axe-domains-review/lib/README.md",
+    "~/code/in-the-loop-axe-domains-review/lib/tools/quick_tests.py",
+    "~/code/in-the-loop-axe-domains-review/lib/tools/replay.py",
+    "~/code/in-the-loop-axe-domains-review/lib/tools/test_quick_tests.py",
+    "~/code/in-the-loop-axe-domains-review/lib/tools/test_replay.py",
+    "~/code/in-the-loop-axe-domains-review/lib/tools/test_test_costs.py",
+    "~/code/in-the-loop-axe-domains-review/llm-dlc/evidence-coverage.md",
+    "~/code/in-the-loop-axe-domains-review/llm-dlc/tools/queue_keeping.py",
+    "~/code/in-the-loop-axe-domains-review/llm-dlc/tools/sync_commands/writer.py",
+    "~/code/in-the-loop-axe-domains-review/llm-dlc/tools/test_managed_recording.py",
+    "~/code/in-the-loop-axe-domains-review/llm-dlc/tools/test_writer_maintenance.py",
+    "~/code/in-the-loop-axe-domains-review/llm-dlc/tools/writer_upcoming.py",
     "~/code/in-the-loop-main8-factory-review/factory/README.md",
     "~/code/in-the-loop-main8-factory-review/factory/commands/changes.py",
     "~/code/in-the-loop-main8-factory-review/factory/commands/now.py",
@@ -136,24 +150,38 @@
     {
       "index": 1,
       "started": "2026-12-23T10:32:38.244Z",
-      "ended": "2026-12-23T14:49:54.898Z",
+      "ended": "2026-12-23T15:19:17.414Z",
       "turns": 2,
-      "api_calls": 558,
+      "api_calls": 571,
       "usage": {
-        "input_tokens": 520625,
-        "output_tokens": 180815,
-        "cache_read_input_tokens": 157043720,
+        "input_tokens": 531897,
+        "output_tokens": 189964,
+        "cache_read_input_tokens": 163865587,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 519053
+      "peak_context_tokens": 530190
+    },
+    {
+      "index": 2,
+      "started": "2026-12-23T15:19:17.430Z",
+      "ended": "2026-12-23T17:24:42.228Z",
+      "turns": 1,
+      "api_calls": 194,
+      "usage": {
+        "input_tokens": 312576,
+        "output_tokens": 62428,
+        "cache_read_input_tokens": 38903349,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 321131
     }
   ],
   "log": {
-    "sha256": "43a0d2e4082d69a7c9565489d7d887a6184cfc4a50db39d4be5fafa01421a769",
-    "bytes": 9250771,
-    "lines": 6703,
+    "sha256": "9048408f26d07492f83f937ce794ea1ad852b9525b4f1d5079e62607f5d57157",
+    "bytes": 11914181,
+    "lines": 8417,
     "gzip_bytes": null,
-    "cutId": "478a27cb381951f6d89e492f903b3969878bbc19def45cebf65eb6bd3611b4ae",
+    "cutId": "3dd5ba3fadaff1bc60d0c0b03d83a5287d521b00c42a3be6b1a6df1cb285668b",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -366,6 +394,14 @@
       "summary": "Retire the factory launcher and point to the checkout command",
       "body": "Record the removal of the installer and its test, along with the old launcher path. The register now catches references to these specific paths in live guidance while leaving historical evidence in place. Use python3 factory at the checkout root.\n\nThe retirement check, its 13 tests, all 187 guide link checks, four affected quick suites and 63 saved cases passed.",
       "log_sha256": "43a0d2e4082d69a7c9565489d7d887a6184cfc4a50db39d4be5fafa01421a769"
+    },
+    {
+      "change_id": "myutrzmuoynkptpovxmkmyrwquqkxlly",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Preserve maintenance handover and checks across the factory split",
+      "body": "A running maintenance service needs three old paths before it can start the new preflight. Preserve import identity through thin forwarders and check the former required set against an admitted tree. Require the real worker launcher and the code it invokes for managed recording.\n\nRun area checks on all changes, see direct package and initializer imports, and check forwarding headers. Keep executable test stand-in guidance current and include client and verdict helpers in replay archives. This combines the separately verified review changes on the moved service revision.\n\nPreflight recognized the same digest before and after the moves and still refused a dirty file. Ten worker layouts passed, 1,566 import links agreed with a separate syntax-tree scan, and 63 saved cases matched on five revisions. All 1,537 quick tests in 144 suites passed alongside guide, cost and retired workflow checks.",
+      "log_sha256": "9048408f26d07492f83f937ce794ea1ad852b9525b4f1d5079e62607f5d57157"
     }
   ],
   "logs": {
@@ -600,6 +636,15 @@
       "lines": 6703,
       "gzip_bytes": null,
       "cutId": "478a27cb381951f6d89e492f903b3969878bbc19def45cebf65eb6bd3611b4ae",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "9048408f26d07492f83f937ce794ea1ad852b9525b4f1d5079e62607f5d57157": {
+      "url": null,
+      "bytes": 11914181,
+      "lines": 8417,
+      "gzip_bytes": null,
+      "cutId": "3dd5ba3fadaff1bc60d0c0b03d83a5287d521b00c42a3be6b1a6df1cb285668b",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }

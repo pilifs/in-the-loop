@@ -69,7 +69,10 @@ The output contains whole journals, which may include other work. Keep the direc
 
 Use `python3 llm-dlc/tools/managed_recording.py status --worker FOLDER` from
 integration to inspect a proposed worker, including the original domain checkout
-for a review. `workerMissing` covers the required protocol. `workerFeatures`
+for a review. `workerMissing` covers the required protocol. The controller checks
+the client launcher the loop calls and, on split checkouts, its implementation
+in `factory/clients`. Earlier workers keep the implementation in the launcher.
+All other tools must be at their declared paths. `workerFeatures`
 reports whether the controller found optional source markers for both the
 caller and adapter. A false value includes unreadable or indirect files.
 The launch freezes these hints in the leg policy and recording declaration.

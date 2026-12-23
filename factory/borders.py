@@ -55,13 +55,22 @@ AREAS = {
 }
 
 
-MOVED = re.compile(r'(?:#!.*\n)?"""Moved to (factory/[\w/]+)\.py\.')
+MOVED = re.compile(r'"""Moved to (factory/[\w/]+)\.py\.')
 
 
 def moved(root: Path = ROOT) -> dict[str, str]:
     """The old names that still work, with the module that each one stands for."""
-    found = ((path.stem, MOVED.match(path.read_text())) for path in (root / FLAT).glob("*.py"))
-    return {name: said[1].replace("/", ".") for name, said in found if said}
+    found = {}
+    for path in (root / FLAT).glob("*.py"):
+        if path.name.startswith("test_"):
+            continue
+        with path.open() as source:
+            header = source.readline()
+            if header.startswith("#!"):
+                header = source.readline()
+        if target := MOVED.match(header):
+            found[path.stem] = target[1].replace("/", ".")
+    return found
 
 
 def _names(root: Path):
@@ -74,8 +83,7 @@ def _names(root: Path):
                 continue
             own = "" if path.stem == "__init__" else path.stem
             name = ".".join(part for part in (*package.split("/"), own) if part)
-            holds = folder.startswith("factory/") and not own    # an area's folder: a link is to one of the files in it
-            if name and not holds and not (folder == "verification" and path.stem == "pipeline"):    # a forward to the one in jobs
+            if name and not (folder == "verification" and path.stem == "pipeline"):    # a forward to the one in jobs
                 yield name, folder, path
 
 
@@ -109,7 +117,10 @@ def links(root: Path = ROOT) -> set[tuple[str, str]]:
     known, old, found = {name for name, _, _ in files}, moved(root), set()
     for name, _, path in files:
         home = name if path.stem == "__init__" else name.rpartition(".")[0]
-        found |= {(name, other) for word in used(path.read_text(), home) if (other := old.get(word, word)) in known and other != name}
+        targets = {old.get(word, word) for word in used(path.read_text(), home)} & known
+        # A named submodule already identifies its area. Keep the package itself for direct imports.
+        parents = {other.rpartition(".")[0] for other in targets if other.startswith("factory.")}
+        found |= {(name, other) for other in targets - parents - {name}}
     return found
 
 

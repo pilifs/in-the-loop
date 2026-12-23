@@ -25,7 +25,7 @@ TOOLS = {
     "loop": ("llm-dlc/tools/feature-loop.sh", "FEATURE_LOOP_EVENT_BINDING"),
     "compactions": ("llm-dlc/tools/loop_events.py", "CompactionRequested"),
     "claude": ("llm-dlc/tools/claude_events.py", "ContextSupplied"),
-    "clients": ("factory/clients/agent_client.py", "observed_launch"),
+    "clients": ("llm-dlc/tools/agent_client.py", "observed_launch"),
     "jobs": ("jobs/pipeline.py", "observe_submission"),
     "batch": ("jobs/batch.py", "observe_batch"),
     "attempts": ("jobs/attempt_roster.py", "ITL_EVENT_ATTEMPT_ROSTER"),
@@ -63,22 +63,27 @@ def worker_features(folder):
             for key, checks in FEATURES.items()}
 
 
-def worker_file(folder, rel):
-    """A file of a worker's checkout. One from before 23 December 2026 still has all of them among the flat tools."""
-    return folder / rel if (folder / rel).is_file() else folder / "llm-dlc/tools" / Path(rel).name
+def worker_source(folder, rel):
+    """Read only a regular file at its declared path in the worker."""
+    path = folder / rel
+    try:
+        if path.resolve() == path and path.is_file():
+            return path.read_bytes()
+    except (OSError, RuntimeError):
+        pass
+    return b""
 
 
 def capabilities(folder):
     folder = Path(folder).resolve()
     missing = []
     for name, (rel, marker) in TOOLS.items():
-        path = worker_file(folder, rel)
-        try:
-            if path.resolve() == path and path.is_file() and marker.encode() in path.read_bytes():
-                continue
-        except OSError:
-            pass
-        missing.append(name)
+        source = worker_source(folder, rel)
+        # The loop launches the same script in both layouts. Older workers implement it there.
+        if name == "clients" and b"from factory.clients import agent_client" in source:
+            source = worker_source(folder, "factory/clients/agent_client.py") if b"agent_client.main(" in source else b""
+        if marker.encode() not in source:
+            missing.append(name)
     return missing
 
 

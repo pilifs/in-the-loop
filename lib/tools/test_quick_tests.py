@@ -34,9 +34,10 @@ class QuickTests(unittest.TestCase):
 
     def test_slow_tests_wait_and_a_file_that_has_no_others_is_not_started(self):
         kept, left = self.only({"tools/test_some.py": {"T.test_a": [0.1], "T.test_b": [3.0, 0.9]}, "tools/test_slow.py": {"T.test_c": [2.0]},
-                                "tools/test_busy.py": {"T.test_d": [0.05, 4.0]}, "llm-dlc/tools/test_architecture.py": {"T.test_e": [1.7]}})
+                                "tools/test_busy.py": {"T.test_d": [0.05, 4.0]}, "llm-dlc/tools/test_architecture.py": {"T.test_e": [1.7]},
+                                "factory/test_borders.py": {"T.test_f": [0.3]}})
         self.assertEqual(kept, {"cargo test": [], "tools/test_some.py": ["T.test_b"], "tools/test_busy.py": [],  # it was quick once: the computer was busy
-                                "tools/test_new.py": [], "llm-dlc/tools/test_architecture.py": []})  # no time yet, and one that reads everything
+                                "tools/test_new.py": [], "llm-dlc/tools/test_architecture.py": [], "factory/test_borders.py": []})
         self.assertEqual(left, 2)
         cache = self.root / "times.json"
         cache.write_text(json.dumps({"bad": None, "tools/test_some.py": {
