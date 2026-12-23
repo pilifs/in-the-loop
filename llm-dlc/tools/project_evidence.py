@@ -10,6 +10,7 @@ import re
 import sys
 import zlib
 
+import held_results
 import project_pr
 import project_routing
 
@@ -64,6 +65,12 @@ def registered_plan(directory, pair):
         import project_plan
         project_plan.in_force(directory)
     return validated(plan, directory, pair)
+
+
+def check_answers(root, directory, plan):
+    """No job before each predicted defect says why nobody could use it to harm people (held_results.py)."""
+    if why := held_results.before_a_job(root, directory, plan):
+        raise project_pr.Problem(why[0])
 
 
 def check_readback_pins(root, plan):
@@ -741,6 +748,7 @@ def work_key(root, directory, *, record=None):
 def job_manifest(root, pair):
     directory = project_pr.folder(pair)
     plan = registered_plan(root / directory, pair)
+    check_answers(root, directory, plan)
     check_readback_pins(root, plan)
     if plan.get("route", {}).get("kind") == "lean-kernel":
         import lean

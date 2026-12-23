@@ -11,6 +11,7 @@ from pathlib import Path
 import posixpath
 import re
 
+import held_results
 import review_findings
 
 
@@ -342,4 +343,4 @@ def handoff(review):
             continue
         kind = review_findings.REMAINING if review_findings.role(claim) == "remaining defect" else review_findings.UNPREDICTED
         triggers.append({"id": review_findings.candidate_id(review, kind, claim["id"]), "trigger": reason})
-    return {"investigations": triggers} if triggers else {}
+    return {"investigations": triggers, "first": held_results.ASK} if triggers else {}

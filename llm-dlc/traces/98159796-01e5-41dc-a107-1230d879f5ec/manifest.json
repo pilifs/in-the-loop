@@ -12,32 +12,32 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-23T20:48:17.535Z",
-  "duration_seconds": 173314,
+  "ended": "2026-12-23T22:49:59.616Z",
+  "duration_seconds": 180616,
   "stats": {
-    "turns": 73,
-    "api_calls": 1319,
-    "tool_calls": 2267,
-    "tool_errors": 36,
-    "compactions": 22,
+    "turns": 79,
+    "api_calls": 1406,
+    "tool_calls": 2485,
+    "tool_errors": 38,
+    "compactions": 24,
     "peak_context_tokens": 566434,
     "usage": {
-      "input_tokens": 2752,
-      "output_tokens": 3512065,
-      "cache_read_input_tokens": 419937105,
-      "cache_creation_input_tokens": 10279933
+      "input_tokens": 2934,
+      "output_tokens": 3717570,
+      "cache_read_input_tokens": 449395066,
+      "cache_creation_input_tokens": 11168333
     }
   },
   "tools": {
-    "Bash": 2191,
+    "Bash": 2398,
     "Read": 22,
-    "Write": 20,
-    "Agent": 18,
-    "ToolSearch": 7,
-    "TaskStop": 4,
+    "Write": 22,
+    "Agent": 19,
+    "ToolSearch": 9,
+    "WebSearch": 6,
+    "TaskStop": 5,
     "SendMessage": 2,
-    "WebSearch": 2,
-    "mcp__easel__chart": 1
+    "mcp__easel__chart": 2
   },
   "files_touched": [
     "~/.cache/in-the-loop/itl-init/clean/follow.sh",
@@ -50,6 +50,7 @@
     "~/.cache/in-the-loop/itl-init/tmp/repair/replay.py",
     "~/.cache/in-the-loop/itl-init/tmp/review/fix_release_test.py",
     "~/.cache/in-the-loop/reports/itl-setup-viewer-in-the-loop.md",
+    "~/.cache/in-the-loop/reports/proof-results-2026-12-23/plan.md",
     "~/.cache/in-the-loop/reports/python-orchestration-itl-plan-2026-12-21.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/itl-agents-hooks-plan.md",
     "~/code/in-the-loop-itl-init/engine/cli/src/events/hooks/caller.rs",
@@ -58,7 +59,8 @@
     "~/code/in-the-loop-itl-init/engine/release-test/projects.sh",
     "~/code/in-the-loop-itl-init/engine/release-test/run.py",
     "~/code/in-the-loop-itl-init/engine/release-test/test_run.py",
-    "~/code/in-the-loop-itl-init/factory/services/backup.py"
+    "~/code/in-the-loop-itl-init/factory/services/backup.py",
+    "~/code/in-the-loop-itl-init/llm-dlc/tools/held_results.py"
   ],
   "context_windows": [
     {
@@ -382,18 +384,75 @@
         "cache_creation_input_tokens": 158376
       },
       "peak_context_tokens": 182765
+    },
+    {
+      "index": 23,
+      "started": "2026-12-23T21:47:42.018Z",
+      "ended": "2026-12-23T22:35:21.731Z",
+      "turns": 6,
+      "api_calls": 62,
+      "usage": {
+        "input_tokens": 132,
+        "output_tokens": 128834,
+        "cache_read_input_tokens": 22540966,
+        "cache_creation_input_tokens": 540587
+      },
+      "peak_context_tokens": 563009
+    },
+    {
+      "index": 24,
+      "started": "2026-12-23T22:35:22.680Z",
+      "ended": "2026-12-23T22:49:59.616Z",
+      "turns": 0,
+      "api_calls": 25,
+      "usage": {
+        "input_tokens": 50,
+        "output_tokens": 76671,
+        "cache_read_input_tokens": 6916995,
+        "cache_creation_input_tokens": 347813
+      },
+      "peak_context_tokens": 369364
     }
   ],
   "log": {
-    "sha256": "9d74188c17c308f5416b745bebd6631e447a5502928d7f5acd45df338458062c",
-    "bytes": 21309667,
-    "lines": 16138,
+    "sha256": "93e12e82c98b845e710c2c263ad490c581e341f159cea0e4a500ffdfeac5b033",
+    "bytes": 23433096,
+    "lines": 17526,
     "gzip_bytes": null,
-    "cutId": "39959234f8d281b7e42d46be8cb9a70b648767491285cd420355ad2dac1e72d0",
+    "cutId": "d08e396eb10341c5c0f63e547c91225aa9f953dc95a4ac5ce4bdc282314ca932",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
   "subagents": [
+    {
+      "agent": "agent-a00d8ba0317fc9055",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 4,
+        "tool_calls": 9,
+        "tool_errors": 0,
+        "compactions": 0,
+        "peak_context_tokens": 41271,
+        "usage": {
+          "input_tokens": 10,
+          "output_tokens": 5751,
+          "cache_read_input_tokens": 76690,
+          "cache_creation_input_tokens": 41267
+        }
+      },
+      "log": {
+        "sha256": "92d2e8b8d5939aa6f8fe08d3c22fe8d24efbce3dca54324105da84ef771fb54f",
+        "bytes": 110307,
+        "lines": 52,
+        "gzip_bytes": null,
+        "cutId": "9d2f865970972f70ae51b2b719d52eb569fbcf31257ec0379d311c069ff6bf2e",
+        "generation": 1,
+        "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a00d8ba0317fc9055"
+      }
+    },
     {
       "agent": "agent-a045fec52a78a2337",
       "models": [
@@ -1629,6 +1688,14 @@
       "summary": "Share one journal sync across independent v1 groups",
       "body": "Keep logical heads, decisions and effect identities unchanged while batching physical writes. The host may bind recovery information before writing and must witness the final head and byte end before receipts escape. A failed call consumes the owner.\n\nCompared serial and grouped bytes, replay, rejection and failed syncs. The real Archive test changes a pick into a tie only in the merged-group control. All 169 selected suites and 64 saved replays passed.",
       "log_sha256": "9d74188c17c308f5416b745bebd6631e447a5502928d7f5acd45df338458062c"
+    },
+    {
+      "change_id": "yozruumrwoszyzpqlrsozztmyzmpznxl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Hold a result that might be a security problem for a person",
+      "body": "The repository is public, and nobody asked whether a proof result is a security problem before it left this machine. Now an agent has to answer that question, and it can stop a case at once.\n\nThe question: could somebody use this to harm people who use the project? A predicted defect needs \"attack\": \"no: REASON\" in plan.json before a job runs. A new judgment needs it in its proposal. A push stops at a new finding that has no answer. Findings that are public already are not asked again.\n\nThe stop: python3 factory result hold CASE --why TEXT. While a case waits it cannot land, what its jobs measured is not pushed, and no session log is uploaded. The reason and a copy of the case stay in ~/.local/state/in-the-loop/held. Refusals name only a number such as H1, because an agent's log can become public. Only a person at their own terminal reads the reason and decides, with llm-dlc/tools/held_results.py. factory now shows what waits.\n\nLimit: the values a job measured can still be pushed before anyone has judged them. They name neither the program nor the claim.\n\nVerified by 10 new tests, one with a real push and the check before landing in a throwaway repository, the 156 quick tests this change reaches, a dry run of the push of the real line, and a replay over the 181 reviews published since 13 December: the check would have asked about 27 findings, one or two per brief.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "93e12e82c98b845e710c2c263ad490c581e341f159cea0e4a500ffdfeac5b033"
     }
   ],
   "logs": {
@@ -2296,6 +2363,24 @@
       "gzip_bytes": null,
       "cutId": "39959234f8d281b7e42d46be8cb9a70b648767491285cd420355ad2dac1e72d0",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "93e12e82c98b845e710c2c263ad490c581e341f159cea0e4a500ffdfeac5b033": {
+      "url": null,
+      "bytes": 23433096,
+      "lines": 17526,
+      "gzip_bytes": null,
+      "cutId": "d08e396eb10341c5c0f63e547c91225aa9f953dc95a4ac5ce4bdc282314ca932",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "92d2e8b8d5939aa6f8fe08d3c22fe8d24efbce3dca54324105da84ef771fb54f": {
+      "url": null,
+      "bytes": 110307,
+      "lines": 52,
+      "gzip_bytes": null,
+      "cutId": "9d2f865970972f70ae51b2b719d52eb569fbcf31257ec0379d311c069ff6bf2e",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a00d8ba0317fc9055",
       "generation": 1
     }
   },

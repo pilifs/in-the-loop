@@ -1,6 +1,7 @@
 # Disclosure before publication
 
-**Local rehearsal only.** The production Factory and Viewer have not switched. Ordinary deployments retain their existing publication behavior. Do not send sensitive details to a public issue, pull request, queue entry or discussion. No new private contact address has been verified. Arrange a confidential channel with the maintainer before sharing nonpublic details.
+**Local rehearsal only.** The production Factory and Viewer have not switched. Ordinary deployments retain their existing publication behavior.
+Until then an agent [stops a case that might be a security problem](finding-confirmation.md#first-ask-whether-it-could-be-a-security-problem), and the user decides. Do not send sensitive details to a public issue, pull request, queue entry or discussion. No new private contact address has been verified. Arrange a confidential channel with the maintainer before sharing nonpublic details.
 
 ## Activation and rollback
 

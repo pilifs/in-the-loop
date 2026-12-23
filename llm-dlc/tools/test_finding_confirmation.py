@@ -29,7 +29,7 @@ def proposal(ident, **fields):
                 basis="The helper accepts every nonnegative integer. The wrapper requires a positive value.",
                 exclusion="Short circuit evaluation requires n > 0 before calling the helper.",
                 rationale="A legal helper call fails", search="No upstream for a synthetic example",
-                revisit="Another entry point bypasses the guard",
+                revisit="Another entry point bypasses the guard", attack="no: the public method excludes this input",
                 checks=[dict(target="Merge", result="reproduced", detail="Zero accepted", evidence=RECEIPT)])
     return {**base, **fields}
 

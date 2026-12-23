@@ -45,6 +45,7 @@ import bz2
 import fcntl
 from functools import partial
 import git_objects
+import held_results
 from promotion_records import DEVELOP, MAIN, REMOTE, git, have, jq
 import hashlib
 import io
@@ -776,6 +777,14 @@ def reviewable(s: Services, redact, rev: str) -> tuple[dict[str, dict], list[str
     return rows, [p for p in problems if p not in waivable]
 
 
+def held_back(s: Services, blobs: list[tuple[str, int, str]], sha: str, develop: str) -> list[str]:
+    """What waits for a person because it might be a security problem, and new findings nobody has answered for."""
+    def at(rev):
+        return lambda path: shown.stdout if not (shown := git(s, "show", f"{rev}:{path}")).returncode else None
+    contents = lambda rows: (data for _, _, data in git_objects.blobs(s.repo.REPO, [(oid, size) for oid, size, _ in rows]))
+    return held_results.before_a_push(s.repo.REPO, blobs, contents, at(sha), at(develop))
+
+
 def usage() -> int:
     print("usage: sync.py checkpoint --rev REV [--dry-run]\n       sync.py checkpoint --bootstrap", file=sys.stderr)
     return 2
@@ -890,6 +899,7 @@ def _checkpoint(s: Services, args: list[str], *, expected_remote=None) -> int:
     if target["conflict"] and not any(p.endswith("holds an unresolved conflict") for p in problems):
         problems.append(f"change {target['change'][:12]}: holds an unresolved conflict")  # the revision itself, whatever the range's query said
     problems += s.decisions.decision_problems(sha)
+    problems += held_back(s, blobs, sha, develop)
     timing["scan"] = time.perf_counter() - t
     if problems:
         for p in problems[:200]:

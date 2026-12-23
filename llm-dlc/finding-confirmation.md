@@ -2,6 +2,26 @@
 
 The delivery records an investigation trigger for each claim the [viewer](viewer-export.md) calls Refuted on the compared revision. `contradicted` means the execution challenged a prediction. `matched-defect` means the agent predicted a remaining defect and the execution matched that prediction. Neither tells us which contract was violated. A parent-only failure, open proof or question alone requires no automatic investigation.
 
+## First ask whether it could be a security problem
+
+Could somebody use the result to harm people who use the project? Think of input from outside that skips a check,
+reads or writes what it shouldn't, mixes up users, or makes the program hang or run out of memory.
+
+- **No.** Add `"attack": "no: REASON"`. A predicted defect (`Remaining defect`) has it in `plan.json`, and no job runs
+  without it. An investigation has it in its proposal.
+- **You can't rule it out.** Write nothing about it, stop the case and go on with the others.
+
+```sh
+python3 factory result hold "$case" --why "what somebody could do, and how"
+```
+
+While a case waits it can't land, what its jobs measured isn't pushed, and no session log is uploaded. The command
+answers with a number such as `H1`. Say no more than that in commits, notes and messages. The reason stays on this
+machine. Only the user reads it and decides, at their own terminal, with [`held_results.py`](tools/held_results.py).
+
+A push asks the same question. It stops at a new finding without an answer. The values a job measured can reach the
+public repository before anyone has judged them. They name neither the program nor the claim.
+
 ## In the domain session
 
 Use the visible comparison folder, including its named assessment if applicable. After the comparison's jobs return, read the scoped worklist. Add `--prepare` to qualify the current receipts in scratch before publication. Private proof workers use the same prepared revision and canonical collector as project staging. Use the view assigned to the case. Do not expand a blind view.
@@ -31,7 +51,7 @@ python3 llm-dlc/tools/review_candidates.py inspect --rev "$commit" --source "$pa
 
 ## Preview and record
 
-Start with the shape of one [pilot proposal](../verification/experiments/finding-confirmation/pilot.json). Supply one JSON object or an array of independent proposals. Use the [closed vocabulary and validation rules](tools/finding_reports.py). Each local check names a repository-relative evidence file or a verified HTTPS reference. A positive RC decision needs the observed fix-side receipt under a reproduced check. Include additional caller, configuration, control and artifact files in `inputs`. The binding retains these digests with the claim, deployment, controls and original and successor identities. Recheck a change of assumptions even if observed values stayed the same. A narrower assessment omitting an earlier claim leaves that history intact.
+Start with the shape of one [pilot proposal](../verification/experiments/finding-confirmation/pilot.json) and add [`attack`](#first-ask-whether-it-could-be-a-security-problem). Supply one JSON object or an array of independent proposals. Use the [closed vocabulary and validation rules](tools/finding_reports.py). Each local check names a repository-relative evidence file or a verified HTTPS reference. A positive RC decision needs the observed fix-side receipt under a reproduced check. Include additional caller, configuration, control and artifact files in `inputs`. The binding retains these digests with the claim, deployment, controls and original and successor identities. Recheck a change of assumptions even if observed values stayed the same. A narrower assessment omitting an earlier claim leaves that history intact.
 
 Use a shared primary ID and the complete list of members on each grouped decision only when the same obligation, explanation and remedy apply. Give the same group reason. Include all affected members on regrouping. Cite the properties separately in `effects` when a single observation has more than one origin.
 

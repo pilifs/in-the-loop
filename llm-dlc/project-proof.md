@@ -76,7 +76,8 @@ Ask [setup](../jobs/README.md#setup-as-a-tool) for missing inputs. A successful 
 **Register and measure.**
 
 1. Commit the pins. For each case, design the caller, predictions, challenges and independent controls.
-   Write the plan before measurement. Set `verificationBatch` to the observation batch name and row.
+   Write the plan before measurement. Say for each predicted defect
+   [whether it could be a security problem](finding-confirmation.md#first-ask-whether-it-could-be-a-security-problem). Set `verificationBatch` to the observation batch name and row.
 2. Run `python3 llm-dlc/tools/brief_queue.py project-setup URL --revision SHA` for the setup handoff,
    then `python3 llm-dlc/tools/project_plan.py check URL --revision SHA`. Use the landed SHA.
    Inspect `firstBlocker` even on exit 0. Describe withheld cases separately.

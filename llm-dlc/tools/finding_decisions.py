@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 
 import finding_confirmation as fc
 import finding_reports as reports
+import held_results
 import review_candidates as candidates
 
 
@@ -36,6 +37,7 @@ def prepare(root, proposals, *, actor=None, timestamp=None, rows=None, repo=None
     cache = {}
     edits = []
     for proposal in proposals:
+        reports.require("attack" in proposal, held_results.ASK)
         reports.validate(proposal)
         ident = fc.identity(proposal)
         old = decisions.get(ident, {})

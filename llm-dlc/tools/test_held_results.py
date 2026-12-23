@@ -1,0 +1,159 @@
+"""A result that might be a security problem leaves this machine only after a person has looked at it."""
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import threading
+from types import SimpleNamespace
+import unittest
+from unittest import mock
+
+import held_results as held
+import test_checkpoint
+import trace_uploader
+from factory.base.problem import Problem
+sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
+from cost_tier import cost  # noqa: E402
+
+CASE = "verification/projects/acme/tool/7/before-after"
+NO = "no: only the operator can set this value"
+JOB = "verification/results/2026/12/23/a-job/result.json"
+
+
+def finding(ident, claim, kind="unpredicted", shape="merge-only"):
+    return {"id": ident, "claim": claim, "kind": kind, "shape": shape}
+
+
+class Store(unittest.TestCase):
+    def setUp(self):
+        folder = self.enterContext(tempfile.TemporaryDirectory())
+        self.root = Path(folder) / "checkout"
+        self.enterContext(mock.patch.dict(os.environ, {"XDG_STATE_HOME": folder, "CLAUDE_CODE_SESSION_ID": "s1"}))
+        (self.root / CASE).mkdir(parents=True)
+        for name in ("comparison.json", "plan.json"):
+            (self.root / CASE / name).write_text("{}")
+
+    def person(self):
+        return mock.patch.object(held.person, "at_terminal", return_value=True)
+
+    def push(self, files, leaving=None, public=None):
+        blobs = [(name, 1, name) for name in files]
+        return held.before_a_push(self.root, blobs, lambda rows: (files[name].encode() for name, *_ in rows),
+                                  lambda path: (leaving or {}).get(path), lambda path: (public or {}).get(path))
+
+
+class Holds(Store):
+    def test_a_held_case_can_neither_land_nor_leave_and_no_refusal_says_which_it_is(self):
+        self.assertEqual(held.before_landing(self.root, [CASE + "/plan.json"]), [])
+        row = held.add(self.root, CASE, "a header skips the check")
+        self.assertEqual((row["id"], held.add(self.root, CASE, "again")["id"]), ("H1", "H1"))
+        self.assertTrue((held.home() / "H1/case/plan.json").is_file())
+        told = [held.before_landing(self.root, [CASE + "/plan.json"]), self.push({CASE + "/caller/A.java": ""}),
+                self.push({JOB: json.dumps({"declared": [{"path": CASE + "/runs"}]})}), held.before_an_upload(self.root, "any"),
+                held.before_a_job(self.root, CASE, {})]
+        for why in told:
+            self.assertEqual(len(why), 1)
+            self.assertIn("H1", why[0])
+            self.assertNotIn("acme", why[0])
+            self.assertNotIn("header", why[0])
+        # Its registration only says which change is compared, so the rest of the brief can land.
+        self.assertEqual(held.before_landing(self.root, [CASE + "/comparison.json", CASE + "-2/plan.json"]), [])
+        self.assertEqual(self.push({JOB: "{}"}), [])
+
+    def test_only_a_person_decides_and_what_stays_private_keeps_its_sessions_logs(self):
+        held.add(self.root, CASE, "a header skips the check")
+        with self.assertRaisesRegex(Problem, "only a person"):
+            held.decide(self.root, "H1", held.CLEARED, "looked at it")
+        with self.person():
+            held.decide(self.root, "h1", held.KEPT, "reported privately", ["reviewer"])
+            self.assertEqual([bool(held.before_an_upload(self.root, s)) for s in ("s1", "reviewer", "other")], [True, True, False])
+            self.assertTrue(held.before_landing(self.root, [CASE + "/plan.json"]))
+            self.assertEqual(self.push({JOB: CASE}), [], "the values alone may go: the person was told")
+            held.decide(self.root, "H1", held.CLEARED, "no input from outside")
+        self.assertEqual((held.before_landing(self.root, [CASE + "/plan.json"]), held.before_an_upload(self.root, "s1")), ([], []))
+
+    def test_every_workspace_sees_a_hold_other_repositories_do_not_and_a_damaged_one_stops_everything(self):
+        second, other = self.root.parent / "second", self.root.parent / "other"
+        (self.root / ".jj/repo").mkdir(parents=True)
+        (second / ".jj").mkdir(parents=True)
+        (second / ".jj/repo").write_text("../../checkout/.jj/repo")
+        held.add(self.root, CASE, "a header skips the check")
+        self.assertEqual([len(held.waiting(root)) for root in (self.root, second, other)], [1, 1, 0])
+        (held.home() / "H1/hold.json").write_text("{")
+        for why in (held.before_landing(self.root, []), held.before_an_upload(other, "s1"), self.push({})):
+            self.assertIn("cannot read the held results", why[0])
+
+    def test_two_agents_at_once_get_two_numbers_and_a_folder_that_cannot_be_written_is_said(self):
+        other = CASE + "-2"
+        (self.root / other).mkdir()
+        rename = Path.rename
+
+        def late(path, target):  # another agent's hold takes the number first
+            with mock.patch.object(Path, "rename", rename):
+                held.add(self.root, other, "the same header")
+            return rename(path, target)
+        with mock.patch.object(Path, "rename", late):
+            self.assertEqual(held.add(self.root, CASE, "a header skips the check")["id"], "H2")
+        self.assertEqual([(row["id"], row["case"]) for row in held.waiting(self.root)], [("H1", other), ("H2", CASE)])
+        with mock.patch.object(held, "home", return_value=Path("/proc/nowhere")), self.assertRaisesRegex(Problem, "tell the watcher only"):
+            held.add(self.root, CASE, "a header skips the check")
+
+    def test_an_upload_asks_before_each_log(self):
+        uploader = SimpleNamespace(stopped=threading.Event(), services=SimpleNamespace(repo=SimpleNamespace(REPO=self.root)))
+        trace_uploader.Uploader.stop_point(uploader, "s1", "ab" * 32)
+        held.add(self.root, CASE, "a header skips the check")
+        with self.assertRaisesRegex(RuntimeError, "H1"):
+            trace_uploader.Uploader.stop_point(uploader, "another", "ab" * 32)
+
+
+class Answers(Store):
+    def test_only_a_no_with_a_reason_is_an_answer(self):
+        self.assertEqual([held.answered(v) for v in (NO, "No, the caller owns the file", "no", "no: safe", "maybe: a header", "not sure at all", None)],
+                         [True, True, False, False, False, False, False])
+
+    def test_each_predicted_defect_needs_its_answer_before_a_job(self):
+        plan = {"claims": [{"id": "q1", "role": "Intent"}, {"id": "q2", "role": "Remaining defect"}, {"id": "q3", "role": "remaining defect", "attack": NO}]}
+        why, = held.before_a_job(self.root, CASE, plan)
+        self.assertTrue(why.startswith("q2: Could somebody"))
+        plan["claims"][1]["attack"] = NO
+        self.assertEqual(held.before_a_job(self.root, CASE, plan), [])
+
+    def test_a_push_asks_for_new_findings_only_and_takes_the_answer_of_the_plan_or_of_a_judgment(self):
+        review = {"findings": [finding("RC-0000000001", "q1"), finding("RC-0000000002", "q2", "remaining-defect", "both"),
+                               finding("RC-0000000003", "q3", "remaining-defect", "not-as-predicted"), finding("RC-0000000004", "q4"),
+                               {"id": "RC-0000000005", "kind": "question", "shape": "question"}]}
+        plan = {"claims": [{"id": c, "attack": NO} for c in ("q1", "q2", "q3")]}
+        judged = {"decisions": {"RC-0000000001": {"assessments": [{"proposal": {}}, {"proposal": {"attack": NO}}]}}}
+        files = {CASE + "/plan.json": json.dumps(plan).encode(), held.JUDGMENTS: json.dumps(judged).encode()}
+        why, = self.push({CASE + "/review.json": json.dumps(review)}, files)
+        self.assertIn("nobody has answered for q3, q4.", why, "a plan answers for what it predicted, not for what happened instead")
+        public = {held.CANDIDATES: b"RC-0000000003 RC-0000000004"}
+        self.assertEqual(self.push({CASE + "/review.json": json.dumps(review)}, files, public), [])
+
+
+class Push(test_checkpoint.Sandbox):
+    @cost("tool")
+    def test_the_real_push_and_the_check_before_landing_stop_at_a_held_case(self):
+        from factory.landing import writer_checks
+        self.enterContext(mock.patch.dict(os.environ, {"XDG_STATE_HOME": str(self.root.parent / "xdg")}))
+        self.run_checkpoint("--bootstrap")
+        base = self.jj("log", "--no-graph", "-r", "@-", "-T", "commit_id").strip()
+        tip = self.commit("add a case", {CASE + "/plan.json": "{}"})
+        held.add(self.root, CASE, "a header skips the check", sessions=[])
+        status, out, err = self.run_checkpoint("--rev", tip)
+        self.assertEqual((status, "(H1)" in out, "acme" in out + err), (1, True, False), out + err)
+        git = lambda *args: subprocess.run(["git", "-C", self.root, *args], capture_output=True, check=True).stdout
+        authority = mock.Mock(root=self.root, call=git, changes=lambda old, new: [CASE + "/plan.json"])
+        evidence = writer_checks.Evidence(authority, test_checkpoint.sync.services(), preview=True)
+        request = {"before": base, "candidate": tip, "policy": evidence.policy(tip), "paths": [CASE], "tree": "t"}
+        with self.assertRaisesRegex(writer_checks.WriterError, "H1"):
+            evidence.evaluate(request, False)
+        with mock.patch.object(held.person, "at_terminal", return_value=True):
+            held.decide(self.root, "H1", held.CLEARED, "no input from outside")
+        self.assertEqual(self.run_checkpoint("--rev", tip)[0], 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

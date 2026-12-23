@@ -21,7 +21,7 @@ AREAS = {
         queue_lock replay_inputs repo_context run_common unstale verified_bytes""",
     "publish": """
         agy_transcript artifacts capture_index capture_store checkpoint codex_rollout decisions_store delegation detections
-        disclosure metrics policy_client profile_rules promotion promotion_records redaction_rules redactor release_delivery
+        disclosure held_results metrics policy_client profile_rules promotion promotion_records redaction_rules redactor release_delivery
         served_logs session_table sync_interfaces trace_cut trace_literals trace_publication trace_publisher trace_store
         trace_uploader transfer_budget transfers""",
     "clients": "agy_guard",    # Antigravity's hook calls it by its path

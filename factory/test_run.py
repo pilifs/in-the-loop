@@ -116,7 +116,7 @@ class TheTable(unittest.TestCase):
                     self.assertTrue(entry.person)
                     self.assertEqual(run.run([*name.split(), "x"], err=lambda _: None), run.PERSONS)
                 else:
-                    self.assertTrue(entry.replaces)
+                    self.assertEqual(bool(entry.replaces), name not in ("result hold", "result held"))    # nothing older did these
         self.assertLess(len(run.overview()), 60)
 
     @cost("tool")
