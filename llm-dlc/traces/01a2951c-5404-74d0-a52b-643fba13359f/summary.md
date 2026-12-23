@@ -1184,6 +1184,14 @@ Two simultaneous test repositories submitted the same memory job in one second. 
 
 The five-brief rehearsal completed fifteen launches and finishes in a disposable writer. The affected series passed 200 suites and 3,052 tests without retries or skips, with 63 saved replays and no new differences in 6,080 historical records. Inventory and guide checks passed.
 
+### Keep both paths of a file move in writer commits
+
+change `rpmvqpmuqzok` · [log `5d584fc9b45b`](https://terminalvalue.net/raw-traces/01a2951c-5404-74d0-a52b-643fba13359f/5d584fc9b45b952a3c40c9eb1b93d47a3544f06e9459167c638fdd732a610929.jsonl.gz)
+
+The offline review cleanup moved the local Git reader. The prepared tree kept its old path because jj diff --name-only returned the destination alone. Read both endpoints of a rename from the pinned snapshot before filtering by --only. Keep a copy's unchanged source out of the selection.
+
+Replayed the 316 changed paths against the original snapshot. The regression failed before the fix and passed afterward. Verified independent endpoint selections, a copy, an unrelated edit and a stale retry on disposable repositories, plus 178 affected quick suites and 63 saved replays.
+
 ### Keep evidence checks strict after retiring the review tool
 
 change `puzvymyvvnml` · [log `ff2f04639f0a`](https://terminalvalue.net/raw-traces/01a2951c-5404-74d0-a52b-643fba13359f/ff2f04639f0a9771607a4c2b9e96f299c175dc7ef191fd423353972baec1a71e.jsonl.gz)
