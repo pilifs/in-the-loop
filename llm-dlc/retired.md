@@ -38,7 +38,8 @@ merged-PR campaign and the generation phase as well, before several briefs can r
     pinned the tools of the revision they ran on are records too, and still name retired files
     (`lib/benchmark/external-upgrades/`, `lib/benchmark/startup-facts/freeze.py`, `verification/blind-caller/`):
     they read those files from that revision, never from the working copy.
-- **Adding an entry:** give it a `###` heading and the same six lines as the entries below.
+- **Adding an entry:** give it a `###` heading and the same six lines as the entries below. Under **Files**, list
+  exact paths in backticks. A directory covers its contents. Patterns such as `*.py` would be read literally.
 
 ## Entries
 
@@ -197,8 +198,9 @@ merged-PR campaign and the generation phase as well, before several briefs can r
 - **Status:** retired
 - **What it was:** an offline tool that asked what a changed rule would have done to recorded work: job timeouts, runner
   capacity, session handovers, prompts, controls and published verdicts. It imported jobs, turns and reviews into signed
-  histories, forked them and wrote reports and pages, with an optional Rust reader. It dates from 15 to 17 December 2026,
-  and no hook, skill, service or job used it.
+  histories, forked them and wrote reports and pages, with an optional Rust reader. One test job used it on
+  15 December 2026. The [handover check](../verification/jobs/2026/12/15/20261215-231729-check-the-review-handover-at-exactly-443-b70266733dd3.json)
+  passed at its source commit `a4c111657087`. No waiting job needs it.
 - **Replaced by:** [replays](../lib/README.md#replays), which put recorded inputs through today's code before every
   commit. Nothing compares whole timeout or capacity rules any more. The Rust code that only this tool called is still in
   `engine/` for now.
@@ -207,8 +209,19 @@ merged-PR campaign and the generation phase as well, before several briefs can r
 - **Files:** `llm-dlc/tools/loop.py`, `llm-dlc/tools/loop_review`, `llm-dlc/tools/inbox_policy.py`,
   `engine/review_benchmark.py`, `engine/turn_oracle.py`, `engine/python/factory_review.py`,
   `engine/python/factory_page.py`, `engine/python/citation_handoff.py`,
-  `loops/java-formal-verification/compare_policy.py`, and their tests: 23 files `llm-dlc/tools/test_loop_*.py` (all but
-  `test_loop_stats.py`), `llm-dlc/tools/test_runner_history.py`, `llm-dlc/tools/test_publisher_history.py`,
+  `loops/java-formal-verification/compare_policy.py`,
+  `llm-dlc/tools/test_loop_budget_sweep.py`, `llm-dlc/tools/test_loop_causal.py`,
+  `llm-dlc/tools/test_loop_cli.py`, `llm-dlc/tools/test_loop_conditional.py`,
+  `llm-dlc/tools/test_loop_contrast.py`, `llm-dlc/tools/test_loop_document.py`,
+  `llm-dlc/tools/test_loop_engine.py`, `llm-dlc/tools/test_loop_evidence.py`,
+  `llm-dlc/tools/test_loop_exchange.py`, `llm-dlc/tools/test_loop_gates.py`, `llm-dlc/tools/test_loop_inbox.py`,
+  `llm-dlc/tools/test_loop_inventory.py`, `llm-dlc/tools/test_loop_lineage.py`,
+  `llm-dlc/tools/test_loop_meter.py`, `llm-dlc/tools/test_loop_ownership.py`, `llm-dlc/tools/test_loop_phases.py`,
+  `llm-dlc/tools/test_loop_recorder.py`, `llm-dlc/tools/test_loop_reservations.py`,
+  `llm-dlc/tools/test_loop_review.py`, `llm-dlc/tools/test_loop_revisions.py`,
+  `llm-dlc/tools/test_loop_selection.py`, `llm-dlc/tools/test_loop_series.py`,
+  `llm-dlc/tools/test_loop_supply.py`,
+  `llm-dlc/tools/test_runner_history.py`, `llm-dlc/tools/test_publisher_history.py`,
   `llm-dlc/tools/test_shadow_inbox.py`, `engine/python/test_factory_page.py`, `engine/python/test_citation_handoff.py`
 - **Removed in:** change `plmltwnqrxro` (2026-12-23)
 

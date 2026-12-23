@@ -4,6 +4,7 @@ from pathlib import Path
 import re
 
 from factory_events import Java, digest, identity, job_result, key
+from writer_ledger import encoded
 
 
 def original_observations(output, prefix, raw):
@@ -136,7 +137,7 @@ def _registration(case, review, plan, job, attempt):
     source = path.partition("/plan-revisions/")[0]
     expected = dict(assessment=match[1], revision=revision, planSha256=link["planSha256"])
     if (source == case or retained and retained["assessment"] != match[1]
-            or (retained or claimed is not None) and key(claimed) != key(expected)):
+            or (retained or claimed is not None) and encoded(claimed) != encoded(expected)):
         raise ValueError(f"retained attempt differs at {case}")
     return dict(case=source, path=path, **expected)
 
@@ -145,7 +146,7 @@ def _verify_registration(origin, records, job, plan, hand_sha, execution_sha, ob
     source = origin["case"]
     prior_sha, prior = records[origin["path"]]
     if (prior_sha != origin["planSha256"] or prior["schema"] != "project-review-plan/v1"
-            or any(key(prior[k]) != key(plan[k]) for k in ("url", "revisions", "claims"))
+            or any(encoded(prior[k]) != encoded(plan[k]) for k in ("url", "revisions", "claims"))
             or records[f"{source}/handoff.json"][0] != hand_sha
             or records[f"{source}/runs/{job}/execution.json"][0] != execution_sha
             or records[f"{source}/runs/{job}/observations.json"][0] != observations_sha):

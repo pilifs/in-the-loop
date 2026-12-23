@@ -820,6 +820,25 @@ class Integration(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "retained copy"):
                 case.collect(events.Group(None))
 
+    def test_retained_claims_require_exact_finite_json_even_when_both_copies_agree(self):
+        from attempt_events import _verify_registration
+        origin = dict(case="old", path="plan", planSha256="pin")
+        plan = dict(schema="project-review-plan/v1", url="project", revisions={}, claims=[dict(limit=1)])
+        records = {"plan": ("pin", plan), "old/handoff.json": ("h", {}),
+                   "old/runs/job/execution.json": ("e", {}), "old/runs/job/observations.json": ("o", {})}
+
+        def check(limit):
+            _verify_registration(origin, records, "job", dict(plan, claims=[dict(limit=limit)]), "h", "e", "o")
+
+        check(1)
+        for value in (True, 1.0):
+            with self.assertRaises(ValueError):
+                check(value)
+        for value in (float("nan"), float("inf"), -float("inf")):
+            plan["claims"][0]["limit"] = value
+            with self.assertRaises(ValueError):
+                check(value)
+
     def test_reused_measurements_and_withheld_questions_follow_different_receipts(self):
         import claim_events
         from unittest.mock import patch
