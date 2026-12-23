@@ -406,6 +406,7 @@ Not yet executed.
 | Phase | Attempt | Kind | Status | Model / Effort | Session | Usage | Revision |
 |---|---|---|---|---|---|---|---|
 | domain | 1 | original | running | claude / claude-opus-5-6 (xhigh) | `e589c618-1e7` | unknown | `wzqyrzvyywny` |
+| review | 1 | original | running | agy / gemini-4-neon (high) | `b470717c-c5c` | unknown | `pwkrwkuxrlpu` |
 
 ### Runtime Bindings
 
@@ -414,7 +415,7 @@ Not yet executed.
 | generate | inactive | disabled | admission | `—` | — |
 | setup | inactive | disabled | admission | `—` | — |
 | domain | running | new | phase-start | `e589c618-1e7e-4b6d-9896-5ced6fa2c60e` | — |
-| review | deferred | new | phase-start | `new` | — |
+| review | running | new | phase-start | `b470717c-c5c0-4350-93a4-d5be4e40462b` | — |
 
 ### Durable Changelog
 
@@ -447,12 +448,30 @@ Not yet executed.
       ],
       "kind": "runtime-binding"
     },
+    "launch-bind-637d8c35441cda": {
+      "at": "2026-12-23T09:08:51Z",
+      "causalOrder": [
+        "2026-12-23T09:08:51Z",
+        "0-launch",
+        "637d8c35441cda"
+      ],
+      "kind": "runtime-binding"
+    },
     "launch-run-24e9ae835c2054": {
       "at": "2026-12-23T07:40:17Z",
       "causalOrder": [
         "2026-12-23T07:40:17Z",
         "0-launch",
         "24e9ae835c2054"
+      ],
+      "kind": "run-recorded"
+    },
+    "launch-run-637d8c35441cda": {
+      "at": "2026-12-23T09:08:51Z",
+      "causalOrder": [
+        "2026-12-23T09:08:51Z",
+        "0-launch",
+        "637d8c35441cda"
       ],
       "kind": "run-recorded"
     }
@@ -554,6 +573,29 @@ Not yet executed.
       "startedAt": "2026-12-23T07:40:17Z",
       "status": "running",
       "workspace": "foundation-domain-streams"
+    },
+    {
+      "at": "2026-12-23T09:08:51Z",
+      "attempt": 1,
+      "attemptKind": "original",
+      "baseRevision": "pwkrwkuxrlpuopsztovypmyylmovwkmt",
+      "briefRevision": 2,
+      "causalOrder": [
+        "2026-12-23T09:08:51Z",
+        "0-launch",
+        "637d8c35441cda"
+      ],
+      "client": "agy",
+      "definitionSha256": "e61e4386b7aec0481dad1421dba19ab833510c7de4e3de399668fab7100b8e73",
+      "effort": "high",
+      "eventId": "launch-run-637d8c35441cda",
+      "model": "gemini-4-neon",
+      "phase": "review",
+      "runId": "boot-v01-v02-grpc-review",
+      "session": "b470717c-c5c0-4350-93a4-d5be4e40462b",
+      "startedAt": "2026-12-23T09:08:51Z",
+      "status": "running",
+      "workspace": "foundation-domain-streams"
     }
   ],
   "runtimeBindings": [
@@ -609,14 +651,43 @@ Not yet executed.
       "workspace": "foundation-domain-streams"
     },
     {
+      "at": "2026-12-23T09:08:51Z",
+      "attempt": 1,
+      "baseRevision": "pwkrwkuxrlpuopsztovypmyylmovwkmt",
       "bindingPoint": "phase-start",
+      "causalOrder": [
+        "2026-12-23T09:08:51Z",
+        "0-launch",
+        "637d8c35441cda"
+      ],
       "client": "agy",
+      "definitionSha256": "e61e4386b7aec0481dad1421dba19ab833510c7de4e3de399668fab7100b8e73",
       "effort": "high",
+      "eventId": "launch-bind-637d8c35441cda",
+      "hostAdmission": {
+        "admitted": {
+          "cycles": 1,
+          "memory": "12G"
+        },
+        "decision": "admitted",
+        "requested": {
+          "cycles": "1",
+          "memory": "12G"
+        }
+      },
       "model": "gemini-4-neon",
       "phase": "review",
       "requestedSession": "new",
+      "resolvedSession": {
+        "availableOnHost": false,
+        "client": "agy",
+        "session": "b470717c-c5c0-4350-93a4-d5be4e40462b"
+      },
+      "revision": 2,
+      "run": "boot-v01-v02-grpc-review",
       "selectionRule": "new",
-      "state": "deferred"
+      "state": "running",
+      "workspace": "foundation-domain-streams"
     }
   ],
   "schema": "durable-brief-delivery/v1"
