@@ -344,8 +344,13 @@ class CaptureStore:
         return cut, state, b"".join(chunks) if return_plain else b""
 
     def record_renditions(self, directory, new, chunks, store):
-        """Qualify earlier frozen prefixes of this same source generation under the newly selected policy."""
+        """Qualify earlier frozen prefixes of this same source generation under the newly selected policy.
+
+        They are all prefixes of one text, so a single pass over the new one gives the digest of each. Until
+        2026-12-23 each was put together again from its first record. That took 51 minutes for a log with 1,732
+        earlier cuts, and every hand-over, commit and landing that needed the log waited."""
         policy = [new["scanner"], new["policySelection"]]
+        earlier = []
         for path in list((directory / "cuts").iterdir()):
             old = load(path)
             if (
@@ -356,44 +361,60 @@ class CaptureStore:
                 or [old["scanner"], old["policySelection"]] == policy
             ):
                 continue
-            old = store.expand(old)
-            count = len(old["segments"])
-            parts = new["segments"][:count]
-            if [(p["sourceStart"], p["sourceEnd"]) for p in parts] != [
-                (p["sourceStart"], p["sourceEnd"]) for p in old["segments"]
-            ]:
+            count = len(old["segments"]) if "segments" in old else old["segmentCount"]
+            earlier.append((count, path.name, old))
+        wanted = {count for count, _, _ in earlier}
+        prefixes, running, size, lines = {}, hashlib.sha256(), 0, 0
+        for count, data in enumerate([b"", *chunks]):
+            running.update(data)
+            size += len(data)
+            lines += data.count(b"\n")
+            if count in wanted:
+                prefixes[count] = {"sha256": running.hexdigest(), "bytes": size, "lines": lines}
+        # A cut whose digest stays the same needs no successor.
+        changed = [row for row in earlier if row[0] in prefixes and row[2]["sha256"] != prefixes[row[0]]["sha256"]]
+        chains, saved = {}, {}
+        for count, name, old in sorted(changed, key=lambda row: row[0], reverse=True):
+            if chains.get((old["scanner"], old["head"]), (None,))[0] != count:
+                # The longest cut of a policy comes first, and its verified chain holds the shorter ones.
+                chains.update(self._prefix_boundaries(store.expand(old), new, {o["head"] for _, _, o in changed}))
+            if not chains[old["scanner"], old["head"]][1]:
                 continue
-            plain = b"".join(chunks[:count])
-            sha = digest(plain)
-            if old["sha256"] == sha:
-                continue
-            corrected = {
-                **new,
-                "segments": parts,
-                "sourceEnd": old["sourceEnd"],
-                "sha256": sha,
-                "head": key(parts[-1]) if parts else None,
-                "bytes": len(plain),
-                "lines": plain.count(b"\n"),
-            }
-            cut_id = self.save_cut(directory, corrected)
-            ref = {"stream": new["stream"], "cutId": cut_id}
-            save(self.root / "bindings" / key([new["session"], sha]) / cut_id, ref, replace=False)
+            if (count, old["sourceEnd"]) not in saved:
+                parts = new["segments"][:count]
+                corrected = {**new, **prefixes[count], "segments": parts, "sourceEnd": old["sourceEnd"],
+                             "head": key(parts[-1]) if parts else None}
+                cut_id = self.save_cut(directory, corrected)
+                ref = {"stream": new["stream"], "cutId": cut_id}
+                binding = self.root / "bindings" / key([new["session"], corrected["sha256"]]) / cut_id
+                save(binding, ref, replace=False)
+                saved[count, old["sourceEnd"]] = ref
             lookup = key([new["session"], old["sha256"], *policy])
             target = self.root / "renditions" / lookup
             if not target.exists():
                 save(
                     target,
                     {
-                        **ref,
+                        **saved[count, old["sourceEnd"]],
                         "named": old["sha256"],
-                        "sha256": sha,
-                        "bytes": len(plain),
-                        "namedCut": path.name,
+                        "sha256": prefixes[count]["sha256"],
+                        "bytes": prefixes[count]["bytes"],
+                        "namedCut": name,
                         "availableAt": time.time(),
                     },
                     replace=False,
                 )
+
+    @staticmethod
+    def _prefix_boundaries(old, new, heads):
+        """For each of HEADS on OLD's chain: its record count, and whether NEW's records end in the same places."""
+        found, alike, parts = {}, True, old["segments"]
+        for i, (part, fresh) in enumerate(zip(parts, new["segments"]), 1):
+            alike = alike and (part["sourceStart"], part["sourceEnd"]) == (fresh["sourceStart"], fresh["sourceEnd"])
+            head = parts[i]["predecessor"] if i < len(parts) else old["head"]
+            if head in heads:
+                found[old["scanner"], head] = (i, alike)
+        return found
 
     def rendition(self, session, named, redact):
         policy = key(sorted(set(redact.approved_ids()) | set(redact.reviewed)))

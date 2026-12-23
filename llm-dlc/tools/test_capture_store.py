@@ -617,6 +617,52 @@ class Cuts(unittest.TestCase):
         self.assertEqual(self.store.restore("fixture", a["sha256"], state["cutId"])[1], before)
         self.assertNotEqual(a["sha256"], b["sha256"])
 
+    @mock.patch("artifacts.os.fsync", lambda fd: None)
+    def test_a_new_policy_corrects_every_earlier_cut_in_one_pass(self):
+        """Each successor is what redacting its records afresh gives. No policy's chain is read twice."""
+        value = "198.51." + "100.46"
+        renamed = [("opening", "start", 0, "hostname")]
+        records = [row({"type": "user", "message": {"role": "user", "content": text}})
+                   for text in ("opening", "at " + value, "then", "again " + value, "end")]
+        records.insert(2, row({"type": "api-request", "body": "fixture-internal"}))  # another cut of the same public text
+        raw = b""
+        for policy, added in ((self.policy, records[:3]), (self.rules(literals=renamed), records[3:])):
+            for record in added:
+                raw += record
+                self.capture(raw, policy=policy)
+        folder = self.store.stream("fixture/child") / "cuts"
+        earlier = [capture_store.load(p) for p in folder.iterdir()]
+        self.assertEqual((len(earlier), len({c["scanner"] for c in earlier})), (9, 2))  # three were corrected once already
+        policy = self.rules([("public-ip", value)], renamed)
+        with mock.patch.object(capture_index.CaptureIndex, "expand", autospec=True,
+                               side_effect=capture_index.CaptureIndex.expand) as expand:
+            self.capture(raw, policy=policy)
+        self.assertEqual(expand.call_count, 2)
+        oracle, corrected = CaptureStore(self.source.parent / "full"), 0
+        for old in earlier:
+            self.source.write_bytes(raw[:old["sourceEnd"]])
+            fresh, _, plain = oracle.capture(self.source, "fixture", "fixture/child", policy, full=True)
+            successor = self.store.rendition("fixture", old["sha256"], policy)
+            if fresh["sha256"] == old["sha256"]:
+                self.assertIsNone(successor)
+                continue
+            corrected += 1
+            cut, data = self.store.restore("fixture", successor["sha256"], successor["cutId"])
+            self.assertEqual((data, successor["bytes"], cut["lines"], cut["head"]), (plain, len(plain), fresh["lines"], capture_store.key(cut["segments"][-1])))
+        self.assertEqual(corrected, 8)  # all but the renamed opening alone, which holds no address
+
+    def test_a_successor_needs_the_same_record_boundaries(self):
+        def cut(ends, scanner):
+            parts, head = [], None
+            for i, (start, end) in enumerate(ends):
+                parts.append({"sequence": i, "predecessor": head, "sourceStart": start, "sourceEnd": end})
+                head = capture_store.key(parts[-1])
+            return {"scanner": scanner, "head": head, "segments": parts}
+        old, new = cut([(0, 5), (5, 9), (9, 12)], "old"), cut([(0, 5), (5, 8), (8, 12), (12, 20)], "new")
+        heads = [part["predecessor"] for part in old["segments"][1:]] + [old["head"]]
+        self.assertEqual(CaptureStore._prefix_boundaries(old, new, set(heads)),
+                         {("old", heads[0]): (1, True), ("old", heads[1]): (2, False), ("old", heads[2]): (3, False)})
+
     def test_private_channels_are_excluded_before_provider_normalization(self):
         private = "synthetic withheld text"
         for docs in ([{"type": "assistant", "message": {"role": "assistant", "channel": "analysis", "content": private}}],
