@@ -1343,6 +1343,7 @@ class EvidenceTest(unittest.TestCase):
     def setUp(self):
         self.dir = Path(tempfile.mkdtemp(prefix="build-test-"))
         self.addCleanup(shutil.rmtree, self.dir)
+        self.enterContext(mock.patch.dict(build._TAGS, clear=True))  # the tags of a made-up folder are not for later tests
         self.source = next(build.EXAMPLES.glob("126-*"))
         self.example = json.loads((self.source / "example.json").read_text())
         self.patch = (self.source / "change.patch").read_text()

@@ -1,6 +1,7 @@
 """Run the ordinary unittest CLI with a machine-readable result next to its diagnostic log.
 
-ITL_TESTS_LEFT_OUT names tests to leave out, one `Class.test` a line. The result says for each class what its set-up,
+ITL_TESTS_LEFT_OUT names tests to leave out, ITL_TESTS_ONLY the only ones to run. Each line names a method
+(`Class.test`) or a whole class (`Class.*`). The result says for each class what its set-up,
 its module's and an unusually slow import come to for one test, those left out included (quick_tests.py)."""
 
 from collections import Counter
@@ -12,6 +13,12 @@ import sys
 import time
 import unittest
 from pathlib import Path
+
+try:
+    from sitecustomize import case as now_in  # test_uses/, where the runner keeps what each test uses
+except ImportError:
+    def now_in(_):
+        pass
 
 
 def name(test_id):
@@ -29,6 +36,7 @@ class CaseResult(unittest.TextTestResult):
         self.waited, self.idle = Counter(), time.monotonic()
 
     def startTest(self, test):
+        now_in(name(test.id()))
         self.current = {"name": test.id(), "status": "passed"}
         self.waited[test.id().rpartition(".")[0]] += time.monotonic() - self.idle
         if self.events:
@@ -87,6 +95,7 @@ class CaseResult(unittest.TextTestResult):
                 print(json.dumps({"end": case}), file=self.events, flush=True)
         self.current = None
         super().stopTest(test)
+        now_in("")
         self.idle = time.monotonic()
 
 
@@ -95,7 +104,7 @@ def main():
     dest = Path(sys.argv[1])
     # Match python -m unittest's lookup order, including modules with the same name in different suites.
     sys.path[0] = os.getcwd()
-    leave_out = set(filter(None, os.environ.pop("ITL_TESTS_LEFT_OUT", "").split("\n")))
+    leave_out, only = (set(filter(None, os.environ.pop(f"ITL_TESTS_{which}", "").split("\n"))) for which in ("LEFT_OUT", "ONLY"))
     sizes = Counter()  # each class's tests
 
     class Runner(unittest.TextTestRunner):
@@ -107,13 +116,18 @@ def main():
                 elif not isinstance(item, unittest.loader._FailedTest):
                     yield item.id()
 
+            def selected(test):
+                whole = test.rpartition(".")[0] + ".*"
+                return (test not in leave_out and whole not in leave_out
+                        and (not only or test in only or whole in only))
+
             def without(item):
                 return unittest.TestSuite(without(child) if isinstance(child, unittest.TestSuite) else child for child in item
-                                          if isinstance(child, unittest.TestSuite) or name(child.id()) not in leave_out)
+                                          if isinstance(child, unittest.TestSuite) or selected(name(child.id())))
 
             loaded.append(time.monotonic() - began)
             sizes.update(test_id.rpartition(".")[0] for test_id in ids(suite))
-            if leave_out:
+            if leave_out or only:
                 suite = without(suite)
             dest.with_name("plan.json").write_text(json.dumps(list(ids(suite))))
             return super().run(suite)
@@ -131,7 +145,7 @@ def main():
     imported = max(0, sum(loaded) - 0.3) / max(1, sizes.total())  # beyond what any test file takes to start
     setup = {of: round(result.waited[of] / size + imported, 6) for of, size in sizes.items()}
     dest.write_text(json.dumps({"cases": result.cases, "fixtureErrors": result.fixture_errors, "setup": setup}))
-    return int(not result.wasSuccessful()) if result.testsRun or result.skipped or (leave_out and sizes) else 5
+    return int(not result.wasSuccessful()) if result.testsRun or result.skipped or ((leave_out or only) and sizes) else 5
 
 
 if __name__ == "__main__":

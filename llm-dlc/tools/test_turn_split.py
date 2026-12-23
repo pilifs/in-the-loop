@@ -13,10 +13,12 @@ from __future__ import annotations
 
 import json
 import os
+import select
 import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -258,15 +260,28 @@ class TheDisplayMeasuresATurn(unittest.TestCase):
                   use("w1", "Bash", "python3 jobs/pipeline.py wait --batch b"), 0.4, result("w1"), 0.3,
                   {"type": "result", "subtype": "success", "session_id": "made-up-display-session", "num_turns": 2, "duration_ms": 1300,
                    "total_cost_usd": 0.75}]
-        feed = "; ".join(f"sleep {e}" if isinstance(e, float) else "printf '%s\\n' " + "'" + json.dumps(e) + "'" for e in events)
         env = {k: v for k, v in os.environ.items() if not k.startswith(("LOOP_", "FEATURE_LOOP_"))}
         env.update(LOOP_CONDUCTOR=str(run), LOOP_TURN_SESSION="made-up-display-session", LOOP_TURN_CLIENT="claude", LOOP_TURN_FRESH="1",
                    LOOP_TURN_KIND="cycle", LOOP_WATCH_CYCLE="1", AGENT_CLIENT_STATE=str(tmp / "sessions"), CLAUDE_CONFIG_DIR=str(tmp / "claude"))
-        shown = subprocess.run(["bash", "-c", f"source llm-dlc/tools/loop-common.sh; {{ {feed}; }} | show_progress"], cwd=tmp, env=env,
-                               capture_output=True, text=True, timeout=60)
-        self.assertEqual(shown.returncode, 0, shown.stderr)
-        self.assertIn("turn done: success, 2 steps", shown.stdout)
-        self.assertIn("$0.75 this turn", shown.stdout)
+        with subprocess.Popen(["bash", "-c", "source llm-dlc/tools/loop-common.sh; show_progress"], cwd=tmp, env=env,
+                              stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) as display:
+            try:
+                for event in events:
+                    if isinstance(event, float):
+                        time.sleep(event)
+                        continue
+                    print(json.dumps(event), file=display.stdin, flush=True)
+                    if event["type"] == "assistant":
+                        # Start the simulated work only after the display's clock has seen the call.
+                        self.assertTrue(select.select([display.stdout], [], [], 15)[0], "display did not show the call")
+                        self.assertIn("Bash:", display.stdout.readline())
+                shown, errors = display.communicate(timeout=30)
+            finally:
+                if display.poll() is None:
+                    display.kill()
+        self.assertEqual(display.returncode, 0, errors)
+        self.assertIn("turn done: success, 2 steps", shown)
+        self.assertIn("$0.75 this turn", shown)
         rows = costs.rows_of(costs.journal_path(run))
         self.assertEqual(len(rows), 1)
         split = rows[0]["split"]

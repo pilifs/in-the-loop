@@ -11,12 +11,14 @@ from pathlib import Path
 import re
 import resource
 import subprocess
+import sys
 import tempfile
 import time
 import threading
 import uuid
 
 
+TEST_USES = Path(__file__).resolve().with_name("test_uses")  # on a test's PYTHONPATH, it notes what the test uses
 PREFIX = "ITL test evidence "
 BEGIN = "ITL test run "
 CRITICAL = re.compile(
@@ -31,6 +33,24 @@ def home():
     if os.environ.get("ITL_TEST_RUNS"):
         return Path(os.environ["ITL_TEST_RUNS"])
     return Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "in-the-loop/test-runs"
+
+
+def keeps_uses(scope, workload, environ=os.environ):
+    """Whether a run notes what each test uses, for case_selection.py: a person's or an agent's own run of what changed or of
+    everything, not a job and not a test of the runner. ITL_TEST_USES=0 turns it off."""
+    return (workload == "ordinary" and scope.startswith(("changed", "full")) and environ.get("ITL_TEST_USES") != "0"
+            and not environ.get("ITL_UNDER_TEST") and not environ.get("VERIFY_ATTEMPT_ID"))
+
+
+def learn_later(folder, environ=os.environ):
+    """Take in what a finished run noted, on its own, so that nobody waits for it."""
+    try:
+        with (folder / "learn.log").open("wb") as log:
+            subprocess.Popen(["nice", "-n", "19", sys.executable, str(TEST_USES.with_name("case_selection.py")), "learn"],
+                             stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, start_new_session=True,
+                             env={k: v for k, v in environ.items() if k not in ("ITL_TEST_USES", "ITL_TEST_CASE")})
+    except OSError as exc:
+        print(f"Could not start the optional test comparison: {exc}", file=sys.stderr)
 
 
 def save(path, doc):
@@ -146,6 +166,7 @@ class Run:
         self.folder.mkdir(parents=True, mode=0o700)
         self.begin = time.monotonic()
         self.rows = []
+        self.uses = keeps_uses(scope, workload)
         self.peak = 0
         self.stopped = threading.Event()
 
@@ -177,110 +198,11 @@ class Run:
         save(self.folder / "run.json", self.doc)
         print(BEGIN + self.id, flush=True)
 
-    def attempt(self, target, command, env, cwd, number=1, *, python=False, case=None, build=False, planned=None):
-        slot = self.folder / uuid.uuid4().hex
-        slot.mkdir()
-        meta = slot / "cases.json"
-        argv = list(command)
-        if python:
-            argv = [argv[0], str(Path(__file__).with_name("unittest_evidence.py")), str(meta), *argv[3:]]
-        start = time.monotonic()
-        row = dict(
-            target=target,
-            number=number,
-            case=case,
-            start=start - self.begin,
-            order=argv[3:] if python else argv[1:],
-            cases=[],
-            complete=False,
-            exit=None,
-            build=build,
-            log=str((slot / "output.log").relative_to(self.folder)),
-        )
-        row["profile"] = {key: env.get(key) for key in ("TEST_COST", "JVMCONTRACT_TEST_TIER")}
-        save(slot / "attempt.json", row)
-        with (slot / "output.log").open("wb") as out:
-            try:
-                # Only the selector for this attempt can leave tests out. The caller may itself be a quick run.
-                child = {**os.environ, "ITL_TESTS_LEFT_OUT": "", **env}
-                for name in ("CODEX_THREAD_ID", "CODEX_SESSION_ID", "CLAUDE_CODE_SESSION_ID", "CLAUDECODE"):
-                    child.pop(name, None)
-                p = subprocess.run(argv, env=child, cwd=cwd, stdout=out, stderr=subprocess.STDOUT)
-                row["exit"] = p.returncode
-            except OSError as e:
-                out.write(str(e).encode(errors="replace"))
-        output = (slot / "output.log").read_text(errors="replace")
-        row["command"] = list(map(str, argv))
-        row["cwd"] = str(cwd)
-        code = row["exit"]
-        row["termination"] = {"signal": -code} if code is not None and code < 0 else {"exit": code}
-        row["seconds"] = time.monotonic() - start
-        if python:
-            try:
-                data = json.loads(meta.read_bytes())
-                row.update(cases=data["cases"], fixtureErrors=data["fixtureErrors"], complete=not data["fixtureErrors"],
-                           setup=data["setup"], leftOut=bool(env.get("ITL_TESTS_LEFT_OUT")))
-            except (OSError, ValueError, KeyError, TypeError):
-                row["complete"] = False
-                events = slot / "events.jsonl"
-                if events.is_file():
-                    for line in events.read_text(errors="replace").splitlines():
-                        try:
-                            event = json.loads(line)
-                        except ValueError:
-                            break
-                        if "end" in event:
-                            row["cases"].append(event["end"])
-            plan = meta.with_name("plan.json")
-            if plan.is_file():
-                try:
-                    row["planned"] = json.loads(plan.read_bytes())
-                    row["unexecuted"] = list(
-                        (Counter(row["planned"]) - Counter(c["name"] for c in row["cases"])).elements()
-                    )
-                    if row["unexecuted"]:
-                        row["complete"] = False
-                except (ValueError, TypeError):
-                    row["complete"] = False
-        elif not build:
-            row["cases"], row["complete"] = rust_result(output)
-        if planned is not None:
-            actual = Counter(c["name"] for c in row["cases"])
-            row["planned"] = planned
-            row["unexecuted"] = list((Counter(planned) - actual).elements())
-            row["complete"] = row["complete"] and Counter(planned) == actual
-        row["order"] = [c["name"] for c in row["cases"]]
-        row["orderKind"] = "observed completion"
-        row.update(counts(row["cases"]))
-        if row.get("fixtureErrors"):
-            row["errors"] += len(row["fixtureErrors"])
-        if row["exit"] != 0 or not row["complete"] and not build:
-            names = sorted(failure_names(row))
-            row["failureKind"] = (
-                "signal"
-                if (row["exit"] or 0) < 0
-                else "timeout"
-                if row["exit"] == 124
-                else "test-error"
-                if row["errors"]
-                else "assertion"
-                if names and row["complete"]
-                else "incomplete"
-            )
-            cause = next(
-                (
-                    line
-                    for line in reversed(output.splitlines())
-                    if re.match(r"(\w*Error|\w*Exception):|assertion .*failed", line)
-                ),
-                "",
-            )
-            row["signature"] = hashlib.sha256(
-                json.dumps([target, names, row["failureKind"], re.sub(r"0x[0-9a-f]+", "ADDR", cause)]).encode()
-            ).hexdigest()[:16]
-        self.rows.append(row)
-        save(slot / "attempt.json", row)
-        return row, output
+    def attempt(self, *args, **kinds):
+        """Run a target in one process: the record and what it printed."""
+        whole = Attempt(self, *args, **kinds)
+        whole.execute()
+        return whole.end()
 
     def finish(self, suites, failed, flaky):
         for result in suites:
@@ -371,6 +293,173 @@ class Run:
             suites=[s for s in suites if s["state"] != "clean-pass"],
         )
         print(PREFIX + json.dumps(summary, separators=(",", ":")), flush=True)
+        if self.uses and any(self.folder.glob("*/uses")):
+            learn_later(self.folder)
+
+
+class Attempt:
+    """One run of a target. A long Python test file can run in PARTS side by side: what each changes in ENV says which tests it
+    takes (quick_tests.parts). It has one record and one log all the same."""
+
+    def __init__(self, run, target, command, env, cwd, number=1, *, python=False, case=None, build=False, planned=None, parts=({},)):
+        self.run, self.command, self.env, self.cwd, self.python = run, list(command), env, cwd, python
+        self.build, self.planned, self.parts = build, planned, parts
+        self.slot, self.ended, self.lock = run.folder / uuid.uuid4().hex, [None] * len(parts), threading.Lock()
+        self.row = dict(
+            target=target,
+            number=number,
+            case=case,
+            start=None,
+            order=self.argv(0)[3:] if python else self.command[1:],
+            cases=[],
+            complete=False,
+            exit=None,
+            build=build,
+            log=str((self.slot / "output.log").relative_to(run.folder)),
+        )
+        self.row["profile"] = {key: env.get(key) for key in ("TEST_COST", "JVMCONTRACT_TEST_TIER")}
+
+    def folder(self, part):
+        return self.slot / f"part-{part + 1}" if part else self.slot
+
+    def argv(self, part):
+        if not self.python:
+            return self.command
+        return [self.command[0], str(Path(__file__).with_name("unittest_evidence.py")), str(self.folder(part) / "cases.json"), *self.command[3:]]
+
+    def execute(self, part=0):
+        """Run one part, and say whether it was the last to end."""
+        start = time.monotonic()
+        with self.lock:
+            if self.row["start"] is None:
+                self.row["start"] = start - self.run.begin
+                self.slot.mkdir()
+                save(self.slot / "attempt.json", self.row)
+                if self.python and self.run.uses:
+                    (self.slot / "uses").mkdir()
+        self.folder(part).mkdir(exist_ok=True)
+        code = None
+        with (self.folder(part) / "output.log").open("wb") as out:
+            try:
+                # Only the selector for this attempt can leave tests out. The caller may itself be a quick run.
+                child = {**os.environ, "ITL_TESTS_LEFT_OUT": "", "ITL_TESTS_ONLY": "", **self.env, **self.parts[part]}
+                for name in ("CODEX_THREAD_ID", "CODEX_SESSION_ID", "CLAUDE_CODE_SESSION_ID", "CLAUDECODE"):
+                    child.pop(name, None)
+                if self.python and self.run.uses:
+                    path = filter(None, (str(TEST_USES), child.get("PYTHONPATH")))
+                    child.update(ITL_TEST_USES=str(self.slot / "uses"), PYTHONPATH=os.pathsep.join(path))
+                    child.pop("ITL_TEST_CASE", None)  # of a run around this one, which keeps records of its own
+                code = subprocess.run(self.argv(part), env=child, cwd=self.cwd, stdout=out, stderr=subprocess.STDOUT).returncode
+            except OSError as e:
+                out.write(str(e).encode(errors="replace"))
+        with self.lock:
+            self.ended[part] = start, time.monotonic(), code
+            return None not in self.ended
+
+    def end(self):
+        """The record of all parts together, and what they printed."""
+        row, run = self.row, self.run
+        starts, ends, codes = zip(*self.ended)
+        row["exit"] = code = None if None in codes else min(codes) if min(codes) < 0 else max(codes)
+        row["command"] = list(map(str, self.argv(0)))
+        row["cwd"] = str(self.cwd)
+        row["termination"] = {"signal": -code} if code is not None and code < 0 else {"exit": code}
+        row["start"], row["seconds"] = min(starts) - run.begin, max(ends) - min(starts)
+        if self.python:
+            wrote = [python_result(self.folder(part)) for part in range(len(self.parts))]
+            finished = [doc for doc in wrote if "setup" in doc]
+            row.update(cases=[case for doc in wrote for case in doc["cases"]], complete=all(doc["complete"] for doc in wrote))
+            if finished:
+                errors = [error for doc in finished for error in doc["fixtureErrors"]]
+                row["fixtureErrors"] = [error for n, error in enumerate(errors) if error not in errors[:n]]
+            if len(finished) == len(wrote):
+                row["setup"] = {of: max(doc["setup"].get(of, 0) for doc in wrote) for doc in wrote for of in doc["setup"]}
+                row["leftOut"] = bool(self.env.get("ITL_TESTS_LEFT_OUT"))
+            if plans := [doc["planned"] for doc in wrote if "planned" in doc]:
+                row["planned"] = [name for plan in plans for name in plan]
+                row["unexecuted"] = list((Counter(row["planned"]) - Counter(c["name"] for c in row["cases"])).elements())
+                if row["unexecuted"]:
+                    row["complete"] = False
+        output = self.printed()
+        if not self.python and not self.build:
+            row["cases"], row["complete"] = rust_result(output)
+        if self.planned is not None:
+            actual = Counter(c["name"] for c in row["cases"])
+            row["planned"] = self.planned
+            row["unexecuted"] = list((Counter(self.planned) - actual).elements())
+            row["complete"] = row["complete"] and Counter(self.planned) == actual
+        row["order"] = [c["name"] for c in row["cases"]]
+        row["orderKind"] = "observed completion"
+        row.update(counts(row["cases"]))
+        if row.get("fixtureErrors"):
+            row["errors"] += len(row["fixtureErrors"])
+        if row["exit"] != 0 or not row["complete"] and not self.build:
+            names = sorted(failure_names(row))
+            row["failureKind"] = (
+                "signal"
+                if (row["exit"] or 0) < 0
+                else "timeout"
+                if row["exit"] == 124
+                else "test-error"
+                if row["errors"]
+                else "assertion"
+                if names and row["complete"]
+                else "incomplete"
+            )
+            cause = next(
+                (
+                    line
+                    for line in reversed(output.splitlines())
+                    if re.match(r"(\w*Error|\w*Exception):|assertion .*failed", line)
+                ),
+                "",
+            )
+            row["signature"] = hashlib.sha256(
+                json.dumps([row["target"], names, row["failureKind"], re.sub(r"0x[0-9a-f]+", "ADDR", cause)]).encode()
+            ).hexdigest()[:16]
+        run.rows.append(row)
+        save(self.slot / "attempt.json", row)
+        return row, output
+
+    def printed(self):
+        """What the process printed. For parts, one log with all of them, which ends as unittest ends its own."""
+        logs = [(self.folder(part) / "output.log").read_text(errors="replace") for part in range(len(self.parts))]
+        if len(logs) == 1:
+            return logs[0]
+        row, by = self.row, counts(self.row["cases"])
+        row["parts"] = len(logs)
+        said = {"failures": by["failed"], "errors": by["errors"] + len(row.get("fixtureErrors", ())), "skipped": by["skipped"]}
+        notes = ", ".join(f"{what}={n}" for what, n in said.items() if n)
+        text = "".join(f"=== part {n} of {len(logs)}\n{log.rstrip()}\n\n" for n, log in enumerate(logs, 1))
+        text += (f"=== all {len(logs)} parts, side by side\nRan {len(row['cases'])} tests in {row['seconds']:.3f}s\n\n"
+                 + ("OK" if row["exit"] == 0 else "FAILED") + (f" ({notes})" if notes else "") + "\n")
+        (self.slot / "output.log").write_text(text)
+        return text
+
+
+def python_result(folder):
+    """What a process of a test file noted, also if it was killed."""
+    try:
+        data = json.loads((folder / "cases.json").read_bytes())
+        found = {key: data[key] for key in ("cases", "fixtureErrors", "setup")}
+        found["complete"] = not found["fixtureErrors"]
+    except (OSError, ValueError, KeyError, TypeError):
+        found = {"cases": [], "complete": False}
+        events = folder / "events.jsonl"
+        if events.is_file():
+            for line in events.read_text(errors="replace").splitlines():
+                try:
+                    event = json.loads(line)
+                except ValueError:
+                    break
+                if "end" in event:
+                    found["cases"].append(event["end"])
+    if (folder / "plan.json").is_file():
+        try:
+            found["planned"] = list(json.loads((folder / "plan.json").read_bytes()))
+        except (ValueError, TypeError):
+            found["complete"] = False
+    return found
 
 
 def suite(target, row, state, first=None):

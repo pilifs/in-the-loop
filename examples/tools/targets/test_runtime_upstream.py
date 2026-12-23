@@ -30,6 +30,8 @@ from targets import test_runtime as base  # noqa: E402  (its helpers; its tests 
 sys.path.append(str(Path(__file__).resolve().parents[3] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
+setUpModule = base.setUpModule  # each different compilation once
+
 
 class LocalPairTest(unittest.TestCase):
     def test_named_pair_checks_out_exact_bytes_without_a_remote(self):

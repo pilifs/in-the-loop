@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-23T16:45:05.162Z",
-  "duration_seconds": 31699,
+  "ended": "2026-12-23T17:30:45.471Z",
+  "duration_seconds": 34439,
   "stats": {
-    "turns": 12,
-    "api_calls": 551,
-    "tool_calls": 719,
-    "tool_errors": 11,
+    "turns": 15,
+    "api_calls": 608,
+    "tool_calls": 785,
+    "tool_errors": 12,
     "compactions": 4,
     "peak_context_tokens": 566351,
     "usage": {
-      "input_tokens": 1116,
-      "output_tokens": 1016184,
-      "cache_read_input_tokens": 187060313,
-      "cache_creation_input_tokens": 2408649
+      "input_tokens": 1238,
+      "output_tokens": 1108900,
+      "cache_read_input_tokens": 207645969,
+      "cache_creation_input_tokens": 2593632
     }
   },
   "tools": {
-    "Bash": 710,
+    "Bash": 776,
     "TaskStop": 4,
     "ToolSearch": 2,
     "ListAgents": 1,
@@ -37,7 +37,7 @@
     "Write": 1
   },
   "files_touched": [
-    "~/code/in-the-loop-faster-tests/lib/tools/code_units.py"
+    "lib/tools/code_units.py"
   ],
   "context_windows": [
     {
@@ -99,24 +99,24 @@
     {
       "index": 4,
       "started": "2026-12-23T15:31:32.600Z",
-      "ended": "2026-12-23T16:45:05.162Z",
-      "turns": 4,
-      "api_calls": 44,
+      "ended": "2026-12-23T17:30:45.471Z",
+      "turns": 7,
+      "api_calls": 101,
       "usage": {
-        "input_tokens": 90,
-        "output_tokens": 65832,
-        "cache_read_input_tokens": 8783863,
-        "cache_creation_input_tokens": 242764
+        "input_tokens": 212,
+        "output_tokens": 158548,
+        "cache_read_input_tokens": 29369519,
+        "cache_creation_input_tokens": 427747
       },
-      "peak_context_tokens": 271635
+      "peak_context_tokens": 458923
     }
   ],
   "log": {
-    "sha256": "9356c522b7f0524b105d0bbd60f04f53e1ec46f347c6f1976774671937a1b545",
-    "bytes": 5681896,
-    "lines": 5073,
+    "sha256": "c3573210cdebbde6ab884ecbd877ccb341dd1cf4cefca481b67cbc746cb9a33c",
+    "bytes": 6253678,
+    "lines": 5566,
     "gzip_bytes": null,
-    "cutId": "28a3592575bc19c9171dafbe9bbddd440960c0f608508169d2e288f578f1b5fe",
+    "cutId": "c613f49c567199a1ff7a91031c9b34ad650eb81e5062f59c03746874a017b92f",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -129,20 +129,479 @@
       "summary": "Keep three tests independent of the run and machine they run on",
       "body": "An agent inside a run may not change the machine's limits or archive queue entries. One test each of the machine budget and the queue order does so as the watcher, but did not say that, so both failed whenever a brief's agent ran them. Two of the five parallel Boot runs met this on 23 December. They now stand outside any run, as the other tests of the queue do.\n\nThe test that the gate for a default run only gives advice looked into this machine's real records of test runs. Where these hold open investigations, the gate makes one call more and the test failed. It now has a folder of its own. The product code is unchanged.\n\nAll 64 test files that use these tools were run inside a scope named like a run's, and all pass there now. The two files also pass outside one. The 59 changed checks passed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "9356c522b7f0524b105d0bbd60f04f53e1ec46f347c6f1976774671937a1b545"
+    },
+    {
+      "change_id": "otosxuqptnzyoqkkluumovzrspysxmnn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record what each test uses and compare a choice made from it",
+      "body": "Tests are chosen today by the imports of whole files, so a small change to a much used module runs hundreds of test files. This adds a second choice beside that one. It leaves nothing out yet, and today's selection stays in charge.\n\nWhile tests run, a recorder notes for each test which functions ran, which files it read and which folders it listed, also in the Python scripts it starts. The choice by use runs a test again only if something it used has changed since it last passed. Constants, classes and imports leave no trace when they are used, so for these the text of the code says which functions mention them. A test without a complete record always runs.\n\nAfter every run of changed tests and every default run, a background process at the lowest priority writes what the second choice would have left out and whether any of that failed. 'python3 lib/tools/case_selection.py report' sums this up. ITL_TEST_USES=0 turns the recorder off.\n\nVerified with 16 new tests, which notice each of 15 faults put in on purpose. The whole Python suite ran through an earlier version of the recorder: 342 files, and the one that failed did so because these new tests were not registered yet. An empty Python process starts 0.4 ms later with the recorder.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ad399a6c999e7b5a98f59b7cd7f484b79fd2b31ae53e59fef2c15ee3b96dd4b0"
+    },
+    {
+      "change_id": "zsywykoopunzuqwnoylxmzqotzxlwosl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Do repeated work once in the two slowest test files",
+      "body": "test_acceptance.py took 235 seconds and test_runtime.py 144. Both did the same work over and over. They now take about 39 and 54 seconds on a busy computer, with every test kept.\n\nbuild.py checked the result schema itself again for each document, which was 97% of the time. It now checks each schema once in a process, with the same messages. For 270 documents, half of them broken on purpose, the old and new answers are the same. This also speeds up the page check of every build.\n\nThe acceptance tests asked for the plan of every task, the receipts of a folder and the list of all job results again for each handoff. They now ask once per example. 134 handoffs made both ways are identical.\n\nThe runtime tests compiled the same few sources about 340 times. A stand-in for subprocess now runs each different compilation once per process, by the content of all its input files. It steps aside when a test watches or replaces the processes, and a compilation that fails always runs again.\n\nAll 123 tests of the three files pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "0d4c798ca598ed050a2e304f8d2d1e3d640a5605e1c5f3429ed11f5612c3f670"
+    },
+    {
+      "change_id": "osqvmklznnxovupltlloxknvpwzksuqx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Notice reordered assignments and changed help texts in the choice by use",
+      "body": "Two kinds of change left no trace in the comparison when something else in the file changed too: assignments in another order, and the text a script prints as its help. The first now counts as a change to how the file loads. The second concerns the functions that show the text. In a sample of 1,069 changed files since 15 December the first happened once and the second in 29.\n\nWorkspaces with different versions of this code wrote over each other's records in the shared cache. Each version now has a folder of its own, and what nobody wrote for 30 days goes, whichever version it is from.\n\nVerified with new tests for both rules and the quick tests that the change reaches.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "0cc92e0684c795c157187fe4ca4174410d3d8e26748d3b67f71fe2cfa7ca424b"
+    },
+    {
+      "change_id": "qukopltyzqrtnxtvnzqsnsywwqvrwlkl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Count what one test keeps for the next, and note uses with less delay",
+      "body": "A dictionary or list that a function of our code fills once also serves later tests, just like a cached function. About 30 functions do this. Their work now counts for every test of the file. Before, only the first test that needed the result had it on record.\n\nNoting what a test uses took 6.6 ms for a test of 150 functions on a busy computer and now takes 0.3. The test runner writes its notes when it ends, because each write can wait for the disk, and code is looked up by its identity. A quick run of 225 files waits as long with the recorder as without it, 25 and 26 seconds.\n\nA checkout now takes in only its own runs, with its own version of the code. Another checkout's learner used to take them first. If a program closes all its files, the recorder no longer writes into whatever is opened next, and only that test loses its record. Names relative to an open folder are left out.\n\nVerified with new tests that notice each of 11 faults put in on purpose, and with the quick tests of all files this series reaches.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "a227fad7d1bf7d7eb9d048fbc9d4e796c458b6565a4598db5f4961be8a78ed02"
+    },
+    {
+      "change_id": "ppryuytkuwolrllnksvxvzwkzqopwllz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Stop running tests again for comments and for scripts they only start",
+      "body": "When Python starts a script, it first looks whether the script is a zip file. The recorder took that for a test reading the script, so a test that starts a tool ran again after any change to that tool. In 90 past commits this was the largest reason for tests that had nothing to do with the change.\n\nA file that differs only in comments or layout no longer brings back every test that ran its code. One such commit changed a comment in agent_client.py and would have run 934 seconds of tests. The order of assignments and a script's help text are compared on their own since the last commits, and the docstrings of functions now are too: they concern the three places that show one.\n\nVerified with a test that failed before the first fix, and with the quick tests that the change reaches.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "43a80f69dc8b9870507faae1108876afae9e38ca6dad78c2d3e99da976217b2c"
+    },
+    {
+      "change_id": "zvolssvuykvqkrotylwnoxsrxuplomkk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Follow copies of our code by what is used from them",
+      "body": "The job tests copy the whole jobs folder into a repository of their own. The recorder took each copy for a read of every file, so any change in that folder brought all of these tests back. In 200 past commits this was the largest reason for a test to run again.\n\nA copy to the same place in another folder no longer counts by itself. What runs from it, or is read there, counts as the original, by the end of its path. A copy to another place still counts as a use of the whole file, as nothing can say later what it was. A copy's text that only goes into a hash counts for nothing.\n\nA test that asks Git or jj for the history of this repository now always runs, like one that asks for all files.\n\nVerified with new tests that notice each of 7 faults put in on purpose, and with the quick tests that the change reaches.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "27e377b4a9c8f55822e7f330c5d56e70ac0672a502c792069bc0a1265937e5bc"
+    },
+    {
+      "change_id": "wqvszlsswzznlltxwmqpolyzzrznnups",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Look only at the repository a Git command names",
+      "body": "Many tests run 'git -C OTHER log' from this checkout, on a repository of their own. The choice by use also looked at the folder they were started from and took this for a question about our history. With 'log' on the list of such questions, 20 test files that take 458 seconds together lost their records and would always have run.\n\nNow only the folder after -C, -R or --repository counts, if there is one.\n\nVerified with a test for this, and by running ten of those files again: every case has a record.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "5328b812e791487fc2037c8abb8fe54f2a7394db1e14e43f21c47254ccfad2b4"
+    },
+    {
+      "change_id": "mkkuzxqklxkvlrkrxqzklwuukrwtvmlq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Share a cache's work between tests only if the cache grew",
+      "body": "A function that keeps something in a dictionary or list of its module works for later tests too. The recorder took every function for one that mentions such a container and stores anything. That is common code, and in the large test files it tied hundreds of functions to every test: 609 instead of 272 in test_promotion.py. On 200 past commits the average choice grew from 214 to 324 seconds of tests.\n\nThe recorder now notes how full the containers are when such a function starts. If one has grown when the test ends, what ran inside the function counts for every test of the file. This also covers a cache that already held other entries.\n\nA question about the history of a commit named by its full ID has a fixed answer, so it no longer makes a test run always. A diff against such a commit still does, as it can read the working files.\n\nVerified with new tests for both rules, which notice each of 5 faults put in on purpose, and with the quick tests that the change reaches.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "940a2baf0a14867095e976fea7d98085ecfc3cf6f3c46493ae526154906993a7"
+    },
+    {
+      "change_id": "uuxyyuywtputynnprvtvtnzwswlqmllp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Count what a nested test runner runs for the test that started it",
+      "body": "Some tests of our test tools run a small made-up test file through the test runner. What ran in there was noted under the names of the made-up tests. The learner knows only the names that the real run reported and dropped the rest, so a change to that code would not have brought back the test that started it.\n\nA process that a test started now has no tests of its own. Everything in it counts for that test.\n\nI found this by running 2,500 quick tests alone and comparing what they use with their records. Four differed. Two had this cause. The other two depend on files in the state folder that all tests of a run share, which the guide now names as a limit.\n\nVerified with a new case that the choice left out before the fix, and with the quick tests that the change reaches.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c5c2e77270736d2f23d6c840f03e05820ae9acf4a94992b1e4db4fb541ddb270"
+    },
+    {
+      "change_id": "ywsvtyzstmpvxonptuyzuwmzkqqpxult",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Start a recorded test run without the name of a test around it",
+      "body": "The last commit counts everything in a process that a test started for that test. test_case_selection.py makes a complete recorded run of its own, and inside another recorded run it inherited the name of the outer test. Its made-up tests then had no records, and the test failed. I had committed although the quick check reported this.\n\nA run that keeps its own records now drops the inherited name.\n\nVerified by running that test inside a recorded run and with a made-up outer name, and with the quick tests that the change reaches.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f90e9481c01274ca7a2ed05a3f877e7bc07f19580ec70c6e16ce2a7612c12021"
+    },
+    {
+      "change_id": "ppvxknplvnrsntvlyopyrpstpsklkwov",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Give more tests a record and count what they read for a digest",
+      "body": "A test without a record always runs, so the choice by use can't save its time. 182 tests that take 334 seconds together had none. Four causes are gone:\n\n- Git asked about the history of another repository with --git-dir. It counted as a question about ours if it was started from here.\n- A script started with an environment that was copied at import counted as unseen. It is seen, and its uses count for every test of the file.\n- One test in test_performance.py left an answer about our release tags in a cache. The question then counted for all 152 tests of that file.\n- A test in test_build.py left the tags of a made-up folder in a cache for later tests.\n\nThe recorder no longer ignores what a function reads from a copy of our code if it mentions a digest. The review had shown two changes that this rule would hide.\n\nVerified with new cases for both rules, which notice each of three faults put in on purpose, by running five of the files again without a lost record, and with the quick tests that the change reaches.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "8a2102e9786779612d92438049c9f7858c9fc28bb5e3ed5cbff9d75ef3286be2"
+    },
+    {
+      "change_id": "vqxyqvqvnpkzxvtokozvwkotnynzuxll",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Know more questions to Git, and shorten the guide to the choice by use",
+      "body": "A test that asks Git about all files or the history of this repository must always run. The list of such questions now includes ignored files, objects, archives and common ancestors, and copies such as 'git clone' that take this repository as their source. No test gets around the choice this way today: the only new questions that tests ask here name commits by their full ID, and those answers can't change.\n\nThe guide's section had become a list of implementation details. It now says when a test always runs and what the recorder can miss, including what depends on timing. The details of the comparison are in the code.\n\nVerified with new cases, which notice each of six faults put in on purpose, and with the quick tests that the change reaches.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "87e4ee85460f8173c10085b8840af9421fd901b887817a4d704eae5f89aaa21c"
+    },
+    {
+      "change_id": "swwstxsznopwpslslqyntzullkypxrsq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Don't take a branch name for a path in this repository",
+      "body": "A test that lets Git fetch or clone from this repository must always run. The rule for this looked at every argument with a slash and took refs/heads/main for a path in this checkout. So 157 tests in 16 files that fetch between repositories of their own lost their records. That made the choice by use slower, not less safe.\n\nOnly the repository itself or its .git or .jj folder counts now.\n\nVerified with a new case, and by running all 16 files again: each test that had a record before has one.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d9dc135e537f511f97df0ceb378b8d77667811993855920babde05fab3034072"
+    },
+    {
+      "change_id": "wpwxxnomxlunzvonkxzuumxsqlnvunqo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Notice when a test asks about a file without reading it",
+      "body": "The recorder of the choice by use noted which files a test reads and which folders it lists. It did not note a test that only asks whether a file is there, how large it is or whether it can be run. If such a file appeared, went away or changed, the choice by use would have left that test out. The review of this series reproduced three failures that it would have missed this way.\n\nThe recorder now notes these questions, whether they are asked through Python's library or directly. It also notes what a test reads through a module's loader, or through a link from its own folder into the repository. A test always runs if it uses a symbolic link of the repository, opens one of its folders as a descriptor, hands a folder to a program other than Python and Git, or applies a patch to the checkout. A change of a file's mode now counts, and so does the removal of a script that a test starts.\n\nTo find these gaps, every default test file ran once with the recorder and with a library that logs each file access of every program. The two notes were then compared for each test. The records have a new format, so they start anew. The choice by use still leaves nothing out.\n\nVerified with the tests of the changed files, with 23 deliberate faults in the new rules that the tests all notice, and with the quick check: 51 of 51 test files pass and 63 replays agree.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "773d31b825b06b33e3f19b141f2d9725d94c157c370b45fde968a0d0a785aa6a"
+    },
+    {
+      "change_id": "rvnrkzuruzqsmkomuzmqmwvqkpnqxsvt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let the test that loaded a file first check that it still loads",
+      "body": "If only the import lines of a file change, or a file is gone that tests merely loaded, the choice by use runs one test of each test file to see whether everything still loads. It took the quickest test of the file. If the file is loaded inside certain tests only, that one can pass without ever loading it.\n\nDeleting jobs/admission_history.py showed this. In nine test files, among them test_build.py, tests failed and none of them was chosen. Other test files did notice the deletion.\n\nThe records now say which test loaded a file first, and that one does the check. The others found the file loaded, so they say nothing about it. If a file is gone, every function that imports it by itself or names it counts as changed too, because each of them can break on its own. The records have a new format, so they start anew. The choice by use still leaves nothing out.\n\nThis was found with 60 changes to files, one at a time, each in an overlay of the checkout in which all quick tests ran.\n\nVerified with the tests of both files, which notice when any part of the new rule is taken out, and with the quick check.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "39442aa496f3e562ad90c8952ebc527f26fbd85e434c5a7e7347477e8a8476ab"
+    },
+    {
+      "change_id": "nvytlmpouylltlvpzqwlkxknqpzotuqt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let only tests that surely need a file check its import lines",
+      "body": "Since the last commit, the first test that loaded a file checks that it still loads. That can be a slow test, which a quick check leaves out. A broken import line of metrics.py showed it: quick tests failed in test_agent_client.py, and none of them was chosen.\n\nNow any test can do the check that surely needs the file, and the quickest of them does. These are the tests that ran a function of the file in the test process itself and the one that loaded it first. A test that only starts another process for it doesn't count, because that process has its own search path. The mark is set when a record is read, so the records have a new format and start anew.\n\nVerified with the tests of both files, which notice when any part of the rule is taken out, and with the quick check.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "95bf54051ce6ec6327c581b8bdfbfcfd7bbfa2d666ed5b778074022cb89533fb"
+    },
+    {
+      "change_id": "ttsptpuqtkuzpwkmozvwumqysyulkrry",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the landed Phase 0 into the faster tests",
+      "body": "The line gained Phase 0 (62deee03fbe3), the session log fix and the lock changes of the landing record. Phase 0 removes about 50,000 lines, so this series is joined with it and tested again before it lands.\n\nThere was one conflict, in test_queue_keeping.py. The test keeps the new call of ensure_runner from Phase 0 and the wait for the stand-in's marker from this series. Everything else arrives unchanged.\n\nVerified with the quick tests that the joined series reaches: 202 of 202 files pass and 63 replays agree. The slower tests run on this commit next.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "06665be8e3a9000378cae116d8e551ea67cb562680015ff207f6ba746d421cda"
+    },
+    {
+      "change_id": "oypqvlyutywnmoltvtklpwvmuyzylpmn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the faster search for test files",
+      "body": "The reviewer of this series had prepared this change (2fac153dd124) and kept it apart, because it touches test_costs.py, which had to wait for the landing of Phase 0. That has happened.\n\nThe search for test files walked through every numbered example, although it leaves those out. It now stops at their folders. The same 321 files are found in the same order, in 0.3 seconds instead of 1.0. This shortens every test run, and most of all test_tier_lint.py, which many small changes wait for.\n\nVerified by comparing both versions of the search on this checkout, and with the quick tests that the change reaches.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "67507795e3289b600e50e8c249436ec05b59f1858f7cb61ce78f8581d9b4e345"
+    },
+    {
+      "change_id": "ottvvqoysmxtuqxqxuxwoummqpmsqykr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the review of the last fixes and the line of 15:19",
+      "body": "The reviewer LAB-R checked the last commits of this series and corrected them in four commits (up to f670ab0a05d3). The most important one: an executable Python file stopped the comparison of both selections. The file's mode was attached to the object name that Git got. Git still found such a name for packed objects, so it went unnoticed until the merge with Phase 0 brought new files. After that, the last four runs of this series were not compared at all.\n\nThe line gained the events of itl work and factory without its installer. There was no conflict except in two generated files, which are taken from the line.\n\nVerified with the quick tests that the joined series reaches: 204 of 204 files pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "23ef905f8b2e2334b7925436cbdc5920e5ced6135c71617d47a039a1cb36b030"
+    },
+    {
+      "change_id": "vlvvoryyomlzprmlymorynxlztnrsqsu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Close two more ways to miss a failure, and survive a lost blob",
+      "body": "The review by LAB-R lists four patterns that the choice by use can still miss. Two of them cost nothing to close.\n\nThe recorder stopped watching a place in the code after something else was called there first, such as a stand-in for os.stat. It now keeps watching. That takes no measurable time: all quick tests need 178 seconds of processor time with it and 179 without. And a test that handles every exception no longer checks an import on behalf of others. That concerns six of about 4,070 tests. The two other patterns are in the guide.\n\nIf Git no longer has an old version of a file, the comparison would have stopped. The file now counts as changed as a whole.\n\nVerified with the tests of both files, which notice when any of these rules or the reviewer's is taken out, and with the quick check.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "8b9ca8b3814a6f0e831663f0e6679afcb5f598304deae7d2c0e6b31bde94e942"
+    },
+    {
+      "change_id": "vympsvqmqopuslkvnvooqnryqwxtxvzr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Know a script by its full path and a command by its text",
+      "body": "If the import lines of a module change, one test per script that loads it checks that it still loads. The recorder noted a script as it was called, so 'python3 jobs/pipeline.py' in a test's own repository had no known name, and neither had any 'python3 -c'. All of these counted as one program, and one of them could check for the others. The reviewer's rule closed that gap by running every such test. That was safe, but cost about 380 seconds of tests for a central module.\n\nThe recorder now notes the full path, and a checksum of the text of a command. Tests that start the same script or the same command share a check. Programs that nobody can identify still check for themselves.\n\nVerified with the tests of both files, which notice when a rule is taken out, and with the quick check (50 of 50 files). Records that a crash of the computer left empty were read again without harm: 76 of 76 were rebuilt.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "77c9c2ad86b952dbd3506ea5a8cdd4909340d1a3eebc536f5f2e31ed220239cf"
+    },
+    {
+      "change_id": "zvkopuskwksrytyxonkunzqpmlvoowow",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the line of 16:45 into the faster tests",
+      "body": "The line gained the shared journal in 'itl why' and 'itl show', and the names in the shared journal. No conflict.\n\nVerified with the quick tests that the joined series reaches: 206 of 206 files pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "934d82e336c6dab3a6e1e0fa9ed193bd1d5ab94e5b56dc4f8e55cdb082ef8691"
+    },
+    {
+      "change_id": "yuowznrxpstqorwnzqrtuowlwqkykzty",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say when a checking test can accept a failed import",
+      "body": "I broke the import lines of each of the 979 Python files that tests load, one file at a time. In 969 of them a selected test failed. In the other ten no test that loads the file fails.\n\nFor a single program it is less certain. One test checks a program on behalf of others, and in 13 of 1,333 such pairs it accepted the failed import although another test did not. The guide now says so.\n\nOnly the guide changed. Its links and the quick check pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "b0dc2a2d1974047aff9f12e1a8c21ddf06e1d0616ce1ff213a202fad0cef2afe"
+    },
+    {
+      "change_id": "wsytwuvxlvnvvsxuwxuqvvyxqtukylzv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let every test that starts a command check its imports itself",
+      "body": "Two commits ago, tests that start the same 'python3 -c' command began to share one check. That undid a rule of the reviewer: one of two such tests can ignore the failure that fails the other. The rule is back, and with it the reviewer's example, now as a test. Since scripts are known by their full path, it costs 1.7 seconds of tests per changed file on average, instead of 13.\n\nVerified with all 52 reproductions from the review and with the quick check.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "442b11f886c8beed1889630bd82ba45ce5ba77548ea747a8a3ade89f535096ac"
+    },
+    {
+      "change_id": "sqwxzzrupvsmvmlnuylpuqxtlkytnkrn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Accept a report although its step's leftovers end late",
+      "body": "If a job promises certain named tests, the runner accepts only reports written since the step began. It worked out that time as now minus the duration, but looked at the clock only after it had stopped whatever the step left running. If that took longer than the test itself, a good report counted as old, and the job failed.\n\nThe runner now notes the time right before the step starts. The fix is LAB-R's. The new test runs a step whose background process takes a second and a half to stop: without the fix it failed three of three times, with it it passed three of three.\n\nThis is separate from the other commits of the series, at the user's word: it changes which reports a job accepts.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "37dfc010f8711073bf3ad80b9b8d2216501b9cf9457d3c6aceba4450b74b2d6d"
+    },
+    {
+      "change_id": "yvlktrnlvtqqyomwvylkmnmusvswokwn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Run the tests of a long file side by side",
+      "body": "A test file ran in one process, so a run could not end before its longest file did. A file that takes more than its fair share of a run is now divided into groups of tests, each in a process of its own. The share is the time of all files divided by the number of processes, and at least 10 seconds. It is still one file with one result and one log, so nothing that reads the records changes. A repeat runs it whole.\n\nThis replaces steps 3 and 4 of the plan for faster tests, as the user decided. No test had to be rewritten.\n\nVerified with all 65 test files over 10 seconds, whole and divided into 249 parts: the division changed the result of none of the 1,431 tests, and all tests together took 6 percent longer. The seven longest files together took 82 seconds, where one of them alone took 199 before. In a normal run before a landing the gain is small, as there the amount of tests is the limit. The new tests notice when any rule of the division is taken out.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "6475be0503e435efd547b3b61d6203bbf8991a9cb3e0609ed677ade3b4bd4460"
+    },
+    {
+      "change_id": "nqunqzkxzyttnmpktyqtwuvrtrzsotyu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the line of 17:10 into the faster tests",
+      "body": "The line gained three tests that no longer depend on the run and the machine they run on. The only conflict was the log list of this session, which 'sync.py regenerate' united.\n\nVerified with the quick tests that the joined series reaches.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c3573210cdebbde6ab884ecbd877ccb341dd1cf4cefca481b67cbc746cb9a33c"
     }
   ],
   "logs": {
-    "9356c522b7f0524b105d0bbd60f04f53e1ec46f347c6f1976774671937a1b545": {
+    "06665be8e3a9000378cae116d8e551ea67cb562680015ff207f6ba746d421cda": {
+      "bytes": 4906258,
+      "lines": 4298,
+      "gzip_bytes": null,
       "url": null,
+      "cutId": "8ac4f75a0c26171620af0b377c176cd30ce0285fc04a48214bd733126cf11104",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "0cc92e0684c795c157187fe4ca4174410d3d8e26748d3b67f71fe2cfa7ca424b": {
+      "bytes": 1736905,
+      "lines": 1185,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "5463b1052f4a906a0a631c5c920bb3f073b4d5e7527c8304f0f7fdf0bdc9d468",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "0d4c798ca598ed050a2e304f8d2d1e3d640a5605e1c5f3429ed11f5612c3f670": {
+      "bytes": 1465460,
+      "lines": 932,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "17b3b1620ff9d822f59f50fdb2805f5d812721f51d0e127809cefb2b84d76751",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "23ef905f8b2e2334b7925436cbdc5920e5ced6135c71617d47a039a1cb36b030": {
+      "bytes": 5206111,
+      "lines": 4583,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "67e975bff47aae2f12d9ed383ad242307b90de734a4f0bd40e21d2b3e8bd40de",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "27e377b4a9c8f55822e7f330c5d56e70ac0672a502c792069bc0a1265937e5bc": {
+      "bytes": 2316565,
+      "lines": 1770,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "831d0b2019da8d8d2a3ae49d39d1227eda3ffb9897f9227289fa128623998b20",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "37dfc010f8711073bf3ad80b9b8d2216501b9cf9457d3c6aceba4450b74b2d6d": {
+      "bytes": 6060823,
+      "lines": 5400,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "b54cf3b89439c300e7e3ab66b55899cc505ce4ec750ed233afd0939c679b0743",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "39442aa496f3e562ad90c8952ebc527f26fbd85e434c5a7e7347477e8a8476ab": {
+      "bytes": 4548303,
+      "lines": 3867,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "ed2b81c27f8a6a28476f32fdd94aa7d2ae8632c76183578368218f3441018efb",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "43a80f69dc8b9870507faae1108876afae9e38ca6dad78c2d3e99da976217b2c": {
+      "bytes": 2143041,
+      "lines": 1610,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "faa0783d631df2b4398d8ed57350174963d55a6576cd47c8e1555fc2d6f86ec4",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "442b11f886c8beed1889630bd82ba45ce5ba77548ea747a8a3ade89f535096ac": {
+      "bytes": 6017839,
+      "lines": 5364,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "1db5758184b2f4c1c068a54e521fda2e3528bbea855182a180acaa7cfeb262a6",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "5328b812e791487fc2037c8abb8fe54f2a7394db1e14e43f21c47254ccfad2b4": {
+      "bytes": 2404098,
+      "lines": 1867,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "15915b86892ecb2c3472999aa6a3af5dfc31b2434e4d79c41590353f031bdd49",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "6475be0503e435efd547b3b61d6203bbf8991a9cb3e0609ed677ade3b4bd4460": {
+      "bytes": 6235300,
+      "lines": 5547,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "44c2a7a8241b439b41cd142a960e031cfd22ad7ef7cc745972f244f2a432c6af",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "67507795e3289b600e50e8c249436ec05b59f1858f7cb61ce78f8581d9b4e345": {
+      "bytes": 4952025,
+      "lines": 4363,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "6565719ade8180d6f5ba93a331dcdbf5de658f9b1c4f873f31f7ce6e327fae29",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "773d31b825b06b33e3f19b141f2d9725d94c157c370b45fde968a0d0a785aa6a": {
+      "bytes": 4104401,
+      "lines": 3398,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "676b934d3bfa4548f4cb0f7c400f3d49ecf5f7734a620468892123734ea918dd",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "77c9c2ad86b952dbd3506ea5a8cdd4909340d1a3eebc536f5f2e31ed220239cf": {
+      "bytes": 5620241,
+      "lines": 4988,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "596e7273ccbedf543bd97902069d75fa3ab1e0d7d029ca693ca2aa703e85682e",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "87e4ee85460f8173c10085b8840af9421fd901b887817a4d704eae5f89aaa21c": {
+      "bytes": 3171185,
+      "lines": 2580,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "386c26ee30b032e24cf1f59081f22763e041b6ab293ff61024798389e82e23f3",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "8a2102e9786779612d92438049c9f7858c9fc28bb5e3ed5cbff9d75ef3286be2": {
+      "bytes": 3033468,
+      "lines": 2445,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "378db116e84756db2b7bc364e735948fd236db2aa96ea818e193b97a3f4c6f45",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "8b9ca8b3814a6f0e831663f0e6679afcb5f598304deae7d2c0e6b31bde94e942": {
+      "bytes": 5223308,
+      "lines": 4597,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "99701a94f33c0bc61ca28234da66e06624e09d61b760dbcffbd7126f27caa62c",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "934d82e336c6dab3a6e1e0fa9ed193bd1d5ab94e5b56dc4f8e55cdb082ef8691": {
+      "bytes": 5636755,
+      "lines": 5005,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "117a289dded45b1787691be683ad978873b4d4644e5d12e9cf6aca57a8c53f03",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "9356c522b7f0524b105d0bbd60f04f53e1ec46f347c6f1976774671937a1b545": {
       "bytes": 5681896,
       "lines": 5073,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "28a3592575bc19c9171dafbe9bbddd440960c0f608508169d2e288f578f1b5fe",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "940a2baf0a14867095e976fea7d98085ecfc3cf6f3c46493ae526154906993a7": {
+      "bytes": 2531627,
+      "lines": 1988,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "2f93f3a328f61638cbd46b78609d1fd3509df8761af3f8697fd496fc5614513f",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "95bf54051ce6ec6327c581b8bdfbfcfd7bbfa2d666ed5b778074022cb89533fb": {
+      "bytes": 4733871,
+      "lines": 4082,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "20ff84cb2e1b4119fb266312aca7c97fbd56238bf81eded1c74de67397c59a7c",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "a227fad7d1bf7d7eb9d048fbc9d4e796c458b6565a4598db5f4961be8a78ed02": {
+      "bytes": 2026982,
+      "lines": 1484,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "42eb60eaec21c13db4075bea2718b65a78fce59e54d409d379380eb424f23d18",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "ad399a6c999e7b5a98f59b7cd7f484b79fd2b31ae53e59fef2c15ee3b96dd4b0": {
+      "bytes": 1458763,
+      "lines": 926,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "18d1e1e9d456a6305d936c65ebcc3542e09f4cfb88a67b938ae02ff878b472ef",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "b0dc2a2d1974047aff9f12e1a8c21ddf06e1d0616ce1ff213a202fad0cef2afe": {
+      "bytes": 5829675,
+      "lines": 5246,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "b9c212f3f724d19cdb666b9b7cd192cadd4e9a1440571c531811d23b6fadcab8",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "c5c2e77270736d2f23d6c840f03e05820ae9acf4a94992b1e4db4fb541ddb270": {
+      "bytes": 2741128,
+      "lines": 2212,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "873ebfab6a4d1439ca5d1d9be025d9db3e3ce347ce7002ce33d002fcad1b76de",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "d9dc135e537f511f97df0ceb378b8d77667811993855920babde05fab3034072": {
+      "bytes": 3276292,
+      "lines": 2685,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "d4535a6e873db642718aa30380887c9bd2fb4f07d7939ff3b9ef92478000fc2a",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "f90e9481c01274ca7a2ed05a3f877e7bc07f19580ec70c6e16ce2a7612c12021": {
+      "bytes": 2754587,
+      "lines": 2226,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "d02d579f2c59eb0e314bae99bbd4404b5000352d6e324f687f5470f6ffc660f0",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "c3573210cdebbde6ab884ecbd877ccb341dd1cf4cefca481b67cbc746cb9a33c": {
+      "url": null,
+      "bytes": 6253678,
+      "lines": 5566,
+      "gzip_bytes": null,
+      "cutId": "c613f49c567199a1ff7a91031c9b34ad650eb81e5062f59c03746874a017b92f",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }
   },
   "redaction_policy": 11,
   "generator": "llm-dlc/tools/sync.py",
-  "workspace": "~/code/in-the-loop"
+  "workspace": "~/code/in-the-loop-faster-tests"
 }

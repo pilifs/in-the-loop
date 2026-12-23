@@ -43,6 +43,7 @@ import atexit
 import contextlib
 import datetime
 import difflib
+import functools
 import hashlib
 import json
 import os
@@ -761,6 +762,16 @@ def app_of(example):
     return None
 
 
+@functools.cache
+def _checker(schema):
+    """What checks documents against a schema, given as text. Checking the schema itself takes far longer than that."""
+    from jsonschema.validators import validator_for
+    schema = json.loads(schema)
+    validator = validator_for(schema)
+    validator.check_schema(schema)
+    return validator(schema)
+
+
 def validate(document, schema_name, path):
     try:
         import jsonschema
@@ -768,11 +779,9 @@ def validate(document, schema_name, path):
         # A result that cannot be checked is not published: install it (pip install jsonschema, or the
         # python3-jsonschema package).
         sys.exit(f"{path}: cannot be validated against {schema_name}: the Python module jsonschema is not installed")
-    schema = json.loads((EXAMPLES / "schema" / schema_name).read_text())
-    try:
-        jsonschema.validate(document, schema)
-    except jsonschema.ValidationError as e:
-        sys.exit(f"{path}: {e.message}")
+    checker = _checker((EXAMPLES / "schema" / schema_name).read_text())
+    if error := jsonschema.exceptions.best_match(checker.iter_errors(document)):
+        sys.exit(f"{path}: {error.message}")
 
 
 # How a verifier's run ended, decided before anything in its output is read as a verdict. Only a completed run has a

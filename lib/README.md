@@ -1612,6 +1612,12 @@ Two test files read the whole repository and run whole with every change ([quick
 the quick tests run without `--slow`. A test is quick when it took at most 0.2 seconds in one of its last three runs here,
 its share of its class's set-up included. A test without a time also runs, and so does one whose own text changed.
 
+A long test file is divided, so that the others don't wait for it: if it takes more than its fair share of the run (the time of
+all files by the number of processes, and at least 10 seconds), groups of its tests run side by side, each in a process of its
+own. The file still has one result and one log. A repeat runs it whole. So no test can rely on an earlier one of its file. A
+class with a `setUpClass` stays in one piece, including methods with no recorded time. Other untimed tests run in the
+first group. A `setUpModule` runs once for each group.
+
 A string names a file by its path or, from ten characters up, by its file name. A guide needs a string that is
 exactly its path or file name, so a message that points a reader to it chooses nothing.
 For a guide at the repository root only the test’s own strings count.
@@ -1622,6 +1628,52 @@ For ambiguous module names the selector looks beside the importer and in directo
 It widens the search when it cannot disambiguate. A dependency can still escape static discovery.
 Run its test explicitly if the preview misses it.
 What the selector parsed is kept by content in `~/.cache/in-the-loop/test-selection.json`. Without that file it only takes longer.
+
+#### A choice by use, measured beside it
+
+A second choice is being measured beside the one above. It leaves nothing out yet.
+While tests run, [a recorder](tools/test_uses/sitecustomize.py) notes what each test uses: the functions that run, the files
+it reads or asks about and the folders it lists, also in the Python scripts it starts. [The choice by use](tools/case_selection.py) then
+runs a test again only if something it used has changed since it last passed. Which functions use a changed constant or class
+comes from [the text of the code](tools/code_units.py). Comments and layout don't count as changes.
+
+After each `run --changed` and each default run, a background process compares the two choices: what the choice by use would
+have left out, and whether any of that failed. It writes `by-use.json` beside the run’s record. This shows them all together:
+
+```sh
+python3 lib/tools/case_selection.py report
+```
+
+The records are in `~/.cache/in-the-loop/test-uses`. Set `ITL_TEST_USES=0` to run without the recorder.
+
+If only the import lines of a file changed, or a file is gone that a test merely loaded, one test checks that everything
+still loads: the quickest one in the run that surely needs the file. A test that handles `ImportError` or every exception
+can't do that for others. If no such test takes part, all tests that may load the file run. Tests that start the same
+script share a check. A test that starts a command (`python3 -c`), a module (`-m`) or a script that it has written itself
+checks for itself.
+
+A test without a complete record always runs. A record is not complete if the test
+
+- was skipped, or the recorder saw nothing of it
+- started a Python process that can't be followed, for example with `-I` or in a sandbox that empties the environment
+- asked Git or jj about the files or the history of this repository, other than about commits named by their full ID
+- used a symbolic link of this repository, opened one of its folders as a descriptor, or named one to a program other than
+  Python and Git
+
+The recorder can miss these:
+
+- What a program other than Python reads, unless the file is among its arguments. Shell scripts count with the scripts they name.
+- What one test leaves for the next. Loaded modules and what a module keeps in a cache count for every test of the file, but
+  a change inside a kept item doesn't. Of a file in the state folder that all tests of a run share, only the test that
+  creates it is seen using it.
+- What runs only sometimes, because it depends on timing.
+- A failed import that the one test which checks for others accepts, for example because it expects an error anyway, or
+  because the program goes on without that module. The other tests that the same change selects usually show it.
+- A question about a file that a helper asks through a function it was given, if only its caller looks at the answer.
+- A new file that Python then imports, in place of another module of the same name or where an import failed before.
+
+Some tests copy our Python files into a repository of their own. What runs or is read there counts as the original if the copy
+keeps its folder and file name. Otherwise the copying counts as a use of the whole file.
 
 A file under `verification/projects/OWNER/REPO/NUMBER/` selects the case’s tests, imports and callers
 naming its path, directory or repository. A generic name such as `result.json` would otherwise select
