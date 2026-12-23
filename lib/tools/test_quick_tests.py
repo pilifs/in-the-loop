@@ -1,4 +1,7 @@
 """Which tests a commit runs: what counts as quick, and what runs whatever it took."""
+from collections import Counter
+import contextlib
+import io
 import json
 from pathlib import Path
 import sys
@@ -10,6 +13,7 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import quick_tests
 import run_evidence
+import test_costs
 from cost_tier import cost
 
 PARENT = """
@@ -91,6 +95,103 @@ class QuickTests(unittest.TestCase):
         for number in range(4):
             quick_tests.save([{"target": "test_made_up.py", "leftOut": False, "setup": {}, "cases": [{"name": "m.T.test_a", "status": "passed", "seconds": number}]}], times)
         self.assertEqual(quick_tests.times(times)["test_made_up.py"], {"T.test_a": [1, 2, 3]})
+
+    MADE_UP = """
+        import os, pathlib, signal, unittest
+        def asked(what): return pathlib.Path(what).exists()
+        def note(what):
+            with open("ran.txt", "a") as out: out.write(f"{os.getpid()} {what}\\n")
+        def setUpModule():
+            if asked("bad module"): raise ValueError("bad module")
+        class Plain(unittest.TestCase):
+            def tearDown(self): note(self.id().rpartition(".")[2])
+            def test_a(self): pass
+            def test_b(self):
+                if asked("kill"): os.kill(os.getpid(), signal.SIGKILL)
+            def test_new(self): pass
+            def test_once(self): self.assertTrue(asked("again") or pathlib.Path("again").touch())
+            def test_skipped(self): self.skipTest("not here")
+        class Shared(unittest.TestCase):
+            @classmethod
+            def setUpClass(cls):
+                note("set-up")
+                if asked("bad class") and cls is Shared: raise ValueError("bad class")
+            @classmethod
+            def tearDownClass(cls):
+                if asked("bad end") and cls is Shared: raise ValueError("bad end")
+            def test_c(self): note("test_c")
+            def test_d(self): note("test_d")
+        class Inherited(Shared): pass
+        """
+    TIMES = {"Plain.test_a": [9.0, 8.5], "Plain.test_b": [6.0], "Plain.test_once": [5.0], "Plain.test_gone": [4.0], "Plain.test_skipped": [1.0],
+             "Shared.test_c": [4.0], "Shared.test_d": [4.0], "Inherited.test_c": [2.0], "Inherited.test_d": [1.5]}
+
+    def test_a_long_file_is_divided_evenly_and_a_class_with_a_set_up_stays_whole(self):
+        (self.root / "test_long.py").write_text(textwrap.dedent(self.MADE_UP))
+        run = ("test_long.py", [], {"ITL_TESTS_LEFT_OUT": "Plain.test_b"}, self.root)
+        self.assertEqual(quick_tests.parts(run, {"test_long.py": self.TIMES}, 30), [(30, {})])
+        (_, first), *others = found = quick_tests.parts(run, {"test_long.py": self.TIMES}, 10)
+        self.assertEqual(sorted(seconds for seconds, _ in found), [9, 9.5, 11.5])
+        left = set(first["ITL_TESTS_LEFT_OUT"].split("\n"))  # the first takes all others, so also what has no time yet
+        groups = [self.TIMES.keys() - left, *(set(env["ITL_TESTS_ONLY"].split("\n")) for _, env in others)]
+        self.assertEqual(left, {"Plain.test_b"}.union(*groups[1:]))
+        for of in ("Shared", "Inherited"):
+            self.assertEqual(sum(any(test.startswith(of + ".") for test in group) for group in groups), 1, of)
+        self.assertEqual(quick_tests.share([1, 2], 14), quick_tests.PART)
+        self.assertEqual(quick_tests.share([700] * 4, 14), 200)
+
+    def results(self, runs, known, jobs=3):
+        with contextlib.redirect_stdout(io.StringIO()) as said:
+            journal = run_evidence.Run(self.root, "made-up", [run[0] for run in runs], None, {})
+            self.addCleanup(journal.sampler.join)
+            self.addCleanup(journal.stopped.set)
+            answer = test_costs.python_results(runs, journal, True, jobs, self.root, known)
+        self.assertEqual(len(list(journal.folder.glob("*/attempt.json"))), len(journal.rows))
+        return journal, said.getvalue(), *answer
+
+    def test_a_file_in_parts_runs_each_test_once_and_keeps_one_result_and_one_log(self):
+        (self.root / "test_long.py").write_text(textwrap.dedent(self.MADE_UP))
+        run = ("test_long.py", [sys.executable, "-m", "unittest", "test_long"], {}, self.root)
+        self.enterContext(mock.patch.dict("os.environ", {"ITL_TEST_RUNS": str(self.root / "runs"), "ITL_TESTS_ONLY": "Plain.test_a"}))
+        journal, _, failed, flaky, suites = self.results([run], {"test_long.py": self.TIMES})
+        # Nine tests, as test_c and test_d are in two classes, and the set-up of those two. The repeat comes after them.
+        ran = [line.split() for line in (self.root / "ran.txt").read_text().splitlines()][:11]
+        self.assertEqual(Counter(what for _, what in ran), {**dict.fromkeys(("test_a", "test_b", "test_new", "test_once", "test_skipped"), 1),
+                                                           **dict.fromkeys(("test_c", "test_d", "set-up"), 2)})
+        self.assertEqual(len({pid for pid, _ in ran}), 3)
+        self.assertEqual((failed, flaky, [s["state"] for s in suites]), ([], ["test_long.py"], ["verified-retry"]))
+        first = journal.rows[0]
+        self.assertEqual([first[key] for key in ("executed", "skipped", "failed", "exit", "complete", "leftOut", "parts")], [8, 1, 1, 1, True, False, 3])
+        self.assertRegex((journal.folder / first["log"]).read_text(),
+                         r"(?s)part 1 of 3.*part 3 of 3.*all 3 parts, side by side\nRan 9 tests in [\d.]+s\n\nFAILED \(failures=1, skipped=1\)")
+        # What goes wrong in one part goes wrong for the file. It isn't repeated, as nobody knows what the other tests would have said.
+        for what, kind, unexecuted, errors in (("kill", "signal", "test_long.Plain.test_b", 0), ("bad class", "test-error", "test_long.Shared.test_c", 1),
+                                               ("bad end", "test-error", None, 1),
+                                               ("bad module", "test-error", "test_long.Plain.test_a", 1)):
+            (self.root / what).touch()
+            journal, said, failed, flaky, _ = self.results([run], {"test_long.py": self.TIMES})
+            (self.root / what).unlink()
+            self.assertEqual((failed, flaky, len(journal.rows)), (["test_long.py"], [], 1), what)
+            row = journal.rows[0]
+            self.assertEqual((row["failureKind"], row["complete"], row["errors"], row["parts"]), (kind, False, errors, 3), what)
+            self.assertTrue(unexecuted in row["unexecuted"] if unexecuted else not row["unexecuted"], what)
+            self.assertRegex(said, r"FAIL test_long.py: Ran \d+ tests in [\d.]+s, FAILED")
+
+    def test_the_longest_pieces_start_first(self):
+        (self.root / "test_long.py").write_text(textwrap.dedent(self.MADE_UP))
+        started = []
+
+        class Noted:
+            def __init__(self, run, label, *_, **__): self.label = label
+            def execute(self, part): started.append(self.label)
+
+        pool = mock.MagicMock()
+        pool.return_value.__enter__.return_value.map = map  # one after the other
+        known = {"test_long.py": self.TIMES, "test_mid.py": {"T.test": [11.5]}, "test_short.py": {"T.test": [1.0]}}
+        runs = [(label, [], {}, self.root) for label in ("test_unknown.py", "test_short.py", "test_mid.py", "test_long.py")]
+        with mock.patch.object(run_evidence, "Attempt", Noted), mock.patch("concurrent.futures.ThreadPoolExecutor", pool):
+            test_costs.python_results(runs, None, True, 3, self.root, known)
+        self.assertEqual(started, ["test_long.py"] * 3 + ["test_mid.py", "test_short.py", "test_unknown.py"])  # 12, 12, 12, 11.5, 1 s
 
 
 if __name__ == "__main__":

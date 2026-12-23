@@ -1426,17 +1426,25 @@ def selected_runs(tier, doc, root, only, tests, test_threads, changed, reasons=F
 
 
 def python_results(runs, journal, retry, python_jobs, root, known, brief=False):
-    """Run the Python test files. KNOWN times put the longest first, so that one long file doesn't set the end alone.
+    """Run the Python test files. KNOWN times put the longest first and divide a file that would set the end alone.
     BRIEF prints no line for a file that passed."""
     failed, flaky, suites = [], [], []
     python = [r for r in runs if r[0] not in CARGO_RUNS]
-    if python_jobs > 1 and len(python) > 1:
-        python.sort(key=lambda r: -quick_tests.expected(r, known))
+    most = quick_tests.share([sum(quick_tests.expected(r, known).values()) for r in python], python_jobs)
+    pieces = []  # (seconds, run, its attempt, which part of it)
+    for run in python:
+        parts = quick_tests.parts(run, known, most)
+        attempt = run_evidence.Attempt(journal, *run, python=True, parts=[env for _, env in parts])
+        pieces += [(seconds, run, attempt, part) for part, (seconds, _) in enumerate(parts)]
+    if python_jobs > 1:
+        pieces.sort(key=lambda piece: -piece[0])
     out_lock, again_later = _OUT, []
 
-    def one(run):
-        label, argv, env, cwd = run
-        first, output = journal.attempt(label, argv, env, cwd, python=True)
+    def one(piece):
+        _, run, attempt, part = piece
+        if not attempt.execute(part):
+            return  # the last part to end speaks for the file
+        label, (first, output) = run[0], attempt.end()
 
         def summary(text):
             ran, outcome = PY_RAN_LINE.findall(text), PY_OUTCOME_LINE.findall(text)
@@ -1476,14 +1484,14 @@ def python_results(runs, journal, retry, python_jobs, root, known, brief=False):
             failed.append(label)
             suites.append(run_evidence.suite(label, again, "failed/incomplete", first))
 
-    if python_jobs > 1 and len(python) > 1:
+    if python_jobs > 1 and len(pieces) > 1:
         from concurrent.futures import ThreadPoolExecutor
 
         with ThreadPoolExecutor(max_workers=python_jobs) as pool:
-            list(pool.map(one, python))
+            list(pool.map(one, pieces))
     else:
-        for run in python:
-            one(run)
+        for piece in pieces:
+            one(piece)
             # One after another, a file's second run follows it at once, as before.
             for item in again_later:
                 rerun(*item)
@@ -1523,8 +1531,8 @@ def run_tier(
     default tier of this repository also asks the recorded runs (replay.py), and its whole history where slow tests run.
 
     Discover Rust executables before scheduling them so one failure never hides unstarted targets.
-    Each executable can retry an identified case once. Python retries a file after other Python
-    files finish and checks that the same cases executed. The attempt journal keeps both results.
+    Each executable can retry an identified case once. A long Python file can run in parts side by side. Python
+    retries a file, whole, after other Python files finish and checks that the same cases executed. The attempt journal keeps both results.
     """
     selection_start = time.monotonic()
     doc = json.loads(Path(path).read_text())

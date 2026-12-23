@@ -1612,6 +1612,11 @@ Two test files read the whole repository and run whole with every change ([quick
 the quick tests run without `--slow`. A test is quick when it took at most 0.2 seconds in one of its last three runs here,
 its share of its class's set-up included. A test without a time also runs, and so does one whose own text changed.
 
+A long test file is divided, so that the others don't wait for it: if it takes more than its fair share of the run (the time of
+all files by the number of processes, and at least 10 seconds), groups of its tests run side by side, each in a process of its
+own. The file still has one result and one log. A repeat runs it whole. So no test can rely on an earlier one of its file. A
+class with a `setUpClass` stays in one piece, and a `setUpModule` runs once for each group.
+
 A string names a file by its path or, from ten characters up, by its file name. A guide needs a string that is
 exactly its path or file name, so a message that points a reader to it chooses nothing.
 For a guide at the repository root only the test’s own strings count.

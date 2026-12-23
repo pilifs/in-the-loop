@@ -108,6 +108,10 @@ class Choosing(unittest.TestCase):
             said = case_selection.compare(run, [attempt], choice, self.TIMES)
             self.assertFalse(said["failed"][0]["leftOut"])
 
+    def test_the_wait_counts_long_files_in_parts_as_they_run(self):
+        self.assertEqual(case_selection.wait([100, 10, 10], 4), 35)  # 30 s are a fair share, so the long one runs in four parts
+        self.assertEqual(case_selection.wait([100, 10, 10], 1), 120)
+
     def test_a_file_that_becomes_a_folder_is_another_entry(self):
         before, after = Made("/repo", {"data/a": "x"}), Made("/repo", {"data/a/b": "x"})
         for thing in ("data/", "data/a" + case_selection.LOOK):

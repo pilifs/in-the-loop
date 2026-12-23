@@ -23,6 +23,7 @@ import fcntl
 import functools
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -493,10 +494,11 @@ class Choice:
 
 # --- runs -------------------------------------------------------------------------------------------------------------
 
-def wait(parts, jobs):
-    """How long JOBS processes need for the PARTS, the longest first."""
-    lanes = [0.0] * max(1, jobs)
-    for seconds in sorted(parts, reverse=True):
+def wait(files, jobs):
+    """How long JOBS processes need for test files of so many seconds: the longest first, and in parts as in a real run."""
+    files, jobs = list(files), max(1, jobs)
+    lanes, most = [0.0] * jobs, quick_tests.share(files, jobs)
+    for seconds in sorted((s / n for s in files for n in [max(1, math.ceil(s / most))] for _ in range(n)), reverse=True):
         lanes[lanes.index(min(lanes))] += seconds
     return round(max(lanes), 2)
 

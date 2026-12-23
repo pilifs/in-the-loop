@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-23T17:11:18.683Z",
-  "duration_seconds": 33272,
+  "ended": "2026-12-23T17:30:18.680Z",
+  "duration_seconds": 34412,
   "stats": {
-    "turns": 14,
-    "api_calls": 586,
-    "tool_calls": 763,
-    "tool_errors": 11,
+    "turns": 15,
+    "api_calls": 605,
+    "tool_calls": 782,
+    "tool_errors": 12,
     "compactions": 4,
     "peak_context_tokens": 566351,
     "usage": {
-      "input_tokens": 1192,
-      "output_tokens": 1066881,
-      "cache_read_input_tokens": 198108236,
-      "cache_creation_input_tokens": 2529587
+      "input_tokens": 1232,
+      "output_tokens": 1107068,
+      "cache_read_input_tokens": 206276670,
+      "cache_creation_input_tokens": 2589673
     }
   },
   "tools": {
-    "Bash": 754,
+    "Bash": 773,
     "TaskStop": 4,
     "ToolSearch": 2,
     "ListAgents": 1,
@@ -99,24 +99,24 @@
     {
       "index": 4,
       "started": "2026-12-23T15:31:32.600Z",
-      "ended": "2026-12-23T17:11:18.683Z",
-      "turns": 6,
-      "api_calls": 79,
+      "ended": "2026-12-23T17:30:18.680Z",
+      "turns": 7,
+      "api_calls": 98,
       "usage": {
-        "input_tokens": 166,
-        "output_tokens": 116529,
-        "cache_read_input_tokens": 19831786,
-        "cache_creation_input_tokens": 363702
+        "input_tokens": 206,
+        "output_tokens": 156716,
+        "cache_read_input_tokens": 28000220,
+        "cache_creation_input_tokens": 423788
       },
-      "peak_context_tokens": 394023
+      "peak_context_tokens": 454964
     }
   ],
   "log": {
-    "sha256": "37dfc010f8711073bf3ad80b9b8d2216501b9cf9457d3c6aceba4450b74b2d6d",
-    "bytes": 6060823,
-    "lines": 5400,
+    "sha256": "6475be0503e435efd547b3b61d6203bbf8991a9cb3e0609ed677ade3b4bd4460",
+    "bytes": 6235300,
+    "lines": 5547,
     "gzip_bytes": null,
-    "cutId": "b54cf3b89439c300e7e3ab66b55899cc505ce4ec750ed233afd0939c679b0743",
+    "cutId": "44c2a7a8241b439b41cd142a960e031cfd22ad7ef7cc745972f244f2a432c6af",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -321,6 +321,14 @@
       "summary": "Accept a report although its step's leftovers end late",
       "body": "If a job promises certain named tests, the runner accepts only reports written since the step began. It worked out that time as now minus the duration, but looked at the clock only after it had stopped whatever the step left running. If that took longer than the test itself, a good report counted as old, and the job failed.\n\nThe runner now notes the time right before the step starts. The fix is LAB-R's. The new test runs a step whose background process takes a second and a half to stop: without the fix it failed three of three times, with it it passed three of three.\n\nThis is separate from the other commits of the series, at the user's word: it changes which reports a job accepts.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "37dfc010f8711073bf3ad80b9b8d2216501b9cf9457d3c6aceba4450b74b2d6d"
+    },
+    {
+      "change_id": "yvlktrnlvtqqyomwvylkmnmusvswokwn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Run the tests of a long file side by side",
+      "body": "A test file ran in one process, so a run could not end before its longest file did. A file that takes more than its fair share of a run is now divided into groups of tests, each in a process of its own. The share is the time of all files divided by the number of processes, and at least 10 seconds. It is still one file with one result and one log, so nothing that reads the records changes. A repeat runs it whole.\n\nThis replaces steps 3 and 4 of the plan for faster tests, as the user decided. No test had to be rewritten.\n\nVerified with all 65 test files over 10 seconds, whole and divided into 249 parts: the division changed the result of none of the 1,431 tests, and all tests together took 6 percent longer. The seven longest files together took 82 seconds, where one of them alone took 199 before. In a normal run before a landing the gain is small, as there the amount of tests is the limit. The new tests notice when any rule of the division is taken out.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "6475be0503e435efd547b3b61d6203bbf8991a9cb3e0609ed677ade3b4bd4460"
     }
   ],
   "logs": {
@@ -546,6 +554,15 @@
       "lines": 5400,
       "gzip_bytes": null,
       "cutId": "b54cf3b89439c300e7e3ab66b55899cc505ce4ec750ed233afd0939c679b0743",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "6475be0503e435efd547b3b61d6203bbf8991a9cb3e0609ed677ade3b4bd4460": {
+      "url": null,
+      "bytes": 6235300,
+      "lines": 5547,
+      "gzip_bytes": null,
+      "cutId": "44c2a7a8241b439b41cd142a960e031cfd22ad7ef7cc745972f244f2a432c6af",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }
