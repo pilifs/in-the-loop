@@ -75,16 +75,18 @@ These are the stable part of the design. Everything else may change.
    So a pushed manifest does not know its own commit's SHA. The next commit records it.
 
 **What a trace line means** (the user's decision, 2026-11-28, VF-079). A commit's `LLM-Trace` line says that the
-session was at work when the commit was made: `sync.py` (`link_commits`) gives a session every mutable ancestor of `@`
-whose author date falls while it ran, and `@` itself while it is live. It does not say that the session's own
-command made the commit, so a commit with several lines does not say which of them wrote it, and a session's line can
-be on a commit another session made on the same line. A session rendered from another workspace's transcript is
-never given the rendering checkout's `@` (`current_here`). `itl why REV` names the session whose command made a
-commit, for commits made since the hooks of `itl` were switched on here (2026-12-23). No commit carries it.
+session was at work when the commit was made. The writer includes the session that ran the command and can also
+include other sessions recently active in that workspace. Older commits can carry lines assigned by author date.
+Today `link_commits` needs a record that the session made an earlier mutable ancestor before adding its line there.
+
+[`itl why REV`](../engine/cli/README.md#let-a-commit-name-its-session) shows the recorded sessions named in the
+commit message and, for a merge, in the messages it brings in. There can be several or none. Those names alone
+cannot tell you whose command made the commit. `sync.py trace REV` can (`made by`), on the machine that made it: the
+writer keeps a local record of it, and no commit carries it.
 
 **The session that makes a commit is one of them, wherever it was started.** `sync.py commit` syncs the session
 that runs it (`ANTIGRAVITY_CONVERSATION_ID`, Codex's `CODEX_THREAD_ID`, or `CLAUDE_CODE_SESSION_ID`) even when its client keeps the transcript in
-another workspace's project folder, and writes that session's manifest alone: no other session is rendered. Until
+another workspace's project folder. Until
 2026-12-03 a sync read only the checkout's own project folder, so a session started in one workspace and committing
 from another left commits with no line of it, and `check` reported nothing (the advisor's session, 2026-12-02). The
 command, and the hook that traces a plain commit, also record which session made which change, in

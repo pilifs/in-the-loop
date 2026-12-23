@@ -11,6 +11,17 @@ from factory.landing.writer_publication import destination, fenced
 from factory.landing.writer_workspace import configured
 
 
+def makers(state, change):
+    """The sessions whose own command made this change, as the machine that made it recorded (sync.note_commit_made).
+    The trace lines of a commit also name sessions that were only at work beside it."""
+    try:
+        rows = [json.loads(line) for line in (state / "commits-made.jsonl").read_text().splitlines() if line.strip()]
+    except (OSError, ValueError):
+        return []
+    made = [row.get("session") for row in rows if isinstance(row, dict) and change and row.get("change") == change]
+    return sorted({session for session in made if isinstance(session, str) and session})
+
+
 def lookup(s, revision):
     import checkpoint
 
@@ -99,6 +110,7 @@ def lookup(s, revision):
         "schema": "itl-trace-view/v1",
         "revision": target["commit"],
         "change": target["change"],
+        "madeBy": makers(s.state.STATE, target["change"]),
         "asOf": cursor or target["commit"],
         "state": overall,
         "bindings": rows,
@@ -117,6 +129,7 @@ def run(s, args, machine):
         print(json.dumps(doc, sort_keys=True))
     else:
         print(f"{doc['revision']}  {doc['state']}  (as of {doc['asOf']})")
+        print(f"  made by {', '.join(doc['madeBy']) or 'a session this machine has no record of'}")
         for row in doc["bindings"]:
             print(
                 f"  {row['session']}  {row['binding'] or 'legacy'}  {row['state']}  {row.get('publicUrl') or row.get('reason') or ''}"

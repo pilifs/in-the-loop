@@ -282,11 +282,17 @@ Maven uses `$ITL_READINESS_M2` without a door and the supplied home’s `setting
 The runner supplies `ITL_READINESS_DOOR` to steps with a door. Declare extra inputs in `reads`.
 Each step starts with an empty home and temporary space. A build daemon cannot prepare a later step.
 Check [source permissions](#readiness-sources) before [submitting the consumer](#setup-a-running-case-asks-for).
-For a withheld receipt, inspect
-the stage and outcome in `python3 jobs/pipeline.py status ID` of the job that waits, before asking for another
-resolution. `python3 jobs/pipeline.py report ID` of the resolution job it names opens the record. The receipt is in
-that result's `outputs/`. Its `offline.log` and `fetchRun.log` name the logs of the build, with the command that
-ran (`build:`) and the number of tests (`buildExit`).
+
+For a withheld receipt, run `python3 jobs/pipeline.py view ID` on the waiting job. Under `jobs[0].needs`, find
+the entry with the `readiness` key. Read `why` for the stage and outcome before asking for another resolution.
+For a job in that entry's `resolvers` list, run `python3 jobs/pipeline.py report RESOLUTION_ID --format json`.
+Once collected, `results[0].result` gives the path to `result.json`. Beside it, open
+`outputs/verification/readiness/receipts/KEY.json` with that readiness key.
+
+In the receipt, `fetchRun.steps` and `offline.steps` show each command (`run`) and its exit code (`exitCode`) for
+the phases that ran. Their log paths refer to the runner. At level `tests-run`, look for
+`offline.evidence.executed`. An early failure can leave the test count unknown. In a case task's test record,
+`tests - skipped` counts the tests that ran and `buildExit` is the build's exit code.
 
 ### Reusing a Gradle build
 

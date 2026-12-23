@@ -259,10 +259,13 @@ class Allowlist(unittest.TestCase):
         reason = f"See {HOME_B}/versions"
         self.enterContext(mock.patch.object(sync, "home_literals", return_value=[(HOME_B, "~")]))
         jj_calls, commits = self.propose_in({"description": "", "changed": []}, reason=reason)
-        self.assertIn(reason, commits[0][3])
         self.assertEqual((jj_calls, len(commits)), ([], 1))
-        self.assertTrue(commits[0][1].startswith("Allow list: ") and " proposed " in commits[0][1] and self.fid[:8] in commits[0][1])
-        self.assertIn("waives nothing until a person approves it", commits[0][3])
+        # Another session can edit a file before the writer takes its snapshot.
+        self.assertEqual(commits[0][:3], ["--only", str(sync.ALLOWLIST.relative_to(sync.REPO)), "-m"])
+        summary, body = commits[0][3], commits[0][-1]
+        self.assertIn(reason, body)
+        self.assertTrue(summary.startswith("Allow list: ") and " proposed " in summary and self.fid[:8] in summary)
+        self.assertIn("waives nothing until a person approves it", body)
         self.assertNotIn(self.IP, "\n".join(commits[0]))
         jj_calls, commits = self.propose_in({"description": "", "changed": ["src/Other.java"]}, reason=reason)
         self.assertIn(reason, commits[0][-1])
@@ -274,7 +277,8 @@ class Allowlist(unittest.TestCase):
         jj_calls, commits = self.approve_in({"description": "", "changed": []})
         self.assertEqual(jj_calls, [])
         self.assertEqual(len(commits), 1)
-        self.assertTrue(commits[0][1].startswith("Allow list: ") and self.fid[:8] in commits[0][1])
+        self.assertEqual(commits[0][:3], ["--only", str(sync.ALLOWLIST.relative_to(sync.REPO)), "-m"])
+        self.assertTrue(commits[0][3].startswith("Allow list: ") and self.fid[:8] in commits[0][3])
         self.assertNotIn(self.IP, "\n".join(commits[0]))  # the message names the value masked
 
     def test_an_approval_with_other_work_in_at_commits_the_allow_list_alone(self):

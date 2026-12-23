@@ -366,7 +366,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 ### VF-127: the concurrency proof library closed after round 8 at the user's word; its open gates wait for the efficiency fixes, and this is what resuming needs
 
 - **Importance**: 3
-- **Status**: open, parked by the user. Rounds were removed on 2026-12-22 and transfer-10 has run, so the first three needs below are gone. What is left is the list of open gates (item 4 under *Found*).
+- **Status**: open, parked by the user. What it once needed first is gone or done: rounds were removed on 2026-12-22, transfer-10 has run, and later work showed that a shared schedule explorer serves other projects without the qualifier modules made for Jackson. What is left is the list of open gates (item 4 under *Found*).
 - **Raised**: 2026-12-07 on `claude-vm`, by the advisor session at the user's word. [`in-the-loop-concurrency-proof-library-brief.md`](../llm-dlc/loops/in-the-loop-concurrency-proof-library-brief.md) ran from 2026-12-05 13:28Z to 2026-12-07 15:15Z: eight rounds, on Codex Astra max (parent session `c3caedf3`). From round 4, each case was a compacted fork of the parent. The parent's own work cost $364 over 27 turns. Each Jackson case of rounds 4–8 cost $18–34 (generate, setup and domain). A round took about 2.5–3 hours of wall-clock time, of which the proof jobs took minutes. Its results page: [`in-the-loop-concurrency-proof-library-brief-results.md`](../llm-dlc/loops/in-the-loop-concurrency-proof-library-brief-results.md).
 - **Found**:
   1. **Why it stopped.** The user judged the per-round overhead inefficient (2026-12-07): about 12 minutes to write a case's brief, about 13 minutes of log adoption in a fresh workspace, setup, about 45 minutes of the fork's own work, and about an hour of the parent's leg, including a re-audit summary. Each round asked one narrow question. The user allowed at most one more round, recorded in the brief's Stopping point. The parent judged the work done after round 8 and wrote the results page and the short library reference.
@@ -919,7 +919,7 @@ Streams that remember a failure and rethrow the same instance make the first cas
 - **A second checker fix in the same run:** in cycle 3 (commit `oultnyrq`), Astra found that a class initializer the interpreter refused could leave partial state, which a later interpretation in the same process could then see. Now a refused initializer that wrote state stops further interpretation on that machine. Replays on the original JVM were never affected. After the fix, the recheck of the 38 historical statements (`20261123-134806-*`), the 60 original callers (`20261123-134759-*`) and proof-tier conformance (`20261123-135311-*`) all passed, with no verdict changed. The audit below covers it too: any earlier verdict that rested on repeated interpreter runs in one process.
 - **Needs**: an audit of earlier native verdicts that dispatch through inherited interface defaults. The cheapest form is to rerun the native replays of every example with an established or refuted native verdict on the fixed checker, as a job, and compare verdicts. Any change is a finding of its own.
 - **Tracked in**: this finding. Evidence: `llm-dlc/loops/jbmc-java-semantics-gap-results.md` (row 382, "JVM-contradicted"), `verification/java-semantics-gap/scorecard.json`, and the jobs above.
-- **Closes when**: every row of both batches (`python3 jobs/pipeline.py batch NAME`) has passed, the records of the 19 answers name the new jobs and `accept.py` accepts them, and each changed verdict, if any, is recorded. A changed one is in `verification/experiments/older-proofs-again/results/`, with its whole receipt.
+- **Closes when**: every row of both batches (`python3 jobs/pipeline.py batch NAME`) has passed or its difference is recorded as a finding of its own (a job fails when a verdict changes), the records of the 19 answers name the new jobs and `accept.py` accepts them. A changed one is in `verification/experiments/older-proofs-again/results/`, with its whole receipt.
 
 ### VF-036: equivalence checks and the Terminal-Value tests leave their temp folders in `/tmp`, which ran out of inodes
 
@@ -1044,7 +1044,7 @@ Streams that remember a failure and rethrow the same instance make the first cas
 
 ### VF-084: a commit's trace line can't say which session's command made it
 
-- **Status**: closed 2026-12-23. `itl why REV` names the session behind a commit, for commits made since the hooks were switched on (2026-12-23). The user decided that no commit carries the session. The [specification](../llm-dlc/specification.md#identifiers) says so.
+- **Status**: closed 2026-12-23. `sync.py trace REV` names the session whose command made the commit, from the record the writer keeps on the machine that made it, beside the sessions its trace lines name. A test holds this with two sessions at work. The user decided that no commit carries the maker. `itl why REV` lists the sessions a commit's message names and can't tell which of them made it. The [specification](../llm-dlc/specification.md#identifiers) says so.
 - **Raised**: 2026-11-28 by the advisor session (`e61d882b…`), from the user's decision on VF-079.
 - **Found**: under the rule VF-079 kept, a session's `LLM-Trace` line goes on every mutable commit made while it ran ([`llm-dlc/specification.md`](../llm-dlc/specification.md#identifiers), *What a trace line means*). That's the attribution readers get today. On 2026-11-27, three unpublished commits of other sessions took the line of the session that committed above them (VF-079). A commit with several lines doesn't say which one made it, and the readme and the specification now say so. What the line can't give is the session whose own command made the commit.
 - **Needs**: product work in `sync.py`, for whoever next changes it:
@@ -2267,7 +2267,7 @@ The separate decoder in example 341 reaches `chunks.Decoder.decode:9`, the `Stri
 ### VF-051: a second runner in the agent's workspace killed the watcher's runs of the same six jobs
 
 - **Retired (2026-12-23, change `ntztsszu`):** this entry names `test_coexistence.py`, which is no longer in the repository. See [`llm-dlc/retired.md#one-off-measurements`](../llm-dlc/retired.md#one-off-measurements) for what replaced it and the last commit that has it.
-- **Status**: closed 2026-12-23. One lock covers all workspaces of the repository (`take_repo_lock` in `jobs/pipeline.py`, with a test). Two of the six jobs passed when run again. The other four were replaced by `20261121-063426-module-recovery-1` to `-4`, which passed.
+- **Status**: closed 2026-12-23. One lock covers all workspaces of the repository (`take_repo_lock` in `jobs/pipeline.py`, with a test). Two of the six jobs passed when run again. The other four were replaced by `20261121-063426-module-recovery-N-original-maven-classpa`, with N from 1 to 4, which passed.
 - **Raised**: 2026-11-21 by the watcher of the single-agent run `external-upgrade-evaluation`, from the six results
   collected as `torsqylr` and the user's systemd journal.
 - **Found**: the run's agent submitted six Maven rebuild jobs at 06:28 UTC: `20261121-062836-…` to

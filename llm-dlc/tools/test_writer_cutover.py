@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 import unittest
 from types import SimpleNamespace
 from unittest import mock
@@ -31,6 +32,28 @@ from cost_tier import cost
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
+
+
+class WhoMadeACommit(unittest.TestCase):
+    def test_the_session_that_ran_the_command_is_named_apart_from_one_that_was_at_work_beside_it(self):
+        from factory.landing import writer_trace
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / ".jj").mkdir()
+            (root / "commits-made.jsonl").write_text("".join(json.dumps({"change": c, "session": s}) + "\n" for c, s in (("one", "maker"), ("two", "beside"), ("one", 7))) + "null\n[]\n")
+            services = mock.Mock()
+            services.repo.REPO, services.state.STATE = root, root
+            services.repo.session_trailers.return_value = [("maker", ""), ("beside", "")]
+            with (mock.patch("checkpoint.resolve", return_value={"commit": "c" * 40, "change": "one", "description": "x"}),
+                  mock.patch.object(writer_trace, "configured", return_value=None), mock.patch.object(writer_trace, "Authority"),
+                  mock.patch.object(writer_trace, "Evidence"), mock.patch.object(writer_trace, "promotion"),
+                  contextlib.redirect_stdout(io.StringIO()) as out):
+                doc = writer_trace.lookup(services, "@-")
+                writer_trace.run(services, ["@-"], False)
+            self.assertEqual((doc["madeBy"], [row["session"] for row in doc["bindings"]]), (["maker"], ["maker", "beside"]))
+            self.assertIn("  made by maker\n", out.getvalue())
+            self.assertEqual(writer_trace.makers(root, None) + writer_trace.makers(root / "none", "one"), [])
 
 
 class Cutover(unittest.TestCase):

@@ -20,14 +20,9 @@ def attributed(services, candidate):
     r = services.repo.jj("log", "--no-graph", "-r", candidate, "-T", "change_id")
     if r.returncode:
         return None
-    try:
-        records = (json.loads(line) for line in (services.state.STATE / "commits-made.jsonl").read_text().splitlines())
-        sessions = {
-            item["session"] for item in records if item.get("change") == r.stdout.strip() and item.get("session")
-        }
-    except (OSError, ValueError):
-        return None
-    return sessions.pop() if len(sessions) == 1 else None
+    from factory.landing.writer_trace import makers
+    sessions = makers(services.state.STATE, r.stdout.strip())
+    return sessions[0] if len(sessions) == 1 else None
 
 
 class Reserved(WriterError):

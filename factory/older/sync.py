@@ -3028,7 +3028,7 @@ def commit_allowlist_file(summary: str, body: str) -> int:
 
 def commit_decision(summary: str, body: str, path: Path) -> int:
     return decisions_store.commit_decision(summary, body, str(path.relative_to(REPO)),
-                                           uncommitted_work=uncommitted_work, jj_commits=jj_commits, cmd_commit=cmd_commit)
+                                           jj_commits=jj_commits, cmd_commit=cmd_commit)
 
 
 def allowlist_problems(redact: Redactor) -> tuple[list[str], list[str]]:

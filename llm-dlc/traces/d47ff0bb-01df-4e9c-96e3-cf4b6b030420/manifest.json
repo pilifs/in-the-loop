@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-23T23:43:48.388Z",
-  "duration_seconds": 56883,
+  "ended": "2026-12-23T23:44:08.709Z",
+  "duration_seconds": 56903,
   "stats": {
     "turns": 22,
-    "api_calls": 791,
-    "tool_calls": 1112,
+    "api_calls": 792,
+    "tool_calls": 1113,
     "tool_errors": 14,
     "compactions": 7,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 1642,
-      "output_tokens": 1537008,
-      "cache_read_input_tokens": 281183011,
-      "cache_creation_input_tokens": 4198491
+      "input_tokens": 1644,
+      "output_tokens": 1538147,
+      "cache_read_input_tokens": 281731539,
+      "cache_creation_input_tokens": 4200028
     }
   },
   "tools": {
-    "Bash": 1060,
+    "Bash": 1061,
     "Agent": 14,
     "SendMessage": 11,
     "Write": 11,
@@ -153,24 +153,24 @@
     {
       "index": 7,
       "started": "2026-12-23T22:33:11.628Z",
-      "ended": "2026-12-23T23:43:48.388Z",
+      "ended": "2026-12-23T23:44:08.709Z",
       "turns": 2,
-      "api_calls": 128,
+      "api_calls": 129,
       "usage": {
-        "input_tokens": 264,
-        "output_tokens": 130080,
-        "cache_read_input_tokens": 46027184,
-        "cache_creation_input_tokens": 526371
+        "input_tokens": 266,
+        "output_tokens": 131219,
+        "cache_read_input_tokens": 46575712,
+        "cache_creation_input_tokens": 527908
       },
-      "peak_context_tokens": 548530
+      "peak_context_tokens": 550067
     }
   ],
   "log": {
-    "sha256": "c803434277da99ad180ca96d83100af1d3a88c06d747b9ef1b60d876141f85cc",
-    "bytes": 10155480,
-    "lines": 8712,
+    "sha256": "1eca7065deb0a7e949be6cbb3913dbb0ab1d0a7366b03a463ce743a1d3c327fb",
+    "bytes": 10160112,
+    "lines": 8717,
     "gzip_bytes": null,
-    "cutId": "80d866de60bd3f3882da40e735c38655cc22df2d95470df143951b5ada781bbe",
+    "cutId": "c01fb50d59fa6eb0757eeb4a454670409fec7498ce349db528a02ddfa3fac6a4",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -950,6 +950,14 @@
       "summary": "Redact a curl password behind a user name that holds a marker",
       "body": "The redaction change earlier in this series made the curl rule stop at the marker another rule had left. That went too far: where such a marker stands inside the user's name, the password behind it stayed visible, and no scan reported it. INK-R found it with invented values. It never reached the line.\n\nA marker now counts as one piece of the name. Its own colon separates nothing, and a password after a separate colon goes as before. On 400,000 random texts of switches, markers, colons and keys, no user and password pair is visible that the rule before this series hid, and a second pass changes nothing. The rules are stamped after a full rescan with 0 errors.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "c803434277da99ad180ca96d83100af1d3a88c06d747b9ef1b60d876141f85cc"
+    },
+    {
+      "change_id": "yvzmvyowxxwwulpmmyslotwlpttztlnk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the session that made a commit, and take in INK-R's other notes",
+      "body": "`sync.py trace REV` prints `made by`: the session whose command made the commit, from the record the writer keeps on the machine. The trace lines of a commit also name sessions that were only at work beside it. VF-084 had been closed with a claim about `itl why` that is not so, and its text and the specification are corrected (51e47b1518d6). A damaged row in the record leaves the maker unknown.\n\nA decision's commit always names its file with --only. Checking first whether other files had changes left a gap in which another session's edit could slip in (08635916b16c).\n\nThe jobs guide describes the way from a blocked job to the evidence as it works on the real job of VF-081 (ea29ce6cba62). Smaller corrections: which notes of examples 147 and 148 are history, when VF-055 can close if a verdict does change, what VF-127 once waited for, and the full job names in VF-051.\n\n151 of 151 reached test files pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "1eca7065deb0a7e949be6cbb3913dbb0ab1d0a7366b03a463ce743a1d3c327fb"
     }
   ],
   "logs": {
@@ -1535,6 +1543,15 @@
       "lines": 8712,
       "gzip_bytes": null,
       "cutId": "80d866de60bd3f3882da40e735c38655cc22df2d95470df143951b5ada781bbe",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "1eca7065deb0a7e949be6cbb3913dbb0ab1d0a7366b03a463ce743a1d3c327fb": {
+      "url": null,
+      "bytes": 10160112,
+      "lines": 8717,
+      "gzip_bytes": null,
+      "cutId": "c01fb50d59fa6eb0757eeb4a454670409fec7498ce349db528a02ddfa3fac6a4",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }

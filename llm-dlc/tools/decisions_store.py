@@ -183,14 +183,14 @@ def commit_allowlist(chosen, who, how, verb, allowlist: Path, repo: Path, *, com
     return commit_allowlist_file(summary, body)
 
 
-def commit_decision(summary, body, path: str, *, uncommitted_work, jj_commits, cmd_commit) -> int:
-    """Commit the file that records a decision, under its original wording. Other edits stay in the working copy. Either
-    way the commit goes through `sync.py commit`, and so takes its turn with every other writer (VF-121)."""
-    others = [p for p in uncommitted_work() if p != path]
+def commit_decision(summary, body, path: str, *, jj_commits, cmd_commit) -> int:
+    """Commit only the decision file through the ordinary writer (VF-121)."""
     if jj_commits("@")[0]["description"].strip():
         print("@ has a description of its own, so the decision is left there: commit it with `sync.py commit`")
         return 0
-    return cmd_commit([*(["--only", path] if others else []), "-m", summary, "-m", body])
+    # Another session can add work after a clean diff or before the writer
+    # retries. Keep the path selection fixed through every snapshot.
+    return cmd_commit(["--only", path, "-m", summary, "-m", body])
 
 
 def scanned_findings(redact: Redactor, everything: bool, *, scan_targets, load_findings_cache, remember_findings) -> dict[str, dict]:
