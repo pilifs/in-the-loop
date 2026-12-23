@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261223-231000-older-answers-beside-289-2-9d103a33",
+  "title": "Decide the answers of 289-spring-security-cve-2022-22978-regex-request-matcher-bypass beside the route again",
+  "description": "VF-055: the checker had two faults until 2026-11-23 that could prove a false claim. This runs the steps of job 20261119-155814-foundation-requalification-of-289-preser once more with the current checker. Its answers count for 289-spring-security-cve-2022-22978-regex-request-matcher-bypass and came from an older one.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove"
+    ]
+  },
+  "links": {
+    "findings": [
+      "VF-055"
+    ]
+  },
+  "expected": "every step exits 0: each verdict is the one the task expects",
+  "case": "289-2",
+  "batch": {
+    "id": "older-answers-beside-the-route",
+    "row": "289-2",
+    "work": "9d103a33304bdc88acb25cb77ef3eac718bf904a12f1d8b31dd7fe7465c593d6"
+  },
+  "submitted": {
+    "by": "the clean-up of the findings list",
+    "at": "2026-12-23T23:10:00+00:00"
+  },
+  "priority": -1,
+  "requires": [
+    "java",
+    "javac",
+    "python3",
+    "patch",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "4G",
+    "duration": "10m",
+    "timeout": "1h"
+  },
+  "steps": [
+    {
+      "name": "289 preservation at its frozen bounds",
+      "run": "python3 examples/289-spring-security-cve-2022-22978-regex-request-matcher-bypass/proofs/prove.py preservation --timeout 1800 --work verification/.work-289/older-answers-beside-the-route",
+      "cwd": "."
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/.work-289/older-answers-beside-the-route/preservation/outcome.json",
+    "verification/.work-289/older-answers-beside-the-route/preservation/evidence.json",
+    "verification/.work-289/older-answers-beside-the-route/preservation/work/pair/RegressionPair.java"
+  ]
+}

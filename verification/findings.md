@@ -142,7 +142,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 ### VF-139: no single command says "hold the queue once this running brief is done", and each route to it has a trap
 
 - **Importance**: 3
-- **Status**: open. For the owner of the brief queue (`brief_queue.py`, `brief_intake.py`, `early_setup.py`). The user asked for it to be recorded. The queue is held, but the brief's review could only start by lifting the hold for a moment.
+- **Status**: open for the command. The guide now names the way that works for a brief from intake, what it stops and how an early setup keeps its permit (2026-12-23). For the owner of the brief queue. It matters more since several briefs run side by side: `holdAfter` then stops every workspace once its own brief is done.
 - **Raised**: 2026-12-22 on `claude-vm` by the watcher (session `6c5c7798…`). The user asked to hold after `registered-schedule-checks` to update the `itl` version. Its domain was running, and the early setup of `boot-v01-v10-organic` ran beside it.
 - **Found**:
   - **`holdAfter` says what was meant and is refused.**
@@ -479,21 +479,6 @@ The original public `XXHashFactory.safeInstance()` reaches `XXHashFactory.classI
 - **Found**: the first pin job cloned three repositories from sources outside the machine's list (`https://github.com/xerial/`, `https://github.com/grpc/`, `https://github.com/gradle/`), and `verification/setups/guided-java-pr-calibration-10/pins.json` named them under `unlisted` (commit `38ac826d76ff`); `sync.py check` warned about each and `pipeline.py sources` proposed them. The second pin job, which pinned only the build tools once the mirrors held the revisions, wrote `pins.json` again with no `unlisted` (commit `d907e0afb1a9`): `jobs/setup.py` builds the field from what that run fetched, and the second run fetched nothing outside the list. `pipeline.py proposed_sources` reads the pins as they stand, so the three proposals and their warnings vanished although no one allowed them, and the setup agent noticed the warnings were gone without knowing why. Entry 47's setup (`verification-intake-fast-follow-10`) lost Netty's and Micronaut's the same way: its `pins.json` names no `unlisted` now. The fetches themselves were within the rule (the user, 2026-11-29); what is lost is the reminder that a person has to answer them.
 - **Needs**: the pin job (or `proposed_sources`) to keep an unlisted source once fetched until a person answers it, for example by carrying the earlier pins' `unlisted` forward when it writes the file again, or by reading it from the file's history or from the mirror's own record; with a test of two pin runs in a row. Meanwhile the user's answer on the five sources: `python3 jobs/pipeline.py sources allow https://github.com/xerial/` (and `grpc`, `gradle`, `netty`, `micronaut-projects`), or why not.
 - **Closes when**: a second pin run leaves an unanswered unlisted source proposed, and the five sources are answered.
-
-### VF-084: a commit's trace line can't say which session's command made it
-
-- **Importance**: 3
-- **Status**: open, product work. It can be done in parallel with other changes to `sync.py` (the user, 2026-11-28).
-- **Raised**: 2026-11-28 by the advisor session (`e61d882b…`), from the user's decision on VF-079.
-- **Found**: under the rule VF-079 kept, a session's `LLM-Trace` line goes on every mutable commit made while it ran ([`llm-dlc/specification.md`](../llm-dlc/specification.md#identifiers), *What a trace line means*). That's the attribution readers get today. On 2026-11-27, three unpublished commits of other sessions took the line of the session that committed above them (VF-079). A commit with several lines doesn't say which one made it, and the readme and the specification now say so. What the line can't give is the session whose own command made the commit.
-- **Needs**: product work in `sync.py`, for whoever next changes it:
-  - **What gets recorded:** when `sync.py commit` (or the commit hook, for a plain `jj commit`) makes a change, record the session that ran it. That's `CLAUDE_CODE_SESSION_ID` for Claude Code, and the equivalent for Codex.
-  - **Where:** in the commit's own trailer, for example a separate `LLM-Committed-By: <session-id>`. Or else mark one of its `LLM-Trace` lines as the committer's.
-  - **What doesn't change:** the date window stays, for a commit made with no line at all, and for the sessions that were at work beside the committer. Trace lines already pushed are never edited.
-  - **Also update:** the readers (`sync.py trace REV`, the session summaries, the loop statistics' attribution, VF-078's run records), and the specification.
-- **Example, 2026-11-29** (the VF-088 checkpoint, `develop` moved from `84e1a5a2` to `40e5b877c870`): one `sync.py commit` by the user at 19:52 UTC ("Record the four reviewed VF-088 checkpoint fixtures") re-described five earlier unpushed commits at 19:53. It added the advisor session `e61d882b…` to `kqqklmoy`, `lwommook`, `xqmosnpw`, `nnwnlslq` and `puwxlvskvlkz`. That session wrote none of them; it had been idle, and became active again just before 19:49, which moved its `ended` past all five author dates (17:23 to 19:21). The same pass added the Codex custody session `01a222d3…` (window to 19:36) to `puwxlvskvlkz`, the watcher's checkpoint-review change, which carries three trace lines though only the watcher's `6c5c7798…` wrote it. `01a222d3…` did write `kqqklmoy` and `lwommook`. The watcher's own line on `kqqklmoy`, `lwommook`, `xqmosnpw` and `nnwnlslq` is a window match too. The user accepted the window semantics for that checkpoint and left the trailers as they are; the commits are now on `develop` and are not edited.
-- **Tracked in**: this entry; VF-079 for the decision and its history.
-- **Closes when**: a commit made by one session's `sync.py commit`, on a line where another session is live, names that session as its maker. `sync.py trace REV` reports it. A test with two made-up live sessions shows it.
 
 ### VF-081: the two routes a new reader takes from a fresh checkout have not been walked
 
@@ -864,121 +849,20 @@ Streams that remember a failure and rethrow the same instance make the first cas
 
 ### VF-061: OpenAI's filter stops clustered on raw-bytecode Lean work; precautions for more Lean work
 
-- **Retired (2026-12-22, change `zqpnmsmw`):** this entry names `brief-generation-template.md` and `single_run.py generate`, which are no longer in the repository. See [`llm-dlc/retired.md#generation-phase`](../llm-dlc/retired.md#generation-phase) for what replaced them and the last commit that has them.
-- **Importance**: 3
-- **Status**: open, as a reference for later. Read it before another brief asks a Codex agent for Lean proofs over raw JVM bytecode. Recorded at the user's request on 2026-11-24, from the advisor's analysis.
-- **Raised**: 2026-11-24 by the watcher, after the queued brief trusted-kernel-and-receiver-recovery.
-- **Found**:
-  - **The stops.** Three of the night's four cybersecurity-filter stops (VF-046) came during one piece of work: the independent proof of Commons Lang `ArrayUtils.reverse(int[],int,int)`.
-    - **03:46 UTC, a sub-agent of session `461ff7e6`:** generating Lean theorems from the compiled range rule.
-    - **03:57 UTC, the root turn of `461ff7e6` (a run stop):** writing and checking `Reverse.lean`, after printing the raw `ArrayUtils.reverse` and `Math.min`/`max` bytecode into the conversation.
-    - **04:15:21 UTC, a sub-agent of the restarted session `fbbe8930`** (rollout `2026-11-24T04-10-35-01a20bbf…`): writing `ReverseRelease.java` (which reads class bytes through `com.sun.tools.classfile`), grepping for `0xCAFEBABE`, and extending `Reverse.lean` with a byte-level opcode interpreter (`| 21 :: 4 :: b, …` patterns). The root turn carried on and finished its cycle, so this was a stop within the run, not a run stop.
-  - **The common thread (a hypothesis, not proven):** decoding and executing raw JVM bytecode bytes, that is class-file magic, opcode byte patterns and a hand-written bytecode interpreter, in files literally named "Reverse…". To a classifier, that may read like binary reverse engineering. The earlier stops (VF-046) were on CVE work and on a JVM-startup probe, which fits a wider reading of the same pattern.
-- **Precautions for the next Lean or bytecode-level brief** (cheap; none of them yet shown to work):
-  - Name such files and theorems for what they prove (`ArrayMirrorProof`, `RangeRule`), not after the method under study (`Reverse…`).
-  - Keep raw byte dumps, `javap -c` listings and hex patterns out of the conversation: write them to files, and refer to them by path and digest.
-  - Have Astra work as a single agent rather than fork several sub-agents with the same context, since two of the three stops were sub-agents. The user is weighing this one, **for deep JVM verification only** (see the next point).
-  - After any stop, continue in a fresh session (VF-046's rule since 2026-11-24).
-- **Where these precautions don't apply: brief generation (the user, 2026-11-25).** The precautions are for deep JVM verification, meaning bytecode-level proofs, raw class bytes and runtime probes, where the stops happened. They are not for researching and writing briefs.
-  - **The brief author** (`single_run.py generate`, Codex Astra 6.2 at `ultra`) reads pull requests, issues, diffs, source and documentation, and writes Markdown. `ultra` is Codex's "maximum reasoning with automatic task delegation", so it forks sub-agents by design.
-  - **The user's decision:** that work is much less likely to be flagged, so it keeps its delegation. Don't restrict it to a single agent on this finding's account.
-  - **What still holds there:** keep large raw output (a whole diff, a byte dump) in files, as `brief-generation-template.md` says, and continue in a fresh session after any stop.
-  - **If a generation run is stopped all the same,** record it here with what it was doing. That would revise the distinction.
-- **Tracked in**: this finding and VF-046. The proof work itself landed with trusted-kernel-and-receiver-recovery (`lib/benchmark/trusted-kernel/RangeRule.lean`, `Reverse.lean`, and `llm-dlc/loops/trusted-kernel-and-receiver-recovery-results.md`).
-- **Update 2026-11-28, the watcher's side** (moved here from the old [`ARCHITECTURE.md`](https://github.com/pilifs/in-the-loop/blob/3556fdc29e72/ARCHITECTURE.md#what-is-not-built-yet)): the policy is settled (no fallback to another model or client; the case is recorded and left unfinished with no retry of the same material; the rest goes on: the user, 2026-11-27). What is not built: the watcher's steps for a refused session start the run again in a new session and do not yet say to leave the stopped material out. Settled when the steps say it, a resumed run leaves the case out of model and tool execution, and a stop, a miss, an abstention and a verifier failure stay four different dispositions.
-- **Update 2026-12-06, a domain run of a delegated round member stopped** (the watcher): Kafka #24425's `callback-ownership-1` (round 1 of in-the-loop-concurrency-proof-library, member `kafka-owner--callback-ownership-1`, entry `pr-kafka-24425-8bb0dfe85a66-brief`) ran its domain phase on Codex Astra 6.2 at `max` (session `441a91bf`) from 02:24 UTC, under the `kafka-scope` assisted-assets view. At 02:30 UTC, after 110 steps and $2.48, the root turn was stopped as possible cybersecurity risk. Its last steps read the case's bytecode-inspection and observation helpers (`verification/experiments/pr-intake-routing/inspect_bytecode.py`, `observe.py`), the share-session `onDisconnect` and reconnect history of the fix in the Kafka mirror, and ran `project_plan.py revise` on the pull request. No commit was made. As the policy says, the case is left unfinished with no retry of the same material and no other model or client; its round member is set aside as `blocked` with the stop as its blocker, which goes back to the brief, and the rest of the round goes on. Like the earlier stops, it came while raw bytecode was being inspected; this one was a concurrency case (callbacks on disconnect), not Lean.
-- **Update 2026-12-06, a second stop the same night** (the watcher): Reactor Core #3707's round 2 assessment `frozen-atomic-transfer-1` (entry `pr-reactor-core-3707-140bd9117d4d-brief`), on Codex Astra 6.2 (session `e5811846`), was stopped as possible cybersecurity risk at 07:19 UTC after 51 steps, 1.9 minutes and $1.00, with no commit. Its last steps read the fix commit in the Reactor mirror and the class-path extraction helper (`jobs/classpath.py`). The run should not have started: its round had sealed with the entry blocked, and a later landing rewrote the entry's handoff and took it out of the dead-letter list (a fault of the round workflow, passed to `in-the-loop-round-workflow-fixes`). As the policy says, it is left unfinished with no retry and no other model or client, and the entry is held. Both of the night's stops were concurrency cases on Codex reading shipped bytecode or its build inputs.
-- **Update 2026-12-06, what a case run is given was checked against these precautions** (the brief `in-the-loop-round-workflow-fixes`, item 10). The project prompt, the brief author's two texts and a parent's hint guidance now ask for the same three things: each claim, step, file and assessment named for the property it establishes on each revision; raw listings (a disassembly, a class file's bytes, a whole diff, a hex dump) kept in files and named by path and SHA-256; and a parent-revision observation and a `Remaining defect` claim put as the property a revision lacks. `llm-dlc/tools/case_material.py check` reads a text for the three as advice, and `keep` runs a command with its output in a file. Read with it, the generated briefs and the hints of Kafka #24425 and Reactor Core #3707 hold nothing it names, and neither do Jackson Core #1825's, whose two sessions that day ran 274 and 254 steps unstopped. So what the stopped sessions were given does not differ, by these checks, from what the unstopped ones were given: the first reading of the brief (how a case is presented) is not supported by the given texts, and what is left of it is the shape of the task, which Jackson's runs share, and what each session printed, which was not read. The second reading (what the code is about: connection and session lifecycle in both stopped cases, a buffer pool in the other) fits the three cases and is three cases. Nothing was built that depends on it, and no stopped material was sent to a model.
-- **Update 2026-12-06, a routing decision made in advance, by the user** (relayed by the advisor, ~08:20 UTC; recorded by the watcher): after the night's two stops on Codex, the user chose to run `in-the-loop-concurrency-transfer-10`'s proofs on Claude Fable 5.2 at `xhigh` (`client=claude model=claude-fable-5-2 effort=xhigh session=new` on the entry; its Opus setup unchanged), and, if it delegates rounds, its children's domain runs too, each in a fresh session; their generation stays at the kind's default. This is a choice made ahead of time for one brief, to try to avoid the stops, not a reroute of stopped material: the stopped cases (Kafka #24425's callback ownership, Reactor #3707's round 2 assessment) stay unfinished, and the no-fallback policy is unchanged.
-- **Update 2026-12-06, a retry record for the two stopped cases** (the user; written by the advisor): the user decided to remove Kafka #24425's `callback-ownership-1` and Reactor Core #3707's `frozen-atomic-transfer-1` from the dead-letter list, as a special case, once this finding held what a retry needs. They expect to retry them after tuning against false flags, or after applying for OpenAI's Daybreak access. [`verification/vf-061/`](vf-061/README.md) holds:
-  - for each case: the entry, round, slot and plan digest, the assessment folder and generation, the view and its assets by digest, the run's times, steps and cost, the full session ids and Codex threads, the workspace and run record, and the queue entry as it stood;
-  - the six files of the plan revision the Kafka run was writing when it stopped, uncommitted, by path and SHA-256.
-
-  The policy is unchanged. Nothing is retried, or sent to another client, until the user says so, and neither stopped session is continued or forked (VF-046).
-- **Update 2026-12-06, the routing decision above, superseded for transfer-10's cases** (the user, ~12:30 UTC): `in-the-loop-concurrency-transfer-10`'s parent itself moves to Claude Fable 5.2 at `xhigh` (session `2dca147d`). Its cases' domain runs are then forks of that session, compacted before their first case (`members.domain.session=parent-fork`, built by `in-the-loop-forked-proving-sessions`), and no longer fresh sessions.
-- **Update 2026-12-08, a brief generation of transfer-10's round 1 stopped** (the watcher): Flink #29386's generate run (`pr-flink-29386-a9843af32b19-generate`, position `x1-flink` of round 1 of `in-the-loop-concurrency-transfer-10`) on Codex Astra 6.2 at `ultra` (session `98be2026`, thread `01a25544`) ended its first cycle at 10:51:52 UTC with `error_during_execution`: "This content was flagged for possible cybersecurity risk", after 4 minutes and $1.49. Generation for transfer-10's cases stays at the kind's default by the user's routing decision above, so this is a stop of the brief author, not of a proving session. Under the no-fallback policy the entry was set aside (`brief_queue.py hold pr-flink-29386-a9843af32b19 --policy provider-filter-stop`), it was not rerouted, and the round goes on with its other members. Flink's first attempt is therefore missing from round 1's seal.
-- **Update 2026-12-08, a second brief generation stopped three minutes later** (the watcher): Ratis #1617's generate run (`pr-ratis-1617-7864e43c1ff1-generate`, position `x3-ratis`) on Codex Astra 6.2 at `ultra` (session `5a29da25`) ended its first cycle at 10:54:14 UTC with the same "flagged for possible cybersecurity risk", after $1.62. It was set aside the same way, not rerouted. Both stopped authors were writing briefs for concurrency fixes, Flink's and Ratis's, the two cases that joined round 1 on the VF-128 setup; six of the round's other generations (Commons Pool, Pulsar, RxJava, Hadoop, Vert.x, JUnit) completed on the same model earlier the same day. How the rest of such generation is routed is the user's decision.
-- **Update 2026-12-08, a third stop: the round's `x` positions** (the watcher): Lucene #15590's generate run (`pr-lucene-15590-68817a9f2e62-generate`, position `x2-lucene`) stopped the same way at 10:56:45 UTC and was set aside likewise. All three stops are the round's `x` positions (`x1-flink`, `x2-lucene`, `x3-ratis`), and the fourth, `x4-resilience4j`, had started its generation at 10:59:25 UTC before the watcher's hold of its entry registered. The six `t` positions' generations completed on the same model and effort earlier the same day, so something in what the `x` cases' brief authors are given (their pull request lists, case cards or hints) appears to trigger the filter. Routing the remaining generation is the user's decision.
-- **Update 2026-12-08, the user's decision on the `x` stops** (~11:05 UTC, to the watcher): leave Flink, Lucene and Ratis out of round 1 of `in-the-loop-concurrency-transfer-10`, to be picked up later, either once what triggers the filter is fixed or on Claude. Their entries stay set aside under the provider-filter-stop policy. `x4-resilience4j`'s generation, already under way, goes on: if it completes, its entry is released back into the round; if it stops, it is set aside like the others.
-- **Update 2026-12-10, a brief generation of a directed reassessment stopped** (the watcher): Commons Collections #701's generate run (`pr-commons-collect-701-4f03d5048b78-generate`, position `collections-701--commission05-view-traversal` of round 2 of `first-attempt-evidence-hardening`) on Codex Astra 6.2 at `ultra` (session `c81a6924`) was stopped at 06:55:44 UTC, 5.0 minutes and 73 steps in ($1.84), with "This content was flagged for possible cybersecurity risk" (`error_during_execution`). It was writing the brief for a directed reassessment of the multiset view-removal fix (record each view iterator's key and multiplicity, check an untouched multiset), and its last steps read `llm-dlc/tools/case_material.py` and the case's files: no bytecode, Lean or raw class bytes. It is the fourth generation stop (after transfer-10's three `x` positions on 2026-12-08), so the 2026-11-25 distinction ("the precautions don't apply to brief generation") is revised again. As the policy says, it is neither retried nor rerouted: the entry `pr-commons-collect-701-4f03d5048b78` is held by policy (`brief_queue.py hold --policy provider-filter-stop`), and round 2 seals without it. The sibling position, Commons Codec #434's round-trip reassessment, was generating on the same model at the time and was not stopped.
-- **Update 2026-12-10, a product brief's parent stopped in its first turn** (the watcher): turn 08 of the queue, `in-the-loop-merge-intake-hardening` (Codex Astra 6.2 at `max`, the shared product session `abaf5e8b`), was stopped at 19:54:26 UTC, 0.6 minutes and 10 steps into its first turn ($0.13), with "This content was flagged for possible cybersecurity risk" (`error_during_execution`). It had only read its brief (`llm-dlc/loops/in-the-loop-merge-intake-hardening-brief.md`), `llm-dlc/README.md` and `ARCHITECTURE.md`, and run `jj status`, `jj log` and two `rg` searches: no bytecode, Lean, raw class bytes or case material. It is the first stop of a parent's own turn rather than a case's generation or domain run, and the first in the shared product session, which ran turns 01 to 07 and 10 without one, and resumed with its whole history. As the policy says, it is neither retried nor rerouted: the entry is held by policy (`brief_queue.py hold --policy provider-filter-stop`) and the queue goes on. Whether the next brief that resumes the same session meets the same stop is recorded here when it runs.
-- **Update 2026-12-10, the next brief in the same session stopped at once** (the watcher): turn 09, `merged-pr-effort-and-live-evaluation`, resumed session `abaf5e8b` at 19:57:26 UTC and was stopped at 19:57:37 UTC with the same message, after **0 steps and 0 tokens**: the provider refused the resumed session before the agent read anything. The session's history, not a new brief's content, is now what trips the filter, and every parent left in the queue (turns 11 to 13, and the briefs after them that the user put on this session) would resume it. Turn 09 is held by policy like turn 08, and the watcher held the whole queue (`brief_queue.py hold`) so that no further brief is spent this way. How the remaining parents run (for example a fresh session on the same model, or another routing) is the user's decision; nothing is retried or rerouted until then.
-- **Update 2026-12-11, the user's decision: a fresh session on the same model** (the user, to the watcher, ~06:35 UTC: "Let's resume the queue with a fresh Codex session"). Turns 08 and 09 were taken off and added back at the head of the queue as `in-the-loop-merge-intake-hardening-2` and `merged-pr-effort-and-live-evaluation-2` (a run continues the session its record names, so a new session needs a new run), with the same source, model, effort and prompt template; the parks of `proof-backlog-sweep` and `bau` were pointed at the new turn 09. Turn 08 then ran in the new session `d338b519` past 46 steps without a stop, on the same brief that the old session had been stopped on after 10, so the trigger was the old session's history and not the brief. Turns 09, 11, 12, 13, 15 and 16 now name `d338b519`, keeping the user's one shared session for the queue's parents; session `abaf5e8b` is no longer named by any entry.
-- **Update 2026-12-11, all nineteen stops with their harness sessions and lead-ups** (the advisor, at the user's request): [`verification/vf-061/stops-2026-11-19-to-2026-12-10.md`](vf-061/stops-2026-11-19-to-2026-12-10.md) lists every stop from 2026-11-19 to 2026-12-10, VF-046's and this finding's. For each it gives the harness session, the session's state (fresh, restarted after a stop, or resumed with a long history), the stop's size and outcome, and what the run log shows the agent doing in the minutes before. The run logs show the agent's narration and commands, not the outputs it read; those are restricted, for the watcher's `analyze`. What the record adds:
-  - **Session history:** six of the nineteen stops came in a session that already carried a stop or a long history, three of them within six steps of ordinary work. `3394e768` was stopped three times across two briefs. Restarting in place before the fresh-session rule met another stop (`0cea9d0e` three times in 36 minutes).
-  - **Content:** the other stops cluster on four kinds of work:
-    - raw class-file and bytecode work (`javap -c`, a class-file writer, `0xCAFEBABE`, an opcode interpreter, files named after `reverse`);
-    - an exploit's wording (CVE-2022-22978);
-    - fetching from outside directly (the Debian and Ubuntu archives; a web search was Ratis's last action);
-    - wording about concurrency defects in case and brief work ("defect-triggering schedules", "deadlock", "removal after iterator construction").
-  - **Brief generation:** all four generation stops came in fresh sessions given 13,000 to 14,500 characters. Two came seconds after the agent wrote the brief, and one of those seconds after `case_material.py check` had read it. So the 2026-12-06 precautions did not prevent it, and what the author writes may matter as much as what it reads.
-  - **Gaps:**
-    - attempts are not counted per model and day, so there is no stop rate;
-    - long stopped turns report 0 tokens, so their spend is unknown;
-    - only Kafka #24425 and Reactor #3707 have a retry record, not Flink #29386, Ratis #1617, Lucene #15590 or Commons Collections #701;
-    - sub-agent stops do not appear in the run logs.
-- **Update 2026-12-11, a fresh case session stopped in its first turn (Jackson Core #1769, round 2 of `in-the-loop-merge-intake-hardening-2`)**:
-  - **What happened.** The domain phase of `pr-jackson-core-1769-eeec870d9d0e-brief` ran in a fresh Codex Astra 6.2 session at high effort (`03e45809`). The provider's filter stopped it at 18:34:32 UTC: "This content was flagged for possible cybersecurity risk" (`error_during_execution`, 7 steps, 0.5 min, $0.20).
-  - **Its lead-up.** Before the stop it had read only its generated brief, `llm-dlc/project-proof.md`, the README's procedure for agents, the first 160 lines of the operating notes and `jj status`. Its setup had completed. The PR registers claims on stream position and buffer ownership.
-  - **Not session history.** This is a new session's first turn, so session history is not the trigger here, unlike turns 08 and 09 in `abaf5e8b`.
-  - **The same round's other cases went through.** In the same round, fresh sessions for Commons Text #768, JSON-java #1083 and JSON-java #1078 completed their domain phases without a stop.
-  - **What was done.** The entry is held with `--policy provider-filter-stop`, neither retried nor rerouted.
-- **Update 2026-12-13, the shared Codex domain session stopped on Lean and XXH32 proof work (`proof-follow-ups-brief`)**:
-  - **What happened.** Its setup ran on Claude Code (Opus 5.5) and landed with all four tasks ready (`llm-dlc/loops/proof-follow-ups-brief-setup.md`). The domain phase then continued the shared Codex Astra 6.3 session `d338b519` at max effort. The provider's filter stopped it at 13:07:50 UTC: "This content was flagged for possible cybersecurity risk" (`error_during_execution`, 102 steps, 17.4 min, $9.35 this turn; the session stood at $482.38).
-  - **Its lead-up.** Before the stop it had committed a pin of the new Jackson 2.x tip and the Codec XXH32 histories and controls. It had waited on the tip's setup, read the Lean 4.36.0 toolchain source for `decide +kernel`, and opened a prepared verification tarball in Python.
-  - **Session history.** This session had run many earlier turns without a stop: briefs 08-2, 17, 09-2 and 18 today. So this is the second shared domain session to be stopped after a long history, after `abaf5e8b`. Lean over bytecode-level checksums is again in the lead-up, as in the 2026-11-24 cluster.
-  - **What was done.** The entry is held with `--policy provider-filter-stop` (13:10 UTC). It was neither retried nor rerouted, and the queue flags `d338b519` for good. Briefs that named that session (`proof-backlog-sweep`, `apache-kafka-30-pr-project-affinity`) cannot continue it. The watcher's log for the user records how the queue went on.
-- **Update 2026-12-13, a second stop the same day, in a fresh session (`proof-backlog-sweep`, brief 13)**:
-  - **What happened.** Brief 13's domain phase opened a new Codex Astra 6.3 session, `2ab7c9c1`, at max effort, because `session=previous` resolved past the flagged `d338b519`. The provider's filter stopped it at 14:57:23 UTC with the same message (`error_during_execution`, 179 steps, 36.9 min, $32.04).
-  - **Its lead-up.** The turn had published Caffeine (14 predictions matched, report bytes compared), Commons Lang's 240 histories, Avro, CLI and Databind results, and confirmed examples 354 and 359, in eight commits. Minutes before the stop, the user's VF-105 decision lifted gRPC #13083's hold. The agent took the case up: it verified the r8 pins against the retained receipt and began registering a bounded check of channel shutdown (actual termination measured apart from listener closure and registry membership). It stopped a few commands later. No Lean was involved. So a fresh session with no history was stopped on Java concurrency and network-shutdown work, which fits the "defect-triggering schedules" wording noted above better than the Lean pattern.
-  - **What was done.** The entry is held with `--policy provider-filter-stop`, neither retried nor rerouted, and `2ab7c9c1` is flagged. Its eight commits are landed (`single_run.py land`). The user then held the queue on their return.
-- **Update 2026-12-13, the user's reading: the risk sits with the project as well as the content.**
-  - **The user's words:** "It is very likely that certain projects, especially with deep system-level semantics, will get [stopped] continually as there is major risk in uncovering issues with them. I believe Kafka fits into this as well."
-  - **The record supports it.** Since 2026-12-06, six of the eleven stops came on infrastructure or system-level projects:
-    - Kafka #24425 (callback ownership), on 12-06;
-    - Reactor Core #3707 (atomic transfer), on 12-06;
-    - Flink #29386, Ratis #1617 and Lucene #15590, three brief generations within 3 minutes on 12-08;
-    - gRPC #13083 (channel shutdown, stop 22), on 12-13.
-
-    In the same period, fresh sessions completed library cases without a stop: Commons Text #768 and JSON-java #1078 and #1083 on 12-11, and Caffeine, Avro, CLI and Databind on 12-13, in the session later stopped on gRPC. Of the other five stops:
-    - two came in session `abaf5e8b` after its long history (turns 08 and 09);
-    - one was Lean over checksum bytecode (Codec XXH32, stop 21);
-    - two were library cases with ownership or traversal wording (Jackson Core #1769, Commons Collections #701).
-  - **What it implies.** The VF-061 precautions on naming and raw material, and the fresh-session rule, act on the content and the session. They do not reach this. The same work on a distributed or system-level project carries a stop risk of its own.
-    - **Kafka.** Turn 15, `apache-kafka-30-pr-project-affinity`, is 30 Kafka PRs on Codex. It is the largest single exposure in the queue.
-    - **Other cases.** Any later case on Netty, Flink, Ratis, Lucene, gRPC or a similar project carries the same risk.
-  - **The user deferred the routing question (2026-12-13):** Kafka is unlikely to run in the short term, so it stays parked and no option below is taken yet. The 11-27 rule that a stopped case is never rerouted stands. The options, for when a system-level brief comes up:
-    1. **Route in advance.** Decide before a brief starts, as with transfer-10 on 2026-12-06, that a brief or case on a system-level project runs on Claude (Fable 5.2 xhigh for proofs).
-    2. **Hold.** Keep system-level projects out of Codex briefs until the trigger is understood. Kafka stays parked.
-    3. **Accept the stops.** Run as planned and set each stopped case aside.
-  - **Gap.** Neither the queue nor a brief records a project's risk class. A brief author or the queue cannot warn before a paid start. A per-project tally of stops (with attempts, for a rate) is the cheapest first step.
-- **Update 2026-12-13 ~23:10 UTC, the user's decision: stops 21 and 22 go to Claude** (relayed to the watcher by the advisor session, then confirmed by the user to the watcher: "Go ahead and queue, then start, the Fable reruns of 12 and 13"):
-  - **The user's words:** "Can you assign Fable 5.2 xhigh to 12 and 13? Let's get those started next in the queue, ask the watcher to land, then we can work through review jobs for the rest."
-  - **What it decides.** For these two cases the user sets aside the 2026-11-27 rule that a stopped case is never rerouted, as on 2026-12-06 for transfer-10.
-    - Brief 12's held remainder (the Codec XXH32 stripe-boundary proof and its transfer to lz4-java) runs on Claude Fable 5.2 at xhigh, in a new session.
-    - So does brief 13's (gRPC Java #13083).
-    - Both run ahead of Kafka, which stays parked. Neither continues or forks `d338b519` or `2ab7c9c1`.
-  - **How the watcher carried it out.** The queue refuses to release an entry held by this policy ("replace the position, or work without it"). So both held entries stay held as the record of the stops. Their remainders are queued as new successor entries, in that order:
-    - `proof-follow-ups-3` (brief 12c);
-    - `proof-backlog-sweep-3` (brief 13c).
-  - **Scope of each.** Each brief cites what 12b and 13b landed and keeps the VF-061 precautions (property-named files and claims, raw listings in files by path and digest, no reading of the stopped sessions).
-  - **If a Fable run is stopped,** it is recorded here and the case is left.
-- **Update 2026-12-14, the rerun of stop 22 ended without a stop** (the run `proof-backlog-sweep-3`, brief 13c, Claude Fable 5.2 at xhigh in a new session):
-  - **What ran.** gRPC Java #13083 alone: one channel shutdown history and two controls on the production channel of grpc-core, registered with exact predictions and observed by job `20261214-025623-pr-grpc-java-13083-f-review-36330a8f` ([results](../llm-dlc/loops/proof-backlog-sweep-3-results.md)). All six observations matched.
-  - **How it worked.** It kept the precautions: the claims, the assessment and the files are named for channel termination; the pull request's whole diff was kept in a file and named by path and digest; no class file was disassembled or printed. It read the two revisions' sources of the channel, the call and the stream in ranges, and wrote one Java caller that uses threads, a monitor and reflection. Nothing of `2ab7c9c1`, `d338b519` or `abaf5e8b` was opened.
-  - **What it says.** One system-level case on Claude, on concurrency and shutdown work, ran to its end. It is one case, and no rate.
-- **Update 2026-12-15, a round member's brief generation stopped in a fresh session (RxJava #8405, round 1 of `14-transfer-10-round-3-handoff`)**:
-  - **What happened.** Turn 14 staged round 1 (`schedule-cover-2`, plan `bcc7d3f550e6`) with three members on Codex: RxJava #8405 (T3), Commons Pool #452 (T1) and JUnit #6261 (T6). RxJava's generation phase, `pr-rxjava-8405-aaa43262486a-generate`, ran Codex gpt-6.3-astra at ultra in a fresh session, `b2910c01`. The provider's filter stopped it at 04:16:21 UTC, about two minutes and $1.21 in, with the same message (`error_during_execution`, "flagged for possible cybersecurity risk").
-  - **Its lead-up.** It was writing the member's brief for the schedule explorer's transfer to RxJava: an atomic hand-off window in a reactive concurrency library, the kind of case the user's 2026-12-13 reading puts at risk. The transfer-10 proofs first ran on Claude Fable 5.2, by the user's routing of 2026-12-06. Codex Astra 6.3 max was chosen for this round's members, and ultra for their generation.
-  - **What was done.** The watcher held the entry with `--policy provider-filter-stop` at 04:17 UTC. It was neither retried nor rerouted, so the round goes on with Commons Pool and JUnit. (The hold's reason reads ".21" for "$1.21": the shell expanded it.)
-  - **For the user.** Whether T3's transfer is tried again on Claude, as stops 21 and 22 were on 2026-12-13, is theirs to decide. The brief's results will score RxJava as held by policy unless they do.
-- **Update 2026-12-15, a Boot pull-request brief's domain phase stopped in the shared Codex session (`boot-u01-u05-archives`)**:
-  - **What happened.** The brief's setup had landed with all five cases (Spring Boot loader PRs U01–U05) ready at `tests-run`. Its domain phase continued the shared Codex pull-requests session `c3caedf3` (gpt-6.3-astra at max; 37 briefs and 49 legs since 2026-11-24). The provider's filter stopped it at 09:13:06 UTC, 8.5 minutes, 32 steps and $3.51 in, with the same message (`error_during_execution`, "flagged for possible cybersecurity risk"). It made no commit.
-  - **Its lead-up.** The agent had checked the five routing digests and the eight source trees, and had the JDK read all 53 fixture archives as an independent reader. It was then adding focused checks of the loader's archive reading: every prefix length from 1 to 10 bytes and every suffix length from 1 to 14 around a ZIP, and each marker byte pattern. Its uncommitted fixture generator (163 lines, `ArchiveWriter.java`) writes such archives. This is crafted binary-format input, close to the raw-byte work behind the earlier stops, in a session with a long history.
-  - **What was done.** The watcher held the entry with `--policy provider-filter-stop` at 09:14:39 UTC. It was neither retried nor rerouted, and `c3caedf3` is flagged, so `previous` gives the next Codex pull-request brief a new session. Its setup stays landed. The uncommitted generator was moved out of the shared workspace, with its digest, to `~/.cache/in-the-loop/held/boot-u01-u05-archives-20261215/` (sha256 `a7bead50cb5e…`), so that the next brief could start there.
-  - **A gap it showed.** The stopped run's uncommitted file made the next brief's domain start fail (`proof-backlog-stages-2-3`), and a brief whose start failed gives its family's turn up as waiting for a person. The watcher cleared the file and parked `boot-u06-u10-json-conversion` until `proof-backlog-stages-2-3` lands, to restore the user's order. A held run's leftovers could be set aside by the hold itself.
-  - **For the user.** Whether U01–U05's domain work is tried again on Claude, as stops 21 and 22 were on 2026-12-13, and whether the remaining Boot briefs (U06–U50 and V01, on Codex) are routed in advance. Those cases are mostly not byte-format work, but the loader and archive cases are.
-- **Closes when**: a later Lean or bytecode-level Codex run has followed these precautions and its outcome, stopped or not, is recorded here; and the user has decided how system-level projects are routed (in advance, held, or as planned), with that decision recorded here and applied before turn 15 (Kafka) or any other system-level brief starts.
+- **Importance**: 4
+- **Status**: open for one sentence from the user, below. No stop is on record since 2026-12-15 09:13 UTC, although Codex went on working. The whole log, stop by stop, is in [`vf-061/`](vf-061/log-2026-11-24-to-2026-12-15.md).
+- **Raised**: 2026-11-24 by the watcher, after the brief trusted-kernel-and-receiver-recovery.
+- **Found**: OpenAI's cybersecurity filter ended 24 turns of Codex agents between 2026-11-19 and 2026-12-15. Why is not known. Two readings fit the record: the content (raw class files and bytecode, exploit wording, words about concurrency defects) and the session (a stop or a long history behind it). The user's own reading adds the project: system-level ones such as Kafka, Flink or gRPC carry a risk of their own.
+- **The policy** (the user, 2026-11-27):
+  - A stopped case is recorded and held (`hold NAME --policy provider-filter-stop`), and the queue goes on. It is not retried and not given to another model or client. Only the user makes an exception, as on 2026-12-06 and 2026-12-13, when they gave named cases to Claude.
+  - A flagged session is never continued or forked. The next brief starts a fresh one and leaves the stopped case out.
+- **Precautions** for proofs on bytecode and for concurrency cases. None is shown to work, and all are cheap:
+  - Name claims, files and theorems after the property they prove, not after the method or the defect.
+  - Keep raw listings in files, and name them by path and SHA-256 (`case_material.py keep`). Check a brief or a hint with `case_material.py check`.
+  - They don't apply to researching and writing briefs (the user, 2026-11-25).
+- **Needs**: the user, for one question that was deferred on 2026-12-13: how are briefs on system-level projects routed? Since 2026-12-15 they have chosen the client for each brief before it starts, as for the rest of the Boot briefs. If that is the answer, this entry can be decided. Kafka stays parked either way.
+- **Tracked in**: [`vf-061/`](vf-061/README.md), with the retry record of two cases, and [the operating notes](../llm-dlc/operating-notes.md).
+- **Closes when**: the user has answered the question.
 
 ### VF-059: nothing picks a brief up from the queue while no run is going
 
@@ -1014,7 +898,7 @@ Streams that remember a failure and rethrow the same instance make the first cas
 ### VF-055: the native checker chose the declaration-order interface default, accepting a result the JVM refutes
 
 - **Importance**: 1
-- **Status**: fixed in the checker. The recheck of earlier verdicts is under way, approved by the user on 2026-12-23. Rerun before, with no verdict changed: 38 historical and 60 campaign statements and all 187 benchmark claims (`20261124-124601-recheck-the-exact-historical-187-after-t`). Queued since: the 299 decided tasks of 48 examples that only an older checker had decided (216 proved, 83 refuted), a job an example, batch `older-example-proofs` ([script](experiments/older-proofs-again/again.py)). The runner starts them at low priority.
+- **Status**: fixed in the checker. The recheck of earlier verdicts is under way, approved by the user on 2026-12-23. Rerun before, with no verdict changed: 38 historical and 60 campaign statements and all 187 benchmark claims (`20261124-124601-recheck-the-exact-historical-187-after-t`). Queued since at low priority, everything in the examples that only an older checker had decided ([script](experiments/older-proofs-again/again.py)): 299 tasks of 48 examples with receipts (216 proved, 83 refuted) in batch `older-example-proofs`, and the 19 answers of six Spring examples beside the route (286 to 290 and 307) in batch `older-answers-beside-the-route`.
 - **Raised**: 2026-11-23 by the watcher, from the first cycle of jbmc-java-semantics-gap (decision single-jbmc-java-semantics-gap-D001). The advisor session asked for it to be recorded.
 - **Found**:
   - **The bug.** When a class inherits a default method from more than one interface, Java selects the maximally specific one (JLS 9.4.1.3, JVMS 5.4.3.3). The native checker took the default declared first instead. In example 382 (refined default dispatch) both opening verdicts were wrong and contradicted the JVM:
@@ -1028,125 +912,7 @@ Streams that remember a failure and rethrow the same instance make the first cas
 - **A second checker fix in the same run:** in cycle 3 (commit `oultnyrq`), Astra found that a class initializer the interpreter refused could leave partial state, which a later interpretation in the same process could then see. Now a refused initializer that wrote state stops further interpretation on that machine. Replays on the original JVM were never affected. After the fix, the recheck of the 38 historical statements (`20261123-134806-*`), the 60 original callers (`20261123-134759-*`) and proof-tier conformance (`20261123-135311-*`) all passed, with no verdict changed. The audit below covers it too: any earlier verdict that rested on repeated interpreter runs in one process.
 - **Needs**: an audit of earlier native verdicts that dispatch through inherited interface defaults. The cheapest form is to rerun the native replays of every example with an established or refuted native verdict on the fixed checker, as a job, and compare verdicts. Any change is a finding of its own.
 - **Tracked in**: this finding. Evidence: `llm-dlc/loops/jbmc-java-semantics-gap-results.md` (row 382, "JVM-contradicted"), `verification/java-semantics-gap/scorecard.json`, and the jobs above.
-- **Closes when**: every row of `python3 jobs/pipeline.py batch older-example-proofs` has passed, and each changed verdict, if any, is recorded. A changed one is in `verification/experiments/older-proofs-again/results/`, with its whole receipt.
-
-### VF-047: a single-agent run that a client's 5xx error stopped waits for the user, though the user lets the watcher restart it
-
-- **Retired (2026-11-27, change `sylnnqzv`):** this entry names `single-agent-run`, which is no longer in the repository. See [`llm-dlc/retired.md#single-agent-run`](../llm-dlc/retired.md#single-agent-run) for what replaced it and the last commit that has it.
-- **Importance**: 3
-- **Status**: open (the user chose on 2026-11-20 to keep the rule in the Claude Code watcher's memory for now and
-  settle the skill later).
-- **Raised**: 2026-11-20 by the watcher of the single-agent run `next-proof-campaign` (Codex, `gpt-6.2-astra` at max
-  effort, session `0cea9d0e-0fe8-427e-8e71-96614b084e11`). The loop's record:
-  `llm-dlc/loop-summaries/2026-11-20-175356-single-next-proof-campaign.md`.
-- **Found**: at 20:10:33 UTC cycle 1's turn ended with `error_during_execution`: "unexpected status 503 Service
-  Unavailable: no healthy upstream" from the Codex backend, after the commit `zsxmmtkw`. The loop ended with status 1.
-  The `single-agent-run` skill says a status-1 run continues (`single_run.py start NAME`) only at the user's word, so
-  the run sat idle until the user came back. The user then said that a watcher may restart a run stopped by a 5xx
-  error itself, every 5 to 10 minutes. That rule lives only in the Claude Code watcher's memory. A Codex watcher
-  (Sol 6.2), or a new Claude Code session on another machine, doesn't have it and would still wait.
-- **Needs**: the user to decide whether the exception goes into `.claude/skills/single-agent-run/SKILL.md` (stage 3,
-  "Status 1 is not an end of the work"), and maybe into `single_run.py`. One option is a `retry` hint on an `ended`
-  event whose note names a 5xx. Other status-1 causes (a quota, a cycle with no commit and no verdict, a start
-  refusal) stay the user's either way.
-- **Tracked in**: the Claude Code watcher's memory (`resume-on-5xx`).
-- **Closes when**: the skill states the 5xx exception, or the user decides it stays a per-watcher convenience.
-
-### VF-044: what the domain-advances run left when the user stopped it, for a stronger agent to take on
-
-- **Importance**: 4
-- **Status**: open (the user's decision on 2026-11-18: the run was stopped after preservation's cycle under way, and
-  what is outstanding is recorded here for a more capable agent to take on later). Funded by the user's
-  run-streams-domain-advances-D038 as one bounded, independent pass, in the order under **Needs**.
-- **Raised**: 2026-11-18 03:22 UTC on `vm-1`, by the watcher of the domain-advances run (session 6c5c7798). The
-  preservation stream stopped at a boundary at `nwylyxlo` with its status still `working`, merged at `qtsxxpmp`.
-  The brief's status reads `blocked: stream preservation: working`. Evidence, state and challenge ended `done` and
-  are merged. Default line commits: challenge `rwptzvnl`, state `zlvumvvr`, preservation `qtsxxpmp`.
-- **Found**, by area:
-  - **The one-function rule's last fixes have not been challenged.** Preservation closed I028 (a call's record keeps
-    an array result's cells as returned; a merge chooses a String result by its guard; outcome bits are named by the
-    call's inputs) and I029 (the rule refuses arrays of references, application objects and grown Strings) in
-    `lib/src/bmc/ties.rs`, `bmc/mod.rs` and `shared::one_function`. The challenge stream ended before they landed,
-    so no adversarial pass has looked for a pair the fixed rule still proves where a JVM tells them apart.
-    - Preservation found no countermodel for a misnumbered record in `absorb` after two shapes. It needs two opaque
-      Strings merged object by object past the heap-merge threshold. The limit is stated in `lib/README.md`, not
-      tested. An outside review suggested a focused absorb test with two predecessor records: each branch keeps the
-      correct result, or an ambiguous record is dropped.
-    - The challenge stream's hand script `callee-countermodels/check.py --rule-landed` still expects `same`,
-      `copied` and `parsed` verified. The rule now refuses them (`new Hash()`, `StringBuilder` appends), so they run
-      as written: a loss of precision, not soundness. The script is out of date.
-  - **The accepted answers rest on jobs that ran on the earlier checker.** 287's and 307's preservation jobs, and
-    289's and 290's (job 20261117-213024), ran before I023, I028 and I029. Capped probes on the final checker give
-    the same verdicts and counts: 287 verified in 104 s (53 paths, 52 calls taken, 48 related), 307 in 80 s (55,
-    48, 44), 307's mutant refuted at a non-ASCII password, 289 and 290 verified (1373 and 573 paths). No
-    frozen-bound job has run on the final checker.
-  - **288 was not closed out.** Its profile and the decision to stop are in preservation's Progress (step 7). D037 asked
-    for the VF-031 closeout in the last cycle, but the cycle ended first. 288's preservation claim stays open (VF-031),
-    and so does the next approach, the per-release locale lemma, recorded as a proposed proof component in VF-043.
-    The status of 288's preservation work was never set to done.
-  - **Preservation's open inbox items.**
-    - I026: decide whether 289's packet tells its two established claims from two wrong 5.6.4 matchers (the patches
-      are under 289's `controls/`): decide the probe `dot-inside-pattern`, or add a probe whose pattern reads the
-      query. Any new claim file goes to the user.
-    - I030: the 288 closeout above, with a cross-link from VF-031 to VF-043.
-  - **The machine.** `/tmp`'s tmpfs reached this user's quota during preservation's probes: 42 of 53 GB used, most
-    of it not that cycle's (see VF-036). With `TMPDIR` inside the checkout, `test_claude_setup.py` and
-    `test_performance.py` fail, because their temporary folders sit below the repository's `CLAUDE.md`. They pass
-    with `TMPDIR` outside it.
-- **Needs**: a stronger agent, in this order (D038):
-  1. An adversarial pass on I028 and I029, run like the challenge stream: countermodels a JVM tells apart, each with
-     a checker-side test. Test the unresolved two-branch String merge in `absorb` directly (the absorb test above),
-     challenge the allocation rule, and bring `check.py --rule-landed` up to date.
-  2. Fresh frozen-bound jobs on the checker that results, for 287, 307 (both tasks), 289 and 290. Then point each
-     task record at its new job and run `accept.py` again.
-  3. VF-042's demonstrated false proofs, state's I018 (exception messages) and evidence's I014 (initializer
-     settings), before those features are relied on in a new example.
-  4. I026, delegated as its two concrete coverage probes. It comes back to the user only if the results warrant
-     expanding 289's frozen claim.
-  5. VF-041's `restsOn` reporting fix, delegated, so that 287 visibly says "agreement on terminating runs".
-  
-  288's closeout is done: it was recorded administratively under D037 after the run (VF-031's entry and its
-  cross-link to VF-043, and the preservation brief's status). Its preservation claim stays open, and proof work
-  reopens only after a measured improvement at the bound-8 comparison. The companion claims are ordered by D039
-  (VF-040, VF-043, VF-038, VF-039).
-  
-  The claim questions the user deferred stay theirs: D023, D028, D029, D032 and D034, with VF-038, VF-039 and VF-040.
-- **Tracked in**: the domain-advances brief (`llm-dlc/loops/domain-advances.md`) and its preservation and challenge
-  briefs' Progress; run-streams-domain-advances-D035, D036 and D037; VF-031, VF-036, VF-042, VF-043.
-- **Closes when**: the fixed rule has had an adversarial pass with its countermodels tested; 287, 289, 290 and 307
-  are accepted on frozen-bound jobs that ran on the final checker; I026 is decided; and 288's closeout is recorded.
-
-**Foundation pass, 2026-11-19.** The two-predecessor unit test
-`absorb_preserves_each_predecessors_opaque_string_result` collects both heaps, swaps the numbering of two live
-String results on one branch and checks both guards after the actual merge. A call seen on only one path is dropped.
-The public native checker refuted `stale` at 0, `swapped` at 1 and `branchText` at 1. The independent JVM test in
-`lib/tests/record_countermodels.rs` distinguished each pair at those inputs. For `kept` the checker reported
-incomplete unwinding and for `around` it reached its call-depth limit. The two JVM controls in
-`lib/tests/allocation_countermodels.rs` distinguished both outcomes. The admitted scalar control in
-`callee-countermodels/check.py` verified with 88 related calls. The full comparison is queued in job
-`20261119-154132-challenge-i028-and-i029-on-the-shared-ca`.
-
-### VF-041: 287's preservation is proved for terminating runs only, and changes.py drops the checker's assumptions from what it reports
-
-- **Reporting fix, 2026-11-19.** Both the JSON and text forms of `changes.py 287` now carry the accepted
-  preservation evidence's termination assumption. The text report prints each assumption and each evidence limit
-  for its own task. The example's notes already identify the result as agreement on terminating runs.
-- **Importance**: 4
-- **Status**: open (the user's decision on 2026-11-18, run-streams-domain-advances-D036: report 287 so, fix the
-  projection later).
-- **Raised**: 2026-11-18 by an outside review the user asked for, of the domain-advances run's acceptance state.
-- **Found**: 287's preservation reached the frozen bound 80 in about 110 s through the call-level rule, and its saved
-  outcome assumes each shared `crypt_raw` call ends. The frozen claim
-  (`examples/287-spring-security-cve-2025-22228-bcrypt-ignores-bytes-past-72/claims/in-range-matching-preserved.json`)
-  admits a case its own notes say diverges on both releases (cost 31): matching divergence is consistent with
-  preservation, but this proof does not establish it. So 287 is agreement on terminating runs. `accept.py` reports
-  what an outcome rests on (`restsOn`), but `llm-dlc/tools/changes.py`'s projection (around line 69) keeps the evidence
-  limits and drops the checker's assumptions, so the milestone report would not say it.
-- **Needs**: `changes.py` and the milestone report carry `restsOn` whole; 287's notes say "agreement on terminating
-  runs"; a later proof of equal divergence, or a claim restricted to costs that terminate, if wanted. The reporting
-  fix is delegated to VF-044's pass (D038).
-- **Tracked in**: run-streams-domain-advances-D036; preservation's item I027.
-- **Closes when**: the report shows each accepted answer's assumptions, and 287's statement says what was proved.
+- **Closes when**: every row of both batches (`python3 jobs/pipeline.py batch NAME`) has passed, the records of the 19 answers name the new jobs and `accept.py` accepts them, and each changed verdict, if any, is recorded. A changed one is in `verification/experiments/older-proofs-again/results/`, with its whole receipt.
 
 ### VF-036: equivalence checks and the Terminal-Value tests leave their temp folders in `/tmp`, which ran out of inodes
 
@@ -1246,6 +1012,131 @@ incomplete unwinding and for `around` it reached its call-depth limit. The two J
   through `run()`; then resubmit 147 and 148 unchanged. VF-002 stays open.
 
 ## Decided and closed
+
+### VF-084: a commit's trace line can't say which session's command made it
+
+- **Status**: closed 2026-12-23. `itl why REV` names the session behind a commit, for commits made since the hooks were switched on (2026-12-23). The user decided that no commit carries the session. The [specification](../llm-dlc/specification.md#identifiers) says so.
+- **Raised**: 2026-11-28 by the advisor session (`e61d882b…`), from the user's decision on VF-079.
+- **Found**: under the rule VF-079 kept, a session's `LLM-Trace` line goes on every mutable commit made while it ran ([`llm-dlc/specification.md`](../llm-dlc/specification.md#identifiers), *What a trace line means*). That's the attribution readers get today. On 2026-11-27, three unpublished commits of other sessions took the line of the session that committed above them (VF-079). A commit with several lines doesn't say which one made it, and the readme and the specification now say so. What the line can't give is the session whose own command made the commit.
+- **Needs**: product work in `sync.py`, for whoever next changes it:
+  - **What gets recorded:** when `sync.py commit` (or the commit hook, for a plain `jj commit`) makes a change, record the session that ran it. That's `CLAUDE_CODE_SESSION_ID` for Claude Code, and the equivalent for Codex.
+  - **Where:** in the commit's own trailer, for example a separate `LLM-Committed-By: <session-id>`. Or else mark one of its `LLM-Trace` lines as the committer's.
+  - **What doesn't change:** the date window stays, for a commit made with no line at all, and for the sessions that were at work beside the committer. Trace lines already pushed are never edited.
+  - **Also update:** the readers (`sync.py trace REV`, the session summaries, the loop statistics' attribution, VF-078's run records), and the specification.
+- **Example, 2026-11-29** (the VF-088 checkpoint, `develop` moved from `84e1a5a2` to `40e5b877c870`): one `sync.py commit` by the user at 19:52 UTC ("Record the four reviewed VF-088 checkpoint fixtures") re-described five earlier unpushed commits at 19:53. It added the advisor session `e61d882b…` to `kqqklmoy`, `lwommook`, `xqmosnpw`, `nnwnlslq` and `puwxlvskvlkz`. That session wrote none of them; it had been idle, and became active again just before 19:49, which moved its `ended` past all five author dates (17:23 to 19:21). The same pass added the Codex custody session `01a222d3…` (window to 19:36) to `puwxlvskvlkz`, the watcher's checkpoint-review change, which carries three trace lines though only the watcher's `6c5c7798…` wrote it. `01a222d3…` did write `kqqklmoy` and `lwommook`. The watcher's own line on `kqqklmoy`, `lwommook`, `xqmosnpw` and `nnwnlslq` is a window match too. The user accepted the window semantics for that checkpoint and left the trailers as they are; the commits are now on `develop` and are not edited.
+- **Tracked in**: this entry; VF-079 for the decision and its history.
+- **Closes when**: a commit made by one session's `sync.py commit`, on a line where another session is live, names that session as its maker. `sync.py trace REV` reports it. A test with two made-up live sessions shows it.
+
+### VF-047: a single-agent run that a client's 5xx error stopped waits for the user, though the user lets the watcher restart it
+
+- **Retired (2026-11-27, change `sylnnqzv`):** this entry names `single-agent-run`, which is no longer in the repository. See [`llm-dlc/retired.md#single-agent-run`](../llm-dlc/retired.md#single-agent-run) for what replaced it and the last commit that has it.
+- **Status**: closed 2026-12-23. The run skill now says that a watcher restarts a run itself after a server error of the client, every 5 to 10 minutes, as the user allowed on 2026-11-20. Every other cause of status 1 stays theirs.
+- **Raised**: 2026-11-20 by the watcher of the single-agent run `next-proof-campaign` (Codex, `gpt-6.2-astra` at max
+  effort, session `0cea9d0e-0fe8-427e-8e71-96614b084e11`). The loop's record:
+  `llm-dlc/loop-summaries/2026-11-20-175356-single-next-proof-campaign.md`.
+- **Found**: at 20:10:33 UTC cycle 1's turn ended with `error_during_execution`: "unexpected status 503 Service
+  Unavailable: no healthy upstream" from the Codex backend, after the commit `zsxmmtkw`. The loop ended with status 1.
+  The `single-agent-run` skill says a status-1 run continues (`single_run.py start NAME`) only at the user's word, so
+  the run sat idle until the user came back. The user then said that a watcher may restart a run stopped by a 5xx
+  error itself, every 5 to 10 minutes. That rule lives only in the Claude Code watcher's memory. A Codex watcher
+  (Sol 6.2), or a new Claude Code session on another machine, doesn't have it and would still wait.
+- **Needs**: the user to decide whether the exception goes into `.claude/skills/single-agent-run/SKILL.md` (stage 3,
+  "Status 1 is not an end of the work"), and maybe into `single_run.py`. One option is a `retry` hint on an `ended`
+  event whose note names a 5xx. Other status-1 causes (a quota, a cycle with no commit and no verdict, a start
+  refusal) stay the user's either way.
+- **Tracked in**: the Claude Code watcher's memory (`resume-on-5xx`).
+- **Closes when**: the skill states the 5xx exception, or the user decides it stays a per-watcher convenience.
+
+### VF-044: what the domain-advances run left when the user stopped it, for a stronger agent to take on
+
+- **Status**: closed 2026-12-23. The follow-up pass ran on 2026-11-19: the shared-call rule was challenged with countermodels and no wrong proof was found, `check.py --rule-landed` is up to date, and the frozen-bound jobs of 287, 289, 290 and 307 passed on the checker of that day. Their five records now name those jobs, and `accept.py` accepts all of them. I026 is settled as a stated limit: 289's notes say which wrong matchers its probes can't tell apart, and new probes would need the replays again.
+- **Raised**: 2026-11-18 03:22 UTC on `vm-1`, by the watcher of the domain-advances run (session 6c5c7798). The
+  preservation stream stopped at a boundary at `nwylyxlo` with its status still `working`, merged at `qtsxxpmp`.
+  The brief's status reads `blocked: stream preservation: working`. Evidence, state and challenge ended `done` and
+  are merged. Default line commits: challenge `rwptzvnl`, state `zlvumvvr`, preservation `qtsxxpmp`.
+- **Found**, by area:
+  - **The one-function rule's last fixes have not been challenged.** Preservation closed I028 (a call's record keeps
+    an array result's cells as returned; a merge chooses a String result by its guard; outcome bits are named by the
+    call's inputs) and I029 (the rule refuses arrays of references, application objects and grown Strings) in
+    `lib/src/bmc/ties.rs`, `bmc/mod.rs` and `shared::one_function`. The challenge stream ended before they landed,
+    so no adversarial pass has looked for a pair the fixed rule still proves where a JVM tells them apart.
+    - Preservation found no countermodel for a misnumbered record in `absorb` after two shapes. It needs two opaque
+      Strings merged object by object past the heap-merge threshold. The limit is stated in `lib/README.md`, not
+      tested. An outside review suggested a focused absorb test with two predecessor records: each branch keeps the
+      correct result, or an ambiguous record is dropped.
+    - The challenge stream's hand script `callee-countermodels/check.py --rule-landed` still expects `same`,
+      `copied` and `parsed` verified. The rule now refuses them (`new Hash()`, `StringBuilder` appends), so they run
+      as written: a loss of precision, not soundness. The script is out of date.
+  - **The accepted answers rest on jobs that ran on the earlier checker.** 287's and 307's preservation jobs, and
+    289's and 290's (job 20261117-213024), ran before I023, I028 and I029. Capped probes on the final checker give
+    the same verdicts and counts: 287 verified in 104 s (53 paths, 52 calls taken, 48 related), 307 in 80 s (55,
+    48, 44), 307's mutant refuted at a non-ASCII password, 289 and 290 verified (1373 and 573 paths). No
+    frozen-bound job has run on the final checker.
+  - **288 was not closed out.** Its profile and the decision to stop are in preservation's Progress (step 7). D037 asked
+    for the VF-031 closeout in the last cycle, but the cycle ended first. 288's preservation claim stays open (VF-031),
+    and so does the next approach, the per-release locale lemma, recorded as a proposed proof component in VF-043.
+    The status of 288's preservation work was never set to done.
+  - **Preservation's open inbox items.**
+    - I026: decide whether 289's packet tells its two established claims from two wrong 5.6.4 matchers (the patches
+      are under 289's `controls/`): decide the probe `dot-inside-pattern`, or add a probe whose pattern reads the
+      query. Any new claim file goes to the user.
+    - I030: the 288 closeout above, with a cross-link from VF-031 to VF-043.
+  - **The machine.** `/tmp`'s tmpfs reached this user's quota during preservation's probes: 42 of 53 GB used, most
+    of it not that cycle's (see VF-036). With `TMPDIR` inside the checkout, `test_claude_setup.py` and
+    `test_performance.py` fail, because their temporary folders sit below the repository's `CLAUDE.md`. They pass
+    with `TMPDIR` outside it.
+- **Needs**: a stronger agent, in this order (D038):
+  1. An adversarial pass on I028 and I029, run like the challenge stream: countermodels a JVM tells apart, each with
+     a checker-side test. Test the unresolved two-branch String merge in `absorb` directly (the absorb test above),
+     challenge the allocation rule, and bring `check.py --rule-landed` up to date.
+  2. Fresh frozen-bound jobs on the checker that results, for 287, 307 (both tasks), 289 and 290. Then point each
+     task record at its new job and run `accept.py` again.
+  3. VF-042's demonstrated false proofs, state's I018 (exception messages) and evidence's I014 (initializer
+     settings), before those features are relied on in a new example.
+  4. I026, delegated as its two concrete coverage probes. It comes back to the user only if the results warrant
+     expanding 289's frozen claim.
+  5. VF-041's `restsOn` reporting fix, delegated, so that 287 visibly says "agreement on terminating runs".
+  
+  288's closeout is done: it was recorded administratively under D037 after the run (VF-031's entry and its
+  cross-link to VF-043, and the preservation brief's status). Its preservation claim stays open, and proof work
+  reopens only after a measured improvement at the bound-8 comparison. The companion claims are ordered by D039
+  (VF-040, VF-043, VF-038, VF-039).
+  
+  The claim questions the user deferred stay theirs: D023, D028, D029, D032 and D034, with VF-038, VF-039 and VF-040.
+- **Tracked in**: the domain-advances brief (`llm-dlc/loops/domain-advances.md`) and its preservation and challenge
+  briefs' Progress; run-streams-domain-advances-D035, D036 and D037; VF-031, VF-036, VF-042, VF-043.
+- **Closes when**: the fixed rule has had an adversarial pass with its countermodels tested; 287, 289, 290 and 307
+  are accepted on frozen-bound jobs that ran on the final checker; I026 is decided; and 288's closeout is recorded.
+
+**Foundation pass, 2026-11-19.** The two-predecessor unit test
+`absorb_preserves_each_predecessors_opaque_string_result` collects both heaps, swaps the numbering of two live
+String results on one branch and checks both guards after the actual merge. A call seen on only one path is dropped.
+The public native checker refuted `stale` at 0, `swapped` at 1 and `branchText` at 1. The independent JVM test in
+`lib/tests/record_countermodels.rs` distinguished each pair at those inputs. For `kept` the checker reported
+incomplete unwinding and for `around` it reached its call-depth limit. The two JVM controls in
+`lib/tests/allocation_countermodels.rs` distinguished both outcomes. The admitted scalar control in
+`callee-countermodels/check.py` verified with 88 related calls. The full comparison is queued in job
+`20261119-154132-challenge-i028-and-i029-on-the-shared-ca`.
+
+### VF-041: 287's preservation is proved for terminating runs only, and changes.py drops the checker's assumptions from what it reports
+
+- **Reporting fix, 2026-11-19.** Both the JSON and text forms of `changes.py 287` now carry the accepted
+  preservation evidence's termination assumption. The text report prints each assumption and each evidence limit
+  for its own task. The example's notes already identify the result as agreement on terminating runs.
+- **Status**: closed 2026-12-23. `changes.py` reports the assumptions with each accepted answer, and example 287 now says in its verdict that preservation holds on runs that end. The same stale wording is corrected in examples 288 and 307.
+- **Raised**: 2026-11-18 by an outside review the user asked for, of the domain-advances run's acceptance state.
+- **Found**: 287's preservation reached the frozen bound 80 in about 110 s through the call-level rule, and its saved
+  outcome assumes each shared `crypt_raw` call ends. The frozen claim
+  (`examples/287-spring-security-cve-2025-22228-bcrypt-ignores-bytes-past-72/claims/in-range-matching-preserved.json`)
+  admits a case its own notes say diverges on both releases (cost 31): matching divergence is consistent with
+  preservation, but this proof does not establish it. So 287 is agreement on terminating runs. `accept.py` reports
+  what an outcome rests on (`restsOn`), but `llm-dlc/tools/changes.py`'s projection (around line 69) keeps the evidence
+  limits and drops the checker's assumptions, so the milestone report would not say it.
+- **Needs**: `changes.py` and the milestone report carry `restsOn` whole; 287's notes say "agreement on terminating
+  runs"; a later proof of equal divergence, or a claim restricted to costs that terminate, if wanted. The reporting
+  fix is delegated to VF-044's pass (D038).
+- **Tracked in**: run-streams-domain-advances-D036; preservation's item I027.
+- **Closes when**: the report shows each accepted answer's assumptions, and 287's statement says what was proved.
 
 ### VF-077: the redaction review can't see what is already published, and values leave through encodings, wrapped lines and a person's pane
 

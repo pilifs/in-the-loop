@@ -56,6 +56,24 @@ class Compare(unittest.TestCase):
             self.assertTrue(report["tasks"]["example"]["same"])
             self.assertEqual(report["buildExit"], 1)
 
+    def test_a_job_runs_again_only_for_the_answers_that_still_rest_on_it(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            def put(path, document):
+                (root / path).parent.mkdir(parents=True, exist_ok=True)
+                (root / path).write_text(json.dumps(document))
+            work = "verification/.work-123/recorded"
+            put("examples/123-sample/target.json", {"tasks": [{"id": "a", "besideRoute": {"job": "j1"}}, {"id": "b", "besideRoute": {"job": "new"}}, {"id": "c"}]})
+            put("verification/jobs/j1.json", {"requires": ["java"], "resources": {"memory": "4G", "notes": "n"}, "outputs": [f"{work}/a/o.json", f"{work}/b/o.json"],
+                                              "steps": [{"name": x, "run": f"python3 p/prove.py {x} --work {work}"} for x in "ab"]})
+            put("verification/results/j1/result.json", {"sourceCommit": "old"})
+            put("verification/results/new/result.json", {"sourceCommit": "new"})
+            with patch.object(again, "ROOT", root), patch.object(again, "fixed", lambda commit: commit == "new"):
+                row, = again.beside("2026-12-23T00:00:00+00:00")["rows"]
+        fresh = f"verification/.work-123/{again.BESIDE}"
+        self.assertEqual(row["override"], {"steps": [{"name": "a", "run": f"python3 p/prove.py a --work {fresh}"}], "outputs": [f"{fresh}/a/o.json"],
+                                           "requires": ["java"], "resources": {"memory": "4G"}})
+
     def test_the_newest_decided_receipt_counts(self):
         found = {"a": receipt("refuted", "2026-11-01"), "b": receipt("established", "2026-11-02"), "c": receipt(None, "2026-11-03")}
         self.assertEqual(again.newest(found)["attempt"]["id"], "2026-11-02")

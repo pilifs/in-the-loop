@@ -6,12 +6,14 @@ On 2026-11-23 two faults of the checker were fixed that could let it prove a fal
     again.py list                              the decided tasks that no later checker has decided, by example
     again.py run NNN TASK,TASK [SECONDS]       run them, compare, write results/NNN.json (SECONDS: the checker's limit)
     again.py manifest CREATED                  the batch that runs them all, a job an example
+    again.py beside CREATED                    the batch for the answers beside the route: the job each rests on, once more
 
 `run` exits 1 if the build failed, a task gave no verdict, or the source claim, revisions, engine, verdict or
 obligations changed. The report records the build exit code separately. Full receipts are kept for tasks with
 changed or missing results. All of them together would take 107 MB.
 """
 import collections
+import functools
 import json
 import re
 import shutil
@@ -23,6 +25,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 FIXES = ("20db45cd35", "45faa5d32e")
 DECIDED = ("established", "refuted")
+BESIDE = "older-answers-beside-the-route"
 REQUIRES = ["java", "javac", "git", "python3", "jvmcontract"]
 
 
@@ -60,16 +63,15 @@ def compare(before: dict, after: dict | None) -> dict:
     return {**row, "same": then == now}
 
 
+@functools.cache
+def fixed(commit: str | None) -> bool:
+    """Whether the checker of this commit has both fixes."""
+    return bool(commit) and all(subprocess.run(["git", "merge-base", "--is-ancestor", fix, commit], cwd=ROOT, capture_output=True).returncode == 0
+                                for fix in FIXES)
+
+
 def old() -> dict[str, dict[str, dict]]:
     """{example folder: {task: its newest decided receipt}} where no checker with both fixes decided the task."""
-    known: dict[str | None, bool] = {None: False}
-
-    def fixed(commit):
-        if commit not in known:
-            known[commit] = all(subprocess.run(["git", "merge-base", "--is-ancestor", fix, commit], cwd=ROOT, capture_output=True).returncode == 0
-                                for fix in FIXES)
-        return known[commit]
-
     rows = collections.defaultdict(dict)
     for task in sorted(ROOT.glob("examples/[0-9]*/receipts/*")):
         found = receipts(task)
@@ -138,6 +140,40 @@ def manifest(created: str) -> dict:
             "rows": rows}
 
 
+def beside(created: str) -> dict:
+    """The tasks a script decided beside the route: `besideRoute` in target.json names the job. The script exits 1 when a
+    verdict is not the expected one, so the same steps are run, into a folder of their own."""
+    rows = {}
+    for path in sorted(ROOT.glob("examples/[0-9]*/target.json")):
+        resting = collections.defaultdict(list)
+        for task in json.loads(path.read_text())["tasks"]:
+            if job := (task.get("besideRoute") or {}).get("job"):
+                resting[job].append(task["id"])
+        for job, tasks in resting.items():
+            result = json.loads(next(ROOT.glob(f"verification/results/**/{job}/result.json")).read_text())
+            if fixed(result["sourceCommit"]):
+                continue
+            was = json.loads(next(ROOT.glob(f"verification/jobs/**/{job}.json")).read_text())
+            again = {"steps": [s for s in was["steps"] if s["run"].split("prove.py ")[1].split()[0] in tasks],  # a later job can answer the rest
+                     "outputs": [o for o in was["outputs"] if set(Path(o).parts) & set(tasks)]}
+            again = json.loads(re.sub(r"(verification/\.work-\d+)/[\w-]+", rf"\1/{BESIDE}", json.dumps(again)))
+            number = path.parent.name[:3]
+            rows[job] = {"row": f"{number}-{sum(r['vars']['example'] == path.parent.name for r in rows.values()) + 1}",
+                         "vars": {"example": path.parent.name, "job": job},
+                         "override": {**again, "requires": was["requires"],
+                                      "resources": {k: v for k, v in was["resources"].items() if k in ("cpus", "memory", "duration", "timeout")}}}
+    return {"schema": "itl-job-batch/v1", "batch": BESIDE, "title": "Older answers beside the route on today's checker", "created": created,
+            "submitted": {"by": "the clean-up of the findings list"},
+            "template": {
+                "title": "Decide the answers of {example} beside the route again",
+                "description": "VF-055: the checker had two faults until 2026-11-23 that could prove a false claim. This runs the steps of job {job} "
+                               "once more with the current checker. Its answers count for {example} and came from an older one.",
+                "purpose": "verify", "workload": "verification", "priority": -1, "labels": {"capability": ["jvmcontract:prove"]},
+                "links": {"findings": ["VF-055"]}, "expected": "every step exits 0: each verdict is the one the task expects",
+                "steps": [], "stopOnFailure": False},
+            "rows": list(rows.values())}
+
+
 def main(argv: list[str]) -> int:
     if argv[:1] == ["list"]:
         rows = old()
@@ -147,8 +183,8 @@ def main(argv: list[str]) -> int:
         return 0
     if argv[:1] == ["run"] and len(argv) in (3, 4):
         return run(argv[1], argv[2].split(","), argv[3] if len(argv) == 4 else None)
-    if argv[:1] == ["manifest"] and len(argv) == 2:
-        print(json.dumps(manifest(argv[1]), indent=1))
+    if argv[:1] in (["manifest"], ["beside"]) and len(argv) == 2:
+        print(json.dumps((manifest if argv[0] == "manifest" else beside)(argv[1]), indent=1))
         return 0
     print(__doc__, file=sys.stderr)
     return 2

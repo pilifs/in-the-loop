@@ -79,8 +79,8 @@ session was at work when the commit was made: `sync.py` (`link_commits`) gives a
 whose author date falls while it ran, and `@` itself while it is live. It does not say that the session's own
 command made the commit, so a commit with several lines does not say which of them wrote it, and a session's line can
 be on a commit another session made on the same line. A session rendered from another workspace's transcript is
-never given the rendering checkout's `@` (`current_here`). Tying a commit to the session whose command made it is
-product work that is not built: [VF-084](../verification/findings.md).
+never given the rendering checkout's `@` (`current_here`). `itl why REV` names the session whose command made a
+commit, for commits made since the hooks of `itl` were switched on here (2026-12-23). No commit carries it.
 
 **The session that makes a commit is one of them, wherever it was started.** `sync.py commit` syncs the session
 that runs it (`ANTIGRAVITY_CONVERSATION_ID`, Codex's `CODEX_THREAD_ID`, or `CLAUDE_CODE_SESSION_ID`) even when its client keeps the transcript in
