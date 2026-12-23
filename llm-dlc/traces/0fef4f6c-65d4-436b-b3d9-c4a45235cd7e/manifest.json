@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-23T23:29:04.566Z",
-  "duration_seconds": 55938,
+  "ended": "2026-12-23T23:50:29.121Z",
+  "duration_seconds": 57223,
   "stats": {
-    "turns": 25,
-    "api_calls": 875,
-    "tool_calls": 1176,
-    "tool_errors": 23,
+    "turns": 26,
+    "api_calls": 893,
+    "tool_calls": 1197,
+    "tool_errors": 24,
     "compactions": 7,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 1794,
-      "output_tokens": 1469809,
-      "cache_read_input_tokens": 301946862,
-      "cache_creation_input_tokens": 4037314
+      "input_tokens": 1832,
+      "output_tokens": 1482602,
+      "cache_read_input_tokens": 308253806,
+      "cache_creation_input_tokens": 4075137
     }
   },
   "tools": {
-    "Bash": 1157,
+    "Bash": 1178,
     "TaskStop": 6,
     "ToolSearch": 4,
     "Write": 3,
@@ -145,24 +145,24 @@
     {
       "index": 7,
       "started": "2026-12-23T22:54:05.445Z",
-      "ended": "2026-12-23T23:29:04.566Z",
-      "turns": 2,
-      "api_calls": 74,
+      "ended": "2026-12-23T23:50:29.121Z",
+      "turns": 3,
+      "api_calls": 92,
       "usage": {
-        "input_tokens": 154,
-        "output_tokens": 63091,
-        "cache_read_input_tokens": 17972716,
-        "cache_creation_input_tokens": 307383
+        "input_tokens": 192,
+        "output_tokens": 75884,
+        "cache_read_input_tokens": 24279660,
+        "cache_creation_input_tokens": 345206
       },
-      "peak_context_tokens": 329479
+      "peak_context_tokens": 367563
     }
   ],
   "log": {
-    "sha256": "c595749e37ac5a3d00cab3ef7561b6f6b86ccf1d05e57e0e78370807b9031082",
-    "bytes": 9847854,
-    "lines": 8198,
+    "sha256": "65258ccbe6cc54b1f05380f9bcc020f30b4dc7fc7846bca927cd46c45de0840d",
+    "bytes": 9982261,
+    "lines": 8324,
     "gzip_bytes": null,
-    "cutId": "e7e77b83770d8bd558c99b50d2246c269a2e96caf02dff2c4e8c8199731fe311",
+    "cutId": "900ed3f34f704ee2b3cf9c641239b23435873e82acae278d0694383b0af5b0d1",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -511,6 +511,14 @@
       "summary": "Job results · 1 passed",
       "body": "Outputs applied for 1 of the 1 job(s). 20261223-225455-resolve-cba08a608b53-i6-build-the-jars-a: passed: 1 passed step(s) in 19m38s, peak 6.7 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "c595749e37ac5a3d00cab3ef7561b6f6b86ccf1d05e57e0e78370807b9031082"
+    },
+    {
+      "change_id": "lxuwpnqkmmopyypworxltuxpwsvllnop",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let nine tests pass in any order and in any client",
+      "body": "All 324 Python test files that run by default, but for three very long ones, ran once with their tests in a shuffled order. Two files depended on it.\n\n`build.py` remembered the tags of the first examples folder it was asked about and used them for every other one. A test with a made-up folder then broke seven tests after it. The tags are now remembered by the file they come from.\n\nA test of the setup's download rules emptied the notes that the program keeps of its requests, and didn't put them back. The next test that followed a redirect then failed.\n\nOne more failed in every order when a Claude session ran it. Withdrawing archive records is a person's command, and the test takes the marks of an agent's session away to play that person. Its list lacked a mark that the check knows. It now uses the check's own list.\n\nVerified by running the three files in two to three shuffled orders, and by the quick tests (183 targets).\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "65258ccbe6cc54b1f05380f9bcc020f30b4dc7fc7846bca927cd46c45de0840d"
     }
   ],
   "logs": {
@@ -880,6 +888,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "e131ba3c09b41a7a3815c5b0b5c179aec5aa68dcf30c7cc334bb161eb9e2a9be",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "65258ccbe6cc54b1f05380f9bcc020f30b4dc7fc7846bca927cd46c45de0840d": {
+      "url": null,
+      "bytes": 9982261,
+      "lines": 8324,
+      "gzip_bytes": null,
+      "cutId": "900ed3f34f704ee2b3cf9c641239b23435873e82acae278d0694383b0af5b0d1",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

@@ -1027,9 +1027,8 @@ class TheJudgmentRule(unittest.TestCase):
     and proposed; under "refuse" it is withheld; and what no mode allows stays refused."""
 
     def setUp(self):
-        readiness.NOTICED.clear()
-        readiness.NOTICED.update(unlisted={}, redirects=[], mode="warn")
-        self.addCleanup(readiness.NOTICED.clear)
+        # Put back afterwards. Cleared alone, it broke whichever test followed a redirect next.
+        self.enterContext(unittest.mock.patch.dict(readiness.NOTICED, {"unlisted": {}, "redirects": [], "mode": "warn"}, clear=True))
 
     def test_an_unlisted_request_is_noted_by_the_folder_that_would_allow_it(self):
         allow = ["https://repo.maven.apache.org/maven2/"]
