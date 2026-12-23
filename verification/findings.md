@@ -191,7 +191,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 ### VF-134: seven of proof-backlog-stages-2-3's eight pilot project reviews fail staging and land unstaged
 
 - **Importance**: 3
-- **Status**: open. For a follow-up brief: find the mismatch, then publish the seven reviews or run their public jobs again.
+- **Status**: open only for the publication. The cause was found and fixed on 2026-12-23. All seven reviews now pass every check and render as `reported` (tried in memory, nothing written). The watcher publishes them once the fix has landed.
 - **Raised**: 2026-12-15 by the watcher, at the end of proof-backlog-stages-2-3's domain phase (Codex gpt-6.3-astra at max, product session `dace6fcc`), prepared tip `b1667b57ad1a` ("Seal wave B and the final proof backlog scorecard").
 - **Found**:
   - **Why the watcher staged them.** The run's client (Codex's automatic approval review) refused `brief_queue.py project-publish --stage`, reading staging as the watcher's. The writer accepts staging only from the producer's private workspace (`writer_staging.current` refuses the watcher checkout). So, with the user's authorization and after the run had ended, the watcher ran `project-publish URL --revision FIX --assessment KEY --stage` from the run's workspace, `foundation-domain-streams`.
@@ -199,7 +199,19 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
   - **Seven refused.** S01 Commons Lang #1749, S02 Commons Collections #704, S03 Commons IO #932, S08 Commons Lang #1733, S09 Commons Lang #1718, S10 Commons Lang #1758 and S12 Spring Boot #52557 each failed with "finite JVM evidence does not match the caller in its job source". The check is `project_review.current_public_caller`: each digest an attempt's `observations.json` records for its inputs (and its `comparison.json`) must match the file in the assessment's public asset, or that file at the job receipt's `sourceCommit`. For each of the seven, at least one matches neither.
   - **What sets them apart.** The seven used each project's own generated public job (the results page, *Frozen pilot*). S11 used its predecessor's resolution adapter and retained inventory. Two explanations, not told apart: a caller or comparison changed after its job ran, so the evidence does not bind the current caller; or the check cannot read the generated job's source commit.
   - **The user's decision (2026-12-15).** Land without them and take this up in a follow-up brief, as before. The grades, the results page, the roster and S11's review land. The seven stay unstaged, and staging cannot run once the prepared commit is on the line.
-- **Needs**: a follow-up brief. Compare S01's recorded input digests with its public asset and with the job's source commit to find the file that differs. Then fix the check or the evidence: publish the seven reviews on the line, or run their public jobs again on the current callers.
+  - **The cause** (2026-12-23). Neither explanation was right. The registered `comparison.json` of the seven spells a character as `\u2019`. The worker loaded the file, wrote it again with the character itself, and recorded the digest of that copy. The registered file in that form gives the recorded digest in 7 of 7 cases. The worker now copies the registered bytes, and the checks accept the earlier form of the same document. No job has to run again.
+- **Needs**: the watcher, from the integration checkout after the landing, for each line below: `python3 llm-dlc/tools/brief_queue.py project-publish URL --revision FIX --assessment KEY`.
+
+  ```text
+  https://github.com/apache/commons-lang/pull/1749 98dc24990bf93234cf63ed5c5dd43a4f07847baa backlog-s01-v1
+  https://github.com/apache/commons-collections/pull/704 6171ecbb1dc89f3e2d3bae659b6364995fbc6027 backlog-s02-v1
+  https://github.com/apache/commons-io/pull/932 8b35938f980905e35a0f5274d0afaf5f2d5e2bd9 backlog-s03-v1
+  https://github.com/apache/commons-lang/pull/1733 aafee70bfdfc7617ed509b54e3971441a3a5f57d backlog-s08-v1
+  https://github.com/apache/commons-lang/pull/1718 3e50a7f9cf103357d781483d41ec9c9386e69e9d backlog-s09-v1
+  https://github.com/apache/commons-lang/pull/1758 4c83821cf01bfd13314ffb6a026b9c2e96fd2b63 backlog-s10-v1
+  https://github.com/spring-projects/spring-boot/pull/52557 9ef5b48b9a077778763fc95224136c3aec843144 backlog-s12-v1
+  ```
+
 - **Tracked in**: [`llm-dlc/loops/proof-backlog-stages-2-3-results.md`](../llm-dlc/loops/proof-backlog-stages-2-3-results.md) (*Final scorecard*, its Delivery row) and the roster's `backlog-s01` to `backlog-s12` rows.
 - **Closes when**: the seven reviews are published with matching receipts, or recorded as superseded by later jobs.
 

@@ -9,7 +9,7 @@ import json
 from pathlib import Path
 import sys
 
-from project_evidence import JobOutput, ROOT, describe_members, digest, job_setup, load, ordered_inputs, original_jars, pinned_runtime, registered_plan, route_task, scoped_runtime, target_side, verify_public_runtime, within, write
+from project_evidence import JobOutput, ROOT, describe_members, digest, job_setup, load, ordered_inputs, original_jars, pinned_runtime, registered_plan, registers, route_task, scoped_runtime, target_side, verify_public_runtime, within, write
 from project_pr import Problem, atomic_text, folder, public_reason
 
 sys.path.insert(0, str(ROOT / "examples/tools"))
@@ -194,10 +194,11 @@ def current_public_caller(root, asset, observations, revision, selected=None):
     current = True
     for name, sha in registered.items():
         path = within(asset, name)
-        if path.is_file() and digest(path.read_bytes()) == sha:
+        same = registers if name == "comparison.json" else lambda raw, sha: digest(raw) == sha
+        if path.is_file() and same(path.read_bytes(), sha):
             continue
         source = job_setup.shown(revision, str(path.relative_to(root)))
-        if source is None or digest(source) != sha:
+        if source is None or not same(source, sha):
             raise Problem("finite JVM evidence does not match the caller in its job source")
         current = False
     return current
@@ -318,7 +319,7 @@ def earlier_stops(root, directory, path, raw, revision):
     gate = raw.get("roleAdmission") or {}
     if gate.get("blocked"):
         registration = admitted_public_questions(json.loads(comparison), gate, path.parent.parent / "selected-comparison.json", observations)
-    elif digest(comparison) == observations["comparisonSha256"]:
+    elif registers(comparison, observations["comparisonSha256"]):
         registration = json.loads(comparison)
     else:
         raise Problem("the earlier public registration does not match its job source")

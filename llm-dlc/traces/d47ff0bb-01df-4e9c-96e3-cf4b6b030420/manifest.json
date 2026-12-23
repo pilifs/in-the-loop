@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-23T22:49:28.726Z",
-  "duration_seconds": 53623,
+  "ended": "2026-12-23T22:51:09.046Z",
+  "duration_seconds": 53724,
   "stats": {
     "turns": 20,
-    "api_calls": 696,
-    "tool_calls": 1005,
+    "api_calls": 703,
+    "tool_calls": 1012,
     "tool_errors": 14,
     "compactions": 7,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 1444,
-      "output_tokens": 1446584,
-      "cache_read_input_tokens": 241458815,
-      "cache_creation_input_tokens": 3909905
+      "input_tokens": 1458,
+      "output_tokens": 1453256,
+      "cache_read_input_tokens": 243355644,
+      "cache_creation_input_tokens": 3932596
     }
   },
   "tools": {
-    "Bash": 959,
+    "Bash": 966,
     "Agent": 12,
     "SendMessage": 11,
     "Write": 10,
@@ -151,24 +151,24 @@
     {
       "index": 7,
       "started": "2026-12-23T22:33:11.628Z",
-      "ended": "2026-12-23T22:49:28.726Z",
+      "ended": "2026-12-23T22:51:09.046Z",
       "turns": 0,
-      "api_calls": 33,
+      "api_calls": 40,
       "usage": {
-        "input_tokens": 66,
-        "output_tokens": 39656,
-        "cache_read_input_tokens": 6302988,
-        "cache_creation_input_tokens": 237785
+        "input_tokens": 80,
+        "output_tokens": 46328,
+        "cache_read_input_tokens": 8199817,
+        "cache_creation_input_tokens": 260476
       },
-      "peak_context_tokens": 259336
+      "peak_context_tokens": 282027
     }
   ],
   "log": {
-    "sha256": "70ceab5b65fa320639fd2269312a2210b785d124eac9d4cc4c59dbd76e489712",
-    "bytes": 9174228,
-    "lines": 7843,
+    "sha256": "d9bd77f92fe5a94d52cc6ca033081c9dc86df271e527238372b5f42e3c9d0ea2",
+    "bytes": 9244273,
+    "lines": 7898,
     "gzip_bytes": null,
-    "cutId": "1aec9ce81f563060c1ee2dcf61a9b7eacfff14388d9ba20bf1c075d670c9ac3e",
+    "cutId": "e149f610cc79595082075031ace562268d5b1881955ab2b9ee9a428e63656b4c",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -786,6 +786,14 @@
       "summary": "Mask the values a person decides on unless they ask to see them",
       "body": "`allow approve` and `review accept` printed every real value. An agent that reads the terminal then has them in its own log, which is published. That happened on 2026-11-23, without harm. Both now print masked values, and the real ones with --show-values, as the user decided on 2026-11-27. The operating notes say that agents may read the user's usual tmux session and never the one for such commands.\n\n`review accept` refuses a value whose place in the logs a marker already holds, and points to `allow propose`. Accepting it had only let later logs keep the value.\n\n`review` names a Codex session by 13 characters instead of 8. These ids begin with the time, and the first 8 are the same for sessions started within a minute.\n\nThis closes VF-077 and settles item 11 of VF-115. Tests hold the masking, the flag, the refusal and the session names. 147 of 147 reached test files pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "70ceab5b65fa320639fd2269312a2210b785d124eac9d4cc4c59dbd76e489712"
+    },
+    {
+      "change_id": "mluvnmlxpkylkzrrnqyptxtlxkkoqswu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Accept the question file as the project worker wrote it",
+      "body": "Seven finished project reviews were refused at publication since 15 December: \"finite JVM evidence does not match the caller in its job source\" (VF-134). Their evidence is good. The registered comparison.json spells a character as an escape. The worker loaded the file, wrote it again with the character itself, and recorded the digest of that copy, so the publisher found no file with that digest.\n\nThe worker now copies the registered bytes when no question is withheld. The three checks that compare the digest also accept the same document in the worker's earlier form. Any other difference is still refused.\n\nAll seven reviews were rendered in memory with the real records and reach the state reported, as does S11, which was published before. No job has to run again. The entry lists the seven commands with which the watcher publishes them after the landing. 145 of 145 reached test files pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d9bd77f92fe5a94d52cc6ca033081c9dc86df271e527238372b5f42e3c9d0ea2"
     }
   ],
   "logs": {
@@ -1218,6 +1226,15 @@
       "lines": 7843,
       "gzip_bytes": null,
       "cutId": "1aec9ce81f563060c1ee2dcf61a9b7eacfff14388d9ba20bf1c075d670c9ac3e",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "d9bd77f92fe5a94d52cc6ca033081c9dc86df271e527238372b5f42e3c9d0ea2": {
+      "url": null,
+      "bytes": 9244273,
+      "lines": 7898,
+      "gzip_bytes": null,
+      "cutId": "e149f610cc79595082075031ace562268d5b1881955ab2b9ee9a428e63656b4c",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }

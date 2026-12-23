@@ -230,6 +230,8 @@ def run_public(plan, handoff, task, asset, out, work, result, *, _deployment_con
     for folder_name in ("caller", "fixtures", "adapters"):
         if (asset / folder_name).is_dir():
             shutil.copytree(asset / folder_name, case / folder_name)
+    case.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(asset / "comparison.json", case / "comparison.json")  # as registered: its digest names it
     comparison = load(asset / "comparison.json")
     if comparison["revisions"] != handoff["revisions"] or comparison["source"].lower() != handoff["url"]:
         raise Problem("public caller registration belongs to a different comparison")
@@ -237,7 +239,7 @@ def run_public(plan, handoff, task, asset, out, work, result, *, _deployment_con
         eligible = set(result["roleAdmission"]["eligible"])
         comparison["questions"] = [q for q in comparison["questions"] if q["id"] in eligible]
         write(out/"selected-comparison.json", comparison)
-    write(case / "comparison.json", comparison)
+        write(case / "comparison.json", comparison)
     jdk = Path(handoff["jdk"]["path"]).expanduser()
     release = digest((jdk / "release").read_bytes())
     if runtime is not None:

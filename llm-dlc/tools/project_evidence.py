@@ -48,10 +48,25 @@ def within(directory, name):
     return path
 
 
+def written(document):
+    return json.dumps(document, indent=2, ensure_ascii=False) + "\n"
+
+
+def registers(raw, sha):
+    """Whether a recorded digest is of this registered document. Until 2026-12-23 the worker wrote the document again
+    before it ran and recorded that copy's digest, which differs where the registered file escapes a character (VF-134)."""
+    if digest(raw) == sha:
+        return True
+    try:
+        return digest(written(json.loads(raw)).encode()) == sha
+    except ValueError:
+        return False
+
+
 def write(path, document):
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
-    tmp.write_text(json.dumps(document, indent=2, ensure_ascii=False) + "\n")
+    tmp.write_text(written(document))
     os.replace(tmp, path)
 
 
