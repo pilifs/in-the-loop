@@ -1,4 +1,4 @@
-> **Retired (2026-12-23, change `tpqmzzkm`):** this page names `loop.py` and `loop_review`, which are no longer in the repository. See [`llm-dlc/retired.md#factory-review`](../retired.md#factory-review) for what replaced them and the last commit that has them.
+> **Retired (2026-12-23, change `plmltwnq`):** this page names `loop.py` and `loop_review`, which are no longer in the repository. See [`llm-dlc/retired.md#factory-review`](../retired.md#factory-review) for what replaced them and the last commit that has them.
 
 # Reviewing changes to the proof factory
 

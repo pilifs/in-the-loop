@@ -210,7 +210,7 @@ merged-PR campaign and the generation phase as well, before several briefs can r
   `loops/java-formal-verification/compare_policy.py`, and their tests: 23 files `llm-dlc/tools/test_loop_*.py` (all but
   `test_loop_stats.py`), `llm-dlc/tools/test_runner_history.py`, `llm-dlc/tools/test_publisher_history.py`,
   `llm-dlc/tools/test_shadow_inbox.py`, `engine/python/test_factory_page.py`, `engine/python/test_citation_handoff.py`
-- **Removed in:** the change after `tpqmzzkmyrpl` (2026-12-23)
+- **Removed in:** change `plmltwnqrxro` (2026-12-23)
 
 ### whole-brief-mode
 

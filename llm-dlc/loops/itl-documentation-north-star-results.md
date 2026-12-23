@@ -1,4 +1,4 @@
-> **Retired (2026-12-23, change `tpqmzzkm`):** this page names `loop_review`, which is no longer in the repository. See [`llm-dlc/retired.md#factory-review`](../retired.md#factory-review) for what replaced it and the last commit that has it.
+> **Retired (2026-12-23, change `plmltwnq`):** this page names `loop_review`, which is no longer in the repository. See [`llm-dlc/retired.md#factory-review`](../retired.md#factory-review) for what replaced it and the last commit that has it.
 
 # Finding the right guidance after a fresh start or compaction
 

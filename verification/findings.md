@@ -135,7 +135,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ### VF-136: the runner's pinned clock contract no longer matches jobs/pipeline.py, so test_loop_inventory fails
 
-- **Retired (2026-12-23, change `tpqmzzkm`):** this entry names `loop_review`, which is no longer in the repository. See [`llm-dlc/retired.md#factory-review`](../llm-dlc/retired.md#factory-review) for what replaced it and the last commit that has it.
+- **Retired (2026-12-23, change `plmltwnq`):** this entry names `loop_review`, which is no longer in the repository. See [`llm-dlc/retired.md#factory-review`](../llm-dlc/retired.md#factory-review) for what replaced it and the last commit that has it.
 - **Status**: open pending a default run of the corrected inventory. The focused clock and reservation controls pass.
 - **Raised**: 2026-12-21 by the watcher (session `6c5c7798…`). The `--changed` selection for `600acb41` (208 of 210 files passed) showed it, and it fails at the base commit `10fe2414` too.
 - **Found**:
