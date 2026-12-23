@@ -104,7 +104,13 @@ has landed, so write nothing in it that you wouldn't tell the project.
 - **One cause, one report.** Name the first result of a cause in `sameAs` of the others.
 - **Don't start a proof for it.** If it takes one, the outcome is `open`, and `next` says which.
 
-The landing fills in the rest from the case and adds each judgment to [the list](../verification/review-candidates.md).
+Give each claim one entry. The command marks each complete entry with `seen`, a short digest of the observations
+it checked. The landing records only entries with a matching mark. A checkpoint also requires that mark
+when a short judgment supplies the safety answer. A reviewer and date on the file do not cover
+new answers added later. If a mark is stale, inspect the new observations, update the answer and remove its
+`seen` field before running the command again.
+
+The landing fills in the rest from the case and adds each checked judgment to [the list](../verification/review-candidates.md).
 If a later job or release says something else, `result judge` asks again.
 
 ## Filing stays the user's
