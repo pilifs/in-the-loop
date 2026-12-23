@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-23T22:12:58.548Z",
-  "duration_seconds": 51433,
+  "ended": "2026-12-23T22:13:30.355Z",
+  "duration_seconds": 51465,
   "stats": {
     "turns": 20,
-    "api_calls": 612,
-    "tool_calls": 894,
+    "api_calls": 613,
+    "tool_calls": 895,
     "tool_errors": 10,
     "compactions": 6,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 1274,
-      "output_tokens": 1346617,
-      "cache_read_input_tokens": 209999902,
-      "cache_creation_input_tokens": 3503202
+      "input_tokens": 1276,
+      "output_tokens": 1347280,
+      "cache_read_input_tokens": 210396467,
+      "cache_creation_input_tokens": 3504213
     }
   },
   "tools": {
-    "Bash": 849,
+    "Bash": 850,
     "Agent": 12,
     "SendMessage": 10,
     "Write": 10,
@@ -137,24 +137,24 @@
     {
       "index": 6,
       "started": "2026-12-23T18:43:20.837Z",
-      "ended": "2026-12-23T22:12:58.548Z",
+      "ended": "2026-12-23T22:13:30.355Z",
       "turns": 5,
-      "api_calls": 54,
+      "api_calls": 55,
       "usage": {
-        "input_tokens": 114,
-        "output_tokens": 83175,
-        "cache_read_input_tokens": 13329554,
-        "cache_creation_input_tokens": 372908
+        "input_tokens": 116,
+        "output_tokens": 83838,
+        "cache_read_input_tokens": 13726119,
+        "cache_creation_input_tokens": 373919
       },
-      "peak_context_tokens": 396567
+      "peak_context_tokens": 397578
     }
   ],
   "log": {
-    "sha256": "609ca65a8f15995ce235d2a62300f336f841c7442066170adf39c73e0276d6e6",
-    "bytes": 8159497,
-    "lines": 6366,
+    "sha256": "39077f0a1b517480cdf22feb949426f71fafa46750384e09998d0cc3596d66f4",
+    "bytes": 8164427,
+    "lines": 6371,
     "gzip_bytes": null,
-    "cutId": "5aa26c759a493011227e99e16c52bc85b389f0fce7dc25ce098023113f36b5f5",
+    "cutId": "19ce7f13e35e345ab487a9ce28ddd3a5cf8316031e1de9c19a688f4dd607c4bd",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -700,6 +700,14 @@
       "summary": "List the open findings by importance",
       "body": "`python3 factory finding list` prints the open entries of verification/findings.md, the most important first. It reads the page itself, so there is no second list to keep. An entry that doesn't say how important it is comes first, because somebody has to look at it.\n\nChecked: one unit test on a made-up page, and all tests the change reaches pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "609ca65a8f15995ce235d2a62300f336f841c7442066170adf39c73e0276d6e6"
+    },
+    {
+      "change_id": "uknwrprmnokpsopxnumyvxkntsvlokxq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Close 59 settled findings and correct the open ones",
+      "body": "The open part of verification/findings.md held 94 entries, most of them history. Each was checked against today's code and records on 2026-12-23. 35 are closed because their closing condition is met or their subject is gone, and say by what. 24 more were the user's to decide, and the user agreed to close them that day. No entry lost its number, heading or text: the outcome stands in front of the old status.\n\nThe 35 that stay open now say how important they are. Those whose facts were out of date are corrected, among them VF-118 (another stop), VF-121 (three commands left), VF-127 (its guide described removed rounds), VF-131 (one step left) and VF-143 (the recording is on). VF-102, 133, 135, 140 and 070 are left to the work on brief setup.\n\nChecked: 149 entries before and after, all links resolve, and the numbers and the register of retired names agree. The proof for each entry was looked up in the code, the job results or by running the test it names.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "39077f0a1b517480cdf22feb949426f71fafa46750384e09998d0cc3596d66f4"
     }
   ],
   "logs": {
@@ -1051,6 +1059,15 @@
       "lines": 6366,
       "gzip_bytes": null,
       "cutId": "5aa26c759a493011227e99e16c52bc85b389f0fce7dc25ce098023113f36b5f5",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "39077f0a1b517480cdf22feb949426f71fafa46750384e09998d0cc3596d66f4": {
+      "url": null,
+      "bytes": 8164427,
+      "lines": 6371,
+      "gzip_bytes": null,
+      "cutId": "19ce7f13e35e345ab487a9ce28ddd3a5cf8316031e1de9c19a688f4dd607c4bd",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }
