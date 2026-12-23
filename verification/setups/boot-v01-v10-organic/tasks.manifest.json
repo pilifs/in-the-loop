@@ -1,0 +1,591 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "boot-v01-v10-organic",
+  "title": "Setup for boot-v01-v10-organic: both pins of ten merged Spring Boot pull requests (in-process gRPC channel names, gRPC server size limits, MongoDB connection strings, Lombok static collections in configuration metadata, mock servlet resource locations, Tomcat connector settings, the reactive Redis session configuration, AMQP virtual hosts, Liquibase label metadata, MVC resource customizers), built with the runtime closure of the modules their callers use, and their landed or named tests run at the fix and at the parent",
+  "created": "2026-12-22T14:38:43+00:00",
+  "submitted": {
+    "by": "the setup agent of briefs/accepted/boot-v01-v10-organic.md (Claude Opus 5.6), following the /run-setup skill's steps",
+    "run": "prep-boot-v01-v10-organic-7e07bfde013f",
+    "phase": "setup"
+  },
+  "template": {
+    "labels": {
+      "setup": [
+        "boot-v01-v10-organic"
+      ],
+      "proof-producer": [
+        "prep-boot-v01-v10-organic-7e07bfde013f"
+      ],
+      "proof-family": [
+        "boot-v01-v10-organic"
+      ],
+      "early-setup": [
+        "7e07bfde013f467686911abdbd0baa37"
+      ]
+    }
+  },
+  "rows": [
+    {
+      "row": "V01-landed-tests",
+      "override": {
+        "title": "V01: landed-tests on the prepared inputs",
+        "case": "V01",
+        "description": "A task of the setup boot-v01-v10-organic (request verification/setups/boot-v01-v10-organic/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/624a81355565288a97dcfaaf137882db2ac06b9e75850f3a6676fa82c06a6039.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "624a81355565288a97dcfaaf137882db2ac06b9e75850f3a6676fa82c06a6039"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V01.json fix verification/setups/boot-v01-v10-organic/out/V01/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/boot-v01-v10-organic/out/V01/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V01.json parent verification/setups/boot-v01-v10-organic/out/V01/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V01.json transplant verification/setups/boot-v01-v10-organic/out/V01/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/boot-v01-v10-organic/out/V01/landed-tests/tests-fix.json",
+          "verification/setups/boot-v01-v10-organic/out/V01/landed-tests/artifacts-fix.json",
+          "verification/setups/boot-v01-v10-organic/out/V01/landed-tests/tests-parent.json",
+          "verification/setups/boot-v01-v10-organic/out/V01/landed-tests/artifacts-parent.json",
+          "verification/setups/boot-v01-v10-organic/out/V01/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "20m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "V02-landed-tests",
+      "override": {
+        "title": "V02: landed-tests on the prepared inputs",
+        "case": "V02",
+        "description": "A task of the setup boot-v01-v10-organic (request verification/setups/boot-v01-v10-organic/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/4442145b60ac075525450e4b936574966e9d74ccc487a3cb1e80f04450e7902f.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "4442145b60ac075525450e4b936574966e9d74ccc487a3cb1e80f04450e7902f"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V02.json fix verification/setups/boot-v01-v10-organic/out/V02/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/boot-v01-v10-organic/out/V02/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V02.json parent verification/setups/boot-v01-v10-organic/out/V02/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V02.json transplant verification/setups/boot-v01-v10-organic/out/V02/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/boot-v01-v10-organic/out/V02/landed-tests/tests-fix.json",
+          "verification/setups/boot-v01-v10-organic/out/V02/landed-tests/artifacts-fix.json",
+          "verification/setups/boot-v01-v10-organic/out/V02/landed-tests/tests-parent.json",
+          "verification/setups/boot-v01-v10-organic/out/V02/landed-tests/artifacts-parent.json",
+          "verification/setups/boot-v01-v10-organic/out/V02/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "20m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "V03-landed-tests",
+      "override": {
+        "title": "V03: landed-tests on the prepared inputs",
+        "case": "V03",
+        "description": "A task of the setup boot-v01-v10-organic (request verification/setups/boot-v01-v10-organic/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/f3942e6c58a6a97c62a5dda724b260c91e9aae5c3c8fe9202b27a431fb2403ff.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "f3942e6c58a6a97c62a5dda724b260c91e9aae5c3c8fe9202b27a431fb2403ff"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V03.json fix verification/setups/boot-v01-v10-organic/out/V03/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/boot-v01-v10-organic/out/V03/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V03.json parent verification/setups/boot-v01-v10-organic/out/V03/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V03.json transplant verification/setups/boot-v01-v10-organic/out/V03/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/boot-v01-v10-organic/out/V03/landed-tests/tests-fix.json",
+          "verification/setups/boot-v01-v10-organic/out/V03/landed-tests/artifacts-fix.json",
+          "verification/setups/boot-v01-v10-organic/out/V03/landed-tests/tests-parent.json",
+          "verification/setups/boot-v01-v10-organic/out/V03/landed-tests/artifacts-parent.json",
+          "verification/setups/boot-v01-v10-organic/out/V03/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "20m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "V04-landed-tests",
+      "override": {
+        "title": "V04: landed-tests on the prepared inputs",
+        "case": "V04",
+        "description": "A task of the setup boot-v01-v10-organic (request verification/setups/boot-v01-v10-organic/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/3fc6454a32a270f5c4ff3539723e4e4b4dca99178bfaeeed24473789fbb89b9e.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "3fc6454a32a270f5c4ff3539723e4e4b4dca99178bfaeeed24473789fbb89b9e"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V04.json fix verification/setups/boot-v01-v10-organic/out/V04/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/boot-v01-v10-organic/out/V04/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V04.json parent verification/setups/boot-v01-v10-organic/out/V04/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V04.json transplant verification/setups/boot-v01-v10-organic/out/V04/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/boot-v01-v10-organic/out/V04/landed-tests/tests-fix.json",
+          "verification/setups/boot-v01-v10-organic/out/V04/landed-tests/artifacts-fix.json",
+          "verification/setups/boot-v01-v10-organic/out/V04/landed-tests/tests-parent.json",
+          "verification/setups/boot-v01-v10-organic/out/V04/landed-tests/artifacts-parent.json",
+          "verification/setups/boot-v01-v10-organic/out/V04/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "20m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "V05-landed-tests",
+      "override": {
+        "title": "V05: landed-tests on the prepared inputs",
+        "case": "V05",
+        "description": "A task of the setup boot-v01-v10-organic (request verification/setups/boot-v01-v10-organic/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/fc00a6d281e6f0066124cb381aa6f6f1544377cf9158eb63d8b174ffa75d92fc.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "fc00a6d281e6f0066124cb381aa6f6f1544377cf9158eb63d8b174ffa75d92fc"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V05.json fix verification/setups/boot-v01-v10-organic/out/V05/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/boot-v01-v10-organic/out/V05/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V05.json parent verification/setups/boot-v01-v10-organic/out/V05/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V05.json transplant verification/setups/boot-v01-v10-organic/out/V05/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/boot-v01-v10-organic/out/V05/landed-tests/tests-fix.json",
+          "verification/setups/boot-v01-v10-organic/out/V05/landed-tests/artifacts-fix.json",
+          "verification/setups/boot-v01-v10-organic/out/V05/landed-tests/tests-parent.json",
+          "verification/setups/boot-v01-v10-organic/out/V05/landed-tests/artifacts-parent.json",
+          "verification/setups/boot-v01-v10-organic/out/V05/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "20m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "V06-landed-tests",
+      "override": {
+        "title": "V06: landed-tests on the prepared inputs",
+        "case": "V06",
+        "description": "A task of the setup boot-v01-v10-organic (request verification/setups/boot-v01-v10-organic/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/d5fd21a4541f308b3b8c6e1d7681e67249db47c5d9428530ee9f939bc3d49506.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "d5fd21a4541f308b3b8c6e1d7681e67249db47c5d9428530ee9f939bc3d49506"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V06.json fix verification/setups/boot-v01-v10-organic/out/V06/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/boot-v01-v10-organic/out/V06/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V06.json parent verification/setups/boot-v01-v10-organic/out/V06/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V06.json transplant verification/setups/boot-v01-v10-organic/out/V06/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/boot-v01-v10-organic/out/V06/landed-tests/tests-fix.json",
+          "verification/setups/boot-v01-v10-organic/out/V06/landed-tests/artifacts-fix.json",
+          "verification/setups/boot-v01-v10-organic/out/V06/landed-tests/tests-parent.json",
+          "verification/setups/boot-v01-v10-organic/out/V06/landed-tests/artifacts-parent.json",
+          "verification/setups/boot-v01-v10-organic/out/V06/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "20m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "V07-landed-tests",
+      "override": {
+        "title": "V07: landed-tests on the prepared inputs",
+        "case": "V07",
+        "description": "A task of the setup boot-v01-v10-organic (request verification/setups/boot-v01-v10-organic/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/cd58faa2feda822f2136f81acc4aa84a98a2bf91af26b1f4cd150dfd597d762c.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "cd58faa2feda822f2136f81acc4aa84a98a2bf91af26b1f4cd150dfd597d762c"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V07.json fix verification/setups/boot-v01-v10-organic/out/V07/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V07.json parent verification/setups/boot-v01-v10-organic/out/V07/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V07.json transplant verification/setups/boot-v01-v10-organic/out/V07/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/boot-v01-v10-organic/out/V07/landed-tests/tests-fix.json",
+          "verification/setups/boot-v01-v10-organic/out/V07/landed-tests/artifacts-fix.json",
+          "verification/setups/boot-v01-v10-organic/out/V07/landed-tests/tests-parent.json",
+          "verification/setups/boot-v01-v10-organic/out/V07/landed-tests/artifacts-parent.json",
+          "verification/setups/boot-v01-v10-organic/out/V07/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "20m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    },
+    {
+      "row": "V08-landed-tests",
+      "override": {
+        "title": "V08: landed-tests on the prepared inputs",
+        "case": "V08",
+        "description": "A task of the setup boot-v01-v10-organic (request verification/setups/boot-v01-v10-organic/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/0ef5c64a8d9a858c99755f89263b2567f0eac385f83f1bdefcb037402cc86a3e.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "0ef5c64a8d9a858c99755f89263b2567f0eac385f83f1bdefcb037402cc86a3e"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V08.json fix verification/setups/boot-v01-v10-organic/out/V08/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/boot-v01-v10-organic/out/V08/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V08.json parent verification/setups/boot-v01-v10-organic/out/V08/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V08.json transplant verification/setups/boot-v01-v10-organic/out/V08/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/boot-v01-v10-organic/out/V08/landed-tests/tests-fix.json",
+          "verification/setups/boot-v01-v10-organic/out/V08/landed-tests/artifacts-fix.json",
+          "verification/setups/boot-v01-v10-organic/out/V08/landed-tests/tests-parent.json",
+          "verification/setups/boot-v01-v10-organic/out/V08/landed-tests/artifacts-parent.json",
+          "verification/setups/boot-v01-v10-organic/out/V08/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "20m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "V09-landed-tests",
+      "override": {
+        "title": "V09: landed-tests on the prepared inputs",
+        "case": "V09",
+        "description": "A task of the setup boot-v01-v10-organic (request verification/setups/boot-v01-v10-organic/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/7c93186c04ac028ee8e029774c69b32dc808df87bf4a46618e52576d2bb075ac.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "7c93186c04ac028ee8e029774c69b32dc808df87bf4a46618e52576d2bb075ac"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V09.json fix verification/setups/boot-v01-v10-organic/out/V09/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/boot-v01-v10-organic/out/V09/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V09.json parent verification/setups/boot-v01-v10-organic/out/V09/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V09.json transplant verification/setups/boot-v01-v10-organic/out/V09/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/boot-v01-v10-organic/out/V09/landed-tests/tests-fix.json",
+          "verification/setups/boot-v01-v10-organic/out/V09/landed-tests/artifacts-fix.json",
+          "verification/setups/boot-v01-v10-organic/out/V09/landed-tests/tests-parent.json",
+          "verification/setups/boot-v01-v10-organic/out/V09/landed-tests/artifacts-parent.json",
+          "verification/setups/boot-v01-v10-organic/out/V09/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "20m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "V10-landed-tests",
+      "override": {
+        "title": "V10: landed-tests on the prepared inputs",
+        "case": "V10",
+        "description": "A task of the setup boot-v01-v10-organic (request verification/setups/boot-v01-v10-organic/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/70852c13b0624912d6f13e2ba9eee70aac04b4e2fe21b863b9f28a52198ff48f.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "70852c13b0624912d6f13e2ba9eee70aac04b4e2fe21b863b9f28a52198ff48f"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V10.json fix verification/setups/boot-v01-v10-organic/out/V10/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/boot-v01-v10-organic/out/V10/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V10.json parent verification/setups/boot-v01-v10-organic/out/V10/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-v01-v10-organic/cases/V10.json transplant verification/setups/boot-v01-v10-organic/out/V10/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/boot-v01-v10-organic/out/V10/landed-tests/tests-fix.json",
+          "verification/setups/boot-v01-v10-organic/out/V10/landed-tests/artifacts-fix.json",
+          "verification/setups/boot-v01-v10-organic/out/V10/landed-tests/tests-parent.json",
+          "verification/setups/boot-v01-v10-organic/out/V10/landed-tests/artifacts-parent.json",
+          "verification/setups/boot-v01-v10-organic/out/V10/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "20m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    }
+  ]
+}
