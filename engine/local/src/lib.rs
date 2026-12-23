@@ -4,7 +4,7 @@ use itl_engine::{journal::{self, Head, History, Journal, Local, LocalResume}, Ev
 use itl_standard::{project, Archive, Decision, Id, Index, Record, View};
 use serde::{Deserialize, Serialize};
 use std::{
-    env, fs::{self, DirBuilder, File}, io::{self, BufReader, Read, Write},
+    env, ffi::CString, fs::{self, DirBuilder, File}, io::{self, BufReader, Read, Write},
     os::unix::{ffi::OsStrExt, fs::{DirBuilderExt, FileExt, MetadataExt, OpenOptionsExt}},
     path::{Component, Path, PathBuf}, time::{Duration, Instant},
 };
@@ -142,6 +142,22 @@ fn state(root: &Path) -> Result<(PathBuf, PathBuf)> {
     Ok((home, base))
 }
 
+// Use the same diagnostic for the preflight and the writer. Codex can hide
+// the rest of a failed command's output when it sees a system permission error.
+fn require_access(dir: &Path, path: &Path, mode: libc::c_int) -> Result<()> {
+    let path = CString::new(path.as_os_str().as_bytes())?;
+    // SAFETY: The path ends with a zero byte and outlives the call.
+    if unsafe { libc::access(path.as_ptr(), mode) } == 0 { return Ok(()); }
+    Err(format!("this command may not write to {}", dir.parent().unwrap_or(dir).display()).into())
+}
+
+fn writable(dir: &Path) -> Result<()> {
+    // Creating a child needs write and search. The directory lock also needs a reader.
+    if private(dir, true)? { return require_access(dir, dir, libc::R_OK | libc::W_OK | libc::X_OK); }
+    let parent = dir.ancestors().skip(1).find(|path| path.is_dir()).ok_or("no state directory")?;
+    require_access(dir, parent, libc::W_OK | libc::X_OK)
+}
+
 fn location(root: &Path, create: bool) -> Result<PathBuf> {
     let root = root.canonicalize()?;
     let (home, base) = state(&root)?;
@@ -151,12 +167,12 @@ fn location(root: &Path, create: bool) -> Result<PathBuf> {
     scope.extend_from_slice(&git.ino().to_le_bytes());
     let dir = base.join(journal::sha256_hex(&scope));
     if dir.starts_with(&root) { return Err("state would enter the worktree".into()); }
+    private(&base, true)?;
     if create {
+        writable(&dir)?;
         DirBuilder::new().recursive(true).mode(0o700).create(home)?;
         folder(&base)?;
         folder(&dir)?;
-    } else {
-        private(&base, true)?;
     }
     Ok(dir)
 }
@@ -202,6 +218,18 @@ fn directory_lock(dir: &Path, write: bool, timeout: Duration) -> Result<File> {
 impl Store {
     /// Locate a stream without opening its files, even if replay fails.
     pub fn location(root: &Path) -> Result<PathBuf> { location(root, false) }
+
+    /// Check the permissions a writer needs without creating or recovering a history.
+    /// This cannot promise that the journal will verify or that a lock is available.
+    pub fn may_write(root: &Path) -> Result<()> {
+        let dir = location(root, false)?;
+        writable(&dir)?;
+        for (name, mode) in [("writer.lock", libc::W_OK), ("events", libc::R_OK | libc::W_OK), ("tip", libc::R_OK)] {
+            let file = dir.join(name);
+            if private(&file, false)? { require_access(&dir, &file, mode)?; }
+        }
+        Ok(())
+    }
 
     /// Read the standard view without initializing storage.
     pub fn read(root: &Path) -> Result<Self> {

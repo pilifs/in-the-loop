@@ -4,21 +4,27 @@ mod approval;
 mod settings;
 
 use crate::{events::hooks::{self, Client, CLIENTS}, sessions::timestamp, Result};
-use itl_local::agents::{checkout, Switch};
+use itl_local::{agents::{checkout, Switch}, Store};
 use serde::Deserialize;
 use settings::{line, Settings};
 use std::{
-    cell::LazyCell, cmp::Reverse, collections::{BTreeMap, HashMap, HashSet}, env, fs, os::unix::fs::MetadataExt,
+    cell::{LazyCell, OnceCell}, cmp::Reverse, collections::{BTreeMap, HashMap, HashSet}, env, fs, os::unix::fs::MetadataExt,
     path::{Path, PathBuf}, process::{Command, Stdio},
 };
 
-const HELP: &str = "usage: itl agents [on | off]
+const HELP: &str = "usage: itl agents [on | off | session]
 
 Record the agents that work in this repository: Claude Code, Codex and agy. They start the usual way.
 
-  itl agents       Show whether it is on, and what arrives from each agent
-  itl agents on    Add itl's hook to the settings of each agent on your PATH and switch it on here
-  itl agents off   Switch it off here. After the last repository the hook goes too
+  itl agents           Show whether it is on, and what arrives from each agent
+  itl agents on        Add itl's hook to the settings of each agent on your PATH and switch it on here
+  itl agents off       Switch it off here. After the last repository the hook goes too
+  itl agents session   Print the session of the agent that runs this command, or say why there is none
+
+What an agent runs with itl run joins its session, and so does what its programs send to itl events append.
+A sandbox can keep them from the history, as that of Codex does unless ~/.codex/config.toml allows the folder:
+  [sandbox_workspace_write]
+  writable_roots = [\"~/.local/state/itl\"]
 
 To leave out one session, start it with ITL_HOOKS=off claude or ITL_HOOKS=off agy. The windows of Codex
 share one process, so there it takes ITL_HOOKS=off codex --no-daemon.
@@ -123,7 +129,13 @@ pub fn run(args: &[&str]) -> Result<()> {
             }
             if problems.is_empty() { Ok(()) } else { Err(problems.join("\n").into()) }
         }
-        _ => Err("expected itl agents [on | off]".into()),
+        ["session"] => {
+            let caller = hooks::caller(&root)?;
+            Store::may_write(&root)?;
+            println!("{}", caller.session);
+            Ok(())
+        }
+        _ => Err("expected itl agents [on | off | session]".into()),
     }
 }
 
@@ -165,15 +177,31 @@ fn installed(root: &Path) -> Result<PathBuf> {
     Ok(found)
 }
 
+/// A status request shares the verified journal between clients. Read it
+/// only if a working hook has a row to report.
+struct Worktree<'a> {
+    root: &'a Path,
+    history: OnceCell<Result<Store>>,
+}
+
+impl<'a> Worktree<'a> {
+    fn new(root: &'a Path) -> Self { Self { root, history: OnceCell::new() } }
+
+    fn read(&self) -> Result<&Store> {
+        self.history.get_or_init(|| Store::read(self.root)).as_ref().map_err(|error| error.to_string().into())
+    }
+}
+
 /// What arrives from each agent. The problems are those of setting one up just now.
 fn show(root: &Path, git: &Path, problems: &BTreeMap<&str, String>) -> Result<()> {
     println!("On in this repository and its other worktrees, for this user.");
     if let Some(events) = hooks::unwritten(root)? { println!("  {events}"); }
-    let heard = LazyCell::new(|| hooks::heard(root));
+    let current = Worktree::new(root);
+    let heard = LazyCell::new(|| current.read().map(hooks::heard));
     let found = found();
     if found.is_empty() { println!("  {NONE}."); }
     for (client, program) in found {
-        let last = || vec![match heard.as_ref().map(|heard| heard.get(client.name)) {
+        let last = || vec![match heard.as_ref().and_then(|times| times.get(client.name).map(Result::as_ref).transpose()) {
             Ok(Some(at)) => format!("last event in this worktree {at}"),
             Ok(None) => "no event in this worktree so far".into(),
             Err(error) => format!("cannot read what has arrived ({error})"),
@@ -182,7 +210,7 @@ fn show(root: &Path, git: &Path, problems: &BTreeMap<&str, String>) -> Result<()
         let lines = match hook {
             Err(problem) => vec![problem.to_string()],
             Ok(line) => match client.name {
-                "claude" => sessions(git),
+                "claude" => sessions(git, &current),
                 "codex" => approval::missing(&program, root, &line).map_or_else(last, |problem| vec![problem.into()]),
                 _ => last(),
             },
@@ -220,7 +248,7 @@ fn running() -> Option<Vec<Running>> {
 
 /// When each running session of Claude Code was last heard from. That it was once does not mean that it
 /// still is, so this leaves the judgment to the reader.
-fn sessions(git: &Path) -> Vec<String> {
+fn sessions(git: &Path, current: &Worktree) -> Vec<String> {
     let Some(list) = running() else { return vec!["cannot list its running sessions (claude agents --json)".into()] };
     // A conversation stays with the worktree it started in, and that is the folder Claude Code lists.
     let mut here: Vec<_> = list.into_iter().filter_map(|row| {
@@ -236,7 +264,13 @@ fn sessions(git: &Path) -> Vec<String> {
     let (mut heard, mut silent) = (HashMap::new(), 0);
     let mut lines: Vec<_> = here.iter().map(|((root, id), row)| {
         let start = timestamp(row.started_at);
-        let last = match heard.entry(root).or_insert_with(|| hooks::reported(root, &ids)).as_ref().map(|heard| heard.get(id)) {
+        let times = heard.entry(root).or_insert_with(|| {
+            // Keep just the times for each other worktree.
+            let other = Worktree::new(root);
+            let tree = if root == current.root { current } else { &other };
+            hooks::reported(root, tree.read()?, &ids)
+        });
+        let last = match times.as_ref().and_then(|times| times.get(id).map(Result::as_ref).transpose()) {
             Ok(Some(at)) if *at >= start => format!("last event {at}"),
             Ok(at) => {
                 silent += 1;

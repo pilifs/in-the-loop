@@ -111,10 +111,10 @@ PARAMETERS = {"StartLine", "CommandLine", "command", "TargetFile", "Path", "file
 
 def agy_words(output):
     """What agy itself says above a command's output, without the file that it names."""
-    said, known = [], (*client_events.AGY_PREFACE, client_events.AGY_NOT_RUN)
-    for line in output.splitlines() if client_events.agy_ended(output) else ():
+    said, known = [], (*agy_client.AGY_PREFACE, agy_client.AGY_NOT_RUN)
+    for line in agy_client.agy_lines(output) if agy_client.agy_ended(output) else ():
         said.append(next((own for own in known if line.startswith(own)), line))
-        if client_events.agy_ended(line):
+        if agy_client.agy_ended(line):
             break
     return said
 

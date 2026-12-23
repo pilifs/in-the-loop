@@ -2,6 +2,9 @@
 import errno
 import os
 from pathlib import Path
+import re
+import shutil
+import subprocess
 import sys
 
 from itl_events import Events, LaunchUnavailable, event, identity
@@ -16,6 +19,32 @@ def roster_error(exc):
     if isinstance(exc, PermissionError) or isinstance(exc, OSError) and exc.errno == errno.EROFS:
         return "denied"
     return "unconfirmed"
+
+
+def join(root):
+    """Record what this command does if the agent that runs it is recorded, without a wrapper around it.
+
+    A recorder that the caller chose stays. itl finds the agent's session here and again for each event.
+    An older itl knows no such command and answers with an error, which means no.
+    """
+    if os.environ.get("ITL_HOOKS") == "off" or os.environ.get("ITL_UNDER_TEST"):
+        return
+    if any(name.startswith("ITL_EVENT_") for name in os.environ):
+        return
+    try:
+        # As for the installed hook, only use an absolute path outside the checkout.
+        found = shutil.which("itl")
+        if not found or not os.path.isabs(found):
+            return
+        cli = Path(found).resolve()
+        if cli.is_relative_to(Path(root).resolve()):
+            return
+        answer = subprocess.run([str(cli), "agents", "session"], cwd=root, stdin=subprocess.DEVNULL,
+                                capture_output=True, timeout=OBSERVER_TIMEOUT)
+    except (OSError, RuntimeError, subprocess.TimeoutExpired):
+        return
+    if answer.returncode == 0 and re.fullmatch(rb"[0-9a-f]{32}\n?", answer.stdout):
+        os.environ.update(ITL_EVENT_CLI=str(cli), ITL_EVENT_ATTEMPTS="1")
 
 
 def destination(root, cli=None):

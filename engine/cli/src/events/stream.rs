@@ -76,7 +76,7 @@ impl Observation {
         let reason = if parsed.is_err() { "invalid or incomplete stream" } else { "could not record this edition" };
         let result = parsed.and_then(|events| {
             check(store, invocation, source)?;
-            super::stage(store, invocation, events, &mut staged)?;
+            super::stage(store, invocation, None, events, &mut staged)?;
             Ok(())
         });
         let warning = if let Err(error) = result {
@@ -85,7 +85,7 @@ impl Observation {
             let mut failure = event(source, format!("{invocation}/stdout"), "ToolCaptureFailed", invocation);
             failure.data.insert("reason".into(), reason.into());
             staged.clear();
-            if let Err(e) = super::stage(store, invocation, vec![failure], &mut staged) {
+            if let Err(e) = super::stage(store, invocation, None, vec![failure], &mut staged) {
                 return Some(format!("{error}, failure record unavailable ({e})"));
             }
             Some(error.to_string())
@@ -144,7 +144,7 @@ impl Format {
         drop(bytes);
         let id = rows[0].id()?;
         let root = itl_adapters::git::root(&std::env::current_dir()?)?;
-        let added = commit(&root, Store::writer(&root)?, rows, Some((invocation, source)))?;
+        let added = commit(&root, Store::writer(&root)?, rows, Some((invocation, source)), None)?;
         let action = if added.is_empty() { "matched" } else { "declared" };
         writeln!(io::stdout().lock(), "{} new events  ·  {action} {name} turn {id}  → itl show {invocation}", added.len())?;
         Ok(())

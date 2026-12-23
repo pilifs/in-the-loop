@@ -1,0 +1,79 @@
+//! The recorded conversation that a command belongs to. Nobody has to pass it on, because each client names
+//! the conversation in the variables of the commands that it starts.
+use super::{claude, identity, left_out, session, within, Client, CLIENTS};
+use itl_local::agents::{checkout, Switch};
+use itl_standard::{Agent, Fact, Id, Record, Source, View};
+use std::{env, ffi::OsStr, fs, iter, path::Path};
+
+/// The agent that runs this command.
+pub(crate) struct Caller {
+    pub agent: Agent,
+    pub session: Id,
+    /// The event that started the tool call, if the client names the call.
+    pub call: Option<Id>,
+}
+
+impl Caller {
+    /// The record of its session, unless this history has one.
+    pub fn introduced(&self, view: &View) -> Option<Record> {
+        view.session(self.session).is_none()
+            .then(|| Record::new(self.session, Source::Harness, Fact::Session { agent: self.agent }))
+    }
+}
+
+pub(super) fn variable(name: &str) -> Option<String> { env::var(name).ok().filter(|text| !text.is_empty()) }
+
+/// The name of a process and its parent, from its line in /proc. A name can contain anything, also a parenthesis.
+fn process(stat: &str) -> Option<(&str, &str)> {
+    let (name, rest) = stat.split_once('(')?.1.rsplit_once(") ")?;
+    Some((name, rest.split(' ').nth(1)?))
+}
+
+/// The names of the parent processes, nearest first.
+fn parents() -> impl Iterator<Item = String> {
+    let mut next = Some("self".to_owned());
+    iter::from_fn(move || {
+        let id = next.take()?;
+        let stat = fs::read(format!("/proc/{id}/stat")).ok()?;
+        let stat = String::from_utf8_lossy(&stat);
+        let (name, parent) = process(&stat)?;
+        next = (parent != "0").then(|| parent.to_owned());
+        // For its sandbox agy starts itself again through a link with this name.
+        let file = if name == "exe" { fs::read_link(format!("/proc/{id}/exe")).ok() } else { None };
+        let file = file.as_deref().and_then(Path::file_name).and_then(OsStr::to_str);
+        Some(file.unwrap_or(name).to_owned())
+    }).skip(1)
+}
+
+/// An agent's variables also reach another agent that it starts, and programs that outlive it. So the nearest
+/// agent among the parent processes decides, and without one the command belongs to nobody. Only the sandbox
+/// of Claude Code hides the parents. Nothing in it outlives the command, so there its variables are enough.
+fn nearest(parents: impl IntoIterator<Item = String>, sandbox: bool) -> Option<&'static Client> {
+    parents.into_iter().find_map(|name| CLIENTS.iter().find(|client| client.name == name))
+        .or_else(|| sandbox.then_some(&claude::CLIENT))
+}
+
+/// The agent that runs this command, if itl records its conversation in this checkout.
+pub(crate) fn caller(start: &Path) -> Result<Caller, String> {
+    if left_out() { return Err("this session is left out of the recording".into()); }
+    let client = nearest(parents(), variable("SANDBOX_RUNTIME").is_some()).ok_or("no agent runs this command")?;
+    let (conversation, call) = (client.inside)()
+        .ok_or_else(|| format!("{} does not name its conversation here", client.title))?;
+    if !checkout(start).and_then(|(root, git)| Switch::of(&root, &git)).is_ok_and(|switch| switch.is_on()) {
+        return Err("recording is off in this repository, see itl agents".into());
+    }
+    let session = session(client.name, &conversation);
+    let call = call.map(|id| identity(client.source, &format!("{}/start", within(session, "call", &id))));
+    Ok(Caller { agent: client.agent(session), session, call })
+}
+
+#[test]
+fn only_the_nearest_agent_among_the_parents_counts() {
+    assert_eq!(process("12 (claude) S 7 12 12 0"), Some(("claude", "7")));
+    assert_eq!(process("12 (a) b (c) R 1 12"), Some(("a) b (c", "1")));
+    assert_eq!(process("no line of a process"), None);
+    let found = |names: &[&str], sandbox| nearest(names.iter().map(ToString::to_string), sandbox).map(|client| client.name);
+    assert_eq!(found(&["bash", "codex", "bash", "claude"], false), Some("codex"));
+    assert_eq!(found(&["bash", "tmux: server", "systemd"], false), None);
+    assert_eq!((found(&["bash"], true), found(&["bash", "codex"], true)), (Some("claude"), Some("codex")));
+}

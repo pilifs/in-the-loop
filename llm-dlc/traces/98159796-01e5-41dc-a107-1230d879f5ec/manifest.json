@@ -12,27 +12,27 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-23T02:46:29.552Z",
-  "duration_seconds": 108406,
+  "ended": "2026-12-23T05:27:43.615Z",
+  "duration_seconds": 118080,
   "stats": {
-    "turns": 42,
-    "api_calls": 715,
-    "tool_calls": 1298,
-    "tool_errors": 23,
-    "compactions": 14,
+    "turns": 45,
+    "api_calls": 867,
+    "tool_calls": 1534,
+    "tool_errors": 27,
+    "compactions": 16,
     "peak_context_tokens": 565607,
     "usage": {
-      "input_tokens": 1492,
-      "output_tokens": 2178478,
-      "cache_read_input_tokens": 212525278,
-      "cache_creation_input_tokens": 6076456
+      "input_tokens": 1804,
+      "output_tokens": 2531233,
+      "cache_read_input_tokens": 266525122,
+      "cache_creation_input_tokens": 7166998
     }
   },
   "tools": {
-    "Bash": 1247,
-    "Write": 17,
-    "Read": 14,
-    "Agent": 8,
+    "Bash": 1474,
+    "Read": 21,
+    "Write": 18,
+    "Agent": 9,
     "ToolSearch": 5,
     "TaskStop": 3,
     "SendMessage": 2,
@@ -50,6 +50,7 @@
     "~/.cache/in-the-loop/reports/itl-setup-viewer-in-the-loop.md",
     "~/.cache/in-the-loop/reports/python-orchestration-itl-plan-2026-12-21.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/itl-agents-hooks-plan.md",
+    "~/code/in-the-loop-itl-init/engine/cli/src/events/hooks/caller.rs",
     "~/code/in-the-loop-itl-init/engine/cli/src/init.rs",
     "~/code/in-the-loop-itl-init/engine/release-test/Dockerfile",
     "~/code/in-the-loop-itl-init/engine/release-test/projects.sh",
@@ -256,24 +257,52 @@
     {
       "index": 14,
       "started": "2026-12-23T02:34:11.983Z",
-      "ended": "2026-12-23T02:46:29.552Z",
-      "turns": 1,
-      "api_calls": 20,
+      "ended": "2026-12-23T03:53:37.454Z",
+      "turns": 2,
+      "api_calls": 51,
       "usage": {
-        "input_tokens": 42,
-        "output_tokens": 38469,
-        "cache_read_input_tokens": 3228392,
-        "cache_creation_input_tokens": 173925
+        "input_tokens": 106,
+        "output_tokens": 167438,
+        "cache_read_input_tokens": 15581195,
+        "cache_creation_input_tokens": 543690
       },
-      "peak_context_tokens": 195478
+      "peak_context_tokens": 565241
+    },
+    {
+      "index": 15,
+      "started": "2026-12-23T03:53:38.278Z",
+      "ended": "2026-12-23T05:20:32.683Z",
+      "turns": 2,
+      "api_calls": 110,
+      "usage": {
+        "input_tokens": 226,
+        "output_tokens": 191349,
+        "cache_read_input_tokens": 39860341,
+        "cache_creation_input_tokens": 541041
+      },
+      "peak_context_tokens": 564587
+    },
+    {
+      "index": 16,
+      "started": "2026-12-23T05:20:33.380Z",
+      "ended": "2026-12-23T05:27:43.615Z",
+      "turns": 0,
+      "api_calls": 11,
+      "usage": {
+        "input_tokens": 22,
+        "output_tokens": 32437,
+        "cache_read_input_tokens": 1786700,
+        "cache_creation_input_tokens": 179736
+      },
+      "peak_context_tokens": 201287
     }
   ],
   "log": {
-    "sha256": "0b9397f4ec2533b8ac94c74d4950c541a43c1c5d67b611e629ca1321571ced2a",
-    "bytes": 12636288,
-    "lines": 9298,
+    "sha256": "f11d4c90eb7a48ab22ae8d184b70109b0ca0e33dbb9ea83a8377cb55624e483e",
+    "bytes": 14880502,
+    "lines": 10899,
     "gzip_bytes": null,
-    "cutId": "9936c5f44e251325190e4a0142b94461ab8e8f63165c5a4c18be6ee4d2ada92f",
+    "cutId": "dbef4fa08163b84e81f35d6d942fb2e26a1a998c112876fb4a87fa292e6967c0",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -450,6 +479,35 @@
         "cutId": "1c90da95269cb718d7a3a93c07093acd03b85fe05af3795ae607ac8a7838ec4c",
         "generation": 1,
         "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a8cff38626669d727"
+      }
+    },
+    {
+      "agent": "agent-aac4c95969fe7843e",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 2,
+        "tool_calls": 2,
+        "tool_errors": 0,
+        "compactions": 0,
+        "peak_context_tokens": 43455,
+        "usage": {
+          "input_tokens": 4,
+          "output_tokens": 440,
+          "cache_read_input_tokens": 39193,
+          "cache_creation_input_tokens": 43453
+        }
+      },
+      "log": {
+        "sha256": "11938ce43d54f7cec9b075c028aa289a70334d9dade5d1a3d58b72e847b8ae52",
+        "bytes": 6817,
+        "lines": 29,
+        "gzip_bytes": null,
+        "cutId": "a8ba2e9dbfca894628d9467a41b26734c66a06d4b76f69279a41a5bb50a7c624",
+        "generation": 1,
+        "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-aac4c95969fe7843e"
       }
     },
     {
@@ -1039,6 +1097,30 @@
       "summary": "Set boot-v01-v10-organic aside",
       "body": "boot-v01-v10-organic leaves its turn on the brief queue with its runs and its place: Split into five independent briefs, boot-v01-v02-grpc to boot-v09-v10-liquibase-mvc. Its finished setup serves all five. `brief_queue.py release boot-v01-v10-organic` returns it.",
       "log_sha256": "0b9397f4ec2533b8ac94c74d4950c541a43c1c5d67b611e629ca1321571ced2a"
+    },
+    {
+      "change_id": "ynxylttpnkqmnqpryznyyqkmszqkomsw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let an agent's commands join its session",
+      "body": "What a recorded agent runs now joins its session without an ID or a prefix. A command under itl run becomes an invocation of the conversation. An event that a program appends gets a note of the session, in Codex and agy also of the exact tool call. The note stays beside the event, so the event is what its producer declared and a retry from elsewhere still matches. itl agents session prints the session, or says why there is none.\n\nThe nearest agent among the parent processes decides, and only its variables count. So an agent that another one starts has its own commands, and a service or terminal that an agent left behind has none. Checked with the real Claude Code, Codex and agy, with subagents, with Codex inside Claude Code and in the sandbox of each.\n\nThis repository's tools ask itl once as they start and then record what they do. The runner and the legs of the queue start with ITL_HOOKS=off, because they belong to no single session. Recording stays off here until someone runs itl agents on.\n\nIn Codex, itl's own warning about a history that the sandbox blocks made Codex hide the whole output of a failed test. It now says it in words that Codex does not take for its own refusal.\n\nEach of 26 deliberate mistakes that changes the behavior is noticed by a test. Older installed versions read the new histories and leave the note out.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "fd12c8859ea512cd291a4ac664e04bf93cf01d8767fc33abfee5cff99ceb0fa8"
+    },
+    {
+      "change_id": "zlysnmomostkvsuwqnkyrrouwulmlyrr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep the recorder optional in every tool",
+      "body": "The six tools that ask itl as they start no longer need the recorder's module. In a copy of the repository without it, as the job runner's tests make one, they work all the same and record nothing. The slow tests found this in the commit before: twelve files failed on the missing import, and all pass now.\n\nThe largest event that fits into one stored file still fits when an agent's program appends it. The note of the session would have made it up to 90 bytes too large, so there the event is stored without the note.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "7d38f68e5b9de1df26a11cb936ed2696850d04042b927a1ff5db56cba83d5efd"
+    },
+    {
+      "change_id": "tktumpssmzwvuvpyknuywytuvxypyksu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say plainly whose session a command joins",
+      "body": "The review of the previous two commits is taken over as it is. Its paragraph in the engine's guide no longer said that a service or terminal an agent left behind has no session. The guide says that again, in fewer words, and names the one exception, Claude Code's sandbox.\n\nChecked by hand with stand-in clients: a job's result leads back to the tool call that arrived last, pages include events that still wait, a running command is not taken for its agent, and a call that never arrived gets no link. In a real read-only sandbox itl says that it may not write and runs the command. Of 1,733 recorded agy commands only 2 have no status line, both without any output, so the stricter rule for plain commits loses nothing.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f11d4c90eb7a48ab22ae8d184b70109b0ca0e33dbb9ea83a8377cb55624e483e"
     }
   ],
   "logs": {
@@ -1418,6 +1500,42 @@
       "url": null,
       "cutId": "924b52f11fe7260411a43c7126748f51df7988cbd3314200482d2fef576284a3",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a82c665ce65af2c8f",
+      "generation": 1
+    },
+    "fd12c8859ea512cd291a4ac664e04bf93cf01d8767fc33abfee5cff99ceb0fa8": {
+      "url": null,
+      "bytes": 14399865,
+      "lines": 10464,
+      "gzip_bytes": null,
+      "cutId": "f528b3ae249fc5d1284a90eb994d65f213b901a79b737aab9f62c5230245a03f",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "11938ce43d54f7cec9b075c028aa289a70334d9dade5d1a3d58b72e847b8ae52": {
+      "url": null,
+      "bytes": 6817,
+      "lines": 29,
+      "gzip_bytes": null,
+      "cutId": "a8ba2e9dbfca894628d9467a41b26734c66a06d4b76f69279a41a5bb50a7c624",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-aac4c95969fe7843e",
+      "generation": 1
+    },
+    "7d38f68e5b9de1df26a11cb936ed2696850d04042b927a1ff5db56cba83d5efd": {
+      "url": null,
+      "bytes": 14510487,
+      "lines": 10590,
+      "gzip_bytes": null,
+      "cutId": "561c9085a58011c7f76046660bcd8e27887f87471571293d936d65b633e7b8ce",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "f11d4c90eb7a48ab22ae8d184b70109b0ca0e33dbb9ea83a8377cb55624e483e": {
+      "url": null,
+      "bytes": 14880502,
+      "lines": 10899,
+      "gzip_bytes": null,
+      "cutId": "dbef4fa08163b84e81f35d6d942fb2e26a1a998c112876fb4a87fa292e6967c0",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }
   },

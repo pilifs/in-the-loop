@@ -7117,4 +7117,10 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["run"]:  # the runner works for everybody, so it and its jobs are nobody's session
+        os.environ["ITL_HOOKS"] = "off"
+    with suppress(ImportError):  # a copy without the recorder works all the same
+        sys.path.append(str(CODE / "engine/python"))
+        import factory_launch
+        factory_launch.join(ROOT)
     sys.exit(main())

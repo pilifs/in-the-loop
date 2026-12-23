@@ -105,7 +105,7 @@ pub(super) fn read(store: &Store, roots: Option<HashSet<Id>>, json: bool, suffix
     let mut reactions = Reactions::default();
     visit(store, store.attachments(APPLICATION), |row| {
         let direct = roots.as_ref().is_none_or(|ids| {
-            ids.contains(&row.id) || row.event.inputs.iter().any(|i| ids.contains(i))
+            ids.contains(&row.id) || row.origins(store).any(|id| ids.contains(&id))
         });
         reactions.observe(store, row, direct);
         Ok(())

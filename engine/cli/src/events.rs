@@ -118,6 +118,12 @@ impl std::error::Error for OccurrenceConflict {}
 #[derive(Serialize, Deserialize)]
 struct Entry {
     recorded_ms: u64,
+    /// The agent session whose command recorded this, and the start of the tool call that ran the command.
+    /// itl notes it by itself. The event holds only what its producer declared.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    session: Option<Id>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    call: Option<Id>,
     event: Event,
 }
 
@@ -234,7 +240,8 @@ fn append(root: &Path, launch: Option<(Id, &str)>) -> Result<()> {
         None => Store::writer(root)?,
         Some((id, at)) => launch_writer(root, id, at)?,
     };
-    let added = commit(root, store, events, None)?;
+    let caller = hooks::caller(root).ok();
+    let added = commit(root, store, events, None, caller.as_ref())?;
     writeln!(std::io::stdout().lock(), "{}", json!({"added":added}))?;
     Ok(())
 }
@@ -253,7 +260,8 @@ fn launch_writer(root: &Path, id: Id, at: &str) -> Result<Store> {
     Ok(store)
 }
 
-fn commit(root: &Path, store: Store, mut events: Vec<Event>, import: Option<(Id, &str)>) -> Result<Vec<Id>> {
+fn commit(root: &Path, store: Store, mut events: Vec<Event>, import: Option<(Id, &str)>,
+          caller: Option<&hooks::Caller>) -> Result<Vec<Id>> {
     if let Some((id, source)) = import {
         stream::check(&store, id, source)?;
         // An identical later declaration can verify an observed stream,
@@ -262,7 +270,7 @@ fn commit(root: &Path, store: Store, mut events: Vec<Event>, import: Option<(Id,
                     Some(Fact::Extension { topic: APPLICATION, cause, .. }) if *cause == id) {
             events[0].kind = "TurnObserved".into();
             events[0].data.insert("basis".into(), "stdout".into());
-            let added = stage(&store, id, events, &mut Vec::new())?;
+            let added = stage(&store, id, caller, events, &mut Vec::new())?;
             if !added.is_empty() { return Err("stdout recording differs from import".into()); }
             return Ok(added);
         }
@@ -272,14 +280,19 @@ fn commit(root: &Path, store: Store, mut events: Vec<Event>, import: Option<(Id,
     if events.is_empty() { return Ok(Vec::new()); }
     let mut rows = Vec::new();
     let scope = anchor(&store, root, &mut rows)?;
-    let added = stage(&store, scope, events, &mut rows)?;
-    if !added.is_empty() { store.append(rows)?; }
+    let added = stage(&store, scope, caller, events, &mut rows)?;
+    if added.is_empty() { return Ok(added); }
+    // The hooks write to the worktree that the agent started in, so this one may not know the session yet.
+    // After a batch that leaves no room, the next one can bring it.
+    let room = rows.len() < itl_local::MAX_RECORDS;
+    rows.extend(caller.filter(|_| room).and_then(|caller| caller.introduced(store.view())));
+    store.append(rows)?;
     Ok(added)
 }
 
 // Stage complete packs under the caller's lock. A foreground observation
 // joins the same atomic group as the process outcome and optional output.
-fn stage(store: &Store, scope: Id, events: Vec<Event>, rows: &mut Vec<Record>) -> Result<Vec<Id>> {
+fn stage(store: &Store, scope: Id, caller: Option<&hooks::Caller>, events: Vec<Event>, rows: &mut Vec<Record>) -> Result<Vec<Id>> {
     let recorded_ms = SystemTime::now().duration_since(UNIX_EPOCH)?.as_millis().try_into()?;
     let mut pending = HashMap::new();
     let mut added = vec![];
@@ -320,8 +333,16 @@ fn stage(store: &Store, scope: Id, events: Vec<Event>, rows: &mut Vec<Record>) -
     let mut start = 0;
     let mut bytes = Vec::new();
     for (i, id) in added.iter().enumerate() {
-        let entry = Entry { recorded_ms, event: pending.remove(id).unwrap() };
-        let encoded = serde_json::to_vec(&entry)?;
+        let mut entry = Entry {
+            recorded_ms, session: caller.map(|c| c.session), call: caller.and_then(|c| c.call),
+            event: pending.remove(id).unwrap(),
+        };
+        let mut encoded = serde_json::to_vec(&entry)?;
+        if encoded.len() + 2 > PAYLOAD_LIMIT && caller.is_some() {
+            // An event that only just fits counts more than the note beside it.
+            (entry.session, entry.call) = (None, None);
+            encoded = serde_json::to_vec(&entry)?;
+        }
         // Reserve one byte for the separator or opening bracket and one for the close.
         if encoded.len() + 2 > PAYLOAD_LIMIT {
             return Err(InvalidPayload("event and framing exceed 1 MiB".into()).into());
@@ -346,11 +367,30 @@ struct Export {
     id: Id,
     offset: u64,
     recorded_ms: u64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    session: Option<Id>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    call: Option<Id>,
     #[serde(flatten)]
     event: Event,
 }
 
 impl Export {
+    /// The call can still be queued, or belong to another checkout. A declaration under
+    /// the same source and key cannot take its place.
+    fn local_call(&self, store: &Store) -> Option<Id> {
+        let (session, call) = (self.session?, self.call?);
+        store.view().session(session)?;
+        matches!(store.view().record(call)?.fact, Fact::Extension { topic: APPLICATION, cause, .. }
+            if cause == session).then_some(call)
+    }
+
+    /// What leads to this event in the selected history.
+    fn origins(&self, store: &Store) -> impl Iterator<Item = Id> + '_ {
+        let session = self.session.filter(|&id| store.view().session(id).is_some());
+        self.event.inputs.iter().copied().chain(session).chain(self.local_call(store))
+    }
+
     /// The client whose hook reported this. Any program can append an event under the same source, but
     /// only our hook files it under the session of its launch.
     fn hook(&self, store: &Store) -> Option<&'static hooks::Client> {
@@ -374,7 +414,8 @@ fn visit(store: &Store, attachments: impl Iterator<Item = (u64, Id, Id, [u8; 32]
         }
         let entry = index.remove(&id).ok_or("application identity differs from journal")?;
         let stdout = store.view().invocation(cause).map(|step| step.id);
-        accept(Export { stdout, offset, id, recorded_ms: entry.recorded_ms, event: entry.event })?;
+        let Entry { recorded_ms, session, call, event } = entry;
+        accept(Export { stdout, offset, id, recorded_ms, session, call, event })?;
     }
     Ok(())
 }
@@ -465,9 +506,18 @@ pub struct References {
     pub examples: Vec<(Id, String)>,
 }
 
+impl References {
+    fn add(&mut self, row: &Export) {
+        self.count += 1;
+        if self.examples.len() < 3 { self.examples.push((row.id, row.event.kind.clone())); }
+    }
+}
+
 #[derive(Default)]
 pub struct Activity {
     pub references: HashMap<Id, References>,
+    /// What the commands of an agent's session recorded, unless it is listed for something it cites.
+    pub recorded: References,
     pub turns: turns::Turns,
     pub reactions: reactions::Reactions,
 }
@@ -512,6 +562,7 @@ pub fn uses(store: &Store, selected: Id, workflow: &Workflow) -> Result<Activity
     let mut turns = turns::Turns::default();
     let mut reactions = reactions::Reactions::default();
     let mut counts = HashMap::<Id, References>::new();
+    let mut recorded = References::default();
     let mut seen = HashSet::new();
     visit(store, store.attachments(APPLICATION), |row| {
         turns.observe(store, |r| r.id == selected || r.session == selected, &row);
@@ -522,17 +573,15 @@ pub fn uses(store: &Store, selected: Id, workflow: &Workflow) -> Result<Activity
             // and a candidate made two distinct declarations.
             // What a hook reported is shown as the launch's own turns.
             if inputs.contains(&input) && seen.insert(input) && !hook {
-                let refs = counts.entry(input).or_default();
-                refs.count += 1;
-                if refs.examples.len() < 3 {
-                    refs.examples.push((row.id, row.event.kind.clone()));
-                }
+                counts.entry(input).or_default().add(&row);
             }
         }
-        reactions.observe(store, row, !seen.is_empty());
+        let own = row.session == Some(selected);
+        if own && seen.is_empty() { recorded.add(&row); }
+        reactions.observe(store, row, own || !seen.is_empty());
         Ok(())
     })?;
-    Ok(Activity { references: counts, turns, reactions })
+    Ok(Activity { references: counts, recorded, turns, reactions })
 }
 
 #[derive(Default)]
@@ -588,33 +637,35 @@ pub fn replay(store: &Store, history: crate::report::History, suffix: &str, out:
 
 fn read(store: &Store, mut links: Links, json: bool, roots: Roots,
         filters: &Filters<'_>, suffix: &str, output: &mut Vec<u8>) -> Result<()> {
-    // Inputs can only point backwards. A forward pass finds descendants,
-    // a separate reverse pass finds ancestors. Never descend again from a
-    // shared prerequisite, or ascend through a shared result.
+    // Declared inputs point backwards. A tool start can still be queued when
+    // its command writes an event. It has only a launch as its own input.
     let focus = if let Roots::Event(id) = roots { Some(id) } else { None };
     let scoped = !matches!(roots, Roots::All);
     let mut selected = roots.ids().unwrap_or_default();
     if json { output.push(b'['); }
     let base = output.len();
-    let mut rows = Vec::new();
+    let mut rows = Vec::<(Id, Vec<Id>, _)>::new();
+    let mut ancestors = HashSet::<Id>::new();
     let mut past_focus = focus.is_none();
     visit(store, store.attachments(APPLICATION), |row| {
         if scoped {
-            if row.event.inputs.iter().any(|i| selected.contains(i)) {
-                selected.insert(row.id);
-            }
-            // Later rows cannot be ancestors. Verify them in visit, but
-            // skip rendering and retaining unrelated branches.
-            if selected.contains(&row.id) {
+            if row.origins(store).any(|id| selected.contains(&id)) { selected.insert(row.id); }
+            if focus == Some(row.id) {
+                // Find the calls of all earlier inputs now, so we also keep
+                // those written later. Never follow them back down to siblings.
+                ancestors.extend(row.origins(store));
+                for (id, inputs, _) in rows.iter().rev() {
+                    if ancestors.contains(id) { ancestors.extend(inputs); }
+                }
                 past_focus = true;
-            } else if past_focus {
-                return Ok(());
             }
+            if past_focus && !selected.contains(&row.id) && !ancestors.contains(&row.id) { return Ok(()); }
         }
         // A hidden intermediate still connects the focus to earlier
         // inputs. Keep its edges for the reverse pass without rendering it.
+        let inputs = if past_focus { Vec::new() } else { row.origins(store).collect() };
         if !filters.matches(&row.event) {
-            if focus.is_some() { rows.push((row.id, row.event.inputs, 0..0)); }
+            if !past_focus { rows.push((row.id, inputs, 0..0)); }
             return Ok(());
         }
         if json && output.len() > base { output.push(b','); }
@@ -630,15 +681,11 @@ fn read(store: &Store, mut links: Links, json: bool, roots: Roots,
             }
         }
         if focus.is_some() {
-            rows.push((row.id, row.event.inputs, start..output.len()));
+            rows.push((row.id, inputs, start..output.len()));
         }
         Ok(())
     })?;
-    if let Some(id) = focus {
-        let mut ancestors = HashSet::from([id]);
-        for (id, inputs, _) in rows.iter().rev() {
-            if ancestors.contains(id) { ancestors.extend(inputs); }
-        }
+    if focus.is_some() {
         selected.extend(ancestors);
         // Compact selected ranges in place, preserving the replay prefix.
         // Each retained row already has space for its JSON separator.
@@ -701,6 +748,7 @@ fn inspect(store: &Store, history: Option<History<Archive>>, target: Id, format:
             output.push(b'\n');
             return Ok(());
         }
+        let call = row.local_call(store);
         let event = row.event;
         writeln!(output, "{:?} v{}  {target}  offset {offset}", event.kind, event.version)?;
         writeln!(output, "  source {:?}  key {:?}", event.source, event.key)?;
@@ -710,7 +758,15 @@ fn inspect(store: &Store, history: Option<History<Archive>>, target: Id, format:
         if let Some(time) = event.occurred {
             writeln!(output, "  occurred {time:?} (source)")?;
         }
-        writeln!(output, "  recorded {}", crate::sessions::timestamp(row.recorded_ms))?;
+        write!(output, "  recorded {}", crate::sessions::timestamp(row.recorded_ms))?;
+        if let Some(session) = row.session {
+            write!(output, " by a command of session {session}")?;
+            if store.view().session(session).is_some() { write!(output, "  → itl show {session}{suffix}")?; }
+        }
+        writeln!(output)?;
+        if let Some(call) = call {
+            writeln!(output, "  its tool call  → itl events inspect {call}{suffix}")?;
+        }
         // JSON escapes ASCII controls. Keep other terminal control bytes
         // out of the human-readable report as well.
         let data = serde_json::to_string(&event.data)?;
@@ -788,7 +844,7 @@ fn changes(mut args: &[&str]) -> Result<()> {
     }
     let (store, history) = match offline {
         Some(path) => Store::offline_with_history(path.into())?,
-        None => Store::read_with_history(&git::root(&env::current_dir()?)?)?,
+        None => Store::read_with_history(&crate::report::live(at.is_none())?)?,
     };
     let Some(history) = history else {
         if after.is_some() || at.is_some() { return Err("unknown revision in empty history".into()); }

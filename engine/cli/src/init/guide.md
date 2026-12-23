@@ -27,6 +27,8 @@ After `itl agents on`, Claude Code, Codex and agy are recorded in this repositor
 
 `itl sessions` then has one line per conversation. `itl show --tools` lists its turns and tool calls. A call `without a result` can have failed, because Codex does not say how a shell command ended.
 
+What the agent runs with `itl run` joins its session by itself, and an event that a script appends keeps a note of it. `itl agents session` prints that session.
+
 ## Record one agent run
 
 For a run without a conversation, `--tools` also records which tools the agent used and whether each one succeeded. The agent's output still appears as usual.
@@ -58,7 +60,7 @@ The history is in `~/.local/state/itl`, outside the project. Never commit, uploa
 ## If it doesn't record
 
 - **`itl: command not found`**: run your command without `itl`, or [install it](https://github.com/pilifs/in-the-loop/blob/develop/engine/install.md).
-- **`capture gap (…), continuing without recording`**: your command ran but left no record. If the reason is "Read-only file system" or "Permission denied", your sandbox can't write to `~/.local/state/itl`. Ask the user to allow that folder. Don't move the history.
+- **`capture gap (…), continuing without recording`**: your command ran but left no record. If it may not write to `~/.local/state/itl`, a sandbox is in the way. Ask the user to allow that folder. `itl agents --help` has the setting for Codex. Don't move the history.
 - **`skipped launch`**: your command did not run. With `--tools`, a command only starts if it can be recorded.
 - **`no readable Git worktree`**: you are outside the project.
 

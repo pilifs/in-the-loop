@@ -386,6 +386,8 @@ inspection or tracing. Each method also accepts `offline=copy`.
 
 From a shell, `itl events changes` returns a JSON object. Use `--after HEAD`,
 `--at HEAD`, `--groups N` and `--offline DIRECTORY` as needed.
+Like a live `itl events` view, it tries to write queued agent events before
+choosing the head for the first page. A pinned or offline read leaves the queue alone.
 Repeat `--source NAME` or `--source-prefix TEXT` to include more sources.
 Repeat `--kind NAME` to include more kinds.
 Add `--stream` to get every page as a separate line of JSON. For example,
@@ -496,7 +498,8 @@ for the child and its descendants after recording the start. Use a trusted launc
 The identifier lets a program declare a relationship in this worktree. It grants no permissions.
 The Python client uses the current worktree by default. Supply `root=` if the program changed directories.
 Use `itl show` to find direct references. Follow inputs and results with `itl events --from ID`
-or `history.read(focus=ident, offline=copy)`. Each follows only explicit application inputs.
+or `history.read(focus=ident, offline=copy)`. Both follow declared inputs and any agent session or tool call
+that ITL can identify in the selected history. Use `history.inputs(ident)` for just the declared references.
 Reusing an input does not make every result of that input part of this event's history.
 
 Every append from `Events.launched()`, including a handler request or result,
@@ -508,6 +511,9 @@ handler may already have run. Never repeat an external action on this basis.
 The guard applies to writes. Reads still use the location you select.
 Plain `Events()` ignores the launch environment. With an older launcher that
 provides no start revision, `Events.launched()` retains the earlier ID-only behavior.
+
+A program that a [recorded agent](../cli/README.md#what-an-agent-runs) runs needs none of this to be found again.
+Every append notes the agent's session, also from plain `Events()`.
 
 ## Check a conflicting import
 
@@ -588,6 +594,13 @@ journal still needs [inspection](../local/README.md#storage-contract).
   Use the current binary for packed files. Earlier application readers can refuse arrays.
   That anchor does not assert contribution. Older standard readers retain opaque commitments.
   `itl events --json` checks payloads and adds the ID, recording time and journal offset.
+  If a recorded agent ran the program, `session` names its session and `call` the event that started the
+  tool call, as far as the client names it. ITL notes both beside the event, so a retry from elsewhere still
+  matches. The call can come after the event or be missing. A caller cannot set either through `append`.
+  If adding the note would exceed the payload limit, ITL keeps the event without the note.
+  A first batch of 4,095 new events and the Git anchor can fill the group before ITL registers the session.
+  In that case, lookup by session becomes available once a later write registers the session. Until then,
+  use `history.inspect(ident)` to see the session on an individual event.
   Use offsets for arrival order and inputs for declared dependencies. Treat source names as claims.
   `itl events --json --offline DIRECTORY` reads the same events from a private snapshot.
 * Only a new event passed to `emit` or `emit_many` on this configured Python object can start a chain.

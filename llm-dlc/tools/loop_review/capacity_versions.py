@@ -218,6 +218,9 @@ _CLOCK_SCOPES = {
     "823433e2eda8bc0d99b38da8faf5632ff0d2ed2a1521ba391a1ecab47430220e",
     # Retired consumers cannot promote a paused setup's resolver. Resource charges and timeout clocks are unchanged.
     "70375057ccf38fcfb5b6a7b8508791568192faa0b2068ec322498603d5a465a0",
+    # As it starts, a command asks itl once whether the agent that runs it is recorded. The runner declares that it is
+    # nobody's command. Admission, resource charges and timeout clocks are unchanged.
+    "94946dd6bff0e916df7edbc5ba095a197151139b92d9ffb95bca60855d4a8725",
 }
 
 
