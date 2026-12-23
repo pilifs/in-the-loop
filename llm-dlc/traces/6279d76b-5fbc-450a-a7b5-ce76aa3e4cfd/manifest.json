@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-23T11:06:51.821Z",
-  "duration_seconds": 38671,
+  "ended": "2026-12-23T11:08:40.213Z",
+  "duration_seconds": 38779,
   "stats": {
     "turns": 16,
-    "api_calls": 766,
-    "tool_calls": 1448,
+    "api_calls": 770,
+    "tool_calls": 1452,
     "tool_errors": 28,
     "compactions": 12,
     "peak_context_tokens": 565625,
     "usage": {
-      "input_tokens": 1568,
-      "output_tokens": 1585987,
-      "cache_read_input_tokens": 259327262,
-      "cache_creation_input_tokens": 6137797
+      "input_tokens": 1576,
+      "output_tokens": 1589314,
+      "cache_read_input_tokens": 260577663,
+      "cache_creation_input_tokens": 6144126
     }
   },
   "tools": {
-    "Bash": 1385,
+    "Bash": 1389,
     "Read": 17,
     "Agent": 11,
     "Write": 11,
@@ -221,24 +221,24 @@
     {
       "index": 12,
       "started": "2026-12-23T10:56:31.709Z",
-      "ended": "2026-12-23T11:06:51.821Z",
+      "ended": "2026-12-23T11:08:40.213Z",
       "turns": 0,
-      "api_calls": 47,
+      "api_calls": 51,
       "usage": {
-        "input_tokens": 94,
-        "output_tokens": 65694,
-        "cache_read_input_tokens": 10410500,
-        "cache_creation_input_tokens": 288067
+        "input_tokens": 102,
+        "output_tokens": 69021,
+        "cache_read_input_tokens": 11660901,
+        "cache_creation_input_tokens": 294396
       },
-      "peak_context_tokens": 309618
+      "peak_context_tokens": 315947
     }
   ],
   "log": {
-    "sha256": "4deba74584e266aef8818da580d6e7269dcd11fe4e801a70051c0f4fbce8eeaf",
-    "bytes": 14246470,
-    "lines": 9832,
+    "sha256": "341132d7353770bf644c018d6298a629705577cd5a2329abb31ff0888d02e21a",
+    "bytes": 14269579,
+    "lines": 9859,
     "gzip_bytes": null,
-    "cutId": "6e8a2377642c7640dfe22ee8231f01351cbbc187a96f4248008d18a5542d2fb3",
+    "cutId": "5a96403d77941a87f67ee25b561e97ecaba560d8712f4abd77eac34c0d95e078",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -827,6 +827,14 @@
       "summary": "Merge the line into the first two steps of Phase 0",
       "body": "The deletions and the factory command were built on a line from this morning. Since then the landing record and the five boot-v runs have landed. This brings them in, so that the next step builds on the writer as it is now.\n\nOnly the test register conflicted, because both sides had added tests. It is rendered again from the merged sources. All 23 tests that are new on the line are in it, and the 461 that are missing are the ones the deletions removed.\n\nVerified with the complete run over the whole series on exactly these files: 280 of 280 test files, 3,865 tests, 6 skipped, and all saved replays agree. One test passed only when repeated, because it measures a pause of 0.6 seconds on a machine at load 80. The recorded history of 6,000 cases differs only where it did before.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "4deba74584e266aef8818da580d6e7269dcd11fe4e801a70051c0f4fbce8eeaf"
+    },
+    {
+      "change_id": "yunqlyxrkymqzlmvwrqnxutzsrrtswor",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show where a job failed, and correct a number about factory",
+      "body": "Agents fetch the report of a job mostly to see where it failed. factory job show now says that too: each step that did not pass, its exit code, its last three lines and its log. With that it also answers for pipeline.py report ID.\n\nThe change note about the everyday commands said they cover 86 percent of the calls agents make. That counted whole groups of older commands, and some of those have no successor yet. Counted one by one it is 54 percent. The note gets a second version that says so.\n\nVerified on 40 failed jobs from the recorded results: the same failed steps, exit codes, last words and logs as the older report. The quick tests pass, with a new one for this answer.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "341132d7353770bf644c018d6298a629705577cd5a2329abb31ff0888d02e21a"
     }
   ],
   "logs": {
@@ -1187,6 +1195,15 @@
       "lines": 9832,
       "gzip_bytes": null,
       "cutId": "6e8a2377642c7640dfe22ee8231f01351cbbc187a96f4248008d18a5542d2fb3",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "341132d7353770bf644c018d6298a629705577cd5a2329abb31ff0888d02e21a": {
+      "url": null,
+      "bytes": 14269579,
+      "lines": 9859,
+      "gzip_bytes": null,
+      "cutId": "5a96403d77941a87f67ee25b561e97ecaba560d8712f4abd77eac34c0d95e078",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     }

@@ -81,6 +81,14 @@ class Jobs(unittest.TestCase):
         self.assertEqual(jobs.one(row), ["j  collected, failed", "  A proof", "  result: 1 failed", "  needs attention: look",
                                          "  finished 2 Jan 2020 on vm", "  files: results/j", "  asked again as: k"])
 
+    def test_a_failed_job_shows_the_steps_that_failed_and_their_last_words(self):
+        step = {"name": "prove", "status": "failed", "exitCode": 1, "tail": ["a", "b", "c", "   ~~^^", "d", ""], "log": {"path": "logs/1.log"}}
+        row = {"id": "j", "state": "collected", "title": "A proof", "result": {"status": "failed", "path": "r/j"}}
+        self.assertEqual(jobs.one(row, [{"name": "build", "status": "passed"}, step, {"name": "next", "status": "skipped"}])[2:],
+                         ["  step prove: failed, exit 1", "    b", "    c", "    d", "    log: r/j/logs/1.log", "  files: r/j"])
+        stopped = {"name": "x", "status": "timeout"}
+        self.assertEqual(jobs.broken([stopped] * 4, "r"), ["  step x: timeout"] * 2 + ["  and 2 more steps that did not pass"])
+
 
 class Changes(unittest.TestCase):
     def test_a_commit_says_where_it_landed_and_only_what_is_left_to_follow(self):
