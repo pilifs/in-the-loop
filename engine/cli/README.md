@@ -60,8 +60,8 @@ itl agents
 ```
 
 It covers this repository and its other worktrees, for this user only. `itl agents` shows what arrives: the last event of
-each running Claude Code session, and for Codex and agy the last one in this worktree. If something keeps a hook from
-running, it says what.
+each running Claude Code session, and for Codex and agy the last one in this worktree. If events were lost or something
+keeps a hook from running, it says so.
 Start them as usual. A conversation is one session, also after you resume it. Each start that the client reports is an invocation in it.
 `itl sessions` shows each conversation in numbers, and `itl show --tools` its turns and tool calls.
 `itl agents off` ends it. What was recorded stays, and the hook goes once no repository uses it.
@@ -116,7 +116,10 @@ The client's own IDs become hashes. Prompts, answers, commands, file names and o
 **It cannot see** how the process ended or a command's exit status, only what the client calls it. A call without a result can have failed.
 A session that was already running when you switched it on shows as recorded from the middle on.
 A tool result counts for the launch that started the call, also when it arrives after a resume.
-One that leaves out your user settings, for example with `claude --setting-sources project`, has no hook and is not recorded.
+A session that leaves out your user settings, for example with `claude --setting-sources project`, has no hook and is not recorded.
+
+**It says when an event was lost**, for example on a full disk. `itl agents` and `itl sessions` then show
+`some events were lost`, and the invocation has a `gap`. [What leaves such a mark](../local/README.md#the-queue-for-agents).
 
 **It never stops an agent.** The hook prints nothing and always succeeds, also with a missing, broken or older `itl`.
 A tool call waits about 1.5 ms for it. The end of a turn, and every 200th event within one, waits
@@ -135,6 +138,7 @@ For a program, `itl events --source hook/claude --json` has the same facts as ev
 | `ToolFinished` | `tool` and `status`: completed, failed, cancelled, or unknown if the client does not say |
 | `SubagentStarted` · `SubagentStopped` | |
 | `CompactionStarted` · `CompactionFinished` | `trigger`: auto or manual |
+| `EventLost` | Stands for an event that was lost. There can be more, because a full queue leaves only one for each session |
 
 A value that a client adds later reads `unknown`.
 
@@ -223,6 +227,7 @@ head and an empty list. Use `--offline DIRECTORY` to read a saved copy.
 Each session has its `id`, `client`, `invocations` in start order and
 sorted, distinct `commits` with active links. Each invocation has its
 `id`, `started_ms`, private `label`, process `outcome` and capture `gap`.
+An agent's own launch also has its numbers from the hooks in `agent`. `lost` there counts the events known to be lost.
 A missing label or unknown outcome is null. Use `itl why COMMIT --json`
 to check the links' scope before attributing a step. The index opens
 session details and skips application payloads.

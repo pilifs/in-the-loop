@@ -55,6 +55,12 @@ leaves the tool at session scope. A requested resume alone proves no binding.
 A model request can be retried during a turn. When no stable request ID is
 available, report individual hook deliveries without pairing them.
 
+**These events cannot say whether a command passed.** Most finished Claude Code
+calls read `unknown` (632 of 639 on 2026-12-22) and name no turn, and a failed
+agy command reads `completed`. The reader expects fields that these clients
+don't send. [`itl agents`](../engine/cli/README.md#record-the-agents-in-a-project)
+reads both correctly and replaces these hooks once this repository has moved to it.
+
 The [hook](tools/native_session.py) accepts up to 2 MiB of input per delivery.
 It keeps only allowlisted fields. Prompts, response text, terminal output,
 raw IDs, commands, arguments, paths, compact summaries and exception text

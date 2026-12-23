@@ -19,6 +19,7 @@ pub const CLIENT: Client = Client {
     oldest: [2, 1, 335],
     // The agent can move, but the conversation stays with its project.
     start: Start::Process(|| env::var_os("CLAUDE_PROJECT_DIR").map(PathBuf::from).or_else(|| env::current_dir().ok())),
+    conversation: |call| call.text("session_id"),
     read: |call| read(&CLIENT, call, "prompt_id", tool),
     // A subagent works in the same conversation. Nothing says which call it is.
     inside: || Some((variable("CLAUDE_CODE_SESSION_ID")?, None)),
@@ -30,7 +31,7 @@ pub(super) type Tool = (Option<String>, &'static str, &'static str);
 /// Codex took this format over. The two name a turn differently, and say in other ways how a call ended.
 pub(super) fn read(client: &Client, call: &Call, turn: &str, tool: fn(&Call, &str) -> Option<Tool>) -> Option<Report> {
     let hook = call.text("hook_event_name")?;
-    let mut report = Report::new(client, &call.text("session_id")?, client.kind(&hook)?);
+    let mut report = Report::new(client, call, client.kind(&hook)?)?;
     for (field, name) in [("turn", turn), ("agent", "agent_id")] {
         if let Some(id) = call.text(name) { report.set(field, &report.within(field, &id)); }
     }
@@ -85,7 +86,7 @@ mod tests {
                 "hook_event_name": hook, "permission_mode": "mark", "last_assistant_message": "mark", "prompt": "mark",
             });
             call.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
-            let report = (CLIENT.read)(&Call::of(call.to_string().as_bytes())?)?;
+            let report = (CLIENT.read)(&Call::of(call.to_string().as_bytes()))?;
             let kept = format!("{} {} {:?} {}", report.session, report.kind, report.key, Value::from(report.data.clone()));
             assert!(!kept.contains("mark"), "{kept}");
             Some(report)
@@ -117,7 +118,7 @@ mod tests {
         assert!(one.data["turn"] != two.data["turn"] && one.data["agent"] != one.data["turn"]);
 
         for unusable in ["", "[]", "{}", r#"{"hook_event_name": "Stop"}"#, r#"{"hook_event_name": "New", "session_id": "a"}"#] {
-            assert!(Call::of(unusable.as_bytes()).and_then(|call| (CLIENT.read)(&call)).is_none(), "{unusable}");
+            assert!((CLIENT.read)(&Call::of(unusable.as_bytes())).is_none(), "{unusable}");
         }
     }
 }
