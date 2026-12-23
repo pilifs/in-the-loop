@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-23T11:09:05.154Z",
-  "duration_seconds": 6645,
+  "ended": "2026-12-23T11:09:37.829Z",
+  "duration_seconds": 6677,
   "stats": {
     "turns": 2,
-    "api_calls": 482,
-    "tool_calls": 981,
+    "api_calls": 487,
+    "tool_calls": 991,
     "tool_errors": 10,
     "compactions": 1,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 774581,
-      "output_tokens": 163882,
-      "cache_read_input_tokens": 117600540,
+      "input_tokens": 777011,
+      "output_tokens": 164711,
+      "cache_read_input_tokens": 118782533,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 480,
-    "Bash": 446,
-    "apply_patch": 55
+    "exec": 485,
+    "Bash": 450,
+    "apply_patch": 56
   },
   "files_touched": [
     "factory/README.md",
@@ -105,24 +105,24 @@
     {
       "index": 1,
       "started": "2026-12-23T10:32:38.244Z",
-      "ended": "2026-12-23T11:09:05.154Z",
+      "ended": "2026-12-23T11:09:37.829Z",
       "turns": 0,
-      "api_calls": 222,
+      "api_calls": 227,
       "usage": {
-        "input_tokens": 233682,
-        "output_tokens": 66676,
-        "cache_read_input_tokens": 31814087,
+        "input_tokens": 236112,
+        "output_tokens": 67505,
+        "cache_read_input_tokens": 32996080,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 235399
+      "peak_context_tokens": 237735
     }
   ],
   "log": {
-    "sha256": "9001c81538fa43d1386bb1c25ae02562279e05bbff2ac3db03eaa2214a0d20c3",
-    "bytes": 6652993,
-    "lines": 3929,
+    "sha256": "ee420cc8d2c61ef58650fed83a9b316649b07bf1a01a15f5ca12271506c97fcc",
+    "bytes": 6676339,
+    "lines": 3972,
     "gzip_bytes": null,
-    "cutId": "cb94cf49c180f2f6420e26cb4a3cc4c8392ff7c982d2325bd9ff3ea58f3aa7bd",
+    "cutId": "a6b83ee3a3b69e945b7c7269bfd71b0f9ca224e0542548b395442d9656c465d2",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -271,6 +271,14 @@
       "summary": "Use the test runner’s change selection for factory checks",
       "body": "A clean merge can bring in tests even if the merge itself resolved no conflicts. Ask the runner for the paths, including both sides of a rename. Keep local edit reporting after a commit separate.\n\nA disposable jj merge with two independent changes previously failed with nothing changed. It now selects all four checks, including the test register. The 5 focused tests, 154 affected quick suites and 63 saved cases passed.",
       "log_sha256": "9001c81538fa43d1386bb1c25ae02562279e05bbff2ac3db03eaa2214a0d20c3"
+    },
+    {
+      "change_id": "mspzsrxmssyovlnrtklsuzzknxpnmrxo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Count factory tests and job waits in turn reports",
+      "body": "Use the existing call categories for tests, change checks and job queries through the installed launcher or Python entry point. Preserve test precedence for compound commands. A help request, a job submission, a run wait or an incidental mention stays outside these categories.\n\nThe 13 turn timing tests, 159 affected quick suites and 63 saved cases passed.",
+      "log_sha256": "ee420cc8d2c61ef58650fed83a9b316649b07bf1a01a15f5ca12271506c97fcc"
     }
   ],
   "logs": {
@@ -433,6 +441,15 @@
       "lines": 3929,
       "gzip_bytes": null,
       "cutId": "cb94cf49c180f2f6420e26cb4a3cc4c8392ff7c982d2325bd9ff3ea58f3aa7bd",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "ee420cc8d2c61ef58650fed83a9b316649b07bf1a01a15f5ca12271506c97fcc": {
+      "url": null,
+      "bytes": 6676339,
+      "lines": 3972,
+      "gzip_bytes": null,
+      "cutId": "a6b83ee3a3b69e945b7c7269bfd71b0f9ca224e0542548b395442d9656c465d2",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }
