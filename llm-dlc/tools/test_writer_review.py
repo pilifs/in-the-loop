@@ -398,7 +398,7 @@ class PublishedReviews(unittest.TestCase):
             self.assertEqual(writer_projections.schedule(authority, event)["projections"], ["candidate-page"])
             with mock.patch("sys.stderr", io.StringIO()) as said:
                 receipt, = writer_effects.consume(sync.services(), authority, "candidate-page", 1)
-            self.assertIn("is judged and not recorded: q99: no result of this case has this claim", said.getvalue())
+            self.assertIn("is judged and not recorded: q99: not complete yet, python3 factory result judge", said.getvalue())
             shown = lambda path: subprocess.check_output(["git", "-C", str(run.root), "show", f"{authority.ref(LINE)}:{path}"])
             return json.loads(shown(review_candidates.DECISIONS))["decisions"], shown(review_candidates.PAGE).decode()
 

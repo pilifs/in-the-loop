@@ -44,7 +44,10 @@ def judge(case):
     A result is a refuted claim, or a predicted defect that did happen. Commit the file with the case. Exit code 1 while
     something is missing."""
     judged = load("judged_results")
-    answer = judged.judge(ROOT, case, by=load("factory.base.person").session(), on=date.today().isoformat())
+    try:
+        answer = judged.judge(ROOT, case, by=load("factory.base.person").session(), on=date.today().isoformat())
+    except (ValueError, OSError) as error:
+        raise Refused(str(error), NO) from None
     return Answer(judged.told(answer), {key: answer[key] for key in ("case", "file", "records", "needs")}, code=NO if answer["needs"] else 0)
 
 

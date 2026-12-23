@@ -18,6 +18,7 @@ import posixpath
 import re
 from typing import NamedTuple
 
+from cache_files import atomic_write
 import finding_confirmation as confirmation
 import finding_reports as reports
 import held_results
@@ -86,19 +87,29 @@ def a_link(value) -> bool:
         return False
 
 
+def search_complete(value) -> bool:
+    if not isinstance(value, dict) or set(value) - {"on", "for", "issues", "fixes"} or not words(value.get("for")):
+        return False
+    try:
+        reports.day(value.get("on"))
+    except ValueError:
+        return False
+    return all(isinstance(links, list) and all(a_link(url) for url in links)
+               for links in (value.get("issues", []), value.get("fixes", [])))
+
+
 # What makes each answer complete, and how to ask for it.
 COMPLETE = {
     "title": (a_title, '"title": what somebody sees, in one line without links, paths or tags'),
     "why": (words, '"why": two or three sentences'),
     "promise": (lambda v: none(v) or isinstance(v, dict) and set(v) == {"says", "url", "from"} and words(v["says"]) and a_link(v["url"])
                 and v["from"] in SOURCES, PROMISE),
-    "notice": (lambda v: isinstance(v, dict) and set(v) == {"who", "effect", "input"} and words(v["who"]) and v["effect"] in EFFECTS
+    "notice": (lambda v: isinstance(v, dict) and set(v) == {"who", "effect", "input"} and words(v["who"]) and words(v["effect"]) and v["effect"] in EFFECTS
                and v["input"] in INPUTS, NOTICE),
     "attack": (held_results.answered, held_results.ASK),
     "against": (words, '"against": the strongest reason why it is no bug'),
     "next": (words, '"next": what would settle it'),
-    "upstream": (lambda v: isinstance(v, dict) and set(v) <= {"on", "for", "issues", "fixes"} and words(v.get("for"))
-                 and re.fullmatch(r"\d{4}-\d\d-\d\d", str(v.get("on"))) and all(a_link(u) for key in ("issues", "fixes") for u in v.get(key) or []),
+    "upstream": (search_complete,
                  '"upstream": search the issues and pull requests, open and closed: {"on": YYYY-MM-DD, "for": WORDS, "issues": [LINKS], "fixes": [LINKS]}'),
 }
 
@@ -119,10 +130,18 @@ def own_answers(row: dict, claim: dict, judgment: dict) -> dict:
 # -- The newest release.
 
 
+def matches(row: dict, release: dict | None) -> bool:
+    """Only a check of the measured job on this pair can supply a version or test date."""
+    receipt = row["evidence"].get("fix") or ""
+    job = re.search(r"(?:^|/)runs/([^/]+)/", receipt)
+    return bool(isinstance(release, dict) and job and release.get("of") == job[1]
+                and release.get("revisions", row["revisions"]) == row["revisions"]
+                and str(release.get("url", row["url"])).lower() == row["url"].lower())
+
+
 def newest(row: dict, release: dict | None) -> tuple[str, str]:
     """What the check of the newest release says about this result: a word for the record, and a sentence."""
-    job = (row["evidence"].get("fix") or "").split("runs/")[-1].split("/")[0]
-    if not release or release["of"] != job:
+    if not matches(row, release):
         return "not-run", "The newest release was not run."
     if "problem" in release:
         return "blocked", f"The newest release could not be run: {release['problem']}."
@@ -151,11 +170,17 @@ def missing(case: str, row: dict, claim: dict, judgment: dict, release: dict | N
     """What the judgment of ROW still needs, in words for the agent that judges."""
     if unknown := sorted(set(judgment) - KEYS):
         return [f"no such answers: {', '.join(unknown)}"]
-    outcome = OUTCOMES.get(judgment.get("outcome"))
+    outcome = OUTCOMES.get(judgment.get("outcome")) if isinstance(judgment.get("outcome"), str) else None
     if not outcome:
         return [CHOOSE]
     answers = own_answers(row, claim, judgment)
-    said = [ask for key in ("title", "why", *outcome.asks) if key in COMPLETE for good, ask in [COMPLETE[key]] if not good(answers.get(key))]
+    required = ("title", "why", *outcome.asks)
+    questions = [*required, *(key for key in COMPLETE if key in answers and key not in required)]
+    said = [ask for key in questions if key in COMPLETE for good, ask in [COMPLETE[key]] if not good(answers.get(key))]
+    if "sameAs" in judgment and (not words(judgment["sameAs"]) or judgment["sameAs"] in (row["claim"], row["id"])):
+        said.append('"sameAs": name a different claim or candidate')
+    if "release" in judgment and not words(judgment["release"]):
+        said.append('"release": say what is known about the release')
     for key, choices in (("origin", reports.CHOICES["origin"]), ("surface", reports.CHOICES["surface"])):
         if key in judgment and judgment[key] not in choices.split():
             said.append(f'"{key}": one of {choices}')
@@ -259,15 +284,23 @@ def record(case: str, row: dict, claim: dict, control: dict | None, judgment: di
 
 def without_first(records: dict, judgments: dict) -> dict[str, list[str]]:
     """The judged results that name another one as their cause, and that one is not judged itself."""
-    return {claim: [f'"sameAs": judge {first} first'] for claim, judgment in judgments.items()
-            if claim in records and (first := judgment.get("sameAs")) and first not in records and not confirmation.RC.fullmatch(first)}
+    needs = {}
+    for claim in records:
+        first = judgments[claim].get("sameAs")
+        if not first or confirmation.RC.fullmatch(first):
+            continue
+        if first not in records:
+            needs[claim] = [f'"sameAs": judge {first} first']
+        elif judgments[first].get("sameAs"):
+            needs[claim] = ['"sameAs": point directly to the primary result']
+    return needs
 
 
 def grouped(records: dict[str, dict], judgments: dict[str, dict]) -> dict[str, dict]:
     """RECORDS by claim, with those of one cause joined under the result the others name in `sameAs`."""
     groups = {}
     for claim, judgment in judgments.items():
-        if (first := judgment.get("sameAs")) in records and first != claim:
+        if claim in records and (first := judgment.get("sameAs")) in records and first != claim:
             groups.setdefault(first, [first]).append(claim)
     out = dict(records)
     for first, claims in groups.items():
@@ -285,12 +318,29 @@ def load(path: Path):
     return json.loads(path.read_bytes())
 
 
+def checked(document: dict) -> dict:
+    """Never collapse two answers for one claim or discard other fields while marking a file."""
+    if (not isinstance(document, dict) or document.get("schema") != SCHEMA
+            or set(document) - {"schema", "by", "on", "results"} or not isinstance(document.get("results"), list)):
+        raise ValueError(f'{FILE} needs schema {SCHEMA}, a results list and optionally by and on')
+    claims = set()
+    for item in document["results"]:
+        if not isinstance(item, dict) or not words(item.get("claim")):
+            raise ValueError(f"each result in {FILE} needs a claim name")
+        if item["claim"] in claims:
+            raise ValueError(f"{FILE} has more than one judgment for {item['claim']}")
+        claims.add(item["claim"])
+    return document
+
+
 def facts_of(root: Path, case: str, row: dict, plan: dict, judged: dict) -> tuple[dict | None, dict]:
     """The newest release check of CASE, and what else its record takes from the files."""
     fix = confirmation.resolved_receipts(row)["fix"]
     run = root / posixpath.dirname(fix) if fix else None
     found = sorted((root / case / "runs").glob("*/release.json"))
     release = load(found[-1]) if found else None
+    if not matches(row, release):
+        release, found = None, []
     asset = (plan.get("route") or {}).get("asset")
     files = [p for p in ("plan.json", "comparison.json", "original-deployment.json") if (root / case / p).is_file()]
     material = [f"{case}/{p}" for p in files] + ([p.relative_to(root).as_posix() for p in sorted((root / asset).rglob("*")) if p.is_file()] if asset else [])
@@ -306,7 +356,7 @@ def facts_of(root: Path, case: str, row: dict, plan: dict, judged: dict) -> tupl
                      "controlHeld": bool(control) and all(review_findings.standing(side) == "held" for side in control.values() if isinstance(side, dict))}
 
 
-def proposals(root: Path, case: str, rows: list[dict], judged: dict) -> tuple[list[dict], dict[str, list[str]]]:
+def proposals(root: Path, case: str, rows: list[dict], judged: dict, *, newest_says=None) -> tuple[list[dict], dict[str, list[str]]]:
     """The records of the judged results of CASE, and what every other result still needs. ROWS: its results
     (review_candidates.candidates). JUDGED: the content of its judgments.json."""
     plan = load(root / case / "plan.json")
@@ -317,6 +367,8 @@ def proposals(root: Path, case: str, rows: list[dict], judged: dict) -> tuple[li
         name, needs[row["claim"]] = row["claim"], []
         claim, judgment = claims.get(name, {}), judgments.get(name, {})
         release, facts = facts_of(root, case, row, plan, judged)
+        if newest_says is not None and row["pullRequest"] == "landed":
+            newest_says[name] = newest(row, release)
         if not (lacking := missing(case, row, claim, judgment, release)):
             full = record(case, row, claim, claims.get(claim.get("control")), judgment, release, facts)
             try:
@@ -352,13 +404,13 @@ def recorded(root: Path) -> dict[str, list[str]]:
     for file in sorted((root / review_candidates.PROJECTS).rglob(FILE)):
         case = file.parent.relative_to(root).as_posix()
         try:
-            judged = load(file)
-            if not {"by", "on"} <= judged.keys():
-                raise ValueError(f"nobody has checked them: python3 factory result judge {case}")
-            named = {j["claim"] for j in judged["results"]}
+            judged = checked(load(file))
+            # Only a complete judgment was marked with what the program had said.
+            named = {j["claim"] for j in judged["results"] if "seen" in j and {"by", "on"} <= judged.keys()}
+            unready = [j["claim"] for j in judged["results"] if j["claim"] not in named]
             rows = {r["id"]: r for r in cases.get(case, []) if r["claim"] in named and r["triggered"] and r.get("choice", "pending") == "pending"}
             settled = {r["claim"] for r in cases.get(case, [])} - {r["claim"] for r in rows.values()}
-            judged = {**judged, "results": [j for j in judged["results"] if j["claim"] not in settled]}
+            judged = {**judged, "results": [j for j in judged["results"] if j["claim"] in named - settled]}
             records, needs = proposals(root, case, list(rows.values()), judged)
             before = review_candidates.decisions(root)
             new = {d["id"] for d in records if d != finding_decisions.latest(before.get(d["id"], {})).get("proposal")}
@@ -367,6 +419,7 @@ def recorded(root: Path) -> dict[str, list[str]]:
                 _, after = finding_decisions.prepare(root, due, rows=rows, actor=judged["by"], timestamp=judged["on"] + "T00:00:00+00:00")
                 (root / review_candidates.DECISIONS).write_text(review_candidates.encoded(root, after))
             lacking = [f"{claim}: {ask}" for claim, asks in needs.items() for ask in asks]
+            lacking += [f"{claim}: not complete yet, python3 factory result judge {case}" for claim in unready]
         except (ValueError, KeyError, TypeError, AttributeError, OSError) as error:
             lacking = [str(error)]
         if lacking:
@@ -386,10 +439,13 @@ def judge(root: Path, case: str, *, by: str, on: str) -> dict:
     import finding_decisions
     import finding_workflow
     case = finding_workflow.scope(root, case).as_posix()
+    if why := held_results.before_a_job(root, case, {}):
+        raise ValueError(why[0])
     file = root / case / FILE
-    judged = load(file) if file.is_file() else {}
-    if judged and (judged.get("schema") != SCHEMA or not isinstance(judged.get("results"), list) or not all(isinstance(j, dict) for j in judged["results"])):
-        raise ValueError(f'{case}/{FILE} has to be {{"schema": "{SCHEMA}", "results": [...]}}')
+    if file.is_symlink():
+        raise ValueError(f"{FILE} must be a file in this case")
+    original = file.read_bytes() if file.is_file() else None
+    judged = checked(json.loads(original)) if original is not None else {}
     judged = {"schema": SCHEMA, "by": judged.get("by") or by, "on": judged.get("on") or on, "results": judged.get("results") or []}
     asset = (load(root / case / "plan.json").get("route") or {}).get("asset")
     extra = [p.relative_to(root).as_posix() for p in (root / asset).rglob("*") if p.is_file()] if asset else []
@@ -398,17 +454,22 @@ def judge(root: Path, case: str, *, by: str, on: str) -> dict:
         named = {j.get("claim") for j in judged["results"]}
         settled = {r["claim"]: r["confirmation"] for r in rows if r["claim"] not in named and r.get("confirmation") and not r["needsReview"]}
         rows = [r for r in rows if r["claim"] not in settled]
-        records, needs = proposals(tree, case, rows, judged)
+        newest_says = {}
+        records, needs = proposals(tree, case, rows, judged, newest_says=newest_says)
+        fresh = [j for j in judged["results"] if j["claim"] not in needs and "seen" not in j]
+        if fresh and (judged["by"], judged["on"]) != (by, on):
+            judged.update(by=by, on=on)
+            records, needs = proposals(tree, case, rows, judged, newest_says=newest_says)
         if records:
             finding_decisions.prepare(tree, records, rows={r["id"]: r for r in rows}, repo=root, actor=by)
-        plan = load(tree / case / "plan.json")
-        newest_says = {r["claim"]: newest(r, facts_of(tree, case, r, plan, judged)[0]) for r in rows if r["pullRequest"] == "landed"}
     fresh = [j for j in judged["results"] if j.get("claim") not in needs and "seen" not in j]
     if fresh:
         seen = {r["claim"]: r["observedSha256"][:12] for r in rows}
         for judgment in fresh:
             judgment["seen"] = seen[judgment["claim"]]
-        file.write_text(json.dumps({**judged, "by": by, "on": on}, ensure_ascii=False, indent=1) + "\n")
+        if file.is_symlink() or file.read_bytes() != original:
+            raise ValueError(f"{FILE} changed during review. Check it again")
+        atomic_write(file, json.dumps(judged, ensure_ascii=False, indent=1) + "\n")
     return {"case": case, "file": f"{case}/{FILE}", "rows": rows, "records": records, "needs": needs, "newest": newest_says, "settled": settled}
 
 

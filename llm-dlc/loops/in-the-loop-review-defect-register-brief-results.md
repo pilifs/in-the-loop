@@ -1,4 +1,4 @@
-> **Retired (2026-12-23, change `szvmzwqz`):** this page names `domain-prompt-project.md`, which is no longer in the repository. See [`llm-dlc/retired.md#project-prompt`](../retired.md#project-prompt) for what replaced it and the last commit that has it.
+> **Retired (2026-12-23, change `olstyspq`):** this page names `domain-prompt-project.md`, which is no longer in the repository. See [`llm-dlc/retired.md#project-prompt`](../retired.md#project-prompt) for what replaced it and the last commit that has it.
 
 # Bring what a review finds wrong to the front: results
 

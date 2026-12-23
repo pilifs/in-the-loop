@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-23T23:39:59.508Z",
-  "duration_seconds": 183616,
+  "ended": "2026-12-23T23:42:00.869Z",
+  "duration_seconds": 183737,
   "stats": {
     "turns": 79,
-    "api_calls": 1486,
-    "tool_calls": 2626,
+    "api_calls": 1491,
+    "tool_calls": 2632,
     "tool_errors": 42,
     "compactions": 25,
     "peak_context_tokens": 566434,
     "usage": {
-      "input_tokens": 3094,
-      "output_tokens": 3944981,
-      "cache_read_input_tokens": 480177945,
-      "cache_creation_input_tokens": 11816965
+      "input_tokens": 3104,
+      "output_tokens": 3949812,
+      "cache_read_input_tokens": 482620046,
+      "cache_creation_input_tokens": 11833509
     }
   },
   "tools": {
-    "Bash": 2537,
+    "Bash": 2543,
     "Write": 24,
     "Read": 22,
     "Agent": 19,
@@ -418,24 +418,24 @@
     {
       "index": 25,
       "started": "2026-12-23T23:14:33.613Z",
-      "ended": "2026-12-23T23:39:59.508Z",
+      "ended": "2026-12-23T23:42:00.869Z",
       "turns": 0,
-      "api_calls": 47,
+      "api_calls": 52,
       "usage": {
-        "input_tokens": 94,
-        "output_tokens": 133142,
-        "cache_read_input_tokens": 15197879,
-        "cache_creation_input_tokens": 458962
+        "input_tokens": 104,
+        "output_tokens": 137973,
+        "cache_read_input_tokens": 17639980,
+        "cache_creation_input_tokens": 475506
       },
-      "peak_context_tokens": 480513
+      "peak_context_tokens": 497057
     }
   ],
   "log": {
-    "sha256": "d6177d747f21d861157139c0985743f39e674e99849e315ff3078a8399ac05a1",
-    "bytes": 24915707,
-    "lines": 18448,
+    "sha256": "616e02cd8bf54accfd99e5a7bfd52e9b6bfd56e396c3415e24bbd119485dfce1",
+    "bytes": 24970582,
+    "lines": 18488,
     "gzip_bytes": null,
-    "cutId": "4607392c08f30ed75fb2af19907bd0033654a7036c0680d97d27b9bfedc68830",
+    "cutId": "33dc1d25b8765bf4f97fa822ad0ec92f026069d792d76738709212092ed03a9c",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -1744,6 +1744,14 @@
       "summary": "Record a case's judgments when the case lands",
       "body": "Until now an agent handed a frozen request to the watcher, who recorded it with a command of its own, so a judgment could get lost on the way. Now judgments.json lands with its case. The step that rebuilds the page of findings after a landing fills in the records and writes them in the same commit. The same files always give the same records, so asking again adds nothing. If a newer release or a later job says something else, the record gets a new revision or the judgment is asked for again. A person's word on a report stands.\n\nThe push check now also takes the security answer from judgments.json. Without that a judged case could not have left before it was recorded.\n\nThe guide is one path of three commands instead of 2,100 words, and four other pages point at it instead of repeating it. Every domain run is told one sentence about it, and staging a review names the next command. The rehearsal's disclosure question moved to the page on publication. The project prompt is retired: no waiting brief uses it, and the last ones that did are finished.\n\nVerified by a new test that lands a judgment through the real writer in a throwaway repository, repeats it and declines the report as a person, by 149 quick tests and 71 replays.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "d6177d747f21d861157139c0985743f39e674e99849e315ff3078a8399ac05a1"
+    },
+    {
+      "change_id": "vwttultlymmnylmqrsnmrxvumrqoyxsv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Join the review fixes of the short judgments with their recording",
+      "body": "The review made the short form stricter: two answers for one claim are refused, a held case isn't shown, a release check counts only for the job and revisions it measured, and results of one cause point at the first of them. The step that records landed judgments now applies the same rules. It records the judgments that were complete and names the others, so one unfinished answer holds up nothing else.\n\nAlso corrects the change ID in the retirement entry of the project prompt.\n\nVerified by 11 tests of the judgments, the test through the real writer, 150 quick tests and 71 replays. All 36 earlier judgments still come back with the same status.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "616e02cd8bf54accfd99e5a7bfd52e9b6bfd56e396c3415e24bbd119485dfce1"
     }
   ],
   "logs": {
@@ -2464,6 +2472,15 @@
       "lines": 18448,
       "gzip_bytes": null,
       "cutId": "4607392c08f30ed75fb2af19907bd0033654a7036c0680d97d27b9bfedc68830",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "616e02cd8bf54accfd99e5a7bfd52e9b6bfd56e396c3415e24bbd119485dfce1": {
+      "url": null,
+      "bytes": 24970582,
+      "lines": 18488,
+      "gzip_bytes": null,
+      "cutId": "33dc1d25b8765bf4f97fa822ad0ec92f026069d792d76738709212092ed03a9c",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

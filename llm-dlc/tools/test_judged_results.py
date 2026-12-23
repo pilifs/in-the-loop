@@ -75,6 +75,9 @@ class Judgments(unittest.TestCase):
         self.assertEqual(asked(full, found=release("as before the change", change=False)), [], "the change is still on its way")
         self.assertEqual(asked({**full, "release": "It needs a server."}, found=None), [])
         self.assertEqual(asked(full, row={**ROW, "pullRequest": "proposed"}, found=None), [], "nothing released to look at")
+        self.assertIn("result check", judged.missing(CASE, ROW, {}, full, release("same", revisions={"fix": "c" * 40}))[0])
+        self.assertEqual(asked({**full, "upstream": {**FOUND, "on": "2026-02-30"}}), ["upstream"])
+        self.assertEqual(asked({**full, "notice": {"effect": [], "input": "ordinary", "who": "users"}}), ["notice"])
 
 
 class Records(unittest.TestCase):
@@ -113,6 +116,9 @@ class Records(unittest.TestCase):
         full = judged.grouped({claim: self.record(shorts[claim], rows[claim], found) for claim in rows}, shorts)
         self.assertEqual([(d["primary"], d["members"], d["action"]) for d in full.values()], [("RC-0123456789", ["RC-0123456789", "RC-1123456789"], action) for action in ("draft-issue", "hold")])
         self.assertEqual(judged.without_first({"q7": full["q7"]}, shorts), {"q7": ['"sameAs": judge q6 first']})
+        self.assertEqual(set(judged.grouped({"q6": full["q6"]}, shorts)), {"q6"})
+        cycle = {**shorts, "q6": {**shorts["q6"], "sameAs": "q7"}}
+        self.assertEqual(set(judged.without_first(full, cycle)), {"q6", "q7"})
 
 
 class ACase(sample.Checkout):
@@ -147,6 +153,31 @@ class ACase(sample.Checkout):
         kept["results"] = [{**kept["results"][0], "seen": "0" * 12}]
         self.write(judged.FILE, kept)
         self.assertIn("something else since", self.judge()["needs"]["q6"][0])
+
+    def test_a_held_case_and_duplicate_answers_are_never_marked(self):
+        short = judgment("own-setup")
+        self.write(judged.FILE, {"schema": judged.SCHEMA, "results": [short, judgment("wrong-prediction")]})
+        path = self.root / CASE / judged.FILE
+        original = path.read_bytes()
+        with self.assertRaisesRegex(ValueError, "more than one"):
+            self.judge()
+        with mock.patch.object(held_results, "holds", return_value=[{"id": "H1", "case": CASE, "state": held_results.WAITS}]):
+            with self.assertRaisesRegex(ValueError, "H1") as no:
+                self.judge()
+            self.assertNotIn(CASE, str(no.exception))
+        self.assertEqual(path.read_bytes(), original)
+
+    def test_only_the_matching_job_supplies_a_test_date_and_the_saved_stamp_matches_the_preview(self):
+        self.write("runs/new/release.json", release("same", of="other"))
+        self.write(judged.FILE, {"schema": judged.SCHEMA, "by": "earlier", "on": "2026-12-14",
+                                "results": [judgment("own-setup"), {"claim": "q99", "sameAs": "q6"}]})
+        answer = self.judge()
+        record, = answer["records"]
+        saved = json.loads((self.root / CASE / judged.FILE).read_bytes())
+        self.assertEqual((record["assessor"], record["date"]), (saved["by"], saved["on"]))
+        self.assertEqual(record["lastTested"], "2026-12-05")
+        self.assertEqual(answer["newest"]["q6"][0], "not-run")
+        self.assertNotIn("seen", saved["results"][1])
 
     def test_no_job_runs_before_a_predicted_defect_has_its_three_answers(self):
         with mock.patch.object(held_results, "holds", return_value=[]):

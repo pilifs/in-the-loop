@@ -425,4 +425,4 @@ merged-PR campaign and the generation phase as well, before several briefs can r
   [one page](finding-confirmation.md) says how to judge a result.
 - **Names:** `domain-prompt-project.md`
 - **Files:** `llm-dlc/loops/domain-prompt-project.md`
-- **Removed in:** change `szvmzwqzqwlv` (2026-12-23)
+- **Removed in:** change `olstyspqyzlo` (2026-12-23)

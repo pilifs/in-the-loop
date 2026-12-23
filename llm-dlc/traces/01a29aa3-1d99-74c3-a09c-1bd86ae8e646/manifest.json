@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-21T22:06:12.973Z",
-  "ended": "2026-12-23T23:24:01.783Z",
-  "duration_seconds": 177469,
+  "ended": "2026-12-23T23:39:57.182Z",
+  "duration_seconds": 178424,
   "stats": {
     "turns": 13,
-    "api_calls": 2218,
-    "tool_calls": 4475,
+    "api_calls": 2257,
+    "tool_calls": 4550,
     "tool_errors": 54,
     "compactions": 6,
     "peak_context_tokens": 539794,
     "usage": {
-      "input_tokens": 3383377,
-      "output_tokens": 740147,
-      "cache_read_input_tokens": 575789297,
+      "input_tokens": 3431752,
+      "output_tokens": 753295,
+      "cache_read_input_tokens": 588549172,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2190,
-    "Bash": 2123,
-    "apply_patch": 151,
+    "exec": 2229,
+    "Bash": 2157,
+    "apply_patch": 153,
     "sleep": 8,
     "send_message_to_user_async": 3
   },
@@ -187,12 +187,15 @@
     "~/code/in-the-loop-spy-parity-review/engine/cli/src/shared.rs",
     "~/code/in-the-loop-spy-parity-review/engine/cli/tests/agents.rs",
     "~/code/in-the-loop-spy-parity-review/engine/local/src/lib.rs",
+    "~/code/in-the-loop-spy-proof-outcomes-review/factory/commands/results.py",
     "~/code/in-the-loop-spy-proof-outcomes-review/factory/older/event_demo.py",
     "~/code/in-the-loop-spy-proof-outcomes-review/llm-dlc/finding-confirmation.md",
     "~/code/in-the-loop-spy-proof-outcomes-review/llm-dlc/tools/checkpoint.py",
     "~/code/in-the-loop-spy-proof-outcomes-review/llm-dlc/tools/held_results.py",
+    "~/code/in-the-loop-spy-proof-outcomes-review/llm-dlc/tools/judged_results.py",
     "~/code/in-the-loop-spy-proof-outcomes-review/llm-dlc/tools/release_check.py",
     "~/code/in-the-loop-spy-proof-outcomes-review/llm-dlc/tools/test_held_results.py",
+    "~/code/in-the-loop-spy-proof-outcomes-review/llm-dlc/tools/test_judged_results.py",
     "~/code/in-the-loop-spy-proof-outcomes-review/llm-dlc/tools/test_performance.py",
     "~/code/in-the-loop-spy-proof-outcomes-review/llm-dlc/tools/test_release_check.py",
     "~/code/in-the-loop-spy-proof-outcomes-review/llm-dlc/tools/test_viewer_export_integration.py",
@@ -287,24 +290,24 @@
     {
       "index": 6,
       "started": "2026-12-23T21:06:08.413Z",
-      "ended": "2026-12-23T23:24:01.783Z",
+      "ended": "2026-12-23T23:39:57.182Z",
       "turns": 1,
-      "api_calls": 241,
+      "api_calls": 280,
       "usage": {
-        "input_tokens": 293037,
-        "output_tokens": 69669,
-        "cache_read_input_tokens": 46809851,
+        "input_tokens": 341412,
+        "output_tokens": 82817,
+        "cache_read_input_tokens": 59569726,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 302992
+      "peak_context_tokens": 350996
     }
   ],
   "log": {
-    "sha256": "460f322fe3e953a09e9767c9c36a6b3139d946998fe2c2edd06af19a00d492eb",
-    "bytes": 24201693,
-    "lines": 18442,
+    "sha256": "7aa74fc8e2d459ff4c9f96091c53123b27d4c81d14811a2c32b1bad5d34b1c57",
+    "bytes": 24626906,
+    "lines": 18758,
     "gzip_bytes": null,
-    "cutId": "97a55c341a4afbeef6cfeae4533d6f5809daff0915ff9203b9dc3e6f7e95635a",
+    "cutId": "d82fd20fa70ecc338cf646560051c8335ba7a9e718e5db3149f0953f64bca40a",
     "generation": 1,
     "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646"
   },
@@ -605,6 +608,14 @@
       "summary": "Combine the proof holds and release checks with their review fixes",
       "body": "Keep held results private across alternate JSON encodings and separate sibling assessment paths. Allow nested caller measurements into local collection. Carry the verified fixture corrections from 7988544f5261 and the setup permit test isolation from 82bdab731213. The test repository alone runs without a production disk floor.\n\nThe synthetic holds, worker control replay, local disclosure rehearsal, setup permit suite and the five previously failing sync, writer and viewer tests passed. The merged quick run passed 1,242 tests and all 64 saved replays, with links clean across 187 guides.",
       "log_sha256": "460f322fe3e953a09e9767c9c36a6b3139d946998fe2c2edd06af19a00d492eb"
+    },
+    {
+      "change_id": "prsqrttylwkrqoprzzvuyvzuptukuwly",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep proof judgments with the evidence that was checked",
+      "body": "Reject duplicate answers and malformed fields before replacing the file. Leave invalid group members open, check holds before showing the case, and keep the recorded actor and date consistent with the preview. Use a release only for the job and revisions it measured. Reuse each release reading for the command output.\n\nEleven judgment tests passed, including new cases for holds, competing answers and an unrelated release. Replayed 15 form variations on a synthetic comparison. The test inventory agrees and 1,434 quick tests plus 71 saved replays passed.",
+      "log_sha256": "7aa74fc8e2d459ff4c9f96091c53123b27d4c81d14811a2c32b1bad5d34b1c57"
     }
   ],
   "logs": {
@@ -938,6 +949,15 @@
       "lines": 18442,
       "gzip_bytes": null,
       "cutId": "97a55c341a4afbeef6cfeae4533d6f5809daff0915ff9203b9dc3e6f7e95635a",
+      "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646",
+      "generation": 1
+    },
+    "7aa74fc8e2d459ff4c9f96091c53123b27d4c81d14811a2c32b1bad5d34b1c57": {
+      "url": null,
+      "bytes": 24626906,
+      "lines": 18758,
+      "gzip_bytes": null,
+      "cutId": "d82fd20fa70ecc338cf646560051c8335ba7a9e718e5db3149f0953f64bca40a",
       "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646",
       "generation": 1
     }
