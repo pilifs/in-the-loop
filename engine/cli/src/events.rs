@@ -406,7 +406,7 @@ impl Export {
     }
 }
 
-// Read in journal order. Keep at most one decoded pack and check each occurrence identity.
+// Keep at most one decoded pack, so ask for the events of a pack one after the other. Check each identity.
 fn entries(store: &Store) -> impl FnMut(Id, [u8; 32]) -> Result<Entry> + '_ {
     let mut previous = None;
     let mut index = HashMap::new();
