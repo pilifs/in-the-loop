@@ -1,0 +1,280 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-boot/pull/52819",
+  "revisions": {
+    "parent": "702af5e07240a15435e07c5ffee42d1103986187",
+    "fix": "61c339f1b03494b64048c5dc378e8c5bd90b3e5f"
+  },
+  "entry": "org.springframework.boot.amqp.rabbitmq.autoconfigure.RabbitUri",
+  "questions": [
+    {
+      "id": "V08.1",
+      "role": "Intent",
+      "basis": "The path after the leading separator encodes one slash inside the virtual host. An explicit 5672 selects the same address.",
+      "deployment": "runtime",
+      "control": "V08.3",
+      "expected": {
+        "parent": {
+          "return": "first read: host mq.example, port 5672, virtual host shop%2Fwest; second read: host mq.example, port 5672, virtual host shop%2Fwest; calls on the client [environment.connectionBuilder]"
+        },
+        "fix": {
+          "return": "first read: host mq.example, port 5672, virtual host shop/west; second read: host mq.example, port 5672, virtual host shop/west; calls on the client [environment.connectionBuilder]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.amqp.rabbitmq.autoconfigure.AmqpRabbitAutoConfiguration",
+        "org.springframework.boot.amqp.rabbitmq.autoconfigure.PropertiesAmqpRabbitConnectionDetails",
+        "org.springframework.boot.amqp.rabbitmq.autoconfigure.RabbitUri"
+      ],
+      "args": [
+        "address",
+        "amqp://mq.example/shop%2Fwest"
+      ],
+      "history": "Use `amqp://mq.example/shop%2Fwest`.",
+      "prediction": "The virtual host is `shop%2Fwest` → `shop/west` on each read.",
+      "refutation": "The merge preserves the escape, drops a segment, uses the fallback or changes the address."
+    },
+    {
+      "id": "V08.2",
+      "role": "Variation",
+      "basis": "An explicit default port affects the parser branch while preserving both the endpoint and raw path.",
+      "deployment": "runtime",
+      "control": "V08.3",
+      "expected": {
+        "parent": {
+          "return": "first read: host mq.example, port 5672, virtual host shop/west; second read: host mq.example, port 5672, virtual host shop/west; calls on the client [environment.connectionBuilder]"
+        },
+        "fix": {
+          "return": "first read: host mq.example, port 5672, virtual host shop/west; second read: host mq.example, port 5672, virtual host shop/west; calls on the client [environment.connectionBuilder]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.amqp.rabbitmq.autoconfigure.AmqpRabbitAutoConfiguration",
+        "org.springframework.boot.amqp.rabbitmq.autoconfigure.PropertiesAmqpRabbitConnectionDetails",
+        "org.springframework.boot.amqp.rabbitmq.autoconfigure.RabbitUri"
+      ],
+      "args": [
+        "address",
+        "amqp://mq.example:5672/shop%2Fwest"
+      ],
+      "history": "Change only the port from implicit to explicit in `amqp://mq.example:5672/shop%2Fwest`.",
+      "prediction": "Both return `shop/west`. The first two histories disagree on the parent and agree on the merge.",
+      "refutation": "The explicit form fails on either side, or the merged pair disagrees."
+    },
+    {
+      "id": "V08.3",
+      "role": "Control",
+      "basis": "The URI contributes no virtual host. The independently configured fallback remains observable.",
+      "deployment": "runtime",
+      "control": "V08.3",
+      "expected": {
+        "parent": {
+          "return": "first read: host mq.example, port 5672, virtual host fallback; second read: host mq.example, port 5672, virtual host fallback; calls on the client [environment.connectionBuilder]"
+        },
+        "fix": {
+          "return": "first read: host mq.example, port 5672, virtual host fallback; second read: host mq.example, port 5672, virtual host fallback; calls on the client [environment.connectionBuilder]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.amqp.rabbitmq.autoconfigure.AmqpRabbitAutoConfiguration",
+        "org.springframework.boot.amqp.rabbitmq.autoconfigure.PropertiesAmqpRabbitConnectionDetails",
+        "org.springframework.boot.amqp.rabbitmq.autoconfigure.RabbitUri"
+      ],
+      "args": [
+        "address",
+        "amqp://mq.example"
+      ],
+      "history": "Use `amqp://mq.example` with no path at all.",
+      "prediction": "Both return `fallback` on both reads.",
+      "refutation": "A null, default slash or empty host replaces the configured fallback."
+    },
+    {
+      "id": "V08.4",
+      "role": "Challenge",
+      "basis": "One decoding pass turns the encoded percent into a literal percent and leaves a path plus sign intact. A second decoding would introduce a slash.",
+      "deployment": "runtime",
+      "control": "V08.3",
+      "expected": {
+        "parent": {
+          "return": "java.net.URI's path is team+west%2Fblue; first read: host mq.example, port 5672, virtual host team+west%252Fblue; second read: host mq.example, port 5672, virtual host team+west%252Fblue; calls on the client [environment.connectionBuilder]"
+        },
+        "fix": {
+          "return": "java.net.URI's path is team+west%2Fblue; first read: host mq.example, port 5672, virtual host team+west%2Fblue; second read: host mq.example, port 5672, virtual host team+west%2Fblue; calls on the client [environment.connectionBuilder]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.amqp.rabbitmq.autoconfigure.AmqpRabbitAutoConfiguration",
+        "org.springframework.boot.amqp.rabbitmq.autoconfigure.PropertiesAmqpRabbitConnectionDetails",
+        "org.springframework.boot.amqp.rabbitmq.autoconfigure.RabbitUri"
+      ],
+      "args": [
+        "address beside its URI path",
+        "amqp://mq.example/team+west%252Fblue"
+      ],
+      "history": "Use `amqp://mq.example/team+west%252Fblue`. Compute `URI.create(input).getPath().substring(1)` independently before reading the bean twice.",
+      "prediction": "Parent repeats `team+west%252Fblue` → merge repeats `team+west%2Fblue`. The independent value is `team+west%2Fblue`.",
+      "refutation": "The merge introduces a space or slash, leaves the encoded percent intact or changes across reads."
+    },
+    {
+      "id": "V08.5",
+      "role": "Variation",
+      "basis": "`%2F` is how a URI path writes RabbitMQ’s default virtual host, whose name is one slash.",
+      "deployment": "runtime",
+      "control": "V08.3",
+      "expected": {
+        "parent": {
+          "return": "first read: host mq.example, port 5672, virtual host %2F; second read: host mq.example, port 5672, virtual host %2F; calls on the client [environment.connectionBuilder]"
+        },
+        "fix": {
+          "return": "first read: host mq.example, port 5672, virtual host /; second read: host mq.example, port 5672, virtual host /; calls on the client [environment.connectionBuilder]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.amqp.rabbitmq.autoconfigure.AmqpRabbitAutoConfiguration",
+        "org.springframework.boot.amqp.rabbitmq.autoconfigure.PropertiesAmqpRabbitConnectionDetails",
+        "org.springframework.boot.amqp.rabbitmq.autoconfigure.RabbitUri"
+      ],
+      "args": [
+        "address",
+        "amqp://mq.example/%2F"
+      ],
+      "history": "Use `amqp://mq.example/%2F`, the default virtual host written out.",
+      "prediction": "The virtual host is `%2F` → `/` on each read.",
+      "refutation": "The merge keeps the escape, returns an empty name or falls back."
+    },
+    {
+      "id": "V08.6",
+      "role": "Variation",
+      "basis": "The changed line decodes three values: the user, the password and the virtual host. The user holds an escaped colon and the password an escaped at sign, so each must be escaped in a URI.",
+      "deployment": "runtime",
+      "control": "V08.3",
+      "expected": {
+        "parent": {
+          "return": "user us%3Aer; password is the escaped text; host mq.example, port 5672, virtual host shop%2Fwest; calls on the client [environment.connectionBuilder]"
+        },
+        "fix": {
+          "return": "user us:er; password is the decoded text; host mq.example, port 5672, virtual host shop/west; calls on the client [environment.connectionBuilder]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.amqp.rabbitmq.autoconfigure.AmqpRabbitAutoConfiguration",
+        "org.springframework.boot.amqp.rabbitmq.autoconfigure.PropertiesAmqpRabbitConnectionDetails",
+        "org.springframework.boot.amqp.rabbitmq.autoconfigure.RabbitUri"
+      ],
+      "args": [
+        "escaped user and password"
+      ],
+      "history": "Put an escaped user and password before the host of V08.1. The caller builds the address at run time and says only which form the password has.",
+      "prediction": "Parent returns the user, the password and the virtual host as written → merge returns all three decoded.",
+      "refutation": "The merge decodes the virtual host and leaves the user or the password as written."
+    },
+    {
+      "id": "V08.7",
+      "role": "Variation",
+      "basis": "The colons of an IPv6 address stand inside its brackets, so this address omits the port too. It takes the changed branch by its second condition.",
+      "deployment": "runtime",
+      "control": "V08.3",
+      "expected": {
+        "parent": {
+          "return": "first read: host [::1], port 5672, virtual host shop%2Fwest; second read: host [::1], port 5672, virtual host shop%2Fwest; calls on the client [environment.connectionBuilder]"
+        },
+        "fix": {
+          "return": "first read: host [::1], port 5672, virtual host shop/west; second read: host [::1], port 5672, virtual host shop/west; calls on the client [environment.connectionBuilder]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.amqp.rabbitmq.autoconfigure.AmqpRabbitAutoConfiguration",
+        "org.springframework.boot.amqp.rabbitmq.autoconfigure.PropertiesAmqpRabbitConnectionDetails",
+        "org.springframework.boot.amqp.rabbitmq.autoconfigure.RabbitUri"
+      ],
+      "args": [
+        "address",
+        "amqp://[::1]/shop%2Fwest"
+      ],
+      "history": "Change only the host of V08.1 to the IPv6 literal `[::1]`.",
+      "prediction": "The virtual host is `shop%2Fwest` → `shop/west`. The host stays `[::1]` and the port 5672 on both.",
+      "refutation": "The merge keeps the escape for an IPv6 host, or reads part of the address as a port."
+    },
+    {
+      "id": "V08.8",
+      "role": "Challenge",
+      "basis": "A percent sign that starts no escape is not legal in a URI: `java.net.URI` refuses the address. Spring’s `uriDecode` refuses it as well.",
+      "deployment": "runtime",
+      "control": "V08.3",
+      "expected": {
+        "parent": {
+          "return": "port omitted: first read: host mq.example, port 5672, virtual host 100%; second read: host mq.example, port 5672, virtual host 100%; calls on the client [environment.connectionBuilder] | port given: first read: host throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern), port throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern), virtual host throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern); second read: host throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern), port throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern), virtual host throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern); calls on the client [environment.connectionBuilder]"
+        },
+        "fix": {
+          "return": "port omitted: first read: host throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern), port throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern), virtual host throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern); second read: host throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern), port throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern), virtual host throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern); calls on the client [environment.connectionBuilder] | port given: first read: host throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern), port throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern), virtual host throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern); second read: host throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern), port throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern), virtual host throws java.lang.IllegalArgumentException(Incomplete trailing escape (%) pattern); calls on the client [environment.connectionBuilder]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.amqp.rabbitmq.autoconfigure.AmqpRabbitAutoConfiguration",
+        "org.springframework.boot.amqp.rabbitmq.autoconfigure.PropertiesAmqpRabbitConnectionDetails",
+        "org.springframework.boot.amqp.rabbitmq.autoconfigure.RabbitUri"
+      ],
+      "args": [
+        "stray percent, port omitted and given"
+      ],
+      "history": "Use the virtual host `100%`, with its percent sign unescaped, first without a port and then with `:5672`.",
+      "prediction": "Without a port, `100%` is returned as written → every read throws `IllegalArgumentException`. With a port, every read throws on both.",
+      "refutation": "The merge returns a shortened name in place of an error, or the two forms still disagree."
+    },
+    {
+      "id": "V08.9",
+      "role": "Challenge",
+      "basis": "The client names the virtual host in the `hostname` field of its AMQP 1.0 open frame, as `vhost:` and the name it was given. A broker looks up that name.",
+      "deployment": "runtime",
+      "control": "V08.3",
+      "expected": {
+        "parent": {
+          "return": "host mq.example, port 5672, virtual host shop%2Fwest; the client's open frames name [vhost:shop%2Fwest]; the connection was refused by the peer"
+        },
+        "fix": {
+          "return": "host mq.example, port 5672, virtual host shop/west; the client's open frames name [vhost:shop/west]; the connection was refused by the peer"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.amqp.rabbitmq.autoconfigure.AmqpRabbitAutoConfiguration",
+        "org.springframework.boot.amqp.rabbitmq.autoconfigure.PropertiesAmqpRabbitConnectionDetails",
+        "org.springframework.boot.amqp.rabbitmq.autoconfigure.RabbitUri",
+        "com.rabbitmq.client.amqp.impl.AmqpEnvironmentBuilder"
+      ],
+      "args": [
+        "what the client asks for",
+        "amqp://mq.example/shop%2Fwest"
+      ],
+      "history": "Let Boot build the real client environment from the address of V08.1. A customizer changes only where it connects, to a peer on loopback that reads the open frame and hangs up.",
+      "prediction": "The client asks for `vhost:shop%2Fwest` → `vhost:shop/west`, once.",
+      "refutation": "The bean gives the decoded name while the client still asks for the escaped one, or the client decodes it a second time."
+    },
+    {
+      "id": "V08.10",
+      "role": "Remaining defect",
+      "basis": "RFC 3986 allows an at sign in a path segment, and only one before the first slash ends the user. `java.net.URI` reads the host `mq.example`, no user and the path `/team@west`.",
+      "deployment": "runtime",
+      "control": "V08.3",
+      "expected": {
+        "parent": {
+          "return": "java.net.URI reads host mq.example, user null, path /team@west; host west, port 5672, virtual host fallback, user mq.example/team; calls on the client [environment.connectionBuilder]"
+        },
+        "fix": {
+          "return": "java.net.URI reads host mq.example, user null, path /team@west; host west, port 5672, virtual host fallback, user mq.example/team; calls on the client [environment.connectionBuilder]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.amqp.rabbitmq.autoconfigure.AmqpRabbitAutoConfiguration",
+        "org.springframework.boot.amqp.rabbitmq.autoconfigure.PropertiesAmqpRabbitConnectionDetails",
+        "org.springframework.boot.amqp.rabbitmq.autoconfigure.RabbitUri"
+      ],
+      "args": [
+        "at sign in the path",
+        "amqp://mq.example/team@west"
+      ],
+      "history": "Use `amqp://mq.example/team@west`, whose virtual host holds an unescaped at sign.",
+      "prediction": "Both split the address at the at sign: the host is `west`, the user is `mq.example/team` and the virtual host is the fallback.",
+      "refutation": "Either side returns the host `mq.example` and the virtual host `team@west`."
+    }
+  ]
+}

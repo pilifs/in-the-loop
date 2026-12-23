@@ -1,0 +1,219 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-boot/pull/52898",
+  "revisions": {
+    "parent": "79d3cc26509620e47d9f3db445795b4984b6f567",
+    "fix": "906029c2a9b33ef5052141a91eac5de8177ede9d"
+  },
+  "entry": "org.springframework.boot.session.data.redis.autoconfigure.SessionDataRedisAutoConfiguration",
+  "questions": [
+    {
+      "id": "V07.1",
+      "role": "Intent",
+      "basis": "A static nested type requires no outer instance. The explicit Spring Session setting takes precedence over the web server fallback.",
+      "deployment": "runtime",
+      "control": "V07.3",
+      "expected": {
+        "parent": {
+          "return": "isIndependent false; ReactiveSessionRepository beans [org.springframework.session.data.redis.ReactiveRedisSessionRepository]; a new session's interval is 45 s and 0 ns; calls on the connection factory []"
+        },
+        "fix": {
+          "return": "isIndependent true; ReactiveSessionRepository beans [org.springframework.session.data.redis.ReactiveRedisSessionRepository]; a new session's interval is 45 s and 0 ns; calls on the connection factory []"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.session.data.redis.autoconfigure.SessionDataRedisAutoConfiguration",
+        "org.springframework.boot.session.data.redis.autoconfigure.SessionDataRedisAutoConfiguration$ReactiveRedisSessionConfiguration",
+        "org.springframework.session.data.redis.ReactiveRedisSessionRepository",
+        "org.springframework.boot.session.autoconfigure.SessionAutoConfiguration"
+      ],
+      "args": [
+        "independence and a new session",
+        "45s"
+      ],
+      "history": "Read independence, then create the first session with the explicit 45-second limit.",
+      "prediction": "`false` → `true` for independence. Both contexts start with exactly one `ReactiveRedisSessionRepository` and return 45 seconds.",
+      "refutation": "The merge still requires an outer instance, or either side fails to start, chooses a different repository or gives 120 seconds."
+    },
+    {
+      "id": "V07.2",
+      "role": "Variation",
+      "basis": "One minute is 60 seconds. This distinguishes propagation of the bound property from a fixed 45-second value.",
+      "deployment": "runtime",
+      "control": "V07.3",
+      "expected": {
+        "parent": {
+          "return": "isIndependent false; ReactiveSessionRepository beans [org.springframework.session.data.redis.ReactiveRedisSessionRepository]; a new session's interval is 60 s and 0 ns; calls on the connection factory []"
+        },
+        "fix": {
+          "return": "isIndependent true; ReactiveSessionRepository beans [org.springframework.session.data.redis.ReactiveRedisSessionRepository]; a new session's interval is 60 s and 0 ns; calls on the connection factory []"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.session.data.redis.autoconfigure.SessionDataRedisAutoConfiguration",
+        "org.springframework.boot.session.data.redis.autoconfigure.SessionDataRedisAutoConfiguration$ReactiveRedisSessionConfiguration",
+        "org.springframework.session.data.redis.ReactiveRedisSessionRepository",
+        "org.springframework.boot.session.autoconfigure.SessionAutoConfiguration"
+      ],
+      "args": [
+        "independence and a new session",
+        "1m"
+      ],
+      "history": "Change only `spring.session.timeout` from `45s` to `1m`.",
+      "prediction": "Independence stays `false` → `true`. Both select the same repository type and return exactly 60 seconds.",
+      "refutation": "The interval remains 45 seconds or falls back to 120 seconds on either side."
+    },
+    {
+      "id": "V07.3",
+      "role": "Control",
+      "basis": "The reactive branch requires a connection factory even when the Redis classes are present.",
+      "deployment": "runtime",
+      "control": "V07.3",
+      "expected": {
+        "parent": {
+          "return": "the context started; ReactiveSessionRepository beans []; WebSessionManager beans 0"
+        },
+        "fix": {
+          "return": "the context started; ReactiveSessionRepository beans []; WebSessionManager beans 0"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.session.data.redis.autoconfigure.SessionDataRedisAutoConfiguration",
+        "org.springframework.boot.session.autoconfigure.SessionAutoConfiguration"
+      ],
+      "args": [
+        "no connection factory"
+      ],
+      "history": "Omit only the connection factory from the original context.",
+      "prediction": "Both contexts start with zero `ReactiveSessionRepository` beans.",
+      "refutation": "A repository is created without a factory or the context tries to instantiate the missing provider."
+    },
+    {
+      "id": "V07.4",
+      "role": "Challenge",
+      "basis": "The explicit fallback is two minutes. A manager that used an unrelated default session store could pass a repository-only check.",
+      "deployment": "runtime",
+      "control": "V07.3",
+      "expected": {
+        "parent": {
+          "return": "ReactiveSessionRepository beans [org.springframework.session.data.redis.ReactiveRedisSessionRepository]; a new session's interval is 120 s and 0 ns; a new WebFlux session's idle time is 120 s and 0 ns; calls on the connection factory []"
+        },
+        "fix": {
+          "return": "ReactiveSessionRepository beans [org.springframework.session.data.redis.ReactiveRedisSessionRepository]; a new session's interval is 120 s and 0 ns; a new WebFlux session's idle time is 120 s and 0 ns; calls on the connection factory []"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.session.data.redis.autoconfigure.SessionDataRedisAutoConfiguration",
+        "org.springframework.session.data.redis.ReactiveRedisSessionRepository",
+        "org.springframework.boot.session.autoconfigure.SessionAutoConfiguration"
+      ],
+      "args": [
+        "server timeout alone"
+      ],
+      "history": "Remove only `spring.session.timeout`. After the repository read, get a session from the context’s `WebSessionManager` for an empty mock request and read its idle time.",
+      "prediction": "Both report 120 seconds through the repository and then 120 seconds through WebFlux.",
+      "refutation": "Both repositories agree but a web session reports a different interval, or either path fails to supply a session."
+    },
+    {
+      "id": "V07.5",
+      "role": "Challenge",
+      "basis": "The Spring Session setting wins over the server’s wherever a session is made. An exchange that is given no session manager makes its own, with a store whose sessions last 30 minutes. That reading shows what a manager with an unrelated store would answer.",
+      "deployment": "runtime",
+      "control": "V07.3",
+      "expected": {
+        "parent": {
+          "return": "a new WebFlux session's idle time is 45 s and 0 ns; the exchange's own default store gives 1800 s and 0 ns; calls on the connection factory []"
+        },
+        "fix": {
+          "return": "a new WebFlux session's idle time is 45 s and 0 ns; the exchange's own default store gives 1800 s and 0 ns; calls on the connection factory []"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.session.data.redis.autoconfigure.SessionDataRedisAutoConfiguration",
+        "org.springframework.session.data.redis.ReactiveRedisSessionRepository",
+        "org.springframework.boot.session.autoconfigure.SessionAutoConfiguration"
+      ],
+      "args": [
+        "both timeouts through WebFlux"
+      ],
+      "history": "Keep both settings of V07.1 and read the idle time through the context’s `WebSessionManager`. Then read it from a mock exchange’s own default session manager.",
+      "prediction": "Both give 45 seconds through the context’s manager and 1800 seconds through the exchange’s own.",
+      "refutation": "WebFlux gives 120 or 1800 seconds on either side, or the exchange’s own store also gives 45 seconds and so tells nothing apart."
+    },
+    {
+      "id": "V07.6",
+      "role": "Variation",
+      "basis": "An inner class takes its outer instance as a constructor argument, which the container injects and records as a dependency of the bean. A static nested class takes none.",
+      "deployment": "runtime",
+      "control": "V07.3",
+      "expected": {
+        "parent": {
+          "return": "beans of the nested class 1; created with [org.springframework.boot.session.data.redis.autoconfigure.SessionDataRedisAutoConfiguration]"
+        },
+        "fix": {
+          "return": "beans of the nested class 1; created with []"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.session.data.redis.autoconfigure.SessionDataRedisAutoConfiguration",
+        "org.springframework.boot.session.data.redis.autoconfigure.SessionDataRedisAutoConfiguration$ReactiveRedisSessionConfiguration"
+      ],
+      "args": [
+        "what the nested bean was created with"
+      ],
+      "history": "In the context of V07.1, find the bean of the nested class and ask the bean factory’s `getDependenciesForBean` what it was created with.",
+      "prediction": "One bean of the nested class on both. Its dependencies are `[SessionDataRedisAutoConfiguration]` → `[]`.",
+      "refutation": "The merged bean still depends on the outer configuration, or the parent’s does not."
+    },
+    {
+      "id": "V07.7",
+      "role": "Variation",
+      "basis": "Spring’s `BeanUtils.instantiateClass(Class)` needs a constructor without parameters. An inner class has none, because its constructor takes the outer instance.",
+      "deployment": "runtime",
+      "control": "V07.3",
+      "expected": {
+        "parent": {
+          "return": "org.springframework.beans.BeanInstantiationException caused by java.lang.NoSuchMethodException"
+        },
+        "fix": {
+          "return": "created an instance of the nested class: true"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.session.data.redis.autoconfigure.SessionDataRedisAutoConfiguration",
+        "org.springframework.boot.session.data.redis.autoconfigure.SessionDataRedisAutoConfiguration$ReactiveRedisSessionConfiguration"
+      ],
+      "args": [
+        "construct the nested class alone"
+      ],
+      "history": "Call `BeanUtils.instantiateClass` on the nested class with no context and no outer instance.",
+      "prediction": "Parent throws `BeanInstantiationException`, caused by `NoSuchMethodException` → merge returns an instance.",
+      "refutation": "The merge reports independence and still cannot be constructed alone, or the parent can."
+    },
+    {
+      "id": "V07.8",
+      "role": "Preservation",
+      "basis": "The changed class carries `@ConditionalOnMissingBean(ReactiveSessionRepository.class)`. A repository of the application keeps its own default of 30 minutes, because no Boot customizer reaches it.",
+      "deployment": "runtime",
+      "control": "V07.3",
+      "expected": {
+        "parent": {
+          "return": "ReactiveSessionRepository beans [org.springframework.session.ReactiveMapSessionRepository]; it is the supplied one true; beans of the nested class 0; a new session's interval is 1800 s and 0 ns; calls on the connection factory []"
+        },
+        "fix": {
+          "return": "ReactiveSessionRepository beans [org.springframework.session.ReactiveMapSessionRepository]; it is the supplied one true; beans of the nested class 0; a new session's interval is 1800 s and 0 ns; calls on the connection factory []"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.session.data.redis.autoconfigure.SessionDataRedisAutoConfiguration",
+        "org.springframework.boot.session.autoconfigure.SessionAutoConfiguration"
+      ],
+      "args": [
+        "a repository of the application"
+      ],
+      "history": "Add one `ReactiveMapSessionRepository` of the application to the context of V07.1.",
+      "prediction": "Both keep the supplied repository as the only one, create no bean of the nested class and return 1800 seconds.",
+      "refutation": "Either side adds the Redis repository beside the supplied one or applies the 45 seconds to it."
+    }
+  ]
+}

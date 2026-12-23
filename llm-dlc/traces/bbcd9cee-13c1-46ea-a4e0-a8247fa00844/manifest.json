@@ -1,0 +1,121 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "bbcd9cee-13c1-46ea-a4e0-a8247fa00844",
+  "status": "open",
+  "title": null,
+  "first_prompt": "Review and implement `~/code/in-the-loop/.git/itl-writer-v1/run-inputs/6ebfd6e5de708ee4315440ebf3140a8503e5c9165c8089a74daafb9f86ebdb6f`. The last few runs have gone quite well, so be aspirational wit",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.357"
+  },
+  "models": [
+    "claude-opus-5-6"
+  ],
+  "started": "2026-12-23T07:40:46.551Z",
+  "ended": "2026-12-23T08:05:03.133Z",
+  "duration_seconds": 1457,
+  "stats": {
+    "turns": 3,
+    "api_calls": 52,
+    "tool_calls": 118,
+    "tool_errors": 5,
+    "compactions": 0,
+    "peak_context_tokens": 381135,
+    "usage": {
+      "input_tokens": 110,
+      "output_tokens": 99663,
+      "cache_read_input_tokens": 12162629,
+      "cache_creation_input_tokens": 367018
+    }
+  },
+  "tools": {
+    "Bash": 116,
+    "TaskStop": 1,
+    "ToolSearch": 1
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-23T07:40:46.551Z",
+      "ended": "2026-12-23T08:05:03.133Z",
+      "turns": 3,
+      "api_calls": 52,
+      "usage": {
+        "input_tokens": 110,
+        "output_tokens": 99663,
+        "cache_read_input_tokens": 12162629,
+        "cache_creation_input_tokens": 367018
+      },
+      "peak_context_tokens": 381135
+    }
+  ],
+  "log": {
+    "sha256": "07a0139e7fcf7143ab0120d208aa6ec448b5f1a7d145a52140f293ed1272d933",
+    "bytes": 1007464,
+    "lines": 648,
+    "gzip_bytes": null,
+    "cutId": "fca24956c2a5380accd570e626a4f25203a847c4d4e945611ae26f840b3346df",
+    "generation": 1,
+    "stream": "bbcd9cee-13c1-46ea-a4e0-a8247fa00844"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "ukwputpqptxulnlqqzwtrsttynrrukrs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register the Redis session and AMQP virtual host comparisons",
+      "body": "project-register recorded the brief boot-v07-v08-redis-amqp's two comparisons from its index with --part: Spring Boot #52898 (V07) and #52819 (V08), as cases of the finished setup boot-v01-v10-organic. Its eight other cases belong to other briefs and were left alone. The command checked the input lock, the first-parent history and both routing decisions against the pinned trees. Nothing has been measured and no prediction is registered yet.",
+      "log_sha256": "0d4cb4a6591f29a960e08e2fd6f62eb3ca4feff0508fdc8f39f5b090340f0032"
+    },
+    {
+      "change_id": "umpokqxkunuyqlzvoyvnzpzrvrxovuso",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register 18 predictions on Redis session and AMQP host cases (verification pending)",
+      "body": "The domain run of boot-v07-v08-redis-amqp freezes both plans before any measurement: for each merged pull request a public caller, the pinned deployment and the exact answer predicted for every history on the parent and on the landing. Eight rows are the brief's and ten are added by this run. Eleven predict a difference between the two revisions and seven predict none.\n\nV07 (#52898) reads whether Spring calls the nested reactive Redis configuration independent, then the timeout of a new unsaved session through the repository and through WebFlux. Added rows read both timeout settings through WebFlux beside the 30 minutes of an unrelated store, what the container created the nested bean with, whether the class can be constructed alone, and that a repository of the application is kept. V08 (#52819) reads the virtual host of the AMQP connection details twice for each address. Added rows cover the escaped default host, an escaped user and password, an IPv6 host, an unescaped percent sign, and the name the real client asks for in its open frame, read by a peer on loopback. V08.10 is registered as a remaining defect: an unescaped at sign in the path is taken as the end of the credentials on both revisions.\n\nNothing has been measured. Both callers compile without a warning against both sides' pinned class paths. The decoding facts were checked with the JDK and spring-core alone, and the peer with the AMQP client library alone. project_plan.py check admits every claim with no first blocker. test_costs.py run --changed passed (14 files, 154 tests, 63 replays, run 9ba62e4c493b45c8b9e7de9fb2d4ab64).\n\nThe jobs of batch boot-v07-v08-redis-amqp-observations wait for the runner: 20261223-074121-boot-v07-v08-redis-a-v07-c2f3db00 and 20261223-074121-boot-v07-v08-redis-a-v08-5fbe5513.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "8d68be1d2e314fa5c5634dc2b3aa0b73b7a6e372061b843fd32e4c3a3496d590"
+    },
+    {
+      "change_id": "krrnwyyqmporwusztlytnsyvtxkwnqws",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Report the Redis session and AMQP host comparisons, 18 rows as predicted",
+      "body": "Adds the results page of the brief boot-v07-v08-redis-amqp. Both observation jobs of the batch boot-v07-v08-redis-amqp-observations passed on their first attempt. All 36 observations equal the predictions registered at 4f0aff84cc58 before measurement: 18 histories on both original revisions of Spring Boot #52898 and #52819, the brief's eight rows and ten added. Eleven histories changed and seven stayed the same, and nothing differed unexpectedly.\n\n#52898 makes the nested reactive Redis configuration independent, and the repository and the timeout of a new session stay as they were. After #52819 an AMQP address without a port gives the same decoded virtual host as one with the default port, and the real client asks for that name. An address with an unescaped percent sign, which worked without a port, is now refused.\n\nOne added row, V08.10, shows a misreading the merge leaves in place: an unescaped at sign in the path is taken as the end of the credentials, so the host changes. It is assessed as a question for the maintainers (RC-7b033464ba). The page names the request file for the watcher to record after landing. Whether to ask upstream is the user's decision.\n\nVerified by a script that compared the collected observations and execution rows with the registered values (36 of 36 equal) and all 418 launch entries with the digests setup recorded, and by staging both reviews from the collected receipts. doc_links.py --changed reports no unresolved link, and the links that wait for the landing or for publication are named on the page. test_costs.py run --changed passed. An earlier run of the slower selection passed its 270 tests but does not count, because the page was edited while it ran. It is repeated on this commit.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "07a0139e7fcf7143ab0120d208aa6ec448b5f1a7d145a52140f293ed1272d933"
+    }
+  ],
+  "logs": {
+    "0d4cb4a6591f29a960e08e2fd6f62eb3ca4feff0508fdc8f39f5b090340f0032": {
+      "url": null,
+      "bytes": 212632,
+      "lines": 122,
+      "gzip_bytes": null,
+      "cutId": "9b979b4dbb36c6433030681604ca04eba95583e038462992554e840ef0d263f8",
+      "stream": "bbcd9cee-13c1-46ea-a4e0-a8247fa00844",
+      "generation": 1
+    },
+    "8d68be1d2e314fa5c5634dc2b3aa0b73b7a6e372061b843fd32e4c3a3496d590": {
+      "url": null,
+      "bytes": 728013,
+      "lines": 440,
+      "gzip_bytes": null,
+      "cutId": "95b4529822be5dccccc4bdcae782894899d4a64c68291fba15bb4b65748db52b",
+      "stream": "bbcd9cee-13c1-46ea-a4e0-a8247fa00844",
+      "generation": 1
+    },
+    "07a0139e7fcf7143ab0120d208aa6ec448b5f1a7d145a52140f293ed1272d933": {
+      "url": null,
+      "bytes": 1007464,
+      "lines": 648,
+      "gzip_bytes": null,
+      "cutId": "fca24956c2a5380accd570e626a4f25203a847c4d4e945611ae26f840b3346df",
+      "stream": "bbcd9cee-13c1-46ea-a4e0-a8247fa00844",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-stream-4"
+}
