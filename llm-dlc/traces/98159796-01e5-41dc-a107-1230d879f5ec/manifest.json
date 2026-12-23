@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-23T01:42:33.266Z",
-  "duration_seconds": 104570,
+  "ended": "2026-12-23T01:44:17.186Z",
+  "duration_seconds": 104674,
   "stats": {
     "turns": 36,
-    "api_calls": 634,
-    "tool_calls": 1175,
+    "api_calls": 642,
+    "tool_calls": 1189,
     "tool_errors": 23,
     "compactions": 13,
     "peak_context_tokens": 565225,
     "usage": {
-      "input_tokens": 1318,
-      "output_tokens": 2002212,
-      "cache_read_input_tokens": 184254253,
-      "cache_creation_input_tokens": 5590131
+      "input_tokens": 1334,
+      "output_tokens": 2012624,
+      "cache_read_input_tokens": 186360766,
+      "cache_creation_input_tokens": 5616261
     }
   },
   "tools": {
-    "Bash": 1125,
+    "Bash": 1139,
     "Write": 17,
     "Read": 14,
     "Agent": 8,
@@ -242,24 +242,24 @@
     {
       "index": 13,
       "started": "2026-12-23T01:32:03.179Z",
-      "ended": "2026-12-23T01:42:33.266Z",
+      "ended": "2026-12-23T01:44:17.186Z",
       "turns": 0,
-      "api_calls": 27,
+      "api_calls": 35,
       "usage": {
-        "input_tokens": 56,
-        "output_tokens": 54454,
-        "cache_read_input_tokens": 5293253,
-        "cache_creation_input_tokens": 231656
+        "input_tokens": 72,
+        "output_tokens": 64866,
+        "cache_read_input_tokens": 7399766,
+        "cache_creation_input_tokens": 257786
       },
-      "peak_context_tokens": 253207
+      "peak_context_tokens": 279337
     }
   ],
   "log": {
-    "sha256": "2cf0d3a3f925771369a5a5cb4b6736a3cc162ad824a6f3febcbed355a5c1af4d",
-    "bytes": 11583605,
-    "lines": 8390,
+    "sha256": "976d4da975fb622bd5d63148f5d4fefd8d35992aee90696041f622fcedfd70b1",
+    "bytes": 11663501,
+    "lines": 8480,
     "gzip_bytes": null,
-    "cutId": "97ee1316f6c0ebb63c571e7a52f84f55f64b09bb19647eae0589ccb62b24092b",
+    "cutId": "f011886d13ec375d71298a6ae614920d1b6ad3b643924c8c03eff7fed2b2371c",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -953,6 +953,14 @@
       "summary": "Record Codex and agy through their own hooks",
       "body": "itl agents on used to set up Claude Code only. It now sets up each of Claude Code, Codex and agy that is on the PATH, and one that cannot be set up does not hold up the others. itl agents has a line for each, with the reason if nothing can arrive from it. For Codex it asks the client itself whether the user has approved the hook, because Codex skips an unapproved one without a word.\n\nWhat differs between the clients is a table entry and a small reader each. Codex starts the hook in the folder of the session and takes at most three seconds for the last one. agy keeps named groups of hooks, runs them in the folder of its settings and names the project in the message.\n\nA failed command never reads as a success. Codex sends the same message for a command that worked and one that failed, so its result shows as not reported. agy reports a failed command as done without an error, so its result comes from the exit status that agy writes above the output. itl run --tools agy had the same mistake and now shares the rule.\n\nSomeone who switches recording on closes and reopens windows that were never recorded. Their end alone no longer makes an empty session.\n\nChecked live with Codex 0.179.0 and a local stand-in model, in a profile of its own: approval, resume, interruption, compaction, a subagent, a patch from the shell, MCP calls, two windows that share a process, and one that is left out. Checked live with agy 1.6.2, with an empty folder in place of its user settings: failed and background commands, a subagent, a resume, and an open conversation that joins. No stored file has a prompt, command, name or client ID. A tool call takes about 1.1 ms more than an empty shell. The 378 direct tests passed, and each of three deliberate mistakes was caught.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "2cf0d3a3f925771369a5a5cb4b6736a3cc162ad824a6f3febcbed355a5c1af4d"
+    },
+    {
+      "change_id": "mtrykzpmnrlnokynylrwkuqvypywqwwl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say why two cargo runs at once break tests",
+      "body": "Cargo's build folder is on another drive than the finished program, so every run copies the program into place again. Tests that start it at that moment fail with Text file busy, which looks like a flaky test. Reproduced with three cargo runs on one target folder. The same test programs passed side by side when started directly.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "976d4da975fb622bd5d63148f5d4fefd8d35992aee90696041f622fcedfd70b1"
     }
   ],
   "logs": {
@@ -1286,6 +1294,15 @@
       "lines": 8390,
       "gzip_bytes": null,
       "cutId": "97ee1316f6c0ebb63c571e7a52f84f55f64b09bb19647eae0589ccb62b24092b",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "976d4da975fb622bd5d63148f5d4fefd8d35992aee90696041f622fcedfd70b1": {
+      "url": null,
+      "bytes": 11663501,
+      "lines": 8480,
+      "gzip_bytes": null,
+      "cutId": "f011886d13ec375d71298a6ae614920d1b6ad3b643924c8c03eff7fed2b2371c",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }
