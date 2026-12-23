@@ -601,6 +601,32 @@ class Cuts(unittest.TestCase):
         with self.assertRaisesRegex(WriterError, "binding differs"):
             self.store.restore("fixture", sha, original["cutId"])
 
+    @mock.patch("artifacts.os.fsync", lambda fd: None)
+    def test_a_login_refresh_corrects_the_frozen_prefix_even_with_json_escapes(self):
+        def login(value):
+            policy = self.rules(literals=[(value, "[REDACTED:local-secret]", 0, "local-secret")])
+            policy.rotating = frozenset([value])
+            return policy
+
+        value = "made-up-" + "second-" + "login"
+        before, after = login("made-up-" + "first-" + "login"), login(value)
+        for escaped in (False, True):
+            with self.subTest(escaped=escaped):
+                self.store = CaptureStore(self.source.parent / str(escaped))
+                raw = row({"type": "user", "message": {"role": "user", "content": value}})
+                if escaped:
+                    raw = raw.replace(b"second", br"\u0073econd")
+                first, _, original = self.capture(raw, policy=before)
+                self.assertIn(value.encode(), original)
+                more = row({"type": "user", "message": {"role": "user", "content": "more"}})
+                _, _, corrected = self.capture(raw + more, policy=after)
+                self.assertNotIn(value.encode(), corrected)
+                successor = self.store.rendition("fixture", first["sha256"], after)
+                self.assertIsNotNone(successor)
+                _, prefix = self.store.restore("fixture", successor["sha256"], successor["cutId"])
+                self.assertEqual(prefix, original.replace(value.encode(), b"[REDACTED:local-secret]"))
+                self.assertTrue(corrected.startswith(prefix))
+
     def test_approved_correction_only_redacts_affected_records_and_keeps_both_cuts(self):
         value = "198.51." + "100.46"
         raw = b"".join(row({"type": "user", "message": {"role": "user", "content": text}})

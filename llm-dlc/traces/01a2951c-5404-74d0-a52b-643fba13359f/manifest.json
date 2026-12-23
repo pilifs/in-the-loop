@@ -12,30 +12,30 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-23T09:28:39.021Z",
-  "duration_seconds": 220117,
+  "ended": "2026-12-23T09:32:51.874Z",
+  "duration_seconds": 220369,
   "stats": {
     "turns": 71,
-    "api_calls": 4832,
-    "tool_calls": 8912,
+    "api_calls": 4860,
+    "tool_calls": 8966,
     "tool_errors": 110,
     "compactions": 17,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 9193263,
-      "output_tokens": 1807644,
-      "cache_read_input_tokens": 1400721235,
+      "input_tokens": 9231333,
+      "output_tokens": 1815946,
+      "cache_read_input_tokens": 1403591448,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 4372,
-    "Bash": 4290,
+    "exec": 4400,
+    "Bash": 4315,
     "followup_task": 65,
     "sleep": 46,
     "send_message": 42,
     "spawn_agent": 41,
-    "apply_patch": 30,
+    "apply_patch": 31,
     "request_user_input_async": 13,
     "send_message_to_user_async": 7,
     "list_agents": 6
@@ -67,6 +67,7 @@
     "~/code/in-the-loop-parallel-streams-review/llm-dlc/tools/writer_workspace.py",
     "~/code/in-the-loop-phase-0-log-review/llm-dlc/tools/capture_store.py",
     "~/code/in-the-loop-phase-0-log-review/llm-dlc/tools/test_capture_store.py",
+    "~/code/in-the-loop-phase-0-log-review/llm-dlc/tools/test_detections.py",
     "~/code/in-the-loop-phase-0-records-review/llm-dlc/tools/test_runs.py",
     "~/code/in-the-loop-phase-0-review/llm-dlc/tools/attempt_events.py",
     "~/code/in-the-loop-phase-0-review/llm-dlc/tools/retired.py",
@@ -319,24 +320,24 @@
     {
       "index": 17,
       "started": "2026-12-23T09:26:23.495Z",
-      "ended": "2026-12-23T09:28:39.021Z",
+      "ended": "2026-12-23T09:32:51.874Z",
       "turns": 0,
-      "api_calls": 18,
+      "api_calls": 46,
       "usage": {
-        "input_tokens": 81195,
-        "output_tokens": 4344,
-        "cache_read_input_tokens": 1090449,
+        "input_tokens": 119265,
+        "output_tokens": 12646,
+        "cache_read_input_tokens": 3960662,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 85130
+      "peak_context_tokens": 122929
     }
   ],
   "log": {
-    "sha256": "465eca1174004ccb32cd9d0eab92bdbef429ff4e49fae19da8d60d3fa7cb2d35",
-    "bytes": 66558087,
-    "lines": 38256,
+    "sha256": "79129171c3cd4d82d0c3b39ae88d3cbf9dbbfc05981b1d7255402179d564c2f8",
+    "bytes": 66911921,
+    "lines": 38482,
     "gzip_bytes": null,
-    "cutId": "acdb9cc7214f48a06666ccd26e3cb59f19e33bc0baa8c4eef3804a85983e4373",
+    "cutId": "a558ccc5df290b7b021f21e87cd509aa788918002ef4162d854aff1f209bc425",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -1597,6 +1598,14 @@
       "summary": "Check each older log's own boundaries during policy changes",
       "body": "A loose descriptor can carry damaged record boundaries even when its head matches a verified longer chain. Check those boundaries while reading the descriptor and drop the list immediately. Share prefix verification only between indexed cuts, and check counts before a cached match. This keeps the one-pass correction and avoids retaining the entire loose history.\n\nReproduced both a damaged loose prefix and a boolean segment count with a shared head. The 29 capture tests, 1,902 quick tests and 63 recorded cases passed. On a synthetic history of 48 earlier cuts, corrections matched the previous implementation and the indexed case read one chain.",
       "log_sha256": "465eca1174004ccb32cd9d0eab92bdbef429ff4e49fae19da8d60d3fa7cb2d35"
+    },
+    {
+      "change_id": "xsztnszssnmlwkmvuqnpurusrmuxxqkr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Test earlier log scans across a login refresh",
+      "body": "An existing reader can process new bytes after another process refreshes a login. Require a subsequent reader to find the protected value in an unchanged log and a longer log, through both the local cache and the shared detection store. Require a corrected frozen prefix for plain and JSON-escaped spellings.\n\nSix regression cases pass with the full scanner identity. A candidate that omitted rotating literals failed all six. Verified with a synthetic store, 53 quick tests and 63 replays.",
+      "log_sha256": "79129171c3cd4d82d0c3b39ae88d3cbf9dbbfc05981b1d7255402179d564c2f8"
     }
   ],
   "logs": {
@@ -2929,6 +2938,15 @@
       "lines": 38256,
       "gzip_bytes": null,
       "cutId": "acdb9cc7214f48a06666ccd26e3cb59f19e33bc0baa8c4eef3804a85983e4373",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "79129171c3cd4d82d0c3b39ae88d3cbf9dbbfc05981b1d7255402179d564c2f8": {
+      "url": null,
+      "bytes": 66911921,
+      "lines": 38482,
+      "gzip_bytes": null,
+      "cutId": "a558ccc5df290b7b021f21e87cd509aa788918002ef4162d854aff1f209bc425",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }
