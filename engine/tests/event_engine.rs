@@ -521,6 +521,12 @@ fn following_a_segment_keeps_finished_groups_and_cuts_an_unfinished_one() {
             assert!(follow(&seen).is_err());
             assert_eq!(&fs::read(&events).unwrap(), bytes);
         }
+        // No single unfinished write can occupy more than a frame.
+        fs::write(&events, &whole[..size(0)]).unwrap();
+        let too_big = size(0) as u64 + 4 + (16 << 20) + 64 + 1;
+        fs::OpenOptions::new().write(true).open(&events).unwrap().set_len(too_big).unwrap();
+        assert!(follow(&seen).is_err(), "discarded a tail too large for one write");
+        assert_eq!(fs::metadata(&events).unwrap().len(), too_big);
         let elsewhere = (seen.0.clone(), seen.1 + 1);
         let ahead = (ends[1].0.clone(), ends[2].1);
         // From here the last bytes look like a write that never completed.

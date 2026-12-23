@@ -176,6 +176,7 @@ The journal is in `$XDG_STATE_HOME/itl/repositories/ID`, or the same path under 
 Nobody is told of an entry before it is synced. A command that finds one from a killed writer syncs it first, and the same goes for folders that a killed `init` or `restore` left.
 Damage to `journal/` is never repaired, and `itl` stops instead of leaving out what it cannot read. Restore a backup, which starts paused.
 `itl work init` finds the journal again if the ID gets lost. With another state folder, as in a sandbox, `itl` says which one it looked in. Never start an empty journal there, since every checkout would then lose the real one.
+For a copy, `init --separate` leaves the current ID alone if it cannot read the owner or if several journals match the copy.
 The ID is not secret. Events can be, so keep the journal and its backups private.
 
 ## Change it

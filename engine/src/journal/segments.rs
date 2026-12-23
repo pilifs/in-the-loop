@@ -380,10 +380,13 @@ impl Part {
     /// Whether everything from `at` on can be one write that never finished.
     /// Anything else was complete once, so it is damage. After a power cut, a
     /// file system can have a file's new length and give zeros for lost blocks.
-    fn unfinished(&self, at: u64, size: u64) -> io::Result<bool> {
+    fn unfinished(&self, at: u64, size: u64, left: u64) -> io::Result<bool> {
+        // Even a completely blank tail must fit in one frame. Bound the
+        // read before allocating space for a potentially damaged file.
+        if left > (4 + super::MAX_BYTES + HASH_BYTES) as u64 { return Ok(false); }
         self.seek(at)?;
-        let mut rest = Vec::new();
-        (&self.file).read_to_end(&mut rest)?;
+        let mut rest = vec![0; left as usize];
+        (&self.file).read_exact(&mut rest)?;
         let zeros = |bytes: &[u8]| bytes.iter().all(|byte| *byte == 0);
         let Some((length, text)) = rest.split_at_checked(4) else { return Ok(true) };
         if zeros(text) { return Ok(true); }
@@ -391,7 +394,6 @@ impl Part {
         if (1..rest.len()).any(|next| begins(&rest[next..])) { return Ok(false); }
         let (payload, hash) = text.split_at(text.len().saturating_sub(HASH_BYTES));
         if checksum(payload, hash).is_ok() { return Ok(false); }
-        let left = rest.len() as u64;
         Ok(zeros(length) || left < size || (left == size && text.contains(&0)))
     }
 
@@ -412,7 +414,7 @@ impl Part {
             }
         };
         let Some(sha256) = read else {
-            return if self.unfinished(at, size)? { Ok(None) } else { Err(invalid("corrupt journal frame")) };
+            return if self.unfinished(at, size, left)? { Ok(None) } else { Err(invalid("corrupt journal frame")) };
         };
         let line = payload.split(|b| *b == b'\n').next().unwrap();
         let (parent, first, events): (String, u64, Vec<Event<I>>) = serde_json::from_slice(line)?;

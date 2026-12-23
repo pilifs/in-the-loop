@@ -46,7 +46,11 @@ static void put(const char *head, const void *data, size_t size) {
     pthread_mutex_unlock(&one);
 }
 
-static int within(const char *path) { return out >= 0 && !strncmp(path, root, strlen(root)); }
+static int within(const char *path) {
+    if (out < 0) return 0;
+    size_t n = strlen(root);
+    return n && !strncmp(path, root, n) && (root[n-1] == '/' || !path[n] || path[n] == '/');
+}
 
 static int name_of(int fd, char *path) {
     char link[64];
@@ -111,7 +115,10 @@ static int exists(int dir, const char *path) {
 }
 
 #define OPEN(name, parameters, dir, ...) int name parameters { \
-    REAL(name); va_list rest; va_start(rest, flags); int mode = va_arg(rest, int); va_end(rest); \
+    REAL(name); mode_t mode = 0; \
+    if ((flags & O_CREAT) || (flags & O_TMPFILE) == O_TMPFILE) { \
+        va_list rest; va_start(rest, flags); mode = va_arg(rest, mode_t); va_end(rest); \
+    } \
     int existed = exists(dir, path); return opened(real(__VA_ARGS__, flags, mode), dir, path, flags, existed); }
 OPEN(open, (const char *path, int flags, ...), AT_FDCWD, path)
 OPEN(open64, (const char *path, int flags, ...), AT_FDCWD, path)

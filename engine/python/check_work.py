@@ -271,8 +271,17 @@ def run(program, base):
     (base / "copy/two/.itl/events/test.toml").write_text(KINDS)
     assert itl(base / "copy/two", "kinds", "update", "--by", "person")[0] == 0
     copy.apply(record("--odd", "Note", 1, "i", actor=me, inputs=[]))
+    copy_pointer = base / "copy/one/.git/itl/repository"
+    old_folder = path.parent / copy_pointer.read_text().strip()
     shutil.copy(main / "one/.git/itl/repository", base / "copy/one/.git/itl/repository")
     raises(Unavailable, copy.status, "--separate")
+    # Two possible previous journals must not be chosen by directory order.
+    original = copy_pointer.read_bytes()
+    other_folder = old_folder.with_name("f" * 32)
+    shutil.copytree(old_folder, other_folder)
+    assert "several journals" in itl(base / "copy/two", "init", "--separate")[2]
+    assert copy_pointer.read_bytes() == original
+    shutil.rmtree(other_folder)
     assert '"new":false' in itl(base / "copy/two", "init", "--separate")[1]
     assert copy.show("--odd")["event"]["id"] == "--odd" and copy.show("--none") is None
 
@@ -280,6 +289,17 @@ def run(program, base):
     pointer = main / "one/.git/itl/repository"
     named = pointer.read_text()
     assert "a journal of its own" in itl(main / "one", "init", "--separate")[2]
+    home = path / "home"
+    saved = home.read_bytes()
+    for damaged in (b"{", None):
+        if damaged is None:
+            home.unlink()
+        else:
+            home.write_bytes(damaged)
+        code, _, message = itl(main / "one", "init", "--separate")
+        assert code == 2 and "whose journal" in message and pointer.read_text() == named
+        home.write_bytes(saved)
+        assert two.status()["head"] == head
     with patch.dict(os.environ, XDG_STATE_HOME=str(base / "elsewhere")):
         why = str(raises(Unavailable, one.status, "Another state folder may have it"))
         assert "--separate" not in why and itl(main / "one", "init", "--separate")[2] == itl(main / "one", "init")[2]

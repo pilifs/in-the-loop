@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T07:59:06.723Z",
-  "ended": "2026-12-23T12:10:12.979Z",
-  "duration_seconds": 15066,
+  "ended": "2026-12-23T12:12:32.262Z",
+  "duration_seconds": 15206,
   "stats": {
     "turns": 2,
-    "api_calls": 507,
-    "tool_calls": 949,
+    "api_calls": 521,
+    "tool_calls": 981,
     "tool_errors": 12,
     "compactions": 0,
-    "peak_context_tokens": 534520,
+    "peak_context_tokens": 542086,
     "usage": {
-      "input_tokens": 528757,
-      "output_tokens": 118803,
-      "cache_read_input_tokens": 165602492,
+      "input_tokens": 536471,
+      "output_tokens": 120980,
+      "cache_read_input_tokens": 173137629,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 471,
-    "Bash": 390,
-    "apply_patch": 53,
+    "exec": 484,
+    "Bash": 402,
+    "apply_patch": 59,
     "sleep": 27,
-    "wait": 8
+    "wait": 9
   },
   "files_touched": [
     "engine/cli/src/work.rs",
@@ -73,9 +73,14 @@
     "~/.cache/in-the-loop/tmp/itl-work-format-check.wsOVWrLI/src/facts.rs",
     "~/.cache/in-the-loop/tmp/itl-work-format-check.wsOVWrLI/src/view.rs",
     "~/code/in-the-loop-itl-work-format-review/engine/cli/src/work/kinds.rs",
+    "~/code/in-the-loop-itl-work-format-review/engine/cli/tests/work.rs",
     "~/code/in-the-loop-itl-work-format-review/engine/local/src/work.rs",
+    "~/code/in-the-loop-itl-work-format-review/engine/local/src/work/repository.rs",
     "~/code/in-the-loop-itl-work-format-review/engine/local/src/work/tests.rs",
     "~/code/in-the-loop-itl-work-format-review/engine/python/check_work.py",
+    "~/code/in-the-loop-itl-work-format-review/engine/src/journal/segments.rs",
+    "~/code/in-the-loop-itl-work-format-review/engine/tests/event_engine.rs",
+    "~/code/in-the-loop-itl-work-format-review/engine/tools/power_cut.c",
     "~/code/in-the-loop-itl-work-format-review/engine/work/README.md",
     "~/code/in-the-loop-itl-work-format-review/engine/work/ledger_load.py",
     "~/code/in-the-loop-itl-work-format-review/engine/work/src/facts.rs",
@@ -86,24 +91,24 @@
     {
       "index": 0,
       "started": "2026-12-23T07:59:06.723Z",
-      "ended": "2026-12-23T12:10:12.979Z",
+      "ended": "2026-12-23T12:12:32.262Z",
       "turns": 2,
-      "api_calls": 507,
+      "api_calls": 521,
       "usage": {
-        "input_tokens": 528757,
-        "output_tokens": 118803,
-        "cache_read_input_tokens": 165602492,
+        "input_tokens": 536471,
+        "output_tokens": 120980,
+        "cache_read_input_tokens": 173137629,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 534520
+      "peak_context_tokens": 542086
     }
   ],
   "log": {
-    "sha256": "104f79e89f5df1948086f695c3393ad74e8fee4d4419655145442b81e68e749b",
-    "bytes": 4716067,
-    "lines": 3951,
+    "sha256": "87e60de6ec87f6fa1fd385e6bbdbdb5acba61167106b3139c728a5a3059e592b",
+    "bytes": 4799475,
+    "lines": 4071,
     "gzip_bytes": null,
-    "cutId": "245881ff93d5064c97c54fb248bb5942946c68d6eab8b0de476a5e1452f5f00f",
+    "cutId": "b4bf988287f7723b1c709e10eb61e83d50b87be0923c856b61d8c2c78589777c",
     "generation": 1,
     "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4"
   },
@@ -164,6 +169,14 @@
       "summary": "Merge shared work fixes with the versioned journal indexes",
       "body": "Keep the journal's per-version rows and explicit grouping rules from the format work. The new directory layout supersedes the separate format bump. Check migration from pre-index rows without changing the original files. Preserve the review fixes for same-request renewal, exact diagnostics, declaration input and ledger counts. Regenerated the test inventory. All 550 quick checks and 559 checks with the slower tests passed. The 63 saved cases agreed and historical replay showed only previously accepted differences.",
       "log_sha256": "104f79e89f5df1948086f695c3393ad74e8fee4d4419655145442b81e68e749b"
+    },
+    {
+      "change_id": "vqtnxrolyvpnwvxlkkqrytwlxzwntvur",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Refuse ambiguous journal recovery and verify the power cut control",
+      "body": "An incomplete write must fit in one frame. Refuse an oversized tail before reading or trimming it, and preserve the journal pointer if ownership is missing or several previous journals match. Bound the power cut recorder to its directory and use a mode argument only for opens that supply one. Require positive loss evidence from the negative control. The interrupted write and CLI tests passed along with 544 quick checks and 63 saved replays.",
+      "log_sha256": "87e60de6ec87f6fa1fd385e6bbdbdb5acba61167106b3139c728a5a3059e592b"
     }
   ],
   "logs": {
@@ -227,6 +240,15 @@
       "lines": 3951,
       "gzip_bytes": null,
       "cutId": "245881ff93d5064c97c54fb248bb5942946c68d6eab8b0de476a5e1452f5f00f",
+      "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4",
+      "generation": 1
+    },
+    "87e60de6ec87f6fa1fd385e6bbdbdb5acba61167106b3139c728a5a3059e592b": {
+      "url": null,
+      "bytes": 4799475,
+      "lines": 4071,
+      "gzip_bytes": null,
+      "cutId": "b4bf988287f7723b1c709e10eb61e83d50b87be0923c856b61d8c2c78589777c",
       "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4",
       "generation": 1
     }
