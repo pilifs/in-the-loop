@@ -40,6 +40,10 @@ If the workspace cannot refresh or list the remaining edits, the receipt include
 `leftProblem` explanation. Inspect the workspace before continuing. If a command ends without a
 readable receipt, check the writer's history before retrying.
 
+`factory test add FILE ...` accepts repository-relative paths to Python test files and Rust files containing
+tests in `lib` or `engine`. Check the diff after tagging. `factory change check` includes the test register
+for these Rust sources because tests can live directly in a module.
+
 ## Install the starter
 
 A person does this once for each machine:

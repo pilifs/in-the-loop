@@ -81,7 +81,7 @@ def changed(since: str | None = None) -> list[str]:
 def checks(files: list[str], since: str | None) -> dict[str, tuple]:
     """What to ask before a commit. The register of the tests takes a while, and only a changed test can break it."""
     from_ = ("--from", since) if since else ()
-    about_tests = [f for f in files if f.rsplit("/", 1)[-1].startswith("test_") or "/tests/" in f]
+    about_tests = any(tests.can_hold_tests(f) or "/tests/" in f for f in files)
     return {"tests": (RUNNER, "run", "--changed", *from_), "guides": (GUIDES, *(from_ or ("--changed",))), "retired names": (RETIRED, "check"),
             **({"test register": (RUNNER, "lint")} if about_tests else {})}
 

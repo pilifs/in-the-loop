@@ -114,6 +114,16 @@ class Checks(unittest.TestCase):
         asked = changes.checks(["jobs/test_view.py"], "abc")
         self.assertEqual(asked["test register"][1:], ("lint",))
         self.assertEqual((asked["tests"][-2:], asked["guides"][1:]), (("--from", "abc"), ("--from", "abc")))
+        paths = ("lib/src/module.rs", "lib/tests/case.rs", "engine/cli/src/module.rs")
+        for file in paths:
+            self.assertIn("test register", changes.checks([file], None))
+        ok, failed = Said(0, "", Path("/l")), Said(1, "tag failed", Path("/l"))
+        with mock.patch.object(tests, "tool", side_effect=[ok, ok, ok, failed]) as tool:
+            self.assertEqual(tests.add(*paths).data["files"], paths)
+            self.assertEqual(tool.call_args_list, [mock.call(tests.RUNNER, "estimate"), mock.call(tests.RUNNER, "tag", *paths)])
+            result = tests.add(*paths)
+            self.assertEqual(result.code, 1)
+            self.assertIn("tagging failed", result.lines[0])
 
     def test_every_check_is_one_line_unless_it_stops_the_commit(self):
         self.assertEqual(changes.said_check("guides", Said(0, "x", Path("/l"))), ["ok    guides"])

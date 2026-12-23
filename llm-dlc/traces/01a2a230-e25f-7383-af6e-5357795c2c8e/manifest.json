@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-23T10:55:59.123Z",
-  "duration_seconds": 5859,
+  "ended": "2026-12-23T10:57:05.687Z",
+  "duration_seconds": 5925,
   "stats": {
     "turns": 2,
-    "api_calls": 406,
-    "tool_calls": 829,
+    "api_calls": 415,
+    "tool_calls": 848,
     "tool_errors": 9,
     "compactions": 1,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 721169,
-      "output_tokens": 141811,
-      "cache_read_input_tokens": 101826956,
+      "input_tokens": 726698,
+      "output_tokens": 144031,
+      "cache_read_input_tokens": 103495109,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 404,
-    "Bash": 377,
-    "apply_patch": 48
+    "exec": 413,
+    "Bash": 386,
+    "apply_patch": 49
   },
   "files_touched": [
     "factory/README.md",
@@ -98,24 +98,24 @@
     {
       "index": 1,
       "started": "2026-12-23T10:32:38.244Z",
-      "ended": "2026-12-23T10:55:59.123Z",
+      "ended": "2026-12-23T10:57:05.687Z",
       "turns": 0,
-      "api_calls": 146,
+      "api_calls": 155,
       "usage": {
-        "input_tokens": 180270,
-        "output_tokens": 44605,
-        "cache_read_input_tokens": 16040503,
+        "input_tokens": 185799,
+        "output_tokens": 46825,
+        "cache_read_input_tokens": 17708656,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 182848
+      "peak_context_tokens": 188239
     }
   ],
   "log": {
-    "sha256": "537a2b3f756bde0e0dcd6dfc7f563a38ea145dfd486e0a4fc9765b7fe2aee5fe",
-    "bytes": 6165582,
-    "lines": 3293,
+    "sha256": "aac9de8bb06e32cfaf28c7f6b7b3ed376dc036f0f7f970db3aae677cb085db8f",
+    "bytes": 6221301,
+    "lines": 3369,
     "gzip_bytes": null,
-    "cutId": "d66c60dbca58e41f055696ae0cbdd43fc3c1b4c72d4390ff983e25d8f9c73aa7",
+    "cutId": "b6ab8841f818cd6a17adbc4ea698c9147edaaf04264b4919b0c5f406d1940871",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -136,6 +136,14 @@
       "summary": "Preserve factory receipts and show admission integrity",
       "body": "An accepted commit stays accepted if a later workspace check fails. Keep its receipt and distinguish an unknown remainder from a clean checkout. Display integrity from the admission evidence as well as the preview. Preserve conflict details in JSON and warn about a missing receipt before a retry.\n\nExercise accepted, prepared, stale and malformed replies using stand-ins. The preview test now uses a stand-in for the watcher workspace too. The 13 focused tests, 155 affected quick suites, 63 saved cases and guide check passed.",
       "log_sha256": "537a2b3f756bde0e0dcd6dfc7f563a38ea145dfd486e0a4fc9765b7fe2aee5fe"
+    },
+    {
+      "change_id": "xlwownoqtoqllnttoqropstzwvvzslyr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Include Rust test modules in factory registration and checks",
+      "body": "Allow Rust files in lib and engine to reach the existing tag command. Check the register when these files change because tests also live in source modules. Distinguish a failed tagging step after an estimate wrote the inventory.\n\nAgainst the committed inventory, the routing check missed 192 Rust files for adding tests and 115 for lint. All 193 Rust and 314 Python files now reach both steps in a fixture with the underlying tools stubbed. The 8 focused tests, 155 affected quick suites, 63 saved cases and guide links passed.",
+      "log_sha256": "aac9de8bb06e32cfaf28c7f6b7b3ed376dc036f0f7f970db3aae677cb085db8f"
     }
   ],
   "logs": {
@@ -154,6 +162,15 @@
       "lines": 3293,
       "gzip_bytes": null,
       "cutId": "d66c60dbca58e41f055696ae0cbdd43fc3c1b4c72d4390ff983e25d8f9c73aa7",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "aac9de8bb06e32cfaf28c7f6b7b3ed376dc036f0f7f970db3aae677cb085db8f": {
+      "url": null,
+      "bytes": 6221301,
+      "lines": 3369,
+      "gzip_bytes": null,
+      "cutId": "b6ab8841f818cd6a17adbc4ea698c9147edaaf04264b4919b0c5f406d1940871",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }
