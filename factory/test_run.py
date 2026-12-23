@@ -42,8 +42,9 @@ class MadeUp(unittest.TestCase):
             self.fail("a person's command ran")
 
         @run.command("thing change", CHANGE)
-        def change(*, why):
+        def change(*, why, m: "TEXT" = (), from_: "REV" = None):
             """Change it."""
+            self.asked.append((why, m, from_))
             return Answer([why], code=run.LATER)
 
     def ask(self, *words):
@@ -53,12 +54,13 @@ class MadeUp(unittest.TestCase):
 
     def test_words_become_arguments_as_the_function_declares_them(self):
         self.assertEqual(self.ask("thing", "show", "x", "y", "z", "--deep", "--last", "2", "--since=now")[0], 0)
-        self.assertEqual(self.asked, [("x", ("y", "z"), True, 2, "now")])
+        self.ask("thing", "change", "--why", "w", "-m", "a b", "-m", "c", "--from", "r")
+        self.assertEqual(self.asked, [("x", ("y", "z"), True, 2, "now"), ("w", ["a b", "c"], "r")])
         for wrong in (["thing", "show"], ["thing", "show", "x", "--dep"], ["thing", "show", "x", "--last", "two"], ["thing", "change"]):
             code, out, err = self.ask(*wrong)
             self.assertEqual((code, out), (2, ""), wrong)
             self.assertIn("\nuse: factory thing ", err)
-        self.assertEqual(len(self.asked), 1)
+        self.assertEqual(len(self.asked), 2)
 
     def test_an_answer_is_short_unless_all_of_it_is_asked_for_or_it_is_a_text(self):
         code, out, _ = self.ask("thing", "show", "x", "--last", "20")
@@ -93,7 +95,8 @@ class MadeUp(unittest.TestCase):
         self.assertEqual((code, out.splitlines()[0]), (0, "factory thing show NAME [MORE ...] [--deep] [--last LAST] [--since SINCE]"))
         self.assertIn("And more about it.", out)
         self.assertIn("Answers for: old.py status", out)
-        self.assertIn("thing change --why WHY", self.ask()[1])
+        self.assertIn("thing change --why WHY [-m TEXT ...] [--from REV]", self.ask("thing", "change", "-h")[1])
+        self.assertIn("\n  thing show NAME [MORE ...]     One thing.", self.ask()[1])
         self.assertEqual((self.asked, self.kept), ([], []))
 
 
@@ -101,7 +104,7 @@ class TheTable(unittest.TestCase):
     def test_every_command_explains_itself_and_a_persons_never_runs(self):
         for name, entry in run.TABLE.items():
             with self.subTest(name):
-                self.assertRegex(entry.summary, r"^[A-Z].{8,}\.$")
+                self.assertRegex(entry.summary, r"^[A-Z].{8,95}\.$")
                 self.assertLessEqual(len(name.split()), 2)
                 with contextlib.redirect_stdout(io.StringIO()) as out:
                     self.assertEqual(run.run([*name.split(), "--help"]), 0)

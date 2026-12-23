@@ -1,6 +1,6 @@
 """Briefs and their order."""
-from ..areas import ROOT, load
-from ..run import Answer, Refused, command
+from ..areas import ROOT, load, tool, whole
+from ..run import CHANGE, START, Answer, Refused, command
 from ..words import cut, home, when
 
 
@@ -64,3 +64,30 @@ def show(name):
         raise Refused(f"no brief is called {name}" + (f". Close: {', '.join(near[:6])}" if near else ""), next="factory queue list")
     runs = [run.split(" ")[0] for run in row["runs"].values()]
     return Answer(one(row), row, next=f"factory run show {runs[-1]}" if runs else "")
+
+
+QUEUE = "llm-dlc/tools/brief_queue.py"
+
+
+@command("queue next", START, replaces=["brief_queue.py next"])
+def following(*, finished: "RUN" = None):
+    """Land what has finished and start what is due. For the queue's watcher.
+
+    --finished names the run that stopped."""
+    return whole(tool(QUEUE, "next", *(["--finished", finished] if finished else []), slow=True))
+
+
+@command("queue hold", CHANGE, replaces=["brief_queue.py hold"])
+def hold(name=None, *, reason: "TEXT"):
+    """Let what runs finish and start nothing new.
+
+    With a name, only that brief waits."""
+    return whole(tool(QUEUE, "hold", *([name] if name else []), "--reason", reason))
+
+
+@command("queue resume", CHANGE, replaces=["brief_queue.py resume"])
+def resume():
+    """End a hold of the queue.
+
+    Read its reason in `queue list` first. A hold that the user set is the user's to end."""
+    return whole(tool(QUEUE, "resume"))

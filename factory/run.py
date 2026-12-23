@@ -3,7 +3,8 @@ keeps a line about the call.
 
 A command is a function in `commands/`, declared with `@command`. Its name, its first line of text and its parameters are
 all that `factory` shows and reads, so a command and its help cannot disagree. A plain parameter is a word on the command
-line, a keyword-only one an option.
+line, a keyword-only one an option: a switch when its default is False, and given several times when it is (). A text as
+annotation is what the help calls its value.
 
 Standard library only, and nothing of an area is loaded here: a question for help or a wrong word costs nothing.
 """
@@ -50,6 +51,11 @@ class Command:
     def use(self) -> str:
         return " ".join([self.name, *(_shown(p) for p in inspect.signature(self.call).parameters.values())])
 
+    @property
+    def short(self) -> str:
+        """Without the options, which only its help lists."""
+        return " ".join([self.name, *(_shown(p) for p in inspect.signature(self.call).parameters.values() if p.kind is not p.KEYWORD_ONLY)])
+
 
 @dataclasses.dataclass
 class Answer:
@@ -78,14 +84,15 @@ def command(name: str, kind: str = ASK, *, replaces=(), person: str = ""):
 
 
 def _option(parameter) -> str:
-    return "--" + parameter.name.replace("_", "-")
+    name = parameter.name.rstrip("_").replace("_", "-")    # `from_`, where the plain word is Python's
+    return f"-{name}" if len(name) == 1 else f"--{name}"
 
 
 def _shown(parameter) -> str:
     """A parameter as the help writes it."""
-    word = parameter.name.upper()
+    word = parameter.annotation if isinstance(parameter.annotation, str) else parameter.name.rstrip("_").upper()
     if parameter.kind is parameter.KEYWORD_ONLY:
-        said = _option(parameter) if parameter.default is False else f"{_option(parameter)} {word}"
+        said = _option(parameter) if parameter.default is False else f"{_option(parameter)} {word}" + (" ..." if parameter.default == () else "")
         return said if parameter.default is parameter.empty else f"[{said}]"
     if parameter.kind is parameter.VAR_POSITIONAL:
         return f"[{word} ...]"
@@ -105,6 +112,8 @@ def _read(entry: Command, words: list[str]) -> tuple[list, dict]:
             named.append(p.name)
             if p.default is False:
                 reader.add_argument(_option(p), dest=p.name, action="store_true")
+            elif p.default == ():
+                reader.add_argument(_option(p), dest=p.name, action="extend", nargs="+", default=[])
             else:
                 kind = type(p.default) if isinstance(p.default, (int, float)) else str
                 reader.add_argument(_option(p), dest=p.name, type=kind, required=p.default is p.empty,
@@ -134,8 +143,7 @@ def overview() -> list[str]:
     for kind, title in KINDS.items():
         rows = [e for e in TABLE.values() if e.kind == kind]
         if rows:
-            wide = max(len(e.use) for e in rows)
-            out += ["", title, *(f"  {e.use:{min(wide, 34)}}  {e.summary}" for e in rows)]
+            out += ["", title, *(f"  {e.short:30} {e.summary}" for e in rows)]
     return out
 
 

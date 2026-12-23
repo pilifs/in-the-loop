@@ -1,7 +1,7 @@
 # Instructions for Claude Code
 
 Claude Code, Codex and Antigravity share this procedure. Sessions are traced and redacted logs can become public.
-Ask with [`factory`](factory/README.md). It lists the questions, answers in a few lines and names the next command.
+Ask and act with [`factory`](factory/README.md). It lists the commands, answers in a few lines and names the next one.
 Where it isn't installed, use `python3 factory` from the checkout's root. The older commands below keep working.
 Start with the component you are changing. [Choose the relevant operating note](llm-dlc/operating-notes.md)
 before a fresh workspace, merge, default test run, separate build or external fetch.

@@ -1,6 +1,6 @@
 """Agents at work, each on one brief or one task."""
-from ..areas import ROOT, load
-from ..run import Answer, Refused, command
+from ..areas import ROOT, load, tool, whole
+from ..run import CHANGE, LATER, Answer, Refused, command
 from ..words import cut, home, when
 
 
@@ -38,7 +38,9 @@ def said(r: dict) -> list[str]:
 
 @command("run show", replaces=["single_run.py status", "single_run.py list"])
 def show(name=None):
-    """Where a run stands: cycle, cost, commits and an open question. Without a name, the runs at work and the last to end."""
+    """Where a run stands: cycle, cost, commits and an open question.
+
+    Without a name, the runs at work and the last five that ended."""
     if name is None:
         rows = known()
         ended = sorted((r for r in rows if not r["running"] and r["ended"]), key=lambda r: r["ended"], reverse=True)
@@ -49,3 +51,20 @@ def show(name=None):
     except runs.Problem as no:
         raise Refused(str(no), next="factory run show") from None
     return Answer(said(data), data, next="factory job list" if data["running"] else "")
+
+
+RUNS = "llm-dlc/tools/single_run.py"
+
+
+@command("run wait", replaces=["single_run.py wait"])
+def wait(name, *, timeout: "SECONDS" = 3300):
+    """Wait until a run asks something, ends or is due for a summary.
+
+    For its watcher, who acts on the answer. Exit code 3 when nothing happened in time."""
+    return whole(tool(RUNS, "wait", name, "--timeout", str(timeout)), {3: LATER})
+
+
+@command("run answer", CHANGE, replaces=["single_run.py answer"])
+def answer(name, verdict: "continue|stop", *, reason: "TEXT", confidence: "high|medium" = "high"):
+    """Tell a run that asks whether it goes on, and why. For its watcher."""
+    return whole(tool(RUNS, "answer", name, verdict, "--reason", reason, "--confidence", confidence))

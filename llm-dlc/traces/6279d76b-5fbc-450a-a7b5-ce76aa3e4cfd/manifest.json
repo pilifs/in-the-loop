@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-23T10:39:52.501Z",
-  "duration_seconds": 37051,
+  "ended": "2026-12-23T10:51:19.853Z",
+  "duration_seconds": 37739,
   "stats": {
     "turns": 16,
-    "api_calls": 692,
-    "tool_calls": 1355,
-    "tool_errors": 23,
+    "api_calls": 710,
+    "tool_calls": 1377,
+    "tool_errors": 25,
     "compactions": 11,
     "peak_context_tokens": 565625,
     "usage": {
-      "input_tokens": 1420,
-      "output_tokens": 1470945,
-      "cache_read_input_tokens": 234826017,
-      "cache_creation_input_tokens": 5757335
+      "input_tokens": 1456,
+      "output_tokens": 1513835,
+      "cache_read_input_tokens": 243935896,
+      "cache_creation_input_tokens": 5830319
     }
   },
   "tools": {
-    "Bash": 1292,
+    "Bash": 1314,
     "Read": 17,
     "Agent": 11,
     "Write": 11,
@@ -207,24 +207,24 @@
     {
       "index": 11,
       "started": "2026-12-23T09:57:32.554Z",
-      "ended": "2026-12-23T10:39:52.501Z",
+      "ended": "2026-12-23T10:51:19.853Z",
       "turns": 1,
-      "api_calls": 85,
+      "api_calls": 103,
       "usage": {
-        "input_tokens": 176,
-        "output_tokens": 137910,
-        "cache_read_input_tokens": 27754420,
-        "cache_creation_input_tokens": 450552
+        "input_tokens": 212,
+        "output_tokens": 180800,
+        "cache_read_input_tokens": 36864299,
+        "cache_creation_input_tokens": 523536
       },
-      "peak_context_tokens": 472103
+      "peak_context_tokens": 545087
     }
   ],
   "log": {
-    "sha256": "f2956c5088a4bbbfbdf927aedf81935f1e8acc3e770927eb2675189552bafd13",
-    "bytes": 13424076,
-    "lines": 9167,
+    "sha256": "d754faedc51af0c9bca92251ca5b789ee0e836a4dc2add9a3b1704063373abba",
+    "bytes": 13631237,
+    "lines": 9318,
     "gzip_bytes": null,
-    "cutId": "3fb6d47fa0c2c3fd7cdad35fde30a0f931b68cc8da7c8618ab36652c4351e643",
+    "cutId": "21aa060d70bf665ee6266569314ca7498fae00791f0ae6c92ffc45ddfb47a9d1",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -797,6 +797,14 @@
       "summary": "Add factory, one command for what agents ask",
       "body": "Agents had to know which of many scripts answers a question, and then read far too much. The queue's list was 92,000 characters, with every finished brief first. The new command lists its questions, answers in at most 15 lines and names the next useful one. A question is a short function in factory/commands that asks one area and turns its data into lines. All of them pass through one step in factory/run.py, which checks who may ask, cuts the answer, ends with one of five exit codes and keeps a line about the call without its arguments. That step is also the place where ITL can connect later.\n\nCommands for a person are shown with the line to type and never run from here. The older commands keep working. The starter in ~/.local/bin is for a person to install. It runs the code of the checkout one stands in and refuses other repositories.\n\nTwo shared functions changed. The status of a run whose workspace has been removed ended in a traceback, and now says what is on record. The list of known runs can be asked for as data.\n\nVerified against the older tools on the main checkout's live state: 285 briefs, 416 runs, all 17 open jobs, 25 other jobs with every field, guides, findings and a commit's follow-up work agree. Unit tests cover the shared step and what each question says, and one test runs the starter in made-up repositories. The complete tests of the runs, the queue's keeper, the register and the three clients pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "f2956c5088a4bbbfbdf927aedf81935f1e8acc3e770927eb2675189552bafd13"
+    },
+    {
+      "change_id": "youwxtpwmvrkvzyvukxzxmtxnllqypst",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Do the everyday work with factory",
+      "body": "The first version only answered questions. It now has the actions agents use most: check and commit a change, run the tests it reaches, register new tests, submit a manifest and wait for jobs, look at a landing before it happens or do it, and put a stale workspace right. A watcher finds the steps of the queue and of a run there too, word for word as before, because its skill relies on them.\n\nThese commands still ask the older tools. One helper runs such a tool, keeps all it prints in a file and lets the answer say what matters. When something fails, the answer names the file. The helper also keeps temporary files off /tmp, which agents had to remember themselves. Without that, five test files failed on this machine.\n\nChecking a change runs the tests, the links, the retired names and the test register side by side. The register is only checked when a test changed, since that takes about 15 seconds. The preview of a landing asks the checkout that lands, so it also works from a private workspace.\n\nVerified with unit tests of every answer, and with a test that every command gives its tool words the tool really accepts. This commit, its checks and a preview of the whole series were made with the new commands.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d754faedc51af0c9bca92251ca5b789ee0e836a4dc2add9a3b1704063373abba"
     }
   ],
   "logs": {
@@ -1139,6 +1147,15 @@
       "lines": 9167,
       "gzip_bytes": null,
       "cutId": "3fb6d47fa0c2c3fd7cdad35fde30a0f931b68cc8da7c8618ab36652c4351e643",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "d754faedc51af0c9bca92251ca5b789ee0e836a4dc2add9a3b1704063373abba": {
+      "url": null,
+      "bytes": 13631237,
+      "lines": 9318,
+      "gzip_bytes": null,
+      "cutId": "21aa060d70bf665ee6266569314ca7498fae00791f0ae6c92ffc45ddfb47a9d1",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     }

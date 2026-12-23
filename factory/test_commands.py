@@ -1,11 +1,15 @@
 """What the first questions say, on data in the form the areas give."""
+import json
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from factory import commands, words  # noqa: E402,F401
-from factory.commands import changes, jobs, queue, runs  # noqa: E402
+from factory.areas import Said  # noqa: E402
+from factory.commands import changes, jobs, queue, runs, tests  # noqa: E402
+from factory.run import Refused  # noqa: E402
 
 LONG = "2020-01-02T03:04:05Z"
 
@@ -87,6 +91,56 @@ class Changes(unittest.TestCase):
         self.assertEqual(changes.said({**data, "on": {"the line": False}})[1:], ["  made 2 Jan 2020, not landed"])
         self.assertEqual(changes.said_line({"last": data, "maintenance": {"state": "active", "restart": "new code"}})[1],
                          "maintenance is active, needs a restart: new code")
+
+
+def test_run(last, *suites, code=0, more=""):
+    account = {"run": "r1", "suites": [{"target": t, "state": state, "firstFailure": {"names": names, "log": "a/output.log"}} for t, state, names in suites]}
+    return Said(code, f"{more}\nITL test evidence {json.dumps(account)}\ndefault tier: {last}\n", Path("/l"))
+
+
+class Checks(unittest.TestCase):
+    def test_a_test_run_is_one_line_when_it_passes_and_says_what_failed_and_where_to_read(self):
+        self.assertEqual(tests.said(test_run("9 of 9 passed", more="replays: 3 agree"), 4.4), ["tests: 9 of 9 passed (4 s)"])
+        failed = test_run("8 of 9 passed; failed: x.py", ("x.py", "failed/incomplete", ["A.a", "A.b", "A.c", "A.d"]), ("y.py", "verified-retry", ["B.b"]),
+                          code=1, more="jobs: 3 records agree, 2 differ for a known reason\nturns: 1 records agree, 1 differ")
+        self.assertEqual(tests.said(failed, 0), [
+            "tests: 8 of 9 passed (0 s)", "  failed: x.py", "    A.a", "    A.b", "    A.c", "    and 1 more", "    log: ~/.local/state/in-the-loop/test-runs/r1/a/output.log",
+            "  failed once, passed again: y.py", "    B.b", "    log: ~/.local/state/in-the-loop/test-runs/r1/a/output.log", "  turns: 1 records agree, 1 differ"])
+        self.assertEqual(tests.said(Said(2, "a\nno such revision\n", Path("/l")), 1),
+                         ["the tests did not run to their end (exit 2, 1 s)", "  a", "  no such revision", "  all it said: /l"])
+
+    def test_only_a_changed_test_asks_for_the_slow_check_of_the_register(self):
+        self.assertEqual(list(changes.checks(["jobs/pipeline.py"], None)), ["tests", "guides", "retired names"])
+        asked = changes.checks(["jobs/test_view.py"], "abc")
+        self.assertEqual(asked["test register"][1:], ("lint",))
+        self.assertEqual((asked["tests"][-2:], asked["guides"][1:]), (("--from", "abc"), ("--from", "abc")))
+
+    def test_every_check_is_one_line_unless_it_stops_the_commit(self):
+        self.assertEqual(changes.said_check("guides", Said(0, "x", Path("/l"))), ["ok    guides"])
+        self.assertEqual(changes.said_check("guides", Said(1, "a.md: no such page", Path("/l"))), ["STOP  guides", "  a.md: no such page", "  all it said: /l"])
+        self.assertEqual(changes.said_check("tests", test_run("9 of 9 passed")), ["ok    tests: 9 of 9 passed"])
+
+
+class Commits(unittest.TestCase):
+    RECEIPT = {"state": "prepared", "candidate": "0123456789abcdef", "submission": "commit/1", "integrity": {"status": "pending-admission"}}
+
+    def commit(self, run, *left, **words):
+        with mock.patch.object(changes, "tool", return_value=run) as asked, mock.patch.object(changes, "changed", return_value=list(left)):
+            return changes.commit_change(**words), asked.call_args.args
+
+    def test_a_commit_says_its_id_its_state_and_what_stayed_behind(self):
+        done, asked = self.commit(Said(0, f"note\n{json.dumps(self.RECEIPT)}\n", Path("/l")), "a", "b", m=["Do it", "Because."], only=["x", "y"])
+        self.assertEqual(asked[1:], ("commit", "--only", "x", "y", "-m", "Do it", "-m", "Because."))
+        self.assertEqual((done.code, done.lines), (0, ["0123456789ab  Do it", "  prepared, waits for its landing", "  submission: commit/1", "  left uncommitted: a, b"]))
+        landed = {**self.RECEIPT, "state": "landed", "integrity": {"errors": 0}}
+        self.assertEqual(changes.said_commit(landed, "Do it", [])[1::2], ["  landed, 0 error(s)", "  left uncommitted: nothing"])
+
+    def test_a_refused_commit_says_so_in_the_tools_words(self):
+        for run in (Said(1, "commit: the summary is too long\n", Path("/l")), Said(0, "no receipt\n", Path("/l"))):
+            done, _ = self.commit(run, m=["Do it"])
+            self.assertEqual((done.code, done.lines[0]), (1, f"not committed (exit {run.code})"))
+        self.assertIn("  commit: the summary is too long", self.commit(Said(1, "commit: the summary is too long\n", Path("/l")), m=["Do it"])[0].lines)
+        self.assertRaises(Refused, changes.commit_change)
 
 
 class Words(unittest.TestCase):

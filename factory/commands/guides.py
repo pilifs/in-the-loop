@@ -5,7 +5,9 @@ from ..run import Answer, Refused, command
 
 @command("guide", replaces=["doc_links.py --read"])
 def guide(page):
-    """One section of a guide, as PAGE#SECTION. Without a section, the guide's headings."""
+    """One section of a guide, as PAGE#SECTION.
+
+    Without a section, the guide's headings."""
     try:
         text = load("doc_links").read_guide(ROOT, page)
     except ValueError as no:

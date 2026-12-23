@@ -3,8 +3,8 @@ import re
 from argparse import Namespace
 from collections import Counter
 
-from ..areas import load
-from ..run import NO, Answer, Refused, command
+from ..areas import load, tool, whole
+from ..run import LATER, NO, START, WRONG, Answer, Refused, command
 from ..words import cut, when
 
 
@@ -55,8 +55,10 @@ def one(row: dict) -> list[str]:
 
 
 @command("job show", replaces=["pipeline.py status ID", "pipeline.py view ID"])
-def show(job, *more):
-    """State, reason and result of a job. With several, a line for each."""
+def show(job, *more: "JOB"):
+    """State, reason and result of a job.
+
+    With several, a line for each."""
     wanted = [job, *more]
     data = view(*wanted)
     rows = {r["id"]: r for r in data["jobs"]}
@@ -76,3 +78,22 @@ def listing(state=None):
     data = view()
     rows = [r for r in open_jobs(data) if state in (None, r["state"])]
     return Answer(said(data, state), rows, next="factory job show ID" if rows else "")
+
+
+@command("job submit", START, replaces=["pipeline.py submit --manifest"])
+def submit(manifest, *, dry_run=False):
+    """Write the jobs of a manifest. They start once you have committed them.
+
+    --dry-run checks the manifest and writes nothing."""
+    return whole(tool("jobs/pipeline.py", "submit", "--manifest", manifest, *(["--dry-run"] if dry_run else [])))
+
+
+@command("job wait", replaces=["pipeline.py wait --collected", "pipeline.py wait --batch"])
+def wait(*jobs: "JOB", batch: "NAME" = None, timeout: "SECONDS" = 540):
+    """Wait until jobs, or all rows of one --batch, have a result that has landed.
+
+    Exit code 3 when that takes longer than --timeout, or when they are held."""
+    if bool(jobs) == bool(batch):
+        raise Refused("name the jobs, or one --batch", WRONG)
+    done = tool("jobs/pipeline.py", "wait", *(["--batch", batch] if batch else ["--collected", *jobs]), "--timeout", str(timeout))
+    return whole(done, {3: LATER, 5: LATER})
