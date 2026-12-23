@@ -69,7 +69,7 @@ def listing(root, data, all_entries):
                     "pendingAdmission": bool(e.get("intake", {}).get("pending")),
                     "earlySetup": plan["earlySetup"], "preparation": early_setup.status(e)})
     return {"inbox": inbox.inventory(root, data), "queue": out, "preparationQueue": early_setup.summary(data),
-            "current": (queue_order.current(data) or {}).get("name"), "hold": data.get("hold")}
+            **queue_order.named(data), "hold": data.get("hold")}
 
 
 def summary(api, data, entry):
@@ -89,7 +89,7 @@ def summary(api, data, entry):
             "ending": plan["ending"],
             **({"endingLabel": "Ending: open (runs until held)"} if plan["ending"] == "open" else {}),
             "phases": phases,
-            "settingsBy": entry.get("settingsBy", "legacy"), "current": (queue_order.current(data) or {}).get("name"),
+            "settingsBy": entry.get("settingsBy", "legacy"), **queue_order.named(data),
             "queueHeld": bool(data.get("hold")),
             "artifacts": entry.get("durableBrief", {}).get("artifacts", {"enabled": False})}
 

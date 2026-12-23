@@ -404,6 +404,33 @@ def _resolution(authority, expected, incoming, *, updates=None):
         return result
 
 
+def _unsettled(prepared):
+    """Where the watcher settles a conflict of a run's own landing. The run's own head stays as it was reviewed."""
+    return WriterError(f"needs-resolution: {', '.join(prepared['conflicts']) or 'the merge is not committed'}. Settle it in "
+                       f"{prepared['folder']} and commit the whole merge there (llm-dlc/operating-notes.md#managed-runs), "
+                       "then repeat this landing")
+
+
+def _settled(authority, line, incoming):
+    """INCOMING, or the watcher's committed merge of exactly that head, and of that merge when the line moved on."""
+    while (RESOLUTION_PREFIX + incoming in run_common.workspaces(authority.root)
+            and not authority.ancestor(incoming, line)):
+        prepared = _resolution(authority, line, incoming)
+        if "candidate" not in prepared:
+            raise _unsettled(prepared)
+        incoming = prepared["candidate"]
+    return incoming
+
+
+def _retire_settled(authority, incoming, receipt):
+    """Release the workspaces _settled followed. The landing is durable whether or not that succeeds."""
+    with suppress(OSError, run_common.Problem):
+        known = run_common.workspaces(authority.root)
+        while folder := known.get(name := RESOLUTION_PREFIX + incoming):
+            incoming = run_common.working_parents(folder)[0]
+            _retire_resolution(authority, name, folder, incoming, receipt)
+
+
 def _retire_resolution(authority, name, folder, incoming, receipt):
     """Release a clean writer checkout. Keep its registration, ignored files and receipt for replay."""
     if (not folder or not name.startswith(RESOLUTION_PREFIX) or receipt["state"] not in ("accepted", "satisfied")
@@ -583,10 +610,13 @@ def land(run, workspace, message, authority, *, attempts=1):
                 if run_common.working_parents(folder) != [incoming] or authority.mode() != mode:
                     raise WriterError("producer head or writer generation changed before retry")
                 old = authority.ref(LINE)
-                candidate = incoming
-                if not authority.ancestor(old, incoming) and not authority.ancestor(incoming, old):
+                candidate = tip = _settled(authority, old, incoming)
+                if not authority.ancestor(old, tip) and not authority.ancestor(tip, old):
                     words = message or (generated_subject("Merge", name + " into the line"),)
-                    candidate = merge_candidate(root, old, incoming, words)
+                    try:
+                        candidate = merge_candidate(root, old, tip, words)
+                    except SourceConflict as conflict:
+                        raise _unsettled(_resolution(authority, old, tip, updates=conflict.updates)) from None
 
                 def fence(request):
                     if authority.mode() != mode or run_common.working_parents(folder) != [incoming]:
@@ -612,7 +642,7 @@ def land(run, workspace, message, authority, *, attempts=1):
                     fence=fence,
                     predecessor=previous,
                 )
-                if result["state"] == "stale" and candidate != incoming:
+                if result["state"] == "stale" and candidate != tip:
                     abandon_candidate(root, candidate)
                 if result["state"] != "stale":
                     break
@@ -621,6 +651,7 @@ def land(run, workspace, message, authority, *, attempts=1):
             raise WriterError(json.dumps(result, sort_keys=True))
         if not authority.ancestor(incoming, result["after"]):
             raise WriterError("producer change was rewritten after admission. Review the new head separately")
+        _retire_settled(authority, incoming, result)
         # Publishing the canonical ref also covers an exit before the jj workspace reflects it.
         with landing.sync_lock(root):
             try:

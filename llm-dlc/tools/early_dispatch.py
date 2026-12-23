@@ -313,7 +313,7 @@ def _look(api, root, budget, observations=None):
         if not p or "setup-start" in e.get("done", []):
             continue
         old = _entry(work.base, e["name"])["preparation"]
-        if e is queue_order.current(data) and p["state"] in early.OPEN and not p.get("foregroundAt"):
+        if queue_order.has_turn(data, e) and p["state"] in early.OPEN and not p.get("foregroundAt"):
             early.change(e, p["state"], foregroundAt=api.now())
         if p["state"] in early.BUSY or p.get("draining"):
             try:
@@ -463,7 +463,7 @@ def take(api, root, data, e):
         return {"waitingFor": p["run"], "next": p.get("attention") or p.get("reason") or f"single_run.py wait {p['run']}"}
     if p["state"] != "ready":
         return False
-    if e is not queue_order.current(data) or early.barrier(data, e):
+    if not queue_order.has_turn(data, e) or early.barrier(data, e):
         return {"waitingFor": p["run"], "next": "the prepared brief awaits its foreground turn"}
     try:
         receipt = _receipt(api, root, e, p, machine_budget.HostBudget(root))
@@ -528,7 +528,7 @@ def configure(api, root, data, args):
         limits.pop("whileHeld", None)
     if selected := getattr(args, "allow_held", None):
         e = _entry(data, selected)
-        if not data.get("hold") or not e or not early.enabled(e) or queue_order.current(data) in (None, e):
+        if not data.get("hold") or not e or not early.enabled(e) or queue_order.has_turn(data, e):
             raise Problem("select an enabled future setup while the queue is held")
         p = e.get("preparation") or {}
         if (p.get("draining") or (p and not p.get("retry") and p["state"] not in early.BUSY)

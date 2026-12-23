@@ -628,8 +628,7 @@ def _held_after(data: dict) -> list[str]:
 
 def hold_boundary(data: dict) -> str:
     """What a setup allowed under a hold was allowed for. A later hold, turn or stop-after decision needs a new choice."""
-    current = queue_order.current(data)
-    return digest([data.get("hold"), current and current["name"], _held_after(data)])
+    return digest([data.get("hold"), *(e["name"] for e in queue_order.turns(data)), _held_after(data)])
 
 
 def migrate(data: dict) -> dict:

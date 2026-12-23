@@ -169,7 +169,6 @@ def queue_rows(root, data, jobs, now):
     import queue_state
     import run_record
 
-    current = queue_order.current(data)
     records, owners, runs = {}, {}, {}
     for order, entry in enumerate(queue_order.live(data), 1):
         key = name(entry["name"])
@@ -218,7 +217,7 @@ def queue_rows(root, data, jobs, now):
             group, state, owner, reason = "running", "running", "controller", "controller active"
         elif run and queue_order.waits(data, entry):
             group, state, reason = "waiting", "parked", "stopped phase awaits its turn"
-            fields["dependency"] = name(current["name"])
+            fields["dependency"] = name(queue_order.ahead(data, entry)["name"])
         elif run:
             batch = _setup_batch(run, jobs, leg) if record.get("setup") else None
             group, state, reason = "attention", "stopped", "inspect stopped phase"
@@ -252,9 +251,9 @@ def queue_rows(root, data, jobs, now):
         if group == "next" and reason != "advance setup":
             if data.get("hold"):
                 group, state, reason = "waiting", "held", "queue hold"
-            elif entry is not current:
+            elif first := queue_order.ahead(data, entry):
                 group, state, reason = "waiting", "waiting", "queue order"
-                fields["dependency"] = name(current["name"])
+                fields["dependency"] = name(first["name"])
             elif preparation.get("state") == "ready":
                 reason = "setup ready for foreground"
         if early_setup.enabled(entry):
@@ -270,7 +269,7 @@ def queue_rows(root, data, jobs, now):
             rows.append(item("dead/" + key, "attention", "watcher", "blocked", "inspect dead letter",
                              "python3 llm-dlc/tools/brief_queue.py list", brief=key, generation=generation(entry.get("generation"))))
     early = early_setup.summary(data)
-    return rows, {"current": name(current["name"]) if current else None, "held": bool(data.get("hold")), "capacity": _capacity(root),
+    return rows, {"current": name(queue_order.named(data)["current"]), "held": bool(data.get("hold")), "capacity": _capacity(root),
                   "earlySetup": {k: early[k] for k in ("maxEarlySetups", "maxPreparedAhead", "paused")},
                   "preparing": len(early["active"]), "ahead": len(early["ahead"])}, owners, runs
 

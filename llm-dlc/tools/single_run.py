@@ -142,7 +142,7 @@ import brief_artifacts
 REPO = Path(__file__).resolve().parents[2]
 INTERVAL = 1800
 MODEL, EFFORT = "claude-fable-5-2", "high"
-VERDICT_WAIT = 900  # seconds the loop waits for the watcher after a cycle: time to read a report, or to ask the user
+VERDICT_WAIT = 2700  # seconds the loop waits for the watcher after a cycle: it may be busy with another run, or ask the user
 # What a later cycle is told when the user gave no message of their own. It asks for the two things a watcher
 # needs to see at the end of a turn: that the work is committed, and a plain word when there is nothing left.
 DEFAULT_CONTINUE = ("Continue the work toward the outcome you were given. Take the next piece that is not done, "

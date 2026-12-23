@@ -1041,18 +1041,18 @@ class LivePublisher:
             running_out.append(item)
 
         queued_entries = [e for e in entries if e.get("state") == "queued"]
-        active_fam = readers.active_brief({"entries": entries})
+        at_work = readers.briefs_at_work({**q_doc, "entries": entries})
         queued_fams = {
             readers._family_of(e)
             for e in entries
-            if readers._is_unfinished(e) and readers._family_of(e) != active_fam
+            if readers._is_unfinished(e) and readers._family_of(e) not in at_work
         }
 
         state_obj: dict[str, Any] = {
             "asOf": as_of,
             "hold": hold_out,
             "turn": {
-                "family": active_fam,
+                "family": next(iter(at_work), None),
                 "since": None,
             },
             "running": running_out,

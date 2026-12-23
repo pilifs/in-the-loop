@@ -34,6 +34,8 @@ Version 1 of the queue has an explicit version, a single session-history record,
 On 2026-12-22 families, rounds and the assembly line were removed ([retired workflows](../../llm-dlc/retired.md#families-and-rounds)). The three cases that exercised them left the corpus: a staged round, an admission wave and its refused landing. In the other cases an entry no longer carries `family` or `workflow`, a start no longer carries `family` or `turn`, and three messages are worded anew. Every status, state, journal event and session is as recorded before.
 
 Version 1 expects Claude Opus 5.6 as the default setup model since 2026-12-21, when the user moved the Opus role from 5.5. The original baseline still records 5.5.
+Since 2026-12-23 it expects a run to wait 45 minutes for the watcher’s answer, where the baseline records 15, because one
+watcher can have several runs.
 
 ### Check the first difference
 

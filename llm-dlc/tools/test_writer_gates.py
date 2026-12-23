@@ -100,6 +100,18 @@ class Gates(unittest.TestCase):
             self.assertEqual(calls, ["land", "checkpoint", "cleanup"])
 
     @cost("tool")
+    def test_a_bare_finish_needs_exactly_one_stopped_run_among_the_workspaces(self):
+        entries = [{"name": name, "state": "domain", "runs": {"domain": name}, "done": ["domain-start"],
+                    "settings": {"workspace": name + "-ws"}} for name in ("one", "two")]
+        states = dict.fromkeys(("one", "two"), "stopped")
+        with (mock.patch.object(queue_state, "read", return_value={"entries": entries}),
+              mock.patch.object(brief_queue, "run_state", lambda root, run: states[run])):
+            with self.assertRaisesRegex(run_common.Problem, "next --finished RUN"):
+                writer_runs.finish(self.f.authority, self.f.root, True, self.fail)
+            states["one"] = "running"
+            self.assertEqual(writer_runs.finish(self.f.authority, self.f.root, True, lambda chosen: {"run": chosen["run"]}), {"run": "two"})
+
+    @cost("tool")
     def test_exact_review_head_lands_once_and_clears_only_the_workspace_obstruction(self):
         import durable_brief
         import maintenance_replay
@@ -148,14 +160,14 @@ class Gates(unittest.TestCase):
         (folder / "lib/a.txt").write_text("one\n")
         with mock.patch.object(landing, "merged_in", return_value=False):
             self.assertIsNone(mark())
-        self.assertEqual(queue_order.current(data)["name"], "later", "it began, so it keeps its turn until it is moved back")
+        self.assertEqual(queue_order.named(data)["current"], "later", "it began, so it keeps its turn until it is moved back")
         active["parked"] = mark()
-        self.assertEqual(queue_order.current(data)["name"], "first")
+        self.assertEqual(queue_order.named(data)["current"], "first")
         self.assertEqual(active["done"], ["domain-start"])
         self.assertIn("waits behind first", writer_runs._out_of_turn(data, active, run, "domain"))
         data["entries"][0]["state"] = "done"
         self.assertIsNone(writer_runs._out_of_turn(data, active, run, "domain"))
-        self.assertEqual(brief_queue.taken_up(f.root, data), "domain", "the mark stays until the run is continued")
+        self.assertEqual(brief_queue.taken_up(f.root, active), "domain", "the mark stays until the run is continued")
         self.assertIn("parked", active)
 
     @cost("tool")
@@ -197,7 +209,7 @@ class Gates(unittest.TestCase):
             self.assertIsNone(writer_workspace.review_owner(f.root, "shared"))
             self.assertEqual(entry["done"], ["domain-start"])
             data["entries"][0]["state"] = "done"
-            self.assertEqual(brief_queue.taken_up(f.root, data), run.name)
+            self.assertEqual(brief_queue.taken_up(f.root, entry), run.name)
             self.assertEqual(writer_workspace.review_owner(f.root, "shared")["domain"], run.name)
             ticket = writer_runs.register(f.authority, sync.services(), run, SimpleNamespace())
             self.assertEqual(ticket["payload"]["parent"], later)

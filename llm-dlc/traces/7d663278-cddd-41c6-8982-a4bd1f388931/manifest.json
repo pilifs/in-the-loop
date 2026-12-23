@@ -12,37 +12,38 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T21:50:29.434Z",
-  "ended": "2026-12-23T01:44:14.893Z",
-  "duration_seconds": 100425,
+  "ended": "2026-12-23T04:46:06.851Z",
+  "duration_seconds": 111337,
   "stats": {
-    "turns": 24,
-    "api_calls": 1184,
-    "tool_calls": 1913,
-    "tool_errors": 23,
-    "compactions": 21,
+    "turns": 30,
+    "api_calls": 1326,
+    "tool_calls": 2159,
+    "tool_errors": 24,
+    "compactions": 22,
     "peak_context_tokens": 566517,
     "usage": {
-      "input_tokens": 2416,
-      "output_tokens": 2131281,
-      "cache_read_input_tokens": 350638886,
-      "cache_creation_input_tokens": 9341077
+      "input_tokens": 2714,
+      "output_tokens": 2389514,
+      "cache_read_input_tokens": 397093529,
+      "cache_creation_input_tokens": 10368058
     }
   },
   "tools": {
-    "Bash": 1863,
-    "Read": 20,
-    "Write": 10,
-    "SendMessage": 4,
+    "Bash": 2103,
+    "Read": 22,
+    "Write": 11,
+    "SendMessage": 5,
+    "ToolSearch": 5,
+    "ListAgents": 4,
     "TaskStop": 4,
-    "ToolSearch": 4,
     "Agent": 3,
-    "ListAgents": 3,
     "AskUserQuestion": 1,
     "Skill": 1
   },
   "files_touched": [
     "~/.cache/in-the-loop/reports/multi-brief-cleanup-plan-2026-12-22.md",
     "~/.cache/in-the-loop/reports/multi-brief-streams-plan-2026-12-22.md",
+    "~/.cache/in-the-loop/reports/parallel-streams-review-2026-12-23.md",
     "~/.cache/in-the-loop/reports/queue-cleanup-landing-2026-12-22.md",
     "~/.cache/in-the-loop/reports/replay-first-foundation-plan-2026-12-22.md",
     "~/.cache/in-the-loop/reports/replay-first-north-star-notes-2026-12-23.md",
@@ -348,24 +349,38 @@
     {
       "index": 21,
       "started": "2026-12-23T01:43:00.529Z",
-      "ended": "2026-12-23T01:44:14.893Z",
-      "turns": 0,
-      "api_calls": 2,
+      "ended": "2026-12-23T04:18:53.538Z",
+      "turns": 2,
+      "api_calls": 76,
       "usage": {
-        "input_tokens": 4,
-        "output_tokens": 1770,
-        "cache_read_input_tokens": 133193,
-        "cache_creation_input_tokens": 93870
+        "input_tokens": 164,
+        "output_tokens": 139067,
+        "cache_read_input_tokens": 23742319,
+        "cache_creation_input_tokens": 668643
       },
-      "peak_context_tokens": 115421
+      "peak_context_tokens": 549343
+    },
+    {
+      "index": 22,
+      "started": "2026-12-23T04:18:53.441Z",
+      "ended": "2026-12-23T04:46:06.851Z",
+      "turns": 4,
+      "api_calls": 68,
+      "usage": {
+        "input_tokens": 138,
+        "output_tokens": 120936,
+        "cache_read_input_tokens": 22845517,
+        "cache_creation_input_tokens": 452208
+      },
+      "peak_context_tokens": 473759
     }
   ],
   "log": {
-    "sha256": "a0a145b0d95c3a93518ff68b8ad332653a8dc35c3e61e3b5371c921894367091",
-    "bytes": 21775119,
-    "lines": 13278,
+    "sha256": "a0356f601c559736b7bd3e2831564c0b9579103d1323e6eb3d774fa3e372b8bb",
+    "bytes": 24260848,
+    "lines": 14897,
     "gzip_bytes": null,
-    "cutId": "95d0e7be2edafc525cb83bf542f894668d6a4d34552fb07027eeb63c453e61fc",
+    "cutId": "a31f43026fed8571a0c16b31d383de8a4f11b6a2df967a0626ffa0a13f11c604",
     "generation": 1,
     "stream": "7d663278-cddd-41c6-8982-a4bd1f388931"
   },
@@ -890,6 +905,14 @@
       "summary": "Merge the line and say when recorded history has gone missing",
       "body": "Brings the replay foundation up to the line at 6e9256bd4d44. The three conflicts were generated overviews, rendered again from the merged session files.\n\nTwo components read records that lie outside Git: the agent turns in the workspaces and the commit ledger. If some of them disappeared, a replay of the whole history only counted fewer records and still agreed. A run now compares the number with that of the last run on the same machine and says how many are gone. It stays a warning. The counts are kept in ~/.cache/in-the-loop/replay-records, not in the repository.\n\nVerified with the tests of the tool, the commit check on the merge (196 of 196 test targets) and a replay of all recorded landings and turns.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "a0a145b0d95c3a93518ff68b8ad332653a8dc35c3e61e3b5371c921894367091"
+    },
+    {
+      "change_id": "xrmpoksltnlkkvrwqplonkzzmzpmpyuk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Run briefs side by side, one in each workspace",
+      "body": "The brief queue had one turn at a time. queue_order.turns now gives every workspace its own: briefs that share a workspace take turns as before, and briefs with different ones (their setting workspace) run side by side. brief_queue.py next goes through every turn, so one call starts a brief in each free workspace. next --finished RUN hands over the brief RUN belongs to and leaves the others as they are. A brief that cannot go on stops no other. The report has the others under others, and a bare --finished needs exactly one stopped run. With one workspace the order is what it was: the recorded queue log still gives the same 84 starts.\n\nA reviewed brief can land after a conflict. Its landing could only take the exact reviewed head, so a conflict with another brief had no way out. writer_workspace.land now prepares the same kind of folder as land-candidate does. The watcher settles the conflict there, commits the merge and repeats the call. The reviewed head lands unchanged, together with that merge, and the folder is released. land-candidate stays closed for such a head.\n\nA run waits 45 minutes for the watcher's answer instead of 15, because one watcher can have several runs. The queue does not move a workspace while a loop is at work in it, and a brief that has begun keeps its workspace. The guides, the specification and the run skill say how to run several briefs at once. A hold still stops every launch, reviews and restarts included.\n\nVerified: test_costs.py run --changed --slow passed all 200 test files (3,045 tests, none skipped). After it came one line in writer_polls.py and a renamed variable in upcoming_work.py, checked with the three writer test files that use the poll, test_writer_upcoming.py and the quick run (184 of 184). Two rehearsals with stand-in agents and the real commit writer: five briefs at once through review, final pass and landing in mixed order, and a reviewed brief landing after a conflict.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "a0356f601c559736b7bd3e2831564c0b9579103d1323e6eb3d774fa3e372b8bb"
     }
   ],
   "logs": {
@@ -1232,6 +1255,15 @@
       "lines": 13278,
       "gzip_bytes": null,
       "cutId": "95d0e7be2edafc525cb83bf542f894668d6a4d34552fb07027eeb63c453e61fc",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "a0356f601c559736b7bd3e2831564c0b9579103d1323e6eb3d774fa3e372b8bb": {
+      "url": null,
+      "bytes": 24260848,
+      "lines": 14897,
+      "gzip_bytes": null,
+      "cutId": "a31f43026fed8571a0c16b31d383de8a4f11b6a2df967a0626ffa0a13f11c604",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     }

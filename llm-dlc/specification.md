@@ -246,9 +246,10 @@ At the first deployment of queue format 1, let in-flight writers finish and stop
 
 ## The brief queue’s turn
 
-One brief has the turn at a time. [`queue_order.current`](tools/queue_order.py) names it: the first unfinished brief in
-the queue’s order that has begun and was not moved back, else the first unfinished one. A brief keeps the turn until its
-work has landed. The one thing that can run beside it is an [early setup](early-setup.md) of a later brief.
+Each workspace has one turn. [`queue_order.turns`](tools/queue_order.py) gives it to the first unfinished brief of that
+workspace, in the queue’s order, that has begun and was not moved back, else to the first unfinished one. A brief keeps
+the turn until its work has landed. Briefs in different workspaces run side by side, and an
+[early setup](early-setup.md) can run ahead of its turn. Landings stay one at a time.
 
 The order is a person’s or the watcher’s to change, and nothing else changes it.
 
@@ -263,11 +264,12 @@ The order is a person’s or the watcher’s to change, and nothing else changes
   a landing or a review. When the brief has the turn again, `next` names the run, which continues the original session
   from the current admitted parent. The next leg restores normal review and landing.
 - **Setting a brief aside.** `hold NAME` takes one brief out of turn and keeps its state, runs and place. `release NAME`
-  puts it back. One that had begun then waits behind the brief at work. A stop by a provider’s filter
+  puts it back. One that had begun then waits behind the brief at work in its workspace. A stop by a provider’s filter
   (`--policy provider-filter-stop`) is never released.
-- **Holding the queue.** `hold` lets what is under way finish and land, and nothing new starts until `resume`. A hold a
-  person set is not ended from inside a run, and a session’s hold never takes the place of a person’s. A brief with
-  `holdAfter=yes` holds the queue when it is done, and also when it is set aside after it has begun.
+- **Holding the queue.** `hold` lets what is under way finish and land, and nothing new starts until `resume`, in any
+  workspace. That includes a review, a final pass and a restart of a brief at work. A hold a person set is not ended from
+  inside a run, and a session’s hold never takes the place of a person’s. A brief with `holdAfter=yes` holds the queue
+  when it is done, and also when it is set aside after it has begun.
 
 A start blocked by unlanded workspace commits becomes eligible again once that workspace’s head is on the line. The
 original failure remains in the journal and normal start checks still apply. Other start errors still require attention.

@@ -1655,7 +1655,7 @@ that at admission ([`setup_permits.py`](setup_permits.py)).
   checkout with no store), in the form `itl-setup-permits/v1`. Its `early` and `foreground` lists hold pairs of a run and
   a generation. The queue rewrites it whenever it looks at its preparations.
 - **Admission.** A job of an early setup starts only while its own pair is in one of the lists. Jobs under `early` use what
-  the other jobs leave free. A pair under `foreground` belongs to the brief that has the turn, and its jobs are as urgent
+  the other jobs leave free. A pair under `foreground` belongs to a brief that has the turn, and its jobs are as urgent
   as any other. A job that is running is never touched.
 - **No file, or one that cannot be read, permits none.** The jobs wait with the reason `early setup requires a current
   permit for this run and generation`. Any other job starts under the ordinary limits.

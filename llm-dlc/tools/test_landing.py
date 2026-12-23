@@ -742,6 +742,8 @@ class OntoTheLine(Fixture):
         self.write("lib.txt", "two\n", message="the line moves")
         self.write("llm-dlc/index.json", "stale\n", folder)  # trace output a sync.py run left in the workspace
         self.jj(folder, "status")
+        with mock.patch.object(landing, "loops_in", return_value=[7]), self.assertRaisesRegex(run_common.Problem, "a loop is at work"):
+            landing.onto_line(self.root, "ws")
         self.assertTrue(landing.onto_line(self.root, "ws").startswith("moved onto "))
         self.assertEqual((folder / "lib.txt").read_text(), "two\n")
         self.assertEqual((folder / "llm-dlc/index.json").read_text(), "base\n")

@@ -48,7 +48,7 @@ from pathlib import Path
 from queue_lock import writer
 import landing_timing as timing
 from session_table import INDEX_BEGIN, INDEX_END, outside_table
-from run_common import Problem, Run, head_change, jj, store, working_parents, workspaces
+from run_common import Problem, Run, head_change, jj, loops_in, store, working_parents, workspaces
 import finding_numbers
 import merge_resolution
 # The conflict rules are merge_resolution's, which a hand merge uses too; these names stay readable here.
@@ -164,7 +164,8 @@ def start_obstruction_cleared(root: Path, step: str, workspace: str, problem: st
 
 def onto_line(root: Path, workspace: str) -> str:
     """The workspace, moved to the line's last commit so that a run starts from everything landed: refused while it
-    holds uncommitted work or commits the line lacks. A workspace that does not exist yet is made by `start`."""
+    holds uncommitted work or commits the line lacks, or a loop is at work in it. A workspace that does not exist yet is
+    made by `start`."""
     known = workspaces(root)
     if workspace not in known:
         return "made by the run's start"
@@ -180,6 +181,8 @@ def onto_line(root: Path, workspace: str) -> str:
     incoming = commit_id(root, f"{workspace}@-")
     if incoming == heads[0]:
         return "on the line already"
+    if at_work := loops_in(folder):
+        raise Problem(f"a loop is at work in the workspace {workspace} (pid {at_work[0]}): it stays where it is")
     dirty = [f for f in jj(folder, "diff", "-r", "@", "--name-only").stdout.splitlines() if f.strip()]
     left = [f for f in dirty if not regenerable(folder, f)]
     if left:

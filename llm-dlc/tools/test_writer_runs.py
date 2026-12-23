@@ -324,7 +324,8 @@ class Runs(unittest.TestCase):
 
         def poll(root, finished, *, wait):
             polls.append((root, finished, wait))
-            return {"steps": ["domain-land"], "started": "next-domain"}
+            return {"steps": ["domain-land"], "started": "next-domain",
+                    "others": [{"brief": "beside", "started": "beside-domain"}, {"brief": "case", "underWay": "case-domain"}]}
 
         self.enterContext(mock.patch.object(brief_queue, "cmd_next", poll))
 
@@ -346,7 +347,7 @@ class Runs(unittest.TestCase):
         writer_polls.configure(host.authority, "armed")
         due("ended")
         answer = deliver()[0]["result"]
-        self.assertEqual((answer["state"], answer["landed"], answer["started"]), ("ordinary-poll", ["domain-land"], ["next-domain"]))
+        self.assertEqual((answer["state"], answer["landed"], answer["started"]), ("ordinary-poll", ["domain-land"], ["next-domain", "beside-domain"]))
         observed = subprocess.check_output(["git", "-C", str(host.root), "rev-parse", LINE], text=True).strip()
         self.assertEqual(observed, host.base)
         self.assertEqual(deliver(), [])

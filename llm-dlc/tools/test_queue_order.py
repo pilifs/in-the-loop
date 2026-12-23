@@ -28,6 +28,11 @@ def brief(name, state="queued", **fields):
     return {"name": name, "state": state, "source": f"{name}.md", "done": [], "runs": {}, "settings": {}, **fields}
 
 
+def first(data):
+    """The brief with the turn, in a queue whose briefs share one workspace."""
+    return next(iter(queue_order.turns(data)), None)
+
+
 SET_UP = dict(state="setup", done=["setup-start", "setup-land", "notes"], runs={"setup": "first-setup"})
 
 
@@ -35,18 +40,34 @@ class Turns(unittest.TestCase):
     def test_a_brief_that_began_keeps_its_turn_until_it_is_done_moved_back_or_set_aside(self):
         began, second, third = brief("first", **SET_UP), brief("second"), brief("third")
         named = lambda *rows: {"entries": list(rows)}
-        self.assertIsNone(queue_order.current(named(brief("old", "done"), brief("gone", "removed"))))
-        self.assertIs(queue_order.current(named(second, third)), second)
+        self.assertIsNone(first(named(brief("old", "done"), brief("gone", "removed"))))
+        self.assertIs(first(named(second, third)), second)
         ahead = named(second, began, third)
-        self.assertIs(queue_order.current(ahead), began, "a brief put before the one at work waits for it")
+        self.assertIs(first(ahead), began, "a brief put before the one at work waits for it")
         self.assertEqual([e["name"] for e in queue_order.before(ahead, third)], ["first", "second"])
         self.assertEqual((queue_order.before(ahead, began), queue_order.waits(ahead, began)), ([], None))
         began["parked"] = {"at": "then", "by": "a test"}
-        self.assertIs(queue_order.current(ahead), second, "moved back: its place decides, as for one that has not begun")
+        self.assertIs(first(ahead), second, "moved back: its place decides, as for one that has not begun")
         self.assertIn("first was moved back in the queue and waits behind second", queue_order.waits(ahead, began))
         second["state"] = "done"
-        self.assertIs(queue_order.current(ahead), began)
+        self.assertIs(first(ahead), began)
         self.assertIsNone(queue_order.waits(ahead, began), "it has the turn again")
+
+    def test_each_workspace_has_a_turn_of_its_own(self):
+        there = {"settings": {"workspace": "stream-2"}}
+        one, two, three, four = brief("one"), brief("two", **there), brief("three"), brief("four", **there)
+        data = {"entries": [one, two, three, four]}
+        shared = queue_order.workspace(data, one)
+        names = lambda rows: [e["name"] for e in rows]
+        self.assertEqual(queue_order.named(data), {"current": "one", "turns": {shared: "one", "stream-2": "two"}})
+        self.assertEqual((queue_order.ahead(data, three), queue_order.ahead(data, two)), (one, None))
+        self.assertEqual(names(queue_order.before(data, four)), ["one", "two", "three"], "of every workspace: any may hold the queue")
+        four["runs"] = {"domain": "four"}
+        self.assertEqual(names(queue_order.turns(data)), ["one", "four"], "it has begun, and keeps the turn of its own workspace")
+        four["parked"] = {"at": "then", "by": "a test"}
+        self.assertEqual(queue_order.waits(data, four), "four was moved back in the queue and waits behind two")
+        two["state"] = four["state"] = "done"
+        self.assertEqual(queue_order.named(data), {"current": "one"}, "with one workspace a report names one brief, as ever")
 
     def test_an_interrupted_run_is_suspended_only_while_nothing_touched_it(self):
         entry = brief("first", "domain", generation=2, runs={"domain": "first"}, parked={"run": "first", "receipt": "r"})
@@ -117,7 +138,7 @@ class TheRecordedStarts(unittest.TestCase):
             elif action == "transition":
                 if row["time"] >= self.SINCE and (phase := self.started(row)) not in (None, "generate"):
                     parks = {key: until for key, until in parks.items() if by.get(until, {}).get("state") != "done"}
-                    now = queue_order.current({"entries": [e for e in entries if family.get(e["name"], e["name"]) not in parks]})
+                    now = first({"entries": [e for e in entries if family.get(e["name"], e["name"]) not in parks]})
                     same += now is entry
                     other += [] if now is entry else [(row["time"][:16], name, phase, now["name"])]
                 entry.update({key: after[key] for key in ("done", "runs") if key in after})
@@ -176,7 +197,7 @@ class Commands(QueueFile):
         self.run_queue("move", "first", "--after", "second")
         moved = self.data()["entries"][1]
         self.assertEqual((self.order(), {k: moved[k] for k in SET_UP}), (["second", "first", "third"], SET_UP))
-        self.assertEqual(queue_order.current(self.data())["name"], "second")
+        self.assertEqual(first(self.data())["name"], "second")
         self.assertEqual([(row["action"], row["state"]) for row in self.logged()], [("move", "setup")])
         self.assertEqual(self.commits, [("Move first on the brief queue", [queue.LOG])], "a move that is refused commits nothing")
         self.assertIn("moved back", self.run_queue("list"))
@@ -185,7 +206,7 @@ class Commands(QueueFile):
         self.write(data["entries"])
         self.run_queue("move", "third", "--before", "first")
         self.assertEqual((self.order(), "parked" in self.data()["entries"][2]), (["second", "third", "first"], False))
-        self.assertEqual(queue_order.current(self.data())["name"], "first", "its turn came, and it keeps it")
+        self.assertEqual(first(self.data())["name"], "first", "its turn came, and it keeps it")
 
     def test_a_brief_with_work_that_is_not_landed_does_not_move(self):
         for state, done, runs in (("setup", ["setup-start"], {"setup": "first-setup"}),
@@ -205,7 +226,7 @@ class Commands(QueueFile):
         self.assertEqual(self.data()["entries"][0]["parked"], mark, "the start still has to find it")
         run.update(stopAsked=None)
         self.run_queue("move", "second", "--before", "first")
-        self.assertEqual((self.order(), queue_order.current(self.data())["name"]), (["second", "first"], "first"), "no brief slips in before it")
+        self.assertEqual((self.order(), first(self.data())["name"]), (["second", "first"], "first"), "no brief slips in before it")
 
     def test_a_brief_set_aside_by_name_keeps_what_it_has_and_is_released_to_its_place(self):
         report = self.run_queue("hold", "first", "--reason", "its plan and its setup disagree")
@@ -237,7 +258,7 @@ class Commands(QueueFile):
         data["entries"][0].update(state="domain", done=["setup-start", "setup-land", "notes", "domain-start"], runs={"setup": "x", "domain": "second"})
         self.write(data["entries"], deadLetter=data["deadLetter"])
         self.assertEqual(self.run_queue("release", "first")["next"], "it waits behind second")
-        self.assertEqual((self.order(), queue_order.current(self.data())["name"]), (["first", "second", "third"], "second"))
+        self.assertEqual((self.order(), first(self.data())["name"]), (["first", "second", "third"], "second"))
 
     def test_a_persons_hold_is_a_persons_to_end_and_a_stopped_phase_gives_its_reservation_back(self):
         self.write([brief("first", "setup", done=["setup-start"], runs={"setup": "first-setup"}), brief("second")])

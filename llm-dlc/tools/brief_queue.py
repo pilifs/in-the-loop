@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""The brief queue: the briefs a watcher runs one after the other, each as a single-agent run (single_run.py), with
-a setup phase before it by default (.claude/skills/orchestrate-run/queue.md).
+"""The brief queue: the briefs a watcher runs, each as a single-agent run (single_run.py), with a setup phase before it
+by default (.claude/skills/orchestrate-run/queue.md).
 
   llm-dlc/loop-summaries/queue.json   the queue as it stands (gitignored: it changes too often to commit)
   llm-dlc/loops/queue-journal/        every change to it, one JSON line each, a file a line (DAY/TIME-DIGEST.json, so
@@ -11,7 +11,8 @@ a setup phase before it by default (.claude/skills/orchestrate-run/queue.md).
   briefs/inbox/auto/                 submissions explicitly delegated to the watcher
   ~/code/scripts/analysis/queue/     legacy inbox, imported on next only with BRIEF_QUEUE_INBOX set
 
-One brief has the turn at a time (queue_order.py): the one that has begun, else the first in the queue.
+Briefs in one workspace take turns: the one that has begun, else the first in the queue. Briefs in different
+workspaces (the setting `workspace`) run side by side (queue_order.py).
 
 Commands (python3 llm-dlc/tools/brief_queue.py COMMAND ...):
   preparation [--concurrency N] [--ahead N] [--pause|--resume] [--preview]
@@ -63,8 +64,8 @@ Commands (python3 llm-dlc/tools/brief_queue.py COMMAND ...):
         a run.
   machine [LIMIT=N ...]         show or change what agent sessions and verification jobs may use of this machine
                                 together (machine_budget.py)
-  next [--finished [RUN]]       the handover. It does every step that is due for the brief at work, in order, and
-        records each, so that it can be run again after a failure or a crash and carries on where it stopped: move the
+  next [--finished [RUN]]       the handover. It does every step that is due for each brief that has the turn, in order,
+        and records each, so that it can be run again after a failure or a crash and carries on where it stopped: move the
         workspace onto the line and start the setup run; when that has finished, land it, put its notes into both
         copies of the brief and commit; move the workspace onto the line again and start the domain run; when that has
         finished, if `review` is configured (default for `product` briefs: persistent Gemini Neon xhigh fixer,
@@ -74,10 +75,11 @@ Commands (python3 llm-dlc/tools/brief_queue.py COMMAND ...):
         the clean workspace once, mirror `## Review & Fixer Notes` back to the external brief if one exists,
         checkpoint develop, clear what is safe to clear, and go on to the next brief. A run that has stopped is taken
         as finished only with --finished: one stopped to wait on its jobs is continued with `single_run.py jobs` and
-        `start`, not handed over. It never promotes `main` and never runs the default tests: both are the user's to
-        decide, and it says so when a brief is done. A domain start that continues a session measures its context
-        first (the settings `handover` and `handoverCompactAt`). On a line with an unresolved conflict `next` records
-        nothing and takes no step: it prints why, with the files, and exits 1.
+        `start`, not handed over. While several briefs are at work, name the RUN. A brief that cannot go on stops no
+        other one, and the report has the other briefs under `others`. It never promotes `main` and never runs the
+        default tests: both are the user's to decide, and it says so when a brief is done. A domain start that
+        continues a session measures its context first (the settings `handover` and `handoverCompactAt`). On a line
+        with an unresolved conflict `next` records nothing and takes no step: it prints why, with the files, and exits 1.
         When a landing it made changed the queue's own code in its checkout, it takes no further step itself: the
         same process becomes the landed code and does the rest, in one report (`handover`), with a line of the log.
         A handover it cannot make (code that is not committed, or does not start) is said (`handoverRefused`) and
@@ -230,7 +232,8 @@ def locked(root: Path, what: str | None = None):
         data = read(root)
         before = copy.deepcopy(data)
         with queue_state.collecting() as events:
-            taken_up(root, data)
+            for entry in queue_order.turns(data):
+                taken_up(root, entry)
             yield data
             preparing = early_setup.relevant(before) or early_setup.relevant(data)
             if preparing:
@@ -241,11 +244,10 @@ def locked(root: Path, what: str | None = None):
                 write_permits(root, data)
 
 
-def taken_up(root: Path, data: dict) -> str | None:
-    """End the `parked` mark of the brief that has the turn again, or name its interrupted run while that still waits
+def taken_up(root: Path, entry: dict) -> str | None:
+    """End the `parked` mark of a brief that has the turn again, or name its interrupted run while that still waits
     to be continued. A mark that outlived the run's return would give the turn to any brief placed before it."""
-    entry = queue_order.current(data)
-    if not entry or not entry.get("parked"):
+    if not entry.get("parked"):
         return None
     domain = (entry.get("runs") or {}).get("domain")
     if domain and queue_order.suspended(entry, single_run.Run(root, domain).read()):
@@ -901,8 +903,7 @@ def commit_log(root: Path, report: dict, title: str, body: str) -> None:
                                          f"left uncommitted. " + CONFLICT_NEXT.format(command="next"))
             return
         names = {step.split(": ", 1)[0] for step in report.get("steps", []) if isinstance(step, str)}
-        if report.get("started"):
-            names.add(report.get("brief"))
+        names |= {row["brief"] for row in (report, *report.get("others", ())) if row.get("started")}
         copies = []
         if names:
             for entry in read(root)["entries"]:
@@ -1252,7 +1253,7 @@ def _start_review_step(root: Path, data: dict, entry: dict, s: dict, finished: b
     if d_state == "running":
         return {"underWay": domain_run, "next": f"`single_run.py wait {domain_run}`: nothing to hand over yet"}
     if not finished:
-        return {"stopped": domain_run, "next": f"if {domain_run} has finished, `brief_queue.py next --finished`; if it only waits on "
+        return {"stopped": domain_run, "next": f"if {domain_run} has finished, `brief_queue.py next --finished {domain_run}`; if it only waits on "
                                                f"its jobs, `single_run.py jobs {domain_run}` and then `single_run.py start {domain_run}`"}
 
     run = _review_run_name(entry)
@@ -1419,7 +1420,7 @@ def _accept_review(root, data, entry, run, workspace, ran, out, handed, *, at=No
             "model": out.get("model"), "ranWith": ran,
             **({"handover": handed} if handed else {}),
             "next": f"watch it (`single_run.py wait {run}` as a background task); when it has finished, "
-                    f"`brief_queue.py next --finished`"}
+                    f"`brief_queue.py next --finished {run}`"}
 
 
 def _final_note(root, entry, status, run, reason, head=None):
@@ -1733,7 +1734,7 @@ def _accept_start(root, data, entry, s, run, ran, out, moved, *, began=None, han
     return {"started": run, "workspace": moved, "session": out.get("session"), "model": out.get("model"), "ranWith": ran,
             **({"handover": handed} if handed else {}),
             "next": f"watch it (`single_run.py wait {run}` as a background task); when it has finished, "
-                    f"`brief_queue.py next --finished`"}
+                    f"`brief_queue.py next --finished {run}`"}
 
 
 def _recover_start(root, data, entry, s, run, kind):
@@ -2228,7 +2229,23 @@ def cmd_watch(root: Path, timeout: float, interval: float = WATCH_LOOK) -> tuple
         time.sleep(max(0.0, min(interval, until - time.monotonic())))
 
 
+def named_turn(turns: list[dict], run: str | None) -> dict:
+    """The brief that `--finished` speaks for: the one RUN belongs to, or the only one at work."""
+    if run:
+        if found := next((e for e in turns if run == e["name"] or run in (e.get("runs") or {}).values()), None):
+            return found
+        raise Problem(f"{run} is no run of a brief at work ({', '.join(e['name'] for e in turns)}): "
+                      f"`brief_queue.py report` lists each brief's runs")
+    began = [e for e in turns if queue_order.begun(e)] or turns[:1]
+    if len(began) > 1:
+        raise Problem(f"{len(began)} briefs are at work ({', '.join(e['name'] for e in began)}): name the run that has "
+                      f"finished, `brief_queue.py next --finished RUN`")
+    return began[0]
+
+
 def next_steps(root: Path, finished: bool | str, carried: dict | None = None, hold_before_domain: bool = False) -> dict:
+    """Every step that is due, for each brief that has the turn in its workspace (queue_order.py): first for the one
+    --finished speaks for. The report says where it came to a stop, and under `others` where the other briefs are."""
     # HOLD_BEFORE_DOMAIN holds the queue when a domain run is due, in the same edit of the queue: a brief's setup lands at
     # its turn and its domain run does not start.
     # Nothing is recorded on a line with an unresolved conflict: not the inbox's briefs, not a step, not the log.
@@ -2236,29 +2253,35 @@ def next_steps(root: Path, finished: bool | str, carried: dict | None = None, ho
         return refusal
     # The external compatibility inbox is explicit. Ordinary drops require a watcher decision.
     report = {"inbox": take_inbox(root) if os.environ.get("BRIEF_QUEUE_INBOX") else [], "done": [], "steps": []}
+    outcomes: list[dict] = []  # where each brief came to a stop in this call
+    spoken = None  # the brief --finished spoke for
     pending = None  # the queue's code as a landing of this call left it, to hand over to once the queue is saved
     named, finished = (finished if isinstance(finished, str) else None), bool(finished)
     while True:
         if pending:
             # Does not return when it hands over: the landed code then does everything below, from the queue as saved.
-            so_far = merged_report((carried or {}).get("report"), report)
+            so_far = merged_report((carried or {}).get("report"), {**report, **({"others": outcomes} if outcomes else {})})
             report.setdefault("handoverRefused", []).append(hand_over(root, OWN, pending, so_far))
             pending = None
         with worked(root) as data:
-            entry = queue_order.current(data)
-            if entry is None:
+            turns = queue_order.turns(data)
+            if not turns:
                 count = sum(not e[dead_letter.LIST].get("archive") for e in data.get(dead_letter.LIST, []))
                 report["next"] = ("the queue is empty: nothing to start" if not count else
                                   f"nothing to start: the queue's {count} other entr"
                                   f"{'y is' if count == 1 else 'ies are'} set aside (`brief_queue.py list`)")
                 break
-            name = entry["name"]
-            if finished and named and named != name and named not in (entry.get("runs") or {}).values():
-                raise Problem(f"{named} is no run of {name}, the brief at work: `brief_queue.py report` lists each brief's runs")
-            if interrupted := taken_up(root, data):
-                report.update(brief=name, stopped=interrupted,
-                              next=f"continue the interrupted run with `single_run.py start {interrupted}`")
+            seen = {row["brief"] for row in outcomes}
+            entry = named_turn(turns, named) if finished else next((e for e in turns if e["name"] not in seen), None)
+            if entry is None:
                 break
+            name, out = entry["name"], {}
+            spoken = name if finished else spoken
+            if interrupted := taken_up(root, entry):
+                outcomes.append({"brief": name, "stopped": interrupted,
+                                 "next": f"continue the interrupted run with `single_run.py start {interrupted}`"})
+                finished = False
+                continue
             s = effective(data, entry)
             # Older code completed review-start on launch failure. A resumed waiver also
             # has to match the workspace again if landing was interrupted.
@@ -2282,8 +2305,9 @@ def next_steps(root: Path, finished: bool | str, carried: dict | None = None, ho
                     stop = step(root, data, entry, s, step_, finished)
                 except Problem as exc:
                     queue_state.update_entry(entry, problem=f"{step_}: {exc}")
-                    report.update(brief=name, failedAt=step_, problem=str(exc),
-                                  next="fix what it names, then run `brief_queue.py next` again: it carries on from this step")
+                    again = "next" + (f" --finished {named}" if finished and named else "")
+                    out = {"failedAt": step_, "problem": str(exc),
+                           "next": f"fix what it names, then run `brief_queue.py {again}` again: it carries on from this step"}
                     stop = "failed"
                     break
                 if step_ == "final-start" and stop is None:
@@ -2323,18 +2347,19 @@ def next_steps(root: Path, finished: bool | str, carried: dict | None = None, ho
             hold = data.get("hold")
         if stop == "handover":
             continue  # with the queue saved: handed over at the top, or gone on with as it is
+        finished = False  # --finished speaks for the run that had stopped
         if stop == "failed":
-            log(root, "failed", name, step=report["failedAt"], problem=report["problem"])
-            break
-        if stop == "held":
-            report.update(brief=name, heldAt=held, hold=hold,
-                          next=f"the queue is held (since {hold['since']}" + (f": {hold['reason']}" if hold.get("reason") else "")
-                               + f"): {held} of {name} waits for `brief_queue.py resume`")
+            log(root, "failed", name, step=out["failedAt"], problem=out["problem"])
+        elif stop == "held":
+            out = {"heldAt": held, "hold": hold,
+                   "next": f"the queue is held (since {hold['since']}" + (f": {hold['reason']}" if hold.get("reason") else "")
+                           + f"): {held} of {name} waits for `brief_queue.py resume`"}
             log(root, "held", name, step=held)
-            break
+        elif stop is not None:
+            out = stop
         if stop is not None:
-            report.update(brief=name, **stop)
-            break
+            outcomes.append({"brief": name, **out})
+            continue
         log(root, "done", name)
         told = report.setdefault("forTheUser", [])
         told.append(f"{name} is landed and on develop: promoting main and running the default tests are yours to decide")
@@ -2350,7 +2375,12 @@ def next_steps(root: Path, finished: bool | str, carried: dict | None = None, ho
                 told.append(f"{name}: pre-landing review skipped ({review_note.get('reason')})")
             elif status_ == "ok" and review_note.get("mirrored"):
                 told.append(f"{name}: pre-landing review notes mirrored to {review_note['mirrored']}")
-        finished = False
+    # What this call started, or what needs the watcher, comes before the briefs that are simply at work.
+    outcomes.sort(key=lambda row: (row["brief"] != spoken, "underWay" in row))
+    if outcomes:
+        report.update(outcomes[0])
+    if outcomes[1:]:
+        report["others"] = outcomes[1:]
     # What this call did is in the log: committed now, so that the default workspace is left clean. Not into a line
     # a step has left with an unresolved conflict (a landing that failed half-way).
     commit_log(root, report, "Record the brief queue's handover",
@@ -2399,7 +2429,7 @@ def describe(root: Path) -> dict:
                 row.update(earlySetup="yes" if early_setup.enabled(e) else "no", preparation=early_setup.status(e))
     return {**({"preparationQueue": early_setup.summary(data)} if early_setup.relevant(data) or data.get("earlySetup") else {}),
             "queue": rows, "queueFile": str(root / QUEUE), "inboxNotYetAdded": waiting,
-            "current": (now_["name"] if (now_ := queue_order.current(data)) else None),
+            **queue_order.named(data),
             "deadLetter": dead_letter.rows(data),
             "needsAPerson": single_run.people_needed(root),
             **({"hold": data["hold"]} if data.get("hold") else {}),
@@ -2606,7 +2636,7 @@ def cmd_release(root: Path, name: str) -> dict:
                           f"and {dead_letter.POLICY_NOTE}")
         if str((mark.get("hold") or {}).get("by") or "").startswith("a person"):
             person_only(f"ending the hold a person set on {name}")  # a session ends its own holds, never a person's
-        now_ = queue_order.current(data)
+        now_ = queue_order.ahead(data, e)
         waits = None
         if queue_order.begun(e) and now_ and queue_order.begun(now_):
             if not (waits := parkable(root, e)):
@@ -2806,6 +2836,8 @@ def cli_status(root: Path, args: argparse.Namespace):
             print(f"early setup: {len(pq['active'])}/{pq['maxEarlySetups']} active, "
                   f"{len(pq['ahead'])}/{pq['maxPreparedAhead']} ahead{paused_note}"
                   + (f" (active: {', '.join(pq['active'])})" if pq.get("active") else ""))
+        if turns := d.get("turns"):
+            print("have the turn, one in each workspace: " + ", ".join(f"{name} in {where}" for where, name in turns.items()))
         if d["deadLetter"]:
             print(f"set aside ({len(d['deadLetter'])}): out of turn until `release NAME`")
             for row in d["deadLetter"]:
@@ -2888,6 +2920,8 @@ def cli_set(root: Path, args: argparse.Namespace):
             raise Problem("review is pinned by the active domain run; waive it with `brief_queue.py waive-review` instead of setting review=none")
         if "ending" in over and e["runs"].get("domain"):
             raise Problem("the domain run already has its ending")
+        if "workspace" in over and queue_order.begun(e):
+            raise Problem(f"{args.name} has begun in its workspace, and keeps it until it is done")
         if "earlySetup" in over and (e["runs"] or e["done"] or e["state"] != "queued"):
             raise Problem("early setup is a choice for an unstarted brief")
         if early_setup.adopted(e):
@@ -3300,7 +3334,7 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
     root = (args.root or root).resolve()
     try:
         result = COMMAND_HANDLERS[args.command](root, args)
-    except (Problem, single_run.Problem, ValueError) as e:
+    except (Problem, single_run.Problem, run_common.Problem, ValueError) as e:
         print(f"brief_queue.py: {e}", file=sys.stderr)
         return 1
     return 0 if result is None else result

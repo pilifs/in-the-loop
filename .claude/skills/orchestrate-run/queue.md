@@ -3,8 +3,8 @@
 A page of the [`orchestrate-run`](SKILL.md) skill: read it in full before you add to the queue or hand over between
 two briefs, and again after a compaction. What [`SKILL.md`](SKILL.md) says of every run holds here too.
 
-One brief has the turn at a time: the one that has begun, else the first in the queue. A user can authorize a queued
-brief’s setup phase to run earlier.
+Briefs in one workspace take turns: the one that has begun, else the first in the queue. Briefs in different workspaces
+[run side by side](#several-briefs-at-once). A user can authorize a queued brief’s setup phase to run earlier.
 The queue is data, not your memory: [`llm-dlc/tools/brief_queue.py`](../../../llm-dlc/tools/brief_queue.py)
 keeps it in `llm-dlc/loop-summaries/queue.json`, logs every change to the committed `llm-dlc/loops/queue-journal/`
 (a file a line since 2026-12-07; the lines before are in `llm-dlc/loops/queue.jsonl`, frozen),
@@ -124,7 +124,8 @@ watcher's place reads `brief_queue.py status` and carries on.
   - `hold NAME --reason TEXT` takes one brief out of turn. It keeps its state, its runs and its place, and the queue
     goes on with the next. `list` shows what is set aside. If the brief had begun and has `holdAfter=yes`, the whole
     queue is held with it, since the user wanted to look before anything else starts;
-  - `release NAME` puts it back where it was. If it had begun and another brief is at work, it waits behind that one.
+  - `release NAME` puts it back where it was. If it had begun and another brief is at work in its workspace, it waits
+    behind that one.
     A hold a person set is a person's to end;
   - a stop by a provider's filter is never released. To take it off the list a watcher sees, record its outcome and
     evidence with `brief_queue.py archive --entry NAME OUTCOME "reason"`. Outcomes are `recovered`, `superseded`,
@@ -143,8 +144,8 @@ watcher's place reads `brief_queue.py status` and carries on.
   under way, work of it is not landed, it is set aside, or it is done.
 - **A hold pauses the queue between briefs.** When the user asks to pause after the run under way (to work on the
   code by hand, say), run `brief_queue.py hold --reason "..."`. The handover goes on as usual: `next --finished`
-  still lands the run, checkpoints develop and clears what is safe to clear, but it starts no run (no setup or
-  domain run) and says so. `status` shows the hold. Only the user ends it: when they say to resume, run
+  still lands the run, checkpoints develop and clears what is safe to clear, but it starts no run and says so. A
+  review, a final pass and a restart wait as well, in every workspace. `status` shows the hold. Only the user ends it: when they say to resume, run
   `brief_queue.py resume` and then `next`, which starts what is due from develop as it is then. To pause after a
   later brief instead, set it `brief_queue.py set NAME holdAfter=yes`: the briefs before it run on, and the queue
   holds itself once that brief is done.
@@ -182,6 +183,27 @@ watcher's place reads `brief_queue.py status` and carries on.
   reads the queue, its log and the runs' own records, and writes nothing, so it is safe at any time and from any
   workspace. A line marked `reconstructed` is from before the queue kept its sessions record (2026-12-04); what
   no record holds is said, not guessed.
+
+## Several briefs at once
+
+A brief runs in the workspace that its setting `workspace` names. Briefs with a workspace each run side by side. Set this
+up when the user asks for it, for briefs that don’t need each other’s results.
+
+- **Give each brief its workspace** while it is queued, as `/update-brief` does for any setting:
+  `brief_queue.py intake update NAME --reason "..." --set workspace=stream-2`. One of them can keep the usual workspace.
+  A brief that has begun keeps the one it began in. The queue makes a new workspace at the start and brings an existing
+  one onto the line before each brief. They stay for later briefs.
+- **Start them with one `next`,** as a background task, since a new workspace can take a minute. It starts the first
+  brief of every free workspace.
+- **Keep one background `single_run.py wait RUN` for each run.** Judge each question by itself, as for a single run.
+- **Always name the run: `brief_queue.py next --finished RUN`.** It takes that brief to its next step and leaves the
+  others as they are. They are in the report under `others`. Landings go one at a time, so a call can wait for another
+  one. If it returns `busy`, repeat it.
+- **A brief that cannot go on stops no other.** Fix what its `problem` names and repeat the same call. When its landing
+  conflicts with what another brief landed, [settle it in the prepared folder](../../../llm-dlc/operating-notes.md#managed-runs).
+- **Don’t hold the queue while briefs are at work,** unless all of them should come to a stop. A hold also keeps their
+  reviews, final passes and restarts from starting, and `holdAfter=yes` holds the queue as soon as its own brief is done.
+  To start nothing after them, set the later briefs aside with `hold NAME`. Hold the queue when the last one is done.
 
 ## Early setup
 

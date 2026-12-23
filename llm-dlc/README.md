@@ -100,8 +100,8 @@ llm-dlc/
                                     without pointing at it; test_retired.py runs that in the default test run
   tools/unstale.py                  puts a jj workspace right after another session's operation met its own (stale, or a
                                     second copy of the working-copy change); test_unstale.py tests it
-  tools/brief_queue.py              the queue of briefs a watcher runs one after the other, and the handover between
-                                    them; test_brief_queue.py tests it
+  tools/brief_queue.py              the queue of briefs a watcher runs, in turn in a workspace and side by side in several,
+                                    and the handover between them; test_brief_queue.py tests it
   tools/single_run.py               the watcher's tools for a single agent's run (/orchestrate-run): start, wait,
                                     answer, the continue message, stop, land, a brief's setup phase and its notes;
                                     test_single_run.py tests it and feature-loop.sh's `single-agent` loop
@@ -275,8 +275,8 @@ tools, and this page, as they were:
   requests, a setup phase prepares them and a domain run proves them.
 - **Families, rounds and the assembly line** ([`retired.md#families-and-rounds`](retired.md#families-and-rounds),
   [`retired.md#assembly-line`](retired.md#assembly-line)): briefs grouped so that only one group ran at a time, proof
-  cases handed to separate sessions, and pull requests taken from their link to a review without a brief. One brief
-  now has the turn at a time, and its domain session keeps its own proofs.
+  cases handed to separate sessions, and pull requests taken from their link to a review without a brief. Briefs now
+  take turns in a workspace, and a brief's domain session keeps its own proofs.
 - **Loops by hand** ([`retired.md#loops-by-hand`](retired.md#loops-by-hand)): `feature-loop.sh` run by name or
   with a brief's file.
 - **The verification loop** ([`retired.md#verification-loop`](retired.md#verification-loop);
@@ -331,7 +331,7 @@ acknowledgment can repeat a report. A flush alone says nothing about who read it
   600k tokens, and a compaction with no commit since the cycle began is put to the watcher.
 - **After each cycle the watcher decides** (`single_run.py wait NAME`, then `answer NAME continue|stop --reason
   ...`): it is given the agent's report, the cycle's commits, what was left uncommitted and the queue, and
-  judges them against the outcome. A cycle with no commit does not stop the loop by rule: it is the watcher's to read (the outcome reached, a question, or stuck). The loop waits 15 minutes for
+  judges them against the outcome. A cycle with no commit does not stop the loop by rule: it is the watcher's to read (the outcome reached, a question, or stuck). The loop waits 45 minutes for
   the verdict (`--verdict-wait`). Without one a cycle that committed is followed by another, a cycle that did
   not ends the run before its compact, and three cycles in a row without one end it: nothing else measures such
   a run. Each verdict is a decision in `llm-dlc/decisions/single-NAME.jsonl`.

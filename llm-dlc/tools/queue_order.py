@@ -1,14 +1,18 @@
-"""Whose turn it is. The queue works on its briefs in its own order, one at a time.
+"""Whose turn it is. Briefs that share a workspace take turns, in the order of the queue. Briefs with different
+workspaces (their setting `workspace`) work side by side.
 
-The brief at work is the one that has begun. When none has, it is the first in the queue. A brief that cannot go on
-keeps its turn and says why, until the watcher moves it back (`brief_queue.py move`) or sets it aside (`hold NAME`).
+The brief at work in a workspace is the one that has begun. When none has, it is the first in the queue. A brief that
+cannot go on keeps its turn and says why, until the watcher moves it back (`brief_queue.py move`) or sets it aside
+(`hold NAME`). It stops no brief of another workspace.
 
 `move` may put a brief that has begun behind others while no run of it is at work and nothing of it waits to land. It
 is then marked `parked`: {"at", "by"}, with {"run", "receipt"} when its domain run was interrupted. From then on its
 place in the queue decides its turn, as for a brief that has not begun. Its interrupted run is continued when the
-turn comes, and until then the shared workspace is another brief's to use.
+turn comes, and until then the workspace is another brief's to use.
 """
 from __future__ import annotations
+
+from queue_settings import effective
 
 
 def live(data: dict) -> list[dict]:
@@ -19,17 +23,42 @@ def begun(entry: dict) -> bool:
     return bool(entry.get("runs") or entry.get("done"))
 
 
-def current(data: dict) -> dict | None:
-    """The brief whose turn it is, or None when the queue has no unfinished one."""
-    rows = live(data)
-    return next((e for e in rows if begun(e) and not e.get("parked")), None) or next(iter(rows), None)
+def workspace(data: dict, entry: dict) -> str:
+    return effective({"defaults": {}, **data}, entry)["workspace"]
+
+
+def turns(data: dict) -> list[dict]:
+    """The briefs whose turn it is, one for each workspace, in the order of the queue."""
+    lanes: dict[str, list[dict]] = {}
+    for entry in live(data):
+        lanes.setdefault(workspace(data, entry), []).append(entry)
+    return [next((e for e in lane if begun(e) and not e.get("parked")), lane[0]) for lane in lanes.values()]
+
+
+def named(data: dict) -> dict:
+    """Whose turn it is, for a report: the first brief as `current`, and with several workspaces each one's as `turns`."""
+    now = {workspace(data, e): e["name"] for e in turns(data)}
+    return {"current": next(iter(now.values()), None), **({"turns": now} if len(now) > 1 else {})}
+
+
+def has_turn(data: dict, entry: dict) -> bool:
+    return any(e is entry for e in turns(data))
+
+
+def ahead(data: dict, entry: dict) -> dict | None:
+    """The brief that has the turn in ENTRY's workspace, when that is another one."""
+    mine = workspace(data, entry)
+    now = next((e for e in turns(data) if workspace(data, e) == mine), entry)
+    return None if now is entry else now
 
 
 def before(data: dict, entry: dict) -> list[dict]:
-    """The unfinished briefs that have their turn before ENTRY."""
-    now, rows = current(data), live(data)
+    """The unfinished briefs that begin or began before ENTRY, whatever their workspace."""
+    now, rows = turns(data), live(data)
+    if any(e is entry for e in now):
+        return []
     place = next((i for i, e in enumerate(rows) if e is entry), len(rows))
-    return [] if entry is now else [now, *(e for e in rows[:place] if e is not now)] if now else []
+    return [*now, *(e for e in rows[:place] if not any(e is n for n in now))]
 
 
 def suspended(entry: dict, run: dict) -> bool:
@@ -45,6 +74,6 @@ def suspended(entry: dict, run: dict) -> bool:
 
 def waits(data: dict, entry: dict) -> str | None:
     """Why ENTRY's work is neither continued nor landed now: it was moved back, and another brief has the turn."""
-    if not entry.get("parked") or (now := current(data)) is entry:
+    if not entry.get("parked") or not (now := ahead(data, entry)):
         return None
     return f"{entry['name']} was moved back in the queue and waits behind {now['name']}"

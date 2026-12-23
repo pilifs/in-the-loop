@@ -1297,11 +1297,11 @@ def _is_unfinished(entry: dict[str, Any]) -> bool:
     return entry.get("state") not in ("done", "removed")
 
 
-def active_brief(queue: dict[str, Any]) -> str | None:
-    """The brief at work. The format calls a turn's owner its `family`: until December 2026 briefs could share one."""
+def briefs_at_work(queue: dict[str, Any]) -> list[str]:
+    """The briefs at work, one for each workspace. The format calls a turn's owner its `family`: until December 2026
+    briefs could share one. Its `turn` names the first."""
     import queue_order
-    current = queue_order.current(queue)
-    return str(current["name"]) if current and queue_order.begun(current) else None
+    return [str(e["name"]) for e in queue_order.turns(queue) if queue_order.begun(e)]
 
 
 def _read_rounds_pinned(git: GitPinned, *, include_dev_only: bool = False) -> dict[str, list[dict[str, Any]]]:
@@ -1441,11 +1441,10 @@ def read_queue_bundle(
 
     entries: list[dict[str, Any]] = [e for e in (q.get("entries") or []) if isinstance(e, dict)]
     dead: list[dict[str, Any]] = [e for e in (q.get("deadLetter") or []) if isinstance(e, dict)]
-    active = active_brief(q)
+    at_work = briefs_at_work(q)
+    active = next(iter(at_work), None)
 
-    order: list[str] = []
-    if active:
-        order.append(active)
+    order: list[str] = [*at_work]
     for e in entries:
         if _is_unfinished(e):
             f = _family_of(e)
@@ -1457,7 +1456,7 @@ def read_queue_bundle(
     for idx, fname in enumerate(order, start=1):
         members = [e for e in entries if _family_of(e) == fname]
         park = next((e["parked"] for e in members if isinstance(e.get("parked"), dict)), None)
-        if fname == active:
+        if fname in at_work:
             state = why = "active"
             since = None
         elif park is not None:

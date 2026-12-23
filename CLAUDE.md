@@ -151,7 +151,7 @@ The [run procedure](llm-dlc/README.md#a-single-agents-run) belongs to the watche
 
 Follow the brief’s queue setting. With `proofMode=single-parent` the domain session implements, queues proofs and evaluates.
 Group eligible PRs to overlap independent jobs. Setup follows its phase procedure.
-One brief has the turn at a time. The watcher keeps the order, so never ask for requeueing. [Find the report](briefs/README.md#explore-the-result) with `python3 llm-dlc/tools/doc_links.py --result "$BRIEF"`.
+Briefs take turns in a workspace, and others can land while you work. The watcher keeps the order, so never ask for requeueing. [Find the report](briefs/README.md#explore-the-result) with `python3 llm-dlc/tools/doc_links.py --result "$BRIEF"`.
 Keep [run results](llm-dlc/operating-notes.md#a-runs-results-page-says-where-the-work-stops) current.
 
 ## Architecture

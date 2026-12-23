@@ -849,8 +849,16 @@ A lost acknowledgment is recovered by retrying the same submission.
 
 Keep the run's own landing through `single_run.py land NAME` or the queue's handover.
 Proof work, reviewed domains and advance setup must retain their original scope, generation and completion receipts.
-Use that workflow's recovery procedure for an unresolved conflict and report the outstanding decision.
 Do not submit a side merge of scoped work through the ad hoc command.
+
+A conflict stops this landing alone. The error says `needs-resolution` and names the files and a prepared folder.
+What the watcher may decide is the same as for ad hoc work. Leave the run's own workspace and commits alone.
+
+1. Settle the files in the prepared folder and commit the entire merge there, as in steps 2 and 3 above.
+2. Repeat the landing: `python3 llm-dlc/tools/brief_queue.py next --finished RUN`, or `single_run.py land NAME` for a run
+   without a brief. The run's own head lands unchanged, together with this merge and under the run's receipt.
+   If the line has moved on and conflicts again, the error names a second folder, which starts from the first merge.
+
 A checkout without an installed writer uses the legacy landing in `landing.py`, which takes back a conflicted merge and reports the files.
 
 **After any merge or rebase you make by hand, run `merge_resolution.py resolve` before touching a conflict**, in
@@ -1452,9 +1460,9 @@ biggest, whoever's it was.
   commit that has it.
 - **Folders** (2026-11-15): the user plans to reorganize the folder structure; until then, move no folders.
 - **Workspaces at the end of work**: forgetting a workspace or removing its folder is done at the user's word.
-- **Several briefs at once** (2026-12-22, not built yet): each stream of briefs keeps one workspace, with one brief at
-  work in it at a time. Before the next brief starts, the watcher brings that workspace to the latest develop. Landings
-  stay one at a time. Which session works a brief is for the user or the watcher to judge. Code may suggest that related
+- **Several briefs at once** (2026-12-22): each stream of briefs keeps one workspace, with one brief at work in it at a
+  time ([how to run them](../.claude/skills/orchestrate-run/queue.md#several-briefs-at-once)). Before the next brief
+  starts, the queue brings that workspace to the latest develop. Landings stay one at a time. Which session works a brief is for the user or the watcher to judge. Code may suggest that related
   briefs stay in one stream, but it never forces an order, as [families](retired.md#families-and-rounds) did.
 
 Managed Codex and Antigravity workers with workspace write access may write under `/srv/in-the-loop`, including Cargo build directories. Interactive Codex sessions on the proof host also grant this root through the user configuration. Linux ownership and ACLs still govern individual directories.

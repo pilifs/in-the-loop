@@ -164,7 +164,7 @@ merged-PR campaign and the generation phase as well, before several briefs can r
   back sealed. A case ran in a session of its own, in one proving session shared by the family, or in a fork of the
   brief's session (`proofMode=two-pr-fork`), and a view said what it could see. In one week it needed 20 corrections
   by hand, and it started two briefs out of the user's order.
-- **Replaced by:** one brief has the turn at a time (`llm-dlc/tools/queue_order.py`). A person or the watcher changes
+- **Replaced by:** briefs take turns in a workspace (`llm-dlc/tools/queue_order.py`). A person or the watcher changes
   the order with `move`, `hold NAME` and `release NAME`. A brief's own domain session proves all its cases. The jobs of
   an early setup are held by its permit (`jobs/setup_permits.py`), where the family gate held them before. The records
   of finished rounds stay in `llm-dlc/loops/rounds/` and `llm-dlc/loops/forks/`, and

@@ -218,6 +218,54 @@ class HeldQueue(unittest.TestCase):
         return json.loads(out.getvalue()) if out.getvalue().lstrip().startswith("{") else out.getvalue()
 
 
+class SideBySide(HeldQueue):
+    """Briefs `a` and `c` share a workspace and `b` has its own. A run is at work until `next --finished` names it."""
+
+    def setUp(self):
+        super().setUp()
+        (self.root / brief_queue.QUEUE).write_text(json.dumps({"defaults": {"setup": "none", "review": "none"}, "entries": [
+            {"name": name, "state": "queued", "source": name + ".md", "done": [], "runs": {}, "settings": {"workspace": workspace}}
+            for name, workspace in (("a", "stream-1"), ("b", "stream-2"), ("c", "stream-1"))]}))
+        take, self.broken = brief_queue.step, None
+
+        def step(root, data, entry, s, name, finished):
+            if f"{entry['name']}: {name}" == self.broken:
+                raise brief_queue.Problem("made up")
+            return {"underWay": entry["name"]} if name == "domain-land" and not finished else take(root, data, entry, s, name, finished)
+
+        self.enterContext(mock.patch.object(brief_queue, "step", step))
+
+    def test_one_next_starts_every_free_workspace_and_a_finish_speaks_for_its_own_brief(self):
+        out = self.queue("next")
+        self.assertEqual((out["started"], out["others"]), ("a", [{"brief": "b", "started": "b"}]), "c waits for its workspace")
+        out = self.queue("next", "--finished", "a")
+        self.assertEqual((out["done"], out["started"], out["others"]), (["a"], "c", [{"brief": "b", "underWay": "b"}]))
+        out = self.queue("next", "--finished", "b")
+        self.assertEqual((out["done"], out["underWay"], "others" in out), (["b"], "c", False))
+        land = ["domain-land", "checkpoint", "cleanup"]
+        self.assertEqual(self.steps, ["a: domain-start", "b: domain-start", *(f"a: {n}" for n in land), "c: domain-start", *(f"b: {n}" for n in land)])
+
+    def test_a_brief_that_cannot_go_on_stops_no_other(self):
+        self.broken = "a: domain-start"
+        out = self.queue("next")
+        self.assertEqual((out["brief"], out["failedAt"], out["others"]), ("a", "domain-start", [{"brief": "b", "started": "b"}]))
+        self.broken = "b: domain-land"
+        out = self.queue("next", "--finished", "b")
+        self.assertEqual((out["brief"], out["failedAt"], out["others"]), ("b", "domain-land", [{"brief": "a", "started": "a"}]))
+        self.assertIn("`brief_queue.py next --finished b`", out["next"], "a landing is repeated with its run")
+
+    def test_a_finish_names_its_run_while_several_briefs_are_at_work(self):
+        self.queue("next")
+        for command, refusal in ((["next", "--finished"], "2 briefs are at work (a, b): name the run"),
+                                 (["set", "a", "workspace=stream-2"], "a has begun in its workspace")):
+            said = io.StringIO()
+            with contextlib.redirect_stderr(said):
+                self.assertEqual(brief_queue.main(command, root=self.root), 1)
+            self.assertIn(refusal, said.getvalue())
+        self.assertEqual(self.queue("status", "--json")["turns"], {"stream-1": "a", "stream-2": "b"})
+        self.assertIn("a in stream-1, b in stream-2", self.queue("list"))
+
+
 class WhatAPhaseCost(HeldQueue):
     def test_the_queue_shows_what_each_phase_cost_by_its_own_turns(self):
         """A run's turns are recorded once each at their own cost (session_costs.py). The queue's listing gives each
@@ -962,6 +1010,31 @@ class TheHandover(unittest.TestCase):
         actions = [json.loads(line)["action"] for line in brief_queue.queue_state.journal_bytes(self.root).decode().splitlines() if json.loads(line)["action"] != "transition"]
         self.assertEqual(actions, ["defaults", "add", "add", "move", "start", "done", "start", "notes", "start", "done"])
         self.assertEqual(brief_queue.changed(self.root, [brief_queue.LOG]), [], "the log is committed with the queue's commits")
+
+    @cost("tool")
+    def test_two_briefs_run_side_by_side_and_land_in_the_order_they_finish(self):
+        self.data("defaults", "client=claude", "model=claude-fable-5-2", "effort=high", "memory=none", "setup=none", "session=new")
+        for name in ("one", "two"):
+            (self.analysis / f"{name}.md").write_text(f"# The thing {name}\n")
+            self.data("add", self.analysis / f"{name}.md", f"workspace={name}-ws")
+        with mock.patch.dict(os.environ, {"STANDIN_MODES": "idle"}):
+            out = self.data("next")
+        self.assertEqual((out["started"], [row["started"] for row in out["others"]]), ("one", ["two"]))
+        for name in ("one", "two"):  # both runs are at work: their cycles end, and each waits for its own answer
+            self.wait(name)
+        for name in ("one", "two"):
+            self.tool("answer", name, "stop", "--reason", "Its outcome is reached.")
+        self.wait("two", kind="ended")
+        folders = test_single_run.single_run.run_common.workspaces(self.root)
+        for name in ("one", "two"):
+            (folders[f"{name}-ws"] / f"{name}.txt").write_text(name)
+            subprocess.run(["jj", "--quiet", "commit", "-m", f"The work of {name}"], cwd=folders[f"{name}-ws"], check=True, capture_output=True)
+        out = self.data("next", "--finished", "two")
+        self.assertEqual((out["done"], out["brief"]), (["two"], "one"), "the later one in the queue lands first")
+        self.assertFalse((self.root / "one.txt").exists())
+        self.wait("one", kind="ended")
+        self.assertEqual(self.data("next", "--finished", "one")["done"], ["one"])
+        self.assertEqual([(self.root / f"{name}.txt").read_text() for name in ("one", "two")], ["one", "two"])
 
     @cost("tool")
     def test_a_step_that_fails_is_named_and_the_next_call_carries_on_from_it(self):

@@ -140,7 +140,8 @@ def deliver(authority, event, *, poll=None, inspect=None):
         answer = {
             "state": "ordinary-poll",
             "source": payload["source"],
-            "started": identifiers(outcome.get("startedRuns") or outcome.get("started")),
+            "started": identifiers(outcome.get("startedRuns") or outcome.get("started"))
+                       + [row["started"] for row in outcome.get("others", ()) if row.get("started")],
             "landed": identifiers(outcome.get("landed") or outcome.get("steps")),
         }
         with ledger.transaction():

@@ -1,6 +1,6 @@
 ---
 name: orchestrate-run
-description: Orchestrate a run in this repository, as its watcher. One agent works toward one outcome: a piece of work the user describes, a brief (with a setup phase first when it names outside sources), or a queue of briefs run one after the other. The agent is given a starting prompt, and after each of its context windows the watcher judges whether it gets another, which takes the run's continue message. That message is the user's alone: a person can change it between two cycles, from their own terminal, to steer the run, and the watcher never does. Start it only when the user asks for this skill or for such a run, never as a step of other work: a run takes hours and spends their tokens. It was called single-agent-run until 2026-11-27 (llm-dlc/retired.md).
+description: Orchestrate a run in this repository, as its watcher. One agent works toward one outcome: a piece of work the user describes, a brief (with a setup phase first when it names outside sources), or a queue of briefs, one after the other in each workspace. The agent is given a starting prompt, and after each of its context windows the watcher judges whether it gets another, which takes the run's continue message. That message is the user's alone: a person can change it between two cycles, from their own terminal, to steer the run, and the watcher never does. Start it only when the user asks for this skill or for such a run, never as a step of other work: a run takes hours and spends their tokens. It was called single-agent-run until 2026-11-27 (llm-dlc/retired.md).
 argument-hint: "[--name NAME] [--brief FILE] [--setup] [--continue \"TEXT\"] [--workspace NAME] [--cycles N] [--fork SESSION | --session SESSION] [--client claude|codex] [--model ID] [--effort LEVEL] [--memory SIZE] [--verdict-wait SECONDS] [--unattended] [--summary-interval SECONDS] <the starting prompt>"
 model: claude-opus-5-6
 effort: high
@@ -23,7 +23,7 @@ of it is a summary.**
 | A domain run | one agent toward the outcome, on the user's two texts | this page | `single_run.py start` |
 | A setup phase | a setup agent does a brief's mechanical setup before its domain run | [`setup.md`](setup.md) | `single_run.py setup` |
 | A pre-landing review phase | a fixer reviews private product commits, then the original domain session checks any fixes before one landing | [`review.md`](review.md) | `single_run.py review` |
-| A queue of briefs | briefs run one after the other, each through its phases | [`queue.md`](queue.md) | `brief_queue.py next` |
+| A queue of briefs | briefs run one after the other in a workspace, or side by side in several, each through its phases | [`queue.md`](queue.md) | `brief_queue.py next` |
 
 The pages are in `.claude/skills/orchestrate-run/`, with [`redaction.md`](redaction.md) for the redaction decisions a
 user delegated to you. Work that should go on side by side is several runs, each in a workspace of its own and each
@@ -135,11 +135,11 @@ in a few lines. It is detached: it returns at once.
 ## 2. Watch it
 
 Run `python3 llm-dlc/tools/single_run.py wait NAME` as a background task, act on what it returns, and run it
-again, until it returns `ended`.
+again, until it returns `ended`. With several runs at once, keep one such task for each.
 
 - **A summary** (every 30 minutes, or as `--summary-interval` or the user says, with `single_run.py interval`):
   print it as it is.
-- **A `question` of type `run`**: a cycle has ended, and the loop waits for you (`secondsLeft`, 15 minutes unless
+- **A `question` of type `run`**: a cycle has ended, and the loop waits for you (`secondsLeft`, 45 minutes unless
   the request set `--verdict-wait`). `cycle` holds the agent's report, the commits the cycle made, what it left
   uncommitted, the queue, and the continue message the next cycle would take. Judge it against the outcome
   the run was given (the starting prompt and the brief), not against what the agent says of itself, and answer

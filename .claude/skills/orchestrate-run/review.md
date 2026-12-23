@@ -71,6 +71,10 @@ and checks the selected head again before launch. Finish or recover uncommitted 
   Once the controller is confirmed gone, `single_run.py stop NAME-final` can reconcile an interrupted
   final turn whose workspace is still clean at the exact revision it received. If it moved, preserve
   and review the later work before recovery. Never reset the workspace to force a landing.
+- **Settle a landing that conflicts.** Another brief can have landed an edit to the same lines. The queue then reports
+  `failedAt` with `domain-land`, and `needs-resolution` with the files and a prepared folder.
+  [Settle the conflict there](../../../llm-dlc/operating-notes.md#managed-runs) and repeat the same
+  `brief_queue.py next --finished RUN`. The reviewed commits land as they are, together with your merge.
 - **Brief updates and mirroring.** For a durable brief the fixer delivers its Markdown section with
   [`brief_records.py review-notes`](../../../llm-dlc/durable-briefs.md#review-notes). The watcher mirrors
   the annotation belonging to this review. For an ordinary brief the fixer commits its

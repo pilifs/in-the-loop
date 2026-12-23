@@ -1313,9 +1313,8 @@ def _finish(authority, root, finished, advance, carry=None):
         if named:
             matching = [e for e in entries if named == e["name"] or named in (e.get("runs") or {}).values()]
         else:
-            now = queue_order.current(data) or {}
-            active = (now.get("runs") or {}).get(now.get("state"))
-            matching = [now] if active and brief_queue.run_state(root, active) == "stopped" else []
+            matching = [e for e in queue_order.turns(data) if (active := (e.get("runs") or {}).get(e.get("state")))
+                        and brief_queue.run_state(root, active) == "stopped"]
             if not matching:
                 with authority.ledger() as ledger:
                     pending = ledger.db.execute("""SELECT payload FROM commands

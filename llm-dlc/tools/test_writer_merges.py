@@ -11,7 +11,9 @@ from unittest import mock
 
 import commit_writer
 import merge_resolution
+import queue_state
 import run_common
+import single_run
 import sync
 from sync_commands import writer
 import test_commit_writer
@@ -238,6 +240,59 @@ class Merges(unittest.TestCase):
         self.assertEqual(replay["descriptor"], landed["descriptor"])
         self.assertEqual(replay["resolutionWorkspace"], "retired")
         self.assertFalse((folder / page).exists())
+
+    @cost("tool")
+    def test_a_reviewed_head_lands_as_it_is_with_the_merges_its_watcher_settled(self):
+        f, page = self.set_writer(), "lib/a.txt"
+        base = f.commit("Guide", {page: "Build. Retry.\n", ".gitignore": "llm-dlc/loop-summaries/\n"})
+        f.send("guide", base)
+        side = f.root.parent / "stream"
+        f.jj("workspace", "add", "--name", "stream", "-r", base, str(side))
+        (side / page).write_text("Rebuild. Retry.\n")
+        writer_workspace.jj(side, "commit", "-m", "Reviewed work", snapshot=True)
+        head, = run_common.working_parents(side)
+        entry = {"name": "brief", "state": "final", "runs": {"domain": "brief", "review": "review", "final": "final"},
+                 "done": ["domain-start", "review-start", "final-start"], "finalNote": {"status": "ok", "head": [head]}}
+        run = single_run.Run(f.root, "brief")
+        run.dir.mkdir(parents=True)
+        run.update(name="brief", workspace="stream", session="s", legs=[{}])
+        self.enterContext(mock.patch.object(queue_state, "read", return_value={"entries": [entry], "defaults": {}}))
+        self.enterContext(mock.patch.object(single_run.landing, "commit_pending_decisions"))
+        self.enterContext(writer_workspace.queue_landing(f.root, entry))
+
+        def land():
+            return writer_workspace.land(run, "stream", None, f.authority)
+
+        def another_brief(text):
+            line = f.authority.ref(commit_writer.LINE)
+            f.jj("new", line)
+            f.send(hashlib.sha256(text.encode()).hexdigest(), f.commit(text, {page: text}), expected=line)
+
+        def settled(incoming, text):
+            folder = f.root.with_name(f.root.name + "-" + writer_workspace.RESOLUTION_PREFIX + incoming)
+            with self.assertRaisesRegex(run_common.Problem, f"needs-resolution: {page}. Settle it in {folder} "):
+                land()
+            (folder / page).write_text(text)
+            with self.assertRaisesRegex(run_common.Problem, "the merge is not committed"):
+                land()
+            with (mock.patch("capture_store.active_sources", return_value={}),
+                  mock.patch.object(sync, "running_session", return_value="watcher"), contextlib.redirect_stdout(io.StringIO())):
+                self.assertEqual(writer_commit.commit(sync.services(), commit_writer.Authority(folder), None, "Keep both"), 0)
+            return folder, *run_common.working_parents(folder)
+
+        another_brief("Build. Timeout.\n")
+        first, merge = settled(head, "Rebuild. Timeout.\n")
+        with self.assertRaisesRegex(commit_writer.WriterError, "reserved"):
+            writer_workspace.land_candidate(sync.services(), f.authority, merge)
+        another_brief("Build. Timeout twice.\n")  # the line moves on before the landing is repeated
+        second, _ = settled(merge, "Rebuild. Timeout twice.\n")
+        landed = land()
+        line = f.authority.ref(commit_writer.LINE)
+        self.assertEqual((landed["commit"], f.authority.call("show", f"{line}:{page}")), (line, b"Rebuild. Timeout twice.\n"))
+        self.assertTrue(f.authority.ancestor(head, line))
+        self.assertEqual(run_common.working_parents(side), [head], "the reviewed head is what landed")
+        self.assertFalse((first / page).exists() or (second / page).exists(), "both prepared folders are released")
+        self.assertEqual(land()["receipt"], landed["receipt"])
 
     @cost("tool")
     def test_new_overlap_preserves_the_first_resolution_and_requires_fresh_judgment(self):

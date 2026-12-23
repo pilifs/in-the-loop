@@ -57,18 +57,18 @@ def occupies_slot(entry):
 
 
 def summary(data):
-    current = queue_order.current(data)
+    turns = queue_order.turns(data)
     active, ahead = [], []
     for e in store.everywhere(data):
         p = e.get("preparation") or {}
-        if e is current or "setup-start" in e.get("done", ()):
+        if any(e is now for now in turns) or "setup-start" in e.get("done", ()):
             continue
         if occupies_slot(e):
             active.append(e["name"])
             ahead.append(e["name"])
         elif p.get("state") == "ready" and not e.get("deadLetter"):
             ahead.append(e["name"])
-    return {**policy(data), "active": active, "ahead": ahead, "foreground": current and current["name"]}
+    return {**policy(data), "active": active, "ahead": ahead, "foreground": queue_order.named(data)["current"]}
 
 
 def permit(p):
@@ -86,7 +86,7 @@ def held_selection(data, entry):
     if (not selection or not data.get("hold") or selection["name"] != entry["name"]
             or not enabled(entry) or entry.get("state") != "queued" or entry.get("runs") or entry.get("done")
             or entry.get("deadLetter") or entry.get("intake", {}).get("pending")
-            or queue_order.current(data) in (None, entry) or selection["boundary"] != store.hold_boundary(data)
+            or queue_order.has_turn(data, entry) or selection["boundary"] != store.hold_boundary(data)
             or not re.fullmatch("[0-9a-f]{32}", selection["generation"])):
         return None
     p = entry.get("preparation")
@@ -103,11 +103,10 @@ def barrier(data, entry):
         return "entry is set aside or withdrawn"
     if entry.get("intake", {}).get("pending"):
         return "intake is pending"
-    current = queue_order.current(data)
     selected = held_selection(data, entry)
     if data.get("hold") and not selected:
         return "queue held"
-    if current is entry:
+    if queue_order.has_turn(data, entry):
         return None
     if policy(data)["paused"] and not selected:
         return "advance setup paused"
@@ -122,12 +121,11 @@ def barrier(data, entry):
 
 def permits(data):
     early, foreground = [], []
-    current = queue_order.current(data)
     for e in data["entries"]:
         p = e.get("preparation") or {}
         if p.get("state") not in BUSY or not enabled(e) or barrier(data, e):
             continue
-        (foreground if e is current else early).append(permit(p))
+        (foreground if queue_order.has_turn(data, e) else early).append(permit(p))
     return early, foreground
 
 
@@ -138,7 +136,7 @@ def eligible(data, e):
         return "already started"
     if effective(data, e)["setup"] == "none":
         return "setup is not next"
-    if queue_order.current(data) in (None, e):
+    if queue_order.has_turn(data, e):
         return "foreground priority"
     if reason := barrier(data, e):
         return reason
@@ -291,8 +289,8 @@ def authorized(root, workspace, run, incoming):
     if _LANDING.get() != (root.resolve(), workspace, run, incoming):
         return False
     data = store.read(root)
-    owner = queue_order.current(data)
-    if not owner or not adopted(owner) or barrier(data, owner):
+    owner = next((e for e in queue_order.turns(data) if adopted(e) and e["preparation"]["run"] == run), None)
+    if not owner or barrier(data, owner):
         return False
     p = owner["preparation"]
     try:
