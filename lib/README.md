@@ -1661,7 +1661,8 @@ The recorder can miss these:
   a change inside a kept item doesn't. Of a file in the state folder that all tests of a run share, only the test that
   creates it is seen using it.
 - What runs only sometimes, because it depends on timing.
-- A failed import that a helper of the checking test handles.
+- A failed import that the one test which checks for others accepts, for example because it expects an error anyway, or
+  because the program goes on without that module. The other tests that the same change selects usually show it.
 - A question about a file that a helper asks through a function it was given, if only its caller looks at the answer.
 - A new file that Python then imports, in place of another module of the same name or where an import failed before.
 
