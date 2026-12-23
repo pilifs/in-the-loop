@@ -408,6 +408,7 @@ Not yet executed.
 | Phase | Attempt | Kind | Status | Model / Effort | Session | Usage | Revision |
 |---|---|---|---|---|---|---|---|
 | domain | 1 | original | running | claude / claude-opus-5-6 (xhigh) | `687ba446-410` | unknown | `wzqyrzvyywny` |
+| review | 1 | original | running | agy / gemini-4-neon (high) | `5b46835f-4a4` | unknown | `snzumzsmqzsm` |
 
 ### Runtime Bindings
 
@@ -416,7 +417,7 @@ Not yet executed.
 | generate | inactive | disabled | admission | `—` | — |
 | setup | inactive | disabled | admission | `—` | — |
 | domain | running | new | phase-start | `687ba446-4104-4482-a49f-c54f24079417` | — |
-| review | deferred | new | phase-start | `new` | — |
+| review | running | new | phase-start | `5b46835f-4a4f-4a56-8160-d918a4854cb3` | — |
 
 ### Durable Changelog
 
@@ -454,12 +455,30 @@ Not yet executed.
       ],
       "kind": "runtime-binding"
     },
+    "launch-bind-e143cabd6ca41c": {
+      "at": "2026-12-23T09:09:29Z",
+      "causalOrder": [
+        "2026-12-23T09:09:29Z",
+        "0-launch",
+        "e143cabd6ca41c"
+      ],
+      "kind": "runtime-binding"
+    },
     "launch-run-bbff4e51d179e8": {
       "at": "2026-12-23T07:41:08Z",
       "causalOrder": [
         "2026-12-23T07:41:08Z",
         "0-launch",
         "bbff4e51d179e8"
+      ],
+      "kind": "run-recorded"
+    },
+    "launch-run-e143cabd6ca41c": {
+      "at": "2026-12-23T09:09:29Z",
+      "causalOrder": [
+        "2026-12-23T09:09:29Z",
+        "0-launch",
+        "e143cabd6ca41c"
       ],
       "kind": "run-recorded"
     }
@@ -589,6 +608,29 @@ Not yet executed.
       "startedAt": "2026-12-23T07:41:08Z",
       "status": "running",
       "workspace": "stream-5"
+    },
+    {
+      "at": "2026-12-23T09:09:29Z",
+      "attempt": 1,
+      "attemptKind": "original",
+      "baseRevision": "snzumzsmqzsmzwqnmpwlspyvlwquytps",
+      "briefRevision": 3,
+      "causalOrder": [
+        "2026-12-23T09:09:29Z",
+        "0-launch",
+        "e143cabd6ca41c"
+      ],
+      "client": "agy",
+      "definitionSha256": "492f32ad836b56544955a3c3cf3aa689768ef88418d126db8c88c7e497c431e5",
+      "effort": "high",
+      "eventId": "launch-run-e143cabd6ca41c",
+      "model": "gemini-4-neon",
+      "phase": "review",
+      "runId": "boot-v09-v10-liquibase-mvc-review",
+      "session": "5b46835f-4a4f-4a56-8160-d918a4854cb3",
+      "startedAt": "2026-12-23T09:09:29Z",
+      "status": "running",
+      "workspace": "stream-5"
     }
   ],
   "runtimeBindings": [
@@ -644,14 +686,43 @@ Not yet executed.
       "workspace": "stream-5"
     },
     {
+      "at": "2026-12-23T09:09:29Z",
+      "attempt": 1,
+      "baseRevision": "snzumzsmqzsmzwqnmpwlspyvlwquytps",
       "bindingPoint": "phase-start",
+      "causalOrder": [
+        "2026-12-23T09:09:29Z",
+        "0-launch",
+        "e143cabd6ca41c"
+      ],
       "client": "agy",
+      "definitionSha256": "492f32ad836b56544955a3c3cf3aa689768ef88418d126db8c88c7e497c431e5",
       "effort": "high",
+      "eventId": "launch-bind-e143cabd6ca41c",
+      "hostAdmission": {
+        "admitted": {
+          "cycles": 1,
+          "memory": "12G"
+        },
+        "decision": "admitted",
+        "requested": {
+          "cycles": "1",
+          "memory": "12G"
+        }
+      },
       "model": "gemini-4-neon",
       "phase": "review",
       "requestedSession": "new",
+      "resolvedSession": {
+        "availableOnHost": false,
+        "client": "agy",
+        "session": "5b46835f-4a4f-4a56-8160-d918a4854cb3"
+      },
+      "revision": 3,
+      "run": "boot-v09-v10-liquibase-mvc-review",
       "selectionRule": "new",
-      "state": "deferred"
+      "state": "running",
+      "workspace": "stream-5"
     }
   ],
   "schema": "durable-brief-delivery/v1"
