@@ -19,6 +19,7 @@ import time
 import uuid
 
 import git_objects
+from factory.base.decided import actor
 from factory.base.refs import BASE, CONTROL, JOURNAL, LINE, OID, PREFIX, WriterError, encoded, full_sha, identifier, key, path_scope  # noqa: F401
 from factory.landing.writer_ledger import Ledger
 
@@ -488,6 +489,8 @@ class Authority:
     def set_mode(self, mode, version=1):
         if mode not in ("paused", "active") or version != 1:
             raise WriterError("this writer can resume only protocol version 1")
+        from factory.landing import landing_record
+
         with self.lock():
             prior = self.mode()
             if prior["mode"] == mode:
@@ -502,6 +505,8 @@ class Authority:
                 "generation": prior["generation"] + 1,
                 "tip": self.ref(LINE),
                 "journal": self.ref(JOURNAL),
+                "actor": actor(),
+                "occurred": landing_record.now(),
             }
             descriptor = self.descriptor(doc, [prior["ref"]] if prior["ref"] else [])
             command = (
@@ -516,10 +521,11 @@ class Authority:
 
     def request(
         self, submission, expected, candidate, *, paths=None, attempt=None, producer=None, policy=None, phase=None, predecessor=None, selection=None,
-        prepared=False, replaces=None
+        prepared=False, replaces=None, because=()
     ):
         """Freeze a request in Git, with a record of who asks and when. `prepared` is a private commit that nobody wants
-        to land yet. `replaces` names the attempt before this one if it had another submission."""
+        to land yet. `replaces` names the attempt before this one if it had another submission. `because` names the commits
+        of the line whose landing led to this request."""
         base = self.baseline()
         expected, candidate = full_sha(expected), full_sha(candidate)
         tree, *parents = self.call("show", "-s", "--format=%T %P", candidate).decode().strip().split()
@@ -551,6 +557,7 @@ class Authority:
         by_candidate = PREFIX + "candidates/" + candidate + "/" + key(request["attempt"])
         frozen = self.compose(request, [candidate, expected])
         oid = frozen[0]
+        causes = self.record.landings(because) if because else ()
         with self.lock():
             records = self.record.step(request["attempt"], also=(name, CONTROL, LINE))
             previous, barrier = records.oid(name), (records.refs[CONTROL] or (None, None))[1]
@@ -560,7 +567,7 @@ class Authority:
             if previous and attempt is None and ended and (ended["kind"] == "LandingGivenUp" or expected == records.oid(LINE)):
                 # An attempt that has ended stays that way. If the same inputs could still land, they are a new attempt.
                 return self.request(submission, expected, candidate, paths=request["paths"], producer=producer, policy=policy,
-                                    phase=phase, predecessor=request["attempt"], selection=selection, prepared=prepared)
+                                    phase=phase, predecessor=request["attempt"], selection=selection, prepared=prepared, because=because)
             if not previous:
                 if retired := self.retired_attempt(request["attempt"]):
                     if retired[0] != request:
@@ -569,7 +576,7 @@ class Authority:
                 if barrier and barrier["mode"] != "active":
                     raise WriterError("writer intake is paused at the cutover barrier")
                 records.objects.append(frozen)
-                records.ask(request, oid, replaces=replaces, prepared=prepared)
+                records.ask(request, oid, replaces=replaces, prepared=prepared, because=causes)
                 self.transaction([f"create {name} {oid}", f"create {by_submission} {oid}", f"create {by_candidate} {oid}",
                                   *records.lines()])
                 self.record.asked(records, request["attempt"])
@@ -689,8 +696,8 @@ class Authority:
     def unanswered(self, request, exc):
         """Whoever asked gets this error. Leave no request open that nobody works on any more."""
         with contextlib.suppress(Exception):
-            said = exc.reason if isinstance(exc, WriterError) else None
-            self.record.refuse(request, said or ("trouble" if isinstance(exc, Exception) else "interrupted"))
+            reason, said = (exc.reason, str(exc)) if isinstance(exc, WriterError) else (None, f"{type(exc).__name__}: {exc}")
+            self.record.refuse(request, reason or ("trouble" if isinstance(exc, Exception) else "interrupted"), said)
 
     def _admit(self, request, retired, evaluate, fence):
         submission, attempt = request["submission"], request["attempt"]
@@ -788,19 +795,17 @@ class Authority:
         return receipt
 
     def pending(self, request, state, *, why=None, **detail):
-        """Not landed. Git records how it ended, with one word for the reason. The ledger alone keeps the full text."""
+        """Not landed. Git records how it ended, with one word for the reason and where the full text is."""
         if accepted := self.accepted(request):
             return accepted
-        text = None
         try:
             with self.ledger() as ledger:
                 ledger.observe_attempt(request, state, detail)
-            text = {"in": "ledger", "id": request["attempt"]}
         finally:  # Git has the outcome even if the ledger is damaged
             if state == "stale":
                 self.record.close(request, "LandingRestarted", line=detail["observed"])
             else:
-                self.record.refuse(request, why, text)
+                self.record.refuse(request, why, detail["reason"])
         return {
             "schema": FORMAT,
             "submission": request["submission"],

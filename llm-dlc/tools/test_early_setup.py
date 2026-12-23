@@ -109,6 +109,10 @@ class Advance(unittest.TestCase):
         self.assertEqual(self.starts[-1][0], name)
         return run
 
+    def test_a_setup_starts_although_what_it_looked_at_cannot_be_described(self):
+        with patch.object(early_dispatch.queue_order, "standing", side_effect=KeyError("state")), contextlib.redirect_stderr(io.StringIO()):
+            self.prepare()
+
     def done(self, run):
         self.ended(run)
         self.assertEqual(early_dispatch.accept(q, self.root, run)["prepared"], run)

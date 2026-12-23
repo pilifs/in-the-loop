@@ -495,6 +495,10 @@ class PublishedReviews(unittest.TestCase):
 
 class IntakeSignals(unittest.TestCase):
     def test_inventory_agrees_on_both_sides_of_literal_batches_and_git_failure_surfaces(self):
+        from factory.base.refs import WriterError
+        from factory.rules import landings
+        from factory.rules.files import Files, Recorded
+
         with mock.patch.object(sys, "path", [*sys.path, str(Path(__file__).resolve().parents[2] / "jobs")]):
             import script_inventory
 
@@ -516,15 +520,26 @@ class IntakeSignals(unittest.TestCase):
 
         host.call.side_effect = listing
         expected = set(script_inventory.scripts([p + ("\0x" if p in old | new | excluded else "") for p in paths]))
-        self.assertEqual(writer_projections.script_paths(host, ["old", "new"], paths), expected)
+        self.assertEqual(landings.script_paths(host, ["old", "new"], paths), expected)
         self.assertEqual(host.call.call_count, 6)
         host.call.side_effect = RuntimeError("tree missing")
         with self.assertRaisesRegex(RuntimeError, "tree missing"):
-            writer_projections.script_paths(host, ["old", "new"], paths)
+            landings.script_paths(host, ["old", "new"], paths)
+
+        # A failed listing must not become a recorded deletion. A retry can still find the file.
+        read = {"trees": {}, "blobs": {}}
+        recorded = Recorded(read, Path.cwd())
+        missing = SimpleNamespace(returncode=128, stdout=b"")
+        present = SimpleNamespace(returncode=0, stdout=b"100755 blob oid\tverification/one\0")
+        with mock.patch.object(Files, "command", side_effect=[missing, present]):
+            with self.assertRaisesRegex(WriterError, "landed files"):
+                landings.script_paths(recorded, ["old"], ["verification/one"])
+            self.assertEqual(landings.script_paths(recorded, ["old"], ["verification/one"]), {"verification/one"})
+        self.assertEqual(landings.script_paths(Recorded(read), ["old"], ["verification/one"]), {"verification/one"})
 
     @cost("tool")
     def test_registration_shapes_caller_edits_plan_first_deletion_and_replay(self):
-        import writer_review_inputs
+        from factory.rules import reviews
 
         host = Outage(self)
         writer = host.authority
@@ -571,12 +586,12 @@ class IntakeSignals(unittest.TestCase):
                 "after": current, "evidence": {"changedPaths": list(changes) + delete}})
             self.assertEqual(result["reviews"], [{"case": case}])
             previous = current
-        self.assertFalse(writer_review_inputs.registration({**pair, "schema": []}, Path(case)))
-        self.assertFalse(writer_review_inputs.registration({**pair, "url": []}, Path(case)))
+        self.assertFalse(reviews.registration({**pair, "schema": []}, Path(case)))
+        self.assertFalse(reviews.registration({**pair, "url": []}, Path(case)))
 
     @cost("tool")
     def test_linked_caller_comparison_and_receipt_belong_to_the_assessment(self):
-        import writer_review_inputs
+        from factory.rules import reviews
 
         host = Outage(self)
         pair = {"url": "https://github.com/fixture/project/pull/4", "schema": "project-pr-comparison/v1",
@@ -613,7 +628,7 @@ class IntakeSignals(unittest.TestCase):
         submit(sync.services(), host.authority, "registered", first, tip)
         self.assertEqual(schedule(tip, member)["reviews"], [{"case": case}])
         self.assertEqual(schedule(tip, path)["reviews"], [expected])
-        self.assertEqual(writer_review_inputs.classify(host.authority, tip, child + "/public")["case"], case)
+        self.assertEqual(reviews.classify(host.authority, tip, child + "/public")["case"], case)
         selected = writer_reviews.intake(host.authority, evidence)
         other = writer_reviews.intake(host.authority, {**evidence, "callerEntry": "other"})
         self.assertEqual(other["state"], "waiting")

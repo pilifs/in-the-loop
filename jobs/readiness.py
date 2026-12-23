@@ -1156,6 +1156,14 @@ def authorise(url: str, allow: list[str], local_ok: bool = True, local: list | N
     return "unlisted"
 
 
+def lists_in_force(allow, rule: dict, replace: dict) -> tuple[dict, str]:
+    """What `authorise` looks at beside the address and the operation, and its digest. These settings change outside Git. A receipt
+    names the digest under `resolvedBy`, and the runner keeps each version (jobs/workloads/resolution.py)."""
+    lists = {"allow": list(allow), "local": list(rule["local"]), "unlisted": rule["unlisted"],
+             "replace": {str(k).rstrip("/") + "/": str(v) for k, v in replace.items()}}
+    return lists, hashlib.sha256(json.dumps(lists, sort_keys=True).encode()).hexdigest()
+
+
 def replacements() -> dict:
     """The stand-ins for repositories that are gone, by the address an operation names: what a person approved on
     this machine (the runner's grants, handed to a resolution as ITL_FETCH_REPLACE). The stand-in is asked in place
@@ -2911,7 +2919,8 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
                "base": {"path": str(base), "without": listed, "reconstructed": bool(without),
                         **({"asOf": {**as_of, "leftOut": laid_as["leftOut"], "digest": laid_as["digest"]}} if as_of else {}),
                         **({"why": operation["base"]["why"]} if operation["base"].get("why") else {})},
-               "reads": [], "resolvedBy": {**(by or {}), "host": socket.gethostname()}, "startedAt": now(), "at": None,
+               "reads": [], "startedAt": now(), "at": None,
+               "resolvedBy": {**(by or {}), "host": socket.gethostname()},
                "attempts": [*((earlier or {}).get("attempts") or []),
                             *([{k2: earlier.get(k2) for k2 in ("state", "stage", "outcome", "at", "resolvedBy")}] if earlier else [])]}
     if operation.get("lock"):
@@ -2926,6 +2935,9 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
                                    parent=desc.get("revisions", {}).get("parent", ""), landed=desc.get("revisions", {}).get("fix", ""),
                                    access=store.access)
         return {**earlier, "reused": True}       # already certified, and its bundle is what it was: nothing to do
+    # Only the extra digest is optional. The resolver still checks the actual permissions at each fetch.
+    with contextlib.suppress(Exception):
+        receipt["resolvedBy"]["sourceLists"] = lists_in_force(allow, fetch_rule(), replacements())[1]
     stage_root = store.router.root if store.router and operation.get("storage") else store.root
     staging = stage_root / "staging" / f"{k[:16]}-{secrets.token_hex(4)}"
     staging.mkdir(parents=True)

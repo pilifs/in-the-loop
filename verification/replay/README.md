@@ -39,6 +39,7 @@ watcher can have several runs. It also expects a run’s record without `fork`, 
 of `start` without `forkOf`, since a run can no longer start as a [copy of a session](../../llm-dlc/retired.md#copies-of-sessions).
 All four were empty in the recorded case. The queue’s list has no `inboxNotYetAdded` any more, also empty then: the
 [folder outside the repository](../../llm-dlc/retired.md#old-ways-in) that it named is not read. A row with `"removed": true` in `workflow-v1.json` takes a field out of the baseline.
+Also since 2026-12-23, each change of state in the queue's log names who made it (`by`), as the other rows did already.
 
 ### Check the first difference
 

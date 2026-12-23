@@ -34,6 +34,12 @@ class Limits(unittest.TestCase):
         host.configure(budget.configured(None, {"cpus": 3, "memoryFloorGiB": 0}))
         self.assertIsNone(host.reserve("a", "domain"))
         self.assertIsNone(host.reserve("a", "domain"), "asked again for the same run: no second charge")
+        request = host.capacity.demand(1, 1)
+        with mock.patch.object(host.capacity, "read", return_value={"controllers": {"a": request}}):
+            seen = {}
+            self.assertIsNone(host.capacity.reserve(host.state, "a", request, seen=seen))
+            self.assertNotIn("policy", seen)
+            self.assertEqual(host.capacity.reserve(host.state, "a", host.capacity.demand(2, 1)), "controller reservation identity changed")
         self.assertEqual(host.reserve("b", "domain"), "waiting for shared cpus capacity")
         host.release("a")
         self.assertIsNone(host.reserve("b", "domain"))

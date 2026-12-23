@@ -9,6 +9,7 @@ import re
 import subprocess
 import uuid
 
+from factory.base import decided
 from factory.briefs import brief_artifacts
 from factory.briefs import brief_records
 from factory.briefs import durable_brief
@@ -234,10 +235,18 @@ def _sessions(api, root, data):
 def _reserve(api, root, data, e, budget):
     """Reserve a session's share of the machine before any paid start. While no domain agent is at work, one session's
     share stays free for it."""
-    settings = effective(data, e)
-    live = _sessions(api, root, data)
+    settings, live, limits = effective(data, e), _sessions(api, root, data), budget.limits()
+    question, looked = (decided.folder(root), "runs/early", e["name"]), None
+    with decided.recording(*question):
+        looked = {"queue": queue_order.standing(data), "entry": copy.deepcopy(e), "settings": settings, "atWork": live, "limits": limits, "budget": {}}
+    with decided.answering(*question, looked) as answer:
+        why = answer["waits"] = _reserved(api, root, data, e, budget, settings, live, limits, looked or {"budget": {}})
+        answer["preparation"] = None if why else e["preparation"]
+    return why
+
+
+def _reserved(api, root, data, e, budget, settings, live, limits, looked):
     spare = "domain" not in live
-    limits = budget.limits()
     if limits and len(live) >= limits["sessions"] - int(spare):
         return "reserve capacity for the foreground"
     try:
@@ -254,6 +263,7 @@ def _reserve(api, root, data, e, budget):
     if previous:
         prior.append({k: v for k, v in previous.items() if k != "prior"})
     grant = early.held_selection(data, e)
+    looked.update(input=input_digest, line=revision, grant=grant)
     if grant and grant["input"] != input_digest:
         return "held setup inputs changed"
     generation = grant["generation"] if grant else uuid.uuid4().hex
@@ -265,7 +275,7 @@ def _reserve(api, root, data, e, budget):
         preserve(root, previous["run"])
     if api.run_state(root, run) != "none":
         raise Problem("setup run name already in use")
-    if why := budget.reserve(run, "setup", early=True, leave_for_domain=spare):
+    if why := budget.reserve(run, "setup", early=True, leave_for_domain=spare, seen=looked["budget"]):
         return why
     store.update_entry(e, preparation=p)
     return None

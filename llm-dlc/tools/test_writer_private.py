@@ -300,6 +300,9 @@ Path("llm-dlc/index.json").write_text(" ".join(sys.argv[4:]))
             self.assertEqual(ledger.db.execute("""SELECT count(*) FROM deliveries
                 WHERE consumer='metrics' AND json_extract(detail,'$.state')='covered'""").fetchone()[0], 3)
         self.assertEqual((host.root / "llm-dlc/index.json").read_text(), "s0 s1 s2 s3")
+        landings = {row["id"]: row for row in writer.record.read()["records"]}
+        asked, = [row for row in landings.values() if row["kind"] == "LandingRequested" and row["data"]["submission"].startswith("projection/")]
+        self.assertEqual([landings[i]["data"]["submission"] for i in asked["inputs"]], ["collect/0"], "the landing that made the page due")
         subjects = subprocess.check_output(["git", "log", "--format=%s", f"{host.base}..{LINE}"],
                                           cwd=host.root, text=True).splitlines()
         self.assertEqual(subjects.count("Render metrics"), 1)

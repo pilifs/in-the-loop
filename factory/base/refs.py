@@ -18,6 +18,10 @@ _ENCODED = json.JSONEncoder(ensure_ascii=True, sort_keys=True, separators=(",", 
 class WriterError(Problem, ValueError):
     reason = None  # one word for the landing record, if this refuses a landing
 
+    def __init__(self, *said, reason=None):
+        super().__init__(*said)
+        self.reason = reason or self.reason
+
 
 def encoded(value):
     return _ENCODED(value)

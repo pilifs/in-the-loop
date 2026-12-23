@@ -9,6 +9,7 @@ The systemd tests (hard memory cap, cgroup measurements) run only where `systemd
 import json
 import os
 import re
+import shlex
 import shutil
 import socket
 import subprocess
@@ -16,6 +17,7 @@ import sys
 import tempfile
 import time
 import unittest
+from datetime import datetime, timezone
 from pathlib import Path
 from unittest import mock
 
@@ -23,6 +25,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import layout  # noqa: E402
 import pipeline  # noqa: E402
+import admission_look  # noqa: E402
+from factory.base import decided  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
@@ -112,7 +116,20 @@ class Repo:
         return layout.find_result(self.dir, job_id) or layout.new_result(self.dir, job_id)
 
     def close(self):
-        shutil.rmtree(self.dir, ignore_errors=True)
+        try:
+            self.decide_again()
+        finally:
+            shutil.rmtree(self.dir, ignore_errors=True)
+
+    def decide_again(self):
+        """Every pass that a runner kept here is decided once more from its row alone. A difference means that the runner looked at
+        something that the row lacks."""
+        for folder in {path.parent for path in self.dir.rglob(decided.NAME.format(datetime.now(timezone.utc)))}:
+            for row in decided.rows(folder, admission_look.DECISION):
+                basis, answer = row["basis"], row["answer"]
+                said = {"started": answer["started"], "jobs": {job: a["state"] for job, a in answer["jobs"].items() if job in basis["order"]}}
+                again = admission_look.answers(basis)
+                assert again == said, f"decided again from its row: {again}, and not {said}\n{json.dumps(row, indent=1)}"
 
 
 class RunnerWakeupTest(unittest.TestCase):
@@ -122,6 +139,30 @@ class RunnerWakeupTest(unittest.TestCase):
         settings = dict(state_dir=Path(folder.name), isolation="none", workers=2, cpus=2, memory=1024, job_memory_max=1024,
                         memory_floor=100, job_oom_score_adj=500, disk_mode="off", poll_seconds=1)
         self.runner = pipeline.Runner({"runner": settings}, "none")
+
+    def test_an_unsaved_answer_is_tried_again_on_the_next_pass(self):
+        runner = self.runner
+        runner.code = {"formatLevel": 1, "digest": "one"}
+        queue = [({"id": "waiting"}, None, None)]
+        def observe():
+            seen = admission_look.Pass(runner, runner.state, queue, [], [])
+            seen.read("waiting", level=1, plan={"cpus": 1}, memory=1, storageFault="")
+            seen.save({"waiting": {"state": "waiting", "why": "proof storage: "}})
+
+        with mock.patch.object(pipeline, "times_file", side_effect=ValueError("invalid pointer")):
+            self.assertEqual(pipeline.decision_folder(runner.state), runner.state)
+        with mock.patch("builtins.print"):
+            with mock.patch.dict(runner.running, {"incomplete": {}}):
+                observe()
+            with mock.patch.object(decided, "NAME", "missing/{:%Y-%m}.jsonl"):
+                observe()
+        self.assertEqual([gap["error"] for gap in decided.gaps(runner.state)], ["KeyError", "FileNotFoundError"])
+        with mock.patch.object(decided, "save", wraps=decided.save) as save:
+            observe()
+            observe()
+            save.assert_called_once()
+        row, = decided.rows(runner.state)
+        self.assertEqual(admission_look.answers(row["basis"]), {"started": [], "jobs": {"waiting": "waiting"}})
 
     def test_early_completions_neither_repeat_nor_postpone_the_memory_check(self):
         runner = self.runner
@@ -236,6 +277,15 @@ class PipelineTest(unittest.TestCase):
 
     def tearDown(self):
         self.repo.close()
+
+    def held_job(self, repo):
+        """Keep the first job running until the test observes the second, however long Git takes."""
+        hold = repo.dir / "verification/.state/hold-first"
+        hold.parent.mkdir(parents=True, exist_ok=True)
+        hold.touch()
+        # Results carry whole seconds. Finish in a later second even on a fast machine.
+        wait = f"while test -f {shlex.quote(str(hold))}; do sleep 0.05; done; sleep 1"
+        return repo.submit("A long one", "--run", wait, "--memory", "512M", "--timeout", "60s"), hold
 
     def test_submit_writes_a_valid_job_and_rejects_a_bad_size(self):
         job_id = self.repo.submit("Check the stub", "--run", "true", "--memory", "512M", "--duration", "30s",
@@ -713,7 +763,7 @@ class PipelineTest(unittest.TestCase):
 
     @cost("tool")
     def test_a_job_committed_during_a_run_starts_at_a_nudge_and_its_result_can_be_collected_before_the_run_ends(self):
-        long = self.repo.submit("A long one", "--run", "sleep 6", "--memory", "512M")
+        long, hold = self.held_job(self.repo)
         self.repo.commit("job")
         self.assertIn("no runner is at work, and nothing waits", self.repo.pipeline("wait", "--timeout", "0").stdout)
         proc = self.start_runner(self.repo, long)
@@ -727,6 +777,7 @@ class PipelineTest(unittest.TestCase):
         self.assertIn("is at work, 1 job(s) running", waited, "the long one is still running")
         self.assertIn(f"{short}: passed", self.repo.pipeline("collect").stdout)
         self.assertEqual(self.repo.result(short)["status"], "passed")
+        hold.unlink()
         out = proc.communicate(timeout=60)[0]
         self.assertIn(f"finished 2 job(s)", out)
         self.assertLess(self.repo.result(short)["finishedAt"], self.repo.result(long, False)["finishedAt"])
@@ -754,12 +805,13 @@ class PipelineTest(unittest.TestCase):
     def test_without_a_nudge_a_job_committed_during_a_run_is_found_at_the_next_interval(self):
         repo = Repo(poll_seconds=1)
         self.addCleanup(repo.close)
-        long = repo.submit("A long one", "--run", "sleep 5", "--memory", "512M")
+        long, hold = self.held_job(repo)
         repo.commit("job")
         proc = self.start_runner(repo, long)
         short = repo.submit("A short one", "--run", "true", "--memory", "512M")
         repo.commit("another job")
         self.assertIn(short, repo.pipeline("wait", "--timeout", "20").stdout)
+        hold.unlink()
         proc.communicate(timeout=60)
         self.assertLess(repo.result(short, False)["finishedAt"], repo.result(long, False)["finishedAt"])
 

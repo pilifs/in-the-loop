@@ -8,12 +8,13 @@ import sqlite3
 import subprocess
 import sys
 import tempfile
+import tomllib
 import unittest
 from unittest import mock
 
-import artifacts
 from factory.landing import commit_writer
 from factory.landing.commit_writer import Authority, JOURNAL, LINE, WriterError
+from factory.base import person
 from factory.landing import landing_record
 from factory.landing.landing_record import CHAIN, Record, Step
 from factory.older.sync_commands import writer
@@ -21,7 +22,7 @@ from factory.older.sync_commands import writer
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
-VARIABLES = (*(name for names in landing_record.CLIENTS.values() for name in names), landing_record.SERVICE)
+VARIABLES = (*(name for names in person.CLIENTS.values() for name in names), person.SERVICE)
 
 
 class Actor(unittest.TestCase):
@@ -29,7 +30,7 @@ class Actor(unittest.TestCase):
         services = mock.Mock()
         seen = []
         def serve(*_):
-            seen.append(landing_record.actor())
+            seen.append(person.actor())
             return []
 
         with (mock.patch.dict(os.environ), mock.patch.object(writer, "Authority"),
@@ -39,33 +40,35 @@ class Actor(unittest.TestCase):
             os.environ["CODEX_THREAD_ID"] = "caller"
             self.assertEqual(writer.run(services, ["serve", "notify", "--once"]), 0)
             self.assertEqual(seen, [{"kind": "service", "id": "notify", "known": "process"}])
-            self.assertEqual(landing_record.actor()["kind"], "agent")
-            landing_record.serve("maintenance")
+            self.assertEqual(person.actor()["kind"], "agent")
+            person.serve("maintenance")
             with mock.patch("factory.landing.writer_effects.consume", side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt):
                 writer.run(services, ["serve", "notify", "--once"])
-            self.assertEqual(landing_record.actor()["id"], "maintenance")
+            self.assertEqual(person.actor()["id"], "maintenance")
 
     def test_who_asks(self):
         def who(*parents, **env):
-            with mock.patch.dict(os.environ, env), mock.patch.object(landing_record, "_parents", lambda: iter(parents)):
-                return landing_record.actor()
+            with mock.patch.dict(os.environ, env), mock.patch.object(person, "_parents", lambda: iter(parents)):
+                return person.actor()
 
         def agent(client, session):
             return {"kind": "agent", "client": client, "id": session, "known": "session"}
 
-        with mock.patch.dict(os.environ), mock.patch.object(artifacts, "person_at_terminal", lambda: False):
+        with mock.patch.dict(os.environ), mock.patch.object(person, "at_terminal", lambda: False):
             for name in VARIABLES:
                 os.environ.pop(name, None)
             self.assertEqual(who(), {"kind": "unknown"})
+            with mock.patch.object(sys, "stdin", mock.Mock(isatty=mock.Mock(side_effect=ValueError("closed stream")))):
+                self.assertEqual(person.actor(), {"kind": "unknown"})
             self.assertEqual(who(CODEX_THREAD_ID="sub-agent", CODEX_SESSION_ID="one"), agent("codex", "one"))
             both = {"CODEX_SESSION_ID": "one", "CLAUDE_CODE_SESSION_ID": "two"}
             self.assertEqual(who("bash", "codex", "bash", "claude", **both), agent("codex", "one"))
             self.assertEqual(who("bash", "claude", "bash", "codex", **both), agent("claude", "two"))
             self.assertEqual(who("bash", "systemd", **both), agent("codex", "one"))
-            with mock.patch.object(artifacts, "person_at_terminal", lambda: True):
+            with mock.patch.object(person, "at_terminal", lambda: True):
                 self.assertEqual(who(), {"kind": "person", "known": "terminal"})
             os.environ.update(both)
-            landing_record.serve("maintenance")
+            person.serve("maintenance")
             service = {"kind": "service", "id": "maintenance", "known": "process"}
             self.assertEqual([who("claude"), who("codex"), who()], [service] * 3)  # whoever started it, and also once they are gone
             self.assertEqual(who("claude", CLAUDE_CODE_SESSION_ID="started by the service"), agent("claude", "started by the service"))
@@ -180,8 +183,10 @@ class Landings(unittest.TestCase):
         self.assertEqual(rows[5]["data"]["replaces"], late["attempt"])
         self.assertEqual(rows[5]["inputs"], [rows[4]["id"]])
         self.assertEqual([(r["data"]["reason"], r["data"]["text"]["in"]) for r in (rows[6], rows[12])],
-                         [("checks", "ledger"), ("trouble", "nowhere")])
+                         [("checks", "refusals"), ("trouble", "refusals")])
         self.assertNotIn("private words", str(rows))
+        words = self.authority.directory / "refusals" / rows[6]["data"]["text"]["id"]
+        self.assertEqual((words.read_text(), words.stat().st_mode & 0o777), ("private words", 0o600))
         for row in rows:
             self.assertRegex(row["occurred"], r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$")
         self.assertEqual(self.authority.record.read()["open"], [])
@@ -496,7 +501,7 @@ class Landings(unittest.TestCase):
         with mock.patch.object(Authority, "ledger", side_effect=sqlite3.DatabaseError("malformed")):
             with self.assertRaises(sqlite3.DatabaseError):
                 self.authority.admit(request["attempt"], mock.Mock(side_effect=OSError("disk full")))
-        self.assertEqual((self.records()[-1]["data"]["reason"], self.records()[-1]["data"]["text"]), ("trouble", {"in": "nowhere"}))
+        self.assertEqual((self.records()[-1]["data"]["reason"], self.records()[-1]["data"]["text"]["in"]), ("trouble", "refusals"))
         locked = sqlite3.OperationalError("database is locked")  # just after Git has the request
         with mock.patch.object(Authority, "ledger", side_effect=[self.authority.ledger(), locked]):
             with self.assertRaises(sqlite3.OperationalError):
@@ -506,17 +511,42 @@ class Landings(unittest.TestCase):
         self.authority.set_mode("paused")
         self.assertEqual(self.authority.admit(waiting["attempt"], self.fail)["state"], "blocked")
         self.assertEqual(self.records()[-1]["data"]["reason"], "paused")
+        self.assertEqual((self.authority.mode()["actor"], self.authority.mode()["occurred"][:2]), (person.actor(), "20"))
         head = self.authority.ref(CHAIN)
         self.authority.record.turn_away("commit/no", self.authority.ref(LINE), self.commit("no"), "owner")
         self.assertEqual((self.authority.record.tend(), self.authority.ref(CHAIN)), (0, head))  # a pause freezes the refs
         self.authority.set_mode("active")
-        for refusal, records in ((writer.Reserved("reserved"), 2), (WriterError("no such commit"), 0)):
-            before = len(self.records())
-            with mock.patch.object(writer, "check_owners", side_effect=refusal), self.assertRaisesRegex(WriterError, str(refusal)):
-                writer.refused_owner(self.authority, "commit/no", self.authority.ref(LINE), self.commit("no"))
+        for candidate, reason, records in ((self.commit("no"), "owner", 2), (self.commit("no"), None, 2), ("a" * 40, "owner", 0)):
+            before, no = len(self.records()), WriterError("reserved", reason=reason)
+            with self.assertRaisesRegex(WriterError, "reserved"), self.authority.record.asking("commit/no", candidate):
+                raise no
             self.assertEqual(len(self.records()) - before, records)
-        self.assertEqual(self.story()[-2:], [("LandingRequested", "no"), ("LandingRefused", "no")])
-        self.assertEqual(self.records()[-1]["data"]["reason"], "owner")
+        self.assertEqual(self.story()[-4:], [("LandingRequested", "no"), ("LandingRefused", "no")] * 2)
+        self.assertEqual([r["data"]["reason"] for r in self.records()[-3::2]], ["owner", "trouble"])
+        reason = "unreadable path " + os.fsdecode(b"\xff")
+        result = self.land("bad-name", evaluate=mock.Mock(side_effect=OSError(reason)))
+        self.assertEqual((result["state"], result["reason"]), ("blocked", reason))
+        said = self.authority.directory / "refusals" / self.records()[-1]["data"]["text"]["id"]
+        self.assertEqual(said.read_text(), "unreadable path \\udcff")
+
+    @cost("tool")
+    def test_a_request_names_the_landings_that_led_to_it(self):
+        first, second = self.land("first"), self.land("second")
+        ids = {row["data"]["line"]: row["id"] for row in self.records() if row["kind"] == "CommitLanded"}
+        commit = self.commit("page")
+        self.authority.request("projection/page", self.authority.ref(LINE), commit, because={first["after"], second["after"], "a" * 40})
+        self.assertEqual(self.records()[-1]["inputs"], sorted([ids[first["after"]], ids[second["after"]]]))
+        with mock.patch.object(self.authority.record, "_landed", side_effect=OSError("unavailable")):
+            self.assertEqual(self.land("next", because={second["after"]})["state"], "accepted")
+        self.assertEqual(self.records()[-2]["inputs"], [])
+
+    @cost("tool")
+    def test_itl_declares_the_same_kinds_with_the_same_facts(self):
+        declared = tomllib.loads((Path(landing_record.__file__).parents[2] / ".itl/events/landings.toml").read_text())
+        for kind, facts in landing_record.KINDS.items():
+            named = declared[kind]
+            self.assertEqual({*named.get("facts", {}), *named.get("optional", {})}, facts, kind)
+        self.assertEqual(set(declared["LandingRefused"]["facts"]["reason"]), set(landing_record.REASONS))
 
 
 if __name__ == "__main__":
