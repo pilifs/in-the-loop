@@ -13,24 +13,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-11-17T12:37:43.318Z",
-  "ended": "2026-12-23T07:29:40.305Z",
-  "duration_seconds": 3091917,
+  "ended": "2026-12-23T07:30:15.209Z",
+  "duration_seconds": 3091952,
   "stats": {
     "turns": 1072,
-    "api_calls": 12733,
-    "tool_calls": 11383,
+    "api_calls": 12736,
+    "tool_calls": 11386,
     "tool_errors": 114,
     "compactions": 55,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 130119,
-      "output_tokens": 9411683,
-      "cache_read_input_tokens": 3966801826,
-      "cache_creation_input_tokens": 27616620
+      "input_tokens": 130125,
+      "output_tokens": 9413402,
+      "cache_read_input_tokens": 3967155109,
+      "cache_creation_input_tokens": 27620151
     }
   },
   "tools": {
-    "Bash": 10391,
+    "Bash": 10394,
     "SendMessage": 290,
     "Edit": 139,
     "Write": 127,
@@ -987,24 +987,24 @@
     {
       "index": 55,
       "started": "2026-12-23T04:50:59.720Z",
-      "ended": "2026-12-23T07:29:40.305Z",
+      "ended": "2026-12-23T07:30:15.209Z",
       "turns": 1,
-      "api_calls": 8,
+      "api_calls": 11,
       "usage": {
-        "input_tokens": 16,
-        "output_tokens": 8435,
-        "cache_read_input_tokens": 694531,
-        "cache_creation_input_tokens": 97456
+        "input_tokens": 22,
+        "output_tokens": 10154,
+        "cache_read_input_tokens": 1047814,
+        "cache_creation_input_tokens": 100987
       },
-      "peak_context_tokens": 116477
+      "peak_context_tokens": 120008
     }
   ],
   "log": {
-    "sha256": "3f3131734e3930bf12850465dafe7a889bfd947338015c0071b922e58d4b1684",
-    "bytes": 65971106,
-    "lines": 63033,
+    "sha256": "4c02b16cc1ed4f3c673208e961be13e0ef5ef37dc6d672e631359fee0e940bf7",
+    "bytes": 65987595,
+    "lines": 63057,
     "gzip_bytes": null,
-    "cutId": "b92d030c03bd2a47ada2e0c964dce74b902e0610b424d8c8a44dcc09503e6c3a",
+    "cutId": "e94af0edc9176c0e9399ab2aa6c11c05232586e6aae5ad87363b214dff76bd57",
     "generation": 1,
     "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962"
   },
@@ -45994,6 +45994,14 @@
       "summary": "Track when the old recording hooks may go",
       "body": "The plan for moving this repository to itl agents removed the old recording hooks right after switching the new recording on. The user decided on 2026-12-23 to keep them until the migration is complete, and asked for a finding to track it.\n\nThe finding names the entries in the three hook files, why old and new hooks can stay side by side, what has to be true before the removal, and what must stay. Read from the code, no hook file changed. Checked with finding_numbers.py check, doc_links.py --changed and test_costs.py run --changed (3 of 3 passed, 63 replays agree).\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "3f3131734e3930bf12850465dafe7a889bfd947338015c0071b922e58d4b1684"
+    },
+    {
+      "change_id": "xnkwwmplrzsmpnxvkwluuluqunuznvrx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the reviewed brief boot-v01-v02-grpc",
+      "body": "Admit revision 2 of boot-v01-v02-grpc with its frozen plan and queue decision.",
+      "log_sha256": "4c02b16cc1ed4f3c673208e961be13e0ef5ef37dc6d672e631359fee0e940bf7"
     }
   ],
   "logs": {
@@ -57826,6 +57834,15 @@
       "lines": 63033,
       "gzip_bytes": null,
       "cutId": "b92d030c03bd2a47ada2e0c964dce74b902e0610b424d8c8a44dcc09503e6c3a",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "4c02b16cc1ed4f3c673208e961be13e0ef5ef37dc6d672e631359fee0e940bf7": {
+      "url": null,
+      "bytes": 65987595,
+      "lines": 63057,
+      "gzip_bytes": null,
+      "cutId": "e94af0edc9176c0e9399ab2aa6c11c05232586e6aae5ad87363b214dff76bd57",
       "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
       "generation": 1
     }

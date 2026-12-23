@@ -1,9 +1,9 @@
 ---
 format: durable-brief/v1
 briefId: boot-v01-v02-grpc
-revision: 1
-definitionSha256: c3bbb2a052236f36c765ec5b505c6177ed84adb61c67d3eaa3620e3356cc0daf
-predecessor: null
+revision: 2
+definitionSha256: e61e4386b7aec0481dad1421dba19ab833510c7de4e3de399668fab7100b8e73
+predecessor: c3bbb2a052236f36c765ec5b505c6177ed84adb61c67d3eaa3620e3356cc0daf
 recordKind: runnable
 ---
 
@@ -163,11 +163,11 @@ Account for both cases and all 9 rows. For each, state what was expected to chan
     "family": null,
     "intent": "pull-requests",
     "lineage": {
-      "kind": "commissioned"
+      "kind": "amendment"
     },
-    "predecessor": null,
+    "predecessor": "c3bbb2a052236f36c765ec5b505c6177ed84adb61c67d3eaa3620e3356cc0daf",
     "queueName": "boot-v01-v02-grpc",
-    "revision": 1
+    "revision": 2
   },
   "members": {},
   "prompts": {
@@ -293,7 +293,7 @@ Account for both cases and all 9 rows. For each, state what was expected to chan
       "ending": "bounded",
       "holdAfter": "no",
       "kind": "pull-requests",
-      "memory": "20G",
+      "memory": "12G",
       "placement": {
         "other": "boot-u36-u40-loading-tests-rerun",
         "position": "before"
@@ -313,7 +313,7 @@ Account for both cases and all 9 rows. For each, state what was expected to chan
       "handoverCompactAt": "kind pull-requests",
       "holdAfter": "built-in",
       "kind": "review override",
-      "memory": "built-in",
+      "memory": "amended",
       "model": "review override",
       "prompt": "kind pull-requests",
       "proofMode": "built-in",
@@ -380,7 +380,7 @@ Account for both cases and all 9 rows. For each, state what was expected to chan
     },
     "requestedEnvelope": {
       "cycles": 0,
-      "memory": "20G",
+      "memory": "12G",
       "reviewCycles": 1
     }
   },
@@ -394,8 +394,8 @@ Account for both cases and all 9 rows. For each, state what was expected to chan
 <!-- durable-brief:delivery:start -->
 ## Durable Brief Record
 
-- **Brief ID:** `boot-v01-v02-grpc` · **Revision:** `1` · **Record kind:** `runnable`
-- **Definition SHA-256:** `c3bbb2a052236f36c765ec5b505c6177ed84adb61c67d3eaa3620e3356cc0daf`
+- **Brief ID:** `boot-v01-v02-grpc` · **Revision:** `2` · **Record kind:** `runnable`
+- **Definition SHA-256:** `e61e4386b7aec0481dad1421dba19ab833510c7de4e3de399668fab7100b8e73` · **Predecessor:** `c3bbb2a052236f36c765ec5b505c6177ed84adb61c67d3eaa3620e3356cc0daf`
 
 ### Runs and Results
 
@@ -417,6 +417,7 @@ Not yet executed.
 | Timestamp (UTC) | Rev | Kind | Actor | Affected | Reason |
 |---|---|---|---|---|---|
 | 2026-12-23T02:44:44Z | — → 1 | created | Claude Code session e61d882b-5ef7-428e-90df-ffe709ac6962 | definition, body | One of five independent parts of the Boot V01-V10 brief, to try briefs side by side |
+| 2026-12-23T07:38:45Z | 1 → 2 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | identity.lineage.kind, settings.execution.memory, settings.origins.memory, settings.requestedEnvelope.memory | five runs side by side share the memory |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
@@ -428,6 +429,10 @@ Not yet executed.
     "ev-19647e5cdaf4b8c5": {
       "at": "2026-12-23T02:44:44Z",
       "kind": "created"
+    },
+    "ev-6dd45f2d5c4cbb98": {
+      "at": "2026-12-23T07:38:45Z",
+      "kind": "settings-change"
     }
   },
   "briefId": "boot-v01-v02-grpc",
@@ -448,9 +453,49 @@ Not yet executed.
       "priorDefinitionSha256": null,
       "priorRevision": null,
       "reason": "One of five independent parts of the Boot V01-V10 brief, to try briefs side by side"
+    },
+    {
+      "actor": "Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "affected": [
+        "identity.lineage.kind",
+        "settings.execution.memory",
+        "settings.origins.memory",
+        "settings.requestedEnvelope.memory"
+      ],
+      "at": "2026-12-23T07:38:45Z",
+      "changes": [
+        {
+          "after": "amendment",
+          "before": "commissioned",
+          "field": "identity.lineage.kind"
+        },
+        {
+          "after": "12G",
+          "before": "20G",
+          "field": "settings.execution.memory"
+        },
+        {
+          "after": "amended",
+          "before": "built-in",
+          "field": "settings.origins.memory"
+        },
+        {
+          "after": "12G",
+          "before": "20G",
+          "field": "settings.requestedEnvelope.memory"
+        }
+      ],
+      "eventId": "ev-6dd45f2d5c4cbb98",
+      "eventRef": null,
+      "kind": "settings-change",
+      "newDefinitionSha256": "e61e4386b7aec0481dad1421dba19ab833510c7de4e3de399668fab7100b8e73",
+      "newRevision": 2,
+      "priorDefinitionSha256": "c3bbb2a052236f36c765ec5b505c6177ed84adb61c67d3eaa3620e3356cc0daf",
+      "priorRevision": 1,
+      "reason": "five runs side by side share the memory"
     }
   ],
-  "definitionSha256": "c3bbb2a052236f36c765ec5b505c6177ed84adb61c67d3eaa3620e3356cc0daf",
+  "definitionSha256": "e61e4386b7aec0481dad1421dba19ab833510c7de4e3de399668fab7100b8e73",
   "results": {
     "bootstrapRecovered": false,
     "caveats": [],
