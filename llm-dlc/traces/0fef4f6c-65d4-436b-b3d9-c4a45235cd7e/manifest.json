@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-23T10:22:21.871Z",
-  "duration_seconds": 8736,
+  "ended": "2026-12-23T10:47:17.865Z",
+  "duration_seconds": 10232,
   "stats": {
     "turns": 5,
-    "api_calls": 214,
-    "tool_calls": 281,
+    "api_calls": 237,
+    "tool_calls": 310,
     "tool_errors": 7,
-    "compactions": 1,
-    "peak_context_tokens": 562496,
+    "compactions": 2,
+    "peak_context_tokens": 565584,
     "usage": {
-      "input_tokens": 432,
-      "output_tokens": 456112,
-      "cache_read_input_tokens": 76119861,
-      "cache_creation_input_tokens": 1061139
+      "input_tokens": 478,
+      "output_tokens": 485168,
+      "cache_read_input_tokens": 84177576,
+      "cache_creation_input_tokens": 1223568
     }
   },
   "tools": {
-    "Bash": 277,
+    "Bash": 306,
     "ListAgents": 1,
     "TaskStop": 1,
     "ToolSearch": 1,
@@ -56,24 +56,38 @@
     {
       "index": 1,
       "started": "2026-12-23T08:46:13.041Z",
-      "ended": "2026-12-23T10:22:21.871Z",
+      "ended": "2026-12-23T10:43:40.496Z",
       "turns": 0,
-      "api_calls": 147,
+      "api_calls": 159,
       "usage": {
-        "input_tokens": 296,
-        "output_tokens": 246088,
-        "cache_read_input_tokens": 52716454,
-        "cache_creation_input_tokens": 520194
+        "input_tokens": 320,
+        "output_tokens": 259165,
+        "cache_read_input_tokens": 59354542,
+        "cache_creation_input_tokens": 544033
       },
-      "peak_context_tokens": 541745
+      "peak_context_tokens": 565584
+    },
+    {
+      "index": 2,
+      "started": "2026-12-23T10:43:46.535Z",
+      "ended": "2026-12-23T10:47:17.865Z",
+      "turns": 0,
+      "api_calls": 11,
+      "usage": {
+        "input_tokens": 22,
+        "output_tokens": 15979,
+        "cache_read_input_tokens": 1419627,
+        "cache_creation_input_tokens": 138590
+      },
+      "peak_context_tokens": 160141
     }
   ],
   "log": {
-    "sha256": "940a2baf0a14867095e976fea7d98085ecfc3cf6f3c46493ae526154906993a7",
-    "bytes": 2531627,
-    "lines": 1988,
+    "sha256": "c5c2e77270736d2f23d6c840f03e05820ae9acf4a94992b1e4db4fb541ddb270",
+    "bytes": 2741128,
+    "lines": 2212,
     "gzip_bytes": null,
-    "cutId": "2f93f3a328f61638cbd46b78609d1fd3509df8761af3f8697fd496fc5614513f",
+    "cutId": "873ebfab6a4d1439ca5d1d9be025d9db3e3ce347ce7002ce33d002fcad1b76de",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -142,6 +156,14 @@
       "summary": "Share a cache's work between tests only if the cache grew",
       "body": "A function that keeps something in a dictionary or list of its module works for later tests too. The recorder took every function for one that mentions such a container and stores anything. That is common code, and in the large test files it tied hundreds of functions to every test: 609 instead of 272 in test_promotion.py. On 200 past commits the average choice grew from 214 to 324 seconds of tests.\n\nThe recorder now notes how full the containers are when such a function starts. If one has grown when the test ends, what ran inside the function counts for every test of the file. This also covers a cache that already held other entries.\n\nA question about the history of a commit named by its full ID has a fixed answer, so it no longer makes a test run always. A diff against such a commit still does, as it can read the working files.\n\nVerified with new tests for both rules, which notice each of 5 faults put in on purpose, and with the quick tests that the change reaches.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "940a2baf0a14867095e976fea7d98085ecfc3cf6f3c46493ae526154906993a7"
+    },
+    {
+      "change_id": "uuxyyuywtputynnprvtvtnzwswlqmllp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Count what a nested test runner runs for the test that started it",
+      "body": "Some tests of our test tools run a small made-up test file through the test runner. What ran in there was noted under the names of the made-up tests. The learner knows only the names that the real run reported and dropped the rest, so a change to that code would not have brought back the test that started it.\n\nA process that a test started now has no tests of its own. Everything in it counts for that test.\n\nI found this by running 2,500 quick tests alone and comparing what they use with their records. Four differed. Two had this cause. The other two depend on files in the state folder that all tests of a run share, which the guide now names as a limit.\n\nVerified with a new case that the choice left out before the fix, and with the quick tests that the change reaches.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c5c2e77270736d2f23d6c840f03e05820ae9acf4a94992b1e4db4fb541ddb270"
     }
   ],
   "logs": {
@@ -214,6 +236,15 @@
       "lines": 1988,
       "gzip_bytes": null,
       "cutId": "2f93f3a328f61638cbd46b78609d1fd3509df8761af3f8697fd496fc5614513f",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "c5c2e77270736d2f23d6c840f03e05820ae9acf4a94992b1e4db4fb541ddb270": {
+      "url": null,
+      "bytes": 2741128,
+      "lines": 2212,
+      "gzip_bytes": null,
+      "cutId": "873ebfab6a4d1439ca5d1d9be025d9db3e3ce347ce7002ce33d002fcad1b76de",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

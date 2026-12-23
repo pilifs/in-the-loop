@@ -137,6 +137,7 @@ class Recording(unittest.TestCase):
                         "NAMES = {'x': 1}\ndef reads():\n    out = []\n    out.append(NAMES['x'])\n    return own()\ndef own(): return 1\n"
                         "MODE = 1\ndef switch():\n    global MODE\n    MODE = 2",
              "lone.py": "print('alone')", "given.txt": "x", "../top.py": "# top",
+             "runner.py": "from sitecustomize import case\ndef step(): return 1\ncase('Made.test_up')\nstep()\ncase('')",
              "test_it.py": """
                 import hashlib, os, shutil, subprocess, sys, tempfile, unittest
                 from pathlib import Path
@@ -147,6 +148,7 @@ class Recording(unittest.TestCase):
                     def test_here_too(self): self.assertEqual(shop.price(), 3)
                     def test_script(self): self.assertEqual(subprocess.check_output([sys.executable, HERE / "till.py"], text=True), "6\\n")
                     def test_alone(self): self.assertEqual(subprocess.check_output([sys.executable, "-I", HERE / "lone.py"], text=True), "alone\\n")
+                    def test_runs_a_runner(self): subprocess.run([sys.executable, HERE / "runner.py"], check=True)  # with a case of its own
                     def test_shell(self): self.assertEqual(subprocess.check_output(["sh", HERE / "start.sh"], text=True), "done\\n")
                     def test_reads(self):
                         with (HERE / "data.json").open("r+") as data:
@@ -327,10 +329,11 @@ class Recording(unittest.TestCase):
         self.assertEqual(chosen("../b.txt", "", "b"), ["lists_the_root"])
         # What runs only for the first case that needs it serves the others too: loading a module, and results that are kept.
         recorded = ["copy", "copy_cat", "copy_elsewhere", "copy_hashed", "copy_local", "copy_read", "copy_top", "given", "here", "here_too",
-                    "late_1", "late_2", "late_3", "late_4", "lists", "lists_the_root", "reads", "relative", "script", "shell"]
+                    "late_1", "late_2", "late_3", "late_4", "lists", "lists_the_root", "reads", "relative", "runs_a_runner", "script", "shell"]
         for file, name in (("tables", "table"), ("late", "once"), ("late", "inner"), ("late", "made"),
                            ("late", "filled"), ("late", "more"), ("late", "slot"), ("late", "zero")):
             self.assertEqual(chosen(f"{file}.py", f"def {name}(): return", f"def {name}(): return 0 *"), recorded, name)
+        self.assertEqual(chosen("runner.py", "return 1", "return 2"), ["runs_a_runner"])
         self.assertEqual(chosen("late.py", "MODE = 2", "MODE = 3"), ["late_1"])  # nothing was kept here
         self.assertEqual(chosen("late.py", "def own(): return", "def own(): return 0 *"), ["late_1"])  # nor here: it only reads a table
         # Four cases have no record, so they always run: two ask Git for all files or for the history, one starts a process that

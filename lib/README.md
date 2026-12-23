@@ -1645,7 +1645,8 @@ The records are in `~/.cache/in-the-loop/test-uses`. Set `ITL_TEST_USES=0` to ru
 - What a program other than Python reads, unless the file is among its arguments. Shell scripts count with the scripts they name.
 - What a test leaves for the next one in the same process. Module loads, results kept by `functools` and likely fills of
   module-level caches count for every test of the file. The recorder compares item identities in small containers
-  and shares uses of large ones conservatively. Changes within an item can still escape it.
+  and shares uses of large ones conservatively. Changes within an item can still escape it. So can files in the state
+  folder that all tests of a run share: only the first test that needs such a file is seen creating it.
 - A missing relative path passed to a low-level file operation can be relative to an unknown directory descriptor.
   Ordinary Python file reads count even when the requested file is missing.
 

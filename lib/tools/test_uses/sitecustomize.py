@@ -34,6 +34,7 @@ FILL = {"add", "append", "extend", "setdefault", "update"}
 HASH = {"sha256", "sha1", "blake2b", "file_digest", "hexdigest", "digest"}
 _file, _pathname, _own, _seen, _watching = None, None, None, set(), False
 _now, _keeping = "", False  # the case the test runner is in, whether something that serves later cases ran in it
+_outer = ""  # the case that started this process. A test runner in here is part of it and has no cases of its own
 _lines = None  # in the test runner: what it writes when it ends
 _known = {}  # id of a code object -> [itself, its line or "" if it isn't ours, the names of its module it may fill, or KEPT]
 _watched = {}  # id of a code object -> (its module globals, their state on entry)
@@ -98,7 +99,7 @@ def _put(text):
 def case(name):
     """What is used from now on belongs to the test case NAME."""
     global _now, _keeping, _lines
-    if _file is not None:
+    if _file is not None and not _outer:
         if _lines is None:
             _lines = []
             atexit.register(_end)
@@ -120,18 +121,18 @@ def _end():
 
 
 def _open():
-    global _file, _pathname, _own, _now, _keeping, _lines
+    global _file, _pathname, _own, _now, _keeping, _lines, _outer
     _file, _now, _keeping, _lines = None, "", False, None  # also in a fork of the test runner
     _seen.clear()
     _watched.clear()
     arguments = "\x1f".join(sys.orig_argv)
     # One server starts processes for many cases.
-    own = "" if "forkserver" in arguments or "resource_tracker" in arguments else os.environ.get("ITL_TEST_CASE", "")
+    _outer = "" if "forkserver" in arguments or "resource_tracker" in arguments else os.environ.get("ITL_TEST_CASE", "")
     _pathname = f"{FOLDER}/{os.getpid()}-{os.urandom(4).hex()}"
     _file = os.open(_pathname, os.O_WRONLY | os.O_CREAT | os.O_APPEND | os.O_CLOEXEC, 0o600)
     there = os.fstat(_file)
     _own = there.st_dev, there.st_ino
-    _write("P", own, arguments[:CUT])
+    _write("P", _outer, arguments[:CUT])
 
 
 def _may_fill(code, names):
