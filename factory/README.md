@@ -44,6 +44,10 @@ readable receipt, check the writer's history before retrying.
 tests in `lib` or `engine`. Check the diff after tagging. `factory change check` includes the test register
 for these Rust sources because tests can live directly in a module.
 
+`factory job wait ID ...` waits for admitted receipts for the exact jobs named.
+`factory job wait --batch NAME` waits for the batch to settle. Exit 0 can include blocked, invalid or
+superseded rows and local results still awaiting collection. Check each job's status before using its outputs.
+
 ## Install the starter
 
 A person does this once for each machine:

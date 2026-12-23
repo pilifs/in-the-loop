@@ -12,29 +12,30 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-23T10:57:05.687Z",
-  "duration_seconds": 5925,
+  "ended": "2026-12-23T10:58:11.863Z",
+  "duration_seconds": 5991,
   "stats": {
     "turns": 2,
-    "api_calls": 415,
-    "tool_calls": 848,
+    "api_calls": 422,
+    "tool_calls": 862,
     "tool_errors": 9,
     "compactions": 1,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 726698,
-      "output_tokens": 144031,
-      "cache_read_input_tokens": 103495109,
+      "input_tokens": 731618,
+      "output_tokens": 145665,
+      "cache_read_input_tokens": 104823309,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 413,
-    "Bash": 386,
-    "apply_patch": 49
+    "exec": 420,
+    "Bash": 392,
+    "apply_patch": 50
   },
   "files_touched": [
     "factory/README.md",
+    "factory/commands/jobs.py",
     "factory/test_older_tools.py",
     "~/.cache/in-the-loop/codex-main8/followup/actions/factory/areas.py",
     "~/.cache/in-the-loop/codex-main8/followup/actions/factory/commands/changes.py",
@@ -98,24 +99,24 @@
     {
       "index": 1,
       "started": "2026-12-23T10:32:38.244Z",
-      "ended": "2026-12-23T10:57:05.687Z",
+      "ended": "2026-12-23T10:58:11.863Z",
       "turns": 0,
-      "api_calls": 155,
+      "api_calls": 162,
       "usage": {
-        "input_tokens": 185799,
-        "output_tokens": 46825,
-        "cache_read_input_tokens": 17708656,
+        "input_tokens": 190719,
+        "output_tokens": 48459,
+        "cache_read_input_tokens": 19036856,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 188239
+      "peak_context_tokens": 193084
     }
   ],
   "log": {
-    "sha256": "aac9de8bb06e32cfaf28c7f6b7b3ed376dc036f0f7f970db3aae677cb085db8f",
-    "bytes": 6221301,
-    "lines": 3369,
+    "sha256": "6a5826b80104804f787aefc63433913722cbc515d0cb8ab9f93c205a86f8be15",
+    "bytes": 6270212,
+    "lines": 3429,
     "gzip_bytes": null,
-    "cutId": "b6ab8841f818cd6a17adbc4ea698c9147edaaf04264b4919b0c5f406d1940871",
+    "cutId": "05f3daa3ae76290e8139d296a0f3fd38c8a8cf0fab7c5020c6dc9edbb8db77be",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -144,6 +145,14 @@
       "summary": "Include Rust test modules in factory registration and checks",
       "body": "Allow Rust files in lib and engine to reach the existing tag command. Check the register when these files change because tests also live in source modules. Distinguish a failed tagging step after an estimate wrote the inventory.\n\nAgainst the committed inventory, the routing check missed 192 Rust files for adding tests and 115 for lint. All 193 Rust and 314 Python files now reach both steps in a fixture with the underlying tools stubbed. The 8 focused tests, 155 affected quick suites, 63 saved cases and guide links passed.",
       "log_sha256": "aac9de8bb06e32cfaf28c7f6b7b3ed376dc036f0f7f970db3aae677cb085db8f"
+    },
+    {
+      "change_id": "zwxzyntrznoqltkpryzrsvoktpwqlqsu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Explain what a successful batch wait guarantees",
+      "body": "Waiting by ID requires an admitted receipt. A batch wait can return zero with blocked or invalid rows, or before local collection. Explain the distinction in help and the guide, and cover both exit-code mappings. A synthetic pipeline view reproduced zero for each settled state. All 11 targeted tests, 154 affected quick suites, 63 saved cases and the guide check passed.",
+      "log_sha256": "6a5826b80104804f787aefc63433913722cbc515d0cb8ab9f93c205a86f8be15"
     }
   ],
   "logs": {
@@ -171,6 +180,15 @@
       "lines": 3369,
       "gzip_bytes": null,
       "cutId": "b6ab8841f818cd6a17adbc4ea698c9147edaaf04264b4919b0c5f406d1940871",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "6a5826b80104804f787aefc63433913722cbc515d0cb8ab9f93c205a86f8be15": {
+      "url": null,
+      "bytes": 6270212,
+      "lines": 3429,
+      "gzip_bytes": null,
+      "cutId": "05f3daa3ae76290e8139d296a0f3fd38c8a8cf0fab7c5020c6dc9edbb8db77be",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }

@@ -81,8 +81,11 @@ class OlderTools(unittest.TestCase):
         tool.assert_not_called()
 
     def test_too_early_is_not_a_failure(self):
-        for line, codes in {"job wait j": {0: 0, 3: 3, 5: 3, 4: 1}, "run wait a": {0: 0, 3: 3, 1: 1}, "queue next": {0: 0, 3: 1}}.items():
+        waits = {0: 0, 3: 3, 5: 3, 4: 1}
+        for line, codes in {"job wait j": waits, "job wait --batch b": waits,
+                            "run wait a": {0: 0, 3: 3, 1: 1}, "queue next": {0: 0, 3: 1}}.items():
             self.assertEqual({code: self.ask(line, code)[0] for code in codes}, codes, line)
+        self.assertIn("blocked or invalid rows", run.TABLE["job wait"].text)
 
     def test_a_long_answer_that_its_caller_needs_is_given_whole(self):
         said = areas.whole(areas.Said(0, '{\n "kind": "ended"\n}\n', Path("/l")))
