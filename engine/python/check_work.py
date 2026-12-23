@@ -53,7 +53,11 @@ def compare_with_ledger(checkout, itl, work):
     with ledger_load.Ledger(":memory:") as ledger, patch.object(ledger_load, "BATCH", 1):
         # Unselected commands share a generation with the next selection.
         for name, selected in (("preview", False), ("first", True), ("second", True)):
-            ledger.issue("repo", name, "CancelRunGeneration", "run/r", {"run": "r"}, [], select=selected)
+            ledger.issue("repo", name, "CancelRunGeneration", "run/r", {"run": "r"}, ["answer"] if name == "preview" else [], select=selected)
+        # Commands have decoded JSON answers. Even a consumer named "answer"
+        # has a separate delivery, with its own note.
+        for name, value in [("preview", "not run"), ("first", [1]), ("second", False)]:
+            ledger.answer(name, "completed", value)
         # Retried work can be pending even though somebody already tried it.
         ended = {"run": "r", "stage": "done", "commit": "a" * 40, "memberGeneration": 1}
         event = ledger.fact("repo", "RunFinishObserved", "run/r", "first", ended, ["worker"])
@@ -61,8 +65,13 @@ def compare_with_ledger(checkout, itl, work):
             lease = ledger.claim("worker", seconds=10, now=now)
             assert ledger.settle(lease, "blocked", {"reason": "fixture"}, now=now + 1)
             assert ledger.retry(event["id"], "worker")
-        result = ledger_load.compare(ledger, work, ledger_load.load(ledger, work))
-    assert work.status()["requests"] == 10 and result["compared"]["lookups by run"]["checked"] == 1
+        history = ledger_load.load(ledger, work)
+        result = ledger_load.compare(ledger, work, history)
+        assert result == ledger_load.compare(ledger, work, history)
+    assert result["a value of ledger_kinds.toml became"] == {"the same value": 6, "a name, once a number": 1}
+    assert work.status()["requests"] == 16 and result["compared"]["lookups by run"]["checked"] == 1
+    assert all(work.show(name)["command"]["answer"] for name in ("preview", "first", "second"))
+    assert work.show("preview")["consumers"][0]["note"] is None
     assert not any(row["different"] for row in result["compared"].values()), result
     # A field that nobody declared, or a cause that is no event, stops the load instead of getting lost.
     with ledger_load.Ledger(":memory:") as ledger:
@@ -104,7 +113,19 @@ def run(program, base):
     file = main / "one/.itl/events/test.toml"
     kinds = lambda text, *args: (file.write_text(text), itl(main / "one", "kinds", *args))[1]  # noqa: E731
     assert itl(main / "one", "kinds", "check")[0] == 2
-    file.parent.mkdir(parents=True)
+    # No component of a declaration path can redirect the import outside the checkout.
+    external = base / "external" / "events" / "other.toml"
+    external.parent.mkdir(parents=True)
+    external.write_text(KINDS)
+    for link, target in [(file.parent.parent, external.parent.parent), (file.parent, external.parent), (file, external)]:
+        link.parent.mkdir(parents=True, exist_ok=True)
+        link.symlink_to(target)
+        assert itl(main / "one", "kinds", "update", "--by", "person")[0] != 0
+        assert one._call("kinds")["kinds"] == []
+        link.unlink()
+    conflicting = KINDS.replace("[Note]", '[Note]\nkind = "Other"')
+    assert kinds(conflicting, "update", "--by", "person")[0] == 3
+    assert one._call("kinds")["kinds"] == []
     code, text, message = kinds(KINDS, "check")
     assert code == 1 and "Run 1 is new" in text and "kinds update" in message, (text, message)
     raises(Refused, lambda: one.apply(record("e", "Note", 1, "run/a", actor=me, inputs=[])), "undeclared")
@@ -125,13 +146,20 @@ def run(program, base):
     raises(Invalid, lambda: one.apply({"declare": {"kind": "Mine", "version": 1, "role": "input"}}), "declare a kind in .itl/events")
     assert "No file here declares Run 1" in kinds(KINDS.split("[Run]")[0], "check")[1]
     # What somebody passes by mistake can be anything, so a message only shows where, what belongs there and misspelled options.
-    secret = "The password is hunter2, expected on Monday"
+    marker = "example-" + "value"
+    secret = f"Keep {marker} private, expected on Monday"
     wrong = record("x", "Note", 1, "i", secret, actor=me, inputs=[])
     for change, says in ((wrong, "expected a map"), (record("x", "Note", 1, "i", actor=me, inputs=[secret]), "ASCII characters without spaces"),
                          (settle("c", "x", "k", secret), "expected one of `done`"), ({secret: {}}, "expected one of"), ({"pause": {secret: 1}}, "no fields"),
                          ({"claim": {"consumer": "c", "seconds": 1, "limt": 2}}, "unknown field `limt`"), (check(keys={secret: "x"}, after=0), "a key needs")):
         error = str(raises(Invalid, lambda: one.apply(change), says))
-        assert "hunter2" not in error and "Monday" not in error, error
+        assert marker not in error and "Monday" not in error, error
+
+    # The largest representable version has no successor to suggest.
+    high = KINDS.replace("version = 1", "version = 4294967295", 1)
+    assert kinds(high, "update", "--by", "person")[0] == 0
+    code, text, _ = kinds(high.replace('"number"', '"flag"'), "check")
+    assert code == 1 and "unused version" in text, (code, text)
 
     # Every change, seen from the other checkout. Text and numbers survive as they are.
     data = {"counts": {"~/{b}": 2**63 - 1, "a": -(2**63)}, "run": "a", "text": {"in": "nowhere"}}

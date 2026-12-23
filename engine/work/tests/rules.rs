@@ -145,6 +145,21 @@ fn grouped_claims_use_the_first_due_event_and_renew_each_match_once() {
 }
 
 #[test]
+fn a_whole_claim_can_be_renewed_in_the_request_that_took_it() {
+    let mut j = Journal::new();
+    j.send("r1", 0, json!([record("a", json!({})), record("b", json!({}))])).unwrap();
+    let changes = json!([
+        {"claim": {"consumer": "c", "seconds": 2}},
+        {"claim": {"consumer": "c", "seconds": 2}},
+        {"renew": {"consumer": "c", "claim": "r2", "seconds": 9}},
+    ]);
+    j.send("r2", 0, changes.clone()).unwrap();
+    assert_eq!(j.send("r2", 5000, changes).unwrap()["until"], 9000);
+    assert_eq!(j.send("r3", 5000, claim(1)).unwrap()["work"], json!([]));
+    assert_eq!(j.send("r4", 9000, claim(1)).unwrap()["work"][0]["event"]["id"], "a");
+}
+
+#[test]
 fn a_clock_set_back_neither_extends_nor_revives_a_claim() {
     let mut j = Journal::new();
     j.send("r1", 1000, json!([record("e", json!({}))])).unwrap();
@@ -261,6 +276,11 @@ fn a_check_holds_until_the_one_thing_it_names_moves() {
     journal.send("s", 0, settle("k", "retry")).unwrap();
     refused!(journal.send("x", 0, json!([{"check": checks[4]}])), StateMoved);
     journal.send("y", 0, json!([{"check": {"event": "e", "consumer": "c", "state": ["retry"], "try": 1}}])).unwrap();
+    // The names in a refusal must be usable as they were supplied.
+    journal.send("upper", 0, json!([record("EventA", json!({"consumers":["WorkerB"]}))])).unwrap();
+    let wrong = json!([{"check":{"event":"EventA","consumer":"WorkerB","state":["done"]}}]);
+    assert!(matches!(journal.send("wrong", 0, wrong), Err(Fault::Refused(Reason::StateMoved, why))
+        if why.contains("EventA is pending for WorkerB")));
     // Done once, a request is not checked again.
     let last = json!([{"check": checks[1]}, record("z", json!({}))]);
     journal.send("last", 0, last.clone()).unwrap();

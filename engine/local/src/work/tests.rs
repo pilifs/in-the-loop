@@ -306,6 +306,32 @@ fn damaged_rows_are_made_again_and_a_damaged_journal_is_refused() {
 }
 
 #[test]
+fn the_first_actor_lookup_rebuilds_rows_from_before_the_actor_index() {
+    let temp = Temp::new();
+    let shared = temp.journal();
+    let mut known = event("K", "e", json!([]), json!([]));
+    known["actor"] = json!({"kind": "service", "id": "Worker", "known": "process"});
+    shared.apply(&request(0, json!([kinds()[0], {"record": known}])), 0).unwrap();
+    let before = shared.audit().unwrap();
+    // Simulate rows left by the earlier writer, which had no actor index
+    // and kept its tables and log under rows/ with the tip next to it.
+    let old = shared.path().join("rows");
+    fs::rename(made(shared.path()), &old).unwrap();
+    fs::rename(old.join("tip"), shared.path().join("tip")).unwrap();
+    let log = named(&old, ".log").remove(0);
+    let mut line = Line::read(&fs::read(&log).unwrap()).unwrap();
+    line.rows.retain(|(key, _)| !key.starts_with("k\tactor\t"));
+    fs::write(&log, line.text()).unwrap();
+
+    let check = request(1, json!([{"check": {"keys": {"actor": "Worker"}, "after": 0}}, {"pause": {}}]));
+    assert!(matches!(shared.apply(&check, 0), Err(Failed { fault: Fault::Refused(Reason::NewerEvent, _), .. })));
+    let filter = Filter { keys: [("actor".into(), "Worker".into())].into(), ..Filter::default() };
+    assert_eq!(shared.read(|draft, _| draft.list(&filter)).unwrap().0[0].event.id, "e");
+    assert_eq!(shared.audit().unwrap(), before);
+    assert_eq!(fs::read_to_string(log).unwrap(), line.text());
+}
+
+#[test]
 fn a_tip_that_lost_one_of_its_tables_is_noticed() {
     let temp = Temp::new();
     let shared = temp.journal();

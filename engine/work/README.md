@@ -133,6 +133,8 @@ keys = { run = "run" }
 **No type takes free text.** What is recorded here can never be removed. Keep an error message or an answer where it can still be redacted, and say where with `elsewhere`.
 Only a `path` can have letters of any language, so a sentence in one that uses no spaces would pass as a file name.
 
+Keep the declaration files and their parent folders inside the checkout without symbolic links.
+The table name gives the kind. An explicit `kind` field must agree with that name.
 The journal keeps a copy of each version, and the copy counts. Checkouts can have different files.
 
 ```sh

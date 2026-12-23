@@ -273,7 +273,7 @@ impl<S: Rows> Draft<S> {
 
     // Later changes of one request see the earlier ones.
     fn step(&mut self, ask: &Ask, claim: &str, now: u64) -> Checked<Reply, S> {
-        let change = self.consider(ask, now)?;
+        let change = self.consider(ask, claim, now)?;
         if let Some(change) = &change {
             self.change(change, Place(HERE, self.current.len()), claim, now)?;
         }
@@ -284,14 +284,14 @@ impl<S: Rows> Draft<S> {
         self.reply(ask, change, claim, now)
     }
 
-    fn consider(&self, ask: &Ask, now: u64) -> Checked<Option<Change>, S> {
+    fn consider(&self, ask: &Ask, request: &str, now: u64) -> Checked<Option<Change>, S> {
         match ask {
             Ask::Declare(ask) => self.declare(ask),
             Ask::Record(ask) => self.record(ask, now),
             Ask::Issue(ask) => self.issue(ask, now),
             Ask::Answer(ask) => self.answer(ask),
             Ask::Claim(ask) => self.claim(ask, now),
-            Ask::Renew(ask) => self.renew(ask, now),
+            Ask::Renew(ask) => self.renew(ask, request, now),
             Ask::Settle(ask) => self.settle(ask, now),
             Ask::Release(ask::Release { consumer, event, claim }) => {
                 let row = self.delivery(event, consumer)?;
@@ -469,18 +469,26 @@ impl<S: Rows> Draft<S> {
     }
 
     /// All work that a claim took for a consumer, whoever holds it now.
-    fn taken(&self, claim: &str, consumer: &str) -> Checked<Vec<String>, S> {
-        let Some(Asked { entry, .. }) = self.find(&keys::asked(claim))? else { return Ok(vec![]) };
-        Ok(self.entry(entry)?.changes.iter().flatten().filter_map(|change| match change {
+    fn taken(&self, claim: &str, consumer: &str, request: &str) -> Checked<Vec<String>, S> {
+        // An earlier claim in this same request has no journal entry yet.
+        let saved;
+        let changes = if claim == request {
+            &self.current
+        } else {
+            let Some(Asked { entry, .. }) = self.find(&keys::asked(claim))? else { return Ok(vec![]) };
+            saved = self.entry(entry)?;
+            &saved.changes
+        };
+        Ok(changes.iter().flatten().filter_map(|change| match change {
             Change::Leased { consumer: other, events, .. } if other == consumer => Some(events),
             _ => None,
         }).flatten().cloned().collect())
     }
 
-    fn renew(&self, ask: &ask::Renew, now: u64) -> Checked<Option<Change>, S> {
+    fn renew(&self, ask: &ask::Renew, request: &str, now: u64) -> Checked<Option<Change>, S> {
         let mut events = Vec::new();
         let mut seen = BTreeSet::new();
-        let all = if ask.events.is_empty() { &self.taken(&ask.claim, &ask.consumer)? } else { &ask.events };
+        let all = if ask.events.is_empty() { &self.taken(&ask.claim, &ask.consumer, request)? } else { &ask.events };
         for id in all {
             if seen.insert(id) && self.delivery(id, &ask.consumer)?.is_some_and(|row| held(&row, &ask.claim, now)) {
                 events.push(id.clone());
@@ -530,7 +538,8 @@ impl<S: Rows> Draft<S> {
             Check::Work { event, consumer, state, tries } => {
                 let row = self.delivery(event, consumer)?.ok_or_else(|| never(event, consumer))?;
                 let same = state.contains(&row.state) && tries.is_none_or(|tries| tries == row.tries);
-                ((!same).then_some(Reason::StateMoved), format!("{event} is {:?} for {consumer} at try {}", row.state, row.tries).to_lowercase())
+                let state = format!("{:?}", row.state).to_ascii_lowercase();
+                ((!same).then_some(Reason::StateMoved), format!("{event} is {state} for {consumer} at try {}", row.tries))
             }
             Check::Newer { keys, after } => {
                 let mut newer = None;
