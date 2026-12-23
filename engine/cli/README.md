@@ -36,6 +36,11 @@ record a quick check and link it to that commit. It names the branch, or jj if t
 You decide which steps to take and what the files say. Existing files are kept, and nothing else is changed or committed.
 If one of the two files is a folder or a link, it stops and adds nothing.
 
+The checklist follows links to project instructions inside the checkout. It avoids
+files with multiple hard links, Git and jj metadata, the two setup files and names
+with control characters. If no suitable instructions are found, it suggests a new
+README only when the name is free. Otherwise, choose where to put the pointer.
+
 Run it again to see what is left. Python is not needed.
 It offers to link a check that passed on the current commit or just before that commit was made.
 A link you already have still counts after later commits.

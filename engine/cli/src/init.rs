@@ -79,14 +79,26 @@ fn remaining(root: &Path, store: &Store, out: &mut Vec<u8>) -> Result<()> {
     for name in INSTRUCTIONS {
         let Ok(file) = root.join(name).canonicalize() else { continue };
         let Some(name) = file.strip_prefix(&project).ok().and_then(Path::to_str) else { continue };
-        if file.is_file() && !present.iter().any(|seen| seen == name) { present.push(name.into()); }
+        // The checklist can become an agent's editing instructions. Keep each
+        // suggestion on one line and out of shared files and repository metadata.
+        if matches!(name, GUIDE | SETTINGS) || name.contains(char::is_control)
+            || name.split('/').any(|part| matches!(part, ".git" | ".jj"))
+            || !file.symlink_metadata().is_ok_and(|m| m.is_file() && m.nlink() == 1)
+        { continue; }
+        if !present.iter().any(|seen| seen == name) { present.push(name.into()); }
     }
     let mentions = |text: Vec<u8>| text.windows(GUIDE.len()).any(|part| part == GUIDE.as_bytes());
     let pointer = present.iter().find(|name| capture::read_file(&root.join(name)).is_ok_and(mentions)).cloned();
     if pointer.is_none() {
         if present.len() > 1 { present.retain(|name| name != "README.md"); }
-        let place = if present.is_empty() { "a new README.md".into() } else { present.join(" or ") };
-        steps.push(format!("Point others to the guide. Add a line like this to {place}:\n     \
+        let action = if !present.is_empty() {
+            format!("Add a line like this to {}", present.join(" or "))
+        } else if root.join("README.md").symlink_metadata().is_err_and(|e| e.kind() == ErrorKind::NotFound) {
+            "Add a line like this to a new README.md".into()
+        } else {
+            "First ask the user where to add a line like this".into()
+        };
+        steps.push(format!("Point others to the guide. {action}:\n     \
                             Use itl to record checks worth finding again. See {GUIDE}."));
     }
 
@@ -96,7 +108,8 @@ fn remaining(root: &Path, store: &Store, out: &mut Vec<u8>) -> Result<()> {
     let head = git::resolve(root, "HEAD").ok();
     let committed = |name: &str| head.as_ref().and_then(|head| git::file(root, &head.id, name, capture::LIMIT).ok());
     // The committed line can be in a file that the checkout no longer has.
-    let mut places = present.iter().map(String::as_str).chain(INSTRUCTIONS).filter_map(committed);
+    let untried = INSTRUCTIONS.into_iter().filter(|name| !present.iter().any(|seen| seen == name));
+    let mut places = present.iter().map(String::as_str).chain(untried).filter_map(committed);
     let unsaved = FILES.iter().any(|(name, _)| committed(name).is_none()) || !places.any(mentions);
     let before_commit = steps.len();
     if unsaved {
