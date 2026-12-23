@@ -99,9 +99,13 @@ class Choosing(unittest.TestCase):
 
     def test_a_file_that_becomes_a_folder_is_another_entry(self):
         before, after = Made("/repo", {"data/a": "x"}), Made("/repo", {"data/a/b": "x"})
-        for thing in ("data/", "data/a?"):
+        for thing in ("data/", "data/a" + case_selection.LOOK):
             self.assertNotEqual(before.version(thing), after.version(thing))
-        self.assertEqual(before.version("data?"), after.version("data?"))
+        self.assertEqual(before.version("data" + case_selection.LOOK), after.version("data" + case_selection.LOOK))
+        empty = Made("/repo", {})
+        self.assertNotEqual(empty.version("data"), before.version("data"))
+        self.assertNotEqual(empty.version("data/a/"), before.version("data/a/"))
+        self.assertEqual(Made("/repo", {"data/a?": "text"}).version("data/a?"), "text")
 
     def test_script_arguments_can_reach_different_branches(self):
         script = "tools/cli.py"
@@ -200,9 +204,22 @@ class Recording(unittest.TestCase):
                             self.assertEqual((Path(folder) / "mine.json").read_text(), "[1]")
                     def test_linked_folder(self):
                         with tempfile.TemporaryDirectory() as folder:
+                            (Path(folder) / "mine").symlink_to(HERE / "stock")
+                            self.assertFalse((Path(folder) / "mine/linked.json").exists())
+                            (Path(folder) / "mine").unlink()
                             (Path(folder) / "mine").symlink_to(HERE)
+                            self.assertTrue((Path(folder) / "mine/linked.json").exists())
                             self.assertEqual((Path(folder) / "mine/linked.json").read_text(), "[1]")
                             self.assertFalse((Path(folder) / "mine/later.txt").exists())
+                    def test_custom_path(self):
+                        class Once:
+                            calls = 0
+                            def __fspath__(self):
+                                self.calls += 1
+                                return "code/data.json"
+                        path = Once()
+                        self.assertEqual(os.stat(path).st_size, 2)
+                        self.assertEqual(path.calls, 1)
                     def test_loader(self): self.assertEqual(shop.__loader__.get_data(str(HERE / "linked.json")), b"[1]")
                     def test_opens_a_folder(self):
                         folder = os.open(HERE / "stock", os.O_RDONLY | os.O_DIRECTORY)
@@ -376,6 +393,7 @@ class Recording(unittest.TestCase):
             (root / "code" / name).parent.mkdir(parents=True, exist_ok=True)
             (root / "code" / name).write_text(textwrap.dedent(text))
         (root / "code/link.json").symlink_to("linked.json")
+        (root / "code/till.py").chmod(0o755)
         for name in ("sitecustomize.py",):  # the recorder takes the repository it lies in for ours
             (root / "lib/tools/test_uses").mkdir(parents=True)
             shutil.copy(HERE / "test_uses" / name, root / "lib/tools/test_uses" / name)
@@ -402,6 +420,7 @@ class Recording(unittest.TestCase):
         def chosen(name, old, new, quickest=""):
             file = root / "code" / name
             before = file.read_text() if file.exists() else None
+            mode = file.stat().st_mode if before is not None else None
             if new is None:
                 file.unlink()
             elif new == "may be run":
@@ -410,9 +429,11 @@ class Recording(unittest.TestCase):
                 file.write_text(before.replace(old, new) if before else new)
             choice = case_selection.Choice(case_selection.Tree.committed(root, tree()), case_selection.Units(store), case_selection.Records(store))
             got = choice.of(["code/test_it.py"], {"code/test_it.py": {"T.test_" + quickest: [0.1]}})["code/test_it.py"]
-            file.write_text(before) if before else file.unlink()
-            if before:
-                file.chmod(0o644)
+            if before is None:
+                file.unlink()
+            else:
+                file.write_text(before)
+                file.chmod(mode)
             return sorted(case.removeprefix("T.test_") for case, why in got.items() if why)
 
         self.assertEqual(chosen("shop.py", "2 * price()", "3 * price()"), ["copy", "copy_elsewhere", "script"])
@@ -428,6 +449,7 @@ class Recording(unittest.TestCase):
         self.assertEqual(chosen("start.sh", "", "may be run"), ["asks_access", "shell"])
         self.assertEqual(chosen("later.txt", "", "x"), ["asks_exists", "linked_folder"])
         self.assertEqual(chosen("linked.json", "1", "2"), ["linked_file", "linked_folder", "loader"])
+        self.assertEqual(chosen("stock/linked.json", "", "{}"), ["asks_entries", "linked_folder", "lists"])
         self.assertEqual(chosen("stock/a.txt", "", None), ["asks_entries", "asks_is_dir", "given", "lists"])
         self.assertEqual(chosen("../settings.json", "", "{}"), ["lists_the_root", "reads"])
         (root / "optional").mkdir()
@@ -453,9 +475,8 @@ class Recording(unittest.TestCase):
         self.assertEqual(chosen("early.py", "return 1", "return 2"), recorded)
         self.assertEqual(chosen("late.py", "MODE = 2", "MODE = 3"), ["late_1"])  # nothing was kept here
         self.assertEqual(chosen("late.py", "def own(): return", "def own(): return 0 *"), ["late_1"])  # nor here: it only reads a table
-        # Six cases have no record, so they always run: two ask Git for all files or for the history, one starts a process that
-        # ignores our settings, one a process that closes our file, one opens a folder and reads in it by its number, and one
-        # reads through a link.
+        # Without a record, a case always runs. This includes Git queries, unobserved children, a folder descriptor,
+        # a read through a link and the user-defined path conversion.
         kept = case_selection.Records(store).read("code/test_it.py")[0]["cases"]
         self.assertEqual(sorted(kept), ["T.test_" + case for case in recorded])
 
