@@ -12,31 +12,32 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-23T10:58:11.863Z",
-  "duration_seconds": 5991,
+  "ended": "2026-12-23T11:28:26.409Z",
+  "duration_seconds": 7806,
   "stats": {
     "turns": 2,
-    "api_calls": 422,
-    "tool_calls": 862,
-    "tool_errors": 9,
+    "api_calls": 594,
+    "tool_calls": 1215,
+    "tool_errors": 12,
     "compactions": 1,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 731618,
-      "output_tokens": 145665,
-      "cache_read_input_tokens": 104823309,
+      "input_tokens": 873805,
+      "output_tokens": 201024,
+      "cache_read_input_tokens": 149599879,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 420,
-    "Bash": 392,
-    "apply_patch": 50
+    "exec": 592,
+    "Bash": 555,
+    "apply_patch": 68
   },
   "files_touched": [
     "factory/README.md",
     "factory/commands/jobs.py",
     "factory/test_older_tools.py",
+    "verification/test_pipeline.py",
     "~/.cache/in-the-loop/codex-main8/followup/actions/factory/areas.py",
     "~/.cache/in-the-loop/codex-main8/followup/actions/factory/commands/changes.py",
     "~/.cache/in-the-loop/codex-main8/followup/actions/factory/commands/tests.py",
@@ -58,7 +59,15 @@
     "~/.cache/in-the-loop/codex-main8/followup/draft/jobs/storage.py",
     "~/.cache/in-the-loop/codex-main8/followup/draft/jobs/test_storage.py",
     "~/.cache/in-the-loop/codex-main8/followup/draft/jobs/test_view.py",
+    "~/.cache/in-the-loop/codex-main8/followup/expected/factory/commands/changes.py",
+    "~/.cache/in-the-loop/codex-main8/followup/expected/factory/test_commands.py",
     "~/.cache/in-the-loop/codex-main8/followup/handoff.py",
+    "~/.cache/in-the-loop/codex-main8/followup/lock-candidate/llm-dlc/tools/commit_writer.py",
+    "~/.cache/in-the-loop/codex-main8/followup/lock-candidate/llm-dlc/tools/test_writer_recovery.py",
+    "~/.cache/in-the-loop/codex-main8/followup/merged-tests/factory/commands/changes.py",
+    "~/.cache/in-the-loop/codex-main8/followup/merged-tests/factory/test_commands.py",
+    "~/.cache/in-the-loop/codex-main8/followup/merged-tests/llm-dlc/tools/session_costs.py",
+    "~/.cache/in-the-loop/codex-main8/followup/merged-tests/llm-dlc/tools/test_turn_split.py",
     "~/.cache/in-the-loop/codex-main8/followup/report.md",
     "~/code/in-the-loop-main8-factory-review/factory/README.md",
     "~/code/in-the-loop-main8-factory-review/factory/commands/changes.py",
@@ -79,7 +88,15 @@
     "~/code/in-the-loop-main8-migration-review/llm-dlc/tools/test_session_costs.py",
     "~/code/in-the-loop-main8-migration-review/llm-dlc/tools/test_writer_cutover.py",
     "~/code/in-the-loop-main8-migration-review/llm-dlc/tools/test_writer_recovery.py",
-    "~/code/in-the-loop-main8-migration-review/llm-dlc/tools/writer_commit.py"
+    "~/code/in-the-loop-main8-migration-review/llm-dlc/tools/writer_commit.py",
+    "~/code/in-the-loop-main8-steps-review/factory/commands/jobs.py",
+    "~/code/in-the-loop-main8-steps-review/factory/test_commands.py",
+    "~/code/in-the-loop-main8-steps-review/jobs/pipeline.py",
+    "~/code/in-the-loop-main8-steps-review/jobs/test_view.py",
+    "~/code/in-the-loop-main8-steps-review/llm-dlc/specification.md",
+    "~/code/in-the-loop-main8-steps-review/llm-dlc/tools/commit_writer.py",
+    "~/code/in-the-loop-main8-steps-review/llm-dlc/tools/landing_record.py",
+    "~/code/in-the-loop-main8-steps-review/llm-dlc/tools/test_writer_recovery.py"
   ],
   "context_windows": [
     {
@@ -99,24 +116,24 @@
     {
       "index": 1,
       "started": "2026-12-23T10:32:38.244Z",
-      "ended": "2026-12-23T10:58:11.863Z",
+      "ended": "2026-12-23T11:28:26.409Z",
       "turns": 0,
-      "api_calls": 162,
+      "api_calls": 334,
       "usage": {
-        "input_tokens": 190719,
-        "output_tokens": 48459,
-        "cache_read_input_tokens": 19036856,
+        "input_tokens": 332906,
+        "output_tokens": 103818,
+        "cache_read_input_tokens": 63813426,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 193084
+      "peak_context_tokens": 333357
     }
   ],
   "log": {
-    "sha256": "6a5826b80104804f787aefc63433913722cbc515d0cb8ab9f93c205a86f8be15",
-    "bytes": 6270212,
-    "lines": 3429,
+    "sha256": "907f074394328ed4d520f523ed46e6fe742714c9d2f1b3677fb1113f18a2987f",
+    "bytes": 7557490,
+    "lines": 4867,
     "gzip_bytes": null,
-    "cutId": "05f3daa3ae76290e8139d296a0f3fd38c8a8cf0fab7c5020c6dc9edbb8db77be",
+    "cutId": "48c17c508193f935377324c9b8bbf15638358714a9ddcb59bf95c9ce65bf3883",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -153,6 +170,14 @@
       "summary": "Explain what a successful batch wait guarantees",
       "body": "Waiting by ID requires an admitted receipt. A batch wait can return zero with blocked or invalid rows, or before local collection. Explain the distinction in help and the guide, and cover both exit-code mappings. A synthetic pipeline view reproduced zero for each settled state. All 11 targeted tests, 154 affected quick suites, 63 saved cases and the guide check passed.",
       "log_sha256": "6a5826b80104804f787aefc63433913722cbc515d0cb8ab9f93c205a86f8be15"
+    },
+    {
+      "change_id": "qpwpqnmsurqvoopoxvuuystpqzsttlon",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Copy factory helpers into isolated pipeline fixtures",
+      "body": "The runner imports shared helpers through jobs/factory. Supply those helpers in each disposable repository and exercise submission with an empty Python path. Both pipeline entry points now report their format without relying on the calling checkout. All 18 affected quick suites and 63 saved cases passed.",
+      "log_sha256": "907f074394328ed4d520f523ed46e6fe742714c9d2f1b3677fb1113f18a2987f"
     }
   ],
   "logs": {
@@ -189,6 +214,15 @@
       "lines": 3429,
       "gzip_bytes": null,
       "cutId": "05f3daa3ae76290e8139d296a0f3fd38c8a8cf0fab7c5020c6dc9edbb8db77be",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "907f074394328ed4d520f523ed46e6fe742714c9d2f1b3677fb1113f18a2987f": {
+      "url": null,
+      "bytes": 7557490,
+      "lines": 4867,
+      "gzip_bytes": null,
+      "cutId": "48c17c508193f935377324c9b8bbf15638358714a9ddcb59bf95c9ce65bf3883",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }

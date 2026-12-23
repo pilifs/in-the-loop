@@ -46,6 +46,8 @@ class Repo:
         # schemas, not the tests or their fixtures.
         shutil.copytree(HERE.parent / "jobs", self.dir / "jobs", ignore=lambda folder, names: [
             n for n in names if n.startswith("test_") or n in ("fixtures", "__pycache__", "README.md")])
+        # The entry points import shared helpers through jobs/factory in this checkout.
+        shutil.copytree(HERE.parent / "factory/base", self.dir / "factory/base", ignore=shutil.ignore_patterns("__pycache__"))
         settings = {"isolation": "none", "workers": 2, "cpus": 4, "memory": "2G", "job_memory_max": "1G", "link": [],
                     "after_collect": [], "keep_workdirs": "never",
                     # The machine's store of prepared bundles is not a test's: one of its own (jobs/readiness.py).
@@ -236,7 +238,8 @@ class PipelineTest(unittest.TestCase):
         self.repo.close()
 
     def test_submit_writes_a_valid_job_and_rejects_a_bad_size(self):
-        job_id = self.repo.submit("Check the stub", "--run", "true", "--memory", "512M", "--duration", "30s")
+        job_id = self.repo.submit("Check the stub", "--run", "true", "--memory", "512M", "--duration", "30s",
+                                  env={"PYTHONPATH": ""})
         job = json.loads(self.repo.job_path(job_id).read_text())
         self.assertEqual(pipeline.validate(job, "job.schema.json"), [])
         self.assertEqual(job["resources"], {"memory": "512M", "duration": "30s"})
