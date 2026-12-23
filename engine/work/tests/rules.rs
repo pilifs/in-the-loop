@@ -100,6 +100,56 @@ fn a_repeated_request_acts_once() {
 }
 
 #[test]
+fn sharing_a_sync_preserves_work_heads_and_replayed_claims() -> std::io::Result<()> {
+    use itl_engine::{journal::{history, simulation, Journal as Writer}, Event};
+    use itl_work::{Entries, Json, Rows};
+
+    // The first empty claim reserves no ID. A recorded one keeps its head
+    // on retry, even when the work has passed to somebody else.
+    let mut live = Journal::new();
+    assert_eq!(live.send("first", 0, claim(10)).unwrap()["changed"], false);
+    live.send("add", 1000, json!([record("e", json!({}))])).unwrap();
+    let taken = live.send("first", 1000, claim(10)).unwrap();
+    assert_eq!(taken["until"], 11_000);
+    assert_eq!(live.send("first", 10_999, claim(10)).unwrap(), taken);
+    assert_eq!(live.send("next", 11_000, claim(10)).unwrap()["work"][0]["try"], 2);
+    assert_eq!(live.1, 4);
+
+    let id = Entries::identity("grouped-work");
+    let new = || Writer::create(simulation::Memory::default(), id, Entries);
+    let mut serial = new()?;
+    let mut heads = Vec::new();
+    let mut events = Vec::new();
+    for at in 0..live.1 {
+        let input = Json::of(live.0.entry(at).unwrap().as_ref());
+        events.push([Event { run: 0, input }]);
+        serial = serial.commit(at, events.last().unwrap())?.0;
+        heads.push(serial.head().clone());
+    }
+    let groups: Vec<_> = events.iter().map(|e| e.as_slice()).collect();
+    let (shared, receipts) = new()?.commit_groups(0, &groups, |_, _| Ok(()))?;
+    assert_eq!(shared.bytes(), serial.bytes());
+    assert!(receipts.iter().map(|r| r.head()).eq(&heads));
+
+    let saved = history(shared.bytes(), id, Entries, serial.head())?;
+    let mut replay = Draft::new(Memory);
+    for (group, receipt) in saved.groups() {
+        let [event] = group else { panic!("expected one entry per work request") };
+        let at = receipt.head().next - 1;
+        let entry = serde_json::from_str(event.input.text())?;
+        replay.enter(at, &entry).unwrap();
+        replay.keep(at, Rc::new(entry));
+    }
+    assert_eq!(replay.changed(), live.0.changed());
+    let retry = serde_json::from_value(json!({"id": "first", "by": SOMEBODY(), "changes": claim(10)})).unwrap();
+    let answer = replay.decide(&retry, &shared.head().sha256, 11_000).unwrap();
+    assert!(answer.entry.is_none());
+    assert_eq!(receipts[answer.repeated.unwrap() as usize].head(), &heads[2]);
+    assert_eq!(serde_json::to_value(&answer.replies).unwrap()[0]["work"], json!([]));
+    Ok(())
+}
+
+#[test]
 fn a_repeat_is_never_refused_even_if_nothing_is_left_of_its_work() {
     let mut j = Journal::new();
     j.send("r1", 0, json!([record("e", json!({})), record("late", json!({}))])).unwrap();

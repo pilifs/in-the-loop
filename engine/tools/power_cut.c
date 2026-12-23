@@ -4,7 +4,9 @@
  * the file to write to. One record is "WHAT INODE REST SIZE", a line break,
  * SIZE bytes of data and a line break. With POWERCUT_KILL=N the program is
  * killed right after its change number N. With POWERCUT_FAIL=N that change
- * fails if it is the sync of a file. See power_cut.py, which reads them. */
+ * fails if it is the sync of a file. POWERCUT_FAIL_DIR=N instead targets a
+ * directory sync. POWERCUT_FULL=N returns ENOSPC on the selected write.
+ * See power_cut.py, which reads these records. */
 #define _GNU_SOURCE
 #include <dlfcn.h>
 #include <errno.h>
@@ -23,7 +25,7 @@
 #define PATH 4096
 #define REAL(name) static __typeof__(name) *real; if (!real) real = dlsym(RTLD_NEXT, #name)
 
-static int out = -1, left = 0, fails = 0;
+static int out = -1, left = 0, fails = 0, directory = 0, full_disk = 0;
 static const char *root;
 static pthread_mutex_t one = PTHREAD_MUTEX_INITIALIZER;
 
@@ -33,6 +35,8 @@ __attribute__((constructor)) static void begin(void) {
     root = getenv("POWERCUT_ROOT");
     if (kill) left = atoi(kill);
     if (fail) left = fails = atoi(fail);
+    if (getenv("POWERCUT_FAIL_DIR")) left = fails = directory = atoi(getenv("POWERCUT_FAIL_DIR"));
+    if (getenv("POWERCUT_FULL")) left = fails = full_disk = atoi(getenv("POWERCUT_FULL"));
     if (root && log) out = syscall(SYS_openat, AT_FDCWD, log, O_WRONLY | O_APPEND | O_CREAT | O_CLOEXEC, 0600);
 }
 
@@ -127,10 +131,19 @@ OPEN(open64, (const char *path, int flags, ...), AT_FDCWD, path)
 OPEN(openat, (int d, const char *path, int flags, ...), d, d, path)
 OPEN(openat64, (int d, const char *path, int flags, ...), d, d, path)
 
+static int no_space(int fd, long at) {
+    char path[PATH];
+    if (!full_disk || left != 1 || fd < 3 || fd == out || !name_of(fd, path)) return 0;
+    by_file("full", fd, at, 0, 0);
+    errno = ENOSPC;
+    return 1;
+}
+
 ssize_t write(int fd, const void *data, size_t size) {
     REAL(write);
     struct stat s;
     long at = out < 0 || fd < 3 ? 0 : (fcntl(fd, F_GETFL) & O_APPEND) && !fstat(fd, &s) ? s.st_size : lseek(fd, 0, SEEK_CUR);
+    if (no_space(fd, at)) return -1;
     ssize_t written = real(fd, data, size);
     if (written > 0 && fd > 2 && fd != out) by_file("write", fd, at, data, written);
     return written;
@@ -149,6 +162,7 @@ ssize_t writev(int fd, const struct iovec *parts, int count) {
 
 ssize_t pwrite64(int fd, const void *data, size_t size, off64_t at) {
     REAL(pwrite64);
+    if (no_space(fd, at)) return -1;
     ssize_t written = real(fd, data, size, at);
     if (written > 0) by_file("write", fd, at, data, written);
     return written;
@@ -157,7 +171,8 @@ ssize_t pwrite64(int fd, const void *data, size_t size, off64_t at) {
 static int saved(int fd, int (*real)(int)) {
     char path[PATH];
     struct stat s;
-    int now = fails && left == 1 && out >= 0 && name_of(fd, path) && !fstat(fd, &s) && S_ISREG(s.st_mode);
+    int now = fails && !full_disk && left == 1 && out >= 0 && name_of(fd, path) && !fstat(fd, &s)
+              && (directory ? S_ISDIR(s.st_mode) : S_ISREG(s.st_mode));
     int result = now ? -1 : real(fd);
     if (now || !result) by_file(now ? "fail" : "sync", fd, 0, 0, 0);
     if (now) errno = EIO;

@@ -103,6 +103,10 @@ from every tool call to the end of a turn, where it keeps growing.
 The `agents` folder beside the histories has one file for each repository that is switched on. Its name hashes the
 shared Git folder's path, device and inode, so a clone or a moved repository starts switched off.
 
+For storage development, the [Linux shadow pilot](../tools/inbox_lab/README.md) exercises project-only capture,
+a private Rust recorder and disposable SQLite lookups. Its reduced observations stay separate from this queue.
+The installed hook, normal writer and shared work journal keep their existing contracts.
+
 ## Private copies
 
 [Saving a snapshot](../cli/README.md#replay-privacy-and-removal) opens the journal

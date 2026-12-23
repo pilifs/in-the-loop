@@ -10,6 +10,8 @@ use std::{
 };
 
 pub mod agents;
+#[cfg(all(feature = "inbox-lab", target_os = "linux"))]
+pub mod inbox;
 mod snapshot;
 pub mod work;
 mod payload;

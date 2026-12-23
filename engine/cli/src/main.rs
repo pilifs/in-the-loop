@@ -165,10 +165,14 @@ const SWARM: &str = if cfg!(feature = "swarm") {
     "  itl swarm [AGENTS [PARTITIONS]]   Simulate workers and verify restart locally\n"
 } else { "" };
 
+const INBOX_LAB: &str = if cfg!(all(feature = "inbox-lab", target_os = "linux")) {
+    "  itl inbox-lab --help             Test shadow recording in a disposable worktree\n"
+} else { "" };
+
 /// The whole help text, or the entries about one command. An entry starts with two
 /// spaces, and the lines that belong to it have more. Empty if there is no such command.
 fn help(command: &[&str]) -> String {
-    let text = [HELP, JJ, SWARM].concat();
+    let text = [HELP, JJ, SWARM, INBOX_LAB].concat();
     if command.is_empty() { return text; }
     let mut wanted = false;
     let mut entries: String = text.split_inclusive('\n').filter(|line| {
@@ -244,6 +248,10 @@ fn withdraw(root: &Path, assertion: Id) -> Result<()> {
 }
 
 fn dispatch(args: &[OsString]) -> Result<i32> {
+    #[cfg(all(feature = "inbox-lab", target_os = "linux"))]
+    if args.first().is_some_and(|word| word == "inbox-lab") {
+        return events::hooks::lab::dispatch(&args[1..]);
+    }
     // Answer a request for help before anything runs. A folder can be named --help, but nobody means that.
     let words: Vec<_> = args.iter().map_while(|arg| arg.to_str().filter(|word| !word.starts_with('-'))).collect();
     let asked = args.get(words.len()).is_some_and(|arg| arg == "--help" || arg == "-h");
