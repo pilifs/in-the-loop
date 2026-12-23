@@ -19,7 +19,8 @@ import unittest
 FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef)
 VALUES = {"class", "const", "import"}  # what no record of running code shows
 LOAD, IMPORTS, SCRIPT = "<load>", "<imports>", "<script>"  # other top-level statements, import lines, `if __name__ == ...`
-FORMAT = 5  # of what `units` returns: kept answers of another format are worked out again
+DOCS = "<docs>"  # the docstrings of functions and classes, for the few places that show them
+FORMAT = 6  # of what `units` returns: kept answers of another format are worked out again
 DOTTED = re.compile(r"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*")
 BY_NAME = {"object", "multiple", "getattr", "setattr", "hasattr", "delattr"}  # patch.object(x, "name"), getattr(x, "name")
 
@@ -131,6 +132,7 @@ def units(text):
     try:
         tree = ast.parse(text)
         doc = ast.get_docstring(tree, clean=False)  # many scripts print it as their help
+        docs = [ast.get_docstring(n, clean=False) for n in ast.walk(tree) if isinstance(n, (ast.ClassDef, *FUNCTIONS))]
         tree = _without_docs(tree)
     except (SyntaxError, ValueError, RecursionError):
         return None
@@ -189,6 +191,7 @@ def units(text):
     add(LOAD, "load", [n for n in loose if n not in script])
     add(SCRIPT, "load", script)
     add(IMPORTS, "load", [], "\n".join(sorted(lines)))
+    add(DOCS, "load", [], "\0".join(filter(None, docs)))
     return found
 
 
@@ -202,7 +205,7 @@ def difference(old, new):
         # and class bodies execute as the module loads and can depend on earlier bindings.
         previous, after = None, {}
         for name in units:
-            if name not in common or "." in name or name in (LOAD, SCRIPT, IMPORTS):
+            if name not in common or "." in name or name.startswith("<"):
                 continue
             after[name] = previous
             if any(u["kind"] != "def" or u.get("eager") for u in (old[name], new[name])):
@@ -309,6 +312,8 @@ class Code:
             self.links[path, "*"].add(who)
         for chain in unit["chains"]:
             root, *rest = chain.split(".")
+            if rest and rest[-1] == "__doc__":
+                self.anywhere["__doc__"].add(who)
             if target := imported(root):
                 self._follow(path, target, rest, who)
                 continue  # an import that isn't ours concerns nothing here
@@ -336,7 +341,10 @@ class Code:
                 todo.append(unit)
 
         for name, how in changes.items():
-            if name in (LOAD, SCRIPT, IMPORTS):
+            if name == DOCS:
+                for who in self.anywhere.get("__doc__", ()):
+                    reach(who)
+            if name in (LOAD, SCRIPT, IMPORTS, DOCS):
                 continue
             kind = self.files.get(path, {}).get(name, {}).get("kind")
             seen.add((path, name))

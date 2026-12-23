@@ -180,7 +180,7 @@ def _reads_code():
     except ValueError:  # nobody: Python opens the script it was started with
         return True
     name = frame.f_code.co_filename
-    if name.startswith("<frozen importlib") or name.endswith("/zipimport.py"):
+    if name.startswith(("<frozen importlib", "<frozen zipimport")):  # it also looks whether a script is a zip file
         return True
     if not name.endswith(("/linecache.py", "/tokenize.py")):
         return False

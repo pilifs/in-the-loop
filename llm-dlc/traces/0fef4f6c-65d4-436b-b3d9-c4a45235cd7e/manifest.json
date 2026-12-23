@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-23T09:27:47.190Z",
-  "duration_seconds": 5461,
+  "ended": "2026-12-23T09:39:44.897Z",
+  "duration_seconds": 6179,
   "stats": {
     "turns": 5,
-    "api_calls": 147,
-    "tool_calls": 207,
+    "api_calls": 164,
+    "tool_calls": 225,
     "tool_errors": 6,
     "compactions": 1,
     "peak_context_tokens": 562496,
     "usage": {
-      "input_tokens": 298,
-      "output_tokens": 363190,
-      "cache_read_input_tokens": 45247098,
-      "cache_creation_input_tokens": 907592
+      "input_tokens": 332,
+      "output_tokens": 384986,
+      "cache_read_input_tokens": 52090782,
+      "cache_creation_input_tokens": 940179
     }
   },
   "tools": {
-    "Bash": 203,
+    "Bash": 221,
     "ListAgents": 1,
     "TaskStop": 1,
     "ToolSearch": 1,
@@ -56,24 +56,24 @@
     {
       "index": 1,
       "started": "2026-12-23T08:46:13.041Z",
-      "ended": "2026-12-23T09:27:47.190Z",
+      "ended": "2026-12-23T09:39:44.897Z",
       "turns": 0,
-      "api_calls": 80,
+      "api_calls": 97,
       "usage": {
-        "input_tokens": 162,
-        "output_tokens": 153166,
-        "cache_read_input_tokens": 21843691,
-        "cache_creation_input_tokens": 366647
+        "input_tokens": 196,
+        "output_tokens": 174962,
+        "cache_read_input_tokens": 28687375,
+        "cache_creation_input_tokens": 399234
       },
-      "peak_context_tokens": 388198
+      "peak_context_tokens": 420785
     }
   ],
   "log": {
-    "sha256": "a227fad7d1bf7d7eb9d048fbc9d4e796c458b6565a4598db5f4961be8a78ed02",
-    "bytes": 2026982,
-    "lines": 1484,
+    "sha256": "43a80f69dc8b9870507faae1108876afae9e38ca6dad78c2d3e99da976217b2c",
+    "bytes": 2143041,
+    "lines": 1610,
     "gzip_bytes": null,
-    "cutId": "42eb60eaec21c13db4075bea2718b65a78fce59e54d409d379380eb424f23d18",
+    "cutId": "faa0783d631df2b4398d8ed57350174963d55a6576cd47c8e1555fc2d6f86ec4",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -110,6 +110,14 @@
       "summary": "Count what one test keeps for the next, and note uses with less delay",
       "body": "A dictionary or list that a function of our code fills once also serves later tests, just like a cached function. About 30 functions do this. Their work now counts for every test of the file. Before, only the first test that needed the result had it on record.\n\nNoting what a test uses took 6.6 ms for a test of 150 functions on a busy computer and now takes 0.3. The test runner writes its notes when it ends, because each write can wait for the disk, and code is looked up by its identity. A quick run of 225 files waits as long with the recorder as without it, 25 and 26 seconds.\n\nA checkout now takes in only its own runs, with its own version of the code. Another checkout's learner used to take them first. If a program closes all its files, the recorder no longer writes into whatever is opened next, and only that test loses its record. Names relative to an open folder are left out.\n\nVerified with new tests that notice each of 11 faults put in on purpose, and with the quick tests of all files this series reaches.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "a227fad7d1bf7d7eb9d048fbc9d4e796c458b6565a4598db5f4961be8a78ed02"
+    },
+    {
+      "change_id": "ppryuytkuwolrllnksvxvzwkzqopwllz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Stop running tests again for comments and for scripts they only start",
+      "body": "When Python starts a script, it first looks whether the script is a zip file. The recorder took that for a test reading the script, so a test that starts a tool ran again after any change to that tool. In 90 past commits this was the largest reason for tests that had nothing to do with the change.\n\nA file that differs only in comments or layout no longer brings back every test that ran its code. One such commit changed a comment in agent_client.py and would have run 934 seconds of tests. The order of assignments and a script's help text are compared on their own since the last commits, and the docstrings of functions now are too: they concern the three places that show one.\n\nVerified with a test that failed before the first fix, and with the quick tests that the change reaches.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "43a80f69dc8b9870507faae1108876afae9e38ca6dad78c2d3e99da976217b2c"
     }
   ],
   "logs": {
@@ -146,6 +154,15 @@
       "lines": 1484,
       "gzip_bytes": null,
       "cutId": "42eb60eaec21c13db4075bea2718b65a78fce59e54d409d379380eb424f23d18",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "43a80f69dc8b9870507faae1108876afae9e38ca6dad78c2d3e99da976217b2c": {
+      "url": null,
+      "bytes": 2143041,
+      "lines": 1610,
+      "gzip_bytes": null,
+      "cutId": "faa0783d631df2b4398d8ed57350174963d55a6576cd47c8e1555fc2d6f86ec4",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

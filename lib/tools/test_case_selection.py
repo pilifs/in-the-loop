@@ -52,6 +52,7 @@ class Choosing(unittest.TestCase):
         shop = self.FILES["tools/shop.py"]
         self.assertEqual(self.chosen(), {})
         self.assertEqual(self.chosen(shop=shop.replace("return 1", "return 2")), {"other": "it ran tools/shop.py: other"})
+        self.assertEqual(self.chosen(shop=shop + "\n# a comment"), {})
         self.assertEqual(self.chosen(shop=shop.replace("LIMIT = 3", "LIMIT = 4")), {"price": "it ran tools/shop.py: price"})
         self.assertEqual(self.chosen(prices="[]"), {"data": "it read data/prices.json"})
         self.assertEqual(self.chosen(more="[]"), {})
@@ -120,7 +121,7 @@ class Choosing(unittest.TestCase):
 class Recording(unittest.TestCase):
     """One real run of a made-up repository."""
     FILES = {"shop.py": "LIMIT = 3\ndef price(): return LIMIT\ndef total(): return 2 * price()\ndef unused(): return 0",
-             "till.py": "import shop\nprint(shop.total())", "data.json": "{}", "stock/a.txt": "a",
+             "till.py": "import shop\ndef unused(): return 0\nprint(shop.total())", "data.json": "{}", "stock/a.txt": "a",
              "start.sh": '. "${0%/*}/common.sh"\necho $WORD', "common.sh": "WORD=done",
              "tables.py": "def table(): return [1]\nTABLE = table()",
              "closes.py": "import os\nos.closerange(3, 200)\nown = open('own.txt', 'w')\ndef after(): own.write('its text')\nafter()",
@@ -242,6 +243,7 @@ class Recording(unittest.TestCase):
         self.assertEqual(chosen("shop.py", "2 * price()", "3 * price()"), ["script"])
         self.assertEqual(chosen("shop.py", "LIMIT = 3", "LIMIT = 4"), ["here", "here_too", "script"])
         self.assertEqual(chosen("shop.py", "return 0", "return 1"), [])
+        self.assertEqual(chosen("till.py", "return 0", "return 1"), [])  # Python itself reads the script it starts
         self.assertEqual(chosen("common.sh", "done", "over"), ["shell"])
         self.assertEqual(chosen("data.json", "{}", "[]"), ["reads"])
         self.assertEqual(chosen("given.txt", "x", "y"), ["given"])

@@ -294,9 +294,6 @@ class Choice:
             if not self.units.of(old) or not self.units.of(new):
                 return None, new is None  # whoever only loaded a file that is gone may do without it now
             changes = code_units.difference(self.units.of(old), self.units.of(new))
-            # A changed file can have identical per-name digests (reordered initializers, for example).
-            if not changes:
-                return None, False
             units = code.concerned(file, changes)
             if SCRIPT in changes:
                 # A script can branch on its arguments. One caller cannot check the other paths.
