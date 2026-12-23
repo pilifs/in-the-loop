@@ -1630,8 +1630,8 @@ What the selector parsed is kept by content in `~/.cache/in-the-loop/test-select
 A second choice is being measured beside the one above. It leaves nothing out yet.
 While tests run, [a recorder](tools/test_uses/sitecustomize.py) notes what each test uses: the functions that run, the files
 it reads and the folders it lists, also in the Python scripts it starts. [The choice by use](tools/case_selection.py) then
-runs a test again only if something it used has changed since it last passed. A record can't show everything. Which functions
-use a changed constant or class comes from [the text of the code](tools/code_units.py). A test without a complete record always runs.
+runs a test again only if something it used has changed since it last passed. Which functions use a changed constant or class
+comes from [the text of the code](tools/code_units.py). Comments and layout don't count as changes.
 
 After each `run --changed` and each default run, a background process compares the two choices: what the choice by use would
 have left out, and whether any of that failed. It writes `by-use.json` beside the run’s record. This shows them all together:
@@ -1640,30 +1640,25 @@ have left out, and whether any of that failed. It writes `by-use.json` beside th
 python3 lib/tools/case_selection.py report
 ```
 
-The records are in `~/.cache/in-the-loop/test-uses`. Set `ITL_TEST_USES=0` to run without the recorder. It misses these:
+The records are in `~/.cache/in-the-loop/test-uses`. Set `ITL_TEST_USES=0` to run without the recorder.
+
+A test without a complete record always runs. A record is not complete if the test
+
+- was skipped, or the recorder saw nothing of it
+- started a Python process that can't be followed, for example with `-I` or in a sandbox that empties the environment
+- asked Git or jj about the files or the history of this repository, other than about commits named by their full ID
+
+The recorder can miss these:
 
 - What a program other than Python reads, unless the file is among its arguments. Shell scripts count with the scripts they name.
-- What a test leaves for the next one in the same process. Module loads, results kept by `functools` and likely fills of
-  module-level caches count for every test of the file. The recorder compares item identities in small containers
-  and shares uses of large ones conservatively. Changes within an item can still escape it. So can files in the state
-  folder that all tests of a run share: only the first test that needs such a file is seen creating it.
-- A missing relative path passed to a low-level file operation can be relative to an unknown directory descriptor.
-  Ordinary Python file reads count even when the requested file is missing.
+- What one test leaves for the next. Loaded modules and what a module keeps in a cache count for every test of the file, but
+  a change inside a kept item doesn't. Of a file in the state folder that all tests of a run share, only the test that
+  creates it is seen using it.
+- What runs only sometimes, because it depends on timing.
+- A missing file that is opened relative to a directory descriptor.
 
-Some tests copy our Python files into a repository of their own. A copy outside the checkout that keeps its folder
-and file name can be traced back to the original when it runs, is read or is passed to a command like `cat`.
-Other copies count as uses of the whole file. A test that computes the digest of a copy depends on its contents too.
-A test that asks Git or jj for all files or for the history of this repository runs again. Some queries of fixed
-commit IDs can be reused. A range with a moving endpoint or a request for branch labels still needs a check.
-
-A skipped case, a case without recorded execution or an unobserved Python process (for example with `-I`)
-cannot establish a new pass. A change to a script's main block keeps all recorded child invocations because
-they can take different branches. The comparison tracks the order of statements in modules and classes,
-including repeated assignments and definitions with defaults. It ignores comments, layout and exchanges
-of neighboring plain functions. Moving a docstring to another function can affect code that reads `__doc__`.
-
-The report counts a failed case as recovered only when a complete retry records that case passing.
-An unreadable run manifest leaves its notes available for recovery and the learner goes on to the next run.
+Some tests copy our Python files into a repository of their own. What runs or is read there counts as the original if the copy
+keeps its folder and file name. Otherwise the copying counts as a use of the whole file.
 
 A file under `verification/projects/OWNER/REPO/NUMBER/` selects the case’s tests, imports and callers
 naming its path, directory or repository. A generic name such as `result.json` would otherwise select

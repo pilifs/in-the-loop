@@ -6,7 +6,8 @@ which constants they read, so those links come from the text: a changed constant
 that mentions it, also through other constants, classes and imports. It stops at a function, because the record says
 whether that ran.
 
-Where the text leaves open what is meant, more is taken to be concerned rather than less.
+Where the text leaves open what is meant, more is taken to be concerned rather than less. Comments, layout and the order
+of neighbouring functions don't count. The order of other statements does, since loading the file can depend on it.
 """
 import ast
 import builtins
@@ -20,7 +21,7 @@ FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef)
 VALUES = {"class", "const", "import"}  # what no record of running code shows
 LOAD, IMPORTS, SCRIPT = "<load>", "<imports>", "<script>"  # other top-level statements, import lines, `if __name__ == ...`
 DOCS = "<docs>"  # the docstrings of functions and classes, for the few places that show them
-FORMAT = 17  # Older records can omit reads by a function that computes a digest.
+FORMAT = 18  # Older records can miss that a test asked Git for objects or ignored files of this repository.
 DOTTED = re.compile(r"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*")
 BY_NAME = {"object", "multiple", "getattr", "setattr", "hasattr", "delattr"}  # patch.object(x, "name"), getattr(x, "name")
 

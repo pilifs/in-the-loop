@@ -45,9 +45,12 @@ DAYS = 30  # what nobody wrote for so long goes. A case without a record runs, a
 RUNNER = {"lib/tools/unittest_evidence.py", "lib/tools/test_uses/sitecustomize.py"}  # in every test process
 OURS = re.compile(r"[\w./+-]+\.(?:py|sh)\b")
 MAY_RUN_PYTHON = re.compile(r"python|^(?:ba|da)?sh$|^(?:env|timeout|nice|xargs|bwrap|systemd-run|choom)$|\.(?:py|sh)$")
-ABOUT_FILES = {"ls-files", "grep", "status", "diff", "diff-files", "diff-index", "add", "write-tree"}  # questions to git and
-ABOUT_HISTORY = {"log", "rev-list", "rev-parse", "show", "ls-tree", "for-each-ref"}  # jj whose answer any commit can change
-FIXED = re.compile(r"[0-9a-f]{40}(?::.+|\.\.\.?[0-9a-f]{40})?")
+ABOUT_FILES = {"ls-files", "grep", "status", "diff", "diff-files", "diff-index", "add", "write-tree",  # questions to git and
+               "check-ignore", "check-attr"}  # jj whose answer any commit can change
+ABOUT_HISTORY = {"log", "rev-list", "rev-parse", "show", "ls-tree", "for-each-ref", "cat-file", "archive", "merge-base", "describe",
+                 "show-ref", "blame"}
+TAKES_ALL = {"clone", "fetch", "ls-remote", "pull", "remote", "bundle"}  # from a repository that an argument names
+FIXED = re.compile(r"[0-9a-f]{40}(?:\^\{\w*\}|:.+|\.\.\.?[0-9a-f]{40})?")
 MAIN = "main"  # the test process itself, among what loads a file
 
 
@@ -207,13 +210,16 @@ class Reader:
         if not ABOUT_FILES.intersection(arguments):
             index = next((i for i, arg in enumerate(arguments) if arg in ABOUT_HISTORY), None)
             if index is None:
-                return False
+                return bool(TAKES_ALL.intersection(arguments)) and any(
+                    self.inside(os.path.normpath(os.path.join(where, arg.removeprefix("file://")))) is not None
+                    for arg in arguments[1:] if arg == "." or "/" in arg and not re.match(r"(?!file:)\w+://", arg))
             # A second ref, an open range (SHA..) or decorations can change even with a full id.
             options = arguments[index + 1:]
             if program == "git" and arguments[index] != "for-each-ref":
                 if "--" in options:
                     options = options[:options.index("--")]  # remaining arguments name paths
-                refs = [arg for arg in options if arg not in ("--count", "--parents", "--format=%H", "--name-only", "-r", "-z", "-rz")]
+                refs = [arg for arg in options if arg not in ("--count", "--parents", "--format=%H", "--name-only", "-r", "-z", "-rz",
+                                                              "-e", "-p", "-t", "-l", "blob", "commit", "tree", "--is-ancestor", "--verify")]
                 if refs and all(FIXED.fullmatch(arg) for arg in refs):
                     return False
             if (program == "jj" and arguments[index - 1:index + 1] == ["file", "show"]

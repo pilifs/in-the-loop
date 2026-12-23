@@ -251,6 +251,13 @@ class Recording(unittest.TestCase):
             f"C\tT.pair\nS\t1\t/repo\tgit\x1frev-list\x1f{'a' * 40}..{'b' * 40}\n"
             f"C\tT.path\nS\t1\t/repo\tgit\x1fls-tree\x1f-z\x1f{'a' * 40}\x1f--\x1fcode.py\n"
             f"C\tT.jj\nS\t1\t/repo\tjj\x1ffile\x1fshow\x1f-r\x1f{'a' * 40}\x1fcode.py\n"
+            f"C\tT.object\nS\t1\t/repo\tgit\x1fcat-file\x1f-e\x1f{'a' * 40}^{{commit}}\n"
+            "C\tT.objects\nS\t1\t/repo\tgit\x1fcat-file\x1f--batch\n"
+            "C\tT.ignored\nS\t1\t/repo\tgit\x1fcheck-ignore\x1fcode.py\n"
+            "C\tT.clone\nS\t1\t/elsewhere\tgit\x1fclone\x1f-q\x1ffile:///repo\x1fcopy\n"
+            "C\tT.clone_other\nS\t1\t/repo\tgit\x1fclone\x1f/elsewhere/a.git\x1f/elsewhere/b\n"
+            "C\tT.clone_far\nS\t1\t/repo\tgit\x1fclone\x1fhttp://127.0.0.1/a.git\x1f/elsewhere/b\n"
+            f"C\tT.verified\nS\t1\t/repo\tgit\x1frev-parse\x1f--verify\x1f{'a' * 40}^{{commit}}\n"
             "C\tT.long\nS\t1\t/elsewhere\tjj\x1f--repository=/repo\x1flog\n"
             "C\tT.short\nS\t1\t/elsewhere\tjj\x1f-R/repo\x1flog\n"
             "C\tT.copy\nR\t/repo-sibling/tools/shop.py\n")
@@ -258,7 +265,7 @@ class Recording(unittest.TestCase):
         uses, unsure = reader.uses(folder)
         self.assertEqual(uses["T.data"], {("reads", "code.py"), ("reads", "future.json")})
         self.assertEqual(uses["T.copy"], {("reads", "tools/shop.py")})
-        self.assertEqual(unsure, {"T.module", "T.files_here", "T.diff", "T.since", "T.list", "T.chain", "T.metadata", "T.work", "T.tree",
+        self.assertEqual(unsure, {"T.module", "T.files_here", "T.objects", "T.ignored", "T.clone", "T.diff", "T.since", "T.list", "T.chain", "T.metadata", "T.work", "T.tree",
                                   "T.head", "T.blob", "T.long", "T.short", "T.open", "T.refs", "T.tags"})
         (folder / "short.incomplete").touch()
         self.assertIn("", reader.uses(folder)[1])
