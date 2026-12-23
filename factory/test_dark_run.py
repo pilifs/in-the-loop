@@ -444,7 +444,8 @@ class Words(unittest.TestCase):
             self.assertIn("  1 history: not yet", dark.said({**self.STATUS, **change}, NOW))
         with tempfile.TemporaryDirectory() as folder, mock.patch.object(dark_run, "folder", return_value=Path(folder)):
             self.assertIsNone(dark_run.known())
-            for data in ("{", "[]", "{}", '{"at":"2026-12-23","landings":1}', json.dumps({**self.STATUS, "compared": {"reviews": {}, "landings": {}}})):
+            for data in ("{", "[]", "{}", '{"at":"2026-12-23","landings":1}', json.dumps(self.STATUS | {"code": None}),
+                         json.dumps({**self.STATUS, "compared": {"reviews": {}, "landings": {}}})):
                 (Path(folder) / "status.json").write_text(data)
                 status = dark_run.known()
                 self.assertIn("cannot read", dark.line(status, NOW)[0])

@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-23T21:51:03.904Z",
-  "duration_seconds": 45163,
+  "ended": "2026-12-23T22:00:49.344Z",
+  "duration_seconds": 45749,
   "stats": {
     "turns": 6,
-    "api_calls": 1381,
-    "tool_calls": 2917,
-    "tool_errors": 39,
+    "api_calls": 1414,
+    "tool_calls": 2987,
+    "tool_errors": 40,
     "compactions": 3,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 1880018,
-      "output_tokens": 467932,
-      "cache_read_input_tokens": 388409159,
+      "input_tokens": 1903132,
+      "output_tokens": 476006,
+      "cache_read_input_tokens": 403061868,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1393,
-    "exec": 1364,
-    "apply_patch": 151,
-    "sleep": 8,
+    "Bash": 1429,
+    "exec": 1396,
+    "apply_patch": 152,
+    "sleep": 9,
     "send_message_to_user_async": 1
   },
   "files_touched": [
@@ -205,24 +205,24 @@
     {
       "index": 3,
       "started": "2026-12-23T18:43:44.963Z",
-      "ended": "2026-12-23T21:51:03.904Z",
+      "ended": "2026-12-23T22:00:49.344Z",
       "turns": 1,
-      "api_calls": 278,
+      "api_calls": 311,
       "usage": {
-        "input_tokens": 425246,
-        "output_tokens": 89304,
-        "cache_read_input_tokens": 72041688,
+        "input_tokens": 448360,
+        "output_tokens": 97378,
+        "cache_read_input_tokens": 86694397,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 432166
+      "peak_context_tokens": 454859
     }
   ],
   "log": {
-    "sha256": "ac2568f42ecaa737ddcc85daf4552398d28d08b59256cb682825ac8c5c0f9172",
-    "bytes": 16294612,
-    "lines": 11490,
+    "sha256": "8aabc24e7a1df5bb97ebd89535e7ded9fceeb8ce1b1554d483c626d2c7a84c52",
+    "bytes": 16508021,
+    "lines": 11778,
     "gzip_bytes": null,
-    "cutId": "e85bf9ed2de911c0bf918fd1ea4c5528a360f8083f4f478678e8c2f74294ad78",
+    "cutId": "0efd64323f79c2fe1cf5d7dc40be1dc6fc5ca9e611a9aa535520582772acec25",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -539,6 +539,14 @@
       "summary": "Match review receipts and account for missing evidence",
       "body": "A review event on one side alone can be a consequence of a landing difference. Confirm that the missing case and job are actually part of that difference. Include the receipt digest when comparing evidence, report a missing decision, and distinguish a missing caller comparison from a missing case. Carry the landing checks and brief counts through the review extension.\n\nIn a disposable journal, 1,516 landings and 367 review records had no unexplained differences. All 79 older-only reviews came from 16 landings with documented changes. Added tests for an unrelated omission, a pair of receipts and a missing caller. All 39 focused tests, 1,640 quick tests and 70 saved cases passed.",
       "log_sha256": "ac2568f42ecaa737ddcc85daf4552398d28d08b59256cb682825ac8c5c0f9172"
+    },
+    {
+      "change_id": "utktzpyuknunorzmynuomoxxsykpwxty",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check the saved revision before showing dark-run progress",
+      "body": "The changed-code notice checks a string suffix. A non-string code field could get through the status reader and break dark show. Report the malformed status instead and let the next timer pass rebuild it.\n\nAdded a null revision to the malformed status cases. Both focused display tests, 29 quick tests and 70 saved cases passed. The source matches the previously tested combined review, preserving the producer's display order.",
+      "log_sha256": "8aabc24e7a1df5bb97ebd89535e7ded9fceeb8ce1b1554d483c626d2c7a84c52"
     }
   ],
   "logs": {
@@ -890,6 +898,15 @@
       "lines": 11490,
       "gzip_bytes": null,
       "cutId": "e85bf9ed2de911c0bf918fd1ea4c5528a360f8083f4f478678e8c2f74294ad78",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "8aabc24e7a1df5bb97ebd89535e7ded9fceeb8ce1b1554d483c626d2c7a84c52": {
+      "url": null,
+      "bytes": 16508021,
+      "lines": 11778,
+      "gzip_bytes": null,
+      "cutId": "0efd64323f79c2fe1cf5d7dc40be1dc6fc5ca9e611a9aa535520582772acec25",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }
