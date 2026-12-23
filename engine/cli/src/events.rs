@@ -132,8 +132,12 @@ fn valid_label(s: &str) -> bool {
 }
 
 impl Event {
+    fn valid_identity(&self) -> bool {
+        self.version > 0 && valid_label(&self.source) && valid_label(&self.key) && valid_label(&self.kind)
+    }
+
     fn id(&self) -> Result<Id> {
-        if self.version == 0 || !valid_label(&self.source) || !valid_label(&self.key) || !valid_label(&self.kind) {
+        if !self.valid_identity() {
             return Err("expected an event source, key, kind and positive version".into());
         }
         Ok(identity(&self.source, &self.key))
@@ -402,17 +406,24 @@ impl Export {
     }
 }
 
-// Keep at most one decoded pack. All readers check occurrence identity.
-fn visit(store: &Store, attachments: impl Iterator<Item = (u64, Id, Id, [u8; 32])>,
-         mut accept: impl FnMut(Export) -> Result<()>) -> Result<()> {
+// Read in journal order. Keep at most one decoded pack and check each occurrence identity.
+fn entries(store: &Store) -> impl FnMut(Id, [u8; 32]) -> Result<Entry> + '_ {
     let mut previous = None;
     let mut index = HashMap::new();
-    for (offset, id, cause, pin) in attachments {
+    move |id, pin| {
         if previous != Some(pin) {
             index = unpack(store, pin)?;
             previous = Some(pin);
         }
-        let entry = index.remove(&id).ok_or("application identity differs from journal")?;
+        index.remove(&id).ok_or_else(|| "application identity differs from journal".into())
+    }
+}
+
+fn visit(store: &Store, attachments: impl Iterator<Item = (u64, Id, Id, [u8; 32])>,
+         mut accept: impl FnMut(Export) -> Result<()>) -> Result<()> {
+    let mut read = entries(store);
+    for (offset, id, cause, pin) in attachments {
+        let entry = read(id, pin)?;
         let stdout = store.view().invocation(cause).map(|step| step.id);
         let Entry { recorded_ms, session, call, event } = entry;
         accept(Export { stdout, offset, id, recorded_ms, session, call, event })?;

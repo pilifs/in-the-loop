@@ -94,8 +94,13 @@ pub struct Place<'a> { pub at_ms: u64, pub id: &'a str, pub owner: &'a str }
 impl<'a> Place<'a> {
     pub fn of(file: &'a Path) -> Option<Self> {
         let mut parts = file.file_name()?.to_str()?.splitn(3, '-');
-        let at: u128 = parts.next()?.parse().ok()?;
-        Some(Self { at_ms: (at / 1_000_000).try_into().ok()?, id: parts.next()?, owner: parts.next()? })
+        let stamp = parts.next()?;
+        if stamp.len() != 20 || !stamp.bytes().all(|b| b.is_ascii_digit()) { return None; }
+        let at = stamp.parse::<u128>().ok()?;
+        // A lost event takes its key from here. Never copy arbitrary filename text into history.
+        let id = parts.next()?;
+        id.parse::<itl_standard::Id>().ok()?;
+        Some(Self { at_ms: (at / 1_000_000).try_into().ok()?, id, owner: parts.next()? })
     }
 }
 

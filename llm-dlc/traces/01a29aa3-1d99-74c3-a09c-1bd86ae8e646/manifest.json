@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-21T22:06:12.973Z",
-  "ended": "2026-12-23T04:40:17.381Z",
-  "duration_seconds": 110044,
+  "ended": "2026-12-23T07:57:53.490Z",
+  "duration_seconds": 121901,
   "stats": {
-    "turns": 6,
-    "api_calls": 1334,
-    "tool_calls": 2779,
-    "tool_errors": 35,
-    "compactions": 3,
+    "turns": 8,
+    "api_calls": 1480,
+    "tool_calls": 3074,
+    "tool_errors": 39,
+    "compactions": 4,
     "peak_context_tokens": 539794,
     "usage": {
-      "input_tokens": 2009841,
-      "output_tokens": 435434,
-      "cache_read_input_tokens": 354794277,
+      "input_tokens": 2234024,
+      "output_tokens": 487934,
+      "cache_read_input_tokens": 383827391,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1358,
-    "exec": 1317,
-    "apply_patch": 95,
+    "Bash": 1496,
+    "exec": 1461,
+    "apply_patch": 108,
     "sleep": 8,
     "send_message_to_user_async": 1
   },
@@ -74,6 +74,12 @@
     "~/.cache/in-the-loop/main4-cli-review/stage/engine/cli/tests/agents.rs",
     "~/.cache/in-the-loop/main4-cli-review/stage/engine/local/README.md",
     "~/.cache/in-the-loop/main4-cli-review/stage/engine/local/src/agents.rs",
+    "~/.cache/in-the-loop/main4-next-review/trial/engine/cli/src/events.rs",
+    "~/.cache/in-the-loop/main4-next-review/trial/engine/cli/src/events/hooks.rs",
+    "~/.cache/in-the-loop/main4-next-review/trial/engine/cli/src/events/hooks/agy.rs",
+    "~/.cache/in-the-loop/main4-next-review/trial/engine/cli/src/sessions.rs",
+    "~/.cache/in-the-loop/main4-next-review/trial/engine/cli/tests/agents.rs",
+    "~/.cache/in-the-loop/main4-next-review/trial/engine/local/src/agents.rs",
     "~/.cache/in-the-loop/main4-python-review/check/engine/src/journal/segments.rs",
     "~/.cache/in-the-loop/main4-python-review/check/engine/work/src/rules.rs",
     "~/.cache/in-the-loop/main4-python-review/check/engine/work/src/view.rs",
@@ -116,6 +122,11 @@
     "~/code/in-the-loop-main4-cli-review/engine/cli/src/main.rs",
     "~/code/in-the-loop-main4-cli-review/engine/cli/tests/adoption.rs",
     "~/code/in-the-loop-main4-cli-review/engine/cli/tests/agents.rs",
+    "~/code/in-the-loop-main4-next-review/engine/cli/README.md",
+    "~/code/in-the-loop-main4-next-review/engine/cli/src/events/hooks.rs",
+    "~/code/in-the-loop-main4-next-review/engine/cli/tests/agents.rs",
+    "~/code/in-the-loop-main4-next-review/engine/local/README.md",
+    "~/code/in-the-loop-main4-next-review/llm-dlc/native-sessions.md",
     "~/code/in-the-loop-main4-phase-review/engine/cli/src/events.rs",
     "~/code/in-the-loop-main4-phase-review/engine/cli/src/report.rs",
     "~/code/in-the-loop-main4-phase-review/engine/cli/tests/agents.rs",
@@ -184,24 +195,38 @@
     {
       "index": 3,
       "started": "2026-12-23T02:12:39.401Z",
-      "ended": "2026-12-23T04:40:17.381Z",
-      "turns": 1,
-      "api_calls": 380,
+      "ended": "2026-12-23T07:36:25.778Z",
+      "turns": 2,
+      "api_calls": 402,
       "usage": {
-        "input_tokens": 434161,
-        "output_tokens": 114935,
-        "cache_read_input_tokens": 109649738,
+        "input_tokens": 444573,
+        "output_tokens": 123203,
+        "cache_read_input_tokens": 119463386,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 440484
+      "peak_context_tokens": 451883
+    },
+    {
+      "index": 4,
+      "started": "2026-12-23T07:36:25.785Z",
+      "ended": "2026-12-23T07:57:53.490Z",
+      "turns": 1,
+      "api_calls": 124,
+      "usage": {
+        "input_tokens": 213771,
+        "output_tokens": 44232,
+        "cache_read_input_tokens": 19219466,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 222290
     }
   ],
   "log": {
-    "sha256": "e9cde16827ff6c99a09363da696b399e463db37f33c73185d57937dbd7637f91",
-    "bytes": 14507763,
-    "lines": 11166,
+    "sha256": "04ee66d64f5dd1da2c8691694313c18be75bc9e65f58d33f89d923a288dc7e88",
+    "bytes": 16466482,
+    "lines": 12338,
     "gzip_bytes": null,
-    "cutId": "1ed0e40401b0fa7e8cee495673c9d44074a07c896c163e579f426c5b385120d9",
+    "cutId": "eeffa6380643661c9110a5f3678ac79dfbc24cd739195c7d0c7aa0f097a4e321",
     "generation": 1,
     "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646"
   },
@@ -390,6 +415,14 @@
       "summary": "Keep agent command attribution accurate across delayed hooks",
       "body": "Merge the review with df5eb19c56c5. A tool start may still be waiting when a command writes an event and another program consumes it. Trace the calls of all the inputs even if their hooks arrive after the result. Check that the call belongs to the session in this history. Use the launch group to distinguish a pending command from its agent before an exit is recorded.\n\nCheck storage permissions without initializing the journal and avoid resolving its path twice for each writer. Require an installed recorder outside the project and a valid session ID for automatic enrollment. Respect explicit choices, isolated tests and opted-out sessions. Route the compatibility pipeline command through the same startup code so shared runners stay separate.\n\nAll 196 quick and 214 slower selections passed on the combined change. One timing-sensitive mock upload check passed on retry and separately. The Java selector test skipped without a release binary passed separately with the binary from this checkout. All 63 saved replays agreed and historical replays had only known differences. The event traversal also matched 144 independent checks on synthetic histories.",
       "log_sha256": "e9cde16827ff6c99a09363da696b399e463db37f33c73185d57937dbd7637f91"
+    },
+    {
+      "change_id": "nzvqtsozzpyuwuolxsmowzruuuvsvymq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep queued agent events and losses with the right launch",
+      "body": "A resume or tool finish could pass an earlier hook while its queue file was still empty. Hold only that session until its reservation fills or expires. Preserve other sessions' progress, coalesce interrupted deliveries at capacity and leave stray filenames and invalid events out of the journal. Require whole agy metadata to attribute a command.\n\nOrder session packs by their last queued event and keep loss warnings across the sessions represented by a status row. Check relevant gaps in one pass. Preserve an earlier missing start in the conversation list. Clarify what the old launcher knows about command outcomes.\n\nThe changed quick run passed 365 tests and matched 63 saved replays. Agent tests also passed without default features. Stand-ins for Claude Code, Codex and agy covered stalled and oversized writes, pinned reads and offline copies. On 128 synthetic running sessions with 1,920 events, median debug status time fell from 230 to 156 ms over five runs with identical output.",
+      "log_sha256": "04ee66d64f5dd1da2c8691694313c18be75bc9e65f58d33f89d923a288dc7e88"
     }
   ],
   "logs": {
@@ -597,6 +630,15 @@
       "lines": 11166,
       "gzip_bytes": null,
       "cutId": "1ed0e40401b0fa7e8cee495673c9d44074a07c896c163e579f426c5b385120d9",
+      "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646",
+      "generation": 1
+    },
+    "04ee66d64f5dd1da2c8691694313c18be75bc9e65f58d33f89d923a288dc7e88": {
+      "url": null,
+      "bytes": 16466482,
+      "lines": 12338,
+      "gzip_bytes": null,
+      "cutId": "eeffa6380643661c9110a5f3678ac79dfbc24cd739195c7d0c7aa0f097a4e321",
       "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646",
       "generation": 1
     }

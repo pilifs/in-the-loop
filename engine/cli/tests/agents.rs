@@ -253,6 +253,10 @@ fn a_plain_claude_session_is_recorded_once_and_found_again_after_a_resume() {
     assert_eq!(sessions().as_array().unwrap().len(), 1);
     machine.hook(&line, &repo, "conversation-2", "Stop", json!({}));
     assert_eq!(sessions()[0]["invocations"][0]["gap"], true);
+    // A later launch does not make the first one's missing start disappear.
+    machine.hook(&line, &repo, "conversation-2", "SessionStart", json!({"source": "resume"}));
+    let resumed = machine.read(&repo, &["sessions"]);
+    assert!(resumed.lines().next().unwrap().contains("step 1 recorded from the middle on"), "{resumed}");
 
     for (path, bytes) in machine.state() {
         for secret in ["a private word", "conversation-1", "payments/src"] {
@@ -329,9 +333,12 @@ fn an_event_that_gets_lost_leaves_a_gap_whatever_the_cause() {
     hook(&line, &repo, "middle", "Stop");
 
     hook(&format!("{FULL_DISK} {line}"), &linked, "disk", "UserPromptSubmit");
-    let mut child = machine.command(&repo, "sh").env("CLAUDE_PROJECT_DIR", &repo).args(["-c", &line]).stdin(Stdio::piped()).spawn().unwrap();
-    child.stdin.take().unwrap().write_all(br#"{"session_id":"message","hook_event_name":"PostToolUse","tool_response":"brea"#).unwrap();
-    assert!(child.wait().unwrap().success());
+    let truncated = || {
+        let mut child = machine.command(&repo, "sh").env("CLAUDE_PROJECT_DIR", &repo).args(["-c", &line]).stdin(Stdio::piped()).spawn().unwrap();
+        child.stdin.take().unwrap().write_all(br#"{"session_id":"message","hook_event_name":"PostToolUse","tool_response":"brea"#).unwrap();
+        assert!(child.wait().unwrap().success());
+    };
+    truncated();
     // The client ends a hook that takes too long, here while it asks Git for the commit.
     machine.script("git", "#!/bin/sh\nkill -9 $PPID");
     hook(&line, &repo, "stopped", "SessionStart");
@@ -369,10 +376,36 @@ fn an_event_that_gets_lost_leaves_a_gap_whatever_the_cause() {
     let queue = tip.with_file_name("queue");
     for i in 0..10_000 { symlink("gone", queue.join(i.to_string())).unwrap(); }
     for session in ["message", "message", "new", "message", "new"] { hook(&line, &repo, session, "UserPromptSubmit"); }
+    truncated();
     for i in 0..10_000 { fs::remove_file(queue.join(i.to_string())).unwrap(); }
     assert_eq!(machine.queue().len(), 2);
     machine.later();
     assert_eq!((steps(&repo, "message"), steps(&repo, "new")), (vec![(true, 2)], vec![(true, 1)]));
+
+    // A resume cannot overtake an earlier reservation. Other sessions still progress.
+    hook(&line, &repo, "first", "SessionStart");
+    hook(&format!("{FULL_DISK} {line}"), &repo, "first", "UserPromptSubmit");
+    hook(&line, &repo, "first", "SessionStart");
+    hook(&line, &repo, "second", "SessionStart");
+    assert_eq!(steps(&repo, "second"), [(false, 0)]);
+    assert_eq!(steps(&repo, "first"), [(false, 0)]);
+    machine.later();
+    assert_eq!(steps(&repo, "first"), [(true, 1), (false, 0)]);
+
+    // Neither a stray filename nor an unusable event key can hold up a healthy hook.
+    hook(&line, &repo, "first", "UserPromptSubmit");
+    machine.later();
+    let [path]: [PathBuf; 1] = machine.queue().try_into().unwrap();
+    let name = path.file_name().unwrap().to_str().unwrap();
+    let stray = path.with_file_name(name.replacen(name.split('-').nth(1).unwrap(), "unrelated", 1));
+    fs::write(&stray, "").unwrap();
+    let mut invalid: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    invalid["event"]["key"] = json!("");
+    fs::write(&path, invalid.to_string()).unwrap();
+    hook(&line, &repo, "healthy", "SessionStart");
+    assert_eq!(steps(&repo, "healthy"), [(false, 0)]);
+    assert!(path.exists() && stray.exists());
+    assert!(machine.read(&repo, &["agents"]).contains("Events damaged or from a newer itl: 2"));
 }
 
 #[test]
@@ -571,6 +604,15 @@ fn codex_and_agy_are_recorded_the_same_way_and_a_failed_command_never_looks_fine
     assert_eq!((turns.as_array().unwrap().len(), &turns[0]["tools"][0]["status"], &turns[1]["tools"]), (2, &json!("failed"), &json!([])));
     assert!(machine.read(&repo, &["sessions"]).contains("agy  2 turns, 1 tool call (1 failed), last active 2"));
 
+    // One flush holds A, B, A. The last event of A is the last one for the client.
+    hook("PreInvocation", json!({"invocationNum": 0}));
+    hook("PreInvocation", json!({"invocationNum": 0, "conversationId": "private-9", "rootConversationId": "private-9"}));
+    hook("Stop", json!({"terminationReason": "NO_TOOL_CALL"}));
+    let shown = machine.read(&repo, &["agents"]);
+    let events = machine.json(&repo, &["events", "--source", "hook/agy", "--json"]);
+    let last = events.as_array().unwrap().iter().rev().find(|e| e["kind"] == "TurnStopped").unwrap();
+    assert!(shown.lines().any(|line| line.contains("agy ") && line.ends_with(last["occurred"].as_str().unwrap())), "{shown}");
+
     // Its project is known only from the message, so what there is of one has to do.
     let broken = format!(r#"printf %s '{{"conversationId":"private-7","cwd":"{}","result":"a private wo' | {{ {agy}; }}"#, repo.display());
     machine.call(&mut machine.command(Path::new("/"), "sh"), &broken, json!({}), json!({}));
@@ -578,6 +620,9 @@ fn codex_and_agy_are_recorded_the_same_way_and_a_failed_command_never_looks_fine
     let shown = machine.read(&repo, &["agents"]);
     assert_eq!(shown.matches("last event in this worktree 2").count(), 2, "{shown}");
     assert!(shown.lines().any(|line| line.contains("  agy ") && line.ends_with(", some events were lost")), "{shown}");
+    hook("SessionStart", json!({"conversationId": "private-10", "rootConversationId": "private-10"}));
+    assert!(machine.read(&repo, &["agents"]).lines().any(|line|
+        line.contains("  agy ") && line.ends_with(", some events were lost")));
     // Each row in the status uses its own last event. A missing payload in
     // one session leaves the other session and the other clients readable.
     let directory = PathBuf::from(machine.read(&repo, &["path"]).trim());

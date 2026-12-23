@@ -309,7 +309,9 @@ fn summary(details: &Details, row: &Invocation, name: Option<String>, agent: Opt
     // A hook cannot see how the process ended. Say what it did see.
     let state = match agent {
         Some(seen) => {
-            let gap = if seen.lost > 0 { "  some events were lost" } else if row.gap { "  recorded from the middle on" } else { "" };
+            let gap = if seen.lost > 0 { "  some events were lost" }
+                else if row.gap && details.agents.contains_key(&row.id) { "  recorded from the middle on" }
+                else { "" };
             format!("{seen}{gap}")
         }
         None => status(row.outcome, row.gap),
@@ -444,6 +446,10 @@ fn list(store: &Store, history: crate::report::History, json: bool, suffix: &str
                summary(&details, row, whose(store, session.id), agent.as_ref()))?;
         if !earlier.is_empty() {
             write!(out, "  · {} steps", session.invocations.len())?;
+            // A later launch or command cannot supply an earlier missing start.
+            if let Some(n) = earlier.iter().rposition(|s| s.gap && s.agent.is_some_and(|a| a.lost == 0)) {
+                write!(out, "  · step {} recorded from the middle on", n+1)?;
+            }
             // A conversation is summed up as a whole, so its last step can be the one to mention.
             let (earlier, shown) = if agent.is_some() { (&session.invocations[..], None) } else { (earlier, last.label) };
             if let Some((n, label)) = earlier.iter().enumerate().rev()
