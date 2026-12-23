@@ -398,14 +398,14 @@ Account for both cases and all 8 rows. For each, state what was expected to chan
 
 ### Runs and Results
 
-**Status:** `open` · **Publication:** `pending-publication`
+**Status:** `completed` · **Publication:** `pending-publication` · **Result revision:** `2ec880ee235f6302834155dc22af3a81185ebd39`
 
-Not yet executed.
+Domain run boot-v07-v08-redis-amqp landed at 2ec880ee235f6302834155dc22af3a81185ebd39.
 
 | Phase | Attempt | Kind | Status | Model / Effort | Session | Usage | Revision |
 |---|---|---|---|---|---|---|---|
-| domain | 1 | original | running | claude / claude-opus-5-6 (xhigh) | `bbcd9cee-13c` | unknown | `wzqyrzvyywny` |
-| review | 1 | original | running | agy / gemini-4-neon (high) | `ec8df5ad-5c4` | unknown | `krrnwyyqmpor` |
+| domain | 1 | original | established | claude / claude-opus-5-6 (xhigh) | `bbcd9cee-13c` | $8.93 | `2ec880ee235f` |
+| review | 1 | original | established | agy / gemini-4-neon (high) | `ec8df5ad-5c4` | $2.44 | `2ec880ee235f` |
 
 ### Runtime Bindings
 
@@ -413,8 +413,8 @@ Not yet executed.
 |---|---|---|---|---|---|
 | generate | inactive | disabled | admission | `—` | — |
 | setup | inactive | disabled | admission | `—` | — |
-| domain | running | new | phase-start | `bbcd9cee-13c1-46ea-a4e0-a8247fa00844` | — |
-| review | running | new | phase-start | `ec8df5ad-5c45-418f-a339-ae303810a83b` | — |
+| domain | completed | new | phase-start | `bbcd9cee-13c1-46ea-a4e0-a8247fa00844` | — |
+| review | completed | new | phase-start | `ec8df5ad-5c45-418f-a339-ae303810a83b` | — |
 
 ### Durable Changelog
 
@@ -424,6 +424,7 @@ Not yet executed.
 | 2026-12-23T07:29:35Z | 1 → 2 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | identity.lineage.kind, settings.execution.workspace, settings.origins.workspace | run beside the other four |
 | 2026-12-23T07:39:31Z | 2 → 3 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | settings.execution.memory, settings.origins.memory, settings.requestedEnvelope.memory | five runs side by side share the memory |
 | 2026-12-23T09:13:54Z | 3 → 3 | review-notes | boot-v07-v08-redis-amqp-review | annotations.reviewNotes | Recorded pre-landing review & fixer notes from boot-v07-v08-redis-amqp-review |
+| 2026-12-23T09:23:19Z | 3 → 3 | result-recorded | brief_queue.py | result-recorded | Landed boot-v07-v08-redis-amqp at 2ec880ee235f6302834155dc22af3a81185ebd39 |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
@@ -456,6 +457,50 @@ Not yet executed.
     "ev-b723160f652ee6fc": {
       "at": "2026-12-23T02:45:55Z",
       "kind": "created"
+    },
+    "land-bind-178a224b888cae": {
+      "at": "2026-12-23T09:23:19Z",
+      "causalOrder": [
+        "2026-12-23T09:23:19Z",
+        "1-land",
+        "178a224b888cae"
+      ],
+      "kind": "runtime-binding"
+    },
+    "land-bind-6e60f08a35e84b": {
+      "at": "2026-12-23T09:23:19Z",
+      "causalOrder": [
+        "2026-12-23T09:23:19Z",
+        "1-land",
+        "6e60f08a35e84b"
+      ],
+      "kind": "runtime-binding"
+    },
+    "land-res-6e60f08a35e84b": {
+      "at": "2026-12-23T09:23:19Z",
+      "causalOrder": [
+        "2026-12-23T09:23:19Z",
+        "land-res-6e60f08a35e84b"
+      ],
+      "kind": "result-recorded"
+    },
+    "land-run-178a224b888cae": {
+      "at": "2026-12-23T09:23:19Z",
+      "causalOrder": [
+        "2026-12-23T09:23:19Z",
+        "1-land",
+        "178a224b888cae"
+      ],
+      "kind": "run-recorded"
+    },
+    "land-run-6e60f08a35e84b": {
+      "at": "2026-12-23T09:23:19Z",
+      "causalOrder": [
+        "2026-12-23T09:23:19Z",
+        "1-land",
+        "6e60f08a35e84b"
+      ],
+      "kind": "run-recorded"
     },
     "launch-bind-1db79dcea7ed98": {
       "at": "2026-12-23T07:40:45Z",
@@ -608,67 +653,127 @@ Not yet executed.
       "priorDefinitionSha256": "806593b69fa554f90cea47fba987c83debc1dc3dcd14c77c2e78e1f10622434a",
       "priorRevision": 3,
       "reason": "Recorded pre-landing review & fixer notes from boot-v07-v08-redis-amqp-review"
+    },
+    {
+      "actor": "brief_queue.py",
+      "affected": [
+        "result-recorded"
+      ],
+      "at": "2026-12-23T09:23:19Z",
+      "causalOrder": [
+        "2026-12-23T09:23:19Z",
+        "land-res-6e60f08a35e84b"
+      ],
+      "changes": [],
+      "eventId": "land-res-6e60f08a35e84b",
+      "eventRef": "land-res-6e60f08a35e84b",
+      "kind": "result-recorded",
+      "newDefinitionSha256": "806593b69fa554f90cea47fba987c83debc1dc3dcd14c77c2e78e1f10622434a",
+      "newRevision": 3,
+      "priorDefinitionSha256": "806593b69fa554f90cea47fba987c83debc1dc3dcd14c77c2e78e1f10622434a",
+      "priorRevision": 3,
+      "reason": "Landed boot-v07-v08-redis-amqp at 2ec880ee235f6302834155dc22af3a81185ebd39"
     }
   ],
   "definitionSha256": "806593b69fa554f90cea47fba987c83debc1dc3dcd14c77c2e78e1f10622434a",
   "results": {
+    "_fieldCausalOrder": {
+      "consumedDefinitionSha256": [
+        "2026-12-23T09:23:19Z",
+        "land-res-6e60f08a35e84b"
+      ],
+      "consumedRevision": [
+        "2026-12-23T09:23:19Z",
+        "land-res-6e60f08a35e84b"
+      ],
+      "publicationState": [
+        "2026-12-23T09:23:19Z",
+        "land-res-6e60f08a35e84b"
+      ],
+      "resultRevision": [
+        "2026-12-23T09:23:19Z",
+        "land-res-6e60f08a35e84b"
+      ],
+      "status": [
+        "2026-12-23T09:23:19Z",
+        "land-res-6e60f08a35e84b"
+      ],
+      "summary": [
+        "2026-12-23T09:23:19Z",
+        "land-res-6e60f08a35e84b"
+      ]
+    },
     "bootstrapRecovered": false,
     "caveats": [],
-    "consumedDefinitionSha256": null,
-    "consumedRevision": null,
+    "consumedDefinitionSha256": "806593b69fa554f90cea47fba987c83debc1dc3dcd14c77c2e78e1f10622434a",
+    "consumedRevision": 3,
     "evidenceLinks": [],
     "items": [],
     "publicationState": "pending-publication",
-    "resultRevision": null,
+    "resultRevision": "2ec880ee235f6302834155dc22af3a81185ebd39",
     "scope": null,
-    "status": "open",
-    "summary": "Not yet executed."
+    "status": "completed",
+    "summary": "Domain run boot-v07-v08-redis-amqp landed at 2ec880ee235f6302834155dc22af3a81185ebd39."
   },
   "runs": [
     {
-      "at": "2026-12-23T07:40:45Z",
+      "at": "2026-12-23T09:23:19Z",
       "attempt": 1,
       "attemptKind": "original",
       "baseRevision": "wzqyrzvyywnyxlppuuqyvmvxsrwwkqyw",
       "briefRevision": 3,
       "causalOrder": [
-        "2026-12-23T07:40:45Z",
-        "0-launch",
-        "1db79dcea7ed98"
+        "2026-12-23T09:23:19Z",
+        "1-land",
+        "6e60f08a35e84b"
       ],
       "client": "claude",
       "definitionSha256": "806593b69fa554f90cea47fba987c83debc1dc3dcd14c77c2e78e1f10622434a",
       "effort": "xhigh",
-      "eventId": "launch-run-1db79dcea7ed98",
+      "endedAt": "2026-12-23T08:42:32Z",
+      "eventId": "land-run-6e60f08a35e84b",
+      "landedRevision": "2ec880ee235f6302834155dc22af3a81185ebd39",
       "model": "claude-opus-5-6",
       "phase": "domain",
       "runId": "boot-v07-v08-redis-amqp",
       "session": "bbcd9cee-13c1-46ea-a4e0-a8247fa00844",
       "startedAt": "2026-12-23T07:40:45Z",
-      "status": "running",
+      "status": "established",
+      "usage": {
+        "source": "single-boot-v07-v08-redis-amqp/turns.jsonl",
+        "unknownTurns": 0,
+        "usd": 8.9334
+      },
       "workspace": "stream-4"
     },
     {
-      "at": "2026-12-23T09:08:23Z",
+      "at": "2026-12-23T09:23:19Z",
       "attempt": 1,
       "attemptKind": "original",
       "baseRevision": "krrnwyyqmporwusztlytnsyvtxkwnqws",
       "briefRevision": 3,
       "causalOrder": [
-        "2026-12-23T09:08:23Z",
-        "0-launch",
-        "8ab2fdc077a618"
+        "2026-12-23T09:23:19Z",
+        "1-land",
+        "178a224b888cae"
       ],
       "client": "agy",
       "definitionSha256": "806593b69fa554f90cea47fba987c83debc1dc3dcd14c77c2e78e1f10622434a",
       "effort": "high",
-      "eventId": "launch-run-8ab2fdc077a618",
+      "endedAt": "2026-12-23T09:19:26Z",
+      "eventId": "land-run-178a224b888cae",
+      "landedRevision": "2ec880ee235f6302834155dc22af3a81185ebd39",
       "model": "gemini-4-neon",
       "phase": "review",
       "runId": "boot-v07-v08-redis-amqp-review",
       "session": "ec8df5ad-5c45-418f-a339-ae303810a83b",
       "startedAt": "2026-12-23T09:08:23Z",
-      "status": "running",
+      "status": "established",
+      "usage": {
+        "source": "single-boot-v07-v08-redis-amqp-review/turns.jsonl",
+        "unknownTurns": 0,
+        "usd": 2.444
+      },
       "workspace": "stream-4"
     }
   ],
@@ -686,19 +791,19 @@ Not yet executed.
       "state": "inactive"
     },
     {
-      "at": "2026-12-23T07:40:45Z",
+      "at": "2026-12-23T09:23:19Z",
       "attempt": 1,
       "baseRevision": "wzqyrzvyywnyxlppuuqyvmvxsrwwkqyw",
       "bindingPoint": "phase-start",
       "causalOrder": [
-        "2026-12-23T07:40:45Z",
-        "0-launch",
-        "1db79dcea7ed98"
+        "2026-12-23T09:23:19Z",
+        "1-land",
+        "6e60f08a35e84b"
       ],
       "client": "claude",
       "definitionSha256": "806593b69fa554f90cea47fba987c83debc1dc3dcd14c77c2e78e1f10622434a",
       "effort": "xhigh",
-      "eventId": "launch-bind-1db79dcea7ed98",
+      "eventId": "land-bind-6e60f08a35e84b",
       "hostAdmission": {
         "admitted": {
           "cycles": null,
@@ -710,6 +815,7 @@ Not yet executed.
           "memory": "12G"
         }
       },
+      "landedRevision": "2ec880ee235f6302834155dc22af3a81185ebd39",
       "model": "claude-opus-5-6",
       "phase": "domain",
       "requestedSession": "new",
@@ -721,23 +827,23 @@ Not yet executed.
       "revision": 3,
       "run": "boot-v07-v08-redis-amqp",
       "selectionRule": "new",
-      "state": "running",
+      "state": "completed",
       "workspace": "stream-4"
     },
     {
-      "at": "2026-12-23T09:08:23Z",
+      "at": "2026-12-23T09:23:19Z",
       "attempt": 1,
       "baseRevision": "krrnwyyqmporwusztlytnsyvtxkwnqws",
       "bindingPoint": "phase-start",
       "causalOrder": [
-        "2026-12-23T09:08:23Z",
-        "0-launch",
-        "8ab2fdc077a618"
+        "2026-12-23T09:23:19Z",
+        "1-land",
+        "178a224b888cae"
       ],
       "client": "agy",
       "definitionSha256": "806593b69fa554f90cea47fba987c83debc1dc3dcd14c77c2e78e1f10622434a",
       "effort": "high",
-      "eventId": "launch-bind-8ab2fdc077a618",
+      "eventId": "land-bind-178a224b888cae",
       "hostAdmission": {
         "admitted": {
           "cycles": 1,
@@ -749,6 +855,7 @@ Not yet executed.
           "memory": "12G"
         }
       },
+      "landedRevision": "2ec880ee235f6302834155dc22af3a81185ebd39",
       "model": "gemini-4-neon",
       "phase": "review",
       "requestedSession": "new",
@@ -760,7 +867,7 @@ Not yet executed.
       "revision": 3,
       "run": "boot-v07-v08-redis-amqp-review",
       "selectionRule": "new",
-      "state": "running",
+      "state": "completed",
       "workspace": "stream-4"
     }
   ],
