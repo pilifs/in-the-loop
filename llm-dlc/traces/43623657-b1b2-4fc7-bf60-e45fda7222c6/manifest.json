@@ -12,24 +12,24 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-23T22:38:16Z",
-  "ended": "2026-12-23T22:50:36Z",
-  "duration_seconds": 740,
+  "ended": "2026-12-23T22:54:20Z",
+  "duration_seconds": 964,
   "stats": {
     "turns": 1,
-    "api_calls": 67,
-    "tool_calls": 89,
+    "api_calls": 73,
+    "tool_calls": 93,
     "tool_errors": 1,
     "compactions": 0,
-    "peak_context_tokens": 231607,
+    "peak_context_tokens": 238583,
     "usage": {
-      "input_tokens": 319258,
-      "output_tokens": 35162,
-      "cache_read_input_tokens": 11393848,
+      "input_tokens": 334874,
+      "output_tokens": 36587,
+      "cache_read_input_tokens": 12786974,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 41,
+    "Bash": 45,
     "Read": 30,
     "manage_task": 15,
     "Write": 2,
@@ -43,24 +43,24 @@
     {
       "index": 0,
       "started": "2026-12-23T22:38:16Z",
-      "ended": "2026-12-23T22:50:36Z",
+      "ended": "2026-12-23T22:54:20Z",
       "turns": 1,
-      "api_calls": 67,
+      "api_calls": 73,
       "usage": {
-        "input_tokens": 319258,
-        "output_tokens": 35162,
-        "cache_read_input_tokens": 11393848,
+        "input_tokens": 334874,
+        "output_tokens": 36587,
+        "cache_read_input_tokens": 12786974,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 231607
+      "peak_context_tokens": 238583
     }
   ],
   "log": {
-    "sha256": "55b1547ca13895b916cd64e9d253fa33e1b08c0e416b4ba89ad65997db20ba76",
-    "bytes": 624013,
-    "lines": 165,
+    "sha256": "7361a95a28b3636af8290a8fcd06100c6bc89767bb81698435d52a9adcc8b2ed",
+    "bytes": 641673,
+    "lines": 177,
     "gzip_bytes": null,
-    "cutId": "b7d1bc8290a3f8b3ada1621eee639163d003ea98e43b558703510548f3e3e00b",
+    "cutId": "1027fb0b00ed73a18dff4275ea56824baf341e2dbdf9944a81b7cae0ef796914",
     "generation": 1,
     "stream": "43623657-b1b2-4fc7-bf60-e45fda7222c6"
   },
@@ -81,6 +81,14 @@
       "summary": "Expand A2 with jackson-bom rebuild and re-pin inputs (verification pending)",
       "body": "Expand A2 (jackson-core #1203) after the first pin fetched its 2.17 commits, adding maven-wrapper-3.9.3-e8ca76cf5a0cc087 and FasterXML/jackson-bom (branch 2.17, 2.17.0-rc1-SNAPSHOT) rebuild via A2.rebuild.json, record judgment J2, and submit updated pin job 20261223-224200-proof-01-arithmetic-pin-742689c0 in batch proof-01-arithmetic-pin. Verified with setup.py check and expand.",
       "log_sha256": "55b1547ca13895b916cd64e9d253fa33e1b08c0e416b4ba89ad65997db20ba76"
+    },
+    {
+      "change_id": "tmnywymvlzttnzwmykuumkrqmztwvoqk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Lock inputs and submit proof-01-arithmetic setup tasks (verification pending)",
+      "body": "Compose verification/setups/proof-01-arithmetic/input-lock.json (27 entries, pinned from job 20261223-224200-proof-01-arithmetic-pin-742689c0) and submit 7 setup task jobs in batch proof-01-arithmetic: A1-landed-tests (ee69d3a5), A2-rebuilt-inputs (3a8b9242), A3-landed-tests (b5e6665f), A4-landed-tests (363816ac), A5-landed-tests (9d609ceb), A6-landed-tests (be4b5b37), and A7-landed-tests (c25e66bb). A2-landed-tests waits for A2-rebuilt-inputs (0bd3e7ddd419) to settle before setup.py tasks emits it.",
+      "log_sha256": "7361a95a28b3636af8290a8fcd06100c6bc89767bb81698435d52a9adcc8b2ed"
     }
   ],
   "logs": {
@@ -99,6 +107,15 @@
       "lines": 165,
       "gzip_bytes": null,
       "cutId": "b7d1bc8290a3f8b3ada1621eee639163d003ea98e43b558703510548f3e3e00b",
+      "stream": "43623657-b1b2-4fc7-bf60-e45fda7222c6",
+      "generation": 1
+    },
+    "7361a95a28b3636af8290a8fcd06100c6bc89767bb81698435d52a9adcc8b2ed": {
+      "url": null,
+      "bytes": 641673,
+      "lines": 177,
+      "gzip_bytes": null,
+      "cutId": "1027fb0b00ed73a18dff4275ea56824baf341e2dbdf9944a81b7cae0ef796914",
       "stream": "43623657-b1b2-4fc7-bf60-e45fda7222c6",
       "generation": 1
     }

@@ -1,0 +1,394 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "proof-01-arithmetic",
+  "title": "Setup for proof-01-arithmetic: both pins (parent and landing) of A1-A7 across commons-lang, jackson-core, avro, threeten-extra and commons-numbers, with landed tests run and runtime closures captured",
+  "created": "2026-12-23T22:42:00+00:00",
+  "submitted": {
+    "by": "the setup agent of briefs/accepted/proof-01-arithmetic.md, following the /run-setup skill"
+  },
+  "template": {
+    "labels": {
+      "setup": [
+        "proof-01-arithmetic"
+      ]
+    }
+  },
+  "rows": [
+    {
+      "row": "A1-landed-tests",
+      "override": {
+        "title": "A1: landed-tests on the prepared inputs",
+        "case": "A1",
+        "description": "A task of the setup proof-01-arithmetic (request verification/setups/proof-01-arithmetic/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/9dfdd154e00871b6d379a404d6537e106ca6c3a68580a2a0bc4c0879c2a722a0.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "9dfdd154e00871b6d379a404d6537e106ca6c3a68580a2a0bc4c0879c2a722a0"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-01-arithmetic/cases/A1.json fix verification/setups/proof-01-arithmetic/out/A1/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/proof-01-arithmetic/out/A1/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-01-arithmetic/cases/A1.json parent verification/setups/proof-01-arithmetic/out/A1/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-01-arithmetic/cases/A1.json transplant verification/setups/proof-01-arithmetic/out/A1/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/proof-01-arithmetic/out/A1/landed-tests/tests-fix.json",
+          "verification/setups/proof-01-arithmetic/out/A1/landed-tests/artifacts-fix.json",
+          "verification/setups/proof-01-arithmetic/out/A1/landed-tests/tests-parent.json",
+          "verification/setups/proof-01-arithmetic/out/A1/landed-tests/artifacts-parent.json",
+          "verification/setups/proof-01-arithmetic/out/A1/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "15m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "A2-rebuilt-inputs",
+      "override": {
+        "title": "A2: rebuilt-inputs on the prepared inputs",
+        "case": "A2",
+        "description": "A task of the setup proof-01-arithmetic (request verification/setups/proof-01-arithmetic/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/0bd3e7ddd419aa0518a185a9fbb113b76e8723a6efa6f44bfbaecbfc5113e580.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "0bd3e7ddd419aa0518a185a9fbb113b76e8723a6efa6f44bfbaecbfc5113e580"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "verify-rebuilt",
+            "run": "python3 jobs/rebuild.py --verify verification/setups/proof-01-arithmetic/out/A2/rebuilt-inputs",
+            "phase": "build"
+          }
+        ],
+        "outputs": [
+          "verification/setups/proof-01-arithmetic/out/A2/rebuilt-inputs/rebuilt.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "2G",
+          "duration": "5m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    },
+    {
+      "row": "A3-landed-tests",
+      "override": {
+        "title": "A3: landed-tests on the prepared inputs",
+        "case": "A3",
+        "description": "A task of the setup proof-01-arithmetic (request verification/setups/proof-01-arithmetic/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/7b4b79db3bee09fc3a82aca73eb0213c1c745fd799dd6d93c234067e1496ec5a.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "7b4b79db3bee09fc3a82aca73eb0213c1c745fd799dd6d93c234067e1496ec5a"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-01-arithmetic/cases/A3.json fix verification/setups/proof-01-arithmetic/out/A3/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/proof-01-arithmetic/out/A3/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-01-arithmetic/cases/A3.json parent verification/setups/proof-01-arithmetic/out/A3/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-01-arithmetic/cases/A3.json transplant verification/setups/proof-01-arithmetic/out/A3/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/proof-01-arithmetic/out/A3/landed-tests/tests-fix.json",
+          "verification/setups/proof-01-arithmetic/out/A3/landed-tests/artifacts-fix.json",
+          "verification/setups/proof-01-arithmetic/out/A3/landed-tests/tests-parent.json",
+          "verification/setups/proof-01-arithmetic/out/A3/landed-tests/artifacts-parent.json",
+          "verification/setups/proof-01-arithmetic/out/A3/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "15m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "A4-landed-tests",
+      "override": {
+        "title": "A4: landed-tests on the prepared inputs",
+        "case": "A4",
+        "description": "A task of the setup proof-01-arithmetic (request verification/setups/proof-01-arithmetic/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/18d1c9086a4ad1a04db134f667b097173043cce784e746afd710c75a7f9c1208.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "18d1c9086a4ad1a04db134f667b097173043cce784e746afd710c75a7f9c1208"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-01-arithmetic/cases/A4.json fix verification/setups/proof-01-arithmetic/out/A4/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/proof-01-arithmetic/out/A4/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-01-arithmetic/cases/A4.json parent verification/setups/proof-01-arithmetic/out/A4/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-01-arithmetic/cases/A4.json transplant verification/setups/proof-01-arithmetic/out/A4/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/proof-01-arithmetic/out/A4/landed-tests/tests-fix.json",
+          "verification/setups/proof-01-arithmetic/out/A4/landed-tests/artifacts-fix.json",
+          "verification/setups/proof-01-arithmetic/out/A4/landed-tests/tests-parent.json",
+          "verification/setups/proof-01-arithmetic/out/A4/landed-tests/artifacts-parent.json",
+          "verification/setups/proof-01-arithmetic/out/A4/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "15m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "A5-landed-tests",
+      "override": {
+        "title": "A5: landed-tests on the prepared inputs",
+        "case": "A5",
+        "description": "A task of the setup proof-01-arithmetic (request verification/setups/proof-01-arithmetic/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/d9f27e6fa2ad5f5ded9deaf2b71c95d4e0ace897513e609898c00fb5985271f6.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "d9f27e6fa2ad5f5ded9deaf2b71c95d4e0ace897513e609898c00fb5985271f6"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-01-arithmetic/cases/A5.json fix verification/setups/proof-01-arithmetic/out/A5/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/proof-01-arithmetic/out/A5/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-01-arithmetic/cases/A5.json parent verification/setups/proof-01-arithmetic/out/A5/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-01-arithmetic/cases/A5.json transplant verification/setups/proof-01-arithmetic/out/A5/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/proof-01-arithmetic/out/A5/landed-tests/tests-fix.json",
+          "verification/setups/proof-01-arithmetic/out/A5/landed-tests/artifacts-fix.json",
+          "verification/setups/proof-01-arithmetic/out/A5/landed-tests/tests-parent.json",
+          "verification/setups/proof-01-arithmetic/out/A5/landed-tests/artifacts-parent.json",
+          "verification/setups/proof-01-arithmetic/out/A5/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "15m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "A6-landed-tests",
+      "override": {
+        "title": "A6: landed-tests on the prepared inputs",
+        "case": "A6",
+        "description": "A task of the setup proof-01-arithmetic (request verification/setups/proof-01-arithmetic/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/fa88a8bdb2887fd3e4466b8dd0396bc6cb4aedb9ab13c52fc4e65caf0177b4d0.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "fa88a8bdb2887fd3e4466b8dd0396bc6cb4aedb9ab13c52fc4e65caf0177b4d0"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-01-arithmetic/cases/A6.json fix verification/setups/proof-01-arithmetic/out/A6/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/proof-01-arithmetic/out/A6/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-01-arithmetic/cases/A6.json parent verification/setups/proof-01-arithmetic/out/A6/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-01-arithmetic/cases/A6.json transplant verification/setups/proof-01-arithmetic/out/A6/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/proof-01-arithmetic/out/A6/landed-tests/tests-fix.json",
+          "verification/setups/proof-01-arithmetic/out/A6/landed-tests/artifacts-fix.json",
+          "verification/setups/proof-01-arithmetic/out/A6/landed-tests/tests-parent.json",
+          "verification/setups/proof-01-arithmetic/out/A6/landed-tests/artifacts-parent.json",
+          "verification/setups/proof-01-arithmetic/out/A6/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "15m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "A7-landed-tests",
+      "override": {
+        "title": "A7: landed-tests on the prepared inputs",
+        "case": "A7",
+        "description": "A task of the setup proof-01-arithmetic (request verification/setups/proof-01-arithmetic/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/56050f6e007c3dbb7c4adee7e2867df71ad6174c880d88e705679c436c513a34.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "56050f6e007c3dbb7c4adee7e2867df71ad6174c880d88e705679c436c513a34"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-01-arithmetic/cases/A7.json fix verification/setups/proof-01-arithmetic/out/A7/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/proof-01-arithmetic/out/A7/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-01-arithmetic/cases/A7.json parent verification/setups/proof-01-arithmetic/out/A7/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-01-arithmetic/cases/A7.json transplant verification/setups/proof-01-arithmetic/out/A7/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/proof-01-arithmetic/out/A7/landed-tests/tests-fix.json",
+          "verification/setups/proof-01-arithmetic/out/A7/landed-tests/artifacts-fix.json",
+          "verification/setups/proof-01-arithmetic/out/A7/landed-tests/tests-parent.json",
+          "verification/setups/proof-01-arithmetic/out/A7/landed-tests/artifacts-parent.json",
+          "verification/setups/proof-01-arithmetic/out/A7/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "15m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    }
+  ]
+}
