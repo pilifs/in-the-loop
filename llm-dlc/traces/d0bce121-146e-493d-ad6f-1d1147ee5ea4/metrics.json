@@ -1,0 +1,43 @@
+{
+  "schema": "llm-trace-metrics/v2",
+  "session_id": "d0bce121-146e-493d-ad6f-1d1147ee5ea4",
+  "source": {"log_sha256":"4ab9ebb4d5aaac8c041800c2ee4e27089995a5aee19833514a83ec6bfe2627b6","log_lines":119,"redaction_policy":11},
+  "pricing_as_of": "2026-11-15",
+  "totals": {"prompts":1,"commands":0,"commits":1,"compactions":0,"subagents":0,"tool_errors":13,"peak_context_tokens":191581,"api_calls":42,"tool_calls":70,"input_tokens":238940,"output_tokens":32280,"thinking_tokens":0,"cache_read_tokens":6116651,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":2.118518,"uncached_usd":19.550973,"unpriced_calls":0},
+  "after_last_commit": {"api_calls":0,"tool_calls":0,"input_tokens":0,"output_tokens":0,"thinking_tokens":0,"cache_read_tokens":0,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.0,"uncached_usd":0.0,"unpriced_calls":0},
+  "time": {"elapsed_ms":468000,"agent_ms":468000,"model_ms":108000,"tool_ms":363000,"busy_ms":468000,"compaction_ms":0,"paused_ms":0},
+  "reported": null,
+  "by_model": [
+    {"model":"gemini-4-neon","api_calls":42,"tool_calls":70,"input_tokens":238940,"output_tokens":32280,"thinking_tokens":0,"cache_read_tokens":6116651,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":2.118518,"uncached_usd":19.550973,"unpriced_calls":0}
+  ],
+  "by_effort": [
+    {"effort":"high","api_calls":42,"tool_calls":70,"input_tokens":238940,"output_tokens":32280,"thinking_tokens":0,"cache_read_tokens":6116651,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":2.118518,"uncached_usd":19.550973,"unpriced_calls":0}
+  ],
+  "by_tool": [
+    {"name":"Bash","calls":37,"errors":13,"no_result":0,"total_ms":369000,"median_ms":8000,"max_ms":33000,"result_chars":58910},
+    {"name":"Read","calls":30,"errors":0,"no_result":0,"total_ms":243000,"median_ms":8000,"max_ms":12000,"result_chars":359795},
+    {"name":"manage_task","calls":3,"errors":0,"no_result":0,"total_ms":14000,"median_ms":4000,"max_ms":7000,"result_chars":1305}
+  ],
+  "by_bash_family": [
+    {"family":"python3","calls":32,"errors":13,"no_result":0,"total_ms":342000,"median_ms":9000,"max_ms":33000,"result_chars":39555},
+    {"family":"jj","calls":4,"errors":0,"no_result":0,"total_ms":22000,"median_ms":6000,"max_ms":8000,"result_chars":9102},
+    {"family":"ps","calls":1,"errors":0,"no_result":0,"total_ms":5000,"median_ms":5000,"max_ms":5000,"result_chars":10253}
+  ],
+  "by_cache_cause": [],
+  "by_day": [
+    {"date":"2026-12-23","api_calls":42,"tool_calls":70,"input_tokens":238940,"output_tokens":32280,"thinking_tokens":0,"cache_read_tokens":6116651,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":2.118518,"uncached_usd":19.550973,"unpriced_calls":0}
+  ],
+  "windows": [
+    {"index":0,"started":"2026-12-23T09:08:27Z","ended":"2026-12-23T09:16:15Z","prompts":1,"peak_context_tokens":191581,"api_calls":42,"tool_calls":70,"input_tokens":238940,"output_tokens":32280,"thinking_tokens":0,"cache_read_tokens":6116651,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":2.118518,"uncached_usd":19.550973,"unpriced_calls":0}
+  ],
+  "compactions": [],
+  "pauses": [],
+  "commits": [
+    {"index":0,"change_id":"mnqxnmrtywutrztmlunplmqxnyrsntno","summary":"Record pre-landing review notes for boot-v07-v08-redis-amqp","log_sha256":"4ab9ebb4d5aaac8c041800c2ee4e27089995a5aee19833514a83ec6bfe2627b6","log_lines":119,"log_bytes":567014,"log_gzip_bytes":111170,"ts":"2026-12-23T09:16:15Z","api_calls":42,"tool_calls":70,"input_tokens":238940,"output_tokens":32280,"thinking_tokens":0,"cache_read_tokens":6116651,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":2.118518,"uncached_usd":19.550973,"unpriced_calls":0,"prompts":1,"agent_ms":468000,"tool_errors":13}
+  ],
+  "prompts": [
+    {"index":0,"kind":"human","ts":"2026-12-23T09:08:27Z","end":"2026-12-23T09:16:15Z","line":1,"window":0,"commit":0,"chars":3739,"text":"You are the pre-landing FIXER / REVIEW AGENT for `briefs/accepted/boot-v07-v08-redis-amqp.md`. You are reviewing the unlanded commits `b1dedc72c398..9d3b47f74665` produced by `boot-v07-v08-redis-amqp…","api_calls":42,"tool_calls":70,"input_tokens":238940,"output_tokens":32280,"thinking_tokens":0,"cache_read_tokens":6116651,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":2.118518,"uncached_usd":19.550973,"unpriced_calls":0,"tool_errors":13,"models":["gemini-4-neon"],"agent_ms":468000,"model_ms":108000,"tool_ms":363000,"busy_ms":468000,"peak_context_tokens":191581,"efforts":["high"],"by_model":[{"model":"gemini-4-neon","api_calls":42,"usd":2.118518}]}
+  ],
+  "events": {"schema":"llm-trace-metrics-events/v1","calls":42,"tools":70,"bytes":45801,"sha256":"d3a54f63e5daf3ea901ae041569db8c64d8373083be09470666fd7febbd6b680"},
+  "cache_events": []
+}

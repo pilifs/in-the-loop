@@ -1,0 +1,44 @@
+{
+  "schema": "llm-trace-metrics/v2",
+  "session_id": "2d0357c2-1c63-43cf-ad93-763b4745324e",
+  "source": {"log_sha256":"ffa8143a994c5aa338c475def2a34f270036e4dbce6ec823a0ebfce57151ecd4","log_lines":124,"redaction_policy":11},
+  "pricing_as_of": "2026-11-15",
+  "totals": {"prompts":1,"commands":0,"commits":1,"compactions":0,"subagents":0,"tool_errors":13,"peak_context_tokens":194509,"api_calls":43,"tool_calls":72,"input_tokens":243727,"output_tokens":30745,"thinking_tokens":0,"cache_read_tokens":6338810,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":2.143179,"uncached_usd":20.208786,"unpriced_calls":0},
+  "after_last_commit": {"api_calls":0,"tool_calls":0,"input_tokens":0,"output_tokens":0,"thinking_tokens":0,"cache_read_tokens":0,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.0,"uncached_usd":0.0,"unpriced_calls":0},
+  "time": {"elapsed_ms":568000,"agent_ms":568000,"model_ms":207000,"tool_ms":363000,"busy_ms":568000,"compaction_ms":0,"paused_ms":0},
+  "reported": null,
+  "by_model": [
+    {"model":"gemini-4-neon","api_calls":43,"tool_calls":72,"input_tokens":243727,"output_tokens":30745,"thinking_tokens":0,"cache_read_tokens":6338810,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":2.143179,"uncached_usd":20.208786,"unpriced_calls":0}
+  ],
+  "by_effort": [
+    {"effort":"high","api_calls":43,"tool_calls":72,"input_tokens":243727,"output_tokens":30745,"thinking_tokens":0,"cache_read_tokens":6338810,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":2.143179,"uncached_usd":20.208786,"unpriced_calls":0}
+  ],
+  "by_tool": [
+    {"name":"Bash","calls":41,"errors":13,"no_result":0,"total_ms":390000,"median_ms":8000,"max_ms":30000,"result_chars":59272},
+    {"name":"Read","calls":26,"errors":0,"no_result":0,"total_ms":193000,"median_ms":7000,"max_ms":11000,"result_chars":340206},
+    {"name":"manage_task","calls":5,"errors":0,"no_result":0,"total_ms":25000,"median_ms":4000,"max_ms":8000,"result_chars":2198}
+  ],
+  "by_bash_family": [
+    {"family":"python3","calls":30,"errors":12,"no_result":0,"total_ms":258000,"median_ms":8000,"max_ms":21000,"result_chars":29628},
+    {"family":"jj","calls":6,"errors":1,"no_result":0,"total_ms":46000,"median_ms":8000,"max_ms":12000,"result_chars":15941},
+    {"family":"git","calls":4,"errors":0,"no_result":0,"total_ms":79000,"median_ms":22000,"max_ms":30000,"result_chars":11767},
+    {"family":"ls","calls":1,"errors":0,"no_result":0,"total_ms":7000,"median_ms":7000,"max_ms":7000,"result_chars":1936}
+  ],
+  "by_cache_cause": [],
+  "by_day": [
+    {"date":"2026-12-23","api_calls":43,"tool_calls":72,"input_tokens":243727,"output_tokens":30745,"thinking_tokens":0,"cache_read_tokens":6338810,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":2.143179,"uncached_usd":20.208786,"unpriced_calls":0}
+  ],
+  "windows": [
+    {"index":0,"started":"2026-12-23T09:07:59Z","ended":"2026-12-23T09:17:27Z","prompts":1,"peak_context_tokens":194509,"api_calls":43,"tool_calls":72,"input_tokens":243727,"output_tokens":30745,"thinking_tokens":0,"cache_read_tokens":6338810,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":2.143179,"uncached_usd":20.208786,"unpriced_calls":0}
+  ],
+  "compactions": [],
+  "pauses": [],
+  "commits": [
+    {"index":0,"change_id":"qxxntllzuyoplyylqknxvztlvoprvpkv","summary":"Record pre-landing review notes for Boot V05 and V06 brief","log_sha256":"ffa8143a994c5aa338c475def2a34f270036e4dbce6ec823a0ebfce57151ecd4","log_lines":124,"log_bytes":532044,"log_gzip_bytes":115335,"ts":"2026-12-23T09:17:27Z","api_calls":43,"tool_calls":72,"input_tokens":243727,"output_tokens":30745,"thinking_tokens":0,"cache_read_tokens":6338810,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":2.143179,"uncached_usd":20.208786,"unpriced_calls":0,"prompts":1,"agent_ms":568000,"tool_errors":13}
+  ],
+  "prompts": [
+    {"index":0,"kind":"human","ts":"2026-12-23T09:07:59Z","end":"2026-12-23T09:17:27Z","line":1,"window":0,"commit":0,"chars":3740,"text":"You are the pre-landing FIXER / REVIEW AGENT for `briefs/accepted/boot-v05-v06-servlet-tomcat.md`. You are reviewing the unlanded commits `b1dedc72c398..bc46457a5396` produced by `boot-v05-v06-servle…","api_calls":43,"tool_calls":72,"input_tokens":243727,"output_tokens":30745,"thinking_tokens":0,"cache_read_tokens":6338810,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":2.143179,"uncached_usd":20.208786,"unpriced_calls":0,"tool_errors":13,"models":["gemini-4-neon"],"agent_ms":568000,"model_ms":207000,"tool_ms":363000,"busy_ms":568000,"peak_context_tokens":194509,"efforts":["high"],"by_model":[{"model":"gemini-4-neon","api_calls":43,"usd":2.143179}]}
+  ],
+  "events": {"schema":"llm-trace-metrics-events/v1","calls":43,"tools":72,"bytes":46506,"sha256":"d1e9b072e2e13208442ae44c3ed028302ddd1246ac5b9dcf64bc8253261d905c"},
+  "cache_events": []
+}

@@ -1,0 +1,44 @@
+{
+  "schema": "llm-trace-metrics/v2",
+  "session_id": "33b75d25-68d0-47ff-97f5-7c7ed7b874c5",
+  "source": {"log_sha256":"74ba6c437ca85c648fb7ae1c9af238945242f39412cb7360a3d01693f24d09dd","log_lines":106,"redaction_policy":11},
+  "pricing_as_of": "2026-11-15",
+  "totals": {"prompts":1,"commands":0,"commits":1,"compactions":0,"subagents":0,"tool_errors":11,"peak_context_tokens":222165,"api_calls":38,"tool_calls":61,"input_tokens":263215,"output_tokens":27473,"thinking_tokens":0,"cache_read_tokens":5831268,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":2.07643,"uncached_usd":18.695544,"unpriced_calls":0},
+  "after_last_commit": {"api_calls":0,"tool_calls":0,"input_tokens":0,"output_tokens":0,"thinking_tokens":0,"cache_read_tokens":0,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.0,"uncached_usd":0.0,"unpriced_calls":0},
+  "time": {"elapsed_ms":446000,"agent_ms":446000,"model_ms":74000,"tool_ms":373000,"busy_ms":446000,"compaction_ms":0,"paused_ms":0},
+  "reported": null,
+  "by_model": [
+    {"model":"gemini-4-neon","api_calls":38,"tool_calls":61,"input_tokens":263215,"output_tokens":27473,"thinking_tokens":0,"cache_read_tokens":5831268,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":2.07643,"uncached_usd":18.695544,"unpriced_calls":0}
+  ],
+  "by_effort": [
+    {"effort":"high","api_calls":38,"tool_calls":61,"input_tokens":263215,"output_tokens":27473,"thinking_tokens":0,"cache_read_tokens":5831268,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":2.07643,"uncached_usd":18.695544,"unpriced_calls":0}
+  ],
+  "by_tool": [
+    {"name":"Bash","calls":31,"errors":11,"no_result":0,"total_ms":352000,"median_ms":10000,"max_ms":33000,"result_chars":77601},
+    {"name":"Read","calls":25,"errors":0,"no_result":0,"total_ms":197000,"median_ms":7000,"max_ms":17000,"result_chars":456150},
+    {"name":"manage_task","calls":5,"errors":0,"no_result":0,"total_ms":67000,"median_ms":12000,"max_ms":31000,"result_chars":4581}
+  ],
+  "by_bash_family": [
+    {"family":"python3","calls":26,"errors":10,"no_result":0,"total_ms":289000,"median_ms":10000,"max_ms":33000,"result_chars":54504},
+    {"family":"grep","calls":2,"errors":1,"no_result":0,"total_ms":37000,"median_ms":23000,"max_ms":23000,"result_chars":730},
+    {"family":"jj","calls":2,"errors":0,"no_result":0,"total_ms":18000,"median_ms":11000,"max_ms":11000,"result_chars":14799},
+    {"family":"sha256sum","calls":1,"errors":0,"no_result":0,"total_ms":8000,"median_ms":8000,"max_ms":8000,"result_chars":7568}
+  ],
+  "by_cache_cause": [],
+  "by_day": [
+    {"date":"2026-12-23","api_calls":38,"tool_calls":61,"input_tokens":263215,"output_tokens":27473,"thinking_tokens":0,"cache_read_tokens":5831268,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":2.07643,"uncached_usd":18.695544,"unpriced_calls":0}
+  ],
+  "windows": [
+    {"index":0,"started":"2026-12-23T09:09:35Z","ended":"2026-12-23T09:17:01Z","prompts":1,"peak_context_tokens":222165,"api_calls":38,"tool_calls":61,"input_tokens":263215,"output_tokens":27473,"thinking_tokens":0,"cache_read_tokens":5831268,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":2.07643,"uncached_usd":18.695544,"unpriced_calls":0}
+  ],
+  "compactions": [],
+  "pauses": [],
+  "commits": [
+    {"index":0,"change_id":"okvnswlkysnounxnzoxnupwytkwuuqmn","summary":"Record pre-landing review notes for boot-v09-v10-liquibase-mvc","log_sha256":"74ba6c437ca85c648fb7ae1c9af238945242f39412cb7360a3d01693f24d09dd","log_lines":106,"log_bytes":651035,"log_gzip_bytes":145629,"ts":"2026-12-23T09:17:01Z","api_calls":38,"tool_calls":61,"input_tokens":263215,"output_tokens":27473,"thinking_tokens":0,"cache_read_tokens":5831268,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":2.07643,"uncached_usd":18.695544,"unpriced_calls":0,"prompts":1,"agent_ms":446000,"tool_errors":11}
+  ],
+  "prompts": [
+    {"index":0,"kind":"human","ts":"2026-12-23T09:09:35Z","end":"2026-12-23T09:17:01Z","line":1,"window":0,"commit":0,"chars":3926,"text":"You are the pre-landing FIXER / REVIEW AGENT for `briefs/accepted/boot-v09-v10-liquibase-mvc.md`. You are reviewing the unlanded commits `b1dedc72c398..9589215495b4` produced by `boot-v09-v10-liquiba…","api_calls":38,"tool_calls":61,"input_tokens":263215,"output_tokens":27473,"thinking_tokens":0,"cache_read_tokens":5831268,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":2.07643,"uncached_usd":18.695544,"unpriced_calls":0,"tool_errors":11,"models":["gemini-4-neon"],"agent_ms":446000,"model_ms":74000,"tool_ms":373000,"busy_ms":446000,"peak_context_tokens":222165,"efforts":["high"],"by_model":[{"model":"gemini-4-neon","api_calls":38,"usd":2.07643}]}
+  ],
+  "events": {"schema":"llm-trace-metrics-events/v1","calls":38,"tools":61,"bytes":40338,"sha256":"db72066dfe20f1dd6b5784b811edea48f06034e9c82c3a33bea7645406db2d7f"},
+  "cache_events": []
+}
