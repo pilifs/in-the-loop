@@ -3,6 +3,7 @@ import contextlib
 import io
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -10,8 +11,12 @@ from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
 from factory import calls, commands, run  # noqa: E402,F401
 from factory.run import CHANGE, PERSON, Answer, Refused  # noqa: E402
+from cost_tier import cost  # noqa: E402
+sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
+from cost_tier import cost  # noqa: E402
 
 
 class MadeUp(unittest.TestCase):
@@ -28,8 +33,8 @@ class MadeUp(unittest.TestCase):
             And more about it."""
             self.asked.append((name, more, deep, last, since))
             if name == "secret-name":
-                raise Refused("no such thing", next="factory thing list")
-            return Answer([f"line {n}" for n in range(last)], {"name": name}, next="factory thing list")
+                raise Refused("no such thing", next="thing list")
+            return Answer([f"line {n}" for n in range(last)], {"name": name}, next="thing list")
 
         @run.command("thing list")
         def listing():
@@ -59,18 +64,18 @@ class MadeUp(unittest.TestCase):
         for wrong in (["thing", "show"], ["thing", "show", "x", "--dep"], ["thing", "show", "x", "--last", "two"], ["thing", "change"]):
             code, out, err = self.ask(*wrong)
             self.assertEqual((code, out), (2, ""), wrong)
-            self.assertIn("\nuse: factory thing ", err)
+            self.assertIn("\nuse: python3 factory thing ", err)
         self.assertEqual(len(self.asked), 2)
 
     def test_an_answer_is_short_unless_all_of_it_is_asked_for_or_it_is_a_text(self):
         code, out, _ = self.ask("thing", "show", "x", "--last", "20")
-        self.assertEqual(out.splitlines()[-3:], ["line 14", "... 5 more lines with --full", "next: factory thing list"])
+        self.assertEqual(out.splitlines()[-3:], ["line 14", "... 5 more lines with --full", "next: python3 factory thing list"])
         self.assertEqual(len(self.ask("thing", "show", "x", "--last", "20", "--full")[1].splitlines()), 21)
         self.assertEqual(json.loads(self.ask("--json", "thing", "show", "x")[1]), {"name": "x"})
         self.assertEqual(len(self.ask("thing", "list")[1].splitlines()), 40)
 
     def test_a_no_is_said_in_words_and_with_its_own_code(self):
-        self.assertEqual(self.ask("thing", "show", "secret-name"), (1, "", "factory thing show: no such thing\nnext: factory thing list"))
+        self.assertEqual(self.ask("thing", "show", "secret-name"), (1, "", "factory thing show: no such thing\nnext: python3 factory thing list"))
         self.assertEqual(self.ask("thing", "change", "--why", "busy")[:2], (3, "busy"))
         code, out, err = self.ask("thing", "allow", "x")
         self.assertEqual((code, out), (4, ""))
@@ -92,7 +97,7 @@ class MadeUp(unittest.TestCase):
 
     def test_help_says_what_the_function_says(self):
         code, out, _ = self.ask("thing", "show", "--help")
-        self.assertEqual((code, out.splitlines()[0]), (0, "factory thing show NAME [MORE ...] [--deep] [--last LAST] [--since SINCE]"))
+        self.assertEqual((code, out.splitlines()[0]), (0, "python3 factory thing show NAME [MORE ...] [--deep] [--last LAST] [--since SINCE]"))
         self.assertIn("And more about it.", out)
         self.assertIn("Answers for: old.py status", out)
         self.assertIn("thing change --why WHY [-m TEXT ...] [--from REV]", self.ask("thing", "change", "-h")[1])
@@ -108,13 +113,21 @@ class TheTable(unittest.TestCase):
                 self.assertLessEqual(len(name.split()), 2)
                 with contextlib.redirect_stdout(io.StringIO()) as out:
                     self.assertEqual(run.run([*name.split(), "--help"]), 0)
-                self.assertTrue(out.getvalue().startswith(f"factory {name}"))
+                self.assertTrue(out.getvalue().startswith(f"python3 factory {name}"))
                 if entry.kind == PERSON:
                     self.assertTrue(entry.person)
                     self.assertEqual(run.run([*name.split(), "x"], err=lambda _: None), run.PERSONS)
                 else:
                     self.assertTrue(entry.replaces)
         self.assertLess(len(run.overview()), 60)
+
+    @cost("tool")
+    def test_a_reader_that_already_closed_the_pipe_is_done(self):
+        read, write = os.pipe()
+        os.close(read)
+        with os.fdopen(write, "wb") as out:
+            result = subprocess.run([sys.executable, str(Path(__file__).parent), "--help"], stdout=out, stderr=subprocess.PIPE)
+        self.assertEqual((result.returncode, result.stderr), (0, b""))
 
 
 if __name__ == "__main__":

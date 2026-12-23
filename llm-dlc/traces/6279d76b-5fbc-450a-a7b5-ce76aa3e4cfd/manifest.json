@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-23T13:52:50.355Z",
-  "duration_seconds": 48629,
+  "ended": "2026-12-23T14:40:44.352Z",
+  "duration_seconds": 51503,
   "stats": {
-    "turns": 20,
-    "api_calls": 998,
-    "tool_calls": 1760,
-    "tool_errors": 31,
+    "turns": 25,
+    "api_calls": 1031,
+    "tool_calls": 1810,
+    "tool_errors": 33,
     "compactions": 14,
     "peak_context_tokens": 566617,
     "usage": {
-      "input_tokens": 2044,
-      "output_tokens": 1875458,
-      "cache_read_input_tokens": 331136062,
-      "cache_creation_input_tokens": 7043096
+      "input_tokens": 2122,
+      "output_tokens": 1934360,
+      "cache_read_input_tokens": 342525894,
+      "cache_creation_input_tokens": 7164355
     }
   },
   "tools": {
-    "Bash": 1688,
+    "Bash": 1738,
     "Read": 19,
     "Write": 12,
     "Agent": 11,
@@ -250,24 +250,24 @@
     {
       "index": 14,
       "started": "2026-12-23T13:09:53.299Z",
-      "ended": "2026-12-23T13:52:50.355Z",
-      "turns": 3,
-      "api_calls": 52,
+      "ended": "2026-12-23T14:40:44.352Z",
+      "turns": 8,
+      "api_calls": 85,
       "usage": {
-        "input_tokens": 110,
-        "output_tokens": 75786,
-        "cache_read_input_tokens": 9997672,
-        "cache_creation_input_tokens": 277072
+        "input_tokens": 188,
+        "output_tokens": 134688,
+        "cache_read_input_tokens": 21387504,
+        "cache_creation_input_tokens": 398331
       },
-      "peak_context_tokens": 298623
+      "peak_context_tokens": 421512
     }
   ],
   "log": {
-    "sha256": "f90b99a65ccb20f2560cdafc1ff9462e0e0f72268ad3f30295d7df36ea3625af",
-    "bytes": 16686548,
-    "lines": 12031,
+    "sha256": "f1f55b1e7d1f0fbf5abe9453c8db0ac8f7bb64b2c4dc7c3d66f29ebbba0cebd0",
+    "bytes": 17062180,
+    "lines": 12406,
     "gzip_bytes": null,
-    "cutId": "afebe33eb927d772b313b46ef346424471bfb9ab65d0ec79c78a6190801422a0",
+    "cutId": "42bca791dcca57008b8090ddbccf5ef6c294c512cde545064d0ebe133bc5dbaa",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -936,6 +936,14 @@
       "summary": "Merge the landed session log fix into Phase 0",
       "body": "The line gained a faster correction of the earlier cuts of a session log (824e28666d7d). Its code arrives unchanged, and the merge tool settled one session manifest.\n\nOne of its tests didn't fit. It wrote an old-style store with CaptureStore(..., legacy=True), and this series has removed that writer. The test now turns a stored cut into the old form with a small helper, unpack, and so does the older test for such stores. Reading old cuts is unchanged. The helper leaves the same files as the old writer did, and only the index database and the state file differ in their bytes. The test still fails when the check that it guards is switched off.\n\nVerified with the quick tests that the merge reaches. 247 of 248 files passed, and test_capture_store.py passes after this repair (30 tests). The slower tests run on the committed tree.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "f90b99a65ccb20f2560cdafc1ff9462e0e0f72268ad3f30295d7df36ea3625af"
+    },
+    {
+      "change_id": "wpqmsvlrzptxzyumlrpyyrkkusrlqmon",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Call factory with python3 and drop its installer",
+      "body": "The user decided that agents type python3 factory. The script that put a plain factory into ~/.local/bin goes, together with its test. Nobody had installed it on this machine.\n\nHelp, usage lines and the hint after an answer now name the command the way it is typed. factory/run.py holds that form in one place, and a command names only the words after it. CLAUDE.md and the guide say the same. The reader of session logs counts only python3 factory as a call.\n\nThe test that a closed output pipe ends a call quietly moved to factory/test_run.py. It never was about the installer.\n\nVerified with the quick tests that the change reaches (165 of 165 files), the guide links, the retired names and the test register, and by reading the answers of a list, a failed lookup and a wrong call.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f1f55b1e7d1f0fbf5abe9453c8db0ac8f7bb64b2c4dc7c3d66f29ebbba0cebd0"
     }
   ],
   "logs": {
@@ -1386,6 +1394,15 @@
       "lines": 12031,
       "gzip_bytes": null,
       "cutId": "afebe33eb927d772b313b46ef346424471bfb9ab65d0ec79c78a6190801422a0",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "f1f55b1e7d1f0fbf5abe9453c8db0ac8f7bb64b2c4dc7c3d66f29ebbba0cebd0": {
+      "url": null,
+      "bytes": 17062180,
+      "lines": 12406,
+      "gzip_bytes": null,
+      "cutId": "42bca791dcca57008b8090ddbccf5ef6c294c512cde545064d0ebe133bc5dbaa",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     }
