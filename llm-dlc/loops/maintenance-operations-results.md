@@ -1,4 +1,4 @@
-> **Retired (2026-12-23, change `uxzwwmzy`):** this page names `writer_signals_report.py`, which is no longer in the repository. See [`llm-dlc/retired.md#rendering-schedules`](../retired.md#rendering-schedules) for what replaced it and the last commit that has it.
+> **Retired (2026-12-23, change `msnomrpz`):** this page names `writer_signals_report.py`, which is no longer in the repository. See [`llm-dlc/retired.md#rendering-schedules`](../retired.md#rendering-schedules) for what replaced it and the last commit that has it.
 
 # Maintenance operations
 

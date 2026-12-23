@@ -1,4 +1,4 @@
-> **Retired (2026-12-23, change `txlqynvk`):** this page names `sync.py langfuse`, which is no longer in the repository. See [`llm-dlc/retired.md#langfuse-export`](../retired.md#langfuse-export) for what replaced it and the last commit that has it.
+> **Retired (2026-12-23, change `mwmzzwmt`):** this page names `sync.py langfuse`, which is no longer in the repository. See [`llm-dlc/retired.md#langfuse-export`](../retired.md#langfuse-export) for what replaced it and the last commit that has it.
 
 # Brief: make sync.py fast
 

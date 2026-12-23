@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-23T09:11:08.856Z",
-  "duration_seconds": 31728,
+  "ended": "2026-12-23T09:13:21.415Z",
+  "duration_seconds": 31860,
   "stats": {
     "turns": 15,
-    "api_calls": 525,
-    "tool_calls": 1095,
+    "api_calls": 528,
+    "tool_calls": 1099,
     "tool_errors": 18,
     "compactions": 9,
     "peak_context_tokens": 565625,
     "usage": {
-      "input_tokens": 1078,
-      "output_tokens": 1183526,
-      "cache_read_input_tokens": 173891153,
-      "cache_creation_input_tokens": 4702550
+      "input_tokens": 1084,
+      "output_tokens": 1187030,
+      "cache_read_input_tokens": 175385523,
+      "cache_creation_input_tokens": 4707834
     }
   },
   "tools": {
-    "Bash": 1039,
+    "Bash": 1043,
     "Read": 17,
     "Agent": 11,
     "Write": 9,
@@ -177,24 +177,24 @@
     {
       "index": 9,
       "started": "2026-12-23T08:33:36.540Z",
-      "ended": "2026-12-23T09:11:08.856Z",
+      "ended": "2026-12-23T09:13:21.415Z",
       "turns": 0,
-      "api_calls": 55,
+      "api_calls": 58,
       "usage": {
-        "input_tokens": 110,
-        "output_tokens": 101580,
-        "cache_read_input_tokens": 18224885,
-        "cache_creation_input_tokens": 474971
+        "input_tokens": 116,
+        "output_tokens": 105084,
+        "cache_read_input_tokens": 19719255,
+        "cache_creation_input_tokens": 480255
       },
-      "peak_context_tokens": 496522
+      "peak_context_tokens": 501806
     }
   ],
   "log": {
-    "sha256": "6e34443dc9cd5b4bf624f600f075e4a84fe7abe896c88fcd3a05ed93a26ca784",
-    "bytes": 10924616,
-    "lines": 7402,
+    "sha256": "75f7c5cf45a0050e3eb2fd4f1f07652470898839a7550963c616e22038dae86b",
+    "bytes": 10946697,
+    "lines": 7428,
     "gzip_bytes": null,
-    "cutId": "ed7faf22a46d1b1ae0d6084eacde0c2016638297e38bfd327322838454bdb5ca",
+    "cutId": "ac17d059a27883801d6cea6dbc8a5eb6ba0b561dc7c993de389b4dfa3c6a9864",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -695,6 +695,14 @@
       "summary": "Merge the review's strict header for run records",
       "body": "Joins the second fix from the independent review. A run record is published under a session only when it has the complete start line, as before the loop statistics went. My move of that reader had taken a looser pattern that is meant for display, so a record that merely mentions a session could have been filed under it.\n\nNo real record was affected: the original reader, the looser one and the strict one name the same session for all 453 run records on this machine that were there to compare. Verified with the complete test files of the run records, session status, trace tool and the Codex and agy clients, and with the quick tests that the joined change reaches, 169 of 169 files. One test that reads this repository's manifests stopped at the open conflict of a generated manifest before this commit and passes after it.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "6e34443dc9cd5b4bf624f600f075e4a84fe7abe896c88fcd3a05ed93a26ca784"
+    },
+    {
+      "change_id": "rnonzotnqxomlsuoxxpululyrxxnvztk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the changes that removed the unused features",
+      "body": "The register of retired workflows and three historical pages now name the exact change for each of the features that went, where they had named the change before it. A change note sums up the second part of the deletions: about 5,600 lines of code and 2,900 lines of tests are gone, and what daily work uses stays.\n\nChecked with the register's own check, the guide links and the quick tests that the change reaches.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "75f7c5cf45a0050e3eb2fd4f1f07652470898839a7550963c616e22038dae86b"
     }
   ],
   "logs": {
@@ -956,6 +964,15 @@
       "lines": 7402,
       "gzip_bytes": null,
       "cutId": "ed7faf22a46d1b1ae0d6084eacde0c2016638297e38bfd327322838454bdb5ca",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "75f7c5cf45a0050e3eb2fd4f1f07652470898839a7550963c616e22038dae86b": {
+      "url": null,
+      "bytes": 10946697,
+      "lines": 7428,
+      "gzip_bytes": null,
+      "cutId": "ac17d059a27883801d6cea6dbc8a5eb6ba0b561dc7c993de389b4dfa3c6a9864",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     }

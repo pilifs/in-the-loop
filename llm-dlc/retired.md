@@ -233,7 +233,7 @@ merged-PR campaign and the generation phase as well, before several briefs can r
 - **Replaced by:** nothing. Each step still records the measurements its own timeout used (`timeoutJournal`).
 - **Names:** `stall_preview`, `stallPreview`
 - **Files:** none of its own
-- **Removed in:** the change after `zmzoyxmqpyvr` (2026-12-23)
+- **Removed in:** change `uxzwwmzyylpw` (2026-12-23)
 
 ### loop-statistics
 
@@ -247,7 +247,7 @@ merged-PR campaign and the generation phase as well, before several briefs can r
   `python3 llm-dlc/tools/tool_time.py`.
 - **Names:** `loop_stats.py`
 - **Files:** `llm-dlc/tools/loop_stats.py`, `llm-dlc/tools/test_loop_stats.py`
-- **Removed in:** the change after `uxzwwmzyylpw` (2026-12-23)
+- **Removed in:** change `msnomrpzmrwz` (2026-12-23)
 
 ### rendering-schedules
 
@@ -260,7 +260,7 @@ merged-PR campaign and the generation phase as well, before several briefs can r
 - **Names:** `writer_metrics_report.py`, `writer_signals_report.py`, `metrics-schedules.md`
 - **Files:** `llm-dlc/tools/writer_metrics_report.py`, `llm-dlc/tools/test_writer_metrics_report.py`,
   `llm-dlc/tools/writer_signals_report.py`, `llm-dlc/metrics-schedules.md`
-- **Removed in:** the change after `uxzwwmzyylpw` (2026-12-23)
+- **Removed in:** change `msnomrpzmrwz` (2026-12-23)
 
 ### questions-to-codex
 
@@ -270,7 +270,7 @@ merged-PR campaign and the generation phase as well, before several briefs can r
 - **Replaced by:** nothing. The threads that were asked stay out of the published traces (`sync.asked_threads`).
 - **Names:** `ask_codex.py`
 - **Files:** `llm-dlc/tools/ask_codex.py`, `llm-dlc/tools/test_ask_codex.py`
-- **Removed in:** the change after `msnomrpzmrwz` (2026-12-23)
+- **Removed in:** change `rslpwvttyxlt` (2026-12-23)
 
 ### copies-of-sessions
 
@@ -283,7 +283,7 @@ merged-PR campaign and the generation phase as well, before several briefs can r
   previous session by itself.
 - **Names:** `--fork ID`, `FEATURE_LOOP_FORK`, `forkOwes`, `fork_source`
 - **Files:** none of its own
-- **Removed in:** the change after `rslpwvttyxlt` (2026-12-23)
+- **Removed in:** change `ssrvqnzmukry` (2026-12-23)
 
 ### brief-commands
 
@@ -295,7 +295,7 @@ merged-PR campaign and the generation phase as well, before several briefs can r
   revisions. Nothing makes a shareable copy any more. The ones that exist stay readable.
 - **Names:** `brief_queue.py brief`, `brief import-preview`, `brief adopt-defaults`, `brief preview-migrate`
 - **Files:** none of its own. `brief_records.py` keeps what launches, landings and reviewers write into a brief
-- **Removed in:** the change after `ssrvqnzmukry` (2026-12-23)
+- **Removed in:** change `txlqynvkvwnv` (2026-12-23)
 
 ### langfuse-export
 
@@ -309,7 +309,7 @@ merged-PR campaign and the generation phase as well, before several briefs can r
 - **Names:** `sync.py langfuse`, `langfuse-loop.sh`, `hook_unsent`, `infra/langfuse/up.sh`
 - **Files:** `llm-dlc/tools/langfuse-loop.sh`, `llm-dlc/tools/sync_commands/langfuse.py`,
   `llm-dlc/infra/langfuse/docker-compose.yml`, `llm-dlc/infra/langfuse/up.sh`
-- **Removed in:** the change after `txlqynvkvwnv` (2026-12-23)
+- **Removed in:** change `mwmzzwmtquuq` (2026-12-23)
 
 ### whole-brief-mode
 
