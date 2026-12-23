@@ -451,6 +451,7 @@ def commit(services, authority, only, message, explicit=None):
         if selected(own, [path]):
             print("in the commit: " + path)
     print(json.dumps(result, sort_keys=True))
+    services.traces.seal_run_records(root / "llm-dlc/loop-summaries")
     return 0
 
 
@@ -494,3 +495,4 @@ def after_plain_commit(services, authority, transcript, parent, working):
                 phase=phase,
             )
     update_view(authority.root, result["candidate"], working["commit_id"], [])
+    services.traces.seal_run_records(authority.root / "llm-dlc/loop-summaries")

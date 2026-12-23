@@ -14,6 +14,7 @@ from unittest import mock
 sys.path.append(str(Path(__file__).resolve().parents[2] / "jobs"))
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 
+import artifacts
 import assembly_capacity
 import brief_queue
 from commit_writer import LINE, WriterError
@@ -30,6 +31,8 @@ import writer_effects
 import writer_outputs
 import writer_runs
 import writer_workspace
+sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
+from cost_tier import cost  # noqa: E402
 
 
 def _visible_heads(root: Path) -> set[str]:
@@ -390,6 +393,34 @@ class WriterUnblock(unittest.TestCase):
         self.assertEqual(run_common.working_parents(root), [host.authority.ref(LINE)])
         self.assertEqual((root / "a.txt").read_text(), "from-watcher\n")
         self.assertEqual((root / "b.txt").read_text(), "from-maintenance\n")
+
+    def test_a_commit_archives_the_run_records_of_its_workspace(self):
+        """Nothing did from 13 December 2026, when commits began to go through the writer, until 23 December."""
+        host = Outage(self, baseline_files={"a.txt": "v1\n", ".gitignore": "llm-dlc/loop-summaries/\n"})
+        record = host.root / "llm-dlc/loop-summaries/single-made-up/events.jsonl"
+        record.parent.mkdir(parents=True, exist_ok=True)
+
+        def archived():
+            with contextlib.closing(artifacts.Archive()) as archive:
+                return [(r["logical"], r["access"]) for r in archive.rows() if r["kind"] == "run-record"]
+
+        def plain(parent, working):
+            with mock.patch.object(sync, "running_session", return_value="made-up"), mock.patch("capture_store.register_activity"):
+                writer_commit.after_plain_commit(sync.services(), host.authority, Path("made-up.jsonl"), parent, working)
+
+        sealed = []
+        with mock.patch("capture_store.active_sources", return_value={}), contextlib.redirect_stdout(io.StringIO()):
+            for n, how in enumerate(("sync.py commit", "a plain jj commit"), 1):
+                with self.subTest(how):
+                    record.write_text(f"cycle {n}\n")
+                    (host.root / "a.txt").write_text(f"edit {n}\n")
+                    if n == 1:
+                        self.assertEqual(writer_commit.commit(sync.services(), host.authority, ["a.txt"], "Edit a file"), 0)
+                    else:
+                        host.fixture.jj("commit", "-m", "Edit it again")
+                        plain(sync.jj_commits("@-")[0], sync.jj_commits("@")[0])
+                    sealed.append(("llm-dlc/loop-summaries/single-made-up/events.jsonl", "restricted"))
+                    self.assertEqual(archived(), sealed)
 
     def test_interrupt_releases_lease_immediately_and_max_retries_blocks(self):
         host = Outage(self, baseline_files={"a.txt": "v1\n"})

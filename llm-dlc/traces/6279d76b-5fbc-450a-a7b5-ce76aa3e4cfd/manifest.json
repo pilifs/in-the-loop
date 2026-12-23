@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-23T01:26:58.064Z",
-  "duration_seconds": 3877,
+  "ended": "2026-12-23T01:29:02.900Z",
+  "duration_seconds": 4002,
   "stats": {
     "turns": 6,
-    "api_calls": 78,
-    "tool_calls": 192,
+    "api_calls": 80,
+    "tool_calls": 195,
     "tool_errors": 4,
     "compactions": 1,
-    "peak_context_tokens": 535841,
+    "peak_context_tokens": 541216,
     "usage": {
-      "input_tokens": 160,
-      "output_tokens": 200775,
-      "cache_read_input_tokens": 23723306,
-      "cache_creation_input_tokens": 955586
+      "input_tokens": 164,
+      "output_tokens": 204038,
+      "cache_read_input_tokens": 24797271,
+      "cache_creation_input_tokens": 960961
     }
   },
   "tools": {
-    "Bash": 174,
+    "Bash": 177,
     "Read": 12,
     "Agent": 5,
     "Write": 1
@@ -55,24 +55,24 @@
     {
       "index": 1,
       "started": "2026-12-23T00:36:58.228Z",
-      "ended": "2026-12-23T01:26:58.064Z",
+      "ended": "2026-12-23T01:29:02.900Z",
       "turns": 1,
-      "api_calls": 54,
+      "api_calls": 56,
       "usage": {
-        "input_tokens": 112,
-        "output_tokens": 150518,
-        "cache_read_input_tokens": 17433023,
-        "cache_creation_input_tokens": 512909
+        "input_tokens": 116,
+        "output_tokens": 153781,
+        "cache_read_input_tokens": 18506988,
+        "cache_creation_input_tokens": 518284
       },
-      "peak_context_tokens": 535841
+      "peak_context_tokens": 541216
     }
   ],
   "log": {
-    "sha256": "f79ccd6e43772e86a2271ac7d4b0fd2ef9ac0b291eb423fbe178fcec567c715a",
-    "bytes": 2346044,
-    "lines": 1304,
+    "sha256": "07cb17ca414a3dff4fb847793c0d5bf983a378b9c1de2029f6eb7f73ddcac1d1",
+    "bytes": 2366597,
+    "lines": 1328,
     "gzip_bytes": null,
-    "cutId": "8c73faeeaf38542cde09415911fd78ca45f8bf163fe8a85c68833514af2c31b3",
+    "cutId": "b0968c6f240b6a6d7b95b040b049520a3727ec5baa2b464f3726296a1b230246",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -231,6 +231,14 @@
       "summary": "Copy the commit ledger in a process of its own",
       "body": "The maintenance service copied events.sqlite for ITL itself, beside its own open SQLite connections. When a process closes any descriptor of a file, Linux drops all its POSIX locks there. The next command to close the ledger then took itself for the last user and deleted the write-ahead log that the service was still writing to. This probably caused the damage of 21 and 22 December.\n\nReproduced with the real code on made-up ledgers in 25 seconds: 16 of 1,981 commits lost and \"database disk image is malformed\". With a separate cp process, 4,699 commits under the same stress lost nothing. The new test fails on the old code. The 25 test files that use the changed code directly pass.\n\nAfter landing, the maintenance service has to restart to use the fix. Until then every copy still carries the risk.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "f79ccd6e43772e86a2271ac7d4b0fd2ef9ac0b291eb423fbe178fcec567c715a"
+    },
+    {
+      "change_id": "zorrwykmtxpkwumxxxzokkopxyzrsqpy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Archive private run records with each commit again",
+      "body": "Only sync.py sync archived the private run records in llm-dlc/loop-summaries, and commits stopped running a sync when the writer took over on 13 December. The newest archived record was from 15:08Z that day, and no check had noticed.\n\nsync.py commit and the hook for a plain jj commit now archive the records of their own workspace once the commit is made, as the specification promises. The new test covers both and fails on the old code. The backlog of 3,053 records (395 MB) was put into the archive on 23 December, so the next commits only send what changed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "07cb17ca414a3dff4fb847793c0d5bf983a378b9c1de2029f6eb7f73ddcac1d1"
     }
   ],
   "logs": {
@@ -286,6 +294,15 @@
       "gzip_bytes": null,
       "cutId": "d85552f1c1d93e18244a044f6179fdccd5fb39ca9195a3e768eb1af5dbafc183",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd/agent-abe3e2e47874c2d9e",
+      "generation": 1
+    },
+    "07cb17ca414a3dff4fb847793c0d5bf983a378b9c1de2029f6eb7f73ddcac1d1": {
+      "url": null,
+      "bytes": 2366597,
+      "lines": 1328,
+      "gzip_bytes": null,
+      "cutId": "b0968c6f240b6a6d7b95b040b049520a3727ec5baa2b464f3726296a1b230246",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     }
   },

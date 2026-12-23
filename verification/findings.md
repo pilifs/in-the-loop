@@ -2722,6 +2722,14 @@ that did not execute can also cause refusal.
 
 ## Decided and closed
 
+### VF-NEW-run-records-not-archived: commits through the writer had stopped archiving the private run records
+
+- **Status**: closed 2026-12-23 by the commit that adds this entry.
+- **Raised**: 2026-12-23 on `claude-vm`, by the inventory for moving every action to ITL.
+- **Found**: only `sync.py sync` called `seal_run_records`, and commits stopped running a sync when the writer took over on 13 December. The newest archived record was from 15:08Z that day. Since then 1,302 files had changed in the integration checkout and about 1,700 in the Boot workspace. All were still on disk. No check or alert had noticed.
+- **Fixed by**: `sync.py commit` and the hook for a plain `jj commit` archive the records of their own workspace again, once the commit is made ([test](../llm-dlc/tools/test_writer_unblock.py)). The backlog of 3,053 records (395 MB) went into the archive on 23 December.
+- **Not covered**: nothing would notice if the archiving stopped again. The ITL parity work should compare every effect of the old and the new side, not only their decisions.
+
 ### VF-125: three job-output folders sit at the repository root, and the examples table lists the oldest examples first; housekeeping for later
 
 - **Status**: closed 2026-12-09. Moved `runtime-calibration/`, `runtime-mutant/` and `runtime-upstream/` to `verification/example-targets-runtime/{calibration,mutant,upstream}` (updating the two relative paths in `mutant/attempt/slice.json` and documenting the move in `verification/README.md`), added a stray top-level directory warning to `sync.py check` (`stray_root_folders` in `llm-dlc/tools/sync_commands/check.py`, with unit test in `test_agy.py`), and updated `examples/tools/build.py` to render `examples/README.md` (All examples and Examples by tag) newest-first (re-rendered with `--index-only`, with unit test in `test_build.py`).
