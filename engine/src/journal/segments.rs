@@ -7,7 +7,7 @@
 //! directory locks, atomic rename and directory sync. All writers cooperate.
 //! Neither file replacement by third parties nor remote fencing is supported.
 use super::{
-    frame_len, invalid, pending::Pending, read_frame, snapshot, Checked, Event, Frame, Head,
+    checksum, frame_len, invalid, pending::Pending, read_frame, snapshot, Checked, Event, Frame, Head,
     Identity, Journal, Recovered, Reopen, SingleFlight, SnapshotPin, Store, HASH_BYTES,
 };
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
@@ -268,6 +268,10 @@ where
 /// complete group after that head is one it finished, so return those too.
 /// Remove a final write that never completed. For inputs that identify their
 /// own request. Otherwise retain the batch and use [resolve].
+///
+/// This syncs only what it changes or returns. If the writer of what the
+/// caller saw may not have synced it, the caller saves that with [Part::save],
+/// and the partition's folder if that writer may have begun this generation.
 pub fn follow<R: SingleFlight>(
     path: impl AsRef<Path>, id: Identity, rule: R, generation: &Pin, seen: &Head, end: u64,
 ) -> io::Result<(Writer<R>, Vec<Group<R::Input>>)>
@@ -290,7 +294,15 @@ where
         last = (group.head.clone(), group.end);
         later.push(group);
     }
+    if !later.is_empty() { part.save(end, last.1)?; }
     reopen(dir, id, rule, generation, &last.0, Tail::Follow(last.1)).map(|(writer, _)| (writer, later))
+}
+
+/// Whether a group begins here, as far as these bytes go. Its length comes
+/// first, and the last byte of that is too low to be in any text.
+fn begins(bytes: &[u8]) -> bool {
+    bytes.len() > 4 && bytes[3] <= 1 && bytes[4..].iter().zip(b"[\"").all(|(byte, start)| byte == start)
+        && bytes.iter().skip(6).take(HASH_BYTES).all(u8::is_ascii_hexdigit)
 }
 
 /// One committed group and its place in the logical journal.
@@ -307,6 +319,7 @@ pub struct Group<I> {
 /// A segment opened to read one group at a time. Digests inside the file
 /// expose damage. Only an audit proves that a group belongs to the history.
 pub struct Part {
+    path: PathBuf,
     file: File,
     base: Base,
     offset: u64,
@@ -318,13 +331,44 @@ pub struct Part {
 pub fn part(path: impl AsRef<Path>, generation: &Pin) -> io::Result<Part> {
     let (mut file, base) = open(path.as_ref(), generation, false)?;
     let offset = file.stream_position()?;
-    Ok(Part { file, base, offset, unshared: PhantomData })
+    Ok(Part { path: folder(path.as_ref(), generation.number).join("events"), file, base, offset, unshared: PhantomData })
 }
 
 impl Part {
     /// The segment before this one.
     pub fn previous(&self) -> Option<&Pin> {
         self.base.checkpoint.as_ref().map(|(pin, _)| pin)
+    }
+
+    /// Write the groups between two boundaries once more, and sync them. Their
+    /// writer may have been killed before the sync. Or the sync failed, which
+    /// Linux tells only once. It then takes the data for saved, and later syncs
+    /// do nothing.
+    pub fn save(&self, from: u64, to: u64) -> io::Result<()> {
+        let mut left = to.checked_sub(from).ok_or_else(|| invalid("boundaries out of order"))?;
+        let offset = self.seek(from)?;
+        let len = self.file.metadata()?.len();
+        if offset > len || left > len - offset { return Err(invalid("save beyond the segment")); }
+        match File::options().write(true).open(&self.path) {
+            Ok(mut file) => {
+                file.seek(io::SeekFrom::Start(offset))?;
+                // Catching up may span many groups. Keep memory bounded and
+                // actually write each byte again, even on the same file.
+                let mut bytes = vec![0; left.min(64 * 1024) as usize];
+                while left > 0 {
+                    let n = left.min(bytes.len() as u64) as usize;
+                    (&self.file).read_exact(&mut bytes[..n])?;
+                    file.write_all(&bytes[..n])?;
+                    left -= n as u64;
+                }
+                file.sync_data()
+            }
+            // Only another sync could still say yes to a write that is lost.
+            Err(e) if matches!(e.kind(), io::ErrorKind::PermissionDenied | io::ErrorKind::ReadOnlyFilesystem) => Err(io::Error::new(
+                e.kind(), format!("the last entries may not be on the disk yet, and only somebody with write access can save them ({e})"),
+            )),
+            Err(e) => Err(e),
+        }
     }
 
     fn seek(&self, at: u64) -> io::Result<u64> {
@@ -362,17 +406,48 @@ impl Part {
         Ok(hash == head.sha256.as_bytes())
     }
 
-    /// The group that begins at `at`, or none if its last byte is missing.
+    /// Whether everything from `at` on can be one write that never finished.
+    /// Anything else was complete once, so it is damage. After a power cut, a
+    /// file system can have a file's new length and give zeros for lost blocks.
+    fn unfinished(&self, at: u64, size: u64, left: u64) -> io::Result<bool> {
+        // Even a completely blank tail must fit in one frame. Bound the
+        // read before allocating space for a potentially damaged file.
+        if left > (4 + super::MAX_BYTES + HASH_BYTES) as u64 { return Ok(false); }
+        self.seek(at)?;
+        let mut rest = vec![0; left as usize];
+        (&self.file).read_exact(&mut rest)?;
+        let zeros = |bytes: &[u8]| bytes.iter().all(|byte| *byte == 0);
+        let Some((length, text)) = rest.split_at_checked(4) else { return Ok(true) };
+        if zeros(text) { return Ok(true); }
+        // The next write starts only once this one is saved.
+        if (1..rest.len()).any(|next| begins(&rest[next..])) { return Ok(false); }
+        let (payload, hash) = text.split_at(text.len().saturating_sub(HASH_BYTES));
+        if checksum(payload, hash).is_ok() { return Ok(false); }
+        // A lost block leaves zeros up to the end, or many of them. A single
+        // one can be a space with a flipped bit.
+        let lost = text.ends_with(&[0]) || text.windows(2).any(|two| two == [0, 0]);
+        Ok(zeros(length) || left < size || (left == size && lost))
+    }
+
+    /// The group that begins at `at`, or none if it is the last write and never
+    /// finished.
     pub fn group<I: DeserializeOwned>(&self, at: u64) -> io::Result<Option<Group<I>>> {
         let left = self.file.metadata()?.len().saturating_sub(self.seek(at)?);
         let mut len = [0; 4];
         if left < len.len() as u64 { return Ok(None); }
         (&self.file).read_exact(&mut len)?;
         let size = (len.len() + frame_len(len)? + HASH_BYTES) as u64;
-        if left < size { return Ok(None); }
-        self.seek(at)?;
         let mut payload = Vec::new();
-        let sha256 = read_frame(&mut &self.file, &mut payload)?.ok_or_else(|| invalid("missing group"))?;
+        self.seek(at)?;
+        let read = if left < size { None } else {
+            match read_frame(&mut &self.file, &mut payload) {
+                Err(e) if e.kind() == io::ErrorKind::InvalidData => None,
+                read => read?,
+            }
+        };
+        let Some(sha256) = read else {
+            return if self.unfinished(at, size, left)? { Ok(None) } else { Err(invalid("corrupt journal frame")) };
+        };
         let line = payload.split(|b| *b == b'\n').next().unwrap();
         let (parent, first, events): (String, u64, Vec<Event<I>>) = serde_json::from_slice(line)?;
         let next = first.checked_add(events.len() as u64).ok_or_else(|| invalid("offset overflow"))?;
@@ -451,8 +526,10 @@ where
             file.sync_all()?;
         }
     }
-    file.sync_data()?;
-    dir.lock.sync_all()?;
+    if !matches!(tail, Tail::Follow(_)) {
+        file.sync_data()?;
+        dir.lock.sync_all()?;
+    }
     let current = Segment { pin: generation.clone(), file, start: base.start };
     let writer = checked.attach(Segments { dir, current });
     Ok((Recovered::new(writer, pending), decisions))

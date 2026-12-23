@@ -122,7 +122,7 @@ def check(*, from_: "REV" = None):
     stop = [name for name, run in done.items() if run.code]
     return Answer([line for name, run in done.items() for line in said_check(name, run)],
                   {name: {"exit": run.code, "log": str(run.log)} for name, run in done.items()}, code=NO if stop else 0,
-                  next="factory test add FILE ..." if stop == ["test register"] else "" if stop else "factory change commit -m SUMMARY -m PARAGRAPH")
+                  next="test add FILE ..." if stop == ["test register"] else "" if stop else "change commit -m SUMMARY -m PARAGRAPH")
 
 
 def receipt_of(run: Said) -> dict:

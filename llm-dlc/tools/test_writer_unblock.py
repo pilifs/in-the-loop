@@ -348,6 +348,22 @@ class WriterUnblock(unittest.TestCase):
         self.assertEqual(_visible_heads(root), protected | {orphan_cid, pinned})
 
     @cost("tool")
+    def test_a_move_in_a_scoped_commit_removes_its_source_and_leaves_other_edits(self):
+        # The local Git reader moved out of a retired package (llm-dlc/retired.md).
+        old, new = "tools/loop_review/pinned.py", "tools/local_tree.py"
+        host = Outage(self, baseline_files={old: "def read(): pass\n"}, checkpoint_baseline=False)
+        (host.root / old).rename(host.root / new)
+        (host.root / "other.txt").write_text("later\n")
+        with mock.patch("capture_store.active_sources", return_value={}), contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(writer_commit.commit(sync.services(), host.authority, ["tools"], "Move the reader"), 0)
+        self.assertEqual(host.authority.changes(host.base, host.authority.ref(LINE)), sorted([old, new]))
+        remaining = subprocess.check_output(["jj", "diff", "--name-only"], cwd=host.root, text=True)
+        self.assertEqual(remaining.splitlines(), ["other.txt"])
+        self.assertEqual((host.root / "other.txt").read_text(), "later\n")
+        self.assertEqual((host.root / new).read_text(), "def read(): pass\n")
+        self.assertFalse((host.root / old).exists())
+
+    @cost("tool")
     def test_integration_commit_retries_on_stale_and_abandons_stale_candidate(self):
         host = Outage(self, baseline_files={"a.txt": "v1\n", "b.txt": "v1\n"})
         root = host.root

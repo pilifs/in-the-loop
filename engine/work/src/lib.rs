@@ -7,6 +7,7 @@
 //! Nothing here reads a file or a clock, so a history replays to the same rows.
 #![forbid(unsafe_code)]
 
+mod facts;
 mod json;
 mod model;
 mod request;
@@ -15,35 +16,36 @@ mod rules;
 mod view;
 
 pub use json::Json;
-pub use model::{Change, Entry, Event, Outcome, Target};
-pub use request::{Answer, Ask, Claim, Cover, Issue, Put, Record, Release, Renew, Request, Retry, Settle};
+pub use model::{FORMAT, Actor, Basis, Call, Change, Entry, Event, Input, Kind, Outcome, Plain, Role, Target, There, Who};
+pub use request::{Answer, Ask, Check, Claim, Cover, Declare, Inputs, Issue, Put, Record, Release, Renew, Request, Retry, Settle};
 pub use rows::{Draft, Memory, Row, Rows, State};
 pub use rules::{Decision, Failed, Fault, Reason, Reply, Work};
-pub use view::{Answered, Filter, Handed, Item, Progress, Shown};
+pub use view::{Answered, Filter, Handed, Item, Names, Progress, Question, Shown, Told};
 
 use itl_engine::{journal::{Identity, SingleFlight}, At, Rule};
 use serde::Serialize;
 
-/// Keep recorded entries as they are. The rows are rebuilt from them, so a
-/// later version can index the same history differently.
+/// Keep recorded entries as they are, each as its own text. The rows are
+/// rebuilt from them, so a later version can index the same history
+/// differently, and an earlier one can pass on fields it does not know.
 #[derive(Clone, Copy, Serialize)]
 pub struct Entries;
 
 impl Entries {
     pub fn identity(stream: &str) -> Identity<'_> {
-        Identity { stream, revision: "itl-work/v1", slots: 1 }
+        Identity { stream, revision: "itl-work/v2", slots: 1 }
     }
 }
 
 impl Rule for Entries {
-    type Input = Entry;
+    type Input = Json;
     type State = ();
     type Decision = ();
     type Effect = ();
 
-    fn transition(&self, _: &mut (), _: At, _: &Entry, _: &mut Vec<()>) {}
+    fn transition(&self, _: &mut (), _: At, _: &Json, _: &mut Vec<()>) {}
 }
 
 impl SingleFlight for Entries {
-    fn settles(_: &Entry, _: &()) -> bool { false }
+    fn settles(_: &Json, _: &()) -> bool { false }
 }

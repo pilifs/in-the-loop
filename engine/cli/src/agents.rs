@@ -107,7 +107,7 @@ fn act(args: &[&str], out: &mut dyn Write) -> Result<()> {
             switch.turn_on()?;
             for text in added { writeln!(out, "{text}")?; }
             show(out, &root, &git, &problems)?;
-            writeln!(out, "Start them as usual. An open session joins when it next does something, in Codex once you reopen it.")?;
+            writeln!(out, "Start them as usual. An open session joins when it next does something. If it doesn't, reopen it.")?;
             Ok(())
         }
         ["off"] => {

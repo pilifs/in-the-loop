@@ -30,6 +30,7 @@ LATER = 3      # not now: something else has to happen first
 PERSONS = 4    # only a person may do this
 
 LINES = 15     # an answer is no longer than this unless --full asks for all of it
+CALL = "python3 factory"  # how it is typed, from the top of a checkout
 TABLE: dict[str, "Command"] = {}
 
 
@@ -108,7 +109,7 @@ class _Reader(argparse.ArgumentParser):
 
 def _read(entry: Command, words: list[str]) -> tuple[list, dict]:
     """The words after the command's name, as the arguments of its function."""
-    reader, plain, named = _Reader(prog=f"factory {entry.name}", add_help=False, allow_abbrev=False), [], []
+    reader, plain, named = _Reader(prog=f"{CALL} {entry.name}", add_help=False, allow_abbrev=False), [], []
     for p in inspect.signature(entry.call).parameters.values():
         if p.kind is p.KEYWORD_ONLY:
             named.append(p.name)
@@ -141,7 +142,7 @@ def find(words: list[str]) -> tuple[Command | None, list[str]]:
 
 
 def overview() -> list[str]:
-    out = ["factory: ask and act in this repository. `factory COMMAND --help` explains one."]
+    out = [f"factory: ask and act in this repository. `{CALL} COMMAND --help` explains one."]
     for kind, title in KINDS.items():
         rows = [e for e in TABLE.values() if e.kind == kind]
         if rows:
@@ -150,7 +151,7 @@ def overview() -> list[str]:
 
 
 def explain(entry: Command) -> list[str]:
-    out = [f"factory {entry.use}", "", *entry.text.splitlines()]
+    out = [f"{CALL} {entry.use}", "", *entry.text.splitlines()]
     if entry.person:
         out += ["", f"A person types: {entry.person}"]
     if entry.replaces:
@@ -189,12 +190,12 @@ def run(argv: list[str], *, record=lambda call: None, out=print, err=lambda line
             if len(shown) < len(answer.lines):
                 shown = [*shown, f"... {len(answer.lines) - len(shown)} more lines with --full"]
             if answer.next:
-                shown = [*shown, f"next: {answer.next}"]
+                shown = [*shown, f"next: {CALL} {answer.next}"]
         code, text = answer.code, "\n".join(shown)
         out(text)
         said = len(text)
     except Problem as no:    # an area's own no counts like a command's
         code, then = getattr(no, "code", NO), getattr(no, "next", "")
-        err(f"factory {entry.name}: {no}" + (f"\nuse: factory {entry.use}" if code == WRONG else "") + (f"\nnext: {then}" if then else ""))
+        err(f"factory {entry.name}: {no}" + (f"\nuse: {CALL} {entry.use}" if code == WRONG else "") + (f"\nnext: {CALL} {then}" if then else ""))
     record({"command": entry.name, "seconds": round(time.monotonic() - began, 3), "code": code, "characters": said})
     return code

@@ -1,8 +1,8 @@
 //! The present, derived from the entries. Every row can be rebuilt, so rows
 //! hold positions in the journal and never a second copy of what it says.
-use crate::model::{is_zero, Change, Entry};
+use crate::model::{is_zero, Change, Entry, Kind};
 use serde::{Deserialize, Serialize};
-use std::{collections::BTreeMap, convert::Infallible, ops::Bound, rc::Rc};
+use std::{cell::RefCell, collections::{BTreeMap, HashMap}, convert::Infallible, ops::Bound, rc::Rc};
 
 /// Where an entry is recorded, then a change in it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -21,15 +21,14 @@ pub struct Meta {
     pub paused: bool,
 }
 
-// Most rows are about finished work, so leave out what no longer applies.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-pub struct Known {
-    pub seq: u64,
-    pub place: Place,
-    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
-    pub keys: BTreeMap<String, String>,
-}
+pub struct Known { pub seq: u64, pub place: Place }
 
+/// Where one version of a kind was declared last.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Declared { pub place: Place }
+
+// Most rows are about finished work, so leave out what no longer applies.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Delivery {
     pub seq: u64,
@@ -46,9 +45,9 @@ pub struct Delivery {
     /// The generation it was claimed in.
     #[serde(default, skip_serializing_if = "is_zero")]
     pub under: u64,
-    /// Where its latest detail was recorded.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub said: Option<Place>,
+    /// The number of the event that says what came of it, or zero.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub note: u64,
 }
 
 /// A consumer's work: how much is open, and its first open and last event.
@@ -56,7 +55,13 @@ pub struct Delivery {
 pub struct Tally { pub open: u64, pub first: u64, pub last: u64 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-pub struct Command { pub generation: u64, pub state: String, pub said: Option<Place> }
+pub struct Command {
+    pub generation: u64,
+    pub state: String,
+    /// The number of the event that answers it, or zero.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub answer: u64,
+}
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Selection { pub generation: u64, pub command: String }
@@ -75,6 +80,7 @@ pub struct Asked { pub entry: u64, pub digest: String }
 pub enum Row {
     Meta(Meta),
     Known(Known),
+    Declared(Declared),
     Id(String),
     Mark,
     Delivery(Delivery),
@@ -93,16 +99,23 @@ macro_rules! rows { ($($name:ident)*) => { $(
         fn try_from(row: Row) -> Result<Self, ()> { if let Row::$name(row) = row { Ok(row) } else { Err(()) } }
     }
 )* } }
-rows!(Meta Known Delivery Tally Command Selection Latest Named Asked);
+rows!(Meta Known Declared Delivery Tally Command Selection Latest Named Asked);
 
 /// Keys sort by their parts. A tab sorts before anything a name may hold.
 pub mod keys {
+    use crate::{Input, There};
     pub const META: &str = "m";
     /// Numbers of one width sort as numbers.
     pub fn number(n: u64) -> String { format!("{n:016x}") }
     pub fn known(id: &str) -> String { format!("e\t{id}") }
+    pub fn declared(kind: &str, version: u32) -> String { format!("t\t{kind}\t{version:08x}") }
     pub fn seq(n: u64) -> String { format!("s\t{n:016x}") }
     pub fn index(name: &str, value: &str) -> String { format!("k\t{name}\t{value}\t") }
+    /// The events based on this one, whichever journal it is in.
+    pub fn input(input: &Input) -> String {
+        let (Input::Here(id) | Input::There(There { id, .. })) = input;
+        index("input", id)
+    }
     pub fn deliveries(id: &str) -> String { format!("d\t{id}\t") }
     pub fn delivery(id: &str, consumer: &str) -> String { format!("d\t{id}\t{consumer}") }
     /// All of a consumer's work, and the part that is not done.
@@ -157,6 +170,8 @@ pub struct Draft<S> {
     base: S,
     pub(crate) rows: BTreeMap<String, Option<Row>>,
     entries: BTreeMap<u64, Rc<Entry>>,
+    /// Declarations by name and version, since every event needs one.
+    pub(crate) kinds: RefCell<HashMap<String, BTreeMap<u32, Rc<Kind>>>>,
     /// Changes of the entry being decided, which is recorded nowhere yet.
     pub(crate) current: Vec<Option<Change>>,
 }
@@ -166,7 +181,7 @@ pub(crate) const HERE: u64 = u64::MAX;
 
 impl<S: Rows> Draft<S> {
     pub fn new(base: S) -> Self {
-        Self { base, rows: BTreeMap::new(), entries: BTreeMap::new(), current: Vec::new() }
+        Self { base, rows: BTreeMap::new(), entries: BTreeMap::new(), kinds: RefCell::default(), current: Vec::new() }
     }
 
     /// The changed rows in key order. None marks a row that is gone.

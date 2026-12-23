@@ -1184,6 +1184,24 @@ Two simultaneous test repositories submitted the same memory job in one second. 
 
 The five-brief rehearsal completed fifteen launches and finishes in a disposable writer. The affected series passed 200 suites and 3,052 tests without retries or skips, with 63 saved replays and no new differences in 6,080 historical records. Inventory and guide checks passed.
 
+### Keep evidence checks strict after retiring the review tool
+
+change `puzvymyvvnml` · [log `ff2f04639f0a`](https://terminalvalue.net/raw-traces/01a2951c-5404-74d0-a52b-643fba13359f/ff2f04639f0a9771607a4c2b9e96f299c175dc7ef191fd423353972baec1a71e.jsonl.gz)
+
+Compare retained Java registrations and setup pins with the existing strict JSON encoder. Reusing an event key accepted matching infinities and could classify malformed pins as settled. Remove the local history search whose last consumer retired.
+
+Check retired commands in engine and replay guides and tools. List the 23 removed tests explicitly, preserve the one historical job's source, and group command names by first character. All 1,046 matches in the comparison corpus kept their positions.
+
+The 171 affected suites passed with 2,675 tests, 63 saved replays and no new differences in 6,106 historical comparisons. Rechecked the rebased tree with 152 quick suites, inventory lint, retirement and guide checks.
+
+### Require a full loop header for run record attribution
+
+change `omvrynzyvoyr` · [log `6b2e204a4501`](https://terminalvalue.net/raw-traces/01a2951c-5404-74d0-a52b-643fba13359f/6b2e204a45015bdad37674c0f09eef0ffddc838f62eb9c6012adee71409c87e2.jsonl.gz)
+
+After the loop statistics retired, the display parser could associate a record with a trace from prose mentioning a session or from a truncated start line. Keep the old start-line grammar for publication and leave display behavior unchanged. A thread binding still has to match the session in that header.
+
+Two malformed records were published in a disposable fixture before the correction. All 13 run-record tests pass, with exact agreement on 192 generated headers and carrier combinations against the original reader. The affected quick run passed 152 suites and 63 saved replays.
+
 ### Check each older log's own boundaries during policy changes
 
 change `mkmsroyzzwyw` · [log `465eca117400`](https://terminalvalue.net/raw-traces/01a2951c-5404-74d0-a52b-643fba13359f/465eca1174004ccb32cd9d0eab92bdbef429ff4e49fae19da8d60d3fa7cb2d35.jsonl.gz)

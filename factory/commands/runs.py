@@ -49,7 +49,7 @@ def show(name=None):
         return Answer([*at_work(rows), *(f"ended {when(r['ended'])}: {r['name']}" for r in ended[:5])], rows)
     runs = load("single_run")
     data = runs.state(runs.Run(place(name), name), jobs=False)
-    return Answer(said(data), data, next="factory job list" if data["running"] else "")
+    return Answer(said(data), data, next="job list" if data["running"] else "")
 
 
 RUNS = "llm-dlc/tools/single_run.py"

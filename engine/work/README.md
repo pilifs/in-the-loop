@@ -9,16 +9,19 @@ Nothing uses it yet. The Python writer remains authoritative for the factory.
 
 ```sh
 itl work init
+itl work kinds update
 itl work --help
 ```
 
 The help lists every command, change and exit code. From Python, export the [client](../python/itl_work.py) with `itl python --work DIRECTORY`.
 
 ```python
-from itl_work import Work, claim, record, settle
+from itl_work import Work, claim, record, service, settle
 
-work = Work(by="review-worker")
-work.apply(record("report-7", "ReportReady", "report/7", {"path": "r7.json"}, consumers=["review"]))
+me = service("review-worker")
+work = Work(by=me)
+work.apply(record("report-7", "ReportReady", 1, "report/7", {"file": "r7.json", "run": "run-7"},
+                  actor=me, inputs=["run-7-ended"], consumers=["review"]))
 held = work.one(claim("review", seconds=300))
 for item in held["work"]:
     review(item["event"]["data"], previous=item["previous"])
@@ -27,19 +30,135 @@ for item in held["work"]:
 
 - An **event** is saved once and handed to **consumers**. Each consumer's copy is separate work.
 - A **command** is an event that expects an answer. The latest one issued for an **item** is selected, and its generation counts up. Pass the generation you saw as `expect`, and only one of two competing callers succeeds.
-- **Keys** such as `run` or `commit` are how an event is found later. Declare them when recording it.
+- **Keys** such as `run` or `commit` are how an event is found later. Its kind says which facts they are.
+  The journal also indexes `kind`, `item`, `actor` for the ID of whoever did it, and `input` for the events it is based on. A grouped claim takes all due work for that consumer that shares the first due event's value for the chosen key.
+  Lists accept one value per key. For example, `--kind Note` and `--key kind=Run` conflict.
+  Put all options before `--` to look up an event or item prefix that starts with two dashes, as in `itl work show -- --help` or `itl work list --items -- --no-data`.
 
 How long to wait before a retry, which errors are temporary and who may activate work are decisions for the caller.
+
+## Ask about one moment
+
+Two commands can see two different moments. `itl work ask` answers several questions about one:
+
+```python
+told = work.ask({"item": "run/7"}, {"list": {"consumer": "upload", "open": True, "data": False}}, {"value": "polling"})
+run, uploads, polling = told["answers"]
+```
+
+`head` and `seq` say which moment it was, for the [checks](#decide-on-what-you-read) of a decision. `itl work ask --help` lists the questions.
+A list can start with the newest event, take several states or everything `open`, and leave out what the events say. `show`, `list` and `status` ask one question each.
+
+## Decide on what you read
+
+Others can write between your reading and your request. Say what your decision rests on, and it is refused if that moved.
+Then read again and decide anew.
+
+| Check | Refused with | If |
+|---|---|---|
+| `{"item": "run/7", "generation": 3}` | `generationMoved` | another command was selected for the item. 0 says that there was none |
+| `{"name": "polling", "generation": 2}` | `generationMoved` | the value was set again |
+| `{"command": "c-1", "state": ["recorded"]}` | `stateMoved` | the command is in another state |
+| `{"event": "e-1", "consumer": "upload", "state": ["retry"], "try": 2}` | `stateMoved` | the consumer's work is in another state, or at another try if you give one |
+| `{"keys": {"commit": "4c1d…"}, "after": 120}` | `newerEvent` | an event with all these keys came after number 120, such as `seq` in the answers |
+
+```python
+work.apply(check(item="run/7", generation=run["generation"]), record("d-1", "RunEnded", 1, "run/7", actor=me, inputs=["e-1"]))
+```
+
+A check records nothing and leaves everybody else free to go on. Put it before the changes that rely on it, since each change sees the ones before it.
+What no event could ever match is refused, since such a check would always hold: a key that nobody declared for that kind, a value that its type does not allow, such as a short commit ID, or a number that no event has yet.
+The same goes for lists, where it would look like an answer.
+
+For a decision that rests on everything, pass `head` as `expect`. Any other write then stops it.
+While three programs wrote without a break, such a decision never got through in ten seconds. With a check it did at the first try.
+
+## What every event says
+
+| Part | Meaning |
+|---|---|
+| `id` | A name the recorder makes from what happened. A second attempt then finds the first |
+| `kind`, `version` | Which [declaration](#say-what-an-event-may-hold) it follows |
+| `item` | What it is about, such as `report/7` |
+| `actor` | Who did it: an agent, a service, a person or `{"kind": "unknown"}` |
+| `inputs` | The events it is based on, always given. Only a kind for something from outside may have none. One in another journal is `{"in": JOURNAL, "id": EVENT}` |
+| `occurred` | When it happened, if the source says so. `itl` never guesses it from the time of recording |
+| `data` | The declared facts |
+
+A second event with the same ID has to have the same kind, version, item, inputs and data. Another time or actor does not make it a different event, and the first ones stay.
+
+Each request also says who asks. `itl` recognizes an agent by the client that runs the command, and a person by the terminal.
+An agent is named by its client and session ID even if its own recording is off, as with `ITL_HOOKS=off`. Factory runs set that too.
+Everyone else gives `--by service:NAME`, `person` or `unknown`. `itl work show EVENT` prints this under `recorded`, with the time and the version of `itl` that wrote it.
+`call` there is the event that starts the agent's tool call or the `itl run` around the command. That event is in the journal of some checkout.
+It is missing if the client gives its commands no ID, as Claude Code does.
+
+## Say what an event may hold
+
+The journal refuses an event of a kind it does not know, or with a fact that its kind does not have. Nothing else in that request is recorded either.
+Kinds are declared in `.itl/events/AREA.toml`, one table for each, and reviewed like code:
+
+```toml
+schema = "itl-events/v1"
+
+[ReportReady]
+version = 1
+role = "outcome"
+says = "A report can be reviewed"
+facts = { file = "path", run = "name" }
+optional = { failed = { list = "name" } }
+keys = { run = "run" }
+```
+
+| Entry | Meaning |
+|---|---|
+| `role` | `input` for something from outside, `decision` for what somebody decided, `outcome` for what came of it. Only an `input` may have no inputs |
+| `says` | One sentence for a reader. It can be reworded |
+| `facts`, `optional` | The facts an event must have, and those it may have, each with its type |
+| `keys` | Names for lookups, and the fact each one is. `--key run=run-7` finds the event above |
+| `latest = true` | An event of this kind becomes the latest of its item, as in `itl work show --item`, unless an earlier one has a higher `generation`. All such kinds count together |
+
+| Type | A value |
+|---|---|
+| `name` | Up to 1,024 ASCII characters without spaces |
+| `path` | A file within some folder. Its name has no spaces, so a program whose files have some writes `%20` |
+| `git`, `digest` | A Git object ID, a SHA-256 |
+| `time` | `2026-12-23T03:33:20.125Z` |
+| `number`, `flag` | A whole number, true or false |
+| `event` | The ID of an event |
+| `["done", "failed"]` | One of these words |
+| `{ list = TYPE }`, `{ map = ["name", TYPE] }` | Several values. A map goes from a `name`, `path`, `git` or `digest` |
+| `{ facts = {...}, optional = {...} }` | A group of facts |
+| `{ elsewhere = "error-text" }` | `{"in": PLACE, "id": NAME}` for something that is kept in another place |
+
+**No type takes free text.** What is recorded here can never be removed. Keep an error message or an answer where it can still be redacted, and say where with `elsewhere`.
+Only a `path` can have letters of any language, so a sentence in one that uses no spaces would pass as a file name.
+
+Neither these files nor their folders can be symbolic links, since what they name is not reviewed with the checkout.
+The journal keeps a copy of each version, and the copy counts. Checkouts can have different files.
+
+```sh
+itl work kinds check     # Compare this checkout's files with the journal. Exits with 1 if the journal lacks something
+itl work kinds update    # Copy what is new into the journal
+```
+
+Run `update` once a change has landed, and only there, since an older checkout would put older words back. A version in the journal never changes. For other facts, raise `version`, and older events keep theirs.
+There is no other way to declare a kind. `check` also names those that the journal has and no file here does.
 
 ## What a caller can rely on
 
 - All changes of a request happen together, or none do.
 - After exit 7 or a timeout, repeat the request with the same ID. It takes effect once. The Python client repeats it by itself.
-- A repeat returns the head, event numbers and generations of the first time. A caller who passes one on as `expect` is refused if anything came in between.
+  The client also retries incomplete replies and replies for a different request. If the outcome remains unknown, send `Unrecorded.request` again with `work.send`.
+- A repeat is never refused. It returns the head, event numbers and generations of the first time. A caller who passes one on as `expect` is refused if anything came in between.
   Three things are told as they are now instead: the work a claim still holds, a command's state and whether work is paused.
+  A claim or a renewal that holds nothing any more then has an empty list. So look at `work` or `events` before you go on.
+- A repeat needs the same ID and the same changes. Somebody else can send it, from a newer program and with another time or actor in its events.
+  Whoever repeats a step reads again first, so what it expects or checks can differ too.
 - A request that changed nothing leaves no entry, so a repeat is decided anew. A claim can then find work.
-- A refused request records nothing.
-- A worker whose time ran out cannot finish the work without a new claim.
+- A refused request records nothing. A message says what is wrong and where, but not what a caller passed by mistake, since that could be anything.
+- A worker whose time ran out cannot finish the work without a new claim. The CLI checks the time after waiting for the lock and loading the journal.
+  Anybody can then claim the work, `cover` it or make it due with `retry`. It is still shown as `leased` until somebody does, and `until` says how long the lease ran.
 - Work claimed before a pause can be given back or retried, but not finished as done.
 - A clock that steps back by up to five minutes is held. One further behind is believed.
 
@@ -51,41 +170,59 @@ The journal is in `$XDG_STATE_HOME/itl/repositories/ID`, or the same path under 
 | Path | Content |
 |---|---|
 | `journal/` | The only truth. One synced write per request, in [segments](../README.md#bound-writable-restart-by-rotating-segments) that are sealed and never removed |
-| `tip`, `rows/` | Tables and a log for fast lookups. Made again from the journal if they are damaged or missing |
-| `home` | The Git folder this journal belongs to. It lets a moved repository in and keeps a copied one out |
+| `rows-2/` | Tables, a log and a list of both, for fast lookups. Made again from the journal if they are damaged or missing. Another version of `itl` can have rows with another number |
+| `home` | The Git folder this journal belongs to, by its path, its inode and when it was made. It lets a moved repository in and keeps a copied one out |
 
-Damage to `journal/` is never repaired. Restore a backup, which starts paused.
+Nobody is told of an entry before it is synced. If a writer was killed before its sync, or the sync failed, whoever comes next writes the entry again and syncs it. Linux reports a failed sync only once, and then takes the data for saved.
+Folders that a killed `init` or `restore` left are synced in the same way.
+So while the last entries may not be saved, somebody who may only read gets an error. It is gone once anybody with write access has asked something. All else can be read without write access.
+Damage to `journal/` is never repaired, and `itl` stops instead of leaving out what it cannot read. Restore a backup, which starts paused.
+`itl work init` finds the journal again if the ID gets lost. If a new repository took the place of the one that had it, a person or an agent has to say whether it goes on with the same journal.
+It also asks after a move if the file system did not say when the Git folder was made. `init --separate` changes nothing if it cannot tell whose the present journal is, or if several belong to this repository.
+With another state folder, as in a sandbox, `itl` says which one it looked in. Never start an empty journal there, since every checkout would then lose the real one.
 The ID is not secret. Events can be, so keep the journal and its backups private.
 
 ## Change it
 
 [The rules](src/rules.rs) decide what a request changes, without files or a clock.
 [The store](../local/src/work.rs) saves the result, and [the command](../cli/src/work.rs) reads and prints JSON.
-Recorded entries in [the model](src/model.rs) are a stable format. The rows are not. Raise `FORMAT` in the store when they change, and they are made again.
+Checkouts can have different versions of `itl`, so two numbers say what they share:
+
+- **Rows** are made from the journal in whatever way is fast. Raise `ROWS` in the store when that changes. Each version then has a folder of its own, and an older one goes on beside it.
+  If both write, each makes its rows again after the other has begun a new segment, which takes some seconds with 100,000 events. Folders that no installed version uses can be deleted.
+- **Entries** in [the model](src/model.rs) are there for good. An older `itl` skips a field that it does not know, and refuses only to record events whose types it cannot check. So types and fields that only inform can be added at any time.
+  It stops at a new kind of change. For anything else that it must not miss, raise `FORMAT` in the model and set `needs` in each entry that has it. Older versions stop at the first of these and say so.
 
 ```sh
 cargo test --manifest-path engine/Cargo.toml --locked -p itl-work -p itl-local
 cargo test --manifest-path engine/Cargo.toml --locked -p itl --test work
 ```
 
-The first compares random requests with the [writer's ledger](ledger_oracle.py) and stops the store at every write.
-Set `LEDGER_CASES` for more of them. Three longer checks run on their own with a release build.
+The first compares random requests with the [writer's ledger](ledger_oracle.py) and stops the store at every write. The one wanted difference is work whose lease ran out, which the ledger leaves to its last worker.
+Set `LEDGER_CASES` for more of them. The second also [cuts the power](../tools/power_cut.py) at every moment of two writes. Five longer checks run on their own with a release build.
 
 ```sh
 cargo build --release --locked --manifest-path engine/Cargo.toml -p itl
 cargo build --release --locked --manifest-path engine/Cargo.toml -p itl-local --example work_load
 python3 engine/tools/work_probe.py race engine/target/release/itl
+python3 engine/tools/work_probe.py decide engine/target/release/itl
 python3 engine/tools/work_probe.py time engine/target/release/itl engine/target/release/examples/work_load
+python3 engine/tools/power_cut.py engine/target/release/itl --kills --fails
 python3 engine/work/ledger_load.py engine/target/release/itl .git/itl-writer-v1/events.sqlite
 ```
 
+The fifth takes ten to fifteen minutes, and without the two options some seconds. Run it after a change to what is written or synced.
+`--fails` lets each sync of a file fail in turn, but none of a folder.
 Run the last in the main checkout. It loads a copy of the real ledger and compares the events, commands, deliveries, selections and consumer progress.
+Landings go in with the kinds of [their area](../../.itl/events/landings.toml), and the ledger's own records are made from them again.
 For lookups by run, commit or command it checks the first 60 distinct values and the 60 most frequent, counting each value once. It reports counts without printing event content.
 
 ## Not covered
 
 - Nothing is ever deleted.
 - One machine and one user. The folder must support file locks, atomic renames and syncs.
-- Killed processes are tested. A power cut is not. The design relies on the disk keeping what it has synced.
-- A request holds at most 8 MiB and 4,096 changes.
+- Killed processes are tested. A power cut is only simulated, with a command killed after each of its changes, or each regular file sync failing once, and any part of what was not synced gone.
+  The last full run killed commands 370 times and let 69 syncs fail. No confirmed entry was missing on any of the 70,984 disks. This relies on the disk keeping what it has synced.
+  After a cut, the last write can be cut short or have zeros in place of what was not saved, on ext4 too. `itl` removes such a write, and its request can be sent again. Anything else that does not fit counts as damage, and a backup has to be restored.
+- A request holds at most 8 MiB and 4,096 changes, and makes at most 15 MiB to record.
 - Moving the canonical line and recording that move are still two steps.

@@ -1,66 +1,131 @@
-//! Work that every checkout of a repository shares. Each command prints JSON,
+//! Work that every checkout of a repository shares. The commands print JSON,
 //! and none goes on as if a change was recorded when it was not.
-use super::{events::check_integers, Result};
+use super::{events::{check_integers, hooks::{asker, left_out, Asker}}, Result};
 use itl_local::{fresh, work::{verify, Applied, Shared, Start, Trouble}};
-use itl_work::{Failed, Fault, Filter, Request, State};
+use itl_work::{Actor, Basis, Call, Failed, Fault, Filter, Names, Question, Request, Told, Who};
 use serde_json::{json, Map, Value};
-use std::{env, io::{self, Read, Write}, path::Path, time::{SystemTime, UNIX_EPOCH}};
+use std::{env, io::{self, IsTerminal, Read, Write}, path::Path, time::{SystemTime, UNIX_EPOCH}};
+
+mod kinds;
 
 const HELP: &str = r#"itl work  ·  events, work and commands shared by every checkout of this repository
 
   Start
     itl work init                       Create this repository's journal, or find it
-        --take-over                     Use the journal of the repository this one was copied from
-        --separate                      Start an empty journal for this copy instead
+        --take-over                     Use the journal of the repository that this one replaces
+        --separate                      Start an empty journal for a copy of another repository
+
+  What events may hold   Files in .itl/events say it. The journal keeps a copy of each version, and the copy counts
+    itl work kinds check                Compare the files with the journal. Exits with 1 if it lacks something of them
+    itl work kinds update               Copy what is new into the journal. Run it once the change has landed
+    itl work kinds                      Print the journal's copy
 
   Change   Prints {"request", "head", "repeated", "replies"}. A reply's "changed" is false if it was already so.
-    itl work apply                      Read one JSON request from stdin. Make all its changes or none
-    itl work claim CONSUMER --seconds N Take the oldest due work. "work" is empty if there is none
-        [--limit N | --event ID | --group KEY]
-                                        --group also takes all due work with the same value for KEY
-    itl work renew CONSUMER EVENT... --claim ID --seconds N
-    itl work settle CONSUMER EVENT --claim ID --outcome done|retry|blocked|waiting [--after SECONDS] [--detail JSON]
+    itl work apply                      Read one JSON request from stdin. Make all its changes or none.
+                                        itl work apply --help lists the changes
+    itl work claim CONSUMER --seconds N [--limit N | --event ID | --group KEY]
+                                        Take the oldest due work. "work" is empty if there is none. --group also
+                                        takes all due work with the same kind, item or value of the declared KEY
+    itl work renew CONSUMER [EVENT...] --claim ID --seconds N
+                                        Keep claimed work for longer. All of it if no event is given. "events" is
+                                        what you still hold, which can be nothing if you repeat this later
+    itl work settle CONSUMER EVENT --claim ID --outcome done|retry|blocked|waiting [--after SECONDS] [--note EVENT]
+                                        --after is for a retry. --note names an event that says more. The next
+                                        worker gets it
     itl work release CONSUMER EVENT --claim ID
                                         Give back work without counting a try
-    itl work retry CONSUMER EVENT [--leased] [--detail JSON]
-                                        Make unfinished work due now. --leased also takes it from its worker
+    itl work retry CONSUMER EVENT [--leased] [--note EVENT]
+                                        Make unfinished work due now, unless somebody holds it. --leased takes it
+                                        from its worker
     itl work pause | activate           Stop or allow new claims. Work claimed before a pause cannot finish as done
         --id ID                         Repeat a change after exit 7 with the same ID, and it happens once
-        --by NAME                       Say who asks, for people who read the history
+        --by service:NAME|person|unknown
+                                        Who asks. Not needed for an agent that itl knows, or for you at a terminal
 
   Look
+    itl work ask                        Answer several questions from stdin about one moment. itl work ask --help lists them
     itl work show EVENT                 One event, with its answer if it is a command, and each consumer's progress
     itl work show --item ITEM           The selected command, its generation and the latest event of an item
     itl work show --name NAME           A named value and its generation
-    itl work list [--consumer NAME [--state STATE]] [--kind K] [--item I] [--key NAME=VALUE]
-        [--command-state STATE]
-                                        Events in recorded order. All conditions must hold
-    itl work list --items [PREFIX]      Items by name
+    itl work list [--consumer NAME [--open | --state STATE,...]] [--kind K] [--item I] [--key NAME=VALUE] [--command-state STATE,...]
+                                        Events in recorded order. All conditions must hold. Use one value per key.
+                                        --open is what the consumer has not done. --key input=EVENT finds what is based
+                                        on an event, and --key actor=ID what an agent or a service did. Work stays
+                                        leased until somebody else takes it. "until" says how long the lease runs
+        [--newest] [--no-data]          The last one first. Without what the events say
+    itl work list --items [PREFIX]      Items with a selected command or a latest event, by name
         [--after SEQ_OR_ITEM] [--limit N]
                                         Continue from "after" in the last page. 50 at a time without --limit
+                                        Use -- before an event ID or item prefix that starts with --, after all options
     itl work status                     The head, whether work is paused, and how far each consumer is
 
   Keep
     itl work audit                      Reread the whole history and compare everything derived from it
     itl work backup DIRECTORY           Copy the journal into a private folder and check the copy
     itl work verify BACKUP              Check a backup. Compare its head with one you kept
-    itl work restore BACKUP             Bring a backup back where no journal exists. It starts paused
-
-  A request   {"id": "...", "expect": HEAD, "changes": [CHANGE, ...]}   Only "id" and "changes" are required
-    {"record": {"id", "kind", "item", "data", "keys": {}, "latest", "generation", "consumers": [NAME, {"name", "after"}]}}
-    {"issue": {"id", "kind", "item", "data", "keys": {}, "consumers": [], "expect": GENERATION, "select": true}}
-    {"answer": {"command", "state", "answer", "from": [STATE, ...]}}     The state "completed" is final
-    {"claim": {"consumer", "seconds", "limit", "event", "group"}}        The request's ID names the claim
-    {"renew": {"consumer", "events": [], "claim", "seconds"}}
-    {"settle": {"consumer", "event", "claim", "outcome", "after", "detail"}}
-    {"release": {"consumer", "event", "claim"}}      {"retry": {"consumer", "event", "leased", "detail"}}
-    {"cover": {"consumer", "event", "detail"}}       {"put": {"name", "value", "expect": GENERATION}}
-    {"pause": {}}      {"activate": {}}
+    itl work restore BACKUP [--by WHO]  Bring a backup back where no journal exists. It starts paused
 
   Exit codes
-    0  Done                                          5  This ID already means something else. Never retry
-    2  Wrong usage, or storage that needs a person   6  Refused, with the reason first. Read the present again
-    3  Invalid input                                 7  Not recorded, or unknown. Repeat with the same ID"#;
+    0  Done     1  Only for kinds check         5  This ID already means something else. Never retry
+    2  Wrong usage, or storage for a person     6  Refused, with the reason first. Read the present again
+    3  Invalid input                            7  Not recorded, or unknown. Repeat with the same ID"#;
+
+/// `itl work apply --help`
+const REQUEST: &str = r#"itl work apply  ·  make all changes of one request or none
+
+  {"id", "by": ACTOR, "code": VERSION, "expect": HEAD, "changes": [CHANGE, ...]}
+
+  Repeat a request with the same ID after exit 7, and it happens once. "expect" refuses it if anything was recorded since.
+  A kind of event is declared in a file, not here. See itl work kinds in itl work --help.
+  Only "id" and "changes" are needed if itl knows the agent that runs the command.
+
+  Changes
+    {"record": {"id", "kind", "version", "item", "occurred": TIME, "actor": ACTOR, "inputs": [EVENT or {"in": JOURNAL, "id"}, ...],
+                "data": {FACT: VALUE}, "generation", "consumers": [NAME, {"name", "after"}]}}
+    {"issue": {the same, but "expect": GENERATION and "select": true instead of "generation"}}
+    {"answer": {"command", "state", "answer": EVENT, "from": [STATE, ...]}}     The state "completed" is final
+    {"claim": {"consumer", "seconds", "limit", "event", "group"}}        The request's ID names the claim
+    {"renew": {"consumer", "events": [], "claim", "seconds"}}            {"release": {"consumer", "event", "claim"}}
+    {"settle": {"consumer", "event", "claim", "outcome", "after", "note": EVENT}}      "after" only with the outcome retry
+    {"retry": {"consumer", "event", "leased", "note": EVENT}}            {"cover": {"consumer", "event", "note": EVENT}}
+    {"put": {"name", "value", "expect": GENERATION}}                     A value is null, a flag, a whole number or a name
+    {"pause": {}}  {"activate": {}}
+
+  Checks   Refuse the request if one thing has moved since you read it. Put them before the changes that rely on them.
+    {"check": {"item", "generation"}}                                    Another command was selected
+    {"check": {"name", "generation"}}                                    The value was set again
+    {"check": {"command", "state": [STATE, ...]}}                        The command is in another state
+    {"check": {"event", "consumer", "state": [STATE, ...], "try"}}       The consumer's work is in another state or at another try
+    {"check": {"keys": {NAME: VALUE}, "after": SEQ}}                     An event with all these keys came after number SEQ
+
+  ACTOR   {"kind": "agent", "client": "claude", "id": SESSION, "known": "session"}, {"kind": "service", "id", "known": "process"},
+          {"kind": "person", "known": "terminal"} or {"kind": "unknown"}
+  TIME    2026-12-23T03:33:20.125Z. Leave "occurred" out if the source does not say when it happened"#;
+
+/// `itl work ask --help`
+const ASK: &str = r#"itl work ask  ·  answer several questions about one moment
+
+  {"questions": [QUESTION, ...]}   prints   {"head", "seq", "answers": [ANSWER, ...]}, in the same order
+
+  "seq" is the number of the last event at that moment. A decision can check that nothing newer came. See itl work apply --help
+
+  Questions
+    {"show": EVENT}                  One event, or null if there is none
+    {"item": ITEM}                   Its selected command, the generation and the latest event
+    {"value": NAME}                  A named value and its generation, which is 0 if it was never set
+    {"list": {...}}                  {"events", "after"}. Events for which all of these hold
+        "consumer": NAME             Handed to this consumer, and only its side of them
+        "open": true                 Not done by it yet
+        "state": [STATE, ...]        In one of these states for it
+        "commandState": [STATE, ...] Commands in one of these states
+        "keys": {NAME: VALUE}        Found by all of these. Any event has kind, item, input and actor
+        "newest": true               The last one first
+    {"items": {"prefix"}}            {"items", "after"}. Items by name
+    {"status": {}}                   Whether work is paused, and how far each consumer is
+
+  In both lists
+    "data": false                    Leave out what the events say
+    "limit": N, "after"              50 at a time without "limit". Go on from "after" of the last page. It is null at the end"#;
 
 /// What went wrong, as the exit code tells it.
 #[derive(Debug)]
@@ -73,6 +138,21 @@ impl std::fmt::Display for Failure {
 impl std::error::Error for Failure {}
 
 fn fail<T>(code: i32, text: impl Into<String>) -> Result<T> { Err(Failure { code, text: text.into() }.into()) }
+
+/// Why JSON cannot be read as a request, without what was there instead. That
+/// can be anything, and this message may be kept in a log.
+fn unreadable(e: &serde_json::Error) -> Failure {
+    let text = e.to_string();
+    let quoted = |found: &str| ["unknown field `", "unknown variant `"].iter().find_map(|what| found.strip_prefix(what)?.strip_suffix('`'))
+        .is_some_and(|name| name.len() <= 20 && name.bytes().all(|b| b.is_ascii_alphabetic()));
+    // What belongs there comes last, whatever was found.
+    let text = match [", expected ", ", there are no "].iter().filter_map(|part| text.rfind(part)).max() {
+        // A misspelled word is worth showing.
+        Some(at) if !quoted(&text[..at]) => text[at + 2..].to_owned(),
+        _ => text,
+    };
+    Failure { code: 3, text }
+}
 
 fn usage<T>(text: impl std::fmt::Display) -> Result<T> { fail(2, format!("{text}. See itl work --help")) }
 
@@ -103,6 +183,8 @@ impl<'a> Args<'a> {
         let (mut words, mut options) = (vec![], vec![]);
         let mut args = args.iter();
         while let Some(&arg) = args.next() {
+            // What follows is no option, whatever it looks like.
+            if arg == "--" { words.extend(args); break; }
             if !arg.starts_with("--") { words.push(arg); continue; }
             let value = if switches.contains(&arg) { "" }
                 else if !valued.contains(&arg) { return usage(format!("unexpected {arg}")); }
@@ -131,18 +213,60 @@ impl<'a> Args<'a> {
         }
     }
 
-    fn json(&self, name: &str) -> Result<Option<Value>> {
-        let Some(text) = self.get(name) else { return Ok(None) };
-        match serde_json::from_str(text).map_err(|e| e.to_string()).and_then(|value| check_integers(text.as_bytes()).map_err(|e| e.to_string()).map(|()| value)) {
-            Ok(value) => Ok(Some(value)),
-            Err(e) => fail(3, format!("{name} needs JSON: {e}")),
-        }
+}
+
+/// Who asks, as given with --by. Without it, the agent that runs this command,
+/// or whoever sits at the terminal if no agent does.
+fn by(stated: Option<&str>) -> Result<Actor> {
+    let actor = |kind, id: Option<&str>, known| Actor { kind, client: None, id: id.map(str::to_owned), known };
+    match stated.map(|who| who.split_once(':').map_or((who, None), |(kind, id)| (kind, Some(id)))) {
+        Some(("person", None)) => Ok(actor(Who::Person, None, Some(Basis::Stated))),
+        Some(("unknown", None)) => Ok(actor(Who::Unknown, None, None)),
+        Some(("service", Some(id))) => Ok(actor(Who::Service, Some(id), Some(Basis::Stated))),
+        Some(_) => usage("--by is service:NAME, person or unknown"),
+        None => found().map_or_else(|| usage("say who asks with --by service:NAME, person or unknown"), Ok),
     }
+}
+
+fn found() -> Option<Actor> {
+    match asker() {
+        Ok(Some(Asker { client, conversation, .. })) =>
+            Some(Actor { kind: Who::Agent, client: Some(client.name.into()), id: Some(conversation), known: Some(Basis::Session) }),
+        Ok(None) if io::stdin().is_terminal() || io::stderr().is_terminal() =>
+            Some(Actor { kind: Who::Person, client: None, id: None, known: Some(Basis::Terminal) }),
+        // Nobody, or an agent that cannot be named. That is for the caller to say.
+        _ => None,
+    }
+}
+
+/// The event that starts this command in the journal of some checkout: that
+/// of the `itl run --events` around it, or else of the agent's tool call.
+fn call() -> Option<Call> {
+    let run = env::var("ITL_EVENT_INVOCATION").ok().and_then(|id| id.parse::<itl_standard::Id>().ok());
+    // Nothing else records an agent inside such a run, or one that is left out.
+    let tool = || if left_out() { None } else { asker().ok().flatten()?.call };
+    run.or_else(tool).map(|id| Call { id: id.to_string() })
+}
+
+/// This program, as every entry names it, so that a mistake can be traced to
+/// one version of it. A development build knows no commit.
+fn version() -> Option<String> {
+    let source = env!("ITL_SOURCE");
+    let commit = source.split([',', ' ']).next()?;
+    Some(if source.ends_with("with local changes") { format!("{commit}-changed") } else { commit.into() })
 }
 
 fn now() -> u64 { SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |time| time.as_millis() as u64) }
 
 fn shared() -> Result<Shared> { Ok(Shared::find(&env::current_dir()?).map_err(trouble)?) }
+
+/// Another version of itl may have gone on, or the rows are gone. Catch up
+/// first. Whatever is wrong with the rows after that is damage.
+fn caught_up() -> Result<Shared> {
+    let shared = shared()?;
+    warn(shared.read(|draft, _| draft.count()).map_err(refused)?.1);
+    Ok(shared)
+}
 
 fn print(value: &impl serde::Serialize) -> Result<()> {
     let mut text = serde_json::to_vec(value)?;
@@ -154,17 +278,26 @@ fn warn(warning: Option<String>) {
     if let Some(warning) = warning { eprintln!("itl: warning: {warning}"); }
 }
 
-fn apply(request: &Request) -> Result<()> {
-    let shared = shared()?;
-    // Say which ID to repeat, since the caller may not have chosen it.
-    let again = |failure: Failure| match failure.code {
-        7 => Failure { text: format!("{}. Repeat with --id {}", failure.text, request.id), ..failure },
+/// Say which ID to repeat, since the caller may not have chosen it.
+fn again(id: &str, failure: Failure) -> Failure {
+    match failure.code {
+        7 => Failure { text: format!("{}. Repeat with --id {id}", failure.text), ..failure },
         _ => failure,
-    };
-    let Applied { replies, repeated, head, warning } = shared.apply(request, now()).map_err(|failed| again(refused(failed)))?;
-    warn(warning);
-    print(&json!({"request": request.id, "head": head, "repeated": repeated, "replies": replies}))
-        .map_err(|e| again(Failure { code: 7, text: format!("recorded, but the reply was lost: {e}") }).into())
+    }
+}
+
+fn record(mut request: Request) -> Result<Applied> {
+    (request.call, request.itl) = (call(), version());
+    let mut applied = shared()?.apply_with_clock(&request, now).map_err(|failed| again(&request.id, refused(failed)))?;
+    warn(applied.warning.take());
+    Ok(applied)
+}
+
+fn apply(request: Request) -> Result<()> {
+    let id = request.id.clone();
+    let Applied { replies, repeated, head, .. } = record(request)?;
+    print(&json!({"request": id, "head": head, "repeated": repeated, "replies": replies}))
+        .map_err(|e| again(&id, Failure { code: 7, text: format!("recorded, but the reply was lost: {e}") }).into())
 }
 
 /// Send one change that was given as command-line options.
@@ -172,9 +305,9 @@ fn change(name: &str, args: &Args, body: Value) -> Result<()> {
     let id = match args.get("--id") { Some(id) => id.to_owned(), None => fresh()?.to_string() };
     let mut change = Map::new();
     change.insert(name.into(), body);
-    match serde_json::from_value(json!({"id": id, "by": args.get("--by"), "changes": [change]})) {
-        Ok(request) => apply(&request),
-        Err(e) => fail(3, e.to_string()),
+    match serde_json::from_value(json!({"id": id, "by": by(args.get("--by"))?, "changes": [change]})) {
+        Ok(request) => apply(request),
+        Err(e) => Err(unreadable(&e).into()),
     }
 }
 
@@ -184,70 +317,87 @@ fn with(mut body: Value, more: [(&str, Option<Value>); 3]) -> Value {
     body
 }
 
-fn state(name: &str) -> Result<State> {
-    match serde_json::from_value(name.into()) {
-        Ok(state) => Ok(state),
-        Err(_) => usage("a state is pending, leased, retry, blocked, waiting or done"),
-    }
-}
-
 fn list(args: &Args) -> Result<()> {
-    let limit = args.number("--limit")?.unwrap_or(50);
-    if let (Some(_), [] | [_]) = (args.get("--items"), args.words.as_slice()) {
-        if args.options.iter().any(|(name, _)| !matches!(*name, "--items" | "--after" | "--limit")) { return usage("--items takes a prefix, --after and --limit"); }
-        let (prefix, after) = (args.words.first().unwrap_or(&""), args.get("--after").unwrap_or(""));
-        return look(|draft, _| {
-            let items = draft.items(prefix, after, limit)?;
-            let after = items.last().filter(|_| items.len() == limit).map(|item| item.item.clone());
-            Ok(json!({"items": items, "after": after}))
-        });
+    let data = args.get("--no-data").is_none();
+    let limit = args.number("--limit")?;
+    if args.get("--items").is_some() {
+        let ([] | [_], true) = (args.words.as_slice(), args.options.iter().all(|(name, _)| matches!(*name, "--items" | "--after" | "--limit" | "--no-data"))) else {
+            return usage("--items takes a prefix, --after, --limit and --no-data");
+        };
+        let names = Names::default();
+        return tell(&Question::Items(Names {
+            prefix: args.words.first().copied().unwrap_or_default().into(), data,
+            after: args.get("--after").unwrap_or_default().into(), limit: limit.unwrap_or(names.limit),
+        }));
     }
     if !args.words.is_empty() { return usage("list takes only options"); }
-    let mut filter = Filter {
-        consumer: args.get("--consumer").map(str::to_owned), state: args.get("--state").map(state).transpose()?,
-        commands: args.get("--command-state").map(str::to_owned).into_iter().collect(), after: args.number("--after")?.unwrap_or(0), limit, ..Filter::default()
+    let several = |name: &str| args.get(name).into_iter().flat_map(|names| names.split(',')).map(str::to_owned).collect::<Vec<_>>();
+    let Ok(state) = several("--state").into_iter().map(|name| serde_json::from_value(name.into())).collect() else {
+        return usage("a state is pending, leased, retry, blocked, waiting or done");
     };
-    if filter.state.is_some() && filter.consumer.is_none() { return usage("--state needs --consumer"); }
+    let mut filter = Filter {
+        consumer: args.get("--consumer").map(str::to_owned), open: args.get("--open").is_some(), state,
+        command_state: several("--command-state"), newest: args.get("--newest").is_some(), data,
+        after: args.number("--after")?.unwrap_or(0), ..Filter::default()
+    };
+    filter.limit = limit.unwrap_or(filter.limit);
+    let mut require = |name: &str, value: &str| -> Result<()> {
+        if filter.keys.insert(name.into(), value.into()).is_some_and(|old| old != value) {
+            return usage(format!("conflicting values for key {name}"));
+        }
+        Ok(())
+    };
     for key in args.all("--key") {
         let Some((name, value)) = key.split_once('=') else { return usage("--key needs NAME=VALUE") };
-        filter.keys.insert(name.into(), value.into());
+        require(name, value)?;
     }
     for (option, name) in [("--kind", "kind"), ("--item", "item")] {
-        if let Some(value) = args.get(option) { filter.keys.insert(name.into(), value.into()); }
+        if let Some(value) = args.get(option) { require(name, value)?; }
     }
-    look(|draft, _| {
-        let events = draft.list(&filter)?;
-        let after = events.last().filter(|_| events.len() == limit).map(|event| event.seq);
-        Ok(json!({"events": events, "after": after}))
-    })
+    tell(&Question::List(filter))
 }
 
 type Present<'a> = itl_work::Draft<&'a itl_local::work::View>;
 
-fn look(ask: impl Fn(&Present, &itl_local::work::View) -> std::result::Result<Value, Fault<Trouble>>) -> Result<()> {
+fn look<T: serde::Serialize>(ask: impl Fn(&Present, &itl_local::work::View) -> std::result::Result<T, Fault<Trouble>>) -> Result<()> {
     let (answer, warning) = shared()?.read(ask).map_err(refused)?;
     warn(warning);
     print(&answer)
 }
 
-fn unknown<T>(what: &str, name: &str) -> std::result::Result<T, Fault<Trouble>> {
-    Err(Fault::Refused(itl_work::Reason::Unknown, format!("no {what} {name}")))
+fn tell(question: &Question) -> Result<()> {
+    look(|draft, _| match (draft.tell(question)?, question) {
+        (Told::Event(None), Question::Show(id)) => Err(Fault::Refused(itl_work::Reason::Unknown, format!("no event {id}"))),
+        (told, _) => Ok(told),
+    })
 }
 
-fn stdin() -> Result<Request> {
+/// The answers to several questions, and the moment they are about.
+#[derive(serde::Serialize)]
+struct Answers {
+    head: String,
+    /// The number of the last event.
+    seq: u64,
+    answers: Vec<Told>,
+}
+
+fn stdin<T: serde::de::DeserializeOwned>() -> Result<T> {
     const MAX: u64 = 8 * 1024 * 1024;
     let mut bytes = Vec::new();
     io::stdin().take(MAX + 1).read_to_end(&mut bytes)?;
     if bytes.len() as u64 > MAX { return fail(3, "a request holds at most 8 MiB"); }
-    let request = serde_json::from_slice(&bytes).map_err(|e| Failure { code: 3, text: e.to_string() })?;
+    let request = serde_json::from_slice(&bytes).map_err(|e| unreadable(&e))?;
     check_integers(&bytes).map_err(|e| Failure { code: 3, text: e.to_string() })?;
     Ok(request)
 }
 
 pub fn run(args: &[&str]) -> Result<()> {
     let (command, rest) = match args { [] | ["--help" | "-h" | "help", ..] => ("", &[][..]), [command, rest @ ..] => (*command, rest) };
-    if command.is_empty() || rest.contains(&"--help") || rest.first() == Some(&"-h") {
-        return Ok(writeln!(io::stdout(), "{HELP}")?);
+    let help = || -> Result<()> { Ok(writeln!(io::stdout(), "{}", match command { "apply" => REQUEST, "ask" => ASK, _ => HELP })?) };
+    // For lookups, --help may itself be a name, including a page cursor.
+    // Only the option parser knows if it was given as a switch.
+    if command.is_empty() || rest.first() == Some(&"-h") || (!matches!(command, "show" | "list") && rest.contains(&"--help")) {
+        return help();
     }
     let parse = |valued: &[&str], switches: &[&str]| Args::parse(rest, valued, switches);
     let here = || -> Result<_> { Ok(env::current_dir()?) };
@@ -265,7 +415,24 @@ pub fn run(args: &[&str]) -> Result<()> {
         }
         "apply" => {
             if !rest.is_empty() { return usage("apply reads its request from stdin"); }
-            apply(&stdin()?)
+            let mut request: Request = stdin()?;
+            // The files are reviewed like code, so there is no way around them.
+            if request.changes.iter().any(|ask| matches!(ask, itl_work::Ask::Declare(_))) {
+                return fail(3, "declare a kind in .itl/events, and copy it into the journal with `itl work kinds update`");
+            }
+            // A program can leave out who asks if it runs for an agent that itl knows.
+            if request.by.is_none() { request.by = found(); }
+            apply(request)
+        }
+        "ask" => {
+            #[derive(serde::Deserialize)]
+            #[serde(deny_unknown_fields)]
+            struct Questions { questions: Vec<Question> }
+            if !rest.is_empty() { return usage("ask reads its questions from stdin"); }
+            let Questions { questions } = stdin()?;
+            look(|draft, view| Ok(Answers {
+                head: view.head().to_owned(), seq: draft.count()?, answers: questions.iter().map(|question| draft.tell(question)).collect::<std::result::Result<_, _>>()?,
+            }))
         }
         "claim" => {
             let args = parse(&["--seconds", "--limit", "--event", "--group", "--id", "--by"], &[])?;
@@ -277,15 +444,15 @@ pub fn run(args: &[&str]) -> Result<()> {
         }
         "renew" => {
             let args = parse(&["--claim", "--seconds", "--id", "--by"], &[])?;
-            let [consumer, events @ ..] = &args.words[..] else { return usage("renew needs a consumer and events") };
+            let [consumer, events @ ..] = &args.words[..] else { return usage("renew needs a consumer") };
             args.need("--seconds")?;
             change("renew", &args, json!({"consumer": consumer, "events": events, "claim": args.need("--claim")?, "seconds": args.number::<f64>("--seconds")?}))
         }
         "settle" => {
-            let args = parse(&["--claim", "--outcome", "--after", "--detail", "--id", "--by"], &[])?;
+            let args = parse(&["--claim", "--outcome", "--after", "--note", "--id", "--by"], &[])?;
             let [consumer, event] = args.words[..] else { return usage("settle needs a consumer and an event") };
             let body = json!({"consumer": consumer, "event": event, "claim": args.need("--claim")?, "outcome": args.need("--outcome")?});
-            change("settle", &args, with(body, [("after", args.number::<f64>("--after")?.map(Value::from)), ("detail", args.json("--detail")?), ("", None)]))
+            change("settle", &args, with(body, [("after", args.number::<f64>("--after")?.map(Value::from)), ("note", args.get("--note").map(Value::from)), ("", None)]))
         }
         "release" => {
             let args = parse(&["--claim", "--id", "--by"], &[])?;
@@ -293,49 +460,57 @@ pub fn run(args: &[&str]) -> Result<()> {
             change("release", &args, json!({"consumer": consumer, "event": event, "claim": args.need("--claim")?}))
         }
         "retry" => {
-            let args = parse(&["--detail", "--id", "--by"], &["--leased"])?;
+            let args = parse(&["--note", "--id", "--by"], &["--leased"])?;
             let [consumer, event] = args.words[..] else { return usage("retry needs a consumer and an event") };
             let body = json!({"consumer": consumer, "event": event, "leased": args.get("--leased").is_some()});
-            change("retry", &args, with(body, [("detail", args.json("--detail")?), ("", None), ("", None)]))
+            change("retry", &args, with(body, [("note", args.get("--note").map(Value::from)), ("", None), ("", None)]))
         }
         "pause" | "activate" => {
             let args = parse(&["--id", "--by"], &[])?;
             if !args.words.is_empty() { return usage(format!("{command} takes only options")); }
             change(command, &args, json!({}))
         }
+        "kinds" => {
+            let args = parse(&["--by"], &[])?;
+            let command = match args.words.as_slice() { [] => None, [command] => Some(*command), _ => return usage("kinds takes one word") };
+            if command != Some("update") && !args.options.is_empty() { return usage("only kinds update takes --by"); }
+            kinds::run(command, || by(args.get("--by")))
+        }
         "show" => {
-            let args = parse(&["--item", "--name"], &[])?;
+            let args = parse(&["--item", "--name"], &["--help"])?;
+            if args.get("--help").is_some() { return help(); }
             match (args.words.as_slice(), args.options.as_slice()) {
-                ([id], []) => look(|draft, _| match draft.show(id)? { Some(shown) => Ok(json!(shown)), None => unknown("event", id) }),
-                ([], [("--item", item)]) => look(|draft, _| Ok(json!(draft.item(item)?))),
-                ([], [("--name", name)]) => look(|draft, _| {
-                    let (generation, value) = draft.named(name)?;
-                    Ok(json!({"name": name, "generation": generation, "value": value}))
-                }),
+                ([id], []) => tell(&Question::Show((*id).into())),
+                ([], [("--item", item)]) => tell(&Question::Item((*item).into())),
+                ([], [("--name", name)]) => tell(&Question::Value((*name).into())),
                 _ => usage("show needs an event, --item or --name"),
             }
         }
-        "list" => list(&parse(&["--consumer", "--state", "--kind", "--item", "--key", "--command-state", "--after", "--limit"], &["--items"])?),
+        "list" => {
+            let args = parse(&["--consumer", "--state", "--kind", "--item", "--key", "--command-state", "--after", "--limit"],
+                &["--items", "--open", "--newest", "--no-data", "--help"])?;
+            if args.get("--help").is_some() { return help(); }
+            list(&args)
+        }
         "status" => {
             if !rest.is_empty() { return usage("status takes nothing"); }
-            look(|draft, view| {
-                let consumers = draft.consumers()?.iter().map(|name| draft.progress(name)).collect::<std::result::Result<Vec<_>, _>>()?;
-                let (paused, generation) = draft.mode()?;
-                Ok(json!({"head": view.head(), "requests": view.count(), "events": draft.count()?, "paused": paused, "generation": generation, "consumers": consumers}))
-            })
+            #[derive(serde::Serialize)]
+            struct Status { head: String, requests: u64, #[serde(flatten)] told: Told }
+            look(|draft, view| Ok(Status { head: view.head().to_owned(), requests: view.count(), told: draft.tell(&Question::Status {})? }))
         }
         "audit" => {
             if !rest.is_empty() { return usage("audit takes nothing"); }
-            print(&shared()?.audit().map_err(trouble)?)
+            print(&caught_up()?.audit().map_err(trouble)?)
         }
         "backup" | "verify" | "restore" => {
-            let [path] = rest else { return usage(format!("{command} needs one folder")) };
+            let args = parse(if command == "restore" { &["--by"] } else { &[] }, &[])?;
+            let [path] = args.words[..] else { return usage(format!("{command} needs one folder")) };
             let path = Path::new(path);
             match command {
-                "backup" => print(&shared()?.backup(path).map_err(trouble)?),
+                "backup" => print(&caught_up()?.backup(path).map_err(trouble)?),
                 "verify" => print(&verify(path).map_err(trouble)?),
                 _ => {
-                    let (shared, audited) = Shared::restore(&here()?, path, now()).map_err(trouble)?;
+                    let (shared, audited) = Shared::restore(&here()?, path, by(args.get("--by"))?, version(), now()).map_err(trouble)?;
                     print(&json!({"id": shared.id(), "path": shared.path().to_string_lossy(), "paused": true, "restored": audited}))
                 }
             }

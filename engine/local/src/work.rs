@@ -4,11 +4,11 @@
 //! at most those behind, and the next one catches up.
 use super::{directory_lock, folder, fresh, payload, private, PATIENT};
 use itl_engine::{digest_hex, journal::{segments::{self, Group, Part, Pin}, Head}, sha256, Event};
-use itl_work::{Draft, Entries, Entry, Failed, Fault, Memory, Reply, Request, Row, Rows};
+use itl_work::{Draft, Entries, Entry, Failed, Fault, Json, Memory, Reply, Request, Row, Rows};
 use serde::{Deserialize, Serialize};
-use serde_json::value::to_raw_value;
+use serde_json::value::{to_raw_value, RawValue};
 use std::{
-    cell::RefCell, collections::{BTreeMap, HashMap}, fs::{self, DirBuilder, File, TryLockError},
+    cell::RefCell, collections::{BTreeMap, HashMap, VecDeque}, fs::{self, DirBuilder, File, TryLockError},
     io::{self, Seek, Write}, ops::Bound, os::unix::fs::{DirBuilderExt, OpenOptionsExt},
     path::{Path, PathBuf}, rc::Rc,
 };
@@ -90,13 +90,31 @@ fn reached(_point: &str) -> Result<()> {
     Ok(())
 }
 
-const FORMAT: u32 = 1;
+/// Raise it when the rows, the tables or the tip are made in another way. Each
+/// version of itl keeps those of its own number, so none stands in the way of
+/// another. What entries hold has a number of its own, [itl_work::FORMAT].
+const ROWS: u32 = 2;
+
+/// Everything that this version made from the journal.
+fn made(dir: &Path) -> PathBuf { dir.join(format!("rows-{ROWS}")) }
+
+/// A tip in its file.
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Sealed {
+    /// Covers the tip. A part that got lost would hide recorded work.
+    sha256: String,
+    tip: Box<RawValue>,
+}
+
+impl Sealed {
+    fn digest(&self) -> String { digest_hex(sha256(self.tip.get().as_bytes())) }
+}
 
 /// Everything about the past that the active segment does not hold.
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Tip {
-    format: u32,
     /// Every segment and where its groups begin, oldest first.
     segments: Vec<(u64, Pin)>,
     /// The head where the active segment begins.
@@ -110,22 +128,35 @@ struct Tip {
 
 impl Tip {
     fn load(dir: &Path) -> Result<Self> {
-        let text = fs::read(dir.join("tip")).map_err(|e| Trouble::Rows(format!("cannot read the tip: {e}")))?;
-        let format = serde_json::from_slice::<serde_json::Value>(&text).ok().and_then(|tip| tip["format"].as_u64());
-        if format.is_some_and(|format| format > FORMAT.into()) {
-            return Err(Trouble::Setup("a newer itl wrote this journal. Use that version".into()));
-        }
-        let tip: Self = serde_json::from_slice(&text).map_err(|e| Trouble::Rows(format!("cannot read the tip: {e}")))?;
+        let bad = |why: String| Trouble::Rows(format!("cannot read the tip: {why}"));
+        let text = fs::read(made(dir).join("tip")).map_err(|e| bad(e.to_string()))?;
+        let sealed: Sealed = serde_json::from_slice(&text).map_err(|e| bad(e.to_string()))?;
+        if sealed.digest() != sealed.sha256 { return Err(bad("wrong digest".into())); }
+        let tip: Self = serde_json::from_str(sealed.tip.get()).map_err(|e| bad(e.to_string()))?;
         let active = segments::active(dir.join("journal"))?;
-        let fits = |tip: &Self| tip.format == FORMAT && tip.segments.last().is_some_and(|(_, pin)| *pin == active);
-        if fits(&tip) { return Ok(tip); }
-        tip.next.map(|next| *next).filter(fits).ok_or_else(|| Trouble::Rows("the tip is for another segment".into()))
+        let fits = |tip: &Self| tip.segments.last().is_some_and(|(_, pin)| *pin == active);
+        let tip = if fits(&tip) { tip } else {
+            let next = tip.next.map(|next| *next).filter(fits).ok_or_else(|| Trouble::Rows("the tip is for another segment".into()))?;
+            // Whoever began this segment was killed before it was done. Until
+            // the folder is synced, a power cut can bring back the last one.
+            File::open(dir.join("journal"))?.sync_all()?;
+            next
+        };
+        // Rotation seals at least one request. Its ID must remain in a
+        // table forever, even if all the work it created is finished.
+        let initial = tip.segments.len() == 1;
+        if tip.tables.is_empty() != initial || (tip.head.next == 0) != initial {
+            return Err(Trouble::Rows("the tables do not match the sealed history".into()));
+        }
+        Ok(tip)
     }
 
     fn save(&self, dir: &Path) -> Result<()> {
-        let text = serde_json::to_vec(self).map_err(io::Error::from)?;
-        payload::install(&dir.join(format!("new-{}", fresh()?)), &dir.join("tip"), |file| file.write_all(&text))?;
-        Ok(File::open(dir)?.sync_all()?)
+        let mut sealed = Sealed { sha256: String::new(), tip: to_raw_value(self).map_err(io::Error::from)? };
+        sealed.sha256 = sealed.digest();
+        let (text, rows) = (serde_json::to_vec(&sealed).map_err(io::Error::from)?, made(dir));
+        payload::install(&rows.join(format!("new-{}", fresh()?)), &rows.join("tip"), |file| file.write_all(&text))?;
+        Ok(File::open(rows)?.sync_all()?)
     }
 
     fn active(&self) -> &(u64, Pin) { self.segments.last().expect("a tip lists its active segment") }
@@ -169,9 +200,16 @@ pub struct View {
 
 impl View {
     /// Call with a lock on the folder.
-    fn load(dir: &Path) -> Result<Self> {
-        let tip = Tip::load(dir)?;
-        let rows = dir.join("rows");
+    fn load(dir: &Path) -> Result<Self> { Self::load_after(dir, None) }
+
+    /// The same after this process has saved everything up to a head.
+    fn load_after(dir: &Path, saved: Option<&Head>) -> Result<Self> {
+        Self::from_tip(dir, Tip::load(dir)?, false, saved)
+    }
+
+    fn from_tip(dir: &Path, tip: Tip, rebuild: bool, saved: Option<&Head>) -> Result<Self> {
+        let rows = made(dir);
+        if !private(&rows, true)? { return Err(Trouble::Rows("missing rows folder".into())); }
         let tables = tip.tables.iter().map(|listing| Table::open(&rows, listing)).collect::<Result<_>>()?;
         let log = match fs::read(rows.join(tip.log())) {
             Err(e) if e.kind() == io::ErrorKind::NotFound => vec![],
@@ -181,23 +219,44 @@ impl View {
             dir: dir.to_owned(), head: tip.head.clone(), end: tip.active().0, tip, tables, recent: BTreeMap::new(),
             entries: 0, logged: 0, late: vec![], parts: RefCell::default(), read: RefCell::default(),
         };
-        // Anything but the next line ends the log. The journal has the rest.
+        // Even when rebuilding all rows from the journal, the last intact
+        // log line is evidence of how far the journal once reached.
+        let (mut end, mut logged_head) = (view.end, None);
         for text in log.split_inclusive(|b| *b == b'\n') {
-            let Some(line) = Line::read(text).filter(|line| line.from == view.end) else { break };
-            view.absorb(line);
-            view.logged += text.len() as u64;
+            let Some(line) = Line::read(text).filter(|line| line.from == end) else { break };
+            end = line.end;
+            if rebuild {
+                logged_head = Some(line.head);
+            } else {
+                view.absorb(line);
+                view.logged += text.len() as u64;
+            }
         }
-        let part = view.part(view.tip.segments.len() - 1)?;
-        if !part.ends(&view.head, view.end)? {
+        let active = view.tip.segments.len() - 1;
+        let part = view.part(active)?;
+        if part.previous() != active.checked_sub(1).map(|i| &view.tip.segments[i].1) {
+            return Err(Trouble::Rows("the tip skips a segment".into()));
+        }
+        if !part.ends(logged_head.as_ref().unwrap_or(&view.head), end)? {
             return Err(Trouble::Journal("entries that were recorded are missing at its end".into()));
         }
-        while let Some(group) = part.group::<Entry>(view.end)? {
+        while let Some(group) = part.group::<Json>(view.end)? {
             if group.parent != view.head.sha256 || group.first != view.head.next {
                 return Err(Trouble::Journal("a group does not follow the last".into()));
             }
-            let line = Line { rows: view.derive(&only(group.events)?)?, from: view.end, end: group.end, head: group.head };
+            let line = Line { rows: view.derive(&only(view.end, group.events)?)?, from: view.end, end: group.end, head: group.head };
             view.late.push(line.clone());
             view.absorb(line);
+        }
+        if view.end < end { return Err(Trouble::Journal("entries that were recorded are missing".into())); }
+        // Every writer syncs before it adds to the log. So a last line with
+        // this head shows that all of it is saved, even if another line is
+        // damaged. Otherwise the last writer may have been killed before that,
+        // or its sync failed. Nobody may rely on an entry, or hear that it is
+        // recorded, while a power cut can still take it away.
+        if view.end > end && saved != Some(&view.head) {
+            let last = log.split_inclusive(|b| *b == b'\n').next_back().and_then(Line::read);
+            if last.is_none_or(|line| line.head != view.head) { part.save(end, view.end)?; }
         }
         Ok(view)
     }
@@ -218,7 +277,7 @@ impl View {
     /// Write down the rows the log lacks. Never synced, since the journal can
     /// give them again.
     fn log(&mut self) -> Result<()> {
-        let path = self.dir.join("rows").join(self.tip.log());
+        let path = made(&self.dir).join(self.tip.log());
         let mut file = File::options().write(true).create(true).truncate(false).mode(0o600).open(path)?;
         file.set_len(self.logged)?;
         file.seek(io::SeekFrom::End(0))?;
@@ -237,7 +296,7 @@ impl View {
     }
 
     /// What was recorded at a position.
-    fn group(&self, at: u64) -> Result<Group<Entry>> {
+    fn group(&self, at: u64) -> Result<Group<Json>> {
         let missing = || Trouble::Rows(format!("no entry at {at}"));
         let number = self.tip.segments.partition_point(|(start, _)| *start <= at).checked_sub(1).ok_or_else(missing)?;
         self.part(number)?.group(at)?.ok_or_else(missing)
@@ -281,23 +340,27 @@ impl View {
             Ok((key, None)) => hides(&key).map(|hides| hides.then_some((key, None))).transpose(),
             row => Some(row),
         });
-        let made = table::write(&self.dir.join("rows"), format!("{}.table", fresh()?), rows)?;
-        Ok(self.tip.tables[..kept].iter().cloned().chain(made).collect())
+        let new = table::write(&made(&self.dir), format!("{}.table", fresh()?), rows)?;
+        Ok(self.tip.tables[..kept].iter().cloned().chain(new).collect())
     }
 }
 
-fn cell(row: &Row) -> Box<serde_json::value::RawValue> { to_raw_value(row).expect("a row always encodes") }
+fn cell(row: &Row) -> Box<RawValue> { to_raw_value(row).expect("a row always encodes") }
 
-fn parse(cell: &serde_json::value::RawValue) -> Result<Row> {
+fn parse(cell: &RawValue) -> Result<Row> {
     serde_json::from_str(cell.get()).map_err(|e| Trouble::Rows(e.to_string()))
 }
 
 /// Every group holds the entry of one request.
-fn only(events: Vec<Event<Entry>>) -> Result<Entry> {
-    match <[_; 1]>::try_from(events) {
-        Ok([Event { run: 0, input }]) => Ok(input),
-        _ => Err(Trouble::Journal("a group must hold one entry".into())),
-    }
+fn only(at: u64, events: Vec<Event<Json>>) -> Result<Entry> {
+    let Ok([Event { run: 0, input }]) = <[_; 1]>::try_from(events) else {
+        return Err(Trouble::Journal("a group must hold one entry".into()));
+    };
+    // Its digest was right, so these are the bytes that some itl wrote.
+    serde_json::from_str(input.text()).map_err(|e| {
+        let writer = input.value()["itl"].as_str().map_or(String::new(), |itl| format!(", {itl},"));
+        Trouble::Setup(format!("this itl cannot go on from what was recorded at {at}. Another version{writer} wrote it, so use that or a newer one ({e})"))
+    })
 }
 
 impl View {
@@ -342,7 +405,7 @@ impl Rows for View {
 
     fn entry(&self, at: u64) -> Result<Rc<Entry>> {
         if let Some(entry) = self.read.borrow().get(&at) { return Ok(entry.clone()); }
-        let entry = Rc::new(only(self.group(at)?.events)?);
+        let entry = Rc::new(only(at, self.group(at)?.events)?);
         self.read.borrow_mut().insert(at, entry.clone());
         Ok(entry)
     }
@@ -365,6 +428,9 @@ pub struct Applied {
 #[derive(Debug, PartialEq, Serialize)]
 pub struct Audited { pub head: String, pub entries: u64, pub segments: usize, pub rows: u64 }
 
+/// What one entry can hold. A frame of the engine is a little larger.
+const LARGEST: usize = 15 << 20;
+
 /// How much the active segment may hold. Every request reads all of it.
 #[derive(Clone, Copy, Debug)]
 pub struct Limits { pub entries: usize, pub bytes: u64 }
@@ -384,10 +450,10 @@ impl Shared {
     pub fn create(dir: &Path) -> Result<Self> {
         let id = dir.file_name().and_then(|name| name.to_str()).ok_or_else(|| Trouble::Setup("missing repository ID".into()))?;
         DirBuilder::new().mode(0o700).create(dir)?;
-        DirBuilder::new().mode(0o700).create(dir.join("rows"))?;
+        DirBuilder::new().mode(0o700).create(made(dir))?;
         let writer = segments::create(dir.join("journal"), Entries::identity(id), Entries)?;
         let segments = vec![(writer.committed_bytes(), writer.generation().clone())];
-        Tip { format: FORMAT, segments, head: writer.head().clone(), tables: vec![], next: None }.save(dir)?;
+        Tip { segments, head: writer.head().clone(), tables: vec![], next: None }.save(dir)?;
         Self::open(dir.to_owned())
     }
 
@@ -409,7 +475,7 @@ impl Shared {
         match act() {
             Err(Failed { fault: Fault::Storage(Trouble::Rows(why)), .. }) => {
                 self.rebuild().map_err(Fault::Storage)?;
-                Ok((act()?, Some(format!("made the rows again from the journal, because of {why}"))))
+                Ok((act()?, Some(format!("made the rows again from the journal ({why})"))))
             }
             answer => Ok((answer?, None)),
         }
@@ -421,14 +487,32 @@ impl Shared {
             let lock = self.lock(false).map_err(Fault::Storage)?;
             let view = View::load(&self.dir).map_err(Fault::Storage)?;
             drop(lock);
+            if !view.late.is_empty() { self.catch_up(&view.head); }
             Ok(ask(&Draft::new(&view), &view)?)
         })
     }
 
-    /// Carry out a request, or say why not. After an I/O error it may still
-    /// have been recorded, so repeat it with the same ID.
+    /// Leave the rows that a question had to make for the next one. Otherwise
+    /// each would save the same entries again, if this version of itl only
+    /// reads and another one writes. Never wait for this.
+    fn catch_up(&self, saved: &Head) {
+        let Ok(_lock) = directory_lock(&self.dir, true, std::time::Duration::ZERO) else { return };
+        let _ = View::load_after(&self.dir, Some(saved)).and_then(|mut view| view.log());
+    }
+
+    /// Carry out a request at a supplied time, for tests and imports.
     pub fn apply(&self, request: &Request, now: u64) -> Answer<Applied> {
-        let (mut applied, mended) = self.mended(|| self.session().map_err(Fault::Storage)?.apply(request, now))?;
+        self.apply_with_clock(request, || now)
+    }
+
+    /// Read the clock in Unix milliseconds after waiting for the writer lock
+    /// and loading the rows. A lease may expire during either, or during a
+    /// rebuild. After an I/O error repeat the request with the same ID.
+    pub fn apply_with_clock(&self, request: &Request, now: impl Fn() -> u64) -> Answer<Applied> {
+        let (mut applied, mended) = self.mended(|| {
+            let mut session = self.session().map_err(Fault::Storage)?;
+            session.apply(request, now())
+        })?;
         applied.warning = mended.or(applied.warning);
         Ok(applied)
     }
@@ -448,7 +532,7 @@ impl Shared {
         reached("staged")?;
         let mut segments = view.tip.segments.clone();
         segments.push((view.end, stage.generation().clone()));
-        let next = Tip { format: FORMAT, segments, head: view.head.clone(), tables, next: None };
+        let next = Tip { segments, head: view.head.clone(), tables, next: None };
         Tip { next: Some(Box::new(next.clone())), ..view.tip.clone() }.save(&self.dir)?;
         reached("prepared")?;
         let writer = stage.activate()?;
@@ -459,16 +543,21 @@ impl Shared {
         Ok(writer)
     }
 
-    /// Remove what follows from the journal and is no longer in use. Only names
-    /// that this module makes, so nothing a person left here is lost.
+    /// Remove what this version made from the journal and no longer uses. Only
+    /// names that this module makes, so nothing a person left here is lost.
     fn sweep(&self, tip: &Tip) -> Result<()> {
-        let made = |part: Option<&str>, size| part.is_some_and(|part| part.len() == size && part.bytes().all(|b| b.is_ascii_hexdigit()));
-        for file in fs::read_dir(self.dir.join("rows"))?.chain(fs::read_dir(&self.dir)?) {
-            let file = file?;
-            let name = file.file_name().to_string_lossy().into_owned();
-            let used = name == tip.log() || tip.tables.iter().any(|listing| listing.name == name);
-            let ours = made(name.strip_suffix(".log"), 16) || made(name.strip_suffix(".table"), 32) || made(name.strip_prefix("new-"), 32);
-            if ours && !used { fs::remove_file(file.path())?; }
+        let hex = |part: Option<&str>, size| part.is_some_and(|part| {
+            part.len() == size && part.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
+        });
+        let log = tip.log();
+        for (dir, rows) in [(made(&self.dir), true), (self.dir.clone(), false)] {
+            for file in fs::read_dir(dir)? {
+                let file = file?;
+                let name = file.file_name().to_string_lossy().into_owned();
+                let used = name == log || tip.tables.iter().any(|listing| listing.name == name);
+                let ours = hex(name.strip_prefix("new-"), 32) || rows && (hex(name.strip_suffix(".log"), 16) || hex(name.strip_suffix(".table"), 32));
+                if ours && !used { fs::remove_file(file.path())?; }
+            }
         }
         Ok(())
     }
@@ -477,21 +566,28 @@ impl Shared {
     pub fn rebuild(&self) -> Result<()> {
         let _lock = self.lock(true)?;
         let journal = self.dir.join("journal");
+        // Without rows nothing tells what a killed command has synced. It may
+        // just have put a backup in place, or have begun a segment.
+        for path in [self.dir.parent().expect("inside the folder of journals"), &self.dir, &journal] { File::open(path)?.sync_all()?; }
         let segments = chain(&journal)?;
         let mut draft = Draft::new(Memory);
         // Replay the sealed segments. Loading the view replays the active one.
         let head = walk(&journal, &segments, segments[segments.len() - 1].0, |at, entry| draft.enter(at, entry).map_err(certain))?;
-        let rows = self.dir.join("rows");
+        let rows = made(&self.dir);
         folder(&rows)?;
-        let made = table::write(&rows, format!("{}.table", fresh()?), present(&draft).map(Ok))?;
-        let tip = Tip { format: FORMAT, segments, head, tables: made.into_iter().collect(), next: None };
-        match fs::remove_file(rows.join(tip.log())) {
+        let table = table::write(&rows, format!("{}.table", fresh()?), present(&draft).map(Ok))?;
+        let staged = table.as_ref().map(|table| rows.join(&table.name));
+        let tip = Tip { segments, head, tables: table.into_iter().collect(), next: None };
+        let mut view = View::from_tip(&self.dir, tip, true, None).inspect_err(|_| {
+            if let Some(path) = staged { let _ = fs::remove_file(path); }
+        })?;
+        match fs::remove_file(rows.join(view.tip.log())) {
             Err(e) if e.kind() != io::ErrorKind::NotFound => return Err(e.into()),
             _ => {}
         }
-        tip.save(&self.dir)?;
-        self.sweep(&tip)?;
-        View::load(&self.dir)?.log()
+        view.tip.save(&self.dir)?;
+        self.sweep(&view.tip)?;
+        view.log()
     }
 
     /// Read the whole history, check it and compare the rows with a replay.
@@ -501,8 +597,8 @@ impl Shared {
         let view = View::load(&self.dir)?;
         drop(lock);
         let mut draft = Draft::new(Memory);
-        let journal = self.dir.join("journal");
-        let head = walk(&journal, &view.tip.segments, view.end, |at, entry| draft.enter(at, entry).map_err(certain))?;
+        let (journal, segments) = (self.dir.join("journal"), &view.tip.segments);
+        let head = walk(&journal, segments, view.end, |at, entry| draft.enter(at, entry).map_err(certain))?;
         if head != view.head { return Err(Trouble::Journal("it does not end at the recorded head".into())); }
         let (mut expected, mut rows) = (present(&draft), 0);
         for row in view.rows()? {
@@ -512,7 +608,7 @@ impl Shared {
             rows += 1;
         }
         if let Some((key, _)) = expected.next() { return Err(Trouble::Rows(format!("{key:?} is missing"))); }
-        Ok(Audited { head: head.sha256, entries: head.next, segments: view.tip.segments.len(), rows })
+        Ok(Audited { head: head.sha256, entries: head.next, segments: segments.len(), rows })
     }
 }
 
@@ -528,27 +624,52 @@ fn chain(journal: &Path) -> Result<Vec<(u64, Pin)>> {
     Ok(segments)
 }
 
+/// The entries of one segment with their positions, as one unbroken history.
+struct Read { parent: String, first: u64, entries: Vec<(u64, Entry)>, last: Head }
+
+fn read(journal: &Path, (start, pin): &(u64, Pin), end: u64) -> Result<Read> {
+    let broken = |why: String| Trouble::Journal(why);
+    let part = segments::part(journal, pin)?;
+    let (parent, mut at) = part.start()?;
+    if at != *start { return Err(broken(format!("the segment does not start at {start}"))); }
+    let (mut entries, mut first, mut last) = (Vec::new(), None, Head { next: 0, sha256: parent.to_owned() });
+    while at < end {
+        let group = part.group::<Json>(at)?.ok_or_else(|| broken(format!("the history stops at {at}")))?;
+        let next = *first.get_or_insert(group.first) + entries.len() as u64;
+        if (&group.parent, group.first) != (&last.sha256, next) { return Err(broken(format!("the group at {at} does not follow the last"))); }
+        entries.push((at, only(at, group.events)?));
+        (last, at) = (group.head, group.end);
+    }
+    if at != end { return Err(broken(format!("nothing ends at {end}"))); }
+    Ok(Read { parent: parent.to_owned(), first: first.unwrap_or(0), entries, last })
+}
+
+/// Segments that other threads read ahead. More hardly help, since applying
+/// the entries in order takes longer than reading them.
+const AHEAD: usize = 2;
+
 /// Visit each entry up to `end`, a boundary in the last segment. Check that
 /// the groups form one unbroken history and return its head.
 fn walk(journal: &Path, segments: &[(u64, Pin)], end: u64, mut visit: impl FnMut(u64, &Entry) -> Result<()>) -> Result<Head> {
-    let broken = |why: String| Trouble::Journal(why);
-    let mut head: Option<Head> = None;
-    for (i, (start, pin)) in segments.iter().enumerate() {
-        let part = segments::part(journal, pin)?;
-        let (parent, mut at) = part.start()?;
-        let mut last = head.take().unwrap_or_else(|| Head { next: 0, sha256: parent.to_owned() });
-        let end = segments.get(i + 1).map_or(end, |(next, _)| *next);
-        if at != *start || last.sha256 != parent { return Err(broken(format!("the segment at {start} does not follow the last"))); }
-        while at < end {
-            let group = part.group::<Entry>(at)?.ok_or_else(|| broken(format!("the history stops at {at}")))?;
-            if (&group.parent, group.first) != (&last.sha256, last.next) { return Err(broken(format!("the group at {at} does not follow the last"))); }
-            visit(at, &only(group.events)?)?;
-            (last, at) = (group.head, group.end);
+    let ends = |i: usize| segments.get(i + 1).map_or(end, |(next, _)| *next);
+    std::thread::scope(|scope| {
+        let mut waiting = segments.iter().enumerate().map(|(i, segment)| scope.spawn(move || read(journal, segment, ends(i))));
+        let mut ahead: VecDeque<_> = waiting.by_ref().take(AHEAD).collect();
+        let mut head: Option<Head> = None;
+        while let Some(segment) = ahead.pop_front() {
+            ahead.extend(waiting.next());
+            let Read { parent, first, entries, last } = segment.join().expect("reading a segment does not panic")?;
+            let follows = match &head {
+                Some(head) => head.sha256 == parent && (entries.is_empty() || head.next == first),
+                None => first == 0,
+            };
+            if !follows { return Err(Trouble::Journal("a segment does not follow the last".into())); }
+            for (at, entry) in &entries { visit(*at, entry)?; }
+            // An empty segment only repeats where the last one ended.
+            head = if entries.is_empty() && head.is_some() { head } else { Some(last) };
         }
-        if at != end { return Err(broken(format!("nothing ends at {end}"))); }
-        head = Some(last);
-    }
-    head.ok_or_else(|| broken("it has no segments".into()))
+        head.ok_or_else(|| Trouble::Journal("it has no segments".into()))
+    })
 }
 
 /// One writer at work. After an error, start another.
@@ -577,9 +698,12 @@ impl Session<'_> {
             };
             return Ok(Applied { replies, repeated: decision.repeated.is_some(), head, warning: None });
         };
+        let text = Json::of(&entry);
+        if text.text().len() > LARGEST { return Err(Fault::Invalid("this makes more than 15 MiB to record. Use several requests".into()).into()); }
         let rows = self.view.derive(&entry)?;
         reached("decided").map_err(Fault::Storage)?;
-        self.commit(entry, rows).map_err(Fault::Storage)?;
+        // If this fails, only the journal can tell what became of it.
+        self.commit(text, rows).inspect_err(|_| self.stale = true).map_err(Fault::Storage)?;
         reached("committed").map_err(Fault::Storage)?;
         // The request is done. Nothing below can undo it or change the answer.
         let head = self.view.head().to_owned();
@@ -588,7 +712,7 @@ impl Session<'_> {
         Ok(Applied { replies, repeated: false, head, warning })
     }
 
-    fn commit(&mut self, entry: Entry, rows: Vec<Pair>) -> Result<()> {
+    fn commit(&mut self, entry: Json, rows: Vec<Pair>) -> Result<()> {
         let view = &mut self.view;
         let writer = match self.writer.take() {
             Some(writer) => writer,

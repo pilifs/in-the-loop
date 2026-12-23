@@ -1,0 +1,261 @@
+# What the ledger's events outside of landings hold, so that ledger_load.py can load a copy of it.
+# This is not for a real journal. Each area gets reviewed kinds in .itl/events when it moves there.
+schema = "itl-events/v1"
+
+[LedgerNote]
+version = 1
+role = "outcome"
+says = "A worker's note or an answer that only the ledger holds so far"
+facts = { consumer = "name", state = "name", text = { elsewhere = "a-note" } }
+
+# The line
+
+[WriterInitialized]
+version = 1
+role = "input"
+says = "The writer took over a line"
+keys = { commit = "after" }
+facts = { line = "name", after = "git", descriptor = "git", migration = { elsewhere = "a-document" } }
+
+[BaselineImported]
+version = 1
+role = "outcome"
+says = "The records that existed before were taken over"
+keys = { commit = "revision" }
+facts = { revision = "git", source = "git", inventory = "digest", entries = "number", historicalDeliveries = "number" }
+
+[RequestCheckpoint]
+version = 1
+role = "input"
+says = "Develop has to move to this commit"
+keys = { commit = "target" }
+facts = { target = "git", before = "git" }
+
+[DevelopCheckpointPublished]
+version = 1
+role = "outcome"
+latest = true
+says = "Develop moved"
+keys = { commit = "after" }
+facts = { before = "git", after = "git", receiptSha256 = "digest" }
+
+[RequestPromotion]
+version = 1
+role = "input"
+says = "Main has to move to this commit"
+keys = { commit = "target" }
+[RequestPromotion.facts]
+promotion = "name"
+authorizedBy = "name"
+base = "git"
+target = "git"
+tree = "git"
+inventory = "digest"
+transfers = { list = "digest" }
+privateSample = { list = "digest" }
+cuts = { list = { facts = { session = "name", digest = "digest", bytes = "number", kind = "name" } } }
+
+[MainAdvanced]
+version = 1
+role = "outcome"
+latest = true
+says = "Main moved"
+keys = { commit = "after" }
+facts = { before = "git", after = "git", tag = "git", tagTarget = "git" }
+
+[PublicTransferRequested]
+version = 1
+role = "decision"
+says = "A session log has to be published"
+facts = { session = "name", digest = "digest", kindOfCut = "name" }
+
+[TracePublished]
+version = 1
+role = "outcome"
+latest = true
+says = "A session log is public"
+keys = { commit = "revision" }
+[TracePublished.facts]
+revision = "git"
+session = "name"
+sha256 = "digest"
+named = "digest"
+origin = { elsewhere = "a-sentence" }
+url = "name"
+readback = "name"
+verifiedAt = "time"
+bytes = "number"
+putBytes = "number"
+puts = "number"
+scans = "number"
+
+# Runs
+
+[ApproveBriefGeneration]
+version = 1
+role = "input"
+says = "Somebody approved this version of a brief"
+facts = { copy = "name", digest = "digest", generation = "name" }
+optional = { briefId = "name", definitionSha256 = "digest", revision = "number", replaces = "digest" }
+
+[ContinueRun]
+version = 1
+role = "input"
+says = "A run gets another turn"
+keys = { run = "run" }
+[ContinueRun.facts]
+run = "name"
+leg = "name"
+parent = "git"
+memberGeneration = "name"
+runControl = "number"
+envelope = "digest"
+[ContinueRun.facts.qualification.facts]
+baseline = "git"
+parent = "git"
+generation = "name"
+legacyLinks = { list = "name" }
+[ContinueRun.facts.qualification.facts.visitedBindings.list.facts]
+session = "name"
+stream = "name"
+cutId = "digest"
+sha256 = "digest"
+bytes = "number"
+policy = "number"
+access = "name"
+disposition = "name"
+[ContinueRun.optional]
+entry = "name"
+phase = "name"
+workspace = "name"
+privateHead = "git"
+continuation = "digest"
+earlySetup = { facts = { run = "name", family = "name", generation = "name" } }
+[ContinueRun.optional.brief]
+facts = { copy = "name", digest = "digest", generation = "name" }
+[ContinueRun.optional.brief.optional]
+briefId = "name"
+definitionSha256 = "digest"
+revision = "number"
+annotations = { list = { facts = { setupRun = "name", record = "name", digest = "digest" } } }
+[ContinueRun.optional.review]
+facts = { base = "git", head = "git", domain = "name", receipt = "digest", workspace = "name" }
+[ContinueRun.optional.review.optional]
+initialHead = "git"
+reviewStart = "git"
+reviewReceipt = "digest"
+amendment = "digest"
+session = "name"
+finalReview = { facts = { base = "git", head = "git", domainRun = "name", reviewRun = "name" } }
+
+[LaunchAgentLeg]
+version = 1
+role = "decision"
+says = "An agent has to start for this turn"
+keys = { run = "run" }
+facts = { run = "name", leg = "name", parent = "git", reservation = "digest" }
+
+[AgentLegStarted]
+version = 1
+role = "outcome"
+latest = true
+says = "The agent started"
+keys = { run = "run" }
+facts = { run = "name", leg = "name", parent = "git", reservation = "digest", state = "name", pid = "number" }
+
+[AgentLegEnded]
+version = 1
+role = "outcome"
+latest = true
+says = "The agent ended"
+keys = { run = "run" }
+facts = { run = "name", leg = "name", outcome = "name", status = "number", memberGeneration = "name", pollGeneration = "number" }
+optional = { finalHead = "git" }
+
+[OrdinaryPollDue]
+version = 1
+role = "decision"
+says = "Somebody has to look at how a turn ended"
+keys = { run = "run" }
+facts = { run = "name", scope = "name", outcome = "name", memberGeneration = "name", modeGeneration = "number" }
+
+[WatcherAttentionRequested]
+version = 1
+role = "decision"
+says = "The watcher has to look at a run"
+facts = { state = "name", mutations = "number" }
+
+[FinishRun]
+version = 1
+role = "input"
+says = "A run has to end"
+keys = { run = "run" }
+facts = { run = "name", stage = "name", memberGeneration = "name" }
+
+[CancelRunGeneration]
+version = 1
+role = "input"
+says = "A run's next turn is called off"
+keys = { run = "run" }
+facts = { run = "name" }
+
+[RunFinishObserved]
+version = 1
+role = "outcome"
+says = "A run ended"
+keys = { run = "run" }
+facts = { run = "name", stage = "name", commit = "git", memberGeneration = "name" }
+optional = { leg = "digest", journalPending = "flag", steps = { list = "name" } }
+
+# Findings, jobs and interventions
+
+[ClassifyCandidates]
+version = 1
+role = "input"
+says = "Candidates for the register have to be classified"
+optional = { base = "git", human = "flag", decisions = { elsewhere = "a-document" }, confirmation = { elsewhere = "a-document" } }
+
+[JobActionObserved]
+version = 1
+role = "input"
+says = "A job needs somebody"
+[JobActionObserved.facts]
+cause = "digest"  # Of what was observed
+blocker = { elsewhere = "a-sentence" }
+observation = { facts = { job = "name", occurrence = "digest", source = "name", reason = "name", level = "name", observedAt = "time" } }
+
+[JobActionCleared]
+version = 1
+role = "outcome"
+says = "A job no longer needs anybody"
+facts = { cause = "digest", blocker = { elsewhere = "a-sentence" } }
+
+[InterventionObserved]
+version = 1
+role = "input"
+says = "Somebody stepped into a run"
+keys = { run = "run" }
+[InterventionObserved.facts]
+cause = "digest"
+run = "name"
+observation = { facts = { run = "name", kind = "name", at = "time", sources = { list = { facts = { source = "name", id = "digest" } } } } }
+
+[InterventionWindow]
+version = 1
+role = "input"
+latest = true
+says = "How often somebody stepped in during a period"
+[InterventionWindow.facts]
+cause = "digest"
+window = { list = "time" }  # Both ends, if there are any
+counts = { map = ["name", "number"] }
+clientCoverage = "name"
+completedCases = "number"
+completedCasesWithIdentifiedClientTelemetry = "number"
+observedClientRuns = { list = "name" }
+unknownClientRuns = { list = "name" }
+events = { list = { facts = { run = "name", kind = "name", at = "time", sources = { list = { facts = { source = "name", id = "digest" } } } } } }
+[InterventionWindow.facts.manualWatcherInterventions.facts]
+observed = "number"
+unknownRun = "number"
+transitions = { list = { facts = { id = "name", at = "time", source = "name", reason = "name" }, optional = { run = "name" } } }
