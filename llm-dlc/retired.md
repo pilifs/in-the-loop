@@ -225,7 +225,7 @@ merged-PR campaign and the generation phase as well, before several briefs can r
   `llm-dlc/tools/test_loop_supply.py`,
   `llm-dlc/tools/test_runner_history.py`, `llm-dlc/tools/test_publisher_history.py`,
   `llm-dlc/tools/test_shadow_inbox.py`, `engine/python/test_factory_page.py`, `engine/python/test_citation_handoff.py`
-- **Removed in:** change `plmltwnqrxro` (2026-12-23), and the two readers of its exports in the change after `rkwrwmqozsku` (2026-12-23)
+- **Removed in:** change `plmltwnqrxro` (2026-12-23), and the two readers of its exports in change `ntztsszumxvt` (2026-12-23)
 
 ### stall-preview
 
@@ -327,7 +327,7 @@ merged-PR campaign and the generation phase as well, before several briefs can r
 - **Names:** `conductor.py wait`, `conductor.py events`, `conductor.py command`, `decisions.py depend`,
   `brief_queue.py inbox`, `BRIEF_QUEUE_INBOX`, `FEATURE_LOOP_STOP_ON_COMPACT`, `FEATURE_LOOP_AGY_COMPACT`, `queue_merge.py`
 - **Files:** `llm-dlc/tools/queue_merge.py`
-- **Removed in:** the change after `rnonzotnqxom` (2026-12-23)
+- **Removed in:** change `rkwrwmqozsku` (2026-12-23)
 
 ### one-off-measurements
 
@@ -342,7 +342,7 @@ merged-PR campaign and the generation phase as well, before several briefs can r
 - **Files:** `llm-dlc/tools/benchmark_keeper.py`, `llm-dlc/tools/benchmark_maintenance.py`,
   `llm-dlc/tools/benchmark_upcoming.py`, `llm-dlc/tools/maintenance_replay.py`,
   `llm-dlc/tools/viewer_snapshot/legacy.py`, `jobs/test_coexistence.py`
-- **Removed in:** the change after `rkwrwmqozsku` (2026-12-23)
+- **Removed in:** change `ntztsszumxvt` (2026-12-23)
 
 ### whole-brief-mode
 

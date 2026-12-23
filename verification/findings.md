@@ -1948,7 +1948,7 @@ Streams that remember a failure and rethrow the same instance make the first cas
 
 ### VF-051: a second runner in the agent's workspace killed the watcher's runs of the same six jobs
 
-- **Retired (2026-12-23, change `rkwrwmqo`):** this entry names `test_coexistence.py`, which is no longer in the repository. See [`llm-dlc/retired.md#one-off-measurements`](../llm-dlc/retired.md#one-off-measurements) for what replaced it and the last commit that has it.
+- **Retired (2026-12-23, change `ntztsszu`):** this entry names `test_coexistence.py`, which is no longer in the repository. See [`llm-dlc/retired.md#one-off-measurements`](../llm-dlc/retired.md#one-off-measurements) for what replaced it and the last commit that has it.
 - **Status**: open.
 - **Raised**: 2026-11-21 by the watcher of the single-agent run `external-upgrade-evaluation`, from the six results
   collected as `torsqylr` and the user's systemd journal.

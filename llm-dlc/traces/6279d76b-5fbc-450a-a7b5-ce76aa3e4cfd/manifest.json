@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-23T09:54:56.955Z",
-  "duration_seconds": 34356,
+  "ended": "2026-12-23T09:56:22.575Z",
+  "duration_seconds": 34441,
   "stats": {
     "turns": 15,
-    "api_calls": 599,
-    "tool_calls": 1235,
+    "api_calls": 603,
+    "tool_calls": 1240,
     "tool_errors": 20,
     "compactions": 10,
     "peak_context_tokens": 565625,
     "usage": {
-      "input_tokens": 1228,
-      "output_tokens": 1325304,
-      "cache_read_input_tokens": 202660975,
-      "cache_creation_input_tokens": 5289416
+      "input_tokens": 1236,
+      "output_tokens": 1329514,
+      "cache_read_input_tokens": 204852379,
+      "cache_creation_input_tokens": 5296544
     }
   },
   "tools": {
-    "Bash": 1177,
+    "Bash": 1182,
     "Read": 17,
     "Agent": 11,
     "Write": 9,
@@ -191,24 +191,24 @@
     {
       "index": 10,
       "started": "2026-12-23T09:16:29.960Z",
-      "ended": "2026-12-23T09:54:56.955Z",
+      "ended": "2026-12-23T09:56:22.575Z",
       "turns": 0,
-      "api_calls": 64,
+      "api_calls": 68,
       "usage": {
-        "input_tokens": 130,
-        "output_tokens": 121672,
-        "cache_read_input_tokens": 23640427,
-        "cache_creation_input_tokens": 523328
+        "input_tokens": 138,
+        "output_tokens": 125882,
+        "cache_read_input_tokens": 25831831,
+        "cache_creation_input_tokens": 530456
       },
-      "peak_context_tokens": 544879
+      "peak_context_tokens": 552007
     }
   ],
   "log": {
-    "sha256": "c7a510995837a3a9cff042815edd3231f49b4a54e81b12316f82d637d36c3193",
-    "bytes": 12332073,
-    "lines": 8325,
+    "sha256": "5935412a4defe9b272679beacececc9fda578f234675f4ca32511026ab3c89dd",
+    "bytes": 12356172,
+    "lines": 8351,
     "gzip_bytes": null,
-    "cutId": "10dfe98685dbe74a071cedf91d46cb0b73fde61d4a700495d485055d0abac2fd",
+    "cutId": "6e128b071a4b3d24d252f42776383b13710c8be8f23c1f59574a424810238654",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -749,6 +749,14 @@
       "summary": "Fix six small defects in the shared tools",
       "body": "Asking sync.py init or upload for help did the work instead. Every command without a parser of its own now answers with its lines from the tool's own text, before it takes a lock.\n\nLeaving out the default test run is a person's word, but only text rules for two of the three clients held an agent back. The push and the promotion on a line without a writer now ask for a person at a terminal, except in a rehearsal. A push on a line with a writer says at once that it needs a promotion request. Before, it could run the tests and rename the change first.\n\nThe job runner counts four files of the tools folder as its own code, and did not look at them when it checked that its code is committed. An edit under way in one of them could have been taken for a landing. A refusal by a shared helper of the runs ended in a traceback and now ends in words. Every full check warned about the folder of saved cases, which is tracked on purpose. Five hints named the pipeline's old path.\n\nVerified with the quick tests that the change reaches, 161 of 161 files, 63 saved cases, and the complete test files of the trace tool, promotion, the rehearsal, the runs, the queue's keeper, publication, the job runner and its views.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "c7a510995837a3a9cff042815edd3231f49b4a54e81b12316f82d637d36c3193"
+    },
+    {
+      "change_id": "vvournqyylrnmptmxtsnnonymxrpuwwn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the changes that removed the leftovers",
+      "body": "The register of retired workflows, one results page and one finding now name the exact changes. A change note sums up the third part of the deletions.\n\nChecked with the register's own check, the guide links and the quick tests that the change reaches.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "5935412a4defe9b272679beacececc9fda578f234675f4ca32511026ab3c89dd"
     }
   ],
   "logs": {
@@ -1055,6 +1063,15 @@
       "lines": 8325,
       "gzip_bytes": null,
       "cutId": "10dfe98685dbe74a071cedf91d46cb0b73fde61d4a700495d485055d0abac2fd",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "5935412a4defe9b272679beacececc9fda578f234675f4ca32511026ab3c89dd": {
+      "url": null,
+      "bytes": 12356172,
+      "lines": 8351,
+      "gzip_bytes": null,
+      "cutId": "6e128b071a4b3d24d252f42776383b13710c8be8f23c1f59574a424810238654",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     }
