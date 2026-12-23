@@ -108,8 +108,19 @@ class Release(unittest.TestCase):
             ref = r.publish(stage, key, "resolver", role="test")
         r.record_review(key, "producer finished")
         generation = r.explain(allocation=key)[0]["generation"]
+        with patch.object(r, "holds", side_effect=ValueError("unavailable")) as holds:
+            stale = {}
+            with self.assertRaises(storage.Held):
+                r.release(key, "stale", seen=stale)
+            self.assertEqual(stale["allocation"]["generation"], generation)
+            self.assertNotIn("holds", stale)
+            with self.assertRaises(storage.Held):
+                r.purge(key, enabled=False)
+            holds.assert_not_called()
+        seen = {}
         with self.assertRaises(storage.Held):
-            r.release(key, generation, lambda row: None)
+            r.release(key, generation, lambda row: None, seen=seen)
+        self.assertEqual((seen["allocation"]["generation"], seen["holds"]), (generation, ["unverified archive custody"]))
         with r.writer() as db:
             db.execute("UPDATE allocations SET archive=? WHERE id=?", ("test receipt", key))
             file = r.live(r.get(db, key)) / "input"

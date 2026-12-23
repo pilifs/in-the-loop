@@ -24,7 +24,7 @@ from factory.landing import writer_commit
 from factory.landing import writer_effects
 from factory.briefs import writer_polls
 from factory.briefs import writer_runs
-from factory.base import places
+from factory.base import decided, places
 from factory.landing import writer_workspace
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
@@ -272,8 +272,28 @@ class Cutover(unittest.TestCase):
         args.start_revision = None
         replacement = writer_runs.register(host.authority, sync.services(), run, args)
         self.assertNotEqual(replacement["id"], original["id"])
+        # A failed check stays a failed check, even if a second read would permit the launch.
+        for start in (lambda: writer_runs.reserve(host.authority, run, replacement),
+                      lambda: writer_runs._drive(sync.services(), host.authority, replacement)):
+            with mock.patch.object(queue_state, "read", side_effect=[queue_state.Problem("first read"), {"entries": []}]) as read:
+                with self.assertRaisesRegex(queue_state.Problem, "first read"):
+                    start()
+                read.assert_called_once()
         self.assertTrue(writer_runs.reserve(host.authority, run, replacement))
+        # Each answer is kept with what it rests on, a refusal too.
+        kept = [r for r in decided.rows(decided.folder(host.root), "runs/start")
+                if r["basis"]["asked"]["step"] == "reserve"]
+        self.assertEqual([r["answer"] for r in kept], [{"refused": "member generation or selected parent changed"}, {"reserved": True}])
+        chosen = [r["basis"]["selected"]["parent/" + run.name]["command"] for r in kept]
+        self.assertEqual((chosen[0], bool(chosen[0])), (chosen[1], True))
         self.assertFalse(writer_runs.reserve(host.authority, run, replacement))
+        # A queue that can't be read gives no other answer to a launch that is refused or done before anyone asks the queue.
+        with mock.patch.object(queue_state, "read", side_effect=queue_state.Problem("cannot read the existing queue")) as read:
+            self.assertFalse(writer_runs.reserve(host.authority, run, replacement))
+            with host.authority.ledger() as ledger:
+                self.assertEqual(writer_runs.blocked(host.authority, ledger, run, original), "run or writer generation superseded")
+            read.assert_not_called()
+        self.assertFalse(decided.gaps(decided.folder(host.root)))
         self.assertEqual(
             subprocess.check_output(["git", "-C", str(host.root), "rev-parse", LINE], text=True).strip(), later
         )

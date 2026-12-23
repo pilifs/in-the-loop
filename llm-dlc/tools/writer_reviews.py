@@ -19,8 +19,8 @@ import finding_confirmation
 from factory.landing import change_log
 from factory.landing import writer_effects
 from factory.landing import writer_outputs
-import writer_review_inputs
 from factory.base.places import scratch
+from factory.rules import reviews as review_rules
 
 
 HANDLER = key(
@@ -354,11 +354,11 @@ def _publish(services, authority, ledger, before, ready):
         if any(ledger.selected(row.cmd["aggregate"])["command"] != row.cmd["id"] for row in ready):
             return "stale review generation during publication"
 
-    first = ready[0]
+    first, because = ready[0], {row.cmd["payload"]["source"] for row in ready}
     if len(ready) == 1:
         return writer_outputs.publish(
             authority, services, "review/" + first.cmd["id"], before, first.files,
-            first.subject + "\n\n" + first.body, fence=fence, manifest=key(first.manifest))
+            first.subject + "\n\n" + first.body, fence=fence, manifest=key(first.manifest), because=because)
 
     brief = first.cmd["payload"].get("brief")
     files, reviews = {}, {}
@@ -373,7 +373,7 @@ def _publish(services, authority, ledger, before, ready):
         row.subject + "\n" + row.body for row in ready)
     return writer_outputs.publish(
         authority, services, "review-batch/" + key(sorted(reviews)), before, files, message,
-        fence=fence, reviews=reviews)
+        fence=fence, reviews=reviews, because=because)
 
 
 def apply_batch(services, authority, events):
@@ -460,36 +460,10 @@ def accepted(ledger, authority, event, cmd, receipt, manifest):
 
 def intake(authority, event):
     revision = authority.ref(LINE)
-    case = event["case"]
-    if not case.startswith("verification/projects/") or ".." in Path(case).parts:
-        raise WriterError("unexpected case path in collected evidence")
-    found = writer_review_inputs.classify(authority, revision, case)
-    if found["kind"] in ("ambiguous", "support"):
-        # Historical caller triggers require explicit reconciliation. Never repurpose a receipt.
-        return {"state": "waiting", "reason": found.get("reason", "supporting caller needs disposition"),
-                "member": "comparison.json", "revision": revision}
-    missing = ("comparison.json" if found["kind"] == "missing" else
-               "plan.json" if not authority.call("--literal-pathspecs", "ls-tree", "-z", revision,
-                                                  "--", case + "/plan.json") else None)
-    if missing:
-        return {"state": "waiting", "reason": "awaiting canonical case " + case,
-                "member": missing, "revision": revision}
-    if reason := writer_review_inputs.caller_problem(authority, revision, event):
-        return {"state": "waiting", "reason": reason, "member": "comparison.json", "revision": revision}
-    pair = found["pair"]
-    jobs = (
-        [
-            {
-                "id": event["job"],
-                "case": pair["entry"],
-                "state": "collected",
-                "result": {"where": "collected", "receiptSha256": event["receipt"]},
-            }
-        ]
-        if event.get("job")
-        else []
-    )
-    cmd = register(authority, pair, {"jobs": jobs}, revision=revision)
+    found = review_rules.ready(authority, revision, event)
+    if "state" in found:
+        return found
+    cmd = register(authority, found["pair"], {"jobs": found["jobs"]}, revision=revision)
     return {"reviewCommand": cmd["id"], "source": cmd["payload"]["source"], "generation": cmd["generation"]}
 
 
@@ -513,7 +487,7 @@ def covers(authority, cmd, evidence, tip):
     if job := evidence.get("job"):
         if not evidence.get("receipt") or answer["receipts"].get(job, {}).get("receipt") != evidence["receipt"]:
             return False
-        if "caller" in evidence and any(writer_review_inputs.caller_problem(authority, rev, evidence)
+        if "caller" in evidence and any(review_rules.caller_problem(authority, rev, evidence)
                                         for rev in {payload["source"], tip}):
             return False
     for revision in {tip} if evidence.get("job") else {tip, evidence["revision"]}:

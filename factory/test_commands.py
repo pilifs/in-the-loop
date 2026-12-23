@@ -1,5 +1,6 @@
 """What the first questions say, on data in the form the areas give."""
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -9,8 +10,8 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from factory import commands, words  # noqa: E402,F401
-from factory.areas import Said  # noqa: E402
-from factory.commands import changes, findings, jobs, now, queue, runs, tests  # noqa: E402
+from factory.areas import ROOT, Said  # noqa: E402
+from factory.commands import changes, findings, jobs, now, parity, queue, runs, tests  # noqa: E402
 from factory.run import Refused  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
@@ -118,11 +119,15 @@ class Jobs(unittest.TestCase):
         with (mock.patch.object(queue, "view", return_value=briefs), mock.patch.object(jobs, "view", return_value=view),
               mock.patch.object(changes, "line", return_value={"last": None, "maintenance": {"state": None}}),
               mock.patch("factory.services.backup.known", return_value=["itl-20200102T030405Z.tar.zst"]) as copies,
+              mock.patch("factory.services.dark_run.known", return_value=None) as beside,
               mock.patch.object(runs, "known", return_value=activity) as known):
             answer = now.now()
             known.assert_called_once_with()
-            copies.side_effect = PermissionError("unreadable")
+            self.assertFalse([s for s in answer.lines if s.startswith("Dark run")])
+            copies.side_effect, beside.return_value = PermissionError("unreadable"), {"at": LONG, "problem": "a new kind"}
             unavailable = now.now()
+        self.assertEqual(unavailable.data["darkRun"], beside.return_value)
+        self.assertIn("needs a person: the dark run stopped: a new kind. `python3 factory dark show` says more", unavailable.lines)
         self.assertIn("cannot check the daily backup", unavailable.data["backup"])
         self.assertEqual(answer.data["runs"], unavailable.data["runs"])
         self.assertEqual(answer.data["runs"], activity)
@@ -290,6 +295,22 @@ class Commits(unittest.TestCase):
         with mock.patch.object(changes, "tool", return_value=Said(1, json.dumps(resolution), Path("/l"))):
             answer = changes.land("abc")
         self.assertEqual((answer.code, answer.data["workspace"]), (1, "watcher-merge-a"))
+
+
+class Parity(unittest.TestCase):
+    def test_every_action_on_the_list_names_a_function_that_exists(self):
+        known, texts = parity.areas(), {}
+        for title, rows in known.items():
+            self.assertEqual(len({row["action"] for row in rows}), len(rows), title)
+            for row in rows:
+                self.assertIn(row["itl"], parity.STATES)
+                if row["by"] != "a person, by hand":
+                    file, name = re.fullmatch(r"`(\S+)` `(\w+)`", row["by"]).groups()
+                    text = texts.get(file) or texts.setdefault(file, (ROOT / file).read_text())
+                    self.assertTrue(re.search(rf"^\s*(def|class|pub\(crate\) fn) {name}\b|^{name}\(\)", text, re.M), row)
+        self.assertIn(f" of {sum(map(len, known.values()))} actions", parity.show().lines[0])
+        with self.assertRaisesRegex(Refused, "there is no area 9. The areas are 1 "):
+            parity.show("9")
 
 
 class Words(unittest.TestCase):

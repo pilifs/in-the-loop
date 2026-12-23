@@ -121,6 +121,7 @@ import storage_review
 import storage_capacity
 import project_inputs
 import admission_history
+import admission_look
 
 assembly_capacity = records.load("assembly_capacity", Path(__file__).resolve().parent / "assembly_capacity.py")
 # Which early setups the brief queue permits now: a job of any other one waits.
@@ -393,7 +394,7 @@ RUNNER_TOOLS = ("writer_staging.py", "writer_reviews.py", "review_preparation.py
 
 
 CODE_PARTS = (("jobs", "*.py"), ("jobs/workloads", "*.py"), ("jobs/schema", "*.json"), ("verification", "pipeline.py"), ("verification", "layout.py"),
-              ("verification", "capture.py"), ("verification/schema", "*.json"), *(("llm-dlc/tools", name) for name in RUNNER_TOOLS), *own_code.SHARED)
+              ("verification", "capture.py"), ("verification/schema", "*.json"), *(("llm-dlc/tools", name) for name in RUNNER_TOOLS), ("factory/rules", "*.py"), *own_code.SHARED)
 
 
 def code_files(root=None):
@@ -2095,13 +2096,13 @@ class Runner:
             owed += max(0, (entry.get("disk") or {}).get("reservation", 0) - (peak.last if peak is not None else 0))
         return owed
 
-    def early_fits(self, data, request, fetch, *, probes=None):
+    def early_fits(self, data, request, fetch, *, probes=None, seen=None):
         """Leave a slot and the policy's proof envelope under both machine budgets."""
         if not worker_slots.room(len(self.running), self.runner["workers"], early=True):
             return "early setup leaves the last worker for foreground work"
         if fetch and self.runner["fetch_slots"] < 2:
             return "early setup leaves the last fetch slot for foreground work"
-        if why := assembly_capacity.early_reason(self.state, data, request, fetch=fetch):
+        if why := assembly_capacity.early_reason(self.state, data, request, fetch=fetch, seen=seen):
             return why
         spare = assembly_capacity.headroom(data)
         if why := self.fits(request["cpus"] + spare["cpus"], request["memory"] + spare["memory"], probes=probes):
@@ -3089,6 +3090,14 @@ def times_file(state) -> Path:
     return job_times.file(repo_store() if own else None, state)
 
 
+def decision_folder(state) -> Path:
+    """Use the runner's own state if the shared directory for observations is unavailable."""
+    try:
+        return times_file(state).parent
+    except (Exception, SystemExit):
+        return Path(state)
+
+
 def job_moment(state_dir, job_id, event, known=None, /, **fields) -> None:
     """Record one moment of a job (written, announced, seen, decided, admitted) by this command's clock. An account
     and never a gate: whatever goes wrong with the record, the command goes on. FIELDS are the moment's own words
@@ -3935,6 +3944,8 @@ def cmd_run(args):
         permits = runner.permits()
         ordered_queue, background, urgent = setup_order(permits, queue)
         foreground_waiting = None
+        seen = admission_look.Pass(runner, decision_folder(runner.state), ordered_queue, background, urgent, drain=drain, watch=bool(args.watch),
+                                   handover={"landed": landed, "steady": steady, "wanted": wants_landed} if landed else None)
         for position, (job, path, source) in enumerate(ordered_queue):
             job_id = job["id"]
             refusals.pop(job_id, None)
@@ -3942,10 +3953,12 @@ def cmd_run(args):
             # Leave closed jobs out before looking up their prerequisites.
             if runner.scan and job_id in runner.scan.superseders:
                 with runner.lock:
-                    if runner.scan.closed_by(job_id):
+                    if closed := runner.scan.closed_by(job_id):
+                        seen.read(job_id, closed=closed)
                         queue.remove((job, path, source))
                         continue
             needed, fields = format_needed(job)
+            seen.read(job_id, source=source, level=needed)
             if needed > runner.code["formatLevel"]:
                 # A job of a newer line than this runner's code: not invalid, and not this runner's to run. It is
                 # held, with the reason, until a runner whose code reads its format looks at the queue.
@@ -3958,7 +3971,9 @@ def cmd_run(args):
                     told.add((job_id, "held"))
                 refusals[job_id] = admission_history.decision(job, source, runner.code["digest"], "held", why)
                 queue.remove((job, path, source))
-                wants_landed = wants_landed or bool(landed and needed <= job_format()["level"])
+                if not wants_landed:
+                    wants_landed = bool(landed and needed <= job_format()["level"])
+                    seen.read(job_id, landedReads=wants_landed)
                 continue
             problems = validate(job, "job.schema.json") or project_problems(job, source)
             if problems and any("Additional properties are not allowed" in problem for problem in problems):
@@ -3969,6 +3984,8 @@ def cmd_run(args):
                 known = runner.known()
             needs = scheduling.prerequisites(job, known, readiness_answer(config, known)) if job.get("needs") and not problems else []
             state, why = scheduling.decide(job, problems, job_plan["cannotRun"] if job_plan else [], needs)
+            seen.read(job_id, problems=problems or None, needs=needs or None,
+                      plan=job_plan and {k: job_plan.get(k) for k in ("cpus", "memoryLimit", "diskReservation", "cannotRun")})
             if state in ("invalid", "unschedulable", "blocked"):
                 # Not started, with nothing of it run and no attempt consumed. Said once, and asked again at the
                 # next scan: a prerequisite that is resubmitted releases what it blocked.
@@ -3990,6 +4007,7 @@ def cmd_run(args):
                 stuck.append(job_id)
                 continue   # it holds nobody up: the jobs after it are looked at
             if (router := storage.Router.from_runner(r)) and (reason := router.wait_reason()):
+                seen.read(job_id, storage=reason)
                 decisions[job_id] = {"state": "waiting", "why": reason}
                 stuck.append(job_id)
                 continue
@@ -4000,6 +4018,7 @@ def cmd_run(args):
                 continue
             if job_id not in urgent and (unpermitted := setup_permits.held(permits, job)):
                 # The queue withdrew its early setup, or never permitted it. It holds nobody up.
+                seen.read(job_id, unpermitted=setup_permits.owner(job) or "no permit named")
                 if (job_id, unpermitted) not in told:
                     print(f"{job_id}: deferred: {unpermitted}", flush=True)
                     told.add((job_id, unpermitted))
@@ -4021,23 +4040,30 @@ def cmd_run(args):
             with runner.lock, assembly_capacity.locked(runner.state):
                 # The worker that freed this slot could have passed a replacement
                 # since pending() read the queue. Check under the same lock as start.
-                if runner.scan and runner.scan.closed_by(job_id):
+                if runner.scan and (closed := runner.scan.closed_by(job_id)):
+                    seen.read(job_id, closed=closed)
                     queue.remove((job, path, source))
                     continue
                 memory = runner.reservation(job, job_plan, source)
                 probes = []
+                seen.read(job_id, memory=memory, running=seen.at_work(), probes=probes)
                 why = runner.fits(job_plan["cpus"], memory, probes=probes)
                 if why is None:
                     request = assembly_capacity.demand(job_plan["cpus"], memory, download=download_at_start(job), spool=job_spool(job))
                     budget = assembly_capacity.read(runner.state)
-                    why = (runner.early_fits(budget, request, fetches(job), probes=probes) if early else
-                           assembly_capacity.reason(runner.state, budget, request))
+                    shared = {"policy": budget.get("policy")} if budget else None
+                    fetch = early and fetches(job)
+                    seen.read(job_id, request=request, budget=shared, fetches=fetch)
+                    why = (runner.early_fits(budget, request, fetch, probes=probes, seen=shared) if early else
+                           assembly_capacity.reason(runner.state, budget, request, seen=shared))
                 # The free-disk floor, asked last and only of a job that would start now: in report mode it is logged
                 # and started all the same; enforced, it waits as a job does that has no room in memory.
                 try:
                     spare = parse_bytes(config["defaults"].get("disk", DEFAULTS["defaults"]["disk"])) if early else None
                     look = runner.disk_look(job_id, job_plan["diskReservation"], spare=spare) if why is None else None
+                    seen.read(job_id, disk=look)
                 except (storage.Held, OSError) as exc:
+                    seen.read(job_id, storageFault=str(exc))
                     decisions[job_id] = {"state": "waiting", "why": "proof storage: " + str(exc)}
                     stuck.append(job_id)
                     continue
@@ -4050,6 +4076,7 @@ def cmd_run(args):
                     why = look["why"]
                     runner.disk_log(job_id, look, "deferred")
                 if why and assembly_capacity.read(runner.state):
+                    seen.read(job_id, shared=True)
                     foreground_waiting = foreground_waiting or job_id
                     decisions[job_id] = {"state": "deferred", "why": why, "resourceWait": True}
                     stuck.append(job_id)
@@ -4069,12 +4096,15 @@ def cmd_run(args):
                     with runner.permit_claim(job, permits) as current:
                         if not current or (setup_permits.tagged(job) and
                                            (runner.draining() or nudge_time(runner.state) != nudged)):
+                            seen.read(job_id, changed="permits" if not current else "queue")
                             decisions[job_id] = {"state": "deferred", "why": "queue changed before the setup job's claim",
                                                  "earlyReason": "refresh"}
                             stuck.append(job_id)
                             continue
                         started = runner.start(job, path, source, job_plan, memory, look, early=early, probes=probes)
+                        seen.read(job_id, taken=not started)
                 if started:
+                    seen.started.append(job_id)
                     last_look = False
                     if look and look["held"]:
                         runner.disk_log(job_id, look, "would-defer")
@@ -4093,6 +4123,7 @@ def cmd_run(args):
                         })
                     break
         runner.say({**decisions, **refusals})
+        seen.save({**decisions, **refusals})
         if observing:
             observing = admission_history.observe(ROOT, refusals, observed)
         if queue and not runner.running and not args.watch and len(stuck) == len(queue):
@@ -5662,7 +5693,7 @@ def collect_locked(args, config, receipts):
         if result.get("pipelineError"):
             write_json(dest / "pipeline-error.json", result["pipelineError"])
         diff_kept = keep_diff(src / "changes.diff", dest, result) if (src / "changes.diff").exists() else None
-        applied, conflicts, kept = [], [], []
+        applied, conflicts, kept, before = [], [], [], {}
         apply = result["status"] == "passed"
         for out in result["outputs"]:
             rel = out["path"]
@@ -5672,6 +5703,7 @@ def collect_locked(args, config, receipts):
             new = (src / "outputs" / rel).read_bytes()
             current_path = ROOT / rel
             current = current_path.read_bytes() if current_path.exists() else None
+            before[rel] = None if current is None else sha256(current)
             source = show(result["sourceCommit"], rel)
             if not apply:
                 kept.append(rel)
@@ -5687,7 +5719,7 @@ def collect_locked(args, config, receipts):
                 keep = dest / "outputs" / rel
                 keep.parent.mkdir(parents=True, exist_ok=True)
                 keep.write_bytes(new)
-        result["collected"] = {"at": iso(now()), "applied": applied, "conflicts": conflicts, "kept": kept,
+        result["collected"] = {"at": iso(now()), "applied": applied, "conflicts": conflicts, "kept": kept, "before": before,
                                "why": None if apply else f"not applied: the job {result['status']}",
                                # The staged result this was collected from: a collect run again on the same
                                # bytes finds its work done (already_collected).

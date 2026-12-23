@@ -318,6 +318,7 @@
         "applied": {"type": "array", "items": {"type": "string"}},
         "conflicts": {"type": "array", "items": {"type": "string"}},
         "kept": {"type": "array", "items": {"type": "string"}},
+        "before": {"description": "The SHA-256 of each output's file in the working copy just before the collect, null where there was none. With the file at the job's commit and the new one, it says why an output was applied or not.", "type": "object", "additionalProperties": {"type": ["string", "null"]}},
         "why": {"type": ["string", "null"]},
         "disk": {"description": "Where the job's disk use ends, measured at the collect. resultBytes: what the collected result takes in the checkout. retainedBytes: what the collected attempt's folder still holds on the collecting machine once the collect and the prune that ends it are done (null when that folder is on another machine).", "type": "object", "properties": {"resultBytes": {"type": "integer"}, "retainedBytes": {"type": ["integer", "null"]}}},
         "staged": {

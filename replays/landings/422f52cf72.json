@@ -1,0 +1,67 @@
+{
+ "id": "78c58794836de39c41b151a55505dddb317a06fc8fb802cba76355e81a87a995",
+ "input": {
+  "event": {
+   "after": "31171a046c56da7421e92ee16b83f4c19ac11f39",
+   "changedPaths": [
+    "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/manifest.json",
+    "verification/results/2026/12/14/20261214-210208-spring-04-batch-j08-landed-tests-4b234a28/logs/3-transplant.log",
+    "verification/results/2026/12/14/20261214-210208-spring-04-batch-j08-landed-tests-4b234a28/result.json"
+   ]
+  },
+  "read": {
+   "trees": {
+    "31171a046c56da7421e92ee16b83f4c19ac11f39": {
+     "verification/review-candidates.json": "100644 blob 0322fb757e8dcedcdd779df8703710acfc74e9cf"
+    }
+   },
+   "blobs": {
+    "31171a046c56da7421e92ee16b83f4c19ac11f39:verification/results/2026/12/14/20261214-210208-spring-04-batch-j08-landed-tests-4b234a28/result.json": {
+     "id": "20261214-210208-spring-04-batch-j08-landed-tests-4b234a28",
+     "status": "passed",
+     "attention": [
+      "step 2 (parent) passed, but the log mentions running out of memory (2×)",
+      "step 3 (transplant) passed, but the log mentions running out of memory (2×)"
+     ],
+     "job": {
+      "spec": {
+       "labels": {
+        "setup": []
+       }
+      }
+     },
+     "finishedAt": "2026-12-14T22:40:57+00:00",
+     "outputs": [
+      {}
+     ],
+     "collected": {
+      "conflicts": []
+     }
+    },
+    "31171a046c56da7421e92ee16b83f4c19ac11f39:verification/review-candidates.json": {
+     "decisions": {
+      "RC-f85e33fd0d": {}
+     }
+    }
+   }
+  }
+ },
+ "answer": {
+  "reviews": [],
+  "projections": [
+   "metrics"
+  ],
+  "ambiguousInputs": [],
+  "jobs": {
+   "20261214-210208-spring-04-batch-j08-landed-tests-4b234a28": [
+    {
+     "job": "20261214-210208-spring-04-batch-j08-landed-tests-4b234a28",
+     "reason": "memory-pressure",
+     "level": "action",
+     "source": "receipt",
+     "observedAt": "2026-12-14T22:40:57+00:00"
+    }
+   ]
+  }
+ }
+}

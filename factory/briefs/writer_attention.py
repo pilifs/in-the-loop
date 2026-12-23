@@ -1,19 +1,8 @@
 """Record the watcher's typed observations with its existing occurrence keys."""
 
-from dataclasses import dataclass
-import hashlib
 import json
-from pathlib import Path
-import sys
-from typing import Iterator, TypedDict
 
 from factory.landing.commit_writer import key
-from factory.landing.writer_ledger import fact_document
-
-JOBS = str(Path(__file__).resolve().parents[2] / "jobs")
-if JOBS not in sys.path:
-    sys.path.append(JOBS)
-import job_attention
 
 
 def observe(authority, before, actions, observations):
@@ -105,73 +94,9 @@ def recalled(authority, since, until):
     return None
 
 
-class Collection(TypedDict, total=False):
-    conflicts: bool | None
-
-
-class Attention(TypedDict, total=False):
-    """The collected branch of job_attention.reasons reads only these fields."""
-
-    status: str | None
-    finishedAt: str | None
-    problem: bool | None
-    collected: Collection | None
-    attention: list[str] | None
-
-
-@dataclass(frozen=True)
-class Receipt:
-    path: str
-    job: str
-    digest: str
-    fields: Attention
-
-
-def project_receipt(path: str, job: str, blob: bytes) -> Receipt:
-    raw = json.loads(blob)
-    if raw.get("id") != job:
-        raise ValueError("landed result and job key disagree")
-
-    # Preserve absence, nulls and note order. Only truth is used for problems
-    # and conflicts. Keep malformed shapes for v1's own short-circuiting.
-    fields = {k: raw[k] for k in ("status", "finishedAt", "attention", "problem", "collected") if k in raw}
-    if fields.get("problem") is not None:
-        fields["problem"] = bool(fields["problem"])
-    collected = fields.get("collected")
-    if isinstance(collected, dict):
-        fields["collected"] = {}
-        if "conflicts" in collected:
-            value = collected["conflicts"]
-            fields["collected"]["conflicts"] = None if value is None else bool(value)
-    return Receipt(path, job, hashlib.sha256(blob).hexdigest(), fields)
-
-
-def landed_receipts(authority, revision: str, paths: list[str]) -> Iterator[Receipt]:
-    """Read one at a time. A failure on the next path must leave the previous fact durable."""
-    from promotion_records import layout
-
-    for path in paths:
-        if not (found := layout.result_id_of(path)) or found[1] != "result.json":
-            continue
-        blob = authority.command("cat-file", "blob", revision + ":" + path)
-        if blob.returncode:
-            if not authority.call("ls-tree", revision, "--", path):
-                continue
-            raise ValueError("cannot read the landed result at " + path)
-        yield project_receipt(path, found[0], blob.stdout)
-
-
-def receipt_fact(repository: str, revision: str, receipt: Receipt) -> dict:
-    """Pure v1 decision. The ledger still checks the identity against prior bytes."""
-    job, source = receipt.job, receipt.digest
-    observations = job_attention.reasons({"id": job, "state": "collected", "result": receipt.fields}, {}, {})
-    return fact_document(
-        repository, "JobReceiptObserved", "job/" + job, source,
-        {"job": job, "receipt": source, "revision": revision, "observations": observations},
-    )
-
-
 def landing(authority, event):
+    from factory.rules.landings import landed_receipts, receipt_fact
+
     revision = event["after"]
     sources = {}
     for receipt in landed_receipts(authority, revision, event.get("evidence", {}).get("changedPaths", [])):

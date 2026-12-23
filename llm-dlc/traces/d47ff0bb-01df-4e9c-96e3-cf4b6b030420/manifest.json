@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-23T23:44:08.709Z",
-  "duration_seconds": 56903,
+  "ended": "2026-12-23T23:45:27.257Z",
+  "duration_seconds": 56982,
   "stats": {
     "turns": 22,
-    "api_calls": 792,
-    "tool_calls": 1113,
+    "api_calls": 793,
+    "tool_calls": 1115,
     "tool_errors": 14,
     "compactions": 7,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 1644,
-      "output_tokens": 1538147,
-      "cache_read_input_tokens": 281731539,
-      "cache_creation_input_tokens": 4200028
+      "input_tokens": 1646,
+      "output_tokens": 1539195,
+      "cache_read_input_tokens": 282281604,
+      "cache_creation_input_tokens": 4201624
     }
   },
   "tools": {
-    "Bash": 1061,
+    "Bash": 1063,
     "Agent": 14,
     "SendMessage": 11,
     "Write": 11,
@@ -153,24 +153,24 @@
     {
       "index": 7,
       "started": "2026-12-23T22:33:11.628Z",
-      "ended": "2026-12-23T23:44:08.709Z",
+      "ended": "2026-12-23T23:45:27.257Z",
       "turns": 2,
-      "api_calls": 129,
+      "api_calls": 130,
       "usage": {
-        "input_tokens": 266,
-        "output_tokens": 131219,
-        "cache_read_input_tokens": 46575712,
-        "cache_creation_input_tokens": 527908
+        "input_tokens": 268,
+        "output_tokens": 132267,
+        "cache_read_input_tokens": 47125777,
+        "cache_creation_input_tokens": 529504
       },
-      "peak_context_tokens": 550067
+      "peak_context_tokens": 551663
     }
   ],
   "log": {
-    "sha256": "1eca7065deb0a7e949be6cbb3913dbb0ab1d0a7366b03a463ce743a1d3c327fb",
-    "bytes": 10160112,
-    "lines": 8717,
+    "sha256": "306af5ccaf68130dbf529f9c0d0fd39efc4b5ca585b31bfc2b68bc8ada46a221",
+    "bytes": 10168114,
+    "lines": 8727,
     "gzip_bytes": null,
-    "cutId": "c01fb50d59fa6eb0757eeb4a454670409fec7498ce349db528a02ddfa3fac6a4",
+    "cutId": "5073b6a0276815f983d9dec9de4b49fb00168f87f40283b6fe27ae254a01ce3c",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -808,6 +808,14 @@
       "log_sha256": "1abe397875b1938a3c8bb8d9440151312c67a72f5e027e3baaa8d74c018304cc"
     },
     {
+      "change_id": "uskslwvymkltmsxzpsmvztmnvvtntoon",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 2 passed",
+      "body": "Outputs applied for 2 of the 2 job(s). 20261223-225553-resolve-d9f27e6fa2ad-a5-build-the-jars-a: passed: 1 passed step(s) in 3m03s, peak 1.5 GiB (estimated 15m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261223-225553-resolve-fa88a8bdb288-a6-build-the-jars-a: passed: 1 passed step(s) in 3m35s, peak 1.9 GiB (estimated 15m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "d5fbfe330f34bfef5c9f3f44ab296815c8a87d5958d0ea89d2236badcbc370c5"
+    },
+    {
       "change_id": "vnqzknnxysxtrrtltnxqrkkwsuuumxtp",
       "commit_id": null,
       "immutable": false,
@@ -958,6 +966,14 @@
       "summary": "Name the session that made a commit, and take in INK-R's other notes",
       "body": "`sync.py trace REV` prints `made by`: the session whose command made the commit, from the record the writer keeps on the machine. The trace lines of a commit also name sessions that were only at work beside it. VF-084 had been closed with a claim about `itl why` that is not so, and its text and the specification are corrected (51e47b1518d6). A damaged row in the record leaves the maker unknown.\n\nA decision's commit always names its file with --only. Checking first whether other files had changes left a gap in which another session's edit could slip in (08635916b16c).\n\nThe jobs guide describes the way from a blocked job to the evidence as it works on the real job of VF-081 (ea29ce6cba62). Smaller corrections: which notes of examples 147 and 148 are history, when VF-055 can close if a verdict does change, what VF-127 once waited for, and the full job names in VF-051.\n\n151 of 151 reached test files pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "1eca7065deb0a7e949be6cbb3913dbb0ab1d0a7366b03a463ce743a1d3c327fb"
+    },
+    {
+      "change_id": "zssyrrkzxtllptyxtwvqlywtwywzusll",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the dark run and the landing record into the clean-up of the findings list",
+      "body": "The line had taken in the saved decisions, the landing record and the dark run (5a3d10ec84b6). Both sides had added an import to factory/test_commands.py, and both are kept. The cost inventory is the line's, estimated again. The generated pages come from `sync.py regenerate`.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "306af5ccaf68130dbf529f9c0d0fd39efc4b5ca585b31bfc2b68bc8ada46a221"
     }
   ],
   "logs": {
@@ -1013,6 +1029,15 @@
       "url": null,
       "cutId": "bbbf468a4c5b74ec0e749387fed86f2559359c638e236cfd326cf9a6f56e3f86",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-a4f0c98dbe92293b4",
+      "generation": 1
+    },
+    "1eca7065deb0a7e949be6cbb3913dbb0ab1d0a7366b03a463ce743a1d3c327fb": {
+      "bytes": 10160112,
+      "lines": 8717,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "c01fb50d59fa6eb0757eeb4a454670409fec7498ce349db528a02ddfa3fac6a4",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
     "215b2566824e5b6dcdc6ecaf8c04c4e104db439bac89da142205f56700035d13": {
@@ -1294,6 +1319,15 @@
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-ad1393a67d2d5eaa9",
       "generation": 1
     },
+    "af33499da963c100a8f97e40593abdfb19b2ac002a8c9811cc67dde5f1cd24f7": {
+      "bytes": 9934950,
+      "lines": 8494,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "9304af58cb281a2b86150e80216d2a8722b22fe46a48a33046f7f2334b15c5ab",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
     "b5cbdc794183503f157081546217e9de73bd5434552ddc375da828f7f93cd9a4": {
       "bytes": 8821642,
       "lines": 7562,
@@ -1348,6 +1382,15 @@
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-a980306a2bee601b0",
       "generation": 1
     },
+    "c803434277da99ad180ca96d83100af1d3a88c06d747b9ef1b60d876141f85cc": {
+      "bytes": 10155480,
+      "lines": 8712,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "80d866de60bd3f3882da40e735c38655cc22df2d95470df143951b5ada781bbe",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
     "c8227ec839a7bfcc5ab3eae6782089abae3ffdfdc9e5a23ba58380a7d786002c": {
       "bytes": 805908,
       "lines": 370,
@@ -1399,6 +1442,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "f7054e1f802fff97c503638308de177f2598304e64f7d05c3f936eba75b705f1",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "d5fbfe330f34bfef5c9f3f44ab296815c8a87d5958d0ea89d2236badcbc370c5": {
+      "bytes": 9867388,
+      "lines": 7678,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "6513d29c8d5ee5032109db215ff707c635407dd948d858ec7d3d1ea34663e441",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
@@ -1528,30 +1580,12 @@
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
-    "af33499da963c100a8f97e40593abdfb19b2ac002a8c9811cc67dde5f1cd24f7": {
+    "306af5ccaf68130dbf529f9c0d0fd39efc4b5ca585b31bfc2b68bc8ada46a221": {
       "url": null,
-      "bytes": 9934950,
-      "lines": 8494,
+      "bytes": 10168114,
+      "lines": 8727,
       "gzip_bytes": null,
-      "cutId": "9304af58cb281a2b86150e80216d2a8722b22fe46a48a33046f7f2334b15c5ab",
-      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
-      "generation": 1
-    },
-    "c803434277da99ad180ca96d83100af1d3a88c06d747b9ef1b60d876141f85cc": {
-      "url": null,
-      "bytes": 10155480,
-      "lines": 8712,
-      "gzip_bytes": null,
-      "cutId": "80d866de60bd3f3882da40e735c38655cc22df2d95470df143951b5ada781bbe",
-      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
-      "generation": 1
-    },
-    "1eca7065deb0a7e949be6cbb3913dbb0ab1d0a7366b03a463ce743a1d3c327fb": {
-      "url": null,
-      "bytes": 10160112,
-      "lines": 8717,
-      "gzip_bytes": null,
-      "cutId": "c01fb50d59fa6eb0757eeb4a454670409fec7498ce349db528a02ddfa3fac6a4",
+      "cutId": "5073b6a0276815f983d9dec9de4b49fb00168f87f40283b6fe27ae254a01ce3c",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }

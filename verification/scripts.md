@@ -10,31 +10,31 @@ A brief, a results page or a finding that names a script is a *record*: it shows
 
 | Script | Owner | Committed jobs that run it | Tests | Other callers |
 |---|---|---|---|---|
-| `capture.py` | the pipeline | none | `test_vm_inventory.py`, `test_capture.py`, `test_pipeline.py` | `factory/briefs/brief_queue.py`; `factory/services/writer_service.py`; `jobs/job_copies_until_itl.py`; 5 page(s), such as `jobs/schema/result.schema.json`; 3 run record(s), such as `llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md` |
-| `layout.py` | the pipeline | none | `test_base.py`, `test_script_inventory.py`, `test_run.py` | `examples/tools/accept.py`; `factory/briefs/brief_queue.py`; `factory/briefs/queue_keeping.py`; 5 page(s), such as `jobs/README.md`; 5 run record(s), such as `llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md` |
+| `capture.py` | the pipeline | none | `test_vm_inventory.py`, `test_capture.py`, `test_pipeline.py` | `factory/briefs/brief_queue.py`; `factory/services/writer_service.py`; `jobs/job_copies_until_itl.py`; 8 page(s), such as `factory/actions.md`; 3 run record(s), such as `llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md` |
+| `layout.py` | the pipeline | none | `test_base.py`, `test_script_inventory.py`, `test_run.py` | `examples/tools/accept.py`; `factory/briefs/brief_queue.py`; `factory/briefs/queue_keeping.py`; 7 page(s), such as `jobs/README.md`; 5 run record(s), such as `llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md` |
 
 ## Compatibility entry point (1)
 
 | Script | Owner | Committed jobs that run it | Tests | Other callers |
 |---|---|---|---|---|
-| `pipeline.py` | the pipeline | none | `test_workflow.py`, `test_build.py`, `test_batch.py` | `engine/timeout_oracle.py`; `examples/tools/accept.py`; `examples/tools/build.py`; 51 page(s), such as `CLAUDE.md`; 53 run record(s), such as `llm-dlc/loops/05-first-attempt-evidence-hardening-setup.md` |
+| `pipeline.py` | the pipeline | none | `test_workflow.py`, `test_build.py`, `test_batch.py` | `engine/timeout_oracle.py`; `examples/tools/accept.py`; `examples/tools/build.py`; 57 page(s), such as `CLAUDE.md`; 53 run record(s), such as `llm-dlc/loops/05-first-attempt-evidence-hardening-setup.md` |
 
 ## Test (12)
 
 | Script | Owner | Committed jobs that run it | Tests | Other callers |
 |---|---|---|---|---|
-| `experiments/concurrency-proof-library/test_commission.py` | experiments | none | none | 1 page(s), such as `lib/tests/costs.json` |
-| `experiments/older-proofs-again/test_again.py` | experiments | none | none | 1 page(s), such as `lib/tests/costs.json` |
-| `experiments/proof-follow-ups/test_stripe_stream.py` | experiments | none | none | 1 page(s), such as `lib/tests/costs.json`; 1 run record(s), such as `llm-dlc/loops/12c-proof-follow-ups-3.md` |
-| `merged-pr-links/s01-s50/door-online/test_check.py` | merged-pr-links | none | none | 1 page(s), such as `lib/tests/costs.json` |
-| `merged-pr-links/s01-s50/maven-war/test_replay.py` | merged-pr-links | none | none | 1 page(s), such as `lib/tests/costs.json` |
-| `merged-pr-links/t01-t10/test_audit.py` | merged-pr-links | none | none | 3 page(s), such as `lib/tests/costs.json` |
-| `projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-4/test_frame_readback.py` | projects | none | none | 4 page(s), such as `lib/tests/costs.json` |
-| `test_capture.py` | the pipeline | none | `test_attempts.py`, `test_brief_queue.py`, `test_pipeline.py` | 5 page(s), such as `jobs/README.md`; 2 run record(s), such as `llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md` |
-| `test_layout.py` | the pipeline | none | none | 4 page(s), such as `lib/tests/costs.json` |
-| `test_merged_pr_qualification.py` | the pipeline | none | `test_script_inventory.py` | `jobs/script_inventory.py`; 3 page(s), such as `lib/tests/costs.json`; 3 run record(s), such as `llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md` |
-| `test_pipeline.py` | the pipeline | 2, the last `20261203-080659-vf-097-items-1-and-2-replayed-the-free-d` (passed) | `test_formats.py`, `test_release_rehearsal.py`, `test_view.py` | `engine/timeout_oracle.py`; `jobs/pipeline.py`; `verification/storage/current-drive/exercise.py`; 13 page(s), such as `itl/changes/2026/12/parallel-brief-handover-b11cf454a0f5f3fb.md`; 11 run record(s), such as `llm-dlc/loops/build-orchestration.md` |
-| `test_workflow_replay.py` | the pipeline | none | none | `lib/tools/quick_tests.py`; 4 page(s), such as `briefs/accepted/boot-u16-u20-logging.md`; 1 run record(s), such as `llm-dlc/loops/16-durable-brief-records-results.md` |
+| `experiments/concurrency-proof-library/test_commission.py` | experiments | none | none | 3 page(s), such as `lib/tests/costs.json` |
+| `experiments/older-proofs-again/test_again.py` | experiments | none | none | 3 page(s), such as `lib/tests/costs.json` |
+| `experiments/proof-follow-ups/test_stripe_stream.py` | experiments | none | none | 3 page(s), such as `lib/tests/costs.json`; 1 run record(s), such as `llm-dlc/loops/12c-proof-follow-ups-3.md` |
+| `merged-pr-links/s01-s50/door-online/test_check.py` | merged-pr-links | none | none | 3 page(s), such as `lib/tests/costs.json` |
+| `merged-pr-links/s01-s50/maven-war/test_replay.py` | merged-pr-links | none | none | 3 page(s), such as `lib/tests/costs.json` |
+| `merged-pr-links/t01-t10/test_audit.py` | merged-pr-links | none | none | 5 page(s), such as `lib/tests/costs.json` |
+| `projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-4/test_frame_readback.py` | projects | none | none | 6 page(s), such as `lib/tests/costs.json` |
+| `test_capture.py` | the pipeline | none | `test_attempts.py`, `test_brief_queue.py`, `test_pipeline.py` | 7 page(s), such as `jobs/README.md`; 2 run record(s), such as `llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md` |
+| `test_layout.py` | the pipeline | none | none | 6 page(s), such as `lib/tests/costs.json` |
+| `test_merged_pr_qualification.py` | the pipeline | none | `test_script_inventory.py` | `jobs/script_inventory.py`; 5 page(s), such as `lib/tests/costs.json`; 3 run record(s), such as `llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md` |
+| `test_pipeline.py` | the pipeline | 2, the last `20261203-080659-vf-097-items-1-and-2-replayed-the-free-d` (passed) | `test_formats.py`, `test_release_rehearsal.py`, `test_view.py` | `engine/timeout_oracle.py`; `jobs/pipeline.py`; `verification/storage/current-drive/exercise.py`; 18 page(s), such as `factory/README.md`; 11 run record(s), such as `llm-dlc/loops/build-orchestration.md` |
+| `test_workflow_replay.py` | the pipeline | none | none | `lib/tools/quick_tests.py`; 6 page(s), such as `briefs/accepted/boot-u16-u20-logging.md`; 1 run record(s), such as `llm-dlc/loops/16-durable-brief-records-results.md` |
 
 ## Supported campaign replay (283)
 
@@ -183,7 +183,7 @@ A brief, a results page or a finding that names a script is a *record*: it shows
 | `merged-pr-links/r01-r50/check_releases.py` | merged-pr-links | 1, the last `20261126-185408-repeat-the-organic-java-r-series-release` (passed) | none | 1 page(s), such as `verification/merged-pr-links/r01-r50/upstream.md`; 1 run record(s), such as `llm-dlc/loops/organic-java-merged-pr-links-r01-r50-brief-results.md` |
 | `merged-pr-links/s01-s50/door-gradle-module/compile.sh` | merged-pr-links | none | none | `verification/merged-pr-links/s01-s50/door-gradle-module/gate.py`; 1 page(s), such as `verification/merged-pr-links/s01-s50/door-gradle-module/gate.json` |
 | `merged-pr-links/s01-s50/door-gradle-module/gate.py` | merged-pr-links | 2, the last `20261128-192124-a-real-gradle-build-resolves-behind-a-re` (passed) | none | `verification/merged-pr-links/s01-s50/door-gradle-module/compile.sh`; 1 run record(s), such as `llm-dlc/loops/in-the-loop-setup-as-a-tool-brief-results.md` |
-| `merged-pr-links/s01-s50/door-online/check.py` | merged-pr-links | 2, the last `20261129-021203-read-s48-s-upstream-maven-plugin-wars-on` (passed) | `test_check.py` | 1 page(s), such as `lib/tests/costs.json`; 1 run record(s), such as `llm-dlc/loops/in-the-loop-door-online-follow-up-results.md` |
+| `merged-pr-links/s01-s50/door-online/check.py` | merged-pr-links | 2, the last `20261129-021203-read-s48-s-upstream-maven-plugin-wars-on` (passed) | `test_check.py` | 3 page(s), such as `lib/tests/costs.json`; 1 run record(s), such as `llm-dlc/loops/in-the-loop-door-online-follow-up-results.md` |
 | `merged-pr-links/s01-s50/gradle-module/compile.sh` | merged-pr-links | none | none | `verification/merged-pr-links/s01-s50/door-gradle-module/compile.sh`; `verification/merged-pr-links/s01-s50/door-gradle-module/gate.py`; `verification/merged-pr-links/s01-s50/gradle-module/gate.py`; 2 page(s), such as `verification/merged-pr-links/s01-s50/gradle-module/readiness-gate.json` |
 | `merged-pr-links/s01-s50/gradle-module/gate.py` | merged-pr-links | 4, the last `20261128-023123-a-gradle-build-reads-offline-a-library-t` (passed) | none | `verification/merged-pr-links/s01-s50/door-gradle-module/compile.sh`; `verification/merged-pr-links/s01-s50/door-gradle-module/gate.py`; 1 page(s), such as `jobs/README.md`; 1 run record(s), such as `llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md` |
 | `merged-pr-links/s01-s50/gradle/replay.py` | merged-pr-links | 3, the last `20261127-145111-isolate-the-third-class-in-the-gradle-bo` (passed) | none | `verification/merged-pr-links/s01-s50/door-maven-war/gate.py`; `verification/storage/current-drive/pilot.py`; 2 page(s), such as `examples/597-boot-gradle-incremental-descriptions/recorded-comparison.json` |
