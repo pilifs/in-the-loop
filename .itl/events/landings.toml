@@ -1,0 +1,198 @@
+# What the shared journal may hold about landing a commit, and about the work that follows a landing.
+# `itl` refuses an event of any other kind or with any other fact. The journal keeps a copy of each version.
+#
+#   itl work kinds check     Does this checkout's file differ from the journal's copy?
+#   itl work kinds update    Copy what is new into the journal. Run it once the change has landed
+#
+# To change a kind, raise its version. A version that is in the journal never changes, only its sentence.
+# Types and roles: engine/work/README.md#say-what-an-event-may-hold
+
+schema = "itl-events/v1"
+
+# The landing record. The commit writer keeps the same kinds with the same facts in Git, so change both together.
+
+[LandingRecordStarted]
+version = 1
+role = "input"
+says = "From this landing on, the record in Git is complete"
+facts = { landing = "git", line = "git" }
+
+[CommitPrepared]
+version = 1
+role = "input"
+says = "A commit is ready in a private workspace"
+keys = { attempt = "attempt", commit = "candidate" }
+facts = { submission = "name", attempt = "name", request = "git", candidate = "git", before = "git" }
+
+[LandingRequested]
+version = 1
+role = "input"
+says = "Somebody asks to land a commit"
+keys = { attempt = "attempt", commit = "candidate" }
+facts = { submission = "name", candidate = "git", before = "git" }
+[LandingRequested.optional]
+attempt = "name"     # Missing if it was refused before an attempt began. Nothing is frozen then either
+request = "git"
+replaces = "name"    # The attempt that this one takes over from
+late = "flag"        # Added afterwards, for a landing that recorded nothing itself
+[LandingRequested.optional.process.facts]
+pid = "number"
+started = "number"   # In clock ticks since the machine started, to tell a process from a later one with its number
+boot = "name"
+host = "digest"
+space = "number"     # The process namespace that the number counts in
+
+[CommitLanded]
+version = 1
+role = "outcome"
+says = "The main line moved to this commit"
+keys = { attempt = "attempt", commit = "line" }
+facts = { submission = "name", attempt = "name", landing = "git", line = "git" }
+optional = { late = "flag" }
+
+[SubmissionSatisfied]
+version = 1
+role = "outcome"
+says = "The commit was on the main line already, or came in with another landing"
+keys = { attempt = "attempt", commit = "line" }
+facts = { submission = "name", attempt = "name", landing = "git", line = "git" }
+optional = { late = "flag" }
+
+[LandingRefused]
+version = 1
+role = "outcome"
+says = "The writer did not land it. It can be asked again"
+keys = { attempt = "attempt" }
+optional = { attempt = "name" }
+[LandingRefused.facts]
+submission = "name"
+candidate = "git"
+reason = ["paused", "generation", "parent", "owner", "fence", "published", "checks", "trouble", "interrupted"]
+text = { elsewhere = "why-it-was-refused" }
+
+[LandingRestarted]
+version = 1
+role = "outcome"
+says = "The main line had moved, so the landing starts over"
+keys = { attempt = "attempt" }
+facts = { submission = "name", attempt = "name", line = "git" }
+
+[LandingGivenUp]
+version = 1
+role = "outcome"
+says = "The process that asked for the landing is gone"
+keys = { attempt = "attempt" }
+facts = { submission = "name", attempt = "name", evidence = ["exited", "restarted", "restored"] }
+
+# What follows a landing: generated pages, reviews and the archive.
+
+[ProjectionRequested]
+version = 1
+role = "decision"
+says = "A generated page has to be made again"
+keys = { commit = "line" }
+facts = { line = "git" }
+
+[PagePublished]
+version = 1
+role = "outcome"
+latest = true
+says = "A generated page is on the main line"
+keys = { commit = "line" }
+[PagePublished.facts]
+line = "git"
+madeFrom = "git"
+submission = "name"
+files = { map = ["path", "digest"] }
+
+[JobReceiptObserved]
+version = 1
+role = "decision"
+says = "How a verification job ended, and whether somebody has to look"
+keys = { commit = "line" }
+optional = { finished = "time" }
+[JobReceiptObserved.facts]
+line = "git"
+receipt = "digest"
+# The outcomes of jobs are an open list, so a reason is a name and no choice.
+reasons = { list = { facts = { reason = "name", level = ["info", "action"] } } }
+
+[ReviewEvidenceAvailable]
+version = 1
+role = "decision"
+says = "There is something new for the review of a case"
+keys = { commit = "line", job = "job" }
+facts = { line = "git" }
+optional = { job = "name", receipt = "digest", caller = "path", callerEntry = "name" }
+
+[ReviewRequested]
+version = 1
+role = "input"
+says = "Somebody asks for a review directly"
+facts = { jobs = { list = { facts = { job = "name", state = "name" }, optional = { receipt = "digest" } } } }
+
+[PrepareReview]
+version = 1
+role = "decision"
+says = "A review has to be made from these frozen inputs"
+keys = { commit = "line", brief = "brief" }
+optional = { selector = "digest", brief = "path" }
+[PrepareReview.facts]
+line = "git"
+folder = "digest"
+contents = "digest"
+plan = "digest"
+registration = "digest"
+checker = "digest"
+jobs = { list = "name" }
+
+[ReviewPublished]
+version = 1
+role = "outcome"
+latest = true
+says = "A review is on the main line"
+keys = { commit = "line" }
+[ReviewPublished.facts]
+line = "git"
+submission = "name"
+contents = "digest"
+registration = "digest"
+checker = "digest"
+files = { map = ["path", "digest"] }
+receipts = { map = ["name", { facts = { receipt = "digest", source = "git", outputs = { map = ["path", "digest"] } } }] }
+[ReviewPublished.optional]
+changes = { map = ["path", "digest"] }
+investigations = { list = { facts = { id = "name", trigger = "name" } } }
+
+[ReviewWaiting]
+version = 1
+role = "outcome"
+says = "A review waits for something that is not on the main line yet"
+optional = { missing = ["comparison.json", "plan.json"] }
+[ReviewWaiting.facts]
+line = "git"
+reason = ["case-missing", "mismatch", "parent-unclear", "parent-disagrees", "needs-disposition", "caller-missing", "caller-disagrees"]
+
+[RegistrationUnclear]
+version = 1
+role = "decision"
+says = "It is unclear which review a landed folder belongs to"
+facts = { folder = "path", reason = ["inside-caller", "mismatch", "parent-unclear", "parent-disagrees"] }
+
+[LogsArchived]
+version = 1
+role = "outcome"
+says = "The session logs of a landing are in the private archive"
+facts = { occurrences = { list = "name" } }
+
+[TryFailed]
+version = 1
+role = "outcome"
+says = "A worker tried and did not finish"
+keys = { waitsFor = "waitsFor" }
+optional = { waitsFor = "event", checker = "digest" }
+[TryFailed.facts]
+consumer = "name"
+reason = ["waiting", "moved", "error"]
+failures = "number"  # In a row, with this one. 0 for a wait
+text = { elsewhere = "error-text" }

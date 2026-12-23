@@ -1,9 +1,8 @@
 //! Questions about the present. All read the same rows the rules do.
 use crate::{
-    model::Event,
-    rows::{keys, Command, Delivery, Draft, Known, Latest, Named, Row, Rows, Selection, State, Tally},
+    model::{Actor, Call, Event, Kind, Plain},
+    rows::{keys, Command, Declared, Delivery, Draft, Known, Latest, Named, Row, Rows, Selection, State, Tally},
     rules::Fault,
-    Json,
 };
 use serde::Serialize;
 use std::collections::BTreeMap;
@@ -38,16 +37,30 @@ pub struct Handed {
     pub claim: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub until: Option<u64>,
-    pub detail: Option<Json>,
+    /// The event that says what came of it.
+    pub note: Option<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
-pub struct Answered { pub state: String, pub generation: u64, pub selected: bool, pub answer: Option<Json> }
+pub struct Answered { pub state: String, pub generation: u64, pub selected: bool, pub answer: Option<String> }
+
+/// The request that recorded an event. Its time is not when the event happened.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct Recorded {
+    pub at: u64,
+    pub request: String,
+    pub by: Actor,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub code: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub call: Option<Call>,
+}
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct Shown {
     pub seq: u64,
     pub event: Event,
+    pub recorded: Recorded,
     /// Only for a command.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub command: Option<Answered>,
@@ -103,7 +116,7 @@ impl<S: Rows> Draft<S> {
         Ok(Handed {
             consumer: consumer.to_owned(), state: row.state, tries: row.tries, created: row.created,
             due: (row.due > 0).then_some(row.due), claim: row.claim.filter(|_| leased),
-            until: leased.then_some(row.until), detail: self.text(row.said)?,
+            until: leased.then_some(row.until), note: self.noted(row.note)?,
         })
     }
 
@@ -123,10 +136,14 @@ impl<S: Rows> Draft<S> {
             return Ok(None);
         }
         let event = self.event(&known)?;
+        let entry = self.entry(known.place.0)?;
+        let recorded = Recorded {
+            at: entry.at, request: entry.request.clone(), by: entry.by.clone(), code: entry.code.clone(), call: entry.call.clone(),
+        };
         let command = match command {
             Some(row) => Some(Answered {
                 selected: self.find::<Selection>(&keys::selection(&event.item))?.is_some_and(|row| row.command == id),
-                state: row.state, generation: row.generation, answer: self.text(row.said)?,
+                state: row.state, generation: row.generation, answer: self.noted(row.answer)?,
             }),
             None => None,
         };
@@ -143,7 +160,7 @@ impl<S: Rows> Draft<S> {
                 from = key;
             }
         }
-        Ok(Some(Shown { seq: known.seq, event, command, consumers }))
+        Ok(Some(Shown { seq: known.seq, event, recorded, command, consumers }))
     }
 
     pub fn item(&self, item: &str) -> Checked<Item, S> {
@@ -183,9 +200,24 @@ impl<S: Rows> Draft<S> {
     pub fn count(&self) -> Checked<u64, S> { self.meta().map(|meta| meta.events) }
 
     /// A named value and its generation. Generation zero means it was never set.
-    pub fn named(&self, name: &str) -> Checked<(u64, Option<Json>), S> {
-        let Some(row) = self.find::<Named>(&keys::named(name))? else { return Ok((0, None)) };
-        Ok((row.generation, self.text(Some(row.place))?))
+    pub fn named(&self, name: &str) -> Checked<(u64, Plain), S> {
+        let Some(row) = self.find::<Named>(&keys::named(name))? else { return Ok((0, Plain::Nothing)) };
+        Ok((row.generation, self.value(row.place)?))
+    }
+
+    /// Every declared version of every kind, by name and version.
+    pub fn kinds(&self) -> Checked<Vec<Kind>, S> {
+        let prefix = "t\t";
+        let (mut from, mut kinds) = (prefix.to_owned(), Vec::new());
+        while let Some((key, row)) = self.after(prefix, &from)? {
+            let damaged = || Fault::Damaged(format!("unexpected row at {key:?}"));
+            Declared::try_from(row).map_err(|_| damaged())?;
+            let (name, version) = key[prefix.len()..].rsplit_once('\t').ok_or_else(damaged)?;
+            let version = u32::from_str_radix(version, 16).map_err(|_| damaged())?;
+            kinds.push(Kind::clone(&*self.kind(name, version)?.ok_or_else(damaged)?));
+            from = key;
+        }
+        Ok(kinds)
     }
 
     pub fn list(&self, filter: &Filter) -> Checked<Vec<Shown>, S> {

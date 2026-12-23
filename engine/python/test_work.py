@@ -1,4 +1,5 @@
 """The client alone, with recorded answers in place of the program."""
+from datetime import datetime, timedelta, timezone
 import json
 import subprocess
 import unittest
@@ -24,16 +25,29 @@ class Client(unittest.TestCase):
     def test_changes_leave_out_what_was_not_given(self):
         self.assertEqual(itl_work.claim("c", 5), {"claim": {"consumer": "c", "seconds": 5}})
         self.assertEqual(itl_work.answer("x", "started", states=["recorded"]),
-                         {"answer": {"command": "x", "state": "started", "answer": None, "from": ["recorded"]}})
-        self.assertEqual(itl_work.settle("c", "e", "r", "retry", {"n": 1}, after=2)["settle"]["after"], 2)
+                         {"answer": {"command": "x", "state": "started", "from": ["recorded"]}})
+        self.assertEqual(itl_work.settle("c", "e", "r", "retry", "why", after=2)["settle"],
+                         {"consumer": "c", "event": "e", "claim": "r", "outcome": "retry", "note": "why", "after": 2})
+        self.assertEqual(itl_work.record("e", "Note", 2, "i", actor=itl_work.UNKNOWN, inputs=("a", itl_work.there("j", "b"))),
+                         {"record": {"id": "e", "kind": "Note", "version": 2, "item": "i", "actor": {"kind": "unknown"},
+                                     "inputs": ["a", {"in": "j", "id": "b"}]}})
+        with self.assertRaises(TypeError):
+            itl_work.record("e", "Note", 1, "i")  # Who did it and what it is based on are never left out by accident.
+
+    def test_a_time_has_one_form(self):
+        moment = datetime(2026, 12, 23, 5, 33, 20, 125999, timezone(timedelta(hours=2)))
+        self.assertEqual(itl_work.utc(moment), "2026-12-23T03:33:20.125Z")
+        with self.assertRaises(Invalid):
+            itl_work.utc(datetime(2026, 12, 23))
 
     def test_an_unknown_outcome_is_repeated_with_the_same_request(self):
         reply = {"request": "r", "head": "h", "repeated": True, "replies": [{"changed": True}]}
         done = (0, json.dumps(reply).encode(), "itl: warning: slow disk\n")
-        work = self.work((7, b"", "itl: busy. Repeat with --id r\n"), (-9, b"", ""), (0, b'{"replies":', ""), done, by="me", attempts=4)
+        work = self.work((7, b"", "itl: busy. Repeat with --id r\n"), (-9, b"", ""), (0, b'{"replies":', ""), done, by=itl_work.service("me"), code="v1", attempts=4)
         self.assertEqual(work.one(itl_work.PAUSE, id="r"), {"changed": True})
         self.assertEqual(len({text for _, text in self.calls}), 1)
-        self.assertEqual(json.loads(self.calls[0][1])["by"], "me")
+        sent = json.loads(self.calls[0][1])
+        self.assertEqual((sent["by"], sent["code"]), ({"kind": "service", "id": "me", "known": "process"}, "v1"))
         for bad in (None, {}, {**reply, "request": "other"}, {**reply, "head": None},
                     {**reply, "replies": []}, {**reply, "replies": [{}]}, {**reply, "repeated": "no"}):
             with self.subTest(reply=bad):

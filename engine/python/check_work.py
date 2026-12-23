@@ -3,6 +3,7 @@
 Run by `cargo test -p itl --test work`, which passes the program to check.
 """
 from concurrent.futures import ThreadPoolExecutor
+import json
 import os
 from pathlib import Path
 import shutil
@@ -11,8 +12,23 @@ import sys
 import tempfile
 from unittest.mock import patch
 
-from itl_work import (ACTIVATE, PAUSE, Conflict, Invalid, Refused, Unavailable, Unrecorded, Work,
-                      answer, claim, cover, issue, put, record, release, renew, retry, settle)
+from itl_work import (ACTIVATE, PAUSE, UNKNOWN, Conflict, Invalid, Refused, Unavailable, Unrecorded, Work, agent,
+                      answer, claim, cover, issue, put, record, release, renew, retry, service, settle, there)
+
+KINDS = """
+schema = "itl-events/v1"
+
+[Note]
+version = 1
+role = "input"
+latest = true
+keys = { run = "run" }
+optional = { run = "name", counts = { map = ["name", "number"] }, text = { elsewhere = "a-text" } }
+
+[Run]
+version = 1
+role = "decision"
+"""
 
 
 def raises(kind, act, reason=None):
@@ -24,30 +40,42 @@ def raises(kind, act, reason=None):
     raise AssertionError(f"expected {kind.__name__}")
 
 
-def compare_with_ledger(work):
+def compare_with_ledger(checkout, itl, work):
     """Load a small ledger of the old writer, the way ledger_load.py loads the real one."""
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "work"))
     import ledger_load
 
+    (checkout / ".itl/events").mkdir(parents=True)
+    for file in (ledger_load.LANDINGS, ledger_load.OTHERS):
+        shutil.copy(file, checkout / ".itl/events")
+    assert [itl(checkout, *args)[0] for args in (["init"], ["kinds", "update", "--by", "person"])] == [0, 0]
     # One change per request separates each claim from what became of it.
     with ledger_load.Ledger(":memory:") as ledger, patch.object(ledger_load, "BATCH", 1):
         # Unselected commands share a generation with the next selection.
         for name, selected in (("preview", False), ("first", True), ("second", True)):
-            ledger.issue("repo", name, "Run", "item", {}, [], select=selected)
+            ledger.issue("repo", name, "CancelRunGeneration", "run/r", {"run": "r"}, [], select=selected)
         # Retried work can be pending even though somebody already tried it.
-        event = ledger.fact("repo", "Note", "item", "cause", {"run": "r"}, ["worker"])
+        ended = {"run": "r", "stage": "done", "commit": "a" * 40, "memberGeneration": 1}
+        event = ledger.fact("repo", "RunFinishObserved", "run/r", "first", ended, ["worker"])
         for now in (1, 3):
             lease = ledger.claim("worker", seconds=10, now=now)
             assert ledger.settle(lease, "blocked", {"reason": "fixture"}, now=now + 1)
             assert ledger.retry(event["id"], "worker")
-        names = ledger_load.load(ledger, work)
-        compared = ledger_load.compare(ledger, work, names)
-    assert work.status()["requests"] == 8 and compared["lookup by run"]["checked"] == 1
-    assert not any(row["different"] for row in compared.values()), compared
+        result = ledger_load.compare(ledger, work, ledger_load.load(ledger, work))
+    assert work.status()["requests"] == 10 and result["compared"]["lookups by run"]["checked"] == 1
+    assert not any(row["different"] for row in result["compared"].values()), result
+    # A field that nobody declared, or a cause that is no event, stops the load instead of getting lost.
+    with ledger_load.Ledger(":memory:") as ledger:
+        ledger.fact("repo", "RunFinishObserved", "run/r", "first", {**ended, "more": 1})
+        raises(SystemExit, lambda: ledger_load.load(ledger, work), "RunFinishObserved has fields that nobody declared: cause, more")
 
 
 def check(program, base):
     os.environ["XDG_STATE_HOME"] = str(base / "state")
+    # An agent may run this. Without its names, nobody is known to ask.
+    for name in [name for name in os.environ if name.startswith(("CLAUDE_", "CODEX_", "ANTIGRAVITY_", "ITL_"))]:
+        del os.environ[name]
+    me = service("test")
 
     def repository(name):
         # Two linked checkouts, as `git worktree add` leaves them.
@@ -56,6 +84,7 @@ def check(program, base):
         (root / "one/.git/worktrees/two/commondir").write_text("../..\n")
         (root / "two/inside").mkdir(parents=True)
         (root / "two/.git").write_text(f"gitdir: {root}/one/.git/worktrees/two\n")
+        (root / "one/.git/HEAD").touch()
         return root
 
     def itl(where, *args):
@@ -64,50 +93,96 @@ def check(program, base):
 
     # Both checkouts create the journal at once and get the same one.
     main = repository("main")
-    one, two = Work(main / "one", program=program, by="me"), Work(main / "two/inside", program=program, by="me")
+    one, two = Work(main / "one", program=program, by=me, code="v1"), Work(main / "two/inside", program=program, by=me)
     raises(Unavailable, one.status, "itl work init")
     with ThreadPoolExecutor(4) as pool:
         made = list(pool.map(lambda place: itl(main / place, "init"), ["one", "two/inside"] * 2))
     assert {code for code, _, _ in made} == {0}, made
     assert len({text.split('"path"')[1] for _, text, _ in made}) == 1 and sum('"new":true' in text for _, text, _ in made) == 1, made
 
+    # The files of one checkout become the journal's kinds, and the journal keeps every version.
+    file = main / "one/.itl/events/test.toml"
+    kinds = lambda text, *args: (file.write_text(text), itl(main / "one", "kinds", *args))[1]  # noqa: E731
+    assert itl(main / "one", "kinds", "check")[0] == 2
+    file.parent.mkdir(parents=True)
+    code, text, message = kinds(KINDS, "check")
+    assert code == 1 and "Run 1 is new" in text and "kinds update" in message, (text, message)
+    raises(Refused, lambda: one.apply(record("e", "Note", 1, "run/a", actor=me, inputs=[])), "undeclared")
+    assert kinds(KINDS, "update")[0] == 2 and "Copied 2 kinds" in kinds(KINDS, "update", "--by", "person")[1]
+    assert kinds(KINDS, "update")[0] == 0 == kinds(KINDS, "check")[0]
+    other = KINDS.replace('"number"', '"flag"')
+    assert [kinds(other, how)[0] for how in ("check", "update")] == [1, 5] and "version 2" in kinds(other, "check")[1]
+    reworded = KINDS.replace('latest = true', 'latest = true\nsays = "Something to know"')
+    assert [kinds(reworded, *how)[0] for how in (["check"], ["update", "--by", "unknown"], ["check"])] == [1, 0, 0]
+    second = other.replace("version = 1", "version = 2", 1)
+    assert kinds(second, "update", "--by", "person")[0] == 0 and "Note 2, which is newer" in kinds(reworded, "check")[1]
+    for bad, says in [("schema = 1", "expected schema"), (KINDS + "x", "test.toml: "), (KINDS + "[A]\nversion = 1.5", "A: "),
+                      (KINDS + "[A]\nversion = 1\nrole = 'input'\nfacts = { a = 'text' }", "A: a: "), (KINDS + "a = 2026-12-23", "only text")]:
+        code, _, message = kinds(bad, "check")
+        assert code == 3 and says in message, (bad, message)
+    assert [(kind["kind"], kind["version"]) for kind in one._call("kinds")["kinds"]] == [("Note", 1), ("Note", 2), ("Run", 1)]
+
     # Every change, seen from the other checkout. Text and numbers survive as they are.
-    data = {"é": ["😀\u2028\0", 1.0, 1, -0.0, 5e-324, 2**63 - 1], "none": None}
-    changes = (record("e", "Note", "run/a", data, keys={"run": "a"}, latest=True, consumers=["c", {"name": "late", "after": 3600}]),
-               issue("x", "Run", "run/a", consumers=["launch"], expect=0), put("mark", 1, 0))
+    data = {"counts": {"é/😀": 2**63 - 1, "a": -(2**63)}, "run": "a", "text": {"in": "nowhere"}}
+    changes = (record("e", "Note", 1, "run/a", data, actor=agent("claude", "s-1"), inputs=[there("j", "x")], occurred="2026-12-23T03:33:20.125Z",
+                      consumers=["c", {"name": "late", "after": 3600}]),
+               issue("x", "Run", 1, "run/a", actor=me, inputs=["e"], consumers=["launch"], expect=0), put("mark", 1, 0))
     first = one.apply(*changes, id="first")
     two.apply(put("mark", 2, 1))
     # A repeat says what the first reply said, also after somebody else's change.
     assert one.apply(*changes, id="first") == {**first, "repeated": True} and not first["repeated"]
-    assert repr(two.show("e")["event"]["data"]) == repr(dict(sorted(data.items())))
+    shown = two.show("e")
+    assert shown["event"]["data"] == data and shown["event"]["occurred"] == "2026-12-23T03:33:20.125Z"
+    assert (shown["event"]["actor"]["id"], shown["recorded"]["by"], shown["recorded"]["code"]) == ("s-1", me, "v1")
+    assert "occurred" not in two.show("x")["event"]
     held = two.one(claim("c", 60), id="k")
     assert [w["event"]["id"] for w in held["work"]] == ["e"] and two.one(claim("late", 60))["work"] == []
     assert one.one(claim("c", 60))["work"] == []
-    one.apply(renew("c", ["e"], "k", 90), settle("c", "e", "k", "blocked", {"why": "é"}))
-    one.apply(retry("c", "e"), cover("late", "e"), answer("x", "started", states=["recorded"]), put("cursor", [1], 0))
-    assert two.one(release("c", "e", two.one(claim("c", 60), id="k2")["claim"]))["changed"]
-    assert one.value("cursor") == ([1], 1) and one.value("none") == (None, 0)
+    failed = record("failed", "Note", 1, "run/a", actor=me, inputs=[])
+    one.apply(renew("c", "k", 90), failed, settle("c", "e", "k", "blocked", "failed"))
+    one.apply(retry("c", "e"), cover("late", "e", "failed"), answer("x", "started", states=["recorded"]), put("cursor", "a/b", 0))
+    again = two.one(claim("c", 60), id="k2")
+    assert again["work"][0]["previous"]["id"] == "failed" and two.one(release("c", "e", "k2"))["changed"]
+    assert one.value("cursor") == ("a/b", 1) and one.value("none") == (None, 0)
     assert [e["event"]["id"] for e in one.events(run="a")] == ["e"] == [e["event"]["id"] for e in one.events(consumer="c", state="pending")]
-    assert [e["event"]["id"] for e in one.events(command_state="started")] == ["x"]
+    assert [e["event"]["id"] for e in one.events(command_state="started")] == ["x"] == [e["event"]["id"] for e in one.events(input="e")]
     # One filter must never silently displace another, including aliases.
     assert itl(main / "one", "list", "--key", "run=b", "--key", "run=a")[0] == 2
     assert itl(main / "one", "list", "--kind", "Note", "--key", "kind=Run")[0] == 2
     assert itl(main / "one", "list", "--item", "run/a", "--key", "item=run/b")[0] == 2
     assert itl(main / "one", "list", "--kind", "Note", "--key", "kind=Note") == itl(main / "one", "list", "--kind", "Note")
-    assert [(i["item"], i["generation"], i["latest"]["event"]["id"]) for i in one.items("run/")] == [("run/a", 1, "e")]
+    assert [(i["item"], i["generation"], i["latest"]["event"]["id"]) for i in one.items("run/")] == [("run/a", 1, "failed")]
+
+    # A command knows the agent that runs it, by the nearest client among its parents, and
+    # which tool call or which `itl run` it belongs to. A repeat from elsewhere is still a repeat.
+    (base / "codex").symlink_to("/bin/sh")
+    request = json.dumps({"id": "asked", "changes": [record("by-codex", "Note", 1, "run/b", actor=UNKNOWN, inputs=[])]})
+
+    def inside(id, **names):
+        done = subprocess.run([base / "codex", "-c", '"$0" work apply; exit $?', program], input=request.replace("codex", id).replace("asked", id),
+                              env={**os.environ, "CODEX_SESSION_ID": "s-2", **names}, cwd=main / "one", capture_output=True, text=True)
+        assert done.returncode == 0, done.stderr
+        return one.show("by-" + id)["recorded"]
+
+    asked = inside("a", CODEX_TOOL_CALL_ID="c-1")
+    assert asked["by"] == agent("codex", "s-2") and len(asked["call"]["id"]) == 32 and inside("a", CODEX_TOOL_CALL_ID="c-2") == asked
+    assert inside("b", CODEX_TOOL_CALL_ID="c-2")["call"] != asked["call"] and "call" not in inside("c", CODEX_TOOL_CALL_ID="c-1", ITL_HOOKS="off")
+    assert inside("d", ITL_EVENT_INVOCATION="ab" * 16, ITL_HOOKS="off")["call"] == {"id": "ab" * 16} and "call" not in inside("e")
 
     # Every refusal has its own class, and none of them records anything.
     head = one.status()["head"]
     raises(Conflict, lambda: one.apply(PAUSE, id="k"))
-    raises(Conflict, lambda: one.apply(record("e", "Note", "run/a", {"other": 1})))
+    raises(Conflict, lambda: one.apply(record("e", "Note", 1, "run/a", actor=me, inputs=[])), "another inputs and data")
+    raises(Invalid, lambda: one.apply(record("f", "Note", 1, "run/a", {"prompt": "a secret"}, actor=me, inputs=[])), "data.prompt is not declared")
+    raises(Invalid, lambda: Work(main / "one", program=program).apply(PAUSE), "say who asks")
     raises(Invalid, lambda: one.apply(put("n", 2**63, 0)), "64-bit")
     raises(Invalid, lambda: one.apply(put("n", "\ud800", 0)))
     raises(Invalid, lambda: one.apply({"claim": {"consumer": "c", "seconds": 1, "extra": 1}}), "extra")
     raises(Refused, lambda: one.apply(settle("c", "e", "k", "done")), "leaseLost")
     raises(Refused, lambda: one.apply(put("cursor", 2, 0)), "generationMoved")
-    raises(Refused, lambda: one.apply(put("cursor", 2, 1), answer("x", "started", 1, states=["recorded"])), "stateMoved")
+    raises(Refused, lambda: one.apply(put("cursor", 2, 1), answer("x", "started", "e", states=["recorded"])), "stateMoved")
     raises(Refused, lambda: one.apply(PAUSE, expect="0" * 64), "headMoved")
-    assert one.show("missing") is None and one.status()["head"] == head and one.value("cursor") == ([1], 1)
+    assert one.show("missing") is None and one.status()["head"] == head and one.value("cursor") == ("a/b", 1)
 
     # Whatever stops the program from recording stops the caller.
     path = Path(made[0][1].split('"path":"')[1].split('"')[0])
@@ -124,9 +199,9 @@ def check(program, base):
     (base / "copy/two/.git").write_text(f"gitdir: {base}/copy/one/.git/worktrees/two\n")
     main = main.rename(base / "moved")
     (main / "two/.git").write_text(f"gitdir: {main}/one/.git/worktrees/two\n")
-    one, two = Work(main / "one", program=program), Work(main / "two", program=program)
+    one, two = Work(main / "one", program=program, by=me), Work(main / "two", program=program, by=me)
     assert one.status()["head"] == two.status()["head"] == head
-    copy = Work(base / "copy/two", program=program)
+    copy = Work(base / "copy/two", program=program, by=me)
     raises(Unavailable, copy.status, "--separate")
     assert itl(base / "copy/two", "init")[0] == 2
     assert itl(base / "copy/two", "init", "--separate")[0] == 0
@@ -138,11 +213,11 @@ def check(program, base):
     code, text, _ = itl(main / "one", "backup", str(base / "backups"))
     backup = text.split('"path":"')[1].split('"')[0]
     assert code == 0 and itl(main / "one", "backup", str(base / "backups"))[1] == text.replace('"new":true', '"new":false')
-    assert itl(main / "one", "restore", backup)[0] == 2
+    assert itl(main / "one", "restore", backup, "--by", "person")[0] == 2
     one.apply(settle("c", "e", "k3", "done"))
     shutil.rmtree(path)
     raises(Unavailable, one.status, "restore")
-    code, text, message = itl(main / "one", "restore", backup)
+    code, text, message = itl(main / "one", "restore", backup, "--by", "person")
     assert code == 0, message
     assert one.status()["paused"] and one.show("e")["consumers"][0]["state"] == "leased"
     raises(Refused, lambda: one.apply(claim("c", 1)), "paused")
@@ -154,15 +229,14 @@ def check(program, base):
     label = Path(backup) / "backup.json"
     text = label.read_text()
     label.write_text(text.replace('"id":"', '"id":"../'))
-    assert "invalid repository ID" in itl(main / "one", "restore", backup)[2]
+    assert "invalid repository ID" in itl(main / "one", "restore", backup, "--by", "person")[2]
     label.write_text(text)
     damaged = Path(backup) / "journal/0000000000000000/events"
     damaged.write_bytes(damaged.read_bytes()[:-1])
     assert itl(main, "verify", backup)[0] == 2
 
     other = repository("ledger") / "one"
-    assert itl(other, "init")[0] == 0
-    compare_with_ledger(Work(other, program=program))
+    compare_with_ledger(other, itl, Work(other, program=program, by=me))
 
 
 if __name__ == "__main__":

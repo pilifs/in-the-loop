@@ -4,11 +4,11 @@
 //! at most those behind, and the next one catches up.
 use super::{directory_lock, folder, fresh, payload, private};
 use itl_engine::{digest_hex, journal::{segments::{self, Group, Part, Pin}, Head}, sha256, Event};
-use itl_work::{Draft, Entries, Entry, Failed, Fault, Memory, Reply, Request, Row, Rows};
+use itl_work::{Draft, Entries, Entry, Failed, Fault, Json, Memory, Reply, Request, Row, Rows};
 use serde::{Deserialize, Serialize};
-use serde_json::value::to_raw_value;
+use serde_json::value::{to_raw_value, RawValue};
 use std::{
-    cell::RefCell, collections::{BTreeMap, HashMap}, fs::{self, DirBuilder, File, TryLockError},
+    cell::RefCell, collections::{BTreeMap, HashMap, VecDeque}, fs::{self, DirBuilder, File, TryLockError},
     io::{self, Seek, Write}, ops::Bound, os::unix::fs::{DirBuilderExt, OpenOptionsExt},
     path::{Path, PathBuf}, rc::Rc, time::Duration,
 };
@@ -90,13 +90,53 @@ fn reached(_point: &str) -> Result<()> {
     Ok(())
 }
 
-const FORMAT: u32 = 1;
+/// Raise it for anything that an earlier version of itl would get wrong: a
+/// new kind of change, a field that a rule needs, or rows made in another way.
+const FORMAT: u32 = 2;
+
+/// A tip in its file. Every version of itl has to keep these three parts, so
+/// that each can tell whether another one wrote it.
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Sealed {
+    format: u32,
+    /// Covers the other two. A part that got lost would hide recorded work.
+    sha256: String,
+    tip: Box<RawValue>,
+}
+
+impl Sealed {
+    fn digest(&self) -> String { digest_hex(sha256(format!("{} {}", self.format, self.tip.get()).as_bytes())) }
+
+    fn read(text: &[u8]) -> Result<Self> {
+        let bad = |why: String| Trouble::Rows(format!("cannot read the tip: {why}"));
+        let sealed = serde_json::from_slice::<Self>(text);
+        let format = match &sealed {
+            Ok(sealed) => Some(sealed.format.into()),
+            // Another version can have other parts beside its number.
+            Err(_) => serde_json::from_slice::<serde_json::Value>(text).ok().and_then(|tip| tip["format"].as_u64()),
+        };
+        // Never make rows over those of a newer version, whatever else is wrong.
+        if format.is_some_and(|format| format > FORMAT.into()) {
+            return Err(Trouble::Setup("a newer itl wrote this journal. Use that version".into()));
+        }
+        let trial = || Trouble::Setup(
+            "a trial version of itl made this journal, and this one cannot read it. `itl work init --separate` starts an empty one".into(),
+        );
+        match sealed {
+            Err(_) if format.is_some_and(|format| format < FORMAT.into()) => Err(trial()),
+            Err(e) => Err(bad(e.to_string())),
+            Ok(sealed) if sealed.digest() != sealed.sha256 => Err(bad("wrong digest".into())),
+            Ok(sealed) if sealed.format < FORMAT => Err(trial()),
+            Ok(sealed) => Ok(sealed),
+        }
+    }
+}
 
 /// Everything about the past that the active segment does not hold.
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Tip {
-    format: u32,
     /// Every segment and where its groups begin, oldest first.
     segments: Vec<(u64, Pin)>,
     /// The head where the active segment begins.
@@ -110,20 +150,11 @@ struct Tip {
 
 impl Tip {
     fn load(dir: &Path) -> Result<Self> {
-        let text = fs::read(dir.join("tip")).map_err(|e| Trouble::Rows(format!("cannot read the tip: {e}")))?;
-        // A newer tip may have fields we cannot decode. Inspect the version
-        // separately only on that path, before trying to rebuild anything.
-        let tip = serde_json::from_slice::<Self>(&text);
-        let format = match &tip {
-            Ok(tip) => Some(u64::from(tip.format)),
-            Err(_) => serde_json::from_slice::<serde_json::Value>(&text).ok().and_then(|tip| tip["format"].as_u64()),
-        };
-        if format.is_some_and(|format| format > FORMAT.into()) {
-            return Err(Trouble::Setup("a newer itl wrote this journal. Use that version".into()));
-        }
-        let tip = tip.map_err(|e| Trouble::Rows(format!("cannot read the tip: {e}")))?;
+        let bad = |why: String| Trouble::Rows(format!("cannot read the tip: {why}"));
+        let sealed = Sealed::read(&fs::read(dir.join("tip")).map_err(|e| bad(e.to_string()))?)?;
+        let tip: Self = serde_json::from_str(sealed.tip.get()).map_err(|e| bad(e.to_string()))?;
         let active = segments::active(dir.join("journal"))?;
-        let fits = |tip: &Self| tip.format == FORMAT && tip.segments.last().is_some_and(|(_, pin)| *pin == active);
+        let fits = |tip: &Self| tip.segments.last().is_some_and(|(_, pin)| *pin == active);
         let tip = if fits(&tip) { tip } else {
             tip.next.map(|next| *next).filter(fits).ok_or_else(|| Trouble::Rows("the tip is for another segment".into()))?
         };
@@ -137,7 +168,9 @@ impl Tip {
     }
 
     fn save(&self, dir: &Path) -> Result<()> {
-        let text = serde_json::to_vec(self).map_err(io::Error::from)?;
+        let mut sealed = Sealed { format: FORMAT, sha256: String::new(), tip: to_raw_value(self).map_err(io::Error::from)? };
+        sealed.sha256 = sealed.digest();
+        let text = serde_json::to_vec(&sealed).map_err(io::Error::from)?;
         payload::install(&dir.join(format!("new-{}", fresh()?)), &dir.join("tip"), |file| file.write_all(&text))?;
         Ok(File::open(dir)?.sync_all()?)
     }
@@ -220,11 +253,11 @@ impl View {
         if !part.ends(logged_head.as_ref().unwrap_or(&view.head), end)? {
             return Err(Trouble::Journal("entries that were recorded are missing at its end".into()));
         }
-        while let Some(group) = part.group::<Entry>(view.end)? {
+        while let Some(group) = part.group::<Json>(view.end)? {
             if group.parent != view.head.sha256 || group.first != view.head.next {
                 return Err(Trouble::Journal("a group does not follow the last".into()));
             }
-            let line = Line { rows: view.derive(&only(group.events)?)?, from: view.end, end: group.end, head: group.head };
+            let line = Line { rows: view.derive(&only(view.end, group.events)?)?, from: view.end, end: group.end, head: group.head };
             view.late.push(line.clone());
             view.absorb(line);
         }
@@ -266,7 +299,7 @@ impl View {
     }
 
     /// What was recorded at a position.
-    fn group(&self, at: u64) -> Result<Group<Entry>> {
+    fn group(&self, at: u64) -> Result<Group<Json>> {
         let missing = || Trouble::Rows(format!("no entry at {at}"));
         let number = self.tip.segments.partition_point(|(start, _)| *start <= at).checked_sub(1).ok_or_else(missing)?;
         self.part(number)?.group(at)?.ok_or_else(missing)
@@ -315,18 +348,21 @@ impl View {
     }
 }
 
-fn cell(row: &Row) -> Box<serde_json::value::RawValue> { to_raw_value(row).expect("a row always encodes") }
+fn cell(row: &Row) -> Box<RawValue> { to_raw_value(row).expect("a row always encodes") }
 
-fn parse(cell: &serde_json::value::RawValue) -> Result<Row> {
+fn parse(cell: &RawValue) -> Result<Row> {
     serde_json::from_str(cell.get()).map_err(|e| Trouble::Rows(e.to_string()))
 }
 
 /// Every group holds the entry of one request.
-fn only(events: Vec<Event<Entry>>) -> Result<Entry> {
-    match <[_; 1]>::try_from(events) {
-        Ok([Event { run: 0, input }]) => Ok(input),
-        _ => Err(Trouble::Journal("a group must hold one entry".into())),
-    }
+fn only(at: u64, events: Vec<Event<Json>>) -> Result<Entry> {
+    let Ok([Event { run: 0, input }]) = <[_; 1]>::try_from(events) else {
+        return Err(Trouble::Journal("a group must hold one entry".into()));
+    };
+    // Its digest was right, so these are the bytes that some itl wrote.
+    serde_json::from_str(input.text()).map_err(|e| Trouble::Setup(format!(
+        "this itl cannot read what was recorded at {at}. A newer one may have written it, so use that version ({e})",
+    )))
 }
 
 impl View {
@@ -371,7 +407,7 @@ impl Rows for View {
 
     fn entry(&self, at: u64) -> Result<Rc<Entry>> {
         if let Some(entry) = self.read.borrow().get(&at) { return Ok(entry.clone()); }
-        let entry = Rc::new(only(self.group(at)?.events)?);
+        let entry = Rc::new(only(at, self.group(at)?.events)?);
         self.read.borrow_mut().insert(at, entry.clone());
         Ok(entry)
     }
@@ -416,7 +452,7 @@ impl Shared {
         DirBuilder::new().mode(0o700).create(dir.join("rows"))?;
         let writer = segments::create(dir.join("journal"), Entries::identity(id), Entries)?;
         let segments = vec![(writer.committed_bytes(), writer.generation().clone())];
-        Tip { format: FORMAT, segments, head: writer.head().clone(), tables: vec![], next: None }.save(dir)?;
+        Tip { segments, head: writer.head().clone(), tables: vec![], next: None }.save(dir)?;
         Self::open(dir.to_owned())
     }
 
@@ -486,7 +522,7 @@ impl Shared {
         reached("staged")?;
         let mut segments = view.tip.segments.clone();
         segments.push((view.end, stage.generation().clone()));
-        let next = Tip { format: FORMAT, segments, head: view.head.clone(), tables, next: None };
+        let next = Tip { segments, head: view.head.clone(), tables, next: None };
         Tip { next: Some(Box::new(next.clone())), ..view.tip.clone() }.save(&self.dir)?;
         reached("prepared")?;
         let writer = stage.activate()?;
@@ -530,7 +566,7 @@ impl Shared {
         folder(&rows)?;
         let made = table::write(&rows, format!("{}.table", fresh()?), present(&draft).map(Ok))?;
         let staged = made.as_ref().map(|table| rows.join(&table.name));
-        let tip = Tip { format: FORMAT, segments, head, tables: made.into_iter().collect(), next: None };
+        let tip = Tip { segments, head, tables: made.into_iter().collect(), next: None };
         let mut view = View::from_tip(&self.dir, tip, true).inspect_err(|_| {
             if let Some(path) = staged { let _ = fs::remove_file(path); }
         })?;
@@ -550,8 +586,8 @@ impl Shared {
         let view = View::load(&self.dir)?;
         drop(lock);
         let mut draft = Draft::new(Memory);
-        let journal = self.dir.join("journal");
-        let head = walk(&journal, &view.tip.segments, view.end, |at, entry| draft.enter(at, entry).map_err(certain))?;
+        let (journal, segments) = (self.dir.join("journal"), &view.tip.segments);
+        let head = walk(&journal, segments, view.end, |at, entry| draft.enter(at, entry).map_err(certain))?;
         if head != view.head { return Err(Trouble::Journal("it does not end at the recorded head".into())); }
         let (mut expected, mut rows) = (present(&draft), 0);
         for row in view.rows()? {
@@ -561,7 +597,7 @@ impl Shared {
             rows += 1;
         }
         if let Some((key, _)) = expected.next() { return Err(Trouble::Rows(format!("{key:?} is missing"))); }
-        Ok(Audited { head: head.sha256, entries: head.next, segments: view.tip.segments.len(), rows })
+        Ok(Audited { head: head.sha256, entries: head.next, segments: segments.len(), rows })
     }
 }
 
@@ -577,27 +613,52 @@ fn chain(journal: &Path) -> Result<Vec<(u64, Pin)>> {
     Ok(segments)
 }
 
+/// The entries of one segment with their positions, as one unbroken history.
+struct Read { parent: String, first: u64, entries: Vec<(u64, Entry)>, last: Head }
+
+fn read(journal: &Path, (start, pin): &(u64, Pin), end: u64) -> Result<Read> {
+    let broken = |why: String| Trouble::Journal(why);
+    let part = segments::part(journal, pin)?;
+    let (parent, mut at) = part.start()?;
+    if at != *start { return Err(broken(format!("the segment does not start at {start}"))); }
+    let (mut entries, mut first, mut last) = (Vec::new(), None, Head { next: 0, sha256: parent.to_owned() });
+    while at < end {
+        let group = part.group::<Json>(at)?.ok_or_else(|| broken(format!("the history stops at {at}")))?;
+        let next = *first.get_or_insert(group.first) + entries.len() as u64;
+        if (&group.parent, group.first) != (&last.sha256, next) { return Err(broken(format!("the group at {at} does not follow the last"))); }
+        entries.push((at, only(at, group.events)?));
+        (last, at) = (group.head, group.end);
+    }
+    if at != end { return Err(broken(format!("nothing ends at {end}"))); }
+    Ok(Read { parent: parent.to_owned(), first: first.unwrap_or(0), entries, last })
+}
+
+/// Segments that other threads read ahead. More hardly help, since applying
+/// the entries in order takes longer than reading them.
+const AHEAD: usize = 2;
+
 /// Visit each entry up to `end`, a boundary in the last segment. Check that
 /// the groups form one unbroken history and return its head.
 fn walk(journal: &Path, segments: &[(u64, Pin)], end: u64, mut visit: impl FnMut(u64, &Entry) -> Result<()>) -> Result<Head> {
-    let broken = |why: String| Trouble::Journal(why);
-    let mut head: Option<Head> = None;
-    for (i, (start, pin)) in segments.iter().enumerate() {
-        let part = segments::part(journal, pin)?;
-        let (parent, mut at) = part.start()?;
-        let mut last = head.take().unwrap_or_else(|| Head { next: 0, sha256: parent.to_owned() });
-        let end = segments.get(i + 1).map_or(end, |(next, _)| *next);
-        if at != *start || last.sha256 != parent { return Err(broken(format!("the segment at {start} does not follow the last"))); }
-        while at < end {
-            let group = part.group::<Entry>(at)?.ok_or_else(|| broken(format!("the history stops at {at}")))?;
-            if (&group.parent, group.first) != (&last.sha256, last.next) { return Err(broken(format!("the group at {at} does not follow the last"))); }
-            visit(at, &only(group.events)?)?;
-            (last, at) = (group.head, group.end);
+    let ends = |i: usize| segments.get(i + 1).map_or(end, |(next, _)| *next);
+    std::thread::scope(|scope| {
+        let mut waiting = segments.iter().enumerate().map(|(i, segment)| scope.spawn(move || read(journal, segment, ends(i))));
+        let mut ahead: VecDeque<_> = waiting.by_ref().take(AHEAD).collect();
+        let mut head: Option<Head> = None;
+        while let Some(segment) = ahead.pop_front() {
+            ahead.extend(waiting.next());
+            let Read { parent, first, entries, last } = segment.join().expect("reading a segment does not panic")?;
+            let follows = match &head {
+                Some(head) => head.sha256 == parent && (entries.is_empty() || head.next == first),
+                None => first == 0,
+            };
+            if !follows { return Err(Trouble::Journal("a segment does not follow the last".into())); }
+            for (at, entry) in &entries { visit(*at, entry)?; }
+            // An empty segment only repeats where the last one ended.
+            head = if entries.is_empty() && head.is_some() { head } else { Some(last) };
         }
-        if at != end { return Err(broken(format!("nothing ends at {end}"))); }
-        head = Some(last);
-    }
-    head.ok_or_else(|| broken("it has no segments".into()))
+        head.ok_or_else(|| Trouble::Journal("it has no segments".into()))
+    })
 }
 
 /// One writer at work. After an error, start another.
@@ -628,7 +689,7 @@ impl Session<'_> {
         };
         let rows = self.view.derive(&entry)?;
         reached("decided").map_err(Fault::Storage)?;
-        self.commit(entry, rows).map_err(Fault::Storage)?;
+        self.commit(&entry, rows).map_err(Fault::Storage)?;
         reached("committed").map_err(Fault::Storage)?;
         // The request is done. Nothing below can undo it or change the answer.
         let head = self.view.head().to_owned();
@@ -637,7 +698,7 @@ impl Session<'_> {
         Ok(Applied { replies, repeated: false, head, warning })
     }
 
-    fn commit(&mut self, entry: Entry, rows: Vec<Pair>) -> Result<()> {
+    fn commit(&mut self, entry: &Entry, rows: Vec<Pair>) -> Result<()> {
         let view = &mut self.view;
         let writer = match self.writer.take() {
             Some(writer) => writer,
@@ -648,7 +709,7 @@ impl Session<'_> {
                 writer
             }
         };
-        let (writer, _) = writer.commit(view.head.next, &[Event { run: 0, input: entry }])?;
+        let (writer, _) = writer.commit(view.head.next, &[Event { run: 0, input: Json::of(entry) }])?;
         let line = Line { from: view.end, end: writer.committed_bytes(), head: writer.head().clone(), rows };
         self.writer = Some(writer);
         view.late.push(line.clone());

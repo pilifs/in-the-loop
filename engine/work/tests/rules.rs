@@ -1,6 +1,7 @@
-//! What the rules promise beyond the writer's ledger: safe repeats, pauses,
-//! recorded time and refusal of a history that could not have happened.
-use itl_work::{Draft, Entry, Failed, Fault, Filter, Memory, Reason, Request, Shown, State};
+//! What the rules promise beyond the writer's ledger: events that hold only
+//! declared facts, safe repeats, pauses, recorded time and refusal of a history
+//! that could not have happened.
+use itl_work::{Draft, Entry, Failed, Fault, Filter, Input, Memory, Plain, Reason, Request, Shown, State};
 use serde_json::{json, Value};
 use std::{convert::Infallible, rc::Rc};
 
@@ -9,11 +10,17 @@ struct Journal(Draft<Memory>, u64);
 type Answer = Result<Value, Fault<Infallible>>;
 
 impl Journal {
-    fn new() -> Self { Self(Draft::new(Memory), 0) }
+    /// Two kinds of events from outside, which can name a run.
+    fn new() -> Self {
+        let mut journal = Self(Draft::new(Memory), 0);
+        let kind = |kind: &str| declare(kind, 1, "input", json!({"optional": {"run": "name"}, "keys": {"run": "run"}}));
+        journal.send("kinds", 0, json!([kind("K"), kind("L")])).unwrap();
+        journal
+    }
 
     /// Send one request, and report its first reply.
     fn send(&mut self, id: &str, now: u64, changes: Value) -> Answer {
-        let request: Request = serde_json::from_value(json!({"id": id, "changes": changes})).unwrap();
+        let request = serde_json::from_value(json!({"id": id, "by": SOMEBODY(), "changes": changes})).unwrap();
         let decision = self.0.decide(&request, "head", now).map_err(|Failed { fault, .. }| fault)?;
         if let Some(entry) = decision.entry {
             self.0.enter(self.1, &entry).unwrap();
@@ -26,16 +33,28 @@ impl Journal {
     fn state(&self) -> State { self.0.show("e").unwrap().unwrap().consumers[0].state }
 }
 
-fn record(id: &str, more: Value) -> Value {
-    let mut ask = json!({"id": id, "kind": "K", "item": "i", "consumers": ["c"]});
+#[allow(non_snake_case)]
+fn SOMEBODY() -> Value { json!({"kind": "unknown"}) }
+
+fn merged(mut ask: Value, more: Value) -> Value {
     ask.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
-    json!({"record": ask})
+    ask
 }
+
+fn declare(kind: &str, version: u32, role: &str, more: Value) -> Value {
+    json!({"declare": merged(json!({"kind": kind, "version": version, "role": role}), more)})
+}
+
+fn event(id: &str, more: Value) -> Value {
+    merged(json!({"id": id, "kind": "K", "version": 1, "item": "i", "actor": SOMEBODY(), "inputs": [], "consumers": ["c"]}), more)
+}
+
+fn record(id: &str, more: Value) -> Value { json!({"record": event(id, more)}) }
 
 fn claim(seconds: u64) -> Value { json!([{"claim": {"consumer": "c", "seconds": seconds}}]) }
 
 fn settle(claim: &str, outcome: &str) -> Value {
-    json!([{"settle": {"consumer": "c", "event": "e", "claim": claim, "outcome": outcome, "detail": {"claim": claim}}}])
+    json!([{"settle": {"consumer": "c", "event": "e", "claim": claim, "outcome": outcome}}])
 }
 
 macro_rules! refused { ($answer:expr, $reason:ident) => {
@@ -51,7 +70,7 @@ fn a_repeated_request_acts_once() {
     let mut again = j.send("r2", 5000, claim(10)).unwrap();
     assert_eq!(first["work"][0]["event"]["id"], "e");
     assert_eq!(again, first);
-    assert_eq!(j.1, 2);
+    assert_eq!(j.1, 3);
     assert!(matches!(j.send("r2", 5000, claim(11)), Err(Fault::Conflict(_))));
     // Once the time has run out, the old claim says nothing about who holds it now.
     refused!(j.send("r2", 11_000, claim(10)), LeaseLost);
@@ -69,7 +88,7 @@ fn grouped_claims_use_the_first_due_event_and_renew_each_match_once() {
     for group in ["kind", "item", "run"] {
         let mut j = Journal::new();
         let event = |id, kind, item, run, after| record(id, json!({
-            "kind": kind, "item": item, "keys": {"run": run}, "consumers": [{"name": "c", "after": after}],
+            "kind": kind, "item": item, "data": {"run": run}, "consumers": [{"name": "c", "after": after}],
         }));
         j.send("r1", 0, json!([
             event("later", "K", "i", "x", 10),
@@ -83,11 +102,16 @@ fn grouped_claims_use_the_first_due_event_and_renew_each_match_once() {
         let taken = j.send("r2", 0, ask).unwrap();
         let ids: Vec<_> = taken["work"].as_array().unwrap().iter().map(|w| &w["event"]["id"]).collect();
         assert_eq!(ids, ["first", group, "last"]);
-        // Renewing for zero seconds expires the work immediately. A duplicate
-        // must not attempt to renew the now expired lease a second time.
-        let renew = json!([{"renew": {"consumer": "c", "events": ["last", "first", "last"], "claim": "r2", "seconds": 0}}]);
-        assert_eq!(j.send("r3", 1, renew).unwrap()["events"], json!(["last", "first"]));
-        assert_eq!(j.send("r4", 1, claim(1)).unwrap()["work"][0]["event"]["id"], "first");
+        let renew = |events: Value| json!([{"renew": {"consumer": "c", "events": events, "claim": "r2", "seconds": 9}}]);
+        let some = renew(json!(["last", "first", "last"]));
+        assert_eq!(j.send("r3", 1, some.clone()).unwrap(), json!({"changed": true, "events": ["last", "first"], "until": 9001}));
+        // Without a list, all that the claim still holds. A group can be larger than any list.
+        assert_eq!(j.send("r4", 6000, renew(json!([]))).unwrap()["events"], json!(["first", "last"]));
+        // Whoever repeats a renewal learns what the claim holds now, not what it held then.
+        let settle = json!([{"settle": {"consumer": "c", "event": "first", "claim": "r2", "outcome": "done"}}]);
+        j.send("r5", 6000, settle).unwrap();
+        assert_eq!(j.send("r3", 6000, some.clone()).unwrap()["events"], json!(["last"]));
+        refused!(j.send("r3", 15_000, some), LeaseLost);
     }
 }
 
@@ -96,7 +120,7 @@ fn a_clock_set_back_neither_extends_nor_revives_a_claim() {
     let mut j = Journal::new();
     j.send("r1", 1000, json!([record("e", json!({}))])).unwrap();
     j.send("r2", 1000, claim(10)).unwrap();
-    j.send("r3", 12_000, json!([record("later", json!({"consumers": []}))])).unwrap();
+    j.send("r3", 12_000, json!([record("other", json!({"consumers": []}))])).unwrap();
     refused!(j.send("r2", 2000, claim(10)), LeaseLost);
     refused!(j.send("r4", 2000, settle("r2", "done")), LeaseLost);
     assert_eq!(j.send("r5", 2000, claim(10)).unwrap()["until"], 22_000);
@@ -127,7 +151,8 @@ fn work_claimed_before_a_pause_cannot_finish_after_it() {
 #[test]
 fn a_request_can_depend_on_what_its_caller_read() {
     let mut j = Journal::new();
-    let ask = |expect: &str| serde_json::from_value::<Request>(json!({"id": "r", "expect": expect, "changes": [{"pause": {}}]})).unwrap();
+    let ask = |expect: &str| serde_json::from_value::<Request>(
+        json!({"id": "r", "by": SOMEBODY(), "expect": expect, "changes": [{"pause": {}}]})).unwrap();
     assert!(j.0.decide(&ask("head"), "head", 0).is_ok());
     assert!(matches!(j.0.decide(&ask("older"), "head", 0), Err(Failed { change: None, fault: Fault::Refused(Reason::HeadMoved, _) })));
     let put = |expect: u64, value: u64| json!([{"put": {"name": "cursor", "value": value, "expect": expect}}]);
@@ -137,8 +162,14 @@ fn a_request_can_depend_on_what_its_caller_read() {
     assert_eq!(j.send("r4", 0, put(1, 8)).unwrap()["generation"], 2);
     // Whoever repeats the first one is not told of a value that they never read.
     assert_eq!(j.send("r1", 0, put(0, 7)).unwrap(), json!({"changed": true, "name": "cursor", "generation": 1}));
-    let (generation, value) = j.0.named("cursor").unwrap();
-    assert_eq!((generation, value.unwrap().value()), (2, json!(8)));
+    assert_eq!(j.0.named("cursor").unwrap(), (2, Plain::Number(8)));
+    for (n, value) in [json!(null), json!(true), json!("a/b"), json!(-3)].into_iter().enumerate() {
+        j.send(&format!("p{n}"), 0, json!([{"put": {"name": "v", "value": value, "expect": n}}])).unwrap();
+        assert_eq!(serde_json::to_value(j.0.named("v").unwrap().1).unwrap(), value);
+    }
+    for value in [json!("two words"), json!(1.5), json!([]), json!({"any": "text"})] {
+        assert!(matches!(j.send("p", 0, json!([{"put": {"name": "v", "value": value, "expect": 4}}])), Err(Fault::Invalid(_))), "{value}");
+    }
 }
 
 #[test]
@@ -149,8 +180,9 @@ fn delayed_work_waits_and_items_are_listed_by_name() {
     assert_eq!(j.send("r2", 2499, claim(1)).unwrap()["work"][0]["event"]["id"], "f");
     assert_eq!(j.send("r3", 2500, claim(1)).unwrap()["work"][0]["event"]["id"], "e");
 
-    let issue = |id: &str, item: &str| json!({"issue": {"id": id, "kind": "K", "item": item}});
-    j.send("r4", 2500, json!([issue("x", "run/1"), issue("y", "run/2"), record("l", json!({"item": "run", "latest": true}))])).unwrap();
+    let issue = |id: &str, item: &str| json!({"issue": event(id, json!({"item": item}))});
+    let kind = declare("Shown", 1, "input", json!({"latest": true}));
+    j.send("r4", 2500, json!([issue("x", "run/1"), issue("y", "run/2"), kind, record("l", json!({"kind": "Shown", "item": "run"}))])).unwrap();
     let items = |prefix: &str, after: &str, limit: usize| -> Vec<String> {
         j.0.items(prefix, after, limit).unwrap().into_iter().map(|item| item.item).collect()
     };
@@ -168,15 +200,18 @@ fn every_filter_finds_what_a_full_scan_would() {
     for n in 0..16 {
         let (kind, item, run) = (["K", "L"][n % 2], ["i", "j", "k"][n % 3], ["a", "b"][n / 2 % 2]);
         let consumers = if n % 5 == 4 { &[] } else { consumers[n % 3] };
-        let event = json!({"id": n.to_string(), "kind": kind, "item": item, "keys": {"run": run}, "consumers": consumers});
-        j.send(&format!("record {n}"), 0, json!([if n % 4 < 2 { json!({"issue": event}) } else { json!({"record": event}) }])).unwrap();
+        // Each but the first is based on the one before.
+        let inputs = if n > 0 { json!([(n - 1).to_string()]) } else { json!([]) };
+        let more = json!({"kind": kind, "item": item, "data": {"run": run}, "consumers": consumers, "inputs": inputs});
+        let event = event(&n.to_string(), more);
+        j.send(&format!("record-{n}"), 0, json!([if n % 4 < 2 { json!({"issue": event}) } else { json!({"record": event}) }])).unwrap();
     }
     // Leave the oldest work of each consumer in one of the possible states.
     for (n, outcome) in ["done", "blocked", "waiting", "retry", "done", "blocked"].into_iter().enumerate() {
-        let (id, consumer) = (format!("claim {n}"), ["c", "d"][n % 2]);
+        let (id, consumer) = (format!("claim-{n}"), ["c", "d"][n % 2]);
         let taken = j.send(&id, 0, json!([{"claim": {"consumer": consumer, "seconds": 9}}])).unwrap();
         let event = &taken["work"][0]["event"]["id"];
-        j.send(&format!("settle {n}"), 0, json!([{"settle": {"consumer": consumer, "event": event, "claim": id, "outcome": outcome, "after": 9}}])).unwrap();
+        j.send(&format!("settle-{n}"), 0, json!([{"settle": {"consumer": consumer, "event": event, "claim": id, "outcome": outcome, "after": 9}}])).unwrap();
     }
     j.send("claim", 0, claim(9)).unwrap();
     j.send("answer", 0, json!([{"answer": {"command": "4", "state": "started"}}, {"answer": {"command": "5", "state": "completed"}}])).unwrap();
@@ -186,9 +221,11 @@ fn every_filter_finds_what_a_full_scan_would() {
         let Filter { consumer, state, commands, keys, after, limit } = filter;
         let mut found: Vec<_> = all.iter().filter(|e| e.seq > *after)
             .filter(|e| commands.is_empty() || e.command.as_ref().is_some_and(|c| commands.contains(&c.state)))
-            .filter(|e| keys.iter().all(|(name, value)| value == match name.as_str() {
-                "kind" => &e.event.kind, "item" => &e.event.item, name => &e.event.keys[name]
-            })).cloned().collect();
+            .filter(|e| keys.iter().all(|(name, value)| value.as_str() == match name.as_str() {
+                "kind" => e.event.kind.clone(), "item" => e.event.item.clone(),
+                "input" => match e.event.inputs.first() { Some(Input::Here(id)) => id.clone(), _ => String::new() },
+                name => e.event.data.value()[name].as_str().unwrap().to_owned(),
+            }.as_str())).cloned().collect();
         if let Some(consumer) = consumer {
             for e in &mut found { e.consumers.retain(|c| c.consumer == *consumer && state.is_none_or(|state| c.state == state)); }
             found.retain(|e| !e.consumers.is_empty());
@@ -200,7 +237,7 @@ fn every_filter_finds_what_a_full_scan_would() {
     let mut matched = [0; 6];
     let sides = ["c", "d", "nobody"].map(|name| states.map(|state| (Some(name), Some(state))).into_iter().chain([(Some(name), None)]));
     for (consumer, state) in sides.into_iter().flatten().chain([(None, None)]) {
-        for keys in [&[][..], &[("run", "a")], &[("kind", "K")], &[("kind", "L"), ("run", "b")], &[("item", "i"), ("run", "a")], &[("run", "none")]] {
+        for keys in [&[][..], &[("run", "a")], &[("kind", "K")], &[("kind", "L"), ("run", "b")], &[("item", "i"), ("run", "a")], &[("run", "none")], &[("input", "6")]] {
             for commands in [&[][..], &["recorded"], &["started", "completed"]] {
                 for (after, limit) in [(0, usize::MAX), (3, 2)] {
                     let filter = Filter {
@@ -217,37 +254,253 @@ fn every_filter_finds_what_a_full_scan_would() {
     assert!(!matched.contains(&0), "a state never matched: {matched:?}");
 }
 
+/// An entry as the journal keeps it.
+fn entry(request: &str, at: u64, changes: Value) -> Entry {
+    serde_json::from_value(json!({"at": at, "request": request, "asked": "0", "by": SOMEBODY(), "changes": changes})).unwrap()
+}
+
+fn kept(id: &str, more: Value) -> Value {
+    merged(json!({"id": id, "kind": "K", "version": 1, "item": "i", "actor": SOMEBODY(), "inputs": [], "data": {}}), more)
+}
+
 #[test]
 fn an_impossible_history_is_refused() {
-    let entry = |request: &str, at: u64, changes: Value| -> Entry {
-        serde_json::from_value(json!({"at": at, "request": request, "asked": "0", "changes": changes})).unwrap()
-    };
-    let recorded = |event: &str| json!([{"recorded": {"event": {"id": event, "kind": "K", "item": "i", "data": 1}, "consumers": [{"name": "c"}]}}]);
+    let recorded = |event: &str| json!([{"recorded": {"event": kept(event, json!({})), "consumers": [{"name": "c"}]}}]);
+    let based = |more: Value| json!([{"recorded": {"event": kept("f", more), "consumers": []}}]);
+    let declared = |role: &str, facts: Value| json!({"declared": {"kind": "K", "version": 1, "role": role, "facts": facts}});
     let leased = json!([{"leased": {"consumer": "c", "events": ["e"], "until": 9}}]);
     let pause = json!({"paused": {"generation": 1}});
+    let settled = |claim: &str, note: Value| json!({"settled": {
+        "consumer": "c", "event": "e", "claim": claim, "outcome": "done", "due": 0, "note": note}});
     let cases = [
         ("an event twice", entry("r2", 5, recorded("e"))),
         ("a request twice", entry("r1", 5, recorded("f"))),
         ("time backwards", entry("r2", 4, recorded("f"))),
+        ("an undeclared kind", entry("r2", 5, based(json!({"version": 2})))),
+        ("a cause nobody recorded", entry("r2", 5, based(json!({"inputs": ["g"]})))),
+        ("a decision without a cause", entry("r2", 5, json!([
+            {"declared": {"kind": "D", "version": 1, "role": "decision", "facts": {}}}, based(json!({"kind": "D"}))[0]]))),
+        ("a changed declaration", entry("r2", 5, json!([declared("input", json!({"n": "number"}))]))),
         ("work nobody has", entry("r2", 5, json!([{"leased": {"consumer": "d", "events": ["e"], "until": 9}}]))),
         ("a lease already expired", entry("r2", 9, leased.clone())),
         ("a lease while paused", entry("r2", 5, json!([pause, leased[0]]))),
         ("completion across a pause", entry("r2", 5, json!([
-            leased[0], pause, {"activated": {"generation": 2}},
-            {"settled": {"consumer": "c", "event": "e", "claim": "r2", "outcome": "done", "due": 0, "detail": null}}
-        ]))),
-        ("a result without a claim", entry("r2", 5, json!([{"settled": {
-            "consumer": "c", "event": "e", "claim": "r1", "outcome": "done", "due": 0, "detail": null}}]))),
+            leased[0], pause, {"activated": {"generation": 2}}, settled("r2", json!(null))]))),
+        ("a result without a claim", entry("r2", 5, json!([settled("r1", json!(null))]))),
+        ("a note that is no event", entry("r2", 5, json!([leased[0], settled("r2", json!("g"))]))),
         ("a skipped generation", entry("r2", 5, json!([{"paused": {"generation": 2}}]))),
     ];
-    for (why, impossible) in cases {
+    let start = || {
         let mut draft = Draft::new(Memory);
-        draft.enter(0, &entry("r1", 5, recorded("e"))).unwrap();
-        assert!(matches!(draft.enter(1, &impossible), Err(Fault::Damaged(_))), "accepted {why}");
+        draft.enter(0, &entry("r1", 5, json!([declared("input", json!({})), recorded("e")[0]]))).unwrap();
+        draft
+    };
+    for (why, impossible) in cases {
+        assert!(matches!(start().enter(1, &impossible), Err(Fault::Damaged(_))), "accepted {why}");
     }
+    let mut draft = start();
+    draft.enter(1, &entry("r2", 5, json!([leased[0], settled("r2", json!("e"))]))).unwrap();
+}
+
+#[test]
+fn a_kind_decides_what_its_events_may_hold() {
+    let mut j = Journal::new();
+    let (oid, digest) = ("0a".repeat(20), "0a".repeat(32));
+    let types = json!({
+        "name": "name", "path": "path", "git": "git", "digest": "digest", "time": "time", "number": "number", "flag": "flag",
+        "event": "event", "choice": ["yes", "not-yet"], "list": {"list": "number"}, "map": {"map": ["path", "digest"]},
+        "object": {"facts": {"a": "name"}, "optional": {"b": {"list": {"facts": {"c": "flag"}}}}}, "text": {"elsewhere": "why-it-failed"},
+    });
+    j.send("r1", 0, json!([record("e", json!({})), declare("All", 1, "input", json!({"optional": types}))])).unwrap();
+    let there = json!({"in": "another", "id": "x"});
+    let cases = json!({
+        "name": [["run/a", "é"], ["", "two words", "a\tb", 1, null, "x".repeat(1025)]],
+        "path": [["a/b c.md"], ["", "/a", "a/../b", "./a", "a//b", "a\n", 1]],
+        "git": [[oid, digest], ["0a", "0A".repeat(20), "zz".repeat(20), 1]],
+        "digest": [[digest], [oid, 1]],
+        "time": [["2026-12-23T03:33:20.125Z", "2024-02-29T00:00:00.000Z"], [
+            "2026-12-23T03:33:20Z", "2026-12-23T03:33:20.125+00:00", "2026-02-29T00:00:00.000Z", "2026-13-01T00:00:00.000Z",
+            "2026-12-23T24:00:00.000Z", "2026-12-00T00:00:00.000Z", 1766460800]],
+        "number": [[0, -3, i64::MAX], [1.0, 1.5, "1", u64::MAX]],
+        "flag": [[true, false], [0, "perhaps"]],
+        "event": [["e", there], ["two words", 1, {"in": "another"}, {"in": "another", "id": "x", "text": "y"}]],
+        "choice": [["yes", "not-yet"], ["no", "", 1]],
+        "list": [[[], [1, 2]], [["1"], 1, {}]],
+        "map": [[{}, {"a/b": digest}], [{"/a": digest}, {"a": "b"}, []]],
+        "object": [[{"a": "x"}, {"a": "x", "b": [{"c": true}]}], [{}, {"a": "x", "d": 1}, {"a": "x", "b": [{}]}, "a"]],
+        "text": [[{"in": "ledger", "id": "x"}, {"in": "nowhere"}], ["the text itself", {"id": "x"}, {"in": "two words"}, {"in": "x", "text": "y"}]],
+    });
+    for (name, values) in cases.as_object().unwrap() {
+        for (n, value) in values[1].as_array().unwrap().iter().enumerate() {
+            let ask = json!([record("no", json!({})), record("bad", json!({"kind": "All", "data": {name: value}}))]);
+            let before = j.1;
+            let answer = j.send(&format!("bad/{name}/{n}"), 0, ask);
+            // The message names the fact and never repeats what it held.
+            assert!(matches!(&answer, Err(Fault::Invalid(why)) if why.contains(&format!("data.{name}"))
+                && value.as_str().is_none_or(|text| text.len() < 3 || !why.contains(text))), "{name} {value}: {answer:?}");
+            assert!(j.1 == before && j.0.show("no").unwrap().is_none(), "a refused request records nothing");
+        }
+        for (n, value) in values[0].as_array().unwrap().iter().enumerate() {
+            let id = format!("good/{name}/{n}");
+            j.send(&id, 0, json!([record(&id, json!({"kind": "All", "data": {name: value}}))])).unwrap();
+            assert_eq!(j.0.show(&id).unwrap().unwrap().event.data.value(), json!({name: value}));
+        }
+    }
+    let send = |j: &mut Journal, more: Value| j.send("x", 0, json!([record("x", more)]));
+    let why = |answer: Answer| match answer { Err(Fault::Invalid(why)) => why, other => panic!("{other:?}") };
+    assert!(why(send(&mut j, json!({"data": {"prompt": "secret words"}}))).ends_with("data.prompt is not declared"));
+    assert!(why(send(&mut j, json!({"data": {"secret words": 1}}))).ends_with("a fact in data is not declared"));
+    refused!(send(&mut j, json!({"kind": "All", "data": {"event": "missing"}})), Unknown);
+    refused!(send(&mut j, json!({"kind": "Nobody"})), Undeclared);
+    refused!(send(&mut j, json!({"version": 2})), Undeclared);
+}
+#[test]
+fn a_declared_version_never_changes() {
+    let mut j = Journal::new();
+    let kind = |version: u32, more: Value| json!([declare("N", version, "outcome", more)]);
+    let first = json!({"facts": {"n": "number", "run": "name"}, "keys": {"run": "run"}, "says": "One thing"});
+    assert_eq!(j.send("r1", 0, kind(1, first.clone())).unwrap(), json!({"changed": true, "kind": "N", "version": 1}));
+    assert_eq!(j.send("r2", 0, kind(1, first.clone())).unwrap()["changed"], false);
+    // Only its sentence for people may get better.
+    assert_eq!(j.send("r3", 0, kind(1, merged(first.clone(), json!({"says": "One better thing"})))).unwrap()["changed"], true);
+    for more in [json!({"facts": {"run": "name"}}), json!({"optional": {"m": "name"}}), json!({"keys": {}}), json!({"latest": true})] {
+        assert!(matches!(j.send("r4", 0, kind(1, merged(first.clone(), more.clone()))), Err(Fault::Conflict(_))), "{more}");
+    }
+    // Older code keeps on using the older version. Neither the order nor a gap matters.
+    j.send("r5", 0, kind(7, json!({}))).unwrap();
+    j.send("r6", 0, kind(3, json!({"facts": {"m": "flag"}}))).unwrap();
+    let use_of = |id: &str, version: u32, data: Value| json!([record("e", json!({})),
+        record(id, json!({"kind": "N", "version": version, "data": data, "inputs": ["e"]}))]);
+    j.send("r7", 0, use_of("a", 1, json!({"n": 1, "run": "x"}))).unwrap();
+    j.send("r8", 0, use_of("b", 3, json!({"m": true}))).unwrap();
+    assert!(matches!(j.send("r9", 0, use_of("c", 3, json!({"n": 1, "run": "x"}))), Err(Fault::Invalid(_))));
+    let kinds = j.0.kinds().unwrap();
+    assert_eq!(kinds.iter().map(|k| (k.kind.as_str(), k.version)).collect::<Vec<_>>(), [("K", 1), ("L", 1), ("N", 1), ("N", 3), ("N", 7)]);
+    assert_eq!(kinds[2].says.as_deref(), Some("One better thing"));
+
+    let bad = [
+        json!({"version": 0}), json!({"facts": {"two words": "name"}}), json!({"facts": {"a": "text"}}), json!({"facts": {"a": "redacted"}}),
+        json!({"facts": {"a": {"map": ["number", "name"]}}}), json!({"facts": {"a": []}}), json!({"facts": {"a": ["x", "x"]}}),
+        json!({"facts": {"a": ["two words"]}}), json!({"facts": {"a": "name"}, "optional": {"a": "name"}}), json!({"keys": {"a": "b"}}),
+        json!({"facts": {"a": "flag"}, "keys": {"a": "a"}}), json!({"facts": {"item": "name"}, "keys": {"item": "item"}}), json!({"says": ""}),
+        json!({"facts": {"a": {"list": {"list": {"list": {"list": {"list": {"list": {"list": {"list": "name"}}}}}}}}}}),
+    ];
+    for more in bad { assert!(matches!(j.send("bad", 0, kind(9, more.clone())), Err(Fault::Invalid(_))), "{more}"); }
+}
+
+#[test]
+fn an_event_stays_what_it_was_first() {
+    let mut j = Journal::new();
+    let some = json!({"kind": "agent", "client": "codex", "id": "s1", "known": "session"});
+    let first = json!({"inputs": ["b", {"in": "z", "id": "a"}, "a"], "occurred": "2026-12-23T03:33:20.125Z", "actor": some, "data": {"run": "x"}});
+    j.send("r1", 0, json!([record("a", json!({})), record("b", json!({}))])).unwrap();
+    j.send("r2", 0, json!([record("e", first.clone())])).unwrap();
+    // Somebody else finishes the step later, and lists the same causes in another order.
+    let again = merged(first.clone(), json!({
+        "inputs": ["a", "b", "a", {"in": "z", "id": "a"}], "occurred": "2026-12-23T04:00:00.000Z", "actor": {"kind": "person", "known": "terminal"}}));
+    assert_eq!(j.send("r3", 0, json!([record("e", again.clone())])).unwrap()["changed"], false);
+    assert_eq!(j.send("r2", 0, json!([record("e", again)])).unwrap()["changed"], true);
+    let kept = j.0.show("e").unwrap().unwrap().event;
+    assert_eq!((kept.occurred.as_deref(), &kept.actor.id), (Some("2026-12-23T03:33:20.125Z"), &Some("s1".to_owned())));
+    assert_eq!(serde_json::to_value(&kept.inputs).unwrap(), json!(["a", "b", {"in": "z", "id": "a"}]));
+    for (part, more) in [("inputs", json!({"inputs": ["a"]})), ("item", json!({"item": "j"})), ("generation", json!({"generation": 1})),
+        ("kind and data", json!({"kind": "L", "data": {}}))] {
+        let answer = j.send("r4", 0, json!([record("e", merged(first.clone(), more))]));
+        assert!(matches!(&answer, Err(Fault::Conflict(why)) if why.ends_with(&format!("another {part}"))), "{answer:?}");
+    }
+    let find = |j: &Journal, name: &str, value: &str| -> Vec<String> {
+        let filter = Filter { keys: [(name.to_owned(), value.to_owned())].into(), limit: 9, ..Filter::default() };
+        j.0.list(&filter).unwrap().into_iter().map(|e| e.event.id).collect()
+    };
+    assert_eq!((find(&j, "input", "a"), find(&j, "input z", "a"), find(&j, "run", "x")), (vec!["e".into()], vec!["e".into()], vec!["e".into()]));
+
+    // A decision names what it is based on, and that has to be there.
+    let decide = |more: Value| json!([record("d", merged(json!({"kind": "D"}), more))]);
+    j.send("r5", 0, json!([declare("D", 1, "decision", json!({}))])).unwrap();
+    assert!(matches!(j.send("r6", 0, decide(json!({}))), Err(Fault::Invalid(_))));
+    refused!(j.send("r6", 0, decide(json!({"inputs": ["missing"]}))), Unknown);
+    refused!(j.send("r6", 0, decide(json!({"inputs": ["d"]}))), Unknown);
+    j.send("r6", 0, decide(json!({"inputs": [{"in": "a-session", "id": "x"}]}))).unwrap();
+}
+
+#[test]
+fn notes_and_answers_are_events() {
+    let mut j = Journal::new();
+    let command = json!({"issue": event("e", json!({}))});
+    j.send("r1", 0, json!([command, record("failed", json!({"consumers": []}))])).unwrap();
+    j.send("r2", 0, claim(9)).unwrap();
+    let settle = |claim: &str, outcome: &str, note: Value| json!([{"settle": {
+        "consumer": "c", "event": "e", "claim": claim, "outcome": outcome, "note": note}}]);
+    refused!(j.send("r3", 0, settle("r2", "retry", json!("missing"))), Unknown);
+    j.send("r3", 0, settle("r2", "retry", json!("failed"))).unwrap();
+    // The same words again change nothing, and a different note is refused.
+    assert_eq!(j.send("r4", 0, settle("r2", "retry", json!("failed"))).unwrap()["changed"], false);
+    refused!(j.send("r4", 0, settle("r2", "retry", json!(null))), LeaseLost);
+    let next = j.send("r5", 0, claim(9)).unwrap();
+    assert_eq!((&next["work"][0]["try"], &next["work"][0]["previous"]["id"]), (&json!(2), &json!("failed")));
+    let retry = |note: Value| json!([{"retry": {"consumer": "c", "event": "e", "leased": true, "note": note}}]);
+    j.send("r6", 0, retry(json!(null))).unwrap();
+    assert_eq!(j.0.show("e").unwrap().unwrap().consumers[0].note.as_deref(), Some("failed"));
+
+    let answer = |state: &str, answer: Value| json!([{"answer": {"command": "e", "state": state, "answer": answer}}]);
+    refused!(j.send("a1", 0, answer("completed", json!("missing"))), Unknown);
+    j.send("a1", 0, answer("started", json!(null))).unwrap();
+    j.send("a2", 0, answer("completed", json!("failed"))).unwrap();
+    assert_eq!(j.send("a3", 0, answer("completed", json!("failed"))).unwrap()["changed"], false);
+    assert!(matches!(j.send("a3", 0, answer("completed", json!("e"))), Err(Fault::Conflict(_))));
+    let shown = j.0.show("e").unwrap().unwrap();
+    assert_eq!(shown.command.unwrap().answer.as_deref(), Some("failed"));
+    assert_eq!((shown.recorded.request.as_str(), shown.recorded.at), ("r1", 0));
+}
+
+#[test]
+fn everyone_who_asks_or_acts_is_named_or_said_to_be_unknown() {
+    let ask = |by: Value| -> Result<_, String> {
+        let request: Request = serde_json::from_value(json!({"id": "r", "by": by, "code": "v1", "changes": [{"pause": {}}]})).map_err(|e| e.to_string())?;
+        request.check().map(|()| request)
+    };
+    for by in [
+        json!({"kind": "agent", "client": "claude", "id": "s", "known": "session"}), json!({"kind": "agent", "id": "s", "known": "stated"}),
+        json!({"kind": "service", "id": "maintenance", "known": "process"}), json!({"kind": "person", "known": "terminal"}), SOMEBODY(),
+    ] {
+        let decision = Journal::new().0.decide(&ask(by.clone()).unwrap(), "head", 0).unwrap().entry.unwrap();
+        assert_eq!((serde_json::to_value(decision.by).unwrap(), decision.code.as_deref()), (by, Some("v1")));
+    }
+    for by in [
+        json!(null), json!("me"), json!({}), json!({"kind": "agent"}), json!({"kind": "agent", "id": "s", "known": "session"}),
+        json!({"kind": "person", "id": "a-name", "known": "terminal"}), json!({"kind": "service", "id": "two words", "known": "process"}),
+        json!({"kind": "unknown", "known": "stated"}), json!({"kind": "service", "id": "s", "known": "guessed"}),
+        json!({"kind": "service", "id": "s", "known": "process", "more": 1}),
+    ] { assert!(ask(by.clone()).is_err(), "{by}"); }
+    let silent = |body: Value| serde_json::from_value::<Request>(body).unwrap_err().to_string();
+    let nobody: Request = serde_json::from_value(json!({"id": "r", "changes": [{"pause": {}}]})).unwrap();
+    assert_eq!(nobody.check(), Err("say who asks".into()));
+    let mut event = event("e", json!({}));
+    event.as_object_mut().unwrap().remove("actor");
+    assert!(silent(json!({"id": "r", "by": SOMEBODY(), "changes": [{"record": event}]})).contains("missing field `actor`"));
+    // Where a command is recorded is for itl to find out, and nobody else to say.
+    assert!(silent(json!({"id": "r", "by": SOMEBODY(), "call": {"in": "j", "id": "e"}, "changes": []})).contains("call"));
+}
+
+/// What a later version may add without keeping this one from reading on.
+#[test]
+fn an_older_itl_reads_past_what_it_does_not_know() {
+    let mut later = serde_json::to_value(entry("r1", 5, json!([
+        {"declared": {"kind": "N", "version": 1, "role": "input", "facts": {"a": {"later": "type"}}, "keys": {"a": "a"}, "later": 1}},
+        {"recorded": {"event": kept("e", json!({"kind": "N", "data": {"a": "x"}, "later": {"any": "thing"}})), "consumers": [], "later": 1}},
+    ]))).unwrap();
+    later["later"] = json!(1);
+    later["by"]["later"] = json!(1);
     let mut draft = Draft::new(Memory);
-    draft.enter(0, &entry("r1", 5, recorded("e"))).unwrap();
-    draft.enter(1, &entry("r2", 5, leased)).unwrap();
+    let later: Entry = serde_json::from_value(later).unwrap();
+    draft.enter(0, &later).unwrap();
+    draft.keep(0, Rc::new(later));
+    let found = draft.list(&Filter { keys: [("a".into(), "x".into())].into(), limit: 9, ..Filter::default() }).unwrap();
+    assert_eq!(found[0].event.data.value(), json!({"a": "x"}));
+    // It cannot check a new event of this kind, so it does not record one.
+    refused!(Journal(draft, 1).send("r2", 5, json!([record("f", json!({"kind": "N", "data": {"a": "y"}}))])), Undeclared);
+    // A new sort of change could mean anything.
+    assert!(serde_json::from_value::<Entry>(json!({"at": 1, "request": "r", "asked": "0", "by": SOMEBODY(), "changes": [{"later": {}}]})).is_err());
 }
 
 #[test]
@@ -257,14 +510,16 @@ fn a_malformed_request_is_invalid() {
         json!({"claim": {"consumer": "a\tb", "seconds": 1}}),
         json!({"claim": {"consumer": "c", "seconds": 0}}),
         json!({"claim": {"consumer": "c", "seconds": 1, "event": "e", "group": "g"}}),
-        record("e", json!({"keys": {"kind": "K"}})),
+        json!({"renew": {"consumer": "c", "claim": "r", "seconds": 0}}),
         record("", json!({})),
+        record("two words", json!({})),
+        record("e", json!({"occurred": "today"})),
         json!({"settle": {"consumer": "c", "event": "e", "claim": "r", "outcome": "retry", "after": -1}}),
     ] {
         assert!(matches!(send(ask.clone()), Err(Fault::Invalid(_))), "{ask}");
     }
     // A misspelled option is an error, never ignored.
-    let misspelled = json!({"id": "r", "changes": [{"claim": {"consumer": "c", "seconds": 1, "limt": 2}}]});
+    let misspelled = json!({"id": "r", "by": SOMEBODY(), "changes": [{"claim": {"consumer": "c", "seconds": 1, "limt": 2}}]});
     assert!(serde_json::from_value::<Request>(misspelled).is_err());
     assert!(matches!(send(record("e", json!({}))), Ok(reply) if reply == json!({"changed": true, "event": "e", "seq": 1})));
 }

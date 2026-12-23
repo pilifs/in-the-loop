@@ -1,13 +1,15 @@
 //! What each request may change. Deciding never writes. Entering a recorded
 //! entry repeats no decision, and refuses one that could not have happened.
 use crate::{
-    model::{Change, Entry, Event, Outcome, Target},
+    facts::here,
+    model::{Change, Entry, Event, Kind, Outcome, Plain, Role, Target},
     request::{self as ask, millis, Ask, Consumer, Request},
-    rows::{keys, Asked, Command, Delivery, Draft, Known, Latest, Meta, Named, Place, Row, Rows, Selection, State, Tally, HERE},
+    rows::{keys, Asked, Command, Declared, Delivery, Draft, Known, Latest, Meta, Named, Place, Row, Rows, Selection, State, Tally, HERE},
     Json,
 };
 use serde::Serialize;
-use std::collections::BTreeSet;
+use serde_json::{Map, Value};
+use std::{collections::BTreeSet, rc::Rc};
 
 const RECORDED: &str = "recorded";
 const COMPLETED: &str = "completed";
@@ -35,6 +37,8 @@ pub enum Reason {
     Paused,
     /// Nothing by that name was recorded.
     Unknown,
+    /// The journal does not know this version of the kind, or this itl cannot check it.
+    Undeclared,
 }
 
 #[derive(Debug)]
@@ -75,6 +79,7 @@ pub struct Decision {
 #[derive(Clone, Debug, Serialize)]
 #[serde(untagged)]
 pub enum Reply {
+    Kind { changed: bool, kind: String, version: u32 },
     Event { changed: bool, event: String, seq: u64 },
     Command { changed: bool, command: String, generation: u64, state: String },
     /// An empty list means nothing was due.
@@ -85,14 +90,14 @@ pub enum Reply {
     Changed { changed: bool },
 }
 
-/// One event to handle, with what the last worker said about it.
+/// One event to handle, with the one that the last worker left as a note.
 #[derive(Clone, Debug, Serialize)]
 pub struct Work {
     pub seq: u64,
     pub event: Event,
     #[serde(rename = "try")]
     pub tries: u64,
-    pub previous: Option<Json>,
+    pub previous: Option<Event>,
 }
 
 /// Nobody holds it, or whoever did has run out of time.
@@ -174,15 +179,37 @@ impl<S: Rows> Draft<S> {
         change.flatten().ok_or_else(|| Fault::Damaged(format!("no change at {place:?}")))
     }
 
-    /// The answer, detail or value recorded there.
-    pub(crate) fn text(&self, place: Option<Place>) -> Checked<Option<Json>, S> {
-        let Some(place) = place else { return Ok(None) };
-        Ok(match self.said(place)? {
-            Change::Answered { answer: text, .. } | Change::Settled { detail: text, .. }
-            | Change::Covered { detail: text, .. } | Change::Put { value: text, .. } => Some(text),
-            Change::Requeued { detail, .. } => detail,
-            _ => return Err(Fault::Damaged(format!("nothing said at {place:?}"))),
-        })
+    /// What events of a kind may hold, or none if nobody declared it.
+    pub(crate) fn kind(&self, kind: &str, version: u32) -> Checked<Option<Rc<Kind>>, S> {
+        if let Some(kind) = self.kinds.borrow().get(kind).and_then(|versions| versions.get(&version)) { return Ok(Some(kind.clone())); }
+        let Some(Declared { place }) = self.find(&keys::declared(kind, version))? else { return Ok(None) };
+        let Change::Declared(kind) = self.said(place)? else {
+            return Err(Fault::Damaged(format!("no declaration at {place:?}")));
+        };
+        Ok(Some(self.learned(&kind)))
+    }
+
+    fn learned(&self, kind: &Kind) -> Rc<Kind> {
+        let shared = Rc::new(kind.clone());
+        self.kinds.borrow_mut().entry(kind.kind.clone()).or_default().insert(kind.version, shared.clone());
+        shared
+    }
+
+    /// The event whose number a row holds as its note or answer. Zero is none.
+    pub(crate) fn noted(&self, seq: u64) -> Checked<Option<String>, S> {
+        (seq > 0).then(|| self.indexed(&keys::seq(seq))).transpose()
+    }
+
+    /// The number a row holds for a note or an answer.
+    fn number(&self, note: &Option<String>) -> Checked<u64, S> {
+        note.as_ref().map_or(Ok(0), |event| Ok(self.known(event)?.seq))
+    }
+
+    pub(crate) fn value(&self, place: Place) -> Checked<Plain, S> {
+        match self.said(place)? {
+            Change::Put { value, .. } => Ok(value),
+            _ => Err(Fault::Damaged(format!("no value at {place:?}"))),
+        }
     }
 
     pub(crate) fn event(&self, known: &Known) -> Checked<Event, S> {
@@ -199,6 +226,7 @@ impl<S: Rows> Draft<S> {
     /// names the journal's present end and `now` is in Unix milliseconds.
     pub fn decide(&self, request: &Request, head: &str, now: u64) -> Result<Decision, Failed<S::Error>> {
         request.check().map_err(Fault::Invalid)?;
+        let by = request.by.clone().ok_or_else(|| Fault::Invalid("say who asks".into()))?;
         let asked = request.digest();
         // Repeated claims must follow the same clock policy as new requests.
         let now = settled(self.meta()?.at, now);
@@ -230,7 +258,8 @@ impl<S: Rows> Draft<S> {
         }
         let changes = draft.current;
         let entry = changes.iter().any(Option::is_some).then(|| Entry {
-            at: now, request: request.id.clone(), asked, by: request.by.clone(), changes,
+            at: now, request: request.id.clone(), asked, by, code: request.code.clone(),
+            call: request.call.clone(), changes,
         });
         Ok(Decision { entry, replies, repeated: None })
     }
@@ -247,6 +276,7 @@ impl<S: Rows> Draft<S> {
 
     fn consider(&self, ask: &Ask, now: u64) -> Checked<Option<Change>, S> {
         match ask {
+            Ask::Declare(ask) => self.declare(ask),
             Ask::Record(ask) => self.record(ask, now),
             Ask::Issue(ask) => self.issue(ask, now),
             Ask::Answer(ask) => self.answer(ask),
@@ -262,14 +292,16 @@ impl<S: Rows> Draft<S> {
             Ask::Retry(ask) => {
                 let row = self.delivery(&ask.event, &ask.consumer)?;
                 let allowed = row.is_some_and(|row| requeueable(&row) && (ask.leased || row.state != State::Leased));
+                if allowed { self.exists(ask.note.as_deref())?; }
                 Ok(allowed.then(|| Change::Requeued {
-                    consumer: ask.consumer.clone(), event: ask.event.clone(), detail: ask.detail.as_ref().map(Json::from),
+                    consumer: ask.consumer.clone(), event: ask.event.clone(), note: ask.note.clone(),
                 }))
             }
             Ask::Cover(ask) => {
-                let row = self.delivery(&ask.event, &ask.consumer)?;
-                Ok(row.is_some_and(|row| coverable(&row)).then(|| Change::Covered {
-                    consumer: ask.consumer.clone(), event: ask.event.clone(), detail: Json::from(&ask.detail),
+                let allowed = self.delivery(&ask.event, &ask.consumer)?.is_some_and(|row| coverable(&row));
+                if allowed { self.exists(ask.note.as_deref())?; }
+                Ok(allowed.then(|| Change::Covered {
+                    consumer: ask.consumer.clone(), event: ask.event.clone(), note: ask.note.clone(),
                 }))
             }
             Ask::Put(ask) => self.set(ask),
@@ -282,20 +314,56 @@ impl<S: Rows> Draft<S> {
         }
     }
 
+    fn declare(&self, ask: &ask::Declare) -> Checked<Option<Change>, S> {
+        let kind = Kind::from(ask);
+        match self.kind(&kind.kind, kind.version)? {
+            Some(past) if *past == kind => Ok(None),
+            Some(past) if !past.allows_like(&kind) => Err(Fault::Conflict(format!(
+                "version {} of {} is declared differently already. Give the change a new version", kind.version, kind.kind,
+            ))),
+            _ => Ok(Some(Change::Declared(kind))),
+        }
+    }
+
+    /// Something that a new record refers to has to be there already.
+    fn exists<'a>(&self, events: impl IntoIterator<Item = &'a str>) -> Checked<(), S> {
+        for id in events {
+            if self.row(&keys::known(id))?.is_none() {
+                return Err(Fault::Refused(Reason::Unknown, format!("no event {id} was recorded before this")));
+            }
+        }
+        Ok(())
+    }
+
+    /// Whether a new event says only what its kind allows, and what it is based on.
+    fn allowed(&self, event: &Event, data: &Map<String, Value>) -> Checked<(), S> {
+        let Event { kind, version, inputs, .. } = event;
+        let refused = |why: String| Fault::Refused(Reason::Undeclared, format!("version {version} of {kind}: {why}"));
+        let declared = self.kind(kind, *version)?.ok_or_else(|| refused("nobody declared it in this journal".into()))?;
+        let types = declared.types().map_err(refused)?;
+        let mut named: Vec<_> = here(inputs).collect();
+        types.check(data, "data", &mut named).map_err(|why| Fault::Invalid(format!("{kind} {}: {why}", event.id)))?;
+        if declared.role != Role::Input && inputs.is_empty() {
+            return Err(Fault::Invalid(format!("{kind} {}: only an outside input can do without inputs of its own", event.id)));
+        }
+        self.exists(named)
+    }
+
     fn record(&self, ask: &ask::Record, now: u64) -> Checked<Option<Change>, S> {
         let consumers = targets(&ask.consumers, now);
         let event = Event {
-            id: ask.id.clone(), kind: ask.kind.clone(), item: ask.item.clone(), keys: ask.keys.clone(),
-            latest: ask.latest, generation: ask.generation, data: Json::from(&ask.data),
+            id: ask.id.clone(), kind: ask.kind.clone(), version: ask.version, item: ask.item.clone(),
+            occurred: ask.occurred.clone(), actor: ask.actor.clone(), inputs: ask.inputs.0.clone(),
+            generation: ask.generation, data: Json::of(&ask.data),
         };
         let Some(known) = self.find::<Known>(&keys::known(&ask.id))? else {
+            self.allowed(&event, &ask.data)?;
             return Ok(Some(Change::Recorded { event, consumers }));
         };
-        let command = self.row(&keys::command(&ask.id))?.is_some();
-        let past = self.event(&known)?;
-        if command || !past.says(&event) || past.generation != event.generation {
-            return Err(Fault::Conflict(format!("event {} already says something else", ask.id)));
+        if self.row(&keys::command(&ask.id))?.is_some() {
+            return Err(Fault::Conflict(format!("{} is a command already", ask.id)));
         }
+        same(&self.event(&known)?, &event)?;
         let mut missing = Vec::new();
         for target in consumers {
             if self.row(&keys::delivery(&ask.id, &target.name))?.is_none() { missing.push(target); }
@@ -305,27 +373,31 @@ impl<S: Rows> Draft<S> {
 
     fn issue(&self, ask: &ask::Issue, now: u64) -> Checked<Option<Change>, S> {
         let mut event = Event {
-            id: ask.id.clone(), kind: ask.kind.clone(), item: ask.item.clone(), keys: ask.keys.clone(),
-            latest: false, generation: None, data: Json::from(&ask.data),
+            id: ask.id.clone(), kind: ask.kind.clone(), version: ask.version, item: ask.item.clone(),
+            occurred: ask.occurred.clone(), actor: ask.actor.clone(), inputs: ask.inputs.0.clone(),
+            generation: None, data: Json::of(&ask.data),
         };
         if let Some(known) = self.find::<Known>(&keys::known(&ask.id))? {
-            if self.row(&keys::command(&ask.id))?.is_none() || !self.event(&known)?.says(&event) {
-                return Err(Fault::Conflict(format!("command {} already asks for something else", ask.id)));
+            if self.row(&keys::command(&ask.id))?.is_none() {
+                return Err(Fault::Conflict(format!("{} is an event already, and no command", ask.id)));
             }
-            return Ok(None);
+            let past = self.event(&known)?;
+            // Its generation was counted here, so the caller cannot know it.
+            event.generation = past.generation;
+            return same(&past, &event).map(|()| None);
         }
         let current = self.generation(&ask.item)?;
         if ask.expect.is_some_and(|expect| expect != current) {
             return Err(Fault::Refused(Reason::GenerationMoved, format!("{} is at generation {current}", ask.item)));
         }
+        self.allowed(&event, &ask.data)?;
         event.generation = Some(current + 1);
         Ok(Some(Change::Issued { event, selected: ask.select, consumers: targets(&ask.consumers, now) }))
     }
 
     fn answer(&self, ask: &ask::Answer) -> Checked<Option<Change>, S> {
         let row = self.command(&ask.command)?;
-        let answer = Json::from(&ask.answer);
-        let same = self.text(row.said)?.is_some_and(|known| known == answer);
+        let same = self.noted(row.answer)? == ask.answer;
         if same && (row.state == COMPLETED || row.state == ask.state) { return Ok(None); }
         if row.state == COMPLETED {
             return Err(Fault::Conflict(format!("command {} already has another final answer", ask.command)));
@@ -333,7 +405,8 @@ impl<S: Rows> Draft<S> {
         if ask.from.as_ref().is_some_and(|from| !from.contains(&row.state)) {
             return Err(Fault::Refused(Reason::StateMoved, format!("command {} is {}", ask.command, row.state)));
         }
-        Ok(Some(Change::Answered { command: ask.command.clone(), state: ask.state.clone(), answer }))
+        self.exists(ask.answer.as_deref())?;
+        Ok(Some(Change::Answered { command: ask.command.clone(), state: ask.state.clone(), answer: ask.answer.clone() }))
     }
 
     fn claim(&self, ask: &ask::Claim, now: u64) -> Checked<Option<Change>, S> {
@@ -361,12 +434,15 @@ impl<S: Rows> Draft<S> {
             (None, Some(name)) => {
                 let first = due(keys::open(&ask.consumer), tally.first, 1)?;
                 let Some(id) = first.first() else { return Ok(None) };
-                let mut known = self.known(id)?;
-                // The two built-in indexes take their values from the event.
-                let value = match name.as_str() {
-                    "kind" => Some(self.event(&known)?.kind),
-                    "item" => Some(self.event(&known)?.item),
-                    _ => known.keys.remove(name),
+                let known = self.known(id)?;
+                let event = self.event(&known)?;
+                let kind = self.kind(&event.kind, event.version)?;
+                let value = match (name.as_str(), kind) {
+                    ("kind", _) => Some(event.kind),
+                    ("item", _) => Some(event.item),
+                    (_, Some(kind)) => kind.found_by(&event.data).map_err(Fault::Damaged)?.into_iter()
+                        .find_map(|(key, value)| (key == name).then_some(value)),
+                    (_, None) => None,
                 };
                 match value { Some(value) => due(keys::index(name, &value), known.seq, usize::MAX)?, None => first }
             }
@@ -376,10 +452,20 @@ impl<S: Rows> Draft<S> {
         }))
     }
 
+    /// All work that a claim took for a consumer, whoever holds it now.
+    fn taken(&self, claim: &str, consumer: &str) -> Checked<Vec<String>, S> {
+        let Some(Asked { entry, .. }) = self.find(&keys::asked(claim))? else { return Ok(vec![]) };
+        Ok(self.entry(entry)?.changes.iter().flatten().filter_map(|change| match change {
+            Change::Leased { consumer: other, events, .. } if other == consumer => Some(events),
+            _ => None,
+        }).flatten().cloned().collect())
+    }
+
     fn renew(&self, ask: &ask::Renew, now: u64) -> Checked<Option<Change>, S> {
         let mut events = Vec::new();
         let mut seen = BTreeSet::new();
-        for id in &ask.events {
+        let all = if ask.events.is_empty() { &self.taken(&ask.claim, &ask.consumer)? } else { &ask.events };
+        for id in all {
             if seen.insert(id) && self.delivery(id, &ask.consumer)?.is_some_and(|row| held(&row, &ask.claim, now)) {
                 events.push(id.clone());
             }
@@ -393,40 +479,41 @@ impl<S: Rows> Draft<S> {
         let Some(row) = self.delivery(&ask.event, &ask.consumer)? else {
             return Err(Fault::Refused(Reason::Unknown, format!("{} was never handed to {}", ask.event, ask.consumer)));
         };
-        let detail = Json::from(&ask.detail);
         if !held(&row, &ask.claim, now) {
-            // The same answer again, after a lost reply.
+            // The same words again, after a lost reply.
             let same = row.claim.as_deref() == Some(ask.claim.as_str()) && row.state == State::from(ask.outcome)
-                && self.text(row.said)?.is_some_and(|known| known == detail);
+                && self.noted(row.note)? == ask.note;
             return if same { Ok(None) } else { Err(lost(&ask.claim)) };
         }
         if ask.outcome == Outcome::Done && row.under != self.meta()?.generation {
             return Err(Fault::Refused(Reason::Paused,
                 format!("{} was claimed before a pause, so settle it as a retry", ask.event)));
         }
+        self.exists(ask.note.as_deref())?;
         let due = if ask.outcome == Outcome::Retry { now + millis(ask.after) } else { 0 };
         Ok(Some(Change::Settled {
             consumer: ask.consumer.clone(), event: ask.event.clone(), claim: ask.claim.clone(),
-            outcome: ask.outcome, due, detail,
+            outcome: ask.outcome, due, note: ask.note.clone(),
         }))
     }
 
     fn set(&self, ask: &ask::Put) -> Checked<Option<Change>, S> {
         let row = self.find::<Named>(&keys::named(&ask.name))?;
         let current = row.as_ref().map_or(0, |row| row.generation);
-        let value = Json::from(&ask.value);
+        let value = Plain::read(&ask.value).map_err(Fault::Invalid)?;
         if current == ask.expect {
             return Ok(Some(Change::Put { name: ask.name.clone(), value, generation: current + 1 }));
         }
-        let same = current == ask.expect.saturating_add(1)
-            && self.text(row.map(|row| row.place))?.is_some_and(|known| known == value);
-        if same { return Ok(None); }
+        if let Some(row) = row.filter(|_| current == ask.expect.saturating_add(1)) {
+            if self.value(row.place)? == value { return Ok(None); }
+        }
         Err(Fault::Refused(Reason::GenerationMoved, format!("{} is at generation {current}", ask.name)))
     }
 
     fn reply(&self, ask: &Ask, change: Option<&Change>, claim: &str, now: u64) -> Checked<Reply, S> {
         let changed = change.is_some();
         Ok(match (ask, change) {
+            (Ask::Declare(ask), _) => Reply::Kind { changed, kind: ask.kind.clone(), version: ask.version },
             (Ask::Record(ask), _) => Reply::Event { changed, event: ask.id.clone(), seq: self.known(&ask.id)?.seq },
             (Ask::Issue(ask::Issue { id, .. }) | Ask::Answer(ask::Answer { command: id, .. }), _) => {
                 let Command { generation, state, .. } = self.command(id)?;
@@ -439,14 +526,24 @@ impl<S: Rows> Draft<S> {
                     let Some(row) = self.delivery(id, consumer)?.filter(|row| held(row, claim, now)) else { continue };
                     until = until.min(row.until);
                     let event = self.event(&self.known(id)?)?;
-                    work.push(Work { seq: row.seq, event, tries: row.tries, previous: self.text(row.said)? });
+                    let previous = self.noted(row.note)?.map(|id| self.event(&self.known(&id)?)).transpose()?;
+                    work.push(Work { seq: row.seq, event, tries: row.tries, previous });
                 }
                 if work.is_empty() { return Err(lost(claim)); }
                 Reply::Claim { changed, claim: claim.to_owned(), until, work }
             }
             (Ask::Claim(_), _) => Reply::Claim { changed, claim: claim.to_owned(), until: 0, work: vec![] },
-            (Ask::Renew(_), Some(Change::Renewed { events, until, .. })) =>
-                Reply::Renewed { changed, events: events.clone(), until: *until },
+            (Ask::Renew(_), Some(Change::Renewed { consumer, events, claim, .. })) => {
+                let (mut until, mut still) = (u64::MAX, Vec::new());
+                for id in events {
+                    // As for a claim, whoever repeats it learns what it holds now.
+                    let Some(row) = self.delivery(id, consumer)?.filter(|row| held(row, claim, now)) else { continue };
+                    until = until.min(row.until);
+                    still.push(id.clone());
+                }
+                if still.is_empty() { return Err(lost(claim)); }
+                Reply::Renewed { changed, events: still, until }
+            }
             // The generation this write made. After a repeat a later one would
             // let the caller replace a value it has not read.
             (Ask::Put(ask), _) => Reply::Named { changed, name: ask.name.clone(), generation: ask.expect + 1 },
@@ -456,6 +553,13 @@ impl<S: Rows> Draft<S> {
             }
             _ => Reply::Changed { changed },
         })
+    }
+}
+
+fn same<E>(past: &Event, event: &Event) -> Result<(), Fault<E>> {
+    match past.differs(event).as_slice() {
+        [] => Ok(()),
+        parts => Err(Fault::Conflict(format!("{} was recorded already, with another {}", past.id, parts.join(" and ")))),
     }
 }
 
@@ -486,6 +590,14 @@ impl<S: Rows> Draft<S> {
 
     fn change(&mut self, change: &Change, place: Place, claim: &str, at: u64) -> Checked<(), S> {
         match change {
+            Change::Declared(kind) => {
+                if self.kind(&kind.kind, kind.version)?.is_some_and(|past| !past.allows_like(kind)) {
+                    return Err(Fault::Damaged(format!("version {} of {} changed", kind.version, kind.kind)));
+                }
+                self.learned(kind);
+                self.put(keys::declared(&kind.kind, kind.version), Declared { place });
+                Ok(())
+            }
             Change::Recorded { event, consumers } => {
                 let seq = self.save(event, place)?;
                 self.hand(&event.id, seq, consumers, at)
@@ -498,16 +610,17 @@ impl<S: Rows> Draft<S> {
                 let generation = self.generation(&event.item)? + 1;
                 if event.generation != Some(generation) { return Err(Fault::Damaged("generation out of order".into())); }
                 let seq = self.save(event, place)?;
-                self.put(keys::command(&event.id), Command { generation, state: RECORDED.into(), said: None });
+                self.put(keys::command(&event.id), Command { generation, state: RECORDED.into(), answer: 0 });
                 if *selected {
                     self.put(keys::selection(&event.item), Selection { generation, command: event.id.clone() });
                 }
                 self.hand(&event.id, seq, consumers, at)
             }
-            Change::Answered { command, state, .. } => {
+            Change::Answered { command, state, answer } => {
                 let row = self.command(command)?;
                 if row.state == COMPLETED { return Err(Fault::Damaged("a final answer changed".into())); }
-                self.put(keys::command(command), Command { state: state.clone(), said: Some(place), ..row });
+                let answer = self.number(answer)?;
+                self.put(keys::command(command), Command { state: state.clone(), answer, ..row });
                 Ok(())
             }
             Change::Leased { consumer, events, until } => {
@@ -522,11 +635,12 @@ impl<S: Rows> Draft<S> {
             Change::Renewed { consumer, events, claim, until } => events.iter().try_for_each(|id| {
                 self.move_to(id, consumer, |row| held(row, claim, at), |row| Delivery { until: *until, ..row })
             }),
-            Change::Settled { consumer, event, claim, outcome, due, .. } => {
+            Change::Settled { consumer, event, claim, outcome, due, note } => {
+                let note = self.number(note)?;
                 let generation = if *outcome == Outcome::Done { Some(self.meta()?.generation) } else { None };
                 let allowed = |row: &Delivery| held(row, claim, at) && generation.is_none_or(|g| row.under == g);
                 self.move_to(event, consumer, allowed, |row| Delivery {
-                    state: State::from(*outcome), due: *due, said: Some(place), ..row
+                    state: State::from(*outcome), due: *due, note, ..row
                 })
             }
             Change::Released { consumer, event, claim } => {
@@ -534,14 +648,15 @@ impl<S: Rows> Draft<S> {
                     state: State::Pending, due: 0, tries: row.tries.saturating_sub(1), claim: None, ..row
                 })
             }
-            Change::Requeued { consumer, event, detail } => {
+            Change::Requeued { consumer, event, note } => {
+                let new = self.number(note)?;
                 self.move_to(event, consumer, requeueable, |row| Delivery {
-                    state: State::Pending, due: 0, claim: None,
-                    said: if detail.is_some() { Some(place) } else { row.said }, ..row
+                    state: State::Pending, due: 0, claim: None, note: if new > 0 { new } else { row.note }, ..row
                 })
             }
-            Change::Covered { consumer, event, .. } => {
-                self.move_to(event, consumer, coverable, |row| Delivery { state: State::Done, due: 0, said: Some(place), ..row })
+            Change::Covered { consumer, event, note } => {
+                let note = self.number(note)?;
+                self.move_to(event, consumer, coverable, |row| Delivery { state: State::Done, due: 0, note, ..row })
             }
             Change::Put { name, generation, .. } => {
                 let row = self.find::<Named>(&keys::named(name))?;
@@ -567,18 +682,24 @@ impl<S: Rows> Draft<S> {
         if self.row(&keys::known(&event.id))?.is_some() {
             return Err(Fault::Damaged(format!("event {} was recorded twice", event.id)));
         }
+        let Some(kind) = self.kind(&event.kind, event.version)? else {
+            return Err(Fault::Damaged(format!("event {} is of an undeclared kind", event.id)));
+        };
+        let missing = here(&event.inputs).map(|id| self.row(&keys::known(id))).collect::<Result<Vec<_>, _>>()?.contains(&None);
+        if missing || (event.inputs.is_empty() && kind.role != Role::Input) {
+            return Err(Fault::Damaged(format!("event {} is based on nothing that was recorded", event.id)));
+        }
         let mut meta = self.meta()?;
         meta.events += 1;
         let seq = meta.events;
         self.put(keys::META.into(), meta);
-        let builtin = [("kind", event.kind.as_str()), ("item", event.item.as_str())];
-        let own = event.keys.iter().map(|(name, value)| (name.as_str(), value.as_str()));
-        for (name, value) in builtin.into_iter().chain(own) {
-            self.rows.insert(keys::index(name, value) + &keys::number(seq), Some(Row::Mark));
-        }
+        let own = kind.found_by(&event.data).map_err(Fault::Damaged)?;
+        let indexes = [keys::index("kind", &event.kind), keys::index("item", &event.item)].into_iter()
+            .chain(own.iter().map(|(name, value)| keys::index(name, value))).chain(event.inputs.iter().map(keys::input));
+        for index in indexes { self.rows.insert(index + &keys::number(seq), Some(Row::Mark)); }
         self.rows.insert(keys::seq(seq), Some(Row::Id(event.id.clone())));
-        self.put(keys::known(&event.id), Known { seq, place, keys: event.keys.clone() });
-        if event.latest {
+        self.put(keys::known(&event.id), Known { seq, place });
+        if kind.latest {
             let generation = event.generation.unwrap_or(0);
             let shown = self.find::<Latest>(&keys::latest(&event.item))?;
             if shown.is_none_or(|row| row.generation <= generation) {
@@ -593,7 +714,7 @@ impl<S: Rows> Draft<S> {
             let key = keys::delivery(id, name);
             if self.row(&key)?.is_some() { return Err(Fault::Damaged(format!("{id} was handed to {name} twice"))); }
             self.put(key, Delivery {
-                seq, state: State::Pending, tries: 0, created: at, due: *due, claim: None, until: 0, under: 0, said: None,
+                seq, state: State::Pending, tries: 0, created: at, due: *due, claim: None, until: 0, under: 0, note: 0,
             });
             self.rows.insert(keys::every(name) + &keys::number(seq), Some(Row::Mark));
             self.rows.insert(keys::open(name) + &keys::number(seq), Some(Row::Mark));

@@ -2,7 +2,11 @@
 
 Functions build changes as plain data, and Work sends them. A failure to record
 always raises. `itl work --help` describes each change and exit code.
+
+An event holds only the facts that its kind allows. Whatever a note or an answer
+has to say is an event as well, and the note is its ID.
 """
+from datetime import timezone
 import json
 import subprocess
 import time
@@ -27,7 +31,7 @@ class Conflict(WorkError):
 
 class Refused(WorkError):
     """The present does not allow it. Read again before deciding. `reason` says why:
-    headMoved, generationMoved, stateMoved, leaseLost, paused or unknown."""
+    headMoved, generationMoved, stateMoved, leaseLost, paused, unknown or undeclared."""
 
     def __init__(self, reason, message):
         super().__init__(f"{reason}: {message}")
@@ -47,21 +51,57 @@ def _change(name, body, **options):
     return {name: {**body, **{key: value for key, value in options.items() if value is not None}}}
 
 
-def record(id, kind, item, data=None, *, keys=None, latest=None, generation=None, consumers=None):
-    """Save an event and hand it to its consumers. Name one as {"name": N, "after": SECONDS} to delay it."""
-    return _change("record", dict(id=id, kind=kind, item=item, data=data),
-                   keys=keys, latest=latest, generation=generation, consumers=consumers)
+def agent(client, id, known="session"):
+    """An agent by its client (claude, codex or agy) and the client's own ID of the session."""
+    return {"kind": "agent", "client": client, "id": id, "known": known}
 
 
-def issue(id, kind, item, data=None, *, keys=None, consumers=None, expect=None, select=None):
+def service(id, known="process"):
+    """A program that acts on its own. It knows itself, so `known` says so."""
+    return {"kind": "service", "id": id, "known": known}
+
+
+PERSON, UNKNOWN = {"kind": "person", "known": "terminal"}, {"kind": "unknown"}
+
+
+def there(journal, id):
+    """An event of another journal, as an input."""
+    return {"in": journal, "id": id}
+
+
+def utc(moment):
+    """A datetime with a time zone, in the one form that `occurred` and the type `time` take."""
+    if moment.utcoffset() is None:
+        raise Invalid("a time needs its time zone")
+    moment = moment.astimezone(timezone.utc)
+    return f"{moment:%Y-%m-%dT%H:%M:%S}.{moment.microsecond // 1000:03}Z"
+
+
+def declare(kind, version, role, *, says=None, facts=None, optional=None, keys=None, latest=None):
+    """Say what events of a kind may hold. For kinds of a repository, `itl work kinds update` does it from files."""
+    return _change("declare", dict(kind=kind, version=version, role=role),
+                   says=says, facts=facts, optional=optional, keys=keys, latest=latest)
+
+
+def record(id, kind, version, item, data=None, *, actor, inputs, occurred=None, generation=None, consumers=None):
+    """Save an event and hand it to its consumers. Name one as {"name": N, "after": SECONDS} to delay it.
+
+    `inputs` are the IDs of the events it is based on, or [] for one from outside. Leave out `occurred` if the
+    source does not say when it happened."""
+    return _change("record", dict(id=id, kind=kind, version=version, item=item, actor=actor, inputs=list(inputs)),
+                   data=data, occurred=occurred, generation=generation, consumers=consumers)
+
+
+def issue(id, kind, version, item, data=None, *, actor, inputs, occurred=None, consumers=None, expect=None, select=None):
     """Save a command and select it for its item. `expect` is the generation the caller saw."""
-    return _change("issue", dict(id=id, kind=kind, item=item, data=data),
-                   keys=keys, consumers=consumers, expect=expect, select=select)
+    return _change("issue", dict(id=id, kind=kind, version=version, item=item, actor=actor, inputs=list(inputs)),
+                   data=data, occurred=occurred, consumers=consumers, expect=expect, select=select)
 
 
 def answer(command, state, answer=None, *, states=None):
-    """Move a command to a state. Only from `states`, if given. "completed" is final."""
-    return _change("answer", dict(command=command, state=state, answer=answer), **{"from": states})
+    """Move a command to a state. `answer` is the event that says what came of it. Only from `states`, if given.
+    "completed" is final."""
+    return _change("answer", dict(command=command, state=state), answer=answer, **{"from": states})
 
 
 def claim(consumer, seconds, *, limit=None, event=None, group=None):
@@ -69,13 +109,15 @@ def claim(consumer, seconds, *, limit=None, event=None, group=None):
     return _change("claim", dict(consumer=consumer, seconds=seconds), limit=limit, event=event, group=group)
 
 
-def renew(consumer, events, claim, seconds):
-    return _change("renew", dict(consumer=consumer, events=list(events), claim=claim, seconds=seconds))
+def renew(consumer, claim, seconds, events=None):
+    """Keep claimed work for longer, all of it unless `events` names some."""
+    return _change("renew", dict(consumer=consumer, claim=claim, seconds=seconds), events=events)
 
 
-def settle(consumer, event, claim, outcome, detail=None, *, after=None):
-    """Leave claimed work as done, retry, blocked or waiting."""
-    return _change("settle", dict(consumer=consumer, event=event, claim=claim, outcome=outcome, detail=detail), after=after)
+def settle(consumer, event, claim, outcome, note=None, *, after=None):
+    """Leave claimed work as done, retry, blocked or waiting. `note` is the event that says more, and the next
+    worker gets it as `previous`."""
+    return _change("settle", dict(consumer=consumer, event=event, claim=claim, outcome=outcome), note=note, after=after)
 
 
 def release(consumer, event, claim):
@@ -83,18 +125,18 @@ def release(consumer, event, claim):
     return _change("release", dict(consumer=consumer, event=event, claim=claim))
 
 
-def retry(consumer, event, *, detail=None, leased=None):
+def retry(consumer, event, *, note=None, leased=None):
     """Make unfinished work due now."""
-    return _change("retry", dict(consumer=consumer, event=event), detail=detail, leased=leased)
+    return _change("retry", dict(consumer=consumer, event=event), note=note, leased=leased)
 
 
-def cover(consumer, event, detail=None):
+def cover(consumer, event, note=None):
     """Finish work that nobody holds, because something else already did it."""
-    return _change("cover", dict(consumer=consumer, event=event, detail=detail))
+    return _change("cover", dict(consumer=consumer, event=event), note=note)
 
 
 def put(name, value, expect):
-    """Set a named value. `expect` is the generation the caller saw, or 0."""
+    """Set a named value to None, a bool, an int or a name. `expect` is the generation the caller saw, or 0."""
     return _change("put", dict(name=name, value=value, expect=expect))
 
 
@@ -141,15 +183,18 @@ def _matches(request, answer):
 class Work:
     """The shared journal of the repository around `directory`.
 
+    `by` says who asks, as in service("maintenance"), and `code` which version of the program does. Without `by`,
+    itl looks for the agent that it runs for and refuses to record anything if there is none.
+
     A request that may not have been recorded is sent up to `attempts` times with
     the same ID, which is always safe, and `wait` seconds longer apart each time.
     `run` replaces the subprocess in a test.
     """
 
-    def __init__(self, directory=".", *, program="itl", by=None, timeout=60, attempts=3, wait=0.2, run=_run):
+    def __init__(self, directory=".", *, program="itl", by=None, code=None, timeout=60, attempts=3, wait=0.2, run=_run):
         if type(attempts) is not int or attempts < 1:
             raise ValueError("attempts must be a positive integer")
-        self._directory, self._program, self._by = directory, program, by
+        self._directory, self._program, self._by, self._code = directory, program, by, code
         self._timeout, self._attempts, self._wait, self._run = timeout, attempts, wait, run
 
     def _call(self, *args, text=b""):
@@ -175,8 +220,9 @@ class Work:
         """Make all changes or none. Returns the request's ID, the head it left behind,
         whether it was `repeated`, and one reply per change."""
         request = {"id": uuid.uuid4().hex if id is None else id, "changes": list(changes)}
-        if self._by is not None:
-            request["by"] = self._by
+        for name, value in (("by", self._by), ("code", self._code)):
+            if value is not None:
+                request[name] = value
         if expect is not None:
             request["expect"] = expect
         return self.send(request)
@@ -225,7 +271,8 @@ class Work:
         return found["value"], found["generation"]
 
     def events(self, *, consumer=None, state=None, command_state=None, after=0, limit=None, **keys):
-        """Events in recorded order, across all pages. Any other name is a key, and so are `kind` and `item`."""
+        """Events in recorded order, across all pages. Any other name is a key, and so are `kind`, `item` and `input`,
+        which finds what is based on an event."""
         options = {"--consumer": consumer, "--state": state, "--command-state": command_state}
         args = [word for option, value in options.items() if value is not None for word in (option, value)]
         args += [word for name, value in keys.items() for word in ("--key", f"{name}={value}")]

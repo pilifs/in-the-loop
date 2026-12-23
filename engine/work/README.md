@@ -9,16 +9,19 @@ Nothing uses it yet. The Python writer remains authoritative for the factory.
 
 ```sh
 itl work init
+itl work kinds update
 itl work --help
 ```
 
 The help lists every command, change and exit code. From Python, export the [client](../python/itl_work.py) with `itl python --work DIRECTORY`.
 
 ```python
-from itl_work import Work, claim, record, settle
+from itl_work import Work, claim, record, service, settle
 
-work = Work(by="review-worker")
-work.apply(record("report-7", "ReportReady", "report/7", {"path": "r7.json"}, consumers=["review"]))
+me = service("review-worker")
+work = Work(by=me)
+work.apply(record("report-7", "ReportReady", 1, "report/7", {"file": "r7.json", "run": "run-7"},
+                  actor=me, inputs=["run-7-ended"], consumers=["review"]))
 held = work.one(claim("review", seconds=300))
 for item in held["work"]:
     review(item["event"]["data"], previous=item["previous"])
@@ -27,11 +30,79 @@ for item in held["work"]:
 
 - An **event** is saved once and handed to **consumers**. Each consumer's copy is separate work.
 - A **command** is an event that expects an answer. The latest one issued for an **item** is selected, and its generation counts up. Pass the generation you saw as `expect`, and only one of two competing callers succeeds.
-- **Keys** such as `run` or `commit` are how an event is found later. Declare them when recording it.
-  The journal also indexes `kind` and `item`. A grouped claim takes all due work for that consumer that shares the first due event's value for the chosen key.
+- **Keys** such as `run` or `commit` are how an event is found later. Its kind says which facts they are.
+  The journal also indexes `kind`, `item` and `input`, the events that an event is based on. A grouped claim takes all due work for that consumer that shares the first due event's value for the chosen key.
   List filters accept one value per key. For example, `--kind Note` and `--key kind=Run` conflict.
 
 How long to wait before a retry, which errors are temporary and who may activate work are decisions for the caller.
+
+## What every event says
+
+| Part | Meaning |
+|---|---|
+| `id` | A name the recorder makes from what happened. A second attempt then finds the first |
+| `kind`, `version` | Which [declaration](#say-what-an-event-may-hold) it follows |
+| `item` | What it is about, such as `report/7` |
+| `actor` | Who did it: an agent, a service, a person or `{"kind": "unknown"}` |
+| `inputs` | The events it is based on, always given. Only a kind for something from outside may have none. One in another journal is `{"in": JOURNAL, "id": EVENT}` |
+| `occurred` | When it happened, if the source says so. `itl` never guesses it from the time of recording |
+| `data` | The declared facts |
+
+A second event with the same ID has to have the same kind, version, item, inputs and data. Another time or actor does not make it a different event, and the first ones stay.
+
+Each request also says who asks. `itl` recognizes an agent by the client that runs the command, and a person by the terminal.
+Everyone else gives `--by service:NAME`, `person` or `unknown`. `itl work show EVENT` prints this under `recorded`, with the time.
+`call` there is the event that starts the agent's tool call or the `itl run` around the command. That event is in the journal of some checkout.
+It is missing if the client gives its commands no ID, as Claude Code does.
+
+## Say what an event may hold
+
+The journal refuses an event of a kind it does not know, or with a fact that its kind does not have. Nothing else in that request is recorded either.
+Kinds are declared in `.itl/events/AREA.toml`, one table for each, and reviewed like code:
+
+```toml
+schema = "itl-events/v1"
+
+[ReportReady]
+version = 1
+role = "outcome"
+says = "A report can be reviewed"
+facts = { file = "path", run = "name" }
+optional = { failed = { list = "name" } }
+keys = { run = "run" }
+```
+
+| Entry | Meaning |
+|---|---|
+| `role` | `input` for something from outside, `decision` for what somebody decided, `outcome` for what came of it. Only an `input` may have no inputs |
+| `says` | One sentence for a reader. It can be reworded |
+| `facts`, `optional` | The facts an event must have, and those it may have, each with its type |
+| `keys` | Names for lookups, and the fact each one is. `--key run=run-7` finds the event above |
+| `latest = true` | The newest event of this kind is the state of its item, as in `itl work show --item` |
+
+| Type | A value |
+|---|---|
+| `name` | Up to 1,024 bytes without spaces |
+| `path` | A file within some folder |
+| `git`, `digest` | A Git object ID, a SHA-256 |
+| `time` | `2026-12-23T03:33:20.125Z` |
+| `number`, `flag` | A whole number, true or false |
+| `event` | The ID of an event |
+| `["done", "failed"]` | One of these words |
+| `{ list = TYPE }`, `{ map = ["name", TYPE] }` | Several values. A map goes from a `name`, `path`, `git` or `digest` |
+| `{ facts = {...}, optional = {...} }` | A group of facts |
+| `{ elsewhere = "error-text" }` | `{"in": PLACE, "id": NAME}` for something that is kept in another place |
+
+**No type takes free text.** What is recorded here can never be removed. Keep an error message or an answer where it can still be redacted, and say where with `elsewhere`.
+
+The journal keeps a copy of each version, and the copy counts. Checkouts can have different files.
+
+```sh
+itl work kinds check     # Compare this checkout's files with the journal. Exits with 1 if the journal lacks something
+itl work kinds update    # Copy what is new into the journal
+```
+
+Run `update` once a change has landed. A version in the journal never changes. For other facts, raise `version`, and older events keep theirs.
 
 ## What a caller can rely on
 
@@ -40,6 +111,7 @@ How long to wait before a retry, which errors are temporary and who may activate
   The client also retries incomplete replies and replies for a different request. If the outcome remains unknown, send `Unrecorded.request` again with `work.send`.
 - A repeat returns the head, event numbers and generations of the first time. A caller who passes one on as `expect` is refused if anything came in between.
   Three things are told as they are now instead: the work a claim still holds, a command's state and whether work is paused.
+- Only a request's changes make it the same one. It can be repeated by somebody else, by a newer program and with other times.
 - A request that changed nothing leaves no entry, so a repeat is decided anew. A claim can then find work.
 - A refused request records nothing.
 - A worker whose time ran out cannot finish the work without a new claim. The CLI checks the time after waiting for the lock and loading the journal.
@@ -66,6 +138,9 @@ The ID is not secret. Events can be, so keep the journal and its backups private
 [The store](../local/src/work.rs) saves the result, and [the command](../cli/src/work.rs) reads and prints JSON.
 Recorded entries in [the model](src/model.rs) are a stable format. The rows are not. Raise `FORMAT` in the store when they change, and they are made again.
 
+An older `itl` skips a field that it does not know, and refuses only to record events whose types it cannot check.
+So types and fields that only inform can be added at any time. A change that an older `itl` must not miss needs a higher `FORMAT`. It then stops with a message that names the newer version.
+
 ```sh
 cargo test --manifest-path engine/Cargo.toml --locked -p itl-work -p itl-local
 cargo test --manifest-path engine/Cargo.toml --locked -p itl --test work
@@ -83,6 +158,7 @@ python3 engine/work/ledger_load.py engine/target/release/itl .git/itl-writer-v1/
 ```
 
 Run the last in the main checkout. It loads a copy of the real ledger and compares the events, commands, deliveries, selections and consumer progress.
+Landings go in with the kinds of [their area](../../.itl/events/landings.toml), and the ledger's own records are made from them again.
 For lookups by run, commit or command it checks the first 60 distinct values and the 60 most frequent, counting each value once. It reports counts without printing event content.
 
 ## Not covered

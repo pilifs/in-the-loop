@@ -38,23 +38,42 @@ fn copy(from: &Path, to: &Path) {
     }
 }
 
-fn request(id: usize, changes: Value) -> Request { serde_json::from_value(json!({"id": format!("r{id}"), "changes": changes})).unwrap() }
+fn ask(id: String, changes: Value) -> Request {
+    serde_json::from_value(json!({"id": id, "by": {"kind": "service", "id": "test", "known": "process"}, "changes": changes})).unwrap()
+}
+
+fn request(id: usize, changes: Value) -> Request { ask(format!("r{id}"), changes) }
+
+fn kinds() -> Value {
+    json!([{"declare": {"kind": "K", "version": 1, "role": "input", "optional": {"run": "name"}, "keys": {"run": "run"}, "latest": true}},
+        {"declare": {"kind": "Run", "version": 1, "role": "decision"}}])
+}
+
+fn event(kind: &str, id: &str, inputs: Value, consumers: Value) -> Value {
+    json!({"id": id, "kind": kind, "version": 1, "item": kind, "actor": {"kind": "unknown"}, "inputs": inputs, "consumers": consumers})
+}
 
 /// One of each change, with work that spans several segments.
 fn script() -> Vec<Request> {
-    let event = |id: &str, consumers: Value| json!({"record": {"id": id, "kind": "K", "item": "i", "latest": true, "keys": {"run": "a"}, "consumers": consumers}});
+    let known = |id: &str, consumers: Value| {
+        let mut event = event("K", id, json!([]), consumers);
+        event["data"] = json!({"run": "a"});
+        json!({"record": event})
+    };
+    let mut command = event("Run", "x", json!(["e1"]), json!(["c"]));
+    command["expect"] = json!(0);
     let claim = json!([{"claim": {"consumer": "c", "seconds": 5}}]);
     let settle = |event: &str, claim: usize, outcome: &str| json!([{"settle": {
-        "consumer": "c", "event": event, "claim": format!("r{claim}"), "outcome": outcome, "detail": {"by": claim}}}]);
+        "consumer": "c", "event": event, "claim": format!("r{claim}"), "outcome": outcome, "note": "e1"}}]);
     [
-        json!([event("e1", json!(["c", "d"]))]),
+        json!([kinds()[0], kinds()[1], known("e1", json!(["c", "d"]))]),
         claim.clone(),
-        json!([{"issue": {"id": "x", "kind": "Run", "item": "run", "consumers": ["c"], "expect": 0}}, event("e2", json!(["c"]))]),
+        json!([{"issue": command}, known("e2", json!(["c"]))]),
         settle("e1", 1, "done"),
         claim.clone(),
         json!([{"put": {"name": "cursor", "value": 1, "expect": 0}}, {"cover": {"consumer": "d", "event": "e1"}}]),
         settle("x", 4, "retry"),
-        json!([{"answer": {"command": "x", "state": "completed", "answer": {"ok": true}}}]),
+        json!([{"answer": {"command": "x", "state": "completed", "answer": "e2"}}]),
         json!([{"claim": {"consumer": "c", "seconds": 5, "limit": 9}}]),
         json!([{"release": {"consumer": "c", "event": "e2", "claim": "r8"}}]),
         settle("x", 8, "blocked"),
@@ -191,18 +210,24 @@ fn damaged_rows_are_made_again_and_a_damaged_journal_is_refused() {
     incomplete.save(shared.path()).unwrap();
     assert!(shared.apply(&script[0], 0).unwrap().repeated);
     assert_eq!(shared.audit().unwrap(), good);
-    // Never rebuild a newer format, even one with fields we cannot decode.
+    // An audit starts at the very first entry.
+    let mut incomplete = Tip::load(shared.path()).unwrap();
+    incomplete.segments.remove(0);
+    incomplete.save(shared.path()).unwrap();
+    assert!(matches!(shared.audit(), Err(Trouble::Journal(_))));
+    shared.rebuild().unwrap();
+    assert_eq!(shared.audit().unwrap(), good);
     let tip = shared.path().join("tip");
     let original = fs::read(&tip).unwrap();
-    let mut newer: Value = serde_json::from_slice(&original).unwrap();
-    newer["format"] = json!(FORMAT + 1);
-    for extra in [false, true] {
-        if extra { newer["extra"] = json!(true); }
-        let bytes = serde_json::to_vec(&newer).unwrap();
-        fs::write(&tip, &bytes).unwrap();
-        let error = shared.apply(&script[0], 0).unwrap_err();
-        assert!(matches!(error.fault, Fault::Storage(Trouble::Setup(_))));
-        assert_eq!(fs::read(&tip).unwrap(), bytes);
+    // Never rebuild the rows of another version, even if we cannot read them.
+    for (format, says) in [(FORMAT + 1, "newer"), (FORMAT - 1, "trial")] {
+        for other in [json!({"format": format}), json!({"format": format, "sha256": "", "tip": {}, "more": true})] {
+            let bytes = serde_json::to_vec(&other).unwrap();
+            fs::write(&tip, &bytes).unwrap();
+            let error = shared.apply(&script[0], 0).unwrap_err();
+            assert!(matches!(&error.fault, Fault::Storage(Trouble::Setup(why)) if why.contains(says)), "{error:?}");
+            assert_eq!(fs::read(&tip).unwrap(), bytes);
+        }
     }
     fs::write(tip, original).unwrap();
     let flip = |path: &Path, at: usize| {
@@ -238,6 +263,26 @@ fn damaged_rows_are_made_again_and_a_damaged_journal_is_refused() {
     flip(&events, fs::metadata(&events).unwrap().len() as usize - 100);
     let request = request(99, json!([{"pause": {}}]));
     assert!(matches!(shared.apply(&request, 0).unwrap_err().fault, Fault::Storage(Trouble::Journal(_))));
+}
+
+#[test]
+fn a_tip_that_lost_one_of_its_tables_is_noticed() {
+    let temp = Temp::new();
+    let shared = temp.journal();
+    // The first table is too large to be merged with the one after it.
+    let many = (0..60).map(|i| json!({"record": event("K", &format!("e{i}"), json!([]), json!([]))}));
+    let first = request(0, kinds().as_array().unwrap().iter().cloned().chain(many).collect());
+    shared.apply(&first, 0).unwrap();
+    for i in 1..6 { shared.apply(&request(i, json!([{"put": {"name": "n", "value": i, "expect": i - 1}}])), 0).unwrap(); }
+    let (tip, good) = (shared.path().join("tip"), shared.audit().unwrap());
+    let mut whole: Value = serde_json::from_slice(&fs::read(&tip).unwrap()).unwrap();
+    assert_eq!(whole["tip"]["tables"].as_array().unwrap().len(), 2);
+    whole["tip"]["tables"].as_array_mut().unwrap().remove(0);
+    fs::write(&tip, serde_json::to_vec(&whole).unwrap()).unwrap();
+    // The first request is only in that table. Without it a repeat would count as new.
+    let again = shared.apply(&first, 0).unwrap();
+    assert!(again.repeated && again.warning.is_some());
+    assert_eq!(shared.audit().unwrap(), good);
 }
 
 #[test]
@@ -294,7 +339,7 @@ fn upkeep_keeps_few_files_and_hidden_rows_disappear() {
     for path in keep.iter().chain([&unfinished]) { fs::write(path, b"keep").unwrap(); }
     for i in 0..60 {
         let id = format!("e{i}");
-        shared.apply(&request(3 * i, json!([{"record": {"id": id, "kind": "K", "item": "i", "consumers": ["c"]}}])), 0).unwrap();
+        shared.apply(&request(3 * i, json!([kinds()[0], {"record": event("K", &id, json!([]), json!(["c"]))}])), 0).unwrap();
         shared.apply(&request(3 * i + 1, json!([{"claim": {"consumer": "c", "seconds": 5}}])), 0).unwrap();
         shared.apply(&request(3 * i + 2, json!([{"settle": {"consumer": "c", "event": id, "claim": format!("r{}", 3 * i + 1), "outcome": "done"}}])), 0).unwrap();
     }
@@ -341,6 +386,43 @@ fn a_backup_needs_the_requested_head_and_its_snapshots() {
 }
 
 #[test]
+fn what_a_newer_itl_wrote_is_passed_on_or_refused_but_never_called_damage() {
+    let (temp, into) = (Temp::new(), Temp::new());
+    let shared = temp.journal();
+    let script = script();
+    shared.apply(&script[0], 0).unwrap();
+    // Record what this version would never write.
+    let write = |entry: Value| {
+        let mut session = shared.session().unwrap();
+        let view = &session.view;
+        let (journal, id) = (shared.path().join("journal"), Entries::identity(shared.id()));
+        let (writer, _) = segments::follow(journal, id, Entries, &view.tip.active().1, &view.head, view.end).unwrap();
+        let next = view.head.next;
+        session.writer = Some(writer.commit(next, &[Event { run: 0, input: Json::of(&entry) }]).unwrap().0);
+    };
+    let entry = |id: &str, change: Value| json!({"at": 0, "request": id, "asked": "0", "by": {"kind": "unknown"}, "later": {"b": 1, "a": 2}, "changes": [change]});
+    write(entry("later", json!({"recorded": {"event": event("K", "e9", json!(["e1"]), json!([])).as_object().map(|event| {
+        let mut event = event.clone();
+        event.remove("consumers");
+        event.insert("data".into(), json!({}));
+        event.insert("later".into(), json!(true));
+        event
+    }), "consumers": []}})));
+    let seen = shared.read(|draft, view| Ok((draft.show("e9")?.is_some(), view.head().to_owned()))).unwrap().0;
+    assert!(seen.0);
+    // Its text is kept as it was, so copies of it are whole too.
+    assert_eq!((shared.audit().unwrap().head, shared.backup(&into.0).unwrap().audited.head), (seen.1.clone(), seen.1));
+    shared.apply(&script[1], 0).unwrap();
+
+    write(entry("strange", json!({"later": {}})));
+    let before = fs::read(active(&shared)).unwrap();
+    let error = shared.apply(&script[2], 0).unwrap_err();
+    assert!(matches!(&error.fault, Fault::Storage(Trouble::Setup(why)) if why.contains("newer")), "{error:?}");
+    assert!(matches!(shared.rebuild(), Err(Trouble::Setup(_))) && matches!(shared.audit(), Err(Trouble::Setup(_))));
+    assert_eq!(fs::read(active(&shared)).unwrap(), before);
+}
+
+#[test]
 fn a_lease_can_expire_while_the_writer_waits_or_rebuilds() {
     let temp = Temp::new();
     let shared = temp.journal();
@@ -366,15 +448,15 @@ fn a_lease_can_expire_while_the_writer_waits_or_rebuilds() {
 fn many_workers_finish_each_piece_of_work_once() {
     let temp = Temp::new();
     let shared = temp.journal().limited(Limits { entries: 20, bytes: 1 << 20 });
-    let events: Vec<_> = (0..40).map(|i| json!({"record": {"id": format!("e{i}"), "kind": "K", "item": "i", "consumers": ["c"]}})).collect();
-    shared.apply(&request(0, json!(events)), 0).unwrap();
+    let events = (0..40).map(|i| json!({"record": event("K", &format!("e{i}"), json!([]), json!(["c"]))}));
+    shared.apply(&request(0, kinds().as_array().unwrap().iter().cloned().chain(events).collect()), 0).unwrap();
     let dir = shared.path().to_owned();
     let workers: Vec<_> = (0..4).map(|worker| {
         let dir = dir.clone();
         std::thread::spawn(move || {
             let shared = Shared::open(dir).unwrap().limited(Limits { entries: 20, bytes: 1 << 20 });
             for i in 0.. {
-                let ask = |step: &str, changes: Value| serde_json::from_value(json!({"id": format!("{worker}-{i}-{step}"), "changes": changes})).unwrap();
+                let ask = |step: &str, changes: Value| ask(format!("{worker}-{i}-{step}"), changes);
                 let claimed = shared.apply(&ask("claim", json!([{"claim": {"consumer": "c", "seconds": 60}}])), 0).unwrap();
                 let work = replies(&claimed)[0]["work"].clone();
                 let Some(event) = work.get(0).map(|w| w["event"]["id"].clone()) else { return i };

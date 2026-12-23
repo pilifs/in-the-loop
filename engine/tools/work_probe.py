@@ -25,7 +25,9 @@ import time
 import uuid
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
-from itl_work import Unrecorded, Work, claim, record, settle  # noqa: E402
+from itl_work import Unrecorded, Work, claim, declare, record, service, settle  # noqa: E402
+
+ME = service("probe")
 
 
 def repository(base, name="repository"):
@@ -72,10 +74,11 @@ class Killer:
 def race(program, base, workers, pieces, share):
     root = repository(base)
     itl(program, root, "init")
-    plain = Work(root, program=program)
+    plain = Work(root, program=program, by=ME)
     names = [f"piece-{n}" for n in range(pieces)]
+    plain.apply(declare("Piece", 1, "input"))
     for start in range(0, pieces, 500):
-        plain.apply(*(record(name, "Piece", "race", consumers=["worker"]) for name in names[start:start + 500]))
+        plain.apply(*(record(name, "Piece", 1, "race", actor=ME, inputs=[], consumers=["worker"]) for name in names[start:start + 500]))
     begin = time.perf_counter()
     killer = Killer(share)
     done, repeats, slowest = [], 0, 0.0
@@ -83,7 +86,7 @@ def race(program, base, workers, pieces, share):
 
     def worker(number):
         nonlocal repeats, slowest
-        work = Work(root, program=program, by=f"worker-{number}", attempts=100, wait=0, run=killer)
+        work = Work(root, program=program, by=service(f"worker-{number}"), attempts=100, wait=0, run=killer)
         while True:
             began = time.perf_counter()
             taken = work.apply(claim("worker", 60))
@@ -92,7 +95,7 @@ def race(program, base, workers, pieces, share):
                 return
             [piece] = held["work"]
             name = piece["event"]["id"]
-            ended = work.apply(settle("worker", name, held["claim"], "done", {"by": number}))
+            ended = work.apply(settle("worker", name, held["claim"], "done", name))
             with lock:
                 done.append(name)
                 repeats += taken["repeated"] + ended["repeated"]
@@ -128,7 +131,7 @@ def times(program, load, base, sizes, rounds):
         (root / ".git/itl").mkdir()
         (root / ".git/itl/repository").write_text(name + "\n")
         itl(program, root, "init", "--take-over")
-        works[size] = Work(root, program=program)
+        works[size] = Work(root, program=program, by=ME)
     found = {size: {} for size in sizes}
 
     def timed(size, what, act):
@@ -144,7 +147,9 @@ def times(program, load, base, sizes, rounds):
             for size, work in works.items():
                 name = uuid.uuid4().hex
                 timed(size, "one disk sync", lambda: (os.write(sync, bytes(1000)), os.fdatasync(sync)))
-                timed(size, "append", lambda: work.apply(record(name, "Kind1", f"item/{name}", {"text": "x" * 600}, latest=True, consumers=["probe"])))
+                data = {"run": "run-probe", "line": "0" * 40, "finished": "2026-12-23T03:33:20.125Z", "count": 1, "reasons": [],
+                        "files": {f"reviews/case/page-{n}.md": "0" * 64 for n in range(4)}}
+                timed(size, "append", lambda: work.apply(record(name, "Kind2", 1, f"item/{name}", data, actor=ME, inputs=[], consumers=["probe"])))
                 held = timed(size, "claim", lambda: work.one(claim("probe", 60)))
                 timed(size, "settle", lambda: work.apply(settle("probe", name, held["claim"], "done")))
                 timed(size, "claim with nothing due", lambda: work.one(claim("probe", 60)))

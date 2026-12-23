@@ -2,7 +2,7 @@
 use super::{certain, chain, repository::{setup, Home, Site}, walk, Audited, Result, Shared, Trouble, View};
 use crate::{fresh, private, snapshot::rename_new};
 use itl_engine::journal::{self, segments, Head};
-use itl_work::{Ask, Draft, Entries, Memory, Request};
+use itl_work::{Actor, Ask, Draft, Entries, Memory, Request};
 use serde::{Deserialize, Serialize};
 use std::{
     fs::{self, DirBuilder, File}, io::{self, BufReader, Write}, os::unix::fs::DirBuilderExt, path::{Path, PathBuf},
@@ -87,7 +87,7 @@ impl Shared {
     /// Give a repository without a journal the one in a backup. It starts
     /// paused, so that nobody works on it before a person has looked, and no
     /// earlier claim can finish work in it.
-    pub fn restore(start: &Path, backup: &Path, now: u64) -> Result<(Self, Audited)> {
+    pub fn restore(start: &Path, backup: &Path, by: Actor, now: u64) -> Result<(Self, Audited)> {
         let site = Site::new(start)?;
         let label = Label::read(backup)?;
         if !super::repository::valid_id(&label.id) {
@@ -106,6 +106,7 @@ impl Shared {
         // The folder's name is the journal's ID, also while it is prepared.
         let inner = staging.join(&label.id);
         folder(&staging)?;
+        let id = format!("restore-{}", fresh()?);
         let make = || -> Result<()> {
             folder(&inner)?;
             folder(&inner.join("rows"))?;
@@ -114,7 +115,7 @@ impl Shared {
             Home::of(&site.git)?.save(&inner)?;
             let shared = Shared::open(inner.clone())?;
             shared.rebuild()?;
-            let pause = Request { id: format!("restore-{}", fresh()?), by: Some("itl work restore".into()), expect: None, changes: vec![Ask::Pause {}] };
+            let pause = Request { id, by: Some(by), code: None, call: None, expect: None, changes: vec![Ask::Pause {}] };
             shared.apply(&pause, now).map_err(|failed| Trouble::from(failed.fault))?;
             rename_new(&inner, &dir)?;
             Ok(File::open(&site.journals)?.sync_all()?)

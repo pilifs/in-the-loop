@@ -1,10 +1,12 @@
-//! Work that every checkout of a repository shares. Each command prints JSON,
+//! Work that every checkout of a repository shares. The commands print JSON,
 //! and none goes on as if a change was recorded when it was not.
-use super::{events::check_integers, Result};
+use super::{events::{check_integers, hooks::{asker, left_out, Asker}}, Result};
 use itl_local::{fresh, work::{verify, Applied, Shared, Start, Trouble}};
-use itl_work::{Failed, Fault, Filter, Request, State};
+use itl_work::{Actor, Basis, Call, Failed, Fault, Filter, Request, State, Who};
 use serde_json::{json, Map, Value};
-use std::{env, io::{self, Read, Write}, path::Path, time::{SystemTime, UNIX_EPOCH}};
+use std::{env, io::{self, IsTerminal, Read, Write}, path::Path, time::{SystemTime, UNIX_EPOCH}};
+
+mod kinds;
 
 const HELP: &str = r#"itl work  ·  events, work and commands shared by every checkout of this repository
 
@@ -13,28 +15,36 @@ const HELP: &str = r#"itl work  ·  events, work and commands shared by every ch
         --take-over                     Use the journal of the repository this one was copied from
         --separate                      Start an empty journal for this copy instead
 
+  What events may hold   Files in .itl/events say it. The journal keeps a copy of each version, and the copy counts
+    itl work kinds check                Compare the files with the journal. Exits with 1 if it lacks something
+    itl work kinds update               Copy what is new into the journal. Run it once the change has landed
+    itl work kinds                      Print the journal's copy
+
   Change   Prints {"request", "head", "repeated", "replies"}. A reply's "changed" is false if it was already so.
     itl work apply                      Read one JSON request from stdin. Make all its changes or none
-    itl work claim CONSUMER --seconds N Take the oldest due work. "work" is empty if there is none
-        [--limit N | --event ID | --group KEY]
-                                        --group also takes all due work with the same kind, item or declared key value
-    itl work renew CONSUMER EVENT... --claim ID --seconds N
-    itl work settle CONSUMER EVENT --claim ID --outcome done|retry|blocked|waiting [--after SECONDS] [--detail JSON]
+    itl work claim CONSUMER --seconds N [--limit N | --event ID | --group KEY]
+                                        Take the oldest due work. "work" is empty if there is none. --group also
+                                        takes all due work with the same kind, item or value of KEY
+    itl work renew CONSUMER [EVENT...] --claim ID --seconds N
+                                        Keep claimed work for longer. All of it if no event is given
+    itl work settle CONSUMER EVENT --claim ID --outcome done|retry|blocked|waiting [--after SECONDS] [--note EVENT]
+                                        --note names an event that says more. The next worker gets it
     itl work release CONSUMER EVENT --claim ID
                                         Give back work without counting a try
-    itl work retry CONSUMER EVENT [--leased] [--detail JSON]
+    itl work retry CONSUMER EVENT [--leased] [--note EVENT]
                                         Make unfinished work due now. --leased also takes it from its worker
     itl work pause | activate           Stop or allow new claims. Work claimed before a pause cannot finish as done
         --id ID                         Repeat a change after exit 7 with the same ID, and it happens once
-        --by NAME                       Say who asks, for people who read the history
+        --by service:NAME|person|unknown
+                                        Who asks. Not needed for an agent that itl knows, or for you at a terminal
 
   Look
     itl work show EVENT                 One event, with its answer if it is a command, and each consumer's progress
     itl work show --item ITEM           The selected command, its generation and the latest event of an item
     itl work show --name NAME           A named value and its generation
-    itl work list [--consumer NAME [--state STATE]] [--kind K] [--item I] [--key NAME=VALUE]
-        [--command-state STATE]
-                                        Events in recorded order. All conditions must hold. Use one value per key
+    itl work list [--consumer NAME [--state STATE]] [--kind K] [--item I] [--key NAME=VALUE] [--command-state STATE]
+                                        Events in recorded order. All conditions must hold. Use one value per key.
+                                        --key input=EVENT finds what is based on an event
     itl work list --items [PREFIX]      Items by name
         [--after SEQ_OR_ITEM] [--limit N]
                                         Continue from "after" in the last page. 50 at a time without --limit
@@ -44,23 +54,27 @@ const HELP: &str = r#"itl work  ·  events, work and commands shared by every ch
     itl work audit                      Reread the whole history and compare everything derived from it
     itl work backup DIRECTORY           Copy the journal into a private folder and check the copy
     itl work verify BACKUP              Check a backup. Compare its head with one you kept
-    itl work restore BACKUP             Bring a backup back where no journal exists. It starts paused
+    itl work restore BACKUP [--by WHO]  Bring a backup back where no journal exists. It starts paused
 
-  A request   {"id": "...", "expect": HEAD, "changes": [CHANGE, ...]}   Only "id" and "changes" are required
-    {"record": {"id", "kind", "item", "data", "keys": {}, "latest", "generation", "consumers": [NAME, {"name", "after"}]}}
-    {"issue": {"id", "kind", "item", "data", "keys": {}, "consumers": [], "expect": GENERATION, "select": true}}
-    {"answer": {"command", "state", "answer", "from": [STATE, ...]}}     The state "completed" is final
+  A request   {"id", "by": ACTOR, "code": VERSION, "expect": HEAD, "changes": [CHANGE, ...]}
+    {"record": {"id", "kind", "version", "item", "occurred": TIME, "actor": ACTOR, "inputs": [EVENT or {"in": JOURNAL, "id"}, ...],
+                "data": {FACT: VALUE}, "generation", "consumers": [NAME, {"name", "after"}]}}
+    {"issue": {the same, but "expect": GENERATION and "select": true instead of "generation"}}
+    {"answer": {"command", "state", "answer": EVENT, "from": [STATE, ...]}}     The state "completed" is final
     {"claim": {"consumer", "seconds", "limit", "event", "group"}}        The request's ID names the claim
-    {"renew": {"consumer", "events": [], "claim", "seconds"}}
-    {"settle": {"consumer", "event", "claim", "outcome", "after", "detail"}}
-    {"release": {"consumer", "event", "claim"}}      {"retry": {"consumer", "event", "leased", "detail"}}
-    {"cover": {"consumer", "event", "detail"}}       {"put": {"name", "value", "expect": GENERATION}}
-    {"pause": {}}      {"activate": {}}
+    {"renew": {"consumer", "events": [], "claim", "seconds"}}            {"release": {"consumer", "event", "claim"}}
+    {"settle": {"consumer", "event", "claim", "outcome", "after", "note": EVENT}}
+    {"retry": {"consumer", "event", "leased", "note": EVENT}}            {"cover": {"consumer", "event", "note": EVENT}}
+    {"put": {"name", "value", "expect": GENERATION}}                     A value is null, a flag, a whole number or a name
+    {"declare": {"kind", "version", "role", "says", "facts", "optional", "keys", "latest"}}      {"pause": {}}  {"activate": {}}
+    ACTOR   {"kind": "agent", "client": "claude", "id": SESSION, "known": "session"}, {"kind": "service", "id", "known": "process"},
+            {"kind": "person", "known": "terminal"} or {"kind": "unknown"}
+    TIME    2026-12-23T03:33:20.125Z. Leave "occurred" out if the source does not say when it happened
 
   Exit codes
-    0  Done                                          5  This ID already means something else. Never retry
-    2  Wrong usage, or storage that needs a person   6  Refused, with the reason first. Read the present again
-    3  Invalid input                                 7  Not recorded, or unknown. Repeat with the same ID"#;
+    0  Done     1  Only for kinds check         5  This ID already means something else. Never retry
+    2  Wrong usage, or storage for a person     6  Refused, with the reason first. Read the present again
+    3  Invalid input                            7  Not recorded, or unknown. Repeat with the same ID"#;
 
 /// What went wrong, as the exit code tells it.
 #[derive(Debug)]
@@ -131,13 +145,39 @@ impl<'a> Args<'a> {
         }
     }
 
-    fn json(&self, name: &str) -> Result<Option<Value>> {
-        let Some(text) = self.get(name) else { return Ok(None) };
-        match serde_json::from_str(text).map_err(|e| e.to_string()).and_then(|value| check_integers(text.as_bytes()).map_err(|e| e.to_string()).map(|()| value)) {
-            Ok(value) => Ok(Some(value)),
-            Err(e) => fail(3, format!("{name} needs JSON: {e}")),
-        }
+}
+
+/// Who asks, as given with --by. Without it, the agent that runs this command,
+/// or whoever sits at the terminal if no agent does.
+fn by(stated: Option<&str>) -> Result<Actor> {
+    let actor = |kind, id: Option<&str>, known| Actor { kind, client: None, id: id.map(str::to_owned), known };
+    match stated.map(|who| who.split_once(':').map_or((who, None), |(kind, id)| (kind, Some(id)))) {
+        Some(("person", None)) => Ok(actor(Who::Person, None, Some(Basis::Stated))),
+        Some(("unknown", None)) => Ok(actor(Who::Unknown, None, None)),
+        Some(("service", Some(id))) => Ok(actor(Who::Service, Some(id), Some(Basis::Stated))),
+        Some(_) => usage("--by is service:NAME, person or unknown"),
+        None => found().map_or_else(|| usage("say who asks with --by service:NAME, person or unknown"), Ok),
     }
+}
+
+fn found() -> Option<Actor> {
+    match asker() {
+        Ok(Some(Asker { client, conversation, .. })) =>
+            Some(Actor { kind: Who::Agent, client: Some(client.name.into()), id: Some(conversation), known: Some(Basis::Session) }),
+        Ok(None) if io::stdin().is_terminal() || io::stderr().is_terminal() =>
+            Some(Actor { kind: Who::Person, client: None, id: None, known: Some(Basis::Terminal) }),
+        // Nobody, or an agent that cannot be named. That is for the caller to say.
+        _ => None,
+    }
+}
+
+/// The event that starts this command in the journal of some checkout: that
+/// of the `itl run --events` around it, or else of the agent's tool call.
+fn call() -> Option<Call> {
+    let run = env::var("ITL_EVENT_INVOCATION").ok().and_then(|id| id.parse::<itl_standard::Id>().ok());
+    // Nothing else records an agent inside such a run, or one that is left out.
+    let tool = || if left_out() { None } else { asker().ok().flatten()?.call };
+    run.or_else(tool).map(|id| Call { id: id.to_string() })
 }
 
 fn now() -> u64 { SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |time| time.as_millis() as u64) }
@@ -154,17 +194,26 @@ fn warn(warning: Option<String>) {
     if let Some(warning) = warning { eprintln!("itl: warning: {warning}"); }
 }
 
-fn apply(request: &Request) -> Result<()> {
-    let shared = shared()?;
-    // Say which ID to repeat, since the caller may not have chosen it.
-    let again = |failure: Failure| match failure.code {
-        7 => Failure { text: format!("{}. Repeat with --id {}", failure.text, request.id), ..failure },
+/// Say which ID to repeat, since the caller may not have chosen it.
+fn again(id: &str, failure: Failure) -> Failure {
+    match failure.code {
+        7 => Failure { text: format!("{}. Repeat with --id {id}", failure.text), ..failure },
         _ => failure,
-    };
-    let Applied { replies, repeated, head, warning } = shared.apply_with_clock(request, now).map_err(|failed| again(refused(failed)))?;
-    warn(warning);
-    print(&json!({"request": request.id, "head": head, "repeated": repeated, "replies": replies}))
-        .map_err(|e| again(Failure { code: 7, text: format!("recorded, but the reply was lost: {e}") }).into())
+    }
+}
+
+fn record(mut request: Request) -> Result<Applied> {
+    request.call = call();
+    let mut applied = shared()?.apply_with_clock(&request, now).map_err(|failed| again(&request.id, refused(failed)))?;
+    warn(applied.warning.take());
+    Ok(applied)
+}
+
+fn apply(request: Request) -> Result<()> {
+    let id = request.id.clone();
+    let Applied { replies, repeated, head, .. } = record(request)?;
+    print(&json!({"request": id, "head": head, "repeated": repeated, "replies": replies}))
+        .map_err(|e| again(&id, Failure { code: 7, text: format!("recorded, but the reply was lost: {e}") }).into())
 }
 
 /// Send one change that was given as command-line options.
@@ -172,8 +221,8 @@ fn change(name: &str, args: &Args, body: Value) -> Result<()> {
     let id = match args.get("--id") { Some(id) => id.to_owned(), None => fresh()?.to_string() };
     let mut change = Map::new();
     change.insert(name.into(), body);
-    match serde_json::from_value(json!({"id": id, "by": args.get("--by"), "changes": [change]})) {
-        Ok(request) => apply(&request),
+    match serde_json::from_value(json!({"id": id, "by": by(args.get("--by"))?, "changes": [change]})) {
+        Ok(request) => apply(request),
         Err(e) => fail(3, e.to_string()),
     }
 }
@@ -240,13 +289,15 @@ fn unknown<T>(what: &str, name: &str) -> std::result::Result<T, Fault<Trouble>> 
     Err(Fault::Refused(itl_work::Reason::Unknown, format!("no {what} {name}")))
 }
 
+/// A program can leave out who asks if it runs for an agent that itl knows.
 fn stdin() -> Result<Request> {
     const MAX: u64 = 8 * 1024 * 1024;
     let mut bytes = Vec::new();
     io::stdin().take(MAX + 1).read_to_end(&mut bytes)?;
     if bytes.len() as u64 > MAX { return fail(3, "a request holds at most 8 MiB"); }
-    let request = serde_json::from_slice(&bytes).map_err(|e| Failure { code: 3, text: e.to_string() })?;
+    let mut request: Request = serde_json::from_slice(&bytes).map_err(|e| Failure { code: 3, text: e.to_string() })?;
     check_integers(&bytes).map_err(|e| Failure { code: 3, text: e.to_string() })?;
+    if request.by.is_none() { request.by = found(); }
     Ok(request)
 }
 
@@ -271,7 +322,7 @@ pub fn run(args: &[&str]) -> Result<()> {
         }
         "apply" => {
             if !rest.is_empty() { return usage("apply reads its request from stdin"); }
-            apply(&stdin()?)
+            apply(stdin()?)
         }
         "claim" => {
             let args = parse(&["--seconds", "--limit", "--event", "--group", "--id", "--by"], &[])?;
@@ -283,15 +334,15 @@ pub fn run(args: &[&str]) -> Result<()> {
         }
         "renew" => {
             let args = parse(&["--claim", "--seconds", "--id", "--by"], &[])?;
-            let [consumer, events @ ..] = &args.words[..] else { return usage("renew needs a consumer and events") };
+            let [consumer, events @ ..] = &args.words[..] else { return usage("renew needs a consumer") };
             args.need("--seconds")?;
             change("renew", &args, json!({"consumer": consumer, "events": events, "claim": args.need("--claim")?, "seconds": args.number::<f64>("--seconds")?}))
         }
         "settle" => {
-            let args = parse(&["--claim", "--outcome", "--after", "--detail", "--id", "--by"], &[])?;
+            let args = parse(&["--claim", "--outcome", "--after", "--note", "--id", "--by"], &[])?;
             let [consumer, event] = args.words[..] else { return usage("settle needs a consumer and an event") };
             let body = json!({"consumer": consumer, "event": event, "claim": args.need("--claim")?, "outcome": args.need("--outcome")?});
-            change("settle", &args, with(body, [("after", args.number::<f64>("--after")?.map(Value::from)), ("detail", args.json("--detail")?), ("", None)]))
+            change("settle", &args, with(body, [("after", args.number::<f64>("--after")?.map(Value::from)), ("note", args.get("--note").map(Value::from)), ("", None)]))
         }
         "release" => {
             let args = parse(&["--claim", "--id", "--by"], &[])?;
@@ -299,15 +350,21 @@ pub fn run(args: &[&str]) -> Result<()> {
             change("release", &args, json!({"consumer": consumer, "event": event, "claim": args.need("--claim")?}))
         }
         "retry" => {
-            let args = parse(&["--detail", "--id", "--by"], &["--leased"])?;
+            let args = parse(&["--note", "--id", "--by"], &["--leased"])?;
             let [consumer, event] = args.words[..] else { return usage("retry needs a consumer and an event") };
             let body = json!({"consumer": consumer, "event": event, "leased": args.get("--leased").is_some()});
-            change("retry", &args, with(body, [("detail", args.json("--detail")?), ("", None), ("", None)]))
+            change("retry", &args, with(body, [("note", args.get("--note").map(Value::from)), ("", None), ("", None)]))
         }
         "pause" | "activate" => {
             let args = parse(&["--id", "--by"], &[])?;
             if !args.words.is_empty() { return usage(format!("{command} takes only options")); }
             change(command, &args, json!({}))
+        }
+        "kinds" => {
+            let args = parse(&["--by"], &[])?;
+            let command = match args.words.as_slice() { [] => None, [command] => Some(*command), _ => return usage("kinds takes one word") };
+            if command != Some("update") && !args.options.is_empty() { return usage("only kinds update takes --by"); }
+            kinds::run(command, || by(args.get("--by")))
         }
         "show" => {
             let args = parse(&["--item", "--name"], &[])?;
@@ -335,13 +392,14 @@ pub fn run(args: &[&str]) -> Result<()> {
             print(&shared()?.audit().map_err(trouble)?)
         }
         "backup" | "verify" | "restore" => {
-            let [path] = rest else { return usage(format!("{command} needs one folder")) };
+            let args = parse(if command == "restore" { &["--by"] } else { &[] }, &[])?;
+            let [path] = args.words[..] else { return usage(format!("{command} needs one folder")) };
             let path = Path::new(path);
             match command {
                 "backup" => print(&shared()?.backup(path).map_err(trouble)?),
                 "verify" => print(&verify(path).map_err(trouble)?),
                 _ => {
-                    let (shared, audited) = Shared::restore(&here()?, path, now()).map_err(trouble)?;
+                    let (shared, audited) = Shared::restore(&here()?, path, by(args.get("--by"))?, now()).map_err(trouble)?;
                     print(&json!({"id": shared.id(), "path": shared.path().to_string_lossy(), "paused": true, "restored": audited}))
                 }
             }
