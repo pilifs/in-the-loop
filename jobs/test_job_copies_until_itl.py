@@ -163,6 +163,7 @@ class JobCopies(unittest.TestCase):
                 self.assertEqual(left(), before)
                 self.assertEqual((work / "changed").read_text(), "CHANGED")
                 self.assertEqual((work / "deep/er/same").read_bytes(), (repo / "deep/er/same").read_bytes())
+                self.assertEqual((work / "deep/er/same").stat().st_nlink, 1)
                 self.assertEqual(attempts.fingerprint(work), was)   # names, sizes and times
                 self.assertEqual(stays(), "restored")
 
@@ -177,8 +178,8 @@ class JobCopies(unittest.TestCase):
             digest = "0" * 40
             stream = io.BytesIO(f"{digest} blob 5\ncut".encode())
             with self.assertRaisesRegex(ValueError, "incomplete blob"):
-                tool.restore_blob(stream, Path(tmp) / "staging", fd, "final", (False, digest, 5), 0)
-            self.assertFalse((Path(tmp) / "final").exists())
+                tool.restore_blob(stream, fd, "final", (False, digest, 5), 0)
+            self.assertEqual(list(Path(tmp).iterdir()), [])
 
     def test_a_failed_reference_search_stops_all_trimming(self):
         with mock.patch.object(tool, "named", side_effect=ValueError("read failed")), \

@@ -12,31 +12,31 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-23T17:04:14.484Z",
-  "duration_seconds": 247452,
+  "ended": "2026-12-23T17:22:18.365Z",
+  "duration_seconds": 248536,
   "stats": {
-    "turns": 74,
-    "api_calls": 5089,
-    "tool_calls": 9396,
-    "tool_errors": 111,
+    "turns": 75,
+    "api_calls": 5171,
+    "tool_calls": 9538,
+    "tool_errors": 116,
     "compactions": 18,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 10131105,
-      "output_tokens": 1920684,
-      "cache_read_input_tokens": 1443358424,
+      "input_tokens": 10190323,
+      "output_tokens": 1951343,
+      "cache_read_input_tokens": 1462037176,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 4622,
-    "Bash": 4501,
+    "exec": 4702,
+    "Bash": 4561,
     "followup_task": 65,
-    "apply_patch": 50,
+    "apply_patch": 51,
     "sleep": 46,
     "send_message": 42,
     "spawn_agent": 41,
-    "request_user_input_async": 13,
+    "request_user_input_async": 14,
     "send_message_to_user_async": 10,
     "list_agents": 6
   },
@@ -345,24 +345,24 @@
     {
       "index": 18,
       "started": "2026-12-23T15:24:52.494Z",
-      "ended": "2026-12-23T17:04:14.484Z",
-      "turns": 1,
-      "api_calls": 88,
+      "ended": "2026-12-23T17:22:18.365Z",
+      "turns": 2,
+      "api_calls": 170,
       "usage": {
-        "input_tokens": 185660,
-        "output_tokens": 42516,
-        "cache_read_input_tokens": 11475561,
+        "input_tokens": 244878,
+        "output_tokens": 73175,
+        "cache_read_input_tokens": 30154313,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 194347
+      "peak_context_tokens": 253576
     }
   ],
   "log": {
-    "sha256": "e85e9a86a5370dc800bf58475e816dd60ae1e7f1cf66e210bce4dd82dd89b46e",
-    "bytes": 69577361,
-    "lines": 40383,
+    "sha256": "ba4f01f1c7e0cb1668d9c9078ed7a6a3d54f285147df4204ae76317d796617db",
+    "bytes": 70073023,
+    "lines": 41060,
     "gzip_bytes": null,
-    "cutId": "9147e52b02131d391514ca693b7ff9475d2cdf8e3236f90e3301d2cafb081bcf",
+    "cutId": "b337247349ff40402cda69d5b1235fb88386eb2a15ab3fb4eb5d866c37594896",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -1671,6 +1671,14 @@
       "summary": "Guard job copy trimming and restore only verified Git files",
       "body": "A linked work root could redirect removal, a new lease or edit could arrive after planning, and interrupted extraction could be mistaken for a successful restore. Recheck the allocation, attempt and leases. Refuse directory links, compare each file again before removal and keep workers from overlapping a restart.\n\nRecord the files outside the plan in a versioned note. Restore only the planned regular files, checking Git bytes before installation and leaving conflicts for retry. Read blob sizes directly in the tree listing to reduce inventory time and memory.\n\nPassed all 25 affected tests, 63 saved replays and the broader historical checks with only known differences. Three synthetic jobs recovered 1,758 files with matching bytes and fingerprints, including a trim interrupted by a lease. The cost register, guide links and retired names passed. No production job data was changed.",
       "log_sha256": "e85e9a86a5370dc800bf58475e816dd60ae1e7f1cf66e210bce4dd82dd89b46e"
+    },
+    {
+      "change_id": "mswryxkrxumvnytqpoyzmsrwmuvsyqyl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Restore job files without stranded temporary links",
+      "body": "An interrupted restore of a full Git export left a second link to a recovered file in the staging directory. Use an unnamed file in the destination directory on the Linux proof drive. A verified file acquires its only name at installation, and the kernel releases an unfinished file on exit.\n\nForced exits during a write and immediately after linking left zero entries and one complete single-link file respectively. A second full-size interruption left no staging directory. All 25 affected tests and 63 saved replays passed, with clean guide and inventory checks.",
+      "log_sha256": "ba4f01f1c7e0cb1668d9c9078ed7a6a3d54f285147df4204ae76317d796617db"
     }
   ],
   "logs": {
@@ -3057,6 +3065,15 @@
       "lines": 40383,
       "gzip_bytes": null,
       "cutId": "9147e52b02131d391514ca693b7ff9475d2cdf8e3236f90e3301d2cafb081bcf",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "ba4f01f1c7e0cb1668d9c9078ed7a6a3d54f285147df4204ae76317d796617db": {
+      "url": null,
+      "bytes": 70073023,
+      "lines": 41060,
+      "gzip_bytes": null,
+      "cutId": "b337247349ff40402cda69d5b1235fb88386eb2a15ab3fb4eb5d866c37594896",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

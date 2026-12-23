@@ -321,14 +321,15 @@ def trim_locked(job, keep):
     return {"files": len(gone), "bytes": size, "seconds": time.monotonic() - began}
 
 
-def restore_blob(stream, temp, fd, path, entry, unpacked):
+def restore_blob(stream, fd, path, entry, unpacked):
     executable, digest, length = entry
     if stream.readline() != f"{digest} blob {length}\n".encode():
         raise ValueError(f"Git could not restore {path}")
     # Follow capture._git_blob as we stream, avoiding a second read of the entire export.
     check = hashlib.sha1(b"blob %d\0" % length)
     mode = 0o775 if executable else 0o664
-    with os.fdopen(os.open(temp, os.O_CREAT | os.O_EXCL | os.O_WRONLY, mode), "wb") as out:
+    # Until linkat publishes the file, even a hard stop leaves no name or extra link in the allocation.
+    with os.fdopen(os.open(".", os.O_TMPFILE | os.O_WRONLY, mode, dir_fd=fd), "wb") as out:
         while length:
             data = stream.read(min(length, 1 << 20))
             if not data:
@@ -336,11 +337,11 @@ def restore_blob(stream, temp, fd, path, entry, unpacked):
             check.update(data)
             out.write(data)
             length -= len(data)
-    if stream.read(1) != b"\n" or check.hexdigest() != digest:
-        raise ValueError(f"incorrect blob for {path}")
-    os.utime(temp, (unpacked, unpacked))
-    os.link(temp, os.path.basename(path), dst_dir_fd=fd)
-    os.unlink(temp)
+        if stream.read(1) != b"\n" or check.hexdigest() != digest:
+            raise ValueError(f"incorrect blob for {path}")
+        out.flush()
+        os.utime(out.fileno(), (unpacked, unpacked))
+        os.link(f"/proc/self/fd/{out.fileno()}", os.path.basename(path), dst_dir_fd=fd, follow_symlinks=True)
 
 
 def put_back(work, note):
@@ -370,13 +371,11 @@ def put_back(work, note):
             return
         requests.seek(0)
         command = ["git", "--no-replace-objects", "cat-file", "--batch"]
-        with tempfile.TemporaryDirectory(dir=work.parent) as stage, \
-                subprocess.Popen(command, cwd=ROOT, stdin=requests, stdout=subprocess.PIPE) as git_files, git_files.stdout as stream:
-            temp = os.path.join(stage, "blob")
+        with subprocess.Popen(command, cwd=ROOT, stdin=requests, stdout=subprocess.PIPE) as git_files, git_files.stdout as stream:
             for parent, paths in itertools.groupby(missing, key=os.path.dirname):
                 with directory(work, parent, create=True) as fd:
                     for path in paths:
-                        restore_blob(stream, temp, fd, path, files[path], unpacked)
+                        restore_blob(stream, fd, path, files[path], unpacked)
             if git_files.wait():
                 raise ValueError("Git failed during restore")
 
