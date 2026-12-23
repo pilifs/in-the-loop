@@ -2767,6 +2767,7 @@ class Uploads(unittest.TestCase):
         (root / "wrangler.js").write_text("")
         self.cdn, self.lock = {}, threading.Lock()
         self.active, self.peak, self.put_log, self.latency = Counter(), Counter(), [], (0.0, 0.0)
+        self.overlap = {}
         self.serve_garbage, self.interrupt_at = set(), None
         self.patches = [mock.patch.object(sync, "REPO", root), mock.patch.object(sync, "TRACES", root / "traces"),
                         mock.patch.object(sync, "WRANGLER", root / "wrangler.js"),
@@ -2797,6 +2798,12 @@ class Uploads(unittest.TestCase):
         with self.lock:
             self.active[what] += 1
             self.peak[what] = max(self.peak[what], self.active[what])
+            pair = self.overlap.get(what)
+            if pair and self.active[what] == 2:
+                pair.set()
+        # Let the second worker enter even on a busy host. A serial uploader still fails the peak check.
+        if pair and not pair.wait(timeout=3):
+            pair.set()  # time out only once
         time.sleep(seconds)
         with self.lock:
             self.active[what] -= 1
@@ -3233,6 +3240,7 @@ class Uploads(unittest.TestCase):
 
     def test_reads_overlap_and_puts_stay_within_their_limit(self):
         self.fixture(logs=8)
+        self.overlap = {what: threading.Event() for what in ("read", "put")}
         self.latency = (0.02, 0.05)
         self.run_upload(sync.cmd_upload, LLM_TRACES_UPLOAD_JOBS="4", LLM_TRACES_PUT_JOBS="2")
         self.assertEqual(self.peak["put"], 2)

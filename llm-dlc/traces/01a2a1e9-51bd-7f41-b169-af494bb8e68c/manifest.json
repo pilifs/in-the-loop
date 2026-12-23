@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T07:59:27.000Z",
-  "ended": "2026-12-23T09:34:54.748Z",
-  "duration_seconds": 5728,
+  "ended": "2026-12-23T09:43:46.971Z",
+  "duration_seconds": 6260,
   "stats": {
     "turns": 2,
-    "api_calls": 341,
-    "tool_calls": 679,
+    "api_calls": 369,
+    "tool_calls": 738,
     "tool_errors": 6,
-    "compactions": 0,
-    "peak_context_tokens": 543953,
+    "compactions": 1,
+    "peak_context_tokens": 548769,
     "usage": {
-      "input_tokens": 578195,
-      "output_tokens": 125811,
-      "cache_read_input_tokens": 108911748,
+      "input_tokens": 636157,
+      "output_tokens": 138715,
+      "cache_read_input_tokens": 114081643,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 340,
-    "Bash": 328,
-    "apply_patch": 11
+    "exec": 367,
+    "Bash": 359,
+    "apply_patch": 12
   },
   "files_touched": [
     "examples/tools/targets/test_runtime.py",
@@ -40,6 +40,7 @@
     "lib/tools/test_case_selection.py",
     "lib/tools/test_code_units.py",
     "lib/tools/test_uses/sitecustomize.py",
+    "llm-dlc/tools/test_performance.py",
     "~/.cache/in-the-loop/main13-review/draft/lib/tools/code_units.py",
     "~/.cache/in-the-loop/main13-review/proto/evaluate.py",
     "~/.cache/in-the-loop/main13-review/proto/failures.py",
@@ -53,24 +54,38 @@
     {
       "index": 0,
       "started": "2026-12-23T07:59:27.000Z",
-      "ended": "2026-12-23T09:34:54.748Z",
+      "ended": "2026-12-23T09:40:31.294Z",
       "turns": 2,
-      "api_calls": 341,
+      "api_calls": 349,
       "usage": {
-        "input_tokens": 578195,
-        "output_tokens": 125811,
-        "cache_read_input_tokens": 108911748,
+        "input_tokens": 583086,
+        "output_tokens": 132774,
+        "cache_read_input_tokens": 113279963,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 543953
+      "peak_context_tokens": 548769
+    },
+    {
+      "index": 1,
+      "started": "2026-12-23T09:40:31.315Z",
+      "ended": "2026-12-23T09:43:46.971Z",
+      "turns": 0,
+      "api_calls": 20,
+      "usage": {
+        "input_tokens": 53071,
+        "output_tokens": 5941,
+        "cache_read_input_tokens": 801680,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 57386
     }
   ],
   "log": {
-    "sha256": "5151d8aab71e249d249a85ae52235239ab3d9913f259655adeb8b84abdc9a53c",
-    "bytes": 4231671,
-    "lines": 2843,
+    "sha256": "ad19ceb66fcb07685b8fbd8128ec630fb1a0ef70e41c4665a5cef4ce29df0e03",
+    "bytes": 4660164,
+    "lines": 3076,
     "gzip_bytes": null,
-    "cutId": "467b7220fefa56d9c05019d150e1679816a8cb9ae6207def946c655048ef756b",
+    "cutId": "444908455f13e5c1c898fb3da2278b4f589e2c6835e5ab0c66a369e84f36227e",
     "generation": 1,
     "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c"
   },
@@ -107,6 +122,14 @@
       "summary": "Retain missing relative inputs and fills of partly populated caches",
       "body": "An ordinary Python read of a missing settings file can succeed after that file is added. Track the attempted read even if it failed, while still leaving ambiguous directory-descriptor lookups alone. A module dictionary can also gain a new key after it already contains other entries. Share likely cache fills across the suite and expire observations made with the earlier rules.\n\nReproduced both missed failures with isolated subprocess tests. The same two changed cases were selected after the fix. All 24 selector tests, 593 quick cases and 63 saved replays passed. The guide link check passed.",
       "log_sha256": "5151d8aab71e249d249a85ae52235239ab3d9913f259655adeb8b84abdc9a53c"
+    },
+    {
+      "change_id": "qkpvsqlvwpmvqzpynokznpqvptwzxtnn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let the mock uploader observe overlapping workers under load",
+      "body": "Two broad runs saw only one PUT within the fixture window and passed on retry. Hold the first fake read and PUT for a second worker, with a bounded wait so a serialized uploader still fails the original peak assertions.\n\nA 90 ms gap reproduced the failure and now passes. The serial control still failed as expected. Four traced and four plain repeats, 159 quick cases and 63 replays passed.",
+      "log_sha256": "ad19ceb66fcb07685b8fbd8128ec630fb1a0ef70e41c4665a5cef4ce29df0e03"
     }
   ],
   "logs": {
@@ -143,6 +166,15 @@
       "lines": 2843,
       "gzip_bytes": null,
       "cutId": "467b7220fefa56d9c05019d150e1679816a8cb9ae6207def946c655048ef756b",
+      "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
+      "generation": 1
+    },
+    "ad19ceb66fcb07685b8fbd8128ec630fb1a0ef70e41c4665a5cef4ce29df0e03": {
+      "url": null,
+      "bytes": 4660164,
+      "lines": 3076,
+      "gzip_bytes": null,
+      "cutId": "444908455f13e5c1c898fb3da2278b4f589e2c6835e5ab0c66a369e84f36227e",
       "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
       "generation": 1
     }
