@@ -421,13 +421,27 @@ Not yet executed.
 | 2026-12-23T02:46:10Z | — → 1 | created | Claude Code session e61d882b-5ef7-428e-90df-ffe709ac6962 | definition, body | One of five independent parts of the Boot V01-V10 brief, to try briefs side by side |
 | 2026-12-23T07:29:46Z | 1 → 2 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | identity.lineage.kind, settings.execution.workspace, settings.origins.workspace | run beside the other four |
 | 2026-12-23T07:39:48Z | 2 → 3 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | settings.execution.memory, settings.origins.memory, settings.requestedEnvelope.memory | five runs side by side share the memory |
+| 2026-12-23T09:16:22Z | 3 → 3 | review-notes | boot-v09-v10-liquibase-mvc-review | annotations.reviewNotes | Recorded pre-landing review & fixer notes from boot-v09-v10-liquibase-mvc-review |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
 
 ```json
 {
-  "annotations": [],
+  "annotations": [
+    {
+      "at": "2026-12-23T09:16:22Z",
+      "causalOrder": [
+        "2026-12-23T09:16:22Z",
+        "review-notes-boot-v09-v10-liquibase-mvc-review-62b1528909c0"
+      ],
+      "eventId": "review-notes-boot-v09-v10-liquibase-mvc-review-62b1528909c0",
+      "kind": "review-notes",
+      "reviewRun": "boot-v09-v10-liquibase-mvc-review",
+      "sha256": "62b1528909c0e4ec42fd35d2bae5f28feeeb5596bfea0c8aaeb634c6b836ebcb",
+      "text": "## Review & Fixer Notes\n\n- **Fixes applied:** None. All brief requirements, pre-registered predictions (22 rows, 44 original-JVM observations), controls, routing/readiness pins, staged reviews, finding previews, and checks verified cleanly with no defects requiring code or record edits.\n  - Verified with `python3 lib/tools/test_costs.py run --changed --from b1dedc72c398 --slow` (clean pass: 14/14 suites, 270 tests, 0 skipped, run `ad8c80684069460c9bf163896c51e691`), `python3 lib/tools/replay.py review --from b1dedc72c398` (63 saved cases of 7 components agree; 0 diffs, 0 newly accepted answers, 0 removed tests), `python3 lib/tools/test_costs.py lint`, `python3 llm-dlc/tools/project_plan.py check` and `python3 llm-dlc/tools/brief_queue.py project-publish --stage` for both V09 (`#52810`) and V10 (`#52871`), `python3 llm-dlc/tools/doc_links.py --from b1dedc72c398` (0 unresolved links), `python3 llm-dlc/tools/retired.py check` (0 problems), `python3 llm-dlc/tools/change_log.py origin` on `itl/changes/2026/12/boot-mvc-primary-resource-chain-0cb0fa0d1e4d7a2a.md`, `python3 llm-dlc/tools/sync.py scan` (0 errors/warnings), cross-check of all 30 keys against `metadata-types.json` in `llm-dlc/loops/spring-boot-organic.zip`, and `jj diff` confirming `verification/setups/boot-v01-v10-organic/` is untouched.\n- **Notes / follow-ups:**\n  - **V09.8 shared Actuator replacement (`verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/public/caller/PublicCaller.java`):** In `everyKey()`, both `management.trace.http.include` and `management.trace.include` share the replacement `management.httpexchanges.recording.include` and receive the same marker value `v02`. V09.8 therefore demonstrates runtime migration of 29 replacements (and at least one of those two Actuator keys) rather than testing the two Actuator `include` keys separately; V09.6 and V09.7 establish that both packaged entries carry the matching `java.util.Set<org.springframework.boot.actuate.web.exchanges.Include>` type.\n  - **V09 plan revision 1 wording (`llm-dlc/loops/boot-v09-v10-liquibase-mvc-results.md`, `verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/plan-revisions/1.json`):** The narrative states that V09.6 and V09.7 named the dependency JSON parser without a class of the project beside it. In `plan-revisions/frozen.json`, V09.6 already included `ConfigurationMetadataRepositoryJsonBuilder` alongside `JsonMapper`; what `project_review.verify_supporting_providers` (`llm-dlc/tools/project_review.py`) required was `route.provider` (`PropertiesMigrationListener`) on any call naming a dependency provider. Revision 1 properly resolved this by naming `ConfigurationMetadataRepositoryJsonBuilder` alone in both rows and re-measuring V09.\n  - **V09.10 YAML processor phrasing (`verification/projects/spring-projects/spring-boot/52810/fbf092964d437bb92ffa7b75c3c6c0f405c8b666-94454de261456c8f81d8f2b14904c3627250f813/plan.json` vs. `llm-dlc/loops/boot-v09-v10-liquibase-mvc-results.md`):** The frozen `plan.json` limitation (rendered into staged `review.md`) says YAML-to-indexed-key expansion was read in Spring's YAML processor and not run, whereas the later results page and `preview-V09/request.json` note that Spring Framework's YAML processor was run standalone outside Boot to confirm the indexed names. Both agree V09.10 itself passes the indexed keys directly in `defaultProperties`."
+    }
+  ],
   "appliedEvents": {
     "ev-3851c86746df7311": {
       "at": "2026-12-23T07:29:46Z",
@@ -440,6 +454,14 @@ Not yet executed.
     "ev-e44ca324a391015f": {
       "at": "2026-12-23T07:39:48Z",
       "kind": "settings-change"
+    },
+    "review-notes-boot-v09-v10-liquibase-mvc-review-62b1528909c0": {
+      "at": "2026-12-23T09:16:22Z",
+      "causalOrder": [
+        "2026-12-23T09:16:22Z",
+        "review-notes-boot-v09-v10-liquibase-mvc-review-62b1528909c0"
+      ],
+      "kind": "annotation"
     }
   },
   "briefId": "boot-v09-v10-liquibase-mvc",
@@ -528,6 +550,26 @@ Not yet executed.
       "priorDefinitionSha256": "48c59563db8dfa6b923438f91e05ccd0f2c38d4128fc84ca97e0448e4b9dd1aa",
       "priorRevision": 2,
       "reason": "five runs side by side share the memory"
+    },
+    {
+      "actor": "boot-v09-v10-liquibase-mvc-review",
+      "affected": [
+        "annotations.reviewNotes"
+      ],
+      "at": "2026-12-23T09:16:22Z",
+      "causalOrder": [
+        "2026-12-23T09:16:22Z",
+        "review-notes-boot-v09-v10-liquibase-mvc-review-62b1528909c0"
+      ],
+      "changes": [],
+      "eventId": "review-notes-boot-v09-v10-liquibase-mvc-review-62b1528909c0",
+      "eventRef": "boot-v09-v10-liquibase-mvc-review",
+      "kind": "review-notes",
+      "newDefinitionSha256": "492f32ad836b56544955a3c3cf3aa689768ef88418d126db8c88c7e497c431e5",
+      "newRevision": 3,
+      "priorDefinitionSha256": "492f32ad836b56544955a3c3cf3aa689768ef88418d126db8c88c7e497c431e5",
+      "priorRevision": 3,
+      "reason": "Recorded pre-landing review & fixer notes from boot-v09-v10-liquibase-mvc-review"
     }
   ],
   "definitionSha256": "492f32ad836b56544955a3c3cf3aa689768ef88418d126db8c88c7e497c431e5",
