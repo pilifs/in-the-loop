@@ -36987,6 +36987,16 @@ change `mnrssszknlww` · [log `87a7cec61878`](https://terminalvalue.net/raw-trac
 
 The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started and the briefs it finished.
 
+### Track two session log entry types the filter skips
+
+change `skmkmyypztyq` · [log `936c3c85efeb`](https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/936c3c85efeb35ae071ac937f4278c5ea8d9a8c41945d4870af29732cd6dffd9.jsonl.gz)
+
+Every commit warns that trace_cut.py skips call-started and continued-in, two entry types of Claude Code's logs that nobody has reviewed. The user asked for a finding, because no page tracked it and nobody works on it.
+
+The finding gives their counts and field names in one session's log, why skipping is the safe side, what a review has to decide, and when to land the change. The filter itself is unchanged. Checked with finding_numbers.py check, doc_links.py --changed and test_costs.py run --changed (3 of 3 passed).
+
+Co-Authored-By: Claude Opus 5.6 &lt;noreply@anthropic.com>
+
 ### Record the watcher’s decisions and queue log for boot-v03-v04-mongodb...
 
 change `vyrolpyxkyrw` · [log `0a71a84c25ff`](https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/0a71a84c25ff718cf1b331671cf723da9ef9427f8530326c6625d125a145754b.jsonl.gz)
