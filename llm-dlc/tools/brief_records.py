@@ -13,7 +13,7 @@ import json
 import sys
 from pathlib import Path
 
-import agent_client
+from factory.clients import agent_client
 import durable_brief
 import queue_settings
 import run_common

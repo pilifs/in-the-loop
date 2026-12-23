@@ -15,7 +15,7 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
-import agent_client
+from factory.clients import agent_client
 import brief_artifacts
 import queue_settings
 import run_record

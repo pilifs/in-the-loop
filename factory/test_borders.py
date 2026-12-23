@@ -32,6 +32,13 @@ class Borders(unittest.TestCase):
             (tools / "brand_new.py").write_text("import sync\n")    # has no area yet, which the first test says
             self.assertEqual(borders.wrong(root), {("viewer_export", "sync"), ("viewer_export", "retired")})
 
+    def test_a_file_that_moved_leaves_only_its_old_name_behind(self):
+        there = borders.modules()
+        for name, new in borders.moved().items():
+            text = (borders.ROOT / borders.FLAT / f"{name}.py").read_text()
+            self.assertIn(new, there, name)
+            self.assertLess(text.count("\n"), 14, f"{name}: the code belongs into {new}")
+
     def test_every_form_of_an_import_is_seen(self):
         text = ("import a, b.c as d\nfrom e import (f,\n    g as h)\n    import later  # inside a function\nfrom . import near\nfrom .near import x\n"
                 "from ..up import y\ntext = 'import no'\n")

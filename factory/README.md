@@ -88,8 +88,12 @@ Each area answers for one part of the work. **It may use the areas above it in t
 | recording | What is recorded for ITL |
 | commands | These commands, the older ones and the maintenance service |
 
-- **Most files still lie in `llm-dlc/tools`.** `borders.py` says which area each one belongs to. Give a new file its area there.
+- **A folder here is an area:** `clients/`. The code of the others still lies in `llm-dlc/tools`, where `borders.py` says which
+  area each file belongs to. Give a new file there its area.
+- **The old names keep working.** Where a guide, hook, job or pinned file still uses the name of a file that has moved, a short
+  file under that name starts or imports the moved one. New code uses the new place: `from factory.clients import agent_client`.
+- **The tests are still in `llm-dlc/tools`,** as `test_NAME.py`. Many of them cover several areas.
 - **A new link the wrong way fails `test_borders.py`.** Pass in what you need, or move a small helper to `factory/base/`. The links that were there before are listed at the end of `borders.py`. That list only gets shorter.
 - **One question, one place.** What only a person may do asks `base/person.py`. An error meant for whoever asked is a `Problem` from `base/problem.py`, and every entry point prints it without a traceback.
 - **A program that watches its own code** lists it: the job runner in `CODE_PARTS`, the brief queue in `OWN_CODE`. Put a new folder on both lists, or they keep running old code. The maintenance service watches all of `factory/` already.
-- **A copy of a few tools needs `factory/base` next to them.** Tests that build a small checkout bring it along.
+- **A copy of a few tools needs this folder too.** Tests that build a small checkout call `copies.bring`.

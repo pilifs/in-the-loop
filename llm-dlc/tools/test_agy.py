@@ -32,7 +32,8 @@ sys.path.insert(0, str(TOOLS))
 sys.path.append(str(ROOT / "lib" / "tools"))
 sys.path.append(str(ROOT / "jobs"))
 
-import agent_client  # noqa: E402
+from factory import copies  # noqa: E402
+from factory.clients import agent_client  # noqa: E402
 import agy_guard  # noqa: E402
 import agy_transcript  # noqa: E402
 import artifacts  # noqa: E402
@@ -49,7 +50,7 @@ from cost_tier import cost  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
-STANDIN = TOOLS / "agy_standin.py"
+STANDIN = ROOT / "factory/clients/agy_standin.py"
 CONV_ID = "11111111-2222-4333-8444-555555555555"
 SUB_ID = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"
 
@@ -185,7 +186,7 @@ class AgyTranscriptTests(unittest.TestCase):
 class AgySafetyAndHooksTests(unittest.TestCase):
     @cost("tool")
     def test_configured_guard_qualifies_private_state_and_reports_broken_setup(self):
-        import agy_client
+        from factory.clients import agy_client
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             config = root / ".agents/hooks.json"
@@ -520,7 +521,7 @@ print(json.dumps(dict(added=[])))
 
     def test_itl_uses_only_consistent_agy_conversation_ids_for_a_result(self):
         import hashlib
-        import agy_client
+        from factory.clients import agy_client
         import client_events
         for init, step, result, envelope, linked in (
                 (CONV_ID, CONV_ID, CONV_ID, None, True),
@@ -580,7 +581,7 @@ print(json.dumps(dict(added=[])))
                 self.assertEqual(gaps, [late])
 
     def test_tool_display_flushes_before_the_next_provider_update(self):
-        import agy_client
+        from factory.clients import agy_client
         class Output(io.StringIO):
             flushed = ""
 
@@ -740,11 +741,11 @@ class AgyFeatureLoopTests(unittest.TestCase):
             repo.mkdir()
             tools_dst = repo / "llm-dlc" / "tools"
             tools_dst.mkdir(parents=True)
-            for name in ("feature-loop.sh", "loop-common.sh", "agent_client.py", "agy_client.py", "agy_transcript.py",
+            for name in ("feature-loop.sh", "loop-common.sh", "agent_client.py", "agy_transcript.py",
                          "codex_rollout.py", "conductor.py", "session_costs.py", "tool_time.py",
-                         "metrics.py", "agy_standin.py"):
+                         "metrics.py"):
                 shutil.copy2(TOOLS / name, tools_dst / name)
-            shutil.copytree(ROOT / "factory/base", tools_dst / "factory/base")
+            copies.bring(repo)
             (repo / "llm-dlc" / "pricing.json").write_text('{"models": {}}')
             subprocess.run(["jj", "git", "init", "--colocate"], cwd=repo, check=True, capture_output=True)
             subprocess.run(["jj", "config", "set", "--repo", "user.name", "Test"], cwd=repo, check=True, capture_output=True)
@@ -769,7 +770,7 @@ class AgyFeatureLoopTests(unittest.TestCase):
                 "FEATURE_LOOP_FIRST": str(first),
                 "FEATURE_LOOP_CONTINUE": str(cont),
                 "LOOP_CONDUCTOR": str(run_dir),
-                "AGENT_CLIENT_AGY": str(tools_dst / "agy_standin.py"),
+                "AGENT_CLIENT_AGY": str(repo / "factory/clients/agy_standin.py"),
                 "AGENT_CLIENT_HOOKS": "off",
                 "AGY_STANDIN_STATE": str(Path(tmp) / "standin"),
                 "AGY_STANDIN_LOG": str(Path(tmp) / "standin.jsonl"),
@@ -806,11 +807,11 @@ class AgyFeatureLoopTests(unittest.TestCase):
             repo.mkdir()
             tools_dst = repo / "llm-dlc" / "tools"
             tools_dst.mkdir(parents=True)
-            for name in ("feature-loop.sh", "loop-common.sh", "agent_client.py", "agy_client.py", "agy_transcript.py",
+            for name in ("feature-loop.sh", "loop-common.sh", "agent_client.py", "agy_transcript.py",
                          "codex_rollout.py", "conductor.py", "session_costs.py", "tool_time.py",
-                         "metrics.py", "agy_standin.py"):
+                         "metrics.py"):
                 shutil.copy2(TOOLS / name, tools_dst / name)
-            shutil.copytree(ROOT / "factory/base", tools_dst / "factory/base")
+            copies.bring(repo)
             (repo / "llm-dlc" / "pricing.json").write_text('{"models": {}}')
             subprocess.run(["jj", "git", "init", "--colocate"], cwd=repo, check=True, capture_output=True)
             subprocess.run(["jj", "config", "set", "--repo", "user.name", "Test"], cwd=repo, check=True, capture_output=True)
@@ -835,7 +836,7 @@ class AgyFeatureLoopTests(unittest.TestCase):
                 "FEATURE_LOOP_FIRST": str(first),
                 "FEATURE_LOOP_CONTINUE": str(cont),
                 "LOOP_CONDUCTOR": str(run_dir),
-                "AGENT_CLIENT_AGY": str(tools_dst / "agy_standin.py"),
+                "AGENT_CLIENT_AGY": str(repo / "factory/clients/agy_standin.py"),
                 "AGENT_CLIENT_HOOKS": "off",
                 "AGY_STANDIN_STATE": str(Path(tmp) / "standin"),
                 "AGY_STANDIN_LOG": str(log_file),

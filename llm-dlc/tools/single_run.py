@@ -116,7 +116,7 @@ import time
 import uuid
 from pathlib import Path
 
-import agent_client
+from factory.clients import agent_client
 import conductor
 import doctor
 import landing

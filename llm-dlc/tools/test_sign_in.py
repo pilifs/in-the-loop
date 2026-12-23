@@ -19,7 +19,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-import agent_client
+from factory.clients import agent_client
 import conductor
 import single_run
 import test_single_run as base

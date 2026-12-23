@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import re
 
-import agent_client
+from factory.clients import agent_client
 from factory.base.problem import Problem
 import run_record
 

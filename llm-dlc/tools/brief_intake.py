@@ -294,7 +294,7 @@ def amend(api, root, data, args, entry, position, overrides):
 
 def review_update(api, root, data, args, entry, changes, *, confirming=False):
     """Keep the launched definition and phase records intact. Only future choices can change."""
-    import agent_client
+    from factory.clients import agent_client
     import run_common
     import writer_runs
     import writer_workspace

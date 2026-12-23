@@ -22,10 +22,12 @@ from unittest import mock
 
 import conductor
 import decisions
+from factory import copies
 import single_run
 import trace_publisher
 
 TOOLS = Path(__file__).resolve().parent
+CODEX_STANDIN = str(TOOLS.parents[1] / "factory/clients/codex_standin.py")
 sys.path.append(str(TOOLS.parents[1] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
@@ -309,7 +311,7 @@ class SingleRunTest(unittest.TestCase):
         tools.mkdir(parents=True)
         for name in ("feature-loop.sh", "loop-common.sh", "conductor.py", "agent_client.py", "unstale.py", "session_costs.py"):
             shutil.copy(TOOLS / name, tools / name)
-        shutil.copytree(TOOLS.parents[1] / "factory/base", tools / "factory/base")
+        copies.bring(self.root)
         # These loops wait on the agent alone. A missing pipeline would
         # correctly raise a watcher alert before the first agent question.
         (self.root / "jobs").mkdir()
@@ -495,7 +497,7 @@ class SingleRunTest(unittest.TestCase):
         log = self.tmp / "codex.jsonl"
         self.start("--prompt-file", paths[0], "--continue-file", paths[1], "--client", client,
                    "--brief", entry["source"], "--cycles", 2, "--queue-record", json.dumps(record),
-                   CODEX_HOME=str(self.tmp / "codex-home"), AGENT_CLIENT_CODEX=str(TOOLS / "codex_standin.py"),
+                   CODEX_HOME=str(self.tmp / "codex-home"), AGENT_CLIENT_CODEX=CODEX_STANDIN,
                    CODEX_STANDIN_STATE=str(self.tmp / "codex"), CODEX_STANDIN_LOG=str(log), CODEX_STANDIN_MODES="commit")
         self.wait(kind="question")
         self.tool("answer", "thing", "continue", "--reason", "More to do.")
@@ -655,7 +657,7 @@ class SingleRunTest(unittest.TestCase):
 
     def codex(self, **more):
         self.codex_log = self.tmp / "codex.jsonl"
-        return {"AGENT_CLIENT_CODEX": str(TOOLS / "codex_standin.py"), "CODEX_HOME": str(self.tmp / "codex-home"), "CODEX_STANDIN_STATE": str(self.tmp / "codex"),
+        return {"AGENT_CLIENT_CODEX": CODEX_STANDIN, "CODEX_HOME": str(self.tmp / "codex-home"), "CODEX_STANDIN_STATE": str(self.tmp / "codex"),
                 "CODEX_STANDIN_LOG": str(self.codex_log), **more}
 
     def codex_logged(self, log=None):
@@ -918,7 +920,7 @@ class SingleRunTest(unittest.TestCase):
     def test_a_run_given_to_codex_takes_the_same_texts_keeps_its_own_thread_and_compacts_between_cycles(self):
         codex_log = self.tmp / "codex.jsonl"
         codex = {"CODEX_HOME": str(self.tmp / "codex-home"),
-                 "AGENT_CLIENT_CODEX": str(TOOLS / "codex_standin.py"), "CODEX_STANDIN_STATE": str(self.tmp / "codex"),
+                 "AGENT_CLIENT_CODEX": CODEX_STANDIN, "CODEX_STANDIN_STATE": str(self.tmp / "codex"),
                  "CODEX_STANDIN_LOG": str(codex_log), "CODEX_STANDIN_MODES": "commit"}
         started = self.start("--prompt", PROMPT, "--continue", CONTINUE, "--client", "codex", "--model", "claude-opus-5-6", **codex)
         self.assertEqual((started["client"], started["model"], started["runs"], started["effort"]),

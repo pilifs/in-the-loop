@@ -12,29 +12,29 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-23T14:40:44.352Z",
-  "duration_seconds": 51503,
+  "ended": "2026-12-23T17:02:12.714Z",
+  "duration_seconds": 59992,
   "stats": {
-    "turns": 25,
-    "api_calls": 1031,
-    "tool_calls": 1810,
-    "tool_errors": 33,
-    "compactions": 14,
+    "turns": 33,
+    "api_calls": 1088,
+    "tool_calls": 1915,
+    "tool_errors": 35,
+    "compactions": 15,
     "peak_context_tokens": 566617,
     "usage": {
-      "input_tokens": 2122,
-      "output_tokens": 1934360,
-      "cache_read_input_tokens": 342525894,
-      "cache_creation_input_tokens": 7164355
+      "input_tokens": 2246,
+      "output_tokens": 2027376,
+      "cache_read_input_tokens": 358331014,
+      "cache_creation_input_tokens": 7681833
     }
   },
   "tools": {
-    "Bash": 1738,
+    "Bash": 1841,
     "Read": 19,
     "Write": 12,
     "Agent": 11,
-    "ToolSearch": 9,
-    "TaskStop": 7,
+    "ToolSearch": 10,
+    "TaskStop": 8,
     "ListAgents": 5,
     "AskUserQuestion": 4,
     "SendMessage": 3,
@@ -250,24 +250,38 @@
     {
       "index": 14,
       "started": "2026-12-23T13:09:53.299Z",
-      "ended": "2026-12-23T14:40:44.352Z",
-      "turns": 8,
-      "api_calls": 85,
+      "ended": "2026-12-23T15:19:43.648Z",
+      "turns": 12,
+      "api_calls": 99,
       "usage": {
-        "input_tokens": 188,
-        "output_tokens": 134688,
-        "cache_read_input_tokens": 21387504,
-        "cache_creation_input_tokens": 398331
+        "input_tokens": 224,
+        "output_tokens": 146589,
+        "cache_read_input_tokens": 27494822,
+        "cache_creation_input_tokens": 425708
       },
-      "peak_context_tokens": 421512
+      "peak_context_tokens": 449921
+    },
+    {
+      "index": 15,
+      "started": "2026-12-23T15:19:43.561Z",
+      "ended": "2026-12-23T17:02:12.714Z",
+      "turns": 4,
+      "api_calls": 43,
+      "usage": {
+        "input_tokens": 88,
+        "output_tokens": 81115,
+        "cache_read_input_tokens": 9697802,
+        "cache_creation_input_tokens": 490101
+      },
+      "peak_context_tokens": 369896
     }
   ],
   "log": {
-    "sha256": "f1f55b1e7d1f0fbf5abe9453c8db0ac8f7bb64b2c4dc7c3d66f29ebbba0cebd0",
-    "bytes": 17062180,
-    "lines": 12406,
+    "sha256": "9b803a9cf9bfc451b750d62b189280d489ceb6f6fdf8a7eaa935ee615e9b2498",
+    "bytes": 17978048,
+    "lines": 13151,
     "gzip_bytes": null,
-    "cutId": "42bca791dcca57008b8090ddbccf5ef6c294c512cde545064d0ebe133bc5dbaa",
+    "cutId": "8930c121a5d642c8150f7e9ee3cade4d7c37089a24ee2524a21f0848d2b82900",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -944,6 +958,14 @@
       "summary": "Call factory with python3 and drop its installer",
       "body": "The user decided that agents type python3 factory. The script that put a plain factory into ~/.local/bin goes, together with its test. Nobody had installed it on this machine.\n\nHelp, usage lines and the hint after an answer now name the command the way it is typed. factory/run.py holds that form in one place, and a command names only the words after it. CLAUDE.md and the guide say the same. The reader of session logs counts only python3 factory as a call.\n\nThe test that a closed output pipe ends a call quietly moved to factory/test_run.py. It never was about the installer.\n\nVerified with the quick tests that the change reaches (165 of 165 files), the guide links, the retired names and the test register, and by reading the answers of a list, a failed lookup and a wrong call.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "f1f55b1e7d1f0fbf5abe9453c8db0ac8f7bb64b2c4dc7c3d66f29ebbba0cebd0"
+    },
+    {
+      "change_id": "pumsuusmytknqpptqxylwkzsrqyyklzz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move the client code into factory/clients",
+      "body": "The first area to get its own folder: how a turn of Claude Code, Codex and Antigravity is started, read and ended. The module names stay and only the folder changes, so agent_client is now factory.clients.agent_client. llm-dlc/tools/agent_client.py stays as a short file that starts or imports the moved one, because loops, guides and hooks call it by that path. agy_guard.py stays where it is: Antigravity's hook starts it by its path as a safety check, and it needs no other file.\n\nfactory/borders.py reads the area from the folder and treats a short file as the module it points to, and a test keeps short files short. The brief queue watches the new folder, and a test fails if a later folder is forgotten there. The recorder's check of a worker's checkout finds agent_client in either place, so a workspace from before the move still counts. Tests that build a small checkout from real tools use copies.bring.\n\nVerified with the changed quick tests (163 of 163 files, 63 replays agree) and with all tests of the 16 files that use the clients, slow ones included, among them the loops that run Codex and Antigravity stand-ins from start to end.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "9b803a9cf9bfc451b750d62b189280d489ceb6f6fdf8a7eaa935ee615e9b2498"
     }
   ],
   "logs": {
@@ -1403,6 +1425,15 @@
       "lines": 12406,
       "gzip_bytes": null,
       "cutId": "42bca791dcca57008b8090ddbccf5ef6c294c512cde545064d0ebe133bc5dbaa",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "9b803a9cf9bfc451b750d62b189280d489ceb6f6fdf8a7eaa935ee615e9b2498": {
+      "url": null,
+      "bytes": 17978048,
+      "lines": 13151,
+      "gzip_bytes": null,
+      "cutId": "8930c121a5d642c8150f7e9ee3cade4d7c37089a24ee2524a21f0848d2b82900",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     }

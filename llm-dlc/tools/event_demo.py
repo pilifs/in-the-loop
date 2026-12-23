@@ -181,7 +181,7 @@ def provider(client):
                       "--json")
         require(len(json.loads(result)["jobs"]) == 1, "expected one job")
     if client == "agy":
-        import agy_standin
+        from factory.clients import agy_standin
         return agy_standin.main()
     if client == "claude":
         require(sys.argv[1] == "-p" and sys.argv[3] == "--session-id", "unexpected Claude launch")
@@ -199,7 +199,7 @@ def provider(client):
                 if row["type"] in ("assistant", "user"):
                     print(json.dumps(dict(row, sessionId=session)), file=out)
         return 0
-    import codex_standin
+    from factory.clients import codex_standin
     return codex_standin.main()
 
 
@@ -289,7 +289,7 @@ def agent(history, folder, selected, plan, writer):
     inv = turn["invocation"]
     rows = history.read(focus=inv, source_prefixes="jobs/", kinds="JobResolved")
     require([r["data"]["file_action"] for r in rows] == ["write", "reuse"], "missing submission observations")
-    import agent_client
+    from factory.clients import agent_client
     import factory_events
     bound = session if client == "claude" else agent_client.binding(session, history.root)["thread"]
     require(bound == turn["thread"], "recorded client binding differs")

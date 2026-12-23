@@ -129,8 +129,8 @@ llm-dlc/
   tools/queue_keeping.py            the verification queue as a run's watcher keeps it: collects and commits what is
                                     back, starts the runner when jobs wait; test_queue_keeping.py tests it
   tools/agent_client.py             the client boundary of a loop's turn: starts, resumes and compacts a Codex turn and
-                                    prints the stream the loops read from Claude Code; test_agent_client.py tests it
-                                    over codex_standin.py, a stand-in for the client
+                                    prints the stream the loops read from Claude Code (code: factory/clients/);
+                                    test_agent_client.py tests it over codex_standin.py, a stand-in for the client
   tools/codex_rollout.py            Codex sessions for sync.py: finds a checkout's rollouts and reads one as a
                                     Claude Code transcript; test_codex.py tests it
   decisions/<name>.jsonl            a run's decision record: what its conductor decided (the watcher of a run, whose record
@@ -458,12 +458,12 @@ A loop's session can be carried by Codex instead of Claude Code, chosen when the
 NAME --client codex` (`setup` takes it too). Everything else is the same: the texts of a
 cycle, the watcher's verdict, the conductor's questions, the verification queue, the record.
 
-- **One boundary.** [`tools/agent_client.py`](tools/agent_client.py) is the only place that knows Codex. It starts
+- **One boundary.** [`agent_client.py`](../factory/clients/agent_client.py) is the only place that knows Codex. It starts
   a turn with `codex exec --json`, resumes with `codex exec resume THREAD`, and prints **the stream the loops
   already read from Claude Code** (`init`, `assistant` text and tool calls, `compact_boundary`, one closing
   `result`), so the progress display, the compaction watch, a cycle's report and the cost accounting have one
   reader. Claude Code's turns are started as they always were.
-- **Models are resolved at launch.** The [client adapter](tools/agent_client.py) applies the operator’s
+- **Models are resolved at launch.** The [client adapter](../factory/clients/agent_client.py) applies the operator’s
   equivalences or uses an explicitly named Codex model. Preflight refuses unmapped roles.
   Pass the selected effort explicitly because the client’s own default may differ.
 - **Session identity.** A loop names its session by a UUID; Codex names its thread itself. The binding is a file

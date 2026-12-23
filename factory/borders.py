@@ -1,8 +1,8 @@
 """The areas of the code, and what crosses their borders the wrong way.
 
 An area may use the ones before it in `AREAS`, never the ones after it. Then each can be read, tested and changed without
-the rest, and a program loads only what it needs. Most of the code still lies in one flat folder, so the area of each of its
-files is written here. Everywhere else the folder says it.
+the rest, and a program loads only what it needs. The folder says the area. Part of the code still lies in one flat folder, so
+the area of each of its files is written here. Files that have moved leave a short one behind where their old name is still used.
 """
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 FLAT = "llm-dlc/tools"
-FOLDERS = {"factory/base": "base", "jobs": "jobs", "jobs/workloads": "jobs", "verification": "jobs", "lib/tools": "tests",
+FOLDERS = {"factory/base": "base", "factory/clients": "clients", "jobs": "jobs", "jobs/workloads": "jobs", "verification": "jobs", "lib/tools": "tests",
            f"{FLAT}/publication_guard": "publish", f"{FLAT}/viewer_export": "viewer", f"{FLAT}/viewer_snapshot": "viewer",
            f"{FLAT}/sync_commands": "commands", "factory": "commands", "factory/commands": "commands"}
 AREAS = {
@@ -23,8 +23,7 @@ AREAS = {
         disclosure metrics policy_client profile_rules promotion promotion_records redaction_rules redactor release_delivery
         served_logs session_table sync_interfaces trace_cut trace_literals trace_publication trace_publisher trace_store
         trace_uploader transfer_budget transfers""",
-    "clients": """
-        agent_client agy_client agy_guard agy_standin codex_standin""",
+    "clients": "agy_guard",    # Antigravity's hook calls it by its path
     "landing": """
         change_log changes commit_writer finding_numbers landing landing_record landing_timing merge_resolution
         projection_history prune_workspaces rehearsal review_history writer_checks writer_commit writer_effects
@@ -62,12 +61,22 @@ AREAS = {
 }
 
 
+MOVED = re.compile(r'(?:#!.*\n)?"""Moved to (factory/[\w/]+)\.py\.')
+
+
+def moved(root: Path = ROOT) -> dict[str, str]:
+    """The old names that still work, with the module that each one stands for."""
+    found = ((path.stem, MOVED.match(path.read_text())) for path in (root / FLAT).glob("*.py"))
+    return {name: said[1].replace("/", ".") for name, said in found if said}
+
+
 def _names(root: Path):
     """Every module that is not a test: the name it is imported by, its folder and its file."""
+    old = moved(root)
     for folder in (*FOLDERS, FLAT):
         package = next((folder[len(top):].strip("/") for top in (FLAT, "jobs") if folder.startswith(top + "/")), folder if folder.startswith("factory") else "")
         for path in (root / folder).glob("*.py"):
-            if path.name.startswith("test_") and path.name != "test_costs.py":
+            if path.name.startswith("test_") and path.name != "test_costs.py" or folder == FLAT and path.stem in old:
                 continue
             own = "" if path.stem == "__init__" else path.stem
             name = ".".join(part for part in (*package.split("/"), own) if part)
@@ -102,10 +111,10 @@ def links(root: Path = ROOT) -> set[tuple[str, str]]:
     # A launcher and a package can share an import name (viewer_export).
     # Keep every source file until we have read its imports.
     files = list(_names(root))
-    known, found = {name for name, _, _ in files}, set()
+    known, old, found = {name for name, _, _ in files}, moved(root), set()
     for name, _, path in files:
         home = name if path.stem == "__init__" else name.rpartition(".")[0]
-        found |= {(name, other) for other in used(path.read_text(), home) if other in known and other != name}
+        found |= {(name, other) for word in used(path.read_text(), home) if (other := old.get(word, word)) in known and other != name}
     return found
 
 
@@ -118,7 +127,7 @@ def wrong(root: Path = ROOT) -> set[tuple[str, str]]:
 
 # The links that still break the rule. A cut one leaves this list, and none may join it.
 KNOWN = {(user, name) for line in """
-    agent_client: client_events loop_events tool_time
+    factory.clients.agent_client: client_events loop_events tool_time
     brief_intake: brief_lifecycle factory_events intake_events
     checkpoint: writer_publication writer_workspace
     commit_writer: writer_events

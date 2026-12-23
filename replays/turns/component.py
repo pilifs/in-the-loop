@@ -11,8 +11,8 @@ from pathlib import Path
 import subprocess
 from types import SimpleNamespace
 
-import agent_client
-import agy_client
+from factory.clients import agent_client
+from factory.clients import agy_client
 import client_events
 
 WATCH = [agent_client, agy_client, client_events]
