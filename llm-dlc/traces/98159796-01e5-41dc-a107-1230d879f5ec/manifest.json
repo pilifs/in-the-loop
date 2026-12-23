@@ -1167,6 +1167,14 @@
       "log_sha256": "5aaaa413b83d357f2c412e543292b5c27a2ca75f8af3f85a07c6fccf7c591abb"
     },
     {
+      "change_id": "pxryoqszykmqxprkptyxutpsuqxnqywt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say when an agent event was last lost",
+      "body": "This goes on top of the review of the marker for lost events, which is taken over whole. Later events of a session now wait for an earlier hook that is still writing, a full queue says .lost in the name of a confirmed loss, and neither stray files nor half messages can mislead the history.\n\nAfter one lost event, itl agents would have warned about Codex and agy forever, whatever happened since. It now names two times, that of the last event that arrived and that of the last loss, so a reader sees whether losses go on. It finds both by reading the history backwards. That also replaces the comparison between sessions that the review needed for the right time, and stops as soon as both are known.\n\nThe rules for the names in the queue are in one place now, Queue in engine/local. A place that a hook gave up counts as lost at once. One that lies in the future, because the clock was set back, no longer holds up its session until the clock has caught up.\n\nThe agent tests cover this and notice all 21 mistakes that were put into the code for a check. The reviewer's ten checks with stand-in clients give the expected results. Real Claude Code and Codex were made to end the hook at their time limit, and the loss now stands before the events that followed it.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "0c6908738d38aa4c0ab47d3ecfb992151b13e1400c7956ed7970b832d6af2afe"
+    },
+    {
       "change_id": "nztwsknporqzztoztospqnvsswwyswul",
       "commit_id": null,
       "immutable": false,
@@ -1243,6 +1251,15 @@
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
+    "0c6908738d38aa4c0ab47d3ecfb992151b13e1400c7956ed7970b832d6af2afe": {
+      "bytes": 16111729,
+      "lines": 11939,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "dbe4071b7cc94b35f08f6a69523696f92a5f969ea316467113d3fa640f141d7a",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
     "11938ce43d54f7cec9b075c028aa289a70334d9dade5d1a3d58b72e847b8ae52": {
       "bytes": 6817,
       "lines": 29,
@@ -1270,6 +1287,15 @@
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
+    "1acb99c3e241695883d0d5b5e97a429e6cf161d38fd9b726926e39169f45170a": {
+      "bytes": 16000186,
+      "lines": 11825,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "b1034e9fa09b8fc8de6b3becf1863693a60cb980d223e9672736e1aabe1dd238",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
     "1c469dc05bb5d5d0e49462804f936b319b11706b5302129181e8655901be0304": {
       "bytes": 4849164,
       "lines": 3240,
@@ -1285,6 +1311,24 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "ede0a874d0ebe42e4d6023599af77c8ddd31e7d38b351ead766a7e5bf02e6295",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "1e497840d092d8dc334c8548c691b5f9d335b2e5f6b9074df0914a7d9788f3a8": {
+      "bytes": 15886611,
+      "lines": 11748,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "f471cbc45bc9e36fdbd7aa725793ff423a12a1c79e51a18128a52a767d62264e",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "200cc8021b5ebfeb6de52606938a03700b0412535cf3cd5785a97a652b9432d1": {
+      "bytes": 15870926,
+      "lines": 11723,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "da09a3579a11c5c91775e3162b54ecbe7d9087a2727eaed8838d26b760ee7cfd",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
@@ -1558,6 +1602,15 @@
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
+    "d2d576dabbcf63aad6e6eee15892877b1cc27ff8e6f208c861564935eadf89b1": {
+      "bytes": 16188074,
+      "lines": 12083,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "ad1850d37c8434efd0ccf7790c1404b5cded47de505ad2d923407094315b65b7",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
     "d2deed51164361594788b9916cc70cd61ce0d2a9af8ca822f02017179468476a": {
       "bytes": 4664324,
       "lines": 3010,
@@ -1654,42 +1707,6 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "f528b3ae249fc5d1284a90eb994d65f213b901a79b737aab9f62c5230245a03f",
-      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
-      "generation": 1
-    },
-    "200cc8021b5ebfeb6de52606938a03700b0412535cf3cd5785a97a652b9432d1": {
-      "url": null,
-      "bytes": 15870926,
-      "lines": 11723,
-      "gzip_bytes": null,
-      "cutId": "da09a3579a11c5c91775e3162b54ecbe7d9087a2727eaed8838d26b760ee7cfd",
-      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
-      "generation": 1
-    },
-    "1e497840d092d8dc334c8548c691b5f9d335b2e5f6b9074df0914a7d9788f3a8": {
-      "url": null,
-      "bytes": 15886611,
-      "lines": 11748,
-      "gzip_bytes": null,
-      "cutId": "f471cbc45bc9e36fdbd7aa725793ff423a12a1c79e51a18128a52a767d62264e",
-      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
-      "generation": 1
-    },
-    "1acb99c3e241695883d0d5b5e97a429e6cf161d38fd9b726926e39169f45170a": {
-      "url": null,
-      "bytes": 16000186,
-      "lines": 11825,
-      "gzip_bytes": null,
-      "cutId": "b1034e9fa09b8fc8de6b3becf1863693a60cb980d223e9672736e1aabe1dd238",
-      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
-      "generation": 1
-    },
-    "d2d576dabbcf63aad6e6eee15892877b1cc27ff8e6f208c861564935eadf89b1": {
-      "url": null,
-      "bytes": 16188074,
-      "lines": 12083,
-      "gzip_bytes": null,
-      "cutId": "ad1850d37c8434efd0ccf7790c1404b5cded47de505ad2d923407094315b65b7",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

@@ -88,14 +88,22 @@ impl Switch {
 /// Events of one worktree that its journal does not have yet: one small file each, oldest first.
 pub struct Queue { root: PathBuf, dir: PathBuf }
 
-/// What the name of a file in the queue says about its event: when it came, an ID of its own, and whose it is.
-pub struct Place<'a> { pub at_ms: u64, pub id: &'a str, pub owner: &'a str }
+/// What the name of a file in the queue says about its event: when it came, an ID of its own, whose it is,
+/// and whether its hook gave it up.
+pub struct Place<'a> { pub at_ms: u64, pub id: &'a str, pub owner: &'a str, pub lost: bool }
 
 impl<'a> Place<'a> {
     pub fn of(file: &'a Path) -> Option<Self> {
-        let mut parts = file.file_name()?.to_str()?.splitn(3, '-');
-        let at: u128 = parts.next()?.parse().ok()?;
-        Some(Self { at_ms: (at / 1_000_000).try_into().ok()?, id: parts.next()?, owner: parts.next()? })
+        let name = file.file_name()?.to_str()?;
+        let place = name.strip_suffix(".lost");
+        let mut parts = place.unwrap_or(name).splitn(3, '-');
+        let stamp = parts.next()?;
+        if stamp.len() != 20 || !stamp.bytes().all(|b| b.is_ascii_digit()) { return None; }
+        let at = stamp.parse::<u128>().ok()?;
+        // A lost event takes its key from here. Never copy arbitrary filename text into history.
+        let id = parts.next()?;
+        id.parse::<itl_standard::Id>().ok()?;
+        Some(Self { at_ms: (at / 1_000_000).try_into().ok()?, id, owner: parts.next()?, lost: place.is_some() })
     }
 }
 
@@ -123,6 +131,16 @@ impl Queue {
         let path = self.dir.join(format!("{now:020}-{}-{owner}", fresh()?));
         let file = File::options().write(true).create_new(true).mode(0o600).open(&path)?;
         Ok((path, file))
+    }
+
+    /// Say in the name of a place that its event will not come. The losses of an owner in a row share one, so
+    /// that a full queue stops growing. An empty place without that word can still have a writer.
+    pub fn give_up(&self, own: &Path) -> Result<()> {
+        let owner = Place::of(own).map(|place| place.owner);
+        let before = fs::read_dir(&self.dir)?.filter_map(|entry| Some(entry.ok()?.path()))
+            .filter(|file| file.as_path() < own && Place::of(file).map(|place| place.owner) == owner).max();
+        let marked = before.is_some_and(|file| Place::of(&file).is_some_and(|place| place.lost));
+        Ok(if marked { fs::remove_file(own) } else { fs::rename(own, own.with_extension("lost")) }?)
     }
 
     /// Each hook call asks for this, so it sorts nothing.

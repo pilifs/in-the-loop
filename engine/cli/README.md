@@ -119,7 +119,8 @@ A tool result counts for the launch that started the call, also when it arrives 
 A session that leaves out your user settings, for example with `claude --setting-sources project`, has no hook and is not recorded.
 
 **It says when an event was lost**, for example on a full disk. `itl agents` and `itl sessions` then show
-`some events were lost`, and the invocation has a `gap`. [What leaves such a mark](../local/README.md#the-queue-for-agents).
+`some events were lost`, and the invocation has a `gap`. `itl agents` adds when that last happened, for Codex and agy in
+any session of this worktree. `itl sessions` shows which one it was. [What leaves such a mark](../local/README.md#the-queue-for-agents).
 
 **It never stops an agent.** The hook prints nothing and always succeeds, also with a missing, broken or older `itl`.
 A tool call waits about 1.5 ms for it. The end of a turn, and every 200th event within one, waits

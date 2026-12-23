@@ -85,11 +85,15 @@ Each file is removed once its event is committed. A repeated event adds nothing,
 If the history cannot be written, up to 10,000 events wait in the queue, and `itl agents` says why.
 
 **A lost event leaves a mark.** The hook first creates its file empty, with the time, the client and the session in the name.
-If there is still no whole event in it after ten seconds, the event is lost, whatever the cause: a full disk or queue, a
-message that breaks off or has more than 64 MiB, or a client that ended the hook.
-The next write records an `EventLost` for it and a gap in that invocation. A full queue keeps one such file for each session.
-There is no mark if the hook ends before it has read the session's ID, if not even an empty file can be created, or if
-a power loss takes the file as well.
+Until the event is in there, later events of that session wait. So no result passes its call, and no resume passes a
+loss before it. Other sessions go on.
+
+If there is no whole event after ten seconds, the next write records an `EventLost` and a gap in that invocation. The
+disk or the queue can have been full, the message can break off or have more than 64 MiB, or the client ended the hook.
+In a full queue the name gets the ending `.lost`, and the losses of a session in a row share one file.
+
+There is no mark if the hook ends before it has read the project and the session, if not even an empty file can be
+created, or if a power loss takes the file as well. A file that `itl` cannot read stays, and `itl agents` counts it.
 
 **Before any serious release this write must get much cheaper.** It replays the whole history first,
 about 6 ms per MB or 2 ms per 1,000 events, and each turn adds a payload file. The queue only moves that wait

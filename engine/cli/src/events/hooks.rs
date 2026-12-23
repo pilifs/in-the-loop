@@ -250,18 +250,17 @@ fn observe(name: &str, input: impl Read) -> Result<()> {
     let queue = Queue::of(&root)?;
     // Whatever keeps the event from its place, a full disk or a client that ends its hook, the place stays.
     let (path, mut place) = queue.place(&format!("{}-{}", client.name, report.session))?;
+    let count = queue.count_up_to(MOST + 1)?;
+    if count > MOST { queue.give_up(&path)?; }
     if report.kind == LOST { return Ok(()); }
     let at_ms = now()?;
     let starts = report.kind == "SessionStarted";
     // Others still wait for a subagent that stops.
     let pause = starts || !report.data.contains_key("agent")
         && matches!(report.kind, "TurnStopped" | "TurnFailed" | "TurnInterrupted" | "SessionEnded");
-    let count = queue.count_up_to(MOST + 1)?;
     if count <= MOST {
         let head = if starts { git::resolve(&root, "HEAD").ok() } else { None };
         place.write_all(&serde_json::to_vec(&Queued::new(client, report, at_ms, head)?)?)?;
-    } else if marked(&queue, &path)? {
-        fs::remove_file(path)?;
     }
     // While writing fails, not every call may try it again. The agent waits for each try.
     if pause || count % FULL == 0 { write(&root)?; }
@@ -270,33 +269,41 @@ fn observe(name: &str, input: impl Read) -> Result<()> {
 
 fn now() -> Result<u64> { Ok(SystemTime::now().duration_since(UNIX_EPOCH)?.as_millis().try_into()?) }
 
-/// Whether the session's event before this one was lost as well. A full queue keeps only the first such place.
-fn marked(queue: &Queue, own: &Path) -> Result<bool> {
-    let owner = Place::of(own).map(|place| place.owner);
-    let before = queue.files()?.into_iter().rev()
-        .find(|file| file.as_path() < own && Place::of(file).map(|place| place.owner) == owner);
-    Ok(before.is_some_and(|file| file.metadata().is_ok_and(|meta| meta.len() == 0)))
-}
-
-/// Whether the hook that took this place has had its time.
+/// Whether no hook can still be writing here. One that is at work took its place a moment ago. A place far in
+/// the future only means that the clock was set back.
 fn late(file: &Path) -> bool {
-    Place::of(file).is_none_or(|place| now().is_ok_and(|now| now >= place.at_ms + LATE_MS))
+    Place::of(file).is_none_or(|place| place.lost || now().is_ok_and(|now| now.abs_diff(place.at_ms) >= LATE_MS))
 }
 
-/// An event that waits, or word of one that was lost, if this version can read it. The others stay where
-/// they are: one that is still arriving, a damaged one and one from a newer itl.
-fn waiting(file: &Path) -> Option<Queued> {
+/// A file of the queue: a place that a hook can still fill, or an event, which can be word of a lost one.
+enum Slot { Writing(Id), Ready(Queued) }
+
+/// What this version can read of a file. If that is nothing, the file stays where it is.
+fn slot(file: &Path) -> Option<Slot> {
     match serde_json::from_slice::<Queued>(&crate::capture::read_file(file).ok()?) {
-        Ok(queued) => (matches!(queued.format, 1 | FORMAT) && client(&queued.event.source).is_some()).then_some(queued),
-        Err(error) if error.is_eof() && late(file) => {
-            let Place { at_ms, id, owner } = Place::of(file)?;
+        Ok(queued) => (matches!(queued.format, 1 | FORMAT) && client(&queued.event.source).is_some()
+            && queued.event.valid_identity()).then_some(Slot::Ready(queued)),
+        Err(error) if error.is_eof() => {
+            let Place { at_ms, id, owner, .. } = Place::of(file)?;
             let (name, session) = owner.split_once('-')?;
             let client = CLIENTS.iter().find(|client| client.name == name)?;
-            let report = Report { session: session.parse().ok()?, kind: LOST, key: Some(id.into()), data: Map::new() };
-            Queued::new(client, report, at_ms, None).ok()
+            let session = session.parse().ok()?;
+            if !late(file) { return Some(Slot::Writing(session)); }
+            let report = Report { session, kind: LOST, key: Some(id.into()), data: Map::new() };
+            Queued::new(client, report, at_ms, None).ok().map(Slot::Ready)
         }
         Err(_) => None,
     }
+}
+
+/// The events to write, in their order. Those of a session wait while an earlier hook of it is still writing.
+/// Otherwise a result could pass its call, or a resume the losses before it.
+fn ready(files: Vec<PathBuf>) -> impl Iterator<Item = (PathBuf, Queued)> {
+    let mut blocked = HashSet::new();
+    files.into_iter().filter_map(move |file| match slot(&file)? {
+        Slot::Writing(session) => { blocked.insert(session); None }
+        Slot::Ready(event) => (!blocked.contains(&event.session)).then_some((file, event)),
+    })
 }
 
 /// Let a view of this checkout include what still waits. If that cannot be written now, the view shows
@@ -307,11 +314,10 @@ pub(crate) fn catch_up(root: &Path) { let _ = write(root); }
 pub(crate) fn write(root: &Path) -> Result<()> {
     let queue = Queue::of(root)?;
     // One readable event is enough to open the history, which is the expensive part.
-    while queue.files()?.iter().any(|file| waiting(file).is_some()) {
+    while ready(queue.files()?).next().is_some() {
         let (store, history) = Store::writer_with_history(root)?;
         // Look again. Another process may have written them while this one waited for its turn.
-        let (files, queued): (Vec<_>, Vec<_>) = queue.files()?.into_iter()
-            .filter_map(|file| waiting(&file).map(|event| (file, event))).take(4 * FULL).unzip();
+        let (files, queued): (Vec<_>, Vec<_>) = ready(queue.files()?).take(4 * FULL).unzip();
         let rows = records(&store, history, queued)?;
         if !rows.is_empty() { store.append(rows)?; }
         for file in files {
@@ -332,18 +338,21 @@ pub(crate) fn unwritten(root: &Path) -> Result<Option<String>> {
     Ok(match result {
         // A sandbox can forbid it here, and the next hook succeeds.
         Err(error) => {
-            let lost: Vec<_> = files.iter().filter_map(|file| waiting(file)).filter(|one| one.event.kind == LOST).collect();
+            let lost: Vec<_> = files.iter().filter_map(|file| match slot(file)? {
+                Slot::Ready(event) if event.event.kind == LOST => Some(event.at_ms),
+                _ => None,
+            }).collect();
             let mut lines = vec![format!("The history cannot be written ({error})")];
             let wait = files.len() - lost.len();
             if wait > 0 { lines.push(format!("Events that wait for it: {wait} in {dir}")); }
             if let Some(first) = lost.first() {
-                lines.push(format!("Some events were lost, the first at {}", crate::sessions::timestamp(first.at_ms)));
+                lines.push(format!("Some events were lost, the first at {}", crate::sessions::timestamp(*first)));
             }
             Some(lines.join("\n  "))
         }
         // Others can arrive at any moment and are fine.
         Ok(()) => {
-            let unread = files.iter().filter(|file| late(file) && waiting(file).is_none() && file.exists()).count();
+            let unread = files.iter().filter(|file| late(file) && slot(file).is_none() && file.exists()).count();
             (unread > 0).then(|| format!("Events damaged or from a newer itl: {unread} in {dir}"))
         }
     })
@@ -396,8 +405,8 @@ fn records(store: &Store, history: History, queued: Vec<Queued>) -> Result<Vec<R
     let mut launches: HashMap<_, _> = history.iter().flat_map(|h| launches(h, h.head().next)).collect();
     let mut gaps: HashSet<_> = view.invocations().filter(|row| row.gap).map(|row| row.id).collect();
     let mut owners = owners(store, &queued);
-    let mut sessions: Vec<(Id, Vec<Event>)> = Vec::new();
-    for Queued { session, at_ms, head, mut event, .. } in queued {
+    let mut sessions = HashMap::<Id, (usize, Vec<Event>)>::new();
+    for (position, Queued { session, at_ms, head, mut event, .. }) in queued.into_iter().enumerate() {
         let id = event.id()?;
         if view.record(id).is_some() || !seen.insert(id) { continue; }
         let starts = event.kind == "SessionStarted";
@@ -431,12 +440,15 @@ fn records(store: &Store, history: History, queued: Vec<Queued>) -> Result<Vec<R
             let start = identity(&event.source, &format!("{call}/start"));
             if let Some(&owner) = owners.get(&start) { event.inputs = vec![owner, start]; }
         }
-        match sessions.iter_mut().find(|(known, _)| *known == session) {
-            Some((_, events)) => events.push(event),
-            None => sessions.push((session, vec![event])),
-        }
+        let (last, events) = sessions.entry(session).or_default();
+        *last = position;
+        events.push(event);
     }
-    for (session, events) in sessions { stage(store, session, None, events, &mut rows)?; }
+    // Keep each session's payload together, but order the packs by their last event.
+    // Status takes the client's time from the last pack, even for an interleaving like A, B, A.
+    let mut sessions: Vec<_> = sessions.into_iter().collect();
+    sessions.sort_unstable_by_key(|(_, (last, _))| *last);
+    for (session, (_, events)) in sessions { stage(store, session, None, events, &mut rows)?; }
     Ok(rows)
 }
 
@@ -491,47 +503,54 @@ impl fmt::Display for Activity {
     }
 }
 
-/// When a session last reported something, and whether some of it was lost.
-pub(crate) struct Heard { pub at: String, lost: bool }
+/// When the last event arrived, and when the last one was lost.
+pub(crate) struct Heard { pub at: String, lost: Option<String> }
 
 impl fmt::Display for Heard {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        write!(f, "{}{}", self.at, if self.lost { ", some events were lost" } else { "" })
+        f.write_str(&self.at)?;
+        self.lost.iter().try_for_each(|at| write!(f, ", some events were lost, the last at {at}"))
     }
 }
 
-/// Read just the last payload for each row in the status, and the others only if the session has a gap. A
-/// damaged payload belongs to that row alone. A damaged journal still fails the whole worktree.
+/// For each row in the status, the last event that arrived and the last one that did not. This reads the history
+/// backwards. Most rows need one payload, since only a session with a gap can have losses. Its gap can also mean
+/// that recording began in the middle. A damaged payload belongs to its row alone, a damaged journal to all.
 fn latest<K: Eq + Hash>(store: &Store, key: impl Fn(Id, itl_standard::Client) -> Option<K>) -> HashMap<K, Result<Heard>> {
-    // Such a gap can also mean that recording began in the middle.
     let gaps: HashSet<_> = store.view().invocations().filter(|row| row.gap).map(|row| row.session).collect();
-    let lost = |session| {
-        let mut lost = false;
-        let its = packs(store).filter(|(_, _, cause, _)| *cause == session);
-        visit(store, its, |row| { lost |= row.event.kind == LOST; Ok(()) }).map_or(true, |()| lost)
-    };
-    let mut last = HashMap::new();
-    for (_, id, session, sha256) in packs(store) {
+    let mut rows = HashMap::<K, Result<[Option<String>; 2]>>::new();
+    let mut read = super::entries(store);
+    for (_, id, session, sha256) in packs(store).collect::<Vec<_>>().into_iter().rev() {
         let agent = store.view().session(session).expect("the session of a pack");
-        if let Some(key) = key(session, agent.client) { last.insert(key, (id, session, sha256)); }
+        let Some(key) = key(session, agent.client) else { continue };
+        let row = rows.entry(key).or_insert_with(|| Ok([None, None]));
+        let Ok([arrived, lost]) = row else { continue };
+        if arrived.is_some() && (lost.is_some() || !gaps.contains(&session)) { continue; }
+        let event = read(id, sha256).and_then(|entry|
+            Ok((entry.event.kind == LOST, entry.event.occurred.ok_or("an event without a time")?)));
+        match event {
+            Ok((false, at)) => { arrived.get_or_insert(at); }
+            Ok((true, at)) => { lost.get_or_insert(at); }
+            Err(error) if arrived.is_none() => *row = Err(error),
+            // An older one that cannot be read is lost as well.
+            Err(_) => { lost.get_or_insert_with(|| "an unknown time".into()); }
+        }
     }
-    last.into_iter().map(|(key, (id, session, sha256))| {
-        let time = unpack(store, sha256).and_then(|mut pack|
-            pack.remove(&id).and_then(|entry| entry.event.occurred).ok_or_else(|| "an event without a time".into()));
-        (key, time.map(|at| Heard { at, lost: gaps.contains(&session) && lost(session) }))
-    }).collect()
+    // If nothing arrived at all, the loss is what was last heard.
+    rows.into_iter().map(|(key, row)| (key, row.map(|[arrived, lost]| {
+        Heard { at: arrived.or_else(|| lost.clone()).unwrap_or_default(), lost }
+    }))).collect()
 }
 
 /// When each of these sessions last reported something to this worktree.
 pub(crate) fn reported(root: &Path, store: &Store, sessions: &HashSet<Id>) -> Result<HashMap<Id, Result<Heard>>> {
     let mut last = latest(store, |session, _| sessions.contains(&session).then_some(session));
     // Its queue can hold later ones. A pending event cannot repair a broken payload.
-    for queued in Queue::of(root)?.files()?.iter().filter_map(|file| waiting(file)) {
+    for (_, queued) in ready(Queue::of(root)?.files()?) {
         if !sessions.contains(&queued.session) { continue; }
         let at = crate::sessions::timestamp(queued.at_ms);
-        if let Ok(known) = last.entry(queued.session).or_insert_with(|| Ok(Heard { at: String::new(), lost: false })) {
-            if known.at < at { known.at = at; }
-            known.lost |= queued.event.kind == LOST;
+        if let Ok(known) = last.entry(queued.session).or_insert_with(|| Ok(Heard { at: at.clone(), lost: None })) {
+            if queued.event.kind == LOST { known.lost = Some(at); } else if known.at < at { known.at = at; }
         }
     }
     Ok(last)
