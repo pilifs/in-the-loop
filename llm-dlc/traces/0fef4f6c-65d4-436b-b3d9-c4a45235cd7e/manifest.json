@@ -12,25 +12,25 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-23T11:30:39.295Z",
-  "duration_seconds": 12833,
+  "ended": "2026-12-23T11:40:58.183Z",
+  "duration_seconds": 13452,
   "stats": {
     "turns": 5,
-    "api_calls": 280,
-    "tool_calls": 365,
+    "api_calls": 293,
+    "tool_calls": 382,
     "tool_errors": 7,
     "compactions": 2,
     "peak_context_tokens": 565584,
     "usage": {
-      "input_tokens": 566,
-      "output_tokens": 568421,
-      "cache_read_input_tokens": 94470679,
-      "cache_creation_input_tokens": 1375526
+      "input_tokens": 592,
+      "output_tokens": 584272,
+      "cache_read_input_tokens": 98720863,
+      "cache_creation_input_tokens": 1407480
     }
   },
   "tools": {
-    "Bash": 359,
-    "TaskStop": 2,
+    "Bash": 375,
+    "TaskStop": 3,
     "ToolSearch": 2,
     "ListAgents": 1,
     "Write": 1
@@ -70,24 +70,24 @@
     {
       "index": 2,
       "started": "2026-12-23T10:43:46.535Z",
-      "ended": "2026-12-23T11:30:39.295Z",
+      "ended": "2026-12-23T11:40:58.183Z",
       "turns": 0,
-      "api_calls": 54,
+      "api_calls": 67,
       "usage": {
-        "input_tokens": 110,
-        "output_tokens": 99232,
-        "cache_read_input_tokens": 11712730,
-        "cache_creation_input_tokens": 290548
+        "input_tokens": 136,
+        "output_tokens": 115083,
+        "cache_read_input_tokens": 15962914,
+        "cache_creation_input_tokens": 322502
       },
-      "peak_context_tokens": 312099
+      "peak_context_tokens": 344053
     }
   ],
   "log": {
-    "sha256": "87e4ee85460f8173c10085b8840af9421fd901b887817a4d704eae5f89aaa21c",
-    "bytes": 3171185,
-    "lines": 2580,
+    "sha256": "d9dc135e537f511f97df0ceb378b8d77667811993855920babde05fab3034072",
+    "bytes": 3276292,
+    "lines": 2685,
     "gzip_bytes": null,
-    "cutId": "386c26ee30b032e24cf1f59081f22763e041b6ab293ff61024798389e82e23f3",
+    "cutId": "d4535a6e873db642718aa30380887c9bd2fb4f07d7939ff3b9ef92478000fc2a",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -188,6 +188,14 @@
       "summary": "Know more questions to Git, and shorten the guide to the choice by use",
       "body": "A test that asks Git about all files or the history of this repository must always run. The list of such questions now includes ignored files, objects, archives and common ancestors, and copies such as 'git clone' that take this repository as their source. No test gets around the choice this way today: the only new questions that tests ask here name commits by their full ID, and those answers can't change.\n\nThe guide's section had become a list of implementation details. It now says when a test always runs and what the recorder can miss, including what depends on timing. The details of the comparison are in the code.\n\nVerified with new cases, which notice each of six faults put in on purpose, and with the quick tests that the change reaches.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "87e4ee85460f8173c10085b8840af9421fd901b887817a4d704eae5f89aaa21c"
+    },
+    {
+      "change_id": "swwstxsznopwpslslqyntzullkypxrsq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Don't take a branch name for a path in this repository",
+      "body": "A test that lets Git fetch or clone from this repository must always run. The rule for this looked at every argument with a slash and took refs/heads/main for a path in this checkout. So 157 tests in 16 files that fetch between repositories of their own lost their records. That made the choice by use slower, not less safe.\n\nOnly the repository itself or its .git or .jj folder counts now.\n\nVerified with a new case, and by running all 16 files again: each test that had a record before has one.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d9dc135e537f511f97df0ceb378b8d77667811993855920babde05fab3034072"
     }
   ],
   "logs": {
@@ -296,6 +304,15 @@
       "lines": 2580,
       "gzip_bytes": null,
       "cutId": "386c26ee30b032e24cf1f59081f22763e041b6ab293ff61024798389e82e23f3",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "d9dc135e537f511f97df0ceb378b8d77667811993855920babde05fab3034072": {
+      "url": null,
+      "bytes": 3276292,
+      "lines": 2685,
+      "gzip_bytes": null,
+      "cutId": "d4535a6e873db642718aa30380887c9bd2fb4f07d7939ff3b9ef92478000fc2a",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

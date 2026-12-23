@@ -267,12 +267,11 @@ class Reader:
             elif arg.startswith("--repository="):
                 where = os.path.join(where, arg.partition("=")[2])
         if command in TAKES_ALL:
-            # Resolve even a single component (git -C .. clone repo copy) from the effective directory.
+            # Resolve even a single component (git -C .. clone repo copy) from the effective directory. Only the repository
+            # itself counts: a branch such as refs/heads/main looks like a path too.
             for arg in options:
-                if re.match(r"(?!file:)\w+://", arg):
-                    continue
                 path = self.inside(os.path.normpath(os.path.join(where, arg.removeprefix("file://"))))
-                if path is not None and (path in ("", ".git", ".jj") or "/" in arg or arg == "."):
+                if path is not None and path.partition("/")[0] in ("", ".git", ".jj"):
                     return True
             if command == "clone":
                 return False
