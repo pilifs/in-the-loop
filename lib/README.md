@@ -1629,7 +1629,7 @@ What the selector parsed is kept by content in `~/.cache/in-the-loop/test-select
 
 A second choice is being measured beside the one above. It leaves nothing out yet.
 While tests run, [a recorder](tools/test_uses/sitecustomize.py) notes what each test uses: the functions that run, the files
-it reads and the folders it lists, also in the Python scripts it starts. [The choice by use](tools/case_selection.py) then
+it reads or asks about and the folders it lists, also in the Python scripts it starts. [The choice by use](tools/case_selection.py) then
 runs a test again only if something it used has changed since it last passed. Which functions use a changed constant or class
 comes from [the text of the code](tools/code_units.py). Comments and layout don't count as changes.
 
@@ -1647,6 +1647,8 @@ A test without a complete record always runs. A record is not complete if the te
 - was skipped, or the recorder saw nothing of it
 - started a Python process that can't be followed, for example with `-I` or in a sandbox that empties the environment
 - asked Git or jj about the files or the history of this repository, other than about commits named by their full ID
+- used a symbolic link of this repository, opened one of its folders as a descriptor, or named one to a program other than
+  Python and Git
 
 The recorder can miss these:
 
@@ -1655,7 +1657,7 @@ The recorder can miss these:
   a change inside a kept item doesn't. Of a file in the state folder that all tests of a run share, only the test that
   creates it is seen using it.
 - What runs only sometimes, because it depends on timing.
-- A missing file that is opened relative to a directory descriptor.
+- A new file that Python then imports in place of another module of the same name.
 
 Some tests copy our Python files into a repository of their own. What runs or is read there counts as the original if the copy
 keeps its folder and file name. Otherwise the copying counts as a use of the whole file.

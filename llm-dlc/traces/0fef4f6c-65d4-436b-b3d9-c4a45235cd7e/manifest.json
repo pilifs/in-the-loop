@@ -12,25 +12,25 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-23T11:40:58.183Z",
-  "duration_seconds": 13452,
+  "ended": "2026-12-23T13:09:27.547Z",
+  "duration_seconds": 18761,
   "stats": {
-    "turns": 5,
-    "api_calls": 293,
-    "tool_calls": 382,
+    "turns": 6,
+    "api_calls": 366,
+    "tool_calls": 483,
     "tool_errors": 7,
-    "compactions": 2,
-    "peak_context_tokens": 565584,
+    "compactions": 3,
+    "peak_context_tokens": 566351,
     "usage": {
-      "input_tokens": 592,
-      "output_tokens": 584272,
-      "cache_read_input_tokens": 98720863,
-      "cache_creation_input_tokens": 1407480
+      "input_tokens": 740,
+      "output_tokens": 754426,
+      "cache_read_input_tokens": 125448165,
+      "cache_creation_input_tokens": 1811977
     }
   },
   "tools": {
-    "Bash": 375,
-    "TaskStop": 3,
+    "Bash": 475,
+    "TaskStop": 4,
     "ToolSearch": 2,
     "ListAgents": 1,
     "Write": 1
@@ -70,24 +70,38 @@
     {
       "index": 2,
       "started": "2026-12-23T10:43:46.535Z",
-      "ended": "2026-12-23T11:40:58.183Z",
-      "turns": 0,
-      "api_calls": 67,
+      "ended": "2026-12-23T13:01:59.132Z",
+      "turns": 1,
+      "api_calls": 121,
       "usage": {
-        "input_tokens": 136,
-        "output_tokens": 115083,
-        "cache_read_input_tokens": 15962914,
-        "cache_creation_input_tokens": 322502
+        "input_tokens": 246,
+        "output_tokens": 245463,
+        "cache_read_input_tokens": 39657745,
+        "cache_creation_input_tokens": 544049
       },
-      "peak_context_tokens": 344053
+      "peak_context_tokens": 566351
+    },
+    {
+      "index": 3,
+      "started": "2026-12-23T13:02:00.733Z",
+      "ended": "2026-12-23T13:09:27.547Z",
+      "turns": 0,
+      "api_calls": 19,
+      "usage": {
+        "input_tokens": 38,
+        "output_tokens": 39774,
+        "cache_read_input_tokens": 3032471,
+        "cache_creation_input_tokens": 182950
+      },
+      "peak_context_tokens": 204501
     }
   ],
   "log": {
-    "sha256": "d9dc135e537f511f97df0ceb378b8d77667811993855920babde05fab3034072",
-    "bytes": 3276292,
-    "lines": 2685,
+    "sha256": "773d31b825b06b33e3f19b141f2d9725d94c157c370b45fde968a0d0a785aa6a",
+    "bytes": 4104401,
+    "lines": 3398,
     "gzip_bytes": null,
-    "cutId": "d4535a6e873db642718aa30380887c9bd2fb4f07d7939ff3b9ef92478000fc2a",
+    "cutId": "676b934d3bfa4548f4cb0f7c400f3d49ecf5f7734a620468892123734ea918dd",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -196,6 +210,14 @@
       "summary": "Don't take a branch name for a path in this repository",
       "body": "A test that lets Git fetch or clone from this repository must always run. The rule for this looked at every argument with a slash and took refs/heads/main for a path in this checkout. So 157 tests in 16 files that fetch between repositories of their own lost their records. That made the choice by use slower, not less safe.\n\nOnly the repository itself or its .git or .jj folder counts now.\n\nVerified with a new case, and by running all 16 files again: each test that had a record before has one.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "d9dc135e537f511f97df0ceb378b8d77667811993855920babde05fab3034072"
+    },
+    {
+      "change_id": "wpwxxnomxlunzvonkxzuumxsqlnvunqo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Notice when a test asks about a file without reading it",
+      "body": "The recorder of the choice by use noted which files a test reads and which folders it lists. It did not note a test that only asks whether a file is there, how large it is or whether it can be run. If such a file appeared, went away or changed, the choice by use would have left that test out. The review of this series reproduced three failures that it would have missed this way.\n\nThe recorder now notes these questions, whether they are asked through Python's library or directly. It also notes what a test reads through a module's loader, or through a link from its own folder into the repository. A test always runs if it uses a symbolic link of the repository, opens one of its folders as a descriptor, hands a folder to a program other than Python and Git, or applies a patch to the checkout. A change of a file's mode now counts, and so does the removal of a script that a test starts.\n\nTo find these gaps, every default test file ran once with the recorder and with a library that logs each file access of every program. The two notes were then compared for each test. The records have a new format, so they start anew. The choice by use still leaves nothing out.\n\nVerified with the tests of the changed files, with 23 deliberate faults in the new rules that the tests all notice, and with the quick check: 51 of 51 test files pass and 63 replays agree.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "773d31b825b06b33e3f19b141f2d9725d94c157c370b45fde968a0d0a785aa6a"
     }
   ],
   "logs": {
@@ -313,6 +335,15 @@
       "lines": 2685,
       "gzip_bytes": null,
       "cutId": "d4535a6e873db642718aa30380887c9bd2fb4f07d7939ff3b9ef92478000fc2a",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "773d31b825b06b33e3f19b141f2d9725d94c157c370b45fde968a0d0a785aa6a": {
+      "url": null,
+      "bytes": 4104401,
+      "lines": 3398,
+      "gzip_bytes": null,
+      "cutId": "676b934d3bfa4548f4cb0f7c400f3d49ecf5f7734a620468892123734ea918dd",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

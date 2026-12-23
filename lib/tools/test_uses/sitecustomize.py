@@ -13,6 +13,8 @@ a busy disk. If it is killed, its run has no record anyway:
     F  file  line  function      a function ran
     R  file                      a file of this repository was read, or a Python file elsewhere: it can be a copy
     L  folder                    a folder of it was listed
+    E  path                      somebody asked whether it is there, or whether it is a file or a folder
+    T  path                      somebody asked for more about it, such as its size or its time
     S  seen  folder  arguments   a program was started. seen: 1 if it also writes such a file, should it be Python
     X  reason                    something went unseen
 
@@ -31,13 +33,22 @@ CUT = 4000  # characters of a program's arguments
 NOT_OURS = tuple({f"{prefix}/{lib}/python3" for prefix in (sys.base_prefix, sys.prefix, "/usr", "/usr/local")
                   for lib in ("lib", "lib64")} | {"<", __file__})
 FILL = {"add", "append", "extend", "setdefault", "update"}
+# Python reports no event for a question about a file. These functions of its library ask about the files in their arguments.
+ASK = {("<frozen genericpath>", "/genericpath.py"): {**dict.fromkeys(("exists", "lexists", "isfile", "isdir", "islink", "samefile"), "E"),
+                                                     **dict.fromkeys(("getsize", "getmtime", "getatime", "getctime"), "T")},
+       ("<frozen posixpath>", "/posixpath.py"): {"realpath": "E"},
+       "/pathlib/__init__.py": {"Path.stat": "T", "Path.lstat": "T"}}
+# Our own code can also ask directly, by calling one of these.
+CALLS = {id(call): kind for call, kind in ((os.stat, "T"), (os.lstat, "T"), (os.DirEntry.stat, "T"), (os.readlink, "T"), (os.access, "E"))}
 _file, _pathname, _own, _seen, _watching = None, None, None, set(), False
 _now, _keeping = "", False  # the case the test runner is in, whether something that serves later cases ran in it
 _outer = None  # None for the first runner, "" for a child of a shared fixture, or the case that started it
 _lines = None  # in the test runner: what it writes when it ends
-_known = {}  # id of a code object -> [itself, its line or "" if it isn't ours, the names of its module it may fill, or KEPT]
+_known = {}  # id of a code object -> [itself, its line or "" if it isn't ours, the names of its module it may fill, or KEPT, its ASK]
 _watched = {}  # id of a code object -> (its module globals, their state on entry)
+_real = {}  # a folder outside this repository -> where it really is
 KEPT = "what it does serves later cases too"
+MACHINERY = "<frozen importlib", "<frozen zipimport"
 
 
 def _line(fields):
@@ -45,7 +56,7 @@ def _line(fields):
 
 
 def _write(*fields):
-    inside = _inside() if (_keeping or _watched) and fields[0] in "RLSX" else ()
+    inside = _inside() if (_keeping or _watched) and fields[0] in "RLETSX" else ()
     if (inside, fields) not in _seen:
         _seen.add((inside, fields))
         _note(_line(fields), inside)
@@ -105,6 +116,7 @@ def case(name):
         _settle()
         _now, _keeping = name, False
         _seen.clear()
+        _real.clear()
         os.environ["ITL_TEST_CASE"] = name
         _write("C", name)
         if _watching:
@@ -189,12 +201,52 @@ def _inside():
     return found
 
 
+def _meet(code):
+    """What `_known` says of a code object."""
+    if code.co_filename.startswith(NOT_OURS):
+        return [code, "", None, next((asks.get(code.co_qualname) for file, asks in ASK.items() if code.co_filename.endswith(file)), None)]
+    if {"stat", "lstat", "access", "readlink"}.intersection(code.co_names):
+        sys.monitoring.set_local_events(SLOT, code, sys.monitoring.events.CALL)
+    return [code, _line((code.co_filename, code.co_firstlineno, code.co_qualname)), None, None]
+
+
+def _asked(kind, given):
+    if not isinstance(given, (str, bytes, os.PathLike)):
+        return  # a descriptor
+    given = os.fsdecode(given)
+    if (kind, given) in _seen and not _keeping and not _watched:
+        return
+    if path := _path(given, relative_to_cwd=True, copies=kind == "T"):
+        _write(kind, path)
+    if given.startswith("/"):
+        _seen.add((kind, given))
+
+
+def _called(code, _, what, given):
+    """Our code calls something in a function that may ask about files directly."""
+    kind = CALLS.get(id(what))
+    if kind is None:
+        return sys.monitoring.DISABLE
+    try:
+        _asked(kind, given)
+    except Exception as error:
+        _write("X", type(error).__name__)
+
+
 def _ran(code, _):
     global _keeping
     known = _known.get(id(code))
     if known is None:
-        ours = not code.co_filename.startswith(NOT_OURS)
-        known = _known[id(code)] = [code, _line((code.co_filename, code.co_firstlineno, code.co_qualname)) if ours else "", None]
+        known = _known[id(code)] = _meet(code)
+    if known[3]:
+        frame = sys._getframe(1)
+        if not (frame.f_back and frame.f_back.f_code.co_filename == __file__):
+            try:
+                for name in code.co_varnames[:code.co_argcount]:
+                    _asked(known[3], frame.f_locals[name])
+            except Exception as error:
+                _write("X", type(error).__name__)
+        return None  # next time it is asked about another file
     if known[1]:
         inside = ()
         if _now:
@@ -234,8 +286,8 @@ def _of_no_use(path):
                 return "/" in ours[1:] and dst.endswith(ours) and not dst.startswith(ROOT + "/")
             caller = caller.f_back
     name = frame.f_code.co_filename
-    if name.startswith(("<frozen importlib", "<frozen zipimport")):  # it also looks whether a script is a zip file
-        return True
+    if name.startswith(MACHINERY):  # it also looks whether a script is a zip file. Our code can ask a loader for data
+        return not frame.f_back or frame.f_back.f_code.co_filename.startswith(MACHINERY)
     if not name.endswith(("/linecache.py", "/tokenize.py")):
         return False
     while frame and frame.f_code.co_filename.endswith(("/linecache.py", "/tokenize.py", "/traceback.py")):
@@ -243,11 +295,31 @@ def _of_no_use(path):
     return not (frame and frame.f_code.co_filename.endswith("/inspect.py"))
 
 
+def _behind(path):
+    """Where a path outside this repository leads: a test can link from its own folder into it."""
+    folder, name = os.path.split(path)
+    if folder not in _real:
+        _real[folder] = os.path.realpath(folder)
+    path = os.path.join(_real[folder], name)
+    try:
+        os.readlink(path)
+    except OSError:
+        return path
+    return os.path.realpath(path)
+
+
 def _path(given, *, relative_to_cwd=False, copies=False):
     given = os.fsdecode(given)
-    if not relative_to_cwd and not os.path.isabs(given) and not os.path.lexists(given):
-        return None  # low-level operations may be relative to an unknown directory descriptor
+    if not relative_to_cwd and not os.path.isabs(given):
+        try:
+            os.lstat(given)
+        except OSError:
+            return None  # low-level operations may be relative to an unknown directory descriptor
     path = os.path.abspath(given)
+    if path != ROOT and not path.startswith(ROOT + "/") and not path.startswith(NOT_OURS):
+        real = _behind(path)
+        if real == ROOT or real.startswith(ROOT + "/"):
+            return real
     return path if path == ROOT or path.startswith(ROOT + "/") or copies and path.endswith(".py") and not path.startswith(NOT_OURS) else None
 
 
@@ -268,6 +340,8 @@ def _event(event, args):
     try:
         if event == "open":
             path, mode, flags = args
+            if mode is None and sys._getframe(1).f_code.co_name.startswith("_rmtree"):
+                return  # cleaning up opens folders by their name alone
             # An update such as r+ can read the previous contents before writing.
             if isinstance(path, (str, bytes)) and not (isinstance(flags, int) and flags & (os.O_WRONLY | os.O_TRUNC)):
                 if (path := _path(path, relative_to_cwd=mode is not None, copies=True)) and not _of_no_use(path):
@@ -297,6 +371,7 @@ def _begin():
         monitor = sys.monitoring
         monitor.use_tool_id(SLOT, "what a test uses")
         monitor.register_callback(SLOT, monitor.events.PY_START, _ran)
+        monitor.register_callback(SLOT, monitor.events.CALL, _called)
         monitor.set_events(SLOT, monitor.events.PY_START)
         _watching = True
     except (AttributeError, ValueError) as error:  # an older Python, or somebody else has the slot

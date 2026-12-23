@@ -46,12 +46,13 @@ RUNNER = {"lib/tools/unittest_evidence.py", "lib/tools/test_uses/sitecustomize.p
 OURS = re.compile(r"[\w./+-]+\.(?:py|sh)\b")
 MAY_RUN_PYTHON = re.compile(r"python|^(?:ba|da)?sh$|^(?:env|timeout|nice|xargs|bwrap|systemd-run|choom)$|\.(?:py|sh)$")
 ABOUT_FILES = {"ls-files", "grep", "status", "diff", "diff-files", "diff-index", "add", "write-tree",  # questions to git and
-               "check-ignore", "check-attr"}  # jj whose answer any commit can change
+               "check-ignore", "check-attr", "apply", "am", "stash", "update-index", "hash-object"}  # jj whose answer any commit can change
 ABOUT_HISTORY = {"log", "rev-list", "rev-parse", "show", "ls-tree", "for-each-ref", "cat-file", "archive", "merge-base", "describe",
                  "show-ref", "blame"}
 TAKES_ALL = {"clone", "fetch", "ls-remote", "pull", "remote", "bundle"}  # from a repository that an argument names
 FIXED = re.compile(r"[0-9a-f]{40}(?:\^\{\w*\}|:.+|\.\.\.?[0-9a-f]{40})?")
 MAIN = "main"  # the test process itself, among what loads a file
+LINK = "120000"  # Git's mode of a symbolic link
 RECORDING_ENV = {"ITL_TEST_USES", "ITL_TEST_CASE", "PYTHONPATH"}
 
 
@@ -80,10 +81,10 @@ def git(root, *args, data=None):
 
 
 class Tree:
-    """The files of one version of the repository: {path: what stands for its content}."""
+    """The files of one version of the repository: {path: what stands for its content}. MODES: of those with an unusual one."""
 
-    def __init__(self, root, files):
-        self.root, self.files, self.folders, self.tails = Path(root), files, defaultdict(set), defaultdict(list)
+    def __init__(self, root, files, modes=None):
+        self.root, self.files, self.folders, self.tails, self.modes = Path(root), files, defaultdict(set), defaultdict(list), modes or {}
         self.version = functools.cache(self._version)
         for path in files:
             folder, _, name = path.rpartition("/")
@@ -96,8 +97,14 @@ class Tree:
     @classmethod
     def committed(cls, root, tree):
         """A Git tree. A file's blob stands for its content."""
-        rows = git(root, "ls-tree", "-r", "-z", tree).decode(errors="replace").split("\0")
-        return cls(root, {path: meta.split()[2] for meta, _, path in (row.partition("\t") for row in rows if row)})
+        rows = [row.partition("\t") for row in git(root, "ls-tree", "-r", "-z", tree).decode(errors="replace").split("\0") if row]
+        return cls(root, {path: meta.split()[2] for meta, _, path in rows}, {path: meta[:6] for meta, _, path in rows if meta[:6] != "100644"})
+
+    def linked(self, path):
+        """Whether a path is a symbolic link of the repository or leads through one."""
+        while path and self.modes.get(path) != LINK:
+            path = path.rpartition("/")[0]
+        return bool(path)
 
     def ours(self, path):
         """The file of the repository that a path means: itself, or the one that a copy elsewhere was made from."""
@@ -108,11 +115,15 @@ class Tree:
         return max((p for p in self.tails.get(path.rpartition("/")[2], ()) if path.endswith("/" + p)), key=len, default=None)
 
     def _version(self, thing):
-        """The content of a file, the names in a folder (`folder/`), or None."""
+        """What a file contains and whether it can be run, the names in a folder (`folder/`), what a path is whatever it
+        contains (`path?`), or None."""
+        path = thing.rstrip("/?")
+        if thing.endswith("?"):
+            return "folder" if path in self.folders else self.modes.get(path, "file") if path in self.files else None
         if not thing.endswith("/"):
-            return self.files.get(thing)
-        names = self.folders.get(thing.strip("/"))
-        return hashlib.blake2b("\n".join(sorted(names)).encode(), digest_size=8).hexdigest() if names else None
+            return self.files[path] + self.modes.get(path, "") if path in self.files else None
+        names = sorted(name + "/" if f"{path}/{name}".lstrip("/") in self.folders else name for name in self.folders.get(path, ()))
+        return hashlib.blake2b("\n".join(names).encode(), digest_size=8).hexdigest() if names else None
 
     def read(self, blobs):
         """Yield each of some blobs with its text."""
@@ -175,18 +186,19 @@ def rows(folder):
                 entry = MAIN if any(a.endswith("/unittest_evidence.py") for a in scripts) else scripts[0] if scripts else "-c"
             elif kind == "C" and len(fields) == 1:
                 case = fields[0]
-            elif len(fields) == {"F": 3, "R": 1, "L": 1, "S": 3, "X": 1}.get(kind.upper()):
+            elif len(fields) == {"F": 3, "R": 1, "L": 1, "E": 1, "T": 1, "S": 3, "X": 1}.get(kind.upper()):
                 yield "" if kind.islower() else case, entry, kind.upper(), fields
             elif kind not in "PC":  # cut off, as its process was killed
                 continue
 
 
 class Reader:
-    """Turns raw rows into uses: ("ran", file, unit), ("loads", file, by what), ("reads", file or `folder/`)."""
+    """Turns raw rows into uses: ("ran", file, unit), ("loads", file, by what), ("reads", file or `folder/`), ("looks", `path?`)."""
 
     def __init__(self, tree, units):
         self.tree, self.units = tree, units
         self.ours = functools.cache(tree.ours)
+        self.linked = functools.cache(tree.linked)
         self.unit = functools.cache(self._unit)
         self.sourced = functools.cache(self._sourced)
 
@@ -198,15 +210,20 @@ class Reader:
         for case, entry, kind, *fields in raw:
             if kind == "F":
                 if (file := self.ours(fields[0])) and file not in RUNNER:
+                    if self.linked(file):
+                        unsure.add(case)
                     unit = self.unit(file, int(fields[1]), fields[2])
                     found[case].add(("ran", file, unit))
                     if fields[2] == "<module>":
                         found[case].add(("loads", file, entry if entry in (MAIN, "-c") else self.ours(entry) or "-c"))
-            elif kind in "RL":
+            elif kind in "RLET":
                 path = self.input_path(fields[0])
                 # A missing input can appear together with its parent directory.
                 if path is not None:
-                    found[case].add(("reads", path + "/" if kind == "L" else path))
+                    if kind == "R" and path in self.tree.folders or self.linked(path):
+                        unsure.add(case)  # what is read through an open folder has no path, and a link can lead elsewhere
+                    whole = kind in "RT" and path not in self.tree.folders  # another content can have another size
+                    found[case].add(("reads", path + "/" if kind == "L" else path) if whole or kind == "L" else ("looks", path + "?"))
             elif kind == "X":
                 unsure.add(case)
             else:
@@ -215,7 +232,12 @@ class Reader:
                 given = {self.input_path(os.path.normpath(os.path.join(where, part))) for a in arguments[1:] for part in re.split("[:=]", a)}
                 found[case].update(("reads", file) for file in given & self.tree.files.keys()
                                    if not file.endswith(".py") or not MAY_RUN_PYTHON.search(program))
-                if program in ("git", "jj") and self.asks_checkout(program, where, arguments):
+                if program in ("git", "jj"):
+                    if self.asks_checkout(program, where, arguments):
+                        unsure.add(case)
+                elif not MAY_RUN_PYTHON.search(program) and given & self.tree.folders.keys() - {""}:
+                    unsure.add(case)  # it can read all that is in there
+                if any(path and self.linked(path) for path in given):
                     unsure.add(case)
                 named = {self.ours(os.path.normpath(os.path.join(where, text))) for a in arguments for text in OURS.findall(a)} - {None}
                 for file in named:
@@ -401,10 +423,12 @@ class Choice:
                 for number, (kind, thing, *more) in enumerate(run["uses"]):
                     if kind == "ran" and (thing in whole and (more[0] != LOAD or thing not in imports) or (thing, more[0]) in units):
                         why[number] = whole.get(thing) or f"it ran {thing}: {more[0]}"
-                    elif kind == "reads" and thing in changed:
-                        why[number] = f"it {'listed' if thing.endswith('/') else 'read'} {thing}"
+                    elif kind in ("reads", "looks") and thing in changed:
+                        why[number] = f"it {'listed' if thing.endswith('/') else 'read' if kind == 'reads' else 'looked for'} {thing.rstrip('?')}"
                     elif kind == "loads" and (thing, SCRIPT) in units and more[0] != MAIN:
                         why[number] = f"it ran a process that loaded {thing}, whose script changed"
+                    elif kind == "loads" and thing in whole and more[0] == thing:
+                        why[number] = whole[thing]  # no process can do without the script it was started with
                     elif kind == "loads" and thing in imports:
                         loads[number] = (thing, target if more[0] == MAIN else more[0])
                 shared = next((why[n] for n in run["all"] if n in why), None)
