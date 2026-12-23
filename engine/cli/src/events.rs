@@ -333,11 +333,16 @@ fn stage(store: &Store, scope: Id, caller: Option<&hooks::Caller>, events: Vec<E
     let mut start = 0;
     let mut bytes = Vec::new();
     for (i, id) in added.iter().enumerate() {
-        let entry = Entry {
+        let mut entry = Entry {
             recorded_ms, session: caller.map(|c| c.session), call: caller.and_then(|c| c.call),
             event: pending.remove(id).unwrap(),
         };
-        let encoded = serde_json::to_vec(&entry)?;
+        let mut encoded = serde_json::to_vec(&entry)?;
+        if encoded.len() + 2 > PAYLOAD_LIMIT && caller.is_some() {
+            // An event that only just fits counts more than the note beside it.
+            (entry.session, entry.call) = (None, None);
+            encoded = serde_json::to_vec(&entry)?;
+        }
         // Reserve one byte for the separator or opening bracket and one for the close.
         if encoded.len() + 2 > PAYLOAD_LIMIT {
             return Err(InvalidPayload("event and framing exceed 1 MiB".into()).into());

@@ -220,7 +220,7 @@ _CLOCK_SCOPES = {
     "70375057ccf38fcfb5b6a7b8508791568192faa0b2068ec322498603d5a465a0",
     # As it starts, a command asks itl once whether the agent that runs it is recorded. The runner declares that it is
     # nobody's command. Admission, resource charges and timeout clocks are unchanged.
-    "88c3dfd026d7c896998c456dfdb5c322e143bda239c684ff80d25872e8781b83",
+    "94946dd6bff0e916df7edbc5ba095a197151139b92d9ffb95bca60855d4a8725",
 }
 
 

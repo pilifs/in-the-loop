@@ -1,4 +1,6 @@
 """Managed recording controls in an isolated operator home."""
+from contextlib import redirect_stderr, redirect_stdout
+from io import StringIO
 import json
 import os
 from pathlib import Path
@@ -178,3 +180,8 @@ class AgentsOwnTools(unittest.TestCase):
                     runpy.run_path(str(m.ROOT / tool), run_name="__main__")
                 join.assert_called_once_with(m.ROOT)
                 self.assertEqual(os.environ.get("ITL_HOOKS"), "off" if arguments == ["run"] else None)
+                if tool != "llm-dlc/tools/sync.py":  # that one could take a lock here
+                    # A copy without the recorder prints its help all the same.
+                    with patch.dict(sys.modules, factory_launch=None), redirect_stdout(StringIO()), redirect_stderr(StringIO()), \
+                            self.assertRaises(SystemExit):
+                        runpy.run_path(str(m.ROOT / tool), run_name="__main__")

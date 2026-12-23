@@ -53,7 +53,7 @@ import argparse
 import json
 import os
 import sys
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -540,7 +540,8 @@ def _execute(root, args, attempt):
 
 
 if __name__ == "__main__":
-    sys.path.append(str(ROOT / "engine/python"))
-    import factory_launch
-    factory_launch.join(ROOT)
+    with suppress(ImportError):  # a copy without the recorder works all the same
+        sys.path.append(str(ROOT / "engine/python"))
+        import factory_launch
+        factory_launch.join(ROOT)
     sys.exit(main())

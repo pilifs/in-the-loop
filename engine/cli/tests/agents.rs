@@ -584,12 +584,16 @@ fn what_an_agent_runs_joins_its_session_and_nobody_elses() {
     assert_eq!((shown.matches("Exit(0)").count(), shown.matches("  2 earlier commands").count()), (10, 1), "{shown}");
     assert_eq!(machine.read(&repo, &["show", &session, "--tools"]).matches("Exit(0)").count(), 12);
 
-    // A full batch has no room for the session itself, and must not fail for that.
+    // A full batch has no room for the session itself, and the largest event none for the note. Neither fails for that.
     let other = machine.repository("orders");
     machine.read(&other, &["agents", "on"]);
-    let full: Vec<_> = (0..4095).map(|i| json!({"source": "s", "key": i.to_string(), "kind": "K", "version": 1, "inputs": [], "data": {}})).collect();
-    fs::write(other.join("full.json"), json!(full).to_string()).unwrap();
-    good(machine.command(&other, "claude").env(own.0, own.1).args(["run", "sh", "-c", "itl events append < full.json"]).output().unwrap());
+    let event = |key: String, text: String| json!({"source": "s", "key": key, "kind": "K", "version": 1, "occurred": null, "inputs": [], "data": {"t": text}});
+    let frame = json!([{"recorded_ms": 1_000_000_000_000_u64, "event": event("large".into(), String::new())}]).to_string().len();
+    let large = event("large".into(), "x".repeat(1024 * 1024 - frame));
+    for batch in [(0..4095).map(|i| event(i.to_string(), String::new())).collect(), vec![large]] {
+        fs::write(other.join("batch.json"), json!(batch).to_string()).unwrap();
+        good(machine.command(&other, "claude").env(own.0, own.1).args(["run", "sh", "-c", "itl events append < batch.json"]).output().unwrap());
+    }
 
     let state = machine.state();
     assert!(!state.values().any(|bytes| String::from_utf8_lossy(bytes).contains("conversation-")));

@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-23T04:21:37.032Z",
-  "duration_seconds": 114114,
+  "ended": "2026-12-23T04:31:57.022Z",
+  "duration_seconds": 114734,
   "stats": {
     "turns": 43,
-    "api_calls": 827,
-    "tool_calls": 1475,
+    "api_calls": 843,
+    "tool_calls": 1495,
     "tool_errors": 26,
     "compactions": 15,
     "peak_context_tokens": 565607,
     "usage": {
-      "input_tokens": 1720,
-      "output_tokens": 2459855,
-      "cache_read_input_tokens": 250468279,
-      "cache_creation_input_tokens": 6884065
+      "input_tokens": 1752,
+      "output_tokens": 2479207,
+      "cache_read_input_tokens": 258093667,
+      "cache_creation_input_tokens": 6918977
     }
   },
   "tools": {
-    "Bash": 1416,
+    "Bash": 1436,
     "Read": 20,
     "Write": 18,
     "Agent": 9,
@@ -271,24 +271,24 @@
     {
       "index": 15,
       "started": "2026-12-23T03:53:38.278Z",
-      "ended": "2026-12-23T04:21:37.032Z",
+      "ended": "2026-12-23T04:31:57.022Z",
       "turns": 0,
-      "api_calls": 81,
+      "api_calls": 97,
       "usage": {
-        "input_tokens": 164,
-        "output_tokens": 152408,
-        "cache_read_input_tokens": 25590198,
-        "cache_creation_input_tokens": 437844
+        "input_tokens": 196,
+        "output_tokens": 171760,
+        "cache_read_input_tokens": 33215586,
+        "cache_creation_input_tokens": 472756
       },
-      "peak_context_tokens": 459395
+      "peak_context_tokens": 494307
     }
   ],
   "log": {
-    "sha256": "fd12c8859ea512cd291a4ac664e04bf93cf01d8767fc33abfee5cff99ceb0fa8",
-    "bytes": 14399865,
-    "lines": 10464,
+    "sha256": "7d38f68e5b9de1df26a11cb936ed2696850d04042b927a1ff5db56cba83d5efd",
+    "bytes": 14510487,
+    "lines": 10590,
     "gzip_bytes": null,
-    "cutId": "f528b3ae249fc5d1284a90eb994d65f213b901a79b737aab9f62c5230245a03f",
+    "cutId": "561c9085a58011c7f76046660bcd8e27887f87471571293d936d65b633e7b8ce",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -1091,6 +1091,14 @@
       "summary": "Let an agent's commands join its session",
       "body": "What a recorded agent runs now joins its session without an ID or a prefix. A command under itl run becomes an invocation of the conversation. An event that a program appends gets a note of the session, in Codex and agy also of the exact tool call. The note stays beside the event, so the event is what its producer declared and a retry from elsewhere still matches. itl agents session prints the session, or says why there is none.\n\nThe nearest agent among the parent processes decides, and only its variables count. So an agent that another one starts has its own commands, and a service or terminal that an agent left behind has none. Checked with the real Claude Code, Codex and agy, with subagents, with Codex inside Claude Code and in the sandbox of each.\n\nThis repository's tools ask itl once as they start and then record what they do. The runner and the legs of the queue start with ITL_HOOKS=off, because they belong to no single session. Recording stays off here until someone runs itl agents on.\n\nIn Codex, itl's own warning about a history that the sandbox blocks made Codex hide the whole output of a failed test. It now says it in words that Codex does not take for its own refusal.\n\nEach of 26 deliberate mistakes that changes the behavior is noticed by a test. Older installed versions read the new histories and leave the note out.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "fd12c8859ea512cd291a4ac664e04bf93cf01d8767fc33abfee5cff99ceb0fa8"
+    },
+    {
+      "change_id": "zlysnmomostkvsuwqnkyrrouwulmlyrr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep the recorder optional in every tool",
+      "body": "The six tools that ask itl as they start no longer need the recorder's module. In a copy of the repository without it, as the job runner's tests make one, they work all the same and record nothing. The slow tests found this in the commit before: twelve files failed on the missing import, and all pass now.\n\nThe largest event that fits into one stored file still fits when an agent's program appends it. The note of the session would have made it up to 90 bytes too large, so there the event is stored without the note.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "7d38f68e5b9de1df26a11cb936ed2696850d04042b927a1ff5db56cba83d5efd"
     }
   ],
   "logs": {
@@ -1488,6 +1496,15 @@
       "gzip_bytes": null,
       "cutId": "a8ba2e9dbfca894628d9467a41b26734c66a06d4b76f69279a41a5bb50a7c624",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-aac4c95969fe7843e",
+      "generation": 1
+    },
+    "7d38f68e5b9de1df26a11cb936ed2696850d04042b927a1ff5db56cba83d5efd": {
+      "url": null,
+      "bytes": 14510487,
+      "lines": 10590,
+      "gzip_bytes": null,
+      "cutId": "561c9085a58011c7f76046660bcd8e27887f87471571293d936d65b633e7b8ce",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }
   },

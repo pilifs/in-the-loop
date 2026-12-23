@@ -3309,7 +3309,8 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
 if __name__ == "__main__":
     AS_COMMAND = True
     if sys.argv[1:2] == ["intake"]:
-        sys.path.append(str(REPO / "engine/python"))
-        import factory_launch
-        factory_launch.join(REPO)
+        with contextlib.suppress(ImportError):  # a copy without the recorder works all the same
+            sys.path.append(str(REPO / "engine/python"))
+            import factory_launch
+            factory_launch.join(REPO)
     sys.exit(main())

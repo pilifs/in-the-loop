@@ -649,7 +649,8 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    sys.path.append(str(ROOT / "engine/python"))
-    import factory_launch
-    factory_launch.join(ROOT)
+    with contextlib.suppress(ImportError):  # a copy without the recorder works all the same
+        sys.path.append(str(ROOT / "engine/python"))
+        import factory_launch
+        factory_launch.join(ROOT)
     sys.exit(main())
