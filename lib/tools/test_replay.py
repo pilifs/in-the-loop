@@ -19,6 +19,9 @@ def price(order):
     while total > 100:
         total -= 10
     return {"total": total}
+
+def receipt(order):
+    return "paid: " + str(price(order)["total"])
 '''
 COMPONENT = '''
 from pathlib import Path
@@ -88,6 +91,14 @@ class Replays(unittest.TestCase):
         replay.save(self.shop)
         count, missed = replay.unnoticed(self.shop)
         self.assertEqual((count, [(c.line, c.what) for c in missed]), (15, [(6, "100 changed")]))  # no order comes to 101
+
+    def test_a_test_can_go_when_the_tests_that_stay_notice_the_rest_and_code_around_the_decision_can_be_named(self):
+        replay.save(self.shop)
+        missed = replay.unnoticed(self.shop, ["receipt"])[1]
+        self.assertEqual([c.function.__name__ for c in missed], ["price", "receipt", "receipt", "receipt"])  # no case goes through a receipt
+        first, second, *_ = missed
+        with mock.patch.object(replay, "tests_that_notice", lambda tests, missed: {t: [c for c in missed if c in seen] for t, seen in tests.items()}):
+            self.assertEqual(replay.only_these({"old": [first, second], "older": [second]}, {"stays": [second]}, missed), {"old": [first]})
 
     def test_a_replay_may_not_act_and_code_that_never_ends_is_given_up(self):
         for given in ({"count": 1, "each": 1, "start": True}, {"count": 1, "each": 1, "write": str(self.folder / "shop.py")}):

@@ -19,7 +19,8 @@ defect. `known.json` lists the other records that differ for such a reason.
     replay.py save COMPONENT                   add the records that the saved cases don't stand for yet
     replay.py save COMPONENT ID --why TEXT     keep the record that showed a defect (--answer FILE: the right answer)
     replay.py accept COMPONENT --why TEXT      today's answers are right: keep them beside the recorded ones
-    replay.py break COMPONENT [--tests FILE]   change the code on purpose and list the changes that nobody notices
+    replay.py break COMPONENT                  change the code on purpose and list the changes that nobody notices
+    replay.py break COMPONENT --tests OLD --kept NEW [--also FUNCTION]     what only the tests OLD notice
     replay.py review --from REV                what a reviewer should look at
 
 A difference is a warning and stops nobody. A replay starts no process, uses no network and writes no file.
@@ -344,13 +345,13 @@ def _edits(node):
                     yield statement.lineno, "statement removed", body, i, ast.copy_location(ast.Pass(), statement)
 
 
-def changes(component, saved):
-    """Every single change to a watched function that the SAVED cases go through."""
+def changes(component, saved, also=()):
+    """Every single change to a watched function that the SAVED cases go through, or that ALSO names."""
     with Branches(component) as branches:
         used, trees = {code for code, *_ in branches.cases(saved)}, {}
     for function in functions(component.WATCH):
         code = function.__code__
-        if code not in used:
+        if code not in used and function.__qualname__ not in also:
             continue
         if code.co_filename not in trees:
             trees[code.co_filename] = ast.parse(Path(code.co_filename).read_text())
@@ -529,10 +530,10 @@ def accept(component, why, only=()):
     return f"{component.name}: {changed} saved cases and {len(more)} other records"
 
 
-def unnoticed(component):
+def unnoticed(component, also=()):
     """How many deliberate changes there are, and those that no saved case notices."""
     saved = list(cases(component).values())
-    every = list(changes(component, saved))
+    every = list(changes(component, saved, also))
     return len(every), [change for change in every if not notices(component, saved, change)]
 
 
@@ -551,9 +552,11 @@ def tests_that_notice(tests, missed, jobs=12):
                 show = ["--ro-bind", folder + "/changed.py", str(change.file)]
             done = subprocess.run(
                 ["bwrap", "--dev-bind", "/", "/", "--ro-bind", str(ROOT), str(ROOT), *show, "--chdir", str(ROOT),
-                 "--die-with-parent", "timeout", "300", sys.executable, "-B", "-m", "unittest", "-v", f"{module}.{one}".rstrip(".")],
+                 "--die-with-parent", "timeout", "120", sys.executable, "-B", "-m", "unittest", "-v", f"{module}.{one}".rstrip(".")],
                 env={**os.environ, **test_costs.tests_own(folder + "/own"), "TEST_COST": "tool", "PYTHONPATH": f"{top}{os.pathsep}{here}"},
                 capture_output=True, text=True)
+        if done.returncode == 124:
+            return {one or module}  # it never came back
         return set(re.findall(r"^(?:ERROR|FAIL): (?:\w+) \([\w.]*?(\w+\.\w+)\)", done.stderr, re.M))
 
     with ThreadPoolExecutor(jobs) as pool:
@@ -564,6 +567,14 @@ def tests_that_notice(tests, missed, jobs=12):
             for name in result.result() - before[test].result():
                 found[test, name].append(change)
     return found
+
+
+def only_these(tests, kept, missed):
+    """The changes among MISSED that each of TESTS notices and none of the tests KEPT."""
+    found = tests_that_notice(tests, missed)
+    seen = {id(change): change for some in found.values() for change in some}
+    others = {id(change) for some in tests_that_notice(kept, seen.values()).values() for change in some}
+    return {test: left for test, some in found.items() if (left := [change for change in some if id(change) not in others])}
 
 
 def test_names(text):
@@ -618,7 +629,10 @@ def main(argv=None):
     p = sub.add_parser("break", help="change the code on purpose and list the changes that nobody notices")
     p.add_argument("component")
     p.add_argument("--tests", nargs="+", default=[], metavar="FILE[::Class.test]",
-                   help="also run these tests against what the cases miss. One that notices nothing more adds nothing here")
+                   help="what do these tests notice that the cases miss? One that notices nothing more adds nothing here")
+    p.add_argument("--kept", nargs="+", default=[], metavar="FILE[::Class.test]", help="with --tests: and that these tests miss too")
+    p.add_argument("--also", nargs="+", default=[], metavar="FUNCTION",
+                   help="also change these functions of the watched modules, which the cases don't go through")
     p = sub.add_parser("review", help="what a reviewer should look at")
     p.add_argument("--from", dest="base", required=True, metavar="REV")
     a = parser.parse_args(argv)
@@ -649,7 +663,7 @@ def main(argv=None):
     elif a.command == "save":
         print(save(component, a.again))
     else:
-        count, missed = unnoticed(component)
+        count, missed = unnoticed(component, a.also)
         print(f"{component.name}: the saved cases notice {count - len(missed)} of {count} changes. Nobody notices changes to these lines:")
         places = defaultdict(list)
         for change in missed:
@@ -657,12 +671,12 @@ def main(argv=None):
         for place, lines in places.items():
             print(f"  {place}: {', '.join(map(str, sorted(set(lines))))}")
         if a.tests:
-            found = tests_that_notice(a.tests, missed)
+            found = only_these(a.tests, a.kept, missed)
             for (test, name), some in sorted(found.items()):
-                print(f"  {name} notices {len(some)} of them: " + "; ".join(f"line {c.line} {c.what}" for c in some[:3]))
+                print(f"  only {name} notices {len(some)} of them: " + "; ".join(f"{c.file.name}:{c.line} {c.what}" for c in some[:5]))
             idle = sorted((t, n) for t in a.tests for n in ({t.partition("::")[2]} if "::" in t else test_names((ROOT / t).read_text()))
                           if (t, n) not in found)
-            print(f"  {len(idle)} tests notice none of them: {', '.join(name for _, name in idle)}")
+            print(f"  {len(idle)} tests add nothing here: {', '.join(name for _, name in idle)}")
     return 0
 
 

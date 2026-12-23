@@ -1519,9 +1519,14 @@ Saved cases are public. The history is not copied anywhere. Where it is missing,
 
 #### Replace a test by a replay
 
-`python3 lib/tools/replay.py break COMPONENT --tests FILE::Class.test` changes the code on purpose, one place at a time, and
-lists the changes that the replays miss and the test notices. If there are none, the test adds nothing here and can go.
-If they matter, a small unit test usually shows them. Keep tests of what a replay can't show: a crash, two writers at once, a real process, a proof.
+```sh
+python3 lib/tools/replay.py break COMPONENT --tests FILE::Class.test --kept FILE::Class --also FUNCTION
+```
+
+This changes the code on purpose, one place at a time, and lists the changes that only the tests after `--tests` notice, and
+neither the replays nor the tests after `--kept`. If there are none, those tests can go. If they matter, a small unit test
+usually shows them. A test that starts a process also runs the code around the decision, so name those functions with `--also`.
+Keep tests of what a replay can't show: a crash, two writers at once, a real process, a proof.
 
 ### Recover from a failed check
 
