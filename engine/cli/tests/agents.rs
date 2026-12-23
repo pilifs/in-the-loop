@@ -194,21 +194,27 @@ fn a_plain_claude_session_is_recorded_once_and_found_again_after_a_resume() {
     // A late result stays with the call across both a resume and a manual
     // command in the same conversation. Subsequent prompts use the new launch.
     tool("PreToolUse", "late");
+    tool("PreToolUse", "same-pack");
+    assert_eq!(sessions()[0]["invocations"][1]["agent"]["tools"], 2);
+    tool("PreToolUse", "next-pack");
     hook("SessionStart", json!({"source": "resume"}));
     let session = once[0]["id"].as_str().unwrap();
     machine.read(&repo, &["run", "--session", session, "--", "claude", "--version"]);
+    tool("PostToolUse", "same-pack");
+    tool("PostToolUse", "next-pack");
     tool("PostToolUseFailure", "late");
     hook("UserPromptSubmit", json!({"prompt_id": "p3"}));
     hook("Stop", json!({"prompt_id": "p3"}));
     let steps = &sessions()[0]["invocations"];
-    assert_eq!((&steps[1]["agent"]["tools"], &steps[1]["agent"]["failed"]), (&json!(1), &json!(1)));
+    assert_eq!((&steps[1]["agent"]["tools"], &steps[1]["agent"]["failed"]), (&json!(3), &json!(1)));
     assert_eq!((&steps[2]["agent"]["tools"], &steps[2]["agent"]["prompts"]), (&json!(0), &json!(1)));
     assert!(steps[3]["agent"].is_null());
     let calls = machine.json(&repo, &["show", steps[1]["id"].as_str().unwrap(), "--tools", "--json"]);
     let reported = calls["invocations"][0]["turns"].as_array().unwrap().iter()
         .flat_map(|t| t["tools"].as_array().unwrap()).collect::<Vec<_>>();
-    assert_eq!(reported.len(), 1);
-    assert!(reported[0]["start"].is_string() && reported[0]["status"] == "failed");
+    assert!(reported.iter().all(|call| call["start"].is_string() && call["finish"].is_string()));
+    assert_eq!(reported.iter().map(|call| call["status"].as_str().unwrap()).collect::<Vec<_>>(),
+               ["failed", "completed", "completed"]);
     // Recording can begin in the middle of a conversation, and says so.
     machine.hook(&line, &repo, "conversation-2", "Stop", json!({}));
     assert_eq!(sessions()[0]["invocations"][0]["gap"], true);

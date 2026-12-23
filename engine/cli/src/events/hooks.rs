@@ -178,15 +178,27 @@ fn launches(history: History) -> HashMap<Id, Id> {
 /// A tool result can arrive after its conversation was resumed. It belongs to the launch that started
 /// the call. Returns that launch for each earlier start that one of these results names.
 fn owners(store: &Store, queued: &[Queued]) -> HashMap<Id, Id> {
-    let (mut packs, mut owners) = (HashMap::new(), HashMap::new());
+    // Group the requested IDs, not the decoded contents of every earlier
+    // pack. A batch of late results can reach hundreds of different packs.
+    let mut requests = HashMap::new();
     for Queued { session, event, .. } in queued {
         let Some(call) = event.key.strip_suffix("/finish") else { continue };
         let start = identity(&event.source, &format!("{call}/start"));
-        let Some(Fact::Extension { cause, sha256, .. }) = store.view().record(start).map(|row| &row.fact) else { continue };
-        if cause != session { continue; }
-        // If its pack is missing, the result stays without a start. It must not hold up the rest.
-        let pack = packs.entry(*sha256).or_insert_with(|| unpack(store, *sha256).unwrap_or_default());
-        owners.extend(pack.get(&start).and_then(|entry| entry.event.inputs.first()).map(|launch| (start, *launch)));
+        if let Some(Fact::Extension { topic: APPLICATION, cause, sha256 }) = store.view().record(start).map(|r| &r.fact) {
+            if cause == session { requests.entry(*sha256).or_insert_with(Vec::new).push((start, *session)); }
+        }
+    }
+    let mut owners = HashMap::new();
+    for (pin, starts) in requests {
+        // A missing pack leaves only its own results unmatched.
+        let Ok(pack) = unpack(store, pin) else { continue };
+        for (start, session) in starts {
+            let Some(entry) = pack.get(&start).filter(|e| e.event.kind == "ToolStarted") else { continue };
+            let Some(&launch) = entry.event.inputs.first() else { continue };
+            if store.view().invocation(launch).is_some_and(|row| row.session == session) {
+                owners.insert(start, launch);
+            }
+        }
     }
     owners
 }

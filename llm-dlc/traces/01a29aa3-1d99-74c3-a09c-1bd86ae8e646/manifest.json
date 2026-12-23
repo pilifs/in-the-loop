@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-21T22:06:12.973Z",
-  "ended": "2026-12-23T00:45:17.737Z",
-  "duration_seconds": 95945,
+  "ended": "2026-12-23T01:07:30.520Z",
+  "duration_seconds": 97278,
   "stats": {
-    "turns": 4,
-    "api_calls": 746,
-    "tool_calls": 1500,
+    "turns": 5,
+    "api_calls": 777,
+    "tool_calls": 1562,
     "tool_errors": 25,
     "compactions": 2,
     "peak_context_tokens": 399896,
     "usage": {
-      "input_tokens": 1350328,
-      "output_tokens": 243341,
-      "cache_read_input_tokens": 155575848,
+      "input_tokens": 1387462,
+      "output_tokens": 251732,
+      "cache_read_input_tokens": 165851965,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 732,
-    "Bash": 685,
-    "apply_patch": 74,
+    "exec": 762,
+    "Bash": 716,
+    "apply_patch": 75,
     "sleep": 8,
     "send_message_to_user_async": 1
   },
@@ -96,8 +96,10 @@
     "~/code/in-the-loop-itl-prealpha-review/engine/python/itl_catalog.py",
     "~/code/in-the-loop-itl-prealpha-review/engine/python/test_catalog.py",
     "~/code/in-the-loop-main4-cli-review/engine/cli/README.md",
+    "~/code/in-the-loop-main4-cli-review/engine/cli/src/events/hooks.rs",
     "~/code/in-the-loop-main4-cli-review/engine/cli/src/init.rs",
     "~/code/in-the-loop-main4-cli-review/engine/cli/tests/adoption.rs",
+    "~/code/in-the-loop-main4-cli-review/engine/cli/tests/agents.rs",
     "~/code/in-the-loop-main4-writer-review/llm-dlc/specification.md",
     "~/code/in-the-loop-main4-writer-review/llm-dlc/tools/artifacts.py",
     "~/code/in-the-loop-main4-writer-review/llm-dlc/tools/sync_commands/writer.py",
@@ -142,24 +144,24 @@
     {
       "index": 2,
       "started": "2026-12-22T23:45:40.328Z",
-      "ended": "2026-12-23T00:45:17.737Z",
-      "turns": 1,
-      "api_calls": 191,
+      "ended": "2026-12-23T01:07:30.520Z",
+      "turns": 2,
+      "api_calls": 222,
       "usage": {
-        "input_tokens": 306301,
-        "output_tokens": 65326,
-        "cache_read_input_tokens": 37017146,
+        "input_tokens": 343435,
+        "output_tokens": 73717,
+        "cache_read_input_tokens": 47293263,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 315519
+      "peak_context_tokens": 352289
     }
   ],
   "log": {
-    "sha256": "d1af6f85049202da7bd9c03e2f853e91714c5f05f3d0f8205b6aba17b2bdeae8",
-    "bytes": 8570016,
-    "lines": 6146,
+    "sha256": "915bb4c190271b585aaad4bee70a45118e882a57dc34d3f230027961ccd9ed40",
+    "bytes": 8904228,
+    "lines": 6410,
     "gzip_bytes": null,
-    "cutId": "2d0ba3441896c87875173f04185560b37291d4bc0bb27b20c110bfff00af4597",
+    "cutId": "8595ceef00dfe87405c110bdedf34c27314ef5f2352b452cee1f9bd5d7e60dd4",
     "generation": 1,
     "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646"
   },
@@ -292,6 +294,14 @@
       "summary": "Preserve agent hook settings and attribution across retries",
       "body": "Combine the setup review with the Claude Code implementation through acb48fa671ca. Publish complete queue and switch files, keep user wrapper commands, bind hook evidence to its actual session and keep delayed results with the launch that started the tool. Leave queued events alone on pinned reads and avoid sorting the queue for each hook.\n\nAll 374 direct tests passed. One release-test stand-in closed its input early during the indirect check. A clean replay passed all 374 tests and the race was reproduced separately for the owner. A 200-event fixture took 201 queue reads instead of 400. The inventory, graph example, Rustdoc links and 218 guides passed.",
       "log_sha256": "d1af6f85049202da7bd9c03e2f853e91714c5f05f3d0f8205b6aba17b2bdeae8"
+    },
+    {
+      "change_id": "twkwpmqumlmyrpykyoyklytuwxxzumxv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read one earlier payload at a time for delayed hook results",
+      "body": "Grouping the requested starts by payload keeps decoded data bounded while still sharing reads. Check the attachment, session and launch before matching a result. Cover out-of-order finishes spanning several packs after a resume.\n\nAll 321 selected tests passed. For 40 results over 8,000 synthetic starts, peak memory was 17,736 KiB in two trials versus 23,064 and 23,224 KiB with the earlier build. Both retained all call pairings.",
+      "log_sha256": "915bb4c190271b585aaad4bee70a45118e882a57dc34d3f230027961ccd9ed40"
     }
   ],
   "logs": {
@@ -436,6 +446,15 @@
       "lines": 6146,
       "gzip_bytes": null,
       "cutId": "2d0ba3441896c87875173f04185560b37291d4bc0bb27b20c110bfff00af4597",
+      "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646",
+      "generation": 1
+    },
+    "915bb4c190271b585aaad4bee70a45118e882a57dc34d3f230027961ccd9ed40": {
+      "url": null,
+      "bytes": 8904228,
+      "lines": 6410,
+      "gzip_bytes": null,
+      "cutId": "8595ceef00dfe87405c110bdedf34c27314ef5f2352b452cee1f9bd5d7e60dd4",
       "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646",
       "generation": 1
     }
