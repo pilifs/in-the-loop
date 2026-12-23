@@ -2819,7 +2819,10 @@ that did not execute can also cause refusal.
   - In throwaway repositories with the real code, 99 of 105 such kills blocked all later landings. The step takes about 14 ms per landing, so it was unlikely.
   - Saving a request had the same gap. It could leave out the ref that says whose work a commit is.
 - **Fixed by**: the writer saves the step before Git starts, and the next holder of the writer lock finishes or drops it. Git inherits the lock, so nobody gets in while it still runs. None of 231 kills blocked anything, and a kill at every single point is repaired ([tests](../llm-dlc/tools/test_writer_recovery.py)). This costs about 20 ms per landing.
+- **Followed up 2026-12-23**: recovery judged a lock file by its age alone, so after ten seconds it could delete the lock of a living Git process. That process then failed, and its update was lost. Two reviews found this in throwaway repositories. Now a lock stays, however old it is, if it was there before the step was saved or has another value in it than the step writes ([test](../llm-dlc/tools/test_writer_recovery.py), `test_recovery_leaves_the_locks_of_other_processes_alone`).
 - **Not covered**:
+  - An empty lock that another Git process takes on a writer ref after the step was saved. Git leaves the file empty if it only checks or deletes a ref, so nothing tells it from the step's own. Change the refs under `refs/itl/writer/v1/` only with the writer's lock.
+  - A lock that a dead process left before the step now stays too. Landings then stop with Git's message, which names the file. Delete it by hand once no Git process is running.
   - Deleting refs (`writer gc`, rollback) keeps Git's plain transaction. After a kill there, leftover lock files have to be deleted by hand. Both run by hand while the writer is paused.
   - The publication guard changes its own refs without the writer lock, and keeps the plain transaction too.
   - A real power loss wasn't tested. Git and the writer both write to disk before anything moves.

@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:06.840Z",
-  "ended": "2026-12-23T10:07:10.208Z",
-  "duration_seconds": 7923,
+  "ended": "2026-12-23T10:43:23.775Z",
+  "duration_seconds": 10097,
   "stats": {
-    "turns": 7,
-    "api_calls": 114,
-    "tool_calls": 183,
+    "turns": 9,
+    "api_calls": 134,
+    "tool_calls": 206,
     "tool_errors": 1,
     "compactions": 1,
     "peak_context_tokens": 567191,
     "usage": {
-      "input_tokens": 256,
-      "output_tokens": 280269,
-      "cache_read_input_tokens": 36402063,
-      "cache_creation_input_tokens": 796236
+      "input_tokens": 300,
+      "output_tokens": 310516,
+      "cache_read_input_tokens": 42429468,
+      "cache_creation_input_tokens": 857368
     }
   },
   "tools": {
-    "Bash": 169,
+    "Bash": 192,
     "SendMessage": 8,
     "ToolSearch": 3,
     "Agent": 1,
@@ -57,24 +57,24 @@
     {
       "index": 1,
       "started": "2026-12-23T09:20:44.740Z",
-      "ended": "2026-12-23T10:07:10.208Z",
-      "turns": 4,
-      "api_calls": 46,
+      "ended": "2026-12-23T10:43:23.775Z",
+      "turns": 6,
+      "api_calls": 66,
       "usage": {
-        "input_tokens": 106,
-        "output_tokens": 54493,
-        "cache_read_input_tokens": 9496777,
-        "cache_creation_input_tokens": 251407
+        "input_tokens": 150,
+        "output_tokens": 84740,
+        "cache_read_input_tokens": 15524182,
+        "cache_creation_input_tokens": 312539
       },
-      "peak_context_tokens": 272958
+      "peak_context_tokens": 334090
     }
   ],
   "log": {
-    "sha256": "512bd1574fff20704021a7cbea3809b826cdd350fb6930d8247e067ec947ff15",
-    "bytes": 1843770,
-    "lines": 1330,
+    "sha256": "3970550888733031b1ef0c9871e07227bb261dd3f9c512572b97565b25067137",
+    "bytes": 2035954,
+    "lines": 1508,
     "gzip_bytes": null,
-    "cutId": "7053bd47c9b6c3d5fdd079131bef013ad2242c799539e03b4841410a2a5fe81c",
+    "cutId": "9405dc7ec3fc4bec4d507e226e6b461e362aaba1c8f774a0b2a3d0a760c64678",
     "generation": 1,
     "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8"
   },
@@ -125,6 +125,14 @@
       "summary": "Record every request to land, and how it ended",
       "body": "Until now a refused or repeated request to land a commit left no lasting trace. Only the writer's private ledger knew about it, and that file was damaged on 22 December. Now refs/itl/writer/v1/record is one chain in Git that says who asked, when, and how it ended. ITL can read it once landings move there.\n\nEach record is written in the same Git step as what it describes. An attempt has one final outcome, in accepted/ or ended/, and Git refuses a second one from this code. An attempt is given up only once every process that asked for it has ended, never because of its age. An agent that was only paused is told so and starts over. Records hold no free text: a refusal has one word for its reason and says where the full text is.\n\nTools without this change keep working beside it. Their landings are added afterwards and marked late. They can still land an attempt that was given up, and then the landing counts. Requests of theirs that never landed are missing.\n\nLanding never depends on old records being readable. If the newest one can't be read, the chain starts again and names the place in `lost`. The clean-up and the backup know the new refs.\n\nRestoring a backup of today's size used to fail after 120 seconds, with no ref restored. The time limit now grows with the number of refs. A copy of all 15,881 refs came back in about three minutes.\n\nVerified in throwaway repositories: Git killed at all 38 cut points, 156 random kills with eight agents, old and new code in turns, and backup, clean-up and restore on a copy of the real refs. An ordinary landing takes about 17 ms longer (95%: -4 to 31), or 18 ms on copies of the real refs (5 to 47, busy disk). Two independent reviews found 27 problems. 24 are fixed. The specification or the code names the other three: older tools, a request that is answered after a pause, and several objects for one attempt in one process.\n\nThis is the first landing for which a record can exist. The maintenance service has to restart after it.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "512bd1574fff20704021a7cbea3809b826cdd350fb6930d8247e067ec947ff15"
+    },
+    {
+      "change_id": "rvnzyqvzukmsqvmkzpsumtqxqwopukzu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep other processes' locks when recovering a landing",
+      "body": "If a landing was cut off, the next writer removes the lock files that it left behind. It judged them by their age alone. So after ten seconds it could also delete the lock of another Git process that was still at work. That process then failed, and its update was lost.\n\nNow a lock stays, however old it is, if it was there before the step was saved, or if it has another value in it than the step writes. The saved step remembers the locks that it found. Older tools ignore that field, so they still go by age until their workspaces move on.\n\nOne case can't be told apart: an empty lock that another process takes after the step was saved. The writer refs must therefore only be changed with the writer's lock. VF-144 now says so.\n\nThe reproduction from the review of main:8 exits with 0. The new test fails on the old code in all three cases. Recovery still works after Git was killed at all 38 cut points and in 221 random kills with eight agents.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "3970550888733031b1ef0c9871e07227bb261dd3f9c512572b97565b25067137"
     }
   ],
   "logs": {
@@ -162,6 +170,15 @@
       "url": null,
       "cutId": "b3bbfb33c93b9137374dd09f7a9f33e3880857bf42b70be80e03ce46895eb505",
       "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8/agent-a03ec90d279b73948",
+      "generation": 1
+    },
+    "3970550888733031b1ef0c9871e07227bb261dd3f9c512572b97565b25067137": {
+      "url": null,
+      "bytes": 2035954,
+      "lines": 1508,
+      "gzip_bytes": null,
+      "cutId": "9405dc7ec3fc4bec4d507e226e6b461e362aaba1c8f774a0b2a3d0a760c64678",
+      "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8",
       "generation": 1
     }
   },
