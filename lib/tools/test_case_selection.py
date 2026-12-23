@@ -142,13 +142,16 @@ class Recording(unittest.TestCase):
                     def test_alone(self): self.assertEqual(subprocess.check_output([sys.executable, "-I", HERE / "lone.py"], text=True), "alone\\n")
                     def test_shell(self): self.assertEqual(subprocess.check_output(["sh", HERE / "start.sh"], text=True), "done\\n")
                     def test_reads(self):
-                        self.assertEqual((HERE / "data.json").read_text(), "{}")
+                        with (HERE / "data.json").open("r+") as data:
+                            self.assertEqual(data.read(), "{}")
                         with self.assertRaises(FileNotFoundError):
                             Path("settings.json").read_text()
                     def test_lists(self): self.assertEqual(len(list((HERE / "stock").iterdir())), 1)
                     def test_lists_the_root(self): self.assertIn("lib", [path.name for path in HERE.parent.iterdir()])
-                    def test_given(self): self.assertEqual(subprocess.check_output(["cat", HERE / "given.txt"]), b"x")
-                    def test_asks_git(self): self.assertIn(b"shop.py", subprocess.check_output(["git", "ls-files"], cwd=HERE))
+                    def test_given(self):
+                        self.assertEqual(subprocess.check_output(["cat", HERE / "given.txt"]), b"x")
+                        self.assertEqual(subprocess.check_output(["cat", "a.txt"], cwd="code/stock"), b"a")
+                    def test_asks_git(self): self.assertIn(b"shop.py", subprocess.check_output(["git", "ls-files"], cwd="code"))
                     def test_closes_files(self):
                         with tempfile.TemporaryDirectory() as folder:
                             subprocess.run([sys.executable, HERE / "closes.py"], cwd=folder, check=True)
@@ -251,6 +254,7 @@ class Recording(unittest.TestCase):
         self.assertEqual(chosen("data.json", "{}", "[]"), ["reads"])
         self.assertEqual(chosen("../settings.json", "", "{}"), ["lists_the_root", "reads"])
         self.assertEqual(chosen("given.txt", "x", "y"), ["given"])
+        self.assertEqual(chosen("stock/a.txt", "a", "b"), ["given"])
         self.assertEqual(chosen("stock/b.txt", "", "b"), ["lists"])
         self.assertEqual(chosen("../b.txt", "", "b"), ["lists_the_root"])
         # What runs only for the first case that needs it serves the others too: loading a module, and results that are kept.

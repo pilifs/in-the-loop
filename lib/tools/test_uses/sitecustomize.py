@@ -205,7 +205,8 @@ def _started(arguments, folder, env):
     seen = bool(get and get("ITL_TEST_USES") == FOLDER and get("ITL_TEST_CASE") == os.environ.get("ITL_TEST_CASE")
                 and HERE in os.fsdecode(get("PYTHONPATH") or "").split(os.pathsep))
     arguments = [arguments] if isinstance(arguments, (str, bytes, os.PathLike)) else list(arguments)
-    _write("S", int(seen), os.fsdecode(folder) if folder else os.getcwd(), "\x1f".join(os.fsdecode(a) for a in arguments)[:CUT])
+    where = os.path.abspath(os.fsdecode(folder)) if folder else os.getcwd()
+    _write("S", int(seen), where, "\x1f".join(os.fsdecode(a) for a in arguments)[:CUT])
 
 
 def _event(event, args):
@@ -214,7 +215,8 @@ def _event(event, args):
     try:
         if event == "open":
             path, mode, flags = args
-            if isinstance(path, (str, bytes)) and not (isinstance(flags, int) and flags & (os.O_WRONLY | os.O_RDWR)):
+            # An update such as r+ can read the previous contents before writing.
+            if isinstance(path, (str, bytes)) and not (isinstance(flags, int) and flags & (os.O_WRONLY | os.O_TRUNC)):
                 if (path := _path(path, relative_to_cwd=mode is not None)) and not _reads_code():
                     _write("R", path)
         elif event in ("os.listdir", "os.scandir"):
