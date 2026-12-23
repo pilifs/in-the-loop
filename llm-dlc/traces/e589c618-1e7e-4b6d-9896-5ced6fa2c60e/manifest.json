@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:40:19.211Z",
-  "ended": "2026-12-23T07:44:12.295Z",
-  "duration_seconds": 233,
+  "ended": "2026-12-23T08:02:22.661Z",
+  "duration_seconds": 1323,
   "stats": {
     "turns": 1,
-    "api_calls": 15,
-    "tool_calls": 38,
+    "api_calls": 33,
+    "tool_calls": 74,
     "tool_errors": 0,
     "compactions": 0,
-    "peak_context_tokens": 191158,
+    "peak_context_tokens": 389817,
     "usage": {
-      "input_tokens": 30,
-      "output_tokens": 15621,
-      "cache_read_input_tokens": 1558254,
-      "cache_creation_input_tokens": 179372
+      "input_tokens": 66,
+      "output_tokens": 106535,
+      "cache_read_input_tokens": 6912376,
+      "cache_creation_input_tokens": 378031
     }
   },
   "tools": {
-    "Bash": 37,
+    "Bash": 73,
     "Read": 1
   },
   "files_touched": [],
@@ -37,24 +37,24 @@
     {
       "index": 0,
       "started": "2026-12-23T07:40:19.211Z",
-      "ended": "2026-12-23T07:44:12.295Z",
+      "ended": "2026-12-23T08:02:22.661Z",
       "turns": 1,
-      "api_calls": 15,
+      "api_calls": 33,
       "usage": {
-        "input_tokens": 30,
-        "output_tokens": 15621,
-        "cache_read_input_tokens": 1558254,
-        "cache_creation_input_tokens": 179372
+        "input_tokens": 66,
+        "output_tokens": 106535,
+        "cache_read_input_tokens": 6912376,
+        "cache_creation_input_tokens": 378031
       },
-      "peak_context_tokens": 191158
+      "peak_context_tokens": 389817
     }
   ],
   "log": {
-    "sha256": "285b0822fc39398bd1da90836a726a1c184acee23bd5ac7719efc704440c0603",
-    "bytes": 452811,
-    "lines": 217,
+    "sha256": "a0c986b590c937a5857a3744b5e020d03cae23918ea8b7a7ed87bc55d756dfec",
+    "bytes": 918356,
+    "lines": 426,
     "gzip_bytes": null,
-    "cutId": "06c816c55dc4a2afadfd1d2211c9c615ecad3fded9674f3af48ede2b2b23d831",
+    "cutId": "18929e1ccb19b97136f41e7252163402b1ec9286aa768c3c32ba19603869a2e1",
     "generation": 1,
     "stream": "e589c618-1e7e-4b6d-9896-5ced6fa2c60e"
   },
@@ -67,6 +67,14 @@
       "summary": "Register two Spring Boot gRPC comparisons from the brief's index",
       "body": "The domain run of boot-v01-v02-grpc registers its two merged pull requests, V01 #52984 (client channel names) and V02 #52802 (server size limits), with brief_queue.py project-register and --part from the finished setup boot-v01-v10-organic. That setup's eight other cases belong to other briefs and are left alone. Nothing has been measured.\n\nThe first call registered both cases and then exited 1. The status it prints read llm-dlc/loop-summaries/queue.json of this workspace, a leftover of 2026-11-30 whose live entries carry fields that were retired on 2026-12-22, instead of the queue in the watcher's checkout. brief_queue.py status failed the same way for every pull request here. project_status now reads the watcher's queue, which owns these entries. No check of the comparison index was involved or changed.\n\nVerified by the command itself: exit 0 on the second call, both entries submitted in batch 5ff533079ed2, every routing digest equal to the index. The new unit test registers from a workspace that holds such a leftover file. test_costs.py run --changed passes 184 of 185 files and 63 replays. The other, test_machine_budget.py, calls a command that refuses to run inside a loop, which is where this agent runs. It passes with that check stubbed out, and this change does not touch it.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "285b0822fc39398bd1da90836a726a1c184acee23bd5ac7719efc704440c0603"
+    },
+    {
+      "change_id": "vpuruzvmvzomnxwvzptrkrnnqrmmrlzm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register 22 predictions on two Spring Boot gRPC comparisons (verification pending)",
+      "body": "The domain run of boot-v01-v02-grpc freezes its plans before any measurement: for V01 #52984 and V02 #52802 a public caller, the deployment it runs on, and an exact predicted outcome for each side of 22 rows. Nine rows are the brief's and 13 were added by this run.\n\nV01 asks which transport a logical channel name reaches. Added rows make one call to a named in-process server, because an open channel and the right callback also occur for a channel to the wrong server. In V01.4 this run does not share the brief's prediction for the last step. By the pinned class files, creating a channel for a name that only an application's mapping knows fails on both sides, since Boot sets a load-balancing policy that gRPC's in-process builder refuses. The plan states both predictions. V01.9 registers that as a remaining defect in a context without the second transport, and V01.10 adds the one property that should avoid it.\n\nV02 asks what the two inbound limits are when they reach the server builder. Added rows start a server with a limit of 4GB and with the brief's overflowing count, compare 373 counts around every power of two with the documented rule on both paths, and cover zero, the other negative and the in-process server.\n\nNothing has been measured on a Boot archive. Both callers compile against both sides without a warning, both plans pass the admission gate, and the library behaviour behind the predictions was checked with the JDK, gRPC, Spring gRPC and Mockito alone, with no Boot class on the class path. test_costs.py run --changed passes 14 of 14 files.\n\nJobs:\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "a0c986b590c937a5857a3744b5e020d03cae23918ea8b7a7ed87bc55d756dfec"
     }
   ],
   "logs": {
@@ -76,6 +84,15 @@
       "lines": 217,
       "gzip_bytes": null,
       "cutId": "06c816c55dc4a2afadfd1d2211c9c615ecad3fded9674f3af48ede2b2b23d831",
+      "stream": "e589c618-1e7e-4b6d-9896-5ced6fa2c60e",
+      "generation": 1
+    },
+    "a0c986b590c937a5857a3744b5e020d03cae23918ea8b7a7ed87bc55d756dfec": {
+      "url": null,
+      "bytes": 918356,
+      "lines": 426,
+      "gzip_bytes": null,
+      "cutId": "18929e1ccb19b97136f41e7252163402b1ec9286aa768c3c32ba19603869a2e1",
       "stream": "e589c618-1e7e-4b6d-9896-5ced6fa2c60e",
       "generation": 1
     }

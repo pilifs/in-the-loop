@@ -1,0 +1,31 @@
+{
+  "cache": "prepared",
+  "jdk": "25.0.5.0+8-tem",
+  "jdkReleaseSha256": "8545053a54a73969a65db2c8157f40f89bcdcf7526ae90a7ce9b3061c01bc34a",
+  "sha256": {},
+  "deployments": {
+    "runtime": {
+      "classpath": {
+        "receipt": {
+          "module": "module/spring-boot-grpc-server",
+          "without": [
+            [
+              "io.grpc:grpc-netty-shaded",
+              "The brief asks for unshaded Netty alone, and this test scope holds both Netty transports."
+            ]
+          ],
+          "scope": "testRuntimeClasspath"
+        }
+      },
+      "providers": {
+        "io.grpc.inprocess.InProcessServerBuilder": 17,
+        "io.grpc.netty.NettyServerBuilder": 16,
+        "org.springframework.boot.grpc.server.autoconfigure.GrpcServerAutoConfiguration": 0,
+        "org.springframework.boot.grpc.server.autoconfigure.PropertiesServerBuilderCustomizer": 0,
+        "org.springframework.grpc.server.InProcessGrpcServerFactory": 11,
+        "org.springframework.grpc.server.NettyGrpcServerFactory": 11
+      },
+      "compileAgainst": "fix"
+    }
+  }
+}

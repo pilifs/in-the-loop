@@ -1,0 +1,316 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-boot/pull/52984",
+  "revisions": {
+    "parent": "05c8ed6977e1f6efe40897da09f94992bee503bf",
+    "fix": "f28642af3ed7ec3480af952a7eda2eb90e54b7e4"
+  },
+  "entry": "org.springframework.boot.grpc.client.autoconfigure.GrpcClientAutoConfiguration",
+  "questions": [
+    {
+      "id": "V01.1",
+      "role": "Intent",
+      "basis": "The property selects an in-process transport. The composite delegates to the first supporting factory and the builder callback receives the logical name.",
+      "deployment": "runtime",
+      "control": "V01.3",
+      "expected": {
+        "parent": {
+          "return": "getBean(GrpcChannelFactory) gives CompositeGrpcChannelFactory among {compositeChannelFactory=CompositeGrpcChannelFactory, inProcessGrpcChannelFactory=InProcessGrpcChannelFactory, nettyGrpcChannelFactory=NettyGrpcChannelFactory}; supports(local) = false; createChannel(local) throws java.lang.IllegalStateException: No grpc channel factory found that supports target : local, without a cause, raised in org.springframework.grpc.client.CompositeGrpcChannelFactory.a lambda; in-process callbacks []"
+        },
+        "fix": {
+          "return": "getBean(GrpcChannelFactory) gives CompositeGrpcChannelFactory among {compositeChannelFactory=CompositeGrpcChannelFactory, inProcessGrpcChannelFactory=InProcessGrpcChannelFactory, nettyGrpcChannelFactory=NettyGrpcChannelFactory}; supports(local) = true; createChannel(local) returns an open channel; in-process callbacks [local]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.grpc.client.autoconfigure.GrpcClientAutoConfiguration",
+        "org.springframework.boot.grpc.client.autoconfigure.InProcessGrpcClientConfiguration",
+        "org.springframework.grpc.client.InProcessGrpcChannelFactory",
+        "org.springframework.grpc.client.CompositeGrpcChannelFactory"
+      ],
+      "args": [
+        "composite",
+        "local"
+      ],
+      "history": "Request `local` from `context.getBean(GrpcChannelFactory.class)`.",
+      "prediction": "Parent gives `false`, `IllegalStateException` naming the unsupported target and `[]` → merge gives `true`, an open channel and `[local]`.",
+      "refutation": "A failure, a missing or repeated callback, or a resolved URI in place of `local` on the merge."
+    },
+    {
+      "id": "V01.2",
+      "role": "Variation",
+      "basis": "Direct creation bypasses the composite. The five-character alias is too short for a factory that assumes it has already received the eleven-character scheme prefix.",
+      "deployment": "runtime",
+      "control": "V01.3",
+      "expected": {
+        "parent": {
+          "return": "getBean(GrpcChannelFactory) gives CompositeGrpcChannelFactory among {compositeChannelFactory=CompositeGrpcChannelFactory, inProcessGrpcChannelFactory=InProcessGrpcChannelFactory, nettyGrpcChannelFactory=NettyGrpcChannelFactory}; on InProcessGrpcChannelFactory supports(local) = false; createChannel(local) throws java.lang.StringIndexOutOfBoundsException: Range [11, 5) out of bounds for length 5, without a cause, raised in org.springframework.grpc.client.InProcessGrpcChannelFactory.newChannelBuilder; in-process callbacks []"
+        },
+        "fix": {
+          "return": "getBean(GrpcChannelFactory) gives CompositeGrpcChannelFactory among {compositeChannelFactory=CompositeGrpcChannelFactory, inProcessGrpcChannelFactory=InProcessGrpcChannelFactory, nettyGrpcChannelFactory=NettyGrpcChannelFactory}; on InProcessGrpcChannelFactory supports(local) = true; createChannel(local) returns an open channel; in-process callbacks [local]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.grpc.client.autoconfigure.GrpcClientAutoConfiguration",
+        "org.springframework.boot.grpc.client.autoconfigure.InProcessGrpcClientConfiguration",
+        "org.springframework.grpc.client.InProcessGrpcChannelFactory"
+      ],
+      "args": [
+        "in-process factory",
+        "local"
+      ],
+      "history": "Change only the lookup type to `InProcessGrpcChannelFactory.class`. Still request `local`.",
+      "prediction": "Parent gives `false`, `StringIndexOutOfBoundsException` and `[]` → merge gives `true`, an open channel and `[local]`.",
+      "refutation": "The merge fails direct creation, or the parent error occurs only in composite selection."
+    },
+    {
+      "id": "V01.3",
+      "role": "Control",
+      "basis": "A literal target supplies its own transport independently of any alias.",
+      "deployment": "runtime",
+      "control": "V01.3",
+      "expected": {
+        "parent": {
+          "return": "getBean(GrpcChannelFactory) gives CompositeGrpcChannelFactory among {compositeChannelFactory=CompositeGrpcChannelFactory, inProcessGrpcChannelFactory=InProcessGrpcChannelFactory, nettyGrpcChannelFactory=NettyGrpcChannelFactory}; supports(in-process:test) = true; createChannel(in-process:test) returns an open channel; in-process callbacks [in-process:test]"
+        },
+        "fix": {
+          "return": "getBean(GrpcChannelFactory) gives CompositeGrpcChannelFactory among {compositeChannelFactory=CompositeGrpcChannelFactory, inProcessGrpcChannelFactory=InProcessGrpcChannelFactory, nettyGrpcChannelFactory=NettyGrpcChannelFactory}; supports(in-process:test) = true; createChannel(in-process:test) returns an open channel; in-process callbacks [in-process:test]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.grpc.client.autoconfigure.GrpcClientAutoConfiguration",
+        "org.springframework.boot.grpc.client.autoconfigure.InProcessGrpcClientConfiguration",
+        "org.springframework.grpc.client.InProcessGrpcChannelFactory",
+        "org.springframework.grpc.client.CompositeGrpcChannelFactory"
+      ],
+      "args": [
+        "composite",
+        "in-process:test"
+      ],
+      "history": "Use the composite and request the direct target `in-process:test`.",
+      "prediction": "Both give `true`, an open channel and exactly `[in-process:test]`.",
+      "refutation": "Either revision rejects it or passes a different name to the callback."
+    },
+    {
+      "id": "V01.4",
+      "role": "Challenge",
+      "basis": "The application must see the Boot mapping before replacing it. Testing before and after replacement distinguishes missing defaults from defaults that overwrite the application’s choice. For the last step the pinned classes decide: Boot’s property customizer sets a load-balancing policy for a name without a channel entry, and gRPC’s in-process builder refuses one. The landed test asks `supports(\"custom\")` alone.",
+      "deployment": "runtime",
+      "control": "V01.3",
+      "expected": {
+        "parent": {
+          "return": "in the customizer [supports(local) = false]; after refresh [supports(local) = false, supports(custom) = true]; createChannel(custom) throws java.lang.IllegalStateException: directServerAddress is set (test), which forbids the use of load-balancing policy, without a cause, raised in io.grpc.internal.ManagedChannelImplBuilder.defaultLoadBalancingPolicy; in-process callbacks []"
+        },
+        "fix": {
+          "return": "in the customizer [supports(local) = true]; after refresh [supports(local) = false, supports(custom) = true]; createChannel(custom) throws java.lang.IllegalStateException: directServerAddress is set (test), which forbids the use of load-balancing policy, without a cause, raised in io.grpc.internal.ManagedChannelImplBuilder.defaultLoadBalancingPolicy; in-process callbacks []"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.grpc.client.autoconfigure.GrpcClientAutoConfiguration",
+        "org.springframework.boot.grpc.client.autoconfigure.InProcessGrpcClientConfiguration",
+        "org.springframework.grpc.client.InProcessGrpcChannelFactory",
+        "io.grpc.internal.ManagedChannelImplBuilder"
+      ],
+      "args": [
+        "replaced mapping"
+      ],
+      "history": "Register a `GrpcChannelFactoryCustomizer` that, only on the in-process factory, records `supports(\"local\")` then calls `setVirtualTargets` with a function mapping only `custom` to `in-process:test` and returning every other input unchanged. After refresh, query this factory for `local` then `custom`. Finally call `createChannel(\"custom\")` directly on that in-process factory.",
+      "prediction": "The three booleans are `[false, false, true]` → `[true, false, true]`. The brief expects that both then create the channel and report `[custom]`. This run expects that on both `createChannel(\"custom\")` throws `IllegalStateException` and no callback runs.",
+      "refutation": "The merge lacks the mapping during customization, retains `local` after replacement or loses `custom`. Either revision creates the channel, as the brief expects."
+    },
+    {
+      "id": "V01.5",
+      "role": "Challenge",
+      "basis": "The property names the server after the prefix. A callback shows which builder was used. Only a reply shows which address the channel was built for.",
+      "deployment": "runtime",
+      "control": "V01.3",
+      "expected": {
+        "parent": {
+          "return": "supports(local) = false; createChannel(local) throws java.lang.IllegalStateException: No grpc channel factory found that supports target : local, without a cause, raised in org.springframework.grpc.client.CompositeGrpcChannelFactory.a lambda; in-process callbacks []"
+        },
+        "fix": {
+          "return": "supports(local) = true; createChannel(local) returns an open channel, and a call on it is answered by the in-process server test after 1 byte(s); in-process callbacks [local]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.grpc.client.autoconfigure.GrpcClientAutoConfiguration",
+        "org.springframework.boot.grpc.client.autoconfigure.InProcessGrpcClientConfiguration",
+        "org.springframework.grpc.client.InProcessGrpcChannelFactory",
+        "org.springframework.grpc.client.CompositeGrpcChannelFactory"
+      ],
+      "args": [
+        "composite and a call",
+        "local"
+      ],
+      "history": "Start in-process servers named `test` and `other`, each answering one unary method with its own name. Request `local` from the composite as in V01.1 and make one call on the channel.",
+      "prediction": "No channel, as in V01.1 → the call is answered by `test`.",
+      "refutation": "The merge’s call fails or is answered by `other`."
+    },
+    {
+      "id": "V01.6",
+      "role": "Variation",
+      "basis": "The factory drops the first eleven characters of the target. V01.2’s name is shorter than that and fails. What is left of this longer name is the valid name of another server.",
+      "deployment": "runtime",
+      "control": "V01.3",
+      "expected": {
+        "parent": {
+          "return": "on InProcessGrpcChannelFactory supports(long-alias-other) = false; createChannel(long-alias-other) returns an open channel, and a call on it is answered by the in-process server other after 1 byte(s); in-process callbacks [long-alias-other]"
+        },
+        "fix": {
+          "return": "on InProcessGrpcChannelFactory supports(long-alias-other) = true; createChannel(long-alias-other) returns an open channel, and a call on it is answered by the in-process server test after 1 byte(s); in-process callbacks [long-alias-other]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.grpc.client.autoconfigure.GrpcClientAutoConfiguration",
+        "org.springframework.boot.grpc.client.autoconfigure.InProcessGrpcClientConfiguration",
+        "org.springframework.grpc.client.InProcessGrpcChannelFactory"
+      ],
+      "args": [
+        "a name longer than the prefix",
+        "long-alias-other"
+      ],
+      "history": "With the same two servers, configure `spring.grpc.client.channel.long-alias-other.target=in-process:test`. Request `long-alias-other` directly from the in-process factory and make one call.",
+      "prediction": "`false`, an open channel, `[long-alias-other]` and an answer from `other` → `true`, an open channel, `[long-alias-other]` and an answer from `test`.",
+      "refutation": "The parent refuses the name, or the merge reaches `other`."
+    },
+    {
+      "id": "V01.7",
+      "role": "Challenge",
+      "basis": "Such an entry keeps the default target `static://localhost:9090`. A mapping that looked the literal up as a channel name would replace it by that address.",
+      "deployment": "runtime",
+      "control": "V01.3",
+      "expected": {
+        "parent": {
+          "return": "supports(in-process:test) = true; createChannel(in-process:test) returns an open channel, and a call on it is answered by the in-process server test after 1 byte(s); in-process callbacks [in-process:test]"
+        },
+        "fix": {
+          "return": "supports(in-process:test) = true; createChannel(in-process:test) returns an open channel, and a call on it is answered by the in-process server test after 1 byte(s); in-process callbacks [in-process:test]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.grpc.client.autoconfigure.GrpcClientAutoConfiguration",
+        "org.springframework.boot.grpc.client.autoconfigure.InProcessGrpcClientConfiguration",
+        "org.springframework.grpc.client.InProcessGrpcChannelFactory",
+        "org.springframework.grpc.client.CompositeGrpcChannelFactory"
+      ],
+      "args": [
+        "a literal target with settings of its own",
+        "in-process:test"
+      ],
+      "history": "With the same two servers, give the literal target settings of its own: `spring.grpc.client.channel[in-process:test].user-agent=caller`. Request `in-process:test` from the composite and make one call.",
+      "prediction": "Both give `true`, an open channel, `[in-process:test]` and an answer from `test`.",
+      "refutation": "Either revision reaches no server or another one."
+    },
+    {
+      "id": "V01.8",
+      "role": "Variation",
+      "basis": "The merge changes the in-process factory alone. A name whose target is a network address belongs to the other transport.",
+      "deployment": "runtime",
+      "control": "V01.3",
+      "expected": {
+        "parent": {
+          "return": "supports(remote) = true; on InProcessGrpcChannelFactory supports(remote) = false; createChannel(remote) returns an open channel; in-process callbacks []; Netty callbacks [remote]"
+        },
+        "fix": {
+          "return": "supports(remote) = true; on InProcessGrpcChannelFactory supports(remote) = false; createChannel(remote) returns an open channel; in-process callbacks []; Netty callbacks [remote]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.grpc.client.autoconfigure.GrpcClientAutoConfiguration",
+        "org.springframework.boot.grpc.client.autoconfigure.InProcessGrpcClientConfiguration",
+        "org.springframework.grpc.client.InProcessGrpcChannelFactory",
+        "org.springframework.grpc.client.CompositeGrpcChannelFactory",
+        "org.springframework.grpc.client.NettyGrpcChannelFactory"
+      ],
+      "args": [
+        "a name of the other transport",
+        "remote"
+      ],
+      "history": "Configure `local` as before and `remote` with the target `static://localhost:9090`. Request `remote` from the composite, with a second recording customizer for the Netty builder.",
+      "prediction": "Both give `true` on the composite and `false` on the in-process factory, an open channel, no in-process callback and `[remote]` from the Netty builder.",
+      "refutation": "The merge’s in-process factory accepts `remote`, or Netty does not build the channel."
+    },
+    {
+      "id": "V01.9",
+      "role": "Remaining defect",
+      "basis": "Boot’s property customizer uses the default settings for a name without an entry. Their target is a network address, so it sets the `round_robin` policy, and gRPC refuses a policy on an in-process builder. The merge’s own test of this customization asks `supports` alone.",
+      "deployment": "runtime",
+      "control": "V01.3",
+      "expected": {
+        "parent": {
+          "return": "getBean(GrpcChannelFactory) gives InProcessGrpcChannelFactory among {inProcessGrpcChannelFactory=InProcessGrpcChannelFactory}; supports(custom) = true; createChannel(custom) throws java.lang.IllegalStateException: directServerAddress is set (test), which forbids the use of load-balancing policy, without a cause, raised in io.grpc.internal.ManagedChannelImplBuilder.defaultLoadBalancingPolicy; in-process callbacks []"
+        },
+        "fix": {
+          "return": "getBean(GrpcChannelFactory) gives InProcessGrpcChannelFactory among {inProcessGrpcChannelFactory=InProcessGrpcChannelFactory}; supports(custom) = true; createChannel(custom) throws java.lang.IllegalStateException: directServerAddress is set (test), which forbids the use of load-balancing policy, without a cause, raised in io.grpc.internal.ManagedChannelImplBuilder.defaultLoadBalancingPolicy; in-process callbacks []"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.grpc.client.autoconfigure.GrpcClientAutoConfiguration",
+        "org.springframework.boot.grpc.client.autoconfigure.InProcessGrpcClientConfiguration",
+        "org.springframework.grpc.client.InProcessGrpcChannelFactory",
+        "io.grpc.internal.ManagedChannelImplBuilder"
+      ],
+      "args": [
+        "replaced mapping, in-process only"
+      ],
+      "history": "Hide the Netty builder from the context, so that the in-process factory is its only `GrpcChannelFactory`. Register the customizer of V01.4 and no channel property. Ask the injected factory for `supports(\"custom\")`, then `createChannel(\"custom\")`.",
+      "prediction": "Both answer `true` and then throw `IllegalStateException`: `directServerAddress is set (test), which forbids the use of load-balancing policy`. No callback runs.",
+      "refutation": "Either revision creates the channel."
+    },
+    {
+      "id": "V01.10",
+      "role": "Variation",
+      "basis": "With this entry Boot’s property customizer sees an in-process target and sets no policy. The application’s mapping is unchanged.",
+      "deployment": "runtime",
+      "control": "V01.3",
+      "expected": {
+        "parent": {
+          "return": "getBean(GrpcChannelFactory) gives InProcessGrpcChannelFactory among {inProcessGrpcChannelFactory=InProcessGrpcChannelFactory}; supports(custom) = true; createChannel(custom) returns an open channel; in-process callbacks [custom]"
+        },
+        "fix": {
+          "return": "getBean(GrpcChannelFactory) gives InProcessGrpcChannelFactory among {inProcessGrpcChannelFactory=InProcessGrpcChannelFactory}; supports(custom) = true; createChannel(custom) returns an open channel; in-process callbacks [custom]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.grpc.client.autoconfigure.GrpcClientAutoConfiguration",
+        "org.springframework.boot.grpc.client.autoconfigure.InProcessGrpcClientConfiguration",
+        "org.springframework.grpc.client.InProcessGrpcChannelFactory",
+        "io.grpc.internal.ManagedChannelImplBuilder"
+      ],
+      "args": [
+        "replaced mapping, in-process only",
+        "spring.grpc.client.channel.custom.target=in-process:test"
+      ],
+      "history": "V01.9 with `spring.grpc.client.channel.custom.target=in-process:test` added.",
+      "prediction": "Both answer `true`, create an open channel and report `[custom]`.",
+      "refutation": "Either revision still throws."
+    },
+    {
+      "id": "V01.11",
+      "role": "Variation",
+      "basis": "The composite takes the first factory that supports the name. The Netty factory accepts every name that its own mapping does not turn into an in-process target, and it does not see a mapping set on the other factory.",
+      "deployment": "runtime",
+      "control": "V01.3",
+      "expected": {
+        "parent": {
+          "return": "getBean(GrpcChannelFactory) gives CompositeGrpcChannelFactory among {compositeChannelFactory=CompositeGrpcChannelFactory, inProcessGrpcChannelFactory=InProcessGrpcChannelFactory, nettyGrpcChannelFactory=NettyGrpcChannelFactory}; on InProcessGrpcChannelFactory supports(custom) = true; createChannel(custom) returns an open channel; in-process callbacks []; Netty callbacks [custom]"
+        },
+        "fix": {
+          "return": "getBean(GrpcChannelFactory) gives CompositeGrpcChannelFactory among {compositeChannelFactory=CompositeGrpcChannelFactory, inProcessGrpcChannelFactory=InProcessGrpcChannelFactory, nettyGrpcChannelFactory=NettyGrpcChannelFactory}; on InProcessGrpcChannelFactory supports(custom) = true; createChannel(custom) returns an open channel; in-process callbacks []; Netty callbacks [custom]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.grpc.client.autoconfigure.GrpcClientAutoConfiguration",
+        "org.springframework.boot.grpc.client.autoconfigure.InProcessGrpcClientConfiguration",
+        "org.springframework.grpc.client.InProcessGrpcChannelFactory",
+        "org.springframework.grpc.client.CompositeGrpcChannelFactory",
+        "org.springframework.grpc.client.NettyGrpcChannelFactory"
+      ],
+      "args": [
+        "replaced mapping, through the composite"
+      ],
+      "history": "Keep both transports and the composite. Register the customizer of V01.4 and no channel property, and request `custom` from the composite, with the recording customizer for the Netty builder.",
+      "prediction": "On both the in-process factory supports `custom`, and Netty builds the channel: `[custom]` from the Netty builder and no in-process callback.",
+      "refutation": "Either revision builds the channel in-process."
+    }
+  ]
+}
