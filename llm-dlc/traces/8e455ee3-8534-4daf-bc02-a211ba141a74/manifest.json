@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:40:27.957Z",
-  "ended": "2026-12-23T07:53:59.300Z",
-  "duration_seconds": 811,
+  "ended": "2026-12-23T08:05:07.048Z",
+  "duration_seconds": 1479,
   "stats": {
-    "turns": 1,
-    "api_calls": 25,
-    "tool_calls": 74,
-    "tool_errors": 0,
+    "turns": 2,
+    "api_calls": 37,
+    "tool_calls": 88,
+    "tool_errors": 1,
     "compactions": 0,
-    "peak_context_tokens": 380610,
+    "peak_context_tokens": 416023,
     "usage": {
-      "input_tokens": 50,
-      "output_tokens": 86115,
-      "cache_read_input_tokens": 5213962,
-      "cache_creation_input_tokens": 366493
+      "input_tokens": 76,
+      "output_tokens": 106585,
+      "cache_read_input_tokens": 10019320,
+      "cache_creation_input_tokens": 401906
     }
   },
   "tools": {
-    "Bash": 70,
+    "Bash": 84,
     "Read": 4
   },
   "files_touched": [],
@@ -37,24 +37,24 @@
     {
       "index": 0,
       "started": "2026-12-23T07:40:27.957Z",
-      "ended": "2026-12-23T07:53:59.300Z",
-      "turns": 1,
-      "api_calls": 25,
+      "ended": "2026-12-23T08:05:07.048Z",
+      "turns": 2,
+      "api_calls": 37,
       "usage": {
-        "input_tokens": 50,
-        "output_tokens": 86115,
-        "cache_read_input_tokens": 5213962,
-        "cache_creation_input_tokens": 366493
+        "input_tokens": 76,
+        "output_tokens": 106585,
+        "cache_read_input_tokens": 10019320,
+        "cache_creation_input_tokens": 401906
       },
-      "peak_context_tokens": 380610
+      "peak_context_tokens": 416023
     }
   ],
   "log": {
-    "sha256": "e7d89da4f8694c977b10bd99f10b608bc15af35f524504e05d993156da9f00db",
-    "bytes": 910461,
-    "lines": 396,
+    "sha256": "664137f07f2dca77b45ca34eebc6cbee015ee7ef656f13da3354a892999c24b4",
+    "bytes": 1026857,
+    "lines": 493,
     "gzip_bytes": null,
-    "cutId": "43046aa317f6be21b40c304f74fe91988ad38edd4c5cd28ec4a06d50dbca4d62",
+    "cutId": "31341eb51cb40d4480cfa55a531e7783098993c4a158e717a1e1b13f5e8b7e4d",
     "generation": 1,
     "stream": "8e455ee3-8534-4daf-bc02-a211ba141a74"
   },
@@ -75,6 +75,14 @@
       "summary": "Register 18 predictions on two Boot source cleanups (verification pending)",
       "body": "The domain run of boot-v05-v06-servlet-tomcat freezes its plans before any measurement. Ten rows are the brief's and eight are added by this run. Every row predicts the same answer on the parent and on the landing, because the brief asks whether two mechanical rewrites changed anything a caller can observe.\n\nV05 (#52994) reads which of four class path roots SpringBootMockServletContext selects when each holds the same name, and the default arrays of four properties classes. Added rows follow getRealPath and getResourcePaths, write into one instance's defaults and read a second one, and run the same reads on four faulty lookups of the caller's own. V06 (#52925) applies the callbacks of TomcatWebServerFactoryCustomizer to an unstarted connector and reads eleven handler settings. Added rows apply the callbacks one at a time, bind and release the socket, use an AJP handler, pass zero and negative settings, and run four faulty writers.\n\nOne value differs from the brief before measuring. The brief expects 31 from getMaxKeepAliveRequests() on an unstarted connector. By its class file, Tomcat 11.0.27 answers 1 until the endpoint's socket is bound, whatever is configured. The plans predict 1 from the getter and 31 in the endpoint's field, and V06.6 binds the socket to read 31 from the getter.\n\nsource_checks.py compares what no finite row can. All 154 class path entries of V05 have equal digests on the two sides, and its 45 changed Java files differ by the array rewrite alone. V06's one changed class file is equal on both sides once line numbers are set to zero. The new Checkstyle pattern of #52994 is read by Gradle's checkstyle tasks alone, and it does not match a generic array such as new Class<?>[].\n\nBoth callers compile on both sides without a warning, project_plan.py check passes, and the gate admits all 18 claims. test_costs.py run --changed passed (14 targets, 154 tests, run 50f16adf14d74fb0892fe10c95cd5f2a). The jobs of batch boot-v05-v06-servlet-tomcat-observations wait for the runner: 20261223-074139-boot-v05-v06-servlet-v05-dd30fea5 and 20261223-074139-boot-v05-v06-servlet-v06-c79eb703.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "e7d89da4f8694c977b10bd99f10b608bc15af35f524504e05d993156da9f00db"
+    },
+    {
+      "change_id": "yvtukrkrtwvuowwlnytppxylvuvuszss",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Report two Boot source cleanups, 18 rows as registered",
+      "body": "Both jobs of batch boot-v05-v06-servlet-tomcat-observations passed on their first attempt, and all 36 observations equal the predictions registered at 4893227b5c77. No row differs between the two revisions of spring-boot #52994 and #52925, and neither staged review lists a finding.\n\nThe results page puts the archive checks ahead of the rows. V05 runs the same bytes on both sides, so its rows describe the program and the equal digests carry the preservation. V06's one changed class file is equal on both sides apart from line numbers, which covers every configuration.\n\nThe brief's tenth value for V06 is the one disagreement. Tomcat 11.0.27 answers 1 for the keep-alive limit of an unstarted connector on both revisions. The configured 31 is stored, and the getter shows it once the socket is bound. The page also names the reader of #52994's Checkstyle file and one gap in its new rule, which is a candidate for the user to file or not.\n\nAn audit compared observations.json, execution.json and the staged reviews with the plans, and all 574 launch entries with setup's record. test_costs.py run --changed --from b1dedc72c398 --slow passed (14 targets, 270 tests, run 008b069e8f55458694de5eccb21c54cf), its replays had no unexplained difference, and doc_links.py --changed found no unresolved link. The review links resolve once this line lands and the reviews are published.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "664137f07f2dca77b45ca34eebc6cbee015ee7ef656f13da3354a892999c24b4"
     }
   ],
   "logs": {
@@ -93,6 +101,15 @@
       "lines": 396,
       "gzip_bytes": null,
       "cutId": "43046aa317f6be21b40c304f74fe91988ad38edd4c5cd28ec4a06d50dbca4d62",
+      "stream": "8e455ee3-8534-4daf-bc02-a211ba141a74",
+      "generation": 1
+    },
+    "664137f07f2dca77b45ca34eebc6cbee015ee7ef656f13da3354a892999c24b4": {
+      "url": null,
+      "bytes": 1026857,
+      "lines": 493,
+      "gzip_bytes": null,
+      "cutId": "31341eb51cb40d4480cfa55a531e7783098993c4a158e717a1e1b13f5e8b7e4d",
       "stream": "8e455ee3-8534-4daf-bc02-a211ba141a74",
       "generation": 1
     }
