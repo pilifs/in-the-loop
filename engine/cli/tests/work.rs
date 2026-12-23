@@ -19,6 +19,15 @@ fn a_power_cut_takes_nothing_that_was_confirmed() {
         let done = Command::new("python3").args(["-E", "-s", "-B", "../tools/power_cut.py", env!("CARGO_BIN_EXE_itl"), "--tries", "1"]).args(args)
             .output().expect("run power_cut.py");
         let said = String::from_utf8_lossy(&done.stdout);
-        assert_eq!((done.status.success(), !said.is_empty()), (kept, true), "{args:?}: {said}{}", String::from_utf8_lossy(&done.stderr));
+        let scenarios: Vec<_> = args.iter().copied().take_while(|arg| !arg.starts_with("--")).collect();
+        let reports: Vec<serde_json::Value> = said.lines().map(serde_json::from_str).collect::<Result<_, _>>().unwrap();
+        assert_eq!(done.status.code(), Some(if kept { 0 } else { 1 }), "{args:?}: {said}{}", String::from_utf8_lossy(&done.stderr));
+        assert_eq!(reports.len(), scenarios.len(), "{args:?}: {said}{}", String::from_utf8_lossy(&done.stderr));
+        for (scenario, report) in scenarios.into_iter().zip(reports) {
+            assert_eq!(report["scenario"], scenario);
+            assert!(report["disks"].as_u64().unwrap() > 0);
+            // A setup failure is not evidence that ignoring syncs loses data.
+            assert_eq!(report["lost"].as_u64().unwrap() == 0, kept, "{report}");
+        }
     }
 }

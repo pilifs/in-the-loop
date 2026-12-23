@@ -65,6 +65,39 @@ macro_rules! refused { ($answer:expr, $reason:ident) => {
 } }
 
 #[test]
+fn earlier_format_two_requests_and_choices_still_match() {
+    // This writer included the head and every check in the request, and
+    // kept an empty place in the journal for each successful check.
+    let text = r#"{"id":"older","expect":"base","changes":[{"check":{"item":"i","generation":0}},{"pause":{}}]}"#;
+    let mut prior = entry("older", 0, json!([null, {"paused":{"generation":1}}]));
+    prior.asked = itl_engine::journal::sha256_hex(text.as_bytes())[..32].to_owned();
+    let mut draft = Draft::new(Memory);
+    draft.enter(0, &prior).unwrap();
+    draft.keep(0, Rc::new(prior));
+    let ask = |text: &str| {
+        let mut request: Request = serde_json::from_str(text).unwrap();
+        request.by = Some(serde_json::from_value(SOMEBODY()).unwrap());
+        draft.decide(&request, "later", 1)
+    };
+    let again = ask(text).unwrap();
+    assert!(again.entry.is_none() && again.repeated == Some(0));
+    assert_eq!(serde_json::to_value(again.replies).unwrap(), json!([
+        {"changed":false}, {"changed":true,"paused":true,"generation":1}
+    ]));
+    assert!(matches!(ask(&text.replace("pause", "activate")), Err(Failed { fault: Fault::Conflict(_), .. })));
+
+    let old = entry("choices", 1, json!([
+        {"declared":{"kind":"Status","version":1,"role":"input","facts":{"status":["y","n"]}}}
+    ]));
+    draft.enter(1, &old).unwrap();
+    draft.keep(1, Rc::new(old));
+    let mut j = Journal(draft, 2);
+    let choices = |words| json!([declare("Status", 1, "input", json!({"facts":{"status":words}}))]);
+    assert_eq!(j.send("same", 1, choices(json!(["n","y"]))).unwrap()["changed"], false);
+    assert!(matches!(j.send("other", 1, choices(json!(["n","x"]))), Err(Fault::Conflict(_))));
+}
+
+#[test]
 fn a_repeated_request_acts_once() {
     let mut j = Journal::new();
     j.send("r1", 1000, json!([record("e", json!({}))])).unwrap();
@@ -142,6 +175,21 @@ fn grouped_claims_use_the_first_due_event_and_renew_each_match_once() {
         assert_eq!(j.send("r3", 6000, some.clone()).unwrap()["events"], json!(["last"]));
         assert_eq!(j.send("r3", 15_000, some).unwrap(), json!({"changed": true, "events": [], "until": 0}));
     }
+}
+
+#[test]
+fn a_whole_claim_can_be_renewed_in_the_request_that_took_it() {
+    let mut j = Journal::new();
+    j.send("r1", 0, json!([record("a", json!({})), record("b", json!({}))])).unwrap();
+    let changes = json!([
+        {"claim": {"consumer": "c", "seconds": 2}},
+        {"claim": {"consumer": "c", "seconds": 2}},
+        {"renew": {"consumer": "c", "claim": "r2", "seconds": 9}},
+    ]);
+    j.send("r2", 0, changes.clone()).unwrap();
+    assert_eq!(j.send("r2", 5000, changes).unwrap()["until"], 9000);
+    assert_eq!(j.send("r3", 5000, claim(1)).unwrap()["work"], json!([]));
+    assert_eq!(j.send("r4", 9000, claim(1)).unwrap()["work"][0]["event"]["id"], "a");
 }
 
 #[test]
@@ -261,6 +309,11 @@ fn a_check_holds_until_the_one_thing_it_names_moves() {
     journal.send("s", 0, settle("k", "retry")).unwrap();
     refused!(journal.send("x", 0, json!([{"check": checks[4]}])), StateMoved);
     journal.send("y", 0, json!([{"check": {"event": "e", "consumer": "c", "state": ["retry"], "try": 1}}])).unwrap();
+    // The names in a refusal must be usable as they were supplied.
+    journal.send("upper", 0, json!([record("EventA", json!({"consumers":["WorkerB"]}))])).unwrap();
+    let wrong = json!([{"check":{"event":"EventA","consumer":"WorkerB","state":["done"]}}]);
+    assert!(matches!(journal.send("wrong", 0, wrong), Err(Fault::Refused(Reason::StateMoved, why))
+        if why.contains("EventA is pending for WorkerB")));
     // Done once, a request is not checked again.
     let last = json!([{"check": checks[1]}, record("z", json!({}))]);
     journal.send("last", 0, last.clone()).unwrap();
@@ -282,6 +335,18 @@ fn a_check_holds_until_the_one_thing_it_names_moves() {
     for keys in [json!({"commit": "0a0a0a0a"}), json!({"n": "05"}), json!({"n": "five"}), json!({"state": "in"}), json!({"of": ""}), json!({"item": "two words"}), json!({"two words": "x"})] {
         let answers = [journal.send("typo", 0, json!([{"check": {"keys": keys, "after": 0}}])).unwrap_err(), list(&journal, &keys, 0).unwrap_err()];
         assert!(answers.iter().all(|answer| matches!(answer, Fault::Invalid(why) if !why.contains("two words"))), "{keys}: {answers:?}");
+    }
+    // Paths can be indexed even when they are not names. The list and
+    // the check must accept the same spelling the event was recorded with.
+    let file = declare("File", 1, "input", json!({"facts":{"where":"path"}, "keys":{"file":"where"}}));
+    journal.send("paths", 0, json!([file])).unwrap();
+    for (i, path) in ["source/été.rs".to_owned(), format!("{}file", "a/".repeat(530))].iter().enumerate() {
+        let id = format!("file-{i}");
+        let keys = json!({"file":path});
+        let before = journal.0.count().unwrap();
+        journal.send(&id, 0, json!([record(&id, json!({"kind":"File", "data":{"where":path}}))])).unwrap();
+        assert_eq!(list(&journal, &keys, before).unwrap()[0].event.id, id);
+        refused!(journal.send("unseen", 0, json!([{"check":{"keys":keys, "after":before}}])), NewerEvent);
     }
     let last = journal.0.count().unwrap();
     assert!(list(&journal, &json!({}), last).unwrap().is_empty());

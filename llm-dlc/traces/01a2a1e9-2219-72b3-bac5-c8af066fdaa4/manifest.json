@@ -12,26 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T07:59:06.723Z",
-  "ended": "2026-12-23T08:19:01.997Z",
-  "duration_seconds": 1195,
+  "ended": "2026-12-23T13:00:42.874Z",
+  "duration_seconds": 18096,
   "stats": {
-    "turns": 1,
-    "api_calls": 121,
-    "tool_calls": 216,
-    "tool_errors": 4,
-    "compactions": 0,
-    "peak_context_tokens": 183110,
+    "turns": 2,
+    "api_calls": 661,
+    "tool_calls": 1248,
+    "tool_errors": 16,
+    "compactions": 1,
+    "peak_context_tokens": 549832,
     "usage": {
-      "input_tokens": 174806,
-      "output_tokens": 33706,
-      "cache_read_input_tokens": 15907175,
+      "input_tokens": 698492,
+      "output_tokens": 152905,
+      "cache_read_input_tokens": 193557489,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 121,
-    "Bash": 83,
-    "apply_patch": 12
+    "exec": 614,
+    "Bash": 521,
+    "apply_patch": 68,
+    "sleep": 31,
+    "wait": 14
   },
   "files_touched": [
     "engine/cli/src/work.rs",
@@ -42,30 +44,89 @@
     "engine/python/test_work.py",
     "engine/work/README.md",
     "engine/work/src/rules.rs",
-    "engine/work/tests/rules.rs"
+    "engine/work/tests/rules.rs",
+    "~/.cache/in-the-loop/tmp/itl-work-format-check.wsOVWrLI/combined/engine/cli/src/work/kinds.rs",
+    "~/.cache/in-the-loop/tmp/itl-work-format-check.wsOVWrLI/combined/engine/local/src/work/repository.rs",
+    "~/.cache/in-the-loop/tmp/itl-work-format-check.wsOVWrLI/combined/engine/python/check_work.py",
+    "~/.cache/in-the-loop/tmp/itl-work-format-check.wsOVWrLI/combined/engine/src/journal/segments.rs",
+    "~/.cache/in-the-loop/tmp/itl-work-format-check.wsOVWrLI/combined/engine/tests/event_engine.rs",
+    "~/.cache/in-the-loop/tmp/itl-work-format-check.wsOVWrLI/combined/engine/tools/work_probe.py",
+    "~/.cache/in-the-loop/tmp/itl-work-format-check.wsOVWrLI/combined/engine/work/src/facts.rs",
+    "~/.cache/in-the-loop/tmp/itl-work-format-check.wsOVWrLI/combined/engine/work/src/request.rs",
+    "~/.cache/in-the-loop/tmp/itl-work-format-check.wsOVWrLI/combined/engine/work/src/rules.rs",
+    "~/.cache/in-the-loop/tmp/itl-work-format-check.wsOVWrLI/combined/engine/work/src/view.rs",
+    "~/.cache/in-the-loop/tmp/itl-work-format-check.wsOVWrLI/combined/engine/work/tests/rules.rs",
+    "~/.cache/in-the-loop/tmp/itl-work-format-check.wsOVWrLI/engine/cli/src/work/kinds.rs",
+    "~/.cache/in-the-loop/tmp/itl-work-format-check.wsOVWrLI/engine/cli/tests/work.rs",
+    "~/.cache/in-the-loop/tmp/itl-work-format-check.wsOVWrLI/engine/local/src/work/repository.rs",
+    "~/.cache/in-the-loop/tmp/itl-work-format-check.wsOVWrLI/engine/python/check_work.py",
+    "~/.cache/in-the-loop/tmp/itl-work-format-check.wsOVWrLI/engine/src/journal/segments.rs",
+    "~/.cache/in-the-loop/tmp/itl-work-format-check.wsOVWrLI/engine/tests/event_engine.rs",
+    "~/.cache/in-the-loop/tmp/itl-work-format-check.wsOVWrLI/engine/tools/power_cut.c",
+    "~/.cache/in-the-loop/tmp/itl-work-format-check.wsOVWrLI/engine/tools/work_probe.py",
+    "~/.cache/in-the-loop/tmp/itl-work-format-check.wsOVWrLI/engine/work/ledger_load.py",
+    "~/.cache/in-the-loop/tmp/itl-work-format-check.wsOVWrLI/engine/work/src/facts.rs",
+    "~/.cache/in-the-loop/tmp/itl-work-format-check.wsOVWrLI/engine/work/src/request.rs",
+    "~/.cache/in-the-loop/tmp/itl-work-format-check.wsOVWrLI/engine/work/src/rules.rs",
+    "~/.cache/in-the-loop/tmp/itl-work-format-check.wsOVWrLI/engine/work/src/view.rs",
+    "~/.cache/in-the-loop/tmp/itl-work-format-check.wsOVWrLI/engine/work/tests/rules.rs",
+    "~/.cache/in-the-loop/tmp/itl-work-format-check.wsOVWrLI/src/facts.rs",
+    "~/.cache/in-the-loop/tmp/itl-work-format-check.wsOVWrLI/src/view.rs",
+    "~/code/in-the-loop-itl-work-format-review/engine/cli/src/work.rs",
+    "~/code/in-the-loop-itl-work-format-review/engine/cli/src/work/kinds.rs",
+    "~/code/in-the-loop-itl-work-format-review/engine/cli/tests/work.rs",
+    "~/code/in-the-loop-itl-work-format-review/engine/local/src/work.rs",
+    "~/code/in-the-loop-itl-work-format-review/engine/local/src/work/repository.rs",
+    "~/code/in-the-loop-itl-work-format-review/engine/local/src/work/tests.rs",
+    "~/code/in-the-loop-itl-work-format-review/engine/python/check_work.py",
+    "~/code/in-the-loop-itl-work-format-review/engine/python/itl_work.py",
+    "~/code/in-the-loop-itl-work-format-review/engine/src/journal/segments.rs",
+    "~/code/in-the-loop-itl-work-format-review/engine/tests/event_engine.rs",
+    "~/code/in-the-loop-itl-work-format-review/engine/tools/power_cut.c",
+    "~/code/in-the-loop-itl-work-format-review/engine/work/README.md",
+    "~/code/in-the-loop-itl-work-format-review/engine/work/ledger_load.py",
+    "~/code/in-the-loop-itl-work-format-review/engine/work/src/facts.rs",
+    "~/code/in-the-loop-itl-work-format-review/engine/work/src/request.rs",
+    "~/code/in-the-loop-itl-work-format-review/engine/work/src/rules.rs",
+    "~/code/in-the-loop-itl-work-format-review/engine/work/src/view.rs",
+    "~/code/in-the-loop-itl-work-format-review/engine/work/tests/rules.rs"
   ],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-23T07:59:06.723Z",
-      "ended": "2026-12-23T08:19:01.997Z",
-      "turns": 1,
-      "api_calls": 121,
+      "ended": "2026-12-23T12:16:04.507Z",
+      "turns": 2,
+      "api_calls": 535,
       "usage": {
-        "input_tokens": 174806,
-        "output_tokens": 33706,
-        "cache_read_input_tokens": 15907175,
+        "input_tokens": 544434,
+        "output_tokens": 128220,
+        "cache_read_input_tokens": 180774503,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 183110
+      "peak_context_tokens": 549832
+    },
+    {
+      "index": 1,
+      "started": "2026-12-23T12:16:04.528Z",
+      "ended": "2026-12-23T13:00:42.874Z",
+      "turns": 0,
+      "api_calls": 126,
+      "usage": {
+        "input_tokens": 154058,
+        "output_tokens": 24685,
+        "cache_read_input_tokens": 12782986,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 158297
     }
   ],
   "log": {
-    "sha256": "6ecdcd3b700e33f24f372833735b96e436bf55b1730eb0eb92934a591aa98cab",
-    "bytes": 1444236,
-    "lines": 991,
+    "sha256": "20a9311f32c0d7c4d5fcada1b1f63ad6dd66a477f249606aa86077ec235676ad",
+    "bytes": 6173902,
+    "lines": 5131,
     "gzip_bytes": null,
-    "cutId": "b3d269486130fedd5ad904d6659144c17bcb286dd49926b54e6ba9c173e304c4",
+    "cutId": "6cf0ee8253c0c9dce470ba27baccd4e266a9f7f3e4b169e8ab17c9c195e9b5cb",
     "generation": 1,
     "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4"
   },
@@ -94,6 +155,70 @@
       "summary": "Match shared work replies to requests and reject conflicting filters",
       "body": "Retry an incomplete or mismatched write receipt with the original ID. Preserve that request for recovery if a later attempt cannot reach the journal. Reject conflicting key filters instead of silently choosing a value. Simulated replies and the real CLI reproduced the failures before the change. All 370 changed checks passed, 63 replays agreed and the guide links checked out.",
       "log_sha256": "6ecdcd3b700e33f24f372833735b96e436bf55b1730eb0eb92934a591aa98cab"
+    },
+    {
+      "change_id": "pwktnzokopxkmkvmmkplmlursymlypor",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Rebuild shared work rows before checking an actor",
+      "body": "Format 2 indexes may lack actor rows and let a conditional write through. Move to format 3 using the existing rebuild path, leaving journal entries intact. Group claims by actor, renew work taken in the same request and preserve case in failed checks. Use a set to avoid comparing each choice with every earlier word. Reproduced all three index and lease failures and confirmed an older journal upgrades without changing its bytes. The 379 selected tests, 63 replays, inventory lint and guide checks passed.",
+      "log_sha256": "780b3e762a93df73620dacfa04bfdce509bebf310e042ef1ead1316c4961dcaf"
+    },
+    {
+      "change_id": "monqwtyvmvpmxxyqyyzovoxvvrorksur",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check shared work declaration paths, names and version limits",
+      "body": "Keep linked folders out of the checkout declarations and use each directory entry's original path. Refuse an explicit kind that disagrees with its table. When the maximum version is occupied, report the conflict without overflowing. The CLI test reproduced the link issue and now covers all three cases. The changed suite passed 379 tests and the guide links checked out.",
+      "log_sha256": "81bef306698f1ff1de840aeb5521d01e3dc5e61d0fd2cf28cf65a53c96e4317b"
+    },
+    {
+      "change_id": "wunrmsmnxtzqmtkylvqnupvxmwvvsxvq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Count ledger conversions once and preserve non-object answers",
+      "body": "An import counted the same values again for every note and comparison. Keep import counts separate, reuse item names and look up each set of expected events once. Decode only stored delivery text, leaving string, list and boolean command answers intact. Keep answer references separate from delivery names. Verified on an in-memory ledger with repeated comparisons, the CLI integration test and 379 selected checks.",
+      "log_sha256": "4e65b3e039d50ff6ceaf54c48fee92edfc7436fcbbd14102503be25241e79966"
+    },
+    {
+      "change_id": "tststlmslztlxmmvuporqvrmkmrpmqys",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge shared work fixes with the versioned journal indexes",
+      "body": "Keep the journal's per-version rows and explicit grouping rules from the format work. The new directory layout supersedes the separate format bump. Check migration from pre-index rows without changing the original files. Preserve the review fixes for same-request renewal, exact diagnostics, declaration input and ledger counts. Regenerated the test inventory. All 550 quick checks and 559 checks with the slower tests passed. The 63 saved cases agreed and historical replay showed only previously accepted differences.",
+      "log_sha256": "104f79e89f5df1948086f695c3393ad74e8fee4d4419655145442b81e68e749b"
+    },
+    {
+      "change_id": "vqtnxrolyvpnwvxlkkqrytwlxzwntvur",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Refuse ambiguous journal recovery and verify the power cut control",
+      "body": "An incomplete write must fit in one frame. Refuse an oversized tail before reading or trimming it, and preserve the journal pointer if ownership is missing or several previous journals match. Bound the power cut recorder to its directory and use a mode argument only for opens that supply one. Require positive loss evidence from the negative control. The interrupted write and CLI tests passed along with 544 quick checks and 63 saved replays.",
+      "log_sha256": "87e60de6ec87f6fa1fd385e6bbdbdb5acba61167106b3139c728a5a3059e592b"
+    },
+    {
+      "change_id": "zxzsqyorqtxrosmolpqyrvnwwruukktv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep shared work retries and path queries valid across versions",
+      "body": "Recognize an exact request from the earlier writer, including the original placement of checks. Preserve the current request identity for new writes and compare supported field types by meaning. Validate a lookup with the declared path type, which permits longer and non-ASCII paths. Tested retries and conflicts between the two CLI versions and checked a stable journal head. All 385 selected tests and 63 replays passed.",
+      "log_sha256": "e513729b5c2b5c57581a626b630a761aadcd496596bfef885ea47e6ca3118cc8"
+    },
+    {
+      "change_id": "nlqntymwvyrtmvutoonstqxlzyoqnssw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep option-like names literal in shared work lookups",
+      "body": "A Python item prefix could act as an option and silently return unrelated items. Send it after the end of options on every page. Parse help as a switch in show and list so a name or cursor can also be --help. Reproduced the unfiltered list and checked event IDs, names, consumers, pagination and ordinary help. All 391 selected tests and 63 replays passed.",
+      "log_sha256": "646a4c075aa6fe5dfc31d8cf702800bdaece6e244f8be2eec4b45668fff92816"
+    },
+    {
+      "change_id": "nptsomrqvwwtlmmxmyzyswskolmoopnr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge journal recovery checks with failed sync handling",
+      "body": "Combine the recovery, lookup and compatibility corrections with the newer shared work journal. Retain the limit on unfinished frames and the stricter check for damage, the retry tests with failed syncs and the check that the control loses work. The changed tests against both parents passed 560 tests on 32 targets. The longer replay had only the 65 previously accepted differences.",
+      "log_sha256": "20a9311f32c0d7c4d5fcada1b1f63ad6dd66a477f249606aa86077ec235676ad"
     }
   ],
   "logs": {
@@ -121,6 +246,78 @@
       "lines": 991,
       "gzip_bytes": null,
       "cutId": "b3d269486130fedd5ad904d6659144c17bcb286dd49926b54e6ba9c173e304c4",
+      "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4",
+      "generation": 1
+    },
+    "780b3e762a93df73620dacfa04bfdce509bebf310e042ef1ead1316c4961dcaf": {
+      "url": null,
+      "bytes": 3228660,
+      "lines": 2286,
+      "gzip_bytes": null,
+      "cutId": "1d556f0e09d7654a9ec925654d62754fd26a812ae094f1e7bc43899e699f0164",
+      "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4",
+      "generation": 1
+    },
+    "81bef306698f1ff1de840aeb5521d01e3dc5e61d0fd2cf28cf65a53c96e4317b": {
+      "url": null,
+      "bytes": 3306432,
+      "lines": 2386,
+      "gzip_bytes": null,
+      "cutId": "9140e6a6646371042f24f705cf858e23b8004b0d157ffc55bb838de2696d5529",
+      "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4",
+      "generation": 1
+    },
+    "4e65b3e039d50ff6ceaf54c48fee92edfc7436fcbbd14102503be25241e79966": {
+      "url": null,
+      "bytes": 3369550,
+      "lines": 2453,
+      "gzip_bytes": null,
+      "cutId": "fb588d4e971dcd286a5d386d42882111a885c81f9fff586469931ecf7c811095",
+      "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4",
+      "generation": 1
+    },
+    "104f79e89f5df1948086f695c3393ad74e8fee4d4419655145442b81e68e749b": {
+      "url": null,
+      "bytes": 4716067,
+      "lines": 3951,
+      "gzip_bytes": null,
+      "cutId": "245881ff93d5064c97c54fb248bb5942946c68d6eab8b0de476a5e1452f5f00f",
+      "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4",
+      "generation": 1
+    },
+    "87e60de6ec87f6fa1fd385e6bbdbdb5acba61167106b3139c728a5a3059e592b": {
+      "url": null,
+      "bytes": 4799475,
+      "lines": 4071,
+      "gzip_bytes": null,
+      "cutId": "b4bf988287f7723b1c709e10eb61e83d50b87be0923c856b61d8c2c78589777c",
+      "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4",
+      "generation": 1
+    },
+    "e513729b5c2b5c57581a626b630a761aadcd496596bfef885ea47e6ca3118cc8": {
+      "url": null,
+      "bytes": 4877023,
+      "lines": 4181,
+      "gzip_bytes": null,
+      "cutId": "b5ee4105e026e598c771ee8bf19835051ee3d928768d85dd83bc09c0a1d4d2f7",
+      "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4",
+      "generation": 1
+    },
+    "646a4c075aa6fe5dfc31d8cf702800bdaece6e244f8be2eec4b45668fff92816": {
+      "url": null,
+      "bytes": 5498509,
+      "lines": 4499,
+      "gzip_bytes": null,
+      "cutId": "4092cea77d4255dc5e06e885f6e7e4e63e2f595aab95c21282d6989dff470021",
+      "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4",
+      "generation": 1
+    },
+    "20a9311f32c0d7c4d5fcada1b1f63ad6dd66a477f249606aa86077ec235676ad": {
+      "url": null,
+      "bytes": 6173902,
+      "lines": 5131,
+      "gzip_bytes": null,
+      "cutId": "6cf0ee8253c0c9dce470ba27baccd4e266a9f7f3e4b169e8ab17c9c195e9b5cb",
       "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4",
       "generation": 1
     }

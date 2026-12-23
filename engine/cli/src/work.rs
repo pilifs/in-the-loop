@@ -56,6 +56,7 @@ const HELP: &str = r#"itl work  ·  events, work and commands shared by every ch
     itl work list --items [PREFIX]      Items with a selected command or a latest event, by name
         [--after SEQ_OR_ITEM] [--limit N]
                                         Continue from "after" in the last page. 50 at a time without --limit
+                                        Use -- before an event ID or item prefix that starts with --, after all options
     itl work status                     The head, whether work is paused, and how far each consumer is
 
   Keep
@@ -392,8 +393,11 @@ fn stdin<T: serde::de::DeserializeOwned>() -> Result<T> {
 
 pub fn run(args: &[&str]) -> Result<()> {
     let (command, rest) = match args { [] | ["--help" | "-h" | "help", ..] => ("", &[][..]), [command, rest @ ..] => (*command, rest) };
-    if command.is_empty() || rest.contains(&"--help") || rest.first() == Some(&"-h") {
-        return Ok(writeln!(io::stdout(), "{}", match command { "apply" => REQUEST, "ask" => ASK, _ => HELP })?);
+    let help = || -> Result<()> { Ok(writeln!(io::stdout(), "{}", match command { "apply" => REQUEST, "ask" => ASK, _ => HELP })?) };
+    // For lookups, --help may itself be a name, including a page cursor.
+    // Only the option parser knows if it was given as a switch.
+    if command.is_empty() || rest.first() == Some(&"-h") || (!matches!(command, "show" | "list") && rest.contains(&"--help")) {
+        return help();
     }
     let parse = |valued: &[&str], switches: &[&str]| Args::parse(rest, valued, switches);
     let here = || -> Result<_> { Ok(env::current_dir()?) };
@@ -473,7 +477,8 @@ pub fn run(args: &[&str]) -> Result<()> {
             kinds::run(command, || by(args.get("--by")))
         }
         "show" => {
-            let args = parse(&["--item", "--name"], &[])?;
+            let args = parse(&["--item", "--name"], &["--help"])?;
+            if args.get("--help").is_some() { return help(); }
             match (args.words.as_slice(), args.options.as_slice()) {
                 ([id], []) => tell(&Question::Show((*id).into())),
                 ([], [("--item", item)]) => tell(&Question::Item((*item).into())),
@@ -481,7 +486,12 @@ pub fn run(args: &[&str]) -> Result<()> {
                 _ => usage("show needs an event, --item or --name"),
             }
         }
-        "list" => list(&parse(&["--consumer", "--state", "--kind", "--item", "--key", "--command-state", "--after", "--limit"], &["--items", "--open", "--newest", "--no-data"])?),
+        "list" => {
+            let args = parse(&["--consumer", "--state", "--kind", "--item", "--key", "--command-state", "--after", "--limit"],
+                &["--items", "--open", "--newest", "--no-data", "--help"])?;
+            if args.get("--help").is_some() { return help(); }
+            list(&args)
+        }
         "status" => {
             if !rest.is_empty() { return usage("status takes nothing"); }
             #[derive(serde::Serialize)]

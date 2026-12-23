@@ -310,7 +310,10 @@ impl<S: Rows> Draft<S> {
     /// can have. Say so, before somebody takes that for an answer.
     fn findable(&self, keys: &BTreeMap<String, String>) -> Checked<(), S> {
         for (key, value) in keys {
-            name("a key", key).and_then(|()| name("the value of a key", value)).map_err(Fault::Invalid)?;
+            name("a key", key).map_err(Fault::Invalid)?;
+            // The built-in keys all hold names. Declared keys follow their
+            // own type, which may for example allow a longer Unicode path.
+            if BUILT_IN.contains(&key.as_str()) { name("the value of a key", value).map_err(Fault::Invalid)?; }
         }
         if keys.keys().all(|key| BUILT_IN.contains(&key.as_str()) && key != "kind") { return Ok(()); }
         let undeclared = |what: String| Err(Fault::Refused(Reason::Undeclared, format!("nobody declared {what} in this journal")));
