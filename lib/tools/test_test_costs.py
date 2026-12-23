@@ -562,9 +562,8 @@ class Changed(unittest.TestCase):
             self.assertIsNone(rust, "the inventory chooses nothing: a new row is no reason to run cargo test")
             from unittest.mock import patch
             with patch.object(tc, "_python_modules", side_effect=AssertionError("empty selection walked the checkout")):
-                for indirect in (False, True):
-                    for changed in ([], ["lib/tests/costs.json"]):
-                        self.assertEqual(tc.changed_selection(root, doc, changed, indirect), (None, {}))
+                for changed in ([], ["lib/tests/costs.json"]):
+                    self.assertEqual(tc.changed_selection(root, doc, changed), (None, {}))
             self.assertEqual(tc.changed_selection(root, doc, ["lib/src/thing.rs", "lib/tests/costs.json"])[0], [])
             self.assertEqual(tc.changed_selection(root, doc, ["lib/tests/pairing.rs"])[0], ["pairing"])
             self.assertEqual(tc.changed_selection(root, doc, ["lib/tools/test_costs.py", "lib/tests/pairing.rs"])[0], ["pairing", "tiers"])

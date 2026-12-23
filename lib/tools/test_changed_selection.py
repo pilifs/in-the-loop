@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Tests for what `test_costs.py run --changed` chooses, on made-up trees: the tests that use the changed file
-directly, and with `--indirect` the ones that reach it through other modules. A case's helper or record (under
-`verification/projects/OWNER/REPO/NUMBER/`) is not every file of its name. No test is run here, only chosen.
+"""Tests for what `test_costs.py run --changed` chooses, on made-up trees: the test files that a changed file reaches.
+A case's helper or record (under `verification/projects/OWNER/REPO/NUMBER/`) is not every file of its name. No test is
+run here, only chosen.
 Run: python3 lib/tools/test_changed_selection.py"""
 import json
 import tempfile
@@ -58,22 +58,20 @@ class CaseLocal(unittest.TestCase):
             (self.root / rel).write_text(text)
         self.doc = {"python": [{"file": rel, "name": "T.test", "tier": "unit"} for rel in FILES if "/test_" in rel]}
 
-    def chosen(self, *changed, indirect=False):
-        return tc.changed_selection(self.root, self.doc, list(changed), indirect)[1]
+    def chosen(self, *changed):
+        return tc.changed_selection(self.root, self.doc, list(changed))[1]
 
     def test_a_case_s_own_helper_chooses_the_tests_of_its_case_not_every_file_that_imports_its_name(self):
         # 2026-12-03: a one-line fix of jsoup #2615's public/adapters/qualify.py chose 92 of 93 test files, every one
         # that imports a module called qualify or takes a function of that name from another module.
         helper = CASE + "/public/adapters/qualify.py"
         expected = {
-            CASE + "/public/adapters/test_review.py": f"it is a test of the case of {helper}",
+            CASE + "/public/adapters/test_review.py": f"it imports {helper}",  # through review.py, beside it
             CASE + "/test_case.py": f"it is a test of the case of {helper}",
             "tools/test_fixture.py": f"it names the case of {helper}",
             "tools/test_by_address.py": f"it names the case of {helper}",
         }
         self.assertEqual(self.chosen(helper), expected)
-        expected[CASE + "/public/adapters/test_review.py"] = f"it imports {helper}"  # through review.py, beside it
-        self.assertEqual(self.chosen(helper, indirect=True), expected)
 
     def test_a_case_s_record_is_not_chosen_for_by_a_file_name_every_case_has(self):
         # The same day a report of that case chose 89 test files, 69 of them because their code names `result.json`.
@@ -123,11 +121,10 @@ class CaseLocal(unittest.TestCase):
             "tools/test_shared_qualify.py": "it imports tools/qualify.py",
             "tools/test_names_a_file.py": "it names tools/qualify.py",
         })
-        # By taking a name from it and, for a landing, through another module.
-        direct = {"tools/test_environment.py": "it imports tools/project_environment.py"}
-        self.assertEqual(self.chosen("tools/project_environment.py"), direct)
-        self.assertEqual(self.chosen("tools/project_environment.py", indirect=True),
-                         {**direct, "tools/test_transitive.py": "it imports tools/project_environment.py"})
+        # By taking a name from it and through another module.
+        self.assertEqual(self.chosen("tools/project_environment.py"),
+                         {"tools/test_environment.py": "it imports tools/project_environment.py",
+                          "tools/test_transitive.py": "it imports tools/project_environment.py"})
         # A shared record is still chosen for by its file name.
         self.assertEqual(self.chosen("data/result.json"), {"tools/test_names_a_file.py": "it names data/result.json"})
 
@@ -190,18 +187,17 @@ class DirectNames(unittest.TestCase):
             (self.root / rel).write_text(text)
         self.doc = {"python": [{"file": rel, "name": "T.test", "tier": "unit"} for rel in NAMED_FILES if "/test_" in rel]}
 
-    def chosen(self, *changed, indirect=False):
-        return set(tc.changed_selection(self.root, self.doc, list(changed), indirect)[1])
+    def chosen(self, *changed):
+        return set(tc.changed_selection(self.root, self.doc, list(changed))[1])
 
     def test_a_guide_chooses_the_tests_that_read_it_not_those_that_point_at_it_or_read_another(self):
         # 2026-12-21: one line of the root README.md chose 126 of 348 test files, because its name ends the path of
         # every other guide, and CLAUDE.md chose 63 for the messages that send a reader to it.
-        for indirect in (False, True):
-            self.assertEqual(self.chosen("README.md", indirect=indirect), {"tools/test_root_guide.py"})
-            self.assertEqual(self.chosen("jobs/README.md", indirect=indirect), {"tools/test_reads_guide.py"})
-            self.assertEqual(self.chosen("llm-dlc/operating-notes.md", indirect=indirect), {"tools/test_reads_notes.py"})
-            # A record that dozens of made-up checkouts hold is read by none of them.
-            self.assertEqual(self.chosen("verification/findings.md", indirect=indirect), set())
+        self.assertEqual(self.chosen("README.md"), {"tools/test_root_guide.py"})
+        self.assertEqual(self.chosen("jobs/README.md"), {"tools/test_reads_guide.py"})
+        self.assertEqual(self.chosen("llm-dlc/operating-notes.md"), {"tools/test_reads_notes.py"})
+        # A record that dozens of made-up checkouts hold is read by none of them.
+        self.assertEqual(self.chosen("verification/findings.md"), set())
 
     def test_a_guide_edit_and_import_change_are_visible_on_the_next_selection(self):
         test = "tools/test_reads_guide.py"
@@ -216,15 +212,16 @@ class DirectNames(unittest.TestCase):
         self.assertEqual(self.chosen("examples/060-made-up/example.json"), {"tools/test_one_example.py"})
         self.assertEqual(self.chosen("examples/061-another/example.json"), set())
 
-    def test_a_script_that_only_a_helper_names_waits_for_the_landing_and_a_record_does_not(self):
-        self.assertEqual(self.chosen("tools/script.py"), {"tools/test_script.py"})
-        self.assertEqual(self.chosen("tools/script.py", indirect=True), {"tools/test_script.py", "tools/test_made_up_checkout.py"})
+    def test_a_file_that_only_a_helper_names_chooses_the_helper_s_tests(self):
+        self.assertEqual(self.chosen("tools/script.py"), {"tools/test_script.py", "tools/test_made_up_checkout.py"})
         self.assertEqual(self.chosen("data/record.json"), {"tools/test_made_up_checkout.py"})
 
-    def test_a_deleted_module_chooses_what_still_imports_it_and_every_test_at_the_landing(self):
+    def test_a_deleted_module_chooses_what_still_imports_it_also_through_other_modules(self):
+        (self.root / "tools/between.py").write_text("import checkout\n")
+        (self.root / "tools/test_unrelated.py").write_text("import between\n")
+        self.doc["python"].append({"file": "tools/test_unrelated.py", "name": "T.test", "tier": "unit"})
         (self.root / "tools/checkout.py").unlink()
-        self.assertEqual(self.chosen("tools/checkout.py"), {"tools/test_made_up_checkout.py"})
-        self.assertEqual(self.chosen("tools/checkout.py", indirect=True), {row["file"] for row in self.doc["python"]})
+        self.assertEqual(self.chosen("tools/checkout.py"), {"tools/test_made_up_checkout.py", "tools/test_unrelated.py"})
 
 
 class KeptFacts(unittest.TestCase):
@@ -309,8 +306,8 @@ class SharedNames(unittest.TestCase):
             (self.root / rel).write_text(text)
         self.doc = {"python": [{"file": rel, "name": "T.test", "tier": "unit"} for rel in SHARED_FILES if "/test_" in rel]}
 
-    def chosen(self, *changed, indirect=True):
-        return tc.changed_selection(self.root, self.doc, list(changed), indirect)[1]
+    def chosen(self, *changed):
+        return tc.changed_selection(self.root, self.doc, list(changed))[1]
 
     def test_a_name_means_the_neighbour_or_the_folder_the_file_names_and_every_file_when_neither_shows(self):
         # 2026-12-04: a change to any shared tool chose 93 of 134 test files, because jobs/readiness.py's import of
@@ -328,7 +325,7 @@ class SharedNames(unittest.TestCase):
         readers = {"tools/test_loads.py", "tools/test_wrapper.py"}
         self.assertEqual(set(self.chosen("tools/loaded.py")), readers)
         (self.root / "tools/loaded.py").unlink()
-        self.assertEqual(set(self.chosen("tools/loaded.py", indirect=False)), readers)
+        self.assertEqual(set(self.chosen("tools/loaded.py")), readers)
 
     def test_a_script_a_test_runs_chooses_the_test_for_what_the_script_imports(self):
         self.assertEqual(self.chosen("tools/leaf2.py"),
@@ -339,7 +336,7 @@ class SharedNames(unittest.TestCase):
     def test_a_test_file_in_a_package_imports_the_package(self):
         self.assertEqual(self.chosen("pkg/__init__.py"), {"pkg/test_inside.py": "it imports pkg/__init__.py"})
         (self.root / "pkg/__init__.py").unlink()
-        self.assertEqual(set(self.chosen("pkg/__init__.py", indirect=False)), {"pkg/test_inside.py"})
+        self.assertEqual(set(self.chosen("pkg/__init__.py")), {"pkg/test_inside.py"})
 
 
 if __name__ == "__main__":

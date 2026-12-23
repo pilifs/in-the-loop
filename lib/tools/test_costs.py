@@ -34,6 +34,7 @@ spawns JBMC or TLC, or goes over the tool tier's limits.
 """
 import argparse
 import atexit
+import contextlib
 import functools
 import hashlib
 import importlib
@@ -53,6 +54,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import cost_observations
+import quick_tests
 import run_evidence
 import rust_test_run
 import unittest_evidence
@@ -851,6 +853,13 @@ EXAMPLE_LOCAL = re.compile(r"^examples/([0-9]{3}-[^/]+)/")  # a numbered example
 SHARED = {"cost_tier.py"}  # imported by every test file: what it names says nothing of one test
 
 
+def parents_of(root):
+    """The commits that @ builds on, after recording the files on disk."""
+    r = subprocess.run(["jj", "--quiet", "log", "--no-graph", "-r", "parents(@)", "-T", 'commit_id ++ "\\n"'],
+                       cwd=root, capture_output=True, text=True)
+    return [] if r.returncode else r.stdout.split()
+
+
 def changed_paths(root, since=None):
     """The files changed in @ (`jj diff`), or since revision SINCE.
 
@@ -867,11 +876,7 @@ def changed_paths(root, since=None):
 
     if since:
         return sorted(diff("--from", since, "--to", "@"))
-    r = subprocess.run(["jj", "--quiet", "log", "--no-graph", "-r", "parents(@)", "-T", 'commit_id ++ "\\n"'],
-                       cwd=root, capture_output=True, text=True)
-    if r.returncode:
-        return sorted(diff())
-    parents, seen = r.stdout.split(), "--ignore-working-copy"  # the log has just recorded the files on disk
+    parents, seen = parents_of(root), "--ignore-working-copy"  # the log has just recorded the files on disk
     if len(parents) > 1:
         return sorted(set().union(*(diff(seen, "--from", p, "--to", "@") for p in parents)))
     return sorted(diff(seen))
@@ -1183,17 +1188,25 @@ def _literals(text):
                      if isinstance(n, ast.Constant) and isinstance(n.value, str) and id(n) not in docs)
 
 
-def closure(path, modules, cache, root=None):
-    """The repository's Python files a test file imports, itself included, transitively (`_direct` says what one
-    file's imports mean)."""
-    seen, todo = set(), [Path(path).resolve()]
+def importers(changed, files, direct):
+    """For each file of CHANGED, those that import it, also through others. The imports of FILES are followed, with
+    DIRECT giving one file's own."""
+    users, seen, todo = {}, set(), list(files)
     while todo:
-        p = todo.pop()
-        if p in seen:
-            continue
-        seen.add(p)
-        todo += _direct(p, modules, cache, root)
-    return seen
+        file = todo.pop()
+        if file not in seen:
+            seen.add(file)
+            for used in direct(file):
+                users.setdefault(used, []).append(file)
+                todo.append(used)
+    found = {}
+    for target in changed:
+        found[target], todo = {target}, [target]
+        while todo:
+            new = [user for user in users.get(todo.pop(), ()) if user not in found[target]]
+            found[target].update(new)
+            todo += new
+    return found
 
 
 def unregistered_suite(root, rel):
@@ -1228,6 +1241,16 @@ def bridge_runs(runs, root):
         raise ValueError(f"missing reader contracts: {sorted(BRIDGE_SUITES - selected)}")
 
 
+def stale_bridge():
+    """What brings the Rust bridge of this checkout up to date, or None when it is, or when none was built."""
+    sys.path.append(str(ROOT / "llm-dlc/tools"))
+    from loop_review import native
+    try:
+        native.library()
+    except ValueError as error:
+        return str(error)
+
+
 def bridge_build(runs, jobs):
     for _, _, env, cwd in runs:
         if env.get("ITL_ENGINE") == "rust":
@@ -1240,7 +1263,7 @@ def _whole(text):
     return frozenset(part.strip() for part in text.split("\n"))
 
 
-def _names(c, own, text, indirect=False):
+def _names(c, own, text):
     """Whether a test's code names the changed file C: a script it runs, or a file that it, or a module it imports,
     reads. OWN is the test's own strings, TEXT those and the strings of the modules it imports itself.
 
@@ -1249,7 +1272,6 @@ def _names(c, own, text, indirect=False):
       it chose 126 of 348 test files. A guide at the repository's root has no folder to tell it by, and a made-up
       checkout has a README.md too, so only the test's own strings count for one.
     - A numbered example's file counts by the example's folder: every example has an `example.json`.
-    - A Python file counts in the test's own strings and, with INDIRECT, in those of the modules it imports.
     - Any other file counts by its path or, for a distinctive name, by its file name."""
     name = Path(c).name
     distinctive = len(name) >= 10 and name != "README.md"
@@ -1258,21 +1280,15 @@ def _names(c, own, text, indirect=False):
     if c.endswith(".md"):
         whole = _whole(text if "/" in c else own)
         return c in whole or distinctive and name in whole
-    if c.endswith(".py") and not indirect:
-        text = own
     return c in text or distinctive and name in text
 
 
-def changed_selection(root, doc, changed, indirect=False):
-    """What the change in CHANGED (repository paths) asks to run: (`cargo test` arguments or None, the Python test
-    files with why each). A Python test file is chosen when it uses what changed directly: it changed itself, it
-    imports a changed module, or its code names a changed file (`_names`). No file counts by name that NOT_BY_NAME
-    lists.
-
-    With INDIRECT it is also chosen when it reaches a changed module through other modules, or runs a script that
-    does (`_scripts`: one its code names as a whole string). A commit runs the direct tests, and whoever lands the
-    work runs the rest once (the user, 2026-12-21: a line of any shared tool chose about 200 of 348 test files, five
-    minutes before every commit).
+def changed_selection(root, doc, changed):
+    """What the change in CHANGED (repository paths) reaches: (`cargo test` arguments or None, the Python test files
+    with why each). A Python test file is chosen when it changed itself, imports a changed module, also through other
+    modules, names a changed file in its code (`_names`), or runs a script that reaches one (`_scripts`: one its code
+    names as a whole string). No file counts by name that NOT_BY_NAME lists. The few tests that read the whole
+    repository are chosen for every change (quick_tests.EVERYWHERE).
 
     A case's own file (`case_of`: its helpers, adapters and records under `verification/projects/OWNER/REPO/NUMBER/`)
     is never chosen for by its file name, which it shares with every other case's and with shared modules
@@ -1305,37 +1321,37 @@ def changed_selection(root, doc, changed, indirect=False):
     changed_abs = {(root / c).resolve(): c for c in changed}
     named = [(c, CASE_LOCAL.match(c)) for c in changed if not NOT_BY_NAME.search(c)]
     cases = {m[1]: c for c, m in reversed(named) if m}  # each case with a changed file: the first one, to say why
-    reach = {}  # a named script's own imports, found once
     new_tests = {c for c in changed if unregistered_suite(root, c)}
-    # A module that is gone resolves to no file: a test that still imports its name uses it. What reached it through
-    # another module cannot be told any more, so with INDIRECT every test counts.
+    # A module that is gone resolves to no file: whatever still imports its name uses it.
     deleted = [Path(c) for c in changed
                if c.endswith(".py") and not (root/c).exists() and not case_of(c) and not Path(c).name.startswith("test_")]
+
+    def direct_of(file):
+        used = _direct(file, modules, cache, real)
+        if deleted:
+            names, loads = _imports(file, _loaders(modules, cache), cache)
+            # A deleted short name like util.py no longer resolves in _direct. The loader still names it.
+            named = {module for module, _ in names} | {Path(path).name for path in loads}
+            used = [*used, *(real / c for c in deleted if c.name in named or (c.parent.name if c.name == "__init__.py" else c.stem) in named
+                             or real / c == file.with_name("__init__.py"))]
+        return used
+
     if keep := FACTS_KEPT if real == ROOT else None:
         _facts(cache).load(keep)
-    for rel in sorted({r["file"] for r in doc["python"]} | new_tests):
-        test = (root / rel).resolve()
-        if not test.exists():
-            continue
-        files = closure(test, modules, cache, real) if indirect else {test, *_direct(test, modules, cache, real)}
-        gone = None
-        if deleted:
-            names, loads = _imports(test, _loaders(modules, cache), cache)
-            imported = {module for module, _ in names}
-            # A deleted short name like util.py no longer resolves in _direct. The loader still names it.
-            loaded = {Path(path).name for path in loads}
-            package = Path(rel).with_name("__init__.py")
-            gone = next((c for c in deleted if indirect or c == package or c.name in loaded
-                         or (c.parent.name if c.name == "__init__.py" else c.stem) in imported), None)
+    tests = {rel: test for rel in sorted({r["file"] for r in doc["python"]} | new_tests) if (test := (root / rel).resolve()).exists()}
+    python = [f for f in changed_abs if f.suffix == ".py"]
+    users = importers(python, tests.values(), direct_of)
+    scripts = {}  # for each test that nothing else chose, the scripts it runs as commands
+    for rel, test in tests.items():
         why = None
         if test in changed_abs:
             why = "it changed"
+        elif rel in quick_tests.EVERYWHERE:
+            why = "it reads the whole repository"
         elif bridge and rel in BRIDGE_SUITES:
             why = f"it checks the reader boundary of {bridge}"
-        elif gone:
-            why = f"shared module {gone} was deleted"
-        elif hit := next((c for f, c in changed_abs.items() if f in files), None):  # the first, as CHANGED lists them
-            why = f"it imports {hit}"
+        elif hit := next((changed_abs[f] for f in python if test in users[f]), None):  # the first, as CHANGED lists them
+            why = f"it imports {hit}" + ("" if (root / hit).exists() else ", which is gone")
         elif case_of(rel) in cases:
             why = f"it is a test of the case of {cases[case_of(rel)]}"
         else:
@@ -1354,22 +1370,19 @@ def changed_selection(root, doc, changed, indirect=False):
                     if every and c.endswith(".py"):
                         why = f"it reads every case's Python files ({CASES}), and {c} is one"
                         break
-                elif _names(c, own, text, indirect):
+                elif _names(c, own, text):
                     why = f"it names {c}"
                     break
-            if not why and indirect:  # a script it runs as a command imports what changed
-                for script in dict.fromkeys(s for f in dict.fromkeys(direct) for s in _scripts(f, modules, cache, real)):
-                    if script not in reach:
-                        reach[script] = closure(script, modules, cache, real)
-                    if hit := next((c for f, c in changed_abs.items() if f in reach[script]), None):
-                        try:
-                            shown = script.relative_to(real).as_posix()
-                        except ValueError:
-                            shown = script.name
-                        why = f"it names {shown}, which imports {hit}"
-                        break
+            if not why:
+                scripts[rel] = dict.fromkeys(s for f in dict.fromkeys(direct) for s in _scripts(f, modules, cache, real))
         if why:
             chosen[rel] = why
+    users = importers(python, {s for named in scripts.values() for s in named}, direct_of)
+    for rel, named in scripts.items():
+        if hit := next(((script, changed_abs[f]) for script in named for f in python if script in users[f]), None):
+            shown = hit[0].relative_to(real).as_posix() if hit[0].is_relative_to(real) else hit[0].name
+            chosen[rel] = f"it names {shown}, which imports {hit[1]}"
+    chosen = {rel: chosen[rel] for rel in tests if rel in chosen}
     if keep:
         _facts(cache).save(keep)
     return rust, chosen
@@ -1406,12 +1419,9 @@ def _rust_jobs(environ=os.environ, cpus=None):
 
 RUST_JOBS = _rust_jobs()
 _OUT = threading.Lock()  # one line at a time, from the Rust binaries and the Python files ending together
-# Python test files at a time: each is one process, mostly waiting on the processes its tests start. One after
-# another they took 514 s on 2026-11-17, more than twice Rust's 230 s beside them; three at a time, two in a job
-# with a memory limit (the Rust binaries have the larger share of it).
-PYTHON_JOBS = 2 if os.environ.get("VERIFY_MEMORY_LIMIT_MB") else max(1, min(3, (os.cpu_count() or 2) // 2))
-PYTHON_SECONDS = (Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "in-the-loop"
-                  / "python-test-seconds.json")  # what each Python test file took in the last whole default run
+# Python test files at a time: each is one process, mostly waiting on the processes its tests start. A job with a
+# memory limit has two (the Rust binaries have the larger share of it).
+PYTHON_JOBS = 2 if os.environ.get("VERIFY_MEMORY_LIMIT_MB") else max(1, min(14, (os.cpu_count() or 2) // 2))
 BINARY_SECONDS = "test-binary-seconds.json"  # in cargo's target directory: what each test binary took the last time
 
 
@@ -1423,7 +1433,7 @@ def rust_seconds(doc):
     return out
 
 
-def selected_runs(tier, doc, root, only, tests, test_threads, changed, indirect=False):
+def selected_runs(tier, doc, root, only, tests, test_threads, changed, reasons=False):
     """Resolve the candidate tests against the working tree, including unregistered tests."""
     if changed is not None:
         known = {r["file"] for r in doc["python"]}
@@ -1441,17 +1451,15 @@ def selected_runs(tier, doc, root, only, tests, test_threads, changed, indirect=
                     doc["python"].append({"file": rel, "name": "", "tier": "unit"})
     runs = tier_runs(tier, doc, root, only, tests, test_threads)
     if changed is not None:  # only the tests of what changed (CHANGED: repository paths)
-        rust, chosen = changed_selection(root, doc, changed, indirect)
+        rust, chosen = changed_selection(root, doc, changed)
         both = tier == "default" and not only and not tests and any(BRIDGE_INPUT.fullmatch(c) for c in changed)
         engine = both or any(c.startswith("engine/") and not c.endswith(".md") for c in changed)
         print(
-            f"{len(changed)} changed file(s): "
-            + (f"cargo test{' --test ' + ' --test '.join(rust) if rust else ''}" if rust is not None else "no lib cargo test")
+            f"{len(changed)} changed file(s) reach {len(chosen)} Python test file(s)"
+            + (f", cargo test{' --test ' + ' --test '.join(rust) if rust else ''}" if rust is not None else "")
             + (", engine workspace" if engine else "")
-            + f", {len(chosen)} Python test file(s)"
-            + ("" if indirect else " that use them directly (--indirect adds the rest, once, when the work lands)")
         )
-        for rel, why in chosen.items():
+        for rel, why in chosen.items() if reasons else ():
             print(f"  {rel}: {why}")
         for line in case_lines(changed, chosen):
             print(line)
@@ -1465,20 +1473,17 @@ def selected_runs(tier, doc, root, only, tests, test_threads, changed, indirect=
     return runs
 
 
-def python_results(runs, journal, retry, python_jobs, root, keep_times):
+def python_results(runs, journal, retry, python_jobs, root, known, brief=False):
+    """Run the Python test files. KNOWN times put the longest first, so that one long file doesn't set the end alone.
+    BRIEF prints no line for a file that passed."""
     failed, flaky, suites = [], [], []
     python = [r for r in runs if r[0] not in CARGO_RUNS]
-    kept = PYTHON_SECONDS if Path(root).resolve() == ROOT.resolve() else None  # this repository's files' times only
     if python_jobs > 1 and len(python) > 1:
-        # The longest first, by what each file took the last time here: the last files to start then end with the
-        # rest, and one long file doesn't set the end alone.
-        last = run_evidence.timings(kept)
-        python.sort(key=lambda r: -last.get(r[0], 0) if isinstance(last.get(r[0], 0), (int, float)) else 0)
-    out_lock, took_s, again_later = _OUT, {}, []
+        python.sort(key=lambda r: -quick_tests.expected(r, known))
+    out_lock, again_later = _OUT, []
 
     def one(run):
         label, argv, env, cwd = run
-        began = time.monotonic()
         first, output = journal.attempt(label, argv, env, cwd, python=True)
 
         def summary(text):
@@ -1486,10 +1491,10 @@ def python_results(runs, journal, retry, python_jobs, root, keep_times):
             return f"{label}: {ran[-1] if ran else 'no tests ran'}, {outcome[-1] if outcome else 'incomplete'}"
 
         with out_lock:
-            took_s[label] = round(time.monotonic() - began, 1)
             if first["exit"] == 0 and first["complete"]:
                 detail = f" [{first['executed']} executed; {first['skipped']} skipped]" if first["skipped"] else ""
-                print(f"ok   {summary(output)}{detail}", flush=True)
+                if not brief:
+                    print(f"ok   {summary(output)}{detail}", flush=True)
                 suites.append(run_evidence.suite(label, first, "clean-pass"))
             elif retry and first["complete"] and first["exit"] == 1 and run_evidence.failure_names(first):
                 again_later.append((run, first))
@@ -1533,11 +1538,9 @@ def python_results(runs, journal, retry, python_jobs, root, keep_times):
             again_later.clear()
     for item in again_later:
         rerun(*item)
-    if kept and keep_times and len(python) > 1:
-        try:
-            run_evidence.save_timings(kept, took_s)
-        except OSError:
-            pass
+    if Path(root).resolve() == ROOT:  # this repository's times only
+        with contextlib.suppress(OSError):
+            quick_tests.save([r for r in journal.rows if r["complete"] and "setup" in r and r["target"].endswith(".py")])
     order = [r[0] for r in runs]
     return sorted(failed, key=order.index), sorted(flaky, key=order.index), suites
 
@@ -1559,9 +1562,13 @@ def run_tier(
     evidence=None,
     lock_wait=0,
     workload="ordinary",
-    indirect=False,
+    slow=False,
+    parents=(),
 ):
     """Run one tier and report a verified retry separately from a clean pass.
+
+    With CHANGED, what differs from the revisions PARENTS, only the quick tests run (quick_tests.py), unless SLOW. The
+    default tier of this repository also asks the recorded runs (replay.py), and its whole history where slow tests run.
 
     Discover Rust executables before scheduling them so one failure never hides unstarted targets.
     Each executable can retry an identified case once. Python retries a file after other Python
@@ -1569,9 +1576,14 @@ def run_tier(
     """
     selection_start = time.monotonic()
     doc = json.loads(Path(path).read_text())
-    runs = selected_runs(tier, doc, root, only, tests, test_threads, changed, indirect)
-    # "changed" is what every record meant before the direct tests had a run of their own (2026-12-21).
-    changed_scope = "changed" if indirect else "changed-direct"
+    runs = selected_runs(tier, doc, root, only, tests, test_threads, changed, dry_run)
+    changed_scope = "changed" if slow else "changed-quick"
+    here = Path(root).resolve() == ROOT
+    known = quick_tests.times() if here else {}
+    if changed is not None and not slow:
+        runs, left = quick_tests.only(runs, doc, changed, parents, Path(root), known)
+        if left:
+            print(f"  {left} tests that take over {quick_tests.LIMIT} s are left for --slow")
     if changed is not None:
         if not runs:
             if not dry_run:
@@ -1645,8 +1657,15 @@ def run_tier(
         print("Built locked release bridge for the Rust and Python comparison", flush=True)
     background = ThreadPoolExecutor(max_workers=1) if cargo and not serial else None
     future = background.submit(rust) if background else None
-    keep_times = only != "rust" and changed is None and tier == "default"
-    failed, flaky, suites = python_results(runs, journal, retry, python_jobs, root, keep_times)
+    replays = None
+    if here and tier == "default" and only != "rust" and not tests:
+        replays = subprocess.Popen([sys.executable, str(ROOT / "lib/tools/replay.py"), "run", *([] if changed is not None and not slow else ["--history"])],
+                                   stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    failed, flaky, suites = python_results(runs, journal, retry, python_jobs, root, known, brief=changed is not None)
+    if replays:  # a difference is a warning: the change may intend it
+        said = replays.communicate()[0].rstrip()
+        journal.doc["replays"] = said.partition("\n")[0]
+        print(said, flush=True)
     if cargo:
         try:
             for label, (ok, retried, records) in (future.result() if future else rust()):
@@ -1875,13 +1894,13 @@ def main(argv=None):
     r.add_argument("--python-jobs", type=int, default=PYTHON_JOBS, metavar="N",
                    help=f"Python test files at a time (default {PYTHON_JOBS}); 1 is one after another")
     r.add_argument("--no-retry", action="store_true", help="what fails is not run a second time")
-    r.add_argument("--changed", action="store_true", help="only the tests that use what changed in @ (jj diff) directly: "
-                   "the test files that changed, import a changed module, or name a changed file; cargo test when lib/ or "
-                   "engine/ changed. A case's own file (verification/projects/OWNER/REPO/NUMBER/...) chooses the tests of its "
-                   "case alone. When @ is a merge, what differs from any of its parents, not only the conflict resolution")
+    r.add_argument("--changed", action="store_true", help="only the quick tests that what changed in @ (jj diff) reaches, "
+                   "also through other modules; cargo test when lib/ or engine/ changed. A case's own file "
+                   "(verification/projects/OWNER/REPO/NUMBER/...) chooses the tests of its case alone. When @ is a merge, "
+                   "what differs from any of its parents, not only the conflict resolution")
     r.add_argument("--from", dest="since", metavar="REV", help="with --changed: what changed since REV, not only in @")
-    r.add_argument("--indirect", action="store_true", help="with --changed: also the tests that reach what changed through "
-                   "other modules or a script they run. For whoever lands the work, once")
+    r.add_argument("--slow", "--indirect", action="store_true", help=f"with --changed: also the tests that take over "
+                   f"{quick_tests.LIMIT} s, and all recorded runs. Once before a landing, or when it helps (once called --indirect)")
     r.add_argument("--path", default=str(INVENTORY))
     lt = sub.add_parser("lint", help="check that the tests' tier tags, their sources and the inventory agree")
     lt.add_argument("--only", choices=("rust", "python"), help="one language")
@@ -1937,13 +1956,18 @@ def main(argv=None):
         run_evidence.report()
         return 0
     if a.command == "run":
-        if a.indirect and not (a.changed or a.since):
-            p.error("--indirect needs --changed or --from")
+        if a.slow and not (a.changed or a.since):
+            p.error("--slow needs --changed or --from")
         join_kill_order()
         changed = changed_paths(ROOT, a.since) if a.changed or a.since else None
+        parents = [a.since] if a.since else parents_of(ROOT) if changed else []
         if a.dry_run:
             return run_tier(a.tier, a.path, ROOT, a.only, a.test, a.test_threads, True, a.serial, not a.no_retry,
-                            changed, a.rust_jobs, a.python_jobs, indirect=a.indirect)
+                            changed, a.rust_jobs, a.python_jobs, slow=a.slow, parents=parents)
+        if a.only != "rust" and not any(map(BRIDGE_INPUT.fullmatch, changed or ())) and (stale := stale_bridge()):
+            print(f"No test was run. The Rust bridge in this checkout doesn't match its sources, and every test that reads through it "
+                  f"would fail for that alone.\n{stale}")
+            return 1
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import default_run  # the lock, one run at a time, and the record a push's gate reads
         observation = None
@@ -1962,7 +1986,7 @@ def main(argv=None):
         started = default_run.Started(ROOT) if whole else None
         code = run_tier(a.tier, a.path, ROOT, a.only, a.test, a.test_threads, False, a.serial, not a.no_retry, changed,
                         a.rust_jobs, a.python_jobs, tally=(tally := []), evidence=(record := {}), lock_wait=wait,
-                        workload=os.getenv("ITL_TEST_WORKLOAD","ordinary"), indirect=a.indirect)
+                        workload=os.getenv("ITL_TEST_WORKLOAD","ordinary"), slow=a.slow, parents=parents)
         if started and code == 0:
             started.passed(tally[-1] if tally else "passed", evidence=record)
         if whole:

@@ -260,7 +260,7 @@ When the run has ended:
   (a quota that has come back, say), at the user's word. **Status 4 is a sign-in**: the client's login no
   longer works, the end's `needs` says so with the command, and only a person ends it (above).
 - Collect what is back (`single_run.py collect NAME`) and triage it as above.
-- Before a land, check that the finished series had its [one run of the indirect tests](../../../llm-dlc/operating-notes.md#a-commit-runs-the-direct-tests-and-a-landing-adds-the-rest).
+- Before a land, check that the finished series had its [one run of the slower tests](../../../llm-dlc/operating-notes.md#a-commit-runs-the-quick-tests-and-the-replays).
 - Use `python3 llm-dlc/tools/single_run.py land NAME` for a run in a workspace and the queue's own step for a queued phase.
   Follow [A landing that conflicts](../../../llm-dlc/operating-notes.md#a-landing-that-conflicts) if it stops.
   Keep the run's landing receipt and ownership checks in that workflow. A line that changes what only a person decides (an

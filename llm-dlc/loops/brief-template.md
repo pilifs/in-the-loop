@@ -20,7 +20,7 @@ Put these under the brief's `## How to work through it`, adjusted to its own wor
 - **One step per cycle**, committed on its own with `sync.py commit`.
 - **Check each claim against the code first**, including the brief's own and its inputs'.
 - **Proofs, model checks and benchmark runs are queued, never run inline** (CLAUDE.md, Verification jobs and Tests).
-  Compiling and the tests run inline: the tests that use the change directly, while iterating and before each commit
+  Compiling and the tests run inline: the quick tests that the change reaches, while iterating and before each commit
   (`python3 lib/tools/test_costs.py run --changed`). The whole default run (`python3 lib/tools/test_costs.py
   run`, the unit and tool tiers) belongs to a promotion to `main`, not to a cycle (see Tests below). The proof tier
   runs as a job, for the tests whose inputs the change touched, with CLAUDE.md's one narrow inline exception. A new test is the
@@ -64,9 +64,9 @@ Say in the brief which of the two modes it runs in:
 
 ### Tests
 
-Every loop works by CLAUDE.md's Tests section, inline: a cycle runs the tests that use its change directly before its
-commit (`python3 lib/tools/test_costs.py run --changed`). The tests that reach the work through other modules run
-[once, when it is ready to land](../operating-notes.md#a-commit-runs-the-direct-tests-and-a-landing-adds-the-rest).
+Every loop works by CLAUDE.md's Tests section, inline: a cycle runs the quick tests that its change reaches before its
+commit (`python3 lib/tools/test_costs.py run --changed`). The slower tests run
+[once, when the work is ready to land](../operating-notes.md#a-commit-runs-the-quick-tests-and-the-replays).
 The whole default run (`python3 lib/tools/test_costs.py run`)
 is owed at a promotion to `main` and at a release, which run it themselves when no passed run covers the commit
 (`lib/tools/default_run.py`); a loop runs it only when it answers a question the changed tests cannot. A default

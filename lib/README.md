@@ -1484,13 +1484,44 @@ every warm verdict is the cold one. It is heavy, so it runs as a pipeline job.
 
 ## Tests
 
-Before a commit, run `python3 lib/tools/test_costs.py run --changed`. It takes only the tests that use
-the change directly. Add `--from REV` to include a series or `--dry-run` to inspect
+Before a commit, run `python3 lib/tools/test_costs.py run --changed`. It runs the quick tests that the change
+reaches and [replays recorded runs](#replays). Add `--from REV` to include a series or `--dry-run` to inspect
 [which tests the change selects](#how-changed-tests-are-selected). When the finished work is ready to land,
-[run the indirect tests once](../llm-dlc/operating-notes.md#a-commit-runs-the-direct-tests-and-a-landing-adds-the-rest).
+[run the slower tests once](../llm-dlc/operating-notes.md#a-commit-runs-the-quick-tests-and-the-replays).
 Check that the tests you need actually ran. An empty selection can exit zero.
 [Register new tests](#writing-a-test) and [queue affected proofs](#which-tier-to-run).
 A [whole default run](../llm-dlc/operating-notes.md#the-default-test-run-belongs-to-a-promotion-not-to-a-landing) is due at promotion.
+
+### Replays
+
+Most of what the tools decide has been decided before, in real runs, and the records are still there. A replay asks
+today's code the same question and compares the answers. [`replay.py`](tools/replay.py) does that for each component in
+[`replays/`](../replays). It starts nothing and changes nothing.
+
+```sh
+python3 lib/tools/replay.py run                         # the saved cases: a fraction of a second
+python3 lib/tools/replay.py run --history               # and every record on this machine
+python3 lib/tools/replay.py run COMPONENT --code REV    # what would an earlier version have answered?
+```
+
+`run --changed` includes the first and `--slow` the second. A difference is a warning.
+
+- **You didn't intend it:** find the cause. The line names the case and what changed in its answer.
+- **You did:** `replay.py accept COMPONENT --why "..."` keeps the new answer beside the recorded one, with the reason.
+- **A real run went wrong:** `replay.py save COMPONENT ID --why "..." --answer FILE` keeps its record with the right
+  answer. It differs until the code is fixed. Then save it once more without `--answer`, which trims it.
+- **A decision has no replay yet:** see which function makes it. If it also reads files, starts processes or writes, split off
+  the part that decides, and give that part plain data. Then add `replays/NAME/component.py`, some 30 lines that say
+  where the records are and how to ask, and run `replay.py save NAME`. The tool chooses a few small records that take every
+  branch. Where records hold what people or agents wrote, define `public`, so that none of it is saved.
+
+Saved cases are public. The history is not copied anywhere. Where it is missing, a component says "not run".
+
+#### Replace a test by a replay
+
+`python3 lib/tools/replay.py break COMPONENT --tests FILE::Class.test` changes the code on purpose, one place at a time, and
+lists the changes that the replays miss and the test notices. If there are none, the test adds nothing here and can go.
+If they matter, a small unit test usually shows them. Keep tests of what a replay can't show: a crash, two writers at once, a real process, a proof.
 
 ### Recover from a failed check
 
@@ -1533,13 +1564,13 @@ The runner starts every test off what is this machine's and not the tests' ([`to
 
 ### Run the test tools
 
-Every test, Rust and Python, has a cost tier, listed in [`tests/costs.json`](tests/costs.json) (see below): **unit** (in process, no subprocess, under 1 s), **tool** (spawns `javac`, `java`, the binary, a stand-in script or another process; under 10 s and 1 GB) and **proof** (JBMC, TLC, or over the tool tier's limits). [`tools/test_costs.py`](tools/test_costs.py) `run` is the one way to run each tier, from the repository root: `cargo test` in `lib/` and the [engine workspace](../engine/guide.md) separately, beside each Python test file the inventory lists (a new one once `estimate` has listed it), each in its own process (`python3 -m unittest MODULE`, one line each, and the output in full when it fails). The Python files run several at a time too (`--python-jobs N`, 3 by default and 2 in a job with a memory limit), the longest first by their last whole run here. Cargo only builds the test binaries; they then run several at a time (`--rust-jobs N`, by default half the run's CPUs and at most 4), each as cargo would run it and the longest first by the inventory, since cargo itself runs one binary after another and a run otherwise waits for the sum of them. Each binary's `Running` line and result are printed as it ends, and its output in full if it failed. `--rust-jobs 1` is plain `cargo test` beside the Python files, and `--serial` runs it after them. The proof tier always runs one binary at a time. A named failure gets one verified retry unless the caller supplies `--no-retry`. The run reports `FLAKY` only for a recovery supported by both attempts. A missing target, an abnormal exit or a failed assertion absent from the retry keeps the run incomplete. `--only rust` or `--only python` keeps one language, and `--dry-run` prints the commands.
+Every test, Rust and Python, has a cost tier, listed in [`tests/costs.json`](tests/costs.json) (see below): **unit** (in process, no subprocess, under 1 s), **tool** (spawns `javac`, `java`, the binary, a stand-in script or another process; under 10 s and 1 GB) and **proof** (JBMC, TLC, or over the tool tier's limits). [`tools/test_costs.py`](tools/test_costs.py) `run` is the one way to run each tier, from the repository root: `cargo test` in `lib/` and the [engine workspace](../engine/guide.md) separately, beside each Python test file the inventory lists (a new one once `estimate` has listed it), each in its own process (`python3 -m unittest MODULE`, one line each, and the output in full when it fails). The Python files run several at a time too (`--python-jobs N`, up to 14 by default and 2 in a job with a memory limit), the longest first by what their tests last took here. Cargo only builds the test binaries; they then run several at a time (`--rust-jobs N`, by default half the run's CPUs and at most 4), each as cargo would run it and the longest first by the inventory, since cargo itself runs one binary after another and a run otherwise waits for the sum of them. Each binary's `Running` line and result are printed as it ends, and its output in full if it failed. `--rust-jobs 1` is plain `cargo test` beside the Python files, and `--serial` runs it after them. The proof tier always runs one binary at a time. A named failure gets one verified retry unless the caller supplies `--no-retry`. The run reports `FLAKY` only for a recovery supported by both attempts. A missing target, an abnormal exit or a failed assertion absent from the retry keeps the run incomplete. `--only rust` or `--only python` keeps one language, and `--dry-run` prints the commands.
 
 ```bash
 python3 lib/tools/test_costs.py run               # the default run: the unit and tool tiers and the retier-pending tests
 python3 lib/tools/test_costs.py run --tier unit   # the unit tier alone
-python3 lib/tools/test_costs.py run --changed      # the tests that use what changed in @ directly (for a merge, against any parent); --from REV for a line of commits
-python3 lib/tools/test_costs.py run --changed --from BASE --indirect   # and the tests that reach it through other modules, once, before a landing
+python3 lib/tools/test_costs.py run --changed      # the quick tests that what changed in @ reaches (for a merge, against any parent); --from REV for a line of commits
+python3 lib/tools/test_costs.py run --changed --from BASE --slow   # and the slower ones with the whole recorded history, once, before a landing
 ```
 
 ### How changed tests are selected
@@ -1560,15 +1591,16 @@ A targeted integration test skips doctests. To check an API example, run the own
 `cargo test --doc` and check its name in the output. A README fence alone is illustrative.
 See [the graph example](../engine/README.md#check-the-graph-example) for the feature and Rustdoc checks.
 
-A Python test file runs before a commit when it uses the change directly:
+A change reaches a Python test file in one of these ways:
 
 - The test file itself changed.
-- It imports a changed module, by name or by path, or still imports a deleted or renamed one.
-- Its code names the changed file. For anything but a Python file, the code of a module it imports counts too.
+- It imports a changed module, by name or by path, also through other modules, or still imports a deleted or renamed one.
+- Its code, or that of a module it imports, names the changed file.
+- It runs a script that imports a changed module.
 
-With `--indirect` it also runs when it reaches a changed module through other modules or through a script it runs.
-[Do that once, before a landing](../llm-dlc/operating-notes.md#a-commit-runs-the-direct-tests-and-a-landing-adds-the-rest).
-With it, a deleted or renamed module chooses every test file, because what reached it can no longer be told.
+Three test files read the whole repository and run whole with every change ([quick_tests.py](tools/quick_tests.py)). Of the others only
+the quick tests run without `--slow`. A test is quick when it took at most 0.2 seconds in one of its last three runs here,
+its share of its class's set-up included. A test without a time also runs, and so does one whose own text changed.
 
 A string names a file by its path or, from ten characters up, by its file name. A guide needs a string that is
 exactly its path or file name, so a message that points a reader to it chooses nothing.
@@ -1597,8 +1629,8 @@ The full default run, single-language and individual target selections keep thei
 ### Which tier to run
 
 - **The default run** includes `cargo test --manifest-path lib/Cargo.toml --profile test-fast`, `cargo test --manifest-path engine/Cargo.toml --workspace --locked` and every Python suite, with nothing skipped that ran before the tiers. `test-fast` ([`Cargo.toml`](Cargo.toml)) is the dev profile, its checks kept, at the first optimisation level: the tests that run the tool's own engine are several times faster in it, and a build after an edit takes about twice as long. Plain `cargo test` is still the dev profile, in its own folder of `target/`, so the two don't rebuild each other. The default run is much more expensive than the tests of one change, so it is not run for every commit:
-  - **While iterating and before a commit**, run the tests that use what you changed: `run --changed`, or `cargo test --test NAME`, `python3 FILE`, and `examples/tools/validate_example.py` for an example's files.
-  - **When finished work is ready to land**, [add the indirect tests once](../llm-dlc/operating-notes.md#a-commit-runs-the-direct-tests-and-a-landing-adds-the-rest).
+  - **While iterating and before a commit**, run the quick tests that your change reaches: `run --changed`, or `cargo test --test NAME`, `python3 FILE`, and `examples/tools/validate_example.py` for an example's files.
+  - **When finished work is ready to land**, [add the slower tests once](../llm-dlc/operating-notes.md#a-commit-runs-the-quick-tests-and-the-replays).
   - **At promotion** the gate requires a passing run covering the selected tree. See
     [when a run is due](../llm-dlc/operating-notes.md#the-default-test-run-belongs-to-a-promotion-not-to-a-landing).
     A checkpoint, completed example or merge incurs no such requirement.

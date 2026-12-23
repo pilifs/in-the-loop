@@ -1,0 +1,84 @@
+"""Which tests are quick enough for every commit, by what each took on this machine the last three times.
+
+A test's time includes its share of what its class and module set up. The least of the three times counts, because a busy
+machine only adds to it. A test without a time runs, and so does one whose own text has changed.
+"""
+import ast
+from collections import defaultdict
+import fcntl
+import json
+import os
+from pathlib import Path
+import subprocess
+
+import run_evidence
+from unittest_evidence import name
+
+LIMIT = 0.2  # seconds. A test that takes longer waits for `test_costs.py run --changed --slow`.
+TIMES = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "in-the-loop/python-case-seconds.json"
+# These read the whole repository, so no import tells when a change concerns them. They run whole with every change.
+EVERYWHERE = ("llm-dlc/tools/test_architecture.py", "llm-dlc/tools/test_loop_inventory.py", "verification/test_workflow_replay.py")
+
+
+def times(path=TIMES):
+    """{test file: {test: its last times}}"""
+    try:
+        known = json.loads(path.read_bytes())
+    except (OSError, ValueError):
+        return {}
+    return known if isinstance(known, dict) else {}
+
+
+def save(rows, path=TIMES):
+    """Add the times of finished test files, ROWS as run_evidence records them."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.with_suffix(".lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        known = times(path)
+        for row in rows:
+            old = known.get(row["target"], {})
+            took = {name(c["name"]): [*old.get(name(c["name"]), []), round(c["seconds"] + row["setup"].get(c["name"].rpartition(".")[0], 0), 3)][-3:]
+                    for c in row["cases"] if c["status"] == "passed"}
+            known[row["target"]] = {**old, **took} if row["leftOut"] else took  # a whole run also tells what is gone
+        run_evidence.save(path, known)
+
+
+def texts(source):
+    """Each test of a file with its own text, whatever its comments and layout."""
+    return {f"{c.name}.{f.name}": ast.dump(f) for c in ast.walk(ast.parse(source)) if isinstance(c, ast.ClassDef)
+            for f in c.body if isinstance(f, (ast.FunctionDef, ast.AsyncFunctionDef)) and f.name.startswith("test")}
+
+
+def rewritten(root, file, parents):
+    """The tests of FILE whose text none of the revisions PARENTS has."""
+    now = texts((root / file).read_text())
+    for parent in parents:
+        shown = subprocess.run(["jj", "--ignore-working-copy", "--quiet", "file", "show", "-r", parent, f'root:"{file}"'],
+                               cwd=root, capture_output=True, text=True)
+        before = {} if shown.returncode else texts(shown.stdout)
+        now = {test: text for test, text in now.items() if before.get(test) != text}
+    return set(now)
+
+
+def only(runs, inventory, changed, parents, root, known):
+    """RUNS without the tests over LIMIT, and how many those are. A file that has no other test isn't started."""
+    names, kept, left = defaultdict(set), [], 0
+    for row in inventory["python"]:
+        names[row["file"]].add(row["name"])
+    for label, argv, env, cwd in runs:
+        slow = {test for test, took in known.get(label, {}).items() if min(took) > LIMIT} if label not in EVERYWHERE else set()
+        if slow and label in changed:
+            try:
+                slow -= rewritten(root, label, parents)
+            except SyntaxError:
+                slow = set()
+        left += len(slow)
+        if label in changed or not names[label] or names[label] - slow:
+            kept.append((label, argv, {**env, "ITL_TESTS_LEFT_OUT": "\n".join(sorted(slow))} if slow else env, cwd))
+    return kept, left
+
+
+def expected(run, known):
+    """What a run of one file should take, to start the longest first."""
+    left = set(run[2].get("ITL_TESTS_LEFT_OUT", "").split("\n"))
+    return sum(min(took) for test, took in known.get(run[0], {}).items() if test not in left)

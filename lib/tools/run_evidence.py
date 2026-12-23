@@ -217,7 +217,8 @@ class Run:
         if python:
             try:
                 data = json.loads(meta.read_bytes())
-                row.update(cases=data["cases"], fixtureErrors=data["fixtureErrors"], complete=not data["fixtureErrors"])
+                row.update(cases=data["cases"], fixtureErrors=data["fixtureErrors"], complete=not data["fixtureErrors"],
+                           setup=data["setup"], leftOut=bool(env.get("ITL_TESTS_LEFT_OUT")))
             except (OSError, ValueError, KeyError, TypeError):
                 row["complete"] = False
                 events = slot / "events.jsonl"

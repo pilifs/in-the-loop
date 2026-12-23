@@ -113,15 +113,18 @@ For registered scratch, input references and reversible release use [proof stora
 
 ## Tests
 
-- Before committing, run only the tests that use your change directly, with `python3 lib/tools/test_costs.py run --changed`.
-  It picks the test files that changed, import a changed module or name a changed file. Add `--from REV` for a series.
-  Never widen it for a commit. The tests that reach the change through other modules run once,
-  [when the finished work is ready to land](llm-dlc/operating-notes.md#a-commit-runs-the-direct-tests-and-a-landing-adds-the-rest), with `--from BASE --indirect`.
+- Before committing, run `python3 lib/tools/test_costs.py run --changed`. It takes seconds: the quick tests that your change
+  reaches, and [replays](lib/README.md#replays) of what real runs recorded. Add `--from REV` for a series.
+  A replay that differs is a warning. Find the cause, or keep the new answer with its reason.
+  Run slower tests where they help, and all of them once
+  [when the finished work is ready to land](llm-dlc/operating-notes.md#a-commit-runs-the-quick-tests-and-the-replays), with `--from BASE --slow`.
   For an example’s own files use `python3 examples/tools/validate_example.py NNN`
   and add `--replay` when replay inputs changed. Test shared code separately.
 - A whole default run is owed only at promotion. It runs inline even when needed to investigate shared changes or failures.
   A failed default run takes priority. First read [when to run it](llm-dlc/operating-notes.md#the-default-test-run-belongs-to-a-promotion-not-to-a-landing).
   Never use `--skip-tests` as an agent.
+- When a real run shows a defect, save its record as a replay. Small unit tests document new behavior.
+  Remove an old test once [the replays notice what it notices](lib/README.md#replace-a-test-by-a-replay).
 - Choose the cheapest [tier](lib/README.md#tests) that shows the behavior. Unit tests run in process under one second.
   Tool tests use subprocesses under ten seconds and 1 GB. Prefer a stand-in where sufficient.
   Queue affected proof tests. The only inline exception is one directly targeted proof test, once,

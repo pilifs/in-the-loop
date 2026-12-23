@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T21:50:29.434Z",
-  "ended": "2026-12-22T23:51:26.207Z",
-  "duration_seconds": 93657,
+  "ended": "2026-12-23T00:26:38.652Z",
+  "duration_seconds": 95769,
   "stats": {
     "turns": 23,
-    "api_calls": 1034,
-    "tool_calls": 1716,
-    "tool_errors": 20,
+    "api_calls": 1100,
+    "tool_calls": 1797,
+    "tool_errors": 23,
     "compactions": 19,
     "peak_context_tokens": 566517,
     "usage": {
-      "input_tokens": 2114,
-      "output_tokens": 1869143,
-      "cache_read_input_tokens": 303897880,
-      "cache_creation_input_tokens": 8505501
+      "input_tokens": 2246,
+      "output_tokens": 1997599,
+      "cache_read_input_tokens": 326297909,
+      "cache_creation_input_tokens": 8802278
     }
   },
   "tools": {
-    "Bash": 1670,
+    "Bash": 1751,
     "Read": 18,
     "Write": 8,
     "SendMessage": 4,
@@ -318,24 +318,24 @@
     {
       "index": 19,
       "started": "2026-12-22T23:41:33.519Z",
-      "ended": "2026-12-22T23:51:26.207Z",
+      "ended": "2026-12-23T00:26:38.652Z",
       "turns": 0,
-      "api_calls": 17,
+      "api_calls": 83,
       "usage": {
-        "input_tokens": 34,
-        "output_tokens": 27590,
-        "cache_read_input_tokens": 2316941,
-        "cache_creation_input_tokens": 147464
+        "input_tokens": 166,
+        "output_tokens": 156046,
+        "cache_read_input_tokens": 24716970,
+        "cache_creation_input_tokens": 444241
       },
-      "peak_context_tokens": 169015
+      "peak_context_tokens": 465792
     }
   ],
   "log": {
-    "sha256": "f27012b7df29155c664a33e4ccbf34c1c131701b01f54871d02cf9d9e5c41ae4",
-    "bytes": 19859807,
-    "lines": 11856,
+    "sha256": "22e5c23d9feb6c96123dd060000bf50a8541d529a9e8a27cf9813410b127bb01",
+    "bytes": 20710303,
+    "lines": 12421,
     "gzip_bytes": null,
-    "cutId": "69724d35316a5599f8dd21c28b1e83469c60685f9167d337aaac7ed90ec1de1c",
+    "cutId": "e94a3c52ffd355bfc036869bc3646cc20093ea2426a1524b8d7152f171a1dc92",
     "generation": 1,
     "stream": "7d663278-cddd-41c6-8982-a4bd1f388931"
   },
@@ -788,6 +788,14 @@
       "summary": "Replay recorded runs against today's code",
       "body": "The new tool lib/tools/replay.py asks today's code the questions that real runs recorded and says where the answers differ. A folder of replays/ is one component: where its history lies, how to ask the code, and the few small records that take all of its branches. All 55 saved cases take 0.1 seconds. All history on this machine takes under half a minute and stays where it is.\n\nThe first six components are the queue's steps, job outcomes, the follow-up work of a landing, published verdicts, joined session manifests and the check of a setup against its plan. More than 5,000 records agree. The others are listed with their reason in known.json. Two past defects are kept as cases: the manifest join that dropped published logs (590980744a) and the setups that landed without a planned task (VF-108).\n\nwriter_projections.wanted is the deciding half of schedule, split off so that a replay can ask it without a ledger.\n\nVerified with the tool's own seven quick tests, the 68 tests of the modules that use writer_projections, and break, which changes the code on purpose and lists what no case notices. The join from before 590980744a loses the same logs again on eight real merges.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "f27012b7df29155c664a33e4ccbf34c1c131701b01f54871d02cf9d9e5c41ae4"
+    },
+    {
+      "change_id": "ozwnpqxtqtppzkuwnzkvrsxrwkkqlpwz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Run the quick tests a change reaches, and the replays, at each commit",
+      "body": "The user's decision of 22 December. 'test_costs.py run --changed' runs every test that the change reaches, also through other modules, and that takes at most 0.2 seconds here. It also replays the saved cases. With --slow it runs the slower tests and the whole recorded history, once before a landing. --indirect stays as its old name, because queued briefs quote it.\n\nWhat a test takes is measured in every run, with its share of its class's set-up, and the least of the last three times counts. A test without a time runs, and so does one whose own text changed. Three test files read the whole repository and run with every change.\n\nUp to fourteen test files run at a time. A Rust bridge that doesn't match its sources is reported once instead of failing every test that reads through it. The choice of tests walks the imports once instead of once per test file and gives the same answer on twelve recorded changes.\n\nOn nine recorded changes to the tools the check takes 7.6 to 12 seconds, 7.8 in the middle, for about 200 test files and 2,000 tests. The tests that use a change directly had taken four and a half minutes in the middle.\n\nVerified with the changed tests, with a full Python run of 341 files before the last edits, and with the new check on this change (192 of 192 files).\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "22e5c23d9feb6c96123dd060000bf50a8541d529a9e8a27cf9813410b127bb01"
     }
   ],
   "logs": {
@@ -1049,6 +1057,15 @@
       "lines": 11856,
       "gzip_bytes": null,
       "cutId": "69724d35316a5599f8dd21c28b1e83469c60685f9167d337aaac7ed90ec1de1c",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "22e5c23d9feb6c96123dd060000bf50a8541d529a9e8a27cf9813410b127bb01": {
+      "url": null,
+      "bytes": 20710303,
+      "lines": 12421,
+      "gzip_bytes": null,
+      "cutId": "e94a3c52ffd355bfc036869bc3646cc20093ea2426a1524b8d7152f171a1dc92",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     }

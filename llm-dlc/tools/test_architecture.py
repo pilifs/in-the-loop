@@ -126,7 +126,10 @@ class Ownership(unittest.TestCase):
         for path in TOOLS.rglob("*.py"):
             if path.name.startswith("test_"):
                 continue
-            tree = ast.parse(path.read_bytes())
+            text = path.read_text()  # a file that mentions none of the names has nothing to find, and most don't
+            if path.stem not in QUEUE_WORKFLOWS and not any(name in text for name in (*protected, "R2Client", "storage_literals", "QUEUE", "queue.json")):
+                continue
+            tree = ast.parse(text)
             if path.stem != "queue_state":
                 for line, reason in queue_writes(tree, path.stem in QUEUE_WORKFLOWS):
                     cls.queue_errors.append(f"{path.name}:{line}: {reason}")
