@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-23T22:51:09.046Z",
-  "duration_seconds": 53724,
+  "ended": "2026-12-23T22:54:04.739Z",
+  "duration_seconds": 53899,
   "stats": {
     "turns": 20,
-    "api_calls": 703,
-    "tool_calls": 1012,
+    "api_calls": 710,
+    "tool_calls": 1020,
     "tool_errors": 14,
     "compactions": 7,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 1458,
-      "output_tokens": 1453256,
-      "cache_read_input_tokens": 243355644,
-      "cache_creation_input_tokens": 3932596
+      "input_tokens": 1472,
+      "output_tokens": 1458563,
+      "cache_read_input_tokens": 245428230,
+      "cache_creation_input_tokens": 3955027
     }
   },
   "tools": {
-    "Bash": 966,
+    "Bash": 974,
     "Agent": 12,
     "SendMessage": 11,
     "Write": 10,
@@ -151,24 +151,24 @@
     {
       "index": 7,
       "started": "2026-12-23T22:33:11.628Z",
-      "ended": "2026-12-23T22:51:09.046Z",
+      "ended": "2026-12-23T22:54:04.739Z",
       "turns": 0,
-      "api_calls": 40,
+      "api_calls": 47,
       "usage": {
-        "input_tokens": 80,
-        "output_tokens": 46328,
-        "cache_read_input_tokens": 8199817,
-        "cache_creation_input_tokens": 260476
+        "input_tokens": 94,
+        "output_tokens": 51635,
+        "cache_read_input_tokens": 10272403,
+        "cache_creation_input_tokens": 282907
       },
-      "peak_context_tokens": 282027
+      "peak_context_tokens": 304458
     }
   ],
   "log": {
-    "sha256": "d9bd77f92fe5a94d52cc6ca033081c9dc86df271e527238372b5f42e3c9d0ea2",
-    "bytes": 9244273,
-    "lines": 7898,
+    "sha256": "d2f52f021fe325592996e3c6d00a4d9f1c40cff8e4493627bb6ea7f006f18520",
+    "bytes": 9324958,
+    "lines": 7961,
     "gzip_bytes": null,
-    "cutId": "e149f610cc79595082075031ace562268d5b1881955ab2b9ee9a428e63656b4c",
+    "cutId": "937e1381cb0f40e6d04000816240842764c93bba1ddd744628e2bfef6807caa9",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -794,6 +794,14 @@
       "summary": "Accept the question file as the project worker wrote it",
       "body": "Seven finished project reviews were refused at publication since 15 December: \"finite JVM evidence does not match the caller in its job source\" (VF-134). Their evidence is good. The registered comparison.json spells a character as an escape. The worker loaded the file, wrote it again with the character itself, and recorded the digest of that copy, so the publisher found no file with that digest.\n\nThe worker now copies the registered bytes when no question is withheld. The three checks that compare the digest also accept the same document in the worker's earlier form. Any other difference is still refused.\n\nAll seven reviews were rendered in memory with the real records and reach the state reported, as does S11, which was published before. No job has to run again. The entry lists the seven commands with which the watcher publishes them after the landing. 145 of 145 reached test files pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "d9bd77f92fe5a94d52cc6ca033081c9dc86df271e527238372b5f42e3c9d0ea2"
+    },
+    {
+      "change_id": "vomlulplzxmquwsxtlqqmysxtoxvtusr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compare claim and build too when old proofs run again (verification pending)",
+      "body": "INK-R's review of the rerun of 299 older example tasks (eb26c90a8add): a matching verdict could hide a failed build or another claim. The comparison now also requires the same claim, revisions, engine, expectation and every single obligation, and a build that ended well. Applied to the 147 tasks that were decided more than once before, it finds no difference, so it raises no false alarm.\n\nA job runs at the commit that added it, so the 48 jobs are submitted again beside the changed script, as batch older-example-proofs. The first 48 never left this workspace and are removed.\n\nBatch: older-example-proofs, 48 jobs in verification/batches/older-example-proofs.json\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d2f52f021fe325592996e3c6d00a4d9f1c40cff8e4493627bb6ea7f006f18520"
     }
   ],
   "logs": {
@@ -1235,6 +1243,15 @@
       "lines": 7898,
       "gzip_bytes": null,
       "cutId": "e149f610cc79595082075031ace562268d5b1881955ab2b9ee9a428e63656b4c",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "d2f52f021fe325592996e3c6d00a4d9f1c40cff8e4493627bb6ea7f006f18520": {
+      "url": null,
+      "bytes": 9324958,
+      "lines": 7961,
+      "gzip_bytes": null,
+      "cutId": "937e1381cb0f40e6d04000816240842764c93bba1ddd744628e2bfef6807caa9",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }

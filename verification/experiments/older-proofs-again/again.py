@@ -7,8 +7,9 @@ On 2026-11-23 two faults of the checker were fixed that could let it prove a fal
     again.py run NNN TASK,TASK [SECONDS]       run them, compare, write results/NNN.json (SECONDS: the checker's limit)
     again.py manifest CREATED                  the batch that runs them all, a job an example
 
-`run` exits 1 if a verdict or one of its obligations changed or a task gave none. The whole receipt is kept only then:
-all of them together are 107 MB.
+`run` exits 1 if the build failed, a task gave no verdict, or the source claim, revisions, engine, verdict or
+obligations changed. The report records the build exit code separately. Full receipts are kept for tasks with
+changed or missing results. All of them together would take 107 MB.
 """
 import collections
 import json
@@ -35,19 +36,28 @@ def newest(found: dict[str, dict]) -> dict | None:
 
 
 def verdict(receipt: dict) -> dict:
-    said = receipt["conclusion"]
-    return {"status": said["status"], "vacuous": said.get("vacuous"),
-            "obligations": {f"{o['kind']} {o['name']}": o["status"] for o in said.get("obligations") or []}}
+    said, claim = receipt["conclusion"], receipt["claim"]
+    target = claim["target"]
+    # Example 105 already kept the source key inside the statement. The
+    # artifact ID can change with the sidecar even for an unchanged claim.
+    key = target.get("claimKey") or claim["statement"]["claim"]["key"]
+    # Order can change. A later obligation with the same name must not hide an earlier one.
+    obligations = [{k: o[k] for k in ("kind", "name", "statement", "status")} for o in said.get("obligations") or []]
+    return {"claimKey": key, "revisions": target["revisions"], "engine": receipt["attempt"]["engine"],
+            "status": said["status"], "vacuous": said.get("vacuous"), "expectation": said["expectation"],
+            "obligations": sorted(obligations, key=lambda o: json.dumps(o, sort_keys=True))}
 
 
 def compare(before: dict, after: dict | None) -> dict:
     """One task's line: what it was, what it is now, and whether that is the same."""
-    row = {"before": {**verdict(before), "attempt": before["attempt"]["id"], "checker": before["attempt"]["tools"].get("jvmcontract")}}
+    then = verdict(before)
+    row = {"before": {**then, "attempt": before["attempt"]["id"], "checker": before["attempt"]["tools"].get("jvmcontract")}}
     if after is None:
         return {**row, "after": None, "same": False}
-    row["after"] = {**verdict(after), "attempt": after["attempt"]["id"], "checker": after["attempt"]["tools"].get("jvmcontract"),
+    now = verdict(after)
+    row["after"] = {**now, "attempt": after["attempt"]["id"], "checker": after["attempt"]["tools"].get("jvmcontract"),
                     "seconds": after["attempt"].get("seconds")}
-    return {**row, "same": verdict(before) == verdict(after)}
+    return {**row, "same": then == now}
 
 
 def old() -> dict[str, dict[str, dict]]:
@@ -75,8 +85,9 @@ def run(number: str, tasks: list[str], seconds: str | None) -> int:
     before = {t: receipts(folder / "receipts" / t) for t in tasks}
     out = HERE / "results"
     out.mkdir(exist_ok=True)
-    said = subprocess.run([sys.executable, "examples/tools/build.py", number, "--tasks", ",".join(tasks),
-                           *(["--checker-seconds", seconds] if seconds else [])], cwd=ROOT, stdout=subprocess.PIPE, text=True).stdout
+    build = subprocess.run([sys.executable, "examples/tools/build.py", number, "--tasks", ",".join(tasks),
+                            *(["--checker-seconds", seconds] if seconds else [])], cwd=ROOT, stdout=subprocess.PIPE, text=True)
+    said = build.stdout
     print(said, flush=True)
     rows = {}
     for task in tasks:
@@ -88,9 +99,12 @@ def run(number: str, tasks: list[str], seconds: str | None) -> int:
             for attempt in new:
                 shutil.copytree(here / attempt, out / "changed" / folder.name / task / attempt)
     changed = [t for t, r in rows.items() if not r["same"]]
-    (out / f"{number}.json").write_text(json.dumps({"example": folder.name, "tasks": rows, "changed": changed}, indent=1) + "\n")
+    report = {"example": folder.name, "buildExit": build.returncode, "tasks": rows, "changed": changed}
+    (out / f"{number}.json").write_text(json.dumps(report, indent=1) + "\n")
     print(f"{folder.name}: {len(tasks) - len(changed)} of {len(tasks)} verdicts are the same" + (f"; changed or missing: {', '.join(changed)}" if changed else ""))
-    return int(bool(changed))
+    if build.returncode:
+        print(f"build.py exited {build.returncode}", file=sys.stderr)
+    return int(bool(changed or build.returncode))
 
 
 def manifest(created: str) -> dict:
@@ -110,7 +124,7 @@ def manifest(created: str) -> dict:
                      "override": {"resources": {"cpus": 2.0, "memory": f"{memory}G", "duration": f"{minutes}m", "timeout": f"{3 * minutes}m"},
                                   **({"requires": [*REQUIRES, "maven"]} if builds else {})}})
     where = HERE.relative_to(ROOT)
-    return {"schema": "itl-job-batch/v1", "batch": "older-proofs-again", "title": "Older example proofs on today's checker", "created": created,
+    return {"schema": "itl-job-batch/v1", "batch": "older-example-proofs", "title": "Older example proofs on today's checker", "created": created,
             "submitted": {"by": "the clean-up of the findings list"},
             "template": {
                 "title": "Decide {count} older tasks of example {row} again",
