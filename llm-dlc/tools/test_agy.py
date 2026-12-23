@@ -612,10 +612,29 @@ print(json.dumps(dict(added=[])))
 
     def test_only_agys_own_words_say_how_a_command_ended(self):
         """The replays of recorded turns have the other sentences."""
-        from client_events import agy_ended
+        from client_events import agy_ended, agy_step
         self.assertEqual(agy_ended("Command failed to run: EOF.\n\nNo output from the command."), "failed")
         for output in (None, "", "The command is done.", "ok\nCommand exited with code 0."):
             self.assertIsNone(agy_ended(output))
+        self.assertIsNone(agy_step(dict(step_type="checkpoint", tool_info="other")))
+
+        # A failed command can print a successful command's result. Only an explicit
+        # success in agy's own header may trigger the post-turn commit hook.
+        command = "jj commit -m example"
+        for output, status in [
+            ("Duration: 6s\r\nCommand exited with code 0.\r\n", "completed"),
+            ("Command exited with code 1.\n\nCommand exited with code 0.", "failed"),
+            ("Command failed to run: EOF.", "failed"),
+            ("Command was terminated by signal or canceled.", "cancelled"),
+            ("unknown", None),
+        ]:
+            info = dict(name="run_command", parameters=dict(CommandLine=command), output=output)
+            step = dict(step_index=1, step_type="tool", state="DONE", tool_info=info)
+            self.assertEqual(agy_step(step), ("run_command", "DONE", status))
+            turn = SimpleNamespace(items=0, commits=[])
+            with mock.patch.object(agent_client, "emit"):
+                agent_client.agy_client._handle_step_update(agent_client, step, self.session, turn, {}, set(), [])
+            self.assertEqual(turn.commits, [command] if status == "completed" else [], output)
 
     def test_itl_pairs_only_explicit_tool_steps_on_the_same_client_attempt(self):
         import client_events

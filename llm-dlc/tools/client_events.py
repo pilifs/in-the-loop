@@ -9,6 +9,7 @@ import uuid
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "engine/python"))
 from itl_events import Events, LaunchUnavailable, event, identity
 import factory_launch
+from agy_client import agy_ended
 
 SOURCE = "agent-client/codex"
 AGY = "agent-client/agy"
@@ -25,32 +26,16 @@ AGY_TOOLS = {
 }
 
 
-# What agy says of its own before it says how a command ended: two lines if the output is long, one if the
-# command went on in the background.
-AGY_PREFACE = ("The tool's output was truncated due to being too long.",
-               "Here is a preview with the middle of the output truncated:", "Duration: ")
-AGY_NOT_RUN = "Command failed to run: "
-
-
-def agy_ended(output):
-    """How a shell command ended, as agy says above everything that the command printed. Reads no further than that."""
-    for line in output.splitlines() if isinstance(output, str) else ():
-        if not line or line.startswith(AGY_PREFACE):
-            continue
-        if line == "Command was terminated by signal or canceled.":
-            return "cancelled"  # by agy. A command that dies by a signal has an exit status.
-        if line.startswith(AGY_NOT_RUN):
-            return "failed"
-        code = re.fullmatch(r"Command exited with code (-?\d+)\.", line)
-        return ("completed" if code[1] == "0" else "failed") if code else None
-
-
 def agy_step(step):
     """A tool step of agy as its recording keeps it: (tool, state, how it ended). None for any other step."""
+    if step.get("step_type") != "tool":
+        return None
     info = step.get("tool_info") or {}
+    if not isinstance(info, dict):
+        return None
     name = step.get("tool_name") or info.get("name")
     state = step.get("state")
-    if (step.get("step_type") != "tool" or not isinstance(name, str) or name not in AGY_TOOLS or info.get("name", name) != name
+    if (not isinstance(name, str) or name not in AGY_TOOLS or info.get("name", name) != name
             or state not in ("ACTIVE", "DONE", "ERROR", "CANCELED")):
         return None
     if state == "ACTIVE":

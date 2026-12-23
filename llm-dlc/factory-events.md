@@ -499,6 +499,8 @@ A finish alone stays visible. To agy every command that ran is done. So its
 status comes from what agy says above the output, such as `Command exited
 with code 1.` Without such a sentence the status is missing. Turns recorded
 before 2026-12-23 show a failed command as completed.
+The post-turn fallback for a plain commit requires a successful exit in that same header.
+Printing a success message in the command output cannot trigger it.
 A failed tool can precede a successful turn, and a child
 can exit zero even when the adapter reports failure. When a result names a
 different conversation from the binding, observation stops. A conversation

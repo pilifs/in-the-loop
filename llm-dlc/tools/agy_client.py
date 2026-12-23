@@ -218,6 +218,33 @@ def agy_argv(model: str, effort: str, conv_id: str | None, cwd: Path, session: s
     return argv
 
 
+# What agy says of its own before it says how a command ended: two lines if the output is long, one if the
+# command went on in the background.
+AGY_PREFACE = ("The tool's output was truncated due to being too long.",
+               "Here is a preview with the middle of the output truncated:", "Duration: ")
+AGY_NOT_RUN = "Command failed to run: "
+
+
+def agy_lines(output):
+    """Read nonempty lines lazily. A command can print megabytes after its status."""
+    if isinstance(output, str):
+        for match in re.finditer(r"[^\r\n]+", output):
+            yield match[0]
+
+
+def agy_ended(output):
+    """How a shell command ended, as agy says above everything that the command printed."""
+    for line in agy_lines(output):
+        if line.startswith(AGY_PREFACE):
+            continue
+        if line == "Command was terminated by signal or canceled.":
+            return "cancelled"  # by agy. A command that dies by a signal has an exit status.
+        if line.startswith(AGY_NOT_RUN):
+            return "failed"
+        code = re.fullmatch(r"Command exited with code (-?\d+)\.", line)
+        return ("completed" if code[1] == "0" else "failed") if code else None
+
+
 def _agy_tool_norm(name: str, params: dict) -> tuple[str, dict]:
     inp = dict(params) if isinstance(params, dict) else {}
     if name == "run_command":
@@ -300,9 +327,9 @@ def _handle_step_update(ac, su: dict, session: str, turn, text_buf: dict[int, li
             is_err = bool(err_obj) or state != "DONE"
             if err_msg:
                 out_text = f"{out_text}\n{err_msg}".strip()
-            if not is_err and norm_name == "Bash" and ac.PLAIN_COMMIT.search(norm_inp.get("command") or ""):
-                if "Command exited with code 0." in out_text or "Command exited with code" not in out_text:
-                    turn.commits.append(norm_inp["command"])
+            if (not is_err and norm_name == "Bash" and ac.PLAIN_COMMIT.search(norm_inp.get("command") or "")
+                    and agy_ended(out_text) == "completed"):
+                turn.commits.append(norm_inp["command"])
             ac.emit({"type": "user", "session_id": session,
                      "message": {"role": "user", "content": [
                          {"type": "tool_result", "tool_use_id": call_id, "content": out_text, "is_error": is_err}]}})
