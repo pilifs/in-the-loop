@@ -379,7 +379,10 @@ def commit(services, authority, only, message, explicit=None):
             with landing.sync_lock(root):
                 refresh(authority)
             continue
-        changed = jj(root, "diff", "--name-only", "-r", snapshot).splitlines()
+        # --name-only omits a rename's deletion. Select each endpoint independently
+        # so --only can still take one side. A copy leaves its source alone.
+        template = r'"\0" ++ if(status == "renamed", source.path() ++ "\0") ++ target.path() ++ "\0"'
+        changed = [p for p in jj(root, "diff", "-r", snapshot, "-T", template).split("\0") if p]
         own = selected(changed, only)
         if explicit and explicit["submission"].startswith("keeper/"):
             from keeper_receipts import verify_tree
