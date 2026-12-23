@@ -669,6 +669,10 @@ into a `CARGO_TARGET_DIR` that already holds newer artifacts, cargo takes the ol
 `find lib/src lib/tests lib/models -type f -exec touch {} +`, or use a fresh target folder, and cross-check a
 verdict against the CLI of the same build.
 
+Run one cargo command at a time per target folder. The build folder is on another drive, so every cargo run copies the
+finished program into place again, also with nothing to build. Tests that start it at that moment fail with
+`Text file busy`. To run test programs side by side, build once with `cargo test --no-run` and start them directly.
+
 **Why:** a report that another line's fix fails, made from a stale build, is false and costs that line a cycle.
 
 ## A commit from a working copy that several sessions share
