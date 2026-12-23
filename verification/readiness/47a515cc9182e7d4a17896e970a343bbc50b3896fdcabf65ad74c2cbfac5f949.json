@@ -1,0 +1,149 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first, then allowed public repositories), and each build-tool distribution as a pinned input in the view."
+  },
+  "view": {
+    "env": "PROOF03_VIEW"
+  },
+  "door": {
+    "tools": [
+      "maven"
+    ]
+  },
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://repo.spring.io/milestone/",
+    "https://repo.spring.io/snapshot/",
+    "https://central.sonatype.com/repository/maven-snapshots/"
+  ],
+  "schema": "itl-readiness-operation/v1",
+  "title": "I4: rebuild its unreleased inputs (commons-io) from their own repositories",
+  "consumer": "I4",
+  "describes": {
+    "batch": "proof-03-stateful-io",
+    "case": "I4",
+    "project": "https://github.com/apache/commons-compress.git",
+    "pullRequest": "https://github.com/apache/commons-compress/pull/725",
+    "revisions": {
+      "parent": "a7a749f028a38a07c6b3765a4b2c3607b1ab6e71",
+      "fix": "befbfe070270f61c29e032b51363dfc8c8ef51f1"
+    },
+    "task": "rebuilt-inputs",
+    "jdk": "jdk-21.0.13-9-LTS",
+    "platform": "linux-x86_64",
+    "start": "empty dependency caches, the S batch's mirror first",
+    "brief": "proof-03-stateful-io",
+    "template": "jobs/rebuild.py",
+    "templateSha256": "d0efb768f40c74518976a94c53f860d3ac7f53e254f2197df41a06e7837cbb7a",
+    "recipe": {
+      "schema": "itl-rebuild/v1",
+      "jdk": "jdk-21.0.13-9-LTS",
+      "jdks": [
+        {
+          "id": "jdk-21.0.13-9-LTS",
+          "feature": 21,
+          "version": "21.0.13+9-LTS",
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem"
+        }
+      ],
+      "maven": "~/.sdkman/candidates/maven/3.10.0",
+      "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+      "viewEnv": "PROOF03_VIEW",
+      "inputs": [
+        {
+          "source": "commons-io",
+          "mirror": "~/.cache/in-the-loop/git-mirrors/commons-io.git",
+          "version": "2.21.0-SNAPSHOT",
+          "branch": "master",
+          "provides": [
+            "commons-io:commons-io"
+          ]
+        }
+      ]
+    },
+    "spec": {
+      "path": "verification/setups/proof-03-stateful-io/cases/I4.rebuild.json",
+      "sha256": "f73586e4d1722bda82e8a18725981f94930a3685bb4b67291a14175b3f3d199b"
+    },
+    "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+    "inputs": [
+      {
+        "source": "commons-io",
+        "branch": "master",
+        "version": "2.21.0-SNAPSHOT",
+        "provides": [
+          "commons-io:commons-io"
+        ],
+        "why": "commons-compress pom.xml at both pins declares commons-io:commons-io:2.21.0-SNAPSHOT, an unreleased snapshot not served by public repositories; rebuild it from apache/commons-io master at or before the fix commit time so both sides share the same Commons IO snapshot."
+      }
+    ],
+    "is": "a reconstruction: what the inputs' own repositories build at the chosen revisions, not what their project published",
+    "chosen": [
+      {
+        "source": "commons-io",
+        "commit": "e19519ad1a61ec6852601d28ffe94a8967e4e3e0",
+        "branch": "master",
+        "at": "2025-10-10T11:58:14+00:00",
+        "atCommit": "befbfe070270f61c29e032b51363dfc8c8ef51f1",
+        "commitTime": "2025-10-10T10:58:55+00:00",
+        "walked": 0
+      }
+    ],
+    "revisionInputs": [
+      {
+        "repo": "https://github.com/apache/commons-io.git",
+        "commit": "e19519ad1a61ec6852601d28ffe94a8967e4e3e0",
+        "version": "2.21.0-SNAPSHOT",
+        "coordinates": [
+          "commons-io:commons-io"
+        ]
+      }
+    ]
+  },
+  "level": "builds",
+  "reads": [
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    {
+      "path": "~/.sdkman/candidates/maven/3.10.0",
+      "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f"
+    },
+    "~/.cache/in-the-loop/git-mirrors/commons-io.git"
+  ],
+  "lock": {
+    "file": "verification/setups/proof-03-stateful-io/input-lock.json",
+    "entries": [
+      "revision:commons-io@e19519ad1a61ec6852601d28ffe94a8967e4e3e0",
+      "tool:jdk-21.0.13-9-LTS",
+      "tool:maven-3.10.0"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "rebuild",
+        "run": "python3 jobs/rebuild.py verification/setups/proof-03-stateful-io/cases/I4.rebuild.json \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 3600
+  },
+  "outputs": [
+    {
+      "path": "rebuilt.json"
+    },
+    {
+      "path": "rebuilt",
+      "tree": true
+    }
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "2G",
+    "duration": "5m"
+  }
+}

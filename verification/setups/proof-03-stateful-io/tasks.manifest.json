@@ -1,0 +1,394 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "proof-03-stateful-io",
+  "title": "Setup for proof-03-stateful-io: both pins of seven merged pull requests (Commons IO #860 and #931, Jimfs #435, Commons Compress #725 with rebuilt Commons IO 2.21.0-SNAPSHOT, Spring Boot #52593, Spring Framework #37531, and Avro #2282), built with runtime closures and landed tests run",
+  "created": "2026-12-23T22:45:00+00:00",
+  "submitted": {
+    "by": "the setup agent of briefs/accepted/proof-03-stateful-io.md, following the /run-setup skill"
+  },
+  "template": {
+    "labels": {
+      "setup": [
+        "proof-03-stateful-io"
+      ]
+    }
+  },
+  "rows": [
+    {
+      "row": "I1-landed-tests",
+      "override": {
+        "title": "I1: landed-tests on the prepared inputs",
+        "case": "I1",
+        "description": "A task of the setup proof-03-stateful-io (request verification/setups/proof-03-stateful-io/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/52cff5ff93e426ea57a3c642fd781807655ad01be4a062b4b92d9941deeb3bdb.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "52cff5ff93e426ea57a3c642fd781807655ad01be4a062b4b92d9941deeb3bdb"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I1.json fix verification/setups/proof-03-stateful-io/out/I1/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/proof-03-stateful-io/out/I1/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I1.json parent verification/setups/proof-03-stateful-io/out/I1/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I1.json transplant verification/setups/proof-03-stateful-io/out/I1/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/proof-03-stateful-io/out/I1/landed-tests/tests-fix.json",
+          "verification/setups/proof-03-stateful-io/out/I1/landed-tests/artifacts-fix.json",
+          "verification/setups/proof-03-stateful-io/out/I1/landed-tests/tests-parent.json",
+          "verification/setups/proof-03-stateful-io/out/I1/landed-tests/artifacts-parent.json",
+          "verification/setups/proof-03-stateful-io/out/I1/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "15m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "I2-landed-tests",
+      "override": {
+        "title": "I2: landed-tests on the prepared inputs",
+        "case": "I2",
+        "description": "A task of the setup proof-03-stateful-io (request verification/setups/proof-03-stateful-io/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/58095a19813963af3316ba90f2d12d0828cfb7b1aa2f7488aaa665c937ff69de.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "58095a19813963af3316ba90f2d12d0828cfb7b1aa2f7488aaa665c937ff69de"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I2.json fix verification/setups/proof-03-stateful-io/out/I2/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/proof-03-stateful-io/out/I2/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I2.json parent verification/setups/proof-03-stateful-io/out/I2/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I2.json transplant verification/setups/proof-03-stateful-io/out/I2/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/proof-03-stateful-io/out/I2/landed-tests/tests-fix.json",
+          "verification/setups/proof-03-stateful-io/out/I2/landed-tests/artifacts-fix.json",
+          "verification/setups/proof-03-stateful-io/out/I2/landed-tests/tests-parent.json",
+          "verification/setups/proof-03-stateful-io/out/I2/landed-tests/artifacts-parent.json",
+          "verification/setups/proof-03-stateful-io/out/I2/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "15m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "I3-landed-tests",
+      "override": {
+        "title": "I3: landed-tests on the prepared inputs",
+        "case": "I3",
+        "description": "A task of the setup proof-03-stateful-io (request verification/setups/proof-03-stateful-io/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/8f003236ff2411113813180fa6a6b0b2be07ba4fc836b26f227905a1b32773ee.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "8f003236ff2411113813180fa6a6b0b2be07ba4fc836b26f227905a1b32773ee"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I3.json fix verification/setups/proof-03-stateful-io/out/I3/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/proof-03-stateful-io/out/I3/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I3.json parent verification/setups/proof-03-stateful-io/out/I3/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I3.json transplant verification/setups/proof-03-stateful-io/out/I3/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/proof-03-stateful-io/out/I3/landed-tests/tests-fix.json",
+          "verification/setups/proof-03-stateful-io/out/I3/landed-tests/artifacts-fix.json",
+          "verification/setups/proof-03-stateful-io/out/I3/landed-tests/tests-parent.json",
+          "verification/setups/proof-03-stateful-io/out/I3/landed-tests/artifacts-parent.json",
+          "verification/setups/proof-03-stateful-io/out/I3/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "15m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "I4-rebuilt-inputs",
+      "override": {
+        "title": "I4: rebuilt-inputs on the prepared inputs",
+        "case": "I4",
+        "description": "A task of the setup proof-03-stateful-io (request verification/setups/proof-03-stateful-io/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/47a515cc9182e7d4a17896e970a343bbc50b3896fdcabf65ad74c2cbfac5f949.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "47a515cc9182e7d4a17896e970a343bbc50b3896fdcabf65ad74c2cbfac5f949"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "verify-rebuilt",
+            "run": "python3 jobs/rebuild.py --verify verification/setups/proof-03-stateful-io/out/I4/rebuilt-inputs",
+            "phase": "build"
+          }
+        ],
+        "outputs": [
+          "verification/setups/proof-03-stateful-io/out/I4/rebuilt-inputs/rebuilt.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "2G",
+          "duration": "5m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    },
+    {
+      "row": "I5-landed-tests",
+      "override": {
+        "title": "I5: landed-tests on the prepared inputs",
+        "case": "I5",
+        "description": "A task of the setup proof-03-stateful-io (request verification/setups/proof-03-stateful-io/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/45c35ca1e42dba7597e56f2ecbe06b842f2e2c7e6834a89ad9aaef070aeeeb27.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "45c35ca1e42dba7597e56f2ecbe06b842f2e2c7e6834a89ad9aaef070aeeeb27"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I5.json fix verification/setups/proof-03-stateful-io/out/I5/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/proof-03-stateful-io/out/I5/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I5.json parent verification/setups/proof-03-stateful-io/out/I5/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I5.json transplant verification/setups/proof-03-stateful-io/out/I5/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/proof-03-stateful-io/out/I5/landed-tests/tests-fix.json",
+          "verification/setups/proof-03-stateful-io/out/I5/landed-tests/artifacts-fix.json",
+          "verification/setups/proof-03-stateful-io/out/I5/landed-tests/tests-parent.json",
+          "verification/setups/proof-03-stateful-io/out/I5/landed-tests/artifacts-parent.json",
+          "verification/setups/proof-03-stateful-io/out/I5/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "20m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "I6-landed-tests",
+      "override": {
+        "title": "I6: landed-tests on the prepared inputs",
+        "case": "I6",
+        "description": "A task of the setup proof-03-stateful-io (request verification/setups/proof-03-stateful-io/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/cba08a608b53e2cde72da84bba1cfc1d5cde8a5eb19dc5d83f29078edcbd96a2.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "cba08a608b53e2cde72da84bba1cfc1d5cde8a5eb19dc5d83f29078edcbd96a2"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I6.json fix verification/setups/proof-03-stateful-io/out/I6/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/proof-03-stateful-io/out/I6/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I6.json parent verification/setups/proof-03-stateful-io/out/I6/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I6.json transplant verification/setups/proof-03-stateful-io/out/I6/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/proof-03-stateful-io/out/I6/landed-tests/tests-fix.json",
+          "verification/setups/proof-03-stateful-io/out/I6/landed-tests/artifacts-fix.json",
+          "verification/setups/proof-03-stateful-io/out/I6/landed-tests/tests-parent.json",
+          "verification/setups/proof-03-stateful-io/out/I6/landed-tests/artifacts-parent.json",
+          "verification/setups/proof-03-stateful-io/out/I6/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "20m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "I7-landed-tests",
+      "override": {
+        "title": "I7: landed-tests on the prepared inputs",
+        "case": "I7",
+        "description": "A task of the setup proof-03-stateful-io (request verification/setups/proof-03-stateful-io/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/0123a6c072d8e057980ae9d5e74b9a710cd92c220f3159b5a839f22b12c6d617.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "0123a6c072d8e057980ae9d5e74b9a710cd92c220f3159b5a839f22b12c6d617"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I7.json fix verification/setups/proof-03-stateful-io/out/I7/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/proof-03-stateful-io/out/I7/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I7.json parent verification/setups/proof-03-stateful-io/out/I7/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/proof-03-stateful-io/cases/I7.json transplant verification/setups/proof-03-stateful-io/out/I7/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/proof-03-stateful-io/out/I7/landed-tests/tests-fix.json",
+          "verification/setups/proof-03-stateful-io/out/I7/landed-tests/artifacts-fix.json",
+          "verification/setups/proof-03-stateful-io/out/I7/landed-tests/tests-parent.json",
+          "verification/setups/proof-03-stateful-io/out/I7/landed-tests/artifacts-parent.json",
+          "verification/setups/proof-03-stateful-io/out/I7/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "15m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    }
+  ]
+}
