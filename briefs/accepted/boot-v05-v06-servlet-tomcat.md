@@ -421,13 +421,27 @@ Not yet executed.
 | 2026-12-23T02:45:38Z | — → 1 | created | Claude Code session e61d882b-5ef7-428e-90df-ffe709ac6962 | definition, body | One of five independent parts of the Boot V01-V10 brief, to try briefs side by side |
 | 2026-12-23T07:29:21Z | 1 → 2 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | identity.lineage.kind, settings.execution.workspace, settings.origins.workspace | run beside the other four |
 | 2026-12-23T07:39:16Z | 2 → 3 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | settings.execution.memory, settings.origins.memory, settings.requestedEnvelope.memory | five runs side by side share the memory |
+| 2026-12-23T09:13:59Z | 3 → 3 | review-notes | boot-v05-v06-servlet-tomcat-review | annotations.reviewNotes | Recorded pre-landing review & fixer notes from boot-v05-v06-servlet-tomcat-review |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
 
 ```json
 {
-  "annotations": [],
+  "annotations": [
+    {
+      "at": "2026-12-23T09:13:59Z",
+      "causalOrder": [
+        "2026-12-23T09:13:59Z",
+        "review-notes-boot-v05-v06-servlet-tomcat-review-eba3a6147e2d"
+      ],
+      "eventId": "review-notes-boot-v05-v06-servlet-tomcat-review-eba3a6147e2d",
+      "kind": "review-notes",
+      "reviewRun": "boot-v05-v06-servlet-tomcat-review",
+      "sha256": "eba3a6147e2d13c5e96acc587c57c006f93577f2fccd6a7728019d74a21794b7",
+      "text": "## Review & Fixer Notes\n\n- **Fixes applied:** None. Reviewed commits `b1dedc72c398..bc46457a5396` (`04d98d99caee`, `4893227b5c77`, `bc46457a5396`) against the brief, verified both plans with `project_plan.py check`, confirmed `verification/experiments/boot-v05-v06-servlet-tomcat/source_checks.py` reproduces `source-checks.json` byte for byte, cross-checked all 36 collected observations, receipt digests, timings, peak memory, and staged `review.md` SHA-256 digests against commit `1c368c42a411`, verified `doc_links.py --from b1dedc72c398` (218 guides, 0 unresolved links, 0 prompt errors), ran `python3 lib/tools/test_costs.py run --changed --from b1dedc72c398 --slow` (clean pass, 14 of 14 targets, 270 tests, run `7d35ed4f6b3446b2ab123366dadfe75d`), and checked `python3 lib/tools/replay.py review --from b1dedc72c398` (63 saved cases of 7 components agree).\n- **Notes / follow-ups:**\n  - **V06 tenth value on an unstarted connector** (`llm-dlc/loops/boot-v05-v06-servlet-tomcat-results.md`, `verification/projects/spring-projects/spring-boot/52925/685e40924f3df4340d4e2e868baa8b39e245e090-891261b19b118605bb91bd5d279c21392ed0beb8/public/caller/PublicCaller.java`): Tomcat 11.0.27's `AbstractEndpoint.getMaxKeepAliveRequests()` returns `1` until the socket is bound, so the registered plans accurately predict `1` for V06.1–V06.4 alongside the stored `31` field (via reflection) and confirm `31` from the public getter when bound in V06.6. Worth noting if reusing this brief scenario as a template.\n  - **Upstream Checkstyle regex candidate** (`llm-dlc/loops/boot-v05-v06-servlet-tomcat-results.md`, `verification/experiments/boot-v05-v06-servlet-tomcat/source-checks.json`): Spring Boot `#52994`'s added `RegexpSinglelineJavaCheck` in `config/checkstyle/checkstyle.xml` uses `(\\&amp;lt.+\\&amp;gt)?` and therefore misses generic array creations (`new Class<?>[]`). As noted on the results page, this is a source/regex check only and needs a Checkstyle 10.12.4 run before any upstream report.\n  - **Unreleased scratch allocation** (`llm-dlc/loops/boot-v05-v06-servlet-tomcat-results.md`): scratch allocation `75e28694d8eb3b71f7ae729a793305a9` under `/srv/in-the-loop/proof-data/scratch/boot-v05-v06-servlet-tomcat/` remains unreleased; no evidence depends on it."
+    }
+  ],
   "appliedEvents": {
     "ev-4c75dc72eeb2ed2d": {
       "at": "2026-12-23T07:29:21Z",
@@ -440,6 +454,14 @@ Not yet executed.
     "ev-b5a07c3c1be96637": {
       "at": "2026-12-23T02:45:38Z",
       "kind": "created"
+    },
+    "review-notes-boot-v05-v06-servlet-tomcat-review-eba3a6147e2d": {
+      "at": "2026-12-23T09:13:59Z",
+      "causalOrder": [
+        "2026-12-23T09:13:59Z",
+        "review-notes-boot-v05-v06-servlet-tomcat-review-eba3a6147e2d"
+      ],
+      "kind": "annotation"
     }
   },
   "briefId": "boot-v05-v06-servlet-tomcat",
@@ -528,6 +550,26 @@ Not yet executed.
       "priorDefinitionSha256": "9629b8b4f1f33cc1edbd55d117cde89cf96c8bdda1b472a90ebddb2d5814210e",
       "priorRevision": 2,
       "reason": "five runs side by side share the memory"
+    },
+    {
+      "actor": "boot-v05-v06-servlet-tomcat-review",
+      "affected": [
+        "annotations.reviewNotes"
+      ],
+      "at": "2026-12-23T09:13:59Z",
+      "causalOrder": [
+        "2026-12-23T09:13:59Z",
+        "review-notes-boot-v05-v06-servlet-tomcat-review-eba3a6147e2d"
+      ],
+      "changes": [],
+      "eventId": "review-notes-boot-v05-v06-servlet-tomcat-review-eba3a6147e2d",
+      "eventRef": "boot-v05-v06-servlet-tomcat-review",
+      "kind": "review-notes",
+      "newDefinitionSha256": "64bea36d3c54d230c7f11289924488db754690ca67429a8cb764f6e8b05e0891",
+      "newRevision": 3,
+      "priorDefinitionSha256": "64bea36d3c54d230c7f11289924488db754690ca67429a8cb764f6e8b05e0891",
+      "priorRevision": 3,
+      "reason": "Recorded pre-landing review & fixer notes from boot-v05-v06-servlet-tomcat-review"
     }
   ],
   "definitionSha256": "64bea36d3c54d230c7f11289924488db754690ca67429a8cb764f6e8b05e0891",
