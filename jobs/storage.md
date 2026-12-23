@@ -51,12 +51,16 @@ The installer runs the disposable exercise, then proves each replacement before 
 
 ### Repository copies in finished job folders
 
-Every job unpacks the whole repository, about 3.8 GB in 105,000 files, and its folder stays in `work` until somebody reviews and releases it. On 23 December 2026 these copies were 91% of 739 job folders. Only 8.8 GB in them was not in Git byte for byte. Until itl changes how jobs get their files, a temporary tool removes the rest by hand, for example when a queue ends:
+Every job unpacks the whole repository, about 3.8 GB in 105,000 files, and its folder stays in `work` until somebody reviews and releases it. On 23 December 2026 these copies were 91% of 739 job folders. Only 8.8 GB in them was not in Git byte for byte. Until itl changes how jobs get their files, use this temporary tool on idle job folders after a queue ends.
 
 ```sh
 python3 jobs/job_copies_until_itl.py               # what can go, from the records alone
 python3 jobs/job_copies_until_itl.py trim 3        # the three oldest folders, without the number all of them
-python3 jobs/job_copies_until_itl.py restore JOB   # put a job's repository back as it was
+python3 jobs/job_copies_until_itl.py restore JOB   # recover the files trimmed from this job
 ```
 
-It removes only files that are still as they were unpacked. Logs, outputs, prepared inputs, whatever the job made, changed or wrote again, and paths that a file of this repository names stay. `repository-copy.json` beside the `work` folder names the commit and how to restore it. A run can be stopped at any point and started again. The journal still lists a trimmed folder as live. A failed job's folder has to be restored before `storage release` accepts it, since that command compares the folder with what was sealed. [Tool and its rules](job_copies_until_itl.py)
+The estimate samples Git trees. Trimming checks the allocation, the attempt’s review list and the archive receipts, then skips edited files, links, prepared inputs and paths named in tracked records. It checks the local `origin/develop` history and never fetches. Logs and captured originals stay in place. Leave the selected folders idle until the command exits. The tool checks leases every 256 removals, so a batch in progress can finish after a new lease arrives.
+
+Keep `repository-copy.json` beside `work`. It names the source commit and records which regular files to leave alone. After an interruption repeat the same command. Restore checks the Git bytes before installing each missing file. If a different file occupies the path, restore leaves it intact and reports the conflict. Resolve it before retrying. A successful restore protects the folder from later trims. Restore before copying the volume to another drive, since the note identifies the original directory by device and inode.
+
+The journal still lists a trimmed folder as live. Restore a failed job’s repository before requesting `storage release`, which compares the folder with the sealed record. [Tool and its rules](job_copies_until_itl.py)
