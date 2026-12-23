@@ -1,9 +1,9 @@
 ---
 format: durable-brief/v1
 briefId: boot-v03-v04-mongodb-lombok
-revision: 2
-definitionSha256: 6deb3929908c75d8f3a9880333ac94b31b9a5a82aef2bdd5a808c5fd857d760e
-predecessor: ab59036424efd9cd0d26379e9fe200929306044d28e665faf59917c5cdf4566b
+revision: 3
+definitionSha256: 6f48c93a8723c36a5f8683b5408baad4627eb7b57d4b194707ef5c4ae71bb9b2
+predecessor: 6deb3929908c75d8f3a9880333ac94b31b9a5a82aef2bdd5a808c5fd857d760e
 recordKind: runnable
 ---
 
@@ -165,9 +165,9 @@ Account for both cases and all 8 rows. For each, state what was expected to chan
     "lineage": {
       "kind": "amendment"
     },
-    "predecessor": "ab59036424efd9cd0d26379e9fe200929306044d28e665faf59917c5cdf4566b",
+    "predecessor": "6deb3929908c75d8f3a9880333ac94b31b9a5a82aef2bdd5a808c5fd857d760e",
     "queueName": "boot-v03-v04-mongodb-lombok",
-    "revision": 2
+    "revision": 3
   },
   "members": {},
   "prompts": {
@@ -293,7 +293,7 @@ Account for both cases and all 8 rows. For each, state what was expected to chan
       "ending": "bounded",
       "holdAfter": "no",
       "kind": "pull-requests",
-      "memory": "20G",
+      "memory": "12G",
       "placement": {
         "other": "boot-u36-u40-loading-tests-rerun",
         "position": "before"
@@ -313,7 +313,7 @@ Account for both cases and all 8 rows. For each, state what was expected to chan
       "handoverCompactAt": "kind pull-requests",
       "holdAfter": "built-in",
       "kind": "review override",
-      "memory": "built-in",
+      "memory": "amended",
       "model": "review override",
       "prompt": "kind pull-requests",
       "proofMode": "built-in",
@@ -380,7 +380,7 @@ Account for both cases and all 8 rows. For each, state what was expected to chan
     },
     "requestedEnvelope": {
       "cycles": 0,
-      "memory": "20G",
+      "memory": "12G",
       "reviewCycles": 1
     }
   },
@@ -394,8 +394,8 @@ Account for both cases and all 8 rows. For each, state what was expected to chan
 <!-- durable-brief:delivery:start -->
 ## Durable Brief Record
 
-- **Brief ID:** `boot-v03-v04-mongodb-lombok` · **Revision:** `2` · **Record kind:** `runnable`
-- **Definition SHA-256:** `6deb3929908c75d8f3a9880333ac94b31b9a5a82aef2bdd5a808c5fd857d760e` · **Predecessor:** `ab59036424efd9cd0d26379e9fe200929306044d28e665faf59917c5cdf4566b`
+- **Brief ID:** `boot-v03-v04-mongodb-lombok` · **Revision:** `3` · **Record kind:** `runnable`
+- **Definition SHA-256:** `6f48c93a8723c36a5f8683b5408baad4627eb7b57d4b194707ef5c4ae71bb9b2` · **Predecessor:** `6deb3929908c75d8f3a9880333ac94b31b9a5a82aef2bdd5a808c5fd857d760e`
 
 ### Runs and Results
 
@@ -418,6 +418,7 @@ Not yet executed.
 |---|---|---|---|---|---|
 | 2026-12-23T02:45:17Z | — → 1 | created | Claude Code session e61d882b-5ef7-428e-90df-ffe709ac6962 | definition, body | One of five independent parts of the Boot V01-V10 brief, to try briefs side by side |
 | 2026-12-23T07:29:08Z | 1 → 2 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | identity.lineage.kind, settings.execution.workspace, settings.origins.workspace | run beside the other four |
+| 2026-12-23T07:39:01Z | 2 → 3 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | settings.execution.memory, settings.origins.memory, settings.requestedEnvelope.memory | five runs side by side share the memory |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
@@ -432,6 +433,10 @@ Not yet executed.
     },
     "ev-90df825e33c15fc3": {
       "at": "2026-12-23T07:29:08Z",
+      "kind": "settings-change"
+    },
+    "ev-9575838711441835": {
+      "at": "2026-12-23T07:39:01Z",
       "kind": "settings-change"
     }
   },
@@ -487,9 +492,43 @@ Not yet executed.
       "priorDefinitionSha256": "ab59036424efd9cd0d26379e9fe200929306044d28e665faf59917c5cdf4566b",
       "priorRevision": 1,
       "reason": "run beside the other four"
+    },
+    {
+      "actor": "Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "affected": [
+        "settings.execution.memory",
+        "settings.origins.memory",
+        "settings.requestedEnvelope.memory"
+      ],
+      "at": "2026-12-23T07:39:01Z",
+      "changes": [
+        {
+          "after": "12G",
+          "before": "20G",
+          "field": "settings.execution.memory"
+        },
+        {
+          "after": "amended",
+          "before": "built-in",
+          "field": "settings.origins.memory"
+        },
+        {
+          "after": "12G",
+          "before": "20G",
+          "field": "settings.requestedEnvelope.memory"
+        }
+      ],
+      "eventId": "ev-9575838711441835",
+      "eventRef": null,
+      "kind": "settings-change",
+      "newDefinitionSha256": "6f48c93a8723c36a5f8683b5408baad4627eb7b57d4b194707ef5c4ae71bb9b2",
+      "newRevision": 3,
+      "priorDefinitionSha256": "6deb3929908c75d8f3a9880333ac94b31b9a5a82aef2bdd5a808c5fd857d760e",
+      "priorRevision": 2,
+      "reason": "five runs side by side share the memory"
     }
   ],
-  "definitionSha256": "6deb3929908c75d8f3a9880333ac94b31b9a5a82aef2bdd5a808c5fd857d760e",
+  "definitionSha256": "6f48c93a8723c36a5f8683b5408baad4627eb7b57d4b194707ef5c4ae71bb9b2",
   "results": {
     "bootstrapRecovered": false,
     "caveats": [],
