@@ -24,7 +24,8 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 - **Raised**: 2026-12-23 on `claude-vm` by the queue's watcher (session `6c5c7798…`), at the user's request.
 - **Found**:
   - The lab landed as `f1fca15f3848`, behind the build option `inbox-lab`, which is off by default. Its tests pass, but there are no release timings yet: time per hook, bulk writes, the SQLite view and compression.
-  - Its measurement job `20261223-210626-measure-the-opt-in-itl-shadow-writer-and-73ea08ffc781` was queued at `a58be4d57cce`, before the two later fixes. It never ran. It is taken out of the queue, because a queued job can't be put on hold and the next runner would have started it beside other work.
+  - Its measurement job `20261223-210626-measure-the-opt-in-itl-shadow-writer-and-73ea08ffc781` was queued at `a58be4d57cce`, before the two later fixes. It never ran. Its file is removed from the line, so that the next runner doesn't start it beside other work.
+  - A workspace that still stands on an earlier commit keeps the job in the queue until it takes in the line. On 2026-12-23 these were `write-foundation`, `phase-0` and `main2-storage-review`. If `python3 jobs/pipeline.py status` still lists it when a runner has to start, give it priority -1 (`pipeline.py prioritize`, then commit) and start the runner with `--min-priority 0`, which leaves it waiting.
 - **Needs**: a quiet machine for about 4 minutes, with no brief, job or test run beside it (8 CPUs, 4 GB). Then queue the job again at the revision to measure, commit it and start the runner:
 
   ```sh

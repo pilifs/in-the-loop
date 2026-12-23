@@ -1112,6 +1112,14 @@
       "summary": "Defer measuring the shadow recorder until the machine is quiet",
       "body": "The user deferred the measurement job of the shadow inbox lab, because other work would distort its timings. A queued job cannot be put on hold, and the next runner would have started this one, so its file leaves the queue. It never ran. The new finding says what is still unmeasured and how to queue the job again.\n\nChecked with a dry run that the instructions recreate the same job. The job files are valid, guide links are clean, and 27 tests and 64 saved replays pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "5c27194bc08f04de59e440b618f1e435f50b0ec0a12f33591fc98550557df3b8"
+    },
+    {
+      "change_id": "uxwrmuotosxrorpwsrmxuvksytlouvum",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say when the deferred measurement job can still start",
+      "body": "Corrects the previous entry of VF-149. The queue also reads jobs from the commits that other workspaces stand on, so three of them still bring the deferred job in until they take in the line. And a job can be kept waiting after all: a runner started with a minimum priority skips everything below it.\n\nChecked against the queue's own answer and the runner's code. Guide links, the affected tests and the saved replays pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "5c27194bc08f04de59e440b618f1e435f50b0ec0a12f33591fc98550557df3b8"
     }
   ],
   "logs": {

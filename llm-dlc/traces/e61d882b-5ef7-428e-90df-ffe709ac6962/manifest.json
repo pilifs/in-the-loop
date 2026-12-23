@@ -13,24 +13,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-11-17T12:37:43.318Z",
-  "ended": "2026-12-23T20:52:23.442Z",
-  "duration_seconds": 3140080,
+  "ended": "2026-12-23T22:04:45.869Z",
+  "duration_seconds": 3144423,
   "stats": {
-    "turns": 1132,
-    "api_calls": 13297,
-    "tool_calls": 11988,
+    "turns": 1134,
+    "api_calls": 13337,
+    "tool_calls": 12032,
     "tool_errors": 119,
     "compactions": 58,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 131561,
-      "output_tokens": 9902685,
-      "cache_read_input_tokens": 4136513147,
-      "cache_creation_input_tokens": 29251996
+      "input_tokens": 131663,
+      "output_tokens": 9930490,
+      "cache_read_input_tokens": 4156105490,
+      "cache_creation_input_tokens": 29347508
     }
   },
   "tools": {
-    "Bash": 10962,
+    "Bash": 11006,
     "SendMessage": 290,
     "Edit": 139,
     "Write": 127,
@@ -1029,24 +1029,24 @@
     {
       "index": 58,
       "started": "2026-12-23T14:19:46.258Z",
-      "ended": "2026-12-23T20:52:23.442Z",
-      "turns": 22,
-      "api_calls": 169,
+      "ended": "2026-12-23T22:04:45.869Z",
+      "turns": 24,
+      "api_calls": 209,
       "usage": {
-        "input_tokens": 446,
-        "output_tokens": 104707,
-        "cache_read_input_tokens": 51312871,
-        "cache_creation_input_tokens": 400984
+        "input_tokens": 548,
+        "output_tokens": 132512,
+        "cache_read_input_tokens": 70905214,
+        "cache_creation_input_tokens": 496496
       },
-      "peak_context_tokens": 446001
+      "peak_context_tokens": 546837
     }
   ],
   "log": {
-    "sha256": "a2f7e4057201a20e0945d64ca2df25864d3ce5271562967712b907a41876901c",
-    "bytes": 70598093,
-    "lines": 67900,
+    "sha256": "d3b529006269c0134e8b0a2c609ee3bc2cc5f4c093e288bfa3e0e9f06884dc8f",
+    "bytes": 70929863,
+    "lines": 68225,
     "gzip_bytes": null,
-    "cutId": "2bc1c1d6675cd0ed845f3844cc588e9a26c81e7eea413c7712b9cf6818081193",
+    "cutId": "fa892bcb4927ca3a8ad683ebe2e16a442fe7526445f0a14e43fbd50218003b00",
     "generation": 1,
     "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962"
   },
@@ -46292,6 +46292,14 @@
       "summary": "Share one journal sync across independent v1 groups",
       "body": "Keep logical heads, decisions and effect identities unchanged while batching physical writes. The host may bind recovery information before writing and must witness the final head and byte end before receipts escape. A failed call consumes the owner.\n\nCompared serial and grouped bytes, replay, rejection and failed syncs. The real Archive test changes a pick into a tie only in the merged-group control. All 169 selected suites and 64 saved replays passed.",
       "log_sha256": "a2f7e4057201a20e0945d64ca2df25864d3ce5271562967712b907a41876901c"
+    },
+    {
+      "change_id": "uxwrmuotosxrorpwsrmxuvksytlouvum",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say when the deferred measurement job can still start",
+      "body": "Corrects the previous entry of VF-149. The queue also reads jobs from the commits that other workspaces stand on, so three of them still bring the deferred job in until they take in the line. And a job can be kept waiting after all: a runner started with a minimum priority skips everything below it.\n\nChecked against the queue's own answer and the runner's code. Guide links, the affected tests and the saved replays pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d3b529006269c0134e8b0a2c609ee3bc2cc5f4c093e288bfa3e0e9f06884dc8f"
     }
   ],
   "logs": {
@@ -58313,6 +58321,15 @@
       "lines": 67900,
       "gzip_bytes": null,
       "cutId": "2bc1c1d6675cd0ed845f3844cc588e9a26c81e7eea413c7712b9cf6818081193",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "d3b529006269c0134e8b0a2c609ee3bc2cc5f4c093e288bfa3e0e9f06884dc8f": {
+      "url": null,
+      "bytes": 70929863,
+      "lines": 68225,
+      "gzip_bytes": null,
+      "cutId": "fa892bcb4927ca3a8ad683ebe2e16a442fe7526445f0a14e43fbd50218003b00",
       "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
       "generation": 1
     }
