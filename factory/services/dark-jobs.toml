@@ -1,0 +1,40 @@
+# What the dark run's journal for jobs may hold (dark_queue.py).
+schema = "itl-events/v1"
+
+[QueueSeen]
+version = 1
+role = "input"
+says = "The job runner looked at its queue. What it saw is among the decisions that it saved"
+facts = { saved = { elsewhere = "itl-decisions" } }
+
+[QueueLost]
+version = 1
+role = "decision"
+says = "Nobody can say any more what follows from this look, because a commit that the runner read is gone"
+facts = { commit = "git" }
+
+[JobStands]
+version = 1
+role = "decision"
+latest = true
+says = "Where a job stands from now on, until it starts"
+[JobStands.facts]
+# `left`: the runner was told to leave it. `unread`: nobody looked at something that decides. `over`: nobody has to start it any more
+state = ["waiting", "blocked", "deferred", "held", "invalid", "unschedulable", "unread", "left", "over"]
+[JobStands.optional.builds.list.facts]     # what the store of receipts said about the builds that it needs, in this order
+build = "digest"
+asked = ["local", "receipt", "drive"]
+[JobStands.optional.builds.list.optional]
+said = ["satisfied", "failed", "waiting"]
+
+[StartJob]
+version = 1
+role = "decision"
+says = "This job starts now, on this commit"
+facts = { source = "git" }
+
+[QueueDecided]
+version = 1
+role = "decision"
+says = "The rules were asked what the runner does next. `order` stands for the jobs whose turn comes, one after the other"
+facts = { order = "digest", open = "number" }

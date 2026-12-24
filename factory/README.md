@@ -171,6 +171,25 @@ session logs the private archive has to have, and which number a new finding get
   systemctl --user enable --now itl-dark-run.timer
   ```
 
+### The job queue
+
+Jobs are a second part of the same pass ([`dark_queue.py`](services/dark_queue.py)). After each look that the runner had at its queue, `itl`
+says which jobs start, on which commit and in which order, and where every other job stands. **It starts nothing.**
+`python3 factory dark show jobs` compares that with what the runner did.
+
+- **`itl` gets what the runner saw, and never what the runner made of it:** the commits, permits, limits, free memory and disk, what the
+  store of receipts said about a build. That's in the rows `jobs/start` [above](#what-a-decision-looked-at). The queue itself, its order and
+  what each job waits for, `itl` finds in Git ([`dark_jobs.py`](services/dark_jobs.py)). Only the last few facts of a row are the runner's
+  answers, and those stay outside the box.
+- **Folder, journal and count are its own,** in `~/.local/state/in-the-loop/dark-run-jobs`. So a change to the rules for jobs doesn't start the
+  count for landings again, and trouble in one part doesn't stop the other. `FORM` in `dark_queue.py` does the same as in `dark_box.py`.
+- **The rules that both sides share** are in `scheduling.py`, `setup_permits.py` and `admission_look.py` in `jobs/`. A mistake there shows up
+  on neither side, so made-up cases have to find it.
+- **`unread`** means that nobody looked at something that decides. For example, `itl` has a job in its queue that the runner never asked about.
+  That's a difference, and never an agreement.
+- **A look whose commits are gone** can't be decided any more. It's counted as explained, and the next one goes on.
+- **To see what a pass rested on,** find its ID with `dark show jobs --json`. It's the SHA-256 of the row's line in `itl-decisions-YYYY-MM.jsonl`.
+
 ### Handing work over
 
 Both sides decide what has to happen after a landing, and both look whether it has. Only one of them does it. A person can give two kinds of

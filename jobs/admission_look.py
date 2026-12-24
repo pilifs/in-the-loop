@@ -24,6 +24,7 @@ FIGURE = re.compile(r"\d[\d.,:]*")
 class Pass:
     def __init__(self, runner, folder, queue, early, urgent, **read):
         self.runner, self.folder, self.jobs, self.started = runner, folder, {}, []
+        self.known = None    # what the loop asked about prerequisites
         self.basis = None
         with decided.recording(folder, DECISION, "queue"):
             # A worker moves a job out of running into finished or broken under this same lock.
@@ -44,6 +45,14 @@ class Pass:
     def _running(self):
         return [[job, e["cpus"], e["memory"]] for job, e in list(self.runner.running.items())]
 
+    def _heard(self):
+        """Of the jobs at work: which ones still were when the loop asked about prerequisites, and which had written a result already.
+        A job stays at work until its files are safe."""
+        if self.known is None:
+            return None
+        found, running = self.known.statuses.found, sorted(self.known.running)
+        return {"running": running, "results": {job: found[job] for job in {*running, *(row[0] for row in self.basis["running"])} if found.get(job)}}
+
     def at_work(self):
         if self.basis is not None:
             with decided.recording(self.folder, DECISION, "queue"):
@@ -63,7 +72,7 @@ class Pass:
             shapes = {job: (d["state"], FIGURE.sub("#", d.get("why") or "")) for job, d in said.items()}
             last = getattr(self.runner, "answered", {})
             if self.started or any(last.get(job) != shape for job, shape in shapes.items()):
-                basis = {**self.basis, "jobs": self.jobs, "left": getattr(self.runner, "held", {})}
+                basis = {**self.basis, "jobs": self.jobs, "left": getattr(self.runner, "held", {}), "heard": self._heard()}
                 if decided.save(self.folder, DECISION, "queue", basis, {"started": self.started, "jobs": said}, code=self.runner.code["digest"]):
                     self.runner.answered = {job: shape for job, shape in {**last, **shapes}.items() if job not in self.started}
 

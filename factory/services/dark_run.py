@@ -11,12 +11,15 @@ One pass. `itl-dark-run.timer` starts one every minute, so each runs the code of
 
 The first two are in dark_box.py and run in a box: no network, no other process, no home folder, nothing of the older side's store.
 They can write to their journal and nowhere else. It can be deleted at any time, since the next pass fills a new one from Git.
+
+After that the other parts have their turn, each with a folder of its own. dark_queue.py is about the job runner's queue.
 """
 from __future__ import annotations
 
 from collections import Counter
 from datetime import datetime, timedelta, timezone
 import fcntl
+import importlib
 import json
 import os
 from pathlib import Path
@@ -35,6 +38,7 @@ from factory.words import when
 
 LATE, LIVE = timedelta(minutes=10), timedelta(hours=1)
 LANDINGS, BRIEFS = 200, 2    # that an area needs before it may switch, live and since its rules last changed
+PARTS = {"": "factory.services.dark_run", "jobs": "factory.services.dark_queue"}
 COMPARED = ("landings", "reviews", "requests", "uploads", "numbers")    # the replays that both sides have an answer for
 NO_ANSWER = {"landings": "A person settled it in the ledger, so there is no answer to compare.",
              "uploads": "A person settled it in the ledger, so there is no list of logs to compare.",
@@ -45,23 +49,23 @@ BACK = "python3 llm-dlc/tools/sync.py writer hand-over --to older"
 NOT_OURS = "Only the older side has this evidence. That is part of the difference about its landing."
 
 
-def folder() -> Path:
-    return Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "in-the-loop/dark-run"
+def folder(part: str = "") -> Path:
+    return Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / f"in-the-loop/dark-run{part and '-' + part}"
 
 
-def known() -> dict | None:
+def known(part: str = "", form: int | None = None, names=COMPARED) -> dict | None:
     """What the last pass found, or None where nobody has set this up."""
     try:
-        status = json.loads((folder() / "status.json").read_bytes())
+        status = json.loads((folder(part) / "status.json").read_bytes())
         if not isinstance(status, dict) or not datetime.fromisoformat(status["at"]).tzinfo:
             raise ValueError("invalid timestamp")
-        if status.get("form") != dark_box.FORM:
+        if status.get("form") != (form or dark_box.FORM):
             return {**{key: status[key] for key in ("at", "repository") if key in status},
                     "problem": status.get("problem") or "its rules say more than those of the last pass. The next one starts a new journal"}
         if not isinstance(status.get("code", ""), str):
             raise ValueError("invalid code revision")
         compared = status.get("compared", {})
-        if not isinstance(compared, dict) or not status.get("problem") and not set(COMPARED) <= compared.keys():
+        if not isinstance(compared, dict) or not status.get("problem") and not set(names) <= compared.keys():
             raise ValueError("missing comparisons")
         if any(type(status.get(key, 0)) is not int for key in ("live", "briefs", "broughtIn")):
             raise ValueError("invalid live counts")
@@ -90,17 +94,17 @@ def given() -> list[str]:
     return Authority(dark_box.REPO).mode().get("itl", [])
 
 
-def trouble(status: dict, now: datetime) -> str:
+def trouble(status: dict, now: datetime, about: str = "") -> str:
     """What somebody has to look at, or nothing."""
     if status.get("problem"):
-        return f"the dark run stopped: {status['problem']}"
+        return f"the dark run{about} stopped: {status['problem']}"
     if rows := [row for found in status.get("compared", {}).values() for row in found["unexplained"]]:
-        return f"the dark run gives {len(rows)} answer(s) that differ from the older side, and nobody has explained it"
+        return f"the dark run{about} gives {len(rows)} answer(s) that differ from the older side, and nobody has explained it"
     for name, one in status.get("effects", {}).items():
         if one["itl"] and one["failed"]:
             return f"itl can't do the {name}: {one['failed']}. `{BACK}` gives everything back to the older side"
     if now - datetime.fromisoformat(status["at"]) > LATE:
-        return f"no dark run since {when(status['at'], now)}. `systemctl --user status itl-dark-run` says why"
+        return f"no dark run{about} since {when(status['at'], now)}. `systemctl --user status itl-dark-run` says why"
     return ""
 
 
@@ -126,12 +130,13 @@ def not_ready(status: dict | None, works, root: Path, now: datetime) -> str:
     return ""
 
 
-def box(at: Path, *words: str) -> list[str]:
-    """How to run WORDS where they can only read this checkout and Git, and only write to the folder AT."""
+def box(at: Path, *words: str, hidden=()) -> list[str]:
+    """How to run WORDS where they can only read this checkout and Git, without the HIDDEN folders, and only write to the folder AT."""
     shared, home, itl = Path(git("rev-parse", "--path-format=absolute", "--git-common-dir")), str(Path.home()), program()
     env = {"HOME": home, "PATH": "/usr/bin:/bin", "ITL": itl, "TMPDIR": "/tmp", "GIT_OPTIONAL_LOCKS": "0", "GIT_NO_LAZY_FETCH": "1", "PYTHONDONTWRITEBYTECODE": "1"}
     return ["bwrap", "--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc", *(word for path in ("/tmp", "/run", "/srv", home) for word in ("--tmpfs", path)),
-            *(str(word) for path in (ROOT, dark_box.REPO, shared, itl) for word in ("--ro-bind", path, path)), "--tmpfs", str(shared / "itl-writer-v1"),
+            *(str(word) for path in (ROOT, dark_box.REPO, shared, itl) for word in ("--ro-bind", path, path)),
+            *(str(word) for path in (shared / "itl-writer-v1", *hidden) if path.is_dir() for word in ("--tmpfs", path)),
             "--bind", str(at), str(at), "--unshare-all", "--die-with-parent", "--new-session", "--clearenv",
             *(word for name, value in env.items() for word in ("--setenv", name, value)), "--chdir", str(ROOT), *words]
 
@@ -344,22 +349,38 @@ def bind(here: Path, before: dict) -> None:
         raise Problem(f"{here} belongs to the dark run of {owner}")
 
 
-def main() -> None:
-    here = folder()
+def follow(part: str, area) -> None:
+    """One pass of one part, in a folder of its own. It says once what somebody has to look at."""
+    here = folder(part)
     here.mkdir(mode=0o700, parents=True, exist_ok=True)
     with (here / "lock").open("w") as lock:
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             raise Problem("another pass of the dark run is at work") from None
-        before = known() or {}
+        before = area.known() or {}
         bind(here, before)
-        status = one_pass(here, before) | {"repository": str(dark_box.REPO)}
+        status = area.one_pass(here, before) | {"repository": str(dark_box.REPO)}
         (here / "status.new").write_text(json.dumps(status, indent=1) + "\n")
         (here / "status.new").replace(here / "status.json")
     now = datetime.now(timezone.utc)
-    if (new := trouble(status, now)) != trouble({**before, "at": status["at"]}, now) and new:
+    if (new := area.trouble(status, now)) != area.trouble({**before, "at": status["at"]}, now) and new:
         print(new, file=sys.stderr)    # once, not every minute
+
+
+def main() -> None:
+    """Every part has its turn, also if another one can't have it."""
+    wrong = []
+    for part, name in PARTS.items():
+        try:
+            follow(part, importlib.import_module(name))
+        except Problem as no:
+            wrong.append(str(no))
+        except Exception as no:
+            traceback.print_exc()
+            wrong.append(told(no))
+    if wrong:
+        raise Problem(". ".join(wrong))
 
 
 if __name__ == "__main__":

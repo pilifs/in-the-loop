@@ -136,8 +136,9 @@ class Repo:
                 # itl gets only what the runner saw. From that it has to find the same queue and the same answer.
                 look, theirs = dark_jobs.seen(basis), dark_jobs.older(row)
                 with mock.patch.object(pipeline, "ROOT", self.dir):
-                    ours = dark_jobs.answer(look, dark_jobs.ended(attempts, look), kept)
-                assert not (wrong := dark_jobs.differences(ours, theirs)), "\n".join([*wrong, json.dumps(row, indent=1)])
+                    statuses = dark_jobs.results(look["revs"]) | dark_jobs.ended(attempts, look)
+                    ours = dark_jobs.answer(look, kept=kept, **dark_jobs.relevant(look, statuses, dark_jobs.read(look, statuses)))
+                assert ours == theirs, f"itl says {ours}\nand the runner {theirs}\n{json.dumps(row, indent=1)}"
                 kept |= dark_jobs.lasting(look)
 
 

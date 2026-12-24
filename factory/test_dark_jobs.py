@@ -1,5 +1,6 @@
 """What itl says about the job queue, from one pass of the runner and one made-up fact at a time. The runner's own tests check the same
 code against every pass of a real runner (verification/test_pipeline.py, `decide_again`)."""
+import json
 from pathlib import Path
 import sys
 import unittest
@@ -8,27 +9,26 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "jobs")]
 import pipeline  # noqa: E402
+from factory.base.problem import Problem  # noqa: E402
 from factory.services import dark_jobs  # noqa: E402
 
 KEY = "k" * 64
 ROOM = {"plan": {"cpus": 1, "cannotRun": []}, "memory": 1, "request": {}, "probes": [{}]}
 LOOK = {"revs": ["rev"], "ids": None, "minPriority": None, "rehearsal": None, "permits": None, "drain": None, "handover": None, "watch": True,
         "settings": {"workers": 9, "cpus": 9, "memory": 9, "memory_floor": 0, "fetch_slots": 2, "disk_mode": "off"}, "level": 1, "running": [],
-        "began": "2026-12-24T02:00:05.500+00:00", "since": "2026-12-24T02:00:05.200+00:00", "ended": [], "broken": [], "stagedAway": {}}
+        "began": "2026-12-24T02:00:05.500+00:00", "since": "2026-12-24T02:00:05.200+00:00", "ended": [], "broken": [], "stagedAway": {}, "heard": None}
 A, B = {"id": "a"}, {"id": "b", "needs": [{"job": "a"}]}
 AGAIN, OTHER = {"id": "again", "supersedes": "a"}, {"id": "other", "priority": 5}
 READER, MAKER = {"id": "reader", "needs": [{"readiness": KEY}]}, {"id": "maker", "labels": {"readiness": [KEY]}}
 REHEARSAL = {"id": "rehearsal", "schema": pipeline.JOB_SCHEMA_V2, "workload": "release_rehearsal"}
 
 
-def asked(jobs, statuses=None, kept=None, heard=(), looked=True, **facts) -> str:
+def asked(jobs, statuses=None, kept=None, builds=(), looked=True, **facts) -> str:
     """itl's answer in a few words, for made-up JOBS that all have room."""
-    read = {job["id"]: ROOM | ({"builds": [[KEY, *one] for one in heard]} if job is READER and heard else {}) for job in jobs if looked}
-    with mock.patch.multiple(pipeline, queued_jobs=lambda revs, waiting: [(job, job["id"] + ".json", "rev") for job in jobs],
-                             load_priorities=lambda rev: {}, validate=lambda *_: [], project_problems=lambda *_: []):
-        said = dark_jobs.answer({**LOOK, "jobs": read, **facts}, statuses or {}, kept or {})
-    return ", ".join([*(f"{job} starts" for job in said["started"]), *(f"{job} {state}" for job, state in said["jobs"].items()),
-                      *(f"{job} left" for job in said["left"])])
+    read = {job["id"]: ROOM | ({"builds": [[KEY, *one] for one in builds]} if job is READER and builds else {}) for job in jobs if looked}
+    files = {"jobs": [(job["id"], job, "rev") for job in jobs], "levels": {job["id"]: job.get("format", 1) for job in jobs}, "priorities": {}, "problems": {}}
+    said = dark_jobs.answer({**LOOK, "jobs": read, **facts}, statuses or {}, kept or {}, files)
+    return ", ".join([*(f"{job} starts" for job, _ in said["started"]), *(f"{job} {state}" for job, state in said["jobs"].items())])
 
 
 class OneFactAtATime(unittest.TestCase):
@@ -46,6 +46,11 @@ class OneFactAtATime(unittest.TestCase):
             ("b blocked", [B], {}),
             ("b waiting", [B], {"running": [["a", 1, 1]]}),
             ("b waiting", [A, B], {"broken": ["a"]}),
+            # The result of a job is there before the job has left the runner's list. Only what waits for it hears of that.
+            ("b starts", [A, B], {"running": [["a", 1, 1]], "heard": {"running": ["a"], "results": {"a": "passed"}}}),
+            ("b waiting", [A, B], {"running": [["a", 1, 1]], "heard": {"running": ["a"], "results": {"a": "failed"}}}),
+            ("b blocked", [A, B], {"running": [["a", 1, 1]], "heard": {"running": [], "results": {"a": "failed"}}}),
+            ("a starts", [A, AGAIN], {"running": [["again", 1, 1]], "heard": {"running": ["again"], "results": {"again": "passed"}}}),
             # A job that a later one replaced is closed once that one has passed. If it passed in another workspace, nobody here can use its files.
             ("b starts", [A, B, AGAIN], {"statuses": {"again": "passed"}}),
             ("b waiting", [A, B, AGAIN], {"stagedAway": {"again": "passed"}}),
@@ -54,27 +59,28 @@ class OneFactAtATime(unittest.TestCase):
     def test_what_the_runner_was_told(self):
         self.check(
             ("a starts, b left, other left", [A, B, OTHER], {"ids": ["a"]}),
-            ("a starts, again left, b left", [A, B, AGAIN], {"ids": ["a"]}),
+            ("a starts, b left, again left", [A, B, AGAIN], {"ids": ["a"]}),
             ("a starts", [A, AGAIN], {"ids": ["a"], "statuses": {"again": "passed"}}),    # by name, also if it's closed
             ("other starts, a left, b left", [A, B, OTHER], {"minPriority": 1}),
             ("a starts, rehearsal left", [A, REHEARSAL], {}),
             ("rehearsal starts, a left", [A, REHEARSAL], {"rehearsal": "rehearsal"}),
             ("a held", [A | {"format": 99}], {}),
+            ("a held", [A | {"format": 99, "needs": [7]}], {}),    # only a newer runner can read those prerequisites
             ("a deferred", [A], {"drain": {"at": "now"}}),
             ("a deferred", [A], {"running": [["x", 9, 1]]}))
 
     def test_a_build_answers_only_the_question_that_was_asked(self):
         ready, withheld, none = ["receipt", "satisfied"], ["receipt", "failed"], ["local", None]
         self.check(
-            ("reader starts", [READER], {"heard": [ready]}),
-            ("reader blocked", [READER], {"heard": [withheld]}),
-            ("reader waiting", [READER], {"heard": [["drive", "waiting"]]}),
-            ("maker starts, reader waiting", [MAKER, READER], {"heard": [none]}),
-            ("maker starts, reader starts", [MAKER, READER], {"heard": [["local", "satisfied"]]}),
-            ("reader blocked", [MAKER, READER], {"heard": [["receipt", "waiting"]], "statuses": {"maker": "failed"}}),
+            ("reader starts", [READER], {"builds": [ready]}),
+            ("reader blocked", [READER], {"builds": [withheld]}),
+            ("reader waiting", [READER], {"builds": [["drive", "waiting"]]}),
+            ("maker starts, reader waiting", [MAKER, READER], {"builds": [none]}),
+            ("maker starts, reader starts", [MAKER, READER], {"builds": [["local", "satisfied"]]}),
+            ("reader blocked", [MAKER, READER], {"builds": [["receipt", "waiting"]], "statuses": {"maker": "failed"}}),
             ("reader unread", [READER], {}),
-            ("reader unread", [MAKER, READER], {"heard": [none], "statuses": {"maker": "passed"}}),
-            ("maker starts, reader unread", [MAKER, READER], {"heard": [ready]}))
+            ("reader unread", [MAKER, READER], {"builds": [none], "statuses": {"maker": "passed"}}),
+            ("maker starts, reader unread", [MAKER, READER], {"builds": [ready]}))
 
     def test_a_job_that_the_pass_did_not_look_at(self):
         nothing, reads = {"looked": False}, lambda **facts: {"kept": {"a": facts, "reader": facts}}
@@ -83,6 +89,15 @@ class OneFactAtATime(unittest.TestCase):
             ("a unread", [A], nothing | reads(plan=ROOM["plan"])),
             ("a unschedulable", [A], nothing | reads(plan={"cannotRun": ["too big"]})),
             ("reader blocked", [READER], nothing | reads(builds=[[KEY, "receipt", "failed"]])))
+        # Trimming a replay must preserve the answer even if this runner can't interpret the job.
+        for job, state in ((A | {"needs": [7], "format": 99}, "held"), (A | {"labels": True}, "invalid"),
+                           (A | {"needs": [{"readiness": []}]}, "invalid"), (A | {"supersedes": []}, "invalid")):
+            with self.subTest(job=job):
+                look = LOOK | {"jobs": {}}
+                files = {"jobs": [("a", job, "rev")], "levels": {"a": job.get("format", 1)}, "priorities": {},
+                         "problems": {"a": ["invalid job"]} if state == "invalid" else {}}
+                saved = dark_jobs.relevant(look, {}, files)
+                self.assertEqual(dark_jobs.answer(look, kept={}, **saved)["jobs"], {"a": state})
 
     def test_when_an_attempt_had_ended(self):
         look = LOOK | {"ended": ["a.001"]}
@@ -97,14 +112,33 @@ class OneFactAtATime(unittest.TestCase):
             with self.subTest(expected, attempts=attempts):
                 self.assertEqual(dark_jobs.ended(attempts, look), expected)
 
-    def test_a_job_that_only_one_side_has_is_a_difference(self):
-        ours = {"started": ["a"], "jobs": {"b": "blocked"}, "order": ["a"], "left": []}
-        theirs = ours | {"jobs": {}, "aside": {"b": "blocked"}}
-        self.assertEqual(dark_jobs.differences(ours, theirs), [])
-        self.assertEqual(dark_jobs.differences(ours, theirs | {"aside": {}}), ["b: blocked here, None there"])
-        self.assertEqual(dark_jobs.differences(ours | {"jobs": {}}, theirs), ["b: None here, blocked there"])
-        self.assertEqual(dark_jobs.differences(ours | {"started": []}, theirs), ["started: [] here, ['a'] there"])
-        self.assertEqual(dark_jobs.differences(ours | {"order": ["c", "a"]}, theirs), ["order: ['c', 'a'] here, ['a'] there"])
+    def test_a_result_counts_as_the_first_commit_has_it_and_a_failed_read_is_no_answer(self):
+        shard = lambda status: {"results": [{"id": "a", "status": status}]}
+        files = {"one": {"index.json": {"shards": ["2026/12/24"], "results": [{"id": "old", "status": "failed"}]}, "2026/12/24/index.json": shard("passed")},
+                 "two": {"index.json": shard("failed")}, "none": {}, "torn": {"index.json": {"shards": ["2026/12/24"]}}}
+
+        def git(_, tree, __, *paths, **___):
+            if paths == (pipeline.RESULTS,):
+                paths, held = (tree,), {} if tree == "empty" else {tree: ""}
+            else:
+                held = files[tree]
+            return mock.Mock(stdout="".join(f"100644 blob {path}\t{pipeline.RESULTS if path == tree else path}\n" for path in paths if path in held))
+        content = lambda tree, paths, blobs: {path: json.dumps(files[tree][path]).encode() for path in paths}
+        with mock.patch.multiple(pipeline, git=git, show_many=content):
+            self.assertEqual(dark_jobs.results(["empty", "none", "one", "two"]), {"a": "passed", "old": "failed"})
+            self.assertEqual(dark_jobs.results(["two", "one"]), {"a": "failed", "old": "failed"})
+            with self.assertRaisesRegex(Problem, "lack 2026/12/24"):
+                dark_jobs.results(["torn"])
+        with mock.patch.multiple(pipeline, git=git, show_many=lambda tree, paths, blobs: dict.fromkeys(paths)), self.assertRaisesRegex(Problem, "cannot read"):
+            dark_jobs.results(["one"])
+
+    def test_the_runners_own_answer_in_the_same_form(self):
+        read = {"a": {"source": "rev"}, "b": {"source": "rev"}, "closed": {"closed": "again"}}
+        basis = LOOK | {"order": ["b", "closed", "a", "c"], "jobs": read, "left": {"x": "its priority is too low"}, "aside": {"d": "blocked", "e": None, "f": "waiting"}}
+        said = dark_jobs.older({"basis": basis, "answer": {"started": ["b"], "jobs": {"a": {"state": "deferred"}, "c": {"state": "invalid"}, "x": {"state": "held"}}}})
+        # Nothing is known of why e and f left the queue. So if itl still has them, that's a difference.
+        self.assertEqual(said, dark_jobs.comparable(["b"], {"a": "deferred", "c": "invalid", "d": "blocked", "x": "left"}, ["b", "a"], {"b": "rev"}))
+        self.assertNotEqual(said["order"], dark_jobs.comparable([], {}, ["a", "b"], {})["order"])
 
 
 if __name__ == "__main__":

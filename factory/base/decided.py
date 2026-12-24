@@ -135,6 +135,26 @@ def rows(folder, decision: str | None = None):
         yield from (row for row in _parsed(path) if decision in (None, row["decision"]))
 
 
+def after(folder, place: str | None = None):
+    """Every whole row behind a PLACE, oldest first: the place behind the row, its text and what it says. A place is a file and how far it was
+    read. Files only grow, so a place stays good."""
+    name, _, position = (place or "").partition("@")
+    for path in files(folder):
+        if path.name < name:
+            continue
+        with open(path, "rb", opener=_private) as file:
+            if at := int(position) if path.name == name else 0:
+                file.seek(at - 1)
+                if file.read(1) != b"\n":
+                    raise Problem(f"{path.name} isn't the file any more that was read up to {at}")
+            for line in file:
+                if not line.endswith(b"\n"):    # still being written, or torn. The next row ends it
+                    break
+                at += len(line)
+                if row := _row(line):
+                    yield f"{path.name}@{at}", line, row
+
+
 def gaps(folder) -> list[dict]:
     path = Path(folder) / GAPS
     return list(_parsed(path)) if path.is_file() else []
@@ -159,8 +179,12 @@ def lately(folder, now: datetime) -> str:
 
 def _parsed(path):
     with open(path, "rb", opener=_private) as file:
-        for line in file:
-            with suppress(ValueError, RecursionError):
-                row = json.loads(line)
-                if isinstance(row, dict) and "decision" in row and "about" in row:
-                    yield row
+        yield from (row for line in file if (row := _row(line)))
+
+
+def _row(line: bytes) -> dict | None:
+    with suppress(ValueError, RecursionError):
+        row = json.loads(line)
+        if isinstance(row, dict) and "decision" in row and "about" in row:
+            return row
+    return None

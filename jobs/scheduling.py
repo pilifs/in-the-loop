@@ -23,6 +23,8 @@ Standard library only.
 """
 from __future__ import annotations
 
+from pathlib import Path
+
 STATES = ("invalid", "unschedulable", "blocked", "waiting", "deferred", "queued")
 TERMINAL = ("passed", "failed", "timeout", "out-of-memory", "error")   # `cancelled` runs again
 
@@ -158,3 +160,34 @@ def decide(job: dict, problems: list, cannot_run: list, needs: list[dict]) -> tu
     if waiting:
         return "waiting", "; ".join(n["why"] for n in waiting)
     return "queued", None
+
+
+def priority_of(job, priorities):
+    """The queue's priority for a job, if it sets one, else the job's own (0 by default). Higher runs first."""
+    entry = priorities.get(job.get("id"))
+    return entry["priority"] if entry else int(job.get("priority", 0))
+
+
+def selected(found, settled, priorities, hold, wanted=None, min_priority=None, release_job=None):
+    """Which of the jobs FOUND in the commits a runner takes up, and why it leaves the others. SETTLED ones are neither. HOLD says why a
+    job waits for a person."""
+    out, held = [], {}
+    for job, path, source in found:
+        job_id = job.get("id") or Path(path).stem
+        if settled(job_id):
+            continue
+        if wanted and job_id not in wanted:
+            held[job_id] = "this runner was started for other jobs by name"
+        elif release_job is not None and job != release_job:
+            held[job_id] = "outside the selected release rehearsal"
+        elif release_job is None and (why := hold(job)):
+            held[job_id] = why
+        elif min_priority is not None and priority_of(job, priorities) < min_priority:
+            held[job_id] = f"its priority {priority_of(job, priorities)} is under this runner's minimum of {min_priority}"
+        else:
+            out.append((job, path, source))
+    return out, held
+
+
+def queue_order(priorities):
+    return lambda t: (-priority_of(t[0], priorities), (t[0].get("submitted") or {}).get("at", ""), t[0].get("id", ""))

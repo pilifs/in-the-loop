@@ -12,32 +12,32 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-24T02:31:03.320Z",
-  "duration_seconds": 94122,
+  "ended": "2026-12-24T03:04:49.835Z",
+  "duration_seconds": 96149,
   "stats": {
     "turns": 47,
-    "api_calls": 1965,
-    "tool_calls": 3185,
-    "tool_errors": 46,
+    "api_calls": 2037,
+    "tool_calls": 3263,
+    "tool_errors": 48,
     "compactions": 24,
     "peak_context_tokens": 566790,
     "usage": {
-      "input_tokens": 4040,
-      "output_tokens": 3532700,
-      "cache_read_input_tokens": 672995256,
-      "cache_creation_input_tokens": 12485637
+      "input_tokens": 4186,
+      "output_tokens": 3682097,
+      "cache_read_input_tokens": 704070585,
+      "cache_creation_input_tokens": 12736409
     }
   },
   "tools": {
-    "Bash": 3074,
+    "Bash": 3150,
     "Read": 22,
     "Write": 20,
-    "ToolSearch": 16,
+    "ToolSearch": 17,
     "Agent": 12,
     "TaskStop": 12,
     "SendMessage": 10,
     "ListAgents": 6,
-    "Monitor": 5,
+    "Monitor": 6,
     "AskUserQuestion": 4,
     "mcp__easel__chart": 3,
     "Edit": 1
@@ -398,24 +398,24 @@
     {
       "index": 24,
       "started": "2026-12-24T02:10:33.703Z",
-      "ended": "2026-12-24T02:31:03.320Z",
+      "ended": "2026-12-24T03:04:49.835Z",
       "turns": 0,
-      "api_calls": 40,
+      "api_calls": 112,
       "usage": {
-        "input_tokens": 80,
-        "output_tokens": 79207,
-        "cache_read_input_tokens": 8619137,
-        "cache_creation_input_tokens": 266468
+        "input_tokens": 226,
+        "output_tokens": 228604,
+        "cache_read_input_tokens": 39694466,
+        "cache_creation_input_tokens": 517240
       },
-      "peak_context_tokens": 288019
+      "peak_context_tokens": 538791
     }
   ],
   "log": {
-    "sha256": "5aad625efe848f316ec9a4b10047c84ef226ee62109fb75da13b2058c7ece6fc",
-    "bytes": 29272482,
-    "lines": 21679,
+    "sha256": "fd67d95cd3938c6aa3578cd3b251684aa65c72bf1bd85cb351a355de5d00410d",
+    "bytes": 29947195,
+    "lines": 22261,
     "gzip_bytes": null,
-    "cutId": "8a036d973776320a41a5116fe3a1966b328c3f818735fe6f553d94ac96b5731f",
+    "cutId": "ad590aebca9c13fa979cb365b2149bf2613c961f0a07b7cfc0ccbd911e76cb11",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -1473,6 +1473,14 @@
       "summary": "Name the runner of an attempt where it gets its other facts",
       "body": "AXE-R's simplification of the step before. The runner adds its exact start to a new attempt with the call that already adds the job, its path and the roles. So `attempts.begin` is as it was, and a runner that starts while a landing is writing the files can't meet an unknown argument there. 171 tests of the runner, its attempts and their observer pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "5aad625efe848f316ec9a4b10047c84ef226ee62109fb75da13b2058c7ece6fc"
+    },
+    {
+      "change_id": "krowyknmpwnnxnkpmqynnounqpmmzwpl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let itl decide in the dark run what the job runner does next",
+      "body": "Second step of area 3 of the parity plan. `factory/services/dark_queue.py` is a second part of the dark run, with a folder, a journal and a count of its own, so that neither part can stop the other or start its count again. The runner already saves what it saw in each look at its queue whose answer is new. Outside the box the runner's answers are left out. In the box itl finds the queue in Git, decides, and records for each job where it stands and what starts on which commit. Outside again both answers are compared, and a difference needs a reason in `replays/starts/known.json`. It starts nothing.\n\n`python3 factory dark show jobs` shows the comparison, and `factory now` counts both parts. A look whose commits are gone is counted openly and holds nothing up. The counts come from the journal, so a lost or damaged status can't count anything twice. A backlog is worked off a hundred looks a minute.\n\nThe rules that choose and order jobs moved from `pipeline.py` to `scheduling.py` and `setup_permits.py`, unchanged, where both sides use them and where the count of live decisions can watch them. The saved row also says which results the runner had read of jobs that were still at work, because a result is written before the job has left the runner's list.\n\nAXE-R found a lost count, a torn row, commits that are gone, odd job files and a part that could take the other one's turn. All of that is fixed and tested. Checked with all 318 tests of the runner and the dark run, 20 saved passes in the replays, and one pass at real size: 4,373 job files, 104 commits and 86 open jobs in 7 seconds and 142 MB, with each job where the live runner had it. Live looks can be compared only after this has landed, since older rows lack what they rested on.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "fd67d95cd3938c6aa3578cd3b251684aa65c72bf1bd85cb351a355de5d00410d"
     }
   ],
   "logs": {
@@ -2445,6 +2453,15 @@
       "lines": 21679,
       "gzip_bytes": null,
       "cutId": "8a036d973776320a41a5116fe3a1966b328c3f818735fe6f553d94ac96b5731f",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "fd67d95cd3938c6aa3578cd3b251684aa65c72bf1bd85cb351a355de5d00410d": {
+      "url": null,
+      "bytes": 29947195,
+      "lines": 22261,
+      "gzip_bytes": null,
+      "cutId": "ad590aebca9c13fa979cb365b2149bf2613c961f0a07b7cfc0ccbd911e76cb11",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     }

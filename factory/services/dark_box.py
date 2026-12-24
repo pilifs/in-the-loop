@@ -35,6 +35,7 @@ WORDS = {"unexpected registration inside a named caller": "inside-caller", "comp
          "caller receipt disagrees with its registered assessment": "caller-disagrees"}
 SENTENCES = {word: sentence for sentence, word in WORDS.items()}
 REPO = ROOT    # whose landings are followed. A test has its own
+named = None    # the modules that version() speaks for, once it was asked
 
 
 def told(error: Exception) -> str:
@@ -60,22 +61,29 @@ def own(at: Path) -> dict:
     return {**os.environ, "XDG_STATE_HOME": str(at / "state")}
 
 
+def client():
+    """The program that talks to itl's journal."""
+    if (place := str(ROOT / "engine/python")) not in sys.path:
+        sys.path.append(place)
+    import itl_work
+    return itl_work
+
+
 def open_journal(at: Path, by: str, code: str | None = None):
-    sys.path.append(str(ROOT / "engine/python"))
-    from itl_work import Work, service
+    itl = client()
 
     def run(args, text, directory, timeout):
         done = subprocess.run(args, input=text, cwd=directory, timeout=timeout, capture_output=True, env=own(at))
         return done.returncode, done.stdout, done.stderr.decode(errors="replace")
-    return Work(at / "repo", program=program(), by=service(by), code=code, run=run)
+    return itl.Work(at / "repo", program=program(), by=itl.service(by), code=code, run=run)
 
 
-def prepare(at: Path) -> None:
-    """The journal belongs to an empty repository, which holds the kinds of events that this checkout declares."""
-    kinds = at / "repo/.itl/events"
-    kinds.mkdir(parents=True, exist_ok=True)
-    for file in KINDS:
-        shutil.copyfile(file, kinds / file.name)
+def prepare(at: Path, kinds=None) -> None:
+    """The journal belongs to an empty repository, which holds the KINDS of events that this checkout declares."""
+    copies = at / "repo/.itl/events"
+    copies.mkdir(parents=True, exist_ok=True)
+    for file in kinds or KINDS:
+        shutil.copyfile(file, copies / file.name)
     for words in (["git", "init", "-q"], [program(), "work", "init"], [program(), "work", "kinds", "update", "--by", "service:dark-run"]):
         done = subprocess.run(words, cwd=at / "repo", env=own(at), capture_output=True, text=True, stdin=subprocess.DEVNULL)
         if done.returncode:
@@ -88,14 +96,23 @@ def ours(names) -> set[Path]:
     return {Path(file) for file in files if file and Path(file).is_relative_to(ROOT)}
 
 
-def version() -> str:
-    """The main line's revision, if our code here and the kinds of events are the landed ones."""
+def version(kinds=None) -> str:
+    """The main line's revision, if our code here and the KINDS of events are the landed ones. It speaks for the code that is loaded now, so
+    whatever a rule can need is loaded before."""
+    global named
     from factory.rules import files, reviews
     from git_objects import git_blob_id
     line = git("rev-parse", PREFIX + "line")
-    mine = {path.relative_to(ROOT).as_posix(): git_blob_id(path.read_bytes(), len(line)) for path in ours(sys.modules).union(KINDS)}
+    mine = {path.relative_to(ROOT).as_posix(): git_blob_id(path.read_bytes(), len(line)) for path in ours(sys.modules).union(kinds or KINDS)}
     landed = {name: blob for name, (_, _, blob) in reviews.entries(files.Files(REPO), line, mine)}
+    named = set(sys.modules)
     return line[:12] + ("" if landed == mine else "-changed")
+
+
+def nothing_late() -> None:
+    """Nothing is recorded for a rule that loaded more code after the version was named."""
+    if named is not None and (late := sorted(path.name for path in ours(sys.modules.keys() - named))):
+        raise Problem(f"a rule loaded {', '.join(late)} after the version was named. Load it before that")
 
 
 def happened(after):
@@ -325,7 +342,7 @@ def decided(files, landing: dict, reviews: Reviews) -> list:
 def decide(work, files) -> int:
     """Ask about every landing that is due, oldest first. The first one that a rule can't answer ends the pass."""
     from itl_work import claim, retry, settle
-    count, reviews, known = 0, Reviews(work), set(sys.modules)
+    count, reviews = 0, Reviews(work)
     # Only one pass runs at a time. So what is claimed now belonged to one that was stopped, whatever the clock says.
     if left := [retry(WORKER, row["event"]["id"], leased=True) for row in work.events(consumer=WORKER, state="leased", data=False)]:
         work.apply(*left)
@@ -334,9 +351,7 @@ def decide(work, files) -> int:
         try:
             for landing in (row["event"] for row in held["work"]):
                 facts = decided(files, landing, reviews)
-                # The version speaks for the code that was loaded when it was named. So nothing is recorded for a rule that loaded more.
-                if late := sorted(path.name for path in ours(sys.modules.keys() - known)):
-                    raise Problem(f"a rule loaded {', '.join(late)} after the version was named. Load it in dark_box.in_the_box")
+                nothing_late()
                 changes += [*facts, settle(WORKER, landing["id"], held["claim"], "done", facts[-1]["record"]["id"])]
                 count += 1
         except Exception as error:
@@ -348,12 +363,12 @@ def decide(work, files) -> int:
 
 
 def in_the_box(at: Path) -> dict:
-    # The version speaks for the code that is loaded, so whatever a rule can need is loaded before.
     from factory.rules import files, findings, landings, review_inputs  # noqa: F401
     from factory.services import effects  # noqa: F401
     for name in ("certificate_details", "job_attention", "project_first_evidence", "project_formal_predicate", "project_lean", "project_plan",
                  "promotion_records", "records"):
         importlib.import_module(name)
+    client()
     prepare(at)
     code = version()
     work = open_journal(at, "dark-run", code)

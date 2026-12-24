@@ -1,12 +1,17 @@
 """What the job runner does next, decided by itl from what the runner looked at, and never from what it made of that."""
 from __future__ import annotations
 
+from collections import defaultdict
+import hashlib
+import json
 from pathlib import Path
+
+from factory.base.problem import Problem
 
 # What a pass of the runner saved about itself and the machine (jobs/admission_look.py). All else in it is an answer already, for
 # example the order of its queue, or what a job waits for.
 SEEN = ("revs", "ids", "minPriority", "rehearsal", "permits", "drain", "handover", "watch", "settings", "level", "running", "began", "ended",
-        "since", "broken", "stagedAway")
+        "since", "broken", "stagedAway", "heard")
 LASTING = ("plan", "builds")    # of a job, and still true in a later pass that doesn't look at it
 OF_A_JOB = (*LASTING, "memory", "request", "probes", "budget", "disk", "storage", "storageFault", "fetches", "shared", "changed", "taken",
             "running", "landedReads")
@@ -35,30 +40,105 @@ def ended(attempts, look: dict) -> dict:
     return out
 
 
-def queue(look: dict, statuses: dict, kept: dict) -> tuple[dict, dict]:
+def settled(look: dict, statuses: dict) -> set:
+    """The jobs that nobody has to start any more, or for now."""
+    return {*(job for job, status in statuses.items() if status != "cancelled"), *(row[0] for row in look["running"]), *look["broken"], *look["stagedAway"]}
+
+
+def results(revs: list) -> dict:
+    """How jobs ended, by the indexes of the results in these commits, the first of which counts. Attempts say it only for this machine,
+    and only since November 2026."""
+    import pipeline
+
+    def blobs(tree, paths):
+        """What Git has there, or an error: a failed read must not look like a missing result."""
+        rows = (row.split("\t") for row in pipeline.git("ls-tree", tree, "--", *paths).stdout.splitlines()) if paths else ()
+        return {path: entry.split()[2] for entry, path in rows}
+
+    def documents(tree, paths):
+        there = blobs(tree, paths)
+        found = pipeline.show_many(tree, list(there), there)
+        if None in found.values():
+            raise Problem(f"cannot read the results in {tree[:12]}")
+        return {path: json.loads(text) for path, text in found.items()}
+    found, trees = {}, set()
+    for rev in revs:
+        tree = blobs(rev, [pipeline.RESULTS]).get(pipeline.RESULTS)
+        if not tree or tree in trees:
+            continue
+        trees.add(tree)
+        for index in documents(tree, ["index.json"]).values():
+            days = documents(tree, declared := [f"{day}/index.json" for day in index.get("shards", ())])
+            if missing := set(declared) - set(days):
+                raise Problem(f"the results in {rev[:12]} lack {sorted(missing)[0]}")
+            for one in (index, *days.values()):
+                found = {row["id"]: row["status"] for row in one.get("results", ())} | found
+    return found
+
+
+def read(look: dict, statuses: dict) -> dict:
+    """What the commits say about the jobs of a pass. The rest is decided from this, without Git."""
+    import pipeline
+    over = settled(look, statuses)
+    jobs = [(job.get("id") or Path(path).stem, job, source) for job, path, source in pipeline.queued_jobs(look["revs"], lambda job: job not in over)]
+    levels = {id_: pipeline.format_needed(job)[0] for id_, job, _ in jobs if id_ not in over}
+    problems = {id_: wrong for id_, job, source in jobs if levels.get(id_, look["level"] + 1) <= look["level"]
+                and (wrong := pipeline.validate(job, "job.schema.json") or pipeline.project_problems(job, source))}
+    return {"jobs": jobs, "priorities": pipeline.load_priorities(look["revs"][0]), "levels": levels, "problems": problems}
+
+
+def relevant(look: dict, statuses: dict, files: dict) -> dict:
+    """The jobs that an answer can rest on: those that nobody has settled, and through them what they need, what replaces a job and what
+    makes a build. All others are done, and nothing asks about them."""
+    over, specs = settled(look, statuses), {id_: job for id_, job, _ in files["jobs"]}
+    replaces, makes, keep = defaultdict(list), defaultdict(list), set()
+    for id_, job in specs.items():
+        replaces[str(job.get("supersedes"))].append(id_)
+        for key in listed(job.get("labels"), "readiness"):
+            makes[str(key)].append(id_)
+    due = [id_ for id_ in specs if id_ not in over]
+    while due:
+        if (id_ := due.pop()) not in keep:
+            keep.add(id_)
+            due += replaces[id_]
+            for need in listed(specs.get(id_), "needs"):
+                if isinstance(need, dict):
+                    due += [str(need["job"])] if "job" in need else makes[str(need.get("readiness"))]
+    return {"statuses": {id_: status for id_, status in statuses.items() if id_ in keep}, "files": files | {"jobs": [row for row in files["jobs"] if row[0] in keep]}}
+
+
+def listed(holder, name: str) -> list:
+    """The list under that name. A job file can be malformed, or written for a newer runner."""
+    found = holder.get(name) if isinstance(holder, dict) else None
+    return found if isinstance(found, list) else []
+
+
+def queue(look: dict, statuses: dict, kept: dict, files: dict) -> tuple[dict, dict]:
     """What the pass had to decide about, in the form that `admission_look.answers` takes, and the jobs that the runner was told to leave.
-    LOOK is what the runner saw, STATUSES how every job had ended by then, and KEPT what earlier passes read of jobs that this one didn't."""
+    LOOK is what the runner saw, STATUSES how every job had ended by then, KEPT what earlier passes read of jobs that this one didn't, and
+    FILES what the commits say."""
     import pipeline
     import scheduling
     import setup_permits
-    running, away, ids = {row[0] for row in look["running"]}, look["stagedAway"], set(look["ids"] or ())
-    settled = {*(job for job, status in statuses.items() if status != "cancelled"), *running, *look["broken"], *away}
-    found = pipeline.queued_jobs(look["revs"], lambda job: job not in settled)
-    known = scheduling.Known({job.get("id") or Path(path).stem: job for job, path, _ in found}, statuses, running,
-                             staged_away={job: {"status": status} for job, status in away.items()})
-    priorities, rehearsal = pipeline.load_priorities(look["revs"][0]), next((job for job, _, _ in found if job.get("id") == look["rehearsal"]), None)
-    taken, left = pipeline.selected(found, settled.__contains__, priorities, ids, look["minPriority"], rehearsal)
-    taken = sorted((row for row in taken if ids or not known.closed_by(row[0]["id"])), key=pipeline.queue_order(priorities))
-    taken, early, urgent = pipeline.setup_order(look["permits"], taken)
+    over, away, ids = settled(look, statuses), look["stagedAway"], set(look["ids"] or ())
+    specs = {id_: job for id_, job, _ in files["jobs"]}
+    running, heard = {row[0] for row in look["running"]}, look["heard"]
+    heard = heard or {"running": running, "results": {}}
+    replaced = scheduling.Known(specs, statuses, running, staged_away={job: {"status": status} for job, status in away.items()})
+    known = scheduling.Known(specs, statuses | heard["results"], heard["running"])
+    taken, left = scheduling.selected([(job, id_ + ".json", source) for id_, job, source in files["jobs"]], over.__contains__, files["priorities"],
+                                      pipeline.rehearsal_hold, ids, look["minPriority"], specs.get(look["rehearsal"]))
+    taken = sorted((row for row in taken if ids or not replaced.closed_by(row[0]["id"])), key=scheduling.queue_order(files["priorities"]))
+    taken, early, urgent = setup_permits.order(look["permits"], taken, pipeline.storage_service_step)
     jobs = {}
-    for job, _, source in taken:
-        read = jobs[job["id"]] = {**kept.get(job["id"], {}), **look["jobs"].get(job["id"], {}), "level": pipeline.format_needed(job)[0]}
+    for job, _, _ in taken:
+        read = jobs[job["id"]] = {**kept.get(job["id"], {}), **look["jobs"].get(job["id"], {}), "level": files["levels"][job["id"]]}
         if read["level"] > look["level"]:
-            continue
-        read["problems"] = pipeline.validate(job, "job.schema.json") or pipeline.project_problems(job, source)
+            continue    # the runner holds a newer format before interpreting its prerequisites
+        read["problems"] = files["problems"].get(job["id"], [])
         if job.get("needs") and not read["problems"]:
-            heard = iter(read.get("builds", ()))
-            read["needs"] = scheduling.prerequisites(job, known, lambda key: build(key, known, next(heard, None)))
+            builds = iter(read.get("builds", ()))
+            read["needs"] = scheduling.prerequisites(job, known, lambda key: build(key, known, next(builds, None)))
         if job["id"] not in urgent and setup_permits.held(look["permits"], job):
             read["unpermitted"] = True
     return {**look, "order": [row[0]["id"] for row in taken], "early": sorted(early), "urgent": sorted(urgent), "jobs": jobs}, left
@@ -77,31 +157,24 @@ def build(key: str, known, heard: list | None) -> dict:
     return scheduling.build(key, known, lambda: store("local"), lambda: store("receipt"))
 
 
-def answer(look: dict, statuses: dict, kept: dict) -> dict:
-    """The jobs that start, in this order, the state of each other one, whose turn it is in which ORDER, and the jobs that the runner was
-    told to leave."""
+def answer(look: dict, statuses: dict, kept: dict, files: dict) -> dict:
+    """What itl says about a pass, in the form in which both sides are compared."""
     import admission_look
-    asked, left = queue(look, statuses, kept)
+    asked, left = queue(look, statuses, kept, files)
     said = admission_look.answers(asked)
-    return {**said, "order": turns(asked["order"], said["jobs"]), "left": sorted(left)}
+    return comparable(said["started"], said["jobs"] | dict.fromkeys(left, "left"), asked["order"], {id_: source for id_, _, source in files["jobs"]})
 
 
 def older(row: dict) -> dict:
-    """The runner's own answer in the same form, and the state of each job that it had set aside since it read the commits."""
+    """What the runner said. A job that it doesn't mention any more counts only if the row says that it was set aside, and in which state."""
     basis, said = row["basis"], row["answer"]
-    states = {job: one["state"] for job, one in said["jobs"].items() if job in basis["order"]}
-    order = [job for job in basis["order"] if not basis["jobs"].get(job, {}).get("closed")]
-    return {"started": said["started"], "jobs": states, "order": turns(order, states), "left": sorted(basis["left"]),
-            "aside": {job: state for job, state in basis["aside"].items() if state in ASIDE}}
+    states = {job: state for job, state in basis["aside"].items() if state in ASIDE} | dict.fromkeys(basis["left"], "left")
+    states |= {job: one["state"] for job, one in said["jobs"].items() if job in basis["order"]}
+    return comparable(said["started"], states, [job for job in basis["order"] if not basis["jobs"].get(job, {}).get("closed")],
+                      {job: read.get("source") for job, read in basis["jobs"].items()})
 
 
-def turns(order: list, states: dict) -> list:
-    return [job for job in order if states.get(job) not in ASIDE]
-
-
-def differences(ours: dict, theirs: dict) -> list[str]:
-    """What the two sides don't agree on. A job that only we have counts as set aside if the runner says so, and never because it says nothing."""
-    out = [f"{key}: {ours[key]} here, {theirs[key]} there" for key in ("started", "order", "left") if ours[key] != theirs[key]]
-    states = theirs["aside"] | theirs["jobs"]
-    return out + [f"{job}: {mine} here, {other} there" for job in sorted(ours["jobs"].keys() | states.keys())
-                  if (mine := ours["jobs"].get(job)) != (other := states.get(job))]
+def comparable(started: list, jobs: dict, order: list, sources: dict) -> dict:
+    """Which jobs start on which commit, one after the other, where every other job stands, and a digest of the jobs whose turn comes."""
+    turns = json.dumps([job for job in order if jobs.get(job) not in ASIDE])
+    return {"started": [[job, sources.get(job)] for job in started], "jobs": jobs, "order": hashlib.sha256(turns.encode()).hexdigest()}

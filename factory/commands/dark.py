@@ -7,20 +7,33 @@ from ..run import CHANGE, LATER, WRONG, Answer, Refused, command
 from ..words import cut, when
 
 
-def line(status: dict | None, now: datetime) -> list[str]:
-    """One line for `now`, or none where nobody has set this up."""
-    run = load("factory.services.dark_run")
+def line(status: dict | None, now: datetime, jobs: dict | None = None) -> list[str]:
+    """One line for `now`, or none where nobody has set this up. JOBS is what the part for jobs found."""
+    run, queue = load("factory.services.dark_run"), load("factory.services.dark_queue")
+    asks = lambda trouble, part="": [f"needs a person: {trouble}. `python3 factory dark show{part}` says more"] if trouble else []
+    wrong = asks(jobs and queue.trouble(jobs, now), " jobs")
     if status is None:
         # For example after the writer was restored on another machine. The older side only looks, and would wait forever.
         try:
             ours = " and the ".join(run.given())
         except (OSError, ValueError, TypeError, subprocess.SubprocessError) as error:
-            return [f"needs a person: cannot check what the writer handed over to itl ({type(error).__name__})"]
-        return [f"needs a person: itl has to do the {ours}, and there is no dark run on this machine. "
-                f"`{run.BACK}` gives everything back to the older side"] if ours else []
-    if trouble := run.trouble(status, now):
-        return [f"needs a person: {trouble}. `python3 factory dark show` says more"]
-    return [f"{status['compared']['landings']['all']:,} landings decided beside the older side, no unexplained difference"]
+            return [f"needs a person: cannot check what the writer handed over to itl ({type(error).__name__})", *wrong]
+        return ([f"needs a person: itl has to do the {ours}, and there is no dark run on this machine. "
+                 f"`{run.BACK}` gives everything back to the older side"] if ours else []) + wrong
+    wrong = asks(run.trouble(status, now)) + wrong
+    looks = f" and {jobs['compared'][queue.PART]['all']:,} looks at the job queue" if jobs and not wrong else ""
+    return wrong or [f"{status['compared']['landings']['all']:,} landings{looks} decided beside the older side, no unexplained difference"]
+
+
+def counted(name: str, called: str, found: dict | None) -> list[str]:
+    if not found:
+        return []
+    lines = [f"{found['all']:,} {called}: {found['same']:,} as on the older side, {sum(found['explained'].values()):,} differences explained, "
+             f"{len(found['unexplained']):,} not" + (f", {found['waiting']:,} not finished there yet" if found["waiting"] else "")]
+    lines += [f"  {row['id'][:12]} at {row['line'][:12]}: {cut('; '.join(row['what']), 120)}" for row in found["unexplained"][:3]]
+    if found["unexplained"]:
+        lines.append(f"  `python3 factory dark explain {name} ID --why TEXT` says why one is right. `--json` has them all")
+    return lines
 
 
 def said(status: dict, now: datetime) -> list[str]:
@@ -30,12 +43,7 @@ def said(status: dict, now: datetime) -> list[str]:
     for name, called in (("landings", "landings"), ("uploads", "landings with the logs that they need in the private archive"),
                          ("numbers", "landings that changed the findings, with the numbers of new ones"), ("reviews", "pieces of evidence for reviews"),
                          ("requests", "reviews that were published or still have to be made")):
-        if found := compared.get(name):
-            lines.append(f"{found['all']:,} {called}: {found['same']:,} as on the older side, {sum(found['explained'].values()):,} differences explained, "
-                         f"{len(found['unexplained']):,} not" + (f", {found['waiting']:,} not finished there yet" if found["waiting"] else ""))
-            lines += [f"  {row['id'][:12]} at {row['line'][:12]}: {cut('; '.join(row['what']), 120)}" for row in found["unexplained"][:3]]
-            if found["unexplained"]:
-                lines.append(f"  `python3 factory dark explain {name} ID --why TEXT` says why one is right. `--json` has them all")
+        lines += counted(name, called, compared.get(name))
     effects = status.get("effects", {})
     if ours := [name for name, one in effects.items() if one["itl"]]:
         lines.append(f"itl carries out {' and '.join(ours)}. `{run.BACK}` gives them back")
@@ -43,11 +51,9 @@ def said(status: dict, now: datetime) -> list[str]:
         lines.append(f"the last landing is from {when(status['last'], now)}")
     complete = (compared.get("landings", {}).get("all") and not trouble
                 and not any(found["waiting"] for found in compared.values()))
-    # Decisions of code that isn't landed don't count, for example while somebody has edits in the default checkout.
-    changed = ". The last pass ran changed code, which doesn't count" if status.get("code", "").endswith("-changed") else ""
     lines += ["before itl may take this over",
               "  1 history: " + ("agrees or is explained" if complete else "not yet"),
-              f"  2 live: {status.get('live', 0)} of {run.LANDINGS} landings and {status.get('briefs', 0)} of {run.BRIEFS} briefs since the rules last changed{changed}",
+              f"  2 live: {status.get('live', 0)} of {run.LANDINGS} landings and {status.get('briefs', 0)} of {run.BRIEFS} briefs since the rules last changed{changed(status)}",
               "  3 every path seen: yes, in real and made-up cases. factory/README.md says what no case notices, and why that's fine",
               "  4 made-up trouble: kills, two feeds at once, a full disk, lost replies and a wrong clock, all tried by factory/test_dark_run.py",
               "  5 effects: " + ("uploads and the numbers of findings agree too. Generated pages stay out until it's decided whether they stay in Git"
@@ -60,13 +66,40 @@ def said(status: dict, now: datetime) -> list[str]:
     return lines
 
 
+def changed(status: dict) -> str:
+    """Decisions of code that isn't landed don't count, for example while somebody has edits in the default checkout."""
+    return ". The last pass ran changed code, which doesn't count" if status.get("code", "").endswith("-changed") else ""
+
+
+def said_jobs(status: dict, now: datetime) -> list[str]:
+    queue = load("factory.services.dark_queue")
+    found, trouble = status.get("compared", {}).get(queue.PART), queue.trouble(status, now)
+    lines = [f"needs a person: {trouble}"] if trouble else []
+    lines += counted(queue.PART, "looks of the job runner at its queue", found)
+    if status.get("last"):
+        lines.append(f"itl would have started {status['starts']:,} jobs, and the runner's last look is from {when(status['last'], now)}")
+    lines += ["before itl may take this over",
+              "  1 history: " + ("agrees or is explained" if found and found["all"] and not found["waiting"] and not trouble else "not yet"),
+              f"  2 live: {status.get('live', 0)} of {queue.LOOKS} looks and {status.get('liveStarts', 0)} of {queue.STARTS} started jobs since the rules "
+              f"last changed{changed(status)}",
+              "  3 every path seen: not yet. `python3 lib/tools/replay.py break starts` lists what no saved case notices",
+              "  4 made-up trouble: not all of it yet. factory/test_dark_queue.py has what was tried",
+              "  5 effects, 6 switching over and back: not built. Until then itl starts nothing",
+              "  7 the user's approval: at the end"]
+    return lines + [f"explained, {'once' if n == 1 else f'{n:,} times'}: {why}" for why, n in (found or {"explained": {}})["explained"].items()]
+
+
 @command("dark show")
-def show():
-    """What itl decided about landings in the dark run, and how that compares with the older side."""
-    status = load("factory.services.dark_run").known()
+def show(part=""):
+    """What itl decided in the dark run, and how that compares with the older side.
+
+    It's about landings and what follows from them, or with `jobs` as PART about the job runner's queue."""
+    if part not in ("", "jobs"):
+        raise Refused(f"there is no part {part}. Leave it out for landings, or give `jobs`", WRONG)
+    status = load("factory.services.dark_queue" if part else "factory.services.dark_run").known()
     if status is None:
         raise Refused("nobody has set up the dark run on this machine. factory/README.md says how", LATER, "guide factory/README.md#the-dark-run")
-    return Answer(said(status, datetime.now(timezone.utc)), status)
+    return Answer((said_jobs if part else said)(status, datetime.now(timezone.utc)), status)
 
 
 @command("dark explain", CHANGE)
@@ -75,10 +108,10 @@ def explain(part: "PART", *ids: "ID", why: "TEXT"):
 
     PART is a word like `landings`, and an ID can be shortened. `dark show --json` has both. What itl decided and the older side hasn't
     reached is listed there under `ahead`. The reason goes into replays/PART/known.json and holds for exactly this difference. Commit that file."""
-    status = load("factory.services.dark_run").known() or {}
-    found = status.get("compared", {}).get(part)
+    compared = {name: found for area in ("dark_run", "dark_queue") for name, found in (load("factory.services." + area).known() or {}).get("compared", {}).items()}
+    found = compared.get(part)
     if not found:
-        raise Refused(f"the dark run compares no {part}. There are {', '.join(status.get('compared', {})) or 'none yet'}", WRONG, "dark show")
+        raise Refused(f"the dark run compares no {part}. There are {', '.join(compared) or 'none yet'}", WRONG, "dark show")
     if not ids or not why.strip():
         raise Refused("give the IDs of the differences and the reason", WRONG)
     rows, pins = [*found["unexplained"], *found.get("ahead", ())], {}

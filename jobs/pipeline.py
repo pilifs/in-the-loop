@@ -1248,38 +1248,6 @@ def load_priorities(rev=None):
         print(f"warn  {PRIORITIES}: not JSON{f' at {rev[:12]}' if rev else ''}: {e}", file=sys.stderr)
         return {}
     return {k: v for k, v in (document.get("jobs") or {}).items() if isinstance(v, dict) and isinstance(v.get("priority"), int)}
-
-
-def priority_of(job, priorities):
-    """The queue's priority for a job, if it sets one, else the job's own (0 by default). Higher runs first."""
-    entry = priorities.get(job.get("id"))
-    return entry["priority"] if entry else int(job.get("priority", 0))
-
-
-def selected(found, settled, priorities, wanted=None, min_priority=None, release_job=None):
-    """Which of the jobs FOUND in the commits a runner takes up, and why it leaves the others. SETTLED ones are neither."""
-    out, held = [], {}
-    for job, path, source in found:
-        job_id = job.get("id") or Path(path).stem
-        if settled(job_id):
-            continue
-        if wanted and job_id not in wanted:
-            held[job_id] = "this runner was started for other jobs by name"
-        elif release_job is not None and job != release_job:
-            held[job_id] = "outside the selected release rehearsal"
-        elif release_job is None and (why := rehearsal_hold(job)):
-            held[job_id] = why
-        elif min_priority is not None and priority_of(job, priorities) < min_priority:
-            held[job_id] = f"its priority {priority_of(job, priorities)} is under this runner's minimum of {min_priority}"
-        else:
-            out.append((job, path, source))
-    return out, held
-
-
-def queue_order(priorities):
-    return lambda t: (-priority_of(t[0], priorities), (t[0].get("submitted") or {}).get("at", ""), t[0].get("id", ""))
-
-
 # Schemas
 
 
@@ -1411,51 +1379,6 @@ def setup_submission(job):
             job["submitted"] = setup_permits.bind_submission(job["submitted"], permit["run"], "setup")
     except ValueError as exc:
         sys.exit(str(exc))
-
-
-def foreground_resolutions(permits, jobs):
-    """A pending proof can depend on a resolution first requested by early setup.
-
-    Recompute on every scan, including later consumers. Only expedite the canonical
-    command, with the same readiness digest.
-    """
-    if not permits or "unreadable" in permits:
-        return set()
-    candidates = {}
-    for job in jobs:
-        if (job.get("workload") != "resolution" or not setup_permits.owner(job)
-                or not isinstance(job.get("steps"), list) or len(job["steps"]) != 1):
-            continue
-        try:
-            if (job["environment"] == {"network": "fetch"} and storage_service_step(job, job["steps"][0])
-                    and job["steps"][0].get("name") == "resolve"):
-                candidates.setdefault(job["labels"]["readiness"][0], set()).add(job["id"])
-        except (ValueError, KeyError, TypeError, AttributeError, IndexError):
-            continue  # malformed jobs still undergo ordinary validation
-    urgent = set()
-    if candidates:
-        for job in jobs:
-            # This pass precedes validation. A retired assembly job cannot authorize a resolver.
-            labels = job.get("labels", {})
-            if (not isinstance(labels, dict) or "proof-line" in labels or not isinstance(job.get("needs"), list)
-                    or setup_permits.lane(permits, job) != "normal" or job.get("supersededBy")):
-                continue
-            for need in job["needs"]:
-                key = need.get("readiness") if isinstance(need, dict) else None
-                if isinstance(key, str):
-                    urgent.update(candidates.get(key, ()))
-    return urgent
-
-
-def setup_order(permits, queue):
-    """Stable partition of the runner's priority order, recomputed after each change of the permits."""
-    if not any(setup_permits.tagged(job) for job, _, _ in queue):
-        return list(queue), set(), set()
-    jobs = [job for job, _, _ in queue]
-    early = {job.get("id") for job in jobs if setup_permits.lane(permits, job) == "early"}
-    urgent = foreground_resolutions(permits, jobs)
-    early -= urgent
-    return sorted(queue, key=lambda row: row[0].get("id") in early), early, urgent
 
 
 def download_at_start(job):
@@ -2004,14 +1927,14 @@ class Runner:
         settled = lambda job_id: job_id in done or job_id in claimed or job_id in self.running or job_id in self.broken
         found = queued_jobs(revs, lambda job_id: not settled(job_id))
         self.specs = {job.get("id") or Path(path).stem: job for job, path, _ in found}    # every job's file as this scan read it
-        out, self.held = selected(found, settled, priorities, wanted, min_priority, self.release_job)
+        out, self.held = scheduling.selected(found, settled, priorities, rehearsal_hold, wanted, min_priority, self.release_job)
         for job_id in (job_id for job_id in self.held if wanted and job_id in wanted):
             print(f"{job_id}: held: {self.held[job_id]}", flush=True)
         # A named run explicitly asks for the original job, even after a replacement passed.
         self.scan = None if wanted else self.known(staged_away=self.staged_away)
         if self.scan:
             out = [t for t in out if not self.scan.closed_by(t[0].get("id") or Path(t[1]).stem)]
-        out.sort(key=queue_order(priorities))
+        out.sort(key=scheduling.queue_order(priorities))
         self.found = [job["id"] for job, _, _ in out]
         return out
 
@@ -3952,7 +3875,7 @@ def cmd_run(args):
             drained = drain
         decisions, known, stuck = {}, None, []
         permits = runner.permits()
-        ordered_queue, background, urgent = setup_order(permits, queue)
+        ordered_queue, background, urgent = setup_permits.order(permits, queue, storage_service_step)
         foreground_waiting = None
         seen = admission_look.Pass(runner, decision_folder(runner.state), ordered_queue, background, urgent, revs=revs, ids=args.ids,
                                    minPriority=args.min_priority, permits=permits, drain=drain, watch=bool(args.watch),
@@ -3992,7 +3915,7 @@ def cmd_run(args):
                                 "line, and `resubmit --drop FIELD` asks for it again without the word")
             job_plan = None if problems else plan(job, config)
             if job.get("needs") and known is None:
-                known = runner.known()
+                known = seen.known = runner.known()
             builds = []
             needs = scheduling.prerequisites(job, known, readiness_answer(config, known, builds)) if job.get("needs") and not problems else []
             state, why = scheduling.decide(job, problems, job_plan["cannotRun"] if job_plan else [], needs)
@@ -4322,7 +4245,7 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False):
     priorities = load_priorities(rev) if available["queue"] == "available" else {}
     specs = {job.get("id") or Path(path).stem: job for job, path, _ in queue}
     known = scheduling.Known(specs, Statuses(state), set(claims) | away, staged_away=staged_away)
-    ordered_queue, _, urgent = setup_order(permits, sorted(queue, key=queue_order(priorities)))
+    ordered_queue, _, urgent = setup_permits.order(permits, sorted(queue, key=scheduling.queue_order(priorities)), storage_service_step)
     capture = originals()
     try:    # when each job was written, announced, first seen by a runner and admitted, as recorded (jobs/job_times.py)
         timed, asked_at = job_times.by_job(times_file(state)), iso(now())
@@ -4340,7 +4263,7 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False):
                "labels": job.get("labels") if is_v2(job) else {"capability": job_capabilities(job)},
                "submitted": job.get("submitted") or {}, "supersedes": job.get("supersedes"),
                "supersededBy": sorted(known.superseders.get(job_id, [])), "source": source, "state": None, "why": None,
-               "priority": priority_of(job, priorities), "priorityReason": (priorities.get(job_id) or {}).get("reason"),
+               "priority": scheduling.priority_of(job, priorities), "priorityReason": (priorities.get(job_id) or {}).get("reason"),
                "needs": [], "plan": None, "claim": None, "attempts": [], "result": None}
         if job_id in timed:
             # Before its start: `submittedAt` is the job file's own word (a batch's manifest's `created`), these are
