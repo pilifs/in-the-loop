@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T00:22:21.085Z",
-  "ended": "2026-12-24T01:50:02.424Z",
-  "duration_seconds": 91661,
+  "ended": "2026-12-24T02:29:59.749Z",
+  "duration_seconds": 94059,
   "stats": {
-    "turns": 46,
-    "api_calls": 1889,
-    "tool_calls": 3097,
-    "tool_errors": 44,
-    "compactions": 23,
+    "turns": 47,
+    "api_calls": 1961,
+    "tool_calls": 3180,
+    "tool_errors": 46,
+    "compactions": 24,
     "peak_context_tokens": 566790,
     "usage": {
-      "input_tokens": 3886,
-      "output_tokens": 3395073,
-      "cache_read_input_tokens": 645721643,
-      "cache_creation_input_tokens": 12123373
+      "input_tokens": 4032,
+      "output_tokens": 3529393,
+      "cache_read_input_tokens": 671856300,
+      "cache_creation_input_tokens": 12480229
     }
   },
   "tools": {
-    "Bash": 2987,
+    "Bash": 3069,
     "Read": 22,
     "Write": 20,
     "ToolSearch": 16,
@@ -37,8 +37,8 @@
     "TaskStop": 12,
     "SendMessage": 10,
     "ListAgents": 6,
+    "Monitor": 5,
     "AskUserQuestion": 4,
-    "Monitor": 4,
     "mcp__easel__chart": 3,
     "Edit": 1
   },
@@ -384,24 +384,38 @@
     {
       "index": 23,
       "started": "2026-12-24T01:13:23.630Z",
-      "ended": "2026-12-24T01:50:02.424Z",
-      "turns": 0,
-      "api_calls": 81,
+      "ended": "2026-12-24T02:10:32.120Z",
+      "turns": 1,
+      "api_calls": 117,
       "usage": {
-        "input_tokens": 164,
-        "output_tokens": 135804,
-        "cache_read_input_tokens": 24997439,
-        "cache_creation_input_tokens": 447533
+        "input_tokens": 238,
+        "output_tokens": 194224,
+        "cache_read_input_tokens": 43651915,
+        "cache_creation_input_tokens": 543329
       },
-      "peak_context_tokens": 469084
+      "peak_context_tokens": 566422
+    },
+    {
+      "index": 24,
+      "started": "2026-12-24T02:10:33.703Z",
+      "ended": "2026-12-24T02:29:59.749Z",
+      "turns": 0,
+      "api_calls": 36,
+      "usage": {
+        "input_tokens": 72,
+        "output_tokens": 75900,
+        "cache_read_input_tokens": 7480181,
+        "cache_creation_input_tokens": 261060
+      },
+      "peak_context_tokens": 282611
     }
   ],
   "log": {
-    "sha256": "9b9c186b90c1877e8f4393aef196c0eaf582aba96dc860b7398fa8072d88d90e",
-    "bytes": 28525524,
-    "lines": 20999,
+    "sha256": "2c5c9193a50ca8355a60a7f94ed1a43023c791dfe292b962ae9aceda37ceaed6",
+    "bytes": 29252783,
+    "lines": 21652,
     "gzip_bytes": null,
-    "cutId": "29df63e748b0d1d9dcd569cbc0aafe1a7b2df8af691ea2bdde0e8ba95f995785",
+    "cutId": "c97d83f647af310d7b496ab9f80fe4feb133bb3dc5fb93e0b0cbd918df11c14c",
     "generation": 1,
     "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd"
   },
@@ -1443,6 +1457,14 @@
       "summary": "Read what only the saved pass needs behind its guard",
       "body": "The commit before this one read the time of the queue scan outside the guard for such records. If that had failed, the runner would have stopped before its first decision. The time of the scan isn't needed, so it's gone. Everything else that only the record needs is read behind the guard now. A failure there leaves a counted gap and changes no decision.\n\nEach saved pass also says when it began and which jobs had ended by then. The attempts only have whole seconds, and a pass usually begins in the second in which a job ends.\n\nAll 107 runner tests pass. AXE-R found the mistake, and confirmed with an injected failure that the runner now makes the same decisions.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "9b9c186b90c1877e8f4393aef196c0eaf582aba96dc860b7398fa8072d88d90e"
+    },
+    {
+      "change_id": "nrsxzttrolkkpumurtvsokpqtlwztxlk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let itl find the runner's queue and its answers by itself",
+      "body": "First step of jobs in the dark run (area 3 of the parity plan). `factory/services/dark_jobs.py` gets only what the runner looked at in a pass, never what it concluded. From that it finds the queue in the commits, orders it, decides what each job waits for and which ones start. Every pass of every runner test is now decided that way as well and has to agree in the starts, the order, the state of each job and the jobs that the runner was told to leave.\n\nFor that, two rules moved out of the runner's loop so that both sides use them: `pipeline.selected` (which jobs a runner takes up) and `scheduling.build` (what a build says to a job that needs it). The saved pass gained facts that can't be looked up later: each question to the store of receipts with its answer, the attempts that ended last instead of the names of their jobs, the exact start of the runner, and the state of each job that the runner had set aside since it read the commits. An attempt now names its runner by that start, because times in its record are whole seconds.\n\nThe runner decides exactly as before. The only visible change: a job that was asked for by name and is left because of its priority or a rehearsal now says so, as it already did for other reasons. AXE-R compared the runner's old and new code in 2,048 made-up queues and 600 cases of builds, and found the cases of a repeated question, a second attempt in the same second and a job that only one side has. Checked with all 243 tests that let a runner work, a table with one made-up fact at a time, and 23 deliberately broken rules, each of which a test notices except for one that changes no answer.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "2c5c9193a50ca8355a60a7f94ed1a43023c791dfe292b962ae9aceda37ceaed6"
     }
   ],
   "logs": {
@@ -2397,6 +2419,15 @@
       "lines": 20999,
       "gzip_bytes": null,
       "cutId": "29df63e748b0d1d9dcd569cbc0aafe1a7b2df8af691ea2bdde0e8ba95f995785",
+      "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
+      "generation": 1
+    },
+    "2c5c9193a50ca8355a60a7f94ed1a43023c791dfe292b962ae9aceda37ceaed6": {
+      "url": null,
+      "bytes": 29252783,
+      "lines": 21652,
+      "gzip_bytes": null,
+      "cutId": "c97d83f647af310d7b496ab9f80fe4feb133bb3dc5fb93e0b0cbd918df11c14c",
       "stream": "6279d76b-5fbc-450a-a7b5-ce76aa3e4cfd",
       "generation": 1
     }

@@ -17,7 +17,7 @@ import worker_slots
 DECISION = "jobs/start"
 SETTINGS = ("workers", "cpus", "memory", "memory_floor", "job_memory_max", "fetch_slots", "disk_mode", "disk_floor", "disk_recover")
 SAID = ("state", "why", "earlyReason", "resourceWait")
-ENDED = 50    # most recent completions to keep with the pass
+ENDED = 50    # of the attempts that ended last. An attempt says only the second of its end, so a pass has to name those of its own second
 FIGURE = re.compile(r"\d[\d.,:]*")
 
 
@@ -30,12 +30,16 @@ class Pass:
             # Copy only the fields it changes here. Saving and reporting a gap happen after release.
             with runner.lock:
                 began = datetime.now(timezone.utc)
-                running, finished, broken = self._running(), runner.finished[-ENDED:], runner.broken.copy()
-            self.basis = {"order": [job["id"] for job, _, _ in queue], "early": sorted(early), "urgent": sorted(urgent), **read,
+                running, ended, broken = self._running(), runner.ended[-ENDED:], runner.broken.copy()
+            order, last = [job["id"] for job, _, _ in queue], getattr(runner, "answered", {})
+            present = set(order)
+            self.basis = {"order": order, "early": sorted(early), "urgent": sorted(urgent), **read,
                           "running": running, "settings": {k: runner.runner.get(k) for k in SETTINGS}, "level": runner.code["formatLevel"],
-                          # Why a job in one of the commits isn't in the order. The attempts know only the second in which a job ended.
-                          "began": began.isoformat(timespec="milliseconds"), "finished": finished, "broken": sorted(broken),
-                          "stagedAway": {job: row.get("status") for job, row in getattr(runner, "staged_away", {}).items()}}
+                          # Why a job in one of the commits isn't in the order: it had ended, or this runner had set it aside since it read them.
+                          "began": began.isoformat(timespec="milliseconds"), "since": runner.since, "ended": ended, "broken": sorted(broken),
+                          "aside": {job: last[job][0] if job in last else None for job in getattr(runner, "found", ()) if job not in present},
+                          "stagedAway": {job: row.get("status") for job, row in getattr(runner, "staged_away", {}).items()},
+                          "rehearsal": runner.release_job and runner.release_job["id"]}
 
     def _running(self):
         return [[job, e["cpus"], e["memory"]] for job, e in list(self.runner.running.items())]
@@ -77,12 +81,18 @@ def answers(basis) -> dict:
             states[job], wanted = "held", wanted or read.get("landedReads")
             continue
         plan, early = read.get("plan") or {}, job in basis["early"]
-        states[job] = scheduling.decide({}, read.get("problems", []), plan.get("cannotRun", []), read.get("needs", []))[0]
+        needs = read.get("needs", [])
+        states[job] = scheduling.decide({}, read.get("problems", []), plan.get("cannotRun", []), needs)[0]
+        if states[job] in ("queued", "waiting") and any(need["state"] == "unread" for need in needs):
+            states[job] = "unread"
         if states[job] != "queued":
             continue
         states[job] = "waiting" if read.get("storage") else "deferred"
         if (read.get("storage") or basis.get("drain") or read.get("unpermitted") or handover.get("steady") and wanted
                 or early and foreground):
+            continue
+        if "memory" not in read:    # never in the runner's own row, but itl can ask about a job that the runner passed over
+            states[job] = "unread"
             continue
         running = read.get("running", running)
         full, disk = _full(read, plan, basis["settings"], running, early), read.get("disk") or {}

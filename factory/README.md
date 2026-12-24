@@ -76,8 +76,9 @@ What a job's output replaced is in the job's own result, under `collected.before
 
 - **Keep the rule and its reading apart** when you change one of these: read first, decide from what was read, and save exactly that.
 - **A row never stops or delays anything.** If one can't be saved, `python3 factory now` says so for two days.
-- **Every runner test decides its passes again** from the rows (`Repo.close` in `verification/test_pipeline.py`). It fails when the runner
-  looks at something new that the row lacks.
+- **Every runner test decides its passes again** from the rows (`Repo.close` in `verification/test_pipeline.py`): once with the runner's
+  rules, and once as itl does it, which finds the queue itself (`factory/services/dark_jobs.py`). It fails when the runner looks at something
+  new that the row lacks.
 
 ## Add a command
 

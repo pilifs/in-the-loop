@@ -219,10 +219,11 @@ def next_number(state_dir: Path, job_id: str) -> int:
     return max([a.number + 1 for a in of(state_dir, job_id)] + [1])
 
 
-def begin(state_dir: Path, job_id: str, source: str | None, host: str, at_least: int = 0) -> Attempt:
+def begin(state_dir: Path, job_id: str, source: str | None, host: str, at_least: int = 0, runner_since: str | None = None) -> Attempt:
     """A new attempt of a job: its number, its folders and its record, all on disk before this returns. The number
     is one more than the job's last here, and no less than `at_least` (the number the archive gave, when it could
-    be asked; a run directory an older runner left sealed counts too)."""
+    be asked; a run directory an older runner left sealed counts too). RUNNER_SINCE is the exact start of the runner,
+    which tells its attempts from those of the runner before: times here are whole seconds."""
     base = _folder(state_dir, job_id)
     base.mkdir(parents=True, exist_ok=True)
     earlier = of(state_dir, job_id)
@@ -239,7 +240,7 @@ def begin(state_dir: Path, job_id: str, source: str | None, host: str, at_least:
     record = {"schema": SCHEMA, "id": f"{job_id}.{number:03d}.{token}", "job": job_id, "number": number, "token": token,
               "host": host, "runnerHost": socket.gethostname(), "pid": os.getpid(), "source": source,
               "startedAt": now(), "state": "running", "status": None, "finishedAt": None,
-              "previous": earlier[-1].id if earlier else None,
+              "runnerSince": runner_since, "previous": earlier[-1].id if earlier else None,
               "capture": {"state": "pending"}, "released": []}
     return Attempt(folder, record).save()
 

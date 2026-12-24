@@ -130,6 +130,20 @@ def prerequisites(job: dict, known: Known, readiness=None) -> list[dict]:
     return out
 
 
+def build(key: str, known: Known, local, check) -> dict:
+    """What a readiness prerequisite says to a job that needs it. While a job that resolves it is on its way, only a build that is
+    LOCAL already counts. Otherwise CHECK says what the receipt does."""
+    resolvers = [job_id for job_id, job in known.specs.items() if key in ((job.get("labels") or {}).get("readiness") or [])]
+    if on_the_way := [r for r in resolvers if r in known.running or known.statuses.get(r) not in TERMINAL]:
+        return local() or {"state": "waiting", "why": f"resolution job {on_the_way[-1]} for readiness {key[:12]} has not finished", "resolvers": resolvers}
+    said = check()
+    if said["state"] == "waiting" and resolvers:
+        said = {"state": "failed", "why": f"resolution job {resolvers[-1]} ended {known.statuses.get(resolvers[-1])} and left no receipt for readiness {key[:12]}"}
+    elif said["state"] == "waiting":
+        said["why"] += ", and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)"
+    return {**said, "resolvers": resolvers}
+
+
 def decide(job: dict, problems: list, cannot_run: list, needs: list[dict]) -> tuple[str, str | None]:
     """The state of a job that has not started, and the reason, from what is true whoever looks: the problems of
     its file, why this machine can never run it, and its prerequisites. A runner adds `deferred` to this."""

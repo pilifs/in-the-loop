@@ -27,6 +27,7 @@ import layout  # noqa: E402
 import pipeline  # noqa: E402
 import admission_look  # noqa: E402
 from factory.base import decided  # noqa: E402
+from factory.services import dark_jobs  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
@@ -124,18 +125,20 @@ class Repo:
     def decide_again(self):
         """Every pass that a runner kept here is decided once more from its row alone. A difference means that the runner looked at
         something that the row lacks."""
+        attempts = [json.loads(path.read_text()) for path in self.dir.rglob("attempts/*/*/attempt.json")]
         for folder in {path.parent for path in self.dir.rglob(decided.NAME.format(datetime.now(timezone.utc)))}:
+            kept = {}
             for row in decided.rows(folder, admission_look.DECISION):
                 basis, answer = row["basis"], row["answer"]
                 said = {"started": answer["started"], "jobs": {job: a["state"] for job, a in answer["jobs"].items() if job in basis["order"]}}
                 again = admission_look.answers(basis)
                 assert again == said, f"decided again from its row: {again}, and not {said}\n{json.dumps(row, indent=1)}"
-                # So can the queue itself: every job is in a commit that the runner read, and the permits say which are early or urgent.
-                held = {Path(name).stem: f"{rev}:{name}" for rev in reversed(basis["revs"])
-                        for name in self.git("ls-tree", "-r", "--name-only", rev, "--", "verification/jobs").splitlines()}
-                assert held.keys() >= {*basis["order"], *basis["left"]}, f"the commits lack {sorted({*basis['order'], *basis['left']} - held.keys())}"
-                _, early, urgent = pipeline.setup_order(basis["permits"], [(json.loads(self.git("show", held[job])), None, None) for job in basis["order"]])
-                assert (sorted(early), sorted(urgent)) == (basis["early"], basis["urgent"])
+                # itl gets only what the runner saw. From that it has to find the same queue and the same answer.
+                look, theirs = dark_jobs.seen(basis), dark_jobs.older(row)
+                with mock.patch.object(pipeline, "ROOT", self.dir):
+                    ours = dark_jobs.answer(look, dark_jobs.ended(attempts, look), kept)
+                assert not (wrong := dark_jobs.differences(ours, theirs)), "\n".join([*wrong, json.dumps(row, indent=1)])
+                kept |= dark_jobs.lasting(look)
 
 
 class RunnerWakeupTest(unittest.TestCase):
@@ -180,7 +183,7 @@ class RunnerWakeupTest(unittest.TestCase):
             if runner.lock.acquire(blocking=False):
                 try:
                     runner.running.pop("one")
-                    runner.finished.append("one")
+                    runner.ended.append("one")
                 finally:
                     runner.lock.release()
             return datetime.now(zone)
@@ -188,7 +191,7 @@ class RunnerWakeupTest(unittest.TestCase):
         with mock.patch.object(admission_look, "datetime") as clock:
             clock.now.side_effect = at_boundary
             basis = admission_look.Pass(runner, runner.state, [], [], []).basis
-        self.assertEqual([job for job, *_ in basis["running"]] + basis["finished"], ["one"])
+        self.assertEqual([job for job, *_ in basis["running"]] + basis["ended"], ["one"])
         self.assertFalse(runner.lock.locked())
 
     def test_early_completions_neither_repeat_nor_postpone_the_memory_check(self):
@@ -265,6 +268,14 @@ class RunnerWakeupTest(unittest.TestCase):
             if len(waits) == 2:
                 worker.is_alive.return_value = False
 
+        observe = admission_look.Pass
+
+        def observed(*args, **kwargs):
+            seen = observe(*args, **kwargs)
+            written = json.loads((runner.state / "runner.json").read_text())["startedAt"]
+            self.assertEqual(datetime.fromisoformat(seen.basis["since"]).replace(microsecond=0), datetime.fromisoformat(written))
+            return seen
+
         def publish(_decisions):
             self.assertFalse(runner.worker_done.is_set())
             runner.worker_done.set()
@@ -281,6 +292,7 @@ class RunnerWakeupTest(unittest.TestCase):
 
         args = SimpleNamespace(ids=[], rev=None, min_priority=None, watch=True)
         with mock.patch.object(pipeline, "open", tracked_open, create=True), \
+                mock.patch.object(admission_look, "Pass", observed), \
                 mock.patch.multiple(pipeline, Runner=lambda *_: runner, load_config=lambda _: runner.config,
                                  take_repo_lock=lambda _: None, recover=lambda _: [], queue_revs=lambda: [],
                                  code_identity=lambda: dict(digest="first", formatLevel=1),
