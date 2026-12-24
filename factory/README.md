@@ -110,7 +110,7 @@ Each area answers for one part of the work. **It may use the areas above it in t
 |---|---|
 | base | Small helpers for everyone: who asks, refusals, the writer's names in Git, locks |
 | publish | Session logs, redaction, the archive, releases |
-| clients | Claude Code, Codex and Antigravity |
+| clients | Claude Code, Codex and Antigravity, plus [OpenCode and Pi offline trials](clients/README.md) |
 | landing | Commits and the line |
 | jobs | Jobs, setup and the storage for proof data |
 | proof | Plans, evidence, reviews and findings |

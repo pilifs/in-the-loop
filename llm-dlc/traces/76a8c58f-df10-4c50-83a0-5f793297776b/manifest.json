@@ -67,6 +67,14 @@
   "subagents": [],
   "commits": [
     {
+      "change_id": "umvltnzywznzzpzppovnopmruswnpuyt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read OpenCode and Pi results as the pinned clients write them",
+      "body": "Pi saves its own system message ahead of the user's prompt, so the reader refused every real first turn as an ambiguous delivery. System messages are now left out before the prompt is matched. A shell started over RPC, an extension's message, or any message during a compaction is refused.\n\nOpenCode reports a tool success also for a shell that failed or went to the background, and it continues a reply that hit the output limit in another step. The first counted as finished, the second gave only the tail as the whole reply. The reader now checks the shell's status and exit code and each step's finish reason. It also refuses a shell, a skill or a changed selection made through the API during the attempt, and an execution that started before the message was queued.\n\nThe record shapes were read in the sources of OpenCode v2.6.7 and Pi v1.11.0. No stock binary was run. Two new tests fail on the previous readers and pass now. The check of the changed files passed with 34 tests and 77 saved cases, and the test register and guide links agree. The scripted clients of the coming offline trial have to send the finish reason and the shell's metadata.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "59ac3e0b1557915f59aa19cae3b9cfacbc10a0727e2c82303e55da51d73ad11c"
+    },
+    {
       "change_id": "ylkolpxrkrmoruuwwunktwpmrpmlmuzt",
       "commit_id": null,
       "immutable": false,
@@ -116,48 +124,57 @@
     }
   ],
   "logs": {
-    "c101666509909f16ae26de8041f2a149ece721ea0cf36cb000dc1e4af916b08b": {
-      "url": null,
-      "bytes": 879836,
-      "lines": 770,
-      "gzip_bytes": null,
-      "cutId": "c1b924d56f1cc3c090acccc4eee8bc919aa4edbd2369f2b293cd75353270807f",
-      "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
-      "generation": 1
-    },
-    "85f8b1108db0b7319762dd9f8b5d8275b526a86d7e393f810f3d9c598f38af24": {
-      "url": null,
-      "bytes": 898319,
-      "lines": 798,
-      "gzip_bytes": null,
-      "cutId": "e60d8246817628cb316a818d9b85a57d5e80a6b96642e98226b631e834d1a18d",
-      "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
-      "generation": 1
-    },
     "334a0becac1dd0354a27623ef16c536c06f1558ce5bc4a2477f14e1b29a76a51": {
-      "url": null,
       "bytes": 1001244,
       "lines": 888,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "657270457b59b07141b6230ac59bfa0582bc8b690f078ad61e7ed158ef5861de",
       "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
       "generation": 1
     },
-    "6bd818adeb731d673408645e5b71f8a891fdc366d81fad73c10636026a6ca3b7": {
+    "59ac3e0b1557915f59aa19cae3b9cfacbc10a0727e2c82303e55da51d73ad11c": {
+      "bytes": 618022,
+      "lines": 471,
+      "gzip_bytes": null,
       "url": null,
+      "cutId": "157f47e7ac82940298fe4df4b924c6252bb4d130952b0fdfdcee84ad43bf3dbe",
+      "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
+      "generation": 1
+    },
+    "6bd818adeb731d673408645e5b71f8a891fdc366d81fad73c10636026a6ca3b7": {
       "bytes": 1043272,
       "lines": 927,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "2c7406520eac93c3cff531d1b9270c624bcd462e8110843c807ea4f36cfe933f",
       "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
       "generation": 1
     },
-    "a604fe68fe53963cb18fe38b5d5fe9c9f34b296f935b405b1b09b20df736b25a": {
+    "85f8b1108db0b7319762dd9f8b5d8275b526a86d7e393f810f3d9c598f38af24": {
+      "bytes": 898319,
+      "lines": 798,
+      "gzip_bytes": null,
       "url": null,
+      "cutId": "e60d8246817628cb316a818d9b85a57d5e80a6b96642e98226b631e834d1a18d",
+      "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
+      "generation": 1
+    },
+    "a604fe68fe53963cb18fe38b5d5fe9c9f34b296f935b405b1b09b20df736b25a": {
       "bytes": 1242182,
       "lines": 1115,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "fcad4517e3ecb344775b4f77b62761e438bcdec57b932b004edbed387496dc2b",
+      "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
+      "generation": 1
+    },
+    "c101666509909f16ae26de8041f2a149ece721ea0cf36cb000dc1e4af916b08b": {
+      "bytes": 879836,
+      "lines": 770,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "c1b924d56f1cc3c090acccc4eee8bc919aa4edbd2369f2b293cd75353270807f",
       "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
       "generation": 1
     }

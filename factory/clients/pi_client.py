@@ -1,0 +1,118 @@
+"""Pi v3 file and RPC evidence for one managed conversation. No implicit resume."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from factory.base.problem import Problem
+from factory.clients.continuity import Observation, require
+from cache_files import sha256
+
+
+def identity(state, directory):
+    file = Path(state.get("sessionFile") or "")
+    require(file.is_absolute() and file.parent == directory.resolve() and file == file.resolve()
+            and isinstance(state.get("sessionId"), str) and state["sessionId"], "wrong Pi session")
+    return dict(id=state["sessionId"], file=str(file))
+
+
+def check_state(state, record):
+    model = state.get("model") or {}
+    require(model.get("provider") == record["provider"] and model.get("id") == record["model"]
+            and state.get("thinkingLevel") == "off", "Pi changed model or thinking level")
+    require(state.get("isStreaming") is False and state.get("isCompacting") is False
+            and state.get("pendingMessageCount") == 0, "Pi is not idle")
+
+
+def history(native, cwd, previous=None, *, live=None):
+    """Check bytes before launching --session. Check the RPC leaf separately before sending.
+
+    Saved sessions have no reliable on-disk indicator of an in-memory branch
+    selection. The last appended entry is a cursor, never a substitute for leafId.
+    """
+    path = Path(native["file"])
+    require(path == path.resolve() and path.is_file(), "missing or moved Pi session")
+    raw = path.read_bytes()
+    require(raw.endswith(b"\n"), "empty or partial Pi session")
+    try:
+        header, *entries = [json.loads(line) for line in raw[:-1].split(b"\n")]
+    except ValueError:
+        raise Problem("malformed Pi session") from None
+    require(isinstance(header, dict) and header.get("type") == "session" and header.get("version") == 3
+            and header.get("id") == native["id"] and header.get("timestamp") and header.get("cwd") == str(cwd),
+            "wrong Pi header")
+    parents = {}
+    for entry in entries:
+        require(isinstance(entry, dict) and isinstance(entry.get("id"), str) and entry["id"]
+                and entry["id"] not in parents and "parentId" in entry
+                and (entry["parentId"] is None or entry["parentId"] in parents), "broken Pi lineage")
+        parents[entry["id"]] = entry["parentId"]
+    count = 0
+    if previous:
+        count = previous["count"]
+        require(0 < count <= len(entries) and entries[count-1]["id"] == previous["cursor"]
+                and sha256(raw[:previous["bytes"]]) == previous["sha256"], "changed Pi prefix")
+    if live is None:
+        require(previous and len(raw) == previous["bytes"], "unexpected Pi append before resume")
+        return
+    require(live.get("entries") == entries and live.get("leafId") in parents, "Pi disk and RPC disagree")
+    leaf = live["leafId"]
+    branch = []
+    while leaf is not None:
+        branch.append(leaf)
+        leaf = parents[leaf]
+    branch.reverse()
+    prior = previous["branch"] if previous else []
+    added = entries[count:]
+    require(branch == prior + [row["id"] for row in added], "Pi changed branch")
+    checkpoint = dict(bytes=len(raw), sha256=sha256(raw), count=len(entries), cursor=entries[-1]["id"],
+                      leaf=live["leafId"], branch=branch)
+    return checkpoint, added
+
+
+def observe(entries, pending, events):
+    """Reconcile a lost response only with *new* entries and the matching live boundary."""
+    # Pi saves its system prompt, and any later change to it, ahead of the prompt that first uses it.
+    messages = [e["message"] for e in entries if e["type"] == "message" and e["message"]["role"] != "system"]
+    require(all(m["role"] in ("user", "assistant", "toolResult") for m in messages)
+            and not any(e["type"] == "custom_message" for e in entries), "unexpected Pi input or shell")
+    if pending["operation"] == "compact":
+        summaries = [e for e in entries if e["type"] == "compaction" and e.get("summary")]
+        require(len(summaries) == 1 and not any(e["type"] == "message" for e in entries),
+                "missing or ambiguous Pi compaction")
+        return Observation(compacted=True)
+    require(not any(e["type"] == "compaction" for e in entries)
+            and not any(e["type"] in ("compaction_start", "compaction_end") for e in events),
+            "automatic Pi compaction during a prompt")
+    prompts = [m for m in messages if m["role"] == "user"]
+    require(len(prompts) == 1 and messages[0] == prompts[0], "ambiguous Pi delivery")
+    content = prompts[0]["content"]
+    if isinstance(content, list):
+        require(len(content) == 1 and content[0].get("type") == "text", "unexpected Pi prompt")
+        content = content[0]["text"]
+    require(sha256(content.encode()) == pending["promptSha256"], "wrong Pi prompt")
+    assistants = [m for m in messages if m["role"] == "assistant"]
+    require(assistants and all(m.get("provider") == "fixture" and m.get("model") == "local"
+                               for m in assistants), "unexpected Pi assistant")
+    calls = [c for m in assistants for c in m["content"] if c["type"] == "toolCall"]
+    starts = [e for e in events if e["type"] == "tool_execution_start"]
+    results = [m for m in messages if m["role"] == "toolResult"]
+    require(len(calls) == len(starts) <= 1 and len(results) <= len(calls), "unexpected Pi tool count")
+    call = command = None
+    if calls:
+        call = calls[0]["id"]
+        command = calls[0]["arguments"].get("command")
+        require(call and starts[0]["toolCallId"] == call and starts[0]["toolName"] == calls[0]["name"] == "bash"
+                and starts[0]["args"] == calls[0]["arguments"], "unmatched Pi tool")
+        if results:
+            require(results[0]["toolCallId"] == call and results[0].get("isError") is False, "failed Pi tool")
+    settled = [e for e in events if e["type"] == "agent_settled"]
+    if not settled:
+        return Observation(call, bool(results), command=command)
+    require(len(settled) == 1 and settled[0].get("aborted") is False, "Pi aborted or settled twice")
+    last = assistants[-1]
+    ends = [e["message"] for e in events if e["type"] == "message_end" and e["message"]["role"] == "assistant"]
+    require(ends and ends[-1] == last == messages[-1] and last.get("stopReason") == "stop",
+            "Pi has no matching final reply")
+    text = "".join(part["text"] for part in last["content"] if part["type"] == "text")
+    return Observation(call, bool(results), text, command=command)
