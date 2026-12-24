@@ -18,7 +18,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
-### VF-NEW-codex-reviewer-filter-stop: OpenAI's filter stopped a reviewer of our own storage code, and nobody noticed for eight hours
+### VF-153: OpenAI's filter stopped a reviewer of our own storage code, and nobody noticed for eight hours
 
 - **Status**: open. No review is waiting on it. For the user: whether to apply for OpenAI's Daybreak access.
 - **Raised**: 2026-12-24 by the advisor (session `e61d882b…`), at the user's request.
