@@ -1,0 +1,77 @@
+"""One owner streams from the ledger. Subscribers read independently and release every snapshot."""
+
+from __future__ import annotations
+
+from contextlib import nullcontext
+import time
+
+from .revision import Code
+from . import database, disclosure, project, query, source, wake
+
+
+def ingest(root, *, follow=False):
+    """The supervising process may restart us only after all SQLite and lock handles have closed."""
+    try:
+        cfg = database.config(root)
+        if "writer" not in cfg.sources:
+            raise database.Error("writer-not-requested")
+        code = Code(root) if follow else None
+        path, repo = source.path(root), source.repository(root)
+        with database.writer(cfg, code.revision if code else "local", follow) as db:
+            first, retries, woken = True, 0, False
+            while True:
+                with wake.watch(path) if follow else nullcontext() as wait:
+                    if code:
+                        code.verify(force=True)
+                    before = db.total_changes
+                    try:
+                        project.catch_up(db, root, repo, check=code.verify if code else lambda: None)
+                    except (project.Moved, source.Unavailable):
+                        if retries >= 3:
+                            raise database.Error("source-busy") from None
+                        time.sleep(0.025 * 2**retries)
+                        retries += 1
+                        continue
+                    retries = 0
+                    if db.total_changes != before:
+                        database.checkpoint(db)
+                    if not follow:
+                        break
+                    if first:
+                        yield query.read(root)
+                        first = False
+                    # An early WAL write can signal before COMMIT. Check once more after it settles.
+                    woken = wait(0.2 if woken else wake.LIVENESS)
+        yield query.read(root)
+    except database.Error as error:
+        yield {"state": str(error)}
+    except source.Gap:
+        yield {"state": "gap"}
+    except (source.Unavailable, OSError):
+        yield {"state": "source-unavailable"}
+
+
+def changes(root, *, after=None, limit=25, follow=False):
+    """Arm before reading. A blocked consumer holds neither a WAL read transaction nor the writer lock."""
+    if not follow:
+        yield query.read(root, "changes", after=after, limit=limit)
+        return
+    try:
+        path = database.config(root).path
+        first, woken = True, False
+        while True:
+            with wake.watch(path, disclosure.watch(root)) as wait:
+                result = query.read(root, "changes", after=after, limit=limit)
+                if "after" not in result or result["state"] in ("gap", "unverified"):
+                    yield result
+                    return
+                if first or result["after"] != after:
+                    yield result
+                    first = False
+                after = result["after"]
+                if not result["more"]:
+                    woken = wait(0.2 if woken else wake.LIVENESS)
+    except database.Error as error:
+        yield {"state": str(error)}
+    except disclosure.Unavailable:
+        yield {"state": "policy-unavailable"}

@@ -16,7 +16,7 @@ TOOLS_DIR = Path(__file__).resolve().parent.parent
 if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
 
-from factory.landing import writer_ledger  # noqa: E402
+from factory.landing import writer_ledger, writer_window  # noqa: E402
 from viewer_invalidations import classify_changed_paths, coalesce_ledger_events  # noqa: E402,F401
 
 REF_BASE = "refs/itl/writer/v1/base"
@@ -206,11 +206,8 @@ def read_ledger_batch(
     """
     if ledger_path is None or not ledger_path.exists():
         return [], None
-    with writer_ledger.Ledger(ledger_path, readonly=True) as ledger:
-        ledger.db.execute("BEGIN")
-        anchor = ledger.event_at(after_seq) if after_seq > 0 else None
-        events = ledger.scan_events(after_seq=after_seq, limit=limit)
-    return events, anchor
+    window = writer_window.read(ledger_path, after_seq=after_seq, limit=limit)
+    return [event.parsed() for event in window.events], window.anchor.parsed() if window.anchor else None
 
 
 def confirmed_checkpoint(snapshot: AuthoritySnapshot) -> dict | None:

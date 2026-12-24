@@ -18,6 +18,7 @@ from cost_tier import cost  # noqa: E402
 
 
 NEW = ("result hold", "result answer", "result check", "upstream", "upstream show", "parity show", "dark show", "dark explain")
+NEW += ("store", "store status", "store init", "store ingest", "store actions", "store changes")
 
 PAIR_COMMANDS = ("pairs", "pairs join", "pairs leave", "pairs check", "pairs inbox", "pairs decide", "pairs withdraw",
                  "pairs status", "pairs sync", "pairs close")

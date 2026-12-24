@@ -11,6 +11,7 @@ Standard library only, and nothing of an area is loaded here: a question for hel
 from __future__ import annotations
 
 import argparse
+from collections.abc import Iterator
 import dataclasses
 import inspect
 import json
@@ -169,7 +170,7 @@ def explain(entry: Command) -> list[str]:
     return [*out, "", "Every command takes --full (all lines) and --json (all data)."]
 
 
-def _answer(entry: Command, words: list[str]) -> Answer:
+def _answer(entry: Command, words: list[str]) -> Answer | Iterator[Answer]:
     if entry.kind == PERSON:
         raise Refused(f"only a person does this, in their own terminal. The line to type: {entry.person}", PERSONS)
     plain, named = _read(entry, words)
@@ -192,18 +193,23 @@ def run(argv: list[str], *, record=lambda call: None, out=print, err=lambda line
         return DONE
     began, said = time.monotonic(), 0
     try:
-        answer = _answer(entry, rest)
-        if as_json:
-            shown = [json.dumps(answer.data, ensure_ascii=False, default=str)]
-        else:
-            shown = answer.lines if full or answer.whole else answer.lines[:LINES]
-            if len(shown) < len(answer.lines):
-                shown = [*shown, f"... {len(answer.lines) - len(shown)} more lines with --full"]
-            if answer.next:
-                shown = [*shown, f"next: {CALL} {answer.next}"]
-        code, text = answer.code, "\n".join(shown)
-        out(text)
-        said = len(text)
+        answers = _answer(entry, rest)
+        streaming = isinstance(answers, Iterator)
+        code = DONE
+        for answer in answers if streaming else (answers,):
+            if as_json:
+                shown = [json.dumps(answer.data, ensure_ascii=False, default=str)]
+            else:
+                shown = answer.lines if full or answer.whole else answer.lines[:LINES]
+                if len(shown) < len(answer.lines):
+                    shown = [*shown, f"... {len(answer.lines) - len(shown)} more lines with --full"]
+                if answer.next:
+                    shown = [*shown, f"next: {CALL} {answer.next}"]
+            code, text = answer.code, "\n".join(shown)
+            out(text)
+            said += len(text)
+            if streaming and out is print:
+                sys.stdout.flush()
     except Problem as no:    # an area's own no counts like a command's
         code, then = getattr(no, "code", NO), getattr(no, "next", "")
         err(f"factory {entry.name}: {no}" + (f"\nuse: {CALL} {entry.use}" if code == WRONG else "") + (f"\nnext: {CALL} {then}" if then else ""))

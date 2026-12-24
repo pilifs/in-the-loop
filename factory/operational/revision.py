@@ -1,0 +1,68 @@
+"""Limit supervisor restarts to changes in the landed follower and the inputs to its decisions."""
+from pathlib import Path
+import subprocess
+import time
+
+from factory.base.refs import LINE
+import git_objects
+from . import database
+
+# Only code in the follower's path and its declaration. Unrelated edits in the main checkout are normal.
+FILES = (".itl/operational-store.toml", "factory/__init__.py", "factory/__main__.py", "factory/run.py",
+         "factory/commands/store.py", "factory/operational", "factory/base/refs.py", "factory/base/decided.py",
+         "factory/landing/commit_writer.py", "factory/landing/writer_ledger.py", "factory/landing/writer_window.py",
+         "factory/landing/landing_record.py", "llm-dlc/tools/git_objects.py", "llm-dlc/tools/held_results.py",
+         "llm-dlc/tools/local_tree.py", "llm-dlc/tools/upstream_results.py", "jobs/records.py",
+         "factory/base/git_pinned.py", "verification/layout.py")
+
+
+def _git(root, *args):
+    try:
+        proc = git_objects.git(root, "--no-replace-objects", *args, timeout=5)
+        if proc.returncode == 0:
+            return proc.stdout.decode()
+    except (OSError, ValueError, subprocess.SubprocessError):
+        pass
+    raise database.Error("restart-required")
+
+
+def _code(root, tip):
+    if root / ".git" != Path(_git(root, "rev-parse", "--path-format=absolute", "--git-common-dir").strip()):
+        raise database.Error("integrated-checkout-required")
+    landed = {}
+    for row in _git(root, "ls-tree", "-r", tip, "--", *FILES).splitlines():
+        details, name = row.split("\t", 1)
+        if not Path(name).name.startswith("test_") and name.endswith((".py", ".toml")):
+            landed[name] = details.split()[2]
+    try:
+        local = {(item.relative_to(root)).as_posix(): git_objects.git_blob_id(item.read_bytes(), len(tip))
+                 for file in FILES for item in ((root / file).glob("*.py") if file == "factory/operational" else [root / file])
+                 if not item.name.startswith("test_") and not item.is_symlink()}
+    except OSError:
+        raise database.Error("restart-required") from None
+    if landed != local:
+        raise database.Error("restart-required")
+    return local
+
+
+class Code:
+    def __init__(self, root):
+        self.root = root
+        self.revision = _git(root, "rev-parse", LINE).strip()
+        self.files = _code(root, self.revision)
+        self.checked = time.monotonic()
+
+    def verify(self, *, force=False):
+        if force or time.monotonic() - self.checked >= 1:
+            if _code(self.root, _git(self.root, "rev-parse", LINE).strip()) != self.files:
+                raise database.Error("restart-required")
+            self.checked = time.monotonic()
+
+
+def readiness(root, tip):
+    """Whether the checked-out files can be used for the next supervised start."""
+    try:
+        _code(root, tip)
+        return "ready"
+    except database.Error as error:
+        return str(error)

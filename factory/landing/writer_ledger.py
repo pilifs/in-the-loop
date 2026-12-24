@@ -33,7 +33,7 @@ class Ledger:
         self.readonly = bool(readonly)
         if self.readonly:
             self.db = sqlite3.connect(
-                f"file:{self.path}?mode=ro",
+                self.path.absolute().as_uri() + "?mode=ro",
                 uri=True,
                 timeout=10,
                 isolation_level=None,
