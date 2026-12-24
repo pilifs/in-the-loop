@@ -243,7 +243,8 @@ def before_a_push(root, places, contents, leaving, public) -> list[str]:
             f"(llm-dlc/finding-confirmation.md). {ASK}" for path, claims in missing.items()] + [
         f"{folder}: nobody has answered for {' '.join(map(shlex.quote, claims))}. {THINK} If not, "
         f"{'judge the case or ' if folder.startswith('verification/projects/') else ''}say so for each: "
-        f'{ANSWER} {folder.removeprefix(experiment_results.FOLDER)} CLAIM... --why "no: REASON". {DOUBT}' for folder, claims in unsaid.items()]
+        f'{ANSWER} {folder.removeprefix(experiment_results.FOLDER)} CLAIM... --why "no: REASON". If it asks again after that, add --earlier. {DOUBT}'
+        for folder, claims in unsaid.items()]
 
 
 def _from_jobs(root, places, contents) -> dict[str, list[str]]:
@@ -264,7 +265,7 @@ def _from_jobs(root, places, contents) -> dict[str, list[str]]:
 
 
 # Where the author of a folder says what a claim is, and the code that it is about.
-REGISTERED = re.compile(r"(?:plan|registration)[\w.-]*\.json|public/comparison\.json|schedule-cover\.json|claims/[\w.-]+\.json")
+REGISTERED = re.compile(r"(?:plan|registration)[\w.-]*\.json|(?:public/)?comparison\.json|schedule-cover\.json|claims/[\w.-]+\.json")
 CODE = (".java", ".kt", ".kts", ".groovy", ".gradle", ".scala", ".tla", ".cfg", ".lean")
 
 
@@ -273,25 +274,29 @@ def _same_claim(root):
     that was there. Of a claim that isn't registered nobody knows."""
     git = functools.partial(git_objects.git, Path(repository(root)))
 
-    def listed(commit, folder) -> dict:
+    def look(commit, folder) -> tuple[list, set]:
         rows = git("ls-tree", "-r", "-z", commit, "--", folder).stdout.decode(errors="replace").split("\0")
-        return {path: about.split()[2] for about, _, path in (row.partition("\t") for row in rows if row) if "/runs/" not in path}
-
-    @functools.cache
-    def at(commit, folder) -> tuple[list, set]:
-        files, said = listed(commit, folder), []
+        files, said = {path: about.split()[2] for about, _, path in (row.partition("\t") for row in rows if row) if "/runs/" not in path}, []
         for path in sorted(files):
             if REGISTERED.fullmatch(path.removeprefix(folder + "/")):
                 with contextlib.suppress(ValueError):
                     said.append(json.loads(git_objects.read(git, "blob", files[path]).stdout))
-        for asset in {(plan.get("route") or {}).get("asset") for plan in said if isinstance(plan, dict)} - {None}:
-            files |= listed(commit, asset)  # a plan can name a program that lies elsewhere
         return said, {(path, oid) for path, oid in files.items() if path.endswith(CODE)}
 
     @functools.cache
+    def at(commit, folder) -> tuple[list, set]:
+        said, code = look(commit, folder)
+        routes = [plan["route"] for plan in said if isinstance(plan, dict) and isinstance(plan.get("route"), dict)]
+        for asset in sorted({route["asset"] for route in routes if isinstance(route.get("asset"), str)}):
+            more = look(commit, asset)  # a plan can name a program that lies elsewhere, with its questions
+            said, code = said + more[0], code | more[1]
+        return said, code
+
+    @functools.cache
     def entry(commit, folder, name) -> list:
-        """Each part of a name can be registered, as in A1/java-21, and so can the whole."""
-        return [experiment_results.stated(at(commit, folder)[0], part) for part in dict.fromkeys((name, *name.split("/")))]
+        """Each part of a name can be registered, as in A1/java-21, and so can the whole. A file's name says nothing about a claim."""
+        parts = [name] if name.endswith((".json", ".jsonl")) else dict.fromkeys((name, *name.split("/")))
+        return [experiment_results.stated(at(commit, folder)[0], part) for part in parts]
 
     def same(folder, name, then, now) -> bool:
         said = entry(then, folder, name)
@@ -386,16 +391,16 @@ def asked(root, folder) -> list[str] | None:
 
 def answer(root, folder, claims, why, *, earlier=False, by=None) -> dict:
     """Say WHY nobody can use these false CLAIMS in FOLDER to harm people. It holds for every job that repeats them unchanged. An answer
-    given before the result would say nothing, so each name must be false in a result here. EARLIER is for a result that another
-    job has replaced since: a push still publishes it, and asks."""
+    given before the result would say nothing, so each name must be false in a result here. EARLIER covers all that has returned: a
+    push also publishes results that another job has replaced since, and asks."""
     folder, found = folder_of(folder), {}
     files, jobs = _results(root, folder)
     false = experiment_results.false_claims(files, jobs, answers(root)).get(folder, {})
     if (unknown := sorted(set(claims) - set(false))) and not earlier:
-        raise Problem(f"no result here calls these false: {shlex.join(unknown)}. Check their names. If a push asked about them, another "
-                      f"job has replaced that result since, so add --earlier")
+        raise Problem(f"no result here calls these false: {shlex.join(unknown)}. Check their names. If a push asked about them all the same, "
+                      f"add --earlier")
     for claim in sorted(set(claims)):
-        found[claim] = false.get(claim, {experiment_results.source(job) for job in jobs})
+        found[claim] = false.get(claim, set()) | ({experiment_results.source(job) for job in jobs} if earlier else set())
     return _note(root, folder, found, why, by=by)
 
 

@@ -221,7 +221,8 @@ class AfterwardsOnTheLine(unittest.TestCase):
 
 
 CODE = ("factory", "llm-dlc/tools/factory", "llm-dlc/tools/release_check.py", "llm-dlc/tools/held_results.py",
-        "llm-dlc/tools/experiment_results.py", "llm-dlc/tools/cache_files.py", "examples/tools/targets")
+        "llm-dlc/tools/experiment_results.py", "llm-dlc/tools/git_objects.py", "llm-dlc/tools/measure.py", "llm-dlc/tools/cache_files.py",
+        "examples/tools/targets")
 JDK = Path.home() / ".sdkman/candidates/java/21.0.13.0+9-tem"
 LIBRARY = """public class Tool { public static String name() { return "old"; } public static int one() { return 1; } }"""
 CALLER = """public class PublicCaller { public static String observe(String... a) { return a[0].equals("name") ? Tool.name() : "" + Tool.one(); } }"""

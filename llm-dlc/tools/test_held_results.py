@@ -295,23 +295,27 @@ class Experiments(Store):
             return subprocess.run(["git", "-C", self.root, "-c", "user.name=t", "-c", "user.email=t@t", *args], capture_output=True, text=True, check=True).stdout.strip()
 
         def commit(**files):
-            self.write({f"{EXPERIMENT}/{where[name]}": content for name, content in files.items()})
+            self.write({where[name]: content for name, content in files.items()})
             git("add", "-A")
             git("commit", "-qm", "a step")
             return git("rev-parse", "HEAD")
 
-        where = {"plan": "registration.json", "late": "registration.late.json", "study": "cases/A1/Study.java", "other": "cases/A2/Study.java", "model": "A1.tla"}
+        where = {name: f"{EXPERIMENT}/{path}" for name, path in {"plan": "registration.json", "late": "registration.late.json", "model": "A1.tla",
+                                                                 "study": "cases/A1/Study.java", "other": "cases/A2/Study.java"}.items()}
+        where["asset"] = "verification/shared/caller/comparison.json"  # a program that lies elsewhere, with its questions
         git("init", "-q")
         one, two, late = {"id": "A1", "post": "result"}, {"id": "A2", "post": "result"}, {"id": "A1/java-21", "post": "result"}
-        first = commit(plan={"checks": [one]}, late=[late], study="class Study {}", model="A1 == TRUE")
-        added = commit(plan={"checks": [one, two]}, other="class Study {}")
-        changed = [commit(**{name: new}) for name, new in {"study": "class Study { int x; }", "model": "A1 == FALSE", "late": [{**late, "post": "!result"}]}.items()]
-        files = {"runs/one/a.json": [{"id": name, "verdict": "refuted"} for name in ("A1", "A1/java-21", "unregistered-1")]}
+        route = {"route": {"asset": "verification/shared/caller"}}
+        first = commit(plan={"checks": [one], **route}, late=[late], study="class Study {}", model="A1 == TRUE", asset={"questions": [{"id": "A1", "input": 5}]})
+        added = commit(plan={"checks": [one, two], **route}, other="class Study {}")
+        changed = [commit(**{name: new}) for name, new in {"study": "class Study { int x; }", "model": "A1 == FALSE", "late": [{**late, "post": "!result"}],
+                                                            "asset": {"questions": [{"id": "A1", "input": 6}]}}.items()]
+        files = {"runs/one/a.json": [{"id": name, "verdict": "refuted"} for name in ("A1", "A1/java-21", "unregistered-1")], "runs/A1/raw.json": {"verdict": "violation"}}
+        everything = ["A1", "A1/java-21", "runs/A1/raw.json", "unregistered-1"]
         self.write({JOB: ran(*files, sourceCommit=first), **{f"{EXPERIMENT}/{name}": rows for name, rows in files.items()}})
-        held.answer(self.root, "numbers", ["A1", "A1/java-21", "unregistered-1"], NO)
+        held.answer(self.root, "numbers", everything, NO)
         again = {commit: self.asked(files, ran(*files, sourceCommit=commit)) for commit in (first, added, *changed, "0" * 40)}
-        everything = ["A1", "A1/java-21", "unregistered-1"]
-        self.assertEqual(again, {first: [], added: ["unregistered-1"], **dict.fromkeys((*changed, "0" * 40), everything)})
+        self.assertEqual(again, {first: [], added: everything[2:], **dict.fromkeys((*changed, "0" * 40), everything)})
         self.assertEqual(self.asked(files), [], "what an author writes down repeats what the jobs said")
 
     def test_an_answer_covers_only_results_that_called_the_claim_false_by_then(self):
@@ -322,6 +326,18 @@ class Experiments(Store):
         held.answer(self.root, "numbers", ["A1"], NO)
         asked = {commit: self.asked({name: {"id": "A1", "verdict": "refuted"}}, ran(name, sourceCommit=commit * 40)) for commit in "12"}
         self.assertEqual(asked, {"1": [], "2": ["A1"]}, "the second job said nothing about it")
+        # A third job has replaced the first result since. A push still publishes both, and here only the second one can be seen.
+        third, false = JOB.replace("a-job", "c-job"), json.dumps({"id": "A1", "verdict": "refuted"})
+        self.write({f"{EXPERIMENT}/{name}": {"id": "A1", "verdict": "established"}, f"{EXPERIMENT}/runs/three/a.json": false,
+                    third: ran("runs/three/a.json", sourceCommit="3" * 40)})
+        (held.home() / "answers.jsonl").unlink()
+        both = {f"{EXPERIMENT}/{name}": false, JOB: ran(name, sourceCommit="1" * 40), f"{EXPERIMENT}/runs/three/a.json": false,
+                third: ran("runs/three/a.json", sourceCommit="3" * 40)}
+        held.answer(self.root, "numbers", ["A1"], NO)
+        self.assertIn("answered for A1. ", self.push(both)[0])
+        self.assertIn("add --earlier", self.push(both)[0])
+        held.answer(self.root, "numbers", ["A1"], NO, earlier=True)
+        self.assertEqual(self.push(both), [])
 
 
 class CasesAndExamples(Store):

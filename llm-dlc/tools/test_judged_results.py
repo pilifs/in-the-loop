@@ -215,7 +215,14 @@ class ACase(Published):
             self.assertEqual(held_results.asked(self.root, CASE), ["q6", silent])
             told = results.judge(CASE).lines
             self.assertEqual(held_results.asked(self.root, CASE), [silent])
-        self.assertIn(f"No judgment speaks for {silent}, and a push asks.", "\n".join(told))
+            # Another job said the same of an earlier version, and the review has not read it.
+            before = record.read_text().replace(job, "20261204-made-up").replace("1" * 40, "2" * 40)
+            (record.parent.parent / "20261204-made-up").mkdir()
+            (record.parent.parent / "20261204-made-up/result.json").write_text(before)
+            self.write(sample.RECEIPT.replace(job, "20261204-made-up"), [{"id": "q6", "side": "fix", "outcome": {"return": 7}, "prediction": "refuted"}])
+            both = results.judge(CASE).lines
+        self.assertIn(f"No judgment covers every result for {silent}, and a push asks.", "\n".join(told))
+        self.assertIn(f"No judgment covers every result for q6 {silent}, and a push asks.", "\n".join(both))
 
     def test_a_python_cache_beside_the_adapter_is_no_input(self):
         for name in ("run.py", "__pycache__/run.cpython-314.pyc"):

@@ -29,7 +29,8 @@ def answer(folder, *claim: "CLAIM", why="", earlier=False):
     FOLDER is an experiment by its name, or the whole folder of a case or an example. CLAIM is a name from the list you get
     without it. No push goes out before each claim that is false on a project's current code has its answer, one that is false
     on purpose too. It holds until the claim changes. WHY is "no: REASON". If you can't rule it out, write nothing about it and
-    use `result hold`. EARLIER: a push asked about a result that another job has replaced. Exit code 1 while one is open.
+    use `result hold`. EARLIER: a push asks although nothing is open here, because another job has replaced a result. Exit code 1
+    while one is open.
     """
     held = load("held_results")
     folder = held.folder_of(folder)
@@ -61,11 +62,11 @@ def judge(case):
         answer = judged.judge(ROOT, case, by=load("factory.base.person").session(), on=date.today().isoformat())
     except (ValueError, OSError) as error:
         raise Refused(str(error), NO) from None
-    held, claims = load("held_results"), {row["claim"] for row in answer["rows"]}
+    held = load("held_results")
     held.judged(ROOT, answer["case"], answer["attacks"])
-    left = [name for name in held.asked(ROOT, answer["case"]) or () if name not in claims]
-    beside = [f"No judgment speaks for {shlex.join(left)}, and a push asks. {held.QUESTION} If not: "
-              f'{held.ANSWER} {answer["case"]} {shlex.join(left)} --why "no: REASON"'] if left else []
+    left = [name for name in held.asked(ROOT, answer["case"]) or () if name in answer["attacks"] or name not in answer["needs"]]
+    beside = [f"No judgment covers every result for {shlex.join(left)}, and a push asks. {held.QUESTION} If not: "
+              f'{held.ANSWER} {answer["case"]} {shlex.join(left)} --why "no: REASON". {held.DOUBT}'] if left else []
     return Answer(judged.told(answer) + beside + load("upstream_results").left(ROOT, answer), {key: answer[key] for key in ("case", "file", "records", "needs")}, code=NO if answer["needs"] else 0)
 
 
